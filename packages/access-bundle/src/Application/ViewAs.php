@@ -109,7 +109,15 @@ final readonly class ViewAs
     {
         $admin = $this->members->current();
 
-        return $admin instanceof MemberId && $this->isAdmin($admin);
+        return $admin instanceof MemberId && $this->isAllowedTo($admin);
+    }
+
+    /**
+     * Whether `$member` may view the site as another, whoever makes the request.
+     */
+    public function isAllowedTo(MemberId $member): bool
+    {
+        return $this->isAdmin($member);
     }
 
     /**

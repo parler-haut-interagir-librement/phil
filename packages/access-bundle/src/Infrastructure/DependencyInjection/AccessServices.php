@@ -31,6 +31,7 @@ use Phil\AccessBundle\Infrastructure\EasyAdmin\EasyAdminAccessVoter;
 use Phil\AccessBundle\Infrastructure\Http\ViewAsController;
 use Phil\AccessBundle\Infrastructure\Http\ViewAsGuard;
 use Phil\AccessBundle\Infrastructure\Security\AccessVoter;
+use Phil\AccessBundle\Infrastructure\Security\TokenAccess;
 use Phil\AccessBundle\Infrastructure\Security\TokenCurrentMember;
 use Phil\AccessBundle\Infrastructure\Session\SessionViewAsStore;
 use Phil\AccessBundle\Infrastructure\Tenancy\TenancyTupleScope;
@@ -95,15 +96,18 @@ final class AccessServices
         self::registerModel($container, $config);
         self::registerApplication($container, $config);
 
+        $container->register(TokenAccess::class, TokenAccess::class)
+            ->setArguments([new Reference(ItemAccess::class), new Reference(CurrentMember::class), new Reference(ViewAs::class)]);
+
         if (self::isEnabled($container, 'SecurityBundle')) {
             $container->register(AccessVoter::class, AccessVoter::class)
-                ->setArguments([new Reference(ItemAccess::class), new Reference(SharingLevels::class), new Reference(ViewAs::class)])
+                ->setArguments([new Reference(TokenAccess::class), new Reference(SharingLevels::class)])
                 ->addTag('security.voter');
         }
 
         if (self::isEnabled($container, 'EasyAdminBundle')) {
             $container->register(EasyAdminAccessVoter::class, EasyAdminAccessVoter::class)
-                ->setArguments([new Reference(ItemAccess::class), new Reference(SharingLevels::class), $config['easyadmin']['actions'] ?? self::defaultActions($levels)])
+                ->setArguments([new Reference(TokenAccess::class), new Reference(SharingLevels::class), $config['easyadmin']['actions'] ?? self::defaultActions($levels)])
                 ->addTag('security.voter');
         }
 

@@ -313,4 +313,13 @@ final class ViewAsTest extends TestCase
 
         $viewAs->start(MemberId::of('ann'));
     }
+
+    public function testWhoeverIsAskedAboutIsAnsweredFor(): void
+    {
+        $this->stage->member->signIn('zed');
+        $this->stage->spaces->addAdmin(MemberId::of('ada'));
+
+        self::assertTrue($this->stage->viewAs->isAllowedTo(MemberId::of('ada')));
+        self::assertFalse($this->stage->viewAs->isAllowedTo(MemberId::of('zed')));
+    }
 }

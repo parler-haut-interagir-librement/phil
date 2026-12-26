@@ -24,6 +24,7 @@ Every public type of the package, with its role.
 | `Phil\AccessBundle\Application\AuthZenEvaluation` | An AuthZEN 1.0 access evaluation answered from the tuples. Service. |
 | `Phil\AccessBundle\Application\NoCurrentMember` | Nobody signed in, the default without SecurityBundle. |
 | `Phil\AccessBundle\Application\Contract\CurrentMember` | The member of the request. |
+| `Phil\AccessBundle\Application\Contract\UserMember` | The member a user is, for `isGrantedForUser()`. |
 | `Phil\AccessBundle\Application\Contract\ViewAsStore` | Where the member viewed is kept. |
 | `Phil\AccessBundle\Application\Contract\AccessibleItem` | An object checked by the reference of its tuples. |
 | `Phil\AccessBundle\Application\Contract\ModelContributor` | Adds kinds and relations to the model. |
@@ -37,6 +38,7 @@ Every public type of the package, with its role.
 | `Phil\AccessBundle\Application\Event\ViewAsStopped` | An admin stopped viewing as a member. |
 | `Phil\AccessBundle\Application\Exception\ViewAsRefused` | "View as this member" refused. |
 | `Phil\AccessBundle\Infrastructure\Security\AccessVoter` | `access.<level>` and `access.view_as`. |
+| `Phil\AccessBundle\Infrastructure\Security\TokenAccess` | The answer for the person a token is about. |
 | `Phil\AccessBundle\Infrastructure\Security\TokenCurrentMember` | The member of the security token. |
 | `Phil\AccessBundle\Infrastructure\EasyAdmin\EasyAdminAccessVoter` | `EA_ACCESS_ENTITY` and `EA_EXECUTE_ACTION`. |
 | `Phil\AccessBundle\Infrastructure\Session\SessionViewAsStore` | The member viewed, in the session. |

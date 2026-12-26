@@ -9,8 +9,8 @@ use EasyCorp\Bundle\EasyAdminBundle\Dto\EntityDto;
 use EasyCorp\Bundle\EasyAdminBundle\Security\Permission;
 use Override;
 use Phil\AccessBundle\Application\Contract\AccessibleItem;
-use Phil\AccessBundle\Application\ItemAccess;
 use Phil\AccessBundle\Domain\ValueObject\SharingLevels;
+use Phil\AccessBundle\Infrastructure\Security\TokenAccess;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
@@ -33,7 +33,7 @@ final class EasyAdminAccessVoter extends Voter
      * @param array<string, string> $actions each EasyAdmin action and the sharing level it needs
      */
     public function __construct(
-        private readonly ItemAccess $access,
+        private readonly TokenAccess $access,
         private readonly SharingLevels $levels,
         private readonly array $actions,
     ) {
@@ -60,7 +60,7 @@ final class EasyAdminAccessVoter extends Voter
         $target = $this->target($attribute, $subject);
         \assert(null !== $target);
         [$level, $item] = $target;
-        $allowed = $this->access->can($level, $item);
+        $allowed = $this->access->can($token, $level, $item);
         $vote?->addReason(\sprintf($allowed ? 'The relation "%s" is given.' : 'The relation "%s" is not given.', $level));
 
         return $allowed;

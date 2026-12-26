@@ -34,4 +34,14 @@ An entry point the group does not accept is refused. Coming in again starts the 
 extends the access. Joining dispatches `MemberJoinedGroup` and leaving `MemberLeftGroup`, with identifiers only; a
 membership that ends on its own raises no event.
 
+A duration is added by the calendar: `P1M` from January 31, 2027 ends on March 3, since February has no 31st, and not on
+February 28 as the billing periods of `phil/commerce-subscription-bundle` do. Write `P30D` for memberships of the same
+length whatever the month.
+
 A group is then a grantee like a member: an item shared with it, a space whose members or admins it is.
+
+## Taking a group out
+
+Taking a group out of the configuration stops new entries and new shares, and closes nothing: its members keep what was
+shared with it. `leave()`, `members()` and `unshare()` accept a group the site no longer declares, so that it can be
+emptied before or after; a group with a duration also empties on its own.

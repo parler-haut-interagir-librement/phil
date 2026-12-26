@@ -14,6 +14,8 @@ The next version is 0.4.0-alpha.
 
 - `Application\Contract\SubjectErasure` deletes what a person was given on some kinds of objects in every partition,
   without entering a tenant. `phil/organizations-bundle` 0.5 calls it when a member is erased.
+- `Application\Contract\UserMember` says which member a user is, for `isGrantedForUser()`. The bundle's own current member
+  implements it; the service of `phil_access.current_member` does so to answer for another user.
 
 ### Changed
 
@@ -23,9 +25,18 @@ The next version is 0.4.0-alpha.
   in place of `this.kit()` in a template that replaces one of the bundle.
 - The recipes the templates call are declared in `composer.json`: the kit logs those the application has not installed,
   with the commands that install them.
+- `AccessGroups::leave()`, `AccessGroups::members()` and `Sharing::unshare()` accept a group the configuration no longer
+  declares, and so no longer refuse a misspelt one. `join()` and `share()` still do.
+- The documentation says how a duration of a month ends after the 31st.
 
 ### Security
 
+- Two simultaneous changes of the visibility, the owner or the space of an item no longer add up: a page set to
+  `Everyone` and to `Admins` at once stayed public under a visibility that read `Admins`, and two transfers left a hidden
+  second owner. The last change alone remains. A visibility also clears what one wrote in a space the item has left.
+- `isGrantedForUser()` answers for the user it names, or for a visitor without one, instead of the signed-in member. A
+  site with its own `CurrentMember` implements `UserMember` on it; every user named is refused until then.
+- Requires `phil/resource-permissions` 0.3, its latest security release; earlier versions are no longer accepted.
 - Refuses `phil/tenancy-bundle` before 0.4.0-alpha, its latest security release, when installed; earlier versions are no
   longer accepted.
 

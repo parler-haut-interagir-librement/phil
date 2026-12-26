@@ -6,6 +6,7 @@ change them, and its CHANGELOG says how.
 | To | Do |
 |---|---|
 | Name the member of a request another way | Implement `Application\Contract\CurrentMember` and name the service in `phil_access.current_member` |
+| Say which member a user is, for `isGrantedForUser()` | Implement `Application\Contract\UserMember` on that same service |
 | Keep the member viewed elsewhere than in the session | Alias `Application\Contract\ViewAsStore` to your service |
 | Add kinds or relations to the model | Implement `Application\Contract\ModelContributor`; autoconfiguration tags it `phil_access.model_contributor` |
 | Let an entity be checked | Implement `Application\Contract\AccessibleItem` |

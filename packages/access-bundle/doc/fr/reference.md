@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=299c5d51a2789b3e65e5ad4ee3831b6dedfc39a2deca0c5662b51dd8bb26f6b5 -->
+<!-- phil-dev source-sha256=f691255bf0a28b320209edc99c0207df133d52a90236800d2de768a8fd0dedc5 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -25,6 +25,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\AccessBundle\Application\AuthZenEvaluation` | Une évaluation d'accès AuthZEN 1.0 répondue par les tuples. Service. |
 | `Phil\AccessBundle\Application\NoCurrentMember` | Personne n'est connecté, la valeur par défaut sans SecurityBundle. |
 | `Phil\AccessBundle\Application\Contract\CurrentMember` | Le membre de la requête. |
+| `Phil\AccessBundle\Application\Contract\UserMember` | Le membre qu'est un utilisateur, pour `isGrantedForUser()`. |
 | `Phil\AccessBundle\Application\Contract\ViewAsStore` | L'endroit où le membre dont on voit le site est conservé. |
 | `Phil\AccessBundle\Application\Contract\AccessibleItem` | Un objet vérifié par la référence de ses tuples. |
 | `Phil\AccessBundle\Application\Contract\ModelContributor` | Ajoute des types et des relations au modèle. |
@@ -38,6 +39,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\AccessBundle\Application\Event\ViewAsStopped` | Un administrateur a cessé de voir le site comme un membre. |
 | `Phil\AccessBundle\Application\Exception\ViewAsRefused` | « Voir comme ce membre » refusé. |
 | `Phil\AccessBundle\Infrastructure\Security\AccessVoter` | `access.<level>` et `access.view_as`. |
+| `Phil\AccessBundle\Infrastructure\Security\TokenAccess` | La réponse pour la personne dont parle un jeton. |
 | `Phil\AccessBundle\Infrastructure\Security\TokenCurrentMember` | Le membre du jeton de sécurité. |
 | `Phil\AccessBundle\Infrastructure\EasyAdmin\EasyAdminAccessVoter` | `EA_ACCESS_ENTITY` et `EA_EXECUTE_ACTION`. |
 | `Phil\AccessBundle\Infrastructure\Session\SessionViewAsStore` | Le membre dont on voit le site, dans la session. |
