@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=634cc10f978e3886e58d2e6dc95e8c88cfb1fc74a13be3b021e054fe4aa53847 -->
+<!-- phil-dev source-sha256=1c5eb67017ef5781cf5e4bae830fbc01ae5962e8431df63528fa61565f97359f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,8 +13,8 @@ La prochaine version est la 0.5.1-alpha.
 
 ### Modifié
 
-- Les dépendances de développement acceptent `phil/access-bundle` 0.5, la version mineure qu'ouvre sa branche
-  principale, en plus de la 0.4.
+- Les dépendances de développement prennent `phil/access-bundle` 0.5, dont les adhésions au mois finissent autrement, et
+  aucune version antérieure.
 
 ## Non publié
 

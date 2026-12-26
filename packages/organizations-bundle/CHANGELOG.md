@@ -12,7 +12,8 @@ The next version is 0.5.1-alpha.
 
 ### Changed
 
-- The development requirements accept `phil/access-bundle` 0.5, the minor version its main branch opens, as well as 0.4.
+- The development requirements take `phil/access-bundle` 0.5, whose memberships by the month end differently, and no
+  earlier version.
 
 ## Unreleased
 
