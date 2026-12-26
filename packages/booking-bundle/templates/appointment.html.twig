@@ -1,0 +1,69 @@
+{#
+ # The page of one appointment: `page`, a PageType; `appointment`, the GuestAppointment; `interval`, its time on the
+ # resource's clock; `status`, "booked", "held", "cancelled" or "expired"; `hold_expires_at`; `awaits_deposit`,
+ # `cancellable`, `late` and `movable`, what can be done; `reasons`, the CancellationReason cases; `refused`, the reasons of
+ # a refusal; `signature`, that of the address.
+ #}
+{% extends layout %}
+{% trans_default_domain 'phil_booking' %}
+{% block title %}{{ ('appointment.' ~ status)|trans }} – {{ page.name|trans({}, 'messages') }}{% endblock %}
+{% block content %}
+    {% set address = {reservation: appointment.reservation, signature: signature} %}
+    {% set zone = interval.start|date('e', false) %}
+    <h1>{{ page.name|trans({}, 'messages') }}</h1>
+    <p role="status"><strong>{{ ('appointment.' ~ status)|trans }}</strong></p>
+    {{ include('@PhilBooking/_refused.html.twig') }}
+    <dl>
+        <dt>{{ 'appointment.when'|trans }}</dt>
+        <dd><time datetime="{{ interval.start|date('c', false) }}">{{ interval.start|format_datetime('full', 'short', timezone: zone) }}</time> – <time datetime="{{ interval.end|date('c', false) }}">{{ interval.end|format_time('short', timezone: zone) }}</time> ({{ zone|replace({_: ' '}) }})</dd>
+        <dt>{{ 'appointment.name'|trans }}</dt>
+        <dd>{{ appointment.name }}</dd>
+        {% if appointment.deposit is not null and appointment.depositState is not null %}
+            <dt>{{ 'appointment.deposit'|trans }}</dt>
+            <dd>{{ appointment.deposit.toDecimal|format_currency(appointment.deposit.currency.code) }} – {{ ('deposit.' ~ appointment.depositState.value)|trans }}</dd>
+        {% endif %}
+    </dl>
+    {% if awaits_deposit %}
+        <p>{{ 'appointment.pay_before'|trans({moment: hold_expires_at|format_datetime('medium', 'short', timezone: zone)}) }}</p>
+        <form method="post" action="{{ path('phil_booking_pay', address) }}" target="_top">
+            <button type="submit">{{ 'appointment.pay'|trans }}</button>
+        </form>
+        <p>{{ 'appointment.paid_already'|trans }}</p>
+    {% endif %}
+    {% if status == 'booked' %}
+        <p><a href="{{ path('phil_booking_calendar', address) }}">{{ 'appointment.calendar'|trans }}</a></p>
+        <p>{{ 'appointment.keep_address'|trans }} <a href="{{ path('phil_booking_appointment', address) }}" target="_top">{{ 'appointment.address'|trans }}</a></p>
+        {% if page.continueUrl is not null %}
+            <p><a href="{{ page.continueUrl }}" target="_top">{{ 'appointment.continue'|trans }}</a></p>
+        {% endif %}
+    {% endif %}
+    {% if movable %}
+        <p><a href="{{ path('phil_booking_move', address) }}">{{ 'appointment.move'|trans }}</a></p>
+    {% endif %}
+    {% if cancellable %}
+        <section aria-labelledby="phil-booking-cancel">
+            <h2 id="phil-booking-cancel">{{ 'cancel.title'|trans }}</h2>
+            {% if late and status == 'booked' %}
+                {% if appointment.package is not null %}
+                    <p>{{ 'cancel.late_package'|trans }}</p>
+                {% elseif appointment.deposit is not null %}
+                    <p>{{ 'cancel.late_deposit'|trans }}</p>
+                {% elseif page.type.cancellation.lateCancellationFee is not null %}
+                    <p>{{ 'cancel.late_fee'|trans({amount: page.type.cancellation.lateCancellationFee.toDecimal|format_currency(page.type.cancellation.lateCancellationFee.currency.code)}) }}</p>
+                {% endif %}
+            {% endif %}
+            <form method="post" action="{{ path('phil_booking_cancel', address) }}">
+                <div>
+                    <label for="phil-booking-reason">{{ 'cancel.reason'|trans }}</label>
+                    <select id="phil-booking-reason" name="reason">
+                        <option value="">{{ 'cancel.no_reason'|trans }}</option>
+                        {% for reason in reasons %}
+                            <option value="{{ reason.value }}">{{ ('reason.' ~ reason.value)|trans }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit">{{ 'cancel.submit'|trans }}</button>
+            </form>
+        </section>
+    {% endif %}
+{% endblock %}

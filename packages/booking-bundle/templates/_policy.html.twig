@@ -1,0 +1,26 @@
+{# What a cancellation costs, shown before booking: `page`, a PageType. #}
+{% trans_default_domain 'phil_booking' %}
+{% set policy = page.type.cancellation %}
+<section aria-labelledby="phil-booking-policy">
+    <h2 id="phil-booking-policy">{{ 'policy.title'|trans }}</h2>
+    <ul>
+        {% if page.cancellable or policy.reschedulable %}
+            <li>{{ 'policy.notice'|trans({minutes: policy.noticeMinutes, hours: policy.noticeMinutes // 60, period: policy.noticeMinutes == 0 ? 'none' : (policy.noticeMinutes % 60 == 0 ? 'hours' : 'minutes')}) }}</li>
+        {% endif %}
+        {% if not page.cancellable %}
+            <li>{{ 'policy.not_cancellable'|trans }}</li>
+        {% endif %}
+        {% if not policy.reschedulable %}
+            <li>{{ 'policy.not_movable'|trans }}</li>
+        {% endif %}
+        {% if page.deposit is not null %}
+            <li>{{ 'policy.deposit'|trans({amount: page.deposit.toDecimal|format_currency(page.deposit.currency.code)}) }}</li>
+        {% endif %}
+        {% if policy.lateCancellationFee is not null %}
+            <li>{{ 'policy.late_fee'|trans({amount: policy.lateCancellationFee.toDecimal|format_currency(policy.lateCancellationFee.currency.code)}) }}</li>
+        {% endif %}
+        {% if policy.noShowFee is not null %}
+            <li>{{ 'policy.no_show_fee'|trans({amount: policy.noShowFee.toDecimal|format_currency(policy.noShowFee.currency.code)}) }}</li>
+        {% endif %}
+    </ul>
+</section>

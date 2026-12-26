@@ -215,6 +215,7 @@ rules a change follows.
 |---|---|
 | [`phil/poll`](https://github.com/parler-haut-interagir-librement/poll) | A voting engine: ballots checked against the rules of their poll, and counted into standings. |
 | [`phil/reservation`](https://github.com/parler-haut-interagir-librement/reservation) | The core of bookings: a resource, its slots, its rules, its conflicts and its reminders. |
+| [`phil/booking-bundle`](https://github.com/parler-haut-interagir-librement/booking-bundle) | Appointments on phil/reservation-bundle: lengths, cancellation policies, no-show fees and room plans. |
 | [`phil/calendar-bundle`](https://github.com/parler-haut-interagir-librement/calendar-bundle) | Events with recurrence, venues and hosts in Symfony: occurrences expanded within a budget, month to poster views in a Live component, iCalendar, private feeds. |
 | [`phil/carpool-bundle`](https://github.com/parler-haut-interagir-librement/carpool-bundle) | Participants get to an event together: rides there and back with a ceiling on cost sharing, seats the driver gives, a waiting list, no addresses shown. |
 | [`phil/classifieds-bundle`](https://github.com/parler-haut-interagir-librement/classifieds-bundle) | Classified ads between members: sell, give or swap, with categories, photos, responses the author accepts, moderation, and no payment taken by the site. |

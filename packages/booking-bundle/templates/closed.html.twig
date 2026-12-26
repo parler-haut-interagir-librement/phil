@@ -1,0 +1,8 @@
+{# A private link, a proposal or a type that opens nothing any more: `message`, already translated. #}
+{% extends layout %}
+{% trans_default_domain 'phil_booking' %}
+{% block title %}{{ 'closed.title'|trans }}{% endblock %}
+{% block content %}
+    <h1>{{ 'closed.title'|trans }}</h1>
+    <p>{{ message }}</p>
+{% endblock %}

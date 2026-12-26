@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc841e279de01c4413445e5d7136328aad3922319b446e158541df535d2b5de6 -->
+<!-- phil-dev source-sha256=413519b86b01f7a443ad8d14dfd649290c248cb4f4f04133603ab0cc616f1b2c -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -217,6 +217,7 @@ règles que suit un changement.
 |---|---|
 | [`phil/poll`](https://github.com/parler-haut-interagir-librement/poll) | Un moteur de vote : des bulletins vérifiés selon les règles de leur scrutin, puis dépouillés en classement. |
 | [`phil/reservation`](https://github.com/parler-haut-interagir-librement/reservation) | Le cœur des réservations : une ressource, ses créneaux, ses règles, ses conflits et ses rappels. |
+| [`phil/booking-bundle`](https://github.com/parler-haut-interagir-librement/booking-bundle) | Rendez-vous sur phil/reservation-bundle : durées, politiques d'annulation, frais d'absence et plans de salles. |
 | [`phil/calendar-bundle`](https://github.com/parler-haut-interagir-librement/calendar-bundle) | Des événements avec récurrence, lieux et hôtes dans Symfony : occurrences développées dans un budget, vues du mois à l'affiche dans un composant Live, iCalendar, flux privés. |
 | [`phil/carpool-bundle`](https://github.com/parler-haut-interagir-librement/carpool-bundle) | Les participants vont ensemble à un événement : trajets aller et retour au partage des frais plafonné, places données par la personne au volant, liste d'attente, aucune adresse affichée. |
 | [`phil/classifieds-bundle`](https://github.com/parler-haut-interagir-librement/classifieds-bundle) | Des petites annonces entre membres : vendre, donner ou échanger, avec des catégories, des photos, des réponses que l'auteur accepte, une modération, et aucun paiement pris par le site. |

@@ -1,0 +1,16 @@
+# The appointments of phil/booking-bundle: see vendor/phil/booking-bundle/doc/installation.md for the tables and the
+# commands to schedule, and vendor/phil/booking-bundle/doc/configuration.md for every option.
+phil_booking:
+    # The page where visitors book. Set `secret` apart from the application's to change one without the other.
+    page:
+        enabled: true
+    #     types:
+    #         consultation:
+    #             label: Consultation
+    # Each type takes a resource of phil/reservation-bundle, by its identifier.
+    # appointment_types:
+    #     consultation:
+    #         resource: 0193a0c4-7f1e-7b55-9a8e-3c1d2e4f5a6b
+    #         durations: [30, 60]
+    #         cancellation:
+    #             notice: 1440
