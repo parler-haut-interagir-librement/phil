@@ -81,7 +81,7 @@ final class PhilPreordersBundle extends AbstractBundle
                 ->append($this->duration('notice_period', 'How long after the release notice the balance is called, an ISO 8601 duration: a week by default, "PT0S" to call it at the next batch.', Preorders::DEFAULT_NOTICE_PERIOD, 'notice period'))
                 ->append($this->duration('reminder_interval', 'The least time between two reminders of the lock to a buyer, counted from the placement, an ISO 8601 duration: a week by default.', Preorders::DEFAULT_REMINDER_INTERVAL, 'reminder interval'))
                 ->append($this->duration('reminder_lead', 'How long before the lock the reminders start, an ISO 8601 duration: two weeks by default.', Preorders::DEFAULT_REMINDER_LEAD, 'reminder lead'))
-                ->append($this->duration('notice_retry', 'How long a release notice, or a cancellation, waits to be confirmed before the application is told again, an ISO 8601 duration: an hour by default.', Preorders::DEFAULT_NOTICE_RETRY, 'notice retry'))
+                ->append($this->duration('notice_retry', 'How long a release notice, or a pre-order billed, lapsed or cancelled, waits to be confirmed before the application is told again, an ISO 8601 duration: an hour by default.', Preorders::DEFAULT_NOTICE_RETRY, 'notice retry'))
             ->end();
     }
 

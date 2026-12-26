@@ -39,6 +39,7 @@ use Phil\PreordersBundle\Tests\Fixtures\Commerce;
 use Phil\PreordersBundle\Tests\Fixtures\Orders;
 use Phil\PreordersBundle\Tests\Fixtures\RecordingDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Clock\MockClock;
@@ -173,6 +174,62 @@ final class ReleasePersistenceTest extends TestCase
         $this->command('deck', true);
         $this->command('deck', true);
         self::assertSame(2, $told);
+    }
+
+    public function testABillingWhoseListenerFailedIsToldAgainByTheNextRun(): void
+    {
+        $told = 0;
+        $confirmNotice = $this->dispatcher->listener;
+        $this->dispatcher->listener = function (object $event) use (&$told, $confirmNotice): void {
+            $confirmNotice?->__invoke($event);
+
+            if ($event instanceof PreorderBilled) {
+                1 === ++$told ? throw new RuntimeException('The charge failed.') : $this->preorders->confirmBilling($event->orderNumber);
+            }
+        };
+
+        try {
+            $this->command('deck');
+            self::fail('The failure was hidden.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The charge failed.', $runtimeException->getMessage());
+        }
+
+        $this->entityManager->clear();
+        self::assertSame(DeferredSaleState::BalanceDue, $this->sales->find('1')?->state());
+
+        $this->command('deck');
+        $this->command('deck');
+        self::assertSame(2, $told);
+    }
+
+    #[TestWith(['billed'])]
+    #[TestWith(['lapsed'])]
+    public function testAPreorderClosedBeforeTheUpgradeIsNeverToldAgain(string $state): void
+    {
+        $platform = $this->connection->getDatabasePlatform();
+        $this->connection->executeStatement($platform->getDropTableSQL(PreorderTables::PREORDERS));
+        $this->connection->executeStatement('CREATE TABLE '.PreorderTables::PREORDERS.' (order_number VARCHAR(64) NOT NULL PRIMARY KEY, release_key VARCHAR(64) NOT NULL, items CLOB NOT NULL, placed_at VARCHAR(26) NOT NULL, announced_total BIGINT NOT NULL, currency VARCHAR(3) NOT NULL, state VARCHAR(16) NOT NULL, noticed_at VARCHAR(26) DEFAULT NULL, closed_at VARCHAR(26) DEFAULT NULL, reminded_at VARCHAR(26) DEFAULT NULL, reminders_stopped BOOLEAN DEFAULT 0 NOT NULL)');
+        $this->connection->insert(PreorderTables::PREORDERS, ['order_number' => '1', 'release_key' => 'deck', 'items' => '[["box",1,"on_release"]]', 'placed_at' => '2026-12-01 10:00:00.000000', 'announced_total' => 1_000, 'currency' => 'CAD', 'state' => $state, 'noticed_at' => '2027-01-01 10:00:00.000000', 'closed_at' => '2027-01-08 10:00:00.000000']);
+        $this->connection->update(PreorderTables::RELEASES, ['state' => 'released', 'released_at' => '2027-01-01 10:00:00.000000'], ['release_key' => 'deck']);
+
+        foreach (['notice_requested_at', 'cancellation_due_at', 'billing_due_at'] as $column) {
+            $this->connection->executeStatement('ALTER TABLE '.PreorderTables::PREORDERS.' ADD '.$column.' VARCHAR(26) DEFAULT NULL');
+        }
+
+        $told = 0;
+        $this->dispatcher->listener = static function () use (&$told): void {
+            ++$told;
+        };
+
+        self::assertSame([], $this->preorders->release('deck'));
+        self::assertSame($state, $this->preorders->find('1')?->state()->value);
+        self::assertSame(DeferredSaleState::AwaitingBalance, $this->sales->find('1')?->state());
+
+        // What UPGRADE.md gives for a buyer who was never charged.
+        $this->connection->executeStatement('UPDATE '.PreorderTables::PREORDERS." SET billing_due_at = closed_at WHERE state IN ('billed', 'lapsed') AND order_number IN ('1')");
+        self::assertSame(['1'], $this->preorders->release('deck'));
+        self::assertSame(1, $told, 'Told for the row filled by hand only.');
     }
 
     public function testABalanceThatIsNotWrittenLeavesThePreorderOpen(): void

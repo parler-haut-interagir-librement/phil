@@ -75,4 +75,15 @@ interface PreorderStore
      * @return list<string> the order numbers, at most `$limit`
      */
     public function unconfirmedCancellations(string $releaseKey, DateTimeImmutable $dueBy, int $limit): array;
+
+    /**
+     * The pre-orders of the release billed or lapsed, which the application is to be told at `$dueBy` or before, in the
+     * order of `unconfirmedCancellations()`. One without a due time, closed by a version before 0.4 for instance, is
+     * never among them: its buyer would be charged again.
+     *
+     * @param positive-int $limit
+     *
+     * @return list<string> the order numbers, at most `$limit`
+     */
+    public function unconfirmedBillings(string $releaseKey, DateTimeImmutable $dueBy, int $limit): array;
 }

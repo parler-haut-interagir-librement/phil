@@ -73,16 +73,32 @@ final class InMemoryPreorderStore implements PreorderStore
     #[Override]
     public function unconfirmedCancellations(string $releaseKey, DateTimeImmutable $dueBy, int $limit): array
     {
-        $due = array_filter($this->preorders, static fn (Preorder $preorder): bool => $preorder->releaseKey === $releaseKey && $preorder->awaitsCancellationNotice() && $preorder->cancellationDueAt() <= $dueBy);
-        usort($due, static fn (Preorder $a, Preorder $b): int => [$a->cancellationDueAt(), $a->orderNumber] <=> [$b->cancellationDueAt(), $b->orderNumber]);
+        return $this->due($releaseKey, $dueBy, $limit, static fn (Preorder $preorder): ?DateTimeImmutable => $preorder->cancellationDueAt());
+    }
 
-        return \array_slice(array_map(static fn (Preorder $preorder): string => $preorder->orderNumber, $due), 0, $limit);
+    #[Override]
+    public function unconfirmedBillings(string $releaseKey, DateTimeImmutable $dueBy, int $limit): array
+    {
+        return $this->due($releaseKey, $dueBy, $limit, static fn (Preorder $preorder): ?DateTimeImmutable => $preorder->billingDueAt());
     }
 
     public function reset(): void
     {
         $this->releases = [];
         $this->preorders = [];
+    }
+
+    /**
+     * @param callable(Preorder): ?DateTimeImmutable $dueAt
+     *
+     * @return list<string>
+     */
+    private function due(string $releaseKey, DateTimeImmutable $dueBy, int $limit, callable $dueAt): array
+    {
+        $due = array_filter($this->preorders, static fn (Preorder $preorder): bool => $preorder->releaseKey === $releaseKey && $dueAt($preorder) instanceof DateTimeImmutable && $dueAt($preorder) <= $dueBy);
+        usort($due, static fn (Preorder $a, Preorder $b): int => [$dueAt($a), $a->orderNumber] <=> [$dueAt($b), $b->orderNumber]);
+
+        return \array_slice(array_map(static fn (Preorder $preorder): string => $preorder->orderNumber, $due), 0, $limit);
     }
 
     /**

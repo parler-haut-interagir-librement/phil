@@ -50,6 +50,30 @@ UPDATE phil_preorders_preorders SET cancellation_due_at = closed_at
 WHERE state = 'cancelled' AND order_number IN ('…');
 ```
 
+### Confirm each pre-order billed or lapsed
+
+`PreorderBilled` and `PreorderLapsed` are dispatched again until the application confirms them. The listener, or the
+handler of the message it sends, calls `Preorders::confirmBilling($orderNumber)` once the balance is charged, or at once
+when it has nothing to do. Without that call, each run tells the same pre-orders again, an hour later at the earliest
+(`notice_retry`): **charge once per order number**, or the buyer pays twice. See
+[The charge of the balance](doc/preorders.md#the-charge-of-the-balance).
+
+The same migration adds a third column:
+
+```sql
+ALTER TABLE phil_preorders_preorders ADD billing_due_at VARCHAR(26) DEFAULT NULL;
+```
+
+**The upgrade charges no one again**: the pre-orders already billed or lapsed keep a null `billing_due_at`, count as
+confirmed, and are never told again. Do not fill the column for all of them. The former version lost the event when a
+listener failed: for those billed whose buyer was never charged, checked one by one against the payments, copy
+`closed_at` into `billing_due_at`, and the next run of the release tells them again:
+
+```sql
+UPDATE phil_preorders_preorders SET billing_due_at = closed_at
+WHERE state IN ('billed', 'lapsed') AND order_number IN ('…');
+```
+
 ### Find the balances never called
 
 `phil:preorders:release` did not write the deferred sales it changed, unless a listener flushed the entity manager. This
@@ -65,13 +89,14 @@ WHERE (p.state = 'billed' AND s.state = 'awaiting_balance')
 
 For each pre-order `billed`, call `DeferredSales::callBalance($orderNumber, BalanceTrigger::Availability, $at)`; for each
 of the others, `DeferredSales::cancel($orderNumber, $at)`; then flush the entity manager. Tell a buyer before the balance
-is asked: it may come long after the release.
+is asked: it may come long after the release. An application that charges on `PreorderBilled` then fills
+`billing_due_at` for those `billed`, as above.
 
 ### Code that builds or replaces the services
 
 - `Preorders` takes a `Phil\PreordersBundle\Application\Port\UnitOfWork` as its third argument.
 - A `PreorderStore` of your own takes `$requestedBy` in `unnoticedPreorders()`, leaves out the notices asked for after
-  it, implements `unconfirmedCancellations()`, and keeps `Preorder::noticeRequestedAt()` and `cancellationDueAt()`, which
-  `Preorder::restore()` takes last.
+  it, implements `unconfirmedCancellations()` and `unconfirmedBillings()`, and keeps `Preorder::noticeRequestedAt()`,
+  `cancellationDueAt()` and `billingDueAt()`, which `Preorder::restore()` takes last.
 - The `connection` of the bundle is the one of the default entity manager, or a pre-order and its sale are not written
   together.

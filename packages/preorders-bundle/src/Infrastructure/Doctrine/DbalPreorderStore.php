@@ -71,9 +71,9 @@ final readonly class DbalPreorderStore implements PreorderStore
     #[Override]
     public function findPreorder(string $orderNumber): ?Preorder
     {
-        /** @var array{release_key: string, items: string, placed_at: string, announced_total: int|string, currency: string, state: string, noticed_at: string|null, closed_at: string|null, reminded_at: string|null, reminders_stopped: bool|int|string, notice_requested_at: string|null, cancellation_due_at: string|null}|false $row */
+        /** @var array{release_key: string, items: string, placed_at: string, announced_total: int|string, currency: string, state: string, noticed_at: string|null, closed_at: string|null, reminded_at: string|null, reminders_stopped: bool|int|string, notice_requested_at: string|null, cancellation_due_at: string|null, billing_due_at: string|null}|false $row */
         $row = $this->connection->fetchAssociative(
-            'SELECT release_key, items, placed_at, announced_total, currency, state, noticed_at, closed_at, reminded_at, reminders_stopped, notice_requested_at, cancellation_due_at FROM '.PreorderTables::PREORDERS.' WHERE order_number = ?',
+            'SELECT release_key, items, placed_at, announced_total, currency, state, noticed_at, closed_at, reminded_at, reminders_stopped, notice_requested_at, cancellation_due_at, billing_due_at FROM '.PreorderTables::PREORDERS.' WHERE order_number = ?',
             [$orderNumber],
         );
 
@@ -95,6 +95,7 @@ final readonly class DbalPreorderStore implements PreorderStore
             (bool) $row['reminders_stopped'],
             $this->maybeDate($row['notice_requested_at']),
             $this->maybeDate($row['cancellation_due_at']),
+            $this->maybeDate($row['billing_due_at']),
         );
     }
 
@@ -114,6 +115,7 @@ final readonly class DbalPreorderStore implements PreorderStore
             'reminders_stopped' => $preorder->remindersStopped(),
             'notice_requested_at' => $this->maybeText($preorder->noticeRequestedAt()),
             'cancellation_due_at' => $this->maybeText($preorder->cancellationDueAt()),
+            'billing_due_at' => $this->maybeText($preorder->billingDueAt()),
         ];
 
         $this->connection->transactional(function () use ($preorder, $row): void {
@@ -156,6 +158,16 @@ final readonly class DbalPreorderStore implements PreorderStore
         return $this->connection->fetchFirstColumn(
             'SELECT order_number FROM '.PreorderTables::PREORDERS.' WHERE release_key = ? AND state = ? AND cancellation_due_at <= ? ORDER BY cancellation_due_at, order_number LIMIT '.$limit,
             [$releaseKey, PreorderState::Cancelled->value, $this->text($dueBy)],
+        );
+    }
+
+    #[Override]
+    public function unconfirmedBillings(string $releaseKey, DateTimeImmutable $dueBy, int $limit): array
+    {
+        /** @var list<string> */
+        return $this->connection->fetchFirstColumn(
+            'SELECT order_number FROM '.PreorderTables::PREORDERS.' WHERE release_key = ? AND state IN (?, ?) AND billing_due_at <= ? ORDER BY billing_due_at, order_number LIMIT '.$limit,
+            [$releaseKey, PreorderState::Billed->value, PreorderState::Lapsed->value, $this->text($dueBy)],
         );
     }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cf83f332b6e4cde0f024470326b5663c797a6d92e1301008748ce0cbfe4bdea4 -->
+<!-- phil-dev source-sha256=851d392cefadd5c7b6954c0cc6793ae34ad33efbfe1c2c42776a55e67f4bb8f8 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -8,7 +8,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\PreordersBundle\PhilPreordersBundle` | Le bundle : sa configuration `phil_preorders` et ses services. |
 | `Domain\Release` | Une sortie : `announce()`, `postpone()`, `lock()`, `scheduleLock()`, `reopen()`, `release()`, `cancel()` ; `isLockedAt()`, `expectedOn()`, `locksAt()`. |
 | `Domain\ReleaseState` | `Announced`, `Locked`, `Released`, `Cancelled` ; `isPending()`. |
-| `Domain\Preorder` | Une commande qui attend une sortie : `place()`, `change()`, `remind()`, `stopReminders()`, `requestNotice()`, `notice()`, `withdraw()`, `bill()`, `lapse()`, `cancel()`, `retryCancellationNotice()`, `confirmCancellation()` ; `mayDeliver()`, `announcedTotal()`, le prix garanti, `addedUnits()`, `remindedAt()`, `remindersStopped()`, `noticedAt()`, `noticeRequestedAt()`, `awaitsNotice()`, `cancellationDueAt()`, `awaitsCancellationNotice()`. |
+| `Domain\Preorder` | Une commande qui attend une sortie : `place()`, `change()`, `remind()`, `stopReminders()`, `requestNotice()`, `notice()`, `withdraw()`, `bill()`, `lapse()`, `cancel()`, `retryCancellationNotice()`, `confirmCancellation()`, `retryBillingNotice()`, `confirmBilling()` ; `mayDeliver()`, `announcedTotal()`, le prix garanti, `addedUnits()`, `remindedAt()`, `remindersStopped()`, `noticedAt()`, `noticeRequestedAt()`, `awaitsNotice()`, `cancellationDueAt()`, `awaitsCancellationNotice()`, `billingDueAt()`, `awaitsBillingNotice()`. |
 | `Domain\PreorderState` | `Open`, `Billed`, `Lapsed`, `Withdrawn`, `Cancelled`. |
 | `Domain\PreorderLine` | Une ligne : la référence vendable, la quantité et la `Delivery`. |
 | `Domain\Delivery` | `OnPurchase` ou `OnRelease`. |
@@ -23,7 +23,7 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Exception\PreordersException` | Toutes les exceptions du bundle. |
 | `Domain\Exception\InvalidPreorder` | Une valeur qu'aucune sortie ni précommande ne peut prendre. |
 | `Domain\Exception\PreorderRefused` | Une étape que la sortie ou la précommande refuse là où elle en est. |
-| `Application\Preorders` | `announce()`, `postpone()`, `lock()`, `scheduleLock()`, `reopen()`, `remind()`, `stopReminders()`, `place()`, `change()`, `withdraw()`, `confirmNotice()`, `release()`, `cancel()`, `confirmCancellation()`, `find()`, `findRelease()`, `mayDeliver()`, `amountDue()`. |
+| `Application\Preorders` | `announce()`, `postpone()`, `lock()`, `scheduleLock()`, `reopen()`, `remind()`, `stopReminders()`, `place()`, `change()`, `withdraw()`, `confirmNotice()`, `release()`, `confirmBilling()`, `cancel()`, `confirmCancellation()`, `find()`, `findRelease()`, `mayDeliver()`, `amountDue()`. |
 | `Application\Port\DeferredBilling` | Comment une précommande se paie plus tard : `open()`, `guaranteePrice()`, `bill()`, `cancel()`, `amountDue()`. |
 | `Application\Port\BillingOutcome` | `Called`, `Paid` ou `Unpaid`. |
 | `Application\Port\UnitOfWork` | Écrit une précommande et sa vente différée ensemble : `transactional()`. |

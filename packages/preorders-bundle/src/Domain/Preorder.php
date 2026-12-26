@@ -38,6 +38,7 @@ final class Preorder
         private bool $remindersStopped,
         private ?DateTimeImmutable $noticeRequestedAt,
         private ?DateTimeImmutable $cancellationDueAt,
+        private ?DateTimeImmutable $billingDueAt,
     ) {
     }
 
@@ -48,7 +49,7 @@ final class Preorder
      */
     public static function place(string $orderNumber, string $releaseKey, array $lines, Money $announcedTotal, DateTimeImmutable $at): self
     {
-        return new self($orderNumber, $releaseKey, self::checked($orderNumber, $lines), $at, self::checkedTotal($orderNumber, $announcedTotal), PreorderState::Open, null, null, null, false, null, null);
+        return new self($orderNumber, $releaseKey, self::checked($orderNumber, $lines), $at, self::checkedTotal($orderNumber, $announcedTotal), PreorderState::Open, null, null, null, false, null, null, null);
     }
 
     /**
@@ -58,9 +59,9 @@ final class Preorder
      *
      * @internal
      */
-    public static function restore(string $orderNumber, string $releaseKey, array $lines, DateTimeImmutable $placedAt, Money $announcedTotal, PreorderState $state, ?DateTimeImmutable $noticedAt, ?DateTimeImmutable $closedAt, ?DateTimeImmutable $remindedAt, bool $remindersStopped, ?DateTimeImmutable $noticeRequestedAt, ?DateTimeImmutable $cancellationDueAt): self
+    public static function restore(string $orderNumber, string $releaseKey, array $lines, DateTimeImmutable $placedAt, Money $announcedTotal, PreorderState $state, ?DateTimeImmutable $noticedAt, ?DateTimeImmutable $closedAt, ?DateTimeImmutable $remindedAt, bool $remindersStopped, ?DateTimeImmutable $noticeRequestedAt, ?DateTimeImmutable $cancellationDueAt, ?DateTimeImmutable $billingDueAt): self
     {
-        return new self($orderNumber, $releaseKey, $lines, $placedAt, $announcedTotal, $state, $noticedAt, $closedAt, $remindedAt, $remindersStopped, $noticeRequestedAt, $cancellationDueAt);
+        return new self($orderNumber, $releaseKey, $lines, $placedAt, $announcedTotal, $state, $noticedAt, $closedAt, $remindedAt, $remindersStopped, $noticeRequestedAt, $cancellationDueAt, $billingDueAt);
     }
 
     /**
@@ -122,6 +123,20 @@ final class Preorder
     public function awaitsCancellationNotice(): bool
     {
         return $this->cancellationDueAt instanceof DateTimeImmutable;
+    }
+
+    /**
+     * From when the application is told, or told again, that the pre-order is billed, or lapsed; `null` once it confirmed
+     * it, or for a pre-order neither billed nor lapsed.
+     */
+    public function billingDueAt(): ?DateTimeImmutable
+    {
+        return $this->billingDueAt;
+    }
+
+    public function awaitsBillingNotice(): bool
+    {
+        return $this->billingDueAt instanceof DateTimeImmutable;
     }
 
     /**
@@ -264,6 +279,8 @@ final class Preorder
     }
 
     /**
+     * The application is to be told from now on, until {@see confirmBilling()}.
+     *
      * @throws PreorderRefused
      */
     public function bill(DateTimeImmutable $at): void
@@ -273,14 +290,41 @@ final class Preorder
         }
 
         $this->close(PreorderState::Billed, $at, 'be billed');
+        $this->billingDueAt = $at;
     }
 
     /**
+     * The application is to be told from now on, until {@see confirmBilling()}.
+     *
      * @throws PreorderRefused
      */
     public function lapse(DateTimeImmutable $at): void
     {
         $this->close(PreorderState::Lapsed, $at, 'lapse');
+        $this->billingDueAt = $at;
+    }
+
+    /**
+     * Records from when the application is told again that the pre-order is billed, or lapsed, unless it confirms it
+     * first.
+     *
+     * @throws PreorderRefused
+     */
+    public function retryBillingNotice(DateTimeImmutable $dueAt): void
+    {
+        $this->billedOrLapsed('have its billing told again');
+        $this->billingDueAt = $dueAt;
+    }
+
+    /**
+     * Records that the application took charge of the pre-order billed, or lapsed: it is not told again.
+     *
+     * @throws PreorderRefused
+     */
+    public function confirmBilling(): void
+    {
+        $this->billedOrLapsed('have its billing confirmed');
+        $this->billingDueAt = null;
     }
 
     /**
@@ -314,6 +358,13 @@ final class Preorder
     {
         $this->cancelled('have its cancellation confirmed');
         $this->cancellationDueAt = null;
+    }
+
+    private function billedOrLapsed(string $step): void
+    {
+        if (PreorderState::Billed !== $this->state && PreorderState::Lapsed !== $this->state) {
+            throw PreorderRefused::preorder($this->orderNumber, $this->state, $step);
+        }
     }
 
     private function cancelled(string $step): void

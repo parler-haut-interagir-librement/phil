@@ -68,6 +68,7 @@ abstract class PreorderStoreContract extends TestCase
         self::assertNull($kept->noticedAt());
         self::assertNull($kept->noticeRequestedAt());
         self::assertNull($kept->cancellationDueAt());
+        self::assertNull($kept->billingDueAt());
         self::assertNull($kept->remindedAt());
         self::assertFalse($kept->remindersStopped());
         self::assertEquals(Money::of(9_007_199_254_740_994, Currency::of('JPY')), $kept->announcedTotal());
@@ -199,6 +200,49 @@ abstract class PreorderStoreContract extends TestCase
         self::assertSame(['f'], $store->unconfirmedCancellations('other', $at->modify('+1 second'), 10));
         self::assertSame('2026-12-01 10:00:00.123456', $store->findPreorder('f')?->cancellationDueAt()?->format('Y-m-d H:i:s.u'));
         self::assertNull($store->findPreorder('e')?->cancellationDueAt());
+    }
+
+    public function testTheBillingsNotConfirmedTheEarliestDueFirst(): void
+    {
+        $store = $this->store();
+        $at = new DateTimeImmutable('2026-12-01 10:00:00', new DateTimeZone('UTC'));
+        $place = static function (string $number, string $release) use ($at): Preorder {
+            $preorder = Preorder::place($number, $release, [new PreorderLine('x', 1, Delivery::OnRelease)], Money::of(2_000, Currency::of('CAD')), $at);
+            $preorder->notice($at);
+
+            return $preorder;
+        };
+
+        foreach (['c' => '+0 seconds', 'b' => '+2 hours', 'a' => '+1 hour', 'd' => '+1 hour'] as $number => $due) {
+            $preorder = $place($number, 'deck');
+            'a' === $number ? $preorder->lapse($at) : $preorder->bill($at);
+            $preorder->retryBillingNotice($at->modify($due));
+            $store->savePreorder($preorder);
+        }
+
+        $confirmed = $place('e', 'deck');
+        $confirmed->bill($at);
+        $confirmed->confirmBilling();
+
+        $store->savePreorder($confirmed);
+        $elsewhere = $place('f', 'other');
+        $elsewhere->bill($at->modify('+123456 microseconds'));
+
+        $store->savePreorder($elsewhere);
+        $cancelled = $place('g', 'deck');
+        $cancelled->cancel($at);
+
+        $store->savePreorder($cancelled);
+        $store->savePreorder($place('h', 'deck'));
+
+        self::assertSame(['c', 'a', 'd', 'b'], $store->unconfirmedBillings('deck', $at->modify('+2 hours'), 10));
+        self::assertSame(['c', 'a'], $store->unconfirmedBillings('deck', $at->modify('+2 hours'), 2));
+        self::assertSame(['c', 'a', 'd'], $store->unconfirmedBillings('deck', $at->modify('+1 hour'), 10));
+        self::assertSame(['c'], $store->unconfirmedBillings('deck', $at->modify('+1 hour -1 microsecond'), 10));
+        self::assertSame(['f'], $store->unconfirmedBillings('other', $at->modify('+1 second'), 10));
+        self::assertSame(['g'], $store->unconfirmedCancellations('deck', $at->modify('+2 hours'), 10));
+        self::assertSame('2026-12-01 10:00:00.123456', $store->findPreorder('f')?->billingDueAt()?->format('Y-m-d H:i:s.u'));
+        self::assertNull($store->findPreorder('e')?->billingDueAt());
     }
 
     public function testThePreordersToRemindSinceTheirPlacementOrTheirLastReminder(): void
