@@ -34,12 +34,12 @@
     {% elseif item.state.value == 'dropped' %}
         <section class="notice" aria-labelledby="reason">
             <h2 id="reason">{{ 'item.dropped_because'|trans }}</h2>
-            <p style="white-space: pre-line">{{ item.reason }}</p>
+            <p>{{ item.reason|nl2br }}</p>
         </section>
     {% endif %}
 
     {% if item.summary is not null %}
-        {% block item_summary %}<p style="white-space: pre-line">{{ item.summary }}</p>{% endblock %}
+        {% block item_summary %}<p>{{ item.summary|nl2br }}</p>{% endblock %}
     {% endif %}
 
     {% block item_actions %}{% endblock %}

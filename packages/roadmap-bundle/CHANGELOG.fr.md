@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2507c4813727840e81b3ba72a1bffb7026b35938198e10c3dfb078e9af50454a -->
+<!-- phil-dev source-sha256=eb524c31ff24e854d63bd4ee2ca53328bd11dd3c28e04101b6dde783016c5161 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/roadmap-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/roadmap.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
+- Les sauts de ligne d'un texte sont écrits en `<br>` : ils se voient aussi dans une mise en page de l'application.
 
 ## 0.1.0-alpha - 2026-12-26
 
