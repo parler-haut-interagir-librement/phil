@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a184c23a9bef06f38159fc540cd59fe065f3c7e4e460b86564734cf0e09fb6ba -->
+<!-- phil-dev source-sha256=df145875012af0cddd61b60149cbe264d202da9d0123d17b166ee9fb57f1a1f4 -->
 # Administration
 
 Les pages sont désactivées, sauf si `admin` est activé, avec `admin: true` ou l'une de ses clés et `enabled: true`.
@@ -32,7 +32,7 @@ régresser le groupe. Ignorer continue de compter, sans alertes. Rouvrir efface 
 
 ## La mise en page
 
-Les pages étendent `admin.layout`, `@PhilErrorTracking/layout.html.twig` par défaut, une page simple sans ressources.
+Les pages étendent `admin.layout`, `@PhilErrorTracking/layout.html.twig` par défaut, une page simple sans script.
 Une application donne sa propre mise en page, qui définit les blocs `title` et `main` — les noms que la page de contenu
 d'EasyAdmin emploie, pour que les mêmes pages remplissent une interface d'administration :
 
@@ -47,6 +47,13 @@ Dans une interface d'administration, voir plus bas : la mise en page est celle d
 
 Les gabarits eux-mêmes, `@PhilErrorTracking/groups.html.twig`, `@PhilErrorTracking/group.html.twig` et
 `@PhilErrorTracking/_alerts.html.twig`, peuvent être remplacés sous `templates/bundles/PhilErrorTrackingBundle/`.
+
+## La feuille de style
+
+La mise en page du bundle n'a aucun style écrit dans la page, qui respecte donc une politique de sécurité du contenu
+stricte. Elle charge `bundles/philerrortracking/error-tracking.css`, que `bin/console assets:install` publie et
+qu'AssetMapper sert aussi, et suit le thème clair ou sombre de la personne. Une mise en page de l'application peut
+charger la même feuille : ses règles s'appliquent dans un élément de la classe `phil-errors`.
 
 ## Dans une interface d'administration EasyAdmin
 

@@ -1,0 +1,53 @@
+/* The pages of the errors without a layout of the application's own: readable from 320 pixels, in light and dark. */
+.phil-errors {
+    --phil-errors-line: light-dark(#b0bec5, #546e7a);
+    --phil-errors-muted: light-dark(#595959, #b8b8b8);
+
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    margin-inline: auto;
+    max-inline-size: 72rem;
+    /* A long address breaks instead of widening the page. */
+    overflow-wrap: anywhere;
+    padding: 1rem;
+}
+
+.phil-errors table {
+    border-collapse: collapse;
+    inline-size: 100%;
+}
+
+.phil-errors th,
+.phil-errors td {
+    border-block-end: 1px solid var(--phil-errors-line);
+    padding: 0.4rem;
+    text-align: start;
+    vertical-align: top;
+}
+
+.phil-errors form {
+    display: inline;
+}
+
+.phil-errors pre {
+    white-space: pre-wrap;
+}
+
+.phil-errors .is-vendor {
+    color: var(--phil-errors-muted);
+}
+
+/* A wide table scrolls in its own frame, which takes the keyboard: its columns stay readable on a phone. */
+.phil-errors-table {
+    overflow-x: auto;
+}
+
+.phil-errors-table th,
+.phil-errors-table td {
+    min-inline-size: 5rem;
+}
+
+.phil-errors-table th,
+.phil-errors-table button {
+    overflow-wrap: normal;
+}
