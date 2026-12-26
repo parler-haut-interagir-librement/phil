@@ -1,0 +1,5 @@
+{% if error %}
+    <p id="phil-spaces-error" role="alert">{{ ('error.' ~ error)|trans({}, 'phil_spaces') }}</p>
+{% elseif done %}
+    <p role="status">{{ ('done.' ~ done)|trans({}, 'phil_spaces') }}</p>
+{% endif %}

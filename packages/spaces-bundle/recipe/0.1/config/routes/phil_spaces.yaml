@@ -1,0 +1,4 @@
+# The pages where a space manages its modules, behind the firewall of the application.
+phil_spaces:
+    resource: '@PhilSpacesBundle/config/routes.php'
+    prefix: /spaces

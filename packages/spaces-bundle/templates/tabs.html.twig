@@ -1,0 +1,18 @@
+{#
+    The tabs of a space, for the page of the application:
+
+    include('@PhilSpaces/tabs.html.twig', {view: space_view('group', group.id), parameters: {slug: group.slug}, current: 'forum'})
+
+    `parameters` go to the route of every tab; `current` is the module of the page shown; `domain` is the translation
+    domain of the labels, `messages` by default.
+#}
+{% set tabs = view.tabs %}
+{% if tabs %}
+    <nav aria-label="{{ 'nav.tabs'|trans({}, 'phil_spaces') }}">
+        <ul>
+            {% for tab in tabs %}
+                <li><a href="{{ path(tab.route, parameters|default({})) }}"{% if tab.module == current|default(null) %} aria-current="page"{% endif %}>{{ tab.label|trans({}, domain|default('messages')) }}</a></li>
+            {% endfor %}
+        </ul>
+    </nav>
+{% endif %}
