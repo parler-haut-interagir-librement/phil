@@ -17,7 +17,7 @@ $kit = $monorepo.'/packages/ux-kit-bundle';
 $script = [
     '/controller.js' => $root.'/assets/src/editorial_calendar_controller.js',
     '/stimulus.js' => $kit.'/tests/Browser/node_modules/@hotwired/stimulus/dist/stimulus.js',
-][is_string($_SERVER['SCRIPT_NAME'] ?? null) ? $_SERVER['SCRIPT_NAME'] : ''] ?? null;
+][explode('?', is_string($_SERVER['REQUEST_URI'] ?? null) ? $_SERVER['REQUEST_URI'] : '')[0]] ?? null;
 
 if (null !== $script) {
     header('Content-Type: text/javascript');

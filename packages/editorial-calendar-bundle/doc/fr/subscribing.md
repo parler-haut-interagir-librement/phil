@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0adc83450614cd3710266196e62824c3c22bac3036ff467bddccbd63da8ccc37 -->
+<!-- phil-dev source-sha256=53d6b48a20c3d3a821a4b8f64272deaaeb152ffb8178f83427397492cfe630a0 -->
 # S'abonner
 
 Avec `feed.domain`, chaque compte qui voit le calendrier peut demander une adresse à lui, pour montrer les publications
@@ -27,10 +27,10 @@ services:
 ## Ce que dit le flux
 
 Un événement pour chaque élément seul et chaque lot, avec son titre, sa langue, son état et la référence de son contenu,
-`editorial_idea:` et son propre identifiant tant que celui-ci n'existe pas ; jamais son auteur ou son autrice. Au-delà de
-2 000 éléments seuls ou de 2 000 lots, les plus éloignés sont laissés de côté. Un élément retiré, supprimé ou sans date n'est plus dans le flux. Le moment où il
-disparaît d'une application de calendrier dépend de celle-ci, qui peut en garder une copie : n'écrivez pas dans un titre
-ce qui doit rester secret.
+`editorial_idea:` et son propre identifiant tant que celui-ci n'existe pas ; jamais son auteur ou son autrice. Au-delà
+de 2 000 éléments seuls ou de 2 000 lots, les plus éloignés sont laissés de côté. Un élément retiré, supprimé ou sans
+date n'est plus dans le flux. Le moment où il disparaît d'une application de calendrier dépend de celle-ci, qui peut en
+garder une copie : n'écrivez pas dans un titre ce qui doit rester secret.
 
 Le serveur web écrit les adresses auxquelles il répond dans son journal d'accès, et celle-ci est une clé : laissez le
 chemin du flux hors de ce journal, ou masquez-le.

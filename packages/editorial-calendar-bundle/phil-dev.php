@@ -19,8 +19,8 @@ use Phil\EditorialCalendarBundle\Infrastructure\Http\ItemController;
 return [
     'paths' => ['src', 'tests'],
     'deptrac' => [
-        // The directories that use a package the application may not have.
-        'integrations' => ['Infrastructure/Privacy', 'Infrastructure/ScheduledTransitions'],
+        // The directories that use a package the application may not have, and the one that registers them.
+        'integrations' => ['Infrastructure/DependencyInjection', 'Infrastructure/Privacy', 'Infrastructure/ScheduledTransitions'],
     ],
     'twig' => ['paths' => ['templates']],
     'docs' => ['public' => true, 'translations' => 'blocking'],

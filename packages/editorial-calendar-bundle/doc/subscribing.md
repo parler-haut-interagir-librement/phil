@@ -25,11 +25,12 @@ services:
 
 An event for each item alone and each batch, with its title, its language, its state and the reference of its content,
 `editorial_idea:` and its own identifier while that does not exist; never its author. Past 2,000 items alone or 2,000
-batches, the farthest are left out. An item withdrawn, deleted or without a date is no longer in the stream. When it goes from a
-calendar application depends on that application, which may keep a copy: do not write in a title what must stay secret.
+batches, the farthest are left out. An item withdrawn, deleted or without a date is no longer in the stream. When it
+goes from a calendar application depends on that application, which may keep a copy: do not write in a title what must
+stay secret.
 
-The web server writes the addresses it answers to its access log, and this one is a key: leave the path of the stream out
-of that log, or mask it.
+The web server writes the addresses it answers to its access log, and this one is a key: leave the path of the stream
+out of that log, or mask it.
 
 The stream carries an entity tag, so that a calendar application that asks again gets a short answer when nothing
 changed.

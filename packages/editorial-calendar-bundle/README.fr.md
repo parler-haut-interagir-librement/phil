@@ -1,11 +1,13 @@
-<!-- phil-dev source-sha256=862916db85612507a3f1f997c04de3d0184c2be866605bcf1482e7e597a46a76 -->
+<!-- phil-dev source-sha256=ac73a578f6119090a9a2b076639f6920d299a0df71293c5bd9b5745214263d9e -->
 # phil/editorial-calendar-bundle
 
-**Un calendrier éditorial pour Symfony : de l'idée à la page publiée, par jour, semaine ou mois, des lots qui sortent en entier ou pas du tout, et des flux iCalendar privés.**
+**Un calendrier éditorial pour Symfony : de l'idée à la page publiée, par jour, semaine ou mois, des lots qui sortent en
+entier ou pas du tout, et des flux iCalendar privés.**
 
 phil/editorial-calendar-bundle est le bundle Symfony de `phil/editorial-calendar`. Une équipe voit ce qui s'en vient par
 jour, semaine ou mois, prévoit une idée avant que son contenu existe, la mène à prête puis planifiée, et la déplace à un
-autre jour depuis sa page ou en la glissant. Les jours vides, les contenus en double et ce qui n'est pas prêt ressortent.
+autre jour depuis sa page ou en la glissant. Les jours vides, les contenus en double et ce qui n'est pas prêt
+ressortent.
 
 **Un lot sort en entier ou pas du tout** : les contenus et le calendrier changent dans une seule transaction, au moment
 du lot ou à la main.
@@ -69,8 +71,8 @@ use Phil\EditorialCalendarBundle\Application\ItemInput;
 $item = $planner->plan(new ItemInput('Ten years of the library', 'en', (string) $user->id, 'article:42', new DateTimeImmutable('2027-03-01 09:00')));
 ```
 
-Donnez ensuite `PHIL_EDITORIAL_VIEW`, `PHIL_EDITORIAL_PLAN` et `PHIL_EDITORIAL_PUBLISH` par un voter : sans lui, personne
-ne voit le calendrier.
+Donnez ensuite `PHIL_EDITORIAL_VIEW`, `PHIL_EDITORIAL_PLAN` et `PHIL_EDITORIAL_PUBLISH` par un voter : sans lui,
+personne ne voit le calendrier.
 
 ## Prérequis
 
@@ -85,4 +87,5 @@ le [code de conduite](CODE_OF_CONDUCT.md), en anglais. Signalez une vulnérabili
 
 ## Licence
 
-MIT, © Philippe Gamache, doing business as Le Gnome Archiviste; a Parler Haut Interagir Librement project. Voir [LICENSE](LICENSE).
+MIT, © Philippe Gamache, doing business as Le Gnome Archiviste; a Parler Haut Interagir Librement project. Voir
+[LICENSE](LICENSE).

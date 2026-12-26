@@ -1,6 +1,7 @@
 # phil/editorial-calendar-bundle
 
-**An editorial calendar for Symfony: ideas to published pages by day, week or month, batches that go out whole or not at all, and private iCalendar feeds.**
+**An editorial calendar for Symfony: ideas to published pages by day, week or month, batches that go out whole or not at
+all, and private iCalendar feeds.**
 
 phil/editorial-calendar-bundle is the Symfony bundle of `phil/editorial-calendar`. A team sees what is coming by day,
 week or month, plans an idea before its content exists, takes it to ready and scheduled, and moves it to another day
@@ -84,4 +85,5 @@ explains, never in a public issue.
 
 ## License
 
-MIT, © Philippe Gamache, doing business as Le Gnome Archiviste; a Parler Haut Interagir Librement project. See [LICENSE](LICENSE).
+MIT, © Philippe Gamache, doing business as Le Gnome Archiviste; a Parler Haut Interagir Librement project. See
+[LICENSE](LICENSE).

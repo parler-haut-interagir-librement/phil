@@ -66,5 +66,6 @@ erreur, comme pour tout échec.
 
 ## À la main
 
-`Publications::publishItem()` et `publishBatch()` publient maintenant, même avant le moment. Ce qui est publié
-prend le moment où il est sorti, un élément comme un lot, et le calendrier le montre là. Un élément qui n'est que prêt peut être publié à la main ; celui d'un lot ne sort qu'avec son lot.
+`Publications::publishItem()` et `publishBatch()` publient maintenant, même avant le moment. Ce qui est publié prend le
+moment où il est sorti, un élément comme un lot, et le calendrier le montre là. Un élément qui n'est que prêt peut être
+publié à la main ; celui d'un lot ne sort qu'avec son lot.
