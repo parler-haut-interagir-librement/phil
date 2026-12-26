@@ -27,7 +27,7 @@ public API.
 | `Decision` | `Accepted`, `Waitlisted` or `Rejected`. |
 | `DecisionRecord` | A decision, who recorded it and when, and when it was applied; `isPending()`, `appliedAt()`. |
 | `Standing` | A proposal's reviews, score, whether it has enough reviews, and its decision. |
-| `Scoring` | The arithmetic of scores: `check()`, `review()`, `aggregate()`. |
+| `Scoring` | The arithmetic of scores: `check()`, `review()`, `aggregate()`, rounded to nine decimals. |
 
 ## The services
 

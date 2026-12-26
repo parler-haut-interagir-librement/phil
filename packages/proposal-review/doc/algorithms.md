@@ -10,6 +10,11 @@ average: the review's score, from 0 to 1. A proposal's score aggregates its revi
 - `Aggregation::Median`, the middle value, or the average of the two middle values: a single harsh or generous
   reviewer moves it little.
 
+The result is rounded to nine decimals, and the scores are added in a fixed order: the same scores given by the
+reviewers in any order make exactly the same score. Two proposals with the same scores are therefore equal under `===`,
+and a contest may share an award between them. A score of a third is `0.333333333`: compare it with another score that
+`aggregate()` returned, not with `1 / 3`. `Scoring::review()`, the score of one review, is not rounded.
+
 A proposal without reviews has no score, and `enoughReviews` says whether it has the policy's minimum. `Scoring` is a
 pure class: an application, or a peer review package, may score and aggregate with it without the board.
 

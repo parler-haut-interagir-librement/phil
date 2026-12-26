@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cbb42572457e8104b8c135622f6ee790f692b49b9996a5581460ceda5e94aaf0 -->
+<!-- phil-dev source-sha256=ae7eec7cd09dd4d3da27cbe6f3c2e6fb5f00427f6b83ed18fe4ebdb9ebf6cc5c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/proposal-review` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Corrigé
+
+- `Scoring::aggregate()`, et avec elle la note d'un `Standing`, ne dépend plus de l'ordre des évaluations : les notes
+  s'additionnent dans un ordre fixe, et la moyenne ou la médiane est arrondie à neuf décimales. Les mêmes notes données
+  par les juges dans un autre ordre pouvaient différer au dernier bit et départager une égalité, et une seule
+  inscription gagnait un prix qu'elle devait partager.
 
 ## 0.2.0-alpha - 2026-12-18
 
