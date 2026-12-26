@@ -6,7 +6,9 @@ All notable changes to `phil/external-entitlements` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## 0.2.0-alpha - 2026-12-18
+## Unreleased
+
+The next version is 0.2.0-alpha.
 
 ### Added
 
