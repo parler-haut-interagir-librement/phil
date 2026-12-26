@@ -9,13 +9,18 @@ use Phil\SearchQuery\ParserLimits;
 use Phil\SearchQuery\Reading\Plain;
 
 /**
- * A text as it was typed, a choice as the application declared it, or a path without slashes around it.
+ * A text as it was typed, a choice as the application declared it, or a path without slashes around it; its accents in one
+ * code point when there is one (NFC).
  */
 final readonly class TextValue implements FilterValue
 {
-    public function __construct(public string $text)
+    public string $text;
+
+    public function __construct(string $text)
     {
-        if (!Plain::isPlain($text)) {
+        $this->text = Plain::composed($text);
+
+        if (!Plain::isPlain($this->text)) {
             throw InvalidClause::because(\sprintf('A value is 1 to %d characters, without control characters or spaces around it.', ParserLimits::MAX_VALUE_CHARACTERS));
         }
     }

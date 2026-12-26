@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=724de57def0b1c603ffe5c44d3a9dc89fee02b21c67480e94f7a58863f608951 -->
+<!-- phil-dev source-sha256=6e866f2f81fea38094ec290f077d58039317a36d7cb1f316ed7dff2949b62bff -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,5 +24,7 @@ La prochaine version est 0.1.0-alpha.
   français.
 - `Query::with()`, `Query::without()` et une requête réécrite en texte, pour les liens qui ajoutent ou retirent un
   filtre.
-- La cible de fuzzing `search-query` : des octets quelconques, avec et sans étiquettes, et chaque requête réécrite puis
-  relue.
+- Les accents écrits en un ou en deux points de code sont les mêmes (NFC), dans le texte tapé comme dans les noms et les
+  choix déclarés, avec `symfony/polyfill-intl-normalizer`. La place d'un problème reste celle du texte tapé.
+- La cible de fuzzing `search-query` : des octets quelconques, avec et sans étiquettes, des accents composés ou non, et
+  chaque requête réécrite puis relue.

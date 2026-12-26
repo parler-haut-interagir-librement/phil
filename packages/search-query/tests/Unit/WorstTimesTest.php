@@ -45,7 +45,7 @@ final class WorstTimesTest extends TestCase
      */
     public static function repeated(): iterable
     {
-        foreach (['"', '«', '„', '[', '[a', 'a:', 'tag:', 'tag:«', 'tyqe:a ', '\\', '\\"', '-', '-«', ',', 'x,', '.', '5', 'a', '🎲'] as $repeated) {
+        foreach (['"', '«', '„', '[', '[a', 'a:', 'tag:', 'tag:«', 'tyqe:a ', '\\', '\\"', '-', '-«', ',', 'x,', '.', '5', 'a', '🎲', "e\u{301}", "e\u{301}:a ", "\u{958}", "\u{301}", "\u{316}\u{301}"] as $repeated) {
             yield $repeated => [$repeated];
         }
     }

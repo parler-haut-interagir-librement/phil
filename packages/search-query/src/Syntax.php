@@ -17,7 +17,7 @@ final readonly class Syntax
 {
     public const int MAX_FIELDS = 50;
 
-    /** The letters of the longest name, 64, once case folded: "ß" becomes "ss". */
+    /** The letters of the longest name, 64, once case folded: "ß" becomes "ss", and "ﬃ" three letters. */
     private const int MAX_COMPARED = 192;
 
     /** @var array<string, Field> each name, case folded, and its field */

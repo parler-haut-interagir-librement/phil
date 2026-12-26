@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4317f1a8c6111564f7740c0f1595339d149510f165274e3a14ae434ba73a1e11 -->
+<!-- phil-dev source-sha256=0e7dc5a1b8c3a7770a7853acba5cb54f3e7a7c19c28498e55f1203290186fb74 -->
 # phil/search-query
 
 **Lire ce que les gens tapent dans une boîte de recherche : mots, phrases, exclusions et filtres que vous déclarez, avec
@@ -13,6 +13,8 @@ elle-même et n'écrit aucun SQL.
 - **Chaque erreur a sa place** : un problème dit ce qui ne va pas et où, dans les unités que compte un navigateur,
   pour que le curseur tombe sur le bon caractère, accents et émojis compris. Son message existe en anglais et en
   français.
+- **Peu importe comment les accents sont écrits** : « é » en un ou en deux points de code est la même lettre, dans ce que
+  les gens tapent comme dans ce que vous déclarez.
 - **Toutes, au moins une, aucune** : `tag:a tag:b`, `tag:a,b` et `-tag:a`, donnés ensemble pour chaque champ.
 - **Vos champs seulement** : un nom que vous n'avez pas déclaré reste un mot, donc `12:30` et `https://example.org` se
   trouvent encore.
@@ -73,7 +75,7 @@ foreach ($query->problems as $problem) {
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, avec `mbstring`.
+PHP 8.5 ou une version plus récente, avec `mbstring`, et `symfony/polyfill-intl-normalizer` 1.43.
 
 ## Contribuer
 

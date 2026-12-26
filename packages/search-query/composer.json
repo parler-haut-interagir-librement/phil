@@ -14,7 +14,8 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "ext-mbstring": "*"
+        "ext-mbstring": "*",
+        "symfony/polyfill-intl-normalizer": "^1.43"
     },
     "require-dev": {
         "ext-intl": "*",

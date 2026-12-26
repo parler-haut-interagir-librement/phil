@@ -25,6 +25,9 @@ final class ClauseReader
 {
     private const string WORD = '[^'.Plain::SPACE.Quotes::OPENING.Quotes::CLOSING.']+';
 
+    /** Four times the letters of the longest name: a letter and its accents are up to four code points. */
+    private const string NAME = '\p{L}[\p{L}\p{M}\p{N}_-]{0,255}+';
+
     /** @var list<Clause> */
     private array $clauses = [];
 
@@ -152,7 +155,7 @@ final class ClauseReader
 
     private function readFilter(int $start, bool $excluded): bool
     {
-        $typed = $this->cursor->peek('(\p{L}[\p{L}\p{M}\p{N}_-]{0,63}+):(?<followed>[^\/'.Plain::SPACE.'])?');
+        $typed = $this->cursor->peek('('.self::NAME.'):(?<followed>[^\/'.Plain::SPACE.'])?');
 
         if (null === $typed) {
             return false;
@@ -218,7 +221,7 @@ final class ClauseReader
     private function readWord(int $start, bool $excluded): void
     {
         // Nothing is left when an ignored quotation mark or bracket ended the word.
-        $word = mb_rtrim($this->cursor->take(self::WORD)[0] ?? '', ',;!?…', 'UTF-8');
+        $word = mb_rtrim(Plain::composed($this->cursor->take(self::WORD)[0] ?? ''), ',;!?…', 'UTF-8');
 
         // A dash or a full stop on its own is nothing to find.
         if ('' === $word || null !== Pattern::match('/^\p{P}+$/Du', $word)) {
@@ -239,7 +242,7 @@ final class ClauseReader
 
     private function textOrNull(string $typed): ?string
     {
-        $text = Plain::clean($typed);
+        $text = Plain::composed(Plain::clean($typed));
 
         return '' === $text ? null : $text;
     }

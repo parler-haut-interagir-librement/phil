@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\SearchQuery\Reading;
 
+use Normalizer;
 use Phil\SearchQuery\ParserLimits;
 
 /**
@@ -36,6 +37,19 @@ final readonly class Plain
     }
 
     /**
+     * A text with each accent in one code point when there is one (NFC): some keyboards, and the file names of macOS, write
+     * "é" in two. It may be longer than the text given: a few letters only exist in several code points.
+     *
+     * @return string the text as it is when it is not UTF-8
+     */
+    public static function composed(string $text): string
+    {
+        $composed = Normalizer::normalize($text, Normalizer::FORM_C);
+
+        return false === $composed ? $text : $composed;
+    }
+
+    /**
      * Whether a text is one the parser could have kept.
      */
     public static function isPlain(string $text): bool
@@ -44,11 +58,13 @@ final readonly class Plain
     }
 
     /**
-     * How names are compared: whatever their case, and whichever apostrophe they are typed with.
+     * How names are compared: whatever their case, however their accents are written, and whichever apostrophe they are
+     * typed with.
      */
     public static function fold(string $text): string
     {
-        return str_replace('’', "'", mb_convert_case($text, \MB_CASE_FOLD, 'UTF-8'));
+        // Composed again: a folded letter may come apart, as "ΐ" does.
+        return str_replace('’', "'", self::composed(mb_convert_case(self::composed($text), \MB_CASE_FOLD, 'UTF-8')));
     }
 
     /**

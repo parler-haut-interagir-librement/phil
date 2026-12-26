@@ -72,7 +72,7 @@ final class SyntaxTest extends TestCase
         self::assertSame(str_repeat('s', 126).'é', $syntax->nearest($longest.'e'));
 
         // Each of these letters is three once case folded, the most there is.
-        self::assertSame(str_repeat(mb_convert_case('ΐ', \MB_CASE_FOLD), 64), new Syntax([Field::text('a')->named(str_repeat('ΐ', 64))])->nearest(str_repeat('ΐ', 63).'ΰ'));
+        self::assertSame(str_repeat('ffi', 64), new Syntax([Field::text('a')->named(str_repeat('ﬃ', 64))])->nearest(str_repeat('ﬃ', 63).'ﬄ'));
 
         $letters = implode('', array_map(mb_chr(...), range(0x4E00, 0x4E00 + 299)));
 

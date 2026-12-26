@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=071f150980ef77e26cf093e01b4d20556225fef9721ad30ee26dfb35f15a31af -->
+<!-- phil-dev source-sha256=1faa4f885277331bebdcf1b6c2869fb2444a1e5095d95077d335d9d5d3bfae61 -->
 # Utilisation
 
 ## Déclarer les champs
@@ -56,6 +56,16 @@ une de chaque liste de `any`, et aucune de `none`. Pour un champ qu'un document 
 `plainText()` les donne sans guillemets et sans ceux qui sont exclus.
 
 Une requête qui ne fait qu'exclure trouve presque tout : `onlyExcludes()` le dit, pour les moteurs qui la refusent.
+
+## Accents
+
+Chaque texte gardé a ses accents en un seul point de code quand il en existe un (NFC), comme les noms et les choix que
+vous déclarez : `TextValue::$text`, `Text::$text`, `Label::$value` et `Field::choices()` ne contiennent jamais « é » en
+deux. Comparez-les à des textes conservés sous la même forme : normalisez les vôtres en les enregistrant, avec
+`Normalizer::normalize()`.
+
+Seul ce qui est gardé change. La place et le texte d'un problème sont ceux du texte tel qu'il a été tapé. La borne d'une
+valeur compte les caractères gardés, et celle du texte entier, les caractères tapés.
 
 ## Rester en sécurité
 

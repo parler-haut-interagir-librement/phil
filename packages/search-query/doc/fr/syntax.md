@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d492ce69beaa3c6838e028ab6f0af5e9d25e8650637ebd61e2f8c7913f5031e1 -->
+<!-- phil-dev source-sha256=ddcc546c200da941d69e6cde34662196944e4e7be87b0cd2e62c1f7cec4c69ac -->
 # Syntaxe
 
 Ce qu'une personne peut taper. Un document est trouvé quand il répond à tout ce qui est demandé, et à rien de ce qui est
@@ -15,6 +15,8 @@ exclu.
 
 - Les guillemets `“ ”`, `„ “` et `« »`, que les téléphones et les traitements de texte mettent à la place des droits,
   s'emploient de la même façon.
+- Un accent tapé en un ou en deux points de code est le même : certains claviers, et les noms de fichiers de macOS,
+  écrivent « é » en deux. Un accent oublié donne une autre lettre : `des` ne demande pas `dés`.
 - Entre guillemets, `\"` est un guillemet et `\\` une barre oblique inverse.
 - Un trait d'union n'exclut qu'au début d'un mot : `role-playing` est un seul mot.
 - Ce qui touche une partie exclue, sans espace, est exclu aussi : `-"solo"game` ne demande ni l'une ni l'autre partie.

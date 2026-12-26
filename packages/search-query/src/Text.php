@@ -12,13 +12,18 @@ use Phil\SearchQuery\Reading\Plain;
  */
 final readonly class Text implements Clause
 {
+    /** Its accents in one code point when there is one (NFC). */
+    public string $text;
+
     private function __construct(
-        public string $text,
+        string $text,
         public bool $phrase,
         public bool $excluded,
         public ?Span $span,
     ) {
-        if (!Plain::isPlain($text)) {
+        $this->text = Plain::composed($text);
+
+        if (!Plain::isPlain($this->text)) {
             throw InvalidClause::because(\sprintf('A text to find is 1 to %d characters, without control characters or spaces around it.', ParserLimits::MAX_VALUE_CHARACTERS));
         }
     }

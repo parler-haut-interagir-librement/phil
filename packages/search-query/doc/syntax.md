@@ -12,6 +12,8 @@ What a person may type. A document is found when it answers everything asked, an
 | `-"solo game"` | the documents without the phrase |
 
 - The marks `“ ”`, `„ “` and `« »`, which phones and word processors put in place of straight ones, work the same.
+- An accent typed in one code point or in two is the same: some keyboards, and the file names of macOS, write “é” in
+  two. An accent left out is another letter: `des` does not ask for `dés`.
 - Within quotation marks, `\"` is a quotation mark and `\\` a backslash.
 - A hyphen excludes only when it starts a word: `role-playing` is one word.
 - What touches something excluded, without a space, is excluded too: `-"solo"game` asks for neither part.

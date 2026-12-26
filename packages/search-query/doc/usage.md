@@ -55,6 +55,15 @@ gives them without quotation marks and without those excluded.
 
 A query that only excludes finds nearly everything: `onlyExcludes()` tells, for engines that refuse it.
 
+## Accents
+
+Every text kept has its accents in one code point when there is one (NFC), and so do the names and choices you declare:
+`TextValue::$text`, `Text::$text`, `Label::$value` and `Field::choices()` never hold “é” in two. Compare them with texts
+stored in the same form: normalize yours when you save them, with `Normalizer::normalize()`.
+
+Only what is kept changes. The place and the text of a problem are those of the text as it was typed. The bound on a
+value counts the characters kept, and the bound on the whole text those typed.
+
 ## Keeping it safe
 
 - **It is a wish, not a right.** Add your own conditions on what a person may see, whatever they typed. A filter that

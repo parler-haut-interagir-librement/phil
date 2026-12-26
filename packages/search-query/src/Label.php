@@ -10,23 +10,30 @@ use Phil\SearchQuery\Reading\Plain;
 
 /**
  * A label people put on documents under names of their own, with a value or not: `[draft]`, `[level>5]`, `[=urgent]`
- * for the value of any label. Its name is not declared, unlike that of a field.
+ * for the value of any label. Its name is not declared, unlike that of a field. The accents of both are in one code point
+ * when there is one (NFC).
  */
 final readonly class Label implements Clause
 {
     private const string NUMBER = '/^-?\d{1,15}(?:\.\d{1,6})?$/D';
 
+    public ?string $name;
+
+    public ?string $value;
+
     /**
      * @param ?string $name the label, `null` for any
      */
     public function __construct(
-        public ?string $name,
+        ?string $name,
         public ?LabelOperator $operator = null,
-        public ?string $value = null,
+        ?string $value = null,
         public bool $excluded = false,
         public ?Span $span = null,
     ) {
-        $fault = self::fault($name, $operator, $value);
+        $this->name = null === $name ? null : Plain::composed($name);
+        $this->value = null === $value ? null : Plain::composed($value);
+        $fault = self::fault($this->name, $operator, $this->value);
 
         if (null !== $fault) {
             throw InvalidClause::because($fault);

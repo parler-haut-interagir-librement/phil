@@ -1,11 +1,12 @@
-<!-- phil-dev source-sha256=ae5f4f0cab6b3abc4139a9d86fd6786d90e156f5e21406f723ad597b8297e973 -->
+<!-- phil-dev source-sha256=91ddb9f6144fda8ebfb953b09c5a4e133ff7b55b0e3ec54f3b92521df27283e1 -->
 # Installation
 
 ```sh
 composer require phil/search-query
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente, avec l'extension `mbstring`, et rien d'autre.
+Le paquet exige PHP 8.5 ou une version plus récente, avec l'extension `mbstring`. Il apporte
+`symfony/polyfill-intl-normalizer` ; l'extension `intl`, quand elle est là, fait le même travail plus vite.
 
 ## Traductions
 

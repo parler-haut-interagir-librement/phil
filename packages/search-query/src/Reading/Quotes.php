@@ -36,7 +36,7 @@ final readonly class Quotes
         $closing = self::closing($cursor);
         $match = null === $closing ? null : $cursor->take('.((?:[^\\\\'.$closing.']|\\\\.)*+)['.$closing.']');
 
-        return null === $match ? null : Plain::clean(Pattern::replace('~\\\\([\\\\'.$closing.'])~u', '$1', $match[1]));
+        return null === $match ? null : Plain::composed(Plain::clean(Pattern::replace('~\\\\([\\\\'.$closing.'])~u', '$1', $match[1])));
     }
 
     /**

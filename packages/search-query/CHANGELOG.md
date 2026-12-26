@@ -20,4 +20,7 @@ The next version is 0.1.0-alpha.
 - Labels between brackets, off by default: `[draft]`, `[status=ready]`, `[level>5]`.
 - `Problem`: what could not be read, its place in characters and in UTF-16 units, and its message in English and French.
 - `Query::with()`, `Query::without()` and a query written back as text, for links that add or remove a filter.
-- The fuzz target `search-query`: any bytes, with and without labels, and each query written and read again.
+- Accents written in one code point or in two are the same (NFC), in what is typed and in the names and choices declared,
+  with `symfony/polyfill-intl-normalizer`. The place of a problem stays that of the typed text.
+- The fuzz target `search-query`: any bytes, with and without labels, accents composed or not, and each query written and
+  read again.

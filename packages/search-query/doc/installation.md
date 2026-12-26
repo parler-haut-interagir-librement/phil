@@ -4,7 +4,8 @@
 composer require phil/search-query
 ```
 
-The package needs PHP 8.5 or later, with the `mbstring` extension, and nothing else.
+The package needs PHP 8.5 or later, with the `mbstring` extension. It brings
+`symfony/polyfill-intl-normalizer`; the `intl` extension, when it is there, does the same work faster.
 
 ## Translations
 

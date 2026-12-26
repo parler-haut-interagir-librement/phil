@@ -15,7 +15,8 @@ use Phil\SearchQuery\Value\TextValue;
 /**
  * A field people may filter on, as the application declares it: `type:page`.
  *
- * The name is the one the application reads; other names, in the languages of its readers, lead to the same field.
+ * The name is the one the application reads; other names, in the languages of its readers, lead to the same field. Accents
+ * are kept in one code point when there is one (NFC), in names and choices alike.
  */
 final readonly class Field
 {
@@ -81,7 +82,7 @@ final readonly class Field
      */
     public function named(string ...$aliases): self
     {
-        $all = array_values(array_unique([...$this->aliases, ...$aliases]));
+        $all = array_values(array_unique([...$this->aliases, ...array_map(Plain::composed(...), $aliases)]));
 
         if (\count($all) > self::MAX_ALIASES) {
             throw InvalidSyntax::because(\sprintf('A field has %d other names at most; "%s" has %d.', self::MAX_ALIASES, $this->name, \count($all)));
@@ -104,7 +105,7 @@ final readonly class Field
     public function spelled(array $spellings): self
     {
         foreach ($spellings as $value) {
-            if (!\in_array($value, $this->choices, true)) {
+            if (!\in_array(Plain::composed($value), $this->choices, true)) {
                 throw InvalidSyntax::because(\sprintf('"%s" is not a choice of the field "%s".', $value, $this->name));
             }
         }
@@ -170,7 +171,8 @@ final readonly class Field
     private static function spellings(string $name, array $known, array $added): array
     {
         foreach ($added as $spelling => $value) {
-            $spelling = (string) $spelling;
+            $spelling = Plain::composed((string) $spelling);
+            $value = Plain::composed($value);
             $folded = Plain::fold($spelling);
 
             if (!Plain::isPlain($spelling)) {

@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 /*
  * The parser of search boxes, on input nobody wrote, with and without labels: it throws nothing, keeps within its
- * limits, gives each problem the place of what was typed, and writes a query that asks the same once read again.
+ * limits, gives each problem the place of what was typed, reads the same whether accents are composed or not, and writes
+ * a query that asks the same once read again.
  *
  * Run by `phil-dev fuzz`, which sets PHIL_DEV_AUTOLOAD and gives this file the fuzzer's `$config`.
  */
@@ -12,6 +13,7 @@ declare(strict_types=1);
 use Phil\SearchQuery\Clause;
 use Phil\SearchQuery\Field;
 use Phil\SearchQuery\ParserLimits;
+use Phil\SearchQuery\Problem;
 use Phil\SearchQuery\ProblemKind;
 use Phil\SearchQuery\Query;
 use Phil\SearchQuery\QueryParser;
@@ -47,8 +49,19 @@ $now = new DateTimeImmutable('2026-12-26T23:00:00-05:00');
 // A word written between quotation marks is read as a phrase, which asks the same.
 $asked = static fn (Query $query): array => array_map(static fn (Clause $clause): array => [$clause->excluded, $clause instanceof Text ? $clause->text : $clause->write()], $query->clauses);
 
+$composed = static fn (string $text): string => (string) Normalizer::normalize($text, Normalizer::FORM_C);
+// What is asked and what is wrong, each with what was typed there, composed.
+$found = static function (Query $query, string $typed) use ($composed): array {
+    $place = static fn (Clause|Problem $of): string => $composed($of->span?->of($typed) ?? '');
+
+    return [
+        array_map(static fn (Clause $clause): array => [$clause->write(), $place($clause)], $query->clauses),
+        array_map(static fn (Problem $problem): array => [$problem->kind, $place($problem)], $query->problems),
+    ];
+};
+
 /** @var PhpFuzzer\Config $config */
-$config->setTarget(static function (string $input) use ($parsers, $limits, $now, $asked): void {
+$config->setTarget(static function (string $input) use ($parsers, $limits, $now, $asked, $composed, $found): void {
     foreach ($parsers as [$parser, $again]) {
         $query = $parser->parse($input, $now);
 
@@ -59,6 +72,19 @@ $config->setTarget(static function (string $input) use ($parsers, $limits, $now,
         foreach ($query->problems as $problem) {
             if (ProblemKind::Unreadable !== $problem->kind && $problem->span->of($input) !== $problem->text) {
                 throw new LogicException('The place of a problem is not that of its text.');
+            }
+        }
+
+        $decomposed = (string) Normalizer::normalize($input, Normalizer::FORM_D);
+
+        // U+0338 makes one sign of "=" and of what precedes it: the operator of a label is the one that was typed.
+        if (!str_contains($decomposed, "\u{338}") && mb_strlen($decomposed, 'UTF-8') <= $limits->characters && mb_strlen($composed($input), 'UTF-8') <= $limits->characters) {
+            $expected = $found($query, $input);
+
+            foreach ([$decomposed, $composed($input)] as $same) {
+                if ($found($parser->parse($same, $now), $same) !== $expected) {
+                    throw new LogicException('The same text with its accents written otherwise is not read the same.');
+                }
             }
         }
 

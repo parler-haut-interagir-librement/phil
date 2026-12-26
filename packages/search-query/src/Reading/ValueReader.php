@@ -91,7 +91,7 @@ final readonly class ValueReader
         while (Quotes::skipUnclosed($this->cursor, $excluded)) {
         }
 
-        return Quotes::read($this->cursor) ?? $this->cursor->take(self::BARE)[0] ?? '';
+        return Quotes::read($this->cursor) ?? Plain::composed($this->cursor->take(self::BARE)[0] ?? '');
     }
 
     private function value(Field $field, string $typed): FilterValue|ProblemKind

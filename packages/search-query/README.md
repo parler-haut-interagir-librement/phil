@@ -8,6 +8,8 @@ phrases and filters your search engine can use. It searches nothing itself and b
 - **Any text is accepted**: a typed text never throws. What cannot be read is left out, and the rest is kept.
 - **Every mistake has its place**: a problem says what is wrong and where, in the units a browser counts, so that the
   caret falls on the right character, accents and emoji included. Its message exists in English and in French.
+- **However accents are written**: “é” in one code point or in two is the same letter, in what people type and in what you
+  declare.
 - **All, at least one, none**: `tag:a tag:b`, `tag:a,b` and `-tag:a`, given together for each field.
 - **Only your fields**: a name you did not declare stays a word, so `12:30` and `https://example.org` are still found.
 - **Bounded**: a text costs what its limits allow, never what it asks. The parser is fuzzed, and its worst texts timed.
@@ -66,7 +68,7 @@ foreach ($query->problems as $problem) {
 
 ## Requirements
 
-PHP 8.5 or later, with `mbstring`.
+PHP 8.5 or later, with `mbstring`, and `symfony/polyfill-intl-normalizer` 1.43.
 
 ## Contributing
 
