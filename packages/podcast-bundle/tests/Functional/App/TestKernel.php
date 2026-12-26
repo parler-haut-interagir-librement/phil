@@ -6,6 +6,7 @@ namespace Phil\PodcastBundle\Tests\Functional\App;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
+use LogicException;
 use Override;
 use Phil\DevTools\Testing\Query\QueryCountingMiddleware;
 use Phil\PodcastBundle\Tests\Unit\Fixture\World;
@@ -15,18 +16,22 @@ use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpKernel\Kernel;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * An application as small as the bundle needs: FrameworkBundle, and DoctrineBundle with the ORM on a SQLite file. The
- * environment `full` adds Twig, the translator, a firewall with the voter of the documentation, the privacy requests
+ * environment `full` adds Twig with
+ * the recipes of the kit in the subdirectory `ui`, the translator, a firewall with the voter of the documentation, the privacy requests
  * and a key for the private feeds. The clock stands still.
  */
 final class TestKernel extends Kernel
 {
     use MicroKernelTrait;
+
+    private const array RECIPES = ['badge', 'button', 'card', 'collapsible', 'pagination', 'skip-link'];
 
     #[Override]
     public function getProjectDir(): string
@@ -63,6 +68,21 @@ final class TestKernel extends Kernel
         $tool->createSchema($entityManager->getMetadataFactory()->getAllMetadata());
     }
 
+    /**
+     * The templates of the recipes, where the kit's manifests copy them.
+     */
+    private function installRecipes(): string
+    {
+        $templates = self::root().'/templates';
+        $kit = array_find([__DIR__.'/../../../../ux-kit-bundle', __DIR__.'/../../../vendor/phil/ux-kit-bundle'], static fn (string $directory): bool => is_file($directory.'/manifest.json')) ?? throw new LogicException('phil/ux-kit-bundle is not installed.');
+
+        foreach (self::RECIPES as $recipe) {
+            new Filesystem()->mirror($kit.'/'.$recipe.'/templates/components', $templates.'/components/ui', options: ['override' => true]);
+        }
+
+        return $templates;
+    }
+
     private function configureContainer(ContainerConfigurator $container): void
     {
         $full = 'full' === $this->environment;
@@ -86,7 +106,9 @@ final class TestKernel extends Kernel
 
         if ($full) {
             $podcast += ['per_page' => 2, 'private_feeds' => ['keys' => [World::KEY]]];
-            $container->extension('twig', ['strict_variables' => true]);
+            $container->parameters()->set('.ux_toolkit.components.subdirectory', 'ui');
+            $container->extension('twig', ['strict_variables' => true, 'paths' => [$this->installRecipes()]]);
+            $container->extension('twig_component', ['anonymous_template_directory' => 'components/', 'defaults' => []]);
             $container->extension('security', [
                 'providers' => ['members' => ['memory' => ['users' => ['ada' => ['password' => 'unused', 'roles' => ['ROLE_SUBSCRIBER']], 'bob' => ['password' => 'unused', 'roles' => ['ROLE_USER']]]]]],
                 'firewalls' => ['main' => ['provider' => 'members', 'http_basic' => null]],

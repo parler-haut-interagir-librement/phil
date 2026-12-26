@@ -5,10 +5,11 @@ composer require phil/podcast-bundle
 ```
 
 The Flex recipe registers the bundle and writes `config/packages/phil_podcast.yaml` and
-`config/routes/phil_podcast.yaml`. Without Flex, register the bundle, then write [the routes](#the-routes):
+`config/routes/phil_podcast.yaml`. Without Flex, register the bundle and that of the kit, then write [the routes](#the-routes):
 
 ```php
 // config/bundles.php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\PodcastBundle\PhilPodcastBundle::class => ['all' => true],
 ```
 
@@ -55,14 +56,29 @@ The addresses of a feed are absolute, on the host of the request: set `framework
 
 ## The pages
 
-The two pages need `symfony/twig-bundle`, `symfony/translation`, `twig/extra-bundle` and `twig/intl-extra`, which
-writes the dates and the names of the languages:
+The two pages need `symfony/twig-bundle`, `symfony/translation`, `symfony/ux-twig-component`, `twig/extra-bundle` and
+`twig/intl-extra`, which writes the dates and the names of the languages:
 
 ```sh
-composer require symfony/twig-bundle symfony/translation twig/extra-bundle twig/intl-extra
+composer require symfony/asset symfony/twig-bundle symfony/translation symfony/ux-twig-component twig/extra-bundle twig/intl-extra
 ```
 
-Without them, the feeds and the files work, and the two routes of the pages answer with an error.
+They are drawn with the recipes `Badge`, `Button`, `Card`, `Collapsible`, `Pagination` and `SkipLink` of the PHIL UX kit,
+which the Symfony UX Toolkit copies into the application:
+
+```sh
+for recipe in badge button card collapsible pagination skip-link; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
+```
+
+They are found under the components subdirectory of the `ux_toolkit` configuration; where the Toolkit is not enabled, as
+in production often, repeat it in `phil_ux_kit.components.subdirectory`. The kit logs the recipes that are missing.
+
+The pages extend the layout of the kit, which loads its stylesheet with `symfony/asset`, unless `layout` names yours.
+
+Without these packages, the feeds and the files work, and the two routes of the pages answer with an error. Without the
+recipes, the two pages fail.
 
 ## Once a day
 

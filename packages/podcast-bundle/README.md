@@ -26,7 +26,7 @@ The downloads are counted in the manner of the guidelines of the IAB, **without 
 | Chapters and transcripts on `phil/timed-text` | Implemented and tested |
 | Episodes for the subscribers, private feeds on `phil/access-links` | Implemented and tested |
 | Downloads counted with `phil/ip-anonymizer` | Implemented and tested |
-| Pages of a podcast and of an episode, in English and French | Implemented and tested |
+| Pages of a podcast and of an episode, drawn with the PHIL UX kit, in English and French | Implemented and tested |
 | Export and erasure with `phil/privacy-bundle` | Implemented and tested |
 | Importing a podcast from another host, moving one elsewhere | Implemented and tested |
 | Checking a feed before it goes to the directories | Implemented and tested |
@@ -52,6 +52,7 @@ The downloads are counted in the manner of the guidelines of the IAB, **without 
 
 ```php
 // config/bundles.php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\PodcastBundle\PhilPodcastBundle::class => ['all' => true],
 ```
 

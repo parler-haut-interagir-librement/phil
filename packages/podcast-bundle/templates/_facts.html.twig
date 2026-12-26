@@ -1,16 +1,21 @@
 {#
- # The date, the duration and the numbers of an episode.
+ # The date, the duration and the numbers of an episode, then what sets it apart, in the kit's Badge.
  #
  #   episode  the ShownEpisode
  #   show     the ShowDetails of its podcast
  #}
-{% trans_default_domain 'phil_podcast' %}
+{% set domain = 'phil_podcast' %}
+{% set badges = [
+    episode.details.type.value != 'full' ? 'episode.type.' ~ episode.details.type.value : null,
+    episode.details.explicit ?? show.explicit ? 'episode.explicit' : null,
+    episode.details.audience.value == 'subscribers' ? 'episode.subscribers' : null,
+]|filter(key => key is not null) %}
 <p class="phil-podcast__facts">
     <time datetime="{{ episode.publishedAt|date('c') }}">{{ episode.publishedAt|format_date('long') }}</time>
-    · <span>{{ 'episode.duration'|trans }} <time datetime="{{ episode.isoDuration }}">{{ episode.duration }}</time></span>
-    {% if episode.details.season is not null %}· <span>{{ 'episode.season'|trans({'%number%': episode.details.season}) }}</span>{% endif %}
-    {% if episode.details.number is not null %}· <span>{{ 'episode.number'|trans({'%number%': episode.details.number}) }}</span>{% endif %}
-    {% if episode.details.type.value != 'full' %}· <span>{{ ('episode.type.' ~ episode.details.type.value)|trans }}</span>{% endif %}
-    {% if episode.details.explicit ?? show.explicit %}· <span>{{ 'episode.explicit'|trans }}</span>{% endif %}
-    {% if episode.details.audience.value == 'subscribers' %}· <span>{{ 'episode.subscribers'|trans }}</span>{% endif %}
+    · <span>{{ 'episode.duration'|trans({}, domain) }} <time datetime="{{ episode.isoDuration }}">{{ episode.duration }}</time></span>
+    {% if episode.details.season is not null %}· <span>{{ 'episode.season'|trans({'%number%': episode.details.season}, domain) }}</span>{% endif %}
+    {% if episode.details.number is not null %}· <span>{{ 'episode.number'|trans({'%number%': episode.details.number}, domain) }}</span>{% endif %}
+    {% for key in badges %}
+        {% component (phil_ux_kit('Badge')) with {variant: 'secondary'} %}{% block content %}{{ key|trans({}, domain) }}{% endblock %}{% endcomponent %}
+    {% endfor %}
 </p>

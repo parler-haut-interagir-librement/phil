@@ -79,7 +79,9 @@ final class KitRecipesTest extends TestCase
         preg_match_all('/\bphil_ux_kit\(\s*[\'"]([^\'"]+)[\'"]\s*\)/', $source, $calls);
         preg_match_all('/\bphil_ux_kit\((?!\))/', $source, $all);
         self::assertSameSize($all[0], $calls[1], 'A name that is computed cannot be checked: write it whole.');
-        $recipes = array_values(array_unique(array_map($this->recipe(...), $calls[1])));
+        // The layout of the kit calls `SkipLink` for the page that extends it.
+        $called = str_contains($source, "{% extends '@PhilUxKit/layout.html.twig' %}") ? [...$calls[1], 'SkipLink'] : $calls[1];
+        $recipes = array_values(array_unique(array_map($this->recipe(...), $called)));
         sort($recipes);
 
         $composer = json_decode((string) file_get_contents(self::PACKAGES.'/'.$package.'/composer.json'), true, flags: \JSON_THROW_ON_ERROR);

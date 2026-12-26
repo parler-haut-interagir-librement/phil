@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07472f3758eb5abe0c48fcec67bf4c4766891a3e23e4c1c815dfa298b08b1514 -->
+<!-- phil-dev source-sha256=030d21025886cf12dcbe91314c33ef500d27224fb2199857afa69f41ff0b120b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/podcast-bundle` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Unreleased
-
-La prochaine version est 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Ajouté
 
@@ -35,7 +33,8 @@ La prochaine version est 0.1.0-alpha.
 - `PodcastPrivacy` : les fils privés dans l'export et l'effacement de `phil/privacy-bundle`.
 - `FeedCheck` et `phil:podcast:check` : ce qui manque au fil public avant de le donner aux répertoires.
 - Les pages d'un balado et d'un épisode, sans JavaScript, en anglais et en français, et leurs routes dans
-  `config/routes.php`.
+  `config/routes.php` ; dessinées avec les recettes Badge, Button, Card, Collapsible et Pagination de
+  `phil/ux-kit-bundle`, dans sa mise en page.
 - Une recette Flex, avec les routes et la configuration.
 - La documentation dans `doc/`, un fichier par sujet, indexée par le README.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.
