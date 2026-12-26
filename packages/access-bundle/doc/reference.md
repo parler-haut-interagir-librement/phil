@@ -7,7 +7,7 @@ Every public type of the package, with its role.
 | `Phil\AccessBundle\PhilAccessBundle` | The bundle: its configuration `phil_access` and its services. |
 | `Phil\AccessBundle\Domain\ValueObject\MemberId` | A member by a stable identifier, never an email address. |
 | `Phil\AccessBundle\Domain\ValueObject\SharingLevels` | The sharing levels, the widest first. |
-| `Phil\AccessBundle\Domain\ValueObject\AccessGroup` | A declared access group: entry points and duration. |
+| `Phil\AccessBundle\Domain\ValueObject\AccessGroup` | A declared access group: entry points and duration; `endsAt()` says when a membership ends. |
 | `Phil\AccessBundle\Domain\Status\Visibility` | Everyone, members, admins, owner; the narrowest of two. |
 | `Phil\AccessBundle\Domain\Status\EntryPoint` | Purchase, invitation, bulk, automation, default. |
 | `Phil\AccessBundle\Domain\Status\ViewAsEnd` | Why a view ended: stopped, admin right lost, member left the space. |

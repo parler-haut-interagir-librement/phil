@@ -8,6 +8,20 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.5.0-alpha.
+
+### Added
+
+- `AccessGroup::endsAt()`: when a membership that starts at a given moment ends.
+
+### Changed
+
+- **Break.** The membership of a group whose `duration` counts months or years ends at the end of a shorter month, as the
+  subscriptions of `phil/commerce-subscription-bundle` do: `P1M` from January 31 ends on February 28, or 29, no longer
+  on March 3. `P1Y` from February 29 ends on February 28. The memberships already given keep their end.
+
+## Unreleased
+
 The next version is 0.4.0-alpha.
 
 ### Added

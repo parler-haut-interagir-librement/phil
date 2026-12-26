@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Phil\AccessBundle\Application;
 
-use DateInterval;
 use DateTimeImmutable;
 use Phil\AccessBundle\Application\Event\MemberJoinedGroup;
 use Phil\AccessBundle\Application\Event\MemberLeftGroup;
@@ -74,7 +73,7 @@ final readonly class AccessGroups
             throw InvalidAccess::because(\sprintf('The access group "%s" accepts no member through "%s".', $group, $entryPoint->value));
         }
 
-        $until = $declared->duration instanceof DateInterval ? $this->clock->now()->add($declared->duration) : null;
+        $until = $declared->endsAt($this->clock->now());
         $this->writer->grant($this->reference($group), 'member', $member->reference(), $until);
         $this->events?->dispatch(new MemberJoinedGroup($group, $member->value, $entryPoint->value, $until));
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07de536980c4aefa777082cd4424930184b4c28d6022d4a45074dcca99c52585 -->
+<!-- phil-dev source-sha256=634cc10f978e3886e58d2e6dc95e8c88cfb1fc74a13be3b021e054fe4aa53847 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/organizations-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/access-bundle` 0.5, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.4.
 
 ## Non publié
 
