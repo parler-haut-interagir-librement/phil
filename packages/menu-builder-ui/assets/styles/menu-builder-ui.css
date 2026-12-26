@@ -1,0 +1,126 @@
+.phil-menu-list a {
+    display: inline-block;
+    padding-block: 0.5rem;
+}
+
+.phil-menu-entries {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.phil-menu-entry {
+    background: Canvas;
+    border: 1px solid GrayText;
+    border-radius: 0.25rem;
+    color: CanvasText;
+    margin-block: 0.5rem;
+    padding: 0.5rem 0.75rem;
+}
+
+.phil-menu-entry p {
+    margin-block: 0.25rem;
+}
+
+.phil-menu-entry[data-depth="1"] {
+    margin-inline-start: 2rem;
+}
+
+.phil-menu-entry[data-depth="2"] {
+    margin-inline-start: 4rem;
+}
+
+.phil-menu-entry[data-depth="3"] {
+    margin-inline-start: 6rem;
+}
+
+.phil-menu-entry[data-depth="4"] {
+    margin-inline-start: 8rem;
+}
+
+.phil-menu-dragged {
+    border-style: dashed;
+    border-width: 2px;
+    opacity: 0.85;
+}
+
+.phil-menu-entry-name {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.phil-menu-handle {
+    cursor: grab;
+    min-block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+    touch-action: none;
+}
+
+.phil-menu-dragged .phil-menu-handle {
+    cursor: grabbing;
+}
+
+.phil-menu-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.phil-menu-actions > button {
+    min-block-size: 2.75rem;
+}
+
+.phil-menu-actions > button[aria-disabled="true"] {
+    border-style: dashed;
+    opacity: 0.6;
+}
+
+.phil-menu-entry input[type="text"],
+.phil-menu-entry select {
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: 40rem;
+}
+
+.phil-menu-error,
+.phil-menu-notice {
+    border-inline-start: 0.25rem solid currentcolor;
+    padding-inline-start: 0.75rem;
+}
+
+.phil-menu-problem {
+    display: block;
+    font-weight: 700;
+}
+
+/* Read by screen readers only. */
+.phil-menu-hidden {
+    clip-path: inset(50%);
+    block-size: 1px;
+    inline-size: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+}
+
+/* On a narrow screen, the levels take less room and the fields keep theirs. */
+@media (width < 40rem) {
+    .phil-menu-entry[data-depth="1"] {
+        margin-inline-start: 0.75rem;
+    }
+
+    .phil-menu-entry[data-depth="2"] {
+        margin-inline-start: 1.5rem;
+    }
+
+    .phil-menu-entry[data-depth="3"] {
+        margin-inline-start: 2.25rem;
+    }
+
+    .phil-menu-entry[data-depth="4"] {
+        margin-inline-start: 3rem;
+    }
+}

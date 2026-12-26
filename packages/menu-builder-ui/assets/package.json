@@ -1,0 +1,24 @@
+{
+    "name": "@phil/menu-builder-ui",
+    "description": "The menu editor's Stimulus controller: entries moved with the pointer, the arrow keys or their buttons, each move announced to screen readers",
+    "version": "0.1.0",
+    "license": "MIT",
+    "type": "module",
+    "main": "src/editor_controller.js",
+    "symfony": {
+        "controllers": {
+            "editor": {
+                "main": "src/editor_controller.js",
+                "webpackMode": "eager",
+                "fetch": "lazy",
+                "enabled": true
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0"
+    }
+}
