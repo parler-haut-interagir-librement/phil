@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=787ff2a348c0098675c60bb1644c278644223818562f3774c3336cf54dac82de -->
+<!-- phil-dev source-sha256=d1590ba20d1e4c07caba66b64899ebbec4b42590eade3ba6cc5516c32db78d79 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-catalog-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.3-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/custom-fields` 0.2 et `phil/custom-fields-bundle` 0.2, les versions
+  mineures qu'ouvrent leurs branches principales.
 
 ## Non publié
 

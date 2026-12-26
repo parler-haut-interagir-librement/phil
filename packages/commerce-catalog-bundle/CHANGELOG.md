@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.3-alpha.
+
+### Changed
+
+- The development requirements take `phil/custom-fields` 0.2 and `phil/custom-fields-bundle` 0.2, the minor versions
+  their main branches open.
+
+## Unreleased
+
 The next version is 0.3.2-alpha.
 
 ### Security
