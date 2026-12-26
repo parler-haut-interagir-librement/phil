@@ -8,6 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.1-alpha.
+
+### Fixed
+
+- The pages have no inline style any more, which a strict content security policy refused: their look comes from
+  `public/ideas.css`, which `assets:install` publishes.
+- The pages follow the dark theme of the reader, and a long address breaks instead of widening a page of 320 pixels.
+- The line breaks of a text are written as `<br>`, so they show in a layout of the application too.
+
+## Unreleased
+
 The next version is 0.3.0-alpha.
 
 ### Added

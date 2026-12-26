@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5647fc9fd080436379d40adb09f715f2753af35e5c8d7b5bf7aa633a1fc18752 -->
+<!-- phil-dev source-sha256=b8a7d8b30164a89801923b1ef97645af6ac1c9a89cf58ec2fbf40840dc982203 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/ideas-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/ideas.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
+- Les sauts de ligne d'un texte sont écrits en `<br>` : ils se voient aussi dans une mise en page de l'application.
 
 ## Non publié
 
