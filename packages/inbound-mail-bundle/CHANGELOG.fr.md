@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e49130980c02218f1e37069d59afff49793e0b930ac058e48bb2839f94d39880 -->
+<!-- phil-dev source-sha256=b0c219faa8414940dc82a8de1f9bbf809c71b3a31c6806038d3509a872b703a0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.1.2-alpha.
 
 - Refuse `phil/helpdesk-bundle` avant la 0.5.0-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
+
+### Modifié
+
+- Exige `symfony/event-dispatcher` : le bundle émet des événements, et rien ne les émettait dans une application qui ne
+  l'avait pas.
 
 ## Non publié
 

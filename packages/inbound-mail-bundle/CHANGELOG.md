@@ -15,6 +15,10 @@ The next version is 0.1.2-alpha.
 - Refuses `phil/helpdesk-bundle` before 0.5.0-alpha, its latest security release, when installed; earlier versions are
   no longer accepted.
 
+### Changed
+
+- Requires `symfony/event-dispatcher`: the bundle dispatches events, and an application without it dispatched none.
+
 ## Unreleased
 
 The next version is 0.1.1-alpha.
