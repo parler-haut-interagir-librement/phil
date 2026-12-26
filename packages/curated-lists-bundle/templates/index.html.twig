@@ -1,0 +1,51 @@
+{#
+ # The lists the member owns, those they curate with others, and the form of a new one.
+ #
+ # lists, shared: lists of CuratedList. form, open: see _fields.html.twig. deleted, left: whether a list was just deleted,
+ # or left. error: see _error.html.twig.
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_curated_lists' %}
+
+{% block title %}{{ 'index.title'|trans }}{% endblock %}
+
+{% block main %}
+<h1>{{ 'index.title'|trans }}</h1>
+{{ include('@PhilCuratedLists/_error.html.twig') }}
+{%- if (deleted or left) and error is null %}
+<p role="status">{{ (deleted ? 'index.deleted' : 'index.left')|trans }}</p>
+{%- endif %}
+
+{%- if lists is empty %}
+<p>{{ 'index.none'|trans }}</p>
+{%- else %}
+<ul>
+    {%- for list in lists %}
+    <li><p>
+        <a href="{{ path('phil_curated_lists_show', {list: list.id}) }}"><bdi>{{ list.definition.title }}</bdi></a>
+        · {{ ('access.short.' ~ list.definition.access.value)|trans }}
+    </p></li>
+    {%- endfor %}
+</ul>
+{%- endif %}
+
+{%- if shared is not empty %}
+<h2>{{ 'index.shared'|trans }}</h2>
+<ul>
+    {%- for list in shared %}
+    <li><p>
+        <a href="{{ path('phil_curated_lists_show', {list: list.id}) }}"><bdi>{{ list.definition.title }}</bdi></a>
+        · {{ ('access.short.' ~ list.definition.access.value)|trans }}
+    </p></li>
+    {%- endfor %}
+</ul>
+{%- endif %}
+
+<h2>{{ 'index.new'|trans }}</h2>
+<form method="post" action="{{ path('phil_curated_lists_index') }}">
+    <input type="hidden" name="_token" value="{{ token }}">
+    {{ include('@PhilCuratedLists/_fields.html.twig') }}
+    <p><button type="submit">{{ 'index.create'|trans }}</button></p>
+</form>
+{% endblock %}

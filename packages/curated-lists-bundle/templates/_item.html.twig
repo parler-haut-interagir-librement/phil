@@ -1,0 +1,9 @@
+{# An item's label, linked to its page when it has one. item: {label, url}; a null label is an item no longer shown. #}
+{% trans_default_domain 'phil_curated_lists' %}
+{%- if item.label is null -%}
+    {{ 'entry.unavailable'|trans }}
+{%- elseif item.url is not null -%}
+    <a href="{{ item.url }}"><bdi>{{ item.label }}</bdi></a>
+{%- else -%}
+    <bdi>{{ item.label }}</bdi>
+{%- endif -%}

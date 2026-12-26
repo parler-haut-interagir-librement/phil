@@ -1,0 +1,7 @@
+# The curated lists of phil/curated-lists-bundle: see vendor/phil/curated-lists-bundle/doc/installation.md for the
+# tables and vendor/phil/curated-lists-bundle/doc/configuration.md for every option.
+phil_curated_lists:
+    contribution:
+        # An open list takes no contribution from outside its curators until a policy opens it: "any_member", or
+        # "trust_privilege" with phil/trust-levels-bundle and a privilege.
+        policy: curators_only

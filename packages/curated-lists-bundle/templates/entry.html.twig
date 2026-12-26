@@ -1,0 +1,53 @@
+{#
+ # One entry, for those who may change it.
+ #
+ # list: CuratedList. curator: whether the member curates it, and so moves its entries. entry: Entry. item: {label, url},
+ # or null when it is no longer shown. note, place: the fields as last sent. count: how many entries the list holds.
+ # error: see _error.html.twig.
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_curated_lists' %}
+
+{% set name = item.label ?? 'entry.unavailable'|trans %}
+
+{% block title %}{{ 'entry.edit_item'|trans({'%name%': name}) }} · {{ list.definition.title }}{% endblock %}
+
+{% block main %}
+{% set wrong = error is null ? null : error.field %}
+{% set action = path('phil_curated_lists_entry', {list: list.id, entry: entry.id}) %}
+<h1>{{ 'entry.edit_item'|trans({'%name%': name}) }}</h1>
+<p><a href="{{ path('phil_curated_lists_show', {list: list.id}) }}"><bdi>{{ list.definition.title }}</bdi></a></p>
+{{ include('@PhilCuratedLists/_error.html.twig') }}
+
+<form method="post" action="{{ action }}">
+    <input type="hidden" name="_token" value="{{ token }}">
+    <input type="hidden" name="action" value="annotate">
+    <p>
+        <label for="phil-curated-lists-note">{{ 'entry.note'|trans }}</label>
+        <textarea id="phil-curated-lists-note" name="note" rows="5" maxlength="1000"{% if wrong == 'note' %} aria-invalid="true" aria-describedby="phil-curated-lists-error"{% endif %}>{{ note }}</textarea>
+    </p>
+    <p><button type="submit">{{ 'form.save'|trans }}</button></p>
+</form>
+
+{%- if curator and count > 1 %}
+<h2>{{ 'entry.move'|trans }}</h2>
+<form method="post" action="{{ action }}">
+    <input type="hidden" name="_token" value="{{ token }}">
+    <input type="hidden" name="action" value="move">
+    <p>
+        <label for="phil-curated-lists-place">{{ 'entry.place'|trans({'%max%': count}) }}</label>
+        <input id="phil-curated-lists-place" name="place" type="number" min="1" max="{{ count }}" required value="{{ place }}"{% if wrong == 'place' %} aria-invalid="true" aria-describedby="phil-curated-lists-error"{% endif %}>
+    </p>
+    <p><button type="submit">{{ 'entry.move_confirm'|trans }}</button></p>
+</form>
+{%- endif %}
+
+<h2>{{ 'entry.remove'|trans }}</h2>
+<form method="post" action="{{ action }}">
+    <input type="hidden" name="_token" value="{{ token }}">
+    <input type="hidden" name="action" value="remove">
+    <p>{{ 'entry.remove_help'|trans }}</p>
+    <p><button type="submit">{{ 'entry.remove_confirm'|trans }}</button></p>
+</form>
+{% endblock %}

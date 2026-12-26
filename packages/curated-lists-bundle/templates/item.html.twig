@@ -1,0 +1,41 @@
+{#
+ # "In these lists": the lists that hold an item, those the viewer may see.
+ #
+ # item: {type, id, label, url}. lists: list of CuratedList. owners: {id, name, url} by identifier, without those the
+ # viewer may not see. member: whether the viewer is signed in. page, pages.
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_curated_lists' %}
+
+{% block title %}{{ 'item.title'|trans({'%name%': item.label}) }}{% if pages > 1 %} · {{ 'pages.current'|trans({'%page%': page, '%pages%': pages}) }}{% endif %}{% endblock %}
+
+{% block main %}
+<h1>{{ 'item.title'|trans({'%name%': item.label}) }}</h1>
+{%- if lists is empty %}
+<p>{{ 'item.none'|trans }}</p>
+{%- else %}
+<ul>
+    {%- for list in lists %}
+    <li><p>
+        <a href="{{ path('phil_curated_lists_show', {list: list.id}) }}"><bdi>{{ list.definition.title }}</bdi></a>
+        {%- if owners[list.owner] is defined %}
+        · {{ 'item.by'|trans }} {{ include('@PhilCuratedLists/_member.html.twig', {member: owners[list.owner]}) }}
+        {%- endif %}
+    </p></li>
+    {%- endfor %}
+</ul>
+{%- endif %}
+{{ include('@PhilCuratedLists/_pages.html.twig', {route: 'phil_curated_lists_item', parameters: {type: item.type, item: item.id}}) }}
+
+{%- if item.url is not null or member %}
+<ul>
+    {%- if item.url is not null %}
+    <li><p>{{ include('@PhilCuratedLists/_item.html.twig') }}</p></li>
+    {%- endif %}
+    {%- if member %}
+    <li><p><a href="{{ path('phil_curated_lists_add', {type: item.type, item: item.id}) }}">{{ 'item.add'|trans }}</a></p></li>
+    {%- endif %}
+</ul>
+{%- endif %}
+{% endblock %}

@@ -1,0 +1,136 @@
+{#
+ # A list and a page of its entries; for its owner, the forms that change it. Items are put on it from their own page,
+ # through "Add to a list".
+ #
+ # list: CuratedList. owned, curator: whether the viewer owns it, or curates it. owner: {id, name, url}, or null when the
+ # viewer may not see them. collaborators: list of {id, name, url}, for the curators only. entries: list of {id, place,
+ # label, url, note, by, editable}, without the items the viewer may not see; by is null but for the curators. count: how
+ # many entries the list holds. page, pages. form, open: see _fields.html.twig. contributes: whether the viewer may try to
+ # add to this open list. finder: whether a collaborator is found by name. invited: the name last sent. saved: whether a
+ # change was just made. error: see _error.html.twig.
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_curated_lists' %}
+
+{% block title %}{{ list.definition.title }}{% if pages > 1 %} · {{ 'pages.current'|trans({'%page%': page, '%pages%': pages}) }}{% endif %}{% endblock %}
+
+{% block main %}
+<h1><bdi>{{ list.definition.title }}</bdi></h1>
+{{ include('@PhilCuratedLists/_error.html.twig') }}
+{%- if saved and error is null %}
+<p role="status">{{ 'saved'|trans }}</p>
+{%- endif %}
+
+{%- if list.definition.description is not empty %}
+<p dir="auto">{{ list.definition.description|nl2br }}</p>
+{%- endif %}
+{%- if not owned and owner is not null %}
+<p>{{ 'list.by'|trans }} {{ include('@PhilCuratedLists/_member.html.twig', {member: owner}) }}</p>
+{%- endif %}
+{%- if curator %}
+<p>{{ ('access.' ~ list.definition.access.value)|trans }}</p>
+{%- elseif contributes %}
+<p>{{ 'list.contribute'|trans }}</p>
+{%- endif %}
+
+<h2>{{ 'list.entries'|trans({'%count%': count}) }}</h2>
+{%- if count == 0 %}
+<p>{{ (curator ? 'list.empty_own' : 'list.empty')|trans }}</p>
+{%- elseif entries is not empty %}
+{% set tag = list.definition.ranked ? 'ol' : 'ul' %}
+<{{ tag }}>
+    {%- for entry in entries %}
+    <li{% if list.definition.ranked %} value="{{ entry.place }}"{% endif %}>
+        <p>
+            {{ include('@PhilCuratedLists/_item.html.twig', {item: entry}) }}
+            {%- if entry.by is not null %}
+            · {{ 'entry.by'|trans }} {{ include('@PhilCuratedLists/_member.html.twig', {member: entry.by}) }}
+            {%- endif %}
+        </p>
+        {%- if entry.note is not empty %}
+        <p dir="auto">{{ entry.note|nl2br }}</p>
+        {%- endif %}
+        {%- if entry.editable %}
+        {% set name = entry.label ?? 'entry.unavailable'|trans %}
+        <p><a href="{{ path('phil_curated_lists_entry', {list: list.id, entry: entry.id}) }}" aria-label="{{ 'entry.edit_item'|trans({'%name%': name}) }}">{{ 'entry.edit'|trans }}</a></p>
+        {%- endif %}
+    </li>
+    {%- endfor %}
+</{{ tag }}>
+{%- endif %}
+{{ include('@PhilCuratedLists/_pages.html.twig', {route: 'phil_curated_lists_show', parameters: {list: list.id}}) }}
+
+<ul>
+    {%- if count > 0 %}
+    <li><p><a href="{{ path('phil_curated_lists_export', {list: list.id, format: 'md'}) }}" download>{{ 'list.markdown'|trans }}</a></p></li>
+    <li><p><a href="{{ path('phil_curated_lists_export', {list: list.id, format: 'opml'}) }}" download>{{ 'list.opml'|trans }}</a></p></li>
+    {%- endif %}
+    {%- if token is not null %}
+    <li><p><a href="{{ path('phil_curated_lists_index') }}">{{ 'index.title'|trans }}</a></p></li>
+    {%- endif %}
+</ul>
+
+{%- if curator %}
+<h2>{{ 'collaborators.title'|trans }}</h2>
+{%- if collaborators is empty %}
+<p>{{ 'collaborators.none'|trans }}</p>
+{%- else %}
+<ul>
+    {%- for member in collaborators %}
+    <li>
+        <p>{{ include('@PhilCuratedLists/_member.html.twig') }}</p>
+        {%- if owned %}
+        <form method="post" action="{{ path('phil_curated_lists_show', {list: list.id}) }}">
+            <input type="hidden" name="_token" value="{{ token }}">
+            <input type="hidden" name="action" value="dismiss">
+            <input type="hidden" name="member" value="{{ member.id }}">
+            <p><button type="submit" aria-label="{{ 'collaborators.remove_member'|trans({'%name%': member.name}) }}">{{ 'collaborators.remove'|trans }}</button></p>
+        </form>
+        {%- endif %}
+    </li>
+    {%- endfor %}
+</ul>
+{%- endif %}
+{%- if owned %}
+<form method="post" action="{{ path('phil_curated_lists_show', {list: list.id}) }}">
+    <input type="hidden" name="_token" value="{{ token }}">
+    <input type="hidden" name="action" value="invite">
+    <p>
+        <label for="phil-curated-lists-member">{{ (finder ? 'collaborators.name' : 'collaborators.identifier')|trans }}</label>
+        <input id="phil-curated-lists-member" name="member" required maxlength="191" autocomplete="off" value="{{ invited }}" aria-describedby="phil-curated-lists-member-help{% if error is not null and error.field == 'member' %} phil-curated-lists-error{% endif %}"{% if error is not null and error.field == 'member' %} aria-invalid="true"{% endif %}>
+    </p>
+    <p id="phil-curated-lists-member-help">{{ 'collaborators.help'|trans }}</p>
+    <p><button type="submit">{{ 'collaborators.add'|trans }}</button></p>
+</form>
+
+<h2>{{ 'list.edit'|trans }}</h2>
+<form method="post" action="{{ path('phil_curated_lists_show', {list: list.id}) }}">
+    <input type="hidden" name="_token" value="{{ token }}">
+    <input type="hidden" name="action" value="update">
+    {{ include('@PhilCuratedLists/_fields.html.twig') }}
+    <p><button type="submit">{{ 'form.save'|trans }}</button></p>
+</form>
+
+<details>
+    <summary>{{ 'list.delete'|trans }}</summary>
+    <form method="post" action="{{ path('phil_curated_lists_show', {list: list.id}) }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <input type="hidden" name="action" value="delete">
+        <p>{{ 'list.delete_help'|trans }}</p>
+        <p><button type="submit">{{ 'list.delete_confirm'|trans }}</button></p>
+    </form>
+</details>
+{%- else %}
+<details>
+    <summary>{{ 'list.leave'|trans }}</summary>
+    <form method="post" action="{{ path('phil_curated_lists_show', {list: list.id}) }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <input type="hidden" name="action" value="leave">
+        <p>{{ 'list.leave_help'|trans }}</p>
+        <p><button type="submit">{{ 'list.leave_confirm'|trans }}</button></p>
+    </form>
+</details>
+{%- endif %}
+{%- endif %}
+{% endblock %}
