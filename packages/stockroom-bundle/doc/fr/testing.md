@@ -12,7 +12,7 @@ vendor/bin/phpunit --no-configuration tests
 |---|---|
 | `tests/Unit` | La configuration et ses services ; un contrat des cinq stockages, tenu par les adaptateurs en mémoire de `phil/stockroom` et par ceux du bundle sur SQLite en mémoire ; les lignes relues ; les tables, leurs collations et l'écouteur de schéma ; la commande ; les transactions, leur instruction de verrou, l'ordre des verrous, l'annulation et la jonction avec la transaction de l'appelant. |
 | `tests/Functional` | Une application avec FrameworkBundle et DoctrineBundle sur SQLite : les tables dans le schéma que génère l'ORM, la réserve et ses déploiements dans une transaction, la commande. |
-| `tests/Integration` | Le même contrat des stockages sur MySQL 8.4 et PostgreSQL 17, les collations octet par octet, et un article verrouillé par une transaction vu depuis une seconde connexion. |
+| `tests/Integration` | Le même contrat des stockages sur MySQL 8.4 et PostgreSQL 17, les collations octet par octet, des tables que la migration suivante laisse telles quelles, et un article verrouillé par une transaction vu depuis une seconde connexion. |
 
 La suite unitaire s'exécute sans noyau, sans serveur et sans réseau. Dans le monodépôt, Infection maintient le paquet à
 100 % des mutants couverts.
