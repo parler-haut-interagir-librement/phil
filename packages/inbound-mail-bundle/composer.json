@@ -45,6 +45,7 @@
         "phil/safe-http": "^0.5@dev || ^0.6@dev",
         "phil/user-blocks": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
+        "symfony/event-dispatcher": "^8.2",
         "symfony/http-client": "^8.2.2",
         "symfony/http-client-contracts": "^3.8",
         "symfony/http-foundation": "^8.2.2",
