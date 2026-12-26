@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=052dd83f17f11099da4c24248a1eaf44142a4ab19b78ea94139c8861cd5943f4 -->
+<!-- phil-dev source-sha256=b676f372e2f184efb493495be4a5893a7b76dbc79fa6797dd3616d854d976155 -->
 # phil/curated-lists
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/curated-lists/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/curated-lists)
@@ -46,7 +46,7 @@ l'application ou à un bundle.
 | Événements aux seuls identifiants ; export des données d'un membre ; oubli d'un membre ou d'un élément | Implémenté et testé |
 | Magasin en mémoire | Implémenté et testé |
 | Magasin Doctrine DBAL, son schéma, les bornes tenues sous des requêtes simultanées (SQLite, MySQL, PostgreSQL) | Implémenté et testé |
-| Un bundle Symfony : pages, effacement d'un compte | Pas écrit |
+| Un bundle Symfony : pages, effacement d'un compte | [phil/curated-lists-bundle](https://github.com/parler-haut-interagir-librement/curated-lists-bundle) |
 
 ## Documentation
 
