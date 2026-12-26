@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d301eddf78f2f602d0480e787c0cf342496a0ba332fecb0a2ca2539e3e3cd88 -->
+<!-- phil-dev source-sha256=96c2e1becad2b42a674873893cfd8f78d623ff900973b2b0e268628d40d38e18 -->
 # Fournisseur OpenID Connect
 
 Le module `oidc` fait du site un fournisseur OpenID Connect pour ses clients : d'autres sites et applications
@@ -265,6 +265,21 @@ Une personne peut agir pour un autre compte — un parent pour un enfant — qua
 `Application\Contract\Delegations` un alias vers un service, comme celui de `phil/delegated-accounts`, qui répond à
 deux questions. `actingFor()` nomme les comptes pour lesquels la personne connectée agit dans la session ; `allows()`
 dit si un compte peut agir pour un autre à un moment donné. Sans un tel service, personne n'agit pour personne.
+
+Un jeton nomme qui agit, jamais ce que cette personne peut faire : le client ouvre une session ordinaire du compte
+représenté. `allows()` ne répond donc oui que si la personne peut y faire tout ce que peut le compte. L'adaptateur de
+`phil/delegated-accounts-bundle`, dès la 0.2, demande un droit à part, `identity.sign-in` :
+
+- La délégation nomme `identity.sign-in`, et aucun contexte : une délégation limitée à un contexte ne permet jamais
+  la connexion ailleurs.
+- Ce droit est retenu par défaut : accordez-le avec `allowWithheldRights: true`.
+- Sans lui, le client reçoit `access_denied`, même quand la personne peut passer à ce compte sur votre site.
+- Les délégations accordées avant la 0.2, celles des tuteurs comprises, ne le nomment pas : accordez de nouveau celles
+  qui doivent permettre la connexion ailleurs.
+- `sign_in_right`, dans la configuration de `phil/delegated-accounts-bundle`, donne un autre nom à ce droit.
+
+Votre propre service `Delegations` fait la même vérification : une délégation qui permet seulement de lire des factures
+ne doit pas connecter son acteur.
 
 Le code porte alors sur le compte représenté, et ses jetons nomment les acteurs dans la revendication `act` (RFC 8693,
 section 4.1) du jeton d'accès, du jeton d'identité et de l'introspection : le compte qui agit pour lui et, imbriqué
