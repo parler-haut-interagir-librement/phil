@@ -48,15 +48,26 @@ phil_editorial_calendar:
 The pages need Twig, the translator, the CSRF tokens of the framework and `twig/intl-extra`:
 
 ```sh
-composer require symfony/twig-bundle symfony/translation symfony/security-bundle twig/extra-bundle twig/intl-extra
+composer require symfony/asset symfony/twig-bundle symfony/translation symfony/security-bundle symfony/ux-twig-component twig/extra-bundle twig/intl-extra
 ```
 
-Without them, the routes are there and their pages fail; the iCalendar stream needs none of it. A calendar application
-signs in nowhere: leave the path `/feed/{secret}.ics` out of the firewall's access control, the secret being its key.
+They extend the layout of `phil/ux-kit-bundle`, unless `layout` names yours. That layout calls the recipe `SkipLink` of
+the kit, which the Symfony UX Toolkit copies into the application:
+
+```sh
+php bin/console ux:install skip-link --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+```
+
+A layout of yours needs neither the recipe nor `symfony/ux-twig-component`.
+
+Without these packages, the routes are there and their pages fail; the iCalendar stream needs none of it. A calendar
+application signs in nowhere: leave the path `/feed/{secret}.ics` out of the firewall's access control, the secret being
+its key.
 
 ## The stylesheet and the dragging
 
-With `symfony/asset-mapper`, add the stylesheet to your layout. It draws the days in a grid and changes no font:
+`symfony/asset-mapper` serves the stylesheet, which the default layout loads with `symfony/asset`. It draws the days in
+a grid and changes no font. Add it to a layout of yours:
 
 ```twig
 <link rel="stylesheet" href="{{ asset('phil-editorial-calendar/editorial-calendar.css') }}">

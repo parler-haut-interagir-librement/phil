@@ -46,7 +46,9 @@ final class EditorialVoter extends Voter
 ```
 
 The pages check these rights; the services do not. Check them yourself, by `EditorialRights`, before you call
-`EditorialPlanner` or `Publications` for a person.
+`EditorialPlanner` or `Publications` for a person. For an item in a batch, or that joins one, these rights depend on the
+other items of the batch: give the revision of that batch, read before them, as the last argument of `moveTo()`,
+`remove()`, `joinBatch()` or `leaveBatch()`. A batch changed since is then refused as stale.
 
 ## An item
 
@@ -63,8 +65,8 @@ $item = $planner->moveTo($item->id, 2, ItemState::Drafting);
 $item = $planner->moveTo($item->id, 3, ItemState::Ready);
 ```
 
-Each change names the revision it was made on, which grows with each change: read it on the item before the next one. When someone else changed the item
-since, it is refused as stale and nothing is saved.
+Each change names the revision it was made on, which grows with each change: read it on the item before the next one.
+When someone else changed the item since, it is refused as stale and nothing is saved.
 
 | From | To |
 |---|---|

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5266e23e1ee28503d012513acb74332b413d2730a733cd6256676509f0328a71 -->
+<!-- phil-dev source-sha256=cba78b15773d2863332bb5fa44f5537a26af2e6ab8ce21b478f44159d7b7636f -->
 # Installation
 
 ```sh
@@ -49,17 +49,26 @@ phil_editorial_calendar:
 Les pages demandent Twig, le traducteur, les jetons CSRF du framework et `twig/intl-extra` :
 
 ```sh
-composer require symfony/twig-bundle symfony/translation symfony/security-bundle twig/extra-bundle twig/intl-extra
+composer require symfony/asset symfony/twig-bundle symfony/translation symfony/security-bundle symfony/ux-twig-component twig/extra-bundle twig/intl-extra
 ```
 
-Sans eux, les routes existent et leurs pages échouent ; le flux iCalendar n'a besoin de rien de cela. Une application de
-calendrier ne se connecte nulle part : laissez le chemin `/feed/{secret}.ics` hors du contrôle d'accès du pare-feu, le
-secret étant sa clé.
+Elles étendent la mise en page de `phil/ux-kit-bundle`, sauf si `layout` nomme la vôtre. Cette mise en page appelle la
+recette `SkipLink` du kit, que le Symfony UX Toolkit copie dans l'application :
+
+```sh
+php bin/console ux:install skip-link --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+```
+
+Une mise en page à vous n'a besoin ni de la recette, ni de `symfony/ux-twig-component`.
+
+Sans ces paquets, les routes existent et leurs pages échouent ; le flux iCalendar n'a besoin de rien de cela. Une
+application de calendrier ne se connecte nulle part : laissez le chemin `/feed/{secret}.ics` hors du contrôle d'accès du
+pare-feu, le secret étant sa clé.
 
 ## La feuille de style et le glissement
 
-Avec `symfony/asset-mapper`, ajoutez la feuille de style à votre gabarit. Elle place les jours en grille et ne change
-aucune police :
+`symfony/asset-mapper` sert la feuille de style, que la mise en page par défaut charge avec `symfony/asset`. Elle place
+les jours en grille et ne change aucune police. Ajoutez-la à une mise en page à vous :
 
 ```twig
 <link rel="stylesheet" href="{{ asset('phil-editorial-calendar/editorial-calendar.css') }}">

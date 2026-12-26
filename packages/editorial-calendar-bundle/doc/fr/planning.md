@@ -1,9 +1,10 @@
-<!-- phil-dev source-sha256=5d1a9c49f4ccf2e10fb16475e8e7bfe1e25d04d665bbe7b040003304b9501628 -->
+<!-- phil-dev source-sha256=fc01f169a85370002d0e039711af9dfae8efd2910da2c229b701e6a2387f4702 -->
 # Planifier
 
 ## Qui voit, planifie et publie
 
-Trois attributs sont demandés aux voters de l'application. Sans un voter qui les connaît, personne ne voit le calendrier.
+Trois attributs sont demandés aux voters de l'application. Sans un voter qui les connaît, personne ne voit le
+calendrier.
 
 | Attribut | Sujet | Ce qu'il permet |
 |---|---|---|
@@ -12,9 +13,9 @@ Trois attributs sont demandés aux voters de l'application. Sans un voter qui le
 | `PHIL_EDITORIAL_PUBLISH` | un `PlannedItem` | Planifier, publier, retirer ce qui est publié. |
 
 Ce qui est planifié sort tout seul, donc planifier, c'est publier : un élément planifié ou publié, et un lot qui en
-contient un, ne sont changés que par qui a le troisième droit. Un élément qui n'est pas prêt retient son lot : le retirer, le
-supprimer ou le sortir d'un lot qui en contient un planifié demande aussi ce droit. Son texte se change encore, et son
-état se mène jusqu'à prêt, avec le deuxième droit seulement.
+contient un, ne sont changés que par qui a le troisième droit. Un élément qui n'est pas prêt retient son lot : le
+retirer, le supprimer ou le sortir d'un lot qui en contient un planifié demande aussi ce droit. Son texte se change
+encore, et son état se mène jusqu'à prêt, avec le deuxième droit seulement.
 
 ```php
 namespace App\Security;
@@ -47,7 +48,9 @@ final class EditorialVoter extends Voter
 ```
 
 Les pages vérifient ces droits ; les services, non. Vérifiez-les vous-même, par `EditorialRights`, avant d'appeler
-`EditorialPlanner` ou `Publications` pour une personne.
+`EditorialPlanner` ou `Publications` pour une personne. Pour un élément d'un lot, ou qui en rejoint un, ces droits
+dépendent des autres éléments du lot : donnez la révision de ce lot, lue avant eux, en dernier argument de `moveTo()`,
+`remove()`, `joinBatch()` ou `leaveBatch()`. Un lot modifié depuis est alors refusé comme périmé.
 
 ## Un élément
 
@@ -64,8 +67,9 @@ $item = $planner->moveTo($item->id, 2, ItemState::Drafting);
 $item = $planner->moveTo($item->id, 3, ItemState::Ready);
 ```
 
-Chaque changement nomme la révision sur laquelle il est fait, qui augmente à chaque changement : lisez-la sur
-l'élément avant le suivant. Quand quelqu'un d'autre a changé l'élément depuis, il est refusé comme périmé et rien n'est enregistré.
+Chaque changement nomme la révision sur laquelle il est fait, qui augmente à chaque changement : lisez-la sur l'élément
+avant le suivant. Quand quelqu'un d'autre a changé l'élément depuis, il est refusé comme périmé et rien n'est
+enregistré.
 
 | De | Vers |
 |---|---|

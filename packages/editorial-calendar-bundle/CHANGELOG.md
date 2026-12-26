@@ -14,7 +14,7 @@ The next version is 0.1.0-alpha.
 
 - The calendar of `phil/editorial-calendar` with Doctrine, and its page by day, week or month, with filters by author,
   section and state, empty days, late publications, and the conflicts and gaps to check. It works without JavaScript, in
-  English and French; a Stimulus controller moves an item by dragging it.
+  English and French, on the layout of `phil/ux-kit-bundle`; a Stimulus controller moves an item by dragging it.
 - `EditorialPlanner`: plans items, an idea before its content exists included, takes them through their states, moves
   them, and puts them in batches. A change made on an older revision is refused.
 - `Publications` and the command `phil:editorial-calendar:publish`: an item, or a whole batch, published with its

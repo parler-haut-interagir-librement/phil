@@ -18,7 +18,7 @@ phil_editorial_calendar:
 |---|---|---|
 | `enabled` | `true` | Registers the bundle's services; `false` registers none. |
 | `entity_manager` | `default` | The Doctrine entity manager of the tables. The bundle maps its entities on the default one: with another, map its directory `src/Domain/Model` there yourself. |
-| `layout` | `@PhilEditorialCalendar/layout.html.twig` | The template the pages extend, with the blocks `title` and `content`. |
+| `layout` | `@PhilEditorialCalendar/layout.html.twig` | The template the pages extend, with the blocks `title` and `content`; by default, that of `phil/ux-kit-bundle`. |
 | `time_zone` | `null` | The time zone people plan in; the one of PHP when null. |
 | `first_day` | `1` | The first day of a week, from 1 for Monday to 7 for Sunday. |
 | `max_entries` | `1000` | How many items alone, and how many batches, a period shows at most; 5,000 at most. Past it, the page says so and reports no conflict. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39d9812f18053c5c7c3d649b42ed1262864543e23623831be8f2dc488ee9abd4 -->
+<!-- phil-dev source-sha256=862916db85612507a3f1f997c04de3d0184c2be866605bcf1482e7e597a46a76 -->
 # phil/editorial-calendar-bundle
 
 **Un calendrier éditorial pour Symfony : de l'idée à la page publiée, par jour, semaine ou mois, des lots qui sortent en entier ou pas du tout, et des flux iCalendar privés.**
@@ -13,19 +13,17 @@ du lot ou à la main.
 Le bundle ne sait pas ce que publier veut dire pour vos contenus : un service de votre application le fait, ou les
 gestionnaires de `phil/scheduled-transitions-bundle`. Sans lui, le calendrier note seulement ce que les gens publient.
 
-**Écrit, pas encore testé.** Le code est complet pour sa première version ; ses tests restent à écrire.
-
 ## État
 
 | Partie | État |
 |---|---|
-| Le calendrier par jour, semaine et mois, ses filtres et sa revue, sans JavaScript | Écrit, non testé |
-| Les éléments : d'une idée sans contenu à publié, déplacés par un formulaire ou en glissant | Écrit, non testé |
-| Les lots publiés en entier ou pas du tout, à la main ou à leur moment | Écrit, non testé |
-| La commande qui publie ce qui est dû, avec ses essais | Écrit, non testé |
-| Les transitions de `phil/scheduled-transitions-bundle`, montrées et employées pour publier | Écrit, non testé |
-| Les adresses iCalendar secrètes, une par compte | Écrit, non testé |
-| Export et effacement avec `phil/privacy-bundle` | Écrit, non testé |
+| Le calendrier par jour, semaine et mois, ses filtres et sa revue, sans JavaScript | Implémenté et testé |
+| Les éléments : d'une idée sans contenu à publié, déplacés par un formulaire ou en glissant | Implémenté et testé |
+| Les lots publiés en entier ou pas du tout, à la main ou à leur moment | Implémenté et testé |
+| La commande qui publie ce qui est dû, avec ses essais | Implémenté et testé |
+| Les transitions de `phil/scheduled-transitions-bundle`, montrées et employées pour publier | Implémenté et testé |
+| Les adresses iCalendar secrètes, une par compte | Implémenté et testé |
+| Export et effacement avec `phil/privacy-bundle` | Implémenté et testé |
 | Commentaires de l'équipe sur un élément | Pas écrit |
 | Rappels aux auteurs et autrices | Pas écrit : écoutez les événements |
 

@@ -1,7 +1,28 @@
-<!-- phil-dev source-sha256=80716ffc5dca80a1029e9dd1351974d0eb9d40320c1f9249e3f90a0175380d49 -->
+<!-- phil-dev source-sha256=3e819dfa2d010ec49fef9c3ef6bb886dba1be6d198b34fd34028c0e484677390 -->
 # Tests
 
-Le paquet n'a pas encore de test : ses tests unitaires, d'intégration et de navigateur restent à écrire.
+## Les tests du paquet
+
+```sh
+composer install
+vendor/bin/phpunit --no-configuration tests
+```
+
+La suite unitaire, sous `tests/Unit`, s'exécute sans noyau, sans serveur de base de données et sans réseau : la
+planification, les lots, les publications et leurs échecs sur les vrais dépôts avec SQLite en mémoire, les jours de
+changement d'heure, les droits, les flux, et chaque option de la configuration.
+
+La suite fonctionnelle, sous `tests/Functional`, démarre une petite application : les pages en anglais et en français, qui
+voit chacune d'elles, ce qu'une personne a écrit échappé, une idée menée jusqu'à un lot publié sans JavaScript, les
+adresses secrètes de comptes désactivés ou sans le droit, et le nombre de requêtes.
+
+La suite d'intégration, sous `tests/Integration`, exécute le stockage sur MySQL 8.4 et PostgreSQL 17, avec plusieurs
+processus qui publient, modifient ou joignent le même lot au même instant. Elle lit ses serveurs dans
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est ignorée sans eux.
+
+La suite de navigateur, sous `tests/Browser`, ouvre chaque page dans un Chrome sans fenêtre de 320 pixels de large avec
+axe-core, et déplace un élément avec les événements d'un glissement. Elle est ignorée sans chromedriver. Un glissement
+avec un vrai pointeur et un lecteur d'écran restent à essayer par une personne.
 
 ## Dans votre application
 

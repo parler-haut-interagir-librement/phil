@@ -12,19 +12,17 @@ batch or by hand.
 The bundle does not know what publishing means for your contents: a service of yours does it, or the handlers of
 `phil/scheduled-transitions-bundle`. Without one, the calendar only records what people publish.
 
-**Written, not tested yet.** The code is complete for its first version; its tests are still to be written.
-
 ## Status
 
 | Part | State |
 |---|---|
-| The calendar by day, week and month, its filters and its review, without JavaScript | Written, not tested |
-| Items: from an idea without content to published, moved by a form or by dragging | Written, not tested |
-| Batches published whole or not at all, by hand or at their moment | Written, not tested |
-| The command that publishes what is due, with its attempts | Written, not tested |
-| The transitions of `phil/scheduled-transitions-bundle`, shown and used to publish | Written, not tested |
-| Secret iCalendar addresses, one per account | Written, not tested |
-| Export and erasure with `phil/privacy-bundle` | Written, not tested |
+| The calendar by day, week and month, its filters and its review, without JavaScript | Implemented and tested |
+| Items: from an idea without content to published, moved by a form or by dragging | Implemented and tested |
+| Batches published whole or not at all, by hand or at their moment | Implemented and tested |
+| The command that publishes what is due, with its attempts | Implemented and tested |
+| The transitions of `phil/scheduled-transitions-bundle`, shown and used to publish | Implemented and tested |
+| Secret iCalendar addresses, one per account | Implemented and tested |
+| Export and erasure with `phil/privacy-bundle` | Implemented and tested |
 | Comments of the team on an item | Not written |
 | Reminders to the authors | Not written: listen to the events |
 

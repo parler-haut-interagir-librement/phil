@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e695ba17264bfb0e058040cfbe05b64353f889101e19c889f13bdd7b19c2cb72 -->
+<!-- phil-dev source-sha256=2ae7ed985a7873a16983572cde8d58ef0f48134a108fdb82e73b7e3f6663cd1e -->
 # Configuration
 
 La configuration du bundle est sous `phil_editorial_calendar` :
@@ -19,7 +19,7 @@ phil_editorial_calendar:
 |---|---|---|
 | `enabled` | `true` | Enregistre les services du bundle ; `false` n'en enregistre aucun. |
 | `entity_manager` | `default` | Le gestionnaire d'entités Doctrine des tables. Le bundle associe ses entités au gestionnaire par défaut : avec un autre, associez-y vous-même son dossier `src/Domain/Model`. |
-| `layout` | `@PhilEditorialCalendar/layout.html.twig` | Le gabarit que les pages étendent, avec les blocs `title` et `content`. |
+| `layout` | `@PhilEditorialCalendar/layout.html.twig` | Le gabarit que les pages étendent, avec les blocs `title` et `content` ; par défaut, celui de `phil/ux-kit-bundle`. |
 | `time_zone` | `null` | Le fuseau horaire dans lequel les gens planifient ; celui de PHP si la valeur est nulle. |
 | `first_day` | `1` | Le premier jour d'une semaine, de 1 pour lundi à 7 pour dimanche. |
 | `max_entries` | `1000` | Combien d'éléments seuls, et combien de lots, une période montre au plus ; 5 000 au plus. Au-delà, la page le dit et ne signale aucun conflit. |

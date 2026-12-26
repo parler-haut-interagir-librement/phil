@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f394f739a9f2a7d3f1e5ec1f92f4914bd63ccaa900fedcdd668c209c76ffaebe -->
+<!-- phil-dev source-sha256=6736abb572a283995857770f5d2daabdbb7afdd5bb3b482c5d1d15cd481931bf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,8 +15,8 @@ La prochaine version est 0.1.0-alpha.
 
 - Le calendrier de `phil/editorial-calendar` avec Doctrine, et sa page par jour, semaine ou mois, avec des filtres par
   auteur ou autrice, rubrique et état, les jours vides, les publications en retard, et les conflits et les trous à
-  vérifier. Elle fonctionne sans JavaScript, en anglais et en français ; un contrôleur Stimulus déplace un élément en le
-  glissant.
+  vérifier. Elle fonctionne sans JavaScript, en anglais et en français, sur la mise en page de `phil/ux-kit-bundle` ; un
+  contrôleur Stimulus déplace un élément en le glissant.
 - `EditorialPlanner` : prévoit des éléments, y compris une idée dont le contenu n'existe pas encore, les fait passer
   d'un état à l'autre, les déplace et les met dans des lots. Un changement fait sur une ancienne révision est refusé.
 - `Publications` et la commande `phil:editorial-calendar:publish` : un élément, ou un lot entier, publié avec ses
