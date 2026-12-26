@@ -1,0 +1,101 @@
+{
+    "name": "phil/user-lists-bundle",
+    "description": "phil/user-lists in Symfony: members' lists kept in your database through Doctrine DBAL, bounds held under lock, blocked members kept off, erased with the account.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "lists",
+        "community",
+        "privacy"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "doctrine/dbal": "^4.6",
+        "phil/user-lists": "^0.1@dev",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2"
+    },
+    "require-dev": {
+        "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/orm": "^3.8",
+        "phil/data-table-export": "^0.2@dev",
+        "phil/follow-bundle": "^0.3@dev",
+        "phil/notifications-bundle": "^0.8@dev",
+        "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
+        "phil/user-blocks": "^0.1@dev",
+        "phil/user-blocks-bundle": "^0.1@dev",
+        "php-webdriver/webdriver": "^1.16",
+        "phpunit/phpunit": "^13.4",
+        "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/browser-kit": "^8.2.2",
+        "symfony/cache": "^8.2.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/event-dispatcher-contracts": "^3.6",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/panther": "^2.4",
+        "symfony/routing": "^8.2.2",
+        "symfony/security-bundle": "^8.2.2",
+        "symfony/security-core": "^8.2.2",
+        "symfony/security-csrf": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/yaml": "^8.2",
+        "twig/twig": "^3.32.1"
+    },
+    "conflict": {
+        "symfony/http-foundation": "<8.2.2",
+        "symfony/http-kernel": "<8.2.2",
+        "symfony/routing": "<8.2.2",
+        "symfony/security-core": "<8.2.2",
+        "twig/twig": "<3.32.1"
+    },
+    "suggest": {
+        "doctrine/orm": "To add the tables of the lists to the schema the ORM generates, so that a migration creates them",
+        "phil/data-table-export": "To download the members of a list as CSV",
+        "phil/privacy-bundle": "For the member's lists in the export and the erasure of their data",
+        "phil/user-blocks-bundle": "For the membership rule \"not_blocked\": nobody the owner blocks or who blocks the owner",
+        "symfony/security-csrf": "For the pages of the lists, with symfony/http-kernel, symfony/routing, symfony/security-bundle, symfony/translation and symfony/twig-bundle",
+        "twig/twig": "For the pages of the lists, and for user_lists_shared() in the templates of a profile"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\UserListsBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\UserListsBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

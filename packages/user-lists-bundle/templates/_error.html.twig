@@ -1,0 +1,5 @@
+{# Why a change was refused, or nothing: error, {message, parameters, field} of the translation, or null. #}
+{% trans_default_domain 'phil_user_lists' %}
+{%- if error is not null %}
+<p class="phil-user-lists__error" id="phil-user-lists-error" role="alert">{{ error.message|trans(error.parameters) }}</p>
+{%- endif %}
