@@ -19,6 +19,8 @@ use Phil\ResourcePermissions\RelationTuple;
 use Phil\ResourcePermissions\Subject;
 use Phil\ResourcePermissions\Tests\Fixtures\LegacyTupleTable;
 use Phil\ResourcePermissions\Tests\Unit\TupleStoreTestCase;
+use Symfony\Component\Process\PhpExecutableFinder;
+use Symfony\Component\Process\Process;
 
 /**
  * Every promise of a store, on a real server read from the environment: the byte-by-byte collation of its dialect,
@@ -38,6 +40,44 @@ abstract class ServerTupleStoreTestCase extends TupleStoreTestCase
     protected function tearDown(): void
     {
         $this->connection?->close();
+    }
+
+    public function testOfSimultaneousReplacementsOneAloneRemains(): void
+    {
+        $store = $this->store();
+        $rounds = 40;
+        $barrier = sys_get_temp_dir().'/phil-tuple-race-'.bin2hex(random_bytes(8));
+        $php = new PhpExecutableFinder()->find(false);
+        self::assertIsString($php);
+        $racers = [];
+
+        // Half of the objects hold nothing before the race: there is no row to lock.
+        for ($i = 0; $i < $rounds; $i += 2) {
+            $store->update([], [new RelationTuple(ResourceReference::of('doc', 'race-'.$i), 'parent', Subject::fromString('folder:before'))]);
+        }
+
+        foreach (['a', 'b', 'c', 'd'] as $parent) {
+            $racer = new Process([$php, __DIR__.'/race.php', (string) getenv($this->variable()), $parent, $barrier, (string) $rounds]);
+            $racer->start();
+            $racers[] = $racer;
+        }
+
+        usleep(500_000);
+        touch($barrier);
+
+        foreach ($racers as $racer) {
+            $racer->wait();
+            self::assertTrue($racer->isSuccessful(), $racer->getErrorOutput());
+        }
+
+        unlink($barrier);
+
+        for ($i = 0; $i < $rounds; ++$i) {
+            $parents = $store->subjects(ResourceReference::of('doc', 'race-'.$i), 'parent', 10);
+
+            self::assertCount(1, $parents, 'race-'.$i);
+            self::assertNotSame('before', $parents[0]->subject->reference->id);
+        }
     }
 
     public function testTheLongestIdentifiersAreKept(): void

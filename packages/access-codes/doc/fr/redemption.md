@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=11a4fdc1dcb13e9a6a4d2c73706832cc50be9ed37edb8e4becf9de9853e28873 -->
+<!-- phil-dev source-sha256=3ab0389eb44351bd0347c61517216b4e4a9ca3efc653724511bc4b005c3ed709 -->
 # Échange
 
 ```php
@@ -8,6 +8,25 @@ if ($redemption->isRedeemed()) {
     $this->unlock('member-1842', $redemption->batchId);
 }
 ```
+
+`redeem()` marque le code aussitôt : si `unlock()` échoue ensuite, le code est dépensé et rien n'a été donné. Quand le
+déblocage écrit dans la même base de données, faites les deux dans une seule transaction de la connexion du magasin,
+pour qu'un échec rende le code :
+
+```php
+$redemption = $connection->transactional(function () use ($codes, $typed, $ip): Redemption {
+    $redemption = $codes->redeem($typed, 'member-1842', $ip);
+
+    if ($redemption->isRedeemed()) {
+        $this->unlock('member-1842', $redemption->batchId);
+    }
+
+    return $redemption;
+});
+```
+
+Quand il écrit ailleurs, rendez `unlock()` sans effet la seconde fois, et appelez-le aussi quand `redeemedByCaller` est
+vrai : la même personne a envoyé de nouveau le même code, après un échec ou un double clic.
 
 ## Les étapes
 
@@ -26,13 +45,15 @@ if ($redemption->isRedeemed()) {
 |---|---|---|---|
 | `Redeemed` | Le code était libre et appartient maintenant à la personne qui l'échange | Le lot du code | `redeemedAt` : maintenant |
 | `Unknown` | Mal saisi, échouant à son symbole de contrôle, ou jamais créé | `null` | — |
-| `AlreadyRedeemed` | Échangé auparavant, par n'importe qui | Le lot du code | `redeemedAt` : alors |
+| `AlreadyRedeemed` | Échangé auparavant, par n'importe qui | Le lot du code | `redeemedAt` : alors ; `redeemedByCaller` : si c'est par cette même personne |
 | `Expired` | Son lot a expiré | Le lot du code | — |
 | `Revoked` | Son lot a été révoqué | Le lot du code | — |
 | `TooManyAttempts` | L'appelant a dépensé ses tentatives | `null` | `retryAfter` |
 
 Que la page distingue `AlreadyRedeemed`, `Expired` et `Revoked` est un choix de l'application : les distinguer aide la
 personne qui s'est trompée de carte, et le limiteur de débit empêche d'aider la personne qui essaie des codes.
+
+`redeemedByCaller` ne dit jamais qui d'autre a échangé le code.
 
 ## Atomicité
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AccessBundle\Tests\Unit\Application;
 
+use Closure;
 use Override;
 use Phil\AccessBundle\Application\AccessSubject;
 use Phil\AccessBundle\Application\ItemAccess;
@@ -15,9 +16,11 @@ use Phil\AccessBundle\Domain\Status\Visibility;
 use Phil\AccessBundle\Domain\ValueObject\AccessGroup;
 use Phil\AccessBundle\Domain\ValueObject\MemberId;
 use Phil\AccessBundle\Tests\Fixtures\Page;
+use Phil\AccessBundle\Tests\Fixtures\RacingTupleStore;
 use Phil\AccessBundle\Tests\Fixtures\Stage;
 use Phil\Resource\ResourceReference;
 use Phil\ResourcePermissions\Budget;
+use Phil\ResourcePermissions\RelationWriter;
 use Phil\ResourcePermissions\Subject;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -92,6 +95,59 @@ final class ItemsAndAccessTest extends TestCase
 
         $this->stage->spaces->addMember(MemberId::of('ann'), 'other');
         self::assertTrue($this->can('ann', 'view', '1'));
+    }
+
+    public function testOfTwoSimultaneousVisibilitiesTheLastAloneRemains(): void
+    {
+        $page = ResourceReference::of('page', '1');
+        $this->stage->items->register($page, MemberId::of('olga'), Visibility::Members);
+        $this->stage->sharing->share($page, 'view', MemberId::of('eve'));
+
+        $this->racing(fn () => $this->stage->items->changeVisibility($page, Visibility::Everyone))->changeVisibility($page, Visibility::Admins);
+
+        self::assertSame(Visibility::Admins, $this->stage->items->visibility($page));
+        self::assertCount(1, $this->stage->store->subjects($page, 'visibility', 10));
+        self::assertFalse($this->can(null, 'view', '1'));
+        self::assertFalse($this->can('ann', 'view', '1'));
+        self::assertTrue($this->can('ada', 'view', '1'));
+        self::assertTrue($this->can('eve', 'view', '1'));
+    }
+
+    public function testOfTwoSimultaneousTransfersTheLastAloneRemains(): void
+    {
+        $page = ResourceReference::of('page', '1');
+        $this->stage->items->register($page, MemberId::of('olga'));
+
+        $this->racing(fn () => $this->stage->items->transfer($page, MemberId::of('yan')))->transfer($page, MemberId::of('zoe'));
+
+        self::assertSame('zoe', $this->stage->items->owner($page)?->value);
+        self::assertFalse($this->can('yan', 'view', '1'));
+        self::assertTrue($this->can('zoe', 'manage', '1'));
+    }
+
+    public function testOfTwoSimultaneousRegistrationsTheLastAloneRemains(): void
+    {
+        $page = ResourceReference::of('page', '1');
+        $this->stage->spaces->addMember(MemberId::of('cleo'), 'club');
+
+        $this->racing(fn () => $this->stage->items->register($page, MemberId::of('yan'), Visibility::Members, 'club'))->register($page, MemberId::of('zoe'), Visibility::Members);
+
+        self::assertFalse($this->can('yan', 'view', '1'));
+        self::assertFalse($this->can('cleo', 'view', '1'));
+        self::assertTrue($this->can('ann', 'view', '1'));
+        self::assertCount(1, $this->stage->store->subjects($page, 'space', 10));
+    }
+
+    public function testAVisibilityFollowsAnItemRegisteredInAnotherSpaceMeanwhile(): void
+    {
+        $page = ResourceReference::of('page', '1');
+        $this->stage->spaces->addMember(MemberId::of('cleo'), 'club');
+        $this->stage->items->register($page, MemberId::of('olga'));
+
+        $this->racing(fn () => $this->stage->items->register($page, MemberId::of('olga'), Visibility::Owner, 'club'))->changeVisibility($page, Visibility::Members);
+
+        self::assertFalse($this->can('ann', 'view', '1'));
+        self::assertTrue($this->can('cleo', 'view', '1'));
     }
 
     public function testAnotherDefaultVisibility(): void
@@ -233,6 +289,18 @@ final class ItemsAndAccessTest extends TestCase
             ['warning', 'Access to page:1 refused: The traversal read the store more than 1 times.'],
             ['warning', 'The page items could not be listed: The traversal read the store more than 1 times.'],
         ], $stage->logs);
+    }
+
+    /**
+     * The items of a request during which another one writes, between its reads and its write.
+     *
+     * @param Closure(): void $race
+     */
+    private function racing(Closure $race): Items
+    {
+        $store = new RacingTupleStore($this->stage->store, $race);
+
+        return new Items(new RelationWriter($this->stage->model, $store), $store, $this->stage->levels, $this->stage->spaces);
     }
 
     private function can(?string $member, string $level, string $page): bool

@@ -45,6 +45,8 @@ final class AdaptersTest extends TestCase
         $tokens->setToken(new UsernamePasswordToken(new InMemoryUser('01JABC', null), 'main'));
         self::assertSame('01JABC', new TokenCurrentMember($tokens)->current()?->value);
 
+        self::assertSame('01JXYZ', new TokenCurrentMember($tokens)->of(new InMemoryUser('01JXYZ', null))->value);
+
         $email = new TokenStorage();
         $email->setToken(new UsernamePasswordToken(new InMemoryUser('ann@example.org', null), 'main'));
         $this->expectException(InvalidAccess::class);

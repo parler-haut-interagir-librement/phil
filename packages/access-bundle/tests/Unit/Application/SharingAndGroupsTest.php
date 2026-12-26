@@ -168,6 +168,50 @@ final class SharingAndGroupsTest extends TestCase
         $this->stage->groups->join('patrons', MemberId::of('sam'), EntryPoint::Bulk);
     }
 
+    public function testAGroupTakenOutOfTheConfigurationIsStillEmptied(): void
+    {
+        $supporters = $this->stage->groups->group('supporters');
+        $sam = MemberId::of('sam');
+        $this->stage->sharing->share(new Page('1'), 'view', $supporters);
+        $this->stage->groups->join('supporters', $sam, EntryPoint::Purchase);
+        $this->stage->groups->join('supporters', MemberId::of('sid'), EntryPoint::Purchase);
+
+        $groups = new AccessGroups($this->stage->writer, $this->stage->store, $this->stage->clock);
+        $sharing = new Sharing($this->stage->writer, $this->stage->store, $this->stage->levels, $groups, $this->stage->clock);
+
+        self::assertTrue($this->can('sam', 'view'));
+        self::assertCount(2, $groups->members('supporters'));
+
+        $groups->leave('supporters', $sam);
+
+        self::assertFalse($this->can('sam', 'view'));
+        self::assertTrue($this->can('sid', 'view'));
+
+        $sharing->unshare(new Page('1'), 'view', $supporters);
+
+        self::assertFalse($this->can('sid', 'view'));
+        self::assertSame([], $sharing->shares(new Page('1')));
+
+        foreach ([
+            static fn (): ?DateTimeImmutable => $groups->join('supporters', $sam, EntryPoint::Purchase),
+            static fn () => $sharing->share(new Page('1'), 'view', $supporters),
+        ] as $give) {
+            try {
+                $give();
+                self::fail('A group the site no longer declares is given nothing.');
+            } catch (InvalidAccess $invalidAccess) {
+                self::assertSame('The site declares no access group "supporters".', $invalidAccess->getMessage());
+            }
+        }
+    }
+
+    public function testAMonthPastTheEndOfAShorterOneEndsInTheNextOne(): void
+    {
+        $this->stage->clock->modify('2027-01-31 10:00:00 UTC');
+
+        self::assertSame('2027-03-03 10:00:00', $this->stage->groups->join('supporters', MemberId::of('sam'), EntryPoint::Purchase)?->format('Y-m-d H:i:s'));
+    }
+
     public function testLeaveAndDefaults(): void
     {
         self::assertSame(['newcomers'], $this->stage->groups->joinDefaults(MemberId::of('nia')));

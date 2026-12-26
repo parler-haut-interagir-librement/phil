@@ -51,4 +51,4 @@ under the rule of a relation's name.
 
 A decision reads at most 64 roles, one read of the store per node, and walks at most `$maxDepth` nodes — 64 by
 default —, past which it throws `TraversalBudgetExceeded`. A node with two parents, or one that is its own ancestor,
-throws `InvalidTree`. `move()` replaces every parent a node had.
+throws `InvalidTree`. `move()` replaces every parent a node had, and of two simultaneous moves the last alone remains.

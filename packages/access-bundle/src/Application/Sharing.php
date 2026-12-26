@@ -44,9 +44,16 @@ final readonly class Sharing
             throw InvalidAccess::because('A share ends after now.');
         }
 
+        if ($grantee instanceof AccessGroup) {
+            $this->groups->group($grantee->name);
+        }
+
         $this->writer->grant($this->reference($item), $this->levels->assert($level), $this->subject($grantee), $until);
     }
 
+    /**
+     * Takes the level back from `$grantee`: a member, or a group the site declares or no longer does.
+     */
     public function unshare(AccessibleItem|ResourceReference $item, string $level, MemberId|AccessGroup $grantee): void
     {
         $this->writer->revoke($this->reference($item), $this->levels->assert($level), $this->subject($grantee));
@@ -88,10 +95,8 @@ final readonly class Sharing
 
     private function subject(MemberId|AccessGroup $grantee): Subject
     {
-        if ($grantee instanceof MemberId) {
-            return Subject::of($grantee->reference());
-        }
-
-        return Subject::set(ResourceReference::of(AccessGroup::KIND, $this->groups->group($grantee->name)->name), 'member');
+        return $grantee instanceof MemberId
+            ? Subject::of($grantee->reference())
+            : Subject::set(ResourceReference::of(AccessGroup::KIND, $grantee->name), 'member');
     }
 }

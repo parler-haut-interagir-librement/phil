@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ResourcePermissions\Contract;
 
 use Phil\Resource\ResourceReference;
+use Phil\ResourcePermissions\Model\SubjectType;
 use Phil\ResourcePermissions\RelationTuple;
 use Phil\ResourcePermissions\Subject;
 
@@ -22,6 +23,17 @@ interface TupleStore
      * @param list<RelationTuple> $write
      */
     public function update(array $delete, array $write): void;
+
+    /**
+     * Replaces what some relations of `$object` hold, at once: deletes what the store holds at that moment, whatever the
+     * caller read before, then writes `$write`. Replacements of the same object wait for one another, even when it has
+     * no tuple yet, so that of two simultaneous ones the last alone remains.
+     *
+     * @param array<string, list<SubjectType>|null> $clear the relations cleared: of the subjects of these types only, or
+     *                                                     of every subject when null
+     * @param list<RelationTuple>                   $write tuples on `$object`
+     */
+    public function replace(ResourceReference $object, array $clear, array $write): void;
 
     /**
      * The tuples on `$object` whose relation is one of `$relations` and whose subject is one of `$subjects`, exactly.

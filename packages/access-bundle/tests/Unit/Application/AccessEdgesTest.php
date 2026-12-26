@@ -142,14 +142,14 @@ final class AccessEdgesTest extends TestCase
         self::assertSame(['first', 'second'], $groups->joinDefaults(MemberId::of('ann')));
     }
 
-    public function testOnlyTenTuplesOfAnOwnerAreReplaced(): void
+    public function testEveryOwnerIsReplaced(): void
     {
         $page = ResourceReference::of('page', '1');
         $this->writeTuples(11, static fn (int $i): RelationTuple => new RelationTuple($page, 'owner', Subject::fromString('member:o'.$i)));
 
         $this->stage->items->register($page, MemberId::of('olga'));
 
-        self::assertCount(2, $this->stage->store->subjects($page, 'owner', 100));
+        self::assertCount(1, $this->stage->store->subjects($page, 'owner', 100));
     }
 
     public function testATupleOfAnotherKindIsNoShare(): void

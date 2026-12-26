@@ -11,6 +11,7 @@ use Phil\ResourcePermissions\Exception\InvalidRelation;
 use Phil\ResourcePermissions\Exception\UnscopedTuples;
 use Phil\ResourcePermissions\Model\Model;
 use Phil\ResourcePermissions\Model\Rewrite;
+use Phil\ResourcePermissions\Model\SubjectType;
 use Phil\ResourcePermissions\Model\TypeDefinition;
 use Phil\ResourcePermissions\RelationChecker;
 use Phil\ResourcePermissions\RelationTuple;
@@ -96,6 +97,51 @@ abstract class TupleStoreTestCase extends TestCase
 
         self::assertTrue($checker->check($ann, 'viewer', self::ref('doc:1')));
         self::assertCount(2, $checker->objects($ann, 'viewer', 'doc', 20)->objects);
+    }
+
+    public function testAReplacementClearsWhatTheStoreHolds(): void
+    {
+        $store = $this->store();
+        $this->scope->partition = 'tenant-b';
+        $store->update([], [$this->tuple('doc:1', 'viewer', 'member:ann')]);
+        $this->scope->partition = 'tenant-a';
+        $store->update([], [
+            $this->tuple('doc:1', 'owner', 'member:ann'),
+            $this->tuple('doc:1', 'owner', 'member:bob', '+60 seconds'),
+            $this->tuple('doc:1', 'viewer', 'member:ann'),
+            $this->tuple('doc:1', 'viewer', 'member:*'),
+            $this->tuple('doc:1', 'viewer', 'group:g#member'),
+            $this->tuple('doc:1', 'viewer', 'space:a#member'),
+            $this->tuple('doc:1', 'viewer', 'space:b#member'),
+            $this->tuple('doc:1', 'viewer', 'space:b#admin'),
+            $this->tuple('doc:1', 'editor', 'member:ann'),
+            $this->tuple('doc:2', 'owner', 'member:ann'),
+        ]);
+
+        $store->replace(
+            self::ref('doc:1'),
+            ['owner' => null, 'viewer' => [SubjectType::fromString('member:*'), SubjectType::fromString('space#member')], 'editor' => []],
+            [$this->tuple('doc:1', 'owner', 'member:cid'), $this->tuple('doc:1', 'viewer', 'space:b#admin', '+60 seconds')],
+        );
+
+        self::assertSame(['doc:1#owner@member:cid'], self::keys($store->subjects(self::ref('doc:1'), 'owner', 10)));
+        self::assertSame(['doc:1#viewer@group:g#member', 'doc:1#viewer@member:ann', 'doc:1#viewer@space:b#admin'], self::keys($store->subjects(self::ref('doc:1'), 'viewer', 10)));
+        self::assertSame(['doc:1#editor@member:ann'], self::keys($store->subjects(self::ref('doc:1'), 'editor', 10)));
+        self::assertSame(['doc:2#owner@member:ann'], self::keys($store->subjects(self::ref('doc:2'), 'owner', 10)));
+
+        $store->replace(self::ref('doc:1'), ['viewer' => [SubjectType::fromString('member')]], []);
+
+        self::assertSame(['doc:1#viewer@group:g#member', 'doc:1#viewer@space:b#admin'], self::keys($store->subjects(self::ref('doc:1'), 'viewer', 10)));
+
+        $this->clock->sleep(60);
+
+        self::assertSame(['doc:1#viewer@group:g#member'], self::keys($store->subjects(self::ref('doc:1'), 'viewer', 10)));
+        self::assertSame(1, $store->purgeExpired());
+        self::assertSame(3, $store->forget(self::ref('doc:1')));
+
+        $this->scope->partition = 'tenant-b';
+
+        self::assertSame(['doc:1#viewer@member:ann'], self::keys($store->subjects(self::ref('doc:1'), 'viewer', 10)));
     }
 
     public function testTheDefaultPartitionIsAPartitionOfItsOwn(): void

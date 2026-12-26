@@ -38,7 +38,7 @@ final class TreePermissionsLimitsTest extends TestCase
         $tree->decide($this->ref('node:1'), 'view', []);
     }
 
-    public function testMovingReplacesAtMostTenParentsRead(): void
+    public function testMovingReplacesEveryParent(): void
     {
         $store = new InMemoryTupleStore(new MockClock());
         $tree = new TreePermissions($store);
@@ -47,7 +47,11 @@ final class TreePermissionsLimitsTest extends TestCase
 
         $tree->move($node, $this->ref('book:new'));
 
-        self::assertCount(2, $store->subjects($node, 'parent', 100));
+        self::assertSame(['page:1#parent@book:new'], array_map(static fn (RelationTuple $tuple): string => $tuple->key(), $store->subjects($node, 'parent', 100)));
+
+        $tree->move($node, null);
+
+        self::assertSame([], $store->subjects($node, 'parent', 100));
     }
 
     public function testClearingRemovesAnAllowanceToo(): void

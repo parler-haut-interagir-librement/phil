@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70564034051a1c2d86d125e68a86a72ce90ecaf4bcdcb19aff3eea9e427ea816 -->
+<!-- phil-dev source-sha256=6de37e9310efdf6792bef1bb35c9384fe59df423788de2f24789568348b2b7d0 -->
 # Vérifier l'accès
 
 Chaque vérification est faite pour le sujet de la requête : le membre comme qui un administrateur voit le site, sinon
@@ -35,6 +35,11 @@ final class Page implements AccessibleItem
 
 `access.view_as` est accordé à un administrateur de l'espace. Chaque vote porte sa raison : la relation donnée, ou non.
 Une vérification qui dépasse le budget est refusée et journalisée comme avertissement du canal `phil_access`.
+
+`isGrantedForUser($user, 'access.view', $page)` répond pour l'utilisateur qu'il nomme, dans un worker comme dans une
+requête, jamais pour la personne connectée, et « voir comme » n'y change rien ; `isGrantedForUser(null, …)` répond pour
+un visiteur. Un site qui a son propre `CurrentMember` implémente `Application\Contract\UserMember` sur le même service,
+pour dire quel membre est un utilisateur ; d'ici là, chaque utilisateur nommé est refusé.
 
 ## Dans les gabarits
 

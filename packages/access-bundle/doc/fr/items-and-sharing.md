@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6559f909d83002f13693d2c841d471bcb03298611cd9f815fe303052d578add3 -->
+<!-- phil-dev source-sha256=6d345d45e6dc601ae62eb9e844216de4bec405c8cb4d601e8c56be2b7cb931ff -->
 # Éléments, visibilité et partage
 
 ## Éléments
@@ -17,7 +17,8 @@ $items->owner($page);      // ?MemberId
 $items->forget($page);     // every tuple of a deleted item
 ```
 
-Enregistrer de nouveau remplace le propriétaire, l'espace et la visibilité.
+Enregistrer de nouveau remplace le propriétaire, l'espace et la visibilité. De deux personnes qui enregistrent,
+transfèrent ou changent la visibilité d'un élément au même moment, seul le choix de la dernière reste.
 
 ## Visibilité
 
@@ -47,7 +48,7 @@ $sharing->shares($page); // list<Share>: level, member or group, end
 ```
 
 Un partage à un niveau donne chaque niveau plus étroit. Partager de nouveau au même niveau remplace la fin. Un groupe
-doit être déclaré dans la configuration.
+doit être déclaré dans la configuration pour recevoir un partage, pas pour en perdre un.
 
 ## Accès qui se termine de lui-même
 

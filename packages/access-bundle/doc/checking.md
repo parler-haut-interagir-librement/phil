@@ -35,6 +35,11 @@ final class Page implements AccessibleItem
 `access.view_as` is granted to an admin of the space. Each vote carries its reason: the relation given, or not. A
 check past the budget is refused and logged as a warning of the `phil_access` channel.
 
+`isGrantedForUser($user, 'access.view', $page)` answers for the user it names, in a worker as in a request, never for
+the one signed in, and "view as" changes nothing in it; `isGrantedForUser(null, …)` answers for a visitor. A site with
+its own `CurrentMember` implements `Application\Contract\UserMember` on the same service, to say which member a user is;
+until it does, every user named is refused.
+
 ## In templates
 
 | Function | Gives |

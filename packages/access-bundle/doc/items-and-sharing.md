@@ -16,7 +16,8 @@ $items->owner($page);      // ?MemberId
 $items->forget($page);     // every tuple of a deleted item
 ```
 
-Registering again replaces the owner, the space and the visibility.
+Registering again replaces the owner, the space and the visibility. Of two people who register, transfer or change the
+visibility of an item at the same moment, the last one's choice alone remains.
 
 ## Visibility
 
@@ -46,7 +47,7 @@ $sharing->shares($page); // list<Share>: level, member or group, end
 ```
 
 A share at a level gives every narrower level. Sharing again at the same level replaces the end. A group must be
-declared in the configuration.
+declared in the configuration to be given a share, not to lose one.
 
 ## Access that ends on its own
 

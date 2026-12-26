@@ -68,6 +68,11 @@ So a check, a listing and a write only ever meet what the model declares. `accep
 to a subject: one of the relation's direct rewrites accepts the subject's type. A relation computed only from others
 takes no tuple.
 
+A tuple written under an earlier model stays in the store when the model stops accepting its type, and counts for
+nothing: taking `member:*` out of `viewer` closes at once what was open to everyone. It works both ways: taking
+`group#member` out of a `blocked` relation unblocks the groups it held. Each `direct()` answers for the types it names,
+not for those another `direct()` of the same relation names.
+
 ## Writing tuples
 
 `RelationWriter` writes what the model accepts:
@@ -76,8 +81,13 @@ takes no tuple.
 $writer->grant($doc, 'viewer', $member, new DateTimeImmutable('+30 days')); // until that second
 $writer->revoke($doc, 'viewer', $member);
 $writer->update(revoke: [$oldTuple], grant: [$newTuple]);                   // all of it or nothing
+$writer->replace($doc, ['owner' => null], [$newOwner]);                      // whatever the store holds then
 $writer->forget($member);                                                   // every tuple on it or given to it
 ```
 
 An update touches at most 1,000 tuples. Each granted tuple is checked first: one the model does not accept refuses the
 whole update, and nothing is written.
+
+`replace()` clears whole relations of one object — or, in place of `null`, the subjects of some types only,
+`[SubjectType::fromString('member:*')]` — then writes: of two simultaneous replacements, the last alone remains, where
+two updates that each delete the tuple they read would both leave theirs.

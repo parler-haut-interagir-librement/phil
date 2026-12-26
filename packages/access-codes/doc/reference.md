@@ -22,4 +22,5 @@ Every public type of the package, with its role.
 | `Phil\AccessCodes\Exception\InvalidCode` | `final class` | A text that is not a code of the format |
 | `Phil\AccessCodes\Exception\InvalidConfiguration` | `final class` | A value the library cannot work with |
 | `Phil\AccessCodes\Exception\CodesAlreadyTaken` | `final class` | The codes of a created batch asked for twice |
+| `Phil\AccessCodes\Exception\CodesNotWritten` | `final class` | A CSV file that did not take every code |
 | `Phil\AccessCodes\Exception\UnknownBatch` | `final class` | A batch the store does not hold |

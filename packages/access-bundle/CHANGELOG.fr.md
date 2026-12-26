@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=acb7b1a21bc5e2575c18478563083a7335c23b4190c1447a61e994b5fd6d52c7 -->
+<!-- phil-dev source-sha256=88671fb73cf0da425092cef8ecee81a054b07b5f8fe015ebf312ae3fd75deddd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.4.0-alpha.
 
 - `Application\Contract\SubjectErasure` supprime ce qui a été donné à une personne sur certains types d'objets dans
   chaque partition, sans entrer dans un locataire. `phil/organizations-bundle` 0.5 l'appelle quand un membre est effacé.
+- `Application\Contract\UserMember` dit quel membre est un utilisateur, pour `isGrantedForUser()`. Le membre courant du
+  bundle l'implémente ; le service de `phil_access.current_member` le fait pour répondre d'un autre utilisateur.
 
 ### Modifié
 
@@ -24,9 +26,21 @@ La prochaine version est la 0.4.0-alpha.
   la place de `this.kit()` dans un gabarit qui remplace l'un de ceux du bundle.
 - Les recettes qu'appellent les gabarits sont déclarées dans `composer.json` : le kit journalise celles que
   l'application n'a pas installées, avec les commandes qui les installent.
+- `AccessGroups::leave()`, `AccessGroups::members()` et `Sharing::unshare()` acceptent un groupe que la configuration ne
+  déclare plus, et ne refusent donc plus un nom mal écrit. `join()` et `share()` le refusent toujours.
+- La documentation dit comment finit une durée d'un mois après le 31.
 
 ### Sécurité
 
+- Deux changements simultanés de la visibilité, du propriétaire ou de l'espace d'un élément ne s'additionnent plus : une
+  page mise à la fois à `Everyone` et à `Admins` restait publique sous une visibilité qui se lisait `Admins`, et deux
+  transferts laissaient un second propriétaire caché. Seul le dernier changement reste. Une visibilité efface aussi ce
+  qu'une autre a écrit dans un espace que l'élément a quitté.
+- `isGrantedForUser()` répond pour l'utilisateur qu'il nomme, ou pour un visiteur sans utilisateur, au lieu du membre
+  connecté. Un site qui a son propre `CurrentMember` y implémente `UserMember` ; d'ici là, chaque utilisateur nommé est
+  refusé.
+- Exige `phil/resource-permissions` 0.3, sa dernière version de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 - Refuse `phil/tenancy-bundle` avant la 0.4.0-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
 

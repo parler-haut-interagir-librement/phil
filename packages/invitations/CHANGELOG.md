@@ -14,6 +14,14 @@ The next version is 0.2.2-alpha.
 
 - Accepts `phil/access-links` 0.3, the minor version its main branch opens, as well as 0.2.
 - The development requirements name `phil/bench`, which runs the benchmarks.
+- The documentation applies the grant in the transaction of `accept()`, so that a membership that fails does not leave
+  an acceptance that gave nothing, and says how to recover one.
+
+### Security
+
+- `Invitations::resend()` refuses a personal invitation whose address holds another one to the same scope, pending or
+  accepted, by `AlreadyInvited`, and an expired one past `maxPending`, by `QuotaExceeded`. An expired invitation sent again
+  gave a second, wider grant to someone who had accepted another one, and passed the limit of pending invitations.
 
 ## 0.2.1-alpha - 2026-12-18
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5306cd1ca67542847968b5e3abacae588ac9ac142297fef0eea24f6405965593 -->
+<!-- phil-dev source-sha256=ce8e5fdeaa5756b8b6df628d5f96df92077e6e7c15d886579135e54c7f43024b -->
 # Invitations
 
 Une invitation fait entrer une personne, ou plusieurs, dans une **portée** que nomme l'application — `organization:42`,
@@ -53,11 +53,13 @@ complète (un lien partagé utilisé autant de fois qu'il le permet), expirée, 
 ## Accepter
 
 ```php
-$accepted = $invitations->accept($token, new Acceptor('member-2077', verifiedAddress: $user->verifiedEmail()));
+$connection->transactional(function () use ($invitations, $memberships, $token, $user): void {
+    $accepted = $invitations->accept($token, new Acceptor('member-2077', verifiedAddress: $user->verifiedEmail()));
 
-if ($accepted->isNew) {
-    $memberships->add('member-2077', $accepted->invitation->scope, $accepted->grant());
-}
+    if ($accepted->isNew) {
+        $memberships->add('member-2077', $accepted->invitation->scope, $accepted->grant());
+    }
+});
 ```
 
 La personne qui accepte est le compte créé pour l'invitation, ou un compte existant, et l'adresse que l'application a
@@ -65,6 +67,13 @@ La personne qui accepte est le compte créé pour l'invitation, ou un compte exi
 personne dont l'adresse vérifiée se condense comme l'adresse invitée ; un lien partagé à domaines permis, que par une
 personne dont le domaine vérifié est l'un d'eux. Accepter deux fois n'est pas une erreur : le second appel rend la
 première acceptation avec `isNew` à faux, pour que les droits ne s'appliquent qu'une fois.
+
+Les deux étapes se font dans une seule transaction de la connexion du magasin : si l'adhésion échouait après une
+acceptation déjà validée, la personne cliquerait de nouveau, trouverait `isNew` à faux et ne recevrait rien. Quand les
+adhésions sont gardées ailleurs, comparez-les de temps en temps à `acceptances()` et ajoutez celles qui manquent, par un
+ajout sans effet quand l'adhésion est là ; à la main, révoquez l'invitation, puis invitez de nouveau. N'ignorez pas
+`isNew` à la place : une acceptation est confirmée de nouveau même après la révocation de son invitation, et un membre
+retiré depuis reviendrait par le même lien.
 
 Un refus lève `AcceptanceRefused`, dont `reason` est un `Refusal` que la page peut montrer :
 
@@ -101,7 +110,13 @@ Renvoyer tire un lien neuf et une validité neuve — expirée ou non —, et l'
 décline plus, même dans une requête qui l'a trouvé juste avant. Une invitation
 personnelle n'est renvoyée qu'à l'adresse où elle est allée, que l'appelant redonne puisque le magasin ne la garde pas ;
 une invitation épuisée, révoquée ou déclinée ne se renvoie pas, ni celle renvoyée autant de fois que la politique le
-permet. Révoquer met fin à une invitation pour de bon ; l'appel rend faux quand l'invitation était déjà révoquée.
+permet.
+
+Une invitation personnelle ne se renvoie pas tant que son adresse en tient une autre dans la même portée, en attente ou
+acceptée : l'appel lève `AlreadyInvited`, dont `invitationId` est l'autre. Une invitation expirée compte de nouveau
+parmi celles en attente de la personne qui l'a envoyée, et ne se renvoie pas au-delà de `maxPending`. Le renvoi est
+borné par `maxResends`, pas par la fenêtre. Comme les comptes plus bas, la recherche par adresse est lue avant
+l'écriture. Révoquer met fin à une invitation pour de bon ; l'appel rend faux quand l'invitation était déjà révoquée.
 
 `sentBy()` liste les invitations d'une personne qui invite, les plus récentes d'abord, 100 au plus : ce que montre une
 page « invitations envoyées ».

@@ -141,7 +141,13 @@ final class RelationCheckerLimitsTest extends TestCase
         );
         $this->write('doc:1#reader@member:ann', 'doc:1#p3@member:ann');
 
-        self::assertSame(3, $this->leastDepth(fn (Budget $budget): array => new RelationChecker($model, $this->store, $budget)->objects($this->ref('member:ann'), 'reader', 'doc')->ids()));
+        $tooShallow = new RelationChecker($model, $this->store, new Budget(maxDepth: 2))->objects($this->ref('member:ann'), 'reader', 'doc');
+        $list = new RelationChecker($model, $this->store, new Budget(maxDepth: 3))->objects($this->ref('member:ann'), 'reader', 'doc');
+
+        self::assertSame([], $tooShallow->ids());
+        self::assertFalse($tooShallow->complete);
+        self::assertSame(['1'], $list->ids());
+        self::assertTrue($list->complete);
     }
 
     public function testAnExclusionWhoseBaseFailsReadsNothingMore(): void

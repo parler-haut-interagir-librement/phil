@@ -8,7 +8,8 @@ use DateTimeImmutable;
 
 /**
  * The answer to a redemption: its outcome, the batch of the code when one was found — what the application unlocks
- * from —, when it was redeemed, and when the caller may try again after spending its attempts.
+ * from —, when it was redeemed, when the caller may try again after spending its attempts, and whether a code already
+ * redeemed was so by this very redeemer: an unlocking that failed may then run again. Who else redeemed it is never told.
  */
 final readonly class Redemption
 {
@@ -17,6 +18,7 @@ final readonly class Redemption
         public ?string $batchId = null,
         public ?DateTimeImmutable $redeemedAt = null,
         public ?DateTimeImmutable $retryAfter = null,
+        public bool $redeemedByCaller = false,
     ) {
     }
 
@@ -25,9 +27,9 @@ final readonly class Redemption
         return new self(RedemptionOutcome::Redeemed, $batchId, $at);
     }
 
-    public static function refused(RedemptionOutcome $outcome, ?string $batchId = null, ?DateTimeImmutable $redeemedAt = null): self
+    public static function refused(RedemptionOutcome $outcome, ?string $batchId = null, ?DateTimeImmutable $redeemedAt = null, bool $redeemedByCaller = false): self
     {
-        return new self($outcome, $batchId, $redeemedAt);
+        return new self($outcome, $batchId, $redeemedAt, redeemedByCaller: $redeemedByCaller);
     }
 
     public static function tooManyAttempts(DateTimeImmutable $retryAfter): self

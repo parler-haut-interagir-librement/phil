@@ -10,9 +10,19 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.0-alpha.
 
+### Added
+
+- `Redemption::$redeemedByCaller`, true when the code was already redeemed by the same redeemer: an unlocking that failed
+  may run again. The documentation shows `redeem()` and the unlocking in one transaction.
+
 ### Changed
 
 - The development requirements name `phil/bench`, which runs the benchmarks.
+
+### Fixed
+
+- `CreatedBatch::writeCsv()` throws `CodesNotWritten` when the file does not take every line, on a full disk for one, and
+  keeps the codes to write again. It announced every code and forgot them all.
 
 ### Security
 

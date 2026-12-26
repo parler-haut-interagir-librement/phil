@@ -6,6 +6,33 @@ All notable changes to `phil/resource-permissions` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `RelationWriter::replace()` and `Contract\TupleStore::replace()` clear relations of one object, whole or for some
+  types of subjects, then write, whatever the caller read before: of two simultaneous replacements, the last alone
+  remains, on every database and even for an object without a tuple.
+
+### Changed
+
+- **Break.** `Contract\TupleStore` gains `replace()`, which a store of the application implements. The table does not
+  change. See [Upgrading to 0.3](doc/storage.md#upgrading-to-03).
+
+### Security
+
+- **Break.** `RelationChecker` grants through a tuple, and follows it, only when the `direct()` being evaluated names the
+  type of its subject. A tuple written under an earlier model kept giving access after `member:*`, `group#member` or a
+  kind of `parent` was taken out of it, while `objects()` no longer showed the object; and in a relation of several
+  `direct()`, one granted by the tuples of another, so that an `exclusion()` or an `intersection()` could be bypassed. A
+  tuple no longer accepted on a subtracted relation stops counting as well.
+- An object whose check goes past the budget is left out of `objects()`, whose list is then incomplete, instead of
+  failing it: someone who shared one document with hundreds of groups emptied the list of the members it was shared with.
+- `TreePermissions::move()` replaces every parent, in one step: two simultaneous moves left a node under both parents,
+  and a node with more than ten kept some, so that `fromRelated()` still gave access through a folder it had left.
+
 ## 0.2.1-alpha - 2026-12-15
 
 ### Changed

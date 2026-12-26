@@ -9,6 +9,7 @@ use Phil\Resource\ResourceReference;
 use Phil\ResourcePermissions\Contract\TupleStore;
 use Phil\ResourcePermissions\Exception\InvalidRelation;
 use Phil\ResourcePermissions\Model\Model;
+use Phil\ResourcePermissions\Model\SubjectType;
 
 /**
  * Writes tuples that the model accepts: the object's kind declares the relation, and one of the relation's direct
@@ -53,11 +54,7 @@ final readonly class RelationWriter
             throw InvalidRelation::because(\sprintf('An update writes or deletes at most %d tuples.', self::MAX_TUPLES));
         }
 
-        foreach ($grant as $tuple) {
-            if (!$this->model->accepts($tuple->object->key, $tuple->relation, $tuple->subject)) {
-                throw InvalidRelation::because(\sprintf('The model does not accept %s on %s#%s.', $tuple->subject->toString(), $tuple->object->key, $tuple->relation));
-            }
-        }
+        $this->check($grant);
 
         foreach ($revoke as $tuple) {
             $this->model->rewrite($tuple->object->key, $tuple->relation);
@@ -67,10 +64,47 @@ final readonly class RelationWriter
     }
 
     /**
+     * Replaces what some relations of `$object` hold, as `TupleStore::replace()` does, `$grant` checked against the
+     * model first.
+     *
+     * @param array<string, list<SubjectType>|null> $clear the relations cleared: of the subjects of these types only, or
+     *                                                     of every subject when null
+     * @param list<RelationTuple>                   $grant tuples on `$object`
+     */
+    public function replace(ResourceReference $object, array $clear, array $grant): void
+    {
+        $this->check($grant);
+
+        foreach ($grant as $tuple) {
+            if (!$tuple->object->equals($object)) {
+                throw InvalidRelation::because(\sprintf('A replacement on %s writes no tuple on %s.', $object->toString(), $tuple->object->toString()));
+            }
+        }
+
+        foreach (array_keys($clear) as $relation) {
+            $this->model->rewrite($object->key, $relation);
+        }
+
+        $this->store->replace($object, $clear, $grant);
+    }
+
+    /**
      * Deletes every tuple on `$object` and given to it.
      */
     public function forget(ResourceReference $object): int
     {
         return $this->store->forget($object);
+    }
+
+    /**
+     * @param list<RelationTuple> $grant
+     */
+    private function check(array $grant): void
+    {
+        foreach ($grant as $tuple) {
+            if (!$this->model->accepts($tuple->object->key, $tuple->relation, $tuple->subject)) {
+                throw InvalidRelation::because(\sprintf('The model does not accept %s on %s#%s.', $tuple->subject->toString(), $tuple->object->key, $tuple->relation));
+            }
+        }
     }
 }

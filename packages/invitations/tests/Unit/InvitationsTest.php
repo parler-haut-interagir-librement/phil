@@ -350,6 +350,68 @@ final class InvitationsTest extends TestCase
         self::assertSame('2026-12-10 10:00:00', $this->invitations()->resend($issued->invitation->id, 'ada@example.org', 'P1D')->invitation->expiresAt->format('Y-m-d H:i:s'));
     }
 
+    public function testAnExpiredInvitationIsNotResentNextToAnotherOne(): void
+    {
+        $invitations = $this->invitations();
+        $first = $invitations->invite('course:intro', 'member-1', 'ada@example.org');
+        $elsewhere = $invitations->invite('course:other', 'member-1', 'ada@example.org');
+        $this->clock->modify('+8 days');
+        $second = $invitations->invite('course:intro', 'member-1', 'ada@example.org');
+
+        $this->assertAlreadyInvited('This address already holds a pending invitation to "course:intro": resend it instead.', $second->invitation->id, $first->invitation->id);
+
+        $invitations->accept($second->token, new Acceptor('member-2', 'ada@example.org'));
+
+        $this->assertAlreadyInvited('This address already accepted an invitation to "course:intro".', $second->invitation->id, $first->invitation->id);
+        self::assertSame(1, $invitations->resend($elsewhere->invitation->id, 'ada@example.org')->invitation->resends);
+
+        $invitations->revoke($second->invitation->id);
+
+        self::assertSame(1, $invitations->resend($first->invitation->id, 'ada@example.org')->invitation->resends);
+    }
+
+    public function testAnOlderInvitationSentAgainStopsTheResendOfANewerOne(): void
+    {
+        $invitations = $this->invitations();
+        $older = $invitations->invite('course:intro', 'member-1', 'ada@example.org');
+        $this->clock->modify('+8 days');
+        $newer = $invitations->invite('course:intro', 'member-1', 'ada@example.org');
+        $this->clock->modify('+8 days');
+        $invitations->resend($older->invitation->id, 'ada@example.org');
+
+        $this->assertAlreadyInvited('This address already holds a pending invitation to "course:intro": resend it instead.', $older->invitation->id, $newer->invitation->id);
+    }
+
+    public function testAnExpiredInvitationSentAgainCountsAmongThePendingOnes(): void
+    {
+        $invitations = $this->invitations(new InvitationPolicy(maxPending: 1));
+        $expired = $invitations->share('course:intro', 'member-1');
+        $this->clock->modify('+8 days');
+        $pending = $invitations->share('course:intro', 'member-1');
+
+        try {
+            $invitations->resend($expired->invitation->id);
+            self::fail('The inviter has as many pending invitations as the policy allows.');
+        } catch (QuotaExceeded $quotaExceeded) {
+            self::assertSame(QuotaExceeded::pending(1)->getMessage(), $quotaExceeded->getMessage());
+        }
+
+        self::assertSame(1, $invitations->resend($pending->invitation->id)->invitation->resends);
+
+        $invitations->revoke($pending->invitation->id);
+
+        self::assertSame(1, $invitations->resend($expired->invitation->id)->invitation->resends);
+    }
+
+    public function testAResendIsNotBoundedByTheWindow(): void
+    {
+        $invitations = $this->invitations(new InvitationPolicy(maxPerWindow: 1, windowDuration: 'P30D'));
+        $issued = $invitations->share('course:intro', 'member-1');
+        $this->clock->modify('+8 days');
+
+        self::assertSame(1, $invitations->resend($issued->invitation->id)->invitation->resends);
+    }
+
     public function testAPersonalInvitationIsNotResentElsewhere(): void
     {
         $issued = $this->invitations()->invite('course:intro', 'member-1', 'ada@example.org');
@@ -416,7 +478,8 @@ final class InvitationsTest extends TestCase
     {
         $store = new LimitRecordingStore();
         $invitations = new Invitations($store, new TokenHasher(self::KEY), new LinkFormat(Url::fromString('https://club.example/join')), $this->clock);
-        $invitations->invite('course:intro', 'member-1', 'ada@example.org');
+        $issued = $invitations->invite('course:intro', 'member-1', 'ada@example.org');
+        $invitations->resend($issued->invitation->id, 'ada@example.org');
         $invitations->sentBy('member-1');
         $invitations->sentBy('member-1', 101);
         $invitations->sentBy('member-1', 0);
@@ -424,7 +487,7 @@ final class InvitationsTest extends TestCase
         $invitations->acceptances(str_repeat('a', 32), 1_001);
         $invitations->acceptances(str_repeat('a', 32), 0);
 
-        self::assertSame([20, 100, 100, 1, 1000, 1000, 1], $store->limits);
+        self::assertSame([20, 21, 100, 100, 1, 1000, 1000, 1], $store->limits);
     }
 
     public function testTheEndedInvitationsArePurgedAfterTheRetention(): void
@@ -461,6 +524,17 @@ final class InvitationsTest extends TestCase
         } catch (AcceptanceRefused $acceptanceRefused) {
             self::assertSame($reason, $acceptanceRefused->reason);
             self::assertSame($reason->explanation(), $acceptanceRefused->getMessage());
+        }
+    }
+
+    private function assertAlreadyInvited(string $message, string $other, string $resent): void
+    {
+        try {
+            $this->invitations()->resend($resent, 'ada@example.org');
+            self::fail('The address holds another invitation.');
+        } catch (AlreadyInvited $alreadyInvited) {
+            self::assertSame($message, $alreadyInvited->getMessage());
+            self::assertSame($other, $alreadyInvited->invitationId);
         }
     }
 }

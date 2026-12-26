@@ -66,7 +66,8 @@ $invitation->answeredAt;    // the last change
 
 The answer is 1 to 4096 bytes of UTF-8, as the application encodes it: a word, a choice, a small JSON document.
 Answering again changes it until the closure. A link that opens nothing throws `LinkNotUsable`, whose message does not
-say why; an answer after the closure throws `InvitationClosed`. An answer stops the reminders.
+say why; an answer after the closure throws `InvitationClosed`. The same answer sent twice in
+a second, by a double click, is recorded, never announced closed. An answer stops the reminders.
 
 ## Revoking and counting
 

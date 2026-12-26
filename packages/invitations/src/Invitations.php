@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\Invitations;
 
+use DateTimeImmutable;
 use Phil\AccessLinks\Exception\InvalidToken;
 use Phil\AccessLinks\LinkFormat;
 use Phil\AccessLinks\LinkToken;
@@ -68,13 +69,7 @@ final readonly class Invitations
         $expiresAt = $this->policy->expiry($now, $validity);
         $this->checkQuota(Identifier::member($inviter));
 
-        foreach ($this->store->findByAddress($scope, $this->addresses->candidates($email), self::ADDRESS_LOOKUP) as $earlier) {
-            match ($earlier->statusAt($now)) {
-                InvitationStatus::Pending => throw AlreadyInvited::pending($scope, $earlier->id),
-                InvitationStatus::Accepted => throw AlreadyInvited::accepted($scope, $earlier->id),
-                default => null,
-            };
-        }
+        $this->checkAddress($scope, $email, $now);
 
         return $this->issue(new Invitation(
             $this->newId(),
@@ -174,22 +169,37 @@ final readonly class Invitations
     /**
      * Sends an invitation again with a fresh link and a fresh validity, expired or not: the former link no longer opens.
      * A personal invitation is sent again only to its own address, which the caller gives again since the store does
-     * not keep it.
+     * not keep it, and only while that address holds no other pending or accepted invitation to the scope. One that
+     * expired counts again among the pending ones of its inviter.
      *
      * @throws UnknownInvitation
-     * @throws QuotaExceeded     when the invitation was sent again as often as the policy allows, used up, revoked or declined
+     * @throws AlreadyInvited    when the address holds another pending or accepted invitation to the scope
+     * @throws QuotaExceeded     when the invitation was sent again as often as the policy allows, used up, revoked or
+     *                           declined, or when it expired and the inviter has as many pending ones as the policy allows
      */
     public function resend(string $invitationId, #[SensitiveParameter] ?string $address = null, ?string $validity = null): IssuedInvitation
     {
         $invitation = $this->invitation($invitationId);
+        $now = $this->clock->now();
+        $expiresAt = $this->policy->expiry($now, $validity);
 
-        if (InvitationKind::Personal === $invitation->kind && (null === $address || !$this->addresses->matches((string) $invitation->addressHash, EmailAddress::of($address)))) {
-            throw InvalidInvitation::because('A personal invitation is sent again to the address it was sent to.');
+        if (InvitationKind::Personal === $invitation->kind) {
+            $email = null === $address ? null : EmailAddress::of($address);
+
+            if (!$email instanceof EmailAddress || !$this->addresses->matches((string) $invitation->addressHash, $email)) {
+                throw InvalidInvitation::because('A personal invitation is sent again to the address it was sent to.');
+            }
+
+            $this->checkAddress($invitation->scope, $email, $now, $invitation->id);
+        }
+
+        if (InvitationStatus::Expired === $invitation->statusAt($now)) {
+            $this->checkPending($invitation->inviter, $now);
         }
 
         $token = LinkToken::generate($this->randomizer);
 
-        if (!$this->store->replaceLink($invitationId, $this->hasher->hash($token), $this->policy->expiry($this->clock->now(), $validity), $this->policy->maxResends)) {
+        if (!$this->store->replaceLink($invitationId, $this->hasher->hash($token), $expiresAt, $this->policy->maxResends)) {
             throw QuotaExceeded::resends($this->policy->maxResends);
         }
 
@@ -260,13 +270,35 @@ final readonly class Invitations
     private function checkQuota(string $inviter): void
     {
         $now = $this->clock->now();
-
-        if ($this->store->countPending($inviter, $now) >= $this->policy->maxPending) {
-            throw QuotaExceeded::pending($this->policy->maxPending);
-        }
+        $this->checkPending($inviter, $now);
 
         if ($this->store->countCreatedSince($inviter, $now->sub($this->policy->window)) >= $this->policy->maxPerWindow) {
             throw QuotaExceeded::window($this->policy->maxPerWindow, $this->policy->windowDuration);
+        }
+    }
+
+    private function checkPending(string $inviter, DateTimeImmutable $now): void
+    {
+        if ($this->store->countPending($inviter, $now) >= $this->policy->maxPending) {
+            throw QuotaExceeded::pending($this->policy->maxPending);
+        }
+    }
+
+    /**
+     * @param ?string $except the invitation being sent again, which is not another one
+     */
+    private function checkAddress(string $scope, EmailAddress $email, DateTimeImmutable $now, ?string $except = null): void
+    {
+        foreach ($this->store->findByAddress($scope, $this->addresses->candidates($email), self::ADDRESS_LOOKUP + (null === $except ? 0 : 1)) as $other) {
+            if ($other->id === $except) {
+                continue;
+            }
+
+            match ($other->statusAt($now)) {
+                InvitationStatus::Pending => throw AlreadyInvited::pending($scope, $other->id),
+                InvitationStatus::Accepted => throw AlreadyInvited::accepted($scope, $other->id),
+                default => null,
+            };
         }
     }
 

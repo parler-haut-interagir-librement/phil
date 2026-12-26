@@ -132,13 +132,21 @@ final class AccessCodesTest extends TestCase
         self::assertSame($created->batch->id, $redemption->batchId);
         self::assertSame('2026-11-13 10:01:00', $redemption->redeemedAt?->format('Y-m-d H:i:s'));
         self::assertNull($redemption->retryAfter);
+        self::assertFalse($redemption->redeemedByCaller);
+        self::assertFalse($codes->redeem('unknown', 'member-7', '203.0.113.9')->redeemedByCaller);
 
         $again = $codes->redeem($first, 'member-8', '203.0.113.9');
 
         self::assertSame(RedemptionOutcome::AlreadyRedeemed, $again->outcome);
         self::assertFalse($again->isRedeemed());
+        self::assertFalse($again->redeemedByCaller);
         self::assertSame($created->batch->id, $again->batchId);
         self::assertSame('2026-11-13 10:01:00', $again->redeemedAt?->format('Y-m-d H:i:s'));
+
+        $same = $codes->redeem($first, 'member-7', '203.0.113.9');
+
+        self::assertSame(RedemptionOutcome::AlreadyRedeemed, $same->outcome);
+        self::assertTrue($same->redeemedByCaller);
 
         $counts = $codes->counts($created->batch->id);
         self::assertSame([2, 1, 0, 1], [$counts->total, $counts->redeemed, $counts->revoked, $counts->unused()]);

@@ -81,9 +81,13 @@ final readonly class AccessGroups
         return $until;
     }
 
+    /**
+     * Takes `$member` out of `$group`, whether the site still declares it or not: a group taken out of the configuration
+     * keeps its members and what it was shared until they are removed.
+     */
     public function leave(string $group, MemberId $member): void
     {
-        $this->writer->revoke($this->reference($this->group($group)->name), 'member', $member->reference());
+        $this->writer->revoke($this->reference($group), 'member', $member->reference());
         $this->events?->dispatch(new MemberLeftGroup($group, $member->value));
     }
 
@@ -122,7 +126,7 @@ final readonly class AccessGroups
     }
 
     /**
-     * The members of `$group`, ordered by identifier, at most `$limit`, with when each membership ends.
+     * The members of `$group`, declared or not, ordered by identifier, at most `$limit`, with when each membership ends.
      *
      * @param positive-int $limit
      *
@@ -132,7 +136,7 @@ final readonly class AccessGroups
     {
         return array_map(
             static fn (RelationTuple $tuple): Membership => new Membership(MemberId::of($tuple->subject->reference->id), $tuple->expiresAt),
-            $this->store->subjects($this->reference($this->group($group)->name), 'member', $limit),
+            $this->store->subjects($this->reference($group), 'member', $limit),
         );
     }
 

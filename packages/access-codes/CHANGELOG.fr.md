@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d71c0f8949ca45f778c0f3efe2529cecdb069e260a203b62b577f4389ba9b63 -->
+<!-- phil-dev source-sha256=b0798873a0ef8434334d55f40b56667a4bb39bf36265c2241f04bd7bc92f3fb8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,9 +11,19 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.3.0-alpha.
 
+### Ajouté
+
+- `Redemption::$redeemedByCaller`, vrai quand le code avait déjà été échangé par la même personne : un déblocage qui a
+  échoué peut reprendre. La documentation montre `redeem()` et le déblocage dans une seule transaction.
+
 ### Modifié
 
 - Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
+
+### Corrigé
+
+- `CreatedBatch::writeCsv()` lève `CodesNotWritten` quand le fichier ne prend pas chaque ligne, sur un disque plein par
+  exemple, et garde les codes à écrire de nouveau. La méthode annonçait chaque code et les oubliait tous.
 
 ### Sécurité
 

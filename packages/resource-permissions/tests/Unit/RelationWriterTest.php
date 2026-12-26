@@ -84,6 +84,41 @@ final class RelationWriterTest extends TestCase
         $writer->update(array_fill(0, 500, $tuple), array_fill(0, 501, $tuple));
     }
 
+    public function testAReplacementIsCheckedBeforeAnythingIsDeleted(): void
+    {
+        $store = new InMemoryTupleStore(new MockClock());
+        $writer = new RelationWriter(ModelTest::model(), $store);
+        $doc = ResourceReference::of('doc', '1');
+        $ann = new RelationTuple($doc, 'viewer', Subject::fromString('member:ann'));
+        $bob = new RelationTuple($doc, 'viewer', Subject::fromString('member:bob'));
+        $writer->replace($doc, ['viewer' => null], [$ann]);
+
+        $refused = [
+            'The model does not accept group:g on doc#viewer.' => [['viewer' => null], [$bob, new RelationTuple($doc, 'viewer', Subject::fromString('group:g'))]],
+            'A replacement on doc:1 writes no tuple on doc:2.' => [['viewer' => null], [$bob, new RelationTuple(ResourceReference::of('doc', '2'), 'viewer', Subject::fromString('member:bob'))]],
+        ];
+
+        foreach ($refused as $message => [$clear, $grant]) {
+            try {
+                $writer->replace($doc, $clear, $grant);
+                self::fail('The replacement should be refused.');
+            } catch (InvalidRelation $invalidRelation) {
+                self::assertSame($message, $invalidRelation->getMessage());
+            }
+        }
+
+        try {
+            $writer->replace($doc, ['viewer' => null, 'owner' => null], [$bob]);
+            self::fail('The replacement should be refused.');
+        } catch (UnknownRelation) {
+            self::assertSame([$ann], $store->subjects($doc, 'viewer', 10));
+        }
+
+        $writer->replace($doc, ['viewer' => null], [$bob]);
+
+        self::assertSame([$bob], $store->subjects($doc, 'viewer', 10));
+    }
+
     public function testForget(): void
     {
         $store = new InMemoryTupleStore(new MockClock());

@@ -24,6 +24,7 @@ use Phil\AccessBundle\Infrastructure\DependencyInjection\AccessServices;
 use Phil\AccessBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
 use Phil\AccessBundle\Infrastructure\Http\ViewAsController;
 use Phil\AccessBundle\Infrastructure\Security\AccessVoter;
+use Phil\AccessBundle\Infrastructure\Security\TokenAccess;
 use Phil\AccessBundle\Infrastructure\Session\SessionViewAsStore;
 use Phil\AccessBundle\Infrastructure\Twig\AccessExtension;
 use Phil\AccessBundle\Infrastructure\Twig\Components\AccessSummaryComponent;
@@ -137,7 +138,8 @@ final class AccessServicesWiringTest extends TestCase
     {
         $container = $this->load([['item_kinds' => ['page']]], self::BUNDLES);
 
-        self::assertEquals([new Reference(ItemAccess::class), new Reference(SharingLevels::class), new Reference(ViewAs::class)], $container->getDefinition(AccessVoter::class)->getArguments());
+        self::assertEquals([new Reference(TokenAccess::class), new Reference(SharingLevels::class)], $container->getDefinition(AccessVoter::class)->getArguments());
+        self::assertEquals([new Reference(ItemAccess::class), new Reference(CurrentMember::class), new Reference(ViewAs::class)], $container->getDefinition(TokenAccess::class)->getArguments());
         self::assertEquals([new Reference(ItemAccess::class), new Reference(Items::class), new Reference(AccessSubject::class), new Reference(ViewAs::class)], $container->getDefinition(AccessExtension::class)->getArguments());
         self::assertEquals([new Reference(ViewAs::class), new Reference('router'), new Reference('security.csrf.token_manager')], $container->getDefinition(ViewAsBannerComponent::class)->getArguments());
         self::assertEquals([new Reference(ItemAccess::class), new Reference(Items::class), new Reference(Sharing::class), new Reference(SharingLevels::class)], $container->getDefinition(AccessSummaryComponent::class)->getArguments());

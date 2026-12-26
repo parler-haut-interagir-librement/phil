@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0865b50eeb618c17cbf80b726584d8aa498ba7cbcda0f966f91a5a4285ca0fef -->
+<!-- phil-dev source-sha256=6d86b1f7973eea9cc9f8427a16019bda27da40b66d621794bef5d5721775d4db -->
 # Groupes d'accès
 
 Un groupe d'accès rassemble des membres qui obtiennent le même accès : les soutiens d'un projet, les participants
@@ -35,5 +35,15 @@ Un point d'entrée que le groupe n'accepte pas est refusé. Entrer de nouveau fa
 renouvelé prolonge l'accès. Entrer envoie `MemberJoinedGroup` et sortir `MemberLeftGroup`, avec des identifiants
 seulement ; une adhésion qui se termine d'elle-même ne déclenche aucun événement.
 
+Une durée s'ajoute au calendrier : `P1M` à partir du 31 janvier 2027 finit le 3 mars, février n'ayant pas de 31, et non
+le 28 février comme les périodes de facturation de `phil/commerce-subscription-bundle`. Écrivez `P30D` pour des
+adhésions de même longueur quel que soit le mois.
+
 Un groupe est ensuite un bénéficiaire comme un membre : un élément partagé avec lui, un espace dont il est membre ou
 administrateur.
+
+## Retirer un groupe
+
+Retirer un groupe de la configuration arrête les nouvelles entrées et les nouveaux partages, et ne ferme rien : ses
+membres gardent ce qui a été partagé avec lui. `leave()`, `members()` et `unshare()` acceptent un groupe que le site ne
+déclare plus, pour qu'on puisse le vider avant ou après ; un groupe à durée se vide aussi de lui-même.

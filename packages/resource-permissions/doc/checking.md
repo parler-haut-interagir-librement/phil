@@ -12,9 +12,11 @@ $checker->explain($member, 'viewer', $doc); // ?Explanation
 A check walks the rewrite of the relation:
 
 - **direct**: one read of the store matches the subject itself, and every object of its kind when the subject is one
-  object; then each subject set written on the relation — `group:staff#member` — is checked in turn;
+  object; then each subject set written on the relation — `group:staff#member` — is checked in turn; a
+  tuple counts only when this very `direct()` names the type of its subject;
 - **computed**: the other relation, on the same object;
-- **from related**: each object the followed relation points at, and the relation read on it;
+- **from related**: each object the followed relation points at, of a type that relation accepts, and the relation read
+  on it;
 - **union** answers yes at the first operand that does; **intersection** needs every operand; **exclusion** needs the
   base and not the subtracted side.
 
@@ -41,9 +43,10 @@ relation that leads back to itself, is gathered in rounds until a round adds not
 with `check()`, so the list never holds an object a check would refuse: an exclusion or an intersection filters its
 first operand's candidates.
 
-The limit is 1 to 1,000. The list is incomplete when more objects check than the limit, or when the candidates
-reach the budget's `maxCandidates`; an application that pages through more uses a query of its own on the tuples, or a
-narrower relation.
+The limit is 1 to 1,000. The list is incomplete when more objects check than the limit, when the candidates reach the
+budget's `maxCandidates`, or when the check of a candidate goes past the budget: that object alone is left out, so that
+one document shared with hundreds of groups never empties the list of another member; an application that pages through
+more uses a query of its own on the tuples, or a narrower relation.
 
 ## The budget
 
@@ -58,8 +61,11 @@ new Budget(maxDepth: 32, maxReads: 500, maxFanOut: 200, maxCandidates: 1000);
 | `maxFanOut` | 200 | Subject sets, or related objects, behind one relation. The subjects that are one object do not count: they are matched by one read. |
 | `maxCandidates` | 1,000 | Objects a listing looks at. |
 
-Each limit is 1 to 100,000. A check or a listing past a limit throws `TraversalBudgetExceeded`: the answer is unknown,
-and the caller refuses access. `phil/access-bundle`'s voters deny and log it.
+The subject sets a model no longer accepts still count in `maxFanOut` until they are deleted.
+
+Each limit is 1 to 100,000. A check, or the gathering of a listing, past a limit throws `TraversalBudgetExceeded`: the
+answer is unknown, and the caller refuses access. `phil/access-bundle`'s voters deny and log it. The gathering reads
+once per group of the subject: an application where anyone may add a member to groups bounds how many.
 
 ## Cycles
 

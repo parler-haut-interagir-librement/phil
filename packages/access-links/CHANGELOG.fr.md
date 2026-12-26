@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70513d175e9b126d8b926fcd31dedc6bcb5da274b128b927051dc165a6c7d777 -->
+<!-- phil-dev source-sha256=a7ac8cddc5895e6995805693e9ab88bbf2828c420b8651a8ea78cdd7f32eeef1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,11 @@ La prochaine version est la 0.3.0-alpha.
 - `Contract\ErasableInvitations`, qu'implémentent les deux magasins : les invitations d'un destinataire lues ou
   supprimées, celles auxquelles un enregistrement a répondu supprimées, et les expirées supprimées un lot à la fois, dans
   les campagnes dont le nom commence par un préfixe. `InvitationStore` garde ses méthodes, et les tables ne changent pas.
+
+### Corrigé
+
+- Sur MySQL et MariaDB, la même réponse envoyée deux fois dans la même seconde est enregistrée les deux fois : la seconde
+  levait `InvitationClosed` alors que la réponse était gardée.
 
 ## 0.2.4-alpha - 2026-12-22
 

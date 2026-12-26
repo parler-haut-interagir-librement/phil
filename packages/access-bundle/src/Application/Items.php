@@ -11,6 +11,7 @@ use Phil\AccessBundle\Domain\ValueObject\MemberId;
 use Phil\AccessBundle\Domain\ValueObject\SharingLevels;
 use Phil\Resource\ResourceReference;
 use Phil\ResourcePermissions\Contract\TupleStore;
+use Phil\ResourcePermissions\Model\SubjectType;
 use Phil\ResourcePermissions\RelationTuple;
 use Phil\ResourcePermissions\RelationWriter;
 use Phil\ResourcePermissions\Subject;
@@ -20,7 +21,8 @@ use Phil\ResourcePermissions\Subject;
  *
  * A visibility is tuples on the narrowest level: every member and every visitor for `Everyone`, the members of the
  * space for `Members`, its admins for `Admins`, none for `Owner` — the owner holds the widest level, so always sees.
- * A tuple `item#visibility@visibility:<value>` keeps which one it is.
+ * A tuple `item#visibility@visibility:<value>` keeps which one it is. Each change replaces what the store holds then,
+ * not what was read before, so that two people changing an item at once never add up their choices.
  */
 final readonly class Items
 {
@@ -42,22 +44,24 @@ final readonly class Items
         $item = $this->reference($item);
         $space = $this->spaces->space($space);
 
-        $this->writer->update(
-            [...$this->current($item, 'owner'), ...$this->current($item, 'space'), ...$this->visibilityTuples($item, null)],
-            [
-                new RelationTuple($item, 'owner', Subject::of($owner->reference())),
-                new RelationTuple($item, 'space', Subject::of($space)),
-                ...$this->visibilityTuples($item, $space, $visibility ?? $this->default),
-            ],
-        );
+        $this->writer->replace($item, ['owner' => null, 'space' => null, ...$this->visibilityCleared()], [
+            new RelationTuple($item, 'owner', Subject::of($owner->reference())),
+            new RelationTuple($item, 'space', Subject::of($space)),
+            ...$this->visibilityTuples($item, $space, $visibility ?? $this->default),
+        ]);
     }
 
     public function changeVisibility(AccessibleItem|ResourceReference $item, Visibility $visibility): void
     {
         $item = $this->reference($item);
-        $space = $this->space($item) ?? throw InvalidAccess::because(\sprintf('%s has no space: register it first.', $item->toString()));
+        $space = $this->space($item);
 
-        $this->writer->update($this->visibilityTuples($item, null), $this->visibilityTuples($item, $space, $visibility));
+        // An item registered in another space meanwhile takes the visibility there, not in the space it left.
+        do {
+            $written = $space;
+            $this->writer->replace($item, $this->visibilityCleared(), $this->visibilityTuples($item, $written, $visibility));
+            $space = $this->space($item);
+        } while (!$space->equals($written));
     }
 
     public function visibility(AccessibleItem|ResourceReference $item): ?Visibility
@@ -78,7 +82,7 @@ final readonly class Items
     {
         $item = $this->reference($item);
 
-        $this->writer->update($this->current($item, 'owner'), [new RelationTuple($item, 'owner', Subject::of($owner->reference()))]);
+        $this->writer->replace($item, ['owner' => null], [new RelationTuple($item, 'owner', Subject::of($owner->reference()))]);
     }
 
     /**
@@ -94,41 +98,33 @@ final readonly class Items
         return $item instanceof AccessibleItem ? $item->accessReference() : $item;
     }
 
-    private function space(ResourceReference $item): ?ResourceReference
+    private function space(ResourceReference $item): ResourceReference
     {
-        return ($this->store->subjects($item, 'space', 1)[0] ?? null)?->subject->reference;
+        $tuple = $this->store->subjects($item, 'space', 1)[0] ?? throw InvalidAccess::because(\sprintf('%s has no space: register it first.', $item->toString()));
+
+        return $tuple->subject->reference;
     }
 
     /**
-     * @return list<RelationTuple>
-     */
-    private function current(ResourceReference $item, string $relation): array
-    {
-        return $this->store->subjects($item, $relation, 10);
-    }
-
-    /**
-     * The tuples of one visibility, or — without one — every tuple any visibility may have written, to delete.
+     * What a visibility may have written, in any space: its marker, and the tuples of the narrowest level given to
+     * everyone or to a space. The shares, given to a member or to an access group, stay.
      *
+     * @return array<string, list<SubjectType>|null>
+     */
+    private function visibilityCleared(): array
+    {
+        return [
+            AccessModel::VISIBILITY => null,
+            $this->levels->narrowest() => array_map(SubjectType::fromString(...), ['member:*', 'visitor:*', 'space#member', 'space#admin']),
+        ];
+    }
+
+    /**
      * @return list<RelationTuple>
      */
-    private function visibilityTuples(ResourceReference $item, ?ResourceReference $space, ?Visibility $visibility = null): array
+    private function visibilityTuples(ResourceReference $item, ResourceReference $space, Visibility $visibility): array
     {
         $level = $this->levels->narrowest();
-
-        if (!$visibility instanceof Visibility) {
-            $written = $this->space($item);
-            $subjects = [Subject::every('member'), Subject::every(AccessModel::VISITOR)];
-
-            if ($written instanceof ResourceReference) {
-                $subjects[] = Subject::set($written, 'member');
-                $subjects[] = Subject::set($written, 'admin');
-            }
-
-            return [...$this->current($item, AccessModel::VISIBILITY), ...$this->store->matching($item, [$level], $subjects)];
-        }
-
-        \assert($space instanceof ResourceReference);
         $tuples = [new RelationTuple($item, AccessModel::VISIBILITY, Subject::of(ResourceReference::of(AccessModel::VISIBILITY, $visibility->value)))];
         $subjects = match ($visibility) {
             Visibility::Everyone => [Subject::every('member'), Subject::every(AccessModel::VISITOR)],

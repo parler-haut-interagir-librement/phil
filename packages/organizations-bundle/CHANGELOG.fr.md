@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6f671ce52cd0d53e71570ccbac3f6bc0be3000a06767ad54ce4e842128b0ca6 -->
+<!-- phil-dev source-sha256=07de536980c4aefa777082cd4424930184b4c28d6022d4a45074dcca99c52585 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -35,8 +35,8 @@ La prochaine version est la 0.5.0-alpha.
 - `MemberErasure::erase()` ouvre une transaction par organisation, puis une pour les invitations.
 - Quand un écouteur lève une exception, les autres événements du changement partent quand même, puis la première erreur
   est levée.
-- Les dépendances de développement prennent `phil/access-bundle` 0.4, la version mineure qui sort avec lui, et aucune
-  plus ancienne.
+- Les dépendances de développement prennent `phil/access-bundle` 0.4 et `phil/resource-permissions` 0.3, les versions
+  mineures qui sortent avec lui, et aucune plus ancienne.
 - Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.6.
 

@@ -161,6 +161,36 @@ final class DbalTupleStoreTest extends TupleStoreTestCase
         self::assertCount(1, $store->matching(ResourceReference::of('doc', '1'), $relations, $subjects));
     }
 
+    public function testAReplacementHoldsTheObjectBeforeItClearsAnything(): void
+    {
+        $store = $this->store();
+        $store->update([], [$this->tuple('doc:1', 'viewer', 'member:ann')]);
+
+        $connection = $this->connection();
+        $connection->executeStatement('CREATE TABLE held (scope TEXT, kind TEXT, id TEXT, tuples INTEGER)');
+        $connection->executeStatement(\sprintf("CREATE TRIGGER hold BEFORE INSERT ON %1\$s WHEN NEW.relation = '' BEGIN INSERT INTO held SELECT NEW.scope, NEW.object_kind, NEW.object_id, COUNT(*) FROM %1\$s; END", DbalTupleStore::TABLE));
+
+        $store->replace(self::ref('doc:1'), ['viewer' => null], []);
+
+        self::assertSame([['scope' => '', 'kind' => 'doc', 'id' => '1', 'tuples' => 1]], $connection->fetchAllAssociative('SELECT * FROM held'));
+        self::assertSame(0, $connection->fetchOne('SELECT COUNT(*) FROM '.DbalTupleStore::TABLE));
+    }
+
+    public function testAFailedReplacementLeavesTheTuplesThatWereThere(): void
+    {
+        $store = $this->store();
+        $ann = $this->tuple('doc:1', 'viewer', 'member:ann');
+        $bob = $this->tuple('doc:1', 'viewer', 'member:bob');
+        $store->update([], [$ann]);
+
+        try {
+            $store->replace(self::ref('doc:1'), ['viewer' => null], [$bob, $bob]);
+            self::fail('The same tuple written twice should fail.');
+        } catch (DriverException) {
+            self::assertSame([$ann->key()], self::keys($store->subjects(self::ref('doc:1'), 'viewer', 10)));
+        }
+    }
+
     public function testAFailedUpdateLeavesNothingBehind(): void
     {
         $connection = $this->connection();

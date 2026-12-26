@@ -52,6 +52,65 @@ final class RelationCheckerTest extends TestCase
         self::assertNull($checker->explain($this->ref('member:bob'), 'viewer', $this->ref('doc:1')));
     }
 
+    public function testATupleTheModelNoLongerAcceptsCountsForNothing(): void
+    {
+        $this->write('doc:1#viewer@member:*', 'doc:2#viewer@group:g#member', 'group:g#member@member:ann', 'doc:3#parent@shelf:1', 'shelf:1#viewer@member:ann', 'doc:4#viewer@member:ann');
+        $model = static fn (Rewrite $viewer, Rewrite $parent): Model => new Model(
+            TypeDefinition::of('member'),
+            TypeDefinition::of('group', ['member' => Rewrite::direct('member')]),
+            TypeDefinition::of('folder', ['viewer' => Rewrite::direct('member')]),
+            TypeDefinition::of('shelf', ['viewer' => Rewrite::direct('member')]),
+            TypeDefinition::of('doc', ['parent' => $parent, 'viewer' => Rewrite::union($viewer, Rewrite::fromRelated('parent', 'viewer'))]),
+        );
+        $before = new RelationChecker($model(Rewrite::direct('member', 'member:*', 'group#member'), Rewrite::direct('folder', 'shelf')), $this->store);
+        $after = new RelationChecker($model(Rewrite::direct('member'), Rewrite::direct('folder')), $this->store);
+        $ann = $this->ref('member:ann');
+
+        foreach (['doc:1', 'doc:2', 'doc:3'] as $doc) {
+            self::assertTrue($before->check($ann, 'viewer', $this->ref($doc)), $doc);
+            self::assertFalse($after->check($ann, 'viewer', $this->ref($doc)), $doc);
+        }
+
+        self::assertSame(['1', '2', '3', '4'], $before->objects($ann, 'viewer', 'doc')->ids());
+        self::assertSame(['4'], $after->objects($ann, 'viewer', 'doc')->ids());
+    }
+
+    public function testAStaleSubjectSetDoesNotHideTheOnesAfterIt(): void
+    {
+        $this->write('doc:1#viewer@group:g#member', 'doc:1#viewer@team:t#member', 'team:t#member@member:ann');
+        $checker = new RelationChecker(new Model(
+            TypeDefinition::of('member'),
+            TypeDefinition::of('group', ['member' => Rewrite::direct('member')]),
+            TypeDefinition::of('team', ['member' => Rewrite::direct('member')]),
+            TypeDefinition::of('doc', ['viewer' => Rewrite::direct('team#member')]),
+        ), $this->store);
+
+        self::assertTrue($checker->check($this->ref('member:ann'), 'viewer', $this->ref('doc:1')));
+    }
+
+    public function testEachDirectRewriteOfARelationReadsItsOwnTypes(): void
+    {
+        $this->write('doc:1#blocked@member:ann', 'doc:1#viewer@member:*', 'doc:2#blocked@member:ann', 'doc:2#viewer@member:*', 'doc:2#viewer@member:ann', 'doc:1#both@member:ann', 'doc:2#both@member:ann', 'doc:2#both@group:g#member', 'group:g#member@member:ann');
+        $checker = new RelationChecker(new Model(
+            TypeDefinition::of('member'),
+            TypeDefinition::of('group', ['member' => Rewrite::direct('member')]),
+            TypeDefinition::of('doc', [
+                'blocked' => Rewrite::direct('member'),
+                'viewer' => Rewrite::union(Rewrite::direct('member'), Rewrite::exclusion(Rewrite::direct('member:*', 'group#member'), Rewrite::computed('blocked'))),
+                'both' => Rewrite::intersection(Rewrite::direct('member'), Rewrite::direct('group#member')),
+            ]),
+        ), $this->store);
+        $ann = $this->ref('member:ann');
+
+        foreach (['viewer', 'both'] as $relation) {
+            self::assertFalse($checker->check($ann, $relation, $this->ref('doc:1')), $relation);
+            self::assertTrue($checker->check($ann, $relation, $this->ref('doc:2')), $relation);
+            self::assertSame(['2'], $checker->objects($ann, $relation, 'doc')->ids(), $relation);
+        }
+
+        self::assertTrue($checker->check($this->ref('member:bob'), 'viewer', $this->ref('doc:1')));
+    }
+
     public function testATupleOfAnotherObjectOrRelationNeverGrants(): void
     {
         $this->write('doc:a#viewer@member:ann', 'doc:b#viewer@group:g#member', 'group:g#member@member:bob');
@@ -404,6 +463,24 @@ final class RelationCheckerTest extends TestCase
         $this->expectException(TraversalBudgetExceeded::class);
 
         $this->checker(new Budget(maxReads: 1))->objects($this->ref('member:ann'), 'viewer', 'doc');
+    }
+
+    public function testAnObjectSharedTooWidelyIsLeftOutOfTheListAlone(): void
+    {
+        $this->write('doc:1#viewer@group:a#member', 'doc:1#viewer@group:b#member', 'doc:1#viewer@group:c#member', 'doc:1#editor@member:ann', 'doc:2#viewer@member:ann');
+        $checker = new RelationChecker(new Model(
+            TypeDefinition::of('member'),
+            TypeDefinition::of('group', ['member' => Rewrite::direct('member')]),
+            TypeDefinition::of('doc', [
+                'editor' => Rewrite::direct('member'),
+                'viewer' => Rewrite::union(Rewrite::direct('member', 'group#member'), Rewrite::computed('editor')),
+            ]),
+        ), $this->store, new Budget(maxFanOut: 2));
+
+        $list = $checker->objects($this->ref('member:ann'), 'viewer', 'doc');
+
+        self::assertSame(['2'], $list->ids());
+        self::assertFalse($list->complete);
     }
 
     public function testAListingDepth(): void

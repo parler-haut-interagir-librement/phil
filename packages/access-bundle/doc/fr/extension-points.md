@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd9123f0fb5fffaf33c052a8b088312a5500c42268c46ef38c22b6f3f7674312 -->
+<!-- phil-dev source-sha256=fe9391a02d3eec1b66b237d987715ee1cbcc2bbbe1d0252db14bcc893fe9d915 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -7,6 +7,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | Pour | Faites |
 |---|---|
 | Nommer autrement le membre d'une requête | Implémentez `Application\Contract\CurrentMember` et nommez le service dans `phil_access.current_member` |
+| Dire quel membre est un utilisateur, pour `isGrantedForUser()` | Implémentez `Application\Contract\UserMember` sur ce même service |
 | Conserver le membre dont on voit le site ailleurs que dans la session | Créez un alias de `Application\Contract\ViewAsStore` vers votre service |
 | Ajouter des types ou des relations au modèle | Implémentez `Application\Contract\ModelContributor` ; l'autoconfiguration l'étiquette `phil_access.model_contributor` |
 | Permettre de vérifier une entité | Implémentez `Application\Contract\AccessibleItem` |
