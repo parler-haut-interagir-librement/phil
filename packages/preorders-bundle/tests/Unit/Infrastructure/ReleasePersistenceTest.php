@@ -12,6 +12,7 @@ use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\ORM\Tools\SchemaTool;
+use Doctrine\Persistence\ManagerRegistry;
 use Override;
 use Phil\CommerceBundle\Application\DeferredSales;
 use Phil\CommerceBundle\Application\Payments;
@@ -38,12 +39,14 @@ use Phil\PreordersBundle\Infrastructure\Doctrine\PreorderTables;
 use Phil\PreordersBundle\Tests\Fixtures\Commerce;
 use Phil\PreordersBundle\Tests\Fixtures\Orders;
 use Phil\PreordersBundle\Tests\Fixtures\RecordingDispatcher;
+use Phil\PreordersBundle\Tests\Fixtures\ResettableManagerRegistry;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Application;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
@@ -58,6 +61,10 @@ final class ReleasePersistenceTest extends TestCase
     private Connection $connection;
 
     private EntityManager $entityManager;
+
+    private ResettableManagerRegistry $registry;
+
+    private Payments $payments;
 
     private DeferredSales $sales;
 
@@ -75,7 +82,8 @@ final class ReleasePersistenceTest extends TestCase
         $config->enableNativeLazyObjects(true);
 
         $this->connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
-        $this->entityManager = new EntityManager($this->connection, $config);
+        $this->registry = new ResettableManagerRegistry(fn (): EntityManager => new EntityManager($this->connection, $config));
+        $this->entityManager = $this->registry->entityManager;
         $schema = new SchemaTool($this->entityManager)->getSchemaFromMetadata([$this->entityManager->getClassMetadata(DeferredSale::class)]);
 
         foreach (PreorderTables::configure($schema)->toSql($this->connection->getDatabasePlatform()) as $sql) {
@@ -83,11 +91,11 @@ final class ReleasePersistenceTest extends TestCase
         }
 
         $commerce = new Commerce();
-        $payments = new Payments([$commerce], $commerce);
+        $this->payments = new Payments([$commerce], $commerce);
         $this->dispatcher = new RecordingDispatcher();
-        $this->sales = new DeferredSales(new DoctrineDeferredSaleRepository($this->entityManager), $payments, [], $this->dispatcher);
+        $this->sales = new DeferredSales(new DoctrineDeferredSaleRepository($this->entityManager), $this->payments, [], $this->dispatcher);
         $clock = new MockClock('2027-03-01 09:00:00', 'UTC');
-        $this->preorders = new Preorders(new DbalPreorderStore($this->connection), new CommerceDeferredBilling($this->sales), new DoctrineUnitOfWork($this->entityManager), $clock, $this->dispatcher, new DateInterval('PT0S'));
+        $this->preorders = new Preorders(new DbalPreorderStore($this->connection), new CommerceDeferredBilling($this->sales), new DoctrineUnitOfWork($this->entityManager, $this->registry), $clock, $this->dispatcher, new DateInterval('PT0S'));
         $this->dispatcher->listener = function (object $event): void {
             if ($event instanceof ReleaseNoticeDue) {
                 $this->preorders->confirmNotice($event->orderNumber);
@@ -95,13 +103,7 @@ final class ReleasePersistenceTest extends TestCase
         };
 
         $this->preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
-        $this->order = Orders::placed('1');
-        $this->preorders->place($this->order, 'deck', Deposit::share(2_000));
-        [$payment] = $payments->start($this->order, 'card', $clock->now(), Money::of(200, Currency::of('CAD')));
-        $payment->apply(PaymentNotification::of('n1', (string) $payment->externalReference(), PaymentEvent::Captured));
-        $this->sales->recordPayments($this->order, $clock->now());
-        $this->entityManager->flush();
-        $this->entityManager->clear();
+        $this->order = $this->placed('1');
     }
 
     public function testTheCommandWritesTheBalanceItCalls(): void
@@ -161,12 +163,9 @@ final class ReleasePersistenceTest extends TestCase
             }
         };
 
-        try {
-            $this->command('deck', true);
-            self::fail('The failure was hidden.');
-        } catch (RuntimeException $runtimeException) {
-            self::assertSame('The refund failed.', $runtimeException->getMessage());
-        }
+        $tester = $this->command('deck', true);
+        self::assertSame(Command::FAILURE, $tester->getStatusCode());
+        self::assertStringContainsString('Pre-order "1" failed: The refund failed.', $tester->getDisplay());
 
         $this->entityManager->clear();
         self::assertSame(DeferredSaleState::Cancelled, $this->sales->find('1')?->state());
@@ -188,12 +187,7 @@ final class ReleasePersistenceTest extends TestCase
             }
         };
 
-        try {
-            $this->command('deck');
-            self::fail('The failure was hidden.');
-        } catch (RuntimeException $runtimeException) {
-            self::assertSame('The charge failed.', $runtimeException->getMessage());
-        }
+        self::assertStringContainsString('Pre-order "1" failed: The charge failed.', $this->command('deck')->getDisplay());
 
         $this->entityManager->clear();
         self::assertSame(DeferredSaleState::BalanceDue, $this->sales->find('1')?->state());
@@ -241,21 +235,96 @@ final class ReleasePersistenceTest extends TestCase
             }
         };
 
-        try {
-            $this->command('deck');
-            self::fail('The failure was hidden.');
-        } catch (RuntimeException $runtimeException) {
-            self::assertSame('The core listener failed.', $runtimeException->getMessage());
-        }
+        self::assertStringContainsString('Pre-order "1" failed: The core listener failed.', $this->command('deck')->getDisplay());
 
         self::assertSame(PreorderState::Open, $this->preorders->find('1')?->state());
         self::assertSame('awaiting_balance', $this->connection->fetchOne('SELECT state FROM '.$this->entityManager->getClassMetadata(DeferredSale::class)->getTableName()));
     }
 
-    private function command(string $release, bool $cancel = false): void
+    public function testABalanceThatCannotBeCalledDoesNotStopTheNextOnes(): void
+    {
+        $this->placed('2');
+        $this->placed('3');
+        $confirmNotice = $this->dispatcher->listener;
+        $this->dispatcher->listener = static function (object $event) use ($confirmNotice): void {
+            $confirmNotice?->__invoke($event);
+
+            if ($event instanceof BalanceCalled && '2' !== $event->orderNumber) {
+                throw new RuntimeException('The core listener failed.');
+            }
+        };
+
+        $tester = $this->command('deck', batch: 1);
+
+        self::assertSame(Command::FAILURE, $tester->getStatusCode());
+        self::assertSame(['manager', 'manager'], $this->registry->resets);
+        $this->entityManager->clear();
+        self::assertSame([PreorderState::Open, PreorderState::Billed, PreorderState::Open], array_map(fn (string $number): ?PreorderState => $this->preorders->find($number)?->state(), ['1', '2', '3']));
+        self::assertSame([DeferredSaleState::AwaitingBalance, DeferredSaleState::BalanceDue, DeferredSaleState::AwaitingBalance], array_map(fn (string $number): ?DeferredSaleState => $this->sales->find($number)?->state(), ['1', '2', '3']));
+
+        $this->dispatcher->listener = null;
+        self::assertSame(Command::SUCCESS, $this->command('deck')->getStatusCode());
+        self::assertSame(PreorderState::Billed, $this->preorders->find('1')?->state());
+    }
+
+    public function testAnEntityManagerClosedByAListenerDoesNotStopTheNextOnes(): void
+    {
+        $this->placed('2');
+        $confirmNotice = $this->dispatcher->listener;
+        $this->dispatcher->listener = function (object $event) use ($confirmNotice): void {
+            $confirmNotice?->__invoke($event);
+
+            if ($event instanceof PreorderBilled && '1' === $event->orderNumber) {
+                $this->entityManager->close();
+
+                throw new RuntimeException('The flush of the application failed.');
+            }
+        };
+
+        self::assertStringNotContainsString('Pre-order "2" failed', $this->command('deck')->getDisplay());
+        self::assertSame(PreorderState::Billed, $this->preorders->find('2')?->state());
+    }
+
+    public function testTheNamedEntityManagerIsReset(): void
+    {
+        $registry = $this->createMock(ManagerRegistry::class);
+        $registry->expects($this->once())->method('resetManager')->with('shop');
+
+        $this->expectExceptionObject(new RuntimeException('Not written.'));
+        new DoctrineUnitOfWork($this->entityManager, $registry, 'shop')->transactional(static fn (): never => throw new RuntimeException('Not written.'));
+    }
+
+    public function testWithoutARegistryTheFailureItselfIsThrown(): void
+    {
+        $this->expectExceptionObject(new RuntimeException('Not written.'));
+        new DoctrineUnitOfWork($this->entityManager)->transactional(static fn (): never => throw new RuntimeException('Not written.'));
+    }
+
+    /**
+     * An order placed for the release, its deposit paid, as another process left it.
+     */
+    private function placed(string $number): Order
+    {
+        $at = new DateTimeImmutable('2027-03-01 09:00:00 UTC');
+        $order = Orders::placed($number);
+        $this->preorders->place($order, 'deck', Deposit::share(2_000));
+        [$payment] = $this->payments->start($order, 'card', $at, Money::of(200, Currency::of('CAD')));
+        $payment->apply(PaymentNotification::of('n'.$number, (string) $payment->externalReference(), PaymentEvent::Captured));
+        $this->sales->recordPayments($order, $at);
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        return $order;
+    }
+
+    private function command(string $release, bool $cancel = false, int $batch = Preorders::DEFAULT_BATCH): CommandTester
     {
         $application = new Application();
         $application->addCommand(new ReleaseCommand($this->preorders));
-        new CommandTester($application->find('phil:preorders:release'))->execute(['release' => $release, '--cancel' => $cancel]);
+
+        $tester = new CommandTester($application->find('phil:preorders:release'));
+        $tester->execute(['release' => $release, '--cancel' => $cancel, '--batch' => (string) $batch]);
+
+        return $tester;
     }
 }

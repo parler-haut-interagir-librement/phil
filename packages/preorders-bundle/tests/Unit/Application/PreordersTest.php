@@ -10,6 +10,7 @@ use Phil\CommerceBundle\Domain\ValueObject\Deposit;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use Phil\PreordersBundle\Application\Port\BillingOutcome;
+use Phil\PreordersBundle\Application\PreorderFailures;
 use Phil\PreordersBundle\Application\Preorders;
 use Phil\PreordersBundle\Domain\Delivery;
 use Phil\PreordersBundle\Domain\Event\LockReminderDue;
@@ -34,6 +35,7 @@ use Phil\PreordersBundle\Tests\Fixtures\DirectUnitOfWork;
 use Phil\PreordersBundle\Tests\Fixtures\Orders;
 use Phil\PreordersBundle\Tests\Fixtures\RecordingBilling;
 use Phil\PreordersBundle\Tests\Fixtures\RecordingDispatcher;
+use Phil\PreordersBundle\Tests\Fixtures\RecordingLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -42,6 +44,7 @@ use Symfony\Component\Clock\MockClock;
 use Throwable;
 
 #[CoversClass(Preorders::class)]
+#[CoversClass(PreorderFailures::class)]
 #[CoversClass(PreorderEvent::class)]
 #[CoversClass(ReleaseNoticeDue::class)]
 #[CoversClass(ReleaseOut::class)]
@@ -59,10 +62,13 @@ final class PreordersTest extends TestCase
 
     private RecordingDispatcher $dispatcher;
 
+    private RecordingLogger $logger;
+
     private Preorders $preorders;
 
     protected function setUp(): void
     {
+        $this->logger = new RecordingLogger();
         $this->store = new CopyingStore();
         $this->billing = new RecordingBilling();
         $this->clock = new MockClock('2026-12-01 10:00:00', 'UTC');
@@ -600,6 +606,123 @@ final class PreordersTest extends TestCase
         self::assertSame(['1', '2', '1'], $told);
     }
 
+    /**
+     * The first pre-order fails at each run before it is written, as when a listener of the core throws: left at the head
+     * of the list, it would come back at every batch.
+     */
+    public function testABalanceThatCannotBeCalledLetsTheRunGoOnToTheNextOnes(): void
+    {
+        $preorders = $this->readyToBill(BillingOutcome::Called, '1', '2', '3');
+        $failure = new RuntimeException('The core listener failed.');
+        $this->billing->failures = ['1' => $failure];
+
+        $failures = new PreorderFailures();
+        $handled = [];
+
+        do {
+            $batch = $preorders->release('deck', 1, $failures);
+            $handled[] = $batch;
+        } while ([] !== $batch);
+
+        self::assertSame([['1'], ['2'], ['3'], []], $handled);
+        self::assertSame(['1' => $failure], $failures->all());
+        self::assertSame([PreorderState::Open, PreorderState::Billed, PreorderState::Billed], array_map(fn (string $number): ?PreorderState => $this->store->findPreorder($number)?->state(), ['1', '2', '3']));
+        self::assertEquals([new PreorderBilled('2', 'deck', $this->clock->now()), new PreorderBilled('3', 'deck', $this->clock->now())], $this->dispatcher->events);
+        self::assertSame([['error', 'The pre-order "{order}" failed; the next run tries it again.', ['order' => '1', 'exception' => $failure]]], $this->logger->records);
+
+        $this->billing->failures = [];
+        self::assertSame(['1'], $preorders->release('deck', 1, new PreorderFailures()));
+    }
+
+    public function testABalanceThatCannotBeCalledDoesNotHoldTheOthersNorABillingToTellAgain(): void
+    {
+        $preorders = $this->readyToBill(BillingOutcome::Called, '1', '2', '3');
+        $this->billing->failures = ['1' => new RuntimeException('First.'), '2' => new RuntimeException('Second.')];
+
+        try {
+            $preorders->release('deck');
+            self::fail('The failure was hidden.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('First.', $runtimeException->getMessage());
+        }
+
+        self::assertSame(['1', '2'], array_map(static fn (array $record): mixed => $record[2]['order'] ?? null, $this->logger->records));
+        self::assertSame(PreorderState::Billed, $this->store->findPreorder('3')?->state());
+
+        // Not confirmed, the third is told again, though the first two still fail.
+        $this->clock->modify('+1 hour');
+        $this->dispatcher->events = [];
+
+        try {
+            $preorders->release('deck');
+            self::fail('The failure was hidden.');
+        } catch (RuntimeException) {
+            self::assertSame(['3'], $this->ordersTold());
+        }
+    }
+
+    public function testANoticeThatFailsHoldsNoOtherPreorderOfTheRun(): void
+    {
+        $preorders = $this->told('1', '2');
+        $this->dispatcher->listener = static function (object $event) use ($preorders): void {
+            if ($event instanceof ReleaseNoticeDue) {
+                '1' === $event->orderNumber ? throw new RuntimeException('The address is refused.') : $preorders->confirmNotice($event->orderNumber);
+            }
+        };
+        $failures = new PreorderFailures();
+
+        self::assertSame(['1'], $preorders->release('deck', 1, $failures));
+        self::assertSame(['2'], $preorders->release('deck', 1, $failures));
+        self::assertSame([], $preorders->release('deck', 1, $failures));
+        self::assertCount(1, $failures);
+        self::assertCount(1, $this->logger->records);
+
+        $this->clock->modify('+7 days');
+        self::assertSame(['2'], $preorders->release('deck', 1, $failures));
+        self::assertSame(PreorderState::Billed, $this->store->findPreorder('2')?->state());
+    }
+
+    public function testABillingWhoseListenerFailsIsToldOnceInARun(): void
+    {
+        $preorders = $this->readyToBill(BillingOutcome::Called, '1');
+        $this->dispatcher->listener = static function (): never {
+            throw new RuntimeException('Refused.');
+        };
+        $failures = new PreorderFailures();
+
+        self::assertSame(['1'], $preorders->release('deck', 1, $failures));
+        self::assertSame([], $preorders->release('deck', 1, $failures));
+        self::assertCount(1, $this->dispatcher->events);
+    }
+
+    public function testACancellationThatCannotBeWrittenLetsTheRunGoOnToTheNextOnes(): void
+    {
+        $preorders = $this->told('1', '2', '3');
+        $failure = new RuntimeException('The core listener failed.');
+        $this->billing->failures = ['1' => $failure];
+
+        $failures = new PreorderFailures();
+
+        self::assertSame(['1'], $preorders->cancel('deck', 1, $failures));
+        self::assertSame(['2'], $preorders->cancel('deck', 1, $failures));
+        self::assertSame(['3'], $preorders->cancel('deck', 1, $failures));
+        self::assertSame([], $preorders->cancel('deck', 1, $failures));
+        self::assertSame(['1' => $failure], $failures->all());
+
+        // Not confirmed, the other two are told again, though the first still fails.
+        $this->clock->modify('+1 hour');
+        $this->dispatcher->events = [];
+
+        try {
+            $preorders->cancel('deck');
+            self::fail('The failure was hidden.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame($failure, $runtimeException);
+        }
+
+        self::assertSame(['2', '3'], $this->ordersTold());
+    }
+
     public function testANoticeThatKeepsFailingDoesNotHoldABillingToTellAgain(): void
     {
         $this->dispatcher->listener = null;
@@ -684,6 +807,14 @@ final class PreordersTest extends TestCase
     /**
      * The pre-orders of a release out, their notices confirmed and the notice period over, no event kept.
      */
+    /**
+     * @return list<string|null>
+     */
+    private function ordersTold(): array
+    {
+        return array_map(static fn (object $event): ?string => $event instanceof PreorderEvent ? $event->orderNumber : null, $this->dispatcher->events);
+    }
+
     private function readyToBill(BillingOutcome $outcome, string ...$numbers): Preorders
     {
         $preorders = $this->told(...$numbers);
@@ -944,7 +1075,7 @@ final class PreordersTest extends TestCase
      */
     private function told(string ...$numbers): Preorders
     {
-        $preorders = new Preorders($this->store, $this->billing, new DirectUnitOfWork(), $this->clock, $this->dispatcher);
+        $preorders = new Preorders($this->store, $this->billing, new DirectUnitOfWork(), $this->clock, $this->dispatcher, logger: $this->logger);
         $preorders->announce('deck', new DateTimeImmutable('2027-03-01 UTC'));
 
         foreach ($numbers as $number) {

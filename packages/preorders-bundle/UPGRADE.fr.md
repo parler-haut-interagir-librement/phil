@@ -1,10 +1,32 @@
-<!-- phil-dev source-sha256=3d16e8786ec6287cf963b1b163d15efb2d6e30f485193b38c486dfc9a46e96e6 -->
+<!-- phil-dev source-sha256=8d6742f0c560cd6b9ac5d579a266e090e168765ef58e293fb9a6c61fc0d31aa1 -->
 # Mise à niveau
 
 [English](UPGRADE.md)
 
 Ce qui change d'une version de `phil/preorders-bundle` à la suivante, et ce qu'une application doit faire. Le
 [journal des modifications](CHANGELOG.fr.md) liste tous les changements.
+
+## De 0.4 à 0.5
+
+### Surveiller le code de sortie de la commande
+
+`phil:preorders:release` continue après une précommande qui échoue, puis énumère les échecs et sort avec 1. L'exception
+d'un écouteur ne traverse plus la commande : une alerte qui l'attendait lit le code de sortie, ou le journal, où chaque
+échec est une erreur du canal `phil_preorders`.
+
+### Recharger vos entités dans les écouteurs
+
+Après un solde qui n'a pas pu être écrit, le bundle remet à neuf le gestionnaire d'entités par défaut. Un écouteur appelé
+pour les précommandes suivantes charge ses entités de nouveau, au lieu de les garder d'un événement à l'autre.
+
+### Le code qui construit les services
+
+- `DoctrineUnitOfWork` prend le `ManagerRegistry` en deuxième argument : sans lui, une transaction en échec laisse le
+  gestionnaire d'entités fermé, et les précommandes suivantes du passage échouent aussi. Le troisième nomme le
+  gestionnaire d'entités, quand ce n'est pas celui par défaut.
+- `Preorders` prend un journal en dernier.
+- Le code qui appelle `release()` ou `cancel()` en boucle leur donne un `PreorderFailures` : voir
+  [La sortie](doc/fr/preorders.md#la-sortie).
 
 ## De 0.3 à 0.4
 

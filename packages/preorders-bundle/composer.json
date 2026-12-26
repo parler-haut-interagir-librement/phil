@@ -23,12 +23,14 @@
         "php": ">=8.5",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
+        "doctrine/persistence": "^4.2",
         "phil/commerce-bundle": "^0.6@dev || ^0.7@dev",
         "phil/ddd": "^0.1@dev",
         "phil/ddd-bundle": "^0.5@dev",
         "phil/money": "^0.1@dev || ^0.2@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0",
         "symfony/config": "^8.2",
         "symfony/console": "^8.2",
         "symfony/dependency-injection": "^8.2"
@@ -52,7 +54,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.4.x-dev"
+            "dev-main": "0.5.x-dev"
         }
     }
 }

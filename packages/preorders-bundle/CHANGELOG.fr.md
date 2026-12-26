@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ec98e591bf979ddc926c87ea1b0f7abcf41a0f6ad0381b0a75eacc6f6ba50b1 -->
+<!-- phil-dev source-sha256=cfb6bff6612a7a3f0174b93db15b1563b31d5a7b36f2a203ece8b7bb6dca39fd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/preorders-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.0-alpha.
+
+La [mise à niveau](UPGRADE.fr.md) dit ce qu'une application change.
+
+### Ajouté
+
+- `PreorderFailures` : donné à chaque appel de `Preorders::release()` ou `cancel()` d'un passage, il recueille ce qui a
+  échoué au lieu de le lever.
+- Chaque précommande qui échoue est inscrite au journal, dans le canal `phil_preorders`.
+
+### Modifié
+
+- `phil:preorders:release` énumère les précommandes qui ont échoué et sort en erreur à la fin du passage, au lieu de
+  laisser passer la première exception.
+- Un avis de sortie qui échoue ne retient que le solde de sa précommande.
+
+### Corrigé
+
+- Une précommande dont le solde ne pouvait pas être appelé, parce qu'un écouteur de `BalanceCalled` levait une exception
+  par exemple, arrêtait la commande au même endroit à chaque passage : les suivantes n'étaient jamais facturées, et les
+  précommandes non confirmées jamais annoncées de nouveau. Le passage continue maintenant, et remet à neuf le
+  gestionnaire d'entités que Doctrine a fermé. `--cancel` fait de même.
 
 ## Non publié
 

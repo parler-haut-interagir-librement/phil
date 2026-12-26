@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=851d392cefadd5c7b6954c0cc6793ae34ad33efbfe1c2c42776a55e67f4bb8f8 -->
+<!-- phil-dev source-sha256=5743226bb3b6b9c9455588ff338d9f2e5cbc4725c4d80ee59c182860b405f2e2 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -24,12 +24,13 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Exception\InvalidPreorder` | Une valeur qu'aucune sortie ni précommande ne peut prendre. |
 | `Domain\Exception\PreorderRefused` | Une étape que la sortie ou la précommande refuse là où elle en est. |
 | `Application\Preorders` | `announce()`, `postpone()`, `lock()`, `scheduleLock()`, `reopen()`, `remind()`, `stopReminders()`, `place()`, `change()`, `withdraw()`, `confirmNotice()`, `release()`, `confirmBilling()`, `cancel()`, `confirmCancellation()`, `find()`, `findRelease()`, `mayDeliver()`, `amountDue()`. |
+| `Application\PreorderFailures` | Ce qui a échoué pendant un passage de `release()` ou de `cancel()` : `all()`, `first()`, `contains()`, `add()`, `count()`. |
 | `Application\Port\DeferredBilling` | Comment une précommande se paie plus tard : `open()`, `guaranteePrice()`, `bill()`, `cancel()`, `amountDue()`. |
 | `Application\Port\BillingOutcome` | `Called`, `Paid` ou `Unpaid`. |
 | `Application\Port\UnitOfWork` | Écrit une précommande et sa vente différée ensemble : `transactional()`. |
 | `Infrastructure\Commerce\CommerceDeferredBilling` | La facturation par les ventes différées de phil/commerce-bundle. |
 | `Infrastructure\Doctrine\DbalPreorderStore` | Le magasin en deux tables, par Doctrine DBAL. |
-| `Infrastructure\Doctrine\DoctrineUnitOfWork` | L'unité de travail dans une transaction du gestionnaire d'entités. |
+| `Infrastructure\Doctrine\DoctrineUnitOfWork` | L'unité de travail dans une transaction du gestionnaire d'entités, remis à neuf après un échec. |
 | `Infrastructure\Doctrine\PreorderTables` | Les tables `phil_preorders_releases` et `phil_preorders_preorders`. |
 | `Infrastructure\Doctrine\PreorderSchemaListener` | Ajoute les tables au schéma que génère l'ORM. |
 | `Infrastructure\Memory\InMemoryPreorderStore` | Le magasin en mémoire, pour les tests. |
