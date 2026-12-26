@@ -14,6 +14,9 @@ use Phil\CustomFields\Internal\Normalizer;
  * when it is required. A key the set does not have is a violation, and so is a value given for a formula. The
  * formulas are computed only when every entered value is accepted, from the record and its related records.
  *
+ * A field its condition hides is not read: what is entered for it is ignored, it is never missing, and formulas read it as
+ * a field without value. A field that depends on a hidden or a refused one is hidden too.
+ *
  * The validator keeps nothing between calls: one instance serves every request of a worker.
  */
 final readonly class Validator
@@ -34,10 +37,12 @@ final readonly class Validator
     /**
      * @param array<array-key, mixed>     $input   the entered values, by key: a form's data, a decoded JSON column
      * @param array<string, list<Record>> $related the records of each relation of the set, for its aggregates
+     * @param array<array-key, mixed>     $stored  the values the record had, by key: a field its condition hides keeps
+     *                                             its own there, whatever is entered for it
      *
      * @throws InvalidInput when a relation is unknown or has too many records
      */
-    public function validate(FieldSet $fieldSet, array $input, array $related = []): Validation
+    public function validate(FieldSet $fieldSet, array $input, array $related = [], array $stored = []): Validation
     {
         foreach ($related as $name => $records) {
             if (!isset($fieldSet->relations[$name])) {
@@ -58,16 +63,25 @@ final readonly class Validator
         }
 
         $values = [];
+        $hidden = [];
+        $refused = [];
 
-        foreach ($fieldSet->fields as $key => $field) {
+        foreach ($fieldSet->conditionOrder as $key) {
+            $field = $fieldSet->fields[$key];
             $raw = $input[$key] ?? null;
             $values[$key] = null;
+
+            if (!$fieldSet->shows($key, $values)) {
+                $hidden[$key] = $this->kept($stored[$key] ?? null);
+
+                continue;
+            }
 
             if (null === $raw || '' === $raw || [] === $raw) {
                 if (null !== $field->default) {
                     $values[$key] = $field->default;
                 } elseif ($field->required) {
-                    $violations[] = new Violation($key, ViolationCode::Required);
+                    $refused[$key] = new Violation($key, ViolationCode::Required);
                 }
 
                 continue;
@@ -76,7 +90,7 @@ final readonly class Validator
             [$value, $violation] = Normalizer::normalize($field, $raw);
 
             if (null !== $violation) {
-                $violations[] = $violation;
+                $refused[$key] = $violation;
 
                 continue;
             }
@@ -84,18 +98,37 @@ final readonly class Validator
             $values[$key] = $value;
         }
 
-        if ([] !== $violations) {
-            return new Validation($violations, null);
+        foreach (array_keys($fieldSet->fields) as $key) {
+            if (isset($refused[$key])) {
+                $violations[] = $refused[$key];
+            }
         }
 
-        return new Validation([], $this->compute($fieldSet, $values, $related));
+        return new Validation($violations, [] === $violations ? $this->compute($fieldSet, $values, $related, $hidden) : null, array_keys($hidden));
     }
 
     /**
-     * @param array<string, int|string|bool|list<string>|null> $values
-     * @param array<string, list<Record>>                      $related
+     * A stored value kept as it is: the definition may have changed since, and it is read again when its field is shown.
+     *
+     * @return int|float|string|bool|list<string>|null
      */
-    private function compute(FieldSet $fieldSet, array $values, array $related): Record
+    private function kept(mixed $value): int|float|string|bool|array|null
+    {
+        if (\is_array($value)) {
+            $texts = array_values(array_filter($value, is_string(...)));
+
+            return [] === $texts ? null : $texts;
+        }
+
+        return \is_scalar($value) && '' !== $value ? $value : null;
+    }
+
+    /**
+     * @param array<string, int|string|bool|list<string>|null>       $values
+     * @param array<string, list<Record>>                            $related
+     * @param array<string, int|float|string|bool|list<string>|null> $hidden
+     */
+    private function compute(FieldSet $fieldSet, array $values, array $related, array $hidden): Record
     {
         $readable = new Record($fieldSet, $values)->forFormulas();
         $rows = array_map(
@@ -104,13 +137,17 @@ final readonly class Validator
         );
 
         foreach ($fieldSet->formulaOrder as $key) {
+            if (\array_key_exists($key, $hidden)) {
+                continue;
+            }
+
             $field = $fieldSet->fields[$key];
             $result = $this->finish($field->formula?->evaluate($readable, $rows), $field->scale);
             $readable[$key] = $result;
             $values[$key] = $result;
         }
 
-        return new Record($fieldSet, $values);
+        return new Record($fieldSet, $values, $hidden);
     }
 
     private function finish(int|float|bool|null $result, int $scale): int|float|bool|null

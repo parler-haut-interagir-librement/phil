@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CustomFields\Tests\Unit;
 
+use Phil\CustomFields\Condition;
 use Phil\CustomFields\Exception\InvalidDefinition;
 use Phil\CustomFields\Exception\InvalidEncoding;
 use Phil\CustomFields\Exception\InvalidInput;
@@ -238,5 +239,47 @@ final class JsonCodecTest extends TestCase
         } catch (InvalidEncoding $invalidEncoding) {
             self::assertStringStartsWith('The definition is not JSON: ', $invalidEncoding->getMessage());
         }
+    }
+
+    public function testADeprecationAndAConditionAreWrittenOnlyWhenSet(): void
+    {
+        $codec = new JsonCodec();
+        $set = new FieldSet([
+            new Field('b', FieldType::Boolean, 'B'),
+            new Field('a', FieldType::Text, 'A', removedIn: '3.0', shownWhen: new Condition('b', true)),
+        ]);
+        $json = $codec->encodeFieldSet($set);
+
+        self::assertStringEndsWith('"section":null,"removedIn":"3.0","shownWhen":{"field":"b","values":[true]}}],"relations":[]}', $json);
+        self::assertSame(1, substr_count($json, 'removedIn'));
+        self::assertEquals($set, $codec->decodeFieldSet($json));
+
+        $null = str_replace('"section":null}', '"section":null,"removedIn":null,"shownWhen":null}', '{"v":1,"fields":['.self::FIELD.'],"relations":[]}');
+        self::assertEquals(new FieldSet([new Field('a', FieldType::Text, 'A')]), $codec->decodeFieldSet($null));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function refusedOptions(): iterable
+    {
+        yield 'version not a string' => ['"removedIn":3', 'A version is not a string'];
+        yield 'condition not an object' => ['"shownWhen":"b"', 'A condition is not an object'];
+        yield 'condition without values' => ['"shownWhen":{"field":"b"}', 'A condition has the members field, values'];
+        yield 'field not a string' => ['"shownWhen":{"field":1,"values":[1]}', 'The field of a condition is not a string'];
+        yield 'values not a list' => ['"shownWhen":{"field":"b","values":1}', '"values" is not a list'];
+        yield 'value null' => ['"shownWhen":{"field":"b","values":[null]}', 'A value of a condition is a string, a number or a boolean'];
+        yield 'no value' => ['"shownWhen":{"field":"b","values":[]}', 'The definition is refused: A condition names from 1'];
+        yield 'loop' => ['"shownWhen":{"field":"a","values":["x"]}', 'The definition is refused: The condition depends on itself'];
+        yield 'unknown member' => ['"other":1', 'A field has the members'];
+    }
+
+    #[DataProvider('refusedOptions')]
+    public function testRefusesABadDeprecationOrCondition(string $member, string $message): void
+    {
+        $this->expectException(InvalidEncoding::class);
+        $this->expectExceptionMessageIsOrContains($message);
+
+        new JsonCodec()->decodeFieldSet('{"v":1,"fields":['.substr(self::FIELD, 0, -1).','.$member.'}],"relations":[]}');
     }
 }

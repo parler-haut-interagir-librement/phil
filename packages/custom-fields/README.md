@@ -34,6 +34,7 @@ file.
 |---|---|
 | Fields, their types, bounds and defaults | Implemented and tested |
 | Field sets, relations and the order of formulas | Implemented and tested |
+| Conditions between fields, deprecated fields | Implemented and tested |
 | Kits applied by category or on request | Implemented and tested |
 | Validation, records, stored values and secrets | Implemented and tested |
 | Visibility and audiences | Implemented and tested |

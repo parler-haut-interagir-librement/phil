@@ -14,7 +14,7 @@ use Phil\CustomFields\Exception\InvalidInput;
  *
  * Decoding checks every member and refuses unknown ones, within a size and a depth limit; what it gives is checked as
  * when it was built. Encoding writes every member, defaults included, so that a stored definition reads the same after
- * an upgrade.
+ * an upgrade; the members of OPTIONAL_MEMBERS are written only when set, for the versions that do not know them.
  */
 final readonly class JsonCodec
 {
@@ -26,6 +26,8 @@ final readonly class JsonCodec
     public const int MAX_RELATION_DEPTH = 3;
 
     private const array FIELD_MEMBERS = ['key', 'type', 'label', 'required', 'default', 'choices', 'min', 'max', 'scale', 'formula', 'visibility', 'permission', 'section'];
+
+    private const array OPTIONAL_MEMBERS = ['removedIn', 'shownWhen'];
 
     private const int FLAGS = \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_PRESERVE_ZERO_FRACTION;
 
@@ -130,6 +132,8 @@ final readonly class JsonCodec
             'visibility' => $field->visibility->value,
             'permission' => $field->permission,
             'section' => $field->section,
+            ...(null === $field->removedIn ? [] : ['removedIn' => $field->removedIn]),
+            ...($field->shownWhen instanceof Condition ? ['shownWhen' => ['field' => $field->shownWhen->field, 'values' => $field->shownWhen->values]] : []),
         ];
     }
 
@@ -177,7 +181,7 @@ final readonly class JsonCodec
 
     private function field(mixed $item): Field
     {
-        $data = $this->object($item, self::FIELD_MEMBERS, 'A field');
+        $data = $this->object($item, self::FIELD_MEMBERS, 'A field', self::OPTIONAL_MEMBERS);
         $type = FieldType::tryFrom($this->string($data['type'], 'A field type'))
             ?? throw InvalidEncoding::because('A field type is unknown.');
         $visibility = Visibility::tryFrom($this->string($data['visibility'], 'A visibility'))
@@ -207,7 +211,21 @@ final readonly class JsonCodec
             $visibility,
             $this->optionalString($data['permission'], 'A permission'),
             $this->optionalString($data['section'], 'A section'),
+            $this->optionalString($data['removedIn'] ?? null, 'A version'),
+            isset($data['shownWhen']) ? $this->condition($data['shownWhen']) : null,
         ));
+    }
+
+    private function condition(mixed $item): Condition
+    {
+        $data = $this->object($item, ['field', 'values'], 'A condition');
+        $values = [];
+
+        foreach ($this->list($data['values'], 'values') as $value) {
+            $values[] = \is_scalar($value) ? $value : throw InvalidEncoding::because('A value of a condition is a string, a number or a boolean.');
+        }
+
+        return new Condition($this->string($data['field'], 'The field of a condition'), ...$values);
     }
 
     /**
@@ -228,10 +246,11 @@ final readonly class JsonCodec
 
     /**
      * @param list<string> $members
+     * @param list<string> $optional
      *
      * @return array<string, mixed>
      */
-    private function object(mixed $value, array $members, string $what): array
+    private function object(mixed $value, array $members, string $what, array $optional = []): array
     {
         if (!\is_array($value) || array_is_list($value) && [] !== $value) {
             throw InvalidEncoding::because($what.' is not an object.');
@@ -239,7 +258,7 @@ final readonly class JsonCodec
 
         $keys = array_keys($value);
         sort($keys);
-        $expected = $members;
+        $expected = [...$members, ...array_intersect($optional, $keys)];
         sort($expected);
 
         if ($keys !== $expected) {

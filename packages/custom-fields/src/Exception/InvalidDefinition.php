@@ -10,7 +10,8 @@ use Throwable;
 /**
  * A field, a relation, a field set or a kit that the library refuses to build: a key or an option out of bounds, a
  * default the field would refuse, two fields with one key, a formula that does not parse, reads an unknown or
- * unreadable field, depends on itself or would show a field to people who may not see it.
+ * unreadable field, depends on itself or would show a field to people who may not see it, a condition at fault in the
+ * same ways.
  *
  * `field` names the field at fault and `kit` the kit that brought it, when there is one, so that a settings page shows
  * the error beside them.

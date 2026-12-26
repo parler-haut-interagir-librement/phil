@@ -4,15 +4,16 @@ Every public type of the package, with its role.
 
 | Type | Role |
 |---|---|
-| `Field` | One field: key, type, label, required, default, choices, bounds, scale, formula, visibility, permission, section. |
+| `Field` | One field: key, type, label, required, default, choices, bounds, scale, formula, visibility, permission, section, deprecation, condition. |
+| `Condition` | The value of another field that shows a field. |
 | `FieldType` | Text, long text, integer, decimal, boolean, date, choice, multiple choice or formula. |
-| `FieldSet` | The fields of one kind of record and its relations; checks the formulas and orders them. |
+| `FieldSet` | The fields of one kind of record and its relations; checks the formulas and the conditions, and orders them. |
 | `Relation` | Related records, by name, with their field set, for the aggregates of formulas. |
 | `Kit` | A named group of fields applied to categories or on request. |
 | `Kits` | Every kit of an application; builds the field set of one record. |
 | `Formula` | A parsed formula: the fields and aggregates it reads, and its computation. |
 | `Validator` | Checks the entered values of a record and computes its formulas. |
-| `Validation` | The violations of an input, and its record when there are none. |
+| `Validation` | The violations of an input, its hidden fields, and its record when there are none. |
 | `Violation` | A refused value: the field, the code and the limit crossed. |
 | `ViolationCode` | Why a value was refused. |
 | `Record` | The checked values of one record, its stored values and its secrets. |
