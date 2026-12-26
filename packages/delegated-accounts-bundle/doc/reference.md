@@ -17,7 +17,7 @@
 
 | Exception | When |
 |---|---|
-| `Symfony\Component\Config\Definition\Exception\InvalidConfigurationException` | A table name, a withheld right, a chain limit or a lifetime breaks its rule, at the container build |
+| `Symfony\Component\Config\Definition\Exception\InvalidConfigurationException` | A table name, a withheld right, the sign-in right, a chain limit or a lifetime breaks its rule, at the container build |
 | `UnexpectedValueException` | A stored row is not one the store wrote: an unknown kind, an end flag other than 0 or 1, rights or accounts that are not a list of names, a column of the wrong type |
 | `JsonException` | Stored rights or accounts that are not JSON, or nested deeper than a list |
 | `Phil\DelegatedAccounts\Exception\InvalidDelegation` | A stored row breaks a rule of a delegation |

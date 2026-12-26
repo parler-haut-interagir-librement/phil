@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b65c46970869eeb9f07a662633b95fbeef1a7028f3bb4b2b3c695b12c980cf7 -->
+<!-- phil-dev source-sha256=79990c0e09ca342e6587867b8b273cd1b833422a1f3e66f34c3d4987f91074ed -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,9 +9,26 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `sign_in_right` : le droit que nomme une délégation pour que son acteur se connecte par phil/identity-provider-bundle,
+  `identity.sign-in` par défaut.
+
+### Modifié
+
+- **Rupture.** Exige `phil/delegated-accounts` 0.2, qui refuse une délégation sans droit ; `withheld_rights` contient
+  aussi `identity.sign-in` par défaut. Voir [Mise à niveau](doc/fr/upgrading.md#de-la-01-à-la-02).
+- Sur MySQL et MariaDB, les identifiants d'une nouvelle table `phil_delegation` prennent la collation `utf8mb4_bin`.
 
 ### Sécurité
+
+- **Rupture.** `AccountDelegations` n'autorise un acteur que si une délégation nomme le droit de se connecter, et aucun
+  contexte : n'importe quelle délégation suffisait, et qui avait un seul droit étroit se connectait, avec une session
+  complète, au nom du compte représenté sur chaque site du fournisseur d'identité.
+- Deux comptes, ou deux délégations, dont les identifiants ne diffèrent que par la casse ou un accent restent distincts
+  sur MySQL et MariaDB : la délégation de l'un valait pour l'autre.
 
 - Refuse `phil/identity-provider-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
   les versions antérieures ne sont plus acceptées.

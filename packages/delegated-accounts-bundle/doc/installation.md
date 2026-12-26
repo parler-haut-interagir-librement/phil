@@ -43,8 +43,13 @@ A guardian's delegation holds only while the application says the subject is a m
 
 ## The identity provider
 
-With phil/identity-provider-bundle installed, nothing more is needed: the bundle aliases its `Delegations` port to
-`AccountDelegations`. Keep `chain_limit` equal to its `oidc.actor_chain_limit`, 1 by default in both.
+With phil/identity-provider-bundle installed, the bundle aliases its `Delegations` port to `AccountDelegations`. Keep
+`chain_limit` equal to its `oidc.actor_chain_limit`, 1 by default in both.
+
+A token names who acts, not what they may do: the site that receives it opens an ordinary session of the account acted
+for. So a delegation opens one only when it names the right `identity.sign-in` and no context. That right is withheld:
+grant it with `allowWithheldRights: true`, to those who may do elsewhere all that the account may. Without it, the
+client gets `access_denied`; the person switches back to sign in for themself.
 
 ## The purge
 

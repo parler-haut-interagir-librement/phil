@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f3c4e50a4a497a4e587580e7352cb4a4b3597bf3305fecb5e7e5cf22e9af646a -->
+<!-- phil-dev source-sha256=afed4ff423f23cab64704f2f862a0e8ed62f7dcb1af081cad294fef21e330f5e -->
 # Installation
 
 ## Prérequis
@@ -44,8 +44,13 @@ service qui implémente `Phil\DelegatedAccounts\Contract\Minors` ; sans lui, auc
 
 ## Le fournisseur d'identité
 
-Avec phil/identity-provider-bundle installé, rien de plus n'est nécessaire : le bundle fait de son port `Delegations`
-un alias de `AccountDelegations`. Gardez `chain_limit` égal à son `oidc.actor_chain_limit`, 1 par défaut dans les deux.
+Avec phil/identity-provider-bundle installé, le bundle fait de son port `Delegations` un alias de `AccountDelegations`.
+Gardez `chain_limit` égal à son `oidc.actor_chain_limit`, 1 par défaut dans les deux.
+
+Un jeton nomme qui agit, pas ce que cette personne peut faire : le site qui le reçoit ouvre une session ordinaire du
+compte représenté. Une délégation n'en ouvre donc une que si elle nomme le droit `identity.sign-in` et aucun contexte.
+Ce droit est retenu : accordez-le avec `allowWithheldRights: true`, à qui peut faire ailleurs tout ce que peut le compte.
+Sans lui, le client reçoit `access_denied` ; la personne revient à son compte pour se connecter en son nom.
 
 ## La purge
 

@@ -61,11 +61,11 @@ final class PhilDelegatedAccountsBundleTest extends TestCase
         $accounts = $container->getDefinition(DelegatedAccounts::class);
         self::assertTrue($accounts->isPublic());
         self::assertEquals(
-            [new Reference(DelegationStore::class), new Reference(ActingStore::class), new Definition(NoMinors::class), new Reference(SwitchListeners::class), 1, ['account.erase', 'payment']],
+            [new Reference(DelegationStore::class), new Reference(ActingStore::class), new Definition(NoMinors::class), new Reference(SwitchListeners::class), 1, ['account.erase', 'identity.sign-in', 'payment']],
             $accounts->getArguments(),
         );
 
-        self::assertEquals([new Reference(DelegatedAccounts::class)], $container->getDefinition(AccountDelegations::class)->getArguments());
+        self::assertEquals([new Reference(DelegatedAccounts::class), 'identity.sign-in'], $container->getDefinition(AccountDelegations::class)->getArguments());
         self::assertSame(AccountDelegations::class, (string) $container->getAlias(Delegations::class));
 
         $purge = $container->getDefinition(PurgeSessionsCommand::class);
@@ -80,6 +80,7 @@ final class PhilDelegatedAccountsBundleTest extends TestCase
             'clock' => 'app.clock',
             'chain_limit' => 3,
             'withheld_rights' => ['payment', 'account.close', 'payment'],
+            'sign_in_right' => 'sso.open',
             'minors' => 'app.minors',
             'session_lifetime' => 'PT12H',
         ]);
@@ -92,6 +93,7 @@ final class PhilDelegatedAccountsBundleTest extends TestCase
             [new Reference(DelegationStore::class), new Reference(ActingStore::class), new Reference('app.minors'), new Reference(SwitchListeners::class), 3, ['account.close', 'payment']],
             $container->getDefinition(DelegatedAccounts::class)->getArguments(),
         );
+        self::assertSame('sso.open', $container->getDefinition(AccountDelegations::class)->getArgument(1));
         self::assertEquals([new Reference(DbalActingStore::class), new Reference('app.clock'), new Definition(DateInterval::class, ['PT12H'])], $container->getDefinition(PurgeSessionsCommand::class)->getArguments());
     }
 
@@ -146,6 +148,7 @@ final class PhilDelegatedAccountsBundleTest extends TestCase
         yield 'a table name with a quote' => [['dbal' => ['delegation_table' => 'delegation"; DROP TABLE x']], 'phil_delegated_accounts.dbal.delegation_table: "delegation"; DROP TABLE x" is not a table name'];
         yield 'a session table starting with a digit' => [['dbal' => ['session_table' => '1sessions']], 'phil_delegated_accounts.dbal.session_table: "1sessions" is not a table name'];
         yield 'a withheld right that breaks its rule' => [['withheld_rights' => ['Payment Now']], 'phil_delegated_accounts.withheld_rights: The delegation is invalid'];
+        yield 'a sign-in right that breaks its rule' => [['sign_in_right' => 'Sign In'], 'phil_delegated_accounts.sign_in_right: The delegation is invalid'];
         yield 'a lifetime that is not a duration' => [['session_lifetime' => '30 days'], 'phil_delegated_accounts.session_lifetime: "30 days" is not an ISO 8601 duration such as P30D.'];
         yield 'an empty lifetime' => [['session_lifetime' => 'P0D'], 'phil_delegated_accounts.session_lifetime must be longer than nothing.'];
         yield 'a chain of no account' => [['chain_limit' => 0], 'phil_delegated_accounts.chain_limit'];

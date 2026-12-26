@@ -45,6 +45,7 @@ use Symfony\Component\DependencyInjection\Reference;
  *     clock: string,
  *     chain_limit: int,
  *     withheld_rights: list<string>,
+ *     sign_in_right: string,
  *     minors: string|null,
  *     session_lifetime: string,
  *     identity_provider: bool,
@@ -66,7 +67,8 @@ final class DelegatedAccountsServices
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
-        $withheldRights = self::withheldRights($config['withheld_rights']);
+        $withheldRights = self::rights($config['withheld_rights'], 'withheld_rights');
+        [$signInRight] = self::rights([$config['sign_in_right']], 'sign_in_right');
         $lifetime = self::lifetime($config['session_lifetime']);
         $connection = new Reference(\sprintf('doctrine.dbal.%s_connection', $config['dbal']['connection']));
         $delegationsInDatabase = self::STORE_DBAL === $config['store'];
@@ -112,7 +114,7 @@ final class DelegatedAccountsServices
 
         if ($config['identity_provider'] && interface_exists(Delegations::class)) {
             $container->register(AccountDelegations::class, AccountDelegations::class)
-                ->setArguments([new Reference(DelegatedAccounts::class)]);
+                ->setArguments([new Reference(DelegatedAccounts::class), $signInRight]);
             $container->setAlias(Delegations::class, AccountDelegations::class);
         }
 
@@ -149,14 +151,14 @@ final class DelegatedAccountsServices
     /**
      * @param list<string> $rights
      *
-     * @return list<string>
+     * @return ($rights is non-empty-list<string> ? non-empty-list<string> : list<string>)
      */
-    private static function withheldRights(array $rights): array
+    private static function rights(array $rights, string $option): array
     {
         try {
             return Rights::normalize($rights);
         } catch (InvalidDelegation $invalidDelegation) {
-            throw new InvalidConfigurationException('phil_delegated_accounts.withheld_rights: '.$invalidDelegation->getMessage(), previous: $invalidDelegation);
+            throw new InvalidConfigurationException(\sprintf('phil_delegated_accounts.%s: %s', $option, $invalidDelegation->getMessage()), previous: $invalidDelegation);
         }
     }
 
