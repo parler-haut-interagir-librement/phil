@@ -8,6 +8,22 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.1-alpha.
+
+**When upgrading**: nothing to run on MySQL or PostgreSQL, where the indexes are already there under the same names. If
+a migration that dropped them ran on MySQL, remove the duplicates written since, then the next diff adds them back. On
+SQLite, the next diff writes one migration that rebuilds the tables with their rows; until it runs, the former
+constraints still refuse the duplicates.
+
+### Fixed
+
+- `doctrine:migrations:diff` no longer writes a migration that drops the unique indexes that keep a direct conversation
+  and a message from being written twice, `uniq_phil_conversation_direct` and `uniq_phil_conversation_message`: every
+  diff after the first did, and that migration removed them on MySQL and failed on PostgreSQL. The tables now declare
+  them as unique indexes, which is how Doctrine reads them back.
+
+## Unreleased
+
 The next version is 0.3.0-alpha.
 
 ### Added
