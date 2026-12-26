@@ -42,8 +42,6 @@ return [
             'TrueValue' => ['ignore' => [LockedRow::class.'::with']],
             // What is public is open to every origin, token or not.
             'FalseValue' => ['ignore' => [FeedController::class.'::__invoke']],
-            // PHP closes the file at the end of the method too.
-            'UnwrapFinally' => ['ignore' => [SafeRemoteFiles::class.'::download']],
         ],
     ],
 ];

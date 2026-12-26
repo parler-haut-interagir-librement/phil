@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\PodcastBundle\Infrastructure\Http;
 
+use LogicException;
 use Override;
 use Phil\PodcastBundle\Application\Contract\RemoteFiles;
 use Phil\PodcastBundle\Domain\Enum\Refusal;
@@ -15,6 +16,7 @@ use Phil\SafeHttp\SafeHttpClient;
 use Phil\SafeHttp\SafeResponse;
 use Phil\Url\Url;
 use RuntimeException;
+use SplFileObject;
 
 /**
  * Reads the files of another host through `phil/safe-http`: public addresses only, each redirect checked. An audio file
@@ -60,46 +62,43 @@ final readonly class SafeRemoteFiles implements RemoteFiles
     {
         // The parts are asked where the redirects end: a header given here does not follow one to another host.
         $url = $this->peek($address)->url;
-        $file = @fopen($path, 'w');
-
-        if (false === $file) {
-            throw new RuntimeException('The audio file cannot be written.');
-        }
 
         try {
-            $offset = 0;
-            $total = null;
-            $version = null;
-
-            do {
-                $part = $this->part($url, $offset);
-
-                if (200 === $part->status && 0 === $offset && $part->complete && \strlen($part->body) <= $maxBytes) {
-                    $this->write($file, $part->body);
-
-                    return;
-                }
-
-                $size = $this->sizeOf($part, $offset);
-
-                if ($size > $maxBytes) {
-                    throw InputRefused::because(Refusal::AudioSize, ['%max%' => intdiv($maxBytes, 1_048_576)]);
-                }
-
-                $total ??= $size;
-                $version ??= $part->header('etag');
-
-                // Replaced there between two parts, it would come out made of both.
-                if ($size !== $total || $version !== $part->header('etag')) {
-                    throw InputRefused::because(Refusal::Remote);
-                }
-
-                $this->write($file, $part->body);
-                $offset += \strlen($part->body);
-            } while ($offset < $total);
-        } finally {
-            fclose($file);
+            $file = new SplFileObject($path, 'w');
+        } catch (LogicException|RuntimeException $exception) {
+            throw new RuntimeException('The audio file cannot be written.', previous: $exception);
         }
+
+        $offset = 0;
+        $total = null;
+        $version = null;
+
+        do {
+            $part = $this->part($url, $offset);
+
+            if (200 === $part->status && 0 === $offset && $part->complete && \strlen($part->body) <= $maxBytes) {
+                $this->write($file, $part->body);
+
+                return;
+            }
+
+            $size = $this->sizeOf($part, $offset);
+
+            if ($size > $maxBytes) {
+                throw InputRefused::because(Refusal::AudioSize, ['%max%' => intdiv($maxBytes, 1_048_576)]);
+            }
+
+            $total ??= $size;
+            $version ??= $part->header('etag');
+
+            // Replaced there between two parts, it would come out made of both.
+            if ($size !== $total || $version !== $part->header('etag')) {
+                throw InputRefused::because(Refusal::Remote);
+            }
+
+            $this->write($file, $part->body);
+            $offset += \strlen($part->body);
+        } while ($offset < $total);
     }
 
     /**
@@ -149,12 +148,9 @@ final readonly class SafeRemoteFiles implements RemoteFiles
         return $first === $offset && $last === $offset + $sent - 1 && $total > $last ? $total : throw InputRefused::because(Refusal::Remote);
     }
 
-    /**
-     * @param resource $file
-     */
-    private function write($file, string $bytes): void
+    private function write(SplFileObject $file, string $bytes): void
     {
-        if (\strlen($bytes) !== @fwrite($file, $bytes)) {
+        if (\strlen($bytes) !== @$file->fwrite($bytes)) {
             throw new RuntimeException('The audio file cannot be written.');
         }
     }

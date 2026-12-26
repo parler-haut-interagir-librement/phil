@@ -231,6 +231,12 @@ final class SafeRemoteFilesTest extends TestCase
         $this->files($this->serving('abc'))->download(self::AUDIO, $this->path.'/none', 9);
     }
 
+    public function testADirectoryCannotBeWritten(): void
+    {
+        $this->expectExceptionObject(new RuntimeException('The audio file cannot be written.'));
+        $this->files($this->serving('abc'))->download(self::AUDIO, \dirname($this->path), 9);
+    }
+
     /**
      * @return Closure(string, string): MockResponse
      */
