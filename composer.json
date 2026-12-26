@@ -296,7 +296,7 @@
         "test:unit": "@php vendor/bin/phil-dev test --suite=Unit -- --max-batch-size=500",
         "twig": "@php vendor/bin/phil-dev twig",
         "twig:fix": "@php vendor/bin/phil-dev twig --fix",
-        "twigstan": "@php vendor/bin/phil-dev twigstan"
+        "twigstan": "@php vendor/bin/phil-dev twigstan --strict"
     },
     "scripts-descriptions": {
         "bc": "The public API against the latest tag, for backward-compatibility breaks.",
@@ -334,6 +334,6 @@
         "test:services": "The Integration suite against the MySQL, PostgreSQL and Gotenberg of phil-dev services.",
         "test:timezones": "The tests once in each timezone of the version matrix, America/Toronto and Asia/Kathmandu; nightly.",
         "twig": "The code style of the Twig templates, with Twig-CS-Fixer.",
-        "twigstan": "The Twig templates analysed by TwigStan; a script of its own."
+        "twigstan": "The Twig templates analysed by TwigStan; a script of its own, outside the gates, which fails when TwigStan finds errors or stops."
     }
 }
