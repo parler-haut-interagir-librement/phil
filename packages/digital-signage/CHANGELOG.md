@@ -8,6 +8,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `ScreenWatch`: keeps when each screen last asked for its page, says which ones are responding, silent or never seen,
+  and tells the team once when a screen has not asked for fifteen minutes, or the time you set. The application gives
+  the store, `ScreenContacts`, and the channel, `ScreenAlerts`; `InMemoryScreenContacts` serves the tests.
+
+## Unreleased
+
 The next version is 0.1.3-alpha.
 
 ### Fixed

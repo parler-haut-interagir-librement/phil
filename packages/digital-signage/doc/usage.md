@@ -136,3 +136,39 @@ $broadcaster->broadcast($screens);   // every minute from the scheduler, and aft
 update is public and carries the version and the refresh time only: the screen reloads its page over HTTP, where the
 application's access rules apply. `subscribeUrl()` gives the address in the version of the protocol set for the hub:
 `match` for Mercure 1.0, `topic` for a 0.x hub.
+
+## A screen that stops responding
+
+A working screen asks for its page at least every five minutes. `ScreenWatch` keeps when each one last did, and tells
+the team when one has been silent for longer than `silentAfterSeconds`, fifteen minutes by default: frozen, turned off
+or cut from the network.
+
+```php
+use Phil\DigitalSignage\Watch\ScreenWatch;
+
+$watch = new ScreenWatch($clock, $contacts, $alerts, silentAfterSeconds: 900);
+
+$watch->heard($hall);           // in the controller that serves the page to the screen
+$watch->alert($screensOn);      // every minute from the scheduler
+$watch->contacts($screens);     // for a page of the team: responding, silent or never seen
+```
+
+Call `heard()` for the screens' own requests only. A volunteer who opens `/screens/hall` on a phone would otherwise
+hide that the screen of the hall is off: give the devices an address of their own, with a secret in it or a session
+opened at their installation, and call it there.
+
+Give `alert()` the screens expected to be on: outside opening hours, none. The team is told once for each silence; a
+screen that asks again, then stops, is told again. A screen that never asked is `never` in `contacts()`, and is not
+told.
+
+The application implements `ScreenContacts` on a table with one row by screen, and `claimAlert()` as one update, so that
+two workers never tell the same silence twice:
+
+```sql
+UPDATE signage_contact SET alerted_for = last_at
+WHERE screen = :screen AND last_at = :since AND (alerted_for IS NULL OR alerted_for <> last_at)
+```
+
+The alert is taken before `ScreenAlerts::silent()` is called: send the message through a queue that retries, since an
+exception thrown there loses it. The table holds the identifier of the screen and instants, nothing about who looks
+at it.
