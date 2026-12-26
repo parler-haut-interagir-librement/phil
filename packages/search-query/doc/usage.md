@@ -71,7 +71,7 @@ A query that only excludes finds nearly everything: `onlyExcludes()` tells, for 
     <input type="search" id="q" name="q" value="{{ typed }}"{% if query.problems %} aria-describedby="q-problems"{% endif %}>
     {% if query.problems %}
         <ul id="q-problems">
-            {% for problem in query.problems %}
+            {% for problem in query.problems|slice(0, 5) %}
                 <li>{{ problem.kind.value|trans(problem.parameters, 'phil_search_query') }}</li>
             {% endfor %}
         </ul>
@@ -80,7 +80,8 @@ A query that only excludes finds nearly everything: `onlyExcludes()` tells, for 
 ```
 
 Keep the typed text in the box, and show the results found anyway. `isComplete()` tells whether something was left
-out; a remark, such as a quotation mark never closed, leaves out nothing.
+out; a remark, such as a quotation mark never closed, leaves out nothing. Show the first problems only, five here: a text
+made of quotation marks never closed has as many problems as characters.
 
 To put the caret on a mistake, give the browser `utf16Offset` and `utf16Length`:
 

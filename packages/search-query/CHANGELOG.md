@@ -20,3 +20,4 @@ The next version is 0.1.0-alpha.
 - Labels between brackets, off by default: `[draft]`, `[status=ready]`, `[level>5]`.
 - `Problem`: what could not be read, its place in characters and in UTF-16 units, and its message in English and French.
 - `Query::with()`, `Query::without()` and a query written back as text, for links that add or remove a filter.
+- The fuzz target `search-query`: any bytes, with and without labels, and each query written and read again.

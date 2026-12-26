@@ -14,6 +14,7 @@ What a person may type. A document is found when it answers everything asked, an
 - The marks `“ ”`, `„ “` and `« »`, which phones and word processors put in place of straight ones, work the same.
 - Within quotation marks, `\"` is a quotation mark and `\\` a backslash.
 - A hyphen excludes only when it starts a word: `role-playing` is one word.
+- What touches something excluded, without a space, is excluded too: `-"solo"game` asks for neither part.
 - Commas, semicolons, question marks, exclamation marks and ellipses at the end of a word are left out, and so is
   punctuation on its own. `C++` and `#dnd` are kept whole.
 

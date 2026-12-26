@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4dcd8941aa35b10f044b3e2d7478029f07696e6a68d7c58f62739b9650704d9b -->
+<!-- phil-dev source-sha256=724de57def0b1c603ffe5c44d3a9dc89fee02b21c67480e94f7a58863f608951 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,3 +24,5 @@ La prochaine version est 0.1.0-alpha.
   français.
 - `Query::with()`, `Query::without()` et une requête réécrite en texte, pour les liens qui ajoutent ou retirent un
   filtre.
+- La cible de fuzzing `search-query` : des octets quelconques, avec et sans étiquettes, et chaque requête réécrite puis
+  relue.

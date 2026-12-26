@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4abb881f582128d5de3f4390845817777de06147b10ec6ce60c9d67449f6006 -->
+<!-- phil-dev source-sha256=071f150980ef77e26cf093e01b4d20556225fef9721ad30ee26dfb35f15a31af -->
 # Utilisation
 
 ## Déclarer les champs
@@ -73,7 +73,7 @@ Une requête qui ne fait qu'exclure trouve presque tout : `onlyExcludes()` le di
     <input type="search" id="q" name="q" value="{{ typed }}"{% if query.problems %} aria-describedby="q-problems"{% endif %}>
     {% if query.problems %}
         <ul id="q-problems">
-            {% for problem in query.problems %}
+            {% for problem in query.problems|slice(0, 5) %}
                 <li>{{ problem.kind.value|trans(problem.parameters, 'phil_search_query') }}</li>
             {% endfor %}
         </ul>
@@ -82,7 +82,8 @@ Une requête qui ne fait qu'exclure trouve presque tout : `onlyExcludes()` le di
 ```
 
 Gardez le texte tapé dans la boîte, et montrez quand même les résultats trouvés. `isComplete()` dit si quelque chose a
-été laissé de côté ; une remarque, comme un guillemet jamais fermé, ne laisse rien de côté.
+été laissé de côté ; une remarque, comme un guillemet jamais fermé, ne laisse rien de côté. Ne montrez que les premiers
+problèmes, cinq ici : un texte fait de guillemets jamais fermés a autant de problèmes que de caractères.
 
 Pour mettre le curseur sur une erreur, donnez au navigateur `utf16Offset` et `utf16Length` :
 

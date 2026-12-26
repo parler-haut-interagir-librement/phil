@@ -1,7 +1,8 @@
-<!-- phil-dev source-sha256=f791b197f29c30ea06f4da64e42750bf3f9d96c4cadd2ca5224320f779fdc016 -->
+<!-- phil-dev source-sha256=4317f1a8c6111564f7740c0f1595339d149510f165274e3a14ae434ba73a1e11 -->
 # phil/search-query
 
-**Lire ce que les gens tapent dans une boîte de recherche : mots, phrases, exclusions et filtres que vous déclarez, avec la place de chaque erreur.**
+**Lire ce que les gens tapent dans une boîte de recherche : mots, phrases, exclusions et filtres que vous déclarez, avec
+la place de chaque erreur.**
 
 phil/search-query est une bibliothèque PHP ordinaire. Elle transforme `dice "solo game" -kids type:page,news
 date:>=2026` en mots, en phrases et en filtres que votre moteur de recherche peut employer. Elle ne cherche rien
@@ -15,19 +16,18 @@ elle-même et n'écrit aucun SQL.
 - **Toutes, au moins une, aucune** : `tag:a tag:b`, `tag:a,b` et `-tag:a`, donnés ensemble pour chaque champ.
 - **Vos champs seulement** : un nom que vous n'avez pas déclaré reste un mot, donc `12:30` et `https://example.org` se
   trouvent encore.
-- **Bornée** : un texte coûte ce que ses limites permettent, jamais ce qu'il demande.
-
-**Écrit, pas encore testé.** Le code est complet pour sa première version ; ses tests restent à écrire.
+- **Bornée** : un texte coûte ce que ses limites permettent, jamais ce qu'il demande. L'analyseur est soumis au fuzzing,
+  et ses pires textes sont chronométrés.
 
 ## État
 
 | Partie | État |
 |---|---|
-| Mots, phrases, exclusions | Écrit, pas testé |
-| Champs : texte, choix, oui ou non, nombre, date, chemin | Écrit, pas testé |
-| Étiquettes entre crochets, `[level>5]` | Écrit, pas testé |
-| Problèmes avec leur place, en anglais et en français | Écrit, pas testé |
-| Une requête réécrite en texte | Écrit, pas testé |
+| Mots, phrases, exclusions | Fait |
+| Champs : texte, choix, oui ou non, nombre, date, chemin | Fait |
+| Étiquettes entre crochets, `[level>5]` | Fait |
+| Problèmes avec leur place, en anglais et en français | Fait |
+| Une requête réécrite en texte | Fait |
 | `OR` entre les mots, groupes entre parenthèses, jokers | Pas pris en charge |
 
 ## Documentation

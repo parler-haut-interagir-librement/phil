@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=70147f82dc3c1d7199627f42355c4c81a091826b36af60354503cc61dc6c8d26 -->
+<!-- phil-dev source-sha256=d492ce69beaa3c6838e028ab6f0af5e9d25e8650637ebd61e2f8c7913f5031e1 -->
 # Syntaxe
 
 Ce qu'une personne peut taper. Un document est trouvé quand il répond à tout ce qui est demandé, et à rien de ce qui est
@@ -17,6 +17,7 @@ exclu.
   s'emploient de la même façon.
 - Entre guillemets, `\"` est un guillemet et `\\` une barre oblique inverse.
 - Un trait d'union n'exclut qu'au début d'un mot : `role-playing` est un seul mot.
+- Ce qui touche une partie exclue, sans espace, est exclu aussi : `-"solo"game` ne demande ni l'une ni l'autre partie.
 - Les virgules, les points-virgules, les points d'interrogation, les points d'exclamation et les points de suspension
   à la fin d'un mot sont laissés de côté, comme la ponctuation seule. `C++` et `#dnd` sont gardés entiers.
 

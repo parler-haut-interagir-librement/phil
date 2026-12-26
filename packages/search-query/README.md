@@ -10,19 +10,17 @@ phrases and filters your search engine can use. It searches nothing itself and b
   caret falls on the right character, accents and emoji included. Its message exists in English and in French.
 - **All, at least one, none**: `tag:a tag:b`, `tag:a,b` and `-tag:a`, given together for each field.
 - **Only your fields**: a name you did not declare stays a word, so `12:30` and `https://example.org` are still found.
-- **Bounded**: a text costs what its limits allow, never what it asks.
-
-**Written, not tested yet.** The code is complete for its first version; its tests are still to be written.
+- **Bounded**: a text costs what its limits allow, never what it asks. The parser is fuzzed, and its worst texts timed.
 
 ## Status
 
 | Part | State |
 |---|---|
-| Words, phrases, exclusions | Written, not tested |
-| Fields: text, choice, flag, number, date, path | Written, not tested |
-| Labels between brackets, `[level>5]` | Written, not tested |
-| Problems with their place, in English and in French | Written, not tested |
-| A query written back as text | Written, not tested |
+| Words, phrases, exclusions | Done |
+| Fields: text, choice, flag, number, date, path | Done |
+| Labels between brackets, `[level>5]` | Done |
+| Problems with their place, in English and in French | Done |
+| A query written back as text | Done |
 | `OR` between words, groups in parentheses, wildcards | Not supported |
 
 ## Documentation
