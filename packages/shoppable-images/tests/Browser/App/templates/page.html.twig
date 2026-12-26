@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en" dir="{{ dir }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width">
+    <title>Living room</title>
+    <link rel="stylesheet" href="{{ asset('styles/app.css') }}">
+    {{ importmap('app', {nonce: 'browser'}) }}
+</head>
+<body>
+<main>
+    <h1>Living room</h1>
+    {{ content|raw }}
+</main>
+</body>
+</html>

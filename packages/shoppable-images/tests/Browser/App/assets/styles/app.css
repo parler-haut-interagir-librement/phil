@@ -1,0 +1,21 @@
+body {
+    margin: 0;
+    font-family: sans-serif;
+}
+
+figure {
+    margin: 0;
+}
+
+.shoppable-image__frame {
+    inline-size: min(600px, 100%);
+}
+
+.scroller {
+    block-size: 300px;
+    overflow: auto;
+}
+
+.after {
+    block-size: 2000px;
+}

@@ -1,0 +1,68 @@
+/* The least a shoppable image needs; an application writes its own look over it. */
+
+.shoppable-image__frame {
+    position: relative;
+}
+
+.shoppable-image__frame img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+}
+
+/* 24 pixels, the least WCAG 2.2 asks of a target (2.5.8). */
+.shoppable-image__hotspot {
+    min-inline-size: 24px;
+    min-block-size: 24px;
+}
+
+/* The same least for the links and the buttons of the list and of the cards. */
+.shoppable-image__products :is(a, button),
+.shoppable-image__card :is(a, button) {
+    display: inline-block;
+    min-block-size: 24px;
+}
+
+/* Physical sides: an image is not mirrored in a page written from right to left. */
+.shoppable-image[data-placed] .shoppable-image__hotspot {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    translate: -50% -50%;
+    padding: 0;
+    border: 2px solid #000;
+    border-radius: 50%;
+    background: #fff;
+    /* Two tones, so the point shows on a dark object and on a light one. */
+    box-shadow: 0 0 0 2px #fff;
+}
+
+.shoppable-image[data-placed] .shoppable-image__hotspot:focus-visible {
+    outline: 3px solid #000;
+    outline-offset: 2px;
+}
+
+/* Hidden from the eye only: the button keeps its name. */
+.shoppable-image[data-placed] .shoppable-image__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* Never larger than the window, at a high zoom included: the browser scrolls what a popover cannot show. */
+.shoppable-image__card {
+    box-sizing: border-box;
+    max-inline-size: min(20rem, calc(100vw - 16px));
+    max-block-size: calc(100dvh - 16px);
+}
+
+/* A browser without popovers would show every card over the image: the list says the same. */
+@supports not selector(:popover-open) {
+    .shoppable-image__hotspot,
+    .shoppable-image__card {
+        display: none;
+    }
+}
