@@ -84,6 +84,30 @@ final class InMemoryGrantRepository implements GrantRepository, ResetInterface
     }
 
     #[Override]
+    public function exchangedFor(string $tokenId): array
+    {
+        return self::sorted(array_filter($this->tokens, static fn (IssuedToken $token): bool => $token->parentId() === $tokenId));
+    }
+
+    #[Override]
+    public function isTokenRevoked(string $tokenId): bool
+    {
+        return ($this->tokens[$tokenId] ?? null)?->isRevoked() ?? true;
+    }
+
+    #[Override]
+    public function grantedBy(string $accountId, ?string $clientId = null): array
+    {
+        $names = static fn (AuthorizationCode|IssuedToken $grant): bool => (null === $clientId || $grant->clientId() === $clientId)
+            && ($grant->accountId() === $accountId || \in_array($accountId, $grant->actors(), true));
+
+        return [
+            ...self::copies(array_values(array_filter($this->codes, $names))),
+            ...self::sorted(array_filter($this->tokens, static fn (IssuedToken $token): bool => !$token->isRevoked() && $names($token))),
+        ];
+    }
+
+    #[Override]
     public function saveToken(IssuedToken ...$tokens): void
     {
         foreach ($tokens as $token) {

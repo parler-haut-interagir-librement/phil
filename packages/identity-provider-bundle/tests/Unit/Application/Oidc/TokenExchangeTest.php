@@ -22,10 +22,12 @@ use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryClientRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryGrantRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemorySigningKeyRepository;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\DatedDelegations;
+use Phil\IdentityProviderBundle\Tests\Unit\Fixture\InterleavedGrants;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Query;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingCipher;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -238,6 +240,73 @@ final class TokenExchangeTest extends TestCase
         self::assertSame('invalid_target', $ignored['error'] ?? null, 'without a resource, a client with two names its own');
     }
 
+    public function testRevokingATokenRevokesThoseExchangedFromIt(): void
+    {
+        $subject = $this->accessToken($this->child, 'openid', self::API);
+        $second = (string) $this->exchange($this->api, $subject, resource: self::API)['access_token'];
+        $third = (string) $this->exchange($this->api, $second, resource: self::DOWNSTREAM)['access_token'];
+        self::assertTrue($this->tokens()->introspect($this->api, $third)['active']);
+
+        $this->tokens()->revoke($this->app, $subject);
+
+        self::assertFalse($this->tokens()->introspect($this->api, $second)['active']);
+        self::assertFalse($this->tokens()->introspect($this->api, $third)['active']);
+    }
+
+    /**
+     * @return iterable<string, array{bool}>
+     */
+    public static function revocations(): iterable
+    {
+        yield 'the token alone' => [false];
+        yield 'its family' => [true];
+    }
+
+    #[DataProvider('revocations')]
+    public function testATokenRevokedWhileItIsExchangedGivesNone(bool $family): void
+    {
+        $subject = $this->accessToken($this->child);
+        $grants = new InterleavedGrants($this->grants);
+        $grants->meanwhile = function () use ($subject, $family): void {
+            $id = $this->decode($subject)['jti'];
+            self::assertIsString($id);
+            $now = $this->services->clock->now();
+
+            if ($family) {
+                // The mark alone, as a revocation leaves it that has not reached the tokens yet.
+                $this->grants->revokeFamily('OTHER', $now, $now);
+                $this->grants->revokeFamily($this->family($subject), $now, $now->modify('+1 day'));
+            } else {
+                $token = $this->grants->token($id);
+                self::assertNotNull($token);
+                $token->revoke($now);
+                $this->grants->saveToken($token);
+            }
+        };
+        $tokens = new Tokens($this->clients, $grants, $this->services->accounts, $this->keys(), $this->settings, $this->services->clock, $this->services->journal);
+
+        $this->assertOAuthError('invalid_grant', fn (): array => $tokens->exchangeToken($this->app, $subject, Tokens::ACCESS_TOKEN_TYPE, null, null, null, null, null));
+        self::assertSame([], $this->grants->activeFor($this->child->id()));
+    }
+
+    public function testWithdrawingAConsentRevokesWhatAnotherClientExchanged(): void
+    {
+        $subject = $this->accessToken($this->child, 'openid', self::API);
+        $exchanged = (string) $this->exchange($this->api, $subject, resource: self::API)['access_token'];
+        $further = (string) $this->exchange($this->api, $exchanged, resource: self::DOWNSTREAM)['access_token'];
+        $authorization = new Authorization($this->clients, $this->grants, $this->settings, $this->services->clock, $this->services->journal);
+
+        $authorization->withdrawConsent($this->child, 'api');
+        self::assertFalse($this->tokens()->introspect($this->api, $exchanged)['active']);
+        self::assertFalse($this->tokens()->introspect($this->api, $further)['active']);
+        self::assertTrue($this->tokens()->introspect($this->app, $subject)['active'], "the family is the other client's");
+
+        $exchanged = (string) $this->exchange($this->api, $subject, resource: self::API)['access_token'];
+        $authorization->withdrawConsent($this->child, 'app');
+        self::assertFalse($this->tokens()->introspect($this->api, $exchanged)['active']);
+        self::assertTrue($this->grants->isFamilyRevoked($this->family($subject)));
+    }
+
     /**
      * @return array<string, int|string>
      */
@@ -250,6 +319,7 @@ final class TokenExchangeTest extends TestCase
     {
         $authorization = new Authorization($this->clients, $this->grants, $this->settings, $this->services->clock, $this->services->journal, $this->delegations);
         $request = $authorization->parse(['response_type' => 'code', 'client_id' => 'app', 'redirect_uri' => self::REDIRECT, 'scope' => $scope, 'state' => 'xyz', 'code_challenge' => Pkce::challengeOf(self::VERIFIER), 'code_challenge_method' => 'S256']);
+        $authorization->grantConsent($account, $request);
         $code = Query::get($authorization->issueCode($request, $account, $this->services->clock->now(), ['pwd'], null), 'code');
 
         return (string) $this->tokens()->exchangeCode($this->app, $code, self::REDIRECT, self::VERIFIER, $resource)['access_token'];

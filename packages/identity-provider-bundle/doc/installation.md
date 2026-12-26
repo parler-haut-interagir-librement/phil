@@ -44,7 +44,20 @@ Argon2id (`sodium`). Generate the migration of the tables with `bin/console doct
 - The links that confirm a change of address sent before the upgrade stop working: the person asks for the change again.
 - A reset that verifies the address for the first time removes the passkeys, second factors, linked identities, phone
   number, other addresses and consents added before. With a template of your own for `account/reset_done`, show
-  `reset.first_proof` when `first_proof` is true. An `Accounts` you build yourself takes `SignInMethods` last to do so.
+  `reset.first_proof` when `first_proof` is true, and the counts of `remaining`, the ways in that an account already
+  verified keeps. An `Accounts` you build yourself takes `SignInMethods`, then `Oidc\GrantRevocation`.
+- `phil_identity_account` gains `failed_codes`, `codes_locked_until` and `session_generation`, and `phil_identity_token`
+  gains `parent_id`, with its index: run `bin/console doctrine:migrations:diff` and migrate. No row changes.
+- `AccountMailer` gains `sendEmailChangeRequested()`, the notice sent to the current address as soon as a change is asked,
+  and `sendCodesLocked()`; with templates of your own, add `email/email_change_requested` and `email/codes_locked`. `name`
+  is null in every message to an address not verified as the account's.
+- `GrantRepository` gains `exchangedFor()`, `isTokenRevoked()` and `grantedBy()`, and
+  `AccountSessionRepository::purge()` keeps the sessions closed since the date: a store of your own follows.
+- With `remember_me` or `http_basic` in the firewall, an account with an authenticator application is now sent to the
+  second step on the first request too. With `remember_me`, set its `signature_properties` to
+  `[password, sessionGeneration]` (see [remember-me](sessions.md#remember-me)).
+- A code or a refresh token of a client that is not first-party is refused once the account no longer consents to its
+  scopes. An application that saves codes itself records the consent as well.
 
 ## Upgrading from 0.5
 
@@ -174,7 +187,7 @@ security:
                 enable_csrf: true
             login_link:                       # the module login_link
                 check_route: phil_identity_provider_login_link_check
-                signature_properties: [userIdentifier, passwordChangedAt]
+                signature_properties: [userIdentifier, email, passwordChangedAt]
                 lifetime: 600
                 max_uses: 1
                 check_post_only: true         # set by the bundle whatever is written here

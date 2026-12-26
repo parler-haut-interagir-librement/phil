@@ -108,6 +108,7 @@ final class ConfigurationTest extends TestCase
         'totp' => [
             'issuer' => null,
             'window' => 1,
+            'lockout' => ['threshold' => 10, 'base' => 60, 'max' => 3600],
         ],
         'sms' => [
             'sender' => null,
@@ -216,6 +217,9 @@ final class ConfigurationTest extends TestCase
         yield 'lockout.max' => [['lockout', 'max'], 1, null];
         yield 'links.verify_lifetime' => [['links', 'verify_lifetime'], 60, null];
         yield 'links.reset_lifetime' => [['links', 'reset_lifetime'], 60, null];
+        yield 'totp.lockout.threshold' => [['totp', 'lockout', 'threshold'], 1, null];
+        yield 'totp.lockout.base' => [['totp', 'lockout', 'base'], 1, null];
+        yield 'totp.lockout.max' => [['totp', 'lockout', 'max'], 1, null];
         yield 'totp.window' => [['totp', 'window'], 0, 10];
         yield 'sms.lifetime' => [['sms', 'lifetime'], 60, null];
         yield 'sms.attempts' => [['sms', 'attempts'], 1, null];

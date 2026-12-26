@@ -71,6 +71,14 @@ final readonly class AccountLinks
     }
 
     /**
+     * The notice to the current address that a change of the sign-in address was asked.
+     */
+    public function sendEmailChangeRequested(Account $account): void
+    {
+        $this->mailer?->sendEmailChangeRequested($account);
+    }
+
+    /**
      * The notice to the former address that the sign-in address changed.
      */
     public function sendEmailChanged(Account $account, string $previous): void

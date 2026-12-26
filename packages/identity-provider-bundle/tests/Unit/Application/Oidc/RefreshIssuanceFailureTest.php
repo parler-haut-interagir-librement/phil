@@ -157,6 +157,8 @@ final class RefreshIssuanceFailureTest extends TestCase
         $authorization = new Authorization($this->clients, $this->grants, $this->settings, $this->services->clock, $this->services->journal);
         $request = $authorization->parse(['response_type' => 'code', 'client_id' => 'app', 'redirect_uri' => self::CALLBACK, 'scope' => 'openid offline_access', 'code_challenge' => Pkce::challengeOf(self::VERIFIER), 'code_challenge_method' => 'S256']);
 
+        $authorization->grantConsent($account, $request);
+
         return Query::get($authorization->issueCode($request, $account, $this->services->clock->now(), [], null), 'code');
     }
 }

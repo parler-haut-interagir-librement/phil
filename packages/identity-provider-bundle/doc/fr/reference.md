@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec4eca31eaf9df773627b0e664c0264eaa1628eca585b88b01254eb7287b0c2f -->
+<!-- phil-dev source-sha256=4f8ae837ea04593a5b880e55202fd46c210f7766cffea3fb00e81bb71b0275e4 -->
 # Référence
 
 ## Types publics
@@ -13,7 +13,9 @@
 | `Application\EmailCanonicalizer` | La forme canonique d'une adresse, son sous-adressage omis sur demande. |
 | `Application\Identifier\UlidAccountIdGenerator`, `UuidV7AccountIdGenerator` | Les identifiants des nouveaux comptes : ULID ou UUIDv7. |
 | `Application\AccountLinks`, `Application\SignedLinks` | Les liens qui vérifient une adresse, confirment un changement d'adresse et réinitialisent un mot de passe, signés ou conservés. |
-| `Application\SignInMethods` | Les clés d'accès, seconds facteurs, identités liées, autres adresses et consentements d'un compte, retirés ensemble. |
+| `Application\SignInMethods` | Les clés d'accès, seconds facteurs, identités liées, autres adresses et consentements d'un compte, comptés, ou retirés ensemble. |
+| `Application\CodeAttempts` | Les codes faux de la seconde étape, comptés sur le compte, et l'attente où ils mènent. |
+| `Application\Oidc\GrantRevocation` | Révoque les codes et les jetons qu'un compte a accordés, à un client ou à tous, par familles entières. |
 | `Application\PasswordRules` | Ce qu'un nouveau mot de passe doit être. |
 | `Application\Passkeys` | Les cérémonies WebAuthn et la liste des clés d'accès. |
 | `Application\SecondFactors` | L'application d'authentification et les codes de récupération. |

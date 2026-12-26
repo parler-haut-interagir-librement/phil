@@ -20,9 +20,12 @@ use Phil\IdentityProviderBundle\Domain\Exception\AuthorizationError;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 use Phil\IdentityProviderBundle\Domain\Model\Oidc\Client;
+use Phil\IdentityProviderBundle\Domain\Model\Oidc\Consent;
+use Phil\IdentityProviderBundle\Domain\Model\Totp\TotpCredential;
 use Phil\IdentityProviderBundle\Domain\Oidc\Pkce;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryClientRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemoryGrantRepository;
+use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemorySecondFactorRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Memory\InMemorySigningKeyRepository;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Query;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingCipher;
@@ -238,6 +241,7 @@ final class ProviderTest extends TestCase
         self::assertTrue($authorization->needsConsent($account, $authorization->parse($this->query(['prompt' => 'consent']))));
 
         $authTime = $this->services->clock->now()->modify('-5 minutes');
+        $authorization->grantConsent($account, $request);
         $redirect = $authorization->issueCode($request, $account, $authTime, ['pwd', 'otp'], 'session-id');
         self::assertMatchesRegularExpression('#^https://app\.example/cb\?code=[A-Za-z0-9_-]{43}&state=st&iss=https%3A%2F%2Fid\.example$#D', $redirect);
         $code = Query::get($redirect, 'code');
@@ -302,6 +306,7 @@ final class ProviderTest extends TestCase
         [$other] = $this->registry()->register('other', 'Other', ['https://app.example/cb']);
         $authorization = $this->authorization();
         $tokens = $this->tokens();
+        $authorization->grantConsent($account, $authorization->parse($this->query(['scope' => 'openid offline_access'])));
         $issue = (fn (): string => Query::get($authorization->issueCode($authorization->parse($this->query(['scope' => 'openid offline_access'])), $account, $this->services->clock->now(), [], null), 'code'));
 
         $this->assertOAuthError('invalid_grant', static fn (): array => $tokens->exchangeCode($client, 'unknown', 'https://app.example/cb', self::VERIFIER));
@@ -333,6 +338,7 @@ final class ProviderTest extends TestCase
         [$client] = $this->registry()->register('spa', 'SPA', ['https://app.example/cb'], [], ['offline_access'], public: true);
         $authorization = $this->authorization();
         $tokens = $this->tokens();
+        $authorization->grantConsent($account, $authorization->parse($this->query(['client_id' => 'spa', 'scope' => 'openid offline_access'])));
         $code = Query::get($authorization->issueCode($authorization->parse($this->query(['client_id' => 'spa', 'scope' => 'openid offline_access'])), $account, $this->services->clock->now(), [], null), 'code');
 
         $this->assertOAuthError('invalid_grant', static fn (): array => $tokens->exchangeCode($client, $code, 'https://app.example/cb', null));
@@ -355,6 +361,7 @@ final class ProviderTest extends TestCase
         [$client] = $this->registry()->register('server', 'Server', ['https://app.example/cb'], requirePkce: false);
         $authorization = $this->authorization();
         $tokens = $this->tokens();
+        $authorization->grantConsent($account, $authorization->parse(['response_type' => 'code', 'client_id' => 'server', 'redirect_uri' => 'https://app.example/cb', 'scope' => 'openid', 'nonce' => 'n']));
         $issue = (fn (): string => Query::get($authorization->issueCode($authorization->parse(['response_type' => 'code', 'client_id' => 'server', 'redirect_uri' => 'https://app.example/cb', 'scope' => 'openid', 'nonce' => 'n']), $account, $this->services->clock->now(), [], null), 'code'));
 
         $code = $issue();
@@ -464,6 +471,58 @@ final class ProviderTest extends TestCase
         self::assertSame(IdentityEventType::ConsentWithdrawn->value, array_last($this->services->audit->actions()));
     }
 
+    public function testAWithdrawnConsentLeavesNoCodeNorRefreshToUse(): void
+    {
+        $account = $this->account();
+        $this->registry()->register('app', 'App', ['https://app.example/cb'], [], ['email', 'offline_access']);
+        $client = $this->clients->get('app');
+        self::assertNotNull($client);
+        $authorization = $this->authorization();
+        $request = $authorization->parse($this->query(['scope' => 'openid email offline_access']));
+        $issue = fn (): string => Query::get($authorization->issueCode($request, $account, $this->services->clock->now(), [], null), 'code');
+        $exchange = fn (string $code): array => $this->tokens()->exchangeCode($client, $code, 'https://app.example/cb', self::VERIFIER);
+
+        $authorization->grantConsent($account, $request);
+        $code = $issue();
+        $authorization->withdrawConsent($account, 'app');
+        $this->assertOAuthError('invalid_grant', static fn (): array => $exchange($code));
+        $authorization->grantConsent($account, $request);
+        $this->assertOAuthError('invalid_grant', static fn (): array => $exchange($code));
+
+        // The consent goes without its grants, as while the withdrawal is under way.
+        $refresh = (string) $exchange($issue())['refresh_token'];
+        $code = $issue();
+        $consent = $this->clients->consent($account->id(), 'app');
+        self::assertNotNull($consent);
+        $this->clients->removeConsent($consent);
+        $this->clients->saveConsent(Consent::grant($account->id(), 'app', ['openid', 'offline_access'], $this->services->clock->now()));
+        $this->assertOAuthError('invalid_grant', static fn (): array => $exchange($code));
+        $this->assertOAuthError('invalid_grant', fn (): array => $this->tokens()->refresh($client, $refresh, null), 'The consent the refresh token was issued under was withdrawn.');
+        self::assertSame([], $this->grants->activeFor($account->id()), 'the family of the refresh token is revoked');
+    }
+
+    public function testNoCodeIsGivenToAnAccountWithAnApplicationBeforeItsSecondFactor(): void
+    {
+        $account = $this->account();
+        $this->registry()->register('app', 'App', ['https://app.example/cb'], firstParty: true);
+        $factors = new InMemorySecondFactorRepository();
+        $authorization = new Authorization($this->clients, $this->grants, $this->settings, $this->services->clock, $this->services->journal, secondFactors: $factors);
+        $request = $authorization->parse($this->query());
+        $issue = fn (array $methods): string => $authorization->issueCode($request, $account, $this->services->clock->now(), $methods, null);
+        $credential = TotpCredential::enroll($account->id(), 'sealed', $this->services->clock->now());
+
+        self::assertNotSame('', Query::get($issue(['pwd']), 'code'));
+        $factors->save($credential);
+        self::assertNotSame('', Query::get($issue(['pwd']), 'code'), 'an application not confirmed counts for nothing');
+        $credential->accept(1, $this->services->clock->now());
+        $factors->save($credential);
+        self::assertSame('access_denied', Query::get($issue(['pwd']), 'error'));
+
+        foreach (['otp', 'hwk', 'swk', 'mfa', 'sms'] as $method) {
+            self::assertNotSame('', Query::get($issue(['pwd', $method]), 'code'), $method);
+        }
+    }
+
     public function testAFirstPartyClientNeedsNoConsentAndErrorsGoBack(): void
     {
         $account = $this->account();
@@ -501,6 +560,8 @@ final class ProviderTest extends TestCase
     private function flow(Account $account, string $scope): array
     {
         $authorization = $this->authorization();
+        $authorization->grantConsent($account, $authorization->parse($this->query(['scope' => $scope])));
+
         $code = Query::get($authorization->issueCode($authorization->parse($this->query(['scope' => $scope])), $account, $this->services->clock->now(), [], 'sid'), 'code');
         $client = $this->clients->get('app');
         self::assertNotNull($client);
@@ -543,7 +604,7 @@ final class ProviderTest extends TestCase
         return $query + ['response_type' => 'code', 'client_id' => 'app', 'redirect_uri' => 'https://app.example/cb', 'scope' => 'openid', 'code_challenge' => Pkce::challengeOf(self::VERIFIER), 'code_challenge_method' => 'S256'];
     }
 
-    private function assertOAuthError(string $error, callable $operation): void
+    private function assertOAuthError(string $error, callable $operation, ?string $description = null): void
     {
         try {
             $operation();
@@ -551,6 +612,10 @@ final class ProviderTest extends TestCase
         } catch (OAuthError $oAuthError) {
             self::assertSame($error, $oAuthError->error);
             self::assertSame($error, $oAuthError->toArray()['error']);
+
+            if (null !== $description) {
+                self::assertSame($error.': '.$description, $oAuthError->getMessage());
+            }
         }
     }
 }

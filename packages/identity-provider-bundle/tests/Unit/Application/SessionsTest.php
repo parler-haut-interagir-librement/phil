@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\IdentityProviderBundle\Tests\Unit\Application;
 
 use Phil\Ddd\Exception\InvalidValue;
+use Phil\IdentityProviderBundle\Application\AccountUser;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
 use Phil\IdentityProviderBundle\Application\Sessions;
 use Phil\IdentityProviderBundle\Domain\Model\Oidc\IssuedToken;
@@ -110,6 +111,29 @@ final class SessionsTest extends TestCase
         self::assertSame(['begin', 'begin', 'commit'], $transactions->runs);
         self::assertTrue($store->get($session->id())->isClosed());
         self::assertSame(IdentityEventType::SessionClosed->value, array_last($services->audit->actions()));
+    }
+
+    public function testClosingFromAnotherDeviceEndsTheRememberedSessionsAndSigningOutDoesNot(): void
+    {
+        $services = new Services();
+        $account = $services->account();
+        $sessions = new Sessions(new InMemoryAccountSessionRepository(), $services->journal, $services->clock, accounts: $services->accounts);
+        $generation = static fn (): ?int => $services->accounts->get($account->id())?->sessionGeneration();
+        $first = $sessions->open($account, 'Firefox on Linux', ['pwd']);
+        $second = $sessions->open($account, 'Safari on iOS', ['pwd']);
+        $bob = $services->account('bob@example.com');
+
+        self::assertTrue($sessions->signOut($account, $first->id()));
+        self::assertFalse($sessions->signOut($account, $first->id()));
+        self::assertFalse($sessions->signOut($bob, $second->id()));
+        self::assertFalse($sessions->close($account, $first->id()));
+        self::assertSame(0, $generation());
+
+        self::assertTrue($sessions->close($account, $second->id()));
+        self::assertSame(1, $generation());
+        self::assertSame(0, $sessions->closeAll($account));
+        self::assertSame(2, $generation(), 'a device may hold a cookie without an open session');
+        self::assertSame(2, new AccountUser($services->accounts->get($account->id()) ?? $account)->getSessionGeneration());
     }
 
     public function testWithoutMailerNorProvider(): void

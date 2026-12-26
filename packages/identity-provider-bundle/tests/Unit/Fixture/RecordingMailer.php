@@ -62,4 +62,16 @@ final class RecordingMailer implements AccountMailer
     {
         $this->sent[] = ['risky', $account->id(), $session->device()];
     }
+
+    #[Override]
+    public function sendEmailChangeRequested(Account $account): void
+    {
+        $this->sent[] = ['change_requested', $account->id(), $account->email()];
+    }
+
+    #[Override]
+    public function sendCodesLocked(Account $account): void
+    {
+        $this->sent[] = ['codes_locked', $account->id(), ''];
+    }
 }

@@ -9,4 +9,12 @@
     {% if first_proof|default(false) %}
         <p>{{ 'reset.first_proof'|trans({}, d) }}</p>
     {% endif %}
+    {% if remaining|default([]) is not empty %}
+        <p>{{ 'reset.remaining'|trans({}, d) }}</p>
+        <ul>
+            {% for method, count in remaining %}
+                <li>{{ ('reset.remaining.' ~ method)|trans({'%count%': count}, d) }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
 {% endblock %}

@@ -88,6 +88,29 @@ final readonly class DoctrineGrantRepository implements GrantRepository
     }
 
     #[Override]
+    public function exchangedFor(string $tokenId): array
+    {
+        return $this->entityManager->getRepository(IssuedToken::class)->findBy(['parentId' => $tokenId], ['issuedAt' => 'ASC', 'id' => 'ASC']);
+    }
+
+    #[Override]
+    public function isTokenRevoked(string $tokenId): bool
+    {
+        return false === $this->entityManager->getConnection()->fetchOne(\sprintf('SELECT 1 FROM %s WHERE id = ? AND revoked_at IS NULL', IssuedToken::TABLE), [$tokenId]);
+    }
+
+    #[Override]
+    public function grantedBy(string $accountId, ?string $clientId = null): array
+    {
+        $ofClient = null === $clientId ? [] : ['clientId' => $clientId];
+
+        return [
+            ...$this->naming(AuthorizationCode::class, $accountId, $ofClient, []),
+            ...$this->naming(IssuedToken::class, $accountId, $ofClient + ['revokedAt' => null], ['issuedAt' => 'ASC', 'id' => 'ASC']),
+        ];
+    }
+
+    #[Override]
     public function saveToken(IssuedToken ...$tokens): void
     {
         foreach ($tokens as $token) {
@@ -186,6 +209,41 @@ final readonly class DoctrineGrantRepository implements GrantRepository
         }
 
         return $removed;
+    }
+
+    /**
+     * @template T of AuthorizationCode|IssuedToken
+     *
+     * @param class-string<T>            $class
+     * @param array<string, string|null> $criteria
+     * @param array<string, 'ASC'>       $order
+     *
+     * @return array<int, T>
+     */
+    private function naming(string $class, string $accountId, array $criteria, array $order): array
+    {
+        $query = $this->entityManager->createQueryBuilder()->select('g')->from($class, 'g')
+            // The actors are a JSON list, which no query reads the same on every platform: the few rows that have some are
+            // read, and kept below when they name the account.
+            ->where('g.accountId = :account OR g.actors IS NOT NULL')
+            ->setParameter('account', $accountId);
+
+        foreach ($criteria as $field => $value) {
+            if (null === $value) {
+                $query->andWhere('g.'.$field.' IS NULL');
+            } else {
+                $query->andWhere('g.'.$field.' = :'.$field)->setParameter($field, $value);
+            }
+        }
+
+        foreach ($order as $field => $direction) {
+            $query->addOrderBy('g.'.$field, $direction);
+        }
+
+        /** @var list<T> $grants */
+        $grants = $query->getQuery()->getResult();
+
+        return array_filter($grants, static fn (AuthorizationCode|IssuedToken $grant): bool => $grant->accountId() === $accountId || \in_array($accountId, $grant->actors(), true));
     }
 
     #[Override]

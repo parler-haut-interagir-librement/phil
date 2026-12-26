@@ -14,6 +14,7 @@ use Phil\IdentityProviderBundle\Application\AccountErasure;
 use Phil\IdentityProviderBundle\Application\AccountLinks;
 use Phil\IdentityProviderBundle\Application\Accounts;
 use Phil\IdentityProviderBundle\Application\Activity\RecentActivity;
+use Phil\IdentityProviderBundle\Application\CodeAttempts;
 use Phil\IdentityProviderBundle\Application\Contract\AccountIdGenerator;
 use Phil\IdentityProviderBundle\Application\Contract\AccountMailer;
 use Phil\IdentityProviderBundle\Application\Contract\AddressCanonicalizer;
@@ -37,6 +38,7 @@ use Phil\IdentityProviderBundle\Application\Journal;
 use Phil\IdentityProviderBundle\Application\Modules;
 use Phil\IdentityProviderBundle\Application\Oidc\Authorization;
 use Phil\IdentityProviderBundle\Application\Oidc\ClientRegistry;
+use Phil\IdentityProviderBundle\Application\Oidc\GrantRevocation;
 use Phil\IdentityProviderBundle\Application\Oidc\LogoutTokens;
 use Phil\IdentityProviderBundle\Application\Oidc\ProviderSettings;
 use Phil\IdentityProviderBundle\Application\Oidc\SigningKeys;
@@ -176,6 +178,7 @@ use Symfony\Component\Security\Http\Event\LoginFailureEvent;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
 use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
+use Symfony\Component\Security\Http\RememberMe\RememberMeHandlerInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 /**
@@ -203,7 +206,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  *     login_limiter: array{enabled: bool, max_attempts: positive-int, network_max_attempts: positive-int, account_max_attempts: positive-int, interval: string, cache_pool: string, lock_factory: ?string, single_server: bool},
  *     links: array{verify_lifetime: positive-int, reset_lifetime: positive-int, mode: string},
  *     passkeys: array{rp_id: ?string, rp_name: ?string, origins: list<string>, require_user_verification: bool, attestation: array{conveyance: string, trusted_roots: list<string>, require_trusted: bool, allowed_aaguids: list<string>, denied_aaguids: list<string>, backup: string}},
- *     totp: array{issuer: ?string, window: int<0, 10>},
+ *     totp: array{issuer: ?string, window: int<0, 10>, lockout: array{threshold: positive-int, base: positive-int, max: positive-int}},
  *     sms: array{sender: ?string, from: string, message: string, lifetime: positive-int, attempts: positive-int},
  *     step_up: array{attribute: string, lifetime: positive-int},
  *     sessions: array{touch_interval: non-negative-int, idle_timeout: non-negative-int, max_age: non-negative-int},
@@ -533,7 +536,7 @@ final class IdentityProviderServices
         self::accountIdentity($container, $config['accounts']);
         self::loginLimiter($container, $config['login_limiter'], $config['secret'], class_exists(RateLimiterFactory::class));
         $container->register(Accounts::class, Accounts::class)
-            ->setArguments([new Reference(AccountRepository::class), new Reference('security.user_password_hasher'), new Reference(PasswordRules::class), new Reference(Journal::class), $clock, new Reference(LockoutPolicy::class), new Reference(Sessions::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(AccountIdGenerator::class), new Reference(AddressCanonicalizer::class), new Reference(AfterResponse::class), new Reference(SignInMethods::class)])
+            ->setArguments([new Reference(AccountRepository::class), new Reference('security.user_password_hasher'), new Reference(PasswordRules::class), new Reference(Journal::class), $clock, new Reference(LockoutPolicy::class), new Reference(Sessions::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(AccountIdGenerator::class), new Reference(AddressCanonicalizer::class), new Reference(AfterResponse::class), new Reference(SignInMethods::class), new Reference(GrantRevocation::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->setPublic(true);
         $container->register(SignInMethods::class, SignInMethods::class)
             ->setArguments([new Reference(AccountAddressRepository::class), ...array_map(static fn (string $store): Reference => new Reference($store, ContainerInterface::NULL_ON_INVALID_REFERENCE), [PasskeyRepository::class, SecondFactorRepository::class, LinkedIdentityRepository::class, ClientRepository::class])]);
@@ -710,10 +713,11 @@ final class IdentityProviderServices
                     new Reference(LogoutNotifier::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
                     0 === $config['sessions']['idle_timeout'] ? null : $config['sessions']['idle_timeout'],
                     0 === $config['sessions']['max_age'] ? null : $config['sessions']['max_age'],
+                    new Reference(AccountRepository::class),
                 ])
                 ->setPublic(true);
             $container->register(SessionListener::class, SessionListener::class)
-                ->setArguments([new Reference(Sessions::class), new Reference('security.token_storage')])
+                ->setArguments([new Reference(Sessions::class), new Reference('security.token_storage'), new Reference(RememberMeHandlerInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
                 ->addTag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'method' => 'onRequest', 'priority' => 7])
                 ->addTag('kernel.event_listener', ['event' => LoginSuccessEvent::class, 'method' => 'onLoginSuccess', 'priority' => -16])
                 // Before Symfony's SessionLogoutListener (priority 0) empties the PHP session that holds the row's id.
@@ -758,11 +762,15 @@ final class IdentityProviderServices
             $container->register(SecondFactors::class, SecondFactors::class)
                 ->setArguments([new Reference(SecondFactorRepository::class), new Reference(SecretCipher::class), new Reference(RecoveryCodes::class), $journal, $clock, $config['totp']['issuer'] ?? $config['site_name'], $config['totp']['window']])
                 ->setPublic(true);
+            $container->register(CodeAttempts::class, CodeAttempts::class)
+                ->setArguments([new Reference(AccountRepository::class), $journal, $clock, new Definition(LockoutPolicy::class, [$config['totp']['lockout']['threshold'], $config['totp']['lockout']['base'], $config['totp']['lockout']['max']]), new Reference(AccountMailer::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
             $container->register(OneTimeCodeAuthenticator::class, OneTimeCodeAuthenticator::class)
-                ->setArguments([new Reference('security.token_storage'), new Reference(SecondFactors::class), new Reference('router'), $config['default_target']]);
+                ->setArguments([new Reference('security.token_storage'), new Reference(SecondFactors::class), new Reference(CodeAttempts::class), new Reference('router'), $config['default_target']]);
             $container->register(SecondFactorListener::class, SecondFactorListener::class)
                 ->setArguments([new Reference('security.token_storage'), new Reference(SecondFactors::class), new Reference('router'), $config['open_routes']])
-                ->addTag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'method' => 'onRequest', 'priority' => 6]);
+                ->addTag('kernel.event_listener', ['event' => KernelEvents::REQUEST, 'method' => 'onRequest', 'priority' => 6])
+                // After SessionListener (-16) opened the row of the session.
+                ->addTag('kernel.event_listener', ['event' => LoginSuccessEvent::class, 'method' => 'onLoginSuccess', 'priority' => -32]);
         }
 
         if (\in_array(Modules::SMS, $modules, true)) {
@@ -833,8 +841,10 @@ final class IdentityProviderServices
         $container->register(ClientRegistry::class, ClientRegistry::class)
             ->setArguments([new Reference(ClientRepository::class), $clock, new Reference(ProviderSettings::class), $journal, $config['oidc']['allow_localhost']])
             ->setPublic(true);
+        $container->register(GrantRevocation::class, GrantRevocation::class)
+            ->setArguments([new Reference(GrantRepository::class), new Reference(ProviderSettings::class)]);
         $container->register(Authorization::class, Authorization::class)
-            ->setArguments([new Reference(ClientRepository::class), new Reference(GrantRepository::class), new Reference(ProviderSettings::class), $clock, $journal, new Reference(Delegations::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+            ->setArguments([new Reference(ClientRepository::class), new Reference(GrantRepository::class), new Reference(ProviderSettings::class), $clock, $journal, new Reference(Delegations::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(SecondFactorRepository::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->setPublic(true);
         $container->register(Tokens::class, Tokens::class)
             ->setArguments([new Reference(ClientRepository::class), new Reference(GrantRepository::class), new Reference(AccountRepository::class), new Reference(SigningKeySource::class), new Reference(ProviderSettings::class), $clock, $journal, new Reference(AccountSessionRepository::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(Sessions::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(Delegations::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)])
@@ -909,7 +919,7 @@ final class IdentityProviderServices
         $optional = static fn (string $id): Reference => new Reference($id, ContainerInterface::NULL_ON_INVALID_REFERENCE);
 
         self::controller($container, AuthenticatorRouteController::class, []);
-        self::controller($container, AccountController::class, [$pages, new Reference(Accounts::class), new Reference(AccountLinks::class), new Reference(Modules::class), $config['registration']['enabled'], $optional(self::REGISTRATION_LIMITER), $optional(Passkeys::class), $optional(AbuseReports::class)]);
+        self::controller($container, AccountController::class, [$pages, new Reference(Accounts::class), new Reference(AccountLinks::class), new Reference(Modules::class), $config['registration']['enabled'], $optional(self::REGISTRATION_LIMITER), $optional(Passkeys::class), $optional(AbuseReports::class), new Reference(SignInMethods::class)]);
 
         if (\in_array(Modules::PASSKEYS, $modules, true)) {
             self::controller($container, PasskeyController::class, [$pages, new Reference(Passkeys::class)]);

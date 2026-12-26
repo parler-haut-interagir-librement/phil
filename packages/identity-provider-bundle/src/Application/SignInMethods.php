@@ -28,6 +28,21 @@ final readonly class SignInMethods
     }
 
     /**
+     * @return array<string, int> how many of each kind the account has, the kinds it has none of left out
+     */
+    public function countOf(string $accountId): array
+    {
+        return array_filter([
+            'passkeys' => \count($this->passkeys?->forAccount($accountId) ?? []),
+            'totp' => true === $this->secondFactors?->totp($accountId)?->isConfirmed() ? 1 : 0,
+            'recovery_codes' => $this->secondFactors?->recoveryCodes($accountId)?->remaining() ?? 0,
+            'identities' => \count($this->identities?->forAccount($accountId) ?? []),
+            'addresses' => \count($this->addresses->forAccount($accountId)),
+            'consents' => \count($this->clients?->consentsOf($accountId) ?? []),
+        ], static fn (int $count): bool => $count > 0);
+    }
+
+    /**
      * @return array<string, int> how many of each kind were removed, the kinds the account had none of left out
      */
     public function removeAll(string $accountId): array

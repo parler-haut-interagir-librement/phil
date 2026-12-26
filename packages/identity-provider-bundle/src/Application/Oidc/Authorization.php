@@ -11,6 +11,7 @@ use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
 use Phil\IdentityProviderBundle\Application\Journal;
 use Phil\IdentityProviderBundle\Domain\Contract\ClientRepository;
 use Phil\IdentityProviderBundle\Domain\Contract\GrantRepository;
+use Phil\IdentityProviderBundle\Domain\Contract\SecondFactorRepository;
 use Phil\IdentityProviderBundle\Domain\Encoding\Base64Url;
 use Phil\IdentityProviderBundle\Domain\Exception\AuthorizationError;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
@@ -35,6 +36,9 @@ final readonly class Authorization
 {
     private AuthorizationRequestParser $parser;
 
+    /** The methods that prove a second factor, one-time codes and passkeys. */
+    private const array SECOND_FACTORS = ['otp', 'hwk', 'swk', 'mfa', 'sms'];
+
     private Actors $actors;
 
     public function __construct(
@@ -44,6 +48,7 @@ final readonly class Authorization
         private ClockInterface $clock,
         private Journal $journal,
         ?Delegations $delegations = null,
+        private ?SecondFactorRepository $secondFactors = null,
     ) {
         $this->parser = new AuthorizationRequestParser($settings->scopes, $settings->nonceWithoutPkce);
         $this->actors = new Actors($delegations, $settings->actorChainLimit);
@@ -95,7 +100,8 @@ final readonly class Authorization
     }
 
     /**
-     * Withdraws the consent given to a client and revokes its tokens.
+     * Withdraws the consent given to a client and revokes its codes and tokens, those included where the account acts for
+     * another.
      */
     public function withdrawConsent(Account $account, string $clientId): void
     {
@@ -105,12 +111,7 @@ final readonly class Authorization
             $this->clients->removeConsent($consent);
         }
 
-        $now = $this->clock->now();
-
-        foreach ($this->grants->activeFor($account->id(), $clientId) as $token) {
-            $token->revoke($now);
-            $this->grants->saveToken($token);
-        }
+        new GrantRevocation($this->grants, $this->settings)->revokeAll($account->id(), $this->clock->now(), $clientId);
 
         $this->journal->record(IdentityEventType::ConsentWithdrawn, $account->id(), ['client' => $clientId]);
     }
@@ -122,6 +123,11 @@ final readonly class Authorization
      */
     public function issueCode(AuthorizationRequest $request, Account $account, DateTimeImmutable $authTime, array $methods, ?string $sessionId): string
     {
+        // The firewall asks for the second factor before this page; a firewall that forgot to gives no code all the same.
+        if ([] === array_intersect($methods, self::SECOND_FACTORS) && true === $this->secondFactors?->totp($account->id())?->isConfirmed()) {
+            return $this->errorRedirect($request, 'access_denied');
+        }
+
         $now = $this->clock->now();
         [$subject, $actors] = $this->actors->of($account->id(), $sessionId);
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7359cb6ba6782bd289cb225f80f339a8f14c105d987230c806899f84b52e6bc -->
+<!-- phil-dev source-sha256=e7dfb4d42a142760d85a0d73b5d20b87dba1a621aacadaf5e89fe5ebad8aabce -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,7 +21,12 @@ La prochaine version est la 0.9.0-alpha.
   l'environnement de test. Un site installé avec une recette d'avant retire lui-même la ligne : voir la
   [mise à niveau](doc/fr/installation.md#mise-à-niveau-depuis-08).
 - `SignInMethods`, qui retire ensemble les clés d'accès, les seconds facteurs, les identités liées, les autres adresses
-  et les consentements d'un compte, et l'événement `identity.account.unproven_methods_removed`.
+  et les consentements d'un compte, et l'événement `identity.account.unproven_methods_removed`. `countOf()` les compte.
+- `totp.lockout`, l'attente après des codes faux à la deuxième étape, avec `CodeAttempts`, le courriel `codes_locked` et
+  les événements `identity.second_factor.failed` et `identity.second_factor.locked`.
+- `AccountUser::getSessionGeneration()`, sur laquelle le pare-feu signe ses cookies « se souvenir de moi » : voir
+  [Se souvenir de moi](doc/fr/sessions.md#se-souvenir-de-moi).
+- `Oidc\GrantRevocation`, qui révoque ce qu'un compte a accordé, à un client ou à tous.
 
 ### Modifié
 
@@ -34,7 +39,16 @@ La prochaine version est la 0.9.0-alpha.
   la personne redemande le changement.
 - **Rupture.** Une réinitialisation du mot de passe qui vérifie l'adresse pour la première fois retire les clés d'accès,
   l'application d'authentification, les codes de récupération, les identités liées, le numéro de téléphone, les autres
-  adresses et les consentements ajoutés avant ; la page le dit. Un compte dont l'adresse était déjà vérifiée les garde.
+  adresses et les consentements ajoutés avant ; la page le dit. Un compte dont l'adresse était déjà vérifiée les garde,
+  et la page les liste.
+- **Rupture.** `AccountMailer` gagne `sendEmailChangeRequested()` et `sendCodesLocked()` ; `GrantRepository` gagne
+  `exchangedFor()`, `isTokenRevoked()` et `grantedBy()` ; `AccountSessionRepository::purge()` garde les sessions fermées
+  depuis la date donnée. `OneTimeCodeAuthenticator` prend `CodeAttempts` en troisième.
+- **Rupture.** Le compte gagne `failed_codes`, `codes_locked_until` et `session_generation`, et le jeton `parent_id` :
+  une migration à lancer, voir la [mise à niveau](doc/fr/installation.md#mise-à-niveau-depuis-08).
+- **Rupture.** `Authorization::issueCode()` répond `access_denied` pour un compte qui a une application
+  d'authentification et dont la session n'a prouvé aucun second facteur.
+- Un nom qui contient un caractère de contrôle ou un saut de ligne est refusé avec `name.invalid`.
 - Les dépendances de développement acceptent `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.3.3.
 - Accepte `phil/rate-limit` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.3.
@@ -45,12 +59,31 @@ La prochaine version est la 0.9.0-alpha.
 
 ### Corrigé
 
+- La purge retirait une session dès sa fermeture, si bien que son appareil paraissait nouveau, et risqué, à la connexion
+  suivante.
+
 - `audit: auto` et `activity.log: auto` trouvent `phil/audit-bundle` quel que soit l'ordre d'enregistrement des deux
   bundles : aucun événement des comptes n'atteignait sa piste, et la page `/account/activity` restait éteinte. Les deux
   s'allument avec la mise à niveau là où ce bundle a un `serializer` : voir
   [Mise à niveau depuis 0.8](doc/installation.md#mise-à-niveau-depuis-08).
 
 ### Sécurité
+
+- Exige `phil/passwords` 0.4.2-alpha, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
+- Les codes faux de la deuxième étape sont comptés sur le compte : ils l'étaient sur la session, si bien que qui
+  connaissait le mot de passe pouvait deviner sans fin en se reconnectant tous les quatre codes.
+- Un cookie « se souvenir de moi » ou HTTP Basic ouvrait la page demandée, et le fournisseur OpenID Connect avec elle,
+  sans la deuxième étape d'un compte qui a une application d'authentification.
+- Une session fermée depuis un autre appareil revenait par son cookie « se souvenir de moi ». Le cookie est effacé, et sa
+  copie refusée quand le pare-feu le signe sur `sessionGeneration`.
+- Un consentement retiré laissait ses codes utilisables, une actualisation en cours gardait ses jetons, et les jetons
+  échangés par un autre client, ou ceux où le compte est celui qui agit, restaient actifs.
+- Un jeton échangé d'un autre est révoqué avec lui, et aucun n'est donné pour un jeton révoqué entre-temps.
+- Un lien de connexion envoyé à l'ancienne adresse ne connecte plus après un changement d'adresse.
+- Les courriels ne saluent par le nom qu'à l'adresse vérifiée du compte : une inscription pouvait envoyer un texte choisi
+  par son auteur, lien compris, à l'adresse de n'importe qui.
+- L'adresse actuelle est avertie dès qu'un changement d'adresse est demandé, et de nouveau une fois fait.
+- Une réinitialisation du mot de passe révoque aussi les jetons liés à aucune session.
 
 - Refuse `spomky-labs/pki-framework` avant la 1.6.5, que `web-token/jwt-library` installe : les versions antérieures
   ont des avis de sécurité, le dernier `GHSA-p4fv-3wh4-fgcj` du 2026-12-23, par lequel une chaîne de certificats coûte

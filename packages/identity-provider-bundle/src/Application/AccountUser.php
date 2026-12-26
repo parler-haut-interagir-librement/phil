@@ -77,6 +77,15 @@ final readonly class AccountUser implements UserInterface, PasswordAuthenticated
         return $this->account->passwordChangedAt();
     }
 
+    /**
+     * What a remember-me cookie is signed over, with the password: it stops working once a session of the account is
+     * closed from another device.
+     */
+    public function getSessionGeneration(): int
+    {
+        return $this->account->sessionGeneration();
+    }
+
     #[Override]
     public function isEqualTo(UserInterface $user): bool
     {

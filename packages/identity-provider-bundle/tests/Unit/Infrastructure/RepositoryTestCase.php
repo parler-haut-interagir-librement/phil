@@ -226,10 +226,55 @@ abstract class RepositoryTestCase extends TestCase
         self::assertFalse($this->sessions()->knowsDevice(self::BOB, 'Safari on iOS'));
         self::assertNull($this->sessions()->get(str_repeat('z', 43)));
 
+        $justClosed = AccountSession::open(str_repeat('d', 43), self::ADA, 'Edge on Windows', [], false, $now);
+        $justClosed->close($now->modify('+30 minutes'));
+        $this->sessions()->save($justClosed);
         self::assertSame(2, $this->sessions()->purge($now->modify('+30 minutes')));
         $this->clear();
+        self::assertTrue($this->sessions()->knowsDevice(self::ADA, 'Edge on Windows'), 'a session closed since the date still says its device is known');
+        self::assertSame(1, $this->sessions()->purge($now->modify('+31 minutes')));
         self::assertSame([str_repeat('b', 43)], array_map(static fn (AccountSession $session): string => $session->id(), $this->sessions()->openFor(self::ADA)));
         self::assertSame(0, $this->sessions()->purge($now));
+    }
+
+    public function testWhatAnAccountGrantedAndWhatWasExchangedForIt(): void
+    {
+        $now = new DateTimeImmutable('2026-11-14 10:00:00');
+        $later = $now->modify('+10 minutes');
+        $code = static fn (string $value, string $client, string $account, array $actors = [], string $expires = '+1 minute'): AuthorizationCode => AuthorizationCode::issue($value, $client, $account, 'https://app.example/cb', ['openid'], null, null, $now, [], null, 'FAMILY0000000000000000000'.strtoupper($value), $now->modify($expires), $actors);
+        $token = static fn (string $id, string $client, string $account, string $issued, array $actors = [], ?string $parent = null): IssuedToken => IssuedToken::issue($id, TokenKind::Access, 'FAMILY0000000000000000000Z', $client, $account, ['openid'], null, $now, [], $now->modify($issued), $later, null, $actors, $parent);
+        $this->grants()->saveCode($code('b', 'app', self::ADA, expires: '+2 minutes'));
+        $this->grants()->saveCode($code('a', 'app', self::ADA));
+        $this->grants()->saveCode($code('c', 'other', self::ADA, expires: '+3 minutes'));
+        $this->grants()->saveCode($code('d', 'app', self::BOB, [self::ADA], '+4 minutes'));
+        $this->grants()->saveCode($code('e', 'app', self::BOB));
+        $revoked = $token('revoked', 'app', self::ADA, '+0 seconds');
+        $revoked->revoke($now);
+        $this->grants()->saveToken(
+            $token('two', 'app', self::ADA, '+2 seconds', parent: 'one'),
+            $token('one', 'app', self::ADA, '+1 second'),
+            $token('acting', 'app', self::BOB, '+3 seconds', [self::ADA], 'one'),
+            $token('others', 'other', self::ADA, '+4 seconds', parent: 'two'),
+            $token('bob', 'app', self::BOB, '+5 seconds', ['someone']),
+            $revoked,
+        );
+        $this->clear();
+        $ids = static fn (array $grants): array => array_map(static fn (AuthorizationCode|IssuedToken $grant): string => $grant instanceof IssuedToken ? $grant->id() : substr($grant->family(), -1), $grants);
+        $codes = static fn (array $grants): array => array_values(array_filter($grants, static fn (AuthorizationCode|IssuedToken $grant): bool => $grant instanceof AuthorizationCode));
+
+        $all = $this->grants()->grantedBy(self::ADA);
+        self::assertSame(range(0, 7), array_keys($all));
+        self::assertEqualsCanonicalizing(['A', 'B', 'C', 'D'], $ids($codes($all)));
+        self::assertSame(['one', 'two', 'acting', 'others'], \array_slice($ids($all), 4));
+        $ofApp = $this->grants()->grantedBy(self::ADA, 'app');
+        self::assertEqualsCanonicalizing(['A', 'B', 'D'], $ids($codes($ofApp)));
+        self::assertSame(['one', 'two', 'acting'], \array_slice($ids($ofApp), 3));
+
+        self::assertSame(['two', 'acting'], $ids($this->grants()->exchangedFor('one')));
+        self::assertSame([], $this->grants()->exchangedFor('acting'));
+        self::assertFalse($this->grants()->isTokenRevoked('one'));
+        self::assertTrue($this->grants()->isTokenRevoked('revoked'));
+        self::assertTrue($this->grants()->isTokenRevoked('unknown'));
     }
 
     public function testEverySessionOfAnAccountIsListedThenForgotten(): void
@@ -944,7 +989,9 @@ abstract class RepositoryTestCase extends TestCase
         $keys = new SigningKeys($this->keys(), new RecordingCipher(), $settings, $services->clock, new LockFactory(new InMemoryStore()));
         $authorization = new Authorization($this->clients(), $grants, $settings, $services->clock, $services->journal);
         $request = $authorization->parse(['response_type' => 'code', 'client_id' => 'app', 'redirect_uri' => 'https://app.example/cb', 'scope' => 'openid offline_access', 'code_challenge' => Pkce::challengeOf(self::VERIFIER), 'code_challenge_method' => 'S256']);
-        $code = Query::get($authorization->issueCode($request, $services->account(), $services->clock->now(), [], null), 'code');
+        $account = $services->account();
+        $authorization->grantConsent($account, $request);
+        $code = Query::get($authorization->issueCode($request, $account, $services->clock->now(), [], null), 'code');
 
         return [new Tokens($this->clients(), $grants, $services->accounts, $keys, $settings, $services->clock, $services->journal), $grants, $client, $code, $services];
     }

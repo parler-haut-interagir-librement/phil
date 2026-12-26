@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\IdentityProviderBundle\Infrastructure\Security;
 
+use LogicException;
 use Phil\IdentityProviderBundle\Application\AccountUser;
 use Phil\IdentityProviderBundle\Application\Sessions;
 use Phil\IdentityProviderBundle\Domain\Model\Session\AccountSession;
@@ -14,6 +15,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 use Symfony\Component\Security\Http\Event\LogoutEvent;
+use Symfony\Component\Security\Http\RememberMe\RememberMeHandlerInterface;
 
 /**
  * Ties the PHP session to a row of `phil_identity_session`:
@@ -21,7 +23,7 @@ use Symfony\Component\Security\Http\Event\LogoutEvent;
  * - a first sign-in opens a row, whose identifier the PHP session keeps; a later one in the same session — the
  *   second factor, a re-authentication — adds its methods to it;
  * - each request after the firewall sees the row; a row closed from another device ends the PHP session there and
- *   then, and the request goes on signed out;
+ *   then, with its remember-me cookie, which would sign in again, and the request goes on signed out;
  * - signing out closes the row.
  */
 final readonly class SessionListener
@@ -31,6 +33,7 @@ final readonly class SessionListener
     public function __construct(
         private Sessions $sessions,
         private TokenStorageInterface $tokens,
+        private ?RememberMeHandlerInterface $rememberMe = null,
     ) {
     }
 
@@ -77,6 +80,12 @@ final readonly class SessionListener
 
         $request->getSession()->invalidate();
         $this->tokens->setToken(null);
+
+        try {
+            $this->rememberMe?->clearRememberMeCookie();
+        } catch (LogicException) {
+            // The firewall of the request remembers nobody: no cookie to clear.
+        }
     }
 
     #[AsEventListener(event: LogoutEvent::class, priority: 8)]
@@ -86,7 +95,7 @@ final readonly class SessionListener
         $id = self::id($event->getRequest());
 
         if ($user instanceof AccountUser && null !== $id) {
-            $this->sessions->close($user->account, $id);
+            $this->sessions->signOut($user->account, $id);
         }
     }
 

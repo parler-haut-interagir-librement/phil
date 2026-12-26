@@ -28,6 +28,8 @@ enum IdentityEventType: string
     case PasswordReset = 'identity.password.reset';
     case SignInFailed = 'identity.sign_in.failed';
     case AccountLocked = 'identity.account.locked';
+    case CodeFailed = 'identity.second_factor.failed';
+    case CodesLocked = 'identity.second_factor.locked';
     case RiskySignIn = 'identity.sign_in.risky';
     case PasskeyAdded = 'identity.passkey.added';
     case PasskeyRemoved = 'identity.passkey.removed';
@@ -59,6 +61,7 @@ enum IdentityEventType: string
     {
         return match ($this) {
             self::SessionOpened, self::SessionClosed, self::SignInFailed, self::AccountLocked, self::RiskySignIn,
+            self::CodeFailed, self::CodesLocked,
             self::RecoveryCodeUsed, self::LoginLinkSent, self::TokenReuseDetected => ActivityKind::SignIn,
             self::PasskeyAdded, self::PasskeyRemoved, self::TotpEnabled, self::TotpDisabled, self::PhoneVerified,
             self::PhoneRemoved, self::IdentityLinked, self::IdentityUnlinked => ActivityKind::Device,

@@ -30,4 +30,12 @@ final class Pkce
     {
         return 1 === preg_match(self::VERIFIER_PATTERN, $verifier) && hash_equals($challenge, self::challengeOf($verifier));
     }
+
+    /**
+     * Whether the verifier answers the challenge of the code: both present and matching, or both absent.
+     */
+    public static function answers(?string $verifier, ?string $challenge): bool
+    {
+        return null === $challenge ? null === $verifier : null !== $verifier && self::verify($verifier, $challenge);
+    }
 }

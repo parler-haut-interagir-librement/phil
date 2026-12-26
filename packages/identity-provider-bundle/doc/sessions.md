@@ -63,6 +63,22 @@ leaves the row open, so that closing it again finishes the work. A new password 
 account, a reset password all of them (see [Accounts and passwords](accounts.md)). With the provider on, the page also
 lists the applications the account allowed, whose consent is withdrawn from there, revoking their tokens.
 
+## Remember me
+
+A remember-me cookie of Symfony signs in without a session, so closing the session alone would not end it. Sign it over
+the generation of the account's sessions:
+
+```yaml
+remember_me:
+    secret: '%kernel.secret%'
+    signature_properties: [password, sessionGeneration]
+```
+
+Closing a session from another device, or all of them, starts a new generation: every remember-me cookie of the account
+stops working, on the devices left open too, which sign in again once their session ends. The device whose session was
+closed also loses its cookie at its next request. Signing out clears the cookie of that device only and starts no new
+generation. A cookie proves no second factor: see [the second step](totp.md#the-second-step).
+
 ## Risky sign-ins
 
 A sign-in from a device the account never used, when it has signed in before, is risky: the session is marked, the
@@ -71,5 +87,5 @@ to do if it was not them.
 
 ## Purge
 
-`phil:identity-provider:purge --session-days=30` removes the closed sessions and those idle for longer than the days
-given.
+`phil:identity-provider:purge --session-days=30` removes the sessions closed, or idle, for longer than the days given. A
+session closed since stays that long, so that its device is still known and does not look risky.

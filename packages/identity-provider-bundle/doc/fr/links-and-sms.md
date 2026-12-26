@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b0da78ced0f00c02f7c3e199a4b2a0758dad928db22c7ed0896173cfa15a0cf -->
+<!-- phil-dev source-sha256=910cb6a22e570a5e939e6bddfc97771d00d5ab5bdaf66bdceb8d8779b6406f06 -->
 # Liens de connexion et numéros de téléphone
 
 ## Liens de connexion
@@ -6,13 +6,14 @@
 Le module `login_link` offre `/login/link` : l'adresse saisie, un lien de l'authentificateur `login_link` de Symfony
 Security qui lui est envoyé par les transports du composant Mailer, et la même réponse que l'adresse ait un compte ou non. Le
 pare-feu configure l'authentificateur, sa route de vérification `phil_identity_provider_login_link_check`, sa durée de
-vie, ses utilisations et les propriétés sur lesquelles il signe — `userIdentifier` et `passwordChangedAt` empêchent
-un lien de survivre à un changement de mot de passe :
+vie, ses utilisations et les propriétés sur lesquelles il signe — `userIdentifier`, `email` et `passwordChangedAt` empêchent
+un lien de survivre à un changement d'adresse ou de mot de passe. Le bundle ajoute `email` aux authentificateurs de sa
+route qui l'omettent (`LoginLinkAddressPass`), si bien qu'un lien envoyé à une ancienne adresse ne connecte plus :
 
 ```yaml
 login_link:
     check_route: phil_identity_provider_login_link_check
-    signature_properties: [userIdentifier, passwordChangedAt]
+    signature_properties: [userIdentifier, email, passwordChangedAt]
     lifetime: 600
     max_uses: 1
     check_post_only: true

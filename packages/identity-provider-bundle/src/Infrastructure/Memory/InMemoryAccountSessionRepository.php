@@ -77,7 +77,7 @@ final class InMemoryAccountSessionRepository implements AccountSessionRepository
     public function purge(DateTimeImmutable $before): int
     {
         $count = \count($this->sessions);
-        $this->sessions = array_filter($this->sessions, static fn (AccountSession $session): bool => !$session->isClosed() && $session->lastSeenAt() >= $before);
+        $this->sessions = array_filter($this->sessions, static fn (AccountSession $session): bool => ($session->closedAt() ?? $session->lastSeenAt()) >= $before);
 
         return $count - \count($this->sessions);
     }

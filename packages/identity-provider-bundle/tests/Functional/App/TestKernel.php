@@ -53,6 +53,7 @@ final class TestKernel extends Kernel
      * @param array<string, mixed>      $identity   more of the bundle's configuration
      * @param array<string, mixed>      $framework  more of FrameworkBundle's configuration
      * @param array<string, mixed>|null $audit      the configuration of phil/audit-bundle; `null`, it is not registered
+     * @param array<string, mixed>      $firewall   what the firewall has besides
      * @param bool                      $auditFirst whether phil/audit-bundle is registered before every other bundle, or after them all
      */
     public function __construct(
@@ -62,6 +63,7 @@ final class TestKernel extends Kernel
         private readonly array $framework = [],
         private readonly ?array $audit = null,
         private readonly bool $auditFirst = false,
+        private readonly array $firewall = [],
     ) {
         parent::__construct($environment, $debug);
     }
@@ -115,7 +117,7 @@ final class TestKernel extends Kernel
 
     private function root(): string
     {
-        return sys_get_temp_dir().'/phil-identity-provider-bundle-test/'.hash('xxh128', __DIR__.serialize($this->identity).serialize($this->framework).serialize([$this->audit, $this->auditFirst]));
+        return sys_get_temp_dir().'/phil-identity-provider-bundle-test/'.hash('xxh128', __DIR__.serialize($this->identity).serialize($this->framework).serialize([$this->audit, $this->auditFirst, $this->firewall]));
     }
 
     private function installRecipes(): string
@@ -192,7 +194,7 @@ final class TestKernel extends Kernel
                 'entry_point' => 'form_login',
                 're_authentication_entry_point' => IdentityProviderServices::RE_AUTHENTICATION_ENTRY_POINT,
                 'logout' => ['path' => 'app_logout'],
-            ]],
+            ] + $this->firewall],
         ]);
 
         if (null !== $this->audit) {

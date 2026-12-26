@@ -16,6 +16,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
@@ -27,10 +28,18 @@ use Symfony\Component\Routing\RouteCollection;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\User\InMemoryUser;
+use Symfony\Component\Security\Core\User\UserInterface;
+use Symfony\Component\Security\Http\Authenticator\AuthenticatorInterface;
+use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
+use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
+use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 
 #[CoversClass(SecondFactorListener::class)]
 final class SecondFactorListenerTest extends TestCase
 {
+    /** The account of the last listener made. */
+    private ?AccountUser $user = null;
+
     /**
      * @return iterable<string, array{string, bool}>
      */
@@ -139,6 +148,60 @@ final class SecondFactorListenerTest extends TestCase
         self::assertTrue($event->hasResponse(), 'A request without a route is not open.');
     }
 
+    public function testASignInWithoutAnswerIsSentToTheChallenge(): void
+    {
+        $listener = $this->listener();
+        $event = $this->signedIn('app_page');
+        $listener->onLoginSuccess($event);
+        self::assertSame('/two-factor', $event->getResponse()?->headers->get('Location'));
+        self::assertSame('/somewhere', $event->getRequest()->getSession()->get(SecondFactorListener::TARGET));
+
+        $event = $this->signedIn('app_page', session: false);
+        $listener->onLoginSuccess($event);
+        self::assertTrue($event->getResponse()?->isRedirect('/two-factor'), 'a stateless firewall remembers no target');
+
+        $event = $this->signedIn(null);
+        $listener->onLoginSuccess($event);
+        self::assertNotNull($event->getResponse());
+    }
+
+    public function testASignInIsLeftAloneWhenItAnswersOrOpensTheChallengeOrProvesEnough(): void
+    {
+        $listener = $this->listener();
+        $answer = new Response('signed in');
+        $event = $this->signedIn('app_page', response: $answer);
+        $listener->onLoginSuccess($event);
+        self::assertSame($answer, $event->getResponse());
+
+        foreach ([$this->signedIn(SecondFactorListener::CHALLENGE_ROUTE), $this->signedIn('app_logout'), $this->signedIn('app_page', proofs: ['otp' => 1]), $this->signedIn('app_page', user: new InMemoryUser('x', null))] as $event) {
+            $listener->onLoginSuccess($event);
+            self::assertNull($event->getResponse());
+        }
+
+        $listener = $this->listener(totp: false);
+        $event = $this->signedIn('app_page');
+        $listener->onLoginSuccess($event);
+        self::assertNull($event->getResponse());
+    }
+
+    /**
+     * @param array<string, int> $proofs
+     */
+    private function signedIn(?string $route, array $proofs = ['pwd' => 1], bool $session = true, ?Response $response = null, ?UserInterface $user = null): LoginSuccessEvent
+    {
+        $request = $session ? $this->event($route)->getRequest() : Request::create('/somewhere');
+
+        if (null !== $route) {
+            $request->attributes->set('_route', $route);
+        }
+
+        $user ??= $this->user ?? self::fail('The listener comes first: it makes the account.');
+        $token = new UsernamePasswordToken($user, 'main');
+        $token->setAuthenticationProofs($proofs);
+
+        return new LoginSuccessEvent(self::createStub(AuthenticatorInterface::class), new SelfValidatingPassport(new UserBadge('x', static fn (): UserInterface => $user)), $token, $request, $response, 'main');
+    }
+
     /**
      * @param array<string, int>|null $proofs
      */
@@ -147,6 +210,7 @@ final class SecondFactorListenerTest extends TestCase
         $services = new Services();
         $factors = new SecondFactors(new InMemorySecondFactorRepository(), new RecordingCipher(), new RecoveryCodes(str_repeat('k', 32)), $services->journal, $services->clock, 'Example');
         $account = $services->account();
+        $this->user = new AccountUser($account);
 
         if ($totp) {
             $code = Totp::fromBase32($factors->enroll($account)['secret']);
