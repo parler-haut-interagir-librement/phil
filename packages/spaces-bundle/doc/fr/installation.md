@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=87e4565c4efd13b0b08b8535f43cf9c8bfb46e02c713d30adef94114e6a63da8 -->
+<!-- phil-dev source-sha256=8421b0d62ae0a2acc8c0e1eb81d49fce5b922a9435272a3d3558c5fe05a892ef -->
 # Installation
 
 ```sh
@@ -17,8 +17,9 @@ return [
 
 Le paquet demande PHP 8.5 ou plus récent, Symfony 8.2 ou plus récent et Doctrine ORM 3.8 ou plus récent. Le magasin
 Doctrine demande `doctrine/doctrine-bundle`. Les pages demandent `symfony/twig-bundle`, `symfony/security-bundle`,
-`symfony/security-csrf` avec la protection CSRF du framework activée, et `symfony/translation` ; une application qui a les
-deux premiers et ne veut pas des pages met `pages: false`.
+`symfony/security-csrf` avec la protection CSRF du framework activée, `symfony/translation`, et le bundle de
+`phil/ux-kit-bundle`, dont elles prolongent la mise en page à moins que vous nommiez la vôtre ; une application qui a
+ces bundles et ne veut pas des pages met `pages: false`.
 
 Une application qui définit déjà les services `Phil\Spaces\Spaces` ou `Phil\Spaces\ModuleRegistry` les retire : ses
 propres définitions passeraient par-dessus celles du bundle.
@@ -93,7 +94,8 @@ final readonly class GroupSpaces implements SpaceKindInterface
 Avec l'autoconfiguration, le service est trouvé par son interface. Sans elle, donnez-lui l'étiquette
 `phil_spaces.kind`.
 
-Une sorte qu'aucun service ne décrit peut quand même activer des modules depuis votre code, mais tout droit y est refusé.
+Une sorte qu'aucun service ne décrit peut quand même activer des modules depuis votre code, mais tout droit y est
+refusé.
 
 ## Les routes
 

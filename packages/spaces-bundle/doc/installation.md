@@ -15,9 +15,10 @@ return [
 ```
 
 The package needs PHP 8.5 or later, Symfony 8.2 or later and Doctrine ORM 3.8 or later. The Doctrine store needs
-`doctrine/doctrine-bundle`. The pages need `symfony/twig-bundle`, `symfony/security-bundle`, `symfony/security-csrf` with
-the CSRF protection of the framework on, and `symfony/translation`; an application that has the first two and does not
-want the pages sets `pages: false`.
+`doctrine/doctrine-bundle`. The pages need `symfony/twig-bundle`, `symfony/security-bundle`, `symfony/security-csrf`
+with the CSRF protection of the framework on, `symfony/translation`, and the bundle of `phil/ux-kit-bundle`, whose
+layout they extend unless you name yours; an application that has these bundles and does not want the pages sets `pages:
+false`.
 
 An application that already defines the services `Phil\Spaces\Spaces` or `Phil\Spaces\ModuleRegistry` removes them: its
 own definitions would pass over those of the bundle.

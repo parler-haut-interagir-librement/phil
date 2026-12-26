@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb6a10a0a51462048467f21f0c3f34b57b45bf1f3123f4dce8a54786050f7e34 -->
+<!-- phil-dev source-sha256=084eb9eafd86261e051f1a25c1a49b091518f54218c803885461528bf5d5269f -->
 # Référence
 
 ## Services
@@ -42,8 +42,8 @@
 | `phil_spaces_tab_move`, `phil_spaces_tabs_reset` | `POST` |
 
 Un changement répond `303`. Un espace changé entre-temps répond `409`, une valeur ou un changement refusé `422`, un
-mauvais jeton CSRF `400`, une personne qui ne gère pas l'espace `403`. Un espace qui n'existe pas répond `404`,
-seulement à qui votre propre voteur admet partout.
+mauvais jeton CSRF ou un formulaire coupé `400`, une personne qui ne gère pas l'espace `403`. Un espace qui n'existe pas
+répond `404`, seulement à qui votre propre voteur admet partout.
 
 ## Bornes
 

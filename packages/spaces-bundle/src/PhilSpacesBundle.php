@@ -72,13 +72,13 @@ final class PhilSpacesBundle extends AbstractBundle
                     ->defaultValue('default')
                 ->end()
                 ->arrayNode('modules')
-                    ->info('Modules declared here, as Phil\Spaces\ModuleDefinition::fromArray() reads them, before those declared as services.')
+                    ->info('Modules declared here, as ModuleDefinition::fromArray() reads them, before those declared as services.')
                     ->variablePrototype()
                         ->validate()->ifTrue(static fn (mixed $module): bool => !\is_array($module))->thenInvalid('A module is a map of name, label, kinds, requires, permissions, settings and tab; %s is not.')->end()
                     ->end()
                 ->end()
                 ->arrayNode('pages')
-                    ->info('The pages where a space manages its modules, served with TwigBundle and SecurityBundle once the application imports @PhilSpacesBundle/config/routes.php.')
+                    ->info('The pages where a space manages its modules, served with TwigBundle, SecurityBundle and, for its layout, PhilUxKitBundle, once the application imports @PhilSpacesBundle/config/routes.php.')
                     ->canBeDisabled()
                     ->children()
                         ->scalarNode('layout')
@@ -126,8 +126,8 @@ final class PhilSpacesBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, entity_manager: string, modules: array<array-key, array<mixed>>, pages: array{enabled: bool, layout: string, translation_domain: string}} $config */
-        $modules = array_values($config['modules']);
+        /** @var array{store: string, entity_manager: string, modules: list<array<mixed>>, pages: array{enabled: bool, layout: string, translation_domain: string}} $config */
+        $modules = $config['modules'];
 
         // A wrong definition stops the build of the container, not the first page.
         array_map(ModuleDefinition::fromArray(...), $modules);
@@ -150,7 +150,7 @@ final class PhilSpacesBundle extends AbstractBundle
         $services->alias(SpaceStoreInterface::class, RequestSpaceStore::class)->public();
 
         $services->set(ModuleRegistry::class)
-            ->factory([ModuleRegistryFactory::class, 'create'])
+            ->factory(ModuleRegistryFactory::create(...))
             ->args([$modules, tagged_iterator(self::MODULE_TAG)])
             ->public();
         $services->set(Spaces::class)
@@ -162,7 +162,8 @@ final class PhilSpacesBundle extends AbstractBundle
             ])
             ->public();
         $services->set(SpaceKinds::class)->args([tagged_iterator(self::KIND_TAG)]);
-        $services->set(SpaceAccess::class)->args([new Reference(Spaces::class), new Reference(SpaceKinds::class)])->public();
+        // Every page that asks a right builds the voter below: lazy, it opens neither the registry nor the store for it.
+        $services->set(SpaceAccess::class)->args([new Reference(Spaces::class), new Reference(SpaceKinds::class)])->lazy()->public();
         $services->set(SpaceAdministration::class)->args([new Reference(Spaces::class)])->public();
         $services->set(SpaceVoter::class)->args([new Reference(SpaceAccess::class)])->tag('security.voter');
 
@@ -175,8 +176,11 @@ final class PhilSpacesBundle extends AbstractBundle
             ->tag('twig.attribute_extension')
             ->tag('twig.runtime');
 
-        if ($config['pages']['enabled'] && $this->hasBundles($builder, 'SecurityBundle')) {
-            $this->registerPages($container, $config['pages']['layout'], $config['pages']['translation_domain']);
+        $layout = $config['pages']['layout'];
+        $needed = self::DEFAULT_LAYOUT === $layout ? ['SecurityBundle', 'PhilUxKitBundle'] : ['SecurityBundle'];
+
+        if ($config['pages']['enabled'] && $this->hasBundles($builder, ...$needed)) {
+            $this->registerPages($container, $layout, $config['pages']['translation_domain']);
         }
     }
 

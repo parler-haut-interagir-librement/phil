@@ -1,12 +1,9 @@
-<!-- phil-dev source-sha256=bf38b79fdfcd40c4edbdf4588598a522d7a4f2a3acdbbe4307c437ece84bd7c9 -->
+<!-- phil-dev source-sha256=307c5cb27d64fe6a3dcb4051ea0b0361a1c59531b01f18f60e2b1600e4b01933 -->
 # phil/spaces-bundle
 
 **Des pages où chaque groupe, organisation ou cours de votre site Symfony active ses propres modules, les règle et choisit qui peut s'en servir.**
 
 phil/spaces-bundle est un bundle Symfony, sur [phil/spaces](https://github.com/parler-haut-interagir-librement/spaces).
-
-**Écrit plus loin que ses tests.** Le code est complet pour sa première version ; ses tests restent à écrire, et son API
-peut changer avant sa publication.
 
 Un groupe veut un forum, un autre seulement ses rencontres. phil/spaces tient les règles : les modules, leurs
 dépendances, leurs réglages, leurs onglets et leurs permissions. Ce bundle les branche dans Symfony. Vous déclarez un
@@ -14,8 +11,8 @@ module en service ou dans la configuration, ce que chaque espace a choisi est ga
 `is_granted('forum.post', space)`.
 
 Les personnes qui gèrent un espace ont des pages pour activer et désactiver les modules, les régler, ordonner leurs
-onglets et choisir les rôles qui ont chaque permission. Ces pages fonctionnent sans script et refusent quiconque ne gère
-pas cet espace précis.
+onglets et choisir les rôles qui ont chaque permission. Ces pages fonctionnent sans script, sur la mise
+en page de phil/ux-kit-bundle, et refusent quiconque ne gère pas cet espace précis.
 
 Le bundle ne garde aucun membre : votre application dit quels espaces existent et qui y a quel rôle.
 
@@ -23,11 +20,11 @@ Le bundle ne garde aucun membre : votre application dit quels espaces existent e
 
 | Partie | État |
 |---|---|
-| Le registre, depuis les services et la configuration | Écrit, pas encore testé |
-| Le magasin Doctrine, qui refuse les changements simultanés | Écrit, pas encore testé |
-| Les permissions des modules dans Symfony Security | Écrit, pas encore testé |
-| Les pages des modules, réglages, permissions et onglets | Écrit, pas encore testé |
-| Les fonctions Twig et le gabarit des onglets | Écrit, pas encore testé |
+| Le registre, depuis les services et la configuration | Implémenté et testé |
+| Le magasin Doctrine, qui refuse les changements simultanés | Implémenté et testé |
+| Les permissions des modules dans Symfony Security | Implémenté et testé |
+| Les pages des modules, réglages, permissions et onglets | Implémenté et testé |
+| Les fonctions Twig et le gabarit des onglets | Implémenté et testé |
 
 ## Documentation
 
@@ -37,7 +34,7 @@ Le bundle ne garde aucun membre : votre application dit quels espaces existent e
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec sa valeur par défaut. |
 | [Utilisation](doc/fr/usage.md) | Les modules, les permissions, les pages, les onglets, et un espace supprimé. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce que l'application fournit ou remplace, les événements, et quand ils sont stables. |
-| [Tests](doc/fr/testing.md) | L'état des tests du bundle, et comment tester une application. |
+| [Tests](doc/fr/testing.md) | Ce que les tests couvrent, et comment tester une application. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque service du bundle. |
 
 ## Démarrage rapide

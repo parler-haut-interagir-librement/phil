@@ -41,8 +41,8 @@
 | `phil_spaces_tab_move`, `phil_spaces_tabs_reset` | `POST` |
 
 A change answers `303`. A space changed meanwhile answers `409`, a value or a change refused `422`, a wrong CSRF token
-`400`, a person who does not manage the space `403`. A space that does not exist answers `404`, only to someone your own
-voter admits everywhere.
+or a form cut short `400`, a person who does not manage the space `403`. A space that does not exist answers `404`, only
+to someone your own voter admits everywhere.
 
 ## Bounds
 

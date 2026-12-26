@@ -59,7 +59,7 @@ final readonly class SpaceModulesController
     {
         $space = $this->guard->open($request, $kind, $id);
 
-        return $this->change($request, $space, 'enabled', self::moduleAnchor($module), function (int $version) use ($space, $module): void {
+        return $this->change($request, $space, 'enabled', $this->moduleAnchor($module), function (int $version) use ($space, $module): void {
             $this->administration->enable($space, $module, $version);
         });
     }
@@ -68,7 +68,7 @@ final readonly class SpaceModulesController
     {
         $space = $this->guard->open($request, $kind, $id);
 
-        return $this->change($request, $space, 'disabled', self::moduleAnchor($module), function (int $version) use ($space, $module): void {
+        return $this->change($request, $space, 'disabled', $this->moduleAnchor($module), function (int $version) use ($space, $module): void {
             $this->administration->disable($space, $module, $version);
         });
     }
@@ -105,14 +105,15 @@ final readonly class SpaceModulesController
             return $this->settingsPage($request, $space, $definition, $this->spaces->view($space)->settings($module));
         }
 
-        $version = $request->request->getInt('version', -1);
+        $version = $this->versionSeen($request);
 
         if ($request->request->has('reset')) {
-            return $this->change($request, $space, 'settings', self::moduleAnchor($module), function (int $version) use ($space, $module): void {
+            return $this->change($request, $space, 'settings', $this->moduleAnchor($module), function (int $version) use ($space, $module): void {
                 $this->administration->resetSettings($space, $module, $version);
             });
         }
 
+        $this->expectWhole($request);
         $values = $this->settingsForm->read($definition, $request);
         $refused = $this->settingsForm->refused($definition, $values);
 
@@ -129,7 +130,7 @@ final readonly class SpaceModulesController
             return $this->settingsPage($request, $space, $definition, $values, [], 'too_much', $version);
         }
 
-        return $this->guard->done($space, 'settings', self::moduleAnchor($module));
+        return $this->guard->done($space, 'settings', $this->moduleAnchor($module));
     }
 
     public function permissions(Request $request, string $kind, string $id, string $module): Response
@@ -148,13 +149,14 @@ final readonly class SpaceModulesController
         }
 
         if ($request->request->has('reset')) {
-            return $this->change($request, $space, 'permissions', self::moduleAnchor($module), function (int $version) use ($space, $module): void {
+            return $this->change($request, $space, 'permissions', $this->moduleAnchor($module), function (int $version) use ($space, $module): void {
                 $this->administration->resetRoles($space, $module, $version);
             });
         }
 
+        $this->expectWhole($request);
         $chosen = $this->chosenRoles($request, $space, $current);
-        $version = $request->request->getInt('version', -1);
+        $version = $this->versionSeen($request);
 
         try {
             $this->administration->giveRoles($space, $module, $chosen, $version);
@@ -164,7 +166,7 @@ final readonly class SpaceModulesController
             return $this->permissionsPage($request, $space, $definition, $chosen, 'too_much');
         }
 
-        return $this->guard->done($space, 'permissions', self::moduleAnchor($module));
+        return $this->guard->done($space, 'permissions', $this->moduleAnchor($module));
     }
 
     /**
@@ -173,7 +175,7 @@ final readonly class SpaceModulesController
     private function change(Request $request, SpaceRef $space, string $outcome, string $fragment, Closure $change): Response
     {
         try {
-            $change($request->request->getInt('version', -1));
+            $change($this->versionSeen($request));
         } catch (ConcurrentModification) {
             return $this->page($request, $space, 'stale', Response::HTTP_CONFLICT);
         } catch (ModuleDependencyMissing) {
@@ -201,7 +203,6 @@ final readonly class SpaceModulesController
     private function settingsPage(Request $request, SpaceRef $space, ModuleDefinition $module, array $values, array $refused = [], ?string $error = null, ?int $version = null): Response
     {
         return $this->guard->render($request, $space, 'settings', [
-            'module' => $module->name,
             'module_label' => $this->labels->text($module->label),
             // A setting the form did not send shows what the space keeps, not the default the next save would write.
             'fields' => $this->settingsForm->fields($module, $values + $this->spaces->view($space)->settings($module->name), $refused),
@@ -216,7 +217,6 @@ final readonly class SpaceModulesController
     private function permissionsPage(Request $request, SpaceRef $space, ModuleDefinition $module, array $roles, ?string $error = null): Response
     {
         return $this->guard->render($request, $space, 'permissions', [
-            'module' => $module->name,
             'module_label' => $this->labels->text($module->label),
             'permissions' => $this->modules->permissions($module),
             'roles' => $this->guard->roles($space),
@@ -276,15 +276,33 @@ final readonly class SpaceModulesController
         foreach ($current as $permission => $held) {
             $ticked = $sent[$permission] ?? [];
             $chosen[$permission] = [
-                ...array_values(array_filter($known, static fn (string $role): bool => \is_array($ticked) && \in_array($role, $ticked, true))),
-                ...array_values(array_diff($held, $known)),
+                ...array_filter($known, static fn (string $role): bool => \is_array($ticked) && \in_array($role, $ticked, true)),
+                ...array_diff($held, $known),
             ];
         }
 
         return $chosen;
     }
 
-    private static function moduleAnchor(string $module): string
+    /**
+     * The version of the space the person was looking at; a form that names none is told that the space changed.
+     */
+    private function versionSeen(Request $request): int
+    {
+        return $request->request->getInt('version', \PHP_INT_MIN);
+    }
+
+    /**
+     * A box missing from the form reads as not ticked: a form cut short by PHP would turn off what it lost.
+     */
+    private function expectWhole(Request $request): void
+    {
+        if (!$request->request->has('complete')) {
+            throw new BadRequestHttpException('The form arrived cut short: PHP reads at most "max_input_vars" fields.');
+        }
+    }
+
+    private function moduleAnchor(string $module): string
     {
         return 'phil-spaces-module-'.$module;
     }

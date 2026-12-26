@@ -112,11 +112,10 @@ final readonly class SpaceAdministration
             }
         }
 
-        $this->expect($space, $version);
-        $view = $this->spaces->view($space);
-
         foreach ($roles as $permission => $chosen) {
-            if ($this->same($chosen, $view->rolesFor($permission))) {
+            $this->expect($space, $version);
+
+            if ($this->same($chosen, $this->spaces->view($space)->rolesFor($permission))) {
                 continue;
             }
 
@@ -125,6 +124,8 @@ final readonly class SpaceAdministration
             } else {
                 $this->spaces->setRoles($space, $permission, $chosen);
             }
+
+            ++$version;
         }
     }
 
@@ -137,10 +138,13 @@ final readonly class SpaceAdministration
     public function resetRoles(SpaceRef $space, string $module, int $version): void
     {
         $definition = $this->module($space, $module);
-        $this->expect($space, $version);
 
         foreach (array_keys($definition->permissions) as $permission) {
-            $this->spaces->resetRoles($space, $permission);
+            $this->expect($space, $version);
+
+            if ($this->spaces->resetRoles($space, $permission)) {
+                ++$version;
+            }
         }
     }
 

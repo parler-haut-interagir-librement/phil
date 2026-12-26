@@ -55,11 +55,16 @@ For someone other than the person signed in, a recipient of a message for instan
 | The roles that hold its permissions | `/{kind}/{id}/modules/{module}/permissions` |
 
 They are for the roles `managerRoles()` names. Anyone else is refused, and does not learn whether the space exists. To
-let your staff in everywhere, add a voter that grants `PHIL_SPACES_MANAGE`.
+let your staff in everywhere, add a voter that grants `PHIL_SPACES_MANAGE`; one voter that grants
+is enough with the `affirmative` strategy, the default of Symfony, not with `unanimous`.
 
-When two people change the same space, the second is told, and nothing is saved. On the settings and permissions pages,
-what the second person entered stays on the page. Saving it again replaces what the first person changed there, which the
-page does not show: open the page again to see it first.
+When two people change the same space, the second is told, and nothing is saved. The permissions of a module are saved
+one by one: a change made in the very middle keeps those already saved, and the page shows it. On the settings and
+permissions pages, what the second person entered stays on the page. Saving it again replaces what the first person
+changed there, which the page does not show: open the page again to see it first.
+
+A form that PHP cut short, beyond `max_input_vars` fields, is refused as a whole: raise that setting when a module has
+many permissions and a space many roles.
 
 A setting saved at its default value is not kept: the space follows the default if the module changes it later. The same
 goes for the roles of a permission.

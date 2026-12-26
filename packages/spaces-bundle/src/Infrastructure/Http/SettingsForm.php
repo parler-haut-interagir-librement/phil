@@ -79,11 +79,7 @@ final readonly class SettingsForm
 
         foreach ($module->settings as $name => $setting) {
             $value = $values[$name] ?? $setting->default;
-            $text = match (true) {
-                \is_bool($value) => $value ? '1' : '0',
-                \is_scalar($value) => (string) $value,
-                default => '',
-            };
+            $text = \is_scalar($value) ? (string) $value : '';
             $choices = [];
 
             foreach ($setting->choices as $choice) {

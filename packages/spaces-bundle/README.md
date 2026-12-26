@@ -4,15 +4,13 @@
 
 phil/spaces-bundle is a Symfony bundle, on [phil/spaces](https://github.com/parler-haut-interagir-librement/spaces).
 
-**Written further than its tests.** The code is complete for its first version; its tests are still to be written, and
-its API may change before it is published.
-
 One group wants a forum, another only its meetings. phil/spaces holds the rules: the modules, their dependencies, their
 settings, their tabs and their permissions. This bundle wires them in Symfony. You declare a module as a service or in
 the configuration, what each space chose is kept in Doctrine, and a page asks `is_granted('forum.post', space)`.
 
 Those who manage a space get pages to turn modules on and off, set them, order their tabs and choose the roles that hold
-each permission. The pages work without a script and refuse anyone who does not manage that very space.
+each permission. The pages work without a script, on the layout of phil/ux-kit-bundle, and refuse anyone who does
+not manage that very space.
 
 The bundle keeps no member: your application says which spaces exist and who holds which role there.
 
@@ -20,11 +18,11 @@ The bundle keeps no member: your application says which spaces exist and who hol
 
 | Part | State |
 |---|---|
-| The registry, from the services and the configuration | Written, not tested yet |
-| The Doctrine store, with its concurrent changes refused | Written, not tested yet |
-| The permissions of the modules in Symfony Security | Written, not tested yet |
-| The pages of the modules, settings, permissions and tabs | Written, not tested yet |
-| The Twig functions and the tabs template | Written, not tested yet |
+| The registry, from the services and the configuration | Implemented and tested |
+| The Doctrine store, with its concurrent changes refused | Implemented and tested |
+| The permissions of the modules in Symfony Security | Implemented and tested |
+| The pages of the modules, settings, permissions and tabs | Implemented and tested |
+| The Twig functions and the tabs template | Implemented and tested |
 
 ## Documentation
 
@@ -34,7 +32,7 @@ The bundle keeps no member: your application says which spaces exist and who hol
 | [Configuration](doc/configuration.md) | Every option, with its default. |
 | [Usage](doc/usage.md) | The modules, the permissions, the pages, the tabs, and a space deleted. |
 | [Extension points](doc/extension-points.md) | What the application provides or replaces, the events, and when they are stable. |
-| [Testing](doc/testing.md) | The state of the bundle's tests, and how to test an application. |
+| [Testing](doc/testing.md) | What the tests cover, and how to test an application. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |
 
 ## Quick start

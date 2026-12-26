@@ -2,8 +2,20 @@
 
 ## The package's tests
 
-The bundle has no test yet: its code is written further than its tests, and nothing here was run against a real
-application. Its first published version will come with them.
+```sh
+composer install
+vendor/bin/phpunit --no-configuration tests
+```
+
+| Suite | What it covers |
+|---|---|
+| `tests/Unit` | The rights and the changes, each refused on an older state; the store on SQLite; every page through its route and its template, for everyone who may and may not open it; the configuration, the services and the recipe. |
+| `tests/Functional` | The bundle in an application whose spaces are the groups of phil/groups-bundle, described by the class of [Installation](installation.md). |
+| `tests/Integration` | The store on MySQL 8.4 and PostgreSQL 17, and four processes that change one space at the same instant. |
+| `tests/Browser` | The pages in Chrome: with the keyboard and without JavaScript, 320 pixels wide, checked by axe-core in English and in French. |
+
+The integration suite reads `PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them. MariaDB is
+not tried yet.
 
 ## Testing an application
 

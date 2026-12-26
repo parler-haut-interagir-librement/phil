@@ -6,6 +6,7 @@ namespace Phil\SpacesBundle\Application;
 
 use Phil\Spaces\SpaceRef;
 use Phil\Spaces\Spaces;
+use Phil\SpacesBundle\Application\Contract\SpaceKindInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
@@ -27,7 +28,7 @@ final readonly class SpaceAccess
     {
         $kind = $this->kinds->find($space->kind);
 
-        return null !== $kind && [] !== array_intersect($kind->rolesOf($user, $space->id), $kind->managerRoles());
+        return $kind instanceof SpaceKindInterface && [] !== array_intersect($kind->rolesOf($user, $space->id), $kind->managerRoles());
     }
 
     /**

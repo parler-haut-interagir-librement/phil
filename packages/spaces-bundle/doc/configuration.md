@@ -19,7 +19,7 @@ phil_spaces:
 | `store` | `doctrine` | Where the choices of the spaces are kept: `doctrine`, or `memory` for tests. |
 | `entity_manager` | `default` | The Doctrine entity manager of the table. |
 | `modules` | `[]` | Modules declared here, before those declared as services. |
-| `pages.enabled` | `true` | Registers the pages, when TwigBundle and SecurityBundle are there. |
+| `pages.enabled` | `true` | Registers the pages, when TwigBundle, SecurityBundle and, for the default layout, PhilUxKitBundle are there. |
 | `pages.layout` | `@PhilUxKit/layout.html.twig` | The Twig layout the pages extend; it defines the blocks `title` and `content`. |
 | `pages.translation_domain` | `messages` | The domain of the labels of your modules, settings, permissions and roles. |
 

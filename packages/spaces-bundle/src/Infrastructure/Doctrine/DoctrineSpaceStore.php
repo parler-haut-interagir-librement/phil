@@ -93,9 +93,12 @@ final readonly class DoctrineSpaceStore implements SpaceStoreInterface
 
     private function insert(StoredSpace $stored): bool
     {
+        // The application may have renamed the table on the mapping, as one that prefixes its tables does.
+        $table = $this->entityManager->getClassMetadata(StoredSpace::class)->getTableName();
+
         try {
             // A savepoint inside the application's transaction, which PostgreSQL would abort on the refused INSERT.
-            $this->entityManager->getConnection()->transactional(static fn (Connection $connection): int|string => $connection->insert(StoredSpace::TABLE, $stored->row()));
+            $this->entityManager->getConnection()->transactional(static fn (Connection $connection): int|string => $connection->insert($table, $stored->row()));
         } catch (UniqueConstraintViolationException) {
             return false;
         }

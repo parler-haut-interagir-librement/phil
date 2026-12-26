@@ -36,8 +36,8 @@ final readonly class ModuleList
                 'name' => $name,
                 'label' => $this->labels->text($module->label),
                 'enabled' => $state->isEnabled($name),
-                'missing' => $this->named($registry, array_values(array_filter($module->requires, $isInactive))),
-                'dependents' => $this->named($registry, array_values(array_filter($registry->dependentsOf($name), $view->isActive(...)))),
+                'missing' => $this->named($registry, array_filter($module->requires, $isInactive)),
+                'dependents' => $this->named($registry, array_filter($registry->dependentsOf($name), $view->isActive(...))),
                 'has_settings' => [] !== $module->settings,
                 'has_permissions' => [] !== $module->permissions,
             ];
@@ -67,9 +67,9 @@ final readonly class ModuleList
     }
 
     /**
-     * @param list<string> $modules
+     * @param array<int, string> $modules
      *
-     * @return list<string> their labels
+     * @return array<int, string> their labels
      */
     private function named(ModuleRegistry $registry, array $modules): array
     {
