@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=205ab699ecd565d41125bd08291ea171a9e81d2d12d1ef556ffa72342725d81b -->
+<!-- phil-dev source-sha256=d62726e1fda52de50544e201c27808b13bd5574ee9aa89f86a045cbcc50cb9ef -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -36,6 +36,7 @@ La prochaine version est la 0.2.0-alpha.
 - Le refus d'un anneau plein dit ce qui fait de la place : une politique de retrait plus courte, ou un âge maximal plus
   long.
 - `FileKeyRingStore::load()` nomme le secret dont le fichier ne se lit pas.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.1.0-alpha - 2026-12-08
 

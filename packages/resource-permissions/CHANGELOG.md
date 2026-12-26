@@ -20,6 +20,7 @@ The next version is 0.3.0-alpha.
 
 - **Break.** `Contract\TupleStore` gains `replace()`, which a store of the application implements. The table does not
   change. See [Upgrading to 0.3](doc/storage.md#upgrading-to-03).
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Security
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c07918fb9da4c65f4de7dc0a8851d4738f82e9f87fecf42ee86fdb04b492aceb -->
+<!-- phil-dev source-sha256=9ae01c367914c9d26f470c6e961c5fa70f6414fe8fba4cf142678474ce957329 -->
 # Données
 
 Les formats et les subdivisions sont ceux de [commerceguys/addressing](https://github.com/commerceguys/addressing), sous

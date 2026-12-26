@@ -465,7 +465,7 @@ rules a change follows.
 | Package | Description |
 |---|---|
 | [`phil/ux-css`](https://github.com/parler-haut-interagir-librement/ux-css) | phil-ux, a mostly classless CSS framework on `--phil-*` tokens, light and dark, whose themes are checked for contrast. |
-| [`phil/theme-builder`](https://github.com/parler-haut-interagir-librement/theme-builder) | A theme on PHIL UX design tokens: a brand colour typed by a person, its text falling back to what contrast-color() gives, every pair checked by the contrast rule before the stylesheet is written. |
+| [`phil/theme-builder`](https://github.com/parler-haut-interagir-librement/theme-builder) | PHIL UX themes from one or two brand colours: a generated palette checked for contrast, design token files (DTCG, shadcn/ui) and a live preview. |
 | [`phil/ux-kit-bundle`](https://github.com/parler-haut-interagir-librement/ux-kit-bundle) | The PHIL UX kit for the Symfony UX Toolkit: recipes styled with phil-ux, with Stimulus controllers of their own, copied by `ux:install`. |
 | [`phil/ux-bundle`](https://github.com/parler-haut-interagir-librement/ux-bundle) | The PHIL UX form theme on every form of a Symfony application, and the stylesheet of `phil/ux-css` in AssetMapper. |
 | [`phil/ux-easyadmin-bundle`](https://github.com/parler-haut-interagir-librement/ux-easyadmin-bundle) | The EasyAdmin back-office in the colours, corners and fonts of the phil-ux tokens, light and dark. |

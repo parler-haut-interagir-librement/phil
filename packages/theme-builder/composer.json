@@ -1,6 +1,6 @@
 {
     "name": "phil/theme-builder",
-    "description": "A theme on PHIL UX design tokens: a brand colour typed by a person, its text falling back to what contrast-color() gives, every pair checked by the contrast rule before the stylesheet is written.",
+    "description": "PHIL UX themes from one or two brand colours: a generated palette checked for contrast, design token files (DTCG, shadcn/ui) and a live preview.",
     "license": "MIT",
     "type": "library",
     "keywords": [

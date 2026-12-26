@@ -30,6 +30,7 @@ The next version is 0.2.0-alpha.
 - **A ring of 24 to 32 keys no longer rotates**, until previous keys retire: see [Upgrading](doc/upgrading.md).
 - The refusal of a full ring says what makes room: a shorter retirement policy, or a longer maximal age.
 - `FileKeyRingStore::load()` names the secret whose file does not read.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.1.0-alpha - 2026-12-08
 

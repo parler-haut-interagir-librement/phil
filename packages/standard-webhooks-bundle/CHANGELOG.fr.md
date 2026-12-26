@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0b5c63a78b6aac0e2f932e07b89baccef9fea2bcedc376d81b4f63b95dc1734 -->
+<!-- phil-dev source-sha256=9e9699acf39876045bad6e73f6a61f3349b4e9731845b15d58c8362d473c18b3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,8 @@ La prochaine version est la 0.8.0-alpha.
 - Requiert `psr/log`, que `symfony/http-kernel` apporte déjà, et `ext-ctype`, que PHP active par défaut.
 - Les dépendances de développement acceptent `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.3.3.
+- Les dépendances de développement prennent `phil/secrets-rotation` 0.2, la version mineure qu'ouvre sa branche
+  principale, et aucune plus ancienne.
 
 ### Corrigé
 
