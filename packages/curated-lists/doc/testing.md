@@ -8,16 +8,16 @@ vendor/bin/phpunit --no-configuration tests
 ```
 
 The unit suite, under `tests/Unit`, runs without a kernel, a database or a network: the identifiers and items, the
-strict reading of a list and its bounds, who sees, fills and changes a list under each access, the collaborators, the
-entries added, annotated, moved and removed, the contribution policy and when it is asked, the limits, the lists
-holding an item, the Markdown and OPML exports and their escaping, the export of a member's data, forgetting a member
-or an item, the events, and the contract of the stores, in memory and on SQLite, with the rows the DBAL store locks. In
-the monorepo, Infection holds the package at 100 % of covered mutants.
+strict reading of a list and its bounds, who sees, fills and changes a list under each access, the invitations and the
+collaborators, the entries added, annotated, moved and removed, the contribution policy and when it is asked, the
+limits, the lists holding an item, the Markdown and OPML exports and their escaping, the export of a member's data,
+forgetting a member or an item, the events, and the contract of the stores, in memory and on SQLite, with the rows the
+DBAL store locks. In the monorepo, Infection holds the package at 100 % of covered mutants.
 
 The integration suite, under `tests/Integration`, runs the same contract on MySQL and PostgreSQL, from the URLs in
 `PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them. Two connections there show that a
 second request waits for the first, then finds the bound reached or the item on the list: lists made at once, from an
-owner's first, entries and collaborators added at once, and the same item added twice at once.
+owner's first, entries added and members invited at once, and the same item added twice at once.
 
 The fuzz target `curated-list-definition`, under `tests/Fuzz`, gives the list reader any JSON: a list is read within its
 bounds or refused with `InvalidCuratedList`, holds no control character it should not, keeps no white space around its

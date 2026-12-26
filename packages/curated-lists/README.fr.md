@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b676f372e2f184efb493495be4a5893a7b76dbc79fa6797dd3616d854d976155 -->
+<!-- phil-dev source-sha256=65a106a762e4ea84783fb25ce36c84a620e1bfaf5bedd7129dcbe3b40c1ef2ae -->
 # phil/curated-lists
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/curated-lists/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/curated-lists)
@@ -19,7 +19,8 @@ curateurs tant que l'application n'en branche aucune. Ses
 **curateurs** sont son propriétaire et jusqu'à vingt collaborateurs qu'il invite. Une liste peut être **classée** : son
 ordre est alors un rang, numéroté dans un export ; toute liste garde l'ordre que ses curateurs lui donnent.
 
-- Le propriétaire modifie une liste et invite ou retire des collaborateurs ; un collaborateur peut partir.
+- Le propriétaire modifie une liste et invite ou retire des collaborateurs ; le membre invité accepte ou décline,
+  et un collaborateur peut partir.
 - Un curateur ajoute, annote, déplace et retire toute entrée ; un contributeur d'une liste ouverte ne modifie et ne
   retire que les entrées qu'il a ajoutées.
 - Une liste privée dont le membre n'est pas curateur se lit comme une liste qui n'existe pas.
@@ -37,7 +38,7 @@ l'application ou à un bundle.
 | Partie | État |
 |---|---|
 | Listes d'un membre : titre, description, privée, fermée ou ouverte, classée ou non ; deux cents par membre | Implémenté et testé |
-| Collaborateurs : vingt par liste, invités par le propriétaire, libres de partir | Implémenté et testé |
+| Collaborateurs : vingt par liste, invités par le propriétaire, une fois qu'ils acceptent, libres de partir | Implémenté et testé |
 | Entrées vers tout élément, avec une note ; une fois par liste, 1 000 par liste ; déplacées, annotées, retirées | Implémenté et testé |
 | Listes ouvertes remplies selon la règle de contribution de l'application, refusées à tous sauf aux curateurs sans règle ; chaque contributeur garde ses entrées | Implémenté et testé |
 | Les listes qui contiennent un élément, telles que le lecteur peut les voir | Implémenté et testé |

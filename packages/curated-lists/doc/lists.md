@@ -45,8 +45,33 @@ The **curators** of a list are its owner and its collaborators.
   move an entry of a list they do not curate — gets `Exception\ContributionRefused`, which names no reason.
 - A curator adds, annotates, moves and removes any entry. A contributor to an open list annotates and removes only the
   entries they added, and moves none.
-- The owner alone changes the list itself (`update()`, `delete()`) and invites collaborators (`addCollaborator()`).
-  The owner takes a collaborator off; a collaborator takes themselves off. Their entries stay on the list.
+- The owner alone changes the list itself (`update()`, `delete()`) and invites collaborators
+  (`inviteCollaborator()`). The owner takes a collaborator off; a collaborator takes themselves off. Their entries stay
+  on the list.
+
+## Inviting a collaborator
+
+Nobody curates a list without having agreed to it. The owner invites a member with `inviteCollaborator()`, and the member
+answers from their own page:
+
+```php
+$lists->inviteCollaborator($owner, $listId, $member);
+
+foreach ($lists->invitationsOf($member) as $list) {
+    // The title, the description and the owner of the list, which the member reads before they answer.
+}
+
+$lists->acceptInvitation($member, $listId);    // the member curates the list from now on
+$lists->declineInvitation($member, $listId);   // the invitation is gone
+```
+
+- Until they accept, an invited member has no right on the list: a private one still reads as no list, and its entries
+  are not theirs to see.
+- `CuratedList::$invited` names the members who have not answered, for the owner. Show it to nobody else: they have not
+  agreed to be seen there.
+- `removeCollaborator()` lets the owner withdraw an invitation, as it takes a collaborator off.
+- The owner may invite again a member who declined. The library keeps no trace of the refusal: an application where a
+  member may block another asks its own rule before `inviteCollaborator()`.
 
 ## Bounds
 
@@ -54,7 +79,7 @@ The **curators** of a list are its owner and its collaborators.
 |---|---|---|
 | Lists per member | `CuratedLists::MAX_LISTS`, 200 | `Exception\ListLimitReached` |
 | Entries per list | `CuratedLists::MAX_ENTRIES`, 1 000 | `Exception\ListLimitReached` |
-| Collaborators per list | `CuratedLists::MAX_COLLABORATORS`, 20 | `Exception\ListLimitReached` |
+| Collaborators per list, the members invited counted with them | `CuratedLists::MAX_COLLABORATORS`, 20 | `Exception\ListLimitReached` |
 
 The note, the item and the rights are checked before the store is written. The store counts and writes as one step:
 two requests adding at the same moment never pass a bound, nor put an item twice on a list, the second waiting for the

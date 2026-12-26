@@ -13,7 +13,9 @@ use DateTimeImmutable;
 final readonly class CuratedList
 {
     /**
-     * @param list<string> $collaborators in the order they were invited, the owner never among them
+     * @param list<string> $collaborators in the order they accepted, the owner never among them
+     * @param list<string> $invited       the members invited who have not answered, in the order they were invited: they do
+     *                                    not curate the list, nor see it when it is private
      */
     public function __construct(
         public string $id,
@@ -22,6 +24,7 @@ final readonly class CuratedList
         public array $collaborators,
         public DateTimeImmutable $createdAt,
         public DateTimeImmutable $updatedAt,
+        public array $invited = [],
     ) {
     }
 
@@ -51,7 +54,7 @@ final readonly class CuratedList
 
     public function withDefinition(ListDefinition $definition, DateTimeImmutable $at): self
     {
-        return new self($this->id, $this->owner, $definition, $this->collaborators, $this->createdAt, $at);
+        return new self($this->id, $this->owner, $definition, $this->collaborators, $this->createdAt, $at, $this->invited);
     }
 
     /**
@@ -59,13 +62,21 @@ final readonly class CuratedList
      */
     public function withCollaborators(array $collaborators, DateTimeImmutable $at): self
     {
-        return new self($this->id, $this->owner, $this->definition, $collaborators, $this->createdAt, $at);
+        return new self($this->id, $this->owner, $this->definition, $collaborators, $this->createdAt, $at, $this->invited);
+    }
+
+    /**
+     * @param list<string> $invited
+     */
+    public function withInvited(array $invited): self
+    {
+        return new self($this->id, $this->owner, $this->definition, $this->collaborators, $this->createdAt, $this->updatedAt, $invited);
     }
 
     /**
      * The list as an export of its owner's data gives it, entries aside.
      *
-     * @return array{id: string, created_at: string, updated_at: string, collaborators: list<string>, title: string, description: string, access: string, ranked: bool}
+     * @return array{id: string, created_at: string, updated_at: string, collaborators: list<string>, invited: list<string>, title: string, description: string, access: string, ranked: bool}
      */
     public function toArray(): array
     {
@@ -74,6 +85,7 @@ final readonly class CuratedList
             'created_at' => $this->createdAt->format(\DATE_ATOM),
             'updated_at' => $this->updatedAt->format(\DATE_ATOM),
             'collaborators' => $this->collaborators,
+            'invited' => $this->invited,
         ] + $this->definition->toArray();
     }
 }

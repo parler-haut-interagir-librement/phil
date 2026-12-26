@@ -79,18 +79,18 @@ abstract class ServerStoreTestCase extends DbalStoreTestCase
         $this->otherStore()->addEntry($this->newEntry('E2', '1'), 1000);
     }
 
-    public function testCollaboratorsAddedAtOnceWaitForEachOther(): void
+    public function testMembersInvitedAtOnceWaitForEachOther(): void
     {
         $this->list('L1', 'ada');
         $this->connection()->beginTransaction();
-        $this->store()->addCollaborator('L1', 'bob', 1, $this->at());
+        $this->store()->invite('L1', 'bob', 1, $this->at());
 
-        $this->assertWaits(fn (): bool => $this->otherStore()->addCollaborator('L1', 'cy', 1, $this->at()));
+        $this->assertWaits(fn (): bool => $this->otherStore()->invite('L1', 'cy', 1, $this->at()));
 
         $this->connection()->commit();
         $this->expectExceptionObject(ListLimitReached::collaborators('L1', 1));
 
-        $this->otherStore()->addCollaborator('L1', 'cy', 1, $this->at());
+        $this->otherStore()->invite('L1', 'cy', 1, $this->at());
     }
 
     private function newList(string $id): CuratedList

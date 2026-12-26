@@ -24,8 +24,8 @@ interface CuratedListsStoreInterface
     public function find(string $list): ?CuratedList;
 
     /**
-     * Records a new list, unless its owner owns `$maxLists` lists already. Its collaborators come apart, by
-     * `addCollaborator()`.
+     * Records a new list, unless its owner owns `$maxLists` lists already. Its collaborators come apart, by `invite()` and
+     * `acceptInvitation()`.
      *
      * @throws ListLimitReached
      */
@@ -38,16 +38,26 @@ interface CuratedListsStoreInterface
     public function update(CuratedList $list): void;
 
     /**
-     * Makes a member a collaborator of a list, last, unless the list has `$maxCollaborators` already, and says whether
-     * they were not one yet.
+     * Invites a member to curate a list, last, unless the list has `$maxCollaborators` collaborators and invited members
+     * already, and says whether they were neither yet. When the list changed stays as it is: it has not.
      *
      * @throws ListNotFound     when the list is gone
      * @throws ListLimitReached
      */
-    public function addCollaborator(string $list, string $member, int $maxCollaborators, DateTimeImmutable $at): bool;
+    public function invite(string $list, string $member, int $maxCollaborators, DateTimeImmutable $at): bool;
 
     /**
-     * Takes a collaborator off a list, and says whether they were one.
+     * Makes an invited member a collaborator of a list, last, and says whether they were invited.
+     */
+    public function acceptInvitation(string $list, string $member, DateTimeImmutable $at): bool;
+
+    /**
+     * Removes an invitation that has no answer, and says whether there was one: a collaborator stays.
+     */
+    public function removeInvitation(string $list, string $member): bool;
+
+    /**
+     * Takes a collaborator off a list, and says whether they were one: an invited member stays invited.
      */
     public function removeCollaborator(string $list, string $member, DateTimeImmutable $at): bool;
 
@@ -69,6 +79,13 @@ interface CuratedListsStoreInterface
      * @return list<CuratedList>
      */
     public function listsWithCollaborator(string $member): array;
+
+    /**
+     * The lists the member is invited to curate, without an answer yet, in the order they were made.
+     *
+     * @return list<CuratedList>
+     */
+    public function listsWithInvitation(string $member): array;
 
     /**
      * The lists that hold the item, in the order they were made.
@@ -122,8 +139,8 @@ interface CuratedListsStoreInterface
     public function entriesAddedBy(string $member): array;
 
     /**
-     * Removes every list the member owns, with their entries; takes the member off the collaborators of every list;
-     * removes every entry the member added; and empties the notes they wrote on the other entries.
+     * Removes every list the member owns, with their entries; takes the member off the collaborators and the
+     * invited members of every list; removes every entry the member added; and empties the notes they wrote on the other entries.
      */
     public function forget(string $member): void;
 

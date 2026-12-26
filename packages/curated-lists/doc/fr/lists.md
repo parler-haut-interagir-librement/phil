@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b63000c7bc0c3c3beca6c01d9193efc2f42e2f56c514e04a6910eb17f888303 -->
+<!-- phil-dev source-sha256=4ec31012968670c2de1b3ac0037e17fff8d28be126a30f629d930770c8315786 -->
 # Listes
 
 Une liste est tenue par un membre, son **propriétaire**, et contient des **entrées**, chacune pointant vers un élément
@@ -51,8 +51,32 @@ Les **curateurs** d'une liste sont son propriétaire et ses collaborateurs.
 - Un curateur ajoute, annote, déplace et retire toute entrée. Un contributeur d'une liste ouverte n'annote et ne
   retire que les entrées qu'il a ajoutées, et n'en déplace aucune.
 - Le propriétaire seul modifie la liste elle-même (`update()`, `delete()`) et invite des collaborateurs
-  (`addCollaborator()`). Le propriétaire retire un collaborateur ; un collaborateur se retire lui-même. Leurs entrées
+  (`inviteCollaborator()`). Le propriétaire retire un collaborateur ; un collaborateur se retire lui-même. Leurs entrées
   restent sur la liste.
+
+## Inviter un collaborateur
+
+Personne ne tient une liste sans l'avoir accepté. Le propriétaire invite un membre par `inviteCollaborator()`, et le
+membre répond depuis sa propre page :
+
+```php
+$lists->inviteCollaborator($owner, $listId, $member);
+
+foreach ($lists->invitationsOf($member) as $list) {
+    // The title, the description and the owner of the list, which the member reads before they answer.
+}
+
+$lists->acceptInvitation($member, $listId);    // the member curates the list from now on
+$lists->declineInvitation($member, $listId);   // the invitation is gone
+```
+
+- Tant qu'il n'a pas accepté, un membre invité n'a aucun droit sur la liste : une liste privée se lit encore comme une
+  liste qui n'existe pas, et il n'en voit pas les entrées.
+- `CuratedList::$invited` nomme les membres qui n'ont pas répondu, pour le propriétaire. Ne la montrez à personne
+  d'autre : ils n'ont pas accepté d'y être vus.
+- `removeCollaborator()` permet au propriétaire d'annuler une invitation, comme elle retire un collaborateur.
+- Le propriétaire peut inviter de nouveau un membre qui a décliné. La bibliothèque ne garde aucune trace du refus : une
+  application où un membre peut en bloquer un autre consulte sa propre règle avant `inviteCollaborator()`.
 
 ## Bornes
 
@@ -60,7 +84,7 @@ Les **curateurs** d'une liste sont son propriétaire et ses collaborateurs.
 |---|---|---|
 | Listes par membre | `CuratedLists::MAX_LISTS`, 200 | `Exception\ListLimitReached` |
 | Entrées par liste | `CuratedLists::MAX_ENTRIES`, 1 000 | `Exception\ListLimitReached` |
-| Collaborateurs par liste | `CuratedLists::MAX_COLLABORATORS`, 20 | `Exception\ListLimitReached` |
+| Collaborateurs par liste, membres invités compris | `CuratedLists::MAX_COLLABORATORS`, 20 | `Exception\ListLimitReached` |
 
 La note, l'élément et les droits sont vérifiés avant d'écrire dans le magasin. Le magasin compte et écrit d'un seul
 geste : deux requêtes qui ajoutent au même moment ne dépassent jamais une borne, ni ne mettent deux fois un élément sur
