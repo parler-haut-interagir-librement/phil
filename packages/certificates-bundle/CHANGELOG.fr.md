@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab2a7f4e7a1db5ac5c642cc47c6303fb225531070c5dba708133b34e26310a0d -->
+<!-- phil-dev source-sha256=31832bab394dddc8486eebd1d69fe20e5085fba8a92067428d99d026a65fa175 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/certificates-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/certificates.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 
 ## Non publié
 

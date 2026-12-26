@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title>{% block title %}{% endblock %}</title>
-    <style>
-        .phil-certificates { font-family: system-ui, sans-serif; max-width: 48rem; margin: 0 auto; padding: 1rem; }
-        .phil-certificates input[type=text] { width: 100%; box-sizing: border-box; }
-        .phil-certificates .valid { border-left: .4rem solid #2e7d32; padding: .5rem 1rem; }
-        .phil-certificates .expired { border-left: .4rem solid #ef6c00; padding: .5rem 1rem; }
-        .phil-certificates .revoked { border-left: .4rem solid #c62828; padding: .5rem 1rem; }
-        .phil-certificates dt { font-weight: bold; }
-    </style>
+    {% block stylesheets %}
+        {% guard function asset %}
+            <link rel="stylesheet" href="{{ asset('bundles/philcertificates/certificates.css') }}">
+        {% else %}
+            <link rel="stylesheet" href="{{ app.request.basePath|default('') }}/bundles/philcertificates/certificates.css">
+        {% endguard %}
+    {% endblock %}
 </head>
 <body>
     <main class="phil-certificates">

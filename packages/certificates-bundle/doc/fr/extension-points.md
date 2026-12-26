@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=887b51a956f42c001d202e65c9f3295e31f2e04d06ad36b7cb7e54a391f7b3a2 -->
+<!-- phil-dev source-sha256=5fc90079234d4ed618fd2501d7545c076da3d2cdcf35eee1e4eead56ce02064e -->
 # Points d'extension
 
 ## Les dépôts
@@ -83,6 +83,13 @@ propre.
 
 `register.layout` nomme le gabarit Twig que les pages étendent, avec les blocs `title` et `content`. Les pages
 elles-mêmes se remplacent comme n'importe quel gabarit de bundle, sous `templates/bundles/PhilCertificatesBundle/`.
+
+## La feuille de style
+
+La mise en page du bundle n'a aucun style écrit dans la page, qui respecte donc une politique de sécurité du contenu
+stricte. Elle charge `bundles/philcertificates/certificates.css`, que `bin/console assets:install` publie et
+qu'AssetMapper sert aussi, et suit le thème clair ou sombre de la personne. Une mise en page de l'application peut
+charger la même feuille : ses règles s'appliquent dans un élément de la classe `phil-certificates`.
 
 ## Les traductions
 
