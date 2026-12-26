@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f26fa420e480188e38b5a34aa407e6116abd50824fbee954778897d328edf2f2 -->
+<!-- phil-dev source-sha256=174c4226a500ab7c33314f6065898e75e9f0e889d1f7295205506b622380b814 -->
 # Lots
 
 ## Créer un lot
@@ -47,8 +47,9 @@ $canonical = $created->takeCodes(false);      // ["7KQ2M9XDH4TBH", ...]
 
 Le second appel de l'une ou l'autre méthode lève `CodesAlreadyTaken`, et `hasCodes()` dit si les codes sont encore là.
 Rien d'autre ne peut les donner : le magasin ne conserve que leurs empreintes. Écrivez le CSV dans un fichier avant de
-l'envoyer où que ce soit, pour qu'un téléversement échoué ne fasse pas perdre le lot ; un lot dont les codes ont été
-perdus est révoqué, puis créé de nouveau.
+l'envoyer où que ce soit, pour qu'un téléversement échoué ne fasse pas perdre le lot. Un fichier qui ne prend pas chaque
+ligne — un disque plein — lève `CodesNotWritten`, et les codes restent, à écrire de nouveau dans un autre fichier ;
+supprimez l'incomplet. Un lot dont les codes ont été perdus est révoqué, puis créé de nouveau.
 
 L'objet refuse d'être sérialisé ou cloné et affiche `"500 codes, hidden"` à `var_dump()`, pour qu'un cache, une session,
 une file d'attente ou un journal ne garde pas les codes par accident.

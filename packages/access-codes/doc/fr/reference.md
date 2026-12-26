@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d20fee7ba74fc64d6d9ee243d33a3ae801332e37824f8614d978a512efa62726 -->
+<!-- phil-dev source-sha256=1349d23060232fa8f2ec6a78077197b788ebe8b1d9a0cd488bdd917ff51c4f12 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -23,4 +23,5 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\AccessCodes\Exception\InvalidCode` | `final class` | Un texte qui n'est pas un code du format |
 | `Phil\AccessCodes\Exception\InvalidConfiguration` | `final class` | Une valeur avec laquelle la bibliothèque ne peut pas travailler |
 | `Phil\AccessCodes\Exception\CodesAlreadyTaken` | `final class` | Les codes d'un lot créé demandés deux fois |
+| `Phil\AccessCodes\Exception\CodesNotWritten` | `final class` | Un fichier CSV qui n'a pas pris chaque code |
 | `Phil\AccessCodes\Exception\UnknownBatch` | `final class` | Un lot que le magasin ne contient pas |

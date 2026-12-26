@@ -118,7 +118,7 @@ final readonly class AccessCodes
 
         return match (true) {
             !$state instanceof CodeState => Redemption::refused(RedemptionOutcome::Unknown),
-            $state->redeemedAt instanceof DateTimeImmutable => Redemption::refused(RedemptionOutcome::AlreadyRedeemed, $state->batchId, $state->redeemedAt),
+            $state->redeemedAt instanceof DateTimeImmutable => Redemption::refused(RedemptionOutcome::AlreadyRedeemed, $state->batchId, $state->redeemedAt, $state->redeemedBy === $redeemer),
             $state->revokedAt instanceof DateTimeImmutable => Redemption::refused(RedemptionOutcome::Revoked, $state->batchId),
             default => Redemption::refused(RedemptionOutcome::Expired, $state->batchId),
         };

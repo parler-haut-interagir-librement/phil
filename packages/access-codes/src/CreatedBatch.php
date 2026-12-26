@@ -6,6 +6,7 @@ namespace Phil\AccessCodes;
 
 use LogicException;
 use Phil\AccessCodes\Exception\CodesAlreadyTaken;
+use Phil\AccessCodes\Exception\CodesNotWritten;
 use SplFileObject;
 
 /**
@@ -56,20 +57,40 @@ final class CreatedBatch
 
     /**
      * Writes the codes, once, as CSV to an open file: a header line, then one line per code as people read it, with
-     * its prefilled redemption link when links are given. Returns how many codes were written.
+     * its prefilled redemption link when links are given. Returns how many codes were written; they are forgotten only
+     * once the file holds them all.
      *
      * @throws CodesAlreadyTaken when they were taken or written before
+     * @throws CodesNotWritten   when the file did not take them all
      */
     public function writeCsv(SplFileObject $file, ?RedemptionLinks $links = null): int
     {
-        $codes = $this->takeCodes(display: false);
-        $file->fwrite($this->csvLine($links instanceof RedemptionLinks ? ['code', 'link'] : ['code']));
+        $codes = $this->codes ?? throw CodesAlreadyTaken::forBatch($this->batch->id);
+        $this->write($file, $links instanceof RedemptionLinks ? ['code', 'link'] : ['code']);
 
         foreach ($codes as $code) {
-            $file->fwrite($this->csvLine($links instanceof RedemptionLinks ? [$this->format->display($code), $links->for($code)->toString()] : [$this->format->display($code)]));
+            $this->write($file, $links instanceof RedemptionLinks ? [$this->format->display($code), $links->for($code)->toString()] : [$this->format->display($code)]);
         }
 
+        if (!$file->fflush()) {
+            throw CodesNotWritten::forBatch($this->batch->id);
+        }
+
+        $this->codes = null;
+
         return \count($codes);
+    }
+
+    /**
+     * @param list<string> $fields
+     */
+    private function write(SplFileObject $file, array $fields): void
+    {
+        $line = $this->csvLine($fields);
+
+        if ($file->fwrite($line) !== \strlen($line)) {
+            throw CodesNotWritten::forBatch($this->batch->id);
+        }
     }
 
     /**

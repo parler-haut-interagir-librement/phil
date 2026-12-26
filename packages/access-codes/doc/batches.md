@@ -42,9 +42,11 @@ $codes = $created->takeCodes();               // ["7KQ2-M9XD-H4TB-H", ...]
 $canonical = $created->takeCodes(false);      // ["7KQ2M9XDH4TBH", ...]
 ```
 
-The second call of either throws `CodesAlreadyTaken`, and `hasCodes()` says whether they are still there. Nothing
-else can give them: the store holds only their hashes. Write the CSV to a file before sending it anywhere, so that a
-failed upload does not lose the batch; a batch whose codes were lost is revoked and created again.
+The second call of either throws `CodesAlreadyTaken`, and `hasCodes()` says whether they are still there. Nothing else
+can give them: the store holds only their hashes. Write the CSV to a file before sending it anywhere, so that a failed
+upload does not lose the batch. A file that does not take every line — a full disk — throws `CodesNotWritten`, and the
+codes stay, to be written again to another file; delete the incomplete one. A batch whose codes were lost is revoked and
+created again.
 
 The object refuses to be serialized or cloned and shows `"500 codes, hidden"` to `var_dump()`, so that a cache, a
 session, a queue or a log does not keep the codes by accident.

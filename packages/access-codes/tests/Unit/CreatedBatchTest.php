@@ -10,7 +10,9 @@ use Phil\AccessCodes\Batch;
 use Phil\AccessCodes\CodeFormat;
 use Phil\AccessCodes\CreatedBatch;
 use Phil\AccessCodes\Exception\CodesAlreadyTaken;
+use Phil\AccessCodes\Exception\CodesNotWritten;
 use Phil\AccessCodes\RedemptionLinks;
+use Phil\AccessCodes\Tests\Unit\Fixture\FullFile;
 use Phil\Url\Url;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -18,6 +20,7 @@ use SplTempFileObject;
 
 #[CoversClass(CreatedBatch::class)]
 #[CoversClass(CodesAlreadyTaken::class)]
+#[CoversClass(CodesNotWritten::class)]
 final class CreatedBatchTest extends TestCase
 {
     public function testTheCodesAreTakenOnceAsPeopleReadThem(): void
@@ -51,6 +54,25 @@ final class CreatedBatchTest extends TestCase
         $this->expectException(CodesAlreadyTaken::class);
 
         $created->writeCsv($file);
+    }
+
+    public function testTheCodesStayUntilAFileHoldsThemAll(): void
+    {
+        // The header, 5 bytes, and one line of 17 fit; the disk is then full, in the middle of a line or before it.
+        foreach ([new FullFile(0), new FullFile(22), new FullFile(30), new FullFile(1_000, flushes: false)] as $full) {
+            $created = $this->created();
+
+            try {
+                $created->writeCsv($full);
+                self::fail('An incomplete file should be refused.');
+            } catch (CodesNotWritten $codesNotWritten) {
+                self::assertSame('The codes of batch "b1" were not all written: the file is incomplete, and the codes can be written again.', $codesNotWritten->getMessage());
+            }
+
+            self::assertTrue($created->hasCodes());
+            self::assertSame(2, $created->writeCsv($file = new SplTempFileObject()));
+            self::assertSame("code\n7KQ2-M9XD-H4TB-H\n0000-0000-0000-0\n", $this->contents($file));
+        }
     }
 
     public function testTheCsvCarriesThePrefilledLinks(): void
