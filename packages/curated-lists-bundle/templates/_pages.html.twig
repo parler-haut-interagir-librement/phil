@@ -1,0 +1,15 @@
+{# The links between the pages of a list too long for one. route, parameters: the page's own. page, pages. #}
+{% trans_default_domain 'phil_curated_lists' %}
+{%- if pages > 1 %}
+<nav aria-label="{{ 'pages.label'|trans }}">
+    <ul>
+        {%- if page > 1 %}
+        <li><p><a rel="prev" href="{{ path(route, parameters|merge({page: page - 1})) }}">{{ 'pages.previous'|trans }}</a></p></li>
+        {%- endif %}
+        <li aria-current="page"><p>{{ 'pages.current'|trans({'%page%': page, '%pages%': pages}) }}</p></li>
+        {%- if page < pages %}
+        <li><p><a rel="next" href="{{ path(route, parameters|merge({page: page + 1})) }}">{{ 'pages.next'|trans }}</a></p></li>
+        {%- endif %}
+    </ul>
+</nav>
+{%- endif %}

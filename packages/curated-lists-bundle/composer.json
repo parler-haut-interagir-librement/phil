@@ -1,0 +1,99 @@
+{
+    "name": "phil/curated-lists-bundle",
+    "description": "phil/curated-lists in Symfony: curated lists and their entries kept in your database through Doctrine DBAL, contributions opened by trust level, erased with the account.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "curation",
+        "lists",
+        "community",
+        "privacy"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-filter": "*",
+        "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
+        "phil/curated-lists": "^0.2@dev",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2"
+    },
+    "require-dev": {
+        "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/orm": "^3.8",
+        "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
+        "phil/trust-levels": "^0.1@dev",
+        "php-webdriver/webdriver": "^1.16",
+        "phpunit/phpunit": "^13.4",
+        "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/browser-kit": "^8.2.2",
+        "symfony/cache": "^8.2.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/event-dispatcher-contracts": "^3.6",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/panther": "^2.4",
+        "symfony/routing": "^8.2.2",
+        "symfony/security-bundle": "^8.2.2",
+        "symfony/security-core": "^8.2.2",
+        "symfony/security-csrf": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/yaml": "^8.2",
+        "twig/twig": "^3.32.1"
+    },
+    "conflict": {
+        "symfony/http-foundation": "<8.2.2",
+        "symfony/http-kernel": "<8.2.2",
+        "symfony/routing": "<8.2.2",
+        "symfony/security-core": "<8.2.2",
+        "twig/twig": "<3.32.1"
+    },
+    "suggest": {
+        "doctrine/orm": "To add the tables of the curated lists to the schema the ORM generates, so that a migration creates them",
+        "phil/privacy-bundle": "For the member's lists and contributions in the export and the erasure of their data",
+        "phil/trust-levels-bundle": "For the contribution policy \"trust_privilege\": open lists filled by the members whose trust level opens a privilege",
+        "symfony/security-csrf": "For the pages of the lists, with symfony/http-kernel, symfony/routing, symfony/security-bundle, symfony/translation and symfony/twig-bundle",
+        "twig/twig": "For the pages of the lists, and for curated_lists_containing() and curated_lists_public_of() in the application's templates"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\CuratedListsBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\CuratedListsBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

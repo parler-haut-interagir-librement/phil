@@ -1,0 +1,76 @@
+{#
+ # "Add to a list": a box for each list the member curates that lacks the item, someone's open list, a new list, a note.
+ #
+ # item: {type, id, label, url}. lists: list of CuratedList. on: list of {list, entry}, those that hold the item already.
+ # open: whether the open lists of others take contributions. ticked, note, address, title: the fields as last sent.
+ # saved: whether the item was just added. error: see _error.html.twig.
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_curated_lists' %}
+
+{% block title %}{{ 'add.title'|trans({'%name%': item.label}) }}{% endblock %}
+
+{% block main %}
+{% set wrong = error is null ? null : error.field %}
+<h1>{{ 'add.title'|trans({'%name%': item.label}) }}</h1>
+{{ include('@PhilCuratedLists/_error.html.twig') }}
+{%- if saved and error is null %}
+<p role="status">{{ 'add.saved'|trans }}</p>
+{%- endif %}
+
+{%- if on is not empty %}
+<h2>{{ 'add.on'|trans }}</h2>
+<ul>
+    {%- for each in on %}
+    <li><p>
+        <a href="{{ path('phil_curated_lists_show', {list: each.list.id}) }}"><bdi>{{ each.list.definition.title }}</bdi></a>
+        · <a href="{{ path('phil_curated_lists_entry', {list: each.list.id, entry: each.entry}) }}" aria-label="{{ 'add.edit_on'|trans({'%title%': each.list.definition.title}) }}">{{ 'entry.edit'|trans }}</a>
+    </p></li>
+    {%- endfor %}
+</ul>
+{%- endif %}
+
+<form method="post" action="{{ path('phil_curated_lists_add', {type: item.type, item: item.id}) }}">
+    <input type="hidden" name="_token" value="{{ token }}">
+    {%- if lists is not empty %}
+    <fieldset>
+        <legend>{{ 'add.lists'|trans }}</legend>
+        <ul>
+            {%- for list in lists %}
+            <li><p>
+                <label>
+                    <input type="checkbox" name="lists[]" value="{{ list.id }}"{% if list.id in ticked %} checked{% endif %}>
+                    <bdi>{{ list.definition.title }}</bdi>
+                    · {{ ('access.short.' ~ list.definition.access.value)|trans }}
+                </label>
+            </p></li>
+            {%- endfor %}
+        </ul>
+    </fieldset>
+    {%- endif %}
+    <p>
+        <label for="phil-curated-lists-new">{{ 'add.new'|trans }}</label>
+        <input id="phil-curated-lists-new" name="new_title" maxlength="100" autocomplete="off" value="{{ title }}"{% if wrong == 'new_title' %} aria-invalid="true" aria-describedby="phil-curated-lists-error"{% endif %}>
+    </p>
+    {%- if open %}
+    <p>
+        <label for="phil-curated-lists-open">{{ 'add.open'|trans }}</label>
+        <input id="phil-curated-lists-open" name="open_list" maxlength="2048" autocomplete="off" value="{{ address }}"{% if wrong == 'open_list' %} aria-invalid="true" aria-describedby="phil-curated-lists-error"{% endif %}>
+    </p>
+    {%- endif %}
+    <p>
+        <label for="phil-curated-lists-note">{{ 'add.note'|trans }}</label>
+        <textarea id="phil-curated-lists-note" name="note" rows="3" maxlength="1000"{% if wrong == 'note' %} aria-invalid="true" aria-describedby="phil-curated-lists-error"{% endif %}>{{ note }}</textarea>
+    </p>
+    <p><button type="submit">{{ 'add.confirm'|trans }}</button></p>
+</form>
+
+<ul>
+    {%- if item.url is not null %}
+    <li><p>{{ include('@PhilCuratedLists/_item.html.twig') }}</p></li>
+    {%- endif %}
+    <li><p><a href="{{ path('phil_curated_lists_item', {type: item.type, item: item.id}) }}">{{ 'item.link'|trans }}</a></p></li>
+    <li><p><a href="{{ path('phil_curated_lists_index') }}">{{ 'index.title'|trans }}</a></p></li>
+</ul>
+{% endblock %}

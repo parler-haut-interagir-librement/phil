@@ -1,0 +1,27 @@
+{#
+ # The fields of a list. form: {title, description, access, ranked}. open: whether a contribution policy lets someone add
+ # to an open list, and so whether the access "open" is offered. error: see _error.html.twig.
+ #
+ # Here and on the pages, a paragraph around each link, box or button keeps them far enough apart for a finger without a
+ # stylesheet (WCAG 2.2, 2.5.8).
+ #}
+{% trans_default_domain 'phil_curated_lists' %}
+{% set wrong = error is null ? null : error.field %}
+{% set accesses = open or form.access == 'open' ? ['private', 'closed', 'open'] : ['private', 'closed'] %}
+<p>
+    <label for="phil-curated-lists-title">{{ 'form.title'|trans }}</label>
+    <input id="phil-curated-lists-title" name="title" required maxlength="100" autocomplete="off" value="{{ form.title }}"{% if wrong == 'title' %} aria-invalid="true" aria-describedby="phil-curated-lists-error"{% endif %}>
+</p>
+<p>
+    <label for="phil-curated-lists-description">{{ 'form.description'|trans }}</label>
+    <textarea id="phil-curated-lists-description" name="description" rows="3" maxlength="1000"{% if wrong == 'description' %} aria-invalid="true" aria-describedby="phil-curated-lists-error"{% endif %}>{{ form.description }}</textarea>
+</p>
+<fieldset>
+    <legend>{{ 'form.access'|trans }}</legend>
+    {%- for access in accesses %}
+    <p><label><input type="radio" name="access" value="{{ access }}" required{% if form.access == access %} checked{% endif %}> {{ ('access.' ~ access)|trans }}</label></p>
+    {%- endfor %}
+</fieldset>
+<p>
+    <label><input type="checkbox" name="ranked" value="1"{% if form.ranked %} checked{% endif %}> {{ 'form.ranked'|trans }}</label>
+</p>

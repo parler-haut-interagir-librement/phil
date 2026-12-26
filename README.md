@@ -393,6 +393,7 @@ rules a change follows.
 | [`phil/reading-progress`](https://github.com/parler-haut-interagir-librement/reading-progress) | Resume a long text where the reader stopped, even after it is edited, and keep the furthest percent read, with one event at the start and one at completion. |
 | [`phil/series-bundle`](https://github.com/parler-haut-interagir-librement/series-bundle) | Publish articles, tutorials or lessons as a series: ordered entries and seasons, previous and next, reader progress, entries opened by date, in turn or by drip. |
 | [`phil/curated-lists`](https://github.com/parler-haut-interagir-librement/curated-lists) | Hand-picked, annotated lists of any content: private, closed or open to contributions, ranked or not, one item in many lists, exported as Markdown or OPML. |
+| [`phil/curated-lists-bundle`](https://github.com/parler-haut-interagir-librement/curated-lists-bundle) | phil/curated-lists in Symfony: curated lists and their entries kept in your database through Doctrine DBAL, contributions opened by trust level, erased with the account. |
 | [`phil/timeline-bundle`](https://github.com/parler-haut-interagir-librement/timeline-bundle) | Tell a story in dates: timelines of eras and parallel threads, dates as loose as "c. 1820" or "18XX", lists readable without script, a chronicle by place. |
 | [`phil/gallery-bundle`](https://github.com/parler-haut-interagir-librement/gallery-bundle) | Photo galleries on the media library: albums, smart albums, event albums, share links, moderated contributions. |
 

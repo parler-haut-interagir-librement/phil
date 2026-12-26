@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c20eba18c0d998cf35407a3a2144e735de4315f1f468df49ca7780a3c7f1aa2 -->
+<!-- phil-dev source-sha256=0ddbd7c606b913d6d18708bcc837c10c9ae1256f92f9e159a19ebcda8520b64c -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -395,6 +395,7 @@ règles que suit un changement.
 | [`phil/reading-progress`](https://github.com/parler-haut-interagir-librement/reading-progress) | Reprenez un texte long là où le lecteur s'est arrêté, même après une modification, et gardez le pourcentage lu le plus loin, avec un événement au début et un autre à la fin. |
 | [`phil/series-bundle`](https://github.com/parler-haut-interagir-librement/series-bundle) | Publiez articles, tutoriels ou leçons en série : entrées et saisons ordonnées, précédent et suivant, progression du lecteur, entrées ouvertes par date, à tour de rôle ou au compte-gouttes. |
 | [`phil/curated-lists`](https://github.com/parler-haut-interagir-librement/curated-lists) | Des listes de contenus de toute sorte, choisis à la main et annotés : privées, fermées ou ouvertes aux contributions, classées ou non, un même élément dans plusieurs listes, exportées en Markdown ou en OPML. |
+| [`phil/curated-lists-bundle`](https://github.com/parler-haut-interagir-librement/curated-lists-bundle) | phil/curated-lists dans Symfony : les listes thématiques et leurs entrées gardées dans votre base par Doctrine DBAL, contributions ouvertes selon le niveau de confiance, effacées avec le compte. |
 | [`phil/timeline-bundle`](https://github.com/parler-haut-interagir-librement/timeline-bundle) | Raconter une histoire en dates : des lignes du temps d'ères et de fils parallèles, des dates aussi floues que « v. 1820 » ou « 18XX », des listes lisibles sans script, une chronique par lieu. |
 | [`phil/gallery-bundle`](https://github.com/parler-haut-interagir-librement/gallery-bundle) | Des galeries de photos sur la médiathèque : albums, albums intelligents, albums d'événement, liens de partage, contributions modérées. |
 

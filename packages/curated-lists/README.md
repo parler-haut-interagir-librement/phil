@@ -42,7 +42,7 @@ the labels of the items belong to the application or to a bundle.
 | Events with identifiers only; the export of a member's data; forgetting a member or an item | Implemented and tested |
 | In-memory store | Implemented and tested |
 | Doctrine DBAL store, its schema, the bounds held under concurrent requests (SQLite, MySQL, PostgreSQL) | Implemented and tested |
-| A Symfony bundle: pages, the erasure of an account | Not written |
+| A Symfony bundle: pages, the erasure of an account | [phil/curated-lists-bundle](https://github.com/parler-haut-interagir-librement/curated-lists-bundle) |
 
 ## Documentation
 
