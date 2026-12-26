@@ -48,15 +48,26 @@ never a child. Each child's label is the field's label, as administrators wrote 
 
 A field is `required` in the browser when it is required without a default; a boolean and a secret never are.
 
+## Conditional fields
+
+A field whose condition — `shownWhen`, in `phil/custom-fields` — is not met is hidden. The form always has its child,
+since the value it depends on may change as the form is filled: the page shows and hides its row. The row carries what a
+script needs, `data-shown-when`, the key of the field it depends on, and `data-shown-when-values`, the JSON list of the
+values that show it. The bundle ships no script: without one, every field is displayed.
+
+Such a field is never `required` in the browser, which would refuse to send a form for a field nobody sees; the server
+asks for it when it is shown.
+
 ## A submission
 
 The data of the form is the record's stored values, by key. On submission:
 
 1. the values the form does not show — an internal field on a public page, a restricted field whose permission the
    person lacks, a secret on a public page — keep the value they had;
-2. a secret left empty keeps its value;
-3. values whose keys the field set no longer has, and formulas, are dropped;
-4. the library's validator checks the whole record. Each violation is shown beside its field, worded in the
+2. a field its condition hides keeps the value it had, whatever is sent for it, and never refuses the form;
+3. a secret left empty keeps its value;
+4. values whose keys the field set no longer has, and formulas, are dropped;
+5. the library's validator checks the whole record. Each violation is shown beside its field, worded in the
    translation domain `phil_custom_fields`, with the limit it crossed; a violation of a value the form does not show is
    shown on the form itself, without naming the field. A value a child could not read — a date that is not a date —
    shows the child's own message only.

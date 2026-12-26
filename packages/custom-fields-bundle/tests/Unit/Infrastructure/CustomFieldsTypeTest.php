@@ -6,6 +6,7 @@ namespace Phil\CustomFieldsBundle\Tests\Unit\Infrastructure;
 
 use LogicException;
 use Phil\CustomFields\Audience;
+use Phil\CustomFields\Condition;
 use Phil\CustomFields\Field;
 use Phil\CustomFields\FieldSet;
 use Phil\CustomFields\FieldType;
@@ -346,6 +347,82 @@ final class CustomFieldsTypeTest extends TestCase
 
         self::assertInstanceOf(Record::class, $form->getData());
         self::assertNull($form->getData()->get('cost'));
+    }
+
+    public function testAConditionIsGivenToThePageAndNeverRequiredThere(): void
+    {
+        $form = $this->form($this->conditional());
+
+        self::assertSame(['data-shown-when' => 'mode', 'data-shown-when-values' => '["à venir/2"]'], $form->get('starts')->getConfig()->getOption('row_attr'));
+        self::assertSame([], $form->get('mode')->getConfig()->getOption('row_attr'));
+        self::assertFalse($form->get('starts')->isRequired());
+    }
+
+    public function testAHiddenFieldNeitherBlocksTheFormNorLosesItsValue(): void
+    {
+        $form = $this->form($this->conditional(), ['mode' => 'à venir/2', 'starts' => '2027-01-02', 'extra' => true, 'note' => 'Old']);
+        $form->submit(['mode' => 'now', 'starts' => 'not a date', 'note' => 'forged']);
+
+        self::assertTrue($form->isSynchronized());
+        self::assertTrue($form->get('starts')->isSynchronized());
+        self::assertTrue($form->isValid());
+        self::assertSame(['mode' => 'now', 'starts' => '2027-01-02', 'extra' => false, 'note' => 'Old'], $form->getData());
+    }
+
+    public function testAShownFieldIsReadAndRequired(): void
+    {
+        $form = $this->form($this->conditional());
+        $form->submit(['mode' => ' à venir/2 ', 'starts' => '2027-03-04', 'extra' => 'on', 'note' => 'New']);
+        self::assertSame(['mode' => 'à venir/2', 'starts' => '2027-03-04', 'extra' => true, 'note' => 'New'], $form->getData());
+
+        $form = $this->form($this->conditional());
+        $form->submit(['mode' => 'à venir/2', 'starts' => '']);
+        self::assertFalse($form->isValid());
+        self::assertSame(['This value is required.'], $this->messages($form->get('starts')));
+    }
+
+    public function testAnUncheckedBoxShowsTheFieldThatWaitsForIt(): void
+    {
+        $set = new FieldSet([
+            new Field('online', FieldType::Boolean, 'Online'),
+            new Field('starts', FieldType::Date, 'Starts', shownWhen: new Condition('online', false)),
+        ]);
+        $form = $this->form($set);
+        $form->submit(['starts' => '2027-03-04']);
+
+        self::assertSame(['online' => false, 'starts' => '2027-03-04'], $form->getData());
+    }
+
+    public function testAConditionReadsTheStoredValueOfAFieldTheFormDoesNotShow(): void
+    {
+        $set = new FieldSet([
+            new Field('kind', FieldType::Text, 'Kind', visibility: Visibility::Internal),
+            new Field('key', FieldType::Text, 'Key', visibility: Visibility::Secret, shownWhen: new Condition('kind', 'x')),
+        ]);
+        $form = $this->form($set, ['kind' => 'x', 'key' => 's3cret'], ['output' => 'record']);
+        $form->submit([]);
+
+        self::assertInstanceOf(Record::class, $form->getData());
+        self::assertTrue($form->getData()->isShown('key'));
+        self::assertSame(['key' => 's3cret'], $form->getData()->secrets());
+    }
+
+    public function testWhatIsNotAFormIsLeftToTheForm(): void
+    {
+        $form = $this->form($this->conditional());
+        $form->submit('text');
+
+        self::assertFalse($form->isSynchronized());
+    }
+
+    private function conditional(): FieldSet
+    {
+        return new FieldSet([
+            new Field('mode', FieldType::Text, 'Mode'),
+            new Field('starts', FieldType::Date, 'Starts', required: true, shownWhen: new Condition('mode', 'à venir/2')),
+            new Field('extra', FieldType::Boolean, 'Extra'),
+            new Field('note', FieldType::Text, 'Note', shownWhen: new Condition('extra', true)),
+        ]);
     }
 
     /**
