@@ -6,6 +6,8 @@ namespace Phil\ModerationBundle\Tests\Unit\Infrastructure;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Schema\Index\IndexedColumn;
+use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\Name\UnqualifiedName;
 use Doctrine\DBAL\Schema\Schema;
 use Override;
@@ -105,9 +107,11 @@ final class SqliteRepositoriesTest extends RepositoriesTestCase
         self::assertFalse($statements->getColumn('id')->getFixed());
         self::assertFalse($statements->getColumn('decision_id')->getFixed());
         self::assertTrue($statements->hasIndex('idx_phil_moderation_statement_recipient'));
-        self::assertSame(['decision_id'], array_map(static fn (UnqualifiedName $name): string => $name->toString(), $statements->getUniqueConstraint('uniq_phil_moderation_statement_decision')->getColumnNames()));
+        self::assertSame(['decision_id'], array_map(static fn (IndexedColumn $column): string => $column->getColumnName()->toString(), $statements->getIndex('uniq_phil_moderation_statement_decision')->getIndexedColumns()));
+        self::assertSame(IndexType::UNIQUE, $statements->getIndex('uniq_phil_moderation_statement_decision')->getType());
         $appeals = $schema->getTable(ModerationTables::APPEALS);
-        self::assertSame(['decision_id'], array_map(static fn (UnqualifiedName $name): string => $name->toString(), $appeals->getUniqueConstraint('uniq_phil_moderation_appeal_decision')->getColumnNames()));
+        self::assertSame(['decision_id'], array_map(static fn (IndexedColumn $column): string => $column->getColumnName()->toString(), $appeals->getIndex('uniq_phil_moderation_appeal_decision')->getIndexedColumns()));
+        self::assertSame(IndexType::UNIQUE, $appeals->getIndex('uniq_phil_moderation_appeal_decision')->getType());
         self::assertTrue($appeals->hasIndex('idx_phil_moderation_appeal_open'));
         self::assertTrue($appeals->hasIndex('idx_phil_moderation_appeal_appellant'));
         self::assertTrue($appeals->hasIndex('idx_phil_moderation_appeal_reviewer'));
