@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9efacea53c96c278060db7d85665bf3132bc05de9ccdb7db153c8c7e1b54001c -->
+<!-- phil-dev source-sha256=24a1adc4f9d85afe4ac375d6bfae60ef9a90d7ba4bd02db6a949922692bf7bf7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,11 @@ La prochaine version est la 0.1.2-alpha.
   session : les appels précédents étaient oubliés, et l'outil qui envoie des données s'exécutait après la lecture de
   données privées et de texte extérieur. Sans session, un outil qui envoie des données est maintenant refusé, par
   `Refusal::LethalToken`, à un jeton dont les portées atteignent aussi des données privées et du texte extérieur.
+- Les approbations suivent l'identifiant stable auquel appartiennent les jetons d'un compte, que donne le
+  `CurrentMember` de `phil/api-keys-bundle`, et non plus l'identifiant de connexion, qui peut passer à quelqu'un
+  d'autre.
+- Un membre n'approuve plus les appels d'un agent d'une organisation ou d'une application de même identifiant :
+  l'opérateur en décide dans la console.
 - Refuse `phil/audit-bundle` avant la 0.4.2-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
 
@@ -25,7 +30,8 @@ La prochaine version est la 0.1.2-alpha.
 - **Rupture** : un jeton qui atteint les trois expositions perd les outils d'envoi quand son client ne garde pas de
   session. Donnez à l'agent un jeton aux portées plus étroites, ou un client qui garde une session ;
   `allow_lethal_trifecta: true` permet encore tout. `Refusal` a un cas de plus, qu'un `match` doit traiter.
-- Exige `phil/api-keys-bundle` 0.3.1-alpha ; les versions antérieures ne sont plus acceptées.
+- `TokenCallerResolver` prend un `CurrentMember` comme troisième argument, avant la SAPI.
+- Exige `phil/api-keys-bundle` 0.4.0-alpha ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.1-alpha - 2026-12-22
 

@@ -16,6 +16,10 @@ The next version is 0.1.2-alpha.
   the calls made before were forgotten, and the tool that sends data out ran after private data and outside text were
   read. Without a session, a tool that sends data out is now refused, as `Refusal::LethalToken`, to a token whose scopes
   also reach private data and outside text.
+- The approvals follow the stable identifier an account's tokens belong to, given by the `CurrentMember` of
+  `phil/api-keys-bundle`, no longer the sign-in identifier, which can go to someone else.
+- A member no longer approves the calls of an agent of an organisation or an application that has the same identifier:
+  the operator decides on these in the console.
 - Refuses `phil/audit-bundle` before 0.4.2-alpha, its latest security release, when installed; earlier versions are no
   longer accepted.
 
@@ -24,7 +28,8 @@ The next version is 0.1.2-alpha.
 - **Breaking**: a token that reaches the three exposures loses the tools that send data out when its client keeps no
   session. Give the agent a token with narrower scopes, or a client that keeps a session; `allow_lethal_trifecta: true`
   still allows everything. `Refusal` has one more case, which a `match` over it must handle.
-- Requires `phil/api-keys-bundle` 0.3.1-alpha; earlier versions are no longer accepted.
+- `TokenCallerResolver` takes a `CurrentMember` as its third argument, before the SAPI.
+- Requires `phil/api-keys-bundle` 0.4.0-alpha; earlier versions are no longer accepted.
 
 ## 0.1.1-alpha - 2026-12-22
 

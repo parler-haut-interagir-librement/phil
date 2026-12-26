@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\McpBundle\Infrastructure\DependencyInjection;
 
+use Phil\ApiKeysBundle\Application\Contract\CurrentMember;
 use Phil\AuditBundle\Application\AuditTrail;
 use Phil\McpBundle\Application\Approvals;
 use Phil\McpBundle\Application\Contract\ApprovalLock;
@@ -88,7 +89,7 @@ final readonly class McpServices
         $container->setAlias(ApprovalStore::class, CacheApprovalStore::class);
 
         $container->register(TokenCallerResolver::class, TokenCallerResolver::class)
-            ->setArguments([new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE), $config['local_scopes']]);
+            ->setArguments([new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE), $config['local_scopes'], new Reference(CurrentMember::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
         $container->setAlias(CallerResolver::class, TokenCallerResolver::class);
 
         $container->register(LockFactoryApprovalLock::class, LockFactoryApprovalLock::class)->setArguments([new Reference($config['lock_factory'])]);
@@ -137,6 +138,7 @@ final readonly class McpServices
                     new Reference('twig'),
                     new Reference('router'),
                     $config['page']['layout'],
+                    new Reference(CurrentMember::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 ])
                 ->addTag('controller.service_arguments')
                 ->setPublic(true);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\McpBundle\Tests\Unit\Infrastructure;
 
 use Override;
+use Phil\ApiKeysBundle\Application\Contract\CurrentMember;
 use Phil\ApiKeysBundle\Infrastructure\Security\ApiTokenHandler;
 use Phil\McpBundle\Application\Approvals;
 use Phil\McpBundle\Domain\Approval\ApprovalStatus;
@@ -14,6 +15,7 @@ use Phil\McpBundle\Infrastructure\Http\ApprovalsController;
 use Phil\McpBundle\Tests\Fixture\CountingLock;
 use Phil\McpBundle\Tests\Fixture\ExampleTool;
 use Phil\McpBundle\Tests\Fixture\FixedCsrfTokens;
+use Phil\McpBundle\Tests\Fixture\FixedMember;
 use Phil\McpBundle\Tests\Fixture\InMemoryApprovalStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -129,6 +131,17 @@ final class ApprovalsControllerTest extends TestCase
         }
     }
 
+    public function testTheOwnerIsTheCurrentMember(): void
+    {
+        $id = $this->ask('42', ['id' => 7]);
+        $this->controller(members: new FixedMember('42'))->decide($this->post('approve'), $id);
+        self::assertSame(ApprovalStatus::Approved, $this->store->find($id)?->status());
+
+        $this->expectException(AccessDeniedException::class);
+        $this->expectExceptionMessageIs('Sign in to approve the calls of your agents.');
+        $this->controller(members: new FixedMember(null))->list();
+    }
+
     public function testAnUnknownDecision(): void
     {
         $this->expectException(BadRequestHttpException::class);
@@ -194,9 +207,9 @@ final class ApprovalsControllerTest extends TestCase
         new ApprovalsController($this->approvals, null, new FixedCsrfTokens(), $this->twig(), $this->urls)->list();
     }
 
-    private function controller(string $layout = '@PhilMcp/layout.html.twig'): ApprovalsController
+    private function controller(string $layout = '@PhilMcp/layout.html.twig', ?CurrentMember $members = null): ApprovalsController
     {
-        return new ApprovalsController($this->approvals, $this->tokens, new FixedCsrfTokens(), $this->twig(), $this->urls, $layout);
+        return new ApprovalsController($this->approvals, $this->tokens, new FixedCsrfTokens(), $this->twig(), $this->urls, $layout, $members);
     }
 
     private function twig(): Environment

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f80d648952c5d082475e5f82c827a4dbb2ef374d17a9dda98270f404315619f6 -->
+<!-- phil-dev source-sha256=201ff394b8789935c35ed932cdf3b356260417f81bad5d65dfe3ec2cdb0e0bfb -->
 # Règles
 
 `ToolCallGuard` vérifie chaque appel avant que l'outil s'exécute, dans cet ordre, et s'arrête au premier refus :
@@ -44,7 +44,10 @@ portées envoient.
 Le premier appel d'un outil qui écrit est refusé, et demande une approbation liée à cet appel : l'outil, les arguments
 tels que l'agent les a donnés, et l'appelant. L'approbation attend `approval_ttl` secondes.
 
-Le propriétaire du jeton — le compte pour lequel il agit — décide sur la page des approbations, connecté au site :
+Le propriétaire du jeton — le compte pour lequel il agit — décide sur la page des approbations, connecté au site. Le
+compte est nommé par le `CurrentMember` de phil/api-keys-bundle, l'identifiant stable auquel ses jetons appartiennent :
+un site qui connecte ses membres par courriel nomme le sien dans `phil_api_keys.current_member`. Aucun membre ne décide
+pour un jeton d'une organisation ou d'une application, même de même identifiant ; l'opérateur le fait, dans la console.
 
 ```yaml
 # config/routes/phil_mcp.yaml
