@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\SearchQuery\Reading;
+
+use Phil\SearchQuery\ProblemKind;
+
+/**
+ * Texts between quotation marks: straight ones, and those keyboards and phones put in their place.
+ *
+ * @internal
+ */
+final readonly class Quotes
+{
+    public const string OPENING = '"“„«';
+
+    public const string CLOSING = '”»';
+
+    /** Each opening mark and those that close it. */
+    private const array PAIRS = ['"' => '"', '“' => '”"', '„' => '“”', '«' => '»'];
+
+    private function __construct()
+    {
+    }
+
+    /**
+     * The text between two quotation marks, empty when nothing is; `null` when no quotation is here. A backslash before a
+     * closing mark, or before another backslash, keeps it in the text.
+     */
+    public static function read(Cursor $cursor): ?string
+    {
+        $closing = self::closing($cursor);
+
+        if (null === $closing) {
+            return null;
+        }
+
+        $match = $cursor->take('.((?:[^\\\\'.$closing.']|\\\\.)*+)['.$closing.']');
+
+        return null === $match ? null : Plain::clean(preg_replace('~\\\\([\\\\'.$closing.'])~u', '$1', $match[1]) ?? '');
+    }
+
+    /**
+     * Passes a quotation mark that is never closed, and reports it: a forgotten mark costs only itself, and the filters
+     * after it are still read.
+     */
+    public static function skipUnclosed(Cursor $cursor): bool
+    {
+        $closing = self::closing($cursor);
+
+        if (null === $closing || null !== $cursor->peek('.(?:[^\\\\'.$closing.']|\\\\.)*+['.$closing.']')) {
+            return false;
+        }
+
+        $start = $cursor->position;
+        $cursor->take('.');
+        $cursor->report(ProblemKind::UnclosedQuote, $start);
+
+        return true;
+    }
+
+    private static function closing(Cursor $cursor): ?string
+    {
+        return self::PAIRS[$cursor->peek('.')[0] ?? ''] ?? null;
+    }
+}

@@ -1,0 +1,70 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\SearchQuery;
+
+use Phil\SearchQuery\Exception\InvalidClause;
+use Phil\SearchQuery\Reading\Plain;
+
+/**
+ * A label people put on documents under names of their own, with a value or not: `[draft]`, `[level>5]`, `[=urgent]`
+ * for the value of any label. Its name is not declared, unlike that of a field.
+ */
+final readonly class Label implements Clause
+{
+    private const string NUMBER = '/^-?\d{1,15}(?:\.\d{1,6})?$/D';
+
+    /**
+     * @param ?string $name the label, `null` for any
+     */
+    public function __construct(
+        public ?string $name,
+        public ?LabelOperator $operator = null,
+        public ?string $value = null,
+        public bool $excluded = false,
+        public ?Span $span = null,
+    ) {
+        $fault = self::fault($name, $operator, $value);
+
+        if (null !== $fault) {
+            throw InvalidClause::because($fault);
+        }
+    }
+
+    /**
+     * The value as a number, `null` when it is not one. Always a number after `<`, `<=`, `>` and `>=`.
+     */
+    public function number(): int|float|null
+    {
+        if (null === $this->value || 1 !== preg_match(self::NUMBER, $this->value)) {
+            return null;
+        }
+
+        return str_contains($this->value, '.') ? (float) $this->value : (int) $this->value;
+    }
+
+    public function write(): string
+    {
+        return ($this->excluded ? '-' : '').'['.$this->name.$this->operator?->value.$this->value.']';
+    }
+
+    /**
+     * What is wrong with a label, `null` when nothing is.
+     *
+     * @internal
+     */
+    public static function fault(?string $name, ?LabelOperator $operator, ?string $value): ?string
+    {
+        return match (true) {
+            null === $name && null === $operator => 'A label has a name, a value, or both.',
+            (null === $operator) !== (null === $value) => 'A label has an operator and a value, or neither.',
+            null !== $name && (!Plain::isPlain($name) || 1 === preg_match('/[\[\]=<>!~]/', $name)) => 'The name of a label is a text without brackets, "=", "<", ">", "!" or "~".',
+            null !== $value && (!Plain::isPlain($value) || 1 === preg_match('/[\[\]]/', $value)) => 'The value of a label is a text without brackets.',
+            null === $operator || null === $value || !$operator->isOrdering() => null,
+            null === $name => 'A label compared by order has a name.',
+            1 !== preg_match(self::NUMBER, $value) => 'A label compared by order has a number as its value.',
+            default => null,
+        };
+    }
+}
