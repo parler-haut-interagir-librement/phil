@@ -13,6 +13,7 @@ use Phil\RateLimitBundle\Tests\Functional\App\RecordingSubscriber;
 use Phil\RateLimitBundle\Tests\Functional\App\TestKernel;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\RecordingLogger;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -230,6 +231,31 @@ final class RateLimitBundleTest extends WebTestCase
         self::assertResponseNotHasHeader('RateLimit', 'The limiter of the class accepted the request, the refusal does not show it.');
         self::assertStringContainsString('<title>Service indisponible</title>', (string) $this->client->getResponse()->getContent());
         self::assertSame([], $this->subscriber()->events);
+    }
+
+    #[TestWith(['abuse_unread'])]
+    #[TestWith(['abuse_unsaved'])]
+    public function testARefusalKeepsIts429WhenThePoolOfTheReportsOfAbuseThrows(string $environment): void
+    {
+        self::ensureKernelShutdown();
+        $this->client = self::createClient(['environment' => $environment]);
+        $this->client->disableReboot();
+
+        $pool = self::getContainer()->get('cache.limits');
+        self::assertInstanceOf(CacheItemPoolInterface::class, $pool);
+        $pool->clear();
+
+        foreach ([200, 200, 429, 429] as $status) {
+            $this->client->request('GET', '/search', server: ['REMOTE_ADDR' => '203.0.113.7']);
+            self::assertResponseStatusCodeSame($status);
+        }
+
+        self::assertResponseHasHeader('Retry-After');
+        self::assertCount(2, $this->subscriber()->abuses);
+
+        $logger = self::getContainer()->get('logger');
+        self::assertInstanceOf(RecordingLogger::class, $logger);
+        self::assertCount(2, array_filter($logger->records, static fn (array $record): bool => AbuseReporter::MESSAGE === $record[1]), 'Without a memory that answers, every report is logged.');
     }
 
     public function testAFormIsLimitedByItsName(): void

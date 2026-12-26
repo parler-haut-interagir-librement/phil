@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c20fd67c452a398ff49428b798f07c9e364e93bf2450e29b3333e51049cfcfe -->
+<!-- phil-dev source-sha256=8c111cd324e794c16c6474118921fac82964ccd2d541df32fd5daaf2499f6408 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -67,7 +67,8 @@ d'abus. Remplacer le service `phil_rate_limit.abuse.client` pour garder une autr
 ### `AbuseMemory`
 
 `Phil\RateLimitBundle\Application\Contract\AbuseMemory` — les signalements journalisés récemment. Remplacer le service
-`phil_rate_limit.abuse.memory` pour les garder ailleurs que dans un pool de cache.
+`phil_rate_limit.abuse.memory` pour les garder ailleurs que dans un pool de cache. Tant qu'il lève une exception, chaque
+signalement est journalisé.
 
 | Méthode | Contrat |
 |---|---|

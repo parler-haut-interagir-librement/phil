@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80059c2212049619bac0dff0802effef9dd0836f325c5c29b7aff6c43e69be63 -->
+<!-- phil-dev source-sha256=9b716f241cf0b94e8a1c3ba8795faba093c600a115f15ea5486a41c92219a7a9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -35,6 +35,9 @@ La prochaine version est la 0.4.0-alpha.
 - Une exception HTTP lancée par un limiteur — le 400 d'une `Idempotency-Key` mal formée, un 413 — était prise pour une
   panne de son stockage : un autre statut était répondu, et avec `on_store_failure: allow` la requête passait sans être
   comptée. Elle arrive maintenant au client telle quelle, sauf si le limiteur est en observation.
+- Un pool de cache qui lève une exception sous les signalements d'abus ne change plus un refus en 500 : le refus garde son
+  429, ou son bannissement, et le signalement est journalisé. Les adaptateurs de `symfony/cache` journalisent leurs
+  pannes au lieu de les lever : ce sont d'autres pools qui étaient touchés.
 
 ## 0.3.3-alpha - 2026-12-22
 

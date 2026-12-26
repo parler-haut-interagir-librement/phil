@@ -13,7 +13,9 @@ use Phil\RateLimitBundle\Infrastructure\Abuse\CacheAbuseMemory;
 use Phil\RateLimitBundle\Infrastructure\IpAnonymizer\TruncatedClient;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\RecordingEvents;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\RecordingLogger;
+use Phil\RateLimitBundle\Tests\Unit\Fixture\ThrowingPool;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LogLevel;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
@@ -132,6 +134,19 @@ final class AbuseReporterTest extends TestCase
         $reporter->report('bot_detection.robot_verdict');
         $reporter->report('bot_detection.robot_verdict');
 
+        self::assertCount(2, $this->logger->records);
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testAMemoryThatFailsNeitherStopsNorHidesAReport(bool $reads): void
+    {
+        $reporter = new AbuseReporter($this->logger, $this->events, null, new CacheAbuseMemory(new ThrowingPool($reads), $this->clock));
+
+        $reporter->report('bot_detection.robot_verdict');
+        $reporter->report('bot_detection.robot_verdict');
+
+        self::assertCount(2, $this->events->events);
         self::assertCount(2, $this->logger->records);
     }
 

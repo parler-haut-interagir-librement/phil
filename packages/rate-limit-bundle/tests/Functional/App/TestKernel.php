@@ -6,6 +6,7 @@ namespace Phil\RateLimitBundle\Tests\Functional\App;
 
 use Override;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\RecordingLogger;
+use Phil\RateLimitBundle\Tests\Unit\Fixture\ThrowingPool;
 use Phil\RateLimitBundle\Tests\Unit\Fixture\UnsavingPool;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
@@ -19,7 +20,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_se
  * An application as small as the bundle needs: FrameworkBundle with forms and the translator in `fr`, TwigBundle,
  * the limiters' state in a filesystem pool, and actions limited by Symfony's attribute, by route default, by both, by a
  * limiter of the framework's configuration and by form name, one by a limiter in observation. In the
- * `invalid` environment, one more route names a limiter nothing declares. The logger keeps what it is given.
+ * `invalid` environment, one more route names a limiter nothing declares; in `abuse_unread` and `abuse_unsaved`, the
+ * pool of the reports of abuse throws. The logger keeps what it is given.
  *
  * The compiled container is kept between tests in a directory of this checkout and environment: another checkout of
  * the bundle never hands it a container built from other sources.
@@ -94,6 +96,11 @@ final class TestKernel extends Kernel
                 'limiters' => ['penalty' => ['policy' => 'fixed_window', 'limit' => 1, 'interval' => '1 hour']],
                 'ban' => ['penalty' => 'penalty', 'duration' => '2 hours'],
             ]);
+        }
+
+        if (\in_array($this->environment, ['abuse_unread', 'abuse_unsaved'], true)) {
+            $container->extension('phil_rate_limit', ['abuse' => ['cache_pool' => 'test.abuse_pool']]);
+            $container->services()->set('test.abuse_pool', ThrowingPool::class)->args(['abuse_unsaved' === $this->environment]);
         }
 
         // The 429 responses the tests ask for are logged; the default logger would print them.

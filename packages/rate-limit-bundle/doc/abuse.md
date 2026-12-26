@@ -39,10 +39,11 @@ The address is the one `Request::getClientIp()` gives, so behind a proxy it depe
 
 ## One line per window
 
-The event is dispatched for every report. The log keeps one line per kind, client and route each `window`, one minute
-by default: a client that floods a route makes one line a minute, and an alert behind the channel fires once. The
-reports logged lately live in the bundle's cache pool, or `abuse.cache_pool`; without a pool, every report is logged.
-The pool need not be shared by the servers: a local one logs a report once per server.
+The event is dispatched for every report. The log keeps one line per kind, client and route each `window`, one minute by
+default: a client that floods a route makes one line a minute, and an alert behind the channel fires once. The reports
+logged lately live in the bundle's cache pool, or `abuse.cache_pool`; without a pool, every report is logged. So is it
+while the pool throws: a report that cannot be read or kept never changes the answer to the visitor. The pool need not
+be shared by the servers: a local one logs a report once per server.
 
 ```yaml
 phil_rate_limit:
