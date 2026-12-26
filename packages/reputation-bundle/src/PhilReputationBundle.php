@@ -182,7 +182,7 @@ final class PhilReputationBundle extends AbstractBundle
                             ->validate()->ifTrue(static fn (mixed $type): bool => null !== $type && (!\is_string($type) || 1 !== preg_match('/^[a-z][a-z0-9_.-]{0,63}$/D', $type)))->thenInvalid('A target type is a lowercase letter then up to 63 lowercase letters, digits, dots, hyphens or "_"; %s is not.')->end()
                         ->end()
                         ->scalarNode('reason')
-                            ->info('The reason of those reports, one of the moderation\'s catalogue.')
+                            ->info("The reason of those reports, one of the moderation's catalogue.")
                             ->cannotBeEmpty()
                             ->defaultValue('other')
                         ->end()
@@ -258,6 +258,10 @@ final class PhilReputationBundle extends AbstractBundle
             ->tag('kernel.event_listener', ['event' => ReputationChanged::class, 'priority' => 100]);
 
         if ($config['pages']['enabled']) {
+            if (!$this->hasBundle($builder, 'PhilUxKitBundle')) {
+                throw new LogicException('The pages draw with the recipes of phil/ux-kit-bundle: register Phil\UxKitBundle\PhilUxKitBundle.');
+            }
+
             $this->pages($config['pages'], $services);
         }
 

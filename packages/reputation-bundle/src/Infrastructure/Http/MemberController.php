@@ -9,6 +9,7 @@ use Phil\Reputation\Identifier;
 use Phil\Reputation\ReputationRules;
 use Phil\ReputationBundle\Application\Contract\CurrentMemberInterface;
 use Phil\ReputationBundle\Application\Histories;
+use Phil\ReputationBundle\Application\Reason;
 use Phil\ReputationBundle\Application\Recognitions;
 use Phil\ReputationBundle\Application\Standings;
 use Phil\ReputationBundle\Infrastructure\Security\ReputationVoter;
@@ -122,16 +123,8 @@ final readonly class MemberController
 
     private function reason(string $typed): ?string
     {
-        // A browser counts a line break as one character and sends two.
-        $typed = trim(str_replace("\r\n", "\n", $typed));
-
-        // PostgreSQL stores no NUL byte, and no keyboard types the other control characters.
-        if (1 === preg_match('/[\x00-\x08\x0B-\x1F\x7F]/', $typed)) {
-            return null;
-        }
-
         try {
-            return Identifier::reason($typed);
+            return Reason::read(trim($typed));
         } catch (ReputationExceptionInterface) {
             return null;
         }

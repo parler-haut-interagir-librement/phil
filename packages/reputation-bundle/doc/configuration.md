@@ -43,8 +43,8 @@ phil_reputation:
 ```
 
 A wrong rule stops the build of the container. The points are read from the ledger, so a daily limit changed today also
-applies to past days; the points of a kind apply to new recognitions only. Keep the time zone once the ledger has entries:
-each one is kept with its day.
+applies to past days; the points of a kind apply to new recognitions only. Keep the time zone once the ledger has
+entries: each one is kept with its day.
 
 Name a kind of yours in the translation domain `phil_reputation`, under `kind.translation_reviewed`; the page shows the
 name of the kind otherwise.

@@ -18,6 +18,7 @@ The next version is 0.1.0-alpha.
 - The ledger in Doctrine, in the table `phil_reputation_entry`; no total is stored.
 - `Standings`, the points of a member in cache, dropped when they change.
 - The member's own page: points, rules, history and private "not helpful" signals.
+- Pages that work without a script, drawn with the recipes `skip-link`, `table` and `timeline` of `phil/ux-kit-bundle`.
 - The moderators' pages: a member's reputation with the form that corrects it, and the serial votes annulled lately.
 - `SubjectDirectoryInterface`, by which the application says which contributions a reader may see; every other one is
   hidden from the histories.
@@ -25,3 +26,4 @@ The next version is 0.1.0-alpha.
 - A report to `phil/moderation-bundle` for a peer who votes in series.
 - The recognitions of `phil/qa-bundle` under the same lock.
 - The export and the erasure of `phil/privacy-bundle`.
+- The Flex recipe, the pages in English and French, the documentation in `doc/` and its French mirror.

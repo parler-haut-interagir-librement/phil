@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=badfce5749ccbbfa3806e3efc794363f086a994e2df2d5a72824e198409151b7 -->
+<!-- phil-dev source-sha256=57ec06a892a8591d948befe5a63d4325154980be6ec8ff908095f41210bcd0bc -->
 # Référence
 
 ## Services
@@ -22,6 +22,7 @@
 | `Application\NoSubjects` | Cache toutes les contributions. |
 | `Application\NoMemberLocks`, `NoTransaction`, `NoSerialVotes` | Ce qui tourne sans verrou, sans transaction ou sans liste. |
 | `Application\EventBuffer`, `HeldEvents` | Retiennent les événements d'un changement jusqu'à sa validation. Internes. |
+| `Application\Reason` | Lit la raison d'une correction. Interne. |
 | `Application\Exception\MemberNotIdentified` | L'identifiant d'utilisateur ne peut nommer un membre. |
 | `Application\Exception\StoredEntryUnreadable` | Une ligne tient une valeur que le bundle n'écrit jamais. |
 | `Infrastructure\Doctrine\DbalReputationStore` | Le grand livre dans Doctrine DBAL. |

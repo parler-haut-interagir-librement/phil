@@ -41,9 +41,9 @@ final readonly class ReportSerialVoting
 
         try {
             $this->reports->flag(TargetReference::of($this->type, $event->by), ReportSource::WatchedWords, $this->reason, null, $comment);
-        } catch (Throwable $exception) {
+        } catch (Throwable $throwable) {
             // The votes are annulled already, and stay on the page of the serial votes.
-            $this->logger?->error('Serial voting was not reported to the moderation.', ['exception' => $exception]);
+            $this->logger?->error('Serial voting was not reported to the moderation.', ['exception' => $throwable]);
         }
     }
 }

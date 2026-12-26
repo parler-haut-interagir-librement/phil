@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6355ee2fa0e51003b73cb4a1b9384be605d33775acddca4acb69b5ca8c612263 -->
+<!-- phil-dev source-sha256=ca2ef4dbfb9cbd730fd24d19c6117d9024290392851ba138b0cc5386d977a1f5 -->
 # Intégrations
 
 ## Niveaux de confiance
@@ -12,14 +12,15 @@ phil_trust_levels:
         activity_source: App\Trust\ActivitySource
 ```
 
-Un membre que votre source ne mesure pas reste sans mesure. Quand les points d'un membre changent, son niveau est évalué,
-par le message `EvaluateMember` si l'application a un bus. Un échec est consigné au journal et la reconnaissance reste.
+Un membre que votre source ne mesure pas reste sans mesure. Quand les points d'un membre changent, son niveau est
+évalué, par le message `EvaluateMember` si l'application a un bus. Un échec est consigné au journal et la reconnaissance
+reste.
 
 ## Modération
 
-Un pair dont les reconnaissances d'un même membre atteignent le seuil dans une journée les voit annulées. Nommez le type de
-cible sous lequel votre application a enregistré ses membres comme `ModerationTarget`, et le pair entre dans la file de
-phil/moderation-bundle :
+Un pair dont les reconnaissances d'un même membre atteignent le seuil dans une journée les voit annulées. Nommez le type
+de cible sous lequel votre application a enregistré ses membres comme `ModerationTarget`, et le pair entre dans la file
+de phil/moderation-bundle :
 
 ```yaml
 phil_reputation:
@@ -41,6 +42,6 @@ phil_qa:
         service: Phil\Reputation\Reputation
 ```
 
-Le bundle fait alors passer ces reconnaissances sous son verrou et dans une seule transaction, et leurs événements partent
-après la validation, comme avec `Recognitions`. Une implémentation de `RecognitionsInterface` à vous est laissée telle
-quelle : appelez-y `Recognitions`.
+Le bundle fait alors passer ces reconnaissances sous son verrou et dans une seule transaction, et leurs événements
+partent après la validation, comme avec `Recognitions`. Une implémentation de `RecognitionsInterface` à vous est laissée
+telle quelle : appelez-y `Recognitions`.

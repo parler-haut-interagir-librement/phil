@@ -1,11 +1,10 @@
 # phil/reputation-bundle
 
-**Let members recognize each other's help in Symfony: a Doctrine ledger, a private history page, corrections with a reason, and serial votes for moderators.**
+**Let members recognize each other's help in Symfony: a Doctrine ledger, a private history page, corrections with a
+reason, and serial votes for moderators.**
 
-phil/reputation-bundle is a Symfony bundle, on [phil/reputation](https://github.com/parler-haut-interagir-librement/reputation).
-
-**Written further than its tests.** The code is complete for its first version; its tests are still to be written, and
-its API may change before it is published.
+phil/reputation-bundle is a Symfony bundle, on
+[phil/reputation](https://github.com/parler-haut-interagir-librement/reputation).
 
 phil/reputation holds the rules: points only from peers, a daily limit, exact withdrawal, serial votes annulled, no
 downvotes. This bundle wires them in Symfony. The ledger lives in one Doctrine table, each change runs under a lock per
@@ -16,16 +15,6 @@ that history. Moderators correct a reputation with a reason, and see the votes a
 number in public, ranks members or opens a right: phil/trust-levels-bundle decides that, with the reputation as one
 measure among others.
 
-## Status
-
-| Part | State |
-|---|---|
-| The Doctrine ledger, its lock and its transaction | Written, not tested yet |
-| The cached standings | Written, not tested yet |
-| The member's page and those of the moderators | Written, not tested yet |
-| The links to trust-levels-bundle, moderation-bundle and qa-bundle | Written, not tested yet |
-| The export and the erasure of privacy-bundle | Written, not tested yet |
-
 ## Documentation
 
 | Document | What it covers |
@@ -35,7 +24,7 @@ measure among others.
 | [Usage](doc/usage.md) | Recognizing, withdrawing, correcting, the pages and personal data. |
 | [Integrations](doc/integrations.md) | Trust levels, moderation, questions and answers. |
 | [Extension points](doc/extension-points.md) | What the application provides or replaces, and the events. |
-| [Testing](doc/testing.md) | The state of the bundle's tests, and how to test an application. |
+| [Testing](doc/testing.md) | The tests of the bundle, and how to test an application. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |
 
 ## Quick start
@@ -49,7 +38,8 @@ $recognitions->retract('helpful', by: $reader->id(), member: $answer->authorId()
 
 ## Requirements
 
-PHP 8.5 or later, Symfony 8.2 or later and Doctrine DBAL 4.6 or later.
+PHP 8.5 or later, Symfony 8.2 or later and Doctrine DBAL 4.6 or later. The ledger is tested on MySQL 8.4, PostgreSQL 17
+and SQLite; MariaDB is supported and not tested yet.
 
 ## Contributing
 

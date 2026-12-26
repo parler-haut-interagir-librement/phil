@@ -18,11 +18,15 @@ bin/console doctrine:migrations:migrate
 
 Without the ORM, call `ReputationTables::configure($schema, platform: $platform)` in a migration of yours.
 
+MySQL must be 8.0.17 or later: the table uses a collation that ignores neither the case nor a space at the end of an
+identifier.
+
 ## The lock
 
 Two recognitions of one member at once could both pass the check of serial voting. The bundle runs them one at a time
 with `symfony/lock`, when `framework.lock` is set. With several servers, choose a store they share, such as Redis or the
-database.
+database. Without a lock, no recognition is lost or counted twice, but serial votes sent at the same instant may all
+count.
 
 ## The contributions
 
@@ -81,7 +85,18 @@ phil_reputation:
     prefix: /reputation
 ```
 
-By default the pages extend the layout of [phil/ux-kit-bundle](https://github.com/parler-haut-interagir-librement/ux-kit-bundle),
-whose recipe `skip-link` gives the link to the content. A layout of yours defines two blocks, `title` and `content`. A
-member is named by the user identifier of the security token. If yours is an email address, which the library refuses,
+The pages draw with the recipes of
+[phil/ux-kit-bundle](https://github.com/parler-haut-interagir-librement/ux-kit-bundle), which must be registered with
+`symfony/ux-twig-component`; install them once:
+
+```sh
+bin/console ux:install skip-link --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+bin/console ux:install timeline --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+```
+
+They extend the layout of the kit. A layout of yours, named in `pages.layout`, defines two blocks, `title` and
+`content`.
+
+A member is named by the user identifier of the security token. If yours is an email address, which the library refuses,
 name a `CurrentMemberInterface` service in `pages.current_member`.

@@ -62,7 +62,7 @@ final readonly class Recognitions
      */
     public function correct(string $member, int $points, string $by, string $reason): ?ReputationChange
     {
-        return $this->change($member, static fn (Reputation $reputation): ?ReputationChange => $reputation->correct($member, $points, $by, $reason));
+        return $this->change($member, static fn (Reputation $reputation): ?ReputationChange => $reputation->correct($member, $points, $by, Reason::read($reason)));
     }
 
     /**
@@ -95,19 +95,18 @@ final readonly class Recognitions
      */
     public function forget(string $member): array
     {
-        $recognized = [];
-        $changes = $this->change($member, function (Reputation $reputation) use ($member, &$recognized): array {
+        [$changes] = $this->change($member, function (Reputation $reputation) use ($member): array {
             $recognized = $this->store->membersRecognizedBy($member);
             $changes = $reputation->forgetVoter($member);
             $reputation->forgetMember($member);
 
-            return $changes;
+            return [$changes, $recognized];
+        }, function (array $done): void {
+            // What they earned today may have moved without their points, and then no event says so.
+            foreach ($done[1] as $peer) {
+                $this->standings->forget($peer);
+            }
         });
-
-        // What they earned today may have moved without their points, and then no event says so.
-        foreach ($recognized as $peer) {
-            $this->standings->forget($peer);
-        }
 
         return $changes;
     }
@@ -115,17 +114,19 @@ final readonly class Recognitions
     /**
      * @template T
      *
-     * @param Closure(Reputation): T $work
+     * @param Closure(Reputation): T  $work
+     * @param (Closure(T): void)|null $committed what is left to do before the events leave
      *
      * @return T
      */
-    private function change(string $member, Closure $work): mixed
+    private function change(string $member, Closure $work, ?Closure $committed = null): mixed
     {
         $events = new EventBuffer();
         $reputation = new Reputation($this->rules, $this->store, $this->clock, $events);
         $result = $this->locks->synchronized($member, fn (): mixed => $this->transaction->run(static fn (): mixed => $work($reputation)));
 
         $this->standings->forget($member);
+        $committed?->__invoke($result);
         $events->releaseTo($this->events);
 
         return $result;

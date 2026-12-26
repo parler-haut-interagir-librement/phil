@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e2228a5d0dc0ee428cf52cea4dd5793a44d29d8396973fede1458f0d2b50fe5 -->
+<!-- phil-dev source-sha256=9b3aa322625a287f9cded384dac150a3bcec8b4c68a9353db7b5dd491f69d096 -->
 # Utilisation
 
 ## Reconnaître
@@ -23,7 +23,7 @@ bundle ne sait ni l'un ni l'autre. Se reconnaître soi-même lance `SelfRecognit
 | `recognize()` | Consigne une reconnaissance, une fois par pair, sorte et contribution. |
 | `retract()` | La retire, avec exactement ce qu'elle avait donné. |
 | `markNotHelpful()`, `withdrawNotHelpful()` | Un signal privé à l'auteur, sans aucun point. |
-| `correct()` | Corrige les points à la main, avec une raison que le membre lit. Vérifiez le droit avant. |
+| `correct()` | Corrige les points à la main, avec une raison d'au plus 500 caractères que le membre lit. Vérifiez le droit avant. |
 | `forget()` | Oublie un membre, et ce qu'il a donné aux autres. |
 
 Appelez-le hors de votre propre transaction, ou après sa validation : à l'intérieur, le verrou est relâché et les
@@ -43,14 +43,18 @@ lecteur peut le voir. Montrez les points d'un membre aux autres seulement s'il l
 | `phil_reputation_member` | Les modérateurs | Les points et l'historique d'un membre, et le formulaire qui les corrige. |
 | `phil_reputation_serial_votes` | Les modérateurs | Les 100 derniers votes en série annulés. |
 
-Le voteur répond à deux attributs : `PHIL_REPUTATION_REVIEW`, et `PHIL_REPUTATION_CORRECT` sur l'identifiant d'un membre.
-Les deux demandent le rôle `pages.moderator_role`, et personne ne corrige ses propres points. Un historique ne nomme
-jamais les pairs.
+La page d'un membre s'ouvre pour tout identifiant que la librairie accepte, puisque le bundle ne connaît pas vos
+membres : elle montre alors les points de départ.
+
+Le voteur répond à deux attributs : `PHIL_REPUTATION_REVIEW`, et `PHIL_REPUTATION_CORRECT` sur l'identifiant d'un
+membre. Les deux demandent le rôle `pages.moderator_role`, et personne ne corrige ses propres points. Un historique ne
+nomme jamais les pairs.
 
 ## Données personnelles
 
 La table garde qui a reconnu qui. Avec phil/privacy-bundle, l'export donne à un membre ce qu'il a reçu et ce qu'il a
 donné, sans nommer personne d'autre. L'effacement supprime les deux : les points de ceux qu'il avait reconnus baissent
-d'autant. Les corrections qu'il a faites comme modérateur restent, et nomment `[erased]`.
+d'autant. Les corrections qu'il a faites comme modérateur restent, et nomment `[erased]`. Bloquez d'abord le compte :
+une reconnaissance qu'il donne à l'instant même de son effacement peut lui survivre.
 
 Quand une contribution est supprimée, ses reconnaissances restent au grand livre, cachées de l'historique.

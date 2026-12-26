@@ -28,6 +28,8 @@ return [
     'not_helpful.help' => 'Vous seul voyez ces signaux. Ils n’enlèvent aucun point.',
     'not_helpful.count' => 'Signaux : %number%',
     'member.title' => 'Aide reconnue de %member%',
+    'member.heading' => 'Aide reconnue d’un membre',
+    'member.name' => 'Membre',
     'correct.title' => 'Corriger les points',
     'correct.error_title' => 'Erreur :',
     'correct.refused' => 'La correction n’est pas enregistrée :',

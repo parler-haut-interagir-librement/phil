@@ -28,6 +28,8 @@ return [
     'not_helpful.help' => 'Only you see these signals. They take no points away.',
     'not_helpful.count' => 'Signals: %number%',
     'member.title' => 'Recognized help of %member%',
+    'member.heading' => 'Recognized help of a member',
+    'member.name' => 'Member',
     'correct.title' => 'Correct the points',
     'correct.error_title' => 'Error:',
     'correct.refused' => 'The correction was not saved:',

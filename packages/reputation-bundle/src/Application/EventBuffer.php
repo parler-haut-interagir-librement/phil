@@ -6,6 +6,7 @@ namespace Phil\ReputationBundle\Application;
 
 use Override;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Throwable;
 
 /**
  * Holds the events of one change until its transaction is committed.
@@ -25,13 +26,25 @@ final class EventBuffer implements EventDispatcherInterface
         return $event;
     }
 
+    /**
+     * The change is recorded already: a listener in error keeps no other event back, and its error is thrown at the end.
+     */
     public function releaseTo(?EventDispatcherInterface $dispatcher): void
     {
         $events = $this->events;
         $this->events = [];
+        $error = null;
 
         foreach ($events as $event) {
-            $dispatcher?->dispatch($event);
+            try {
+                $dispatcher?->dispatch($event);
+            } catch (Throwable $exception) {
+                $error ??= $exception;
+            }
+        }
+
+        if ($error instanceof Throwable) {
+            throw $error;
         }
     }
 }

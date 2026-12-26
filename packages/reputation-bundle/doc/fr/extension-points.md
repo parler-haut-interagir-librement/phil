@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a68f8762ef6cf509fd534e2fa2f33f2281f8c2e63fda716b012e1e651bf18de2 -->
+<!-- phil-dev source-sha256=d7340026f25e978577bce57f617909f357fa04ece9c8bef8ed20c4b610c1c18e -->
 # Points d'extension
 
 Ces contrats peuvent changer jusqu'à la 1.0.0.
@@ -20,6 +20,9 @@ Les deux viennent de phil/reputation, et `Recognitions` les envoie après la val
 |---|---|
 | `ReputationChanged` | Les points d'un membre ont changé. |
 | `SerialVotingDetected` | Les reconnaissances du jour d'un pair envers un membre ont été annulées. |
+
+Le changement est enregistré quand ils partent. Un écouteur en erreur n'en retient aucun autre ; son erreur est lancée
+une fois qu'ils sont tous partis.
 
 ## Gabarits
 

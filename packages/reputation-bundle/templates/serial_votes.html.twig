@@ -13,26 +13,28 @@
 {%- if votes is empty %}
 <p>{{ 'serial.empty'|trans }}</p>
 {%- else %}
-<table>
-    <caption>{{ 'serial.caption'|trans }}</caption>
-    <thead>
-        <tr>
-            <th scope="col">{{ 'serial.day'|trans }}</th>
-            <th scope="col">{{ 'serial.by'|trans }}</th>
-            <th scope="col">{{ 'serial.member'|trans }}</th>
-            <th scope="col">{{ 'serial.recognitions'|trans }}</th>
-        </tr>
-    </thead>
-    <tbody>
-        {%- for vote in votes %}
-        <tr>
-            <td><time datetime="{{ vote.day }}">{{ vote.day }}</time></td>
-            <td><a href="{{ path('phil_reputation_member', {member: vote.by}) }}"><bdi>{{ vote.by }}</bdi></a></td>
-            <td><a href="{{ path('phil_reputation_member', {member: vote.member}) }}"><bdi>{{ vote.member }}</bdi></a></td>
-            <td>{{ vote.recognitions }}</td>
-        </tr>
-        {%- endfor %}
-    </tbody>
-</table>
+{% component (phil_ux_kit('Table')) %}
+    {%- block content %}
+        <caption>{{ 'serial.caption'|trans({}, 'phil_reputation') }}</caption>
+        <thead>
+            <tr>
+                <th scope="col">{{ 'serial.day'|trans({}, 'phil_reputation') }}</th>
+                <th scope="col">{{ 'serial.by'|trans({}, 'phil_reputation') }}</th>
+                <th scope="col">{{ 'serial.member'|trans({}, 'phil_reputation') }}</th>
+                <th scope="col">{{ 'serial.recognitions'|trans({}, 'phil_reputation') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {%- for vote in votes %}
+            <tr>
+                <td><time datetime="{{ vote.day }}">{{ vote.day }}</time></td>
+                <td><a href="{{ path('phil_reputation_member', {member: vote.by}) }}"><bdi>{{ vote.by }}</bdi></a></td>
+                <td><a href="{{ path('phil_reputation_member', {member: vote.member}) }}"><bdi>{{ vote.member }}</bdi></a></td>
+                <td>{{ vote.recognitions }}</td>
+            </tr>
+            {%- endfor %}
+        </tbody>
+    {%- endblock %}
+{% endcomponent %}
 {%- endif %}
 {% endblock %}

@@ -44,10 +44,10 @@
         "phil/trust-levels-bundle": "^0.1@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
-        "psr/event-dispatcher": "^1.0",
         "psr/log": "^3.0",
         "symfony/asset": "^8.2",
         "symfony/browser-kit": "^8.2.2",
+        "symfony/cache": "^8.2.2",
         "symfony/css-selector": "^8.2",
         "symfony/dom-crawler": "^8.2.2",
         "symfony/event-dispatcher": "^8.2",
@@ -93,7 +93,7 @@
         "symfony/security-csrf": "For the CSRF token of the correction form",
         "symfony/translation": "For the pages in English and French",
         "symfony/twig-bundle": "For the pages",
-        "symfony/ux-twig-component": "For the link to the content in the layout of the kit"
+        "symfony/ux-twig-component": "For the recipes of the kit the pages draw with"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
@@ -113,7 +113,9 @@
         },
         "phil-ux-kit": {
             "recipes": [
-                "skip-link"
+                "skip-link",
+                "table",
+                "timeline"
             ]
         }
     }

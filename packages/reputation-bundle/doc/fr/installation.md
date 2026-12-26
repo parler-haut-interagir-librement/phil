@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=718a0eb6ba7f75858d19aca2db25a4081f27dee931a49fa9a03fd0a3117146f8 -->
+<!-- phil-dev source-sha256=f59ed63035f27b9413f0ed52bcc67fd001cc03fd8e244b6ed9368c05b1cb93ab -->
 # Installation
 
 ```sh
@@ -19,16 +19,20 @@ bin/console doctrine:migrations:migrate
 
 Sans l'ORM, appelez `ReputationTables::configure($schema, platform: $platform)` dans une de vos migrations.
 
+MySQL doit être en version 8.0.17 ou plus récente : la table emploie une collation qui n'ignore ni la casse ni une
+espace à la fin d'un identifiant.
+
 ## Le verrou
 
-Deux reconnaissances simultanées d'un même membre pourraient passer toutes deux le contrôle des votes en série. Le bundle
-les fait passer une à la fois avec `symfony/lock`, quand `framework.lock` est réglé. Avec plusieurs serveurs, choisissez un
-stockage qu'ils partagent, comme Redis ou la base de données.
+Deux reconnaissances simultanées d'un même membre pourraient passer toutes deux le contrôle des votes en série. Le
+bundle les fait passer une à la fois avec `symfony/lock`, quand `framework.lock` est réglé. Avec plusieurs serveurs,
+choisissez un stockage qu'ils partagent, comme Redis ou la base de données. Sans verrou, aucune reconnaissance ne se
+perd ni ne compte deux fois, mais des votes en série envoyés au même instant pourraient tous compter.
 
 ## Les contributions
 
-Un historique nomme des contributions, comme `answer:42`. Le bundle les cache toutes jusqu'à ce qu'un de vos services dise
-lesquelles un lecteur peut voir, avec leur titre et leur page :
+Un historique nomme des contributions, comme `answer:42`. Le bundle les cache toutes jusqu'à ce qu'un de vos services
+dise lesquelles un lecteur peut voir, avec leur titre et leur page :
 
 ```php
 use Phil\ReputationBundle\Application\Contract\SubjectDirectoryInterface;
@@ -82,8 +86,18 @@ phil_reputation:
     prefix: /reputation
 ```
 
-Par défaut, les pages étendent la mise en page de
-[phil/ux-kit-bundle](https://github.com/parler-haut-interagir-librement/ux-kit-bundle), dont la recette `skip-link` donne le
-lien vers le contenu. Une mise en page à vous définit deux blocs, `title` et `content`. Un membre est nommé par
-l'identifiant d'utilisateur du jeton de sécurité. Si le vôtre est une adresse de courriel, que la librairie refuse, nommez
-un service `CurrentMemberInterface` dans `pages.current_member`.
+Les pages se dessinent avec les recettes de
+[phil/ux-kit-bundle](https://github.com/parler-haut-interagir-librement/ux-kit-bundle), à activer avec
+`symfony/ux-twig-component` ; installez-les une fois :
+
+```sh
+bin/console ux:install skip-link --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+bin/console ux:install timeline --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+```
+
+Elles étendent la mise en page du kit. Une mise en page à vous, nommée dans `pages.layout`, définit deux blocs, `title`
+et `content`.
+
+Un membre est nommé par l'identifiant d'utilisateur du jeton de sécurité. Si le vôtre est une adresse de courriel, que
+la librairie refuse, nommez un service `CurrentMemberInterface` dans `pages.current_member`.

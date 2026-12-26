@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f09254471185fd6ea431790227b47ad14b2e81fc24d110ea7c9798b025836921 -->
+<!-- phil-dev source-sha256=27d04e6e0d5eb211ada79d2b984242c57501b4f658f638a3738f1abbedaaa842 -->
 # Configuration
 
 Chaque option a une valeur par défaut.
@@ -43,9 +43,9 @@ phil_reputation:
             translation_reviewed: { points: 5 }
 ```
 
-Une règle fautive arrête la construction du conteneur. Les points se lisent du grand livre : une limite quotidienne changée
-aujourd'hui vaut aussi pour les jours passés ; les points d'une sorte ne valent que pour les nouvelles reconnaissances.
-Gardez le fuseau horaire dès que le grand livre a des lignes : chacune est gardée avec son jour.
+Une règle fautive arrête la construction du conteneur. Les points se lisent du grand livre : une limite quotidienne
+changée aujourd'hui vaut aussi pour les jours passés ; les points d'une sorte ne valent que pour les nouvelles
+reconnaissances. Gardez le fuseau horaire dès que le grand livre a des lignes : chacune est gardée avec son jour.
 
-Nommez une sorte à vous dans le domaine de traduction `phil_reputation`, sous `kind.translation_reviewed` ; sinon la page
-montre le nom de la sorte.
+Nommez une sorte à vous dans le domaine de traduction `phil_reputation`, sous `kind.translation_reviewed` ; sinon la
+page montre le nom de la sorte.

@@ -82,8 +82,9 @@ final readonly class ReputationPrivacy implements PersonalDataExporter, Personal
         $member = $this->member($subject);
 
         if (null !== $member) {
-            $this->recognitions->forget($member);
+            // First, since a listener in error stops the erasure after the ledger is forgotten.
             $this->store->redactCorrector($member);
+            $this->recognitions->forget($member);
         }
 
         $table = ReputationTables::entries($this->prefix);

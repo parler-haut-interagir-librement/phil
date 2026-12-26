@@ -38,8 +38,8 @@ final readonly class EvaluateTrustLevel
             } else {
                 $this->evaluations->evaluate($member);
             }
-        } catch (Throwable $exception) {
-            $this->logger?->error('The trust level of a member was not evaluated after a change of their reputation.', ['exception' => $exception]);
+        } catch (Throwable $throwable) {
+            $this->logger?->error('The trust level of a member was not evaluated after a change of their reputation.', ['exception' => $throwable]);
         }
     }
 }

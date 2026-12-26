@@ -10,8 +10,11 @@
 {% block title %}{{ errors is not empty ? 'correct.error_title'|trans ~ ' ' : '' }}{{ 'member.title'|trans({'%member%': member}) }}{% endblock %}
 
 {% block content %}
-<h1>{{ 'member.title'|trans({'%member%': member}) }}</h1>
+<h1>{{ 'member.heading'|trans }}</h1>
 <dl>
+    <dt>{{ 'member.name'|trans }}</dt>
+    {#- An identifier may be long and have no space: it may break, on a narrow screen. #}
+    <dd><bdi>{% for part in member|split('', 12) %}{{ part }}<wbr>{% endfor %}</bdi></dd>
     <dt>{{ 'standing.points'|trans }}</dt>
     <dd>{{ standing.points }}</dd>
     <dt>{{ 'standing.today'|trans }}</dt>

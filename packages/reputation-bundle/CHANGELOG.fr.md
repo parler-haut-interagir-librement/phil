@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=287c4a2d5722c7f61ef6f2da809027a8f1570dac06bd62e5fb9a9e3900aab078 -->
+<!-- phil-dev source-sha256=ec44e515db6237f5294a298babff09e0b2db2e3df295bcae6836a8759d0699ec -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,8 @@ La prochaine version est la 0.1.0-alpha.
 - Le grand livre dans Doctrine, dans la table `phil_reputation_entry` ; aucun total n'est gardé.
 - `Standings`, les points d'un membre en cache, oubliés quand ils changent.
 - La page du membre : points, règles, historique et signaux « pas utile » privés.
+- Des pages qui marchent sans script, dessinées avec les recettes `skip-link`, `table` et `timeline` de
+  `phil/ux-kit-bundle`.
 - Les pages des modérateurs : la réputation d'un membre avec le formulaire qui la corrige, et les derniers votes en
   série annulés.
 - `SubjectDirectoryInterface`, par lequel l'application dit quelles contributions un lecteur peut voir ; toutes les autres
@@ -27,3 +29,4 @@ La prochaine version est la 0.1.0-alpha.
 - Un signalement à `phil/moderation-bundle` pour un pair qui vote en série.
 - Les reconnaissances de `phil/qa-bundle` sous le même verrou.
 - L'export et l'effacement de `phil/privacy-bundle`.
+- La recette Flex, les pages en anglais et en français, la documentation dans `doc/` et son miroir français.

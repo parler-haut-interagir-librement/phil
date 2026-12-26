@@ -8,12 +8,13 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
+use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
+use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Schema\UniqueConstraint;
 use Doctrine\DBAL\Types\Types;
 use InvalidArgumentException;
 use Phil\Reputation\Identifier;
@@ -23,8 +24,9 @@ use Phil\ReputationBundle\Application\Exception\StoredEntryUnreadable;
  * The table of the bundle, `<prefix>entry`: one row per recognition, correction or "not helpful". No total is kept.
  * Instants are in UTC, to the second; `position` gives the order of the entries of a same second.
  *
- * On MySQL and MariaDB, the identifiers use the `utf8mb4_bin` collation, where a server's default would read `Member-7`
- * as `member-7`. PostgreSQL and SQLite compare them byte by byte already.
+ * On MySQL and MariaDB, the identifiers use a binary collation that does not pad, where a server's default would read
+ * `Member-7` as `member-7`, and `utf8mb4_bin` a trailing space as none: `utf8mb4_0900_bin`, of MySQL 8.0.17 or later, or
+ * `utf8mb4_nopad_bin` on MariaDB. PostgreSQL and SQLite compare them byte by byte already.
  */
 final class ReputationTables
 {
@@ -61,28 +63,33 @@ final class ReputationTables
             return $schema;
         }
 
-        $binary = $platform instanceof AbstractMySQLPlatform;
+        $collation = match (true) {
+            $platform instanceof MariaDBPlatform => 'utf8mb4_nopad_bin',
+            $platform instanceof AbstractMySQLPlatform => 'utf8mb4_0900_bin',
+            default => null,
+        };
 
         return $schema->edit()->addTable(Table::editor()
             ->setUnquotedName($table)
             ->setColumns(
                 Column::editor()->setUnquotedName('position')->setTypeName(Types::BIGINT)->setAutoincrement(true)->create(),
-                self::string('entry_id', 64, binary: $binary),
+                self::string('entry_id', 64, collation: $collation),
                 self::string('entry_type', 16),
-                self::string('member', Identifier::MAX_MEMBER_LENGTH, binary: $binary),
+                self::string('member', Identifier::MAX_MEMBER_LENGTH, collation: $collation),
                 Column::editor()->setUnquotedName('points')->setTypeName(Types::INTEGER)->create(),
                 Column::editor()->setUnquotedName('capped')->setTypeName(Types::SMALLINT)->create(),
-                self::string('given_by', Identifier::MAX_MEMBER_LENGTH, binary: $binary),
+                self::string('given_by', Identifier::MAX_MEMBER_LENGTH, collation: $collation),
                 Column::editor()->setUnquotedName('recorded_at')->setTypeName(Types::DATETIME_IMMUTABLE)->create(),
                 self::string('ledger_day', 10),
                 Column::editor()->setUnquotedName('annulled')->setTypeName(Types::SMALLINT)->create(),
                 self::string('kind', Identifier::MAX_NAME_LENGTH, true),
-                self::string('subject', Identifier::MAX_SUBJECT_LENGTH, true, $binary),
+                self::string('subject', Identifier::MAX_SUBJECT_LENGTH, true, $collation),
                 self::string('reason', Identifier::MAX_REASON_LENGTH, true),
             )
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('position')->create())
-            ->setUniqueConstraints(UniqueConstraint::editor()->setUnquotedName($table.'_id')->setUnquotedColumnNames('entry_id')->create())
+            // An index rather than a constraint, which Doctrine reads back as an index: every diff would then drop it.
             ->setIndexes(
+                Index::editor()->setUnquotedName($table.'_id')->setUnquotedColumnNames('entry_id')->setType(IndexType::UNIQUE)->create(),
                 Index::editor()->setUnquotedName($table.'_member')->setUnquotedColumnNames('member', 'recorded_at')->create(),
                 Index::editor()->setUnquotedName($table.'_given')->setUnquotedColumnNames('given_by', 'member', 'ledger_day')->create(),
                 Index::editor()->setUnquotedName($table.'_annulled')->setUnquotedColumnNames('annulled', 'ledger_day')->create(),
@@ -100,19 +107,20 @@ final class ReputationTables
      */
     public static function read(mixed $value, string $table, string $column): DateTimeImmutable
     {
-        $instant = \is_string($value) ? DateTimeImmutable::createFromFormat(self::FORMAT, substr($value, 0, 19), new DateTimeZone('UTC')) : false;
+        $instant = \is_string($value) ? DateTimeImmutable::createFromFormat(self::FORMAT, substr($value, 0, 19), new DateTimeZone('UTC')) : null;
 
         return $instant instanceof DateTimeImmutable ? $instant : throw StoredEntryUnreadable::column($table, $column);
     }
 
     /**
-     * @param non-empty-string $name
-     * @param positive-int     $length
+     * @param non-empty-string      $name
+     * @param positive-int          $length
+     * @param non-empty-string|null $collation
      */
-    private static function string(string $name, int $length, bool $nullable = false, bool $binary = false): Column
+    private static function string(string $name, int $length, bool $nullable = false, ?string $collation = null): Column
     {
         $column = Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength($length)->setNotNull(!$nullable);
 
-        return ($binary ? $column->setCharset('utf8mb4')->setCollation('utf8mb4_bin') : $column)->create();
+        return (null === $collation ? $column : $column->setCharset('utf8mb4')->setCollation($collation))->create();
     }
 }

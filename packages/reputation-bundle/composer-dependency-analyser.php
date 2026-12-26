@@ -12,8 +12,9 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/config', isDev: false)
-    // The layout of the pages is named in a string and in the templates.
-    ->ignoreErrorsOnPackages(['phil/ux-kit-bundle'], [ErrorType::UNUSED_DEPENDENCY])
+    ->addPathToScan(__DIR__.'/tests', isDev: true)
+    // Only the templates of the package name the kit, and the tests register it.
+    ->ignoreErrorsOnPackages(['phil/ux-kit-bundle'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
     ->ignoreErrorsOnPackages([
         'doctrine/orm',
         'phil/moderation-bundle',

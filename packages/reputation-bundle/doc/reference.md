@@ -21,6 +21,7 @@
 | `Application\NoSubjects` | Hides every contribution. |
 | `Application\NoMemberLocks`, `NoTransaction`, `NoSerialVotes` | What runs without a lock, a transaction or a list. |
 | `Application\EventBuffer`, `HeldEvents` | Hold the events of a change until its commit. Internal. |
+| `Application\Reason` | Reads the reason of a correction. Internal. |
 | `Application\Exception\MemberNotIdentified` | The user identifier cannot name a member. |
 | `Application\Exception\StoredEntryUnreadable` | A row holds a value the bundle never writes. |
 | `Infrastructure\Doctrine\DbalReputationStore` | The ledger in Doctrine DBAL. |

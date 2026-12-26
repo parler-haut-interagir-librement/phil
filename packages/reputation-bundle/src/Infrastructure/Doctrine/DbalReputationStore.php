@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\ReputationBundle\Infrastructure\Doctrine;
 
 use Doctrine\DBAL\Connection;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Override;
 use Phil\Reputation\Contract\ReputationStoreInterface;
 use Phil\Reputation\Entry;
@@ -17,9 +17,8 @@ use Phil\ReputationBundle\Application\SerialVote;
 /**
  * The ledger in Doctrine DBAL.
  *
- * An entry is looked for, then updated or inserted: on MySQL, an `UPDATE` that finds no row locks the gap around it, and
- * two new entries would deadlock. The `INSERT` runs in a transaction of its own, a savepoint inside another: when a
- * concurrent request inserted the row first, PostgreSQL would otherwise abort the whole transaction.
+ * An entry is written or replaced by one statement: looked for first, the same entry added twice at once would deadlock
+ * on MySQL, and abort the transaction on PostgreSQL. A replaced entry keeps its place.
  */
 final readonly class DbalReputationStore implements ReputationStoreInterface, SerialVotesInterface
 {
@@ -47,6 +46,7 @@ final readonly class DbalReputationStore implements ReputationStoreInterface, Se
     public function add(Entry $entry): void
     {
         $values = [
+            'entry_id' => $entry->id,
             'entry_type' => $entry->type->value,
             'member' => $entry->member,
             'points' => $entry->points,
@@ -60,18 +60,17 @@ final readonly class DbalReputationStore implements ReputationStoreInterface, Se
             'reason' => $entry->reason,
         ];
 
-        if (false !== $this->connection->fetchOne('SELECT 1 FROM '.$this->table.' WHERE entry_id = ?', [$entry->id])) {
-            $this->connection->update($this->table, $values, ['entry_id' => $entry->id]);
+        $columns = array_keys($values);
+        $platform = $this->connection->getDatabasePlatform();
+        // VALUES() rather than a row alias, which MariaDB does not know.
+        $replace = $platform instanceof AbstractMySQLPlatform
+            ? ' ON DUPLICATE KEY UPDATE '.implode(', ', array_map(static fn (string $column): string => $column.' = VALUES('.$column.')', $columns))
+            : ' ON CONFLICT (entry_id) DO UPDATE SET '.implode(', ', array_map(static fn (string $column): string => $column.' = excluded.'.$column, $columns));
 
-            return;
-        }
-
-        try {
-            $this->connection->transactional(fn (Connection $connection): int|string => $connection->insert($this->table, ['entry_id' => $entry->id] + $values));
-        } catch (UniqueConstraintViolationException) {
-            // A concurrent request came first.
-            $this->connection->update($this->table, $values, ['entry_id' => $entry->id]);
-        }
+        $this->connection->executeStatement(
+            'INSERT INTO '.$this->table.' ('.implode(', ', $columns).') VALUES ('.implode(', ', array_map(static fn (): string => '?', $columns)).')'.$replace,
+            array_values($values),
+        );
     }
 
     #[Override]
@@ -138,7 +137,7 @@ final readonly class DbalReputationStore implements ReputationStoreInterface, Se
     {
         $rows = $this->connection->fetchAllAssociative($this->connection->getDatabasePlatform()->modifyLimitQuery(
             'SELECT given_by, member, ledger_day, COUNT(*) AS recognitions FROM '.$this->table.' WHERE annulled = 1 GROUP BY given_by, member, ledger_day ORDER BY ledger_day DESC, given_by, member',
-            max(1, min(500, $limit)),
+            $limit,
         ));
 
         return array_map(fn (array $row): SerialVote => new SerialVote($this->text($row, 'given_by'), $this->text($row, 'member'), $this->text($row, 'ledger_day'), $this->number($row, 'recognitions')), $rows);
