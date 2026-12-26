@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d7d914ef97ffcb31343cfb48461e3e0d949095331de553095bcd6a5ba6c5bc69 -->
+<!-- phil-dev source-sha256=3def266d34e156648a88a33f874d17354f80161e5dbc0f4ee1509c137cf7c66a -->
 # Exécutions
 
 ## D'un événement à une exécution
@@ -62,6 +62,36 @@ s'exécutent quand même, et l'exécution se termine comme `compensation_failed`
 | `filtered` | Un filtre l'a terminée |
 | `failed` | Une étape a échoué ; ce qui pouvait être défait l'a été |
 | `compensation_failed` | Une étape a échoué, et défaire une étape précédente a échoué aussi |
+
+## Où les exécutions s'arrêtent
+
+Avec un `StepCounts`, le moteur compte comment chaque exécution quitte chaque étape, par automatisation et par version :
+
+```php
+use Phil\Automations\Engine\AutomationEngine;
+use Phil\Automations\Run\StepCount;
+
+$engine = new AutomationEngine($catalogue, $definitions, $runs, $bus, $clock, counts: $counts);
+
+foreach (StepCount::ofEach($definition, $counts) as $count) {
+    printf("%s: %d passed, %d filtered, %d failed\n", $count->stepId, $count->passed, $count->filtered, $count->failed);
+}
+```
+
+| `StepOutcome` | Compte une exécution quand |
+|---|---|
+| `passed` | L'action est faite, le délai a commencé, la condition du filtre est vraie, ou l'embranchement a choisi une voie |
+| `filtered` | La condition du filtre est fausse : l'exécution s'est terminée là |
+| `failed` | L'étape a échoué pour de bon : l'exécution s'est terminée là. Une nouvelle tentative n'est pas comptée |
+
+Une étape est comptée une fois l'exécution sauvegardée au-delà d'elle, de sorte qu'une étape refaite après l'arrêt d'un
+*worker* compte une fois. Un *worker* qui s'arrête entre la sauvegarde et le compte perd ce compte, et un compte qui ne
+peut pas s'écrire est journalisé et n'arrête jamais une exécution : ce sont des nombres à regarder, pas une
+comptabilité. Une action défaite plus tard par une compensation reste comptée comme passée.
+
+Les nombres ne contiennent ni exécution, ni sujet, ni charge utile, et la purge des exécutions les laisse. Ceux d'une
+automatisation qu'une seule personne a déclenchée disent quand même ce qu'elle a fait : montrez-les à ceux qui peuvent
+voir les exécutions.
 
 ## Les *workers*
 

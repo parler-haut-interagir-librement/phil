@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c9294db9fd7d29356e9f61ff5fea2b355562b59dd8aff7f60348e36072af8c8 -->
+<!-- phil-dev source-sha256=54b98f394e55dbff1d879cf8dcd412ee42015d967b1f6bff0ff025a577d9d1fc -->
 # Installation
 
 ```sh
@@ -37,6 +37,7 @@ services:
 
     Phil\Automations\Dbal\DbalDefinitions: ~
     Phil\Automations\Dbal\DbalRunStore: ~
+    Phil\Automations\Dbal\DbalStepCounts: ~
     Phil\Automations\Definition\DefinitionValidator: ~
     # Every definition published is checked against the catalogue first.
     Phil\Automations\Definition\ValidatedDefinitions:
@@ -44,6 +45,8 @@ services:
             $definitions: '@Phil\Automations\Dbal\DbalDefinitions'
     Phil\Automations\Contract\Definitions: '@Phil\Automations\Definition\ValidatedDefinitions'
     Phil\Automations\Contract\RunStore: '@Phil\Automations\Dbal\DbalRunStore'
+    # Optional: without it, the engine counts nothing.
+    Phil\Automations\Contract\StepCounts: '@Phil\Automations\Dbal\DbalStepCounts'
 
     Phil\Automations\Engine\AutomationEngine: ~
     Phil\Automations\Messenger\AdvanceRunHandler: ~

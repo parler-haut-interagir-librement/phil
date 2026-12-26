@@ -44,7 +44,7 @@
         "symfony/clock": "^8.2"
     },
     "suggest": {
-        "doctrine/dbal": "To keep definitions and runs in a database with DbalDefinitions and DbalRunStore"
+        "doctrine/dbal": "To keep definitions, runs and counts in a database with DbalDefinitions, DbalRunStore and DbalStepCounts"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
@@ -60,7 +60,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }

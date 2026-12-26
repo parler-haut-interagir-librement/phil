@@ -33,6 +33,7 @@ connection on PostgreSQL, MySQL, MariaDB or SQLite.
 | Conditions in Symfony's ExpressionLanguage, without functions, over the run's identifiers | Implemented and tested |
 | The engine: runs started once per event, leases, retries with backoff, compensation in reverse order | Implemented and tested |
 | Messenger messages and handlers, the Scheduler schedule that resumes due runs | Implemented and tested |
+| How many runs passed each step, were filtered there or failed there | Implemented and tested |
 | The webhook action, signed as Standard Webhooks, guarded against private networks | Implemented and tested |
 | In-memory and Doctrine DBAL stores, tested on MySQL 8.4 and PostgreSQL 17 | Implemented and tested |
 | A fuzz target for the definition reader | Implemented |
@@ -45,7 +46,7 @@ connection on PostgreSQL, MySQL, MariaDB or SQLite.
 | [Installation](doc/installation.md) | Requirements, installing, declaring the services in Symfony. |
 | [Definitions](doc/definitions.md) | The JSON of a definition, each kind of step, conditions, limits, versions, validation. |
 | [Triggers and actions](doc/components.md) | Writing a trigger and an action, options, compensation, the webhook action. |
-| [Runs](doc/runs.md) | How a run goes: events, messages, leases, delays, retries, compensation, states. |
+| [Runs](doc/runs.md) | How a run goes: events, messages, leases, delays, retries, compensation, states, counts by step. |
 | [Storage](doc/storage.md) | The stores, the database tables, the purge. |
 | [Email sequences](doc/email-sequences.md) | An email sequence as an automation, and what it never does. |
 | [Extension points](doc/extension-points.md) | The ports an application implements or replaces. |

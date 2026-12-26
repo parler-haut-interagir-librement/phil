@@ -29,6 +29,7 @@ Every public type of the library, with its role.
 | `Phil\Automations\Contract\ConditionEvaluator` | interface | Reads conditions of one language |
 | `Phil\Automations\Contract\Definitions` | interface | Where the definitions are kept |
 | `Phil\Automations\Contract\RunStore` | interface | Where the runs are kept |
+| `Phil\Automations\Contract\StepCounts` | interface | Where the runs that left each step are counted |
 | `Phil\Automations\Contract\WebhookKeys` | interface | The signing keys of the webhook action, by name |
 | `Phil\Automations\Engine\AutomationEngine` | `final readonly class` | Starts runs on events and takes them through their steps |
 | `Phil\Automations\Engine\TriggerMatch` | `final readonly class` | What a trigger says of a matching event |
@@ -39,6 +40,9 @@ Every public type of the library, with its role.
 | `Phil\Automations\Run\RunState` | enum | Where a run stands |
 | `Phil\Automations\Run\CompletedStep` | `final readonly class` | An action step done, with its result |
 | `Phil\Automations\Run\InMemoryRunStore` | `final class` | The runs in memory |
+| `Phil\Automations\Run\StepOutcome` | enum | How a run left a step |
+| `Phil\Automations\Run\StepCount` | `final readonly class` | How many runs left a step, by outcome |
+| `Phil\Automations\Run\InMemoryStepCounts` | `final class` | The counts in memory |
 | `Phil\Automations\Expression\ExpressionConditions` | `final readonly class` | Conditions in Symfony's ExpressionLanguage |
 | `Phil\Automations\Expression\SafeExpressionLanguage` | `final class` | ExpressionLanguage without functions |
 | `Phil\Automations\Messenger\AdvanceRun` | `final readonly class` | The message that takes a run on |
@@ -49,6 +53,7 @@ Every public type of the library, with its role.
 | `Phil\Automations\Webhook\WebhookAction` | `final readonly class` | The action `webhook` |
 | `Phil\Automations\Dbal\DbalDefinitions` | `final readonly class` | The definitions in a DBAL table |
 | `Phil\Automations\Dbal\DbalRunStore` | `final readonly class` | The runs in a DBAL table |
+| `Phil\Automations\Dbal\DbalStepCounts` | `final readonly class` | The counts in a DBAL table |
 | `Phil\Automations\Dbal\Sql` | `final class` | What the DBAL stores share |
 | `Phil\Automations\Attribute\AsAutomationTrigger` | attribute | Marks a trigger, tag `phil.automations.trigger` |
 | `Phil\Automations\Attribute\AsAutomationAction` | attribute | Marks an action, tag `phil.automations.action` |

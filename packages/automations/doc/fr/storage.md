@@ -1,23 +1,24 @@
-<!-- phil-dev source-sha256=05df9204764dcd921b7549099e3c15f7bea8577334b50b8eda0783342e971a2e -->
+<!-- phil-dev source-sha256=75f49c1681614f8d22b6044c8dfeea7072d82868c2811d58fb44841e1802b9a6 -->
 # Stockage
 
 Deux magasins conservent les automatisations : `Definitions`, chaque version de chaque définition, et `RunStore`, les
-exécutions.
+exécutions. Un troisième, `StepCounts`, est facultatif : combien d'exécutions ont quitté chaque étape, et comment.
 
 | Magasin | Usage |
 |---|---|
-| `InMemoryDefinitions`, `InMemoryRunStore` | Les tests, les définitions écrites en code, un processus qui exécute ses automatisations d'un coup |
-| `Dbal\DbalDefinitions`, `Dbal\DbalRunStore` | Une table chacun dans une connexion Doctrine DBAL, sur PostgreSQL, MySQL, MariaDB ou SQLite |
+| `InMemoryDefinitions`, `InMemoryRunStore`, `InMemoryStepCounts` | Les tests, les définitions écrites en code, un processus qui exécute ses automatisations d'un coup |
+| `Dbal\DbalDefinitions`, `Dbal\DbalRunStore`, `Dbal\DbalStepCounts` | Une table chacun dans une connexion Doctrine DBAL, sur PostgreSQL, MySQL, MariaDB ou SQLite |
 
 ## Les tables
 
 ```php
-use Phil\Automations\Dbal\{DbalDefinitions, DbalRunStore};
+use Phil\Automations\Dbal\{DbalDefinitions, DbalRunStore, DbalStepCounts};
 
 $definitions = new DbalDefinitions($connection, $clock);            // table phil_automation_definition
 $runs = new DbalRunStore($connection);                               // table phil_automation_run
+$counts = new DbalStepCounts($connection);                           // table phil_automation_step_count
 
-$schema = $runs->configureSchema($definitions->configureSchema($schema));
+$schema = $counts->configureSchema($runs->configureSchema($definitions->configureSchema($schema)));
 ```
 
 `configureSchema()` ajoute la table d'un magasin à un schéma qui n'en a pas — le schéma que construit une migration, ou
@@ -34,6 +35,10 @@ d'un échec, sa révision, et le moment où elle a démarré et celui de son der
 horodatages Unix. Chaque valeur est un identifiant : la table ne contient aucun renseignement personnel que l'application
 n'a pas mis dans un sujet ou une charge utile.
 
+`phil_automation_step_count` a une ligne par étape de chaque version : l'identifiant de l'automatisation, la version,
+l'identifiant de l'étape, et les exécutions qui l'ont passée, y ont été filtrées et y ont échoué. Le serveur ajoute
+lui-même un à un nombre, de sorte que des *workers* qui comptent la même étape en même temps ne perdent rien.
+
 ## Créer une fois, sauvegarder une fois
 
 Une exécution est créée par une insertion qui laisse en paix une ligne du même identifiant — `ON CONFLICT DO NOTHING`
@@ -44,7 +49,7 @@ autres plateformes sont refusées à la première création.
 ## La purge
 
 `RunStore::purge($before)` oublie les exécutions terminées dont le dernier changement précède un instant ; les
-exécutions en attente ou en cours restent. Appelez-la depuis une tâche planifiée :
+exécutions en attente ou en cours restent, et les nombres aussi. Appelez-la depuis une tâche planifiée :
 
 ```php
 $runs->purge($clock->now()->modify('-90 days'));

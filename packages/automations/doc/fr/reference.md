@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=327ab276d9f4085bd9c43a06577ede4a6ced7b0d1b7364da3bb551e49bdf5e0c -->
+<!-- phil-dev source-sha256=0078e8b98dbf8081fba92ee863adf8d7f538eacd3e3ddcb433841c71c8b9825a -->
 # Référence
 
 Chaque type public de la bibliothèque, avec son rôle.
@@ -30,6 +30,7 @@ Chaque type public de la bibliothèque, avec son rôle.
 | `Phil\Automations\Contract\ConditionEvaluator` | interface | Lit les conditions d'un langage |
 | `Phil\Automations\Contract\Definitions` | interface | L'endroit où les définitions sont conservées |
 | `Phil\Automations\Contract\RunStore` | interface | L'endroit où les exécutions sont conservées |
+| `Phil\Automations\Contract\StepCounts` | interface | L'endroit où sont comptées les exécutions qui quittent chaque étape |
 | `Phil\Automations\Contract\WebhookKeys` | interface | Les clés de signature de l'action de webhook, par nom |
 | `Phil\Automations\Engine\AutomationEngine` | `final readonly class` | Démarre des exécutions sur des événements et les fait parcourir leurs étapes |
 | `Phil\Automations\Engine\TriggerMatch` | `final readonly class` | Ce qu'un déclencheur dit d'un événement correspondant |
@@ -40,6 +41,9 @@ Chaque type public de la bibliothèque, avec son rôle.
 | `Phil\Automations\Run\RunState` | enum | Où en est une exécution |
 | `Phil\Automations\Run\CompletedStep` | `final readonly class` | Une étape d'action faite, avec son résultat |
 | `Phil\Automations\Run\InMemoryRunStore` | `final class` | Les exécutions en mémoire |
+| `Phil\Automations\Run\StepOutcome` | enum | La façon dont une exécution a quitté une étape |
+| `Phil\Automations\Run\StepCount` | `final readonly class` | Combien d'exécutions ont quitté une étape, par issue |
+| `Phil\Automations\Run\InMemoryStepCounts` | `final class` | Les nombres en mémoire |
 | `Phil\Automations\Expression\ExpressionConditions` | `final readonly class` | Des conditions dans l'ExpressionLanguage de Symfony |
 | `Phil\Automations\Expression\SafeExpressionLanguage` | `final class` | ExpressionLanguage sans fonctions |
 | `Phil\Automations\Messenger\AdvanceRun` | `final readonly class` | Le message qui fait avancer une exécution |
@@ -50,6 +54,7 @@ Chaque type public de la bibliothèque, avec son rôle.
 | `Phil\Automations\Webhook\WebhookAction` | `final readonly class` | L'action `webhook` |
 | `Phil\Automations\Dbal\DbalDefinitions` | `final readonly class` | Les définitions dans une table DBAL |
 | `Phil\Automations\Dbal\DbalRunStore` | `final readonly class` | Les exécutions dans une table DBAL |
+| `Phil\Automations\Dbal\DbalStepCounts` | `final readonly class` | Les nombres dans une table DBAL |
 | `Phil\Automations\Dbal\Sql` | `final class` | Ce que les magasins DBAL partagent |
 | `Phil\Automations\Attribute\AsAutomationTrigger` | attribute | Marque un déclencheur, étiquette `phil.automations.trigger` |
 | `Phil\Automations\Attribute\AsAutomationAction` | attribute | Marque une action, étiquette `phil.automations.action` |
