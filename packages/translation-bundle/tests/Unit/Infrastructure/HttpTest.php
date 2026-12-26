@@ -131,7 +131,7 @@ final class HttpTest extends TestCase
         self::assertSame(1, substr_count($html, 'value="review"'));
         self::assertSame(2, substr_count($html, 'value="clear"'));
         self::assertSame(1, substr_count($html, 'class="suggestions"'));
-        self::assertStringContainsString('71 % <code>Le huis &lt;b&gt;rouge&lt;/b&gt;.</code>', $html);
+        self::assertStringContainsString('66 % <code>Le huis &lt;b&gt;rouge&lt;/b&gt;.</code>', $html);
     }
 
     public function testThePageIgnoresAnOutcomeItDoesNotKnow(): void

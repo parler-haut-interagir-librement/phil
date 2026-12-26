@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28f914177e91cb5a37441f9b0a7d5242afaefe5eafe7d51a9e70bb0d139ebaca -->
+<!-- phil-dev source-sha256=0e507e3094c304309d5971d0caf6b8b6126e002705b4a6e7f6b6ca7757a47536 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/translation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Modifié
+
+- Exige `phil/translation-memory` 0.3, dont les correspondances perdent du score quand leur traduction n'a pas été
+  révisée. Avec le stockage `memory`, une suggestion apprise d'un segment non révisé s'affiche 5 points plus bas ; le
+  stockage Doctrine ne garde pas encore la fiabilité d'une unité, et ses scores sont inchangés.
 
 ## Non publié
 
