@@ -19,6 +19,8 @@ use Phil\OrganizationsBundle\Application\SlugText;
 use Phil\OrganizationsBundle\Application\Teams;
 use Phil\OrganizationsBundle\Application\UnitOfWork;
 use Phil\OrganizationsBundle\Domain\Event\InvitationRevoked;
+use Phil\OrganizationsBundle\Domain\Event\MemberLeft;
+use Phil\OrganizationsBundle\Domain\Event\UnitMemberRemoved;
 use Phil\OrganizationsBundle\Domain\Exception\InvalidOrganization;
 use Phil\OrganizationsBundle\Domain\ValueObject\OrganizationName;
 use Phil\OrganizationsBundle\Infrastructure\Memory\InMemoryOrganizationStore;
@@ -28,6 +30,7 @@ use Phil\OrganizationsBundle\Tests\Fixtures\Stage;
 use Phil\Slug\TransliteratingSlugger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use stdClass;
 
 /**
@@ -180,6 +183,28 @@ final class BoundariesTest extends TestCase
             $recorder->record(new stdClass());
         });
         self::assertCount(1, $events->events);
+    }
+
+    public function testEveryEventIsDispatchedAndTheFirstErrorThrown(): void
+    {
+        $stage = new Stage();
+        $acme = $stage->acme();
+        $sales = $stage->units->create($acme->id, Stage::member('ann'), 'Sales');
+        $stage->units->addMember($sales->id, Stage::member('ann'), Stage::member('cam'), ['member']);
+        $stage->events->clear();
+
+        $first = new RuntimeException('The first listener failed.');
+        $stage->events->failures = [UnitMemberRemoved::class => $first, MemberLeft::class => new RuntimeException('The second one too.')];
+
+        try {
+            $stage->members->remove($acme->id, Stage::member('ann'), Stage::member('cam'));
+            self::fail('The error of a listener was swallowed.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame($first, $runtimeException);
+        }
+
+        self::assertSame([UnitMemberRemoved::class, MemberLeft::class], $stage->events->classes());
+        self::assertNull($stage->members->membership($acme->id, Stage::member('cam')));
     }
 
     public function testATeamIsCreatedAndRenamedOnlyIntoAFreeSlug(): void

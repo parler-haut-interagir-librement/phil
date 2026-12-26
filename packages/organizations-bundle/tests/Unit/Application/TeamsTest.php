@@ -20,8 +20,12 @@ use Phil\OrganizationsBundle\Domain\Event\TeamMemberRolesChanged;
 use Phil\OrganizationsBundle\Domain\Model\Organization;
 use Phil\OrganizationsBundle\Domain\Model\Team;
 use Phil\OrganizationsBundle\Domain\Model\TeamMembership;
+use Phil\OrganizationsBundle\Domain\ValueObject\OrganizationId;
+use Phil\OrganizationsBundle\Domain\ValueObject\OrganizationName;
+use Phil\OrganizationsBundle\Domain\ValueObject\Roles;
 use Phil\OrganizationsBundle\Domain\ValueObject\TeamId;
 use Phil\OrganizationsBundle\Tests\Fixtures\Stage;
+use Phil\Slug\Slug;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -229,6 +233,30 @@ final class TeamsTest extends TestCase
 
         self::assertNull($this->stage->teams->membership($this->design->id, Stage::member('cam')));
         self::assertEquals([new TeamMemberRemoved($this->acme->id->value, $this->design->id->value, 'cam', ['maintainer'])], $this->stage->events->events);
+    }
+
+    public function testATeamGrantsNothingInAnArchivedOrganizationNorToAFormerMember(): void
+    {
+        $stage = new Stage();
+        $acme = $stage->acme();
+        $team = $stage->teams->create($acme->id, Stage::member('ann'), 'Design');
+        $stage->teams->addMember($team->id, Stage::member('ann'), Stage::member('cam'), ['maintainer']);
+        self::assertSame(['team.manage'], $stage->teams->permissions($team->id, Stage::member('cam')));
+
+        $stage->organizations->archive($acme->id, Stage::member('ann'));
+        self::assertSame([], $stage->teams->permissions($team->id, Stage::member('cam')));
+
+        $stage->organizations->restore($acme->id, Stage::member('ann'));
+        self::assertSame(['team.manage'], $stage->teams->permissions($team->id, Stage::member('cam')));
+
+        // A row that a removal left behind.
+        $stage->store->saveTeamMembership(TeamMembership::join($team->id, Stage::member('zed'), Roles::of(['maintainer']), $stage->clock->now()));
+        self::assertSame([], $stage->teams->permissions($team->id, Stage::member('zed')));
+        self::assertSame([], $stage->teams->permissions(TeamId::fromString('ghost'), Stage::member('cam')));
+
+        $lost = Team::create(TeamId::generate(), OrganizationId::fromString('gone'), OrganizationName::fromString('Lost'), Slug::fromString('lost'), $stage->clock->now());
+        $stage->store->saveTeam($lost);
+        self::assertSame([], $stage->teams->permissions($lost->id, Stage::member('cam')));
     }
 
     public function testTeamsOfAnArchivedOrganizationAreReadOnly(): void

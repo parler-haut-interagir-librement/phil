@@ -1,24 +1,43 @@
-<!-- phil-dev source-sha256=b90b00cad76f5bb269285b0733809cae0a4969d8ebe88d59fd33ca9fd36d2f43 -->
+<!-- phil-dev source-sha256=42aba725c7b84f615dab7a33217c44cfded800524a7f9bbdecbc89a35573b804 -->
 # Mise à niveau
 
 ## De la 0.4 à la 0.5
 
-Un stockage de l'application qui implémente `UnitStore` ajoute `activeChildNamed()`, que `Units::findOrCreate()` appelle
-une fois l'organisation verrouillée : la première unité active, par chemin, qui porte exactement le nom directement sous
-le parent.
+Un stockage de l'application ajoute deux méthodes :
+
+- **`OrganizationStore::addOrganization()`** insère une nouvelle organisation et n'en écrase jamais une :
+  `OrganizationExists` quand son identifiant est pris, `SlugTaken` quand son *slug* l'est. La transaction où elle
+  s'exécute reste utilisable après l'un ou l'autre.
+- **`UnitStore::activeChildNamed()`**, que `Units::findOrCreate()` appelle une fois l'organisation verrouillée : la
+  première unité active, par chemin, qui porte exactement le nom directement sous le parent.
+
+Quelques réponses changent :
+
+- `Organizations::create()` lève `OrganizationExists` quand l'identifiant donné est déjà celui d'une organisation ; elle
+  l'écrasait et faisait de l'appelant son propriétaire.
+- `Teams::permissions()` n'en donne aucune dans une organisation archivée, ni à quelqu'un qui n'en est plus membre.
+- `MemberErasure::erase()` ouvre une transaction par organisation, puis une pour les invitations, au lieu d'une seule. Un
+  effacement interrompu se relance.
+- Quand un écouteur lève une exception, les autres événements du changement partent quand même, puis la première erreur
+  est levée.
 
 Avec `phil/access-bundle` enregistré et `access.enabled` laissé à `null`, les organisations, les équipes et les unités
 rejoignent maintenant son modèle, et leurs adhésions et rôles s'écrivent comme tuples : avant, seul
 `access.enabled: true` le faisait. Donc, sauf si l'option était déjà réglée :
 
 - **Les tuples de ce qui est déjà là.** Ils s'écrivent au fil des changements ; les adhésions d'avant la mise à niveau
-  n'en ont aucun. Un script ponctuel écrit, par le `RelationWriter` de `phil/access-bundle`, ceux que liste
-  [Intégrations](integrations.md#philaccess-bundle) pour chaque organisation, équipe et unité. Tant qu'il n'a pas tourné,
-  les propriétaires et les administrateurs de ces organisations n'ont aucune relation sur elles.
+  n'en ont aucun. `bin/console phil:organizations:sync-access --all` les écrit ; avec les tuples partitionnés par
+  locataire, nommez les organisations de chaque locataire : voir [Console](console.md#philorganizationssync-access). Tant
+  qu'elle n'a pas tourné, les propriétaires et les administrateurs de ces organisations n'ont aucune relation sur elles.
 - **Les genres.** Une application qui déclarait `organization`, `team` ou `unit` dans son propre contributeur de modèle
   les retire, ou nomme autrement ceux du bundle avec `access.organization_kind`, `access.team_kind` et
   `access.unit_kind` ; sinon, le conteneur s'arrête.
 - **Pour ne rien changer**, réglez `access.enabled: false`.
+
+Si l'option était déjà réglée, lancez aussi la commande : un retrait dont les tuples n'avaient pas pu être écrits
+laissait les droits du membre en place, et rien ne les a retirés depuis. Les tuples s'écrivent maintenant dans la
+transaction du changement, et non plus par des écouteurs de ses événements : un changement fait hors de tout locataire
+est refusé en entier.
 
 ## De la 0.2 à la 0.3
 

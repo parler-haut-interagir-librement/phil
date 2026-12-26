@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ec71fcdd3b427c25c12a10cec8e833ee3fe77868976c182be5730fcefdd3a86 -->
+<!-- phil-dev source-sha256=d5cceb35049c8d1bc00ac12efa1bdabc89e3c1f8f88d9d136ac7a9d018019019 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -51,13 +51,14 @@ Chaque type public du paquet, avec son rôle.
 | `Application\Permission` | Les permissions intégrées. |
 | `Application\OwnershipCheck` | La recommandation d'au moins deux propriétaires, et les organisations qui sont sous ce seuil. |
 | `Application\MemberErasure` | Efface un membre de chaque organisation. |
-| `Application\UnitOfWork`, `EventRecorder` | Un changement dans une seule transaction, ses événements émis après la validation. |
+| `Application\UnitOfWork`, `EventRecorder` | Un changement dans une seule transaction, publié dans le modèle d'accès avant la validation, ses événements émis après. |
 | `Application\SlugText` | Les *slugs* des organisations et des équipes, fournis ou produits. |
 | `Application\Contract\OrganizationStore` | Où sont conservés les organisations, les membres, les équipes et les invitations. |
 | `Application\Contract\UnitStore` | Où sont conservés les unités et leurs membres, à côté des organisations. |
+| `Application\Contract\AccessPublisher` | Ce qui garde une copie des adhésions dans un modèle d'accès, dans la même transaction. |
 | `Application\Contract\MemberOfUser` | Le membre que représente un utilisateur connecté. |
 | `Application\Contract\ActiveChoiceStore` | Où l'organisation active est gardée entre deux requêtes. |
-| `Application\Exception\*` | `UnknownOrganization`, `UnknownTeam`, `UnknownUnit`, `UnknownInvitation`, `UnknownRole`, `NotAMember`, `AlreadyMember`, `LastOwner`, `PermissionDenied`, `OrganizationArchived`, `SlugTaken`, `UnitArchived`, `UnitCycle`, `InvitationNotUsable` et sa `reason`, `DomainJoinRefused`. |
+| `Application\Exception\*` | `UnknownOrganization`, `UnknownTeam`, `UnknownUnit`, `UnknownInvitation`, `UnknownRole`, `NotAMember`, `AlreadyMember`, `LastOwner`, `PermissionDenied`, `OrganizationArchived`, `OrganizationExists`, `SlugTaken`, `UnitArchived`, `UnitCycle`, `InvitationNotUsable` et sa `reason`, `DomainJoinRefused`. |
 
 ## Infrastructure
 
@@ -74,11 +75,12 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Twig\KitComponents`, `OrganizationsExtension` | Les noms des recettes du kit, et `phil_organizations_kit()`. |
 | `Infrastructure\DependencyInjection\UnitServicesPass`, `KitSubdirectoryPass` | Les unités laissées de côté d'un magasin qui n'en conserve aucune, les pages d'une application sans Twig ; le sous-répertoire des composants du Toolkit. |
 | `Infrastructure\Security\UserIdentifierMember` | L'identifiant de l'utilisateur comme membre, quand c'est un identifiant stable. |
-| `Infrastructure\Console\ListOrganizationsCommand`, `ShowOrganizationCommand`, `CheckOwnersCommand`, `PurgeInvitationsCommand` | Les commandes de [Console](console.md). |
+| `Infrastructure\Console\ListOrganizationsCommand`, `ShowOrganizationCommand`, `CheckOwnersCommand`, `PurgeInvitationsCommand`, `SyncAccessCommand` | Les commandes de [Console](console.md). |
 | `Infrastructure\Privacy\OrganizationsPrivacy` | L'exportateur et l'effaceur de `phil/privacy-bundle`. |
 | `Infrastructure\Reporting\ReportingUnitDirectory` | Le `UnitDirectory` de `phil/reporting-bundle` : le chemin d'une unité depuis sa racine, pour ses rapports de formation. |
 | `Infrastructure\Access\OrganizationRelations` | Les genres et les relations ajoutés au modèle d'accès de `phil/access-bundle` : organisations, équipes et, avec des rôles d'unité, unités dont les rôles valent en dessous d'elles. |
 | `Infrastructure\Access\MembershipTuples` | Les adhésions, les rôles, les unités et leurs parents publiés comme tuples. |
+| `Infrastructure\Access\AccessSync` | Ramène les tuples d'une organisation à ses adhésions. |
 | `Infrastructure\DependencyInjection\OrganizationsServices` | Les services, tirés de la configuration. |
 | `PhilOrganizationsBundle` | Le bundle : sa configuration `phil_organizations` et ses services. |
 

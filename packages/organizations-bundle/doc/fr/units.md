@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be55170bb0c454f91297765e73c35291c3261dea301c6d4b150554887e162454 -->
+<!-- phil-dev source-sha256=7654f3d4ccae9b038d03519c36c3120bc243c854ed60c0c6ebe1e46d72eee128 -->
 # Unités
 
 Une organisation détient des **unités** — départements, services, succursales, classes — en arbre : une unité est une
@@ -50,8 +50,14 @@ autre parent, ou dans une autre organisation, est une autre unité. Les noms se 
 n'est pas `welcome`. Une unité archivée est laissée telle quelle, et une nouvelle est créée à côté. L'acteur doit avoir
 le droit de créer une unité à cet endroit, même quand elle existe.
 
-Sur MySQL, l'appeler hors d'une transaction ouverte par l'application : à l'intérieur, l'unité qu'un autre import vient
-de créer est trouvée, mais les lectures suivantes de cette transaction peuvent ne pas la voir encore.
+### Les transactions
+
+Sur MySQL et MariaDB, faites chaque changement du bundle hors d'une transaction ouverte par l'application. Chacun
+verrouille d'abord son organisation, puis lit ; dans une transaction qui a déjà lu quelque chose, il déciderait sur ce qui
+était vrai à cette première lecture — un membre retiré depuis pourrait encore rejoindre une équipe.
+
+Seul `findOrCreate()` trouve, même là, l'unité qu'un autre import vient de créer ; les lectures suivantes de cette
+transaction peuvent ne pas la voir encore.
 
 ### Les limites
 

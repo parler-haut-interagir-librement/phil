@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc2008c54e49cc6b70090df555d5cf71fb8196e2ec34d949e68843bdde7980e1 -->
+<!-- phil-dev source-sha256=e72e5cfeffb282e261f40cc254bd7ac1aec983730bc94280a2a1964d670c3ad5 -->
 # Membres et rôles
 
 ## Les membres
@@ -29,6 +29,7 @@ $organizations->find('acme-builders');                                  // by id
 Un nom est un texte UTF-8, sans espaces aux extrémités, de 1 à 200 caractères, sans caractère de contrôle. Un *slug* est
 produit à partir du nom par le *slugger* et numéroté — de `acme-2` à `acme-20` — quand il est pris ; un *slug* fourni est
 utilisé tel quel, ou refusé avec `SlugTaken`. Son créateur est le premier propriétaire de l'organisation.
+Une application qui donne elle-même l'identifiant, `id:`, reçoit `OrganizationExists` quand une organisation l'a déjà.
 
 **Une organisation archivée est en lecture seule** : ses membres gardent `organization.view`, ceux qui peuvent
 l'archiver gardent `organization.archive` pour la restaurer, et tout autre changement lève `OrganizationArchived`. Un
@@ -86,6 +87,14 @@ L'acteur détient `members.manage`, et **n'accorde, ne change ou ne retire que d
 permissions**, sur des membres dont les rôles sont dans les siens : un administrateur ne nomme, ne rétrograde ni ne
 retire un propriétaire. Un rôle que la configuration ne déclare pas lève `UnknownRole` ; un changement au-delà des
 permissions de l'acteur lève `PermissionDenied` ; un membre ajouté deux fois lève `AlreadyMember`.
+
+### Une personne qui revient
+
+**Un retrait n'est pas un bannissement.** Une personne retirée adhère de nouveau avec une invitation qu'elle détient
+encore, si celle-ci permet plusieurs utilisations et qu'il en reste, ou par le domaine vérifié de son adresse quand
+`domain_join` est activé. Pour retirer quelqu'un pour faute, révoquez aussi les invitations ouvertes de l'organisation —
+`Invitations::invitations()` les liste, `revoke()` en ferme une — et gardez le refus dans l'application, avant qu'elle
+appelle `accept()` ou `join()`.
 
 ## Le dernier propriétaire
 

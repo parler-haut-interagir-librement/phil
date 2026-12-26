@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c13bf2b306dbd71f970b750293e2b161be7023a486b7cbc99a1fc4c62dafab5f -->
+<!-- phil-dev source-sha256=f0a028697ccc979307fa56ccb7c167e6dc672a97cd9d0d67e86d37972c41c1b0 -->
 # Invitations
 
 Une invitation permet à quiconque détient son jeton d'adhérer à une organisation avec les rôles qu'elle porte : jusqu'à
@@ -45,6 +45,9 @@ ne dise rien d'un jeton ; sa `reason` indique à l'application laquelle :
 | `creator` | Son créateur n'est plus un membre qui peut inviter et accorder ses rôles, ou a été effacé |
 
 Un membre qui l'est déjà reçoit `AlreadyMember`, et l'invitation n'est pas utilisée.
+
+Une invitation ne sait rien de qui a été retiré : s'il lui reste des utilisations, elle laisse revenir un ancien membre.
+Voir [Une personne qui revient](members-and-roles.md#une-personne-qui-revient).
 
 ## Révoquer et lister
 

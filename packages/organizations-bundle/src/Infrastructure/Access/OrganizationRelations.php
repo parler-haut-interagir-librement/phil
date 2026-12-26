@@ -39,14 +39,14 @@ final readonly class OrganizationRelations implements ModelContributor
      */
     public ?string $unitKind;
 
-    private RoleCatalog $unitRoles;
+    public RoleCatalog $unitRoles;
 
     /**
      * @param RoleCatalog|null $unitRoles the unit roles, or null to leave the units out of the access model
      */
     public function __construct(
-        private RoleCatalog $roles,
-        private RoleCatalog $teamRoles,
+        public RoleCatalog $roles,
+        public RoleCatalog $teamRoles,
         public string $organizationKind = 'organization',
         public string $teamKind = 'team',
         ?RoleCatalog $unitRoles = null,
@@ -59,7 +59,7 @@ final readonly class OrganizationRelations implements ModelContributor
     #[Override]
     public function contribute(array $types): array
     {
-        foreach ([$this->organizationKind, $this->teamKind, ...(null === $this->unitKind ? [] : [$this->unitKind])] as $kind) {
+        foreach ($this->kinds() as $kind) {
             if (isset($types[$kind])) {
                 throw InvalidOrganization::because(\sprintf('The kind "%s" is already in the access model: name the kinds of the organizations otherwise.', $kind));
             }
@@ -77,6 +77,14 @@ final readonly class OrganizationRelations implements ModelContributor
         }
 
         return $types;
+    }
+
+    /**
+     * @return non-empty-list<string> the kinds of the organizations, of the teams and, in the access model, of the units
+     */
+    public function kinds(): array
+    {
+        return [$this->organizationKind, $this->teamKind, ...(null === $this->unitKind ? [] : [$this->unitKind])];
     }
 
     private function unitType(string $kind): TypeDefinition

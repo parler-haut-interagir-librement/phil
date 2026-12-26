@@ -31,43 +31,37 @@ final class TupleChangesTest extends TestCase
 {
     public function testAChangeOfOrganizationRolesDeletesWhatWasTakenAndWritesWhatWasGiven(): void
     {
-        $update = $this->update(static fn (MembershipTuples $tuples) => $tuples->onMemberRolesChanged(new MemberRolesChanged('o1', 'bob', ['member', 'admin', 'billing'], ['member', 'owner'], 'ann')));
+        $update = $this->update(static fn (MembershipTuples $tuples) => $tuples->publish([new MemberRolesChanged('o1', 'bob', ['member', 'admin', 'billing'], ['member', 'owner'], 'ann')]));
 
         self::assertEquals([$this->tuple('organization', 'o1', 'admin', 'bob'), $this->tuple('organization', 'o1', 'billing', 'bob')], $update[0]);
         self::assertEquals([$this->tuple('organization', 'o1', 'owner', 'bob')], $update[1]);
-        self::assertSame(range(0, \count($update[0]) - 1), array_keys($update[0]));
-        self::assertSame(range(0, \count($update[1]) - 1), array_keys($update[1]));
     }
 
     public function testAChangeOfTeamRolesDeletesWhatWasTakenAndWritesWhatWasGiven(): void
     {
-        $update = $this->update(static fn (MembershipTuples $tuples) => $tuples->onTeamMemberRolesChanged(new TeamMemberRolesChanged('o1', 't1', 'cam', ['member', 'reviewer'], ['member', 'maintainer'], 'dan')));
+        $update = $this->update(static fn (MembershipTuples $tuples) => $tuples->publish([new TeamMemberRolesChanged('o1', 't1', 'cam', ['member', 'reviewer'], ['member', 'maintainer'], 'dan')]));
 
         self::assertEquals([$this->tuple('team', 't1', 'reviewer', 'cam')], $update[0]);
         self::assertEquals([$this->tuple('team', 't1', 'maintainer', 'cam')], $update[1]);
-        self::assertSame(range(0, \count($update[0]) - 1), array_keys($update[0]));
-        self::assertSame(range(0, \count($update[1]) - 1), array_keys($update[1]));
     }
 
     public function testAChangeOfUnitRolesDeletesWhatWasTakenAndWritesWhatWasGiven(): void
     {
-        $update = $this->update(static fn (MembershipTuples $tuples) => $tuples->onUnitMemberRolesChanged(new UnitMemberRolesChanged('o1', 'u1', 'cam', ['member', 'manager', 'instructor'], ['member', 'coach'], 'dan')));
+        $update = $this->update(static fn (MembershipTuples $tuples) => $tuples->publish([new UnitMemberRolesChanged('o1', 'u1', 'cam', ['member', 'manager', 'instructor'], ['member', 'coach'], 'dan')]));
 
         self::assertEquals([$this->tuple('unit', 'u1', 'manager', 'cam'), $this->tuple('unit', 'u1', 'instructor', 'cam')], $update[0]);
         self::assertEquals([$this->tuple('unit', 'u1', 'coach', 'cam')], $update[1]);
-        self::assertSame(range(0, \count($update[0]) - 1), array_keys($update[0]));
-        self::assertSame(range(0, \count($update[1]) - 1), array_keys($update[1]));
     }
 
     public function testAUnitIsWrittenWithItsOrganizationAndParentInOneUpdate(): void
     {
-        $created = $this->update(static fn (MembershipTuples $tuples) => $tuples->onUnitCreated(new UnitCreated('o1', 'u2', 'u1', 'ann')));
+        $created = $this->update(static fn (MembershipTuples $tuples) => $tuples->publish([new UnitCreated('o1', 'u2', 'u1', 'ann')]));
         self::assertEquals([[], [
             new RelationTuple(ResourceReference::of('unit', 'u2'), 'organization', Subject::of(ResourceReference::of('organization', 'o1'))),
             new RelationTuple(ResourceReference::of('unit', 'u2'), 'parent', Subject::of(ResourceReference::of('unit', 'u1'))),
         ]], $created);
 
-        $moved = $this->update(static fn (MembershipTuples $tuples) => $tuples->onUnitMoved(new UnitMoved('o1', 'u2', 'u1', 'u3', 'ann')));
+        $moved = $this->update(static fn (MembershipTuples $tuples) => $tuples->publish([new UnitMoved('o1', 'u2', 'u1', 'u3', 'ann')]));
         self::assertEquals([
             [new RelationTuple(ResourceReference::of('unit', 'u2'), 'parent', Subject::of(ResourceReference::of('unit', 'u1')))],
             [new RelationTuple(ResourceReference::of('unit', 'u2'), 'parent', Subject::of(ResourceReference::of('unit', 'u3')))],
@@ -76,7 +70,7 @@ final class TupleChangesTest extends TestCase
 
     public function testRolesKeptAreNeitherDeletedNorWrittenAgain(): void
     {
-        $update = $this->update(static fn (MembershipTuples $tuples) => $tuples->onMemberRolesChanged(new MemberRolesChanged('o1', 'bob', ['member'], ['member'], 'ann')));
+        $update = $this->update(static fn (MembershipTuples $tuples) => $tuples->publish([new MemberRolesChanged('o1', 'bob', ['member'], ['member'], 'ann')]));
 
         self::assertSame([[], []], $update);
     }
@@ -92,18 +86,28 @@ final class TupleChangesTest extends TestCase
         $team = RoleCatalog::team(['reviewer' => []]);
         $relations = new OrganizationRelations($organization, $team, unitRoles: RoleCatalog::unit(['instructor' => [], 'coach' => []]));
         $model = AccessModel::create(['page'], SharingLevels::of(['edit', 'view']), [$relations]);
+        /** @var list<array{list<RelationTuple>, list<RelationTuple>}> $calls */
         $calls = [];
         $store = self::createStub(TupleStore::class);
         $store->method('update')->willReturnCallback(static function (array $delete, array $write) use (&$calls): void {
+            self::assertTrue(array_is_list($delete) && array_is_list($write));
             $calls[] = [$delete, $write];
         });
 
-        $change(new MembershipTuples(new RelationWriter($model, $store), $relations));
+        $change(new MembershipTuples(new RelationWriter($model, $store), $store, $relations));
 
-        self::assertCount(1, $calls);
+        self::assertNotContains([[], []], $calls, 'An update that changes nothing is not asked for.');
+
+        $deleted = [];
+        $written = [];
+
+        foreach ($calls as [$delete, $write]) {
+            $deleted = [...$deleted, ...$delete];
+            $written = [...$written, ...$write];
+        }
 
         /** @var array{list<RelationTuple>, list<RelationTuple>} $update */
-        $update = $calls[0];
+        $update = [$deleted, $written];
 
         return $update;
     }

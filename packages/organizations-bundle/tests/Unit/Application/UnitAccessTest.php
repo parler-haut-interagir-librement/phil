@@ -90,6 +90,18 @@ final class UnitAccessTest extends TestCase
         self::assertFalse($access->hasRole(UnitId::fromString('nowhere'), Stage::member('cam'), 'manager'));
     }
 
+    public function testAFormerMemberHoldsNoRoleInAUnit(): void
+    {
+        $stage = new Stage();
+        $sales = $stage->units->create($stage->acme()->id, Stage::member('ann'), 'Sales');
+        $stage->units->addMember($sales->id, Stage::member('ann'), Stage::member('cam'), ['manager']);
+        self::assertTrue($stage->unitAccess->hasRole($sales->id, Stage::member('cam'), 'manager'));
+
+        // A row that a removal left behind.
+        $stage->unitStore->saveUnitMembership(UnitMembership::join($sales->id, $sales->organizationId, Stage::member('zed'), Roles::of(['manager']), $stage->clock->now()));
+        self::assertFalse($stage->unitAccess->hasRole($sales->id, Stage::member('zed'), 'manager'));
+    }
+
     public function testUnitsManageHoldsEveryUnitPermission(): void
     {
         self::assertSame(['courses.assign', 'reports.read', 'unit.manage'], $this->stage->unitAccess->permissions($this->support, Stage::member('bob')));

@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Override;
 use Phil\OrganizationsBundle\Application\Contract\OrganizationStore;
 use Phil\OrganizationsBundle\Application\Contract\UnitStore;
+use Phil\OrganizationsBundle\Application\Exception\OrganizationExists;
 use Phil\OrganizationsBundle\Application\Exception\SlugTaken;
 use Phil\OrganizationsBundle\Domain\Model\Invitation;
 use Phil\OrganizationsBundle\Domain\Model\Membership;
@@ -91,6 +92,16 @@ final class InMemoryOrganizationStore implements OrganizationStore, UnitStore, R
         }
 
         return null;
+    }
+
+    #[Override]
+    public function addOrganization(Organization $organization): void
+    {
+        if (isset($this->organizations[$organization->id->value])) {
+            throw OrganizationExists::named($organization->id->value);
+        }
+
+        $this->saveOrganization($organization);
     }
 
     #[Override]

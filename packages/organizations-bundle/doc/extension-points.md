@@ -14,6 +14,8 @@ out, and the rest works as before. It keeps the promises the bundle's contract t
 - `transactional()` commits the work when it returns and rolls everything back when it throws;
 - `organization($id, lock: true)` holds the organization until the transaction ends, so that two changes of one
   organization run one after the other;
+- `addOrganization()` never writes over an organization: `OrganizationExists` when its identifier is taken, `SlugTaken`
+  when its slug is, the transaction usable after either;
 - `useInvitation()` counts a use in one atomic step, only while the invitation is neither revoked, used up nor expired,
   and says whether it did;
 - `deleteMembership()` also deletes the member's team and unit memberships of that organization, `deleteTeam()` the
@@ -66,6 +68,10 @@ refreshes a cache. See [Events](events.md).
 
 With `phil/access-bundle`, the kinds `organization`, `team` and `unit` and their relations are in the access model, and an
 application's own `ModelContributor` builds on them. See [Integrations](integrations.md#philaccess-bundle).
+
+Another access model takes a copy of the memberships the same way: alias
+`Phil\OrganizationsBundle\Application\Contract\AccessPublisher` to a service, called with the events of each change before
+its transaction is committed. When it throws, the change is rolled back.
 
 ## The services
 

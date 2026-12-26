@@ -53,7 +53,7 @@ final class PrivacyTest extends TestCase
             'memberships' => [['organization' => $acme->id->value, 'name' => 'Acme Guild', 'roles' => ['admin'], 'joined_by' => 'added', 'joined_at' => $at]],
             'teams' => [['team' => $team->id->value, 'name' => 'Design', 'roles' => ['maintainer'], 'joined_at' => $at]],
             'units' => [['organization' => $acme->id->value, 'unit' => $sales->id->value, 'name' => 'Sales', 'roles' => ['manager'], 'joined_at' => $at]],
-            'invitations_created' => [['organization' => $acme->id->value, 'roles' => ['member'], 'uses' => 0, 'created_at' => $at, 'expires_at' => $issued->invitation->expiresAt->format(\DATE_ATOM)]],
+            'invitations_created' => [['organization' => $acme->id->value, 'roles' => ['member'], 'max_uses' => 3, 'uses' => 0, 'created_at' => $at, 'expires_at' => $issued->invitation->expiresAt->format(\DATE_ATOM), 'revoked_at' => null]],
         ], $privacy->export(DataSubject::fromString('bob')));
         self::assertSame(['memberships'], array_keys($privacy->export(DataSubject::fromString('cam'))));
         self::assertSame([], $privacy->export(DataSubject::fromString('zed')));
@@ -75,6 +75,20 @@ final class PrivacyTest extends TestCase
         self::assertEquals($report, $privacy->erase(DataSubject::fromString('bob')));
         self::assertEquals($report, $privacy->erase(DataSubject::fromString('bob@example.org')));
         self::assertNotNull($stage->members->membership($acme->id, Stage::member('cam')));
+    }
+
+    public function testTheExportTellsInvitationsApart(): void
+    {
+        $stage = new Stage();
+        $acme = $stage->acme();
+        $revoked = $stage->invitations->create($acme->id, Stage::member('ann'), ['member'], null, 2);
+        $stage->invitations->revoke($acme->id, $revoked->invitation->id, Stage::member('ann'));
+        $stage->invitations->create($acme->id, Stage::member('ann'), ['member'], null, 5);
+
+        $export = new OrganizationsPrivacy($stage->store, $stage->erasure)->export(DataSubject::fromString('ann'))['invitations_created'] ?? [];
+        self::assertIsArray($export);
+
+        self::assertEqualsCanonicalizing([[2, $stage->clock->now()->format(\DATE_ATOM)], [5, null]], array_map(static fn (mixed $row): array => \is_array($row) ? [$row['max_uses'], $row['revoked_at']] : [], $export));
     }
 
     /**

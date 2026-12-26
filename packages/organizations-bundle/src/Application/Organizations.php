@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\OrganizationsBundle\Application;
 
 use Phil\OrganizationsBundle\Application\Contract\OrganizationStore;
+use Phil\OrganizationsBundle\Application\Exception\OrganizationExists;
 use Phil\OrganizationsBundle\Application\Exception\SlugTaken;
 use Phil\OrganizationsBundle\Application\Exception\UnknownOrganization;
 use Phil\OrganizationsBundle\Domain\Event\MemberJoined;
@@ -47,10 +48,12 @@ final readonly class Organizations
     }
 
     /**
-     * @param string|null $slug the slug, checked and never fixed; made from the name when null, with a numbered suffix
-     *                          when it is taken
+     * @param string|null         $slug the slug, checked and never fixed; made from the name when null, with a numbered suffix
+     *                                  when it is taken
+     * @param OrganizationId|null $id   the application's identifier, which no organization has yet; a new one when null
      *
      * @throws InvalidOrganization when the name or the slug is out of shape
+     * @throws OrganizationExists  when an organization has the identifier given
      * @throws SlugTaken           when the slug given, or every numbered slug made from the name, is taken
      */
     public function create(string $name, MemberId $owner, ?string $slug = null, ?OrganizationId $id = null): Organization
@@ -58,11 +61,15 @@ final readonly class Organizations
         $organizationName = OrganizationName::fromString($name);
 
         return $this->work->run(function (EventRecorder $events) use ($organizationName, $owner, $slug, $id): Organization {
+            if ($id instanceof OrganizationId && $this->store->organization($id) instanceof Organization) {
+                throw OrganizationExists::named($id->value);
+            }
+
             $now = $this->clock->now();
             $organization = Organization::create($id ?? OrganizationId::generate(), $organizationName, $this->freeSlug($organizationName, $slug), $now);
             $roles = Roles::of([RoleCatalog::OWNER]);
 
-            $this->store->saveOrganization($organization);
+            $this->store->addOrganization($organization);
             $this->store->saveMembership(Membership::join($organization->id, $owner, $roles, JoinMethod::Created, $now));
 
             $events->record(

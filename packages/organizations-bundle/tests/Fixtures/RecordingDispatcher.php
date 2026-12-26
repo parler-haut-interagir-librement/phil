@@ -6,19 +6,27 @@ namespace Phil\OrganizationsBundle\Tests\Fixtures;
 
 use Override;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Throwable;
 
 /**
- * Keeps the events dispatched, in order.
+ * Keeps the events dispatched, in order; a listener of the classes in `$failures` throws the error given.
  */
 final class RecordingDispatcher implements EventDispatcherInterface
 {
     /** @var list<object> */
     public array $events = [];
 
+    /** @var array<class-string, Throwable> */
+    public array $failures = [];
+
     #[Override]
     public function dispatch(object $event): object
     {
         $this->events[] = $event;
+
+        if (isset($this->failures[$event::class])) {
+            throw $this->failures[$event::class];
+        }
 
         return $event;
     }

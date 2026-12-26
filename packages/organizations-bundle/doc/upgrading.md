@@ -2,21 +2,38 @@
 
 ## From 0.4 to 0.5
 
-A store of the application that implements `UnitStore` adds `activeChildNamed()`, which `Units::findOrCreate()` calls once
-the organization is locked: the first active unit by path that bears exactly the name directly under the parent.
+A store of the application adds two methods:
+
+- **`OrganizationStore::addOrganization()`** inserts a new organization and never writes over one: `OrganizationExists`
+  when its identifier is taken, `SlugTaken` when its slug is. The transaction it runs in stays usable after either.
+- **`UnitStore::activeChildNamed()`**, which `Units::findOrCreate()` calls once the organization is locked: the first
+  active unit by path that bears exactly the name directly under the parent.
+
+A few answers change:
+
+- `Organizations::create()` throws `OrganizationExists` when the identifier given is already an organization's; it wrote
+  over that organization and made the caller its owner.
+- `Teams::permissions()` gives none in an archived organization, nor to someone who is no longer a member of it.
+- `MemberErasure::erase()` runs one transaction for each organization, then one for the invitations, instead of a single
+  one. An erasure cut short is run again.
+- When a listener throws, the other events of the change are still dispatched, then the first error is thrown.
 
 With `phil/access-bundle` registered and `access.enabled` left to `null`, the organizations, teams and units now join its
 model, and their memberships and roles are written as tuples: before, only `access.enabled: true` did it. So, unless the
 option was already set:
 
 - **The tuples of what is already there.** They are written as things change; the memberships from before the upgrade
-  have none. A one-off script writes, through the `RelationWriter` of `phil/access-bundle`, those that
-  [Integrations](integrations.md#philaccess-bundle) lists for each organization, team and unit. Until it has run, the
-  owners and administrators of those organizations hold no relation on them.
+  have none. `bin/console phil:organizations:sync-access --all` writes them; with the tuples partitioned by tenant, name
+  the organizations of each tenant: see [Console](console.md#philorganizationssync-access). Until it has run, the owners
+  and administrators of those organizations hold no relation on them.
 - **The kinds.** An application that declared `organization`, `team` or `unit` in its own model contributor removes them,
   or names those of the bundle otherwise with `access.organization_kind`, `access.team_kind` and `access.unit_kind`;
   otherwise the container stops.
 - **To change nothing**, set `access.enabled: false`.
+
+With the option already set, run the command too: a removal whose tuples failed to be written left the member's rights in
+place, and nothing took them away since. The tuples are now written in the transaction of the change, no longer by
+listeners of its events: a change made outside any tenant is refused whole.
 
 ## From 0.2 to 0.3
 

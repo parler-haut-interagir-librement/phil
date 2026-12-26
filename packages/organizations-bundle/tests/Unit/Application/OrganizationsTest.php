@@ -7,6 +7,7 @@ namespace Phil\OrganizationsBundle\Tests\Unit\Application;
 use Phil\OrganizationsBundle\Application\EventRecorder;
 use Phil\OrganizationsBundle\Application\Exception\NotAMember;
 use Phil\OrganizationsBundle\Application\Exception\OrganizationArchived;
+use Phil\OrganizationsBundle\Application\Exception\OrganizationExists;
 use Phil\OrganizationsBundle\Application\Exception\PermissionDenied;
 use Phil\OrganizationsBundle\Application\Exception\SlugTaken;
 use Phil\OrganizationsBundle\Application\Exception\UnknownOrganization;
@@ -220,6 +221,28 @@ final class OrganizationsTest extends TestCase
         $this->expectException(UnknownOrganization::class);
 
         $this->stage->organizations->rename(OrganizationId::fromString('ghost'), Stage::member('ann'), 'Mine');
+    }
+
+    public function testAnIdentifierAlreadyTakenIsRefusedAndNothingChanges(): void
+    {
+        $stage = new Stage();
+        $id = OrganizationId::fromString('o-1');
+        $stage->organizations->create('Acme', Stage::member('ann'), 'acme', $id);
+        $stage->organizations->useDomain($id, Stage::member('ann'), 'acme.org');
+
+        $before = $stage->organizations->get($id);
+
+        foreach ([['Other', 'bob', 'other'], ['Acme', 'ann', null], ['Acme', 'ann', 'acme']] as [$name, $owner, $slug]) {
+            try {
+                $stage->organizations->create($name, Stage::member($owner), $slug, $id);
+                self::fail('An organization was written over.');
+            } catch (OrganizationExists $organizationExists) {
+                self::assertSame('An organization "o-1" exists already.', $organizationExists->getMessage());
+            }
+        }
+
+        self::assertEquals($before, $stage->organizations->get($id));
+        self::assertNull($stage->members->membership($id, Stage::member('bob')));
     }
 
     public function testArchiveAndRestore(): void

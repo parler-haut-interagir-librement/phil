@@ -10,6 +10,11 @@
 - **Orphaned organizations.** The last owner can never leave, be removed or lose the owner role. Each change locks the
   organization's row — `SELECT … FOR UPDATE` on PostgreSQL, MySQL and MariaDB; SQLite writes one transaction at a time
   —, so that two concurrent changes cannot both remove an owner.
+- **Decisions on a stale state.** The lock is taken before anything is read, so that a change that waited for another
+  sees what it did: someone removed meanwhile joins no team or unit. Permissions in a team and roles in a unit require
+  a membership of the organization all the same.
+- **Rights left behind.** With `phil/access-bundle`, a member's tuples go in the transaction that removes them, or the
+  removal is refused; an erasure takes them away in every tenant.
 - **Stolen tables.** An invitation's token is kept only as its HMAC-SHA-256 under the application's key, under keys
   that rotate; the token appears in no event, log or table. Hashes are looked up by a unique index, and a keyed hash
   says nothing of a token by its timing.
@@ -36,6 +41,9 @@
 
 ## What the application does
 
+- On MySQL and MariaDB, call the bundle outside a transaction of its own: see [Units](units.md#transactions).
+- Revoke the open invitations when someone is removed for cause: see
+  [Members and roles](members-and-roles.md#someone-who-comes-back).
 - Authenticate members and give the bundle their stable subject identifier, never an email address.
 - Verify an email domain before recording it, and a member's address before joining by the domain.
 - Send invitation links over a channel it trusts, and keep `ORGANIZATIONS_INVITATION_KEY` in the secrets vault.

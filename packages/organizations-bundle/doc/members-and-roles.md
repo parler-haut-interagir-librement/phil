@@ -26,7 +26,8 @@ $organizations->find('acme-builders');                                  // by id
 
 A name is UTF-8 text, trimmed, 1 to 200 characters, without control characters. A slug is made from the name by the
 slugger and numbered — `acme-2` to `acme-20` — when it is taken; a slug given is used as given, or refused with
-`SlugTaken`. Its creator is the organization's first owner.
+`SlugTaken`. Its creator is the organization's first owner. An application that gives the identifier itself, `id:`, gets
+`OrganizationExists` when an organization has it already.
 
 **An archived organization is read only**: its members keep `organization.view`, those who may archive it keep
 `organization.archive` to restore it, and every other change throws `OrganizationArchived`. A member may still leave it.
@@ -82,6 +83,13 @@ The actor holds `members.manage`, and **grants, changes or removes only roles wh
 themselves**, on members whose roles are within their own: an admin neither names an owner, demotes one nor removes
 one. A role the configuration does not declare throws `UnknownRole`; a change beyond the actor's permissions throws
 `PermissionDenied`; a member added twice throws `AlreadyMember`.
+
+### Someone who comes back
+
+**A removal is not a ban.** Someone removed joins again with an invitation they still hold, when it allows several uses
+and has some left, or by the verified domain of their address when `domain_join` is on. To remove someone for cause,
+revoke the open invitations of the organization as well — `Invitations::invitations()` lists them, `revoke()` closes
+one — and keep the refusal in the application, before it calls `accept()` or `join()`.
 
 ## The last owner
 

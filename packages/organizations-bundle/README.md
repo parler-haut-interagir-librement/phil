@@ -78,7 +78,7 @@ application draws its screens with the recipes of the PHIL UX kit.
 | [Acting on behalf](doc/on-behalf.md) | Acting as the organization while the real author is recorded. |
 | [Events](doc/events.md) | Every event, when it is dispatched and what it carries. |
 | [Integrations](doc/integrations.md) | The voter, `phil/privacy-bundle`, `phil/access-bundle`, `phil/reporting-bundle`, `phil/audit-bundle`. |
-| [Console](doc/console.md) | The four commands. |
+| [Console](doc/console.md) | The five commands. |
 | [Security notes](doc/security.md) | What the bundle defends against, and what it leaves to the application. |
 | [Extension points](doc/extension-points.md) | The services to replace, the contracts to implement, and when they are stable. |
 | [Testing](doc/testing.md) | The bundle's tests, the servers its integration tests read, and how to test an application. |

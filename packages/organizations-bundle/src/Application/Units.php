@@ -103,8 +103,10 @@ final readonly class Units
     {
         $unitName = OrganizationName::fromString($name);
 
-        return $this->work->run(function (EventRecorder $events) use ($unitId, $actor, $unitName): Unit {
-            [$organization, $unit] = $this->locked($unitId, $actor);
+        $organizationId = $this->organizationOf($unitId);
+
+        return $this->work->run(function (EventRecorder $events) use ($organizationId, $unitId, $actor, $unitName): Unit {
+            [$organization, $unit] = $this->locked($organizationId, $unitId, $actor);
             $this->manage($organization, $unit, $actor);
 
             if ($unit->name->value !== $unitName->value) {
@@ -125,8 +127,10 @@ final readonly class Units
      */
     public function move(UnitId $unitId, MemberId $actor, ?UnitId $parentId): Unit
     {
-        return $this->work->run(function (EventRecorder $events) use ($unitId, $actor, $parentId): Unit {
-            [$organization, $unit] = $this->locked($unitId, $actor);
+        $organizationId = $this->organizationOf($unitId);
+
+        return $this->work->run(function (EventRecorder $events) use ($organizationId, $unitId, $actor, $parentId): Unit {
+            [$organization, $unit] = $this->locked($organizationId, $unitId, $actor);
             $previousParentId = $unit->parentId();
             $this->manage($organization, $this->parentOf($unit), $actor);
             $this->active($unit);
@@ -163,8 +167,10 @@ final readonly class Units
      */
     public function archive(UnitId $unitId, MemberId $actor): Unit
     {
-        return $this->work->run(function (EventRecorder $events) use ($unitId, $actor): Unit {
-            [$organization, $unit] = $this->locked($unitId, $actor);
+        $organizationId = $this->organizationOf($unitId);
+
+        return $this->work->run(function (EventRecorder $events) use ($organizationId, $unitId, $actor): Unit {
+            [$organization, $unit] = $this->locked($organizationId, $unitId, $actor);
             $this->manage($organization, $this->parentOf($unit), $actor);
             $this->active($unit);
 
@@ -184,8 +190,10 @@ final readonly class Units
      */
     public function restore(UnitId $unitId, MemberId $actor): Unit
     {
-        return $this->work->run(function (EventRecorder $events) use ($unitId, $actor): Unit {
-            [$organization, $unit] = $this->locked($unitId, $actor);
+        $organizationId = $this->organizationOf($unitId);
+
+        return $this->work->run(function (EventRecorder $events) use ($organizationId, $unitId, $actor): Unit {
+            [$organization, $unit] = $this->locked($organizationId, $unitId, $actor);
             $this->manage($organization, $this->parentOf($unit), $actor);
             $archivedAt = $unit->archivedAt;
 
@@ -212,8 +220,10 @@ final readonly class Units
     {
         $granted = $this->unitAccess->roles()->check(Roles::of($roles));
 
-        return $this->work->run(function (EventRecorder $events) use ($unitId, $actor, $member, $granted): UnitMembership {
-            [$organization, $unit] = $this->locked($unitId, $actor);
+        $organizationId = $this->organizationOf($unitId);
+
+        return $this->work->run(function (EventRecorder $events) use ($organizationId, $unitId, $actor, $member, $granted): UnitMembership {
+            [$organization, $unit] = $this->locked($organizationId, $unitId, $actor);
             $this->bound($this->manage($organization, $unit, $actor), $granted);
 
             if (!$this->store->membership($organization->id, $member) instanceof Membership) {
@@ -243,8 +253,10 @@ final readonly class Units
     {
         $roles = $this->unitAccess->roles()->check(Roles::of($roles));
 
-        return $this->work->run(function (EventRecorder $events) use ($unitId, $actor, $member, $roles): UnitMembership {
-            [$organization, $unit] = $this->locked($unitId, $actor);
+        $organizationId = $this->organizationOf($unitId);
+
+        return $this->work->run(function (EventRecorder $events) use ($organizationId, $unitId, $actor, $member, $roles): UnitMembership {
+            [$organization, $unit] = $this->locked($organizationId, $unitId, $actor);
             $held = $this->manage($organization, $unit, $actor);
             $membership = $this->units->unitMembership($unitId, $member) ?? throw NotAMember::ofUnit($unitId->value);
             $this->bound($held, $membership->roles);
@@ -266,14 +278,16 @@ final readonly class Units
      */
     public function removeMember(UnitId $unitId, MemberId $actor, MemberId $member): void
     {
-        $this->work->run(function (EventRecorder $events) use ($unitId, $actor, $member): void {
+        $organizationId = $this->organizationOf($unitId);
+
+        $this->work->run(function (EventRecorder $events) use ($organizationId, $unitId, $actor, $member): void {
             $leaves = $actor->equals($member);
             $held = null;
 
             if ($leaves) {
-                $organization = $this->access->lock($this->get($unitId)->organizationId);
+                $organization = $this->access->lock($organizationId);
             } else {
-                [$organization, $unit] = $this->locked($unitId, $actor);
+                [$organization, $unit] = $this->locked($organizationId, $unitId, $actor);
                 $held = $this->manage($organization, $unit, $actor);
             }
 
@@ -329,13 +343,22 @@ final readonly class Units
     }
 
     /**
-     * The unit, read again once its organization is locked.
+     * The organization to lock, read before the transaction: on MySQL, the first read inside one fixes what the next
+     * ones see, and a read made before the lock would hide what was committed while waiting for it.
+     */
+    private function organizationOf(UnitId $unitId): OrganizationId
+    {
+        return $this->get($unitId)->organizationId;
+    }
+
+    /**
+     * The unit, read once its organization is locked.
      *
      * @return array{Organization, Unit}
      */
-    private function locked(UnitId $unitId, MemberId $actor): array
+    private function locked(OrganizationId $organizationId, UnitId $unitId, MemberId $actor): array
     {
-        $organization = $this->organization($this->get($unitId)->organizationId, $actor);
+        $organization = $this->organization($organizationId, $actor);
 
         return [$organization, $this->get($unitId)];
     }
