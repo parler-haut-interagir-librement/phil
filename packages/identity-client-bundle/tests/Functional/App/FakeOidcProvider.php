@@ -47,6 +47,12 @@ final class FakeOidcProvider
 
     public bool $tokenEndpointDown = false;
 
+    /** @var array<string, mixed>|null the claims of the ID token a refresh answers with, over the defaults; none when null */
+    public ?array $refreshedClaims = null;
+
+    /** @var array<string, mixed> more claims of the UserInfo endpoint */
+    public array $userInfo = [];
+
     /**
      * Whether the discovery document announces `authorization_response_iss_parameter_supported` (RFC 9207).
      */
@@ -79,7 +85,7 @@ final class FakeOidcProvider
                 'end_session_endpoint' => self::ISSUER.'/logout',
             ] + ($this->announcesIssuerParameter ? ['authorization_response_iss_parameter_supported' => true] : [])),
             self::ISSUER.'/jwks' => $this->json(['keys' => [self::key()->toPublic()->jsonSerialize()]]),
-            self::ISSUER.'/userinfo' => $this->json(['sub' => 'subject-1', 'name' => 'From Userinfo']),
+            self::ISSUER.'/userinfo' => $this->json(['sub' => 'subject-1', 'name' => 'From Userinfo'] + $this->userInfo),
             self::ISSUER.'/token' => $this->token($options),
             default => throw new RuntimeException('Unexpected request to '.$url),
         };
@@ -220,7 +226,10 @@ final class FakeOidcProvider
         $next = 'refresh-'.++$this->serial;
         $this->refreshTokens[$next] = true;
 
-        return $this->json(['access_token' => 'access-'.$this->serial, 'token_type' => 'Bearer', 'expires_in' => 300, 'refresh_token' => $next]);
+        $now = $this->clock->now()->getTimestamp();
+        $idToken = null === $this->refreshedClaims ? [] : ['id_token' => self::sign($this->refreshedClaims + ['iss' => self::ISSUER, 'aud' => self::CLIENT_ID, 'sub' => 'subject-1', 'iat' => $now, 'exp' => $now + 300])];
+
+        return $this->json(['access_token' => 'access-'.$this->serial, 'token_type' => 'Bearer', 'expires_in' => 300, 'refresh_token' => $next] + $idToken);
     }
 
     public function revokeFamily(): void

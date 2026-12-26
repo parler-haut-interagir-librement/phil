@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fce4759b0eeac1c594730ba7581eb97bfc687e0bd896ca501314079240bf5e38 -->
+<!-- phil-dev source-sha256=65e8acd58f8f06d331586fcbae3f22bec44e3374859363913620e980d13b2333 -->
 # phil/identity-client-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/identity-client-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/identity-client-bundle)
@@ -29,6 +29,7 @@ ceux de Symfony.
 | Plancher de démarrage à froid de la réserve de rejeu | Implémenté et testé |
 | Niveau d'assurance exigé, vérifié sur l'`acr` retourné | Implémenté et testé |
 | Authentification renforcée : voter, `acr_values`, `max_age`, défi de la RFC 9470 | Implémentée et testée |
+| Connexions au nom de quelqu'un d'autre (`act`) refusées, ou acceptées et journalisées | Implémentée et testée |
 | Renouvellement des jetons sérialisé | Implémenté et testé |
 | Connexions SAML approvisionnées dans les mêmes comptes, créés à la première connexion | Implémentées et testées |
 
@@ -44,6 +45,7 @@ Une revue de sécurité indépendante est prévue avant une première version.
 | [Retour](doc/fr/return-to.md) | Le paramètre, la politique, où aboutit une connexion. |
 | [Déconnexion](doc/fr/logout.md) | La déconnexion par canal arrière, la garde contre la réutilisation, le plafond de session, le plancher de démarrage à froid. |
 | [Authentification renforcée](doc/fr/step-up.md) | Les niveaux d'assurance, le niveau exigé, le voter, le défi. |
+| [Agir pour quelqu'un d'autre](doc/fr/delegation.md) | La revendication `act` : refusée par défaut, acceptée et journalisée sur demande. |
 | [Renouvellement des jetons](doc/fr/token-refresh.md) | Le verrou, le résultat partagé, la révocation de la famille. |
 | [Comptes SAML](doc/fr/saml.md) | Les connexions SAML par `phil/saml-sp-bundle`, dans les comptes de l'approvisionneur. |
 | [Points d'extension](doc/fr/extension-points.md) | Ports, événements, services. |

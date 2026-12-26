@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48da476f9e11a0bf8cbd9775014a38cf8bc261ab7364a8f92550c32c0a980759 -->
+<!-- phil-dev source-sha256=d6fcc15dfc4d52b6728c3e1dd148624a71eccce27bb3f6727c1779491d13d945 -->
 # Configuration
 
 Chaque clé de `phil_identity_client`, avec sa valeur par défaut. Seuls `issuer`, `client_id` et un identifiant de
@@ -61,6 +61,9 @@ phil_identity_client:
         required_level: ~             # a level of `levels` with an acr, which every sign-in has to reach
         levels: {}
 
+    delegation:
+        enabled: false                # accept a sign-in in which someone acts for the user, and log who
+
     refresh:
         enabled: false
         leeway: 30
@@ -78,7 +81,7 @@ phil_identity_client:
         verified_email_from: []       # the identity providers trusted to verify the addresses they send
 ```
 
-`saml` est décrit dans [Comptes SAML](saml.md).
+`delegation` est décrit dans [Agir pour quelqu'un d'autre](delegation.md), et `saml` dans [Comptes SAML](saml.md).
 
 ## Valeurs d'un réseau
 

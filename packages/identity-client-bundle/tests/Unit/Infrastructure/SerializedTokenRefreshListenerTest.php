@@ -10,13 +10,17 @@ use DateTimeZone;
 use LogicException;
 use Override;
 use Phil\IdentityClientBundle\Application\Contract\RefreshOutcomes;
+use Phil\IdentityClientBundle\Application\Event\LocalSessionEnded;
+use Phil\IdentityClientBundle\Application\Event\LocalSessionEndReason;
 use Phil\IdentityClientBundle\Application\Event\RefreshTokenRejected;
 use Phil\IdentityClientBundle\Application\Event\TokensRefreshed;
 use Phil\IdentityClientBundle\Application\Refresh\RefreshOutcome;
 use Phil\IdentityClientBundle\Application\Refresh\RefreshStatus;
+use Phil\IdentityClientBundle\Infrastructure\Security\DelegationGuard;
 use Phil\IdentityClientBundle\Infrastructure\Security\SerializedTokenRefreshListener;
 use Phil\IdentityClientBundle\Infrastructure\Security\TokenAttribute;
 use Phil\IdentityClientBundle\Infrastructure\Store\EncryptedRefreshOutcomes;
+use Phil\IdentityClientBundle\Tests\Functional\App\FakeOidcProvider;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -323,6 +327,21 @@ final class SerializedTokenRefreshListenerTest extends TestCase
         self::assertSame('rt2', $found->attributes[TokenAttribute::REFRESH_TOKEN]);
     }
 
+    public function testAnotherActorEndsTheSession(): void
+    {
+        $token = $this->expiring(self::NOW);
+        $token->setAttribute(TokenAttribute::PROVIDER_SESSION, 'sid');
+        $token->setAttribute(TokenAttribute::ID_TOKEN, FakeOidcProvider::encode(['alg' => 'RS256'], ['act' => ['sub' => 'support-7']], 'sig'));
+
+        $this->storage->setToken($token);
+
+        $this->listener()->authenticate($this->event());
+
+        self::assertNull($this->storage->getToken());
+        self::assertEquals([new LocalSessionEnded('subject-1', 'sid', LocalSessionEndReason::DelegationRefused)], $this->dispatcher->events);
+        self::assertSame(RefreshStatus::Revoked, $this->outcomes->find('rt1')?->status);
+    }
+
     public function testARevokedFamilyEndsTheSession(): void
     {
         $this->client->failure = new OidcInvalidGrantException('gone');
@@ -614,6 +633,7 @@ final class SerializedTokenRefreshListenerTest extends TestCase
             $waitTimeout,
             30.0,
             $firewall,
+            new DelegationGuard(new OidcIdToken($this->clock), new RecordingLogger(), false),
         );
     }
 }

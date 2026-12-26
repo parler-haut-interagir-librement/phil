@@ -17,6 +17,7 @@ use Phil\IdentityClientBundle\Infrastructure\Security\AssuranceEvaluator;
 use Phil\IdentityClientBundle\Infrastructure\Security\AssuranceVoter;
 use Phil\IdentityClientBundle\Infrastructure\Security\AuthorizationRequestListener;
 use Phil\IdentityClientBundle\Infrastructure\Security\DeclaredOriginsReturnToPolicy;
+use Phil\IdentityClientBundle\Infrastructure\Security\DelegationGuard;
 use Phil\IdentityClientBundle\Infrastructure\Security\ElevationAttempts;
 use Phil\IdentityClientBundle\Infrastructure\Security\EndedSessionListener;
 use Phil\IdentityClientBundle\Infrastructure\Security\IdentityUserProvider;
@@ -35,8 +36,10 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 use Symfony\Component\DependencyInjection\Loader\Configurator\ServicesConfigurator;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Security\Http\Event\AuthenticationTokenCreatedEvent;
+use Symfony\Component\Security\Http\Event\CheckPassportEvent;
 use Symfony\Component\Security\Http\Event\CheckRefreshedUserEvent;
 use Symfony\Component\Security\Http\Event\LoginFailureEvent;
+use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 use Symfony\Component\Security\Http\Event\OidcAuthorizationRequestEvent;
 use Symfony\Component\Security\Http\Event\TokenDeauthenticatedEvent;
 
@@ -52,6 +55,9 @@ final class ClientServices
     public const string NATIVE_AUTHENTICATOR = 'security.authenticator.oidc_login.';
 
     private const int BEFORE_FIREWALL_EXCEPTION_LISTENER = 2;
+
+    /** After the login throttling, and before the CSRF and user checkers. */
+    private const int BEFORE_THE_USER_IS_LOADED = 2048;
 
     /**
      * @param Config $config
@@ -109,6 +115,13 @@ final class ClientServices
             ])
             ->tag('kernel.event_listener', ['event' => AuthenticationTokenCreatedEvent::class, 'method' => 'onTokenCreated', 'dispatcher' => $firewallDispatcher])
             ->tag('kernel.event_listener', ['event' => LoginFailureEvent::class, 'method' => 'onLoginFailure', 'dispatcher' => $firewallDispatcher]);
+
+        $services->set(DelegationGuard::class)
+            ->args([service(self::NATIVE_AUTHENTICATOR.'id_token.'.$firewall), service('logger'), $config['delegation']['enabled']])
+            ->tag('monolog.logger', ['channel' => 'security'])
+            ->tag('kernel.event_listener', ['event' => CheckPassportEvent::class, 'method' => 'onPassport', 'priority' => self::BEFORE_THE_USER_IS_LOADED, 'dispatcher' => $firewallDispatcher])
+            ->tag('kernel.event_listener', ['event' => LoginSuccessEvent::class, 'method' => 'onSignIn', 'dispatcher' => $firewallDispatcher])
+            ->tag('kernel.event_listener', ['event' => CheckRefreshedUserEvent::class, 'method' => 'onRefreshedUser']);
 
         $services->set(EndedSessionListener::class)
             ->args([service('event_dispatcher')])
@@ -229,6 +242,7 @@ final class ClientServices
                 $refresh['wait_timeout'],
                 $refresh['lock_ttl'],
                 $firewall,
+                service(DelegationGuard::class),
             ]);
     }
 

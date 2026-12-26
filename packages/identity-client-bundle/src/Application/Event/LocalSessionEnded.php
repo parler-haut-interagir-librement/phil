@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\IdentityClientBundle\Application\Event;
 
 /**
- * The local session of a subject was invalidated, by a back-channel logout or by the session cap.
+ * The local session of a subject was invalidated, for the reason given.
  */
 final readonly class LocalSessionEnded
 {

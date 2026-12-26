@@ -59,6 +59,9 @@ phil_identity_client:
         required_level: ~             # a level of `levels` with an acr, which every sign-in has to reach
         levels: {}
 
+    delegation:
+        enabled: false                # accept a sign-in in which someone acts for the user, and log who
+
     refresh:
         enabled: false
         leeway: 30
@@ -76,7 +79,7 @@ phil_identity_client:
         verified_email_from: []       # the identity providers trusted to verify the addresses they send
 ```
 
-`saml` is described in [SAML accounts](saml.md).
+`delegation` is described in [Acting for someone else](delegation.md), and `saml` in [SAML accounts](saml.md).
 
 ## Values of a network
 

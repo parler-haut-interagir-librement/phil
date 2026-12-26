@@ -25,6 +25,7 @@ and nonce, discovery, the signature checks and client authentication all stay Sy
 | Cold-start floor of the replay store | Implemented and tested |
 | Required assurance level, checked on the returned `acr` | Implemented and tested |
 | Step-up: voter, `acr_values`, `max_age`, RFC 9470 challenge | Implemented and tested |
+| Sign-ins on behalf of someone else (`act`) refused, or accepted and logged | Implemented and tested |
 | Serialized token refresh | Implemented and tested |
 | SAML sign-ins provisioned into the same accounts, created at the first sign-in | Implemented and tested |
 
@@ -40,6 +41,7 @@ An independent security review is expected before a first release.
 | [Return to](doc/return-to.md) | The parameter, the policy, where a sign-in lands. |
 | [Logout](doc/logout.md) | Back-channel logout, the replay guard, the session cap, the cold-start floor. |
 | [Step-up](doc/step-up.md) | Assurance levels, the required level, the voter, the challenge. |
+| [Acting for someone else](doc/delegation.md) | The `act` claim: refused by default, accepted and logged on demand. |
 | [Token refresh](doc/token-refresh.md) | The lock, the shared outcome, family revocation. |
 | [SAML accounts](doc/saml.md) | SAML sign-ins through `phil/saml-sp-bundle`, into the accounts of the provisioner. |
 | [Extension points](doc/extension-points.md) | Ports, events, services. |

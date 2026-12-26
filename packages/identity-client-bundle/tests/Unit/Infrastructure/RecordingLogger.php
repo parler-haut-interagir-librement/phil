@@ -13,9 +13,13 @@ final class RecordingLogger extends AbstractLogger
     /** @var list<string> */
     public array $messages = [];
 
+    /** @var list<array{level: mixed, context: array<array-key, mixed>}> */
+    public array $records = [];
+
     #[Override]
     public function log($level, string|Stringable $message, array $context = []): void
     {
         $this->messages[] = (string) $message;
+        $this->records[] = ['level' => $level, 'context' => $context];
     }
 }

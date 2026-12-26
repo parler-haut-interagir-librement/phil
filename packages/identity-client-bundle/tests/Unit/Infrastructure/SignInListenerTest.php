@@ -103,6 +103,25 @@ final class SignInListenerTest extends TestCase
         self::assertEquals([new UserSignedIn('subject-1', 'sid', 'b')], $this->dispatcher->events);
     }
 
+    public function testTheActorOfThePassportIsKept(): void
+    {
+        $token = TokenFixture::token();
+        $passport = $this->passport(['id_token' => FakeOidcProvider::encode(['alg' => 'RS256'], [], 'sig')]);
+        $passport->setAttribute(TokenAttribute::ACTOR, 'support-7');
+        $passport->setAttribute(TokenAttribute::ACTOR_ISSUER, 'https://desk.example.test');
+
+        $this->listener()->onTokenCreated(new AuthenticationTokenCreatedEvent($token, $passport));
+
+        self::assertSame('support-7', $token->getAttribute(TokenAttribute::ACTOR));
+        self::assertSame('https://desk.example.test', $token->getAttribute(TokenAttribute::ACTOR_ISSUER));
+        self::assertEquals([new UserSignedIn('subject-1', null, null, 'support-7')], $this->dispatcher->events);
+    }
+
+    public function testWithoutActorNoneIsKept(): void
+    {
+        self::assertFalse($this->signIn([])->hasAttribute(TokenAttribute::ACTOR));
+    }
+
     public function testTheStartIsReadFromTheConfiguredClaim(): void
     {
         self::assertSame(self::NOW - 10, $this->started($this->signIn(['session_start' => self::NOW - 10, 'auth_time' => self::NOW - 5])));
