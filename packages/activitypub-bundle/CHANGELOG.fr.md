@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f28a0c3f8d2daf42d7782ff05523693835233d2b1c2ef4324864aed397fb9f8d -->
+<!-- phil-dev source-sha256=4f7201c7d6d39bde378ccc40458d5c7651424e9ef951a07e31d5a15df395e772 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -45,7 +45,8 @@ La prochaine version est 0.1.0-alpha.
 - `fetch_actor` : la lecture des autres serveurs signée, pour ceux qui l'exigent ; les clés publiées à part sont lues
   aussi.
 - Les pages de `phil/publishing` annoncées.
-- La page de partage et son bouton, dessinés avec le kit UX de PHIL, en anglais et en français.
+- La page de partage et son bouton, dessinés avec le kit UX de PHIL, en anglais et en français ; la feuille de style
+  de la page, `public/share.css`, est publiée par `assets:install`.
 - La recette Flex : le bundle, sa configuration et ses routes.
 - `http://localhost` fédéré en débogage seulement.
 - Cinq cibles de fuzzing : les en-têtes de signature, ancien et nouveaux, l'activité postée à une boîte de réception,

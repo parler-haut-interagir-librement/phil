@@ -153,6 +153,10 @@ final class TwoSitesTest extends TestCase
         self::assertStringContainsString('<p data-slot="field-description" id="phil-activitypub-server-description">', $form);
         self::assertStringContainsString('<button data-slot="button" type="submit">Préparer le lien</button>', $form);
         self::assertStringContainsString('href="/phil-ux/phil-ux.css"', $form);
+        // AssetMapper, when the application has it, serves the public files of the bundles under a versioned name.
+        self::assertMatchesRegularExpression('{<link rel="stylesheet" href="(/assets)?/bundles/philactivitypub/share(-[\w-]+)?\.css">}', $form);
+        self::assertFileExists(\dirname(__DIR__, 2).'/public/share.css');
+        self::assertDoesNotMatchRegularExpression('{<style|\sstyle=}i', $form, 'a strict content security policy refuses an inline style');
         self::assertStringContainsString('href="#main"', $form);
         self::assertStringContainsString('data-turbo="false"', $form);
 

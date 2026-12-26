@@ -41,7 +41,8 @@ The next version is 0.1.0-alpha.
 - `Departure`: the end of an actor, announced, then erased.
 - `fetch_actor`: the reading of other servers signed, for those that ask for it; keys published apart read too.
 - The pages of `phil/publishing` announced.
-- The share page and its button, drawn with the PHIL UX kit, in English and French.
+- The share page and its button, drawn with the PHIL UX kit, in English and French; the stylesheet of the page,
+  `public/share.css`, is published by `assets:install`.
 - The Flex recipe: the bundle, its configuration and its routes.
 - `http://localhost` federated with in debug only.
 - Five fuzz targets: the signature headers, old and new, the activity posted to an inbox, its text, and the actor of

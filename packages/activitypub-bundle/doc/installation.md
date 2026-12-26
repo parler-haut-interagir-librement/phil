@@ -83,7 +83,9 @@ phil_activitypub_share:
 ```
 
 The page and its button need `symfony/twig-bundle`, `symfony/translation` and `symfony/ux-twig-component`; without one of
-them, the container does not build. `symfony/asset` gives the page the stylesheet of the kit:
+them, the container does not build. `symfony/asset` gives the page the stylesheet of the kit and that
+of the bundle, `share.css`, which `bin/console assets:install` publishes; nothing is styled inline, so a strict content
+security policy holds:
 
 ```sh
 composer require symfony/asset symfony/twig-bundle symfony/translation symfony/ux-twig-component

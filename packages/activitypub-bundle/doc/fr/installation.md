@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e826d5aec6b2ebc2fe92a0473d37a96921ecc0eaac8f11ca04d26f37746bc01 -->
+<!-- phil-dev source-sha256=edb3bc1ae810d62355e2a237f16faf4f6c911d0efe2bcfc77d58bdb90b9e6bff -->
 # Installation
 
 ```sh
@@ -85,7 +85,9 @@ phil_activitypub_share:
 ```
 
 La page et son bouton demandent `symfony/twig-bundle`, `symfony/translation` et `symfony/ux-twig-component` ; sans l'un
-d'eux, le conteneur ne se construit pas. `symfony/asset` donne à la page la feuille de style du kit :
+d'eux, le conteneur ne se construit pas. `symfony/asset` donne à la page la feuille de style du kit et
+celle du bundle, `share.css`, que `bin/console assets:install` publie ; aucun style n'est écrit dans la page, qui respecte
+donc une politique de sécurité du contenu stricte :
 
 ```sh
 composer require symfony/asset symfony/twig-bundle symfony/translation symfony/ux-twig-component
