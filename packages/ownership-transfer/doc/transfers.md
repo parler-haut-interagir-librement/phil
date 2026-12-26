@@ -21,8 +21,8 @@ An offer is refused when:
 
 - the member does not own the resource (`NotOwner`), or the recipient is the owner (`InvalidTransfer`);
 - the role is not one the policy allows (`InvalidTransfer`);
-- the resource is already offered to someone (`TransferPending`): the owner cancels that offer first. An offer that
-  expired makes way, and is recorded as expired;
+- the owner already offered the resource to someone (`TransferPending`): they cancel that offer first. An offer that
+  expired makes way, and is recorded as expired; so does the offer of a former owner, recorded as cancelled;
 - the policy refuses the recipient (`RecipientRefused`);
 - the recipient already has fifty offers waiting for its answer (`OfferLimitReached`).
 
@@ -45,8 +45,12 @@ that:
   waits, so the recipient may accept once it is allowed.
 
 Then the library calls the owner registry once, which makes the recipient the owner and leaves the former owner the
-role offered, and records the transfer as accepted. When the registry throws, nothing is recorded. Keep the registry's
-write and the store's in one database transaction so that both happen or neither does.
+role offered, and records the transfer as accepted. When the registry throws, nothing is recorded.
+
+The registry's write and the store's belong in one database transaction, so that both happen or neither does. Pass a
+`Contract\TransactionInterface` as the `transaction` argument of `OwnershipTransfers`: `accept()` and `force()` run
+those writes in it, and send the events once it is committed. Do not wrap the whole call instead: an offer found
+expired or stale is recorded as ended before `TransferNotPending` is thrown, and your transaction would undo it.
 
 ## Forcing
 
@@ -61,6 +65,12 @@ Only the members the policy allows force a transfer (`NotAllowed`); by default, 
 own the resource (`InvalidTransfer`), and the policy may refuse it (`RecipientRefused`). A resource without an owner
 may be given this way; the role is then ignored. An offer waiting on the resource is cancelled. The event says the
 transfer was forced, so the application tells the former owner.
+
+The transfer is on record, with the administrator and the reason, before any event is sent: `OwnershipTransferred`
+first, then the event of the offer it ended. A listener that fails loses neither.
+
+The new owner reads the reason, and `exportOf()` gives it to them; it stays once a member is forgotten. Ask the
+administrator to name nobody in it.
 
 ## Statuses
 
@@ -129,6 +139,6 @@ Each event carries the transfer's identifier and the resource's key (`type:id`),
 | Offers waiting for one recipient | 50 |
 | Offers waiting on one resource | 1 |
 | Transfers per read | 1 to 1 000, 100 by default |
-| Reason of a forced transfer | 1 to 500 characters, without control characters other than line breaks and tabs |
+| Reason of a forced transfer | 1 to 500 characters, without control characters other than line breaks, kept and counted as `\n`, and tabs |
 | Member and resource identifiers | 1 to 191 bytes of printable UTF-8, never an email address |
 | Resource types and roles | 1 to 32 lowercase letters, digits, `_` or `-`, starting with a letter |

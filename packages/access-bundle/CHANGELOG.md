@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.0-alpha.
 
+### Added
+
+- `Application\Contract\SubjectErasure` deletes what a person was given on some kinds of objects in every partition,
+  without entering a tenant. `phil/organizations-bundle` 0.5 calls it when a member is erased.
+
 ### Changed
 
 - **Break.** The bundle requires `phil/ux-kit-bundle` 0.11, whose bundle is to be registered, and names the recipes with

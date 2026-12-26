@@ -7,12 +7,14 @@ namespace Phil\AccessBundle\Tests\Integration;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Override;
+use Phil\AccessBundle\Infrastructure\Dbal\DbalSubjectErasure;
 use Phil\AccessBundle\Infrastructure\Dbal\DbalTuplePartitions;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The partitions of a tuple table on SQLite, in memory.
  */
+#[CoversClass(DbalSubjectErasure::class)]
 #[CoversClass(DbalTuplePartitions::class)]
 final class SqliteTuplePartitionsTest extends TuplePartitionsTestCase
 {

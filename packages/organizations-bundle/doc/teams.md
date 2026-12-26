@@ -30,4 +30,5 @@ team, with every team role. A member whose team roles grant `team.manage` — a 
 its members, granting, changing or removing only team roles whose permissions they hold in the team. Only members of
 the organization join its teams; a member who leaves the organization, or is removed or erased, leaves its teams too.
 
-`Teams::permissions()` gives the permissions a member holds in a team, for the application's own checks.
+`Teams::permissions()` gives the permissions a member holds in a team, for the application's own checks: none once the
+organization is archived, nor to someone who has left it.

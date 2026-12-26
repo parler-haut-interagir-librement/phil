@@ -7,6 +7,7 @@ namespace Phil\DelegatedAccountsBundle\Tests\Unit\Doctrine;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Schema\Schema;
 use JsonException;
 use Override;
@@ -39,6 +40,13 @@ abstract class DbalStoresTestCase extends TestCase
     private MockClock $clock;
 
     abstract protected function connect(): Connection;
+
+    /**
+     * Gives the table the collation of a server whose comparisons fold case and accents, where there is one.
+     */
+    protected function foldCaseAndAccents(string $table): void
+    {
+    }
 
     #[Override]
     protected function setUp(): void
@@ -167,6 +175,42 @@ abstract class DbalStoresTestCase extends TestCase
         self::assertSame(['d-4'], $this->ids($this->delegations->ofSubject('box-office')));
         self::assertSame([], $this->delegations->ofActor('front-desk'));
         self::assertSame([], $this->delegations->ofSubject('camille'));
+    }
+
+    /**
+     * The table of an application created before its identifiers compared byte by byte.
+     */
+    public function testAccountsThatDifferByCaseOrAccentStayApartWhateverTheCollation(): void
+    {
+        $this->foldCaseAndAccents(self::DELEGATIONS);
+        $this->delegations->save($this->delegation('d-1', actor: 'Ab12', subject: 'desk'));
+        $this->delegations->save($this->delegation('d-2', actor: 'aB12', subject: 'DESK'));
+        $this->delegations->save($this->delegation('d-3', actor: 'zoe', subject: 'été'));
+        $this->delegations->save($this->delegation('d-4', actor: 'zoé', subject: 'ete'));
+
+        foreach (['Ab12' => 'd-1', 'aB12' => 'd-2', 'zoe' => 'd-3', 'zoé' => 'd-4'] as $actor => $id) {
+            self::assertSame([$id], $this->ids($this->delegations->ofActor($actor)));
+        }
+
+        foreach (['desk' => 'd-1', 'DESK' => 'd-2', 'été' => 'd-3', 'ete' => 'd-4'] as $subject => $id) {
+            self::assertSame([$id], $this->ids($this->delegations->ofSubject($subject)));
+        }
+    }
+
+    public function testAnIdThatDiffersByCaseNeverReadsNorReplacesAnother(): void
+    {
+        $this->foldCaseAndAccents(self::DELEGATIONS);
+        $this->delegations->save($this->delegation('d-1'));
+
+        self::assertNull($this->delegations->get('D-1'));
+
+        try {
+            $this->delegations->save($this->delegation('D-1', actor: 'mallory'));
+        } catch (UniqueConstraintViolationException) {
+            // The table takes both ids for one.
+        }
+
+        self::assertSame('camille', $this->delegations->get('d-1')?->actorId);
     }
 
     public function testTheDelegationsEndingInAWindowIncludeItsStartButNotItsEnd(): void

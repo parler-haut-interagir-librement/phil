@@ -35,6 +35,7 @@ return [
     'force.owner' => 'Its owner is %member%.',
     'force.no_owner' => 'It has no owner.',
     'force.reason' => 'Reason, kept in the history',
+    'force.reason_help' => 'The new owner reads it, and finds it in the export of their data. Name nobody here: this text stays once a person’s data is erased.',
     'force.explain' => 'The resource changes hands at once; an offer waiting on it is cancelled.',
     'force.submit' => 'Move the ownership',
     'transfer.between' => '%from% to %to%',

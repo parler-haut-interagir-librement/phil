@@ -6,6 +6,7 @@ namespace Phil\OrganizationsBundle\Application;
 
 use Phil\OrganizationsBundle\Application\Contract\OrganizationStore;
 use Phil\OrganizationsBundle\Application\Contract\UnitStore;
+use Phil\OrganizationsBundle\Domain\Model\Membership;
 use Phil\OrganizationsBundle\Domain\Model\Organization;
 use Phil\OrganizationsBundle\Domain\Model\Unit;
 use Phil\OrganizationsBundle\Domain\Model\UnitMembership;
@@ -41,13 +42,14 @@ final readonly class UnitAccess
     }
 
     /**
-     * Whether the member holds the role in the unit or in a unit above it, the unit archived or not.
+     * Whether the member, still in the organization, holds the role in the unit or in a unit above it, the unit archived
+     * or not.
      */
     public function hasRole(Unit|UnitId $unit, MemberId $memberId, string $role): bool
     {
         $unit = $this->unit($unit);
 
-        if (!$unit instanceof Unit) {
+        if (!$unit instanceof Unit || !$this->store->membership($unit->organizationId, $memberId) instanceof Membership) {
             return false;
         }
 

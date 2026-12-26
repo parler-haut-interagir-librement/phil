@@ -80,9 +80,11 @@ final readonly class OrganizationsPrivacy implements PersonalDataExporter, Perso
             'invitations_created' => array_map(static fn (Invitation $invitation): array => [
                 'organization' => $invitation->organizationId->value,
                 'roles' => $invitation->roles->names,
+                'max_uses' => $invitation->maxUses,
                 'uses' => $invitation->uses,
                 'created_at' => $invitation->createdAt->format(DateTimeInterface::ATOM),
                 'expires_at' => $invitation->expiresAt->format(DateTimeInterface::ATOM),
+                'revoked_at' => $invitation->revokedAt?->format(DateTimeInterface::ATOM),
             ], $this->erasure->invitationsCreatedBy($member)),
         ]);
     }

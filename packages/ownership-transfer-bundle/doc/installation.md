@@ -23,6 +23,11 @@ so.
 `transfer()` is called once per transfer, before the library records it: when it throws, nothing is recorded. It makes
 the recipient the owner and leaves the former owner the role given, such as `editor` or `viewer`, or none.
 
+Write the owner on the DBAL connection `phil_ownership_transfer.connection` names, `default` unless you change it, or
+through the entity manager that uses it, flushed before `transfer()` returns. The bundle opens a transaction of that
+connection around `transfer()` and the record of the transfer: both happen or neither does, and the events leave once
+it is committed. A registry on another connection, or `store: memory`, has no such guarantee.
+
 ## The table
 
 The transfers live in the table `phil_ownership_transfers` of the configured Doctrine connection. With doctrine/orm

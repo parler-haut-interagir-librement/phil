@@ -11,7 +11,11 @@ use Phil\OrganizationsBundle\Domain\Event\MemberLeft;
 use Phil\OrganizationsBundle\Domain\Event\OrganizationLeftWithoutOwner;
 use Phil\OrganizationsBundle\Domain\Event\TeamMemberRemoved;
 use Phil\OrganizationsBundle\Domain\Event\UnitMemberRemoved;
+use Phil\OrganizationsBundle\Domain\Model\TeamMembership;
+use Phil\OrganizationsBundle\Domain\Model\UnitMembership;
 use Phil\OrganizationsBundle\Domain\Status\LeaveReason;
+use Phil\OrganizationsBundle\Domain\ValueObject\Roles;
+use Phil\OrganizationsBundle\Domain\ValueObject\TeamId;
 use Phil\OrganizationsBundle\Tests\Fixtures\Stage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -82,6 +86,29 @@ final class ErasureAndOwnershipTest extends TestCase
         self::assertEquals([
             new UnitMemberRemoved($acme->id->value, $sales->id->value, 'cam', ['member']),
             new MemberLeft($acme->id->value, 'cam', ['member'], LeaveReason::Erased),
+        ], $stage->events->events);
+    }
+
+    public function testAnErasureTakesTheRowsLeftWithoutAMembership(): void
+    {
+        $stage = new Stage();
+        $acme = $stage->acme();
+        $other = $stage->organizations->create('Other', Stage::member('ann'));
+        $team = $stage->teams->create($acme->id, Stage::member('ann'), 'Design');
+        $sales = $stage->units->create($other->id, Stage::member('ann'), 'Sales');
+        $now = $stage->clock->now();
+        $stage->store->saveTeamMembership(TeamMembership::join($team->id, Stage::member('zed'), Roles::of(['member']), $now));
+        $stage->store->saveTeamMembership(TeamMembership::join(TeamId::fromString('gone'), Stage::member('zed'), Roles::of(['member']), $now));
+        $stage->unitStore->saveUnitMembership(UnitMembership::join($sales->id, $other->id, Stage::member('zed'), Roles::of(['member']), $now));
+        $stage->events->clear();
+
+        $stage->erasure->erase(Stage::member('zed'));
+
+        self::assertSame([], $stage->store->teamMembershipsOf(Stage::member('zed')));
+        self::assertSame([], $stage->unitStore->unitMembershipsOf(Stage::member('zed')));
+        self::assertEquals([
+            new UnitMemberRemoved($other->id->value, $sales->id->value, 'zed', ['member']),
+            new TeamMemberRemoved($acme->id->value, $team->id->value, 'zed', ['member']),
         ], $stage->events->events);
     }
 

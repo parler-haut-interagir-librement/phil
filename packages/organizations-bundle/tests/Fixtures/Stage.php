@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\OrganizationsBundle\Tests\Fixtures;
 
 use Phil\AccessLinks\TokenHasher;
+use Phil\OrganizationsBundle\Application\Contract\AccessPublisher;
 use Phil\OrganizationsBundle\Application\Contract\OrganizationStore;
 use Phil\OrganizationsBundle\Application\Contract\UnitStore;
 use Phil\OrganizationsBundle\Application\DomainJoin;
@@ -78,13 +79,14 @@ final class Stage
         InvitationPolicy $policy = new InvitationPolicy(),
         ?RoleCatalog $unitRoles = null,
         bool $singleMembership = false,
+        ?AccessPublisher $access = null,
     ) {
         $this->clock = new MockClock('2026-11-17 10:00:00 UTC');
         $this->events = new RecordingDispatcher();
         $this->roles = $roles ?? RoleCatalog::organization(['billing' => ['billing.read'], 'admin' => ['billing.read']]);
         $this->teamRoles = $teamRoles ?? RoleCatalog::team(['reviewer' => ['review.approve']]);
         $this->access = new OrganizationAccess($store, $this->roles);
-        $this->work = new UnitOfWork($store, $this->events);
+        $this->work = new UnitOfWork($store, $this->events, $access);
         $slugger = new TransliteratingSlugger();
         $this->organizations = new Organizations($store, $this->work, $this->access, $slugger, $this->clock);
         $units = $store instanceof UnitStore ? $store : null;

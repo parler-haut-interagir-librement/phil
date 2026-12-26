@@ -7,6 +7,7 @@ namespace Phil\OrganizationsBundle\Tests\Unit\Infrastructure;
 use DateTimeImmutable;
 use Phil\OrganizationsBundle\Application\Contract\OrganizationStore;
 use Phil\OrganizationsBundle\Application\Contract\UnitStore;
+use Phil\OrganizationsBundle\Application\Exception\OrganizationExists;
 use Phil\OrganizationsBundle\Application\Exception\SlugTaken;
 use Phil\OrganizationsBundle\Domain\Model\Invitation;
 use Phil\OrganizationsBundle\Domain\Model\Membership;
@@ -87,6 +88,34 @@ abstract class StoreTestCase extends TestCase
         } catch (SlugTaken $slugTaken) {
             self::assertSame('The slug "acme" is taken.', $slugTaken->getMessage());
         }
+    }
+
+    public function testAnOrganizationIsAddedOnceUnderItsIdentifier(): void
+    {
+        $store = $this->store();
+        $store->addOrganization(self::organization('o1', 'acme'));
+
+        // In one transaction, which stays usable after each refusal.
+        $store->transactional(static function () use ($store): void {
+            try {
+                $store->addOrganization(self::organization('o1', 'other'));
+                self::fail('An organization was written over.');
+            } catch (OrganizationExists $organizationExists) {
+                self::assertSame('An organization "o1" exists already.', $organizationExists->getMessage());
+            }
+
+            try {
+                $store->addOrganization(self::organization('o2', 'acme'));
+                self::fail('A slug was taken twice.');
+            } catch (SlugTaken $slugTaken) {
+                self::assertSame('The slug "acme" is taken.', $slugTaken->getMessage());
+            }
+
+            $store->addOrganization(self::organization('o3', 'bravo'));
+        });
+
+        self::assertSame(['acme', 'bravo'], $this->slugs($store->organizations(null, 10)));
+        self::assertEquals(self::organization('o1', 'acme'), $store->organization(self::id('o1')));
     }
 
     public function testASlugComparesByteForByte(): void

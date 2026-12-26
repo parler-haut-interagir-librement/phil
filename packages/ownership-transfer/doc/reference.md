@@ -12,6 +12,7 @@ Every public type of the package, with its role.
 | `Contract\OwnerRegistryInterface`, `InMemoryOwnerRegistry` | Who owns what, and moving a resource; the in-memory one adds `own()` and `roleOf()`. |
 | `Contract\TransferPolicyInterface`, `NamedAdministrators` | Who receives, which roles are kept, who forces; named administrators and roles by default. |
 | `Contract\OwnershipTransferStoreInterface`, `InMemoryOwnershipTransferStore` | Where the transfers are kept. |
+| `Contract\TransactionInterface` | The transaction that moves a resource and records it together. |
 | `Event\TransferOffered`, `Event\TransferDeclined`, `Event\TransferCancelled`, `Event\TransferExpired` | Dispatched after an offer is made, declined, cancelled or expires, with identifiers only. |
 | `Event\OwnershipTransferred` | Dispatched after a resource changed hands, with identifiers only and whether it was forced. |
 | `Exception\OwnershipTransferExceptionInterface` | Every exception of the package. |

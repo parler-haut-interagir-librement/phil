@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9edd78f5bfbd1ed787ecff9baf7e035ff2332778e8e40a479d894c419aa82fcf -->
+<!-- phil-dev source-sha256=299c5d51a2789b3e65e5ad4ee3831b6dedfc39a2deca0c5662b51dd8bb26f6b5 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -29,6 +29,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\AccessBundle\Application\Contract\AccessibleItem` | Un objet vérifié par la référence de ses tuples. |
 | `Phil\AccessBundle\Application\Contract\ModelContributor` | Ajoute des types et des relations au modèle. |
 | `Phil\AccessBundle\Application\Contract\TuplePartitions` | Les partitions qui contiennent des tuples, pour `phil:access:purge --all-tenants`. |
+| `Phil\AccessBundle\Application\Contract\SubjectErasure` | Supprime ce qui a été donné à un sujet sur certains types d'objets, dans chaque partition. |
 | `Phil\AccessBundle\Application\View\Share` | Un partage : niveau, membre ou groupe, fin. |
 | `Phil\AccessBundle\Application\View\Membership` | Un membre d'un groupe et la fin de l'adhésion. |
 | `Phil\AccessBundle\Application\Event\MemberJoinedGroup` | Un membre est entré dans un groupe. |
@@ -50,5 +51,6 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\AccessBundle\Infrastructure\Twig\Components\AccessSummaryComponent` | `PhilAccess:AccessSummary`. |
 | `Phil\AccessBundle\Infrastructure\Console\PurgeCommand` | `phil:access:purge`, dans le locataire de la commande ou, avec `--all-tenants`, dans chaque locataire à tour de rôle. |
 | `Phil\AccessBundle\Infrastructure\Dbal\DbalTuplePartitions` | Les partitions de la table DBAL des tuples. |
+| `Phil\AccessBundle\Infrastructure\Dbal\DbalSubjectErasure` | Supprime les tuples d'un sujet dans chaque partition de la table DBAL des tuples. |
 | `Phil\AccessBundle\Infrastructure\DependencyInjection\AccessServices` | Enregistre les services. |
 | `Phil\AccessBundle\Infrastructure\DependencyInjection\CsrfProtectionPass` | Arrête un conteneur sans protection CSRF. |

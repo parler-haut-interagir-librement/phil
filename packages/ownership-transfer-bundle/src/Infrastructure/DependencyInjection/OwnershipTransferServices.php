@@ -7,6 +7,7 @@ namespace Phil\OwnershipTransferBundle\Infrastructure\DependencyInjection;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Phil\OwnershipTransfer\Contract\OwnerRegistryInterface;
 use Phil\OwnershipTransfer\Contract\OwnershipTransferStoreInterface;
+use Phil\OwnershipTransfer\Contract\TransactionInterface;
 use Phil\OwnershipTransfer\Contract\TransferPolicyInterface;
 use Phil\OwnershipTransfer\InMemoryOwnershipTransferStore;
 use Phil\OwnershipTransfer\NamedAdministrators;
@@ -15,6 +16,7 @@ use Phil\OwnershipTransferBundle\Application\Contract\MemberDirectoryInterface;
 use Phil\OwnershipTransferBundle\Application\Message\ExpireOffers;
 use Phil\OwnershipTransferBundle\Infrastructure\Console\ExpireCommand;
 use Phil\OwnershipTransferBundle\Infrastructure\Doctrine\DbalOwnershipTransferStore;
+use Phil\OwnershipTransferBundle\Infrastructure\Doctrine\DbalTransaction;
 use Phil\OwnershipTransferBundle\Infrastructure\Doctrine\OwnershipTransferSchemaListener;
 use Phil\OwnershipTransferBundle\Infrastructure\Http\Access;
 use Phil\OwnershipTransferBundle\Infrastructure\Http\OfferController;
@@ -84,6 +86,7 @@ final class OwnershipTransferServices
                 new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 new Reference(TransferPolicyInterface::class),
                 $config['lifetime'],
+                new Reference(TransactionInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ])
             ->setPublic(true);
 
@@ -113,6 +116,8 @@ final class OwnershipTransferServices
         $dbal = new Reference('doctrine.dbal.'.$connection.'_connection');
         $container->register(DbalOwnershipTransferStore::class, DbalOwnershipTransferStore::class)->setArguments([$dbal]);
         $container->setAlias(OwnershipTransferStoreInterface::class, DbalOwnershipTransferStore::class)->setPublic(true);
+        $container->register(DbalTransaction::class, DbalTransaction::class)->setArguments([$dbal]);
+        $container->setAlias(TransactionInterface::class, DbalTransaction::class);
 
         if (class_exists(GenerateSchemaEventArgs::class)) {
             $container->register(OwnershipTransferSchemaListener::class, OwnershipTransferSchemaListener::class)

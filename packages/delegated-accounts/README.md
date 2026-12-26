@@ -51,6 +51,7 @@ moment.
 | [Extension points](doc/extension-points.md) | What an application may replace or add, and when it is stable. |
 | [Testing](doc/testing.md) | The package's tests. |
 | [Reference](doc/reference.md) | Every public type, with its role. |
+| [Upgrading](doc/upgrading.md) | From one version to the next. |
 
 ## Quick start
 

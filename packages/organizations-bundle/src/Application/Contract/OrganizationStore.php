@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\OrganizationsBundle\Application\Contract;
 
 use DateTimeImmutable;
+use Phil\OrganizationsBundle\Application\Exception\OrganizationExists;
 use Phil\OrganizationsBundle\Application\Exception\SlugTaken;
 use Phil\OrganizationsBundle\Domain\Model\Invitation;
 use Phil\OrganizationsBundle\Domain\Model\Membership;
@@ -46,6 +47,14 @@ interface OrganizationStore
     public function organization(OrganizationId $id, bool $lock = false): ?Organization;
 
     public function organizationBySlug(Slug $slug): ?Organization;
+
+    /**
+     * Adds a new organization, and never writes over the one that has its identifier.
+     *
+     * @throws OrganizationExists when an organization has its identifier
+     * @throws SlugTaken          when another organization has its slug
+     */
+    public function addOrganization(Organization $organization): void;
 
     /**
      * Adds the organization, or writes its changes.

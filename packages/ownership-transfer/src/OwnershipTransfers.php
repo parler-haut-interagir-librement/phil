@@ -9,6 +9,7 @@ use DateTimeImmutable;
 use Exception;
 use Phil\OwnershipTransfer\Contract\OwnerRegistryInterface;
 use Phil\OwnershipTransfer\Contract\OwnershipTransferStoreInterface;
+use Phil\OwnershipTransfer\Contract\TransactionInterface;
 use Phil\OwnershipTransfer\Contract\TransferPolicyInterface;
 use Phil\OwnershipTransfer\Event\OwnershipTransferred;
 use Phil\OwnershipTransfer\Event\TransferCancelled;
@@ -62,7 +63,8 @@ final readonly class OwnershipTransfers
     private DateInterval $lifetime;
 
     /**
-     * @param string $lifetime how long an offer waits for its answer, an ISO 8601 duration from one hour to thirty days
+     * @param string                $lifetime    how long an offer waits for its answer, an ISO 8601 duration from one hour to thirty days
+     * @param ?TransactionInterface $transaction what keeps the registry's write and the store's together; null runs them one after the other
      *
      * @throws InvalidTransfer when the lifetime is not such a duration
      */
@@ -73,13 +75,15 @@ final readonly class OwnershipTransfers
         private ?EventDispatcherInterface $events = null,
         ?TransferPolicyInterface $policy = null,
         string $lifetime = self::DEFAULT_LIFETIME,
+        private ?TransactionInterface $transaction = null,
     ) {
         $this->policy = $policy ?? new NamedAdministrators();
         $this->lifetime = $this->lifetime($lifetime);
     }
 
     /**
-     * Offers the resource to the recipient, who accepts or declines it before it expires.
+     * Offers the resource to the recipient, who accepts or declines it before it expires. An offer a former owner left
+     * waiting on the resource is cancelled.
      *
      * @param string      $owner    the member who owns the resource and offers it
      * @param string|null $keptRole the role the owner keeps on the resource once it changed hands, null for none
@@ -87,7 +91,7 @@ final readonly class OwnershipTransfers
      * @throws InvalidTransfer   when an identifier or the role is malformed, the role is not one the policy allows, or
      *                           the recipient is the owner
      * @throws NotOwner          when the member does not own the resource
-     * @throws TransferPending   when the resource is already offered to someone
+     * @throws TransferPending   when the owner already offered the resource to someone
      * @throws RecipientRefused  when the policy refuses the recipient
      * @throws OfferLimitReached when the recipient has `MAX_PENDING_OFFERS` offers waiting already
      */
@@ -109,18 +113,20 @@ final readonly class OwnershipTransfers
         $pending = $this->store->pendingFor($resource);
 
         if ($pending instanceof Transfer) {
-            if ($pending->isPendingAt($now)) {
+            $waiting = $pending->isPendingAt($now);
+
+            if ($waiting && $owner === $pending->from) {
                 throw TransferPending::for($resource->key());
             }
 
-            $this->settle($pending, Status::Expired, null);
+            $this->settle($pending, $waiting ? Status::Cancelled : Status::Expired, null);
         }
 
         if (!$this->policy->mayReceive($resource, $recipient)) {
             throw RecipientRefused::for($recipient, $resource->key());
         }
 
-        if (\count($this->offersTo($recipient, self::MAX_PAGE)) >= self::MAX_PENDING_OFFERS) {
+        if (\count($this->offersTo($recipient, self::MAX_PENDING_OFFERS)) >= self::MAX_PENDING_OFFERS) {
             throw OfferLimitReached::for($recipient, self::MAX_PENDING_OFFERS);
         }
 
@@ -153,9 +159,14 @@ final readonly class OwnershipTransfers
             throw RecipientRefused::for($member, $offer->resource->key());
         }
 
-        $this->owners->transfer($offer->resource, $offer->from, $member, $offer->keptRole);
+        $accepted = $offer->settled(Status::Accepted, $this->clock->now(), $member);
+        $this->together(function () use ($offer, $member, $accepted): void {
+            $this->owners->transfer($offer->resource, $offer->from, $member, $offer->keptRole);
+            $this->store->save($accepted);
+        });
+        $this->announce($accepted);
 
-        return $this->settle($offer, Status::Accepted, $member);
+        return $accepted;
     }
 
     /**
@@ -184,7 +195,8 @@ final readonly class OwnershipTransfers
 
     /**
      * An administrator moves the resource to the recipient without an offer, and says why. A resource without an owner
-     * may be given this way. An offer waiting on the resource is cancelled.
+     * may be given this way. An offer waiting on the resource is cancelled. The transfer, with the administrator and the
+     * reason, is on record before any listener is told.
      *
      * @param string|null $keptRole the role the former owner keeps, null for none; ignored when the resource had no owner
      *
@@ -215,17 +227,25 @@ final readonly class OwnershipTransfers
         }
 
         $keptRole = null === $from ? null : $keptRole;
-        $this->owners->transfer($resource, $from, $recipient, $keptRole);
         $now = $this->clock->now();
-        $pending = $this->store->pendingFor($resource);
-
-        if ($pending instanceof Transfer) {
-            $this->settle($pending, $pending->isPendingAt($now) ? Status::Cancelled : Status::Expired, null);
-        }
-
         $transfer = new Transfer(new Ulid()->toBase32(), $resource, $from, $recipient, $keptRole, Status::Forced, $now, null, $now, $administrator, $reason);
-        $this->store->save($transfer);
-        $this->events?->dispatch(new OwnershipTransferred($transfer->id, $resource->key(), true));
+        $pending = $this->store->pendingFor($resource);
+        $ended = $pending?->settled($pending->isPendingAt($now) ? Status::Cancelled : Status::Expired, $now, null);
+
+        $this->together(function () use ($transfer, $recipient, $ended): void {
+            $this->owners->transfer($transfer->resource, $transfer->from, $recipient, $transfer->keptRole);
+            $this->store->save($transfer);
+
+            if ($ended instanceof Transfer) {
+                $this->store->save($ended);
+            }
+        });
+
+        $this->announce($transfer);
+
+        if ($ended instanceof Transfer) {
+            $this->announce($ended);
+        }
 
         return $transfer;
     }
@@ -269,7 +289,7 @@ final readonly class OwnershipTransfers
      */
     public function offersTo(string $member, int $limit = 100): array
     {
-        return $this->stillPending($this->store->pendingTo(Identifier::member($member), $this->page($limit)));
+        return $this->store->waitingTo(Identifier::member($member), $this->clock->now(), $this->page($limit));
     }
 
     /**
@@ -279,7 +299,7 @@ final readonly class OwnershipTransfers
      */
     public function offersFrom(string $member, int $limit = 100): array
     {
-        return $this->stillPending($this->store->pendingFrom(Identifier::member($member), $this->page($limit)));
+        return $this->store->waitingFrom(Identifier::member($member), $this->clock->now(), $this->page($limit));
     }
 
     /**
@@ -395,29 +415,37 @@ final readonly class OwnershipTransfers
     }
 
     /**
-     * @param list<Transfer> $transfers
+     * Moving a resource and recording it, in one transaction when the application gave one. No event is sent from here:
+     * a listener would act on what may still be undone.
      *
-     * @return list<Transfer>
+     * @param callable(): void $work
      */
-    private function stillPending(array $transfers): array
+    private function together(callable $work): void
     {
-        $now = $this->clock->now();
-
-        return array_values(array_filter($transfers, static fn (Transfer $transfer): bool => $transfer->isPendingAt($now)));
+        if ($this->transaction instanceof TransactionInterface) {
+            $this->transaction->run($work);
+        } else {
+            $work();
+        }
     }
 
     private function settle(Transfer $transfer, Status $status, ?string $by): Transfer
     {
         $settled = $transfer->settled($status, $this->clock->now(), $by);
         $this->store->save($settled);
-        $resource = $transfer->resource->key();
-        $this->events?->dispatch(match ($status) {
-            Status::Declined => new TransferDeclined($settled->id, $resource),
-            Status::Expired => new TransferExpired($settled->id, $resource),
-            Status::Accepted => new OwnershipTransferred($settled->id, $resource, false),
-            default => new TransferCancelled($settled->id, $resource),
-        });
+        $this->announce($settled);
 
         return $settled;
+    }
+
+    private function announce(Transfer $settled): void
+    {
+        $resource = $settled->resource->key();
+        $this->events?->dispatch(match ($settled->status) {
+            Status::Declined => new TransferDeclined($settled->id, $resource),
+            Status::Expired => new TransferExpired($settled->id, $resource),
+            Status::Accepted, Status::Forced => new OwnershipTransferred($settled->id, $resource, Status::Forced === $settled->status),
+            default => new TransferCancelled($settled->id, $resource),
+        });
     }
 }

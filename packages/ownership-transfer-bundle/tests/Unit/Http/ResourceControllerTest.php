@@ -186,6 +186,22 @@ final class ResourceControllerTest extends TestCase
         self::assertSame('bob', $this->site->transfers->pendingFor($this->page)?->to);
     }
 
+    public function testTheOfferOfAFormerOwnerDoesNotHoldTheNewOneBack(): void
+    {
+        $this->site->transfers->offer($this->page, 'ada', 'bob');
+        $this->site->own('page', 'p1', 'carol');
+        $this->site->signIn('carol');
+
+        $html = (string) $this->site->resources->show('page', 'p1')->getContent();
+
+        self::assertStringContainsString('name="recipient"', $html);
+        self::assertStringNotContainsString('/cancel"', $html);
+
+        $this->site->resources->offer($this->site->post(['recipient' => 'dan']), 'page', 'p1');
+
+        self::assertSame('dan', $this->site->transfers->pendingFor($this->page)?->to);
+    }
+
     public function testTheHistoryListsEveryTransfer(): void
     {
         $first = $this->site->transfers->offer($this->page, 'ada', 'bob');
@@ -225,7 +241,8 @@ final class ResourceControllerTest extends TestCase
         self::assertStringContainsString('<title>Move page:p1 without an offer</title>', $html);
         self::assertStringContainsString('Its owner is ada.', $html);
         self::assertStringContainsString('action="/transfers/resource/page/p1/force"', $html);
-        self::assertStringContainsString('name="reason"', $html);
+        self::assertStringContainsString('name="reason" required maxlength="500" aria-describedby="phil-ownership-transfer-reason-help"', $html);
+        self::assertStringContainsString('<p id="phil-ownership-transfer-reason-help">The new owner reads it', $html);
         self::assertStringContainsString('It has no owner.', (string) $this->site->resources->forceForm('group', 'g1')->getContent());
     }
 
@@ -234,7 +251,7 @@ final class ResourceControllerTest extends TestCase
         $this->site->transfers->offer($this->page, 'ada', 'bob');
         $this->site->signIn('admin-1');
 
-        $response = $this->site->resources->force($this->site->post(['recipient' => 'carol', 'reason' => 'Asked by the group.', 'kept_role' => 'editor']), 'page', 'p1');
+        $response = $this->site->resources->force($this->site->post(['recipient' => 'carol', 'reason' => "Asked by the group.\r\nTwice.", 'kept_role' => 'editor']), 'page', 'p1');
 
         self::assertInstanceOf(RedirectResponse::class, $response);
         self::assertSame(Response::HTTP_SEE_OTHER, $response->getStatusCode());
@@ -243,7 +260,7 @@ final class ResourceControllerTest extends TestCase
 
         self::assertSame([Status::Cancelled, Status::Forced], array_map(static fn (Transfer $transfer): Status => $transfer->status, $history));
         self::assertSame('/transfers/offer/'.$history[1]->id, $response->getTargetUrl());
-        self::assertSame(['carol', 'Asked by the group.', 'admin-1'], [$history[1]->to, $history[1]->reason, $history[1]->settledBy]);
+        self::assertSame(['carol', "Asked by the group.\nTwice.", 'admin-1'], [$history[1]->to, $history[1]->reason, $history[1]->settledBy]);
         self::assertSame('carol', $this->site->owners->ownerOf($this->page));
         self::assertSame('editor', $this->site->owners->roleOf($this->page, 'ada'));
     }

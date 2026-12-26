@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3dab01848534797f31d6e4c2dc197929fe67a1e5cb8be435bdf71ff5e31a0c60 -->
+<!-- phil-dev source-sha256=d74c81b3e9a699fe8f6b13503823736eca61124901c7f4628c64672a6c09d595 -->
 # Équipes
 
 Une équipe appartient à une organisation : un nom, un *slug* unique dans l'organisation, et ses membres, chacun membre de
@@ -33,4 +33,4 @@ d'équipe dont il détient les permissions dans l'équipe. Seuls les membres de 
 membre qui quitte l'organisation, ou qui en est retiré ou effacé, quitte aussi ses équipes.
 
 `Teams::permissions()` donne les permissions qu'un membre détient dans une équipe, pour les vérifications propres à
-l'application.
+l'application : aucune une fois l'organisation archivée, ni à quelqu'un qui l'a quittée.

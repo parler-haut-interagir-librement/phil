@@ -18,11 +18,21 @@ The next version is 0.5.0-alpha.
   in the session. Their permissions are read again each time, and the choice is forgotten once they left the organization
   or lost the role. `is_granted('organization:billing.pay')`, without a subject, asks about it.
 - `OrganizationAccess::permissions()` takes a role, to give the permissions of that role only.
+- `phil:organizations:sync-access` brings the tuples of `phil/access-bundle` back to the memberships: it gives the rights
+  that are missing and takes away those left after a departure. Run it once after the upgrade.
+- The export of personal data gives the uses an invitation allows and when it was revoked: two invitations could not be
+  told apart.
 
 ### Changed
 
 - Accepts `phil/access-links` 0.3, the minor version its main branch opens, as well as 0.2.
 - **Break.** `UnitStore` gains `activeChildNamed()`, which a store of the application implements.
+- **Break.** `OrganizationStore` gains `addOrganization()`, which adds an organization and never writes over one.
+- **Break.** The tuples of `phil/access-bundle` are written in the transaction of the change, by the port
+  `AccessPublisher`, no longer by listeners: a change whose tuples cannot be written, made outside any tenant for one, is
+  refused whole.
+- `MemberErasure::erase()` runs one transaction for each organization, then one for the invitations.
+- When a listener throws, the other events of the change are still dispatched, then the first error is thrown.
 - The development requirements take `phil/access-bundle` 0.4, the minor version released with it, and no earlier one.
 - The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
   0.6.
@@ -31,11 +41,23 @@ The next version is 0.5.0-alpha.
 
 - With `access.enabled` left to `null`, the memberships and roles are published to `phil/access-bundle` whatever the
   order the two bundles are registered in: nothing was, and the owner and the administrators of an organization held no
-  relation on it. The organizations already there need a script: see [Upgrading](doc/upgrading.md#from-04-to-05).
+  relation on it. The organizations already there need the new command: see [Upgrading](doc/upgrading.md#from-04-to-05).
 - `access.enabled: true` without `phil/access-bundle` stops the container with a message that names the option.
 
 ### Security
 
+- On MySQL and MariaDB, a change of a team or a unit that waited for another one decided on the state before it: someone
+  removed meanwhile joined the team or the unit all the same, two moves could make a cycle that broke the tree, and a unit
+  archived meanwhile was renamed and restored. The organization is now locked before anything is read.
+- With `phil/access-bundle`, a removal could be committed while the member's rights stayed in the access model for good:
+  made outside any tenant, for a member of two tenants, for a role that left the configuration, or when a listener
+  failed. The two now change together, and an erasure takes the rights away in every tenant. Run
+  `phil:organizations:sync-access` to take away those already left behind.
+- `Organizations::create()` refuses with `OrganizationExists` an identifier that is taken: it wrote over the organization
+  and made the caller its owner. Only an application that gives the identifier itself was concerned.
+- `Teams::permissions()` gives nothing in an archived organization, and neither it nor `UnitAccess::hasRole()`, nor
+  `is_granted('unit_role:…')`, answers for someone who is no longer a member of the organization.
+- An erasure also deletes the team and unit memberships left without a membership of the organization.
 - Refuses `phil/reporting-bundle` before 0.4.5-alpha, its latest security release, when installed; earlier versions
   are no longer accepted.
 

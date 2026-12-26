@@ -68,9 +68,14 @@ final class PhilDelegatedAccountsBundle extends AbstractBundle
                 ->max(DelegatedAccounts::MAX_CHAIN_LIMIT)
             ->end()
             ->arrayNode('withheld_rights')
-                ->info('The rights a delegate holds only when the grant names them: paying and erasing the account by default.')
+                ->info('The rights a delegate holds only when the grant names them: paying, erasing the account and signing in as its holder by default.')
                 ->scalarPrototype()->cannotBeEmpty()->end()
                 ->defaultValue(DelegatedAccounts::WITHHELD_RIGHTS)
+            ->end()
+            ->scalarNode('sign_in_right')
+                ->info('The right a delegation names, without a context, for its actor to sign in as the subject through phil/identity-provider-bundle.')
+                ->defaultValue(DelegatedAccounts::SIGN_IN_RIGHT)
+                ->cannotBeEmpty()
             ->end()
             ->scalarNode('minors')
                 ->info("Service id of the application's Minors: whether an account belongs to a minor, for the guardians' delegations. Without it, no guardian's delegation holds.")
@@ -93,7 +98,7 @@ final class PhilDelegatedAccountsBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @phpstan-var array{store: string, acting_store: string, dbal: array{connection: string, delegation_table: string, session_table: string}, clock: string, chain_limit: int, withheld_rights: list<string>, minors: string|null, session_lifetime: string, identity_provider: bool} $config */
+        /** @phpstan-var array{store: string, acting_store: string, dbal: array{connection: string, delegation_table: string, session_table: string}, clock: string, chain_limit: int, withheld_rights: list<string>, sign_in_right: string, minors: string|null, session_lifetime: string, identity_provider: bool} $config */
         DelegatedAccountsServices::register($builder, $config);
     }
 }

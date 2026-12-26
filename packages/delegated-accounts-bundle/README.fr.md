@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3541a1d12a7da25b774ac1f58c091680e2f330a473280e0ab6b88c015feaee81 -->
+<!-- phil-dev source-sha256=578ad57e30802468e5c4cfccff4090669eedcdcd78501e68c599405e68f4b6c4 -->
 # phil/delegated-accounts-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/delegated-accounts-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/delegated-accounts-bundle)
@@ -43,6 +43,7 @@ sessions disparues depuis longtemps.
 | [Points d'extension](doc/fr/extension-points.md) | La source des mineurs, les écouteurs de bascule, les stockages. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, et comment tester une application qui s'en sert. |
 | [Référence](doc/fr/reference.md) | Chaque type public, avec son rôle. |
+| [Mise à niveau](doc/fr/upgrading.md) | D'une version à la suivante. |
 
 ## Démarrage rapide
 

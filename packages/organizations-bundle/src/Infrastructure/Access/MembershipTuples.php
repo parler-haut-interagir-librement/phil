@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\OrganizationsBundle\Infrastructure\Access;
 
+use Override;
+use Phil\AccessBundle\Application\Contract\SubjectErasure;
+use Phil\OrganizationsBundle\Application\Contract\AccessPublisher;
 use Phil\OrganizationsBundle\Domain\Event\MemberJoined;
 use Phil\OrganizationsBundle\Domain\Event\MemberLeft;
 use Phil\OrganizationsBundle\Domain\Event\MemberRolesChanged;
@@ -17,79 +20,119 @@ use Phil\OrganizationsBundle\Domain\Event\UnitMemberAdded;
 use Phil\OrganizationsBundle\Domain\Event\UnitMemberRemoved;
 use Phil\OrganizationsBundle\Domain\Event\UnitMemberRolesChanged;
 use Phil\OrganizationsBundle\Domain\Event\UnitMoved;
+use Phil\OrganizationsBundle\Domain\ValueObject\MemberId;
 use Phil\Resource\ResourceReference;
+use Phil\ResourcePermissions\Contract\TupleStore;
 use Phil\ResourcePermissions\RelationTuple;
 use Phil\ResourcePermissions\RelationWriter;
 use Phil\ResourcePermissions\Subject;
 
 /**
- * Publishes memberships and roles as tuples of `phil/resource-permissions`, once each change is committed: a role held
+ * Publishes memberships and roles as tuples of `phil/resource-permissions`, before each change is committed: a role held
  * is a tuple `organization:<id>#<role>@member:<id>`, a team role `team:<id>#<role>@member:<id>`, a team's organization
  * `team:<id>#organization@organization:<id>`; with the units in the access model, a unit role
  * `unit:<id>#<role>@member:<id>`, a unit's organization `unit:<id>#organization@organization:<id>` and its parent
  * `unit:<id>#parent@unit:<id>`, rewritten when the unit moves.
  *
  * The tuples are written through the store of `phil/access-bundle`, in the partition of its scope: with the tuples
- * partitioned by tenant, they go to the active tenant, and a change made outside any tenant fails rather than write
- * them nowhere in particular.
+ * partitioned by tenant, they go to the active tenant, and a change made outside any tenant fails, rolled back. On the
+ * same connection as the organizations, the change and its tuples are committed together. An erasure needs no tenant:
+ * it takes the member's tuples away in every partition.
  */
-final readonly class MembershipTuples
+final readonly class MembershipTuples implements AccessPublisher
 {
     public function __construct(
         private RelationWriter $writer,
+        private TupleStore $store,
         private OrganizationRelations $relations,
+        private ?SubjectErasure $erasure = null,
     ) {
     }
 
-    public function onMemberJoined(MemberJoined $event): void
+    #[Override]
+    public function publish(array $events): void
     {
-        $this->writer->update([], $this->tuples($this->organization($event->organizationId), $event->memberId, $event->roles));
+        foreach ($events as $event) {
+            match ($event::class) {
+                MemberJoined::class => $this->onMemberJoined($event),
+                MemberRolesChanged::class => $this->onMemberRolesChanged($event),
+                MemberLeft::class => $this->onMemberLeft($event),
+                TeamCreated::class => $this->onTeamCreated($event),
+                TeamDeleted::class => $this->onTeamDeleted($event),
+                TeamMemberAdded::class => $this->onTeamMemberAdded($event),
+                TeamMemberRolesChanged::class => $this->onTeamMemberRolesChanged($event),
+                TeamMemberRemoved::class => $this->onTeamMemberRemoved($event),
+                UnitCreated::class => $this->onUnitCreated($event),
+                UnitMoved::class => $this->onUnitMoved($event),
+                UnitMemberAdded::class => $this->onUnitMemberAdded($event),
+                UnitMemberRolesChanged::class => $this->onUnitMemberRolesChanged($event),
+                UnitMemberRemoved::class => $this->onUnitMemberRemoved($event),
+                default => null,
+            };
+        }
     }
 
-    public function onMemberRolesChanged(MemberRolesChanged $event): void
+    #[Override]
+    public function erase(MemberId $member, array $events): void
+    {
+        if ($this->erasure instanceof SubjectErasure) {
+            $this->erasure->forget(ResourceReference::of(OrganizationRelations::MEMBER_KIND, $member->value), $this->relations->kinds());
+
+            return;
+        }
+
+        $this->publish($events);
+    }
+
+    private function onMemberJoined(MemberJoined $event): void
+    {
+        $this->update([], $this->tuples($this->organization($event->organizationId), $event->memberId, $event->roles));
+    }
+
+    private function onMemberRolesChanged(MemberRolesChanged $event): void
     {
         $organization = $this->organization($event->organizationId);
-        $this->writer->update(
+        $this->update(
             $this->tuples($organization, $event->memberId, array_values(array_diff($event->previousRoles, $event->roles))),
             $this->tuples($organization, $event->memberId, array_values(array_diff($event->roles, $event->previousRoles))),
         );
     }
 
-    public function onMemberLeft(MemberLeft $event): void
+    private function onMemberLeft(MemberLeft $event): void
     {
-        $this->writer->update($this->tuples($this->organization($event->organizationId), $event->memberId, $event->roles), []);
+        $this->update($this->tuples($this->organization($event->organizationId), $event->memberId, $event->roles), []);
     }
 
-    public function onTeamCreated(TeamCreated $event): void
+    private function onTeamCreated(TeamCreated $event): void
     {
         $this->writer->grant($this->team($event->teamId), OrganizationRelations::ORGANIZATION_RELATION, $this->organization($event->organizationId));
     }
 
-    public function onTeamDeleted(TeamDeleted $event): void
+    private function onTeamDeleted(TeamDeleted $event): void
     {
         $this->writer->forget($this->team($event->teamId));
     }
 
-    public function onTeamMemberAdded(TeamMemberAdded $event): void
+    private function onTeamMemberAdded(TeamMemberAdded $event): void
     {
-        $this->writer->update([], $this->tuples($this->team($event->teamId), $event->memberId, $event->roles));
+        $this->update([], $this->tuples($this->team($event->teamId), $event->memberId, $event->roles));
     }
 
-    public function onTeamMemberRolesChanged(TeamMemberRolesChanged $event): void
+    private function onTeamMemberRolesChanged(TeamMemberRolesChanged $event): void
     {
         $team = $this->team($event->teamId);
-        $this->writer->update(
+        $this->update(
             $this->tuples($team, $event->memberId, array_values(array_diff($event->previousRoles, $event->roles))),
             $this->tuples($team, $event->memberId, array_values(array_diff($event->roles, $event->previousRoles))),
         );
     }
 
-    public function onTeamMemberRemoved(TeamMemberRemoved $event): void
+    private function onTeamMemberRemoved(TeamMemberRemoved $event): void
     {
-        $this->writer->update($this->tuples($this->team($event->teamId), $event->memberId, $event->roles), []);
+        $this->update($this->tuples($this->team($event->teamId), $event->memberId, $event->roles), []);
     }
 
-    public function onUnitCreated(UnitCreated $event): void
+    private function onUnitCreated(UnitCreated $event): void
     {
         $unit = $this->unit($event->unitId);
 
@@ -103,10 +146,10 @@ final readonly class MembershipTuples
             $grant[] = $this->parentTuple($unit, $event->parentId);
         }
 
-        $this->writer->update([], $grant);
+        $this->update([], $grant);
     }
 
-    public function onUnitMoved(UnitMoved $event): void
+    private function onUnitMoved(UnitMoved $event): void
     {
         $unit = $this->unit($event->unitId);
 
@@ -114,39 +157,57 @@ final readonly class MembershipTuples
             return;
         }
 
-        $this->writer->update(
+        $this->update(
             null === $event->previousParentId ? [] : [$this->parentTuple($unit, $event->previousParentId)],
             null === $event->parentId ? [] : [$this->parentTuple($unit, $event->parentId)],
         );
     }
 
-    public function onUnitMemberAdded(UnitMemberAdded $event): void
+    private function onUnitMemberAdded(UnitMemberAdded $event): void
     {
         $unit = $this->unit($event->unitId);
 
         if ($unit instanceof ResourceReference) {
-            $this->writer->update([], $this->tuples($unit, $event->memberId, $event->roles));
+            $this->update([], $this->tuples($unit, $event->memberId, $event->roles));
         }
     }
 
-    public function onUnitMemberRolesChanged(UnitMemberRolesChanged $event): void
+    private function onUnitMemberRolesChanged(UnitMemberRolesChanged $event): void
     {
         $unit = $this->unit($event->unitId);
 
         if ($unit instanceof ResourceReference) {
-            $this->writer->update(
+            $this->update(
                 $this->tuples($unit, $event->memberId, array_values(array_diff($event->previousRoles, $event->roles))),
                 $this->tuples($unit, $event->memberId, array_values(array_diff($event->roles, $event->previousRoles))),
             );
         }
     }
 
-    public function onUnitMemberRemoved(UnitMemberRemoved $event): void
+    private function onUnitMemberRemoved(UnitMemberRemoved $event): void
     {
         $unit = $this->unit($event->unitId);
 
         if ($unit instanceof ResourceReference) {
-            $this->writer->update($this->tuples($unit, $event->memberId, $event->roles), []);
+            $this->update($this->tuples($unit, $event->memberId, $event->roles), []);
+        }
+    }
+
+    /**
+     * The tuples to delete go to the store without the writer, which refuses a relation the model does not declare: the
+     * role of a member may have left the configuration since they were given it.
+     *
+     * @param list<RelationTuple> $delete
+     * @param list<RelationTuple> $write
+     */
+    private function update(array $delete, array $write): void
+    {
+        if ([] !== $delete) {
+            $this->store->update($delete, []);
+        }
+
+        if ([] !== $write) {
+            $this->writer->update([], $write);
         }
     }
 

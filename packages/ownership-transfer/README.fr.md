@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7a8ce824dcc9e0671c416a9093aa8d93ed55ef2530eccabb190d4b3d1dd8255 -->
+<!-- phil-dev source-sha256=984992856eaa7918ede7972fa1bb8a60819e36b143665e8a28e36b6f27182399 -->
 # phil/ownership-transfer
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/ownership-transfer/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/ownership-transfer)
@@ -55,6 +55,7 @@ appels et tourne dans un *worker*.
 | [Points d'extension](doc/fr/extension-points.md) | Les ports, événements et arguments qu'une application choisit ou remplace. |
 | [Tests](doc/fr/testing.md) | Les tests et le banc du paquet, et comment tester du code qui transfère des ressources. |
 | [Référence](doc/fr/reference.md) | Chaque type public, avec son rôle. |
+| [Mise à niveau](doc/fr/upgrading.md) | D'une version à la suivante. |
 
 ## Démarrage rapide
 

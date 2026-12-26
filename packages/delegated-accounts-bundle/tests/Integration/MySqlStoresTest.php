@@ -20,6 +20,31 @@ use PHPUnit\Framework\Attributes\CoversClass;
 #[CoversClass(DbalActingStore::class)]
 final class MySqlStoresTest extends DbalStoresTestCase
 {
+    public function testTheIdentifiersOfANewTableCompareByteByByte(): void
+    {
+        $collations = $this->connection->fetchAllKeyValue("SELECT column_name, collation_name FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'test_delegation' AND character_maximum_length = 255");
+
+        self::assertSame(array_fill_keys(['actor_id', 'context', 'granted_by', 'id', 'revoked_by', 'subject_id'], 'utf8mb4_bin'), $this->sorted($collations));
+    }
+
+    #[Override]
+    protected function foldCaseAndAccents(string $table): void
+    {
+        $this->connection->executeStatement(\sprintf('ALTER TABLE %s CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci', $table));
+    }
+
+    /**
+     * @param array<array-key, mixed> $collations
+     *
+     * @return array<array-key, mixed>
+     */
+    private function sorted(array $collations): array
+    {
+        ksort($collations);
+
+        return $collations;
+    }
+
     #[Override]
     protected function connect(): Connection
     {

@@ -47,8 +47,14 @@ subcommittee get the same unit, and `UnitCreated` is dispatched once. A unit of 
 another organization, is another unit. Names compare byte for byte: `Welcome` is not `welcome`. An archived unit is left
 alone, and a new one is created beside it. The actor needs the right to create a unit there even when it exists.
 
-On MySQL, call it outside a transaction the application began: inside one, the unit another import created meanwhile is
-found, but the reads that follow in that transaction may not see it yet.
+### Transactions
+
+On MySQL and MariaDB, make every change of the bundle outside a transaction the application began. Each one locks its
+organization first, then reads; inside a transaction that has read something already, it would decide on what was true
+at that first read — a member removed since could still join a team.
+
+`findOrCreate()` alone finds, even there, the unit another import created meanwhile; the reads that follow in that
+transaction may not see it yet.
 
 ### Limits
 

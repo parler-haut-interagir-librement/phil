@@ -135,11 +135,11 @@ final readonly class Delegation
     }
 
     /**
-     * The same delegation revoked at `$at`; a delegation already revoked keeps its first revocation.
+     * The same delegation revoked at `$at`; one already revoked keeps the earlier of the two revocations.
      */
     public function revoked(string $by, DateTimeImmutable $at): self
     {
-        if ($this->revokedAt instanceof DateTimeImmutable) {
+        if ($this->revokedAt instanceof DateTimeImmutable && $this->revokedAt <= $at) {
             return $this;
         }
 

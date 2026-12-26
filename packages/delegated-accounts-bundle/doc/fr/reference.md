@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c032bf2e230d042588f415edd5e0d2580cc714d6b6bec266d28c3e6e47ef20ea -->
+<!-- phil-dev source-sha256=deecb0276221b93f631c8dfbbcafaa811451dc407d0afe3f86cba839afcc767a -->
 # Référence
 
 | Classe | Rôle |
@@ -18,7 +18,7 @@
 
 | Exception | Quand |
 |---|---|
-| `Symfony\Component\Config\Definition\Exception\InvalidConfigurationException` | Un nom de table, un droit retenu, une limite de chaîne ou une durée de vie enfreint sa règle, à la construction du conteneur |
+| `Symfony\Component\Config\Definition\Exception\InvalidConfigurationException` | Un nom de table, un droit retenu, le droit de se connecter, une limite de chaîne ou une durée de vie enfreint sa règle, à la construction du conteneur |
 | `UnexpectedValueException` | Une ligne gardée n'est pas une que le stockage a écrite : un type inconnu, un indicateur de fin autre que 0 ou 1, des droits ou des comptes qui ne sont pas une liste de noms, une colonne du mauvais type |
 | `JsonException` | Des droits ou des comptes gardés qui ne sont pas du JSON, ou imbriqués plus profondément qu'une liste |
 | `Phil\DelegatedAccounts\Exception\InvalidDelegation` | Une ligne gardée enfreint une règle d'une délégation |

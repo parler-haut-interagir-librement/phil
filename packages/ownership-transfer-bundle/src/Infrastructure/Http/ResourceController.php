@@ -178,9 +178,12 @@ final readonly class ResourceController
 
     private function page(ResourceRef $resource, string $owner, ?Refusal $refusal): Response
     {
+        $pending = $this->transfers->pendingFor($resource);
+
         return $this->pages->render('resource', [
             'resource' => $resource,
-            'pending' => $this->transfers->pendingFor($resource),
+            // An offer a former owner left waiting is not theirs to cancel, and their own offer replaces it.
+            'pending' => $owner === $pending?->from ? $pending : null,
             'history' => $this->transfers->historyOf($resource),
             'kept_roles' => $this->keptRoles,
             'can_force' => $this->policy->mayForce($owner, $resource),

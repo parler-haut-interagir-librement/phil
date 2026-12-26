@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0af8096854e9ac33785e9682ea48265b47a9b3a60739519de396180912275a90 -->
+<!-- phil-dev source-sha256=106007c611eb6feae55962d1032fb10be1a1df4bae6b5551e98b2445e5522c55 -->
 # Installation
 
 ```sh
@@ -25,6 +25,12 @@ conteneur refuse de se construire et le dit.
 `transfer()` est appelé une fois par transfert, avant que la bibliothèque l'enregistre : s'il lance une exception, rien
 n'est enregistré. Il fait du destinataire le propriétaire et laisse à l'ancien propriétaire le rôle donné, comme
 `editor` ou `viewer`, ou aucun.
+
+Écrivez le propriétaire sur la connexion DBAL que nomme `phil_ownership_transfer.connection`, `default` sauf si vous la
+changez, ou par le gestionnaire d'entités qui l'emploie, avec un `flush()` avant la fin de `transfer()`. Le bundle
+ouvre une transaction de cette connexion autour de `transfer()` et de l'enregistrement du transfert : les deux ont lieu
+ou aucun, et les événements partent une fois la transaction validée. Un registre sur une autre connexion, ou
+`store: memory`, n'a pas cette garantie.
 
 ## La table
 

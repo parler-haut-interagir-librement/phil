@@ -10,7 +10,8 @@ phil_delegated_accounts:
         session_table: phil_delegation_session
     clock: clock
     chain_limit: 1
-    withheld_rights: [account.erase, payment]
+    withheld_rights: [account.erase, identity.sign-in, payment]
+    sign_in_right: identity.sign-in
     minors: App\Membership\Minors
     session_lifetime: P30D
     identity_provider: true
@@ -28,7 +29,8 @@ delegation holds.
 | `dbal.session_table` | `phil_delegation_session` | The table of the acting chains, by the same rule. |
 | `clock` | `clock` | The PSR-20 clock that dates the acting chains and the purge. |
 | `chain_limit` | `1` | How many accounts a session may act through, one after the other, from 1 to 5: keep it equal to `oidc.actor_chain_limit` of phil/identity-provider-bundle. |
-| `withheld_rights` | `[account.erase, payment]` | The rights a delegate holds only when the grant names them. An empty list withholds none. |
+| `withheld_rights` | `[account.erase, identity.sign-in, payment]` | The rights a delegate holds only when the grant names them. An empty list withholds none; a list of your own names `identity.sign-in` too. |
+| `sign_in_right` | `identity.sign-in` | The right a delegation names, without a context, for its actor to sign in as the subject through phil/identity-provider-bundle. |
 | `minors` | none | The id of a service implementing `Phil\DelegatedAccounts\Contract\Minors`. Without it, no guardian's delegation holds. |
 | `session_lifetime` | `P30D` | The ISO 8601 duration after which the purge forgets an acting chain; longer than nothing. |
 | `identity_provider` | `true` | Whether the `Delegations` port of phil/identity-provider-bundle is answered from the delegations, when that bundle is installed. |

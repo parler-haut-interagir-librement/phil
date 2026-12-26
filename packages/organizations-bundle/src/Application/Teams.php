@@ -79,11 +79,18 @@ final readonly class Teams
     }
 
     /**
-     * @return list<string> the permissions the member holds in the team, sorted
+     * @return list<string> the permissions the member holds in the team now, sorted; none once the organization is
+     *                      archived or the member has left it
      */
     public function permissions(TeamId $teamId, MemberId $memberId): array
     {
-        $membership = $this->store->teamMembership($teamId, $memberId);
+        $team = $this->store->team($teamId);
+
+        if (!$team instanceof Team || true !== $this->store->organization($team->organizationId)?->isActive()) {
+            return [];
+        }
+
+        $membership = $this->store->membership($team->organizationId, $memberId) instanceof Membership ? $this->store->teamMembership($teamId, $memberId) : null;
 
         return $membership instanceof TeamMembership ? $this->teamRoles->permissionsOf($membership->roles) : [];
     }
@@ -114,8 +121,10 @@ final readonly class Teams
         $teamName = OrganizationName::fromString($name);
         $teamSlug = null === $slug ? null : SlugText::given($slug);
 
-        return $this->work->run(function () use ($teamId, $actor, $teamName, $teamSlug): Team {
-            [, $team] = $this->manage($teamId, $actor);
+        $organizationId = $this->organizationOf($teamId);
+
+        return $this->work->run(function () use ($organizationId, $teamId, $actor, $teamName, $teamSlug): Team {
+            [, $team] = $this->manage($organizationId, $teamId, $actor);
 
             if ($teamSlug instanceof Slug) {
                 $this->freeSlug($team->organizationId, $teamSlug, $team);
@@ -130,9 +139,11 @@ final readonly class Teams
 
     public function delete(TeamId $teamId, MemberId $actor): void
     {
-        $this->work->run(function (EventRecorder $events) use ($teamId, $actor): void {
+        $organizationId = $this->organizationOf($teamId);
+
+        $this->work->run(function (EventRecorder $events) use ($organizationId, $teamId, $actor): void {
+            $organization = $this->access->lock($organizationId);
             $team = $this->get($teamId);
-            $organization = $this->access->lock($team->organizationId);
             $this->access->require($organization, $actor, Permission::TEAMS);
 
             foreach ($this->store->teamMemberships($teamId) as $membership) {
@@ -154,8 +165,10 @@ final readonly class Teams
     {
         $granted = $this->teamRoles->check(Roles::of($roles));
 
-        return $this->work->run(function (EventRecorder $events) use ($teamId, $actor, $member, $granted): TeamMembership {
-            [$actorRoles, $team] = $this->manage($teamId, $actor);
+        $organizationId = $this->organizationOf($teamId);
+
+        return $this->work->run(function (EventRecorder $events) use ($organizationId, $teamId, $actor, $member, $granted): TeamMembership {
+            [$actorRoles, $team] = $this->manage($organizationId, $teamId, $actor);
             $this->bound($actorRoles, $granted);
 
             if (!$this->store->membership($team->organizationId, $member) instanceof Membership) {
@@ -181,8 +194,10 @@ final readonly class Teams
     {
         $roles = $this->teamRoles->check(Roles::of($roles));
 
-        return $this->work->run(function (EventRecorder $events) use ($teamId, $actor, $member, $roles): TeamMembership {
-            [$actorRoles, $team] = $this->manage($teamId, $actor);
+        $organizationId = $this->organizationOf($teamId);
+
+        return $this->work->run(function (EventRecorder $events) use ($organizationId, $teamId, $actor, $member, $roles): TeamMembership {
+            [$actorRoles, $team] = $this->manage($organizationId, $teamId, $actor);
             $membership = $this->store->teamMembership($teamId, $member) ?? throw NotAMember::ofTeam($teamId->value);
             $this->bound($actorRoles, $membership->roles);
             $this->bound($actorRoles, $roles);
@@ -203,15 +218,26 @@ final readonly class Teams
      */
     public function removeMember(TeamId $teamId, MemberId $actor, MemberId $member): void
     {
-        $this->work->run(function (EventRecorder $events) use ($teamId, $actor, $member): void {
+        $organizationId = $this->organizationOf($teamId);
+
+        $this->work->run(function (EventRecorder $events) use ($organizationId, $teamId, $actor, $member): void {
             $leaves = $actor->equals($member);
-            [$actorRoles, $team] = $leaves ? $this->own($teamId) : $this->manage($teamId, $actor);
+            [$actorRoles, $team] = $leaves ? $this->own($organizationId, $teamId) : $this->manage($organizationId, $teamId, $actor);
             $membership = $this->store->teamMembership($teamId, $member) ?? throw NotAMember::ofTeam($teamId->value);
             $this->bound($actorRoles, $membership->roles);
 
             $this->store->deleteTeamMembership($teamId, $member);
             $events->record(new TeamMemberRemoved($team->organizationId->value, $teamId->value, $member->value, $membership->roles->names, $leaves ? null : $actor->value));
         });
+    }
+
+    /**
+     * The organization to lock, read before the transaction: on MySQL, the first read inside one fixes what the next
+     * ones see, and a read made before the lock would hide what was committed while waiting for it.
+     */
+    private function organizationOf(TeamId $teamId): OrganizationId
+    {
+        return $this->get($teamId)->organizationId;
     }
 
     /**
@@ -223,10 +249,10 @@ final readonly class Teams
      * @throws PermissionDenied     when the actor may not manage the team
      * @throws OrganizationArchived when the organization is archived
      */
-    private function manage(TeamId $teamId, MemberId $actor): array
+    private function manage(OrganizationId $organizationId, TeamId $teamId, MemberId $actor): array
     {
+        $organization = $this->access->lock($organizationId);
         $team = $this->get($teamId);
-        $organization = $this->access->lock($team->organizationId);
 
         if (\in_array(Permission::TEAMS, $this->access->permissions($organization->id, $actor), true)) {
             return [null, $team];
@@ -248,12 +274,11 @@ final readonly class Teams
      *
      * @return array{null, Team}
      */
-    private function own(TeamId $teamId): array
+    private function own(OrganizationId $organizationId, TeamId $teamId): array
     {
-        $team = $this->get($teamId);
-        $this->access->lock($team->organizationId);
+        $this->access->lock($organizationId);
 
-        return [null, $team];
+        return [null, $this->get($teamId)];
     }
 
     private function active(Organization $organization): void

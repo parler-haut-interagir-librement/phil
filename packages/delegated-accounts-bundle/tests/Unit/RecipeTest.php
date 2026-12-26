@@ -36,6 +36,6 @@ final class RecipeTest extends TestCase
 
         self::assertIsArray($processed['dbal']);
         self::assertSame(['default', 'phil_delegation', 'phil_delegation_session'], array_values($processed['dbal']));
-        self::assertSame(['account.erase', 'payment'], $processed['withheld_rights']);
+        self::assertSame(['account.erase', 'identity.sign-in', 'payment'], $processed['withheld_rights']);
     }
 }

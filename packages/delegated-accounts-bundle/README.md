@@ -40,6 +40,7 @@ introspected or read. The services the application tags as switch listeners are 
 | [Extension points](doc/extension-points.md) | The source of minors, the switch listeners, the stores. |
 | [Testing](doc/testing.md) | The bundle's tests, and how to test an application that uses it. |
 | [Reference](doc/reference.md) | Every public type, with its role. |
+| [Upgrading](doc/upgrading.md) | From one version to the next. |
 
 ## Quick start
 

@@ -7,6 +7,7 @@ namespace Phil\AccessBundle\Tests\Integration;
 use Doctrine\DBAL\Connection;
 use Override;
 use Phil\AccessBundle\Domain\Exception\InvalidAccess;
+use Phil\AccessBundle\Infrastructure\Dbal\DbalSubjectErasure;
 use Phil\AccessBundle\Infrastructure\Dbal\DbalTuplePartitions;
 use Phil\Resource\ResourceReference;
 use Phil\ResourcePermissions\Dbal\DbalTupleStore;
@@ -55,6 +56,11 @@ abstract class TuplePartitionsTestCase extends TestCase
         sort($found, \SORT_STRING);
 
         self::assertSame(['acme', 'globex', 'retail-2'], $found, 'Each partition once, the default one left out.');
+
+        $erasure = new DbalSubjectErasure($connection, self::TABLE, $partitions);
+        self::assertSame(2, $erasure->forget(ResourceReference::of('member', 'a'), ['group']));
+        self::assertSame(1, $erasure->forget(ResourceReference::of('member', 'z'), ['group', 'team']));
+        self::assertSame(['b', 'c'], $connection->fetchFirstColumn('SELECT subject_id FROM '.self::TABLE.' ORDER BY subject_id'));
     }
 
     public function testATableNameFollowsTheRuleOfTheStore(): void

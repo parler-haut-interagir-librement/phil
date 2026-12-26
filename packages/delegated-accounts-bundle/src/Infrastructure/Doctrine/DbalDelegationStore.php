@@ -6,6 +6,7 @@ namespace Phil\DelegatedAccountsBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
@@ -21,8 +22,13 @@ use UnexpectedValueException;
 /**
  * The delegations in one table of a Doctrine DBAL connection, one row each, ended and revoked ones kept: they are the
  * history of who acted for whom. Instants are whole microseconds since the epoch, read back in UTC; the rights a JSON
- * list; an unknown end 1, a known one 0. Every value is bound as text, which each platform casts to its column. A row is read back through the library's own constructors, so a row that breaks a rule of a delegation is
- * refused rather than trusted.
+ * list; an unknown end 1, a known one 0. Every value is bound as text, which each platform casts to its column. A row
+ * is read back through the library's own constructors, so a row that breaks a rule of a delegation is refused rather
+ * than trusted.
+ *
+ * Identifiers compare byte by byte: `Ab12` and `aB12` are two accounts. On MySQL and MariaDB, whose default collations
+ * fold case and accents, their columns take `utf8mb4_bin`, and every answer is compared again, for a table created
+ * before.
  */
 final readonly class DbalDelegationStore implements DelegationStore
 {
@@ -58,11 +64,12 @@ final readonly class DbalDelegationStore implements DelegationStore
     {
         $row = $this->connection->fetchAssociative(\sprintf('SELECT %s FROM %s WHERE id = ?', self::COLUMNS, $this->table), [$id]);
 
-        return false === $row ? null : $this->delegation($row);
+        return false === $row || $row['id'] !== $id ? null : $this->delegation($row);
     }
 
     /**
-     * One transaction: the row is replaced when the id is known, inserted otherwise.
+     * One transaction: the row is replaced when the id is known, inserted otherwise. An id the table takes for another
+     * one is inserted, and refused by the primary key, rather than written over it.
      */
     #[Override]
     public function save(Delegation $delegation): void
@@ -82,10 +89,10 @@ final readonly class DbalDelegationStore implements DelegationStore
             'revoked_by' => $delegation->revokedBy,
         ];
         $this->connection->transactional(function (Connection $connection) use ($delegation, $values): void {
-            if (false === $connection->fetchOne(\sprintf('SELECT 1 FROM %s WHERE id = ?', $this->table), [$delegation->id])) {
-                $connection->insert($this->table, ['id' => $delegation->id, ...$values]);
-            } else {
+            if ($delegation->id === $connection->fetchOne(\sprintf('SELECT id FROM %s WHERE id = ?', $this->table), [$delegation->id])) {
                 $connection->update($this->table, $values, ['id' => $delegation->id]);
+            } else {
+                $connection->insert($this->table, ['id' => $delegation->id, ...$values]);
             }
         });
     }
@@ -93,13 +100,13 @@ final readonly class DbalDelegationStore implements DelegationStore
     #[Override]
     public function ofActor(string $actorId): array
     {
-        return $this->select('actor_id = ?', [$actorId]);
+        return array_values(array_filter($this->select('actor_id = ?', [$actorId]), static fn (Delegation $delegation): bool => $delegation->actorId === $actorId));
     }
 
     #[Override]
     public function ofSubject(string $subjectId): array
     {
-        return $this->select('subject_id = ?', [$subjectId]);
+        return array_values(array_filter($this->select('subject_id = ?', [$subjectId]), static fn (Delegation $delegation): bool => $delegation->subjectId === $subjectId));
     }
 
     /**
@@ -210,7 +217,16 @@ final readonly class DbalDelegationStore implements DelegationStore
      */
     private function tableDefinition(): Table
     {
-        $identifier = static fn (string $name, bool $nullable = false): Column => Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength(255)->setNotNull(!$nullable)->create();
+        $binary = $this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform;
+        $identifier = static function (string $name, bool $nullable = false) use ($binary): Column {
+            $column = Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength(255)->setNotNull(!$nullable);
+
+            if ($binary) {
+                $column->setCharset('utf8mb4')->setCollation('utf8mb4_bin');
+            }
+
+            return $column->create();
+        };
         $instant = static fn (string $name, bool $nullable = false): Column => Column::editor()->setUnquotedName($name)->setTypeName(Types::BIGINT)->setNotNull(!$nullable)->create();
 
         return Table::editor()

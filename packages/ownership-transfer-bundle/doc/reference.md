@@ -10,6 +10,7 @@ Every public type of the package, with its role.
 | `Phil\OwnershipTransferBundle\Application\Exception\OwnershipTransferBundleExceptionInterface` | Every exception of the bundle. |
 | `Phil\OwnershipTransferBundle\Application\Exception\StoredTransferUnreadable` | A row of the table the bundle never wrote. |
 | `Phil\OwnershipTransferBundle\Infrastructure\Doctrine\DbalOwnershipTransferStore` | The store on Doctrine DBAL. |
+| `Phil\OwnershipTransferBundle\Infrastructure\Doctrine\DbalTransaction` | The transaction, on the store's connection, that moves a resource and records it. |
 | `Phil\OwnershipTransferBundle\Infrastructure\Doctrine\OwnershipTransferTables` | The table and its indexes, described once. |
 | `Phil\OwnershipTransferBundle\Infrastructure\Doctrine\OwnershipTransferSchemaListener` | Adds the table to the schema the ORM generates. |
 | `Phil\OwnershipTransferBundle\Infrastructure\Http\OfferController` | The member's offers, and one offer to accept, decline or cancel. |

@@ -59,8 +59,9 @@ final class DelegatedAccountsBundleTest extends KernelTestCase
         $now = new DateTimeImmutable('2026-12-22 09:00:00');
 
         $accounts->grant(
-            Delegation::until('d-1', DelegationKind::Guardian, 'parent', 'child', ['profile.edit'], $now, null, 'parent', $now),
-            ['profile.edit'],
+            Delegation::until('d-1', DelegationKind::Guardian, 'parent', 'child', ['identity.sign-in', 'profile.edit'], $now, null, 'parent', $now),
+            ['identity.sign-in', 'profile.edit'],
+            allowWithheldRights: true,
         );
         $accounts->switchTo('session-1', 'parent', 'child', $now);
 

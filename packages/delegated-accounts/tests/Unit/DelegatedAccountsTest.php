@@ -7,6 +7,7 @@ namespace Phil\DelegatedAccounts\Tests\Unit;
 use DateTimeImmutable;
 use Override;
 use Phil\DelegatedAccounts\ActingChain;
+use Phil\DelegatedAccounts\Contract\DelegationStore;
 use Phil\DelegatedAccounts\Contract\Minors;
 use Phil\DelegatedAccounts\Contract\SwitchListener;
 use Phil\DelegatedAccounts\DelegatedAccounts;
@@ -106,13 +107,13 @@ final class DelegatedAccountsTest extends TestCase
     {
         $accounts = $this->accounts();
 
-        self::assertSame(['orders.view'], $accounts->defaultRights(['payment', 'orders.view', 'account.erase']));
+        self::assertSame(['orders.view'], $accounts->defaultRights(['payment', 'orders.view', 'identity.sign-in', 'account.erase']));
 
         try {
             $accounts->grant($this->assistant('d1', 'camille', 'desk', ['payment'], '16:00', null), ['payment']);
             self::fail('A withheld right was delegated without being asked for.');
         } catch (DelegationRefused $delegationRefused) {
-            self::assertSame('The delegation is refused: account.erase, payment are granted only when asked for.', $delegationRefused->getMessage());
+            self::assertSame('The delegation is refused: account.erase, identity.sign-in, payment are granted only when asked for.', $delegationRefused->getMessage());
             self::assertSame([], $delegationRefused->missingRights);
         }
 
@@ -131,13 +132,48 @@ final class DelegatedAccountsTest extends TestCase
         $accounts->grant($this->assistant('d2', 'camille', 'desk', ['refunds.issue'], '16:00', null), ['refunds.issue']);
     }
 
+    public function testADelegationWithoutARightIsRefused(): void
+    {
+        try {
+            $this->accounts()->grant($this->assistant('d1', 'accomplice', 'victim', [], '16:00', null), []);
+            self::fail('A delegation without a right was granted by someone who holds none.');
+        } catch (DelegationRefused $delegationRefused) {
+            self::assertSame('The delegation is refused: it names no right.', $delegationRefused->getMessage());
+        }
+
+        self::assertNull($this->store->get('d1'));
+    }
+
+    public function testADelegationAlreadyKeptWithoutARightNoLongerHolds(): void
+    {
+        $this->store->save($this->assistant('d1', 'accomplice', 'victim', [], '16:00', null));
+        $accounts = $this->accounts();
+
+        self::assertFalse($accounts->allows('accomplice', 'victim', $this->at('17:00')));
+
+        $this->expectExceptionObject(SwitchRefused::because('no delegation allows it at this moment'));
+        $accounts->switchTo('s1', 'accomplice', 'victim', $this->at('17:00'));
+    }
+
+    public function testADelegationOfAnotherActorNeverHolds(): void
+    {
+        $row = $this->assistant('d1', 'Ab12', 'desk', ['tickets.sell'], '16:00', null);
+        $store = self::createStub(DelegationStore::class);
+        $store->method('ofActor')->willReturn([$row]);
+        $accounts = new DelegatedAccounts($store, $this->sessions);
+
+        self::assertTrue($accounts->allows('Ab12', 'desk', $this->at('17:00')));
+        self::assertFalse($accounts->allows('aB12', 'desk', $this->at('17:00')));
+        self::assertFalse($accounts->may('aB12', 'desk', 'tickets.sell', $this->at('17:00')));
+    }
+
     public function testAnIdIsGrantedOnce(): void
     {
         $accounts = $this->accounts();
-        $accounts->grant($this->assistant('d1', 'camille', 'desk', [], '16:00', null), []);
+        $accounts->grant($this->assistant('d1', 'camille', 'desk', ['desk.open'], '16:00', null), ['desk.open']);
 
         $this->expectExceptionObject(InvalidDelegation::because('the id "d1" is taken'));
-        $accounts->grant($this->assistant('d1', 'alex', 'desk', [], '16:00', null), []);
+        $accounts->grant($this->assistant('d1', 'alex', 'desk', ['desk.open'], '16:00', null), ['desk.open']);
     }
 
     #[TestWith([0])]
@@ -155,7 +191,7 @@ final class DelegatedAccountsTest extends TestCase
         $previous = 'alex';
 
         foreach (['a1', 'a2', 'a3', 'a4', 'a5'] as $index => $account) {
-            $accounts->grant($this->assistant('d'.$index, $previous, $account, [], '09:00', null), []);
+            $accounts->grant($this->assistant('d'.$index, $previous, $account, ['desk.open'], '09:00', null), ['desk.open']);
             $accounts->switchTo('s1', 'alex', $account, $this->at('10:00'));
             $previous = $account;
         }
@@ -166,15 +202,15 @@ final class DelegatedAccountsTest extends TestCase
     public function testByDefaultASessionActsThroughOneAccountAndNobodyIsTold(): void
     {
         $accounts = new DelegatedAccounts($this->store, $this->sessions);
-        $this->store->save($this->assistant('d1', 'alex', 'org-a', [], '09:00', '12:00'));
-        $this->store->save($this->assistant('d2', 'org-a', 'member', [], '09:00', null));
+        $this->store->save($this->assistant('d1', 'alex', 'org-a', ['desk.open'], '09:00', '12:00'));
+        $this->store->save($this->assistant('d2', 'org-a', 'member', ['desk.open'], '09:00', null));
 
         $accounts->switchTo('s1', 'alex', 'org-a', $this->at('10:00'));
         self::assertSame([], $accounts->switchBack('s1', 'alex')->accounts);
         $accounts->switchTo('s1', 'alex', 'org-a', $this->at('10:00'));
         self::assertSame('alex', $accounts->actingAs('s1', 'alex', $this->at('12:00')));
 
-        $this->store->save($this->assistant('d3', 'alex', 'org-b', [], '09:00', null));
+        $this->store->save($this->assistant('d3', 'alex', 'org-b', ['desk.open'], '09:00', null));
         $accounts->switchTo('s1', 'alex', 'org-b', $this->at('12:00'));
 
         $this->expectExceptionObject(SwitchRefused::because('a session acts through 1 account(s) at most'));
@@ -235,8 +271,8 @@ final class DelegatedAccountsTest extends TestCase
     {
         $accounts = $this->accounts();
         $this->minors = ['child' => true];
-        $accounts->grant(Delegation::until('g1', DelegationKind::Guardian, 'parent', 'child', [], $this->at('08:00'), $this->at('12:00'), 'parent', $this->at('08:00')), []);
-        $accounts->grant(Delegation::until('g2', DelegationKind::Guardian, 'parent', 'child', [], $this->at('08:00'), $this->at('18:00'), 'parent', $this->at('08:00')), []);
+        $accounts->grant(Delegation::until('g1', DelegationKind::Guardian, 'parent', 'child', ['desk.open'], $this->at('08:00'), $this->at('12:00'), 'parent', $this->at('08:00')), ['desk.open']);
+        $accounts->grant(Delegation::until('g2', DelegationKind::Guardian, 'parent', 'child', ['desk.open'], $this->at('08:00'), $this->at('18:00'), 'parent', $this->at('08:00')), ['desk.open']);
 
         $this->minors = ['child' => false];
 
@@ -266,6 +302,31 @@ final class DelegatedAccountsTest extends TestCase
         self::assertFalse($accounts->allows('camille', 'desk', $this->at('17:00')));
     }
 
+    public function testAPlannedRevocationIsBroughtForward(): void
+    {
+        $accounts = $this->accounts();
+        $accounts->grant($this->assistant('d1', 'camille', 'desk', ['tickets.sell'], '09:00', null), ['tickets.sell']);
+        $accounts->revoke('d1', 'manager', $this->at('18:00'));
+
+        self::assertSame('security', $accounts->revoke('d1', 'security', $this->at('10:00'))->revokedBy);
+        self::assertTrue($accounts->allows('camille', 'desk', $this->at('09:59')));
+        self::assertFalse($accounts->allows('camille', 'desk', $this->at('10:00')));
+    }
+
+    public function testAHandOverEndsAGuardianWhoseRevocationIsStillToCome(): void
+    {
+        $accounts = $this->accounts();
+        $this->minors = ['child' => true];
+        $accounts->grant($this->guardian('g1', 'parent', 'child'), ['profile.edit']);
+        $accounts->revoke('g1', 'manager', $this->at('18:00'));
+
+        $this->minors = ['child' => false];
+
+        self::assertCount(1, $accounts->handOver('child', $this->at('17:00')));
+        self::assertEquals($this->at('17:00'), $this->store->get('g1')?->revokedAt);
+        self::assertSame([], $accounts->handOver('child', $this->at('17:00')));
+    }
+
     public function testRevokingAnUnknownDelegationFails(): void
     {
         $this->expectExceptionObject(InvalidDelegation::because('no delegation has the id "nope"'));
@@ -276,7 +337,7 @@ final class DelegatedAccountsTest extends TestCase
     public function testASessionSwitchesAndComesBack(): void
     {
         $accounts = $this->accounts();
-        $accounts->grant($this->assistant('d1', 'alex', 'org-a', [], '09:00', null), []);
+        $accounts->grant($this->assistant('d1', 'alex', 'org-a', ['desk.open'], '09:00', null), ['desk.open']);
 
         self::assertSame([], $accounts->actingFor('alex', 's1'));
         self::assertSame('alex', $accounts->actingAs('s1', 'alex', $this->at('10:00')));
@@ -302,7 +363,7 @@ final class DelegatedAccountsTest extends TestCase
     public function testActingForAnswersOnlyForTheSessionsOwnAccount(): void
     {
         $accounts = $this->accounts();
-        $accounts->grant($this->assistant('d1', 'alex', 'org-a', [], '09:00', null), []);
+        $accounts->grant($this->assistant('d1', 'alex', 'org-a', ['desk.open'], '09:00', null), ['desk.open']);
         $accounts->switchTo('s1', 'alex', 'org-a', $this->at('10:00'));
 
         self::assertSame([], $accounts->actingFor('alex', null));
@@ -315,7 +376,7 @@ final class DelegatedAccountsTest extends TestCase
     public function testASwitchNeedsADelegationThatHoldsNow(): void
     {
         $accounts = $this->accounts();
-        $accounts->grant($this->assistant('d1', 'alex', 'org-a', [], '12:00', null), []);
+        $accounts->grant($this->assistant('d1', 'alex', 'org-a', ['desk.open'], '12:00', null), ['desk.open']);
 
         $this->expectExceptionObject(SwitchRefused::because('no delegation allows it at this moment'));
 
@@ -330,8 +391,8 @@ final class DelegatedAccountsTest extends TestCase
     public function testASessionCannotSwitchToAnAccountAlreadyInItsChain(): void
     {
         $accounts = $this->accounts(chainLimit: 3);
-        $accounts->grant($this->assistant('d1', 'alex', 'org-a', [], '09:00', null), []);
-        $accounts->grant($this->assistant('d2', 'org-a', 'alex', [], '09:00', null), []);
+        $accounts->grant($this->assistant('d1', 'alex', 'org-a', ['desk.open'], '09:00', null), ['desk.open']);
+        $accounts->grant($this->assistant('d2', 'org-a', 'alex', ['desk.open'], '09:00', null), ['desk.open']);
         $accounts->switchTo('s1', 'alex', 'org-a', $this->at('10:00'));
 
         foreach (['alex', 'org-a'] as $account) {
@@ -347,10 +408,10 @@ final class DelegatedAccountsTest extends TestCase
     public function testAChainIsCheckedLinkByLinkAndBoundedByItsLimit(): void
     {
         $accounts = $this->accounts(chainLimit: 2);
-        $accounts->grant($this->assistant('d1', 'alex', 'org-a', [], '09:00', null), []);
-        $accounts->grant($this->assistant('d2', 'org-a', 'member', [], '09:00', '12:00'), []);
-        $accounts->grant($this->assistant('d3', 'member', 'other', [], '09:00', null), []);
-        $accounts->grant($this->assistant('d4', 'alex', 'member', [], '09:00', null), []);
+        $accounts->grant($this->assistant('d1', 'alex', 'org-a', ['desk.open'], '09:00', null), ['desk.open']);
+        $accounts->grant($this->assistant('d2', 'org-a', 'member', ['desk.open'], '09:00', '12:00'), ['desk.open']);
+        $accounts->grant($this->assistant('d3', 'member', 'other', ['desk.open'], '09:00', null), ['desk.open']);
+        $accounts->grant($this->assistant('d4', 'alex', 'member', ['desk.open'], '09:00', null), ['desk.open']);
 
         $accounts->switchTo('s1', 'alex', 'org-a', $this->at('10:00'));
 
@@ -375,8 +436,8 @@ final class DelegatedAccountsTest extends TestCase
     public function testAChainWhoseLinkEndedFallsBackOnTheSignedInAccount(): void
     {
         $accounts = $this->accounts(chainLimit: 2);
-        $accounts->grant($this->assistant('d1', 'alex', 'org-a', [], '09:00', null), []);
-        $accounts->grant($this->assistant('d2', 'org-a', 'member', [], '09:00', '12:00'), []);
+        $accounts->grant($this->assistant('d1', 'alex', 'org-a', ['desk.open'], '09:00', null), ['desk.open']);
+        $accounts->grant($this->assistant('d2', 'org-a', 'member', ['desk.open'], '09:00', '12:00'), ['desk.open']);
         $accounts->switchTo('s1', 'alex', 'org-a', $this->at('10:00'));
         $accounts->switchTo('s1', 'alex', 'member', $this->at('10:00'));
 
@@ -389,8 +450,8 @@ final class DelegatedAccountsTest extends TestCase
     public function testASwitchStartsFromTheAccountTheSessionActsAsNow(): void
     {
         $accounts = $this->accounts(chainLimit: 2);
-        $accounts->grant($this->assistant('d1', 'alex', 'org-a', [], '09:00', '12:00'), []);
-        $accounts->grant($this->assistant('d2', 'alex', 'org-b', [], '09:00', null), []);
+        $accounts->grant($this->assistant('d1', 'alex', 'org-a', ['desk.open'], '09:00', '12:00'), ['desk.open']);
+        $accounts->grant($this->assistant('d2', 'alex', 'org-b', ['desk.open'], '09:00', null), ['desk.open']);
         $accounts->switchTo('s1', 'alex', 'org-a', $this->at('10:00'));
 
         $chain = $accounts->switchTo('s1', 'alex', 'org-b', $this->at('13:00'));
@@ -423,13 +484,13 @@ final class DelegatedAccountsTest extends TestCase
     public function testTheDelegationsEndingDuringAShiftAreListedSoonestFirst(): void
     {
         $accounts = $this->accounts();
-        $accounts->grant($this->assistant('camille', 'camille', 'desk', [], '09:00', '18:00', 'front-desk'), []);
-        $accounts->grant($this->assistant('sam', 'sam', 'desk', [], '09:00', '17:00', 'front-desk'), []);
-        $accounts->grant($this->assistant('permanent', 'lee', 'desk', [], '09:00', null, 'front-desk'), []);
-        $accounts->grant($this->assistant('late', 'kim', 'desk', [], '09:00', '21:00', 'front-desk'), []);
-        $accounts->grant($this->assistant('bar', 'jo', 'bar', [], '09:00', '19:00', 'bar'), []);
-        $accounts->grant($this->assistant('shift-end', 'max', 'desk', [], '09:00', '20:00', 'front-desk'), []);
-        $accounts->grant($this->assistant('pulled', 'ari', 'desk', [], '09:00', null, 'front-desk'), []);
+        $accounts->grant($this->assistant('camille', 'camille', 'desk', ['desk.open'], '09:00', '18:00', 'front-desk'), ['desk.open']);
+        $accounts->grant($this->assistant('sam', 'sam', 'desk', ['desk.open'], '09:00', '17:00', 'front-desk'), ['desk.open']);
+        $accounts->grant($this->assistant('permanent', 'lee', 'desk', ['desk.open'], '09:00', null, 'front-desk'), ['desk.open']);
+        $accounts->grant($this->assistant('late', 'kim', 'desk', ['desk.open'], '09:00', '21:00', 'front-desk'), ['desk.open']);
+        $accounts->grant($this->assistant('bar', 'jo', 'bar', ['desk.open'], '09:00', '19:00', 'bar'), ['desk.open']);
+        $accounts->grant($this->assistant('shift-end', 'max', 'desk', ['desk.open'], '09:00', '20:00', 'front-desk'), ['desk.open']);
+        $accounts->grant($this->assistant('pulled', 'ari', 'desk', ['desk.open'], '09:00', null, 'front-desk'), ['desk.open']);
         $accounts->revoke('pulled', 'manager', $this->at('16:30'));
 
         $ids = static fn (array $delegations): array => array_map(static fn (Delegation $delegation): string => $delegation->id, $delegations);
@@ -445,12 +506,12 @@ final class DelegatedAccountsTest extends TestCase
     public function testTheHistoryHoldsTheExpiredAndTheRevokedLatestFirst(): void
     {
         $accounts = $this->accounts();
-        $accounts->grant($this->assistant('a', 'camille', 'desk', [], '09:00', '12:00'), []);
-        $accounts->grant($this->assistant('b', 'sam', 'desk', [], '09:00', '15:00'), []);
-        $accounts->grant($this->assistant('c', 'lee', 'desk', [], '09:00', null), []);
-        $accounts->grant($this->assistant('d', 'kim', 'desk', [], '09:00', null), []);
-        $accounts->grant($this->assistant('e', 'jo', 'other', [], '09:00', '10:00'), []);
-        $accounts->grant(Delegation::withUnknownEnd('f', DelegationKind::Assistant, 'ari', 'desk', [], $this->at('09:00'), 'provider', $this->at('08:00')), []);
+        $accounts->grant($this->assistant('a', 'camille', 'desk', ['desk.open'], '09:00', '12:00'), ['desk.open']);
+        $accounts->grant($this->assistant('b', 'sam', 'desk', ['desk.open'], '09:00', '15:00'), ['desk.open']);
+        $accounts->grant($this->assistant('c', 'lee', 'desk', ['desk.open'], '09:00', null), ['desk.open']);
+        $accounts->grant($this->assistant('d', 'kim', 'desk', ['desk.open'], '09:00', null), ['desk.open']);
+        $accounts->grant($this->assistant('e', 'jo', 'other', ['desk.open'], '09:00', '10:00'), ['desk.open']);
+        $accounts->grant(Delegation::withUnknownEnd('f', DelegationKind::Assistant, 'ari', 'desk', ['desk.open'], $this->at('09:00'), 'provider', $this->at('08:00')), ['desk.open']);
         $accounts->revoke('c', 'manager', $this->at('13:00'));
 
         $ids = array_map(static fn (Delegation $delegation): string => $delegation->id, $accounts->history('desk', $this->at('16:00')));

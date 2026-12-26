@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f88c6c1108a0cfd45d067fce0065d4d640be6a01ed2b5eaab2550b9a16254834 -->
+<!-- phil-dev source-sha256=acb7b1a21bc5e2575c18478563083a7335c23b4190c1447a61e994b5fd6d52c7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- `Application\Contract\SubjectErasure` supprime ce qui a été donné à une personne sur certains types d'objets dans
+  chaque partition, sans entrer dans un locataire. `phil/organizations-bundle` 0.5 l'appelle quand un membre est effacé.
 
 ### Modifié
 

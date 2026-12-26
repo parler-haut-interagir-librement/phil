@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7102edf11c6e878604046c011abc555258af39545829899a372bff37e07c3255 -->
+<!-- phil-dev source-sha256=135b42c79da0404cd557460f29ba72c3c51e928dae5ddc9acfce5345b74aff5c -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -15,6 +15,8 @@ tests de contrat du bundle, `tests/Unit/Infrastructure/StoreTestCase.php` :
 - `transactional()` valide le travail à son retour et annule tout quand il lève une exception ;
 - `organization($id, lock: true)` retient l'organisation jusqu'à la fin de la transaction, de sorte que deux changements
   d'une même organisation s'exécutent l'un après l'autre ;
+- `addOrganization()` n'écrase jamais une organisation : `OrganizationExists` quand son identifiant est pris, `SlugTaken`
+  quand son *slug* l'est, la transaction utilisable après l'un ou l'autre ;
 - `useInvitation()` compte une utilisation en une seule étape atomique, seulement tant que l'invitation n'est ni
   révoquée, ni épuisée, ni expirée, et dit si elle l'a fait ;
 - `deleteMembership()` supprime aussi les adhésions du membre aux équipes et aux unités de cette organisation,
@@ -70,6 +72,10 @@ d'audit, rafraîchit un cache. Voir [Événements](events.md).
 Avec `phil/access-bundle`, les genres `organization`, `team` et `unit` et leurs relations font partie du modèle d'accès,
 et le `ModelContributor` propre à une application s'appuie sur eux. Voir
 [Intégrations](integrations.md#philaccess-bundle).
+
+Un autre modèle d'accès reçoit une copie des adhésions de la même façon : faites pointer l'alias
+`Phil\OrganizationsBundle\Application\Contract\AccessPublisher` vers un service, appelé avec les événements de chaque
+changement avant que sa transaction soit validée. Quand il lève une exception, le changement est annulé.
 
 ## Les services
 

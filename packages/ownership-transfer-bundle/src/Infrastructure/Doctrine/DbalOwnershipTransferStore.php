@@ -108,6 +108,18 @@ final readonly class DbalOwnershipTransferStore implements OwnershipTransferStor
     }
 
     #[Override]
+    public function waitingTo(string $member, DateTimeImmutable $now, int $limit): array
+    {
+        return $this->waiting('to_member', $member, $now, $limit);
+    }
+
+    #[Override]
+    public function waitingFrom(string $member, DateTimeImmutable $now, int $limit): array
+    {
+        return $this->waiting('from_member', $member, $now, $limit);
+    }
+
+    #[Override]
     public function pendingExpiredAt(DateTimeImmutable $now, int $limit): array
     {
         return $this->list(
@@ -144,6 +156,21 @@ final readonly class DbalOwnershipTransferStore implements OwnershipTransferStor
                 $this->connection->update(self::TABLE, [$column => null], [$column => $member]);
             }
         });
+    }
+
+    /**
+     * @param 'from_member'|'to_member' $column
+     *
+     * @return list<Transfer>
+     */
+    private function waiting(string $column, string $member, DateTimeImmutable $now, int $limit): array
+    {
+        return $this->list(
+            'SELECT '.self::COLUMNS.' FROM '.self::TABLE.' WHERE '.$column.' = ? AND status = ? AND expires_at > ?'.self::ORDER,
+            [$member, Status::Pending->value, $now],
+            $limit,
+            types: [2 => Types::DATETIME_UTC_IMMUTABLE],
+        );
     }
 
     /**

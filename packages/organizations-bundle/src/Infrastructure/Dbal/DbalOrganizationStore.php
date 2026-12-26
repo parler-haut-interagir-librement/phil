@@ -14,6 +14,7 @@ use Doctrine\DBAL\Schema\Schema;
 use Override;
 use Phil\OrganizationsBundle\Application\Contract\OrganizationStore;
 use Phil\OrganizationsBundle\Application\Contract\UnitStore;
+use Phil\OrganizationsBundle\Application\Exception\OrganizationExists;
 use Phil\OrganizationsBundle\Application\Exception\SlugTaken;
 use Phil\OrganizationsBundle\Domain\Model\Invitation;
 use Phil\OrganizationsBundle\Domain\Model\Membership;
@@ -107,23 +108,32 @@ final readonly class DbalOrganizationStore implements OrganizationStore, UnitSto
     }
 
     #[Override]
+    public function addOrganization(Organization $organization): void
+    {
+        try {
+            // A savepoint inside a transaction: PostgreSQL answers nothing more once a statement of one has failed.
+            $this->connection->transactional(fn (): int|string => $this->connection->insert(OrganizationTables::ORGANIZATION, [
+                'id' => $organization->id->value,
+                ...$this->values($organization),
+                'created_at' => $organization->createdAt->getTimestamp(),
+            ]));
+        } catch (UniqueConstraintViolationException) {
+            // Read with the lock, to see an organization committed since the transaction began.
+            throw $this->organization($organization->id, true) instanceof Organization ? OrganizationExists::named($organization->id->value) : SlugTaken::of($organization->slug->value);
+        }
+    }
+
+    #[Override]
     public function saveOrganization(Organization $organization): void
     {
-        $values = [
-            'name' => $organization->name->value,
-            'slug' => $organization->slug->value,
-            'email_domain' => $organization->emailDomain?->value,
-            'archived_at' => $organization->archivedAt?->getTimestamp(),
-        ];
+        $key = ['id' => $organization->id->value];
 
         try {
-            if ($this->exists(OrganizationTables::ORGANIZATION, ['id' => $organization->id->value])) {
-                $this->connection->update(OrganizationTables::ORGANIZATION, $values, ['id' => $organization->id->value]);
-
-                return;
+            if ($this->exists(OrganizationTables::ORGANIZATION, $key)) {
+                $this->connection->update(OrganizationTables::ORGANIZATION, $this->values($organization), $key);
+            } else {
+                $this->addOrganization($organization);
             }
-
-            $this->connection->insert(OrganizationTables::ORGANIZATION, ['id' => $organization->id->value, ...$values, 'created_at' => $organization->createdAt->getTimestamp()]);
         } catch (UniqueConstraintViolationException) {
             throw SlugTaken::of($organization->slug->value);
         }
@@ -603,6 +613,19 @@ final readonly class DbalOrganizationStore implements OrganizationStore, UnitSto
     public function deleteUnitMembership(UnitId $unitId, MemberId $memberId): bool
     {
         return (int) $this->connection->delete(OrganizationTables::UNIT_MEMBER, ['unit_id' => $unitId->value, 'member_id' => $memberId->value]) > 0;
+    }
+
+    /**
+     * @return array{name: string, slug: string, email_domain: string|null, archived_at: int|null}
+     */
+    private function values(Organization $organization): array
+    {
+        return [
+            'name' => $organization->name->value,
+            'slug' => $organization->slug->value,
+            'email_domain' => $organization->emailDomain?->value,
+            'archived_at' => $organization->archivedAt?->getTimestamp(),
+        ];
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c2665672eef31709860a9817efd574dff1eaf54dd27346f0c638754a6a8635fa -->
+<!-- phil-dev source-sha256=c5079e8e5bc48704d44cdf49e25bb7d80c5de0af47dba778626e1aba40414ca4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,34 @@
 Tous les changements notables de `phil/ownership-transfer` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `Contract\TransactionInterface`, le dernier argument, facultatif, d'`OwnershipTransfers` : `accept()` et `force()`
+  déplacent la ressource et enregistrent le transfert dans une même transaction, et envoient les événements une fois
+  celle-ci validée.
+- **Rupture.** `OwnershipTransferStoreInterface` gagne `waitingTo()` et `waitingFrom()`, qu'implémente un magasin de
+  l'application. Voir [Mise à niveau](doc/fr/upgrading.md#de-la-01-à-la-02).
+
+### Modifié
+
+- **Rupture.** Un transfert imposé envoie `OwnershipTransferred` avant l'événement de l'offre qu'il termine, et non
+  après.
+
+### Corrigé
+
+- Un transfert imposé est enregistré, avec l'administrateur et la raison, avant l'envoi de tout événement : un écouteur
+  de `TransferCancelled` qui échouait faisait perdre les deux, alors que la ressource avait changé de mains.
+- L'offre d'un ancien propriétaire ne bloque plus le propriétaire de la ressource : elle est annulée quand il fait la
+  sienne.
+- Les offres expirées que `expire()` n'a pas encore terminées ne cachent plus celles qui attendent dans `offersTo()` et
+  `offersFrom()`, et ne lèvent plus la limite de cinquante offres par destinataire.
+- Une raison de plusieurs lignes envoyée par un navigateur est acceptée : ses sauts de ligne, CRLF ou CR, deviennent
+  `\n`, et comptent pour un caractère.
 
 ## 0.1.0-alpha - 2026-12-16
 

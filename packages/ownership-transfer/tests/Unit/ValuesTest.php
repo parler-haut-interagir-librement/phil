@@ -136,6 +136,8 @@ final class ValuesTest extends TestCase
     {
         self::assertSame("Request 12\n\tfrom the school", Identifier::reason("  Request 12\n\tfrom the school \n"));
         self::assertSame(str_repeat('é', 500), Identifier::reason(str_repeat('é', 500)));
+        self::assertSame("Request 12\n\nfrom the\nschool", Identifier::reason("Request 12\r\n\r\nfrom the\rschool\r\n"));
+        self::assertSame(str_repeat("é\n", 249).'éé', Identifier::reason(str_repeat("é\r\n", 249).'éé'));
         self::assertSame('Āna left', Identifier::reason('Āna left'));
     }
 
@@ -146,6 +148,7 @@ final class ValuesTest extends TestCase
     {
         yield 'blank' => [" \n "];
         yield 'too long' => [str_repeat('é', 501)];
+        yield 'a control character beside a line break' => ["Request\r\n\u{0007}12"];
         yield 'a control character' => ["Request\u{0000}12"];
         yield 'not UTF-8' => ["Request \xC3"];
     }

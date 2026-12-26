@@ -45,6 +45,9 @@ nothing of a token; its `reason` tells the application which:
 
 A member who is already a member gets `AlreadyMember`, and the invitation is not used.
 
+An invitation knows nothing of who was removed: with uses left, it lets a former member in again. See
+[Someone who comes back](members-and-roles.md#someone-who-comes-back).
+
 ## Revoking and listing
 
 ```php

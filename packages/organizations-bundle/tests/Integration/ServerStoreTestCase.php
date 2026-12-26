@@ -5,15 +5,24 @@ declare(strict_types=1);
 namespace Phil\OrganizationsBundle\Tests\Integration;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Configuration;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Tools\DsnParser;
 use LogicException;
 use Override;
 use Phil\OrganizationsBundle\Application\Contract\OrganizationStore;
+use Phil\OrganizationsBundle\Application\Exception\NotAMember;
+use Phil\OrganizationsBundle\Application\Exception\OrganizationExists;
+use Phil\OrganizationsBundle\Application\Exception\UnitArchived;
+use Phil\OrganizationsBundle\Application\Exception\UnitCycle;
+use Phil\OrganizationsBundle\Domain\Event\MemberLeft;
+use Phil\OrganizationsBundle\Domain\Event\OrganizationLeftWithoutOwner;
+use Phil\OrganizationsBundle\Domain\Model\Unit;
 use Phil\OrganizationsBundle\Domain\ValueObject\InvitationId;
 use Phil\OrganizationsBundle\Infrastructure\Dbal\DbalOrganizationStore;
 use Phil\OrganizationsBundle\Infrastructure\Dbal\OrganizationTables;
+use Phil\OrganizationsBundle\Tests\Fixtures\BeforeLock;
 use Phil\OrganizationsBundle\Tests\Fixtures\Stage;
 use Phil\OrganizationsBundle\Tests\Unit\Infrastructure\StoreTestCase;
 use Symfony\Component\Process\Process;
@@ -26,6 +35,8 @@ use Symfony\Component\Process\Process;
 abstract class ServerStoreTestCase extends StoreTestCase
 {
     private ?Connection $connection = null;
+
+    private ?Connection $elsewhere = null;
 
     /**
      * The variable of the server's URL.
@@ -146,11 +157,113 @@ abstract class ServerStoreTestCase extends StoreTestCase
         self::assertSame(1, $stage->unitStore->countUnits($acme->id));
     }
 
+    public function testAMoveSeesTheMoveCommittedWhileItWaited(): void
+    {
+        [$stage, $other, $lock] = $this->twoStages();
+        $acme = $stage->acme();
+        $north = $stage->units->create($acme->id, Stage::member('ann'), 'North');
+        $south = $stage->units->create($acme->id, Stage::member('ann'), 'South');
+        $lock->then = static fn (): Unit => $other->units->move($north->id, Stage::member('ann'), $south->id);
+
+        try {
+            $stage->units->move($south->id, Stage::member('ann'), $north->id);
+            self::fail('Two moves made a cycle.');
+        } catch (UnitCycle) {
+        }
+
+        self::assertSame(
+            [$south->id->value, $north->id->value],
+            array_map(static fn (Unit $unit): string => $unit->id->value, $stage->unitStore->units($acme->id)),
+        );
+    }
+
+    public function testAMemberRemovedMeanwhileJoinsNoTeam(): void
+    {
+        [$stage, $other, $lock] = $this->twoStages();
+        $acme = $stage->acme();
+        $team = $stage->teams->create($acme->id, Stage::member('ann'), 'Design');
+        $lock->then = static fn () => $other->members->remove($acme->id, Stage::member('ann'), Stage::member('cam'));
+
+        try {
+            $stage->teams->addMember($team->id, Stage::member('ann'), Stage::member('cam'), ['member']);
+            self::fail('A former member joined a team.');
+        } catch (NotAMember) {
+        }
+
+        self::assertSame([], $stage->store->teamMemberships($team->id));
+    }
+
+    public function testAMemberRemovedMeanwhileJoinsNoUnit(): void
+    {
+        [$stage, $other, $lock] = $this->twoStages();
+        $acme = $stage->acme();
+        $sales = $stage->units->create($acme->id, Stage::member('ann'), 'Sales');
+        $lock->then = static fn () => $other->members->remove($acme->id, Stage::member('ann'), Stage::member('cam'));
+
+        try {
+            $stage->units->addMember($sales->id, Stage::member('ann'), Stage::member('cam'), ['member']);
+            self::fail('A former member joined a unit.');
+        } catch (NotAMember) {
+        }
+
+        self::assertSame([], $stage->unitStore->unitMemberships($sales->id, 10));
+    }
+
+    public function testAUnitArchivedMeanwhileIsNotRenamed(): void
+    {
+        [$stage, $other, $lock] = $this->twoStages();
+        $sales = $stage->units->create($stage->acme()->id, Stage::member('ann'), 'Sales');
+        $lock->then = static fn (): Unit => $other->units->archive($sales->id, Stage::member('ann'));
+
+        try {
+            $stage->units->rename($sales->id, Stage::member('ann'), 'Selling');
+            self::fail('An archived unit was renamed.');
+        } catch (UnitArchived) {
+        }
+
+        self::assertFalse($stage->units->get($sales->id)->isActive());
+    }
+
+    public function testAnErasureAnnouncesTheOrganizationTheOtherOwnerJustLeft(): void
+    {
+        [$stage, $other, $lock] = $this->twoStages();
+        $acme = $stage->acme();
+        $stage->members->changeRoles($acme->id, Stage::member('ann'), Stage::member('bob'), ['owner']);
+        $lock->then = static fn () => $other->erasure->erase(Stage::member('bob'));
+        $stage->events->clear();
+
+        $stage->erasure->erase(Stage::member('ann'));
+
+        self::assertSame([MemberLeft::class, OrganizationLeftWithoutOwner::class], $stage->events->classes());
+    }
+
+    public function testAnOrganizationAddedMeanwhileUnderTheSameIdentifierIsKept(): void
+    {
+        $store = $this->store();
+        $elsewhere = $this->connect();
+        $connection = $this->connection ?? throw new LogicException('No connection.');
+        $connection->beginTransaction();
+        self::assertNull($store->organization(self::id('o1')));
+        new DbalOrganizationStore($elsewhere)->addOrganization(self::organization('o1', 'acme'));
+        $elsewhere->close();
+
+        try {
+            $store->addOrganization(self::organization('o1', 'other'));
+            self::fail('An organization was written over.');
+        } catch (OrganizationExists) {
+        }
+
+        $connection->rollBack();
+        self::assertEquals(self::organization('o1', 'acme'), $store->organization(self::id('o1')));
+    }
+
     #[Override]
     protected function tearDown(): void
     {
         $this->connection?->close();
         $this->connection = null;
+        $this->elsewhere?->close();
+        $this->elsewhere = null;
     }
 
     #[Override]
@@ -169,7 +282,21 @@ abstract class ServerStoreTestCase extends StoreTestCase
         return $store;
     }
 
-    private function connect(): Connection
+    /**
+     * The services on two connections, and what to run on the second just before the first asks for a lock.
+     *
+     * @return array{Stage, Stage, BeforeLock}
+     */
+    private function twoStages(): array
+    {
+        $lock = new BeforeLock();
+        $this->connection = $this->connect(new Configuration()->setMiddlewares([$lock]));
+        $this->elsewhere = $this->connect();
+
+        return [new Stage($this->store()), new Stage(new DbalOrganizationStore($this->elsewhere)), $lock];
+    }
+
+    private function connect(?Configuration $configuration = null): Connection
     {
         $url = getenv($this->variable());
 
@@ -177,6 +304,6 @@ abstract class ServerStoreTestCase extends StoreTestCase
             self::markTestSkipped(\sprintf('Set %s to run this test against a real server.', $this->variable()));
         }
 
-        return DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url));
+        return DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url), $configuration);
     }
 }

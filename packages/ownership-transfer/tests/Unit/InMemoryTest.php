@@ -75,6 +75,25 @@ final class InMemoryTest extends TestCase
         self::assertSame([$second], $this->store->pendingFrom('cleo', 1));
     }
 
+    public function testWaitingTransfersAreThosePendingAndNotExpired(): void
+    {
+        $now = new DateTimeImmutable('2026-12-10 10:00:00');
+        $this->store->save($this->transfer(1, $this->group, 'ana', 'bob', '2026-12-10 10:00:00'));
+        $this->store->save($this->transfer(2, new ResourceRef('page', 'p2'), 'ana', 'bob', '2026-12-11 10:00:00')->settled(Status::Declined, $now, 'bob'));
+
+        $first = $this->transfer(3, $this->page, 'ana', 'bob', '2026-12-10 10:00:01');
+        $second = $this->transfer(4, new ResourceRef('page', 'p3'), 'ana', 'bob', '2026-12-11 10:00:00');
+        $this->store->save($first);
+        $this->store->save($second);
+
+        self::assertSame([$first, $second], $this->store->waitingTo('bob', $now, 10));
+        self::assertSame([$first], $this->store->waitingTo('bob', $now, 1));
+        self::assertSame([], $this->store->waitingTo('ana', $now, 10));
+        self::assertSame([$first, $second], $this->store->waitingFrom('ana', $now, 10));
+        self::assertSame([$first], $this->store->waitingFrom('ana', $now, 1));
+        self::assertSame([], $this->store->waitingFrom('bob', $now, 10));
+    }
+
     public function testExpiredPendingTransfersComeEarliestFirst(): void
     {
         $late = $this->transfer(1, $this->group, 'ana', 'bob', '2026-12-10 10:00:00');

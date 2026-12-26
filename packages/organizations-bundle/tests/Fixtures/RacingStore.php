@@ -62,6 +62,13 @@ final class RacingStore implements OrganizationStore
     }
 
     #[Override]
+    public function addOrganization(Organization $organization): void
+    {
+        ++$this->organizationSaves;
+        $this->inner->addOrganization($organization);
+    }
+
+    #[Override]
     public function saveOrganization(Organization $organization): void
     {
         ++$this->organizationSaves;

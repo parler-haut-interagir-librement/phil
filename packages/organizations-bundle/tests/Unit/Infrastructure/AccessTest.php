@@ -56,7 +56,7 @@ final class AccessTest extends TestCase
         $relations = new OrganizationRelations(RoleCatalog::organization(['billing' => ['billing.read']]), RoleCatalog::team(['reviewer' => []]));
         $this->model = AccessModel::create(['page'], SharingLevels::of(['edit', 'view']), [$relations]);
         $this->store = new InMemoryTupleStore(new MockClock());
-        $this->tuples = new MembershipTuples(new RelationWriter($this->model, $this->store), $relations);
+        $this->tuples = new MembershipTuples(new RelationWriter($this->model, $this->store), $this->store, $relations);
     }
 
     public function testTheKindsOfTheOrganizations(): void
@@ -104,42 +104,42 @@ final class AccessTest extends TestCase
 
     public function testMembershipsBecomeTuples(): void
     {
-        $this->tuples->onMemberJoined(new MemberJoined('o1', 'ann', ['admin', 'owner'], JoinMethod::Created));
-        $this->tuples->onMemberJoined(new MemberJoined('o1', 'bob', ['member'], JoinMethod::Added, 'ann'));
+        $this->tuples->publish([new MemberJoined('o1', 'ann', ['admin', 'owner'], JoinMethod::Created)]);
+        $this->tuples->publish([new MemberJoined('o1', 'bob', ['member'], JoinMethod::Added, 'ann')]);
         self::assertSame(['ann'], $this->holders('organization', 'o1', 'owner'));
         self::assertSame(['ann'], $this->holders('organization', 'o1', 'admin'));
         self::assertSame(['bob'], $this->holders('organization', 'o1', 'member'));
 
-        $this->tuples->onMemberRolesChanged(new MemberRolesChanged('o1', 'bob', ['member'], ['billing', 'member'], 'ann'));
-        $this->tuples->onMemberRolesChanged(new MemberRolesChanged('o1', 'ann', ['admin', 'owner'], ['owner'], 'ann'));
+        $this->tuples->publish([new MemberRolesChanged('o1', 'bob', ['member'], ['billing', 'member'], 'ann')]);
+        $this->tuples->publish([new MemberRolesChanged('o1', 'ann', ['admin', 'owner'], ['owner'], 'ann')]);
         self::assertSame(['bob'], $this->holders('organization', 'o1', 'billing'));
         self::assertSame(['bob'], $this->holders('organization', 'o1', 'member'));
         self::assertSame([], $this->holders('organization', 'o1', 'admin'));
         self::assertSame(['ann'], $this->holders('organization', 'o1', 'owner'));
 
-        $this->tuples->onMemberLeft(new MemberLeft('o1', 'bob', ['billing', 'member'], LeaveReason::Left));
+        $this->tuples->publish([new MemberLeft('o1', 'bob', ['billing', 'member'], LeaveReason::Left)]);
         self::assertSame([], $this->holders('organization', 'o1', 'member'));
         self::assertSame([], $this->holders('organization', 'o1', 'billing'));
     }
 
     public function testTeamsBecomeTuples(): void
     {
-        $this->tuples->onTeamCreated(new TeamCreated('o1', 't1', 'ann'));
-        $this->tuples->onTeamMemberAdded(new TeamMemberAdded('o1', 't1', 'cam', ['member'], 'ann'));
-        $this->tuples->onTeamMemberAdded(new TeamMemberAdded('o1', 't1', 'dan', ['maintainer']));
+        $this->tuples->publish([new TeamCreated('o1', 't1', 'ann')]);
+        $this->tuples->publish([new TeamMemberAdded('o1', 't1', 'cam', ['member'], 'ann')]);
+        $this->tuples->publish([new TeamMemberAdded('o1', 't1', 'dan', ['maintainer'])]);
 
         self::assertEquals([new RelationTuple(ResourceReference::of('team', 't1'), 'organization', Subject::of(ResourceReference::of('organization', 'o1')))], $this->store->subjects(ResourceReference::of('team', 't1'), 'organization', 10));
         self::assertSame(['cam'], $this->holders('team', 't1', 'member'));
 
-        $this->tuples->onTeamMemberRolesChanged(new TeamMemberRolesChanged('o1', 't1', 'cam', ['member'], ['reviewer'], 'dan'));
+        $this->tuples->publish([new TeamMemberRolesChanged('o1', 't1', 'cam', ['member'], ['reviewer'], 'dan')]);
         self::assertSame([], $this->holders('team', 't1', 'member'));
         self::assertSame(['cam'], $this->holders('team', 't1', 'reviewer'));
 
-        $this->tuples->onTeamMemberRemoved(new TeamMemberRemoved('o1', 't1', 'cam', ['reviewer']));
+        $this->tuples->publish([new TeamMemberRemoved('o1', 't1', 'cam', ['reviewer'])]);
         self::assertSame([], $this->holders('team', 't1', 'reviewer'));
         self::assertSame(['dan'], $this->holders('team', 't1', 'maintainer'));
 
-        $this->tuples->onTeamDeleted(new TeamDeleted('o1', 't1', 'ann'));
+        $this->tuples->publish([new TeamDeleted('o1', 't1', 'ann')]);
         self::assertSame([], $this->holders('team', 't1', 'maintainer'));
         self::assertSame([], $this->store->subjects(ResourceReference::of('team', 't1'), 'organization', 10));
     }
@@ -162,8 +162,8 @@ final class AccessTest extends TestCase
         ]);
         $store = new InMemoryTupleStore(new MockClock(), new FixedPartition('tenant-a'));
         $writer = new RelationWriter($model, $store);
-        $tuples = new MembershipTuples($writer, new OrganizationRelations(RoleCatalog::organization(), RoleCatalog::team()));
-        $tuples->onMemberJoined(new MemberJoined('o1', 'bob', ['admin'], JoinMethod::Added, 'ann'));
+        $tuples = new MembershipTuples($writer, $store, new OrganizationRelations(RoleCatalog::organization(), RoleCatalog::team()));
+        $tuples->publish([new MemberJoined('o1', 'bob', ['admin'], JoinMethod::Added, 'ann')]);
 
         $writer->grant(ResourceReference::of('page', 'p1'), 'organization', ResourceReference::of('organization', 'o1'));
         $checker = new RelationChecker($model, $store, new Budget());
@@ -203,11 +203,11 @@ final class AccessTest extends TestCase
         self::assertNull($withoutKind->unitKind);
         self::assertSame(['unit', 'organization', 'team'], array_keys($withoutKind->contribute(['unit' => TypeDefinition::of('unit')])));
 
-        $this->tuples->onUnitCreated(new UnitCreated('o1', 'u1', 'u0', 'ann'));
-        $this->tuples->onUnitMoved(new UnitMoved('o1', 'u1', 'u0', 'u2', 'ann'));
-        $this->tuples->onUnitMemberAdded(new UnitMemberAdded('o1', 'u1', 'bob', ['member'], 'ann'));
-        $this->tuples->onUnitMemberRolesChanged(new UnitMemberRolesChanged('o1', 'u1', 'bob', ['member'], ['manager'], 'ann'));
-        $this->tuples->onUnitMemberRemoved(new UnitMemberRemoved('o1', 'u1', 'bob', ['manager']));
+        $this->tuples->publish([new UnitCreated('o1', 'u1', 'u0', 'ann')]);
+        $this->tuples->publish([new UnitMoved('o1', 'u1', 'u0', 'u2', 'ann')]);
+        $this->tuples->publish([new UnitMemberAdded('o1', 'u1', 'bob', ['member'], 'ann')]);
+        $this->tuples->publish([new UnitMemberRolesChanged('o1', 'u1', 'bob', ['member'], ['manager'], 'ann')]);
+        $this->tuples->publish([new UnitMemberRemoved('o1', 'u1', 'bob', ['manager'])]);
         self::assertSame(0, $this->store->forget(ResourceReference::of('unit', 'u1')));
     }
 
@@ -235,42 +235,42 @@ final class AccessTest extends TestCase
         $relations = new OrganizationRelations(RoleCatalog::organization(), RoleCatalog::team(), unitRoles: RoleCatalog::unit(['instructor' => []]));
         $model = AccessModel::create(['page'], SharingLevels::of(['view']), [$relations]);
         $store = new InMemoryTupleStore(new MockClock());
-        $tuples = new MembershipTuples(new RelationWriter($model, $store), $relations);
+        $tuples = new MembershipTuples(new RelationWriter($model, $store), $store, $relations);
         $checker = new RelationChecker($model, $store, new Budget());
         $member = static fn (string $id): ResourceReference => ResourceReference::of('member', $id);
         $unit = static fn (string $id): ResourceReference => ResourceReference::of('unit', $id);
 
-        $tuples->onUnitCreated(new UnitCreated('o1', 'sales', null, 'ann'));
-        $tuples->onUnitCreated(new UnitCreated('o1', 'east', 'sales', 'ann'));
-        $tuples->onUnitCreated(new UnitCreated('o1', 'boston', 'east', 'ann'));
-        $tuples->onUnitCreated(new UnitCreated('o1', 'support', null, 'ann'));
+        $tuples->publish([new UnitCreated('o1', 'sales', null, 'ann')]);
+        $tuples->publish([new UnitCreated('o1', 'east', 'sales', 'ann')]);
+        $tuples->publish([new UnitCreated('o1', 'boston', 'east', 'ann')]);
+        $tuples->publish([new UnitCreated('o1', 'support', null, 'ann')]);
         self::assertEquals([new RelationTuple($unit('east'), 'organization', Subject::of(ResourceReference::of('organization', 'o1')))], $store->subjects($unit('east'), 'organization', 10));
         self::assertEquals([new RelationTuple($unit('east'), 'parent', Subject::of($unit('sales')))], $store->subjects($unit('east'), 'parent', 10));
         self::assertSame([], $store->subjects($unit('sales'), 'parent', 10));
 
-        $tuples->onUnitMemberAdded(new UnitMemberAdded('o1', 'sales', 'bob', ['manager'], 'ann'));
-        $tuples->onUnitMemberAdded(new UnitMemberAdded('o1', 'boston', 'cam', ['member'], 'bob'));
+        $tuples->publish([new UnitMemberAdded('o1', 'sales', 'bob', ['manager'], 'ann')]);
+        $tuples->publish([new UnitMemberAdded('o1', 'boston', 'cam', ['member'], 'bob')]);
         self::assertTrue($checker->check($member('bob'), 'manager', $unit('sales')));
         self::assertTrue($checker->check($member('bob'), 'manager', $unit('boston')));
         self::assertFalse($checker->check($member('bob'), 'manager', $unit('support')));
         self::assertTrue($checker->check($member('cam'), 'member', $unit('boston')));
         self::assertFalse($checker->check($member('cam'), 'member', $unit('east')));
 
-        $tuples->onUnitMoved(new UnitMoved('o1', 'east', 'sales', 'support', 'ann'));
+        $tuples->publish([new UnitMoved('o1', 'east', 'sales', 'support', 'ann')]);
         self::assertEquals([new RelationTuple($unit('east'), 'parent', Subject::of($unit('support')))], $store->subjects($unit('east'), 'parent', 10));
         self::assertFalse($checker->check($member('bob'), 'manager', $unit('boston')));
 
-        $tuples->onUnitMoved(new UnitMoved('o1', 'east', 'support', null, 'ann'));
+        $tuples->publish([new UnitMoved('o1', 'east', 'support', null, 'ann')]);
         self::assertSame([], $store->subjects($unit('east'), 'parent', 10));
-        $tuples->onUnitMoved(new UnitMoved('o1', 'east', null, 'sales', 'ann'));
+        $tuples->publish([new UnitMoved('o1', 'east', null, 'sales', 'ann')]);
         self::assertTrue($checker->check($member('bob'), 'manager', $unit('boston')));
 
-        $tuples->onUnitMemberRolesChanged(new UnitMemberRolesChanged('o1', 'sales', 'bob', ['manager'], ['instructor', 'manager'], 'ann'));
+        $tuples->publish([new UnitMemberRolesChanged('o1', 'sales', 'bob', ['manager'], ['instructor', 'manager'], 'ann')]);
         self::assertTrue($checker->check($member('bob'), 'instructor', $unit('boston')));
-        $tuples->onUnitMemberRolesChanged(new UnitMemberRolesChanged('o1', 'sales', 'bob', ['instructor', 'manager'], ['instructor'], 'ann'));
+        $tuples->publish([new UnitMemberRolesChanged('o1', 'sales', 'bob', ['instructor', 'manager'], ['instructor'], 'ann')]);
         self::assertFalse($checker->check($member('bob'), 'manager', $unit('boston')));
 
-        $tuples->onUnitMemberRemoved(new UnitMemberRemoved('o1', 'sales', 'bob', ['instructor']));
+        $tuples->publish([new UnitMemberRemoved('o1', 'sales', 'bob', ['instructor'])]);
         self::assertFalse($checker->check($member('bob'), 'instructor', $unit('sales')));
         self::assertTrue($checker->check($member('cam'), 'member', $unit('boston')));
     }
@@ -280,13 +280,13 @@ final class AccessTest extends TestCase
         $relations = new OrganizationRelations(RoleCatalog::organization(), RoleCatalog::team(), unitRoles: RoleCatalog::unit());
         $model = AccessModel::create(['page'], SharingLevels::of(['view']), [$relations]);
         $store = new InMemoryTupleStore(new MockClock());
-        $tuples = new MembershipTuples(new RelationWriter($model, $store), $relations);
+        $tuples = new MembershipTuples(new RelationWriter($model, $store), $store, $relations);
 
         for ($level = 1; $level <= 16; ++$level) {
-            $tuples->onUnitCreated(new UnitCreated('o1', 'u'.$level, 1 === $level ? null : 'u'.($level - 1), 'ann'));
+            $tuples->publish([new UnitCreated('o1', 'u'.$level, 1 === $level ? null : 'u'.($level - 1), 'ann')]);
         }
 
-        $tuples->onUnitMemberAdded(new UnitMemberAdded('o1', 'u1', 'bob', ['manager'], 'ann'));
+        $tuples->publish([new UnitMemberAdded('o1', 'u1', 'bob', ['manager'], 'ann')]);
 
         self::assertTrue(new RelationChecker($model, $store, new Budget())->check(ResourceReference::of('member', 'bob'), 'manager', ResourceReference::of('unit', 'u16')));
     }

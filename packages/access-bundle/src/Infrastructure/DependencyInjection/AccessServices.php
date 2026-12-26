@@ -11,6 +11,7 @@ use Phil\AccessBundle\Application\AccessSubject;
 use Phil\AccessBundle\Application\AuthZenEvaluation;
 use Phil\AccessBundle\Application\Contract\CurrentMember;
 use Phil\AccessBundle\Application\Contract\ModelContributor;
+use Phil\AccessBundle\Application\Contract\SubjectErasure;
 use Phil\AccessBundle\Application\Contract\TuplePartitions;
 use Phil\AccessBundle\Application\Contract\ViewAsStore;
 use Phil\AccessBundle\Application\ItemAccess;
@@ -24,6 +25,7 @@ use Phil\AccessBundle\Domain\Status\Visibility;
 use Phil\AccessBundle\Domain\ValueObject\AccessGroup;
 use Phil\AccessBundle\Domain\ValueObject\SharingLevels;
 use Phil\AccessBundle\Infrastructure\Console\PurgeCommand;
+use Phil\AccessBundle\Infrastructure\Dbal\DbalSubjectErasure;
 use Phil\AccessBundle\Infrastructure\Dbal\DbalTuplePartitions;
 use Phil\AccessBundle\Infrastructure\EasyAdmin\EasyAdminAccessVoter;
 use Phil\AccessBundle\Infrastructure\Http\ViewAsController;
@@ -191,6 +193,8 @@ final class AccessServices
             $container->setAlias(TupleStore::class, DbalTupleStore::class)->setPublic(true);
             $container->register(DbalTuplePartitions::class, DbalTuplePartitions::class)->setArguments([$connection, $config['table']]);
             $container->setAlias(TuplePartitions::class, DbalTuplePartitions::class);
+            $container->register(DbalSubjectErasure::class, DbalSubjectErasure::class)->setArguments([$connection, $config['table'], new Reference(TuplePartitions::class)]);
+            $container->setAlias(SubjectErasure::class, DbalSubjectErasure::class);
             $container->register(TupleSchemaListener::class, TupleSchemaListener::class)
                 ->setArguments([$connection, new Reference(DbalTupleStore::class)])
                 ->addTag('doctrine.event_listener', ['event' => 'postGenerateSchema']);

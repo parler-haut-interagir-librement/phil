@@ -8,9 +8,26 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.1-alpha.
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `sign_in_right`: the right a delegation names for its actor to sign in through phil/identity-provider-bundle,
+  `identity.sign-in` by default.
+
+### Changed
+
+- **Break.** Requires `phil/delegated-accounts` 0.2, which refuses a delegation without a right; `withheld_rights` holds
+  `identity.sign-in` too by default. See [Upgrading](doc/upgrading.md#from-01-to-02).
+- On MySQL and MariaDB, the identifiers of a new `phil_delegation` table take the `utf8mb4_bin` collation.
 
 ### Security
+
+- **Break.** `AccountDelegations` allows an actor only when a delegation names the right to sign in, and no context: any
+  delegation did, and whoever held one narrow right signed in, with a full session, as the account they act for on every
+  site of the identity provider.
+- Two accounts, or two delegations, whose identifiers differ only by case or accent stay apart on MySQL and MariaDB: a
+  delegation of one held for the other.
 
 - Refuses `phil/identity-provider-bundle` before 0.9.0-alpha, its latest security release, when installed; earlier
   versions are no longer accepted.

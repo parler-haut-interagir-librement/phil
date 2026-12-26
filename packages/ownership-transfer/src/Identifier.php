@@ -56,11 +56,11 @@ final class Identifier
     }
 
     /**
-     * The reason, its surrounding blanks trimmed.
+     * The reason, its surrounding blanks trimmed and its line breaks as `\n`: a browser sends those of a form as CRLF.
      */
     public static function reason(string $reason): string
     {
-        $reason = trim($reason);
+        $reason = trim(str_replace(["\r\n", "\r"], "\n", $reason));
 
         if ('' === $reason || !mb_check_encoding($reason, 'UTF-8') || mb_strlen($reason) > self::MAX_REASON_LENGTH || 1 === preg_match('/[^\P{C}\n\t]/u', $reason)) {
             throw InvalidTransfer::because(\sprintf('A reason is 1 to %d characters of text, without control characters other than line breaks and tabs.', self::MAX_REASON_LENGTH));

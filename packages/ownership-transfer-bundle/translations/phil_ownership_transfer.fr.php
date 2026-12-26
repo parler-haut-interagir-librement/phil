@@ -35,6 +35,7 @@ return [
     'force.owner' => 'Son propriétaire est %member%.',
     'force.no_owner' => 'Elle n’a pas de propriétaire.',
     'force.reason' => 'Raison, gardée dans l’historique',
+    'force.reason_help' => 'Le nouveau propriétaire la lit et la retrouve dans l’export de ses données. N’y nommez personne : ce texte reste après l’effacement des données d’une personne.',
     'force.explain' => 'La ressource change de mains tout de suite ; l’offre qui l’attendait est annulée.',
     'force.submit' => 'Déplacer la propriété',
     'transfer.between' => 'de %from% à %to%',

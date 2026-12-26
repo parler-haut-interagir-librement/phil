@@ -6,6 +6,35 @@ All notable changes to `phil/delegated-accounts` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `DelegatedAccounts::SIGN_IN_RIGHT`, `identity.sign-in`: the right to sign in as the subject through an identity
+  provider.
+
+### Changed
+
+- **Break.** `WITHHELD_RIGHTS` holds `identity.sign-in` too: `defaultRights()` leaves it out, and it is granted only with
+  `allowWithheldRights: true`. An application that gives its own list adds it. See
+  [Upgrading](doc/upgrading.md#from-01-to-02).
+
+### Fixed
+
+- `revoke()` brings forward a revocation planned for later: the earlier of the two wins, where the first one written
+  stayed and the access lasted until its date. `handOver()` ends a guardian's delegation whose revocation is still to
+  come.
+
+### Security
+
+- **Break.** `grant()` refuses a delegation that names no right, and one already kept no longer holds: anyone could
+  grant one over any account, and it was enough to switch a session to it.
+- The adapter of the `act` claim shown in the documentation asks for `identity.sign-in`: it accepted any delegation,
+  and a volunteer who may only scan tickets signed in everywhere as the account they act for.
+- A delegation holds only for the exact actor it names, even when the store's database folds case or accents.
+
 ## 0.1.0-alpha - 2026-12-15
 
 ### Added
