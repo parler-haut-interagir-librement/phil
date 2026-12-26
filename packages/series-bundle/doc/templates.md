@@ -54,5 +54,12 @@ The navigation links the entry before, with `rel="prev"`, the table of contents 
 
 ## Changing the pages
 
-Override a template in `templates/bundles/PhilSeriesBundle/`, or extend it and fill its block. The bundle's layout
-holds a few styles of its own; pass `layout` to put the page in the application's.
+Override a template in `templates/bundles/PhilSeriesBundle/`, or extend it and fill its block. Pass `layout` to put the
+page in the application's.
+
+## The stylesheet
+
+The bundle's layout has no inline style, so a strict content security policy holds. It loads
+`bundles/philseries/series.css`, which `bin/console assets:install` publishes and AssetMapper serves too, and follows
+the light or dark theme of the reader. A layout of the application may load the same sheet: its rules apply inside an
+element of the class `phil-series`.

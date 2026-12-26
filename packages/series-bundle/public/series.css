@@ -1,0 +1,30 @@
+/* The pages of a series without a layout of the application's own: readable from 320 pixels, in light and dark. */
+.phil-series {
+    --phil-series-muted: light-dark(#595959, #b8b8b8);
+    --phil-series-warning: light-dark(#b45309, #ffb74d);
+
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    margin-inline: auto;
+    max-inline-size: 48rem;
+    /* A long address breaks instead of widening the page. */
+    overflow-wrap: anywhere;
+    padding: 1rem;
+}
+
+.phil-series nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: space-between;
+}
+
+.phil-series .read,
+.phil-series .locked {
+    color: var(--phil-series-muted);
+}
+
+.phil-series .notice {
+    border-inline-start: 0.4rem solid var(--phil-series-warning);
+    padding: 0.5rem 1rem;
+}

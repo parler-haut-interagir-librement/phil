@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6e387433ab99d0c4710d7e2a0b1e47c11417fab4db9b6b242fc483e32fb618f -->
+<!-- phil-dev source-sha256=e9f821c3307b2d2bd08a1219225c50e2271ffa3c3937a6708b16f3d2e7ae1824 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/series-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.3-alpha.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/series.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 
 ## Non publié
 
