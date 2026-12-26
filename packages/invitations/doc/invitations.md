@@ -49,11 +49,13 @@ it allows), expired, pending. An invitation expires at its expiry, to the second
 ## Accepting
 
 ```php
-$accepted = $invitations->accept($token, new Acceptor('member-2077', verifiedAddress: $user->verifiedEmail()));
+$connection->transactional(function () use ($invitations, $memberships, $token, $user): void {
+    $accepted = $invitations->accept($token, new Acceptor('member-2077', verifiedAddress: $user->verifiedEmail()));
 
-if ($accepted->isNew) {
-    $memberships->add('member-2077', $accepted->invitation->scope, $accepted->grant());
-}
+    if ($accepted->isNew) {
+        $memberships->add('member-2077', $accepted->invitation->scope, $accepted->grant());
+    }
+});
 ```
 
 The acceptor is the account created for the invitation, or an existing one, and the address the application **verified**
@@ -61,6 +63,12 @@ for it: the library takes it as proof. A personal invitation is accepted only by
 like the invited one; a shared link with allowed domains only by a person whose verified domain is one of them.
 Accepting twice is no error: the second call returns the first acceptance with `isNew` false, so that the grant is
 applied once.
+
+Both steps run in one transaction of the store's connection: were the membership to fail after an acceptance already
+committed, the person would click again, find `isNew` false and be given nothing. When the memberships are kept
+elsewhere, compare them now and then with `acceptances()` and add those missing, by an addition that does nothing when
+the membership is there; by hand, revoke the invitation, then invite again. Do not ignore `isNew` instead: an acceptance
+is confirmed again even after its invitation is revoked, and a member removed since would come back by the same link.
 
 A refusal throws `AcceptanceRefused`, whose `reason` is a `Refusal` the page may show:
 
@@ -96,8 +104,13 @@ $invitations->revoke($invitationId);
 Resending draws a fresh link and a fresh validity — expired or not —, and the former link no longer opens, nor accepts
 or declines, even in a request that found it just before. A personal
 invitation is resent only to the address it went to, which the caller gives again since the store does not keep it; an
-invitation used up, revoked or declined is not resent, nor one resent as often as the policy allows. Revoking ends an
-invitation for good; it returns false when the invitation was revoked already.
+invitation used up, revoked or declined is not resent, nor one resent as often as the policy allows.
+
+A personal invitation is not resent while its address holds another one to the same scope, pending or accepted: that
+throws `AlreadyInvited`, whose `invitationId` is the other one. An invitation that expired counts again among the
+pending ones of its inviter, and is not resent past `maxPending`. Resending is bounded by `maxResends`, not by the
+window. As the counts below, the search by address is read before the write. Revoking ends an invitation for good; it
+returns false when the invitation was revoked already.
 
 `sentBy()` lists the invitations of an inviter, newest first, 100 at the most: what an "invitations sent" page shows.
 

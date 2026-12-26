@@ -11,4 +11,4 @@ change them, and its CHANGELOG says how.
 | Rotate the key | Pass the new key first to the `TokenHasher` of `phil/access-links`, the former ones after it. |
 | Point the links elsewhere | Pass the `LinkFormat` of `phil/access-links` with the page and the parameter. |
 | Freeze time or the draws | Pass a PSR-20 clock and a `Random\Randomizer`. |
-| Apply what accepting gives | Read `AcceptedInvitation::grant()` and apply its role and groups when `isNew` is true. |
+| Apply what accepting gives | Read `AcceptedInvitation::grant()` and apply its role and groups when `isNew` is true, in the same transaction as `accept()`. |

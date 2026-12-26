@@ -14,6 +14,7 @@ use Doctrine\DBAL\Logging\Middleware;
 use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\Name\UnqualifiedName;
 use Doctrine\DBAL\Schema\Schema;
+use LogicException;
 use Override;
 use Phil\Invitations\AcceptOutcome;
 use Phil\Invitations\Contract\InvitationStoreInterface;
@@ -59,6 +60,26 @@ final class DbalInvitationStoreTest extends InvitationStoreTestCase
         self::assertFalse($invitation->getColumn('declined_at')->getNotnull());
         self::assertTrue($invitation->getColumn('expires_at')->getNotnull());
         self::assertCount(2, $store->configureSchema($schema)->getTables());
+    }
+
+    public function testAnAcceptanceUndoneWithTheApplicationsTransactionIsNewAgain(): void
+    {
+        $store = $this->store();
+        $store->add(Invitations::make(id: self::ID_A), 'link-a');
+
+        $accept = static fn (): AcceptOutcome => $store->accept(self::ID_A, ['link-a'], 'member-2', new DateTimeImmutable('2026-12-02 10:00:00'));
+
+        try {
+            $this->connection()->transactional(static function () use ($accept): never {
+                self::assertSame(AcceptOutcome::Accepted, $accept());
+
+                throw new LogicException('The membership could not be added.');
+            });
+        } catch (LogicException) {
+            self::assertSame(AcceptOutcome::Accepted, $accept());
+        }
+
+        self::assertSame(1, $store->get(self::ID_A)?->uses);
     }
 
     public function testTheIdentifiersAreBinaryOnMySql(): void
