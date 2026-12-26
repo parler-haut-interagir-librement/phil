@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f0a028697ccc979307fa56ccb7c167e6dc672a97cd9d0d67e86d37972c41c1b0 -->
+<!-- phil-dev source-sha256=824414ded0e70949285b81c991e994ea08e96a901ad901adfdef0b119dfbbb2d -->
 # Invitations
 
 Une invitation permet à quiconque détient son jeton d'adhérer à une organisation avec les rôles qu'elle porte : jusqu'à
@@ -43,11 +43,13 @@ ne dise rien d'un jeton ; sa `reason` indique à l'application laquelle :
 | `used_up` | Elle a été utilisée autant de fois qu'elle le permet |
 | `archived` | Son organisation est archivée |
 | `creator` | Son créateur n'est plus un membre qui peut inviter et accorder ses rôles, ou a été effacé |
+| `removed` | Le membre a été retiré de l'organisation depuis qu'elle a été faite |
 
 Un membre qui l'est déjà reçoit `AlreadyMember`, et l'invitation n'est pas utilisée.
 
-Une invitation ne sait rien de qui a été retiré : s'il lui reste des utilisations, elle laisse revenir un ancien membre.
-Voir [Une personne qui revient](members-and-roles.md#une-personne-qui-revient).
+Une personne retirée de l'organisation depuis que l'invitation a été faite est refusée, et l'invitation n'est pas
+utilisée ; les autres s'en servent encore. Voir
+[Une personne qui revient](members-and-roles.md#une-personne-qui-revient).
 
 ## Révoquer et lister
 
@@ -90,6 +92,9 @@ et jamais `owner` :
 $join->organizationsFor($verifiedAddress);                   // the active organizations of that domain
 $join->join($acme->id, $member, $verifiedAddress);
 ```
+
+Une personne retirée de l'organisation est refusée avec `DomainJoinRefused`, jusqu'à ce que le retrait soit levé ;
+`organizationsFor()` ne connaît que l'adresse, et nomme encore l'organisation.
 
 Le domaine se compare exactement, en ASCII minuscule — un domaine internationalisé sous sa forme `xn--` — : `sub.acme.org`
 n'est pas `acme.org`. L'adresse est lue pour son domaine et n'est jamais conservée, journalisée ni émise.

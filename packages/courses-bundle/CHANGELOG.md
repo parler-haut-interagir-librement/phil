@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.9.1-alpha.
+
+### Changed
+
+- The development requirements accept `phil/organizations-bundle` 0.6, the minor version its main branch opens, as
+  well as 0.5.
+
+## Unreleased
+
 The next version is 0.9.0-alpha.
 
 ### Changed

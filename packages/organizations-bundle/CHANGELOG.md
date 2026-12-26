@@ -8,6 +8,27 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.6.0-alpha.
+
+### Added
+
+- `Members::removals()` lists those removed who may not come back on their own, and `Members::liftRemoval()` lets a
+  member who manages members allow it again; `RemovalLifted` is dispatched. The export of personal data lists the
+  removals of a person, and an erasure deletes them.
+
+### Changed
+
+- **Break.** Someone removed from an organization no longer comes back on their own: `Invitations::accept()` refuses an
+  invitation made before the removal, with the reason `removed`, and `DomainJoin::join()` refuses the domain of their
+  address. An invitation made since, `Members::add()` or `Members::liftRemoval()` lets them in. Someone who left by
+  themselves is not concerned, nor a removal made before the upgrade, of which there is no trace.
+- **Break.** The new table `phil_organization_removal` needs a migration before the new version runs: see
+  [Upgrading](doc/upgrading.md#from-05-to-06).
+- **Break.** `OrganizationStore` gains `removal()`, `removals()`, `removalsOf()`, `saveRemoval()` and `deleteRemoval()`,
+  which a store of the application implements.
+
+## Unreleased
+
 The next version is 0.5.0-alpha.
 
 ### Added

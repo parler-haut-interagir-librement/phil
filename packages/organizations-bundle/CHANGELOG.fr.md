@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07de536980c4aefa777082cd4424930184b4c28d6022d4a45074dcca99c52585 -->
+<!-- phil-dev source-sha256=53fb15d300b7c5a8a472bf8099866cdb9a0ef7ae37deda9ec3be2ee1ea9770bc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,27 @@
 Tous les changements notables de `phil/organizations-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.0-alpha.
+
+### Ajouté
+
+- `Members::removals()` liste les personnes retirées qui ne peuvent pas revenir d'elles-mêmes, et
+  `Members::liftRemoval()` laisse un membre qui gère les membres le permettre de nouveau ; `RemovalLifted` est émis.
+  L'exportation des données personnelles liste les retraits d'une personne, et un effacement les supprime.
+
+### Modifié
+
+- **Rupture.** Une personne retirée d'une organisation n'y revient plus d'elle-même : `Invitations::accept()` refuse une
+  invitation faite avant le retrait, avec la raison `removed`, et `DomainJoin::join()` refuse le domaine de son adresse.
+  Une invitation faite depuis, `Members::add()` ou `Members::liftRemoval()` la laisse entrer. Une personne partie
+  d'elle-même n'est pas concernée, ni un retrait fait avant la mise à niveau, dont il n'y a pas de trace.
+- **Rupture.** La nouvelle table `phil_organization_removal` demande une migration avant que la nouvelle version
+  tourne : voir [Mise à niveau](doc/fr/upgrading.md#de-la-05-à-la-06).
+- **Rupture.** `OrganizationStore` gagne `removal()`, `removals()`, `removalsOf()`, `saveRemoval()` et
+  `deleteRemoval()`, qu'un stockage de l'application implémente.
 
 ## Non publié
 

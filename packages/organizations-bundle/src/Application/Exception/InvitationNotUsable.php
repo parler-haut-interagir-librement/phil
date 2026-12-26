@@ -26,6 +26,8 @@ final class InvitationNotUsable extends RuntimeException implements Organization
 
     public const string CREATOR = 'creator';
 
+    public const string REMOVED = 'removed';
+
     public function __construct(
         public readonly string $reason,
     ) {

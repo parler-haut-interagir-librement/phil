@@ -30,6 +30,7 @@ use Phil\Slug\Slug;
  * - `phil_organization`: one row per organization, its slug unique;
  * - `phil_organization_member`: one row per member of an organization, with their roles;
  * - `phil_organization_member_role`: one row per role of a member, what the owners are counted from;
+ * - `phil_organization_removal`: one row per member removed from an organization who may not come back on their own;
  * - `phil_organization_team`: one row per team, its slug unique within its organization;
  * - `phil_organization_team_member`: one row per member of a team, with their team roles;
  * - `phil_organization_invitation`: one row per invitation, the keyed hash of its token unique;
@@ -49,6 +50,8 @@ final readonly class OrganizationTables
 
     public const string MEMBER_ROLE = 'phil_organization_member_role';
 
+    public const string REMOVAL = 'phil_organization_removal';
+
     public const string TEAM = 'phil_organization_team';
 
     public const string TEAM_MEMBER = 'phil_organization_team_member';
@@ -59,7 +62,7 @@ final readonly class OrganizationTables
 
     public const string UNIT_MEMBER = 'phil_organization_unit_member';
 
-    public const array ALL = [self::UNIT_MEMBER, self::UNIT, self::INVITATION, self::TEAM_MEMBER, self::TEAM, self::MEMBER_ROLE, self::MEMBER, self::ORGANIZATION];
+    public const array ALL = [self::UNIT_MEMBER, self::UNIT, self::INVITATION, self::TEAM_MEMBER, self::TEAM, self::REMOVAL, self::MEMBER_ROLE, self::MEMBER, self::ORGANIZATION];
 
     /** The length of the roles written as one text: sixteen names of up to 64 characters and the spaces between. */
     private const int ROLES_LENGTH = Roles::MAX * 65;
@@ -92,8 +95,8 @@ final readonly class OrganizationTables
     }
 
     /**
-     * The statements that add the tables a database lacks, for a migration: the tables of the units and their members
-     * on a database of 0.1, every table on an empty one. Only tables are added; nothing is changed or dropped. The
+     * The statements that add the tables a database lacks, for a migration: the table of the removals on a database
+     * of 0.5, those of the units and their members too on one of 0.1, every table on an empty one. Only tables are added; nothing is changed or dropped. The
      * comparator is the schema manager's of the connection.
      *
      * @return list<string>
@@ -118,7 +121,7 @@ final readonly class OrganizationTables
      */
     public function tables(): array
     {
-        return [$this->organization(), $this->member(), $this->memberRole(), $this->team(), $this->teamMember(), $this->invitation(), $this->unit(), $this->unitMember()];
+        return [$this->organization(), $this->member(), $this->memberRole(), $this->removal(), $this->team(), $this->teamMember(), $this->invitation(), $this->unit(), $this->unitMember()];
     }
 
     private function organization(): Table
@@ -168,6 +171,20 @@ final readonly class OrganizationTables
             )
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('organization_id', 'role', 'member_id')->create())
             ->setIndexes(Index::editor()->setUnquotedName(self::MEMBER_ROLE.'_member_id')->setUnquotedColumnNames('member_id')->create())
+            ->create();
+    }
+
+    private function removal(): Table
+    {
+        return Table::editor()
+            ->setUnquotedName(self::REMOVAL)
+            ->setColumns(
+                $this->key('organization_id', Identifier::MAX_LENGTH)->create(),
+                $this->key('member_id', Identifier::MAX_LENGTH)->create(),
+                $this->moment('removed_at')->create(),
+            )
+            ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('organization_id', 'member_id')->create())
+            ->setIndexes(Index::editor()->setUnquotedName(self::REMOVAL.'_member_id')->setUnquotedColumnNames('member_id', 'organization_id')->create())
             ->create();
     }
 

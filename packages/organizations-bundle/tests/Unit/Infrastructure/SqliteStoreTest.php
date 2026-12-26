@@ -48,8 +48,8 @@ final class SqliteStoreTest extends StoreTestCase
             self::assertTrue($schema->hasTable($table), $table);
         }
 
-        self::assertCount(8, $schema->getTables());
-        self::assertCount(8, OrganizationTables::for($this->connection()->getDatabasePlatform())->configure($schema)->getTables());
+        self::assertCount(9, $schema->getTables());
+        self::assertCount(9, OrganizationTables::for($this->connection()->getDatabasePlatform())->configure($schema)->getTables());
     }
 
     /**

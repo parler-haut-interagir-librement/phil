@@ -69,7 +69,7 @@ final class SchemaTest extends TestCase
         $sql = implode("\n", new SQLitePlatform()->getCreateTablesSQL(OrganizationTables::for(new SQLitePlatform())->tables()));
 
         self::assertStringNotContainsString('COLLATE', $sql);
-        self::assertSame(['phil_organization', 'phil_organization_member', 'phil_organization_member_role', 'phil_organization_team', 'phil_organization_team_member', 'phil_organization_invitation', 'phil_organization_unit', 'phil_organization_unit_member'], array_map(static fn (Table $t): string => $t->getObjectName()->toString(), OrganizationTables::for(new SQLitePlatform())->tables()));
+        self::assertSame(['phil_organization', 'phil_organization_member', 'phil_organization_member_role', 'phil_organization_removal', 'phil_organization_team', 'phil_organization_team_member', 'phil_organization_invitation', 'phil_organization_unit', 'phil_organization_unit_member'], array_map(static fn (Table $t): string => $t->getObjectName()->toString(), OrganizationTables::for(new SQLitePlatform())->tables()));
     }
 
     public function testAMigrationAddsTheMissingTablesAndTakesTheUnitsAway(): void
@@ -79,7 +79,7 @@ final class SchemaTest extends TestCase
         $manager = $connection->createSchemaManager();
         $all = $tables->upgrade($manager->introspectSchema(), $manager->createComparator());
 
-        self::assertCount(8, array_filter($all, static fn (string $statement): bool => str_starts_with($statement, 'CREATE TABLE')));
+        self::assertCount(9, array_filter($all, static fn (string $statement): bool => str_starts_with($statement, 'CREATE TABLE')));
 
         foreach ($all as $statement) {
             $connection->executeStatement($statement);
@@ -113,6 +113,13 @@ final class SchemaTest extends TestCase
         self::assertStringContainsString('INDEX phil_organization_unit_parent_id (organization_id, parent_id)', $sql);
         self::assertStringContainsString('PRIMARY KEY (unit_id, member_id)', $sql);
         self::assertStringContainsString('INDEX phil_organization_unit_member_member_id (member_id, organization_id)', $sql);
+    }
+
+    public function testTheRemovalsAreIndexedByMember(): void
+    {
+        $sql = implode("\n", new MySQLPlatform()->getCreateTablesSQL(OrganizationTables::for(new MySQLPlatform())->tables()));
+
+        self::assertStringContainsString('INDEX phil_organization_removal_member_id (member_id, organization_id)', $sql);
     }
 
     public function testTheListenerAddsTheTablesToTheSchemaOfItsConnectionOnly(): void

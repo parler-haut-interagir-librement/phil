@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d5cceb35049c8d1bc00ac12efa1bdabc89e3c1f8f88d9d136ac7a9d018019019 -->
+<!-- phil-dev source-sha256=1f16ddc8984ab37f5039aee92a1da8e9c612e1e88f55805dff3c8baf13d3d515 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -9,6 +9,7 @@ Chaque type public du paquet, avec son rôle.
 |---|---|
 | `Domain\Model\Organization` | Une organisation : identifiant, nom, *slug*, statut, création, archivage, domaine vérifié. |
 | `Domain\Model\Membership` | Un membre d'une organisation, avec ses rôles, comment et quand il a adhéré. |
+| `Domain\Model\Removal` | Un membre retiré d'une organisation, et quand. |
 | `Domain\Model\Team` | Une équipe d'une organisation : identifiant, nom, *slug*, création. |
 | `Domain\Model\TeamMembership` | Un membre d'une équipe, avec ses rôles d'équipe. |
 | `Domain\Model\Unit` | Une unité d'une organisation : identifiant, nom, chemin, statut, création, archivage ; `moveUnder()`. |
@@ -35,7 +36,7 @@ Chaque type public du paquet, avec son rôle.
 | Type | Rôle |
 |---|---|
 | `Application\Organizations` | Crée, trouve, liste, renomme, archive et restaure des organisations ; consigne leur domaine vérifié. |
-| `Application\Members` | Ajoute des membres, change leurs rôles, les retire ; un membre part ; le dernier propriétaire est protégé. |
+| `Application\Members` | Ajoute des membres, change leurs rôles, les retire, liste et lève les retraits ; un membre part ; le dernier propriétaire est protégé. |
 | `Application\Teams` | Crée, renomme et supprime des équipes ; ajoute des membres, change leurs rôles d'équipe, les retire. |
 | `Application\Units` | Crée, trouve ou crée par nom, renomme, déplace, archive et restaure des unités ; ajoute des membres, change leurs rôles d'unité, les retire. |
 | `Application\UnitTree` | Les questions des autres modules : une unité, ses ancêtres, ses enfants, ses descendants et ses membres, les unités d'un membre. |
@@ -91,6 +92,7 @@ Chaque type public du paquet, avec son rôle.
 | `phil_organization` | organisation | `id` ; `slug` unique ; `email_domain` |
 | `phil_organization_member` | membre d'une organisation, avec ses rôles | `organization_id, member_id` ; `member_id` |
 | `phil_organization_member_role` | rôle d'un membre, d'où l'on compte les propriétaires | `organization_id, role, member_id` ; `member_id` |
+| `phil_organization_removal` | membre retiré d'une organisation qui ne peut pas revenir de lui-même | `organization_id, member_id` ; `member_id, organization_id` |
 | `phil_organization_team` | équipe | `id` ; `organization_id, slug` unique |
 | `phil_organization_team_member` | membre d'une équipe, avec ses rôles d'équipe | `team_id, member_id` ; `member_id, organization_id` |
 | `phil_organization_unit` | unité, avec son parent, son chemin et sa profondeur | `id` ; `organization_id, path` ; `organization_id, parent_id` |

@@ -42,11 +42,12 @@ nothing of a token; its `reason` tells the application which:
 | `used_up` | It was used as many times as it allows |
 | `archived` | Its organization is archived |
 | `creator` | Its creator is no longer a member who may invite and grant its roles, or was erased |
+| `removed` | The member was removed from the organization since it was made |
 
 A member who is already a member gets `AlreadyMember`, and the invitation is not used.
 
-An invitation knows nothing of who was removed: with uses left, it lets a former member in again. See
-[Someone who comes back](members-and-roles.md#someone-who-comes-back).
+Someone removed from the organization since the invitation was made is refused, and the invitation is not used; the
+others still use it. See [Someone who comes back](members-and-roles.md#someone-who-comes-back).
 
 ## Revoking and listing
 
@@ -87,6 +88,9 @@ whose verified domain is the address's, with the roles of `domain_join.roles`, `
 $join->organizationsFor($verifiedAddress);                   // the active organizations of that domain
 $join->join($acme->id, $member, $verifiedAddress);
 ```
+
+Someone removed from the organization is refused with `DomainJoinRefused`, until the removal is lifted;
+`organizationsFor()` knows only the address, and still names the organization.
 
 The domain compares exactly, in lowercase ASCII — an internationalized domain in its `xn--` form —: `sub.acme.org` is
 not `acme.org`. The address is read for its domain and never kept, logged or dispatched.

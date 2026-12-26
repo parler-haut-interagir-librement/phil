@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e72e5cfeffb282e261f40cc254bd7ac1aec983730bc94280a2a1964d670c3ad5 -->
+<!-- phil-dev source-sha256=2a74016ec780bc4468462419d30188eadf75b6b51a1df7558642e66a25d41fff -->
 # Membres et rôles
 
 ## Les membres
@@ -90,11 +90,26 @@ permissions de l'acteur lève `PermissionDenied` ; un membre ajouté deux fois l
 
 ### Une personne qui revient
 
-**Un retrait n'est pas un bannissement.** Une personne retirée adhère de nouveau avec une invitation qu'elle détient
-encore, si celle-ci permet plusieurs utilisations et qu'il en reste, ou par le domaine vérifié de son adresse quand
-`domain_join` est activé. Pour retirer quelqu'un pour faute, révoquez aussi les invitations ouvertes de l'organisation —
-`Invitations::invitations()` les liste, `revoke()` en ferme une — et gardez le refus dans l'application, avant qu'elle
-appelle `accept()` ou `join()`.
+Une personne retirée ne revient pas d'elle-même. Le bundle garde une trace du retrait — l'organisation, le membre et le
+moment, rien de plus — et lui refuse :
+
+- une invitation faite avant le retrait, ou dans la même seconde, avec la raison `removed` ;
+- le domaine vérifié de son adresse, quand `domain_join` est activé.
+
+Une personne partie d'elle-même n'est pas refusée.
+
+```php
+$members->removals($acme->id);                       // those kept out, sorted by member
+$members->liftRemoval($acme->id, $actor, $member);   // members.manage
+```
+
+Lever un retrait n'ajoute personne : la personne peut de nouveau utiliser une invitation qui tient encore, ou le
+domaine. L'ajouter par `add()` le lève aussi, et une invitation faite depuis le retrait de même : quiconque détient
+`members.invite` peut la laisser revenir, et une invitation à plusieurs utilisations faite pour d'autres aussi, si
+elle lui parvient. Refusez-la dans l'application, avant qu'elle appelle `accept()`, quand c'est trop large.
+
+La trace n'expire pas. Un effacement des données personnelles du membre la supprime, et rien ne refuse alors une
+personne qui a encore le même identifiant : une application qui efface sans fermer le compte garde elle-même le refus.
 
 ## Le dernier propriétaire
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0cc9739039dce2878d936fea6d5e6f6efb08e1ed4b188f26765f78e0c48c5ffe -->
+<!-- phil-dev source-sha256=7683e14983a7d2d757da4f85394c0f528385272d7fcd5bc45a9db4dcae1b22de -->
 # Intégrations
 
 ## Le voter
@@ -91,11 +91,13 @@ propre service.
 Quand `phil/privacy-bundle` est installé, `OrganizationsPrivacy` en est l'exportateur et l'effaceur pour le module
 `organizations`, la personne concernée étant l'identifiant de membre :
 
-- l'exportation liste les adhésions du membre — organisation, nom, rôles, comment et quand il a adhéré —, ses adhésions
-  à des équipes et les invitations qu'il a créées, avec leurs utilisations et le moment où chacune a été révoquée ;
+- l'exportation liste les adhésions du membre — organisation, nom, rôles, comment et quand il a adhéré —, ses
+  retraits, ses adhésions à des équipes et les invitations qu'il a créées, avec leurs utilisations et le moment où
+  chacune a été révoquée ;
 - l'effacement retire ses adhésions et ses adhésions à des équipes, révoque les invitations qu'il a créées et qui
-  pouvaient encore servir, et l'oublie comme créateur des autres ; le rapport dit `deleted` pour les adhésions, les rôles
-  et les adhésions à des équipes, `pseudonymised` pour les invitations. Effacer deux fois ne change rien de plus.
+  pouvaient encore servir, et l'oublie comme créateur des autres ; le rapport dit `deleted` pour les adhésions, les
+  rôles, les retraits et les adhésions à des équipes, `pseudonymised` pour les invitations. Effacer deux fois ne
+  change rien de plus.
 
 Un droit de la personne n'est jamais refusé au nom de l'organisation : le dernier propriétaire est effacé lui aussi, et
 `OrganizationLeftWithoutOwner` est émis pour qu'un opérateur nomme un nouveau propriétaire ;

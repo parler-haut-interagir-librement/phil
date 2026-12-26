@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4b3d960118433863d0eeb0135aafd0967d1d5863b5a804e81da03d94cbb8d951 -->
+<!-- phil-dev source-sha256=0df8bdb451e646e79e260b70f144475fbe0572f6539e98655872c115288e4737 -->
 # Installation
 
 ```sh
@@ -38,7 +38,7 @@ La configuration est refusée sans elle. Pour faire la rotation de la clé, voir
 
 ## Les tables
 
-Le magasin par défaut conserve les organisations et leurs unités dans huit tables de la connexion DBAL `default`,
+Le magasin par défaut conserve les organisations et leurs unités dans neuf tables de la connexion DBAL `default`,
 nommées dans
 [la référence](reference.md#les-tables). Avec l'ORM, le bundle les ajoute au schéma que l'ORM génère, de sorte que
 `doctrine:migrations:diff` écrit la migration qui les crée :
@@ -76,9 +76,10 @@ public function up(Schema $schema): void
 }
 ```
 
-Sur une base de données de la 0.1, elle crée `phil_organization_unit` et `phil_organization_unit_member` ; sur une base
-vide, chaque table. Elle ne fait qu'ajouter des tables. `OrganizationTables::downgrade()` supprime les deux tables des
-unités, pour le retour en arrière.
+Sur une base de données de la 0.1, elle crée `phil_organization_unit`, `phil_organization_unit_member` et
+`phil_organization_removal` ; sur une base de la 0.2 à la 0.5, la dernière seulement ; sur une base vide, chaque
+table. Elle ne fait qu'ajouter des tables. `OrganizationTables::downgrade()` supprime les deux tables des unités, pour
+le retour en arrière.
 
 ## Les pages d'administration
 

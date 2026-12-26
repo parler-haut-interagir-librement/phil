@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd332bed073e338fc544769959e7213686afa111eb7ca5caa80113836de6c2c1 -->
+<!-- phil-dev source-sha256=c0ba93f4c15b6f5d824f57e03b8cbcd0e0ad21de15ed35b35632be9146925dd8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/courses-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.9.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/organizations-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.5.
 
 ## Non publié
 

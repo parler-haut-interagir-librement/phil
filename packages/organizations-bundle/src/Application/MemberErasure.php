@@ -26,7 +26,7 @@ use Psr\Clock\ClockInterface;
  * A right of the person is never refused for the organization's sake: the last owner is removed too, and the
  * organization is announced by `OrganizationLeftWithoutOwner`, for an operator to name a new owner. The member's team
  * and unit memberships go with their memberships; the invitations they created and that could still be used are revoked, and
- * every invitation they created forgets them. Erasing a member twice changes nothing more.
+ * every invitation they created forgets them. The traces of their removals go too. Erasing a member twice changes nothing more.
  */
 final readonly class MemberErasure
 {
@@ -57,6 +57,10 @@ final readonly class MemberErasure
             }
 
             $this->store->forgetInvitationCreator($member);
+
+            foreach ($this->store->removalsOf($member) as $removal) {
+                $this->store->deleteRemoval($removal->organizationId, $member);
+            }
 
             // Left of a team that is gone: no organization could be found for them.
             foreach ($this->store->teamMembershipsOf($member) as $membership) {

@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\OrganizationsBundle\Domain\Model\Invitation;
 use Phil\OrganizationsBundle\Domain\Model\Membership;
 use Phil\OrganizationsBundle\Domain\Model\Organization;
+use Phil\OrganizationsBundle\Domain\Model\Removal;
 use Phil\OrganizationsBundle\Domain\Model\Team;
 use Phil\OrganizationsBundle\Domain\Model\TeamMembership;
 use Phil\OrganizationsBundle\Domain\Model\Unit;
@@ -61,6 +62,18 @@ final readonly class DbalRows
             Roles::fromString(self::text($row['roles'])),
             JoinMethod::from(self::text($row['method'])),
             self::moment($row['joined_at']),
+        );
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    public static function removal(array $row): Removal
+    {
+        return Removal::of(
+            OrganizationId::fromString(self::text($row['organization_id'])),
+            MemberId::fromString(self::text($row['member_id'])),
+            self::moment($row['removed_at']),
         );
     }
 
