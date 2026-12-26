@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Phil\CommercePosBundle\Tests\Unit\Support;
 
 use DateTimeImmutable;
+use Phil\CommerceBundle\Application\Contract\SellableStock;
 use Phil\CommerceBundle\Application\LineOptions;
+use Phil\CommerceBundle\Application\OrderLifecycle;
 use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Application\Payments;
 use Phil\CommerceBundle\Application\Port\OrderProcessor;
@@ -40,6 +42,8 @@ final readonly class Till
     public InMemoryPos $pos;
 
     public InMemoryOrders $orders;
+
+    public InMemoryChannels $channels;
 
     public InMemoryPayments $paymentStore;
 
@@ -79,14 +83,16 @@ final readonly class Till
 
     /**
      * @param list<OrderProcessor> $processors
+     * @param list<SellableStock>  $stocks
      */
-    public function __construct(array $processors = [], ?OfflineSaleGate $gate = null)
+    public function __construct(array $processors = [], ?OfflineSaleGate $gate = null, array $stocks = [], ?OrderLifecycle $lifecycle = null)
     {
         $this->pos = new InMemoryPos();
         $this->orders = new InMemoryOrders();
+        $this->channels = new InMemoryChannels();
         $this->paymentStore = new InMemoryPayments();
         $shelf = new Shelf();
-        $this->modifier = new OrderModifier([$shelf], [], $processors, options: new LineOptions([$shelf]));
+        $this->modifier = new OrderModifier([$shelf], [], $processors, options: new LineOptions([$shelf]), lifecycle: $lifecycle, stocks: $stocks);
         $this->gateway = new RegisterGateway(['debit', 'credit']);
         $this->terminal = new FakePaymentTerminal('a secret of sixteen bytes or more');
         $this->adapters = new TerminalAdapters([$this->terminal]);
@@ -97,10 +103,10 @@ final readonly class Till
         $this->presets = new SalePresets($this->pos, $this->registers, $this->modifier);
         $this->display = new CustomerDisplay($this->payments);
         $this->sessions = new CashSessions($this->registers, $this->pos, $this->pos);
-        $this->checkout = new RegisterCheckout($this->modifier, $this->orders, $this->registers, $this->pos, 'Pourboire');
+        $this->checkout = new RegisterCheckout($this->modifier, $this->orders, $this->registers, $this->pos, 'Pourboire', lifecycle: $lifecycle);
         $this->registerPayments = new RegisterPayments($this->payments, $this->gateway, $this->pos, $this->pos, $this->pos);
         $this->layaways = new Layaways($this->payments, $this->pos, 250_000);
-        $this->offline = new OfflineSales($this->modifier, $this->orders, $this->registers, $this->sessions, $this->checkout, $this->registerPayments, $this->pos, $this->gateway, $gate);
+        $this->offline = new OfflineSales($this->modifier, $this->orders, $this->registers, $this->sessions, $this->checkout, $this->registerPayments, $this->pos, $this->gateway, $this->channels, $gate);
         $this->lineNotes = new LineNotes($this->pos);
         $this->qrPayments = new QrPayments($this->payments, $this->pos, ['online', 'widget']);
         $this->registers->create('front', 'Front counter', Currency::of('CAD'), 5, 'store-1', role: RegisterRole::Main);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=852fd2b8f4e7dc6dff3f8801b0aec39f20e2b22c99b0abb9d0146f10f04641d7 -->
+<!-- phil-dev source-sha256=49cf725d0a9b25798a5f813775caf824eda7c9a38a14472496229346e0f473f8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,37 @@
 Tous les changements notables de `phil/commerce-pos-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.0-alpha.
+
+### Ajouté
+
+- `ImportedSale::$shortLines` nomme les lignes d'une vente hors ligne que le stock ne couvrait plus, avec les unités
+  vendues, et la réponse d'`OfflineSaleController` les nomme dans `short`. **Générez une migration** : la table
+  `phil_commerce_pos_imported_sale` a une nouvelle colonne qui accepte `NULL`, `short_lines`.
+- `RegisterCheckout::ringAlreadySold()` passe la commande d'un panier dont les articles sont déjà partis, quoi que dise
+  le stock.
+- La file d'attente hors ligne renvoie les ventes que le serveur a refusées : `OfflineQueue.retry()`, et l'action
+  `retry` du contrôleur, pour un bouton. Jusqu'ici, une vente refusée restait dans le navigateur sans moyen d'en sortir.
+
+### Modifié
+
+- **Rupture.** `OfflineSales` reçoit le `ChannelRepository` du noyau avant sa porte facultative, et `RegisterCheckout`
+  un `OrderLifecycle` facultatif, en dernier. Le conteneur injecte les deux ; seule une application qui les construit
+  elle-même change son appel.
+
+### Corrigé
+
+- **Une vente hors ligne est taxée.** Importée sans zone de taxe, sa commande ne portait aucune taxe : elles manquaient
+  à son total, à son reçu et aux rapports. La commande prend maintenant la zone de taxe du canal de la caisse, pour des
+  prix auxquels les taxes s'ajoutent comme pour des prix qui les comprennent, même quand le canal a fermé depuis la
+  vente. Une caisse qui vend hors ligne a besoin d'un canal avec une zone de taxe. **Les ventes déjà importées ne sont
+  pas corrigées** : quand les taxes s'ajoutaient aux prix, leur `discrepancy` est négatif de la taxe manquante ; quand
+  les prix les comprenaient, rien ne le montre sur la vente importée.
+- Une vente hors ligne que le stock ne couvre plus est importée au lieu d'être refusée avec `422` : le client a payé et
+  est parti avec les articles, et la vente restait dans le navigateur de la tablette.
 
 ## Non publié
 

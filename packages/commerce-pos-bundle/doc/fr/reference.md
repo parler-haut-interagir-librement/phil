@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd668f38955701405f19bba5d0f87e513c425aee5dac773ba570a677df3e60d9 -->
+<!-- phil-dev source-sha256=5f653ecc03ce098faadfd77c7661ce202c4c58479696a687318d1ded3082d28f -->
 # Référence
 
 Chaque type public du module.
@@ -20,7 +20,7 @@ Chaque type public du module.
 | `Domain\Model\Layaway` | `final class`, entité Doctrine | De la marchandise mise de côté contre un acompte |
 | `Domain\Model\LineNote` | `final class`, entité Doctrine | Une note libre sur une ligne d'un panier |
 | `Domain\Exception\OfflineSaleForbidden` | `final class`, `DomainError` | Une vente hors ligne que la porte a refusée |
-| `Domain\Model\ImportedSale` | `final class`, entité Doctrine | Une vente hors ligne importée, et son écart |
+| `Domain\Model\ImportedSale` | `final class`, entité Doctrine | Une vente hors ligne importée, son écart, et les lignes que le stock ne couvrait plus |
 | `Domain\Session\SessionState`, `CashMovementKind`, `Domain\Layaway\LayawayState` | énumérations | Les états et les sortes |
 | `Domain\ValueObject\CashRounding` | `final readonly class` | L'arrondi de l'argent comptant à un incrément |
 | `Domain\ValueObject\DrawerCount` | `final readonly class` | Un tiroir compté billet par billet |

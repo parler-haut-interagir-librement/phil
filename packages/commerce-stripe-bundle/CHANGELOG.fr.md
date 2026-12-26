@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25c013f4ca88280e15fdc0aee886d5449f3fa01b97925ec8c9e5feae25e199ef -->
+<!-- phil-dev source-sha256=ece77be52e85abfac324a2d37efe585d5e97906c380e6d2f7f8d5ff07130416a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-stripe-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.2-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/commerce-pos-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.5.
 
 ## Non publié
 

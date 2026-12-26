@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eee1f6a9276921a6ad17cc1d1cf8843ee81fd86da166094937a39680fa830424 -->
+<!-- phil-dev source-sha256=ef0ad9b6787bdf3ccfacf5f92075d1fef23516c69bdb7e99016eafa94c85e28f -->
 # Ventes hors ligne
 
 La caisse principale — la tablette au comptoir — continue de vendre quand elle perd sa connexion ; une caisse mobile
@@ -36,6 +36,17 @@ perdent jamais une non envoyée.
 
 Après chaque envoi, le contrôleur émet `flushed` avec `{sent, rejected, left}`.
 
+Une vente refusée a été payée : ne la laissez pas dans la tablette. Une fois corrigé ce qui l'a fait refuser — un
+produit vendu de nouveau, une méthode que la caisse prend —, un bouton renvoie les ventes rejetées ; celle qui est
+refusée de nouveau est remise de côté :
+
+```html
+<button type="button" data-action="phil--commerce-pos-bundle--offline-queue#retry">Send the refused sales again</button>
+```
+
+Le bouton se place dans l'élément du contrôleur. Dans un script, `OfflineQueue.rejected()` les liste et `retry()` les
+renvoie.
+
 ## Sur le serveur
 
 `OfflineSaleController` lit une vente, envoyée en `application/json` — tout autre type est refusé avec `415`, pour
@@ -56,6 +67,22 @@ coûte la commande. La caisse a déjà rendu la monnaie : l'argent comptant reç
 écart n'est jamais facturé ni remboursé en silence** : la vente importée le garde, le total du serveur moins celui de
 la caisse, pour que quelqu'un le révise.
 
+**Les taxes sont celles du canal de la caisse** : la commande prend la zone de taxe du canal, et ses taxes s'ajoutent
+aux prix ou en sont tirées selon la façon de vendre de sa session
+([register.md](register.md#une-journée-à-prix-taxes-comprises)). Un canal fermé depuis la vente donne encore sa zone.
+Une caisse sans canal, ou dont le canal n'a pas de zone de taxe, vend hors ligne **sans taxe** : donnez-en un à chaque
+caisse qui perçoit des taxes, un canal par province pour une caisse qui voyage.
+
+```php
+$channelRepository->add(Channel::create('fair-qc', 'Fair', Currency::of('CAD'), 'fr_CA', taxZone: 'QC'));
+$registers->create('fair', 'Fair', Currency::of('CAD'), 5, channel: 'fair-qc', role: RegisterRole::Main);
+```
+
+**Une vente que le stock ne couvre plus est importée quand même** : le client a payé et est parti avec les articles. La
+vente importée nomme les lignes dans `shortLines`, `['product:TEA-1' => 2]` — les unités vendues, pas les unités
+manquantes. Le module ne touche pas au stock : une application qui réserve le stock de chaque commande traite le manque
+à cet endroit, et corrige le décompte.
+
 `rung_at` est un moment RFC 3339 avec les secondes et un décalage ou `Z`, une fraction étant permise : ce que donne
 `Date.prototype.toISOString()`, `2026-11-03T19:05:00.000Z`, est lu. Une date ou une heure qui n'existe pas — le 30
 février — est refusée, pas reportée. `total`, `tip` et le `amount` de chaque paiement valent de 0 à 10^12 unités
@@ -64,7 +91,7 @@ caisse enregistre (`recorded_methods`).
 
 | Réponse | Sens |
 |---|---|
-| `201` | Importée maintenant : `{"id": …, "discrepancy": 0}` |
+| `201` | Importée maintenant : `{"id": …, "discrepancy": 0, "short": []}` ; `short` nomme les lignes que le stock ne couvrait plus, `["product:TEA-1"]` |
 | `200` | Déjà importée dans la même session : la même réponse, rien de fait |
 | `403` | Le `OfflineSaleGate` de l'application a refusé la vente |
 | `409` | La session est inconnue ou fermée — synchronisez avant de fermer la session —, sa caisse est mobile, ou l'identifiant de la vente est déjà le numéro d'une commande, ou celui d'une vente importée dans une autre session : la même réponse, qui ne dit pas laquelle |

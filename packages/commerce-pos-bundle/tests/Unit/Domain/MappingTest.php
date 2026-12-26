@@ -130,6 +130,7 @@ final class MappingTest extends TestCase
             'currencyCode' => ['currency', 'string', 3, false, true],
             'rungAt' => ['rung_at', 'datetime_utc_immutable', null, false, null],
             'importedAt' => ['imported_at', 'datetime_utc_immutable', null, false, null],
+            'storedShortLines' => ['short_lines', 'json', null, true, null],
         ]], $this->table(ImportedSale::class));
         self::assertSame(['phil_commerce_pos_terminal', ['code'], [
             'active' => ['active', 'boolean', null, false, null],

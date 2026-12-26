@@ -7,6 +7,7 @@ namespace Phil\CommercePosBundle\Application;
 use DateTimeImmutable;
 use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommerceBundle\Domain\Repository\ChannelRepository;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
@@ -23,6 +24,12 @@ use Phil\Money\Money;
  * server** — the prices, promotions and taxes of now —, and its payments are taken up to what the order comes to.
  * A difference with what the register charged is never charged nor refunded silently: it is kept on the imported
  * sale, for someone to review.
+ *
+ * **The taxes are those of the zone of the register's channel**, taken out of the prices or added to them as the
+ * session sells. A register without a channel, or whose channel has no zone, sells without tax.
+ *
+ * **The goods already left**: a line the stock no longer covers is imported all the same, and named on the imported
+ * sale.
  *
  * **Importing twice changes nothing**: a sale already imported is returned as it was, to its own session only. Sent
  * with another session, its number is refused as taken, as one an order already holds.
@@ -42,6 +49,7 @@ final readonly class OfflineSales
         private RegisterPayments $registerPayments,
         private RegisterSaleRepository $sales,
         private RegisterGateway $gateway,
+        private ChannelRepository $channels,
         private ?OfflineSaleGate $gate = null,
     ) {
     }
@@ -88,16 +96,19 @@ final readonly class OfflineSales
 
         $currency = $register->currency();
         $order = Order::open($sale->id, $currency);
-        $order->changeChannel($register->channel());
+        $channel = $register->channel();
+        $order->changeChannel($channel);
+        // A channel closed since the sale still taxes it: `Channels::open()` would refuse a sale already paid.
+        $order->changeTaxZone(null === $channel ? null : $this->channels->find($channel)?->taxZone());
         $order->changeTaxIncluded($session->taxIncluded);
 
         foreach ($sale->lines as $line) {
-            $this->modifier->add($order, SellableReference::of($line['type'], $line['id']), $line['quantity'], PricingContext::of($line['quantity'], $sale->rungAt, null, $register->channel()));
+            $this->modifier->add($order, SellableReference::of($line['type'], $line['id']), $line['quantity'], PricingContext::of($line['quantity'], $sale->rungAt, null, $channel));
         }
 
         $this->checkout->tip($order, Money::of($sale->tip, $currency));
         $this->orders->add($order);
-        $this->checkout->ring($order, $session, $sale->by, $sale->rungAt);
+        $short = $this->checkout->ringAlreadySold($order, $session, $sale->by, $sale->rungAt);
 
         $left = $order->total();
 
@@ -119,7 +130,7 @@ final readonly class OfflineSales
             $left = $left->subtract($amount);
         }
 
-        $imported = ImportedSale::of($sale->id, $session, $order->total()->subtract(Money::of($sale->total, $currency)), $sale->rungAt, $at);
+        $imported = ImportedSale::of($sale->id, $session, $order->total()->subtract(Money::of($sale->total, $currency)), $sale->rungAt, $at, $short);
         $this->sales->addImported($imported);
 
         return [$imported, true];

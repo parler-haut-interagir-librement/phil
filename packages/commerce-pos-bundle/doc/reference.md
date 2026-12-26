@@ -19,7 +19,7 @@ Every public type of the module.
 | `Domain\Model\Layaway` | `final class`, Doctrine entity | Goods put aside on a deposit |
 | `Domain\Model\LineNote` | `final class`, Doctrine entity | A free note on a line of a cart |
 | `Domain\Exception\OfflineSaleForbidden` | `final class`, `DomainError` | An offline sale the gate refused |
-| `Domain\Model\ImportedSale` | `final class`, Doctrine entity | An offline sale imported, and its discrepancy |
+| `Domain\Model\ImportedSale` | `final class`, Doctrine entity | An offline sale imported, its discrepancy, and the lines the stock no longer covered |
 | `Domain\Session\SessionState`, `CashMovementKind`, `Domain\Layaway\LayawayState` | enums | States and kinds |
 | `Domain\ValueObject\CashRounding` | `final readonly class` | Rounding cash to an increment |
 | `Domain\ValueObject\DrawerCount` | `final readonly class` | A drawer counted note by note |

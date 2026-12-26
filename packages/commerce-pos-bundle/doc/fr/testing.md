@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=09371e0f3b48dd6cde90eac7eff9d2c619dbd45877b37b936e6b8a708a4213cd -->
+<!-- phil-dev source-sha256=0ba382f4c43f15bc86160c08227fcdd897b90b83a584df8a18a090e66e583497 -->
 # Tests
 
 ## Comment le module est testé
@@ -16,7 +16,7 @@
 | `SalePresets`, `CustomerDisplay`, `TillDraws`, `CashDifferences` | Les préréglages et le client identifié, l'afficheur sans la personne, les dés saisis une fois payé, la période et le seuil du rapport |
 | `CashierSwitch` | Désactivé par défaut, NIP faibles refusés, empreinte et nouvelle empreinte, la limite de débit selon la caisse et l'utilisateur, un NIP manquant lu comme un mauvais |
 | `RegisterCheckout`, `RegisterPayments`, `RegisterGateway` | La mise en attente, le pourboire, l'enregistrement de la vente ; une session à prix taxes comprises, un panier tarifé autrement refusé ; l'argent comptant avec arrondi et monnaie rendue, les méthodes enregistrées, les paiements partagés, les remboursements |
-| `Layaways`, `OfflineSale`, `OfflineSales` | Les acomptes, l'achèvement, l'annulation ; la lecture d'une vente, l'importation unique, le recalcul des prix, le plafonnement des paiements, la caisse principale seulement, jamais par-dessus une commande existante |
+| `Layaways`, `OfflineSale`, `OfflineSales` | Les acomptes, l'achèvement, l'annulation ; la lecture d'une vente, l'importation unique, le recalcul des prix, le plafonnement des paiements, les taxes de chaque province ajoutées ou comprises, une vente que le stock ne couvre plus, la caisse principale seulement, jamais par-dessus une commande existante |
 | `OfflineSaleController` | Chaque réponse |
 | Correspondance | Chaque colonne des douze tables |
 | `DoctrinePosRepository` | `tests/Integration` : ce qui est gardé relu, ainsi que les filtres et l'ordre de chaque requête, les moments gardés en UTC, sur SQLite en mémoire toujours, et sur MySQL 8.4 et PostgreSQL 17 quand leurs URL sont définies |

@@ -33,6 +33,15 @@ sale twice at worst — which the server recognises — and never drop one unsen
 
 After each flush, the controller dispatches `flushed` with `{sent, rejected, left}`.
 
+A refused sale was paid: do not leave it in the tablet. Once what it was refused for is fixed — a product sold again, a
+method the register takes —, a button sends the rejected sales again; one refused again is set aside again:
+
+```html
+<button type="button" data-action="phil--commerce-pos-bundle--offline-queue#retry">Send the refused sales again</button>
+```
+
+The button goes inside the controller's element. In a script, `OfflineQueue.rejected()` lists them and `retry()` sends them.
+
 ## On the server
 
 `OfflineSaleController` reads one sale, sent as `application/json` — any other type is refused with `415`, so that a
@@ -52,6 +61,21 @@ prices, promotions and taxes of now —, and takes its payments up to what the o
 gave the change: the cash taken is the cash due, rounded. **A difference is never charged nor refunded silently**:
 the imported sale keeps it, the server's total less the register's, for someone to review.
 
+**The taxes are those of the register's channel**: the order takes the channel's tax zone, and its taxes are added to the
+prices or taken out of them as its session sells ([register.md](register.md#a-day-at-prices-that-include-the-taxes)). A
+channel closed since the sale still gives its zone. A register without a channel, or whose channel has no tax zone, sells
+offline **without tax**: give one to every register that charges taxes, one channel per province for a register that
+travels.
+
+```php
+$channelRepository->add(Channel::create('fair-qc', 'Fair', Currency::of('CAD'), 'fr_CA', taxZone: 'QC'));
+$registers->create('fair', 'Fair', Currency::of('CAD'), 5, channel: 'fair-qc', role: RegisterRole::Main);
+```
+
+**A sale the stock no longer covers is imported all the same**: the customer paid and left with the goods. The imported
+sale names the lines in `shortLines`, `['product:TEA-1' => 2]` — the units sold, not the units missing. The module moves
+no stock: an application that reserves the stock of each order handles the shortage there, and corrects the count.
+
 `rung_at` is an RFC 3339 moment with seconds and an offset or `Z`, a fraction allowed: what `Date.prototype.toISOString()`
 gives, `2026-11-03T19:05:00.000Z`, is read. A date or time that does not exist — the 30th of February — is refused,
 not rolled over. `total`, `tip` and each payment's `amount` are 0 to 10^12 minor units, a line's `quantity` 1 to
@@ -59,7 +83,7 @@ not rolled over. `total`, `tip` and each payment's `amount` are 0 to 10^12 minor
 
 | Answer | Meaning |
 |---|---|
-| `201` | Imported now: `{"id": …, "discrepancy": 0}` |
+| `201` | Imported now: `{"id": …, "discrepancy": 0, "short": []}`; `short` names the lines the stock no longer covered, `["product:TEA-1"]` |
 | `200` | Already imported into the same session: the same answer, nothing done |
 | `403` | The application's `OfflineSaleGate` refused the sale |
 | `409` | The session is unknown or closed — sync before closing the session —, its register is mobile, or the sale's id is an order's number already, or that of a sale imported into another session: the same answer, which tells neither |

@@ -8,6 +8,36 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.6.0-alpha.
+
+### Added
+
+- `ImportedSale::$shortLines` names the lines of an offline sale the stock no longer covered, with the units sold, and the
+  answer of `OfflineSaleController` names them in `short`. **Generate a migration**: the table
+  `phil_commerce_pos_imported_sale` has a new nullable column, `short_lines`.
+- `RegisterCheckout::ringAlreadySold()` places a cart whose goods already left, whatever the stock says.
+- The offline queue sends the sales the server refused again: `OfflineQueue.retry()`, and the action `retry` of the
+  controller, for a button. Until now, a refused sale stayed in the browser with no way out of it.
+
+### Changed
+
+- **Break.** `OfflineSales` takes the core's `ChannelRepository` before its optional gate, and `RegisterCheckout` an
+  optional `OrderLifecycle`, last. The container injects both; only an application that builds them itself changes
+  its call.
+
+### Fixed
+
+- **An offline sale is taxed.** Imported without a tax zone, its order carried no tax at all: its total left them out,
+  and so did its receipt and the reports. The order now takes the tax zone of the register's channel, for prices with
+  taxes added as for prices that include them, even when the channel closed since the sale. A register that sells
+  offline needs a channel with a tax zone. **The sales already imported are not corrected**: when taxes were added to
+  the prices, their `discrepancy` is negative by the tax missing; when the prices included them, nothing on the
+  imported sale shows it.
+- An offline sale the stock no longer covers is imported instead of refused with `422`: the customer paid and left with
+  the goods, and the sale stayed in the browser of the tablet.
+
+## Unreleased
+
 The next version is 0.5.0-alpha.
 
 ### Changed

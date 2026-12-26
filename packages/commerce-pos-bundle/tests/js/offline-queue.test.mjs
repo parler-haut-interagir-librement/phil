@@ -123,6 +123,35 @@ test('no answer, a redirect, a sign-in or a busy server keeps the sale waiting',
     assert.deepEqual(await queue.flush(), { sent: 1, rejected: 1, left: 0 });
 });
 
+test('refused sales are sent again on request, after those waiting', async () => {
+    const seen = [];
+    const queue = await queueOf(answering([422, 409, 201, 201, 409], seen), ['a', 'b']);
+    await queue.flush();
+    await queue.enqueue({ id: 'c' });
+
+    assert.deepEqual(await queue.retry(), { sent: 2, rejected: 1, left: 0 });
+    assert.deepEqual(seen, ['a', 'b', 'c', 'a', 'b']);
+    assert.deepEqual(await queue.rejected(), [{ sale: { id: 'b' }, status: 409 }]);
+});
+
+test('a retry waits for the flush under way, then sends what it refused', async () => {
+    const queue = await queueOf(answering([422, 201]), ['a']);
+
+    const [flushed, retried] = await Promise.all([queue.flush(), queue.retry()]);
+
+    assert.deepEqual(flushed, { sent: 0, rejected: 1, left: 0 });
+    assert.deepEqual(retried, { sent: 1, rejected: 0, left: 0 });
+});
+
+test('a refused sale rung up again under its id is queued once', async () => {
+    const queue = await queueOf(answering([422, 201]), ['a']);
+    await queue.flush();
+    await queue.enqueue({ id: 'a' });
+
+    assert.deepEqual(await queue.retry(), { sent: 1, rejected: 0, left: 0 });
+    assert.deepEqual(await queue.rejected(), []);
+});
+
 test('two tabs flushing one database never drop a sale unsent', async () => {
     const indexedDb = new FakeIndexedDb();
     const seen = [];
@@ -226,6 +255,12 @@ test('the controller queues a sale, sends it, and shows what waits', async () =>
     globalThis.window.fetch = async () => ({ status: 200, json: async () => ({ id: 'b' }) });
     await listeners.online();
     assert.equal(controller.countTarget.textContent, '0');
+
+    globalThis.window.fetch = async () => ({ status: 422 });
+    await controller.sell({ detail: { sale: { id: 'c' } } });
+    globalThis.window.fetch = async () => ({ status: 201, json: async () => ({ id: 'c' }) });
+    assert.deepEqual(await controller.retry(), { sent: 1, rejected: 0, left: 0 });
+    assert.deepEqual(dispatched.at(-1), ['flushed', { sent: 1, rejected: 0, left: 0 }]);
 
     controller.hasCountTarget = false;
     assert.deepEqual(await controller.flush(), { sent: 0, rejected: 0, left: 0 });

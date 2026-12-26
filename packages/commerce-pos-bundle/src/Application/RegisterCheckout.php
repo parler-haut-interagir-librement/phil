@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Phil\CommercePosBundle\Application;
 
 use DateTimeImmutable;
+use Phil\CommerceBundle\Application\OrderLifecycle;
 use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
 use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommerceBundle\Domain\Order\CartIssueKind;
 use Phil\CommerceBundle\Domain\Order\OrderState;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
+use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
+use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommercePosBundle\Application\Contract\ReferencePrices;
 use Phil\CommercePosBundle\Domain\Exception\PosRefused;
 use Phil\CommercePosBundle\Domain\Model\CashSession;
@@ -37,6 +41,7 @@ final readonly class RegisterCheckout
         private RegisterSaleRepository $sales,
         private string $tipLabel,
         private ?ReferencePrices $referencePrices = null,
+        private ?OrderLifecycle $lifecycle = null,
     ) {
     }
 
@@ -136,6 +141,52 @@ final readonly class RegisterCheckout
      */
     public function ring(Order $order, CashSession $session, string $by, DateTimeImmutable $at, ?SalePreset $preset = null): RegisterSale
     {
+        $this->checkSale($order, $session);
+
+        if ($preset instanceof SalePreset && $preset->identifiesCustomer() && null === $order->customer()) {
+            throw PosRefused::customerRequired($order->number);
+        }
+
+        $this->modifier->place($order, $at);
+
+        return $this->record($order, $session, $by, $at, $preset);
+    }
+
+    /**
+     * Places a cart whose goods the customer already paid for and took, as `ring()` does but for the stock: a line it
+     * no longer covers is sold all the same.
+     *
+     * @return array<string, int> the lines the stock did not cover: the value of each reference → the units sold
+     */
+    public function ringAlreadySold(Order $order, CashSession $session, string $by, DateTimeImmutable $at): array
+    {
+        $this->checkSale($order, $session);
+        $short = [];
+
+        foreach ($this->modifier->review($order, $at) as $issue) {
+            $line = $issue->line instanceof SellableReference ? $order->line($issue->line) : null;
+
+            // The modifier has just added the lines, which it refuses for what is not sold: only the stock is left.
+            if (CartIssueKind::Unavailable === $issue->kind && $line instanceof OrderLine) {
+                $short[$line->reference->value()] = $line->quantity;
+                $order->resolve($issue->kind, $line->reference);
+            }
+        }
+
+        // `OrderModifier::place()` would review the stock again.
+        if ($this->lifecycle instanceof OrderLifecycle) {
+            $this->lifecycle->place($order, $at);
+        } else {
+            $order->place($at);
+        }
+
+        $this->record($order, $session, $by, $at);
+
+        return $short;
+    }
+
+    private function checkSale(Order $order, CashSession $session): void
+    {
         $this->checkCart($order);
 
         if (!$session->isOpen()) {
@@ -145,12 +196,10 @@ final readonly class RegisterCheckout
         if ($order->taxIncluded() !== $session->taxIncluded) {
             throw PosRefused::taxModeDiffers($order->number, $session->id);
         }
+    }
 
-        if ($preset instanceof SalePreset && $preset->identifiesCustomer() && null === $order->customer()) {
-            throw PosRefused::customerRequired($order->number);
-        }
-
-        $this->modifier->place($order, $at);
+    private function record(Order $order, CashSession $session, string $by, DateTimeImmutable $at, ?SalePreset $preset = null): RegisterSale
+    {
         $sale = RegisterSale::of($order->number, $session, $by, $at, $order->adjustmentsTotal(AdjustmentType::Tip), $preset?->code, $this->savings($order));
         $this->sales->addSale($sale);
 
