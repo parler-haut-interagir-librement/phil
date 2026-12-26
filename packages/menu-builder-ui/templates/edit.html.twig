@@ -1,0 +1,131 @@
+{% extends layout %}
+{% trans_default_domain 'phil_menu_builder_ui' %}
+{% block title %}{{ 'edit.title'|trans({'%menu%': menu.title}) }}{% endblock %}
+{% block content %}
+    {% set controller = 'phil--menu-builder-ui--editor' %}
+    {% set messages = {
+        moved: 'status.moved'|trans,
+        moved_under: 'status.moved_under'|trans,
+        stuck_up: 'status.stuck_up'|trans,
+        stuck_down: 'status.stuck_down'|trans,
+        stuck_in: 'status.stuck_in'|trans,
+        stuck_out: 'status.stuck_out'|trans,
+        removed: 'status.removed'|trans,
+        cancelled: 'status.cancelled'|trans,
+        place: 'entry.place'|trans,
+        place_under: 'entry.place_under'|trans,
+        unnamed: 'entry.unnamed'|trans,
+    } %}
+    <div
+        class="phil-menu-builder"
+        data-controller="{{ controller }}"
+        data-action="beforeunload@window->{{ controller }}#leave"
+        data-{{ controller }}-levels-value="{{ menu.maxLevels }}"
+        data-{{ controller }}-changed-value="{{ has_changes ? 'true' : 'false' }}"
+        data-{{ controller }}-messages-value="{{ messages|json_encode }}"
+    >
+        <p><a href="{{ path('phil_menu_builder_ui_index') }}">{{ 'edit.back'|trans }}</a></p>
+        <h1>{{ 'edit.title'|trans({'%menu%': menu.title}) }}</h1>
+
+        <p role="status" data-{{ controller }}-target="status">{{ status ? status.translationKey|trans(status.parameters) }}</p>
+        {{ include('@PhilMenuBuilderUi/_errors.html.twig') }}
+        {% if is_unreadable %}
+            <p class="phil-menu-notice">{{ 'notice.unreadable'|trans }}</p>
+        {% elseif not is_stored %}
+            <p class="phil-menu-notice">{{ 'notice.default'|trans }}</p>
+        {% endif %}
+        {% if too_long %}
+            <p class="phil-menu-notice">{{ 'notice.too_long'|trans }}</p>
+        {% endif %}
+        {% if has_changes %}
+            <p class="phil-menu-notice">{{ 'notice.unsaved'|trans }}</p>
+        {% endif %}
+
+        <form
+            method="post"
+            action="{{ path('phil_menu_builder_ui_edit', {menu: menu.name}) }}"
+            data-turbo="false"
+            data-action="submit->{{ controller }}#send input->{{ controller }}#edited change->{{ controller }}#edited"
+        >
+            <input type="hidden" name="_token" value="{{ token }}">
+            <input type="hidden" name="revision" value="{{ revision }}">
+
+            {# The first button of a form is the one the Enter key presses: it saves nothing. #}
+            <p class="phil-menu-actions">
+                <button type="submit" name="action" value="preview">{{ 'button.preview'|trans }}</button>
+                <button type="submit" name="action" value="save">{{ 'button.save'|trans }}</button>
+            </p>
+
+            <section aria-labelledby="phil-menu-entries-title">
+                <h2 id="phil-menu-entries-title">{{ 'edit.entries'|trans }}</h2>
+                <p>{{ (menu.maxLevels > 1 ? 'edit.help' : 'edit.help_flat')|trans({'%levels%': menu.maxLevels}) }}</p>
+                <p id="phil-menu-handle-help" data-{{ controller }}-target="help" hidden>{{ 'edit.handle_help'|trans }}</p>
+                {% if entries is empty %}
+                    <p>{{ 'edit.empty'|trans }}</p>
+                {% endif %}
+                <ol class="phil-menu-entries" tabindex="-1" aria-labelledby="phil-menu-entries-title" data-{{ controller }}-target="list"{{ status and status.focus == 'list' ? ' autofocus' }}>
+                    {% for row in entries %}
+                        {{ include('@PhilMenuBuilderUi/_entry.html.twig', {row: row}) }}
+                    {% endfor %}
+                </ol>
+            </section>
+
+            <section aria-labelledby="phil-menu-add-title">
+                <h2 id="phil-menu-add-title" tabindex="-1"{{ status and status.focus == 'add' ? ' autofocus' }}>{{ 'edit.add'|trans }}</h2>
+                <p>
+                    <label for="phil-menu-search">{{ 'field.search'|trans }}</label>
+                    <input id="phil-menu-search" type="search" name="search" value="{{ search }}" maxlength="100" aria-describedby="phil-menu-search-help">
+                    <button type="submit" name="action" value="search">{{ 'button.search'|trans }}</button>
+                </p>
+                <p id="phil-menu-search-help">
+                    {{- 'field.search_help'|trans -}}
+                    {%- if choices.hasMore %} {{ 'field.search_more'|trans({'%count%': choices.destinations|length}) }}{% endif -%}
+                    {%- if search != '' and choices.destinations is empty %} {{ 'field.search_none'|trans }}{% endif -%}
+                </p>
+                <p>
+                    <label for="phil-menu-new-destination">{{ 'field.destination'|trans }}</label>
+                    <select id="phil-menu-new-destination" name="new_destination">
+                        <option value="">{{ 'field.no_destination'|trans }}</option>
+                        {{ include('@PhilMenuBuilderUi/_choices.html.twig', {selected: new_destination}) }}
+                    </select>
+                </p>
+                <p>
+                    <label for="phil-menu-new-label">{{ 'field.new_label'|trans({'%language%': languages[locales|first]}) }}</label>
+                    <input id="phil-menu-new-label" type="text" name="new_label" value="{{ new_label }}" maxlength="{{ max_label }}" lang="{{ locales|first|replace({_: '-'}) }}" aria-describedby="phil-menu-new-label-help">
+                </p>
+                <p id="phil-menu-new-label-help">{{ 'field.new_label_help'|trans }}</p>
+                <p><button type="submit" name="action" value="add">{{ 'button.add'|trans }}</button></p>
+            </section>
+
+            <input type="hidden" name="{{ last_field }}" value="1">
+        </form>
+
+        <section aria-labelledby="phil-menu-preview-title">
+            <h2 id="phil-menu-preview-title" tabindex="-1"{{ status and status.focus == 'preview' ? ' autofocus' }}>{{ 'edit.preview'|trans }}</h2>
+            <p>{{ 'edit.preview_help'|trans }}</p>
+            <p class="phil-menu-notice" data-{{ controller }}-target="stale" hidden>{{ 'notice.stale'|trans }}</p>
+            {% for locale, items in previews %}
+                {% if previews|length > 1 %}
+                    <h3>{{ languages[locale] }}</h3>
+                {% endif %}
+                {% if items is empty %}
+                    <p>{{ 'edit.preview_empty'|trans }}</p>
+                {% else %}
+                    <div lang="{{ locale|replace({_: '-'}) }}">{{ include('@PhilMenuBuilderUi/_preview.html.twig', {items: items}) }}</div>
+                {% endif %}
+            {% endfor %}
+        </section>
+
+        {% if revision > 0 %}
+            <details>
+                <summary>{{ 'reset.title'|trans }}</summary>
+                <p>{{ 'reset.help'|trans }}</p>
+                <form method="post" action="{{ path('phil_menu_builder_ui_reset', {menu: menu.name}) }}" data-turbo="false" data-action="submit->{{ controller }}#send">
+                    <input type="hidden" name="_token" value="{{ token }}">
+                    <input type="hidden" name="revision" value="{{ revision }}">
+                    <button type="submit">{{ 'button.reset'|trans }}</button>
+                </form>
+            </details>
+        {% endif %}
+    </div>
+{% endblock %}

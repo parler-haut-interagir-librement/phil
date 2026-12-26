@@ -1,0 +1,24 @@
+{# What is wrong, with a link to each field to correct. #}
+{% trans_default_domain 'phil_menu_builder_ui' %}
+{% set wrong = entries|filter(row => row.problems is not empty) %}
+{% if error or wrong is not empty %}
+    <div class="phil-menu-error" role="alert">
+        {% if error %}
+            {# After a reset that met a conflict, the page is already at the other person's version. #}
+            {% set key = error.translationKey %}
+            <p>{{ (key == 'error.conflict' and not has_changes ? 'error.conflict_shown' : key)|trans(error.translationParameters) }}</p>
+        {% endif %}
+        {% if wrong is not empty %}
+            {% if not error %}
+                <p>{{ 'error.entries'|trans }}</p>
+            {% endif %}
+            <ul>
+                {% for row in wrong %}
+                    {% for field, problem in row.problems %}
+                        <li><a href="#phil-menu-{{ row.entry.key }}-{{ field }}">{{ row.entry.label(app.request.locale, locales)|default('entry.unnamed'|trans) }}</a> — {{ problem|trans }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+{% endif %}

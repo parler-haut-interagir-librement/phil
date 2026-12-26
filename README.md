@@ -185,6 +185,7 @@ rules a change follows.
 
 | Package | Description |
 |---|---|
+| [`phil/menu-builder-ui`](https://github.com/parler-haut-interagir-librement/menu-builder-ui) | An editor for the menus of phil/menu-bundle: entries moved with a mouse, a finger or the keyboard, leading only to the pages your application offers. |
 | [`phil/menu-bundle`](https://github.com/parler-haut-interagir-librement/menu-bundle) | Navigation menus and breadcrumbs for Symfony, with the visitor's current page marked. |
 | [`phil/redirects-bundle`](https://github.com/parler-haut-interagir-librement/redirects-bundle) | Redirects for Symfony, managed from an administration and resolved only when nothing else answered. |
 | [`phil/sitemap`](https://github.com/parler-haut-interagir-librement/sitemap) | Sitemap XML for search engines, built from checked pages and cut to the protocol's limits. |

@@ -1,0 +1,8 @@
+{# The destinations to choose from, under the title of their group. #}
+{% for group, destinations in choices.byGroup %}
+    {% if group != '' %}<optgroup label="{{ group }}">{% endif %}
+    {% for destination in destinations %}
+        <option value="{{ destination.id }}"{{ destination.id is same as(selected) ? ' selected' }}>{{ destination.title }}</option>
+    {% endfor %}
+    {% if group != '' %}</optgroup>{% endif %}
+{% endfor %}

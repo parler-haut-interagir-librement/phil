@@ -1,0 +1,69 @@
+{# An entry: its fields and the buttons that move it. The script changes the depth, the order and the places. #}
+{% trans_default_domain 'phil_menu_builder_ui' %}
+{% set entry = row.entry %}
+{% set id = 'phil-menu-' ~ entry.key %}
+{% set field = 'entries[' ~ entry.key ~ ']' %}
+{% set name = entry.label(app.request.locale, locales)|default('entry.unnamed'|trans) %}
+{% set parent = row.place.parent %}
+{% set focus = status ? status.focus : null %}
+<li class="phil-menu-entry" data-key="{{ entry.key }}" data-depth="{{ entry.depth }}" data-{{ controller }}-target="entry">
+    <div role="group" aria-labelledby="{{ id }}-name">
+        <input type="hidden" name="{{ field }}[depth]" value="{{ entry.depth }}" data-part="depth">
+        <p class="phil-menu-entry-name">
+            <button
+                type="button"
+                class="phil-menu-handle"
+                aria-describedby="phil-menu-handle-help"
+                data-part="handle"
+                data-action="keydown->{{ controller }}#steer pointerdown->{{ controller }}#grab pointermove->{{ controller }}#drag pointerup->{{ controller }}#drop pointercancel->{{ controller }}#cancel"
+                hidden
+            ><span aria-hidden="true">⠿</span><span class="phil-menu-hidden">{{ 'button.handle'|trans }} <span data-part="name">{{ name }}</span></span></button>
+            <strong id="{{ id }}-name" data-part="name">{{ name }}</strong>
+            <span data-part="place">
+                {{- parent
+                    ? 'entry.place_under'|trans({'%position%': row.place.position, '%count%': row.place.count, '%level%': row.place.level, '%parent%': parent.label(app.request.locale, locales)|default('entry.unnamed'|trans)})
+                    : 'entry.place'|trans({'%position%': row.place.position, '%count%': row.place.count, '%level%': row.place.level}) -}}
+            </span>
+        </p>
+        {% for locale in locales %}
+            {% set label_id = loop.first ? id ~ '-label' : id ~ '-label-' ~ locale %}
+            {% set invalid = loop.first and row.problems.label is defined %}
+            <p>
+                <label for="{{ label_id }}">{{ 'field.label'|trans({'%language%': languages[locale]}) }}</label>
+                <input
+                    id="{{ label_id }}"
+                    type="text"
+                    name="{{ field }}[label][{{ locale }}]"
+                    value="{{ entry.labels[locale] ?? '' }}"
+                    maxlength="{{ max_label }}"
+                    lang="{{ locale|replace({_: '-'}) }}"
+                    data-part="label"
+                    {% if loop.first %}aria-required="true"{% endif %}
+                    {% if invalid %}aria-invalid="true" aria-describedby="{{ id }}-label-problem"{% endif %}
+                    {% if loop.first and focus == 'label:' ~ entry.key %}autofocus{% endif %}
+                >
+                {% if invalid %}<span id="{{ id }}-label-problem" class="phil-menu-problem">{{ row.problems.label|trans }}</span>{% endif %}
+            </p>
+        {% endfor %}
+        <p>
+            <label for="{{ id }}-destination">{{ 'field.destination'|trans }}</label>
+            <select id="{{ id }}-destination" name="{{ field }}[destination]"{% if row.problems.destination is defined %} aria-invalid="true" aria-describedby="{{ id }}-destination-problem"{% endif %}>
+                <option value="">{{ 'field.no_destination'|trans }}</option>
+                {% if entry.destination and not choices.has(entry.destination) %}
+                    <option value="{{ entry.destination }}" selected>{{ known[entry.destination] is defined ? known[entry.destination].title : 'field.gone'|trans }}</option>
+                {% endif %}
+                {{ include('@PhilMenuBuilderUi/_choices.html.twig', {selected: entry.destination}) }}
+            </select>
+            {% if row.problems.destination is defined %}<span id="{{ id }}-destination-problem" class="phil-menu-problem">{{ row.problems.destination|trans }}</span>{% endif %}
+        </p>
+        <p class="phil-menu-actions">
+            {# A button that can do nothing stays reachable: the focus is not lost, and pressing it says why. #}
+            {% for move in menu.maxLevels > 1 ? ['up', 'down', 'in', 'out'] : ['up', 'down'] %}
+                <button type="submit" name="action" value="{{ move }}:{{ entry.key }}" data-move="{{ move }}" data-action="{{ controller }}#move" aria-disabled="{{ move in row.stuck ? 'true' : 'false' }}"{{ focus == move ~ ':' ~ entry.key ? ' autofocus' }}>
+                    {{- ('button.' ~ move)|trans }}<span class="phil-menu-hidden"> <span data-part="name">{{ name }}</span></span></button>
+            {% endfor %}
+            <button type="submit" name="action" value="remove:{{ entry.key }}" data-action="{{ controller }}#remove">
+                {{- 'button.remove'|trans }}<span class="phil-menu-hidden"> <span data-part="name">{{ name }}</span></span></button>
+        </p>
+    </div>
+</li>

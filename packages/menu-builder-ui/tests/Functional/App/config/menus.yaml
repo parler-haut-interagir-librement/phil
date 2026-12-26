@@ -1,0 +1,37 @@
+# The services of doc/menus.md and doc/destinations.md.
+services:
+    Phil\MenuBuilderUi\Tests\Functional\App\DefaultMainMenu:
+        autoconfigure: true
+
+    app.menu.main:
+        class: Phil\MenuBuilderUi\Application\StoredMenu
+        autowire: true
+        autoconfigure: true
+        arguments:
+            $name: main
+            $title: 'Main menu'
+            $maxLevels: 3
+            $default: '@Phil\MenuBuilderUi\Tests\Functional\App\DefaultMainMenu'
+
+    app.menu.footer:
+        class: Phil\MenuBuilderUi\Application\StoredMenu
+        autowire: true
+        autoconfigure: true
+        arguments:
+            $name: footer
+            $title: 'Footer'
+            $maxLevels: 1
+
+    app.menu.destinations:
+        class: Phil\MenuBuilderUi\Application\FixedDestinations
+        autoconfigure: true
+        arguments:
+            $destinations:
+                home: { title: 'page.home', route: app_home }
+                contact: { title: 'page.contact', route: app_page, parameters: { slug: contact } }
+                mastodon: { title: 'Mastodon', url: 'https://social.example/@site', group: 'group.elsewhere' }
+            $translator: '@translator'
+            $translationDomain: messages
+
+    Phil\MenuBuilderUi\Tests\Functional\App\GameDestinations:
+        autoconfigure: true

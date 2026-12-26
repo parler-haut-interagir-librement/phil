@@ -1,0 +1,17 @@
+{% extends layout %}
+{% trans_default_domain 'phil_menu_builder_ui' %}
+{% block title %}{{ 'index.title'|trans }}{% endblock %}
+{% block content %}
+    <div class="phil-menu-builder">
+        <h1>{{ 'index.title'|trans }}</h1>
+        {% if menus is empty %}
+            <p>{{ 'index.none'|trans }}</p>
+        {% else %}
+            <ul class="phil-menu-list">
+                {% for menu in menus %}
+                    <li><a href="{{ path('phil_menu_builder_ui_edit', {menu: menu.name}) }}">{{ menu.title }}</a></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </div>
+{% endblock %}

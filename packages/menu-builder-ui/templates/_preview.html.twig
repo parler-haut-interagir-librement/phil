@@ -1,0 +1,6 @@
+{# The items as the public will see them, without their links. #}
+<ul>
+    {% for item in items %}
+        <li>{{ item.label }}{% if item.children is not empty %}{{ include('@PhilMenuBuilderUi/_preview.html.twig', {items: item.children}) }}{% endif %}</li>
+    {% endfor %}
+</ul>

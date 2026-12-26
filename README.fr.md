@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ddbd7c606b913d6d18708bcc837c10c9ae1256f92f9e159a19ebcda8520b64c -->
+<!-- phil-dev source-sha256=5fb4236d5c5739654301ac8e6734683a24db0f91e2fd50db841b54b3aec09a1b -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -187,6 +187,7 @@ règles que suit un changement.
 
 | Paquet | Description |
 |---|---|
+| [`phil/menu-builder-ui`](https://github.com/parler-haut-interagir-librement/menu-builder-ui) | Un éditeur pour les menus de phil/menu-bundle : éléments déplacés à la souris, au doigt ou au clavier, menant seulement aux pages que votre application offre. |
 | [`phil/menu-bundle`](https://github.com/parler-haut-interagir-librement/menu-bundle) | Des menus de navigation et des fils d'Ariane pour Symfony, avec la page courante du visiteur marquée. |
 | [`phil/redirects-bundle`](https://github.com/parler-haut-interagir-librement/redirects-bundle) | Des redirections pour Symfony, gérées depuis une administration et résolues seulement quand rien d'autre n'a répondu. |
 | [`phil/sitemap`](https://github.com/parler-haut-interagir-librement/sitemap) | Le plan de site XML des moteurs de recherche, construit à partir de pages vérifiées et coupé aux limites du protocole. |
