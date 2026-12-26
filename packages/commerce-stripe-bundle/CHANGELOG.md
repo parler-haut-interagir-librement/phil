@@ -12,8 +12,8 @@ The next version is 0.4.2-alpha.
 
 ### Changed
 
-- The development requirements accept `phil/commerce-pos-bundle` 0.6, the minor version its main branch opens, as well as
-  0.5.
+- The development requirements take `phil/commerce-pos-bundle` 0.6, the minor version its main branch opens, and no
+  earlier one.
 
 ## Unreleased
 

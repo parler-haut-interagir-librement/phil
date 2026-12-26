@@ -16,6 +16,8 @@
 | `CashierSwitch` | Off by default, weak PINs refused, hashing and rehashing, the rate limit by register and user, a missing PIN read as a wrong one |
 | `RegisterCheckout`, `RegisterPayments`, `RegisterGateway` | Holding, tipping, ringing up; a session at prices that include the taxes, a cart priced otherwise refused; cash with rounding and change, recorded methods, split payments, refunds |
 | `Layaways`, `OfflineSale`, `OfflineSales` | Deposits, completion, cancellation; reading a sale, importing once, re-pricing, capping payments, the taxes of each province added or included, a sale the stock no longer covers, the main register only, never over an existing order |
+| `SaleTaxZones` | The zone of the session, the register, then the channel, online and offline; a register moved since the sale; the warning without a zone |
+| `ListUntaxedSalesCommand` | Its pages and their bounds, what it says it cannot tell |
 | `OfflineSaleController` | Each answer |
 | Mapping | Every column of the twelve tables |
 | `DoctrinePosRepository` | `tests/Integration`: what is kept read back and each query's filters and order, moments kept in UTC, on SQLite in memory always, and on MySQL 8.4 and PostgreSQL 17 when their URLs are set |

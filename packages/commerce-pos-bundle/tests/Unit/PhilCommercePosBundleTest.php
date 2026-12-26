@@ -29,6 +29,7 @@ use Phil\CommercePosBundle\Domain\Repository\CashSessionRepository;
 use Phil\CommercePosBundle\Domain\Repository\RegisterRepository;
 use Phil\CommercePosBundle\Domain\Repository\RegisterSaleRepository;
 use Phil\CommercePosBundle\Domain\ValueObject\DiscountLabel;
+use Phil\CommercePosBundle\Infrastructure\Console\ListUntaxedSalesCommand;
 use Phil\CommercePosBundle\Infrastructure\Doctrine\DoctrinePosRepository;
 use Phil\CommercePosBundle\Infrastructure\Http\OfflineSaleController;
 use Phil\CommercePosBundle\Infrastructure\Terminal\FakePaymentTerminal;
@@ -224,6 +225,13 @@ final class PhilCommercePosBundleTest extends TestCase
         $configured = $this->load(['closing' => ['blind' => true, 'approval_threshold' => 0]])->getDefinition(CashSessions::class);
 
         self::assertSame([true, 0], [$configured->getArgument('$blindCount'), $configured->getArgument('$approvalThreshold')]);
+    }
+
+    public function testTheCommandThatListsTheUntaxedSalesIsRegistered(): void
+    {
+        $command = $this->load([])->getDefinition(ListUntaxedSalesCommand::class);
+
+        self::assertSame([true, true], [$command->isAutowired(), $command->hasTag('console.command')]);
     }
 
     public function testTheFakeTerminalIsRegisteredOnRequest(): void

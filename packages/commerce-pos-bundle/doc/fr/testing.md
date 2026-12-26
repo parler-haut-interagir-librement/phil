@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ba382f4c43f15bc86160c08227fcdd897b90b83a584df8a18a090e66e583497 -->
+<!-- phil-dev source-sha256=7234c16db0e7f88bc80ba1c4ff7b7f7ea8598db93e550d25a3aae0f2661ae200 -->
 # Tests
 
 ## Comment le module est testé
@@ -17,6 +17,8 @@
 | `CashierSwitch` | Désactivé par défaut, NIP faibles refusés, empreinte et nouvelle empreinte, la limite de débit selon la caisse et l'utilisateur, un NIP manquant lu comme un mauvais |
 | `RegisterCheckout`, `RegisterPayments`, `RegisterGateway` | La mise en attente, le pourboire, l'enregistrement de la vente ; une session à prix taxes comprises, un panier tarifé autrement refusé ; l'argent comptant avec arrondi et monnaie rendue, les méthodes enregistrées, les paiements partagés, les remboursements |
 | `Layaways`, `OfflineSale`, `OfflineSales` | Les acomptes, l'achèvement, l'annulation ; la lecture d'une vente, l'importation unique, le recalcul des prix, le plafonnement des paiements, les taxes de chaque province ajoutées ou comprises, une vente que le stock ne couvre plus, la caisse principale seulement, jamais par-dessus une commande existante |
+| `SaleTaxZones` | La zone de la session, de la caisse, puis du canal, en ligne et hors ligne ; une caisse déplacée depuis la vente ; l'avertissement sans zone |
+| `ListUntaxedSalesCommand` | Ses pages et leurs bornes, ce qu'elle dit ne pas pouvoir distinguer |
 | `OfflineSaleController` | Chaque réponse |
 | Correspondance | Chaque colonne des douze tables |
 | `DoctrinePosRepository` | `tests/Integration` : ce qui est gardé relu, ainsi que les filtres et l'ordre de chaque requête, les moments gardés en UTC, sur SQLite en mémoire toujours, et sur MySQL 8.4 et PostgreSQL 17 quand leurs URL sont définies |

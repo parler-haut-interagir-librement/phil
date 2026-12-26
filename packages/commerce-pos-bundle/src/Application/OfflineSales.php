@@ -7,7 +7,6 @@ namespace Phil\CommercePosBundle\Application;
 use DateTimeImmutable;
 use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Domain\Model\Order;
-use Phil\CommerceBundle\Domain\Repository\ChannelRepository;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
@@ -18,6 +17,7 @@ use Phil\CommercePosBundle\Domain\Model\ImportedSale;
 use Phil\CommercePosBundle\Domain\Repository\RegisterSaleRepository;
 use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
+use Psr\Log\LoggerInterface;
 
 /**
  * Imports the sales the main register rang up offline — the only one that sells without the network. Each becomes an order rung up in its session, **re-priced by the
@@ -25,8 +25,9 @@ use Phil\Money\Money;
  * A difference with what the register charged is never charged nor refunded silently: it is kept on the imported
  * sale, for someone to review.
  *
- * **The taxes are those of the zone of the register's channel**, taken out of the prices or added to them as the
- * session sells. A register without a channel, or whose channel has no zone, sells without tax.
+ * **The taxes are those of the zone of the session, else of its register, else of the register's channel**, taken out of
+ * the prices or added to them as the session sells. Without any zone the sale, already paid, is imported without tax,
+ * and a warning names the register.
  *
  * **The goods already left**: a line the stock no longer covers is imported all the same, and named on the imported
  * sale.
@@ -49,8 +50,9 @@ final readonly class OfflineSales
         private RegisterPayments $registerPayments,
         private RegisterSaleRepository $sales,
         private RegisterGateway $gateway,
-        private ChannelRepository $channels,
+        private SaleTaxZones $taxZones,
         private ?OfflineSaleGate $gate = null,
+        private ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -98,8 +100,7 @@ final readonly class OfflineSales
         $order = Order::open($sale->id, $currency);
         $channel = $register->channel();
         $order->changeChannel($channel);
-        // A channel closed since the sale still taxes it: `Channels::open()` would refuse a sale already paid.
-        $order->changeTaxZone(null === $channel ? null : $this->channels->find($channel)?->taxZone());
+        $order->changeTaxZone($this->taxZones->of($session));
         $order->changeTaxIncluded($session->taxIncluded);
 
         foreach ($sale->lines as $line) {
@@ -132,6 +133,10 @@ final readonly class OfflineSales
 
         $imported = ImportedSale::of($sale->id, $session, $order->total()->subtract(Money::of($sale->total, $currency)), $sale->rungAt, $at, $short);
         $this->sales->addImported($imported);
+
+        if (null === $order->taxZone()) {
+            $this->logger?->warning('An offline sale of the register {register} was imported without tax: neither its session, the register nor its channel has a tax zone.', ['register' => $register->code]);
+        }
 
         return [$imported, true];
     }

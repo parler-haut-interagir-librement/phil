@@ -7,13 +7,14 @@ namespace Phil\CommercePosBundle\Domain\Model;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\CommercePosBundle\Domain\Register\RegisterRole;
 use Phil\CommercePosBundle\Domain\ValueObject\CashRounding;
+use Phil\CommercePosBundle\Domain\ValueObject\TaxZoneCode;
 use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 
 /**
  * A till: its code and name, the currency its drawer holds and the increment cash rounds to, its role — the main
  * register at the counter, or a seller's mobile one —, and, if the application uses them, the stock location it sells
- * from and the channel its sales belong to.
+ * from, the channel its sales belong to, and the tax zone it sells in when that is not its channel's.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_pos_register')]
@@ -38,16 +39,18 @@ final class Register
         private ?string $channel,
         #[ORM\Column(name: 'role', length: 8, enumType: RegisterRole::class, options: ['default' => 'mobile'])]
         private RegisterRole $role,
+        #[ORM\Column(name: 'tax_zone', length: 64, nullable: true)]
+        private ?string $taxZone,
     ) {
     }
 
-    public static function of(string $code, string $name, Currency $currency, int $cashIncrement = 1, ?string $location = null, ?string $channel = null, RegisterRole $role = RegisterRole::Mobile): self
+    public static function of(string $code, string $name, Currency $currency, int $cashIncrement = 1, ?string $location = null, ?string $channel = null, RegisterRole $role = RegisterRole::Mobile, ?string $taxZone = null): self
     {
         if (1 !== preg_match('/^[a-z0-9][a-z0-9_-]{0,31}$/D', $code)) {
             throw InvalidValue::because(\sprintf('"%s" is not a register code: up to 32 lowercase letters, digits, "_" or "-".', $code));
         }
 
-        return new self($code, self::checkedName($code, $name), $currency->code, CashRounding::of($cashIncrement)->increment, self::checkedReference($location), self::checkedReference($channel), $role);
+        return new self($code, self::checkedName($code, $name), $currency->code, CashRounding::of($cashIncrement)->increment, self::checkedReference($location), self::checkedReference($channel), $role, TaxZoneCode::checked($taxZone));
     }
 
     public function name(): string
@@ -73,6 +76,14 @@ final class Register
     public function channel(): ?string
     {
         return $this->channel;
+    }
+
+    /**
+     * The zone of the register itself; without one, its sales take its channel's.
+     */
+    public function taxZone(): ?string
+    {
+        return $this->taxZone;
     }
 
     public function role(): RegisterRole
@@ -116,6 +127,14 @@ final class Register
     {
         $this->location = self::checkedReference($location);
         $this->channel = self::checkedReference($channel);
+    }
+
+    /**
+     * Moves the register to a tax zone, or back to its channel's when null. A session already open on a zone keeps it.
+     */
+    public function sellIn(?string $taxZone): void
+    {
+        $this->taxZone = TaxZoneCode::checked($taxZone);
     }
 
     public function retire(): void

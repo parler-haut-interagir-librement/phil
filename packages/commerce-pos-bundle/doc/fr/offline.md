@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef0ad9b6787bdf3ccfacf5f92075d1fef23516c69bdb7e99016eafa94c85e28f -->
+<!-- phil-dev source-sha256=29878f7b25f09f561cca1aa4a2d62079521aa2752f22a13cc8b04e22eb2fef6c -->
 # Ventes hors ligne
 
 La caisse principale — la tablette au comptoir — continue de vendre quand elle perd sa connexion ; une caisse mobile
@@ -67,16 +67,13 @@ coûte la commande. La caisse a déjà rendu la monnaie : l'argent comptant reç
 écart n'est jamais facturé ni remboursé en silence** : la vente importée le garde, le total du serveur moins celui de
 la caisse, pour que quelqu'un le révise.
 
-**Les taxes sont celles du canal de la caisse** : la commande prend la zone de taxe du canal, et ses taxes s'ajoutent
-aux prix ou en sont tirées selon la façon de vendre de sa session
-([register.md](register.md#une-journée-à-prix-taxes-comprises)). Un canal fermé depuis la vente donne encore sa zone.
-Une caisse sans canal, ou dont le canal n'a pas de zone de taxe, vend hors ligne **sans taxe** : donnez-en un à chaque
-caisse qui perçoit des taxes, un canal par province pour une caisse qui voyage.
+**Les taxes sont celles de la zone où la caisse vend** : celle de sa session, sinon la sienne, sinon celle de son canal
+([register.md](register.md#la-zone-de-taxe)). Elles s'ajoutent aux prix ou en sont tirées selon la façon de vendre de la
+session ([register.md](register.md#une-journée-à-prix-taxes-comprises)). Un canal fermé depuis la vente donne encore sa
+zone, et une caisse déplacée depuis garde, pour les ventes d'une session ouverte dans une zone, la zone de cette session.
 
-```php
-$channelRepository->add(Channel::create('fair-qc', 'Fair', Currency::of('CAD'), 'fr_CA', taxZone: 'QC'));
-$registers->create('fair', 'Fair', Currency::of('CAD'), 5, channel: 'fair-qc', role: RegisterRole::Main);
-```
+Une vente sans aucune zone est importée **sans taxe**, puisque le client a déjà payé. Un avertissement au journal de
+l'application nomme la caisse, et rien d'autre de la vente. Donnez une zone à chaque caisse qui perçoit des taxes.
 
 **Une vente que le stock ne couvre plus est importée quand même** : le client a payé et est parti avec les articles. La
 vente importée nomme les lignes dans `shortLines`, `['product:TEA-1' => 2]` — les unités vendues, pas les unités
@@ -103,6 +100,31 @@ Chaque erreur est un problème de la RFC 9457, `application/problem+json` : un `
 `urn:phil:problem:offline-sale:` suivi de `forbidden`, `conflict`, `too-large`, `unsupported-type` ou `invalid`, et un
 texte qui ne change jamais. La raison (la session, le montant ou la méthode refusée) est un avertissement du journal de
 l'application, jamais dans la réponse.
+
+## Les ventes importées sans taxe
+
+Avant la 0.6.0, chaque vente hors ligne était importée sans taxe, et une vente sans zone de taxe l'est encore. Cette
+commande les liste, par identifiant, et ne modifie rien :
+
+```console
+bin/console phil:commerce-pos:untaxed-sales --limit=50
+bin/console phil:commerce-pos:untaxed-sales --limit=50 --after=0192f3c4-…
+```
+
+`--limit` va de 1 à 500 ventes, 50 par défaut ; `--after` prend le dernier identifiant de la page d'avant, que la
+commande affiche quand d'autres ventes suivent. Chaque ligne donne la vente, sa caisse, quand elle a été enregistrée
+et importée, si ses prix devaient comprendre les taxes, et son écart en unités mineures. Elle ne nomme ni caissier ni
+client.
+
+La commande liste les commandes sans zone de taxe, et **ne peut pas dire** pourquoi elles n'en ont pas :
+
+- quand les prix comprenaient les taxes, le total est juste et l'écart ne montre rien : il ne manque que la taxe à en
+  tirer ;
+- une vente réellement exemptée, ou celle d'une boutique qui ne perçoit pas de taxe, est listée aussi, et ne doit rien ;
+- une vente avec une zone de taxe n'est jamais listée, même quand cette zone n'a donné aucune taxe : un produit
+  exempté, ou une zone que les taux de taxe ne connaissent pas.
+
+Corriger une vente revient à l'application et à la personne qui tient ses livres.
 
 ## Qui peut envoyer une vente
 

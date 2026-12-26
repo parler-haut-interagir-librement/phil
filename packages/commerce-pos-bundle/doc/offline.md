@@ -61,16 +61,13 @@ prices, promotions and taxes of now —, and takes its payments up to what the o
 gave the change: the cash taken is the cash due, rounded. **A difference is never charged nor refunded silently**:
 the imported sale keeps it, the server's total less the register's, for someone to review.
 
-**The taxes are those of the register's channel**: the order takes the channel's tax zone, and its taxes are added to the
-prices or taken out of them as its session sells ([register.md](register.md#a-day-at-prices-that-include-the-taxes)). A
-channel closed since the sale still gives its zone. A register without a channel, or whose channel has no tax zone, sells
-offline **without tax**: give one to every register that charges taxes, one channel per province for a register that
-travels.
+**The taxes are those of the zone the register sells in**: its session's, else its own, else its channel's
+([register.md](register.md#the-tax-zone)). They are added to the prices or taken out of them as the session sells
+([register.md](register.md#a-day-at-prices-that-include-the-taxes)). A channel closed since the sale still gives its zone,
+and a register moved since keeps, for the sales of a session opened in a zone, the zone of that session.
 
-```php
-$channelRepository->add(Channel::create('fair-qc', 'Fair', Currency::of('CAD'), 'fr_CA', taxZone: 'QC'));
-$registers->create('fair', 'Fair', Currency::of('CAD'), 5, channel: 'fair-qc', role: RegisterRole::Main);
-```
+A sale with no zone at all is imported **without tax**, since the customer already paid. A warning in the application's
+log names the register, and nothing else of the sale. Give a zone to every register that charges taxes.
 
 **A sale the stock no longer covers is imported all the same**: the customer paid and left with the goods. The imported
 sale names the lines in `shortLines`, `['product:TEA-1' => 2]` — the units sold, not the units missing. The module moves
@@ -94,6 +91,30 @@ not rolled over. `total`, `tip` and each payment's `amount` are 0 to 10^12 minor
 Every error is an RFC 9457 problem, `application/problem+json`: a stable `type`, `urn:phil:problem:offline-sale:` then
 `forbidden`, `conflict`, `too-large`, `unsupported-type` or `invalid`, and words that never change. The reason — the
 session, the amount or the method refused — is a warning of the application's log, never in the answer.
+
+## The sales imported without tax
+
+Before 0.6.0, every offline sale was imported without tax, and one with no tax zone still is. This command lists them, by
+id, and changes nothing:
+
+```console
+bin/console phil:commerce-pos:untaxed-sales --limit=50
+bin/console phil:commerce-pos:untaxed-sales --limit=50 --after=0192f3c4-…
+```
+
+`--limit` is 1 to 500 sales, 50 by default; `--after` takes the last id of the page before, which the command prints when
+more sales follow. Each line gives the sale, its register, when it was rung up and imported, whether its prices were to
+include the taxes, and its discrepancy in minor units. It names no cashier and no customer.
+
+The command lists the orders without a tax zone, and **cannot tell** why they have none:
+
+- when the prices included the taxes, the total is right and the discrepancy shows nothing: only the tax taken out of
+  it is missing;
+- a sale that really was exempt, or a shop that charges no tax, is listed too, and owes nothing;
+- a sale with a tax zone is never listed, even when that zone gave no tax: an exempt product, or a zone the tax rates do
+  not know.
+
+Correcting a sale is for the application and whoever keeps its books.
 
 ## Who may send a sale
 

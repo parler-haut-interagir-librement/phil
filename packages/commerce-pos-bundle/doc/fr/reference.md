@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f653ecc03ce098faadfd77c7661ce202c4c58479696a687318d1ded3082d28f -->
+<!-- phil-dev source-sha256=bb75ade350b76abb8180ebace5f75944c4433ee950a21d896760c96d36709e25 -->
 # Référence
 
 Chaque type public du module.
@@ -40,6 +40,9 @@ Chaque type public du module.
 | `Application\Layaways` | `final readonly class` | Les acomptes, l'ouverture, l'achèvement, l'annulation |
 | `Application\OfflineSale` | `final readonly class` | Une vente hors ligne, lue |
 | `Application\OfflineSales` | `final readonly class` | L'importation des ventes hors ligne |
+| `Application\SaleTaxZones` | `final readonly class` | La zone de taxe où vend une session |
+| `Application\UntaxedSale` | `final readonly class` | Une vente hors ligne importée sans taxe |
+| `Application\Contract\UntaxedSales` | interface | Les ventes hors ligne importées sans taxe, par page |
 | `Application\Contract\OfflineSaleGate` | interface | Si la personne qui envoie une vente hors ligne peut l'importer |
 | `Application\Contract\PaymentTerminal` | interface | Un adaptateur des terminaux connectés d'un processeur |
 | `Application\Contract\ReferencePrices` | interface | Le prix barré à côté d'une ligne, pour « Vous économisez » |
@@ -57,6 +60,7 @@ Chaque type public du module.
 | `Application\TillDraws`, `PendingDraw` | `final readonly class` | Les tirages saisis au comptoir |
 | `Application\CashDifferences`, `CashDifferenceReport` | `final readonly class` | Le rapport des écarts de caisse |
 | `Application\CashierSwitch` | `final readonly class` | Le changement de caissier par NIP |
+| `Infrastructure\Console\ListUntaxedSalesCommand` | `final class` | `phil:commerce-pos:untaxed-sales` |
 | `Infrastructure\Doctrine\DoctrinePosRepository` | `final readonly class` | Chaque dépôt sur le gestionnaire d'entités |
 | `Infrastructure\Http\OfflineSaleController` | `final readonly class` | L'endroit où les caisses envoient les ventes hors ligne |
 | `Infrastructure\Http\TerminalNotificationController` | `final readonly class` | L'endroit où les processeurs envoient leurs notifications |

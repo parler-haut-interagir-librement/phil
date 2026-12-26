@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommercePosBundle\Tests\Functional;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
@@ -17,12 +18,14 @@ use Phil\CommerceBundle\Domain\Repository\OrderRepository;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommercePosBundle\Application\CashSessions;
+use Phil\CommercePosBundle\Application\Contract\UntaxedSales;
 use Phil\CommercePosBundle\Application\Layaways;
 use Phil\CommercePosBundle\Application\OfflineSale;
 use Phil\CommercePosBundle\Application\OfflineSales;
 use Phil\CommercePosBundle\Application\RegisterCheckout;
 use Phil\CommercePosBundle\Application\RegisterPayments;
 use Phil\CommercePosBundle\Application\Registers;
+use Phil\CommercePosBundle\Application\UntaxedSale;
 use Phil\CommercePosBundle\Domain\Model\CashMovement;
 use Phil\CommercePosBundle\Domain\Model\HeldSale;
 use Phil\CommercePosBundle\Domain\Model\RegisterSale;
@@ -129,6 +132,40 @@ final class RegisterFlowTest extends KernelTestCase
         self::assertSame([['product:BOOK-RARE' => 1], 0], [$imported?->shortLines, $imported?->discrepancy->minorUnits]);
         self::assertSame([OrderState::Placed, 'QC', 1_148], [$order?->state(), $order?->taxZone(), $order?->total()->minorUnits]);
         self::assertSame(['place'], array_map(static fn (OrderStateChange $change): ?string => $change->transition, $this->service(OrderJournal::class, OrderJournal::class)->movesOf('sale-1')));
+    }
+
+    public function testTheOfflineSalesImportedWithoutTaxAreListedByPage(): void
+    {
+        $at = new DateTimeImmutable('2026-11-03 09:00:00');
+        $front = $this->service(Registers::class, Registers::class)->create('front', 'Front', Currency::of('CAD'), role: RegisterRole::Main);
+        $session = $this->service(CashSessions::class, CashSessions::class)->open('front', 'ada', $this->cad(0), $at);
+        $this->entityManager->flush();
+        $this->importBook('sale-3', $session->id, $at);
+        $this->importBook('sale-1', $session->id, $at);
+        $front->sellIn('QC');
+        $this->importBook('sale-2', $session->id, $at);
+        $this->entityManager->clear();
+
+        $untaxed = $this->service(UntaxedSales::class, UntaxedSales::class);
+        $all = $untaxed->importedWithoutTax(null, 10);
+        $ids = static fn (UntaxedSale $sale): string => $sale->id;
+
+        self::assertSame(['sale-1', 'sale-3'], array_map($ids, $all));
+        self::assertSame(['front', false, 'CAD'], [$all[0]->register, $all[0]->taxIncluded, $all[0]->discrepancy->currency->code]);
+        self::assertSame($this->service(RegisterSaleRepository::class, RegisterSaleRepository::class)->findImported('sale-1')?->discrepancy->minorUnits, $all[0]->discrepancy->minorUnits);
+        self::assertSame(['2026-11-03T14:30:00+00:00', $at->getTimestamp()], [$all[0]->rungAt->setTimezone(new DateTimeZone('UTC'))->format(\DATE_ATOM), $all[0]->importedAt->getTimestamp()]);
+        self::assertSame(['sale-1'], array_map($ids, $untaxed->importedWithoutTax(null, 1)));
+        self::assertSame(['sale-3'], array_map($ids, $untaxed->importedWithoutTax('sale-1', 10)));
+    }
+
+    private function importBook(string $id, string $session, DateTimeImmutable $at): void
+    {
+        $this->service(OfflineSales::class, OfflineSales::class)->import(OfflineSale::fromArray([
+            'id' => $id, 'session' => $session, 'by' => 'ada', 'rung_at' => '2026-11-03T09:30:00-05:00', 'total' => 1_148,
+            'lines' => [['type' => 'product', 'id' => 'BOOK', 'quantity' => 1]],
+            'payments' => [['method' => 'debit', 'amount' => 1_148]],
+        ]), $at);
+        $this->entityManager->flush();
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0efb0a49ea261f9743b9e1a143585b210f2a8e46de8f456b63f501f7e91f56f2 -->
+<!-- phil-dev source-sha256=607c044bfc321c8e75d123efc704e0f790211b1a98fafc51ff3a3b5ca5965f3b -->
 # phil/commerce-pos-bundle
 
 **Une caisse pour la vente au comptoir : tiroirs-caisses, quarts, comptages de caisse, terminaux connectés, mises de
@@ -66,6 +66,7 @@ révision.
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application implémente, configure, remplace ou utilise. |
 | [Tests](doc/fr/testing.md) | Comment le module est testé, et comment lancer ses tests. |
 | [Référence](doc/fr/reference.md) | Chaque type public du module. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version à la suivante, et les migrations à passer. |
 
 ## Démarrage rapide
 

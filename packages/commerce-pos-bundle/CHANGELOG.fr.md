@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49cf725d0a9b25798a5f813775caf824eda7c9a38a14472496229346e0f473f8 -->
+<!-- phil-dev source-sha256=dd50ae931185e324aca72c2ac375868d564175e69ec654acf97884b4b9adf555 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,8 +11,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.6.0-alpha.
 
+Elle ajoute trois colonnes : les [notes de mise à niveau](UPGRADE.fr.md) donnent la migration.
+
 ### Ajouté
 
+- Une caisse et une session peuvent avoir leur propre zone de taxe : `Registers::create()` et `CashSessions::open()`
+  prennent un `taxZone`, et `Register::sellIn()` change celle d'une caisse. Une vente, en ligne ou hors ligne, est taxée
+  dans la zone de sa session, sinon de sa caisse, sinon du canal de la caisse. Une session garde la zone où elle s'ouvre,
+  et une commande celle où elle a été passée. **Générez une migration** : les tables `phil_commerce_pos_register` et
+  `phil_commerce_pos_session` ont une nouvelle colonne qui accepte `NULL`, `tax_zone`.
+- `phil:commerce-pos:untaxed-sales` liste, par pages, les ventes hors ligne importées sans taxe, et ne modifie rien. Elle
+  dit ce qu'elle ne peut pas distinguer : des prix qui comprenaient les taxes, et des ventes réellement exemptées.
+- Une vente hors ligne importée sans aucune zone de taxe laisse au journal un avertissement, qui ne nomme que la caisse.
 - `ImportedSale::$shortLines` nomme les lignes d'une vente hors ligne que le stock ne couvrait plus, avec les unités
   vendues, et la réponse d'`OfflineSaleController` les nomme dans `short`. **Générez une migration** : la table
   `phil_commerce_pos_imported_sale` a une nouvelle colonne qui accepte `NULL`, `short_lines`.
@@ -23,20 +33,24 @@ La prochaine version est la 0.6.0-alpha.
 
 ### Modifié
 
-- **Rupture.** `OfflineSales` reçoit le `ChannelRepository` du noyau avant sa porte facultative, et `RegisterCheckout`
-  un `OrderLifecycle` facultatif, en dernier. Le conteneur injecte les deux ; seule une application qui les construit
-  elle-même change son appel.
+- **Rupture.** `OfflineSales` reçoit un `SaleTaxZones` avant sa porte facultative et un journal facultatif après elle, et
+  `RegisterCheckout` un `SaleTaxZones` avant son libellé de pourboire et un `OrderLifecycle` facultatif, en dernier. Le
+  conteneur les injecte ; seule une application qui construit ces services elle-même change son appel.
+- `RegisterCheckout::start()` met le panier dans la zone de taxe de la session. Un panier sans zone, qui était vendu sans
+  taxe, est maintenant taxé dans la zone du canal de sa caisse.
 
 ### Corrigé
 
-- **Une vente hors ligne est taxée.** Importée sans zone de taxe, sa commande ne portait aucune taxe : elles manquaient
-  à son total, à son reçu et aux rapports. La commande prend maintenant la zone de taxe du canal de la caisse, pour des
-  prix auxquels les taxes s'ajoutent comme pour des prix qui les comprennent, même quand le canal a fermé depuis la
-  vente. Une caisse qui vend hors ligne a besoin d'un canal avec une zone de taxe. **Les ventes déjà importées ne sont
-  pas corrigées** : quand les taxes s'ajoutaient aux prix, leur `discrepancy` est négatif de la taxe manquante ; quand
-  les prix les comprenaient, rien ne le montre sur la vente importée.
+- **Une vente hors ligne est taxée.** Importée sans zone de taxe, sa commande ne portait aucune taxe : elles
+  manquaient à son total, à son reçu et aux rapports. La commande prend maintenant la zone de taxe de la caisse, pour
+  des prix auxquels les taxes s'ajoutent comme pour des prix qui les comprennent, même quand son canal a fermé depuis
+  la vente. **Les ventes déjà importées ne sont pas corrigées** : quand les taxes s'ajoutaient aux prix, leur
+  `discrepancy` est négatif de la taxe manquante ; quand les prix les comprenaient, rien ne le montre sur la vente
+  importée.
 - Une vente hors ligne que le stock ne couvre plus est importée au lieu d'être refusée avec `422` : le client a payé et
   est parti avec les articles, et la vente restait dans le navigateur de la tablette.
+- Les notes des lignes d'un panier viennent dans le même ordre sur chaque base de données : MySQL triait à sa façon la
+  ponctuation des références.
 
 ## Non publié
 

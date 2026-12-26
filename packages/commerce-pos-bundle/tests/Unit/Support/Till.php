@@ -26,12 +26,14 @@ use Phil\CommercePosBundle\Application\RegisterGateway;
 use Phil\CommercePosBundle\Application\RegisterPayments;
 use Phil\CommercePosBundle\Application\Registers;
 use Phil\CommercePosBundle\Application\SalePresets;
+use Phil\CommercePosBundle\Application\SaleTaxZones;
 use Phil\CommercePosBundle\Application\TerminalAdapters;
 use Phil\CommercePosBundle\Application\TerminalGateway;
 use Phil\CommercePosBundle\Application\TerminalPayments;
 use Phil\CommercePosBundle\Domain\Register\RegisterRole;
 use Phil\CommercePosBundle\Infrastructure\Terminal\FakePaymentTerminal;
 use Phil\Money\Currency;
+use Psr\Log\LoggerInterface;
 
 /**
  * The register's services over in-memory storage, a shelf of two products and no tax, a fake terminal, an online
@@ -85,7 +87,7 @@ final readonly class Till
      * @param list<OrderProcessor> $processors
      * @param list<SellableStock>  $stocks
      */
-    public function __construct(array $processors = [], ?OfflineSaleGate $gate = null, array $stocks = [], ?OrderLifecycle $lifecycle = null)
+    public function __construct(array $processors = [], ?OfflineSaleGate $gate = null, array $stocks = [], ?OrderLifecycle $lifecycle = null, ?LoggerInterface $logger = null)
     {
         $this->pos = new InMemoryPos();
         $this->orders = new InMemoryOrders();
@@ -103,10 +105,11 @@ final readonly class Till
         $this->presets = new SalePresets($this->pos, $this->registers, $this->modifier);
         $this->display = new CustomerDisplay($this->payments);
         $this->sessions = new CashSessions($this->registers, $this->pos, $this->pos);
-        $this->checkout = new RegisterCheckout($this->modifier, $this->orders, $this->registers, $this->pos, 'Pourboire', lifecycle: $lifecycle);
+        $taxZones = new SaleTaxZones($this->pos, $this->channels);
+        $this->checkout = new RegisterCheckout($this->modifier, $this->orders, $this->registers, $this->pos, $taxZones, 'Pourboire', lifecycle: $lifecycle);
         $this->registerPayments = new RegisterPayments($this->payments, $this->gateway, $this->pos, $this->pos, $this->pos);
         $this->layaways = new Layaways($this->payments, $this->pos, 250_000);
-        $this->offline = new OfflineSales($this->modifier, $this->orders, $this->registers, $this->sessions, $this->checkout, $this->registerPayments, $this->pos, $this->gateway, $this->channels, $gate);
+        $this->offline = new OfflineSales($this->modifier, $this->orders, $this->registers, $this->sessions, $this->checkout, $this->registerPayments, $this->pos, $this->gateway, $taxZones, $gate, $logger);
         $this->lineNotes = new LineNotes($this->pos);
         $this->qrPayments = new QrPayments($this->payments, $this->pos, ['online', 'widget']);
         $this->registers->create('front', 'Front counter', Currency::of('CAD'), 5, 'store-1', role: RegisterRole::Main);

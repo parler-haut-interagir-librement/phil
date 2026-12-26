@@ -23,18 +23,21 @@ use Phil\CommercePosBundle\Application\RegisterGateway;
 use Phil\CommercePosBundle\Application\RegisterPayments;
 use Phil\CommercePosBundle\Application\Registers;
 use Phil\CommercePosBundle\Application\SalePresets;
+use Phil\CommercePosBundle\Application\SaleTaxZones;
 use Phil\CommercePosBundle\Application\TerminalAdapters;
 use Phil\CommercePosBundle\Application\TerminalGateway;
 use Phil\CommercePosBundle\Application\TerminalPayments;
 use Phil\CommercePosBundle\Application\ThermalReceipt;
 use Phil\CommercePosBundle\Application\TillDraws;
 use Phil\CommercePosBundle\Domain\ValueObject\DiscountLabel;
+use Phil\CommercePosBundle\Infrastructure\Console\ListUntaxedSalesCommand;
 use Phil\CommercePosBundle\Infrastructure\Doctrine\DoctrinePosRepository;
 use Phil\CommercePosBundle\Infrastructure\Http\OfflineSaleController;
 use Phil\CommercePosBundle\Infrastructure\Http\TerminalNotificationController;
 use Phil\CommercePosBundle\Infrastructure\Terminal\FakePaymentTerminal;
 use ReflectionClass;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -269,7 +272,7 @@ final class PhilCommercePosBundle extends AbstractBundle
         ]));
         $services->set(TillDraws::class)->autowire()->public()->arg('$forms', tagged_iterator(self::TILL_DRAW_FORM_TAG));
 
-        foreach ([Registers::class, RegisterPayments::class, OfflineSales::class, TerminalPayments::class, SalePresets::class, CustomerDisplay::class, LineNotes::class] as $service) {
+        foreach ([Registers::class, RegisterPayments::class, OfflineSales::class, TerminalPayments::class, SalePresets::class, CustomerDisplay::class, LineNotes::class, SaleTaxZones::class] as $service) {
             $services->set($service)->autowire()->public();
         }
 
@@ -277,6 +280,10 @@ final class PhilCommercePosBundle extends AbstractBundle
             $services->set(FakePaymentTerminal::class)->args(['%kernel.secret%'])->public()
                 ->tag(self::PAYMENT_TERMINAL_TAG)
                 ->tag('kernel.reset', ['method' => 'reset']);
+        }
+
+        if (class_exists(Command::class)) {
+            $services->set(ListUntaxedSalesCommand::class)->autowire()->tag('console.command');
         }
 
         $this->loadCashierSwitch($pin['enabled'], $pin['limiter'], $container);

@@ -39,6 +39,9 @@ Every public type of the module.
 | `Application\Layaways` | `final readonly class` | Deposits, opening, settling, cancelling |
 | `Application\OfflineSale` | `final readonly class` | An offline sale, read |
 | `Application\OfflineSales` | `final readonly class` | Importing offline sales |
+| `Application\SaleTaxZones` | `final readonly class` | The tax zone a session sells in |
+| `Application\UntaxedSale` | `final readonly class` | An offline sale imported without tax |
+| `Application\Contract\UntaxedSales` | interface | The offline sales imported without tax, by page |
 | `Application\Contract\OfflineSaleGate` | interface | Whether whoever sends an offline sale may import it |
 | `Application\Contract\PaymentTerminal` | interface | An adapter of a processor's connected terminals |
 | `Application\Contract\ReferencePrices` | interface | The price struck through beside a line, for "You save" |
@@ -56,6 +59,7 @@ Every public type of the module.
 | `Application\TillDraws`, `PendingDraw` | `final readonly class` | Draws entered at the counter |
 | `Application\CashDifferences`, `CashDifferenceReport` | `final readonly class` | The cash-difference report |
 | `Application\CashierSwitch` | `final readonly class` | The cashier switch by PIN |
+| `Infrastructure\Console\ListUntaxedSalesCommand` | `final class` | `phil:commerce-pos:untaxed-sales` |
 | `Infrastructure\Doctrine\DoctrinePosRepository` | `final readonly class` | Every repository on the entity manager |
 | `Infrastructure\Http\OfflineSaleController` | `final readonly class` | Where registers send offline sales |
 | `Infrastructure\Http\TerminalNotificationController` | `final readonly class` | Where processors send their notifications |

@@ -39,6 +39,7 @@ final readonly class RegisterCheckout
         private OrderRepository $orders,
         private Registers $registers,
         private RegisterSaleRepository $sales,
+        private SaleTaxZones $taxZones,
         private string $tipLabel,
         private ?ReferencePrices $referencePrices = null,
         private ?OrderLifecycle $lifecycle = null,
@@ -46,8 +47,9 @@ final readonly class RegisterCheckout
     }
 
     /**
-     * Prices a cart as the session sells, taxes included in the prices or added to them, and recomputes it: the cashier
-     * starts each cart of the session with it, before the customer sees a total.
+     * Prices a cart as the session sells, taxes included in the prices or added to them, in its tax zone, and recomputes
+     * it: the cashier starts each cart of the session with it, before the customer sees a total. The zone of the session
+     * or of its register replaces the cart's; their channel's only fills in a cart without one.
      */
     public function start(Order $order, CashSession $session): void
     {
@@ -57,6 +59,7 @@ final readonly class RegisterCheckout
             throw PosRefused::sessionClosed($session->id);
         }
 
+        $order->changeTaxZone($this->taxZones->ofTill($session) ?? $order->taxZone() ?? $this->taxZones->of($session));
         $this->modifier->changeTaxIncluded($order, $session->taxIncluded);
     }
 
