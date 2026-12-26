@@ -34,7 +34,7 @@ It is a plain PHP library on `ext-sodium`, `psr/clock` and `psr/event-dispatcher
 | Part | State |
 |---|---|
 | An inventory of 256 secrets at most, each with its policy, cadence, propagation delay, generator, impact and testers | Implemented and tested |
-| Ordered key rings: current, staged, previous, pending; 32 keys at most, one rotation in flight | Implemented and tested |
+| Ordered key rings: current, staged, previous, pending; 32 keys at most, 24 to start a rotation, one rotation in flight | Implemented and tested |
 | Four replayable steps saved at the revision they read, then retirement; `advance()` for a daily task | Implemented and tested |
 | Retirement at once, after a window, after a rewrap, or never | Implemented and tested |
 | Compromise of one key or of a whole ring, of one secret or of all | Implemented and tested |
@@ -52,6 +52,7 @@ It is a plain PHP library on `ext-sodium`, `psr/clock` and `psr/event-dispatcher
 | [Rotating](doc/rotating.md) | The inventory, the key ring, the four steps, retirement, `advance()`, compromise, status. |
 | [Signing and storing](doc/signing.md) | `KeyRingHmac`, handing the materials to a framework, the stores and their document. |
 | [Extension points](doc/extension-points.md) | The ports and arguments an application chooses or replaces. |
+| [Upgrading](doc/upgrading.md) | What to change from one version to the next. |
 | [Testing](doc/testing.md) | The package's tests, fuzz target and benchmark, and how to test code that rotates. |
 | [Reference](doc/reference.md) | Every public type, with its role. |
 

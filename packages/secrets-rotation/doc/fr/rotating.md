@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a0c192ca611e707e4075359e90ce98fd175ff44c41c059d792e5735b6dfb624e -->
+<!-- phil-dev source-sha256=53532de814240fff0ce378a5b8f1d03c19a8c547e6f638b4751c45172c48f48a -->
 # Faire tourner
 
 ## L'inventaire
@@ -29,7 +29,9 @@ Un `KeyRing` garde les clés d'un secret dans un ordre fixe :
    été compromises ;
 4. la clé **en attente**, créée mais pas encore placée, qui ne signe ni ne vérifie.
 
-Une rotation au plus est en vol — une clé en scène ou en attente — et un anneau garde 32 clés au plus. Chaque `Key` a
+Une rotation au plus est en vol — une clé en scène ou en attente — et un anneau garde 32 clés au plus. Aucune
+rotation ne commence dans un anneau de 24 clés ou plus : les dernières places sont pour les compromissions, qu'une
+rotation ne doit pas pouvoir bloquer. Chaque `Key` a
 une version, jamais donnée deux fois dans un anneau, et les moments où elle a été créée, mise en scène, promue,
 rétrogradée et compromise. `verifying()` donne les clés contre lesquelles une signature est vérifiée, `materials()` leurs
 matériaux dans cet ordre, et `lookupKeys()` toutes les clés sauf celle en attente, clés compromises comprises, pour une
@@ -64,6 +66,10 @@ les versions, jamais un matériau.
 
 Une clé compromise ne se retire jamais.
 
+Une fenêtre bien plus longue que l'âge maximal remplit l'anneau, et les rotations s'arrêtent à 24 clés : `P90D` avec un
+âge maximal de deux jours garde plus de quarante clés précédentes. `SecretDefinition::outrunsRetirement()` signale une
+telle définition.
+
 ## Avancer
 
 `advance()` prend chaque étape due, dans l'ordre, et dit lesquelles dans un `Advance` :
@@ -87,8 +93,20 @@ compromise reste dans l'anneau pour de bon, une clé précédente avec son `comp
 jamais.
 
 `compromise($secret, wholeRing: true)` tient chaque clé de l'anneau pour connue : toutes sont compromises, et une clé
-neuve signe. `compromiseAll()` le fait pour chaque secret initialisé de l'inventaire, pour la compromission de
-l'opérateur. Chacune envoie `SecretCompromised`, avec les versions compromises et la version qui signe désormais.
+neuve signe. Chacune envoie `SecretCompromised`, avec les versions compromises et la version qui signe désormais.
+
+`compromiseEach($secrets, $wholeRing)` prend plusieurs secrets, chacun pour soi : un anneau illisible, un magasin qui ne
+peut pas écrire ou un anneau plein n'arrête aucun des autres. Elle donne une `Compromise` par secret : avec son anneau,
+les clés qui ont fui ne vérifient plus ; sans anneau, elles **vérifient encore**, et `$failure` dit pourquoi. Un secret
+qu'un autre processus a dépassé est essayé une fois de plus. Si ce processus a remplacé la clé courante, celle qui a fui
+est maintenant une clé précédente : le secret est en échec, à compromettre de nouveau avec tout son anneau. Un écouteur
+qui lève une exception laisse l'anneau compromis, avec son échec.
+
+`compromiseInventory()` le fait pour chaque secret initialisé de l'inventaire, tout son anneau, pour la compromission de
+l'opérateur. `compromiseAll()` fait de même, puis lève le premier échec une fois chaque secret essayé.
+
+Une exception qui n'est pas du paquet — d'un testeur, d'un magasin, d'un écouteur — devient une `ForeignFailure`, qui
+garde sa classe et son endroit et laisse son message, où un client a pu écrire une clé.
 
 Ce qu'une compromission casse, c'est l'`impact` du secret : chaque session, lien ou message signé sous la clé compromise
 est refusé dès lors.

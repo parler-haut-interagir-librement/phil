@@ -6,10 +6,15 @@ namespace Phil\SecretsRotation\Tests\Unit;
 
 use DateInterval;
 use Phil\SecretsRotation\Exception\InvalidConfiguration;
+use Phil\SecretsRotation\Exception\InvalidStep;
 use Phil\SecretsRotation\Generator\RandomBytes;
 use Phil\SecretsRotation\Interval;
+use Phil\SecretsRotation\Inventory;
 use Phil\SecretsRotation\RetirementPolicy;
+use Phil\SecretsRotation\Rotator;
 use Phil\SecretsRotation\SecretDefinition;
+use Phil\SecretsRotation\Store\InMemoryKeyRingStore;
+use Phil\SecretsRotation\Tests\Fixtures\FrozenClock;
 use Phil\SecretsRotation\Tests\Fixtures\ScriptedRewrap;
 use Phil\SecretsRotation\Tests\Fixtures\ScriptedTester;
 use Phil\SecretsRotation\Tests\Fixtures\SequenceGenerator;
@@ -21,6 +26,50 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(Interval::class)]
 final class SecretDefinitionTest extends TestCase
 {
+    /**
+     * @return iterable<string, array{RetirementPolicy, string|null, string, bool}>
+     */
+    public static function rates(): iterable
+    {
+        yield 'twenty-three previous keys held' => [RetirementPolicy::after(new DateInterval('PT24H')), 'PT1H', 'PT0S', true];
+        yield 'a second into the last one' => [RetirementPolicy::after(new DateInterval('PT23H1S')), 'PT1H', 'PT0S', true];
+        yield 'one less' => [RetirementPolicy::after(new DateInterval('PT23H')), 'PT1H', 'PT0S', false];
+        yield 'the propagation slows the rotations' => [RetirementPolicy::after(new DateInterval('PT24H')), 'PT1H', 'PT1H', false];
+        yield 'twice the window' => [RetirementPolicy::after(new DateInterval('PT45H1S')), 'PT1H', 'PT1H', true];
+        yield 'twice the window, one less' => [RetirementPolicy::after(new DateInterval('PT45H')), 'PT1H', 'PT1H', false];
+        yield 'at once' => [RetirementPolicy::immediately(), 'PT1H', 'PT0S', false];
+        yield 'on demand' => [RetirementPolicy::after(new DateInterval('P90D')), null, 'PT0S', false];
+        yield 'kept forever' => [RetirementPolicy::forever(), null, 'PT0S', false];
+    }
+
+    #[DataProvider('rates')]
+    public function testAWindowLongerThanTheRotationsAllowFillsTheRing(RetirementPolicy $retirement, ?string $maxAge, string $propagation, bool $fills): void
+    {
+        $definition = new SecretDefinition('app', $retirement, null === $maxAge ? null : new DateInterval($maxAge), new DateInterval($propagation));
+        self::assertSame($fills, $definition->outrunsRetirement());
+
+        $clock = new FrozenClock();
+        $rotator = new Rotator(new Inventory($definition), new InMemoryKeyRingStore(), $clock);
+        $refused = false;
+
+        for ($hour = 0; $hour < 100; ++$hour) {
+            try {
+                $rotator->advance('app');
+            } catch (InvalidStep) {
+                $refused = true;
+            }
+
+            $clock->advance('+1 hour');
+        }
+
+        self::assertSame($fills, $refused, 'the rotations stop as foretold');
+    }
+
+    public function testASecretKeptForeverIsNotWarnedAbout(): void
+    {
+        self::assertFalse(new SecretDefinition('app', RetirementPolicy::forever(), new DateInterval('P1D'))->outrunsRetirement());
+    }
+
     public function testADefinitionHasSafeDefaults(): void
     {
         $definition = new SecretDefinition('kernel.secret', RetirementPolicy::immediately());

@@ -47,7 +47,11 @@ final readonly class FileKeyRingStore implements KeyRingStoreInterface
             throw StorageFailure::because(\sprintf('the key ring of secret "%s" could not be read', $secret));
         }
 
-        $ring = KeyRingDocument::decode($document);
+        try {
+            $ring = KeyRingDocument::decode($document);
+        } catch (InvalidKeyRing $invalidKeyRing) {
+            throw InvalidKeyRing::because(\sprintf('the key ring of secret "%s" does not read: %s', $secret, rtrim(lcfirst($invalidKeyRing->getMessage()), '.')));
+        }
 
         if ($secret !== $ring->secret) {
             throw InvalidKeyRing::because(\sprintf('the file of secret "%s" holds the key ring of secret "%s"', $secret, $ring->secret));

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=04c2e097c44519ce66f49fbe9f7452f91c55c661b5351f515b0124e19899521c -->
+<!-- phil-dev source-sha256=5a40ccd200068061bf45aa0a183cd610106df57ad7c1db96886c16a85a9ecd43 -->
 # phil/secrets-rotation
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/secrets-rotation/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/secrets-rotation)
@@ -36,7 +36,7 @@ C'est une librairie PHP pure sur `ext-sodium`, `psr/clock` et `psr/event-dispatc
 | Partie | État |
 |---|---|
 | Un inventaire de 256 secrets au plus, chacun avec sa politique, sa cadence, son délai de propagation, son générateur, son impact et ses testeurs | Implémenté et testé |
-| Des anneaux de clés ordonnés : courante, en scène, précédentes, en attente ; 32 clés au plus, une rotation en vol | Implémenté et testé |
+| Des anneaux de clés ordonnés : courante, en scène, précédentes, en attente ; 32 clés au plus, 24 pour commencer une rotation, une rotation en vol | Implémenté et testé |
 | Quatre étapes rejouables enregistrées à la révision lue, puis le retrait ; `advance()` pour une tâche quotidienne | Implémenté et testé |
 | Retrait tout de suite, après une fenêtre, après un rechiffrement, ou jamais | Implémenté et testé |
 | Compromission d'une clé ou d'un anneau entier, d'un secret ou de tous | Implémenté et testé |
@@ -54,6 +54,7 @@ C'est une librairie PHP pure sur `ext-sodium`, `psr/clock` et `psr/event-dispatc
 | [Faire tourner](doc/fr/rotating.md) | L'inventaire, l'anneau de clés, les quatre étapes, le retrait, `advance()`, la compromission, l'état. |
 | [Signer et garder](doc/fr/signing.md) | `KeyRingHmac`, les matériaux donnés à un cadriciel, les magasins et leur document. |
 | [Points d'extension](doc/fr/extension-points.md) | Les ports et les arguments qu'une application choisit ou remplace. |
+| [Mise à niveau](doc/fr/upgrading.md) | Quoi changer d'une version à la suivante. |
 | [Tests](doc/fr/testing.md) | Les tests du paquet, sa cible de fuzz et son banc, et comment tester du code qui fait tourner. |
 | [Référence](doc/fr/reference.md) | Chaque type public, avec son rôle. |
 

@@ -14,6 +14,7 @@ Every public type of the package, with its role.
 | `Rotator` | The steps of a rotation, `advance()`, compromise, status and report. |
 | `Step` | A step `advance()` took, or why it stopped. |
 | `Advance` | What `advance()` did to one secret. |
+| `Compromise` | What became of one secret among several compromised: its new ring, or why its keys still serve. |
 | `TestReport` | What the testers said of a staged key. |
 | `TestResult` | What one tester said. |
 | `SecretStatus` | Where one secret stands: age, due, overdue, rotation in flight, retirement, compromised keys. |
@@ -36,4 +37,5 @@ Every public type of the package, with its role.
 | `Exception\InvalidStep` | A step that cannot be taken now. |
 | `Exception\StaleKeyRing` | A ring saved over a revision another process moved past. |
 | `Exception\UnknownSecret` | A secret not declared, or not initialized. |
+| `Exception\ForeignFailure` | An exception from outside the package, by its class and place, never its message. |
 | `Exception\StorageFailure` | A store that could not read, lock or write. |
