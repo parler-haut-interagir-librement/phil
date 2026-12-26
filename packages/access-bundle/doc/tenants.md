@@ -72,3 +72,15 @@ the default partition, the one `partition: single` reads. A multi-tenant applica
 the tenant's partition before it turns `partition` to `tenant`, or lets `auto` do so by enabling the tenancy bundle.
 The steps, and the statements without the ORM, are in
 [Upgrading from 0.1](https://github.com/parler-haut-interagir-librement/resource-permissions/blob/main/doc/partitions.md#upgrading-from-01).
+
+## Erasing a person from every tenant
+
+`Application\Contract\SubjectErasure` deletes what a subject was given on objects of the kinds named, in every partition
+at once and without entering a tenant: a person who belongs to several tenants is erased from all of them, even from a
+command or a worker that runs in none.
+
+```php
+$erasure->forget(ResourceReference::of('member', $id), ['organization', 'team']);
+```
+
+It is a service with the DBAL store only. `phil/organizations-bundle` calls it when a member is erased.

@@ -8,12 +8,14 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Tools\DsnParser;
 use Override;
+use Phil\AccessBundle\Infrastructure\Dbal\DbalSubjectErasure;
 use Phil\AccessBundle\Infrastructure\Dbal\DbalTuplePartitions;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The partitions of a tuple table on PostgreSQL, read from `PHIL_TEST_POSTGRESQL_URL`.
  */
+#[CoversClass(DbalSubjectErasure::class)]
 #[CoversClass(DbalTuplePartitions::class)]
 final class PostgreSqlTuplePartitionsTest extends TuplePartitionsTestCase
 {

@@ -8,6 +8,7 @@ use Phil\AccessBundle\Application\AccessGroups;
 use Phil\AccessBundle\Application\AccessSubject;
 use Phil\AccessBundle\Application\AuthZenEvaluation;
 use Phil\AccessBundle\Application\Contract\CurrentMember;
+use Phil\AccessBundle\Application\Contract\SubjectErasure;
 use Phil\AccessBundle\Application\Contract\TuplePartitions;
 use Phil\AccessBundle\Application\Contract\ViewAsStore;
 use Phil\AccessBundle\Application\ItemAccess;
@@ -17,6 +18,7 @@ use Phil\AccessBundle\Application\Spaces;
 use Phil\AccessBundle\Application\ViewAs;
 use Phil\AccessBundle\Domain\ValueObject\SharingLevels;
 use Phil\AccessBundle\Infrastructure\Console\PurgeCommand;
+use Phil\AccessBundle\Infrastructure\Dbal\DbalSubjectErasure;
 use Phil\AccessBundle\Infrastructure\Dbal\DbalTuplePartitions;
 use Phil\AccessBundle\Infrastructure\DependencyInjection\AccessServices;
 use Phil\AccessBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
@@ -101,6 +103,8 @@ final class AccessServicesWiringTest extends TestCase
         self::assertFalse($container->getAlias(TuplePartitions::class)->isPublic());
         self::assertEquals([new Reference('doctrine.dbal.default_connection'), 'phil_relation_tuple'], $container->getDefinition(DbalTuplePartitions::class)->getArguments());
         self::assertEquals([new Reference('doctrine.dbal.access_connection'), 'access_tuple'], $this->load([['item_kinds' => ['page'], 'connection' => 'access', 'table' => 'access_tuple']])->getDefinition(DbalTuplePartitions::class)->getArguments());
+        self::assertSame(DbalSubjectErasure::class, (string) $container->getAlias(SubjectErasure::class));
+        self::assertEquals([new Reference('doctrine.dbal.default_connection'), 'phil_relation_tuple', new Reference(TuplePartitions::class)], $container->getDefinition(DbalSubjectErasure::class)->getArguments());
         $this->assertModelServices($container);
     }
 
@@ -114,6 +118,7 @@ final class AccessServicesWiringTest extends TestCase
         self::assertTrue($store->isPublic());
         self::assertFalse($container->hasAlias(TuplePartitions::class), 'Tuples in memory have no list of partitions of their own.');
         self::assertFalse($container->hasDefinition(DbalTuplePartitions::class));
+        self::assertFalse($container->hasAlias(SubjectErasure::class));
         $this->assertModelServices($container);
     }
 

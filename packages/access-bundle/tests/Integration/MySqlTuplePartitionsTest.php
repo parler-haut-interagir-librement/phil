@@ -8,12 +8,14 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Tools\DsnParser;
 use Override;
+use Phil\AccessBundle\Infrastructure\Dbal\DbalSubjectErasure;
 use Phil\AccessBundle\Infrastructure\Dbal\DbalTuplePartitions;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
  * The partitions of a tuple table on MySQL 8.4, read from `PHIL_TEST_MYSQL_URL`.
  */
+#[CoversClass(DbalSubjectErasure::class)]
 #[CoversClass(DbalTuplePartitions::class)]
 final class MySqlTuplePartitionsTest extends TuplePartitionsTestCase
 {

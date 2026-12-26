@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=988ee6118626720a7fbe98524478ae731fe1e38dd3847b499580f469301b2715 -->
+<!-- phil-dev source-sha256=3ee628054ec92fc3d2429f7ef18859e1ff05c9f79fbd98295f1925308c4fb45b -->
 # Locataires
 
 Dans une application multilocataire, chaque locataire a son propre espace `main`, ses propres membres et ses propres
@@ -78,3 +78,15 @@ passent à la partition par défaut, celle que lit `partition: single`. Une appl
 passer les lignes de chaque locataire à la partition du locataire avant de mettre `partition` à `tenant`, ou laisse
 `auto` le faire en activant le bundle de locataires. Les étapes, et les instructions sans l'ORM, se trouvent dans
 [Mise à niveau depuis 0.1](https://github.com/parler-haut-interagir-librement/resource-permissions/blob/main/doc/fr/partitions.md#mise-à-niveau-depuis-01).
+
+## Effacer une personne de chaque locataire
+
+`Application\Contract\SubjectErasure` supprime ce qui a été donné à un sujet sur les objets des types nommés, dans
+toutes les partitions à la fois et sans entrer dans un locataire : une personne qui appartient à plusieurs locataires est
+effacée de tous, même depuis une commande ou un *worker* qui ne s'exécute dans aucun.
+
+```php
+$erasure->forget(ResourceReference::of('member', $id), ['organization', 'team']);
+```
+
+C'est un service avec le magasin DBAL seulement. `phil/organizations-bundle` l'appelle quand un membre est effacé.
