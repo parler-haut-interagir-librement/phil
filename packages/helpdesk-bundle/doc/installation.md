@@ -77,7 +77,7 @@ one without the other.
 | `conversation_id` | The request; with `agent`, the primary key |
 | `agent` | The identifier of the agent |
 
-## Upgrading from 0.4.0
+## Upgrading from 0.4
 
 On MySQL and MariaDB, `requester` and `assignee` take the `utf8mb4_bin` collation. `doctrine:migrations:diff` writes the
 migration; without the ORM, run it by hand:

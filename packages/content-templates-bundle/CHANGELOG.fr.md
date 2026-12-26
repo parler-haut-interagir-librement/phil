@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b4fd1a1012deba59878a62b1274330f69249f4f13944490938efe655521fbbd -->
+<!-- phil-dev source-sha256=2a3b870bc8b31c69d719b7368093555aa94e9a9644f63d68f92a2936236388e1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,7 +13,7 @@ La prochaine version est la 0.1.3-alpha.
 
 ### Sécurité
 
-- Refuse `phil/helpdesk-bundle` avant la 0.4.1-alpha, sa dernière version de sécurité, quand il est installé ; les
+- Refuse `phil/helpdesk-bundle` avant la 0.5.0-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
 
 ## Non publié

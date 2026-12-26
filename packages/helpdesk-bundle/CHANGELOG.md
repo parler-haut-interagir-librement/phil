@@ -8,13 +8,13 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.1-alpha.
+The next version is 0.5.0-alpha.
 
 ### Changed
 
 - **Migration, on MySQL and MariaDB.** `requester` and `assignee` of `phil_helpdesk_ticket` take the `utf8mb4` character
   set and the `utf8mb4_bin` collation, given the connection's platform. Run `doctrine:migrations:diff`, or the statement
-  of [Upgrading from 0.4.0](doc/installation.md#upgrading-from-040). PostgreSQL and SQLite compare bytes already.
+  of [Upgrading from 0.4](doc/installation.md#upgrading-from-04). PostgreSQL and SQLite compare bytes already.
 
 ### Security
 

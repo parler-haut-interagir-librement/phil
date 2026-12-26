@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb9943d8d7487f9479ed737701d0ccb6b86e49da5c2292d46e23aa255bdbc51f -->
+<!-- phil-dev source-sha256=d69e7137a007b86b8ed58e1ce9a23a7becdebc669f0aa2182b67fa4a8d29e65d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,13 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.1-alpha.
+La prochaine version est la 0.5.0-alpha.
 
 ### Modifié
 
 - **Migration, sous MySQL et MariaDB.** `requester` et `assignee` de `phil_helpdesk_ticket` prennent le jeu de caractères
   `utf8mb4` et la collation `utf8mb4_bin`, selon la plateforme de la connexion. Exécutez `doctrine:migrations:diff`, ou
-  l'instruction de [Mettre à niveau depuis la 0.4.0](doc/fr/installation.md#mettre-à-niveau-depuis-la-040). PostgreSQL et
+  l'instruction de [Mettre à niveau depuis la 0.4](doc/fr/installation.md#mettre-à-niveau-depuis-la-04). PostgreSQL et
   SQLite comparent déjà les octets.
 
 ### Sécurité

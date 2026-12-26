@@ -12,7 +12,7 @@ The next version is 0.1.3-alpha.
 
 ### Security
 
-- Refuses `phil/helpdesk-bundle` before 0.4.1-alpha, its latest security release, when installed; earlier versions are
+- Refuses `phil/helpdesk-bundle` before 0.5.0-alpha, its latest security release, when installed; earlier versions are
   no longer accepted.
 
 ## Unreleased

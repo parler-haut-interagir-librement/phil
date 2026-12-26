@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3c095f7005e1e366eb52d873676d39f98bfe1db7b85ddcb84e5b5379841aacd6 -->
+<!-- phil-dev source-sha256=593f24a4746bc53739c81b54b33374e93ed25931d9fd22ac02764de9f0289a65 -->
 # Installation
 
 ## Prérequis
@@ -79,7 +79,7 @@ qu'il en fait sortir :
 | `conversation_id` | La demande ; avec `agent`, la clé primaire |
 | `agent` | L'identifiant de l'agent |
 
-## Mettre à niveau depuis la 0.4.0
+## Mettre à niveau depuis la 0.4
 
 Sous MySQL et MariaDB, `requester` et `assignee` prennent la collation `utf8mb4_bin`. `doctrine:migrations:diff` écrit la
 migration ; sans l'ORM, exécutez-la à la main :
@@ -92,8 +92,8 @@ ALTER TABLE phil_helpdesk_ticket
 
 L'instruction réécrit la table, qui ne prend aucune écriture pendant ce temps. Aucune ligne ne change, mais un effacement
 fait avant elle a pu toucher les demandes d'une personne dont l'identifiant ne diffère que par la casse ou les accents :
-leur `requester` ou leur `assignee` est nul, et seule une sauvegarde dit qui c'était. Sous PostgreSQL et SQLite, il n'y a
-rien à exécuter.
+leur `requester` ou leur `assignee` est nul, et seule une sauvegarde dit qui c'était. Sous PostgreSQL et SQLite, il
+n'y a rien à exécuter.
 
 ## Mettre à niveau depuis la 0.3
 
