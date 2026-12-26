@@ -43,7 +43,7 @@ final class GitHubPublicKeysTest extends TestCase
 
         $item = $cache->getItem(GitHubPublicKeys::CACHE_KEY);
         self::assertTrue($item->isHit());
-        self::assertSame(['fetched_at' => $clock->now()->getTimestamp(), 'keys' => [$keys->identifier => $keys->publicPem, 'other' => $other->publicPem]], $item->get());
+        self::assertSame(['tried_at' => $clock->now()->getTimestamp(), 'expires_at' => $clock->now()->getTimestamp() + 3600, 'keys' => [$keys->identifier => $keys->publicPem, 'other' => $other->publicPem]], $item->get());
     }
 
     public function testTheDefaults(): void
@@ -113,9 +113,49 @@ final class GitHubPublicKeysTest extends TestCase
         $github = new GitHubPublicKeys($http, $cache, $clock, lifetime: 3600, refreshInterval: 60);
 
         self::assertNull($github->key($keys->identifier));
-        self::assertSame(['fetched_at' => $clock->now()->getTimestamp(), 'keys' => []], $cache->getItem(GitHubPublicKeys::CACHE_KEY)->get());
+        self::assertSame(['tried_at' => $clock->now()->getTimestamp(), 'expires_at' => $clock->now()->getTimestamp() + 60, 'keys' => []], $cache->getItem(GitHubPublicKeys::CACHE_KEY)->get());
         $clock->sleep(60);
         self::assertSame($keys->publicPem, $github->key($keys->identifier));
+    }
+
+    public function testAFailedFetchKeepsTheKeysHeldUntilTheirOwnExpiry(): void
+    {
+        $keys = new GitHubKeys();
+        $rotated = new GitHubKeys('rotated');
+        $failure = static fn (): MockResponse => new MockResponse('', ['http_code' => 500]);
+        $http = new MockHttpClient([new MockResponse($keys->document()), $failure(), $failure(), new MockResponse($rotated->document())]);
+        $clock = new MockClock('2026-11-12 10:00:00 UTC');
+        $github = new GitHubPublicKeys($http, new ArrayAdapter(clock: $clock), $clock, lifetime: 7200, refreshInterval: 60);
+        self::assertSame($keys->publicPem, $github->key($keys->identifier));
+
+        $clock->sleep(3600);
+        self::assertNull($github->key('nope'));
+        self::assertSame($keys->publicPem, $github->key($keys->identifier));
+        self::assertNull($github->key('nope'));
+        self::assertSame(2, $http->getRequestsCount(), 'a failed fetch counts for the interval');
+
+        $clock->sleep(3599);
+        self::assertSame($keys->publicPem, $github->key($keys->identifier));
+        self::assertSame(2, $http->getRequestsCount());
+
+        $clock->sleep(1);
+        self::assertNull($github->key($keys->identifier), 'the keys do not outlive the fetch that gave them');
+        self::assertSame(3, $http->getRequestsCount());
+        $clock->sleep(60);
+        self::assertSame($rotated->publicPem, $github->key('rotated'));
+    }
+
+    public function testKeysPastTheirExpiryAreDroppedEvenWhenThePoolStillHoldsThem(): void
+    {
+        $keys = new GitHubKeys();
+        $http = new MockHttpClient([new MockResponse($keys->document()), new MockResponse('', ['http_code' => 500])]);
+        $clock = new MockClock('2026-11-12 10:00:00 UTC');
+        $github = new GitHubPublicKeys($http, new ArrayAdapter(), $clock, lifetime: 3600, refreshInterval: 60);
+        self::assertSame($keys->publicPem, $github->key($keys->identifier));
+
+        $clock->sleep(3600);
+        self::assertNull($github->key('nope'));
+        self::assertNull($github->key($keys->identifier));
     }
 
     public function testAnAnswerThatIsNotOkIsCancelled(): void

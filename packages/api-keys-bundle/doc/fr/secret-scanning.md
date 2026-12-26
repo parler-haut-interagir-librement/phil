@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4dd2ed422d2d57b66c4c1b54bc9a51a7640c67aa1888ce689509ab370867e595 -->
+<!-- phil-dev source-sha256=c8d4e298739eeb948250db38f004a5f4e3344ca2136cc8f99c5bc308f47b0001 -->
 # Analyse de secrets
 
 Un jeton collé dans un dépôt public est trouvé en quelques minutes, par des personnes comme par des robots. Le programme
@@ -51,13 +51,14 @@ du point de terminaison.
 | Requête | Réponse |
 |---|---|
 | Signée par GitHub, une liste de correspondances | `200`, une étiquette par correspondance |
-| Pas de `Github-Public-Key-Identifier` ni de `Github-Public-Key-Signature`, une clé que GitHub ne publie pas, une signature qui ne se vérifie pas | `403`, le corps non lu |
+| Pas de `Github-Public-Key-Identifier` ni de `Github-Public-Key-Signature`, une clé que GitHub ne publie pas, une signature qui ne se vérifie pas | `403`, les correspondances non lues |
 | Un corps de plus de 1 Mio | `413`, lu jusqu'à un octet au-delà de 1 Mio et pas plus loin, ou sans être lu quand son `Content-Length` annonce plus |
 | Signée, mais pas une liste de correspondances d'un jeton et d'un type | `400` |
 
 La signature est de l'ECDSA avec SHA-256 sur le corps brut, en base64, sous la clé que GitHub publie avec cet
-identifiant. Le corps n'est lu qu'une fois la signature vérifiée, et dans des bornes : 1 000 correspondances au plus, un
-jeton de 512 octets au plus, un type de 256.
+identifiant. Le corps est lu avant la vérification de la signature, jusqu'à 1 Mio ; ses correspondances ne sont
+analysées qu'une fois la signature vérifiée, et dans des bornes : 1 000 correspondances au plus, un jeton de 512 octets
+au plus, un type de 256.
 
 Chaque correspondance passe par `ApiTokens::revokeLeaked()`, qui vérifie le texte comme le fait `verify()` (sa forme, sa
 somme de contrôle, sa ligne, son secret en temps constant) sans enregistrer d'utilisation. Un jeton de cette
@@ -81,8 +82,9 @@ qu'OpenSSL ne lit pas comme une clé publique, et les garde dans le bassin de ca
 `keys_lifetime` secondes, partagé par chaque *worker*. Une requête qui nomme une clé que le bassin ne contient pas fait
 chercher les clés de nouveau, puisque GitHub les renouvelle, mais au plus une fois par `refresh_interval` secondes : des
 requêtes qui nomment des clés inconnues ne peuvent pas faire appeler GitHub à chacune. Une recherche échouée (une
-erreur, une redirection, une réponse trop longue ou mal formée) est gardée pendant un `refresh_interval`, durant lequel
-chaque requête reçoit la réponse `403`.
+erreur, une redirection, une réponse trop longue ou mal formée) laisse en place les clés déjà gardées jusqu'à la fin de
+leur propre `keys_lifetime` ; sans aucune, elle est gardée pendant un `refresh_interval`, durant lequel chaque requête
+reçoit la réponse `403`.
 
 ## La tester
 

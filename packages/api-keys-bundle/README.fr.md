@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ffe6887df26f26bbad3e702a39f3fafc2d53d03629f1e122efdcd2aee057b1e2 -->
+<!-- phil-dev source-sha256=6c0e2a6eba494d7a72fc66a63bc39c6aa033a1add716b7fe3f5bce489dcaabd4 -->
 # phil/api-keys-bundle
 
 **Des jetons d'accès pour une API publique, pour des membres, des organisations ou des applications : montrés une fois,
@@ -72,6 +72,7 @@ intégrations, les commandes, le formulaire et la page, et le câblage des servi
 | [Intégrations](doc/fr/integrations.md) | Les quotas, les détails de problème, les adresses anonymisées, les événements pour une piste d'audit. |
 | [Console](doc/fr/console.md) | Les quatre commandes. |
 | [Exceptions](doc/fr/exceptions.md) | Ce que lève le bundle, et quand. |
+| [Mise à niveau](doc/fr/upgrading.md) | Ce qui change d'une version à la suivante. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application implémente, configure, remplace ou utilise. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, ses cibles de *fuzzing* et son banc d'essai, et comment tester une application qui l'utilise. |
 | [Référence](doc/fr/reference.md) | Chaque type du bundle, avec son rôle. |

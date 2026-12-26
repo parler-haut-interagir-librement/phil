@@ -77,10 +77,10 @@ final class ApiKeysBundleTest extends WebTestCase
         self::assertInstanceOf(ApiTokens::class, $tokens);
 
         foreach (range(1, 6) as $number) {
-            $tokens->create('alice@example.com', 'Script '.$number, ['projects:read']);
+            $tokens->create('alice', 'Script '.$number, ['projects:read']);
         }
 
-        $this->client->loginUser(new InMemoryUser('alice@example.com', 'secret', ['ROLE_MEMBER']));
+        $this->client->loginUser(new InMemoryUser('alice', 'secret', ['ROLE_MEMBER']));
         $page = $this->assertQueryBudget(1, fn (): Crawler => $this->client->request('GET', '/account/tokens/'));
 
         self::assertCount(6, $page->filter('tbody tr'));
@@ -88,7 +88,7 @@ final class ApiKeysBundleTest extends WebTestCase
 
     public function testATokenFromTheMembersPageOpensTheApiWithinItsScopes(): void
     {
-        $this->client->loginUser(new InMemoryUser('alice@example.com', 'secret', ['ROLE_MEMBER']));
+        $this->client->loginUser(new InMemoryUser('alice', 'secret', ['ROLE_MEMBER']));
         $crawler = $this->client->request('GET', '/account/tokens/');
         self::assertResponseIsSuccessful();
         self::assertStringContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
@@ -110,13 +110,13 @@ final class ApiKeysBundleTest extends WebTestCase
 
         $this->client->request('GET', '/api/projects', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$text, 'REMOTE_ADDR' => '203.0.113.45']);
         self::assertResponseIsSuccessful();
-        self::assertSame(['user' => 'alice@example.com', 'roles' => ['ROLE_MEMBER', 'ROLE_API_SCOPE_PROJECTS_READ']], json_decode((string) $this->client->getResponse()->getContent(), true));
+        self::assertSame(['user' => 'alice', 'roles' => ['ROLE_MEMBER', 'ROLE_API_SCOPE_PROJECTS_READ']], json_decode((string) $this->client->getResponse()->getContent(), true));
         self::assertResponseHeaderSame('RateLimit-Limit', '3');
         self::assertResponseHeaderSame('RateLimit-Remaining', '2');
 
         $repository = self::getContainer()->get(ApiTokenRepository::class);
         self::assertInstanceOf(ApiTokenRepository::class, $repository);
-        [$token] = $repository->find(TokenOwner::user('alice@example.com'), 10);
+        [$token] = $repository->find(TokenOwner::user('alice'), 10);
         self::assertSame('203.0.113.0', $token->lastUsedAddress());
 
         $this->client->request('PUT', '/api/projects/1', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$text]);
@@ -128,7 +128,7 @@ final class ApiKeysBundleTest extends WebTestCase
         $this->client->request('GET', '/api/projects', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$text]);
         self::assertResponseStatusCodeSame(429);
 
-        $this->client->loginUser(new InMemoryUser('alice@example.com', 'secret', ['ROLE_MEMBER']));
+        $this->client->loginUser(new InMemoryUser('alice', 'secret', ['ROLE_MEMBER']));
         $crawler = $this->client->request('GET', '/account/tokens/');
         $this->client->submit($crawler->selectButton('Révoquer')->form());
         self::assertResponseStatusCodeSame(303);
@@ -145,14 +145,14 @@ final class ApiKeysBundleTest extends WebTestCase
 
     public function testTheTestClientSignsIntoTheApiWithTheAttributesOfAToken(): void
     {
-        $member = new InMemoryUser('alice@example.com', 'secret', ['ROLE_MEMBER']);
+        $member = new InMemoryUser('alice', 'secret', ['ROLE_MEMBER']);
         $this->client->loginUser($member, 'api', [ApiTokenHandler::TOKEN_ID_ATTRIBUTE => 'test-token', AccessTokenAuthenticator::SCOPE_ATTRIBUTE => ['projects:read']]);
 
         $this->client->request('GET', '/api/projects');
         self::assertResponseIsSuccessful();
         $body = json_decode((string) $this->client->getResponse()->getContent(), true);
         self::assertIsArray($body);
-        self::assertSame('alice@example.com', $body['user'] ?? null);
+        self::assertSame('alice', $body['user'] ?? null);
 
         $this->client->request('PUT', '/api/projects/1');
         self::assertResponseStatusCodeSame(403);
@@ -161,7 +161,7 @@ final class ApiKeysBundleTest extends WebTestCase
 
     public function testASignInWithoutTheAttributesOfATokenHoldsNoScope(): void
     {
-        $this->client->loginUser(new InMemoryUser('alice@example.com', 'secret', ['ROLE_MEMBER']), 'api', [AccessTokenAuthenticator::SCOPE_ATTRIBUTE => ['projects:read']]);
+        $this->client->loginUser(new InMemoryUser('alice', 'secret', ['ROLE_MEMBER']), 'api', [AccessTokenAuthenticator::SCOPE_ATTRIBUTE => ['projects:read']]);
 
         $this->client->request('GET', '/api/projects');
         self::assertResponseStatusCodeSame(403);
@@ -192,7 +192,7 @@ final class ApiKeysBundleTest extends WebTestCase
         self::getContainer()->set('test.github_http_client', new MockHttpClient(new MockResponse($keys->document())));
         $tokens = self::getContainer()->get(ApiTokens::class);
         self::assertInstanceOf(ApiTokens::class, $tokens);
-        $issued = $tokens->create('alice@example.com', 'Published by mistake', ['projects:read']);
+        $issued = $tokens->create('alice', 'Published by mistake', ['projects:read']);
 
         $this->client->request('GET', '/api/projects', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$issued->plainText]);
         self::assertResponseIsSuccessful();
@@ -223,7 +223,7 @@ final class ApiKeysBundleTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSame(['user' => 'acme', 'roles' => ['ROLE_ORGANIZATION', 'ROLE_API_SCOPE_PROJECTS_READ']], json_decode((string) $this->client->getResponse()->getContent(), true));
 
-        $this->client->loginUser(new InMemoryUser('alice@example.com', 'secret', ['ROLE_MEMBER']));
+        $this->client->loginUser(new InMemoryUser('alice', 'secret', ['ROLE_MEMBER']));
         $this->client->request('GET', '/account/tokens/owners/organization/acme');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('th[scope=row]', 'Dashboard');
@@ -234,7 +234,7 @@ final class ApiKeysBundleTest extends WebTestCase
         $this->client->request('GET', '/api/projects', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$issued->plainText]);
         self::assertResponseStatusCodeSame(401);
 
-        $this->client->loginUser(new InMemoryUser('alice@example.com', 'secret', ['ROLE_MEMBER']));
+        $this->client->loginUser(new InMemoryUser('alice', 'secret', ['ROLE_MEMBER']));
         $this->client->request('GET', '/account/tokens/owners/organization/other');
         self::assertResponseStatusCodeSame(403);
         $this->client->request('GET', '/account/tokens/owners/team/acme');
@@ -252,7 +252,7 @@ final class ApiKeysBundleTest extends WebTestCase
     {
         $application = new Application(self::$kernel ?? throw new LogicException('No kernel.'));
         $create = new CommandTester($application->find('phil:api-keys:create'));
-        $create->execute(['owner' => 'alice@example.com', 'name' => 'CI', '--scope' => ['projects:write']]);
+        $create->execute(['owner' => 'alice', 'name' => 'CI', '--scope' => ['projects:write']]);
         $create->assertCommandIsSuccessful();
 
         $text = trim(explode("\n", trim($create->getDisplay()))[1]);
@@ -262,11 +262,11 @@ final class ApiKeysBundleTest extends WebTestCase
 
         $list = new CommandTester($application->find('phil:api-keys:list'));
         $list->execute([]);
-        self::assertStringContainsString('| alice@example.com | CI   | projects:write |', $list->getDisplay());
+        self::assertStringContainsString('| alice | CI   | projects:write |', $list->getDisplay());
 
         $tokens = self::getContainer()->get(ApiTokens::class);
         self::assertInstanceOf(ApiTokens::class, $tokens);
-        [$token] = $tokens->find('alice@example.com');
+        [$token] = $tokens->find('alice');
         $revoke = new CommandTester($application->find('phil:api-keys:revoke'));
         $revoke->execute(['id' => [$token->id()]]);
         $revoke->assertCommandIsSuccessful();

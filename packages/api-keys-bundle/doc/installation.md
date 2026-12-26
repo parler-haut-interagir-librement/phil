@@ -124,8 +124,9 @@ security:
         - { path: ^/api/, roles: IS_AUTHENTICATED_FULLY }
 ```
 
-The firewall's user provider loads the user by the token's owner: the user identifier of the member who created it.
-With `phil/api-contract-bundle`, name `phil_api_keys.problem_responder` as the firewall's `entry_point` and the
+The firewall's user provider loads the user by the token's owner: the stable identifier of the member who created it,
+never an e-mail address (see [Stable identifiers](authentication.md#stable-identifiers)). With
+`phil/api-contract-bundle`, name `phil_api_keys.problem_responder` as the firewall's `entry_point` and the
 authenticator's `failure_handler` for problem details: see [Authentication and scopes](authentication.md#the-answers).
 
 ## The members' page

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1412b42798bdfe51c598fed8f7fbf3ea2c48411191b87ef76e74db5cadc645ec -->
+<!-- phil-dev source-sha256=6bcd1c5c2c28be9b45393efbdd3643fb273a7efcc32f1be8fdfddd0f31edfd62 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,15 +9,37 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
 
 ### Sécurité
 
+- Un jeton suivait l'identifiant de connexion de son membre : quand une adresse courriel passait à quelqu'un d'autre, le
+  jeton de l'ancien titulaire ouvrait le compte du nouveau. `ApiTokens::create()` et `rotate()` refusent maintenant un
+  membre dont l'identifiant contient `@`, et `current_member` nomme le service qui en donne un stable à la page des
+  membres.
+- La page des membres refuse une requête authentifiée par un jeton d'accès, qui pouvait se créer un jeton plus durable
+  avec toutes les portées.
+- `rotate()` ne redonne plus une portée que la configuration a retirée : elle lève `InvalidTokenValue` et laisse le
+  jeton tel quel.
+- `revokeAll()` révoque chaque jeton actif d'un propriétaire ; elle s'arrêtait aux 10 000 lignes les plus récentes,
+  celles déjà révoquées comprises, même relancée.
+- La page des membres montre toujours les jetons actifs : cent lignes plus récentes, même révoquées, les cachaient. Elle
+  dit quand la liste est coupée.
+- Une recherche échouée des clés de GitHub ne jette plus les clés valides déjà gardées, ce que toute requête non signée
+  pouvait provoquer.
 - Refuse `phil/usage-meter-bundle` avant la 0.1.5-alpha, sa dernière version de sécurité, quand il est installé ; les
   versions antérieures ne sont plus acceptées.
 
+### Ajouté
+
+- `Application\Contract\CurrentMember` et l'option `current_member` ; `ApiTokens::listing()` et son `TokenListing` ;
+  l'attribut du jeton de sécurité `_api_token_owner` ; la variable de gabarit `partial`.
+
 ### Modifié
 
+- **Rupture** : `ApiTokenRepository` gagne `active()`, les jetons d'un propriétaire ni révoqués ni expirés. Le stockage
+  d'une application l'implémente. Voir [Mise à niveau](doc/fr/upgrading.md).
+- **Rupture** : `ApiTokens::REVOKE_ALL_LIMIT` est retirée.
 - Les dépendances de développement acceptent `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche
   principale, en plus de la 0.2 et de la 0.3.
 - Accepte `phil/safe-http` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.1.

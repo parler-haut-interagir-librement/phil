@@ -10,15 +10,21 @@ use Phil\ApiKeysBundle\Application\Exception\TokenNotFound;
 use Phil\ApiKeysBundle\Application\Exception\UnknownScope;
 use Phil\ApiKeysBundle\Application\IssuedToken;
 use Phil\ApiKeysBundle\Application\OwnerTypes;
+use Phil\ApiKeysBundle\Application\ScopeCatalogue;
+use Phil\ApiKeysBundle\Application\TokenHasher;
+use Phil\ApiKeysBundle\Application\TokenListing;
+use Phil\ApiKeysBundle\Domain\Contract\ApiTokenRepository;
 use Phil\ApiKeysBundle\Domain\Event\TokenRevoked;
 use Phil\ApiKeysBundle\Domain\Exception\InvalidTokenValue;
 use Phil\ApiKeysBundle\Domain\Model\ApiToken;
+use Phil\ApiKeysBundle\Domain\Token\TokenFormat;
 use Phil\ApiKeysBundle\Domain\Token\TokenOwner;
 use Phil\ApiKeysBundle\Tests\Unit\Fixture\DetachedRepository;
 use Phil\ApiKeysBundle\Tests\Unit\Fixture\RecordingDispatcher;
 use Phil\ApiKeysBundle\Tests\Unit\Fixture\Tokens;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 /**
  * Tokens of members, organisations and applications.
@@ -186,7 +192,123 @@ final class OwnersTest extends TestCase
         self::assertSame(0, $tokens->revokeAll($acme));
         self::assertSame([], $events->events);
         self::assertSame(1, $tokens->revokeAll('acme'));
-        self::assertSame(10_000, ApiTokens::REVOKE_ALL_LIMIT);
+    }
+
+    public function testAnActiveTokenIsRevokedBehindAnyNumberOfOthers(): void
+    {
+        $repository = new DetachedRepository();
+        $clock = new MockClock(Tokens::NOW);
+        $tokens = Tokens::service($repository, $clock);
+        $ids = [];
+
+        for ($i = 0; $i <= ApiTokens::REVOKE_ALL_BATCH; ++$i) {
+            $ids[] = $tokens->create('alice', 'Old', [])->token->id();
+        }
+
+        self::assertSame(ApiTokens::REVOKE_ALL_BATCH + 1, $tokens->revokeAll('alice'));
+        self::assertSame([], array_filter($ids, static fn (string $id): bool => true !== $repository->get($id)?->isRevoked()));
+    }
+
+    public function testRevokingWithoutAnActiveTokenSavesNothing(): void
+    {
+        $repository = $this->createMock(ApiTokenRepository::class);
+        $repository->method('active')->willReturn([]);
+        $repository->expects(self::never())->method('save');
+
+        self::assertSame(0, Tokens::service($repository)->revokeAll('alice'));
+    }
+
+    public function testTheListingNeverLeavesAnActiveTokenOut(): void
+    {
+        $clock = new MockClock(Tokens::NOW);
+        $tokens = Tokens::service(new DetachedRepository(), $clock);
+        $tokens->create('alice', 'Oldest, revoked', []);
+        $tokens->revokeAll('alice');
+
+        $clock->sleep(1);
+        $tokens->create('alice', 'Old', []);
+        $names = static fn (TokenListing $listing): array => [array_map(static fn (ApiToken $token): string => $token->name(), $listing->tokens), $listing->partial];
+
+        foreach (['One', 'Two', 'Three'] as $name) {
+            $clock->sleep(1);
+            $tokens->revoke($tokens->create('alice', $name, [])->token->id());
+        }
+
+        self::assertSame([['Three', 'Two', 'One', 'Old', 'Oldest, revoked'], false], $names($tokens->listing('alice', 5)));
+        self::assertSame([['Three', 'Two', 'One', 'Old'], true], $names($tokens->listing('alice', 4)));
+        self::assertSame([['Three', 'Two', 'Old'], true], $names($tokens->listing('alice', 3)));
+        self::assertSame([['Old'], true], $names($tokens->listing('alice', 1)));
+
+        $clock->sleep(1);
+        $tokens->create('alice', 'New', []);
+        self::assertSame([['New', 'Old'], true], $names($tokens->listing('alice', 1)), 'every active token, past the limit');
+        self::assertSame([['New', 'Three', 'Two', 'Old'], true], $names($tokens->listing('alice', 4)), 'no active token twice');
+
+        foreach (['Four', 'Five'] as $name) {
+            $clock->sleep(1);
+            $tokens->revoke($tokens->create('alice', $name, [])->token->id());
+        }
+
+        self::assertSame([['New', 'Old'], true], $names($tokens->listing('alice', 1)), 'nor an ended one past the limit');
+        self::assertSame([[], false], $names($tokens->listing('bob', 1)));
+    }
+
+    public function testTheListingHoldsAHundredTokensByDefault(): void
+    {
+        $tokens = Tokens::service(new DetachedRepository());
+
+        for ($i = 0; $i < 101; ++$i) {
+            $tokens->revoke($tokens->create('alice', 'Ended', [])->token->id());
+        }
+
+        self::assertCount(100, $tokens->listing('alice')->tokens);
+    }
+
+    public function testAMemberNamedByAnAddressGetsNoNewToken(): void
+    {
+        $repository = new DetachedRepository();
+        $tokens = $this->tokens($repository);
+        $repository->save(ApiToken::issue('AAAAAAAAAAAA', TokenOwner::user('alice@example.com'), 'Before', [], str_repeat('f', 64), new DateTimeImmutable(Tokens::NOW), new DateTimeImmutable('2026-12-08 10:00:00 UTC')));
+
+        foreach ([
+            static fn (): mixed => $tokens->create('alice@example.com', 'Deploy', []),
+            static fn (): mixed => $tokens->rotate('AAAAAAAAAAAA'),
+        ] as $call) {
+            try {
+                $call();
+                self::fail('A token was created.');
+            } catch (InvalidTokenValue $invalidTokenValue) {
+                self::assertSame('A token belongs to a member by a stable identifier, never an e-mail address: name a CurrentMember service that gives one in phil_api_keys.current_member.', $invalidTokenValue->getMessage());
+            }
+        }
+
+        self::assertCount(1, $tokens->find('alice@example.com'));
+        self::assertSame(1, $tokens->revokeAll('alice@example.com'), 'the tokens issued before stay revocable');
+        self::assertSame('contact@acme', $tokens->create(new TokenOwner('organization', 'contact@acme'), 'Export', [])->token->owner());
+    }
+
+    public function testARotationGivesNoScopeTheConfigurationTookBack(): void
+    {
+        $repository = new DetachedRepository();
+        $acme = new TokenOwner('organization', 'acme');
+        $id = $this->tokens($repository)->create($acme, 'Export', ['billing'])->token->id();
+        $narrowed = Tokens::service($repository, owners: new OwnerTypes(['organization' => ['projects:read']]));
+        $undeclared = new ApiTokens($repository, new TokenFormat('test'), new TokenHasher(Tokens::KEY), new ScopeCatalogue([]), new MockClock(Tokens::NOW), owners: new OwnerTypes(['organization' => null]));
+
+        foreach ([
+            'A token of the owner type "organization" does not hold the scope "billing".' => $narrowed,
+            'The token holds a scope that is no longer declared: create another one.' => $undeclared,
+        ] as $message => $tokens) {
+            try {
+                $tokens->rotate($id, $acme);
+                self::fail('The scope was given again.');
+            } catch (InvalidTokenValue $invalidTokenValue) {
+                self::assertSame($message, $invalidTokenValue->getMessage());
+            }
+        }
+
+        self::assertCount(1, $narrowed->find($acme));
+        self::assertFalse($repository->get($id)?->isRevoked());
     }
 
     public function testARotatedTokenKeepsItsOwner(): void

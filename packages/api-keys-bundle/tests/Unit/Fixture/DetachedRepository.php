@@ -38,6 +38,12 @@ final readonly class DetachedRepository implements ApiTokenRepository
     }
 
     #[Override]
+    public function active(TokenOwner $owner, DateTimeImmutable $now, int $limit): array
+    {
+        return array_map(static fn (ApiToken $token): ApiToken => clone $token, $this->tokens->active($owner, $now, $limit));
+    }
+
+    #[Override]
     public function save(ApiToken ...$tokens): void
     {
         $this->tokens->save(...array_map(static fn (ApiToken $token): ApiToken => clone $token, $tokens));

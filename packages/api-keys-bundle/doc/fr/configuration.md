@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8492bf71407c3da442af2237ceef74d050dc139bc603a195abe26ba0a1380743 -->
+<!-- phil-dev source-sha256=d697f5005f79ddd9439b0f95d5f5ecf0c52eeda1cf92cbe535aebfcc9dd4d77c -->
 # Configuration
 
 Chaque option de `phil_api_keys`, avec sa valeur par défaut :
@@ -52,6 +52,10 @@ phil_api_keys:
 
     # Service id of the PSR-20 clock.
     clock: clock
+
+    # The id of a service implementing CurrentMember, which gives the stable identifier a signed-in member's tokens belong
+    # to; the user identifier of the security token without it. Name one where that is an e-mail address or can change.
+    current_member: null
 
     # The header the extractor phil_api_keys.token_extractor reads: "Authorization", with the Bearer scheme, or another
     # header holding the token alone, such as "X-Api-Key".

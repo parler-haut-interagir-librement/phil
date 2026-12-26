@@ -27,6 +27,6 @@ final class OrganizationVoter extends Voter
     #[Override]
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
-        return 'alice@example.com' === $token->getUserIdentifier() && $subject->equals(new TokenOwner('organization', 'acme'));
+        return 'alice' === $token->getUserIdentifier() && $subject->equals(new TokenOwner('organization', 'acme'));
     }
 }

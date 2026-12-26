@@ -35,8 +35,11 @@ use SensitiveParameter;
  */
 final readonly class ApiTokens
 {
-    /** The most tokens `revokeAll()` revokes in one call. */
-    public const int REVOKE_ALL_LIMIT = 10_000;
+    /** How many tokens `revokeAll()` reads and saves at a time. */
+    public const int REVOKE_ALL_BATCH = 500;
+
+    /** The most active tokens `listing()` gives. */
+    public const int LISTING_ACTIVE_LIMIT = 1_000;
 
     private OwnerTypes $owners;
 
@@ -62,15 +65,16 @@ final readonly class ApiTokens
     }
 
     /**
-     * A new token for an owner — a member by the identifier their user is loaded by, or a typed owner —, under a name
-     * its owner recognises it by.
+     * A new token for an owner — a member by the stable identifier the API firewall loads them by, or a typed owner —,
+     * under a name its owner recognises it by.
      *
      * @param array<array-key, string> $scopes
      * @param DateTimeImmutable|null   $expiresAt null for the default lifetime
      *
      * @throws UnknownScope      when a scope is not declared
-     * @throws InvalidTokenValue when the owner or the name is out of shape, the owner type is not declared or may not
-     *                           hold a scope, or the expiry is not in the future within the longest lifetime
+     * @throws InvalidTokenValue when the owner or the name is out of shape, a member is named by an e-mail address, the
+     *                           owner type is not declared or may not hold a scope, or the expiry is not in the future
+     *                           within the longest lifetime
      */
     public function create(TokenOwner|string $owner, string $name, array $scopes, ?DateTimeImmutable $expiresAt = null): IssuedToken
     {
@@ -100,6 +104,32 @@ final readonly class ApiTokens
     public function find(TokenOwner|string|null $owner = null, int $limit = 100): array
     {
         return $this->tokens->find(null === $owner ? null : TokenOwner::of($owner), $limit);
+    }
+
+    /**
+     * The tokens of an owner for a page that revokes them: every active one, up to `LISTING_ACTIVE_LIMIT`, completed up
+     * to `$limit` with the newest of those revoked or expired, so that these never push an active token out.
+     *
+     * @param positive-int $limit
+     *
+     * @throws InvalidTokenValue when the owner is out of shape
+     */
+    public function listing(TokenOwner|string $owner, int $limit = 100): TokenListing
+    {
+        $owner = TokenOwner::of($owner);
+        $newest = $this->tokens->find($owner, $limit + 1);
+
+        if (\count($newest) <= $limit) {
+            return new TokenListing($newest, false);
+        }
+
+        $now = $this->clock->now();
+        $active = $this->tokens->active($owner, $now, self::LISTING_ACTIVE_LIMIT);
+        $ended = array_filter($newest, static fn (ApiToken $token): bool => !$token->isActiveAt($now));
+        $tokens = [...$active, ...\array_slice($ended, 0, max(0, $limit - \count($active)))];
+        usort($tokens, static fn (ApiToken $a, ApiToken $b): int => [$b->createdAt(), $a->id()] <=> [$a->createdAt(), $b->id()]);
+
+        return new TokenListing($tokens, true);
     }
 
     /**
@@ -139,7 +169,7 @@ final readonly class ApiTokens
 
     /**
      * Revokes at once every active token of an owner — an organisation that closes, an application that is
-     * uninstalled, a member who leaves —, up to `REVOKE_ALL_LIMIT`, each announced by `TokenRevoked`.
+     * uninstalled, a member who leaves or whose identifier changes —, each announced by `TokenRevoked`.
      *
      * @return int how many were revoked
      *
@@ -147,33 +177,38 @@ final readonly class ApiTokens
      */
     public function revokeAll(TokenOwner|string $owner): int
     {
+        $owner = TokenOwner::of($owner);
         $now = $this->clock->now();
-        $revoked = array_filter(
-            $this->tokens->find(TokenOwner::of($owner), self::REVOKE_ALL_LIMIT),
+        $count = 0;
+
+        while ([] !== $revoked = array_filter(
+            $this->tokens->active($owner, $now, self::REVOKE_ALL_BATCH),
             static fn (ApiToken $token): bool => $token->revoke($now),
-        );
-
-        if ([] !== $revoked) {
+        )) {
             $this->tokens->save(...$revoked);
+
+            foreach ($revoked as $token) {
+                $this->events?->dispatch(new TokenRevoked($token->id()));
+            }
+
+            $count += \count($revoked);
         }
 
-        foreach ($revoked as $token) {
-            $this->events?->dispatch(new TokenRevoked($token->id()));
-        }
-
-        return \count($revoked);
+        return $count;
     }
 
     /**
      * A successor with the same owner, name and scopes, lasting as long as the token did, within the longest
      * lifetime. The token is revoked at once, or keeps working for `$grace` seconds while the client switches. Of two
-     * rotations of a token at the same moment, one alone gives a successor.
+     * rotations of a token at the same moment, one alone gives a successor. A successor meets the rules of `create()`:
+     * a token whose owner or scopes the configuration no longer allows is left as it is.
      *
      * @param non-negative-int $grace
      *
      * @throws TokenNotFound     when there is no such token, or it is another owner's
-     * @throws InvalidTokenValue when the token is revoked or expired, was rotated or revoked at the same moment, or
-     *                           the owner is out of shape
+     * @throws InvalidTokenValue when the token is revoked or expired, was rotated or revoked at the same moment, holds
+     *                           a scope no longer declared or allowed to its owner type, belongs to a member named by an
+     *                           e-mail address, or the owner is out of shape
      */
     public function rotate(string $id, TokenOwner|string|null $owner = null, int $grace = 0): IssuedToken
     {
@@ -184,8 +219,16 @@ final readonly class ApiTokens
             throw InvalidTokenValue::because('A revoked or expired token is not rotated: create another one.');
         }
 
+        try {
+            $scopes = $this->scopes->select($token->scopes());
+        } catch (UnknownScope) {
+            throw InvalidTokenValue::because('The token holds a scope that is no longer declared: create another one.');
+        }
+
+        $this->owners->check($token->tokenOwner(), $scopes);
+
         $lifetime = min($token->expiresAt()->getTimestamp() - $token->createdAt()->getTimestamp(), $this->maxLifetime * 86_400);
-        $successor = $this->draw($token->tokenOwner(), $token->name(), $token->scopes(), $now, $now->add(new DateInterval(\sprintf('PT%dS', $lifetime))));
+        $successor = $this->draw($token->tokenOwner(), $token->name(), $scopes, $now, $now->add(new DateInterval(\sprintf('PT%dS', $lifetime))));
 
         if (!$this->tokens->replace($token, $successor->token, $now, $grace)) {
             throw InvalidTokenValue::because('The token was rotated or revoked at the same moment: this rotation gives no successor.');

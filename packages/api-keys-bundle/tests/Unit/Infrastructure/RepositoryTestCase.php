@@ -138,6 +138,29 @@ abstract class RepositoryTestCase extends TestCase
         self::assertSame([], $repository->find(new TokenOwner('application', 'alice'), 10));
     }
 
+    public function testTheActiveTokensOfAnOwnerAreFoundAmongTheOthers(): void
+    {
+        $repository = $this->repository();
+        $revoked = $this->token('FFFFFFFFFFFF', 'alice', '2026-11-08 15:00:00');
+        $revoked->revoke(new DateTimeImmutable('2026-11-08 16:00:00'));
+
+        $repository->save(
+            $this->token('AAAAAAAAAAAA', 'alice', '2026-11-08 10:00:00'),
+            $this->token('BBBBBBBBBBBB', 'bob', '2026-11-08 11:00:00'),
+            $this->token('DDDDDDDDDDDD', 'alice', '2026-11-08 12:00:00'),
+            $this->token('CCCCCCCCCCCC', 'alice', '2026-11-08 12:00:00', '2026-11-09 10:00:01'),
+            $this->token('EEEEEEEEEEEE', new TokenOwner('organization', 'alice'), '2026-11-08 09:00:00'),
+            $this->token('GGGGGGGGGGGG', 'alice', '2026-11-08 14:00:00', '2026-11-09 10:00:00'),
+            $revoked,
+        );
+        $this->clear();
+        $now = new DateTimeImmutable('2026-11-09 10:00:00');
+
+        self::assertSame(['CCCCCCCCCCCC', 'DDDDDDDDDDDD', 'AAAAAAAAAAAA'], $this->ids($repository->active(TokenOwner::user('alice'), $now, 10)));
+        self::assertSame(['CCCCCCCCCCCC', 'DDDDDDDDDDDD'], $this->ids($repository->active(TokenOwner::user('alice'), $now, 2)));
+        self::assertSame(['EEEEEEEEEEEE'], $this->ids($repository->active(new TokenOwner('organization', 'alice'), $now, 10)));
+    }
+
     public function testASavedChangeIsKept(): void
     {
         $repository = $this->repository();

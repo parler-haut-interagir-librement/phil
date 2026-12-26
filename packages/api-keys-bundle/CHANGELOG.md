@@ -8,15 +8,35 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.1-alpha.
+The next version is 0.4.0-alpha.
 
 ### Security
 
+- A token followed the sign-in identifier of its member: when an e-mail address went to someone else, the former
+  holder's token opened the new holder's account. `ApiTokens::create()` and `rotate()` now refuse a member whose
+  identifier contains `@`, and `current_member` names the service that gives the members' page a stable one.
+- The members' page refuses a request authenticated by an access token, which could create itself a longer-lived token
+  with every scope.
+- `rotate()` no longer gives a scope the configuration took back: it throws `InvalidTokenValue` and leaves the token as
+  it is.
+- `revokeAll()` revokes every active token of an owner; it stopped at the 10,000 most recent rows, those already revoked
+  included, even when run again.
+- The members' page always shows the active tokens: a hundred more recent rows, even revoked, hid them. It says when
+  the list is cut.
+- A failed fetch of GitHub's keys no longer drops the valid keys already held, which any unsigned request could cause.
 - Refuses `phil/usage-meter-bundle` before 0.1.5-alpha, its latest security release, when installed; earlier versions are
   no longer accepted.
 
+### Added
+
+- `Application\Contract\CurrentMember` and the option `current_member`; `ApiTokens::listing()` and its `TokenListing`;
+  the security token attribute `_api_token_owner`; the template variable `partial`.
+
 ### Changed
 
+- **Breaking**: `ApiTokenRepository` gains `active()`, the tokens of an owner neither revoked nor expired. A store of an
+  application implements it. See [Upgrading](doc/upgrading.md).
+- **Breaking**: `ApiTokens::REVOKE_ALL_LIMIT` is removed.
 - The development requirements accept `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as
   0.2 and 0.3.
 - Accepts `phil/safe-http` 0.6, the minor version its main branch opens, as well as 0.5.1.

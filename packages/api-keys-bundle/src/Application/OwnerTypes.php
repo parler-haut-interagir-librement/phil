@@ -67,14 +67,21 @@ final readonly class OwnerTypes
     }
 
     /**
-     * Checks that the owner's type is declared and may hold each scope.
+     * Checks that a new token may act for the owner: a member is not named by an e-mail address, the type is declared
+     * and may hold each scope. An address that goes to someone else would take the tokens with it. Tokens already
+     * issued under one stay readable and revocable, since `TokenOwner` accepts it.
      *
      * @param list<string> $scopes
      *
-     * @throws InvalidTokenValue when the type is not declared, or a scope is not one its tokens may hold
+     * @throws InvalidTokenValue when a member is named by an e-mail address, the type is not declared, or a scope is
+     *                           not one its tokens may hold
      */
     public function check(TokenOwner $owner, array $scopes): void
     {
+        if ($owner->isUser() && str_contains($owner->id, '@')) {
+            throw InvalidTokenValue::because('A token belongs to a member by a stable identifier, never an e-mail address: name a CurrentMember service that gives one in phil_api_keys.current_member.');
+        }
+
         $allowed = $this->scopes($owner->type);
 
         if (null === $allowed) {

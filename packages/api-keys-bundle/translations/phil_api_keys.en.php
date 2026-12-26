@@ -9,6 +9,7 @@ return [
     'api_keys.revoked' => 'The token was revoked. Clients that use it are refused from now on.',
     'api_keys.list.title' => 'Your tokens',
     'api_keys.list.empty' => 'You have no token yet.',
+    'api_keys.list.partial' => 'The list is cut: it shows the active tokens first, then the most recent of the others.',
     'api_keys.list.name' => 'Name',
     'api_keys.list.scopes' => 'Scopes',
     'api_keys.list.created' => 'Created',

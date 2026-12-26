@@ -34,11 +34,11 @@ final class ApiTokensTest extends TestCase
     {
         $repository = new InMemoryApiTokenRepository();
         $events = new RecordingDispatcher();
-        $issued = Tokens::service($repository, events: $events)->create('alice@example.com', 'Deploy', ['billing', 'projects:read']);
+        $issued = Tokens::service($repository, events: $events)->create('alice', 'Deploy', ['billing', 'projects:read']);
         $token = $issued->token;
 
         self::assertSame($token, $repository->get($token->id()));
-        self::assertSame('alice@example.com', $token->owner());
+        self::assertSame('alice', $token->owner());
         self::assertSame('Deploy', $token->name());
         self::assertSame(['projects:read', 'billing'], $token->scopes());
         self::assertEquals(new DateTimeImmutable(Tokens::NOW), $token->createdAt());

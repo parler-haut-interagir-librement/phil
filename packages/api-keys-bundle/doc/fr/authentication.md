@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=71c328d1134135fa9e0c5403105ca5f14c0932735260900742563dcbbc3a39ce -->
+<!-- phil-dev source-sha256=49a40220435fea3563c30794ae7124f7ac852af0fe985f1cf0e61571784823e8 -->
 # Authentification et portées
 
 ## Le pare-feu
@@ -45,8 +45,8 @@ n'ouvre rien.
 ```yaml
 security:
     providers:
-        members: { entity: { class: App\Entity\Member, property: email } }
-        organizations: { entity: { class: App\Entity\Organization, property: slug } }
+        members: { entity: { class: App\Entity\Member, property: id } }
+        organizations: { entity: { class: App\Entity\Organization, property: id } }
 
 phil_api_keys:
     owner_types:
@@ -57,12 +57,28 @@ phil_api_keys:
 
 Un contrôleur les distingue par le type de propriétaire que porte la requête, ou par la classe de l'utilisateur.
 
+## Des identifiants stables
+
+Un jeton garde l'identifiant qu'avait son propriétaire à sa création, et ouvre le compte que le fournisseur charge
+aujourd'hui par cet identifiant. Un identifiant qui change de main emporte donc le jeton : un jeton créé sous une
+adresse courriel ouvre le compte de la prochaine personne qui a cette adresse. Par conséquent :
+
+- nommez un propriétaire par un identifiant qui ne change pas et ne ressert pas (un ULID, un UUID, un numéro), et donnez
+  au pare-feu de l'API un fournisseur qui charge par cet identifiant, comme ci-dessus, même quand les membres se
+  connectent par courriel sur l'autre pare-feu ;
+- là où l'identifiant d'utilisateur d'une session est une adresse courriel ou un nom, nommez dans `current_member` un
+  service `CurrentMember`, dont la page des membres tire le propriétaire : voir [Points
+  d'extension](extension-points.md#le-membre-actuel). `ApiTokens::create()` et `rotate()` refusent un membre dont
+  l'identifiant contient `@` ;
+- là où un identifiant peut quand même changer ou resservir, comme le *slug* d'une organisation, appelez
+  `ApiTokens::revokeAll()` pour lui avant le changement.
+
 ## Ce que porte une requête authentifiée par un jeton
 
 | Où | Quoi |
 |---|---|
 | Rôles | `ROLE_API_SCOPE_` suivi de chaque portée en majuscules, chaque caractère autre qu'une lettre ou un chiffre remplacé par un trait de soulignement : `projects:write` donne `ROLE_API_SCOPE_PROJECTS_WRITE`, et deux portées du même rôle sont refusées ; et les rôles du propriétaire, à moins de `grant_user_roles: false` |
-| Attributs du jeton de sécurité | `_api_token_id`, l'identifiant du jeton, `_api_token_owner_type`, le type de son propriétaire, et `oauth2_scope`, ses portées, l'attribut où l'authentificateur de Symfony garde les portées |
+| Attributs du jeton de sécurité | `_api_token_id`, l'identifiant du jeton, `_api_token_owner_type` et `_api_token_owner`, le type et l'identifiant de son propriétaire, et `oauth2_scope`, ses portées, l'attribut où l'authentificateur de Symfony garde les portées |
 | Attributs de la requête | `_api_token_id`, `_api_token_owner_type` et `_api_token_scopes` |
 
 `TokenAuthenticationListener` ajoute les rôles et l'identifiant, sur les `AuthenticationTokenCreatedEvent` et

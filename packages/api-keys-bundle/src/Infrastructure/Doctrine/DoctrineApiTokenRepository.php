@@ -41,6 +41,20 @@ final readonly class DoctrineApiTokenRepository implements ApiTokenRepository
     }
 
     #[Override]
+    public function active(TokenOwner $owner, DateTimeImmutable $now, int $limit): array
+    {
+        /** @var list<ApiToken> $tokens */
+        $tokens = $this->entityManager->createQuery(\sprintf('SELECT t FROM %s t WHERE t.ownerType = :type AND t.owner = :owner AND t.revokedAt IS NULL AND t.expiresAt > :now ORDER BY t.createdAt DESC, t.id ASC', ApiToken::class))
+            ->setParameter('type', $owner->type)
+            ->setParameter('owner', $owner->id)
+            ->setParameter('now', $now, Types::DATETIME_UTC_IMMUTABLE)
+            ->setMaxResults($limit)
+            ->getResult();
+
+        return $tokens;
+    }
+
+    #[Override]
     public function save(ApiToken ...$tokens): void
     {
         foreach ($tokens as $token) {

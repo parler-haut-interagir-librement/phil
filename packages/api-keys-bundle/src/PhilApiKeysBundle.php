@@ -121,6 +121,11 @@ final class PhilApiKeysBundle extends AbstractBundle
                 ->end()
                 ->scalarNode('entity_manager')->info('The Doctrine entity manager of the table.')->defaultValue('default')->cannotBeEmpty()->end()
                 ->scalarNode('clock')->info('Service id of the PSR-20 clock.')->defaultValue('clock')->cannotBeEmpty()->end()
+                ->scalarNode('current_member')
+                    ->info("The id of a service implementing CurrentMember, which gives the stable identifier a signed-in member's tokens belong to; the user identifier of the security token without it, for a site where it is never an e-mail address nor reused.")
+                    ->defaultNull()
+                    ->cannotBeEmpty()
+                ->end()
                 ->scalarNode('header')
                     ->info('The header a client sends its token in: "Authorization", with the Bearer scheme, or another header holding the token alone, such as "X-Api-Key".')
                     ->defaultValue(ApiKeysServices::AUTHORIZATION)
@@ -178,7 +183,7 @@ final class PhilApiKeysBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @phpstan-var array{prefix: string, hash_key: non-empty-list<string>, scopes: array<array-key, array{description: string, label: string|null}>, owner_types: array<string, array{provider: string, scopes: list<string>}>, scope_translation_domain: string, default_lifetime: positive-int, max_lifetime: positive-int, lifetime_choices: list<positive-int>, last_used_throttle: non-negative-int, last_used_address: string|null, store: string, entity_manager: string, clock: string, header: string, realm: string, grant_user_roles: bool, other_authentications: bool, purge_retention: non-negative-int, secret_scanning: array{github: array{enabled: bool, keys_url: string, http_client: string, cache: string, keys_lifetime: positive-int, refresh_interval: positive-int}}, member_page: array{enabled: bool, template: string}} $config */
+        /** @phpstan-var array{prefix: string, hash_key: non-empty-list<string>, scopes: array<array-key, array{description: string, label: string|null}>, owner_types: array<string, array{provider: string, scopes: list<string>}>, scope_translation_domain: string, default_lifetime: positive-int, max_lifetime: positive-int, lifetime_choices: list<positive-int>, last_used_throttle: non-negative-int, last_used_address: string|null, store: string, entity_manager: string, clock: string, current_member: string|null, header: string, realm: string, grant_user_roles: bool, other_authentications: bool, purge_retention: non-negative-int, secret_scanning: array{github: array{enabled: bool, keys_url: string, http_client: string, cache: string, keys_lifetime: positive-int, refresh_interval: positive-int}}, member_page: array{enabled: bool, template: string}} $config */
         ApiKeysServices::register($builder, $config);
     }
 }

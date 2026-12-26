@@ -6,7 +6,8 @@ What an application implements, configures, replaces or relies on.
 
 Any service implementing `Phil\ApiKeysBundle\Domain\Contract\ApiTokenRepository`, named in `store`, replaces the
 bundle's: tokens on another database API, behind a cache. It keeps the promises the bundle's contract tests check —
-`find()` the newest first, then by identifier, within the limit; `recordUse()` writing the last use alone, without
+`find()` the newest first, then by identifier, within the limit; `active()` the same, without the tokens revoked or
+expired, left out before the limit applies; `recordUse()` writing the last use alone, without
 flushing anything else; `purge()` removing what expired or was revoked strictly before the instant and returning how
 many; `replace()` ending a rotated token and saving its successor, both or neither, by a write conditional on the row
 being not revoked and holding the expiry that was read, and returning `false` with nothing written otherwise. A store
@@ -23,6 +24,37 @@ phil_api_keys:
 `UserProviderInterface` service — that loads an owner by its identifier when its token authenticates, and the scopes
 its tokens may hold. The provider gives the security token the application's own user object for an organisation or
 an application. `Phil\ApiKeysBundle\Application\OwnerTypes`, a public service, lists them.
+
+## The current member
+
+A `Phil\ApiKeysBundle\Application\Contract\CurrentMember`, named in `current_member`, gives the stable identifier the
+tokens of the signed-in member belong to, or `null` without a member. Without it, the user identifier of the security
+token is that identifier, which suits a site where it is never an e-mail address nor given again: see
+[Stable identifiers](authentication.md#stable-identifiers).
+
+```php
+use Phil\ApiKeysBundle\Application\Contract\CurrentMember;
+use Symfony\Bundle\SecurityBundle\Security;
+
+final readonly class AccountId implements CurrentMember
+{
+    public function __construct(private Security $security)
+    {
+    }
+
+    public function identifier(): ?string
+    {
+        $user = $this->security->getUser();
+
+        return $user instanceof Member ? (string) $user->id : null;
+    }
+}
+```
+
+```yaml
+phil_api_keys:
+    current_member: App\Security\AccountId
+```
 
 ## Who manages another owner's tokens
 
@@ -96,5 +128,5 @@ see [The members' page](members-page.md). Twig's usual overriding works too, wit
 | `phil_api_keys.problem_responder` | The `401` as problem details, named as `entry_point` and `access_token.failure_handler`, when `phil/api-contract-bundle` is installed |
 | `phil_api_keys.rate_limit_key` | The key strategy of `phil/rate-limit-bundle` by token, when it is installed |
 
-The request attributes `_api_token_id` and `_api_token_scopes`, the security token attributes `_api_token_id` and
-`oauth2_scope`, and the roles `ROLE_API_SCOPE_*` are part of the bundle's contract.
+The request attributes `_api_token_id` and `_api_token_scopes`, the security token attributes `_api_token_id`,
+`_api_token_owner` and `oauth2_scope`, and the roles `ROLE_API_SCOPE_*` are part of the bundle's contract.

@@ -25,15 +25,16 @@ throws `MalformedToken` with a reason that never repeats the text.
 ## Owners
 
 A token acts for an owner: a type and an identifier, `TokenOwner`. The type `user` is a member, loaded by the
-firewall's user provider by the identifier given; a string where an owner is expected is a member. The configuration
+firewall's user provider by the identifier given; a string where an owner is expected is a member. That identifier is
+stable, never an e-mail address: see [Stable identifiers](authentication.md#stable-identifiers). The configuration
 declares the other types — an organisation, an application, a team — with the user provider that loads them and the
 scopes their tokens may hold (see [Configuration](configuration.md) and [Authentication](authentication.md)).
 
 ```php
 use Phil\ApiKeysBundle\Domain\Token\TokenOwner;
 
-$tokens->create($user->getUserIdentifier(), 'Deploy script', ['projects:read']);       // a member
-$tokens->create(new TokenOwner('organization', $organization->slug), 'Billing export', ['billing']);
+$tokens->create((string) $member->id, 'Deploy script', ['projects:read']);       // a member
+$tokens->create(new TokenOwner('organization', (string) $organization->id), 'Billing export', ['billing']);
 ```
 
 A type is a lowercase letter followed by up to 31 lowercase letters, digits or `_`; an identifier is 1 to 180 bytes.
@@ -107,8 +108,8 @@ $tokens->revokeAll(new TokenOwner('application', $app->id)); // every active tok
 
 A revoked token is refused at once and keeps its row, with the date, until the purge. Revoking it again changes
 nothing and dispatches nothing. `revokeAll()` revokes every active token of an owner — an organisation that closes, an
-application that is uninstalled, a member who leaves —, up to ten thousand in a call, each announced by
-`TokenRevoked`, and returns how many it revoked.
+application that is uninstalled, a member who leaves —, however many there are, each announced by `TokenRevoked`, and
+returns how many it revoked. Call it too before an owner's identifier changes or goes to someone else.
 
 ## Rotating
 
@@ -118,7 +119,10 @@ $successor = $tokens->rotate($id, $owner, grace: 600); // the old token works te
 ```
 
 The successor has the same owner, name and scopes, and lasts as long as the old token did, within the longest
-lifetime. A revoked or expired token is not rotated.
+lifetime. A revoked or expired token is not rotated, nor one that `create()` would refuse today: a scope no longer
+declared, or no longer allowed to its owner type, throws `InvalidTokenValue` and leaves the old token as it is. Taking a
+scope back in the configuration does not touch the tokens already issued with it: they keep it until they expire or are
+revoked.
 
 Of two rotations at the same moment — a double click, a client that retries —, one alone gives a successor; the other
 throws `InvalidTokenValue`. The old token is ended by one conditional write, in the transaction that saves the

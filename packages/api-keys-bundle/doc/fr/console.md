@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3aab13e703e893c43bb9ab1df50feca498922f6ee35bf82eb4ebf857f1a51074 -->
+<!-- phil-dev source-sha256=6913a510ddb08904923e69b67a5ff926d54074401ecce77a79202f14935add40 -->
 # Console
 
 Les quatre commandes sont enregistrées quand `symfony/console` est installé.
@@ -6,7 +6,7 @@ Les quatre commandes sont enregistrées quand `symfony/console` est installé.
 ## phil:api-keys:create
 
 ```sh
-bin/console phil:api-keys:create alice@example.com "Deploy script" --scope=projects:read --scope=projects:write --expires="+30 days"
+bin/console phil:api-keys:create 01JCB7Q4Y8M2K6T9W3X5Z0R1NA "Deploy script" --scope=projects:read --scope=projects:write --expires="+30 days"
 ```
 
 Crée un jeton pour un propriétaire (l'identifiant par lequel son utilisateur est chargé) et affiche son texte sur une
@@ -25,7 +25,7 @@ retourne `2`.
 ## phil:api-keys:list
 
 ```sh
-bin/console phil:api-keys:list --owner=alice@example.com --limit=20
+bin/console phil:api-keys:list --owner=01JCB7Q4Y8M2K6T9W3X5Z0R1NA --limit=20
 bin/console phil:api-keys:list --owner=acme --owner-type=organization
 ```
 

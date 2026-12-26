@@ -52,6 +52,10 @@ phil_api_keys:
     # Service id of the PSR-20 clock.
     clock: clock
 
+    # The id of a service implementing CurrentMember, which gives the stable identifier a signed-in member's tokens belong
+    # to; the user identifier of the security token without it. Name one where that is an e-mail address or can change.
+    current_member: null
+
     # The header the extractor phil_api_keys.token_extractor reads: "Authorization", with the Bearer scheme, or another
     # header holding the token alone, such as "X-Api-Key".
     header: Authorization

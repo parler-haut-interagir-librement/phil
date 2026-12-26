@@ -9,6 +9,7 @@ return [
     'api_keys.revoked' => 'Le jeton est révoqué. Les clients qui s’en servent sont désormais refusés.',
     'api_keys.list.title' => 'Vos jetons',
     'api_keys.list.empty' => 'Vous n’avez encore aucun jeton.',
+    'api_keys.list.partial' => 'La liste est coupée : elle montre d’abord les jetons actifs, puis les plus récents des autres.',
     'api_keys.list.name' => 'Nom',
     'api_keys.list.scopes' => 'Portées',
     'api_keys.list.created' => 'Créé le',

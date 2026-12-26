@@ -25,7 +25,7 @@ final class ApiTokenTest extends TestCase
         $token = $this->token();
 
         self::assertSame('AAAAAAAAAAAA', $token->id());
-        self::assertSame('alice@example.com', $token->owner());
+        self::assertSame('alice', $token->owner());
         self::assertSame('Deploy script', $token->name());
         self::assertSame(['projects:read', 'billing'], $token->scopes());
         self::assertTrue($token->hasScope('billing'));
@@ -135,7 +135,7 @@ final class ApiTokenTest extends TestCase
     /**
      * @param list<string> $scopes
      */
-    private function token(string $owner = 'alice@example.com', string $name = 'Deploy script', array $scopes = ['projects:read', 'billing'], string $expiresAt = '2026-12-08 10:00:00 UTC'): ApiToken
+    private function token(string $owner = 'alice', string $name = 'Deploy script', array $scopes = ['projects:read', 'billing'], string $expiresAt = '2026-12-08 10:00:00 UTC'): ApiToken
     {
         return ApiToken::issue('AAAAAAAAAAAA', $owner, $name, $scopes, str_repeat('f', 64), new DateTimeImmutable('2026-11-08 10:00:00 UTC'), new DateTimeImmutable($expiresAt));
     }

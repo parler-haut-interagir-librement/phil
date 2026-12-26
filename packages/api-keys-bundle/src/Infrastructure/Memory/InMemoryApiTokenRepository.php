@@ -37,6 +37,12 @@ final class InMemoryApiTokenRepository implements ApiTokenRepository, ResetInter
     }
 
     #[Override]
+    public function active(TokenOwner $owner, DateTimeImmutable $now, int $limit): array
+    {
+        return \array_slice(array_filter($this->find($owner, \PHP_INT_MAX), static fn (ApiToken $token): bool => $token->isActiveAt($now)), 0, $limit);
+    }
+
+    #[Override]
     public function save(ApiToken ...$tokens): void
     {
         foreach ($tokens as $token) {

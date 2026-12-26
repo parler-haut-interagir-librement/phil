@@ -39,7 +39,16 @@ return [
                 'ignoreSourceCodeByRegex' => ['return \\\\is_int\\(\\$removed\\) \\? \\$removed : 0;'],
             ],
             'IncrementInteger' => [
-                'ignoreSourceCodeByRegex' => ['return \\\\is_int\\(\\$removed\\) \\? \\$removed : 0;'],
+                'ignoreSourceCodeByRegex' => [
+                    'return \\\\is_int\\(\\$removed\\) \\? \\$removed : 0;',
+                    // One token past the limit tells that some are left out; a second one tells nothing more, and
+                    // comes after those the listing keeps.
+                    '\\$newest = \\$this->tokens->find\\(\\$owner, \\$limit \\+ 1\\);',
+                ],
+            ],
+            // Keys that expire at this very second: kept, they would leave the pool at once, as when they are dropped.
+            'GreaterThan' => [
+                'ignoreSourceCodeByRegex' => ['.*\\$held\\[\'expires_at\'\\] > \\$now.*'],
             ],
         ],
     ],
