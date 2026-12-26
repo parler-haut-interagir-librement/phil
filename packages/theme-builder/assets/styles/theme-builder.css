@@ -1,0 +1,60 @@
+.phil-theme-builder {
+    container-type: inline-size;
+}
+
+.phil-color-input input[type="range"] {
+    inline-size: 100%;
+}
+
+.phil-color-input__problem:empty {
+    display: none;
+}
+
+.phil-theme-schemes {
+    display: grid;
+    gap: 1rem;
+}
+
+@container (min-width: 48rem) {
+    .phil-theme-schemes {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.phil-theme-preview {
+    background-color: var(--phil-color-surface);
+    border: 1px solid var(--phil-color-border);
+    border-radius: var(--phil-radius-md);
+    color: var(--phil-color-text);
+    min-inline-size: 0;
+    padding: 1rem;
+}
+
+.phil-theme-tones,
+.phil-theme-backgrounds {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.phil-theme-tones > li {
+    align-items: center;
+    display: flex;
+    gap: 0.5rem;
+    margin-block: 0.25rem;
+}
+
+/* The outline keeps a tone apart from a surface of the same colour, and in forced colours. */
+.phil-theme-tone {
+    block-size: 1.5rem;
+    flex: none;
+    forced-color-adjust: none;
+    inline-size: 3rem;
+    outline: 1px solid currentcolor;
+}
+
+.phil-theme-backgrounds > li {
+    margin-block: 0.25rem;
+    overflow-wrap: anywhere;
+    padding: 0.5rem 0.75rem;
+}

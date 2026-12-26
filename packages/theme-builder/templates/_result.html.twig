@@ -1,0 +1,93 @@
+{#
+ # What the colours give: the verdict of the contrast rule, the theme on both schemes, its tones, its backgrounds, the
+ # pairs that read and the files. The script of the page asks for this part alone.
+ #}
+{% trans_default_domain 'phil_theme_builder' %}
+{% set palette = preview.palette %}
+{% set theme = palette ? palette.theme : null %}
+{% set query = preview.choice.query %}
+{% if theme is null %}
+    {% set status = 'status.refused'|trans %}
+{% elseif theme.isAccessible %}
+    {% set status = 'status.accessible'|trans %}
+{% else %}
+    {% set status = 'status.failing'|trans({'%count%': theme.violations|length}) %}
+{% endif %}
+<div class="phil-theme-result" data-phil--theme-builder--preview-target="result" data-status="{{ status }}">
+    <h2>{{ 'result.title'|trans }}</h2>
+    <p data-slot="alert" class="{{ theme and theme.isAccessible ? 'isSuccess' : 'isDanger' }}">{{ status }}</p>
+    {% for field, problem in preview.problems %}
+        <p><strong>{{ field|trans }}</strong> — {{ ('problem.' ~ problem.value)|trans }}</p>
+    {% endfor %}
+    {% if theme %}
+        <link rel="stylesheet" href="{{ path('phil_theme_builder_stylesheet', query) }}">
+        {% for role, schemes in palette.moved %}
+            {% for scheme in schemes %}
+                <p>
+                    {{ ('moved.' ~ scheme.value)|trans({'%color%': role|trans}) }}
+                    {% if scheme.value is same as('light') and preview.suggestions[role] is defined %}
+                        {{ 'moved.suggestion'|trans }} <code>{{ preview.suggestions[role] }}</code>
+                    {% endif %}
+                </p>
+            {% endfor %}
+        {% endfor %}
+        {% if theme.violations is not empty %}
+            <h3>{{ 'violations.title'|trans }}</h3>
+            <ul>
+                {% for violation in theme.violations %}
+                    <li>
+                        <code>{{ violation.foreground }}</code> {{ 'violations.on'|trans }} <code>{{ violation.background }}</code>
+                        {%- if violation.scheme %}, {{ ('scheme.' ~ violation.scheme.value)|trans }}{% endif %}
+                        {%- if violation.state.value is not same as('rest') %}, {{ ('state.' ~ violation.state.value)|trans }}{% endif -%}
+                        {{ ' — ' }}{{ violation.ratio is null
+                            ? 'violations.unresolved'|trans
+                            : 'violations.ratio'|trans({'%ratio%': violation.ratio|number_format(2, 'decimal'|trans, ''), '%minimum%': violation.minimum|number_format(1, 'decimal'|trans, '')}) }}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <h3>{{ 'preview.title'|trans }}</h3>
+        <div class="phil-theme-schemes">
+            {% for scheme in ['light', 'dark'] %}
+                <section class="phil-theme-preview" data-theme="{{ scheme }}" aria-labelledby="phil-theme-{{ scheme }}">
+                    {{ include('@PhilThemeBuilder/_preview.html.twig', {scheme: scheme, tones: preview.tones, backgrounds: preview.backgrounds}, with_context: false) }}
+                </section>
+            {% endfor %}
+        </div>
+
+        <details>
+            <summary>{{ 'pairs.title'|trans({'%count%': preview.pairs|length}) }}</summary>
+            <p>{{ 'pairs.help'|trans }}</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'pairs.lighter'|trans }}</th>
+                        <th scope="col">{{ 'pairs.darker'|trans }}</th>
+                        <th scope="col">{{ 'pairs.ratio'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pair in preview.pairs %}
+                        <tr>
+                            <td><code>{{ pair.lighter }}</code></td>
+                            <td><code>{{ pair.darker }}</code></td>
+                            <td>{{ 'ratio'|trans({'%ratio%': pair.ratio|number_format(2, 'decimal'|trans, '')}) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </details>
+
+        {% if theme.isAccessible %}
+            <h3>{{ 'files.title'|trans }}</h3>
+            <ul>
+                {% for file in ['css', 'dtcg', 'shadcn'] %}
+                    <li><a href="{{ path('phil_theme_builder_file', query|merge({file: file})) }}" download>{{ ('files.' ~ file)|trans }}</a></li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>{{ 'files.none'|trans }}</p>
+        {% endif %}
+    {% endif %}
+</div>

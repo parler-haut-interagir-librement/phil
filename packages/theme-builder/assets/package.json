@@ -1,0 +1,30 @@
+{
+    "name": "@phil/theme-builder",
+    "description": "The Stimulus controllers of the theme page: a colour chosen in OKLCH with native sliders, and the preview drawn again as it changes",
+    "version": "0.1.0",
+    "license": "MIT",
+    "type": "module",
+    "main": "src/preview_controller.js",
+    "symfony": {
+        "controllers": {
+            "color-input": {
+                "main": "src/color-input_controller.js",
+                "webpackMode": "eager",
+                "fetch": "lazy",
+                "enabled": true
+            },
+            "preview": {
+                "main": "src/preview_controller.js",
+                "webpackMode": "eager",
+                "fetch": "lazy",
+                "enabled": true
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0"
+    }
+}

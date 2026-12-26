@@ -1,0 +1,1 @@
+{"color":{"$type":"color","text":{"$value":{"colorSpace":"oklch","components":[0.5,0.1,250],"alpha":1},"$extensions":{"ca.ph-il.phil-ux":{"dark":"{color.surface}"}}},"surface":{"$value":{"colorSpace":"srgb","components":[1,"none",0]}},"shadow":{"$root":{"$value":"#000"}}}}

@@ -1,0 +1,17 @@
+{#
+ # The page of the themes, unless `phil_theme_builder.layout` names a layout of the application, with the blocks `title`
+ # and `content`. It loads neither phil-ux nor a script, whose addresses only the application knows.
+ #}
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('en')|replace({_: '-'}) }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+    {% block stylesheets %}{% endblock %}
+    {% block javascripts %}{% endblock %}
+</head>
+<body>
+    <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

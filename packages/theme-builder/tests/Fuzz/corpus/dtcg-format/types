@@ -1,0 +1,1 @@
+{"5":{"$value":1},"space":{"$type":"dimension","$value":{"value":1.5,"unit":"rem"}},"lead":{"$type":"number","$value":2},"ease":{"$type":"cubicBezier","$value":[0,0,1,1]},"font":{"body":{"$type":"fontFamily","$value":["A b","serif"]}},"shadow":{"md":{"$type":"shadow","$value":[{"inset":true,"offsetX":{"value":1,"unit":"px"},"color":"{color.shadow}"}]}}}

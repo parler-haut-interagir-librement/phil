@@ -1,0 +1,18 @@
+{# The layout an application writes: phil-ux, the style sheet of the page, Stimulus and the two controllers. #}
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+    <link rel="stylesheet" href="/assets/phil-ux.css">
+    <link rel="stylesheet" href="/assets/theme-builder.css">
+    {% if not app.request.cookies.has('noscript') %}
+        <script type="importmap" nonce="test">{"imports": {"@hotwired/stimulus": "/assets/stimulus.js"}}</script>
+        <script type="module" src="/assets/app.js"></script>
+    {% endif %}
+</head>
+<body>
+    <main>{% block content %}{% endblock %}</main>
+</body>
+</html>

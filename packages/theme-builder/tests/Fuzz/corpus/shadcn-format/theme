@@ -1,0 +1,2 @@
+:root { --radius: 0.625rem; --background: oklch(1 0 0); --foreground: #123; }
+.dark { --background: #000; --foreground: oklch(1 0 0 / 10%); }
