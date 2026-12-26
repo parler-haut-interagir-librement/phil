@@ -1,0 +1,29 @@
+{% extends layout %}
+{% trans_default_domain 'phil_theme_builder' %}
+{% block title %}{{ preview.problems is empty ? 'title'|trans : 'title_error'|trans }}{% endblock %}
+{% block content %}
+    <div class="phil-theme-builder" data-controller="phil--theme-builder--preview" data-phil--theme-builder--preview-url-value="{{ path('phil_theme_builder_result') }}" data-phil--theme-builder--preview-failed-value="{{ 'status.failed'|trans }}">
+        <h1>{{ 'title'|trans }}</h1>
+        <p>{{ 'intro'|trans }}</p>
+        <form method="get" action="{{ path('phil_theme_builder') }}" data-phil--theme-builder--preview-target="form" data-action="input->phil--theme-builder--preview#change change->phil--theme-builder--preview#change">
+            {{ include('@PhilThemeBuilder/_color_input.html.twig', {name: 'brand', label: 'brand'|trans, value: preview.choice.brand, well: preview.choice.wells.brand, problem: preview.problems.brand|default(null)}, with_context: false) }}
+            <p>
+                <input type="checkbox" id="phil-theme-with-accent" name="with_accent" value="1"{% if preview.choice.accent is not null %} checked{% endif %}>
+                <label for="phil-theme-with-accent">{{ 'with_accent'|trans }}</label>
+            </p>
+            {{ include('@PhilThemeBuilder/_color_input.html.twig', {name: 'accent', label: 'accent'|trans, value: preview.choice.shownAccent, well: preview.choice.wells.accent, problem: preview.problems.accent|default(null)}, with_context: false) }}
+            <fieldset>
+                <legend>{{ 'contrast.legend'|trans }}</legend>
+                {% for target in targets %}
+                    <p>
+                        <input type="radio" id="phil-theme-contrast-{{ target.value }}" name="contrast" value="{{ target.value }}"{% if target is same as(preview.choice.target) %} checked{% endif %}>
+                        <label for="phil-theme-contrast-{{ target.value }}">{{ ('contrast.' ~ target.value)|trans }}</label>
+                    </p>
+                {% endfor %}
+            </fieldset>
+            <p><button type="submit">{{ 'show'|trans }}</button></p>
+        </form>
+        <p role="status" data-phil--theme-builder--preview-target="status"></p>
+        {{ include('@PhilThemeBuilder/_result.html.twig') }}
+    </div>
+{% endblock %}

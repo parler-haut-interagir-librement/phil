@@ -1,0 +1,71 @@
+{
+    "name": "phil/theme-builder",
+    "description": "A theme on PHIL UX design tokens: a brand colour typed by a person, its text falling back to what contrast-color() gives, every pair checked by the contrast rule before the stylesheet is written.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "theme",
+        "design-tokens",
+        "brand-color",
+        "contrast",
+        "wcag",
+        "oklch"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "phil/ux-css": "^0.9@dev",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/security-core": "^8.2.2",
+        "twig/twig": "^3.32.1"
+    },
+    "require-dev": {
+        "ext-dom": "*",
+        "ext-libxml": "*",
+        "php-webdriver/webdriver": "^1.16",
+        "phpunit/phpunit": "^13.4",
+        "symfony/config": "^8.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/panther": "^2.4",
+        "symfony/security-bundle": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2",
+        "symfony/twig-bundle": "^8.2"
+    },
+    "suggest": {
+        "symfony/asset-mapper": "To serve the Stimulus controllers and the stylesheet without a build step",
+        "symfony/stimulus-bundle": "To choose a colour with sliders and see the theme change live",
+        "symfony/translation": "For the English and French texts of the theme page",
+        "symfony/twig-bridge": "For the theme page"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\ThemeBuilder\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\ThemeBuilder\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

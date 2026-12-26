@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=413519b86b01f7a443ad8d14dfd649290c248cb4f4f04133603ab0cc616f1b2c -->
+<!-- phil-dev source-sha256=1667f79c3b6930b03e5e446b46094cb7cb677cdc3115b800d8c31500ed331f52 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -462,6 +462,7 @@ règles que suit un changement.
 | Paquet | Description |
 |---|---|
 | [`phil/ux-css`](https://github.com/parler-haut-interagir-librement/ux-css) | phil-ux, un cadre CSS presque sans classes sur des jetons `--phil-*`, clair et sombre, aux thèmes vérifiés pour le contraste. |
+| [`phil/theme-builder`](https://github.com/parler-haut-interagir-librement/theme-builder) | Un thème sur les jetons de conception de PHIL UX : une couleur de marque saisie par une personne, son texte qui se replie sur ce que donne contrast-color(), chaque paire vérifiée avant l'écriture de la feuille de style. |
 | [`phil/ux-kit-bundle`](https://github.com/parler-haut-interagir-librement/ux-kit-bundle) | Le kit PHIL UX du Symfony UX Toolkit : des recettes habillées par phil-ux, avec leurs propres contrôleurs Stimulus, copiées par `ux:install`. |
 | [`phil/ux-bundle`](https://github.com/parler-haut-interagir-librement/ux-bundle) | Le thème de formulaire PHIL UX sur chaque formulaire d'une application Symfony, et la feuille de `phil/ux-css` dans AssetMapper. |
 | [`phil/ux-easyadmin-bundle`](https://github.com/parler-haut-interagir-librement/ux-easyadmin-bundle) | L'administration EasyAdmin aux couleurs, coins et polices des jetons de phil-ux, en clair et en sombre. |

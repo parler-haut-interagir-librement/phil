@@ -1,0 +1,43 @@
+{#
+ # A colour in OKLCH. Without a script, the colour well of the browser is the field. With one, a text takes its place,
+ # which keeps every digit, with three native sliders: the lightness, the chroma and the hue.
+ #
+ # name    string            the name of the field
+ # label   string            what the colour is for
+ # value   string            the colour, as `#rrggbb` or `oklch(L C H)`
+ # well    string            the same as `#rrggbb`
+ # problem ColorProblem|null why the colour was refused
+ #}
+{% trans_default_domain 'phil_theme_builder' %}
+{% set id = 'phil-color-' ~ name %}
+{% set input = 'phil--theme-builder--color-input' %}
+{% set hues = ['pink', 'red', 'orange', 'yellow', 'green', 'teal', 'blue', 'purple']|map(hue => ('hue.' ~ hue)|trans({}, 'phil_theme_builder')) %}
+{% set sliders = {lightness: {max: 1, step: '0.001'}, chroma: {max: '0.4', step: '0.001'}, hue: {max: 360, step: 1}} %}
+<fieldset class="phil-color-input" data-controller="{{ input }}" data-{{ input }}-name-value="{{ name }}" data-{{ input }}-hues-value="{{ hues|json_encode }}" data-{{ input }}-messages-value="{{ {
+    grey: 'hue.grey'|trans,
+    hue: 'color.hue_text'|trans,
+    lightness: 'color.lightness_text'|trans,
+    unreadable: 'problem.unreadable'|trans,
+    outside: 'problem.outside_srgb'|trans,
+    wide: 'problem.wide'|trans,
+}|json_encode }}">
+    <legend>{{ label }}</legend>
+    <p>
+        <label for="{{ id }}-well">{{ 'color.well'|trans }}</label>
+        <input type="color" id="{{ id }}-well" name="{{ name }}" value="{{ well }}"{% if problem %} aria-describedby="{{ id }}-problem"{% endif %} data-{{ input }}-target="well" data-action="input->{{ input }}#pick">
+    </p>
+    <div hidden data-{{ input }}-target="panel">
+        <p>
+            <label for="{{ id }}">{{ 'color.text'|trans }}</label>
+            <input type="text" id="{{ id }}" value="{{ value }}" maxlength="64" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="{{ id }}-help {{ id }}-problem"{% if problem %} aria-invalid="true"{% endif %} data-{{ input }}-target="text" data-action="input->{{ input }}#type">
+            <span id="{{ id }}-help">{{ 'color.help'|trans }}</span>
+        </p>
+        {% for channel, bounds in sliders %}
+            <p>
+                <label for="{{ id }}-{{ channel }}">{{ ('color.' ~ channel)|trans }}</label>
+                <input type="range" id="{{ id }}-{{ channel }}" min="0" max="{{ bounds.max }}" step="{{ bounds.step }}" data-{{ input }}-target="{{ channel }}" data-action="input->{{ input }}#slide">
+            </p>
+        {% endfor %}
+    </div>
+    <p id="{{ id }}-problem" class="phil-color-input__problem" role="status" data-{{ input }}-target="problem">{% if problem %}{{ ('problem.' ~ problem.value)|trans }}{% endif %}</p>
+</fieldset>

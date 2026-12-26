@@ -1,0 +1,44 @@
+{#
+ # The recipes of the kit as phil-ux dresses them, in one scheme. An application shows its own by a template of the same
+ # name, in templates/ under the path it gives to the namespace PhilThemeBuilder before this one.
+ #
+ # scheme      string                 `light` or `dark`
+ # tones       list<Tone>             the generated tones
+ # backgrounds list<BackgroundChoice> the colours the theme names
+ #}
+{% trans_default_domain 'phil_theme_builder' %}
+<h4 id="phil-theme-{{ scheme }}">{{ ('scheme.' ~ scheme)|trans }}</h4>
+<p>{{ 'preview.text'|trans }} <a href="#phil-theme-{{ scheme }}">{{ 'preview.link'|trans }}</a></p>
+<p>
+    <button type="button">{{ 'preview.primary'|trans }}</button>
+    <button type="button" class="isSecondary">{{ 'preview.secondary'|trans }}</button>
+    <button type="button" class="isOutline">{{ 'preview.outline'|trans }}</button>
+    <button type="button" disabled>{{ 'preview.disabled'|trans }}</button>
+</p>
+<p>
+    <span class="isBadge">{{ 'preview.badge'|trans }}</span>
+    <span class="isBadge isLoud">{{ 'preview.badge'|trans }}</span>
+</p>
+<div data-slot="alert">
+    <p data-slot="alert-title"><strong>{{ 'preview.alert_title'|trans }}</strong></p>
+    <p data-slot="alert-description">{{ 'preview.alert'|trans }}</p>
+</div>
+<p>
+    <label for="phil-theme-field-{{ scheme }}">{{ 'preview.field'|trans }}</label>
+    <input type="text" id="phil-theme-field-{{ scheme }}" autocomplete="off">
+</p>
+<h5>{{ 'preview.tones'|trans }}</h5>
+<ul class="phil-theme-tones">
+    {% for tone in tones %}
+        <li><span class="phil-theme-tone" data-phil-tone="{{ tone.name }}"></span> <code>{{ tone.name }}</code></li>
+    {% endfor %}
+</ul>
+<h5>{{ 'preview.backgrounds'|trans }}</h5>
+<ul class="phil-theme-backgrounds">
+    {% for background in backgrounds %}
+        <li data-phil-background="{{ background.name }}">
+            {{ background.name }}, {{ 'ratio'|trans({'%ratio%': background.ratio|number_format(2, 'decimal'|trans, '')}) }},
+            {{ background.isReadable ? 'preview.readable'|trans : 'preview.unreadable'|trans }}
+        </li>
+    {% endfor %}
+</ul>
