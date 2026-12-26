@@ -1,0 +1,123 @@
+{
+    "name": "phil/podcast-bundle",
+    "description": "A podcast on your site: episodes, iTunes and Podcasting 2.0 feeds, chapters, transcripts, private feeds for subscribers, and downloads counted without an IP.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "podcast",
+        "rss",
+        "itunes",
+        "podcasting-2-0",
+        "transcript",
+        "chapters"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-dom": "*",
+        "ext-fileinfo": "*",
+        "ext-filter": "*",
+        "ext-libxml": "*",
+        "ext-mbstring": "*",
+        "ext-xmlwriter": "*",
+        "doctrine/dbal": "^4.6",
+        "doctrine/orm": "^3.8",
+        "phil/access-links": "^0.3@dev",
+        "phil/audio": "^0.2.2@dev",
+        "phil/ip-anonymizer": "^0.1.2@dev",
+        "phil/safe-http": "^0.6@dev",
+        "phil/slug": "^0.1@dev",
+        "phil/timed-text": "^0.1.4@dev",
+        "phil/url": "^0.3.1@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/uid": "^8.2"
+    },
+    "require-dev": {
+        "ext-pdo_sqlite": "*",
+        "doctrine/doctrine-bundle": "^3.4",
+        "phil/audio-bundle": "^0.3.1@dev",
+        "phil/dev-tools": "^0.9@alpha",
+        "phil/privacy-bundle": "^0.7@dev",
+        "phpunit/phpunit": "^13.4",
+        "psr/cache": "^3.0",
+        "symfony/browser-kit": "^8.2.2",
+        "symfony/cache": "^8.2",
+        "symfony/cache-contracts": "^3.6",
+        "symfony/console": "^8.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/event-dispatcher-contracts": "^3.8",
+        "symfony/filesystem": "^8.2",
+        "symfony/finder": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-client": "^8.2",
+        "symfony/http-client-contracts": "^3.6",
+        "symfony/process": "^8.2",
+        "symfony/security-bundle": "^8.2.2",
+        "symfony/security-core": "^8.2.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/yaml": "^8.2",
+        "twig/extra-bundle": "^3.30",
+        "twig/intl-extra": "^3.30",
+        "twig/twig": "^3.32.1"
+    },
+    "conflict": {
+        "phil/audio-bundle": "<0.3.1",
+        "phil/privacy-bundle": "<0.7",
+        "symfony/security-core": "<8.2.2",
+        "twig/twig": "<3.32.1"
+    },
+    "suggest": {
+        "phil/audio-bundle": "To read the duration of an audio file with ffprobe",
+        "phil/privacy-bundle": "For the private feeds in the export and the erasure of a person's data",
+        "symfony/cache": "To count the downloads: the salt of the day is kept in a cache pool",
+        "symfony/console": "For the commands that import a podcast and delete the listener digests of the past days",
+        "symfony/security-core": "To let the voters of the application say who hears the episodes for the subscribers",
+        "symfony/twig-bundle": "For the pages, with symfony/translation",
+        "twig/extra-bundle": "To register twig/intl-extra",
+        "twig/intl-extra": "For the dates and the names of the languages on the pages"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\PodcastBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\PodcastBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
