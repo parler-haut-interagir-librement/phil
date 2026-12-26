@@ -10,11 +10,13 @@ use Phil\TimelineBundle\Domain\Exception\InvalidDate;
 use Phil\TimelineBundle\Domain\FuzzyDate;
 use Phil\TimelineBundle\Domain\Precision;
 use Phil\TimelineBundle\Domain\Qualifier;
+use Phil\TimelineBundle\Domain\Season;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(FuzzyDate::class)]
+#[CoversClass(Season::class)]
 #[CoversClass(InvalidDate::class)]
 #[CoversClass(Precision::class)]
 final class FuzzyDateTest extends TestCase
@@ -64,6 +66,11 @@ final class FuzzyDateTest extends TestCase
         yield 'three digits' => ['820'];
         yield 'five digits' => ['18200'];
         yield 'month 13' => ['1820-13'];
+        yield 'before the seasons' => ['1820-20'];
+        yield 'a northern season of EDTF level 2' => ['1820-25'];
+        yield 'between the two hemispheres' => ['1820-28'];
+        yield 'after the seasons' => ['1820-33'];
+        yield 'a day of a season' => ['1820-21-05'];
         yield 'month 0' => ['1820-00'];
         yield 'day 0' => ['1820-05-00'];
         yield 'day 32' => ['1820-05-32'];
@@ -173,6 +180,38 @@ final class FuzzyDateTest extends TestCase
         self::assertSame('99XX', FuzzyDate::century(9999)->toString());
     }
 
+    public function testASeasonIsReadAndWrittenBack(): void
+    {
+        foreach (Season::cases() as $season) {
+            $text = '-0043-'.$season->value.'~';
+            $date = FuzzyDate::parse($text);
+
+            self::assertSame([-43, null, $season, Precision::Season, Qualifier::Circa], [$date->year, $date->month, $date->season, $date->precision, $date->qualifier]);
+            self::assertSame($text, $date->toString());
+            self::assertTrue($date->equals(FuzzyDate::season(-43, $season, Qualifier::Circa)));
+        }
+
+        self::assertSame('..2001-21', FuzzyDate::season(2001, Season::Spring)->withQualifier(Qualifier::Before)->toString());
+        self::assertNull(FuzzyDate::parse('2001-05')->season);
+    }
+
+    public function testTheSeasonOfAYearOutOfRangeIsRefused(): void
+    {
+        $this->expectException(InvalidDate::class);
+
+        FuzzyDate::season(10000, Season::Winter);
+    }
+
+    public function testEachMonthIsInTheSeasonThatCoversIt(): void
+    {
+        foreach (range(1, 12) as $month) {
+            $first = Season::ofMonth($month)->firstMonth();
+
+            self::assertContains($month, [$first, $first + 1, $first + 2]);
+            self::assertLessThan(25, Season::ofMonth($month)->value);
+        }
+    }
+
     public function testADecadeBeforeYear0IsRefused(): void
     {
         $this->expectException(InvalidDate::class);
@@ -195,6 +234,7 @@ final class FuzzyDateTest extends TestCase
         self::assertSame('2026-12-04', FuzzyDate::fromDateTime($moment)->toString());
         self::assertSame('2026-12-04T23:30', FuzzyDate::fromDateTime($moment, Precision::Minute)->toString());
         self::assertSame('2026-12', FuzzyDate::fromDateTime($moment, Precision::Month)->toString());
+        self::assertSame('2026-23', FuzzyDate::fromDateTime($moment, Precision::Season)->toString());
         self::assertSame('2026', FuzzyDate::fromDateTime($moment, Precision::Year)->toString());
         self::assertSame('202X', FuzzyDate::fromDateTime($moment, Precision::Decade)->toString());
         self::assertSame('20XX', FuzzyDate::fromDateTime($moment, Precision::Century)->toString());
@@ -220,6 +260,7 @@ final class FuzzyDateTest extends TestCase
         self::assertNull(FuzzyDate::parse('0000')->machineReadable());
         self::assertNull(FuzzyDate::parse('182X')->machineReadable());
         self::assertNull(FuzzyDate::parse('18XX')->machineReadable());
+        self::assertNull(FuzzyDate::parse('1820-21')->machineReadable());
     }
 
     /**
@@ -233,6 +274,14 @@ final class FuzzyDateTest extends TestCase
         yield 'a leap February' => ['2000-02', '2000-02-01T00:00', '2000-02-29T23:59'];
         yield 'a common February' => ['1900-02', '1900-02-01T00:00', '1900-02-28T23:59'];
         yield 'a year' => ['1820', '1820-01-01T00:00', '1820-12-31T23:59'];
+        yield 'a spring' => ['1820-21', '1820-04-01T00:00', '1820-06-30T23:59'];
+        yield 'a summer' => ['1820-22', '1820-07-01T00:00', '1820-09-30T23:59'];
+        yield 'an autumn' => ['1820-23', '1820-10-01T00:00', '1820-12-31T23:59'];
+        yield 'a winter' => ['1820-24', '1820-01-01T00:00', '1820-03-31T23:59'];
+        yield 'a southern spring' => ['1820-29', '1820-10-01T00:00', '1820-12-31T23:59'];
+        yield 'a southern summer' => ['1820-30', '1820-01-01T00:00', '1820-03-31T23:59'];
+        yield 'a southern autumn' => ['1820-31', '1820-04-01T00:00', '1820-06-30T23:59'];
+        yield 'a southern winter' => ['1820-32', '1820-07-01T00:00', '1820-09-30T23:59'];
         yield 'a decade' => ['182X', '1820-01-01T00:00', '1829-12-31T23:59'];
         yield 'a century' => ['18XX', '1800-01-01T00:00', '1899-12-31T23:59'];
         yield 'a March' => ['2026-03', '2026-03-01T00:00', '2026-03-31T23:59'];
@@ -312,12 +361,12 @@ final class FuzzyDateTest extends TestCase
 
     public function testDatesSortByMinuteThenQualifierThenPrecision(): void
     {
-        $texts = ['1820..', '1821-01-01', '1820-05-14', '1820', '..1820', '182X', '1820-01-01', '1820-01', '1819-12-31T23:59', '1820~'];
+        $texts = ['1820..', '1821-01-01', '1820-05-14', '1820', '..1820', '182X', '1820-01-01', '1820-01', '1819-12-31T23:59', '1820~', '1820-04', '1820-21', '1820-24'];
         $dates = array_map(FuzzyDate::parse(...), $texts);
         usort($dates, static fn (FuzzyDate $a, FuzzyDate $b): int => $a->compare($b));
 
         self::assertSame(
-            ['1819-12-31T23:59', '..1820', '182X', '1820', '1820~', '1820-01', '1820-01-01', '1820-05-14', '1821-01-01', '1820..'],
+            ['1819-12-31T23:59', '..1820', '182X', '1820', '1820~', '1820-24', '1820-01', '1820-01-01', '1820-21', '1820-04', '1820-05-14', '1821-01-01', '1820..'],
             array_map(static fn (FuzzyDate $date): string => $date->toString(), $dates),
         );
     }
@@ -342,7 +391,7 @@ final class FuzzyDateTest extends TestCase
 
     public function testThePrecisionsRankFromTheCoarsest(): void
     {
-        self::assertSame([0, 1, 2, 3, 4, 5], array_map(static fn (Precision $precision): int => $precision->rank(), Precision::cases()));
+        self::assertSame([0, 1, 2, 3, 4, 5, 6], array_map(static fn (Precision $precision): int => $precision->rank(), Precision::cases()));
     }
 
     private function minutes(string $moment): int
