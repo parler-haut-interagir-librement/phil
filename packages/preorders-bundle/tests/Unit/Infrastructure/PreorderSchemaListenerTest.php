@@ -79,8 +79,10 @@ final class PreorderSchemaListenerTest extends TestCase
             PreorderTables::PREORDERS.'.reminded_at' => 26,
             PreorderTables::PREORDERS.'.reminders_stopped' => null,
             PreorderTables::PREORDERS.'.notice_requested_at' => 26,
+            PreorderTables::PREORDERS.'.cancellation_due_at' => 26,
         ], $lengths);
         self::assertFalse($schema->getTable(PreorderTables::PREORDERS)->getColumn('notice_requested_at')->getNotnull());
+        self::assertFalse($schema->getTable(PreorderTables::PREORDERS)->getColumn('cancellation_due_at')->getNotnull());
         self::assertFalse($schema->getTable(PreorderTables::PREORDERS)->getColumn('reminders_stopped')->getDefault());
         self::assertTrue($schema->getTable(PreorderTables::PREORDERS)->getColumn('reminders_stopped')->getNotnull());
     }

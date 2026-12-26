@@ -19,7 +19,8 @@ called in batches. Lines delivered on purchase, a PDF for instance, leave at onc
 - A release notice to every buyer, a week ahead by default: a balance is called only once its notice is confirmed.
 - A price guarantee: the buyer never pays more than the lowest total announced for what they ordered, plus what they
   added at its price then, a ceiling the commerce core applies.
-- A date postponed with an event for the buyers; a release given up cancels its open pre-orders.
+- A date postponed with an event for the buyers; a release given up cancels its open pre-orders,
+  each told to the application until it confirms the refund.
 - A pre-order whose deposit was never paid lapses at release instead of being billed.
 - Doctrine DBAL and in-memory stores; `phil:preorders:release`, which takes up where it stopped.
 

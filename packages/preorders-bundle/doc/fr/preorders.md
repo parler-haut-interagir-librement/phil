@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c46fa19ebc93c51fee93f873d124f3eaf8cbbc8247ec190c55596ef52a6366e0 -->
+<!-- phil-dev source-sha256=67b1fe19cfe973ce5d955eb8ed0258a158324bf29b0a711421adcf7c5bcc4f7c -->
 # Précommandes
 
 Une sortie, c'est ce qui paraît plus tard : un livre, un paquet de cartes, la deuxième édition d'un jeu. D'ici là, on
@@ -79,7 +79,7 @@ commande qui n'est pas une précommande n'est jamais retenue.
 | `change($order, $deliveredOnPurchase)` | Ouverte, avant le verrouillage | Les lignes suivent la commande telle que l'acheteur l'a changée |
 | `withdraw($orderNumber)` | Ouverte, même verrouillée ou avisée | La vente différée est abandonnée ; `PreorderWithdrawn` |
 | `release($key)` | Une fois sortie | Son avis demandé, puis, une fois confirmé et le délai passé, facturée, ou expirée quand l'acompte n'a jamais été payé |
-| `cancel($key)` | La sortie abandonnée | Annulée ; `PreorderCancelled` |
+| `cancel($key)` | La sortie abandonnée | Annulée ; `PreorderCancelled`, jusqu'à sa confirmation |
 
 ## La sortie
 
@@ -152,12 +152,64 @@ lève une exception défait la précommande dont il était averti et arrête la 
 
 Débiter le moyen de paiement gardé quand le solde est appelé, et rembourser une précommande retirée ou annulée,
 reviennent à l'application, par les événements du noyau et de ce bundle. `--cancel` abandonne la sortie et annule ses
-précommandes ouvertes de la même façon. Une précommande facturée le reste si sa sortie est abandonnée ensuite : son
-remboursement passe par les remboursements du noyau.
+précommandes ouvertes : voir [Une sortie abandonnée](#une-sortie-abandonnée). Une précommande facturée le reste si sa
+sortie est abandonnée ensuite : son remboursement passe par les remboursements du noyau.
 
 Deux processus qui font sortir la même clé en même temps appellent chaque solde une seule fois : le second échoue sur la
 version de la vente différée, et s'arrête. Quand la vente était déjà payée en entier, les deux peuvent envoyer
 `PreorderBilled` : lancez la commande une fois par sortie, ou sous un verrou de symfony/lock.
+
+## Une sortie abandonnée
+
+```sh
+bin/console phil:preorders:release deck-2 --cancel
+```
+
+`Preorders::cancel()` abandonne la sortie, une seule fois, puis annule ses précommandes ouvertes par lots, et envoie
+`PreorderCancelled` pour chacune une fois qu'elle est écrite. L'application rembourse ce qui a été payé, puis le
+confirme :
+
+```php
+use Phil\PreordersBundle\Application\Preorders;
+use Phil\PreordersBundle\Domain\Event\PreorderCancelled;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener]
+final readonly class RefundTheCancelled
+{
+    public function __construct(
+        private Preorders $preorders,
+        private DepositRefunds $refunds,
+    ) {
+    }
+
+    public function __invoke(PreorderCancelled $event): void
+    {
+        $this->refunds->refundOnce($event->orderNumber);
+        $this->preorders->confirmCancellation($event->orderNumber);
+    }
+}
+```
+
+**Une annulation est annoncée jusqu'à sa confirmation.** Celle qui n'est pas confirmée après `notice_retry`, une heure
+par défaut, est annoncée de nouveau au passage suivant avec `--cancel`, comme celle dont le processus s'est arrêté avant
+le départ de l'événement. Un écouteur qui lève une exception n'arrête aucune autre précommande du lot : la commande
+échoue ensuite avec la première erreur, et les passages suivants annoncent de nouveau les annulations qui ont échoué,
+une fois toutes les précommandes ouvertes annulées. Relancez la commande, par une tâche planifiée par exemple :
+quand elle ne compte aucune précommande plus de `notice_retry` après le passage d'avant, toutes les annulations sont
+confirmées.
+
+La même annulation peut donc être annoncée deux fois : quand le processus s'arrête entre le remboursement et sa
+confirmation, ou quand une file prend plus de temps que `notice_retry`. **Remboursez une fois par paiement, et non une
+fois par événement** : appelez `Payments::refund()` de phil/commerce-bundle avec une clé commune à tous les essais de ce
+remboursement, comme `preorder-cancelled-` suivi de l'identifiant du paiement, que la passerelle remet au processeur
+comme clé d'idempotence. Sans une telle clé, gardez une ligne à vous, unique par numéro de commande, dans la transaction
+qui inscrit le remboursement. Avec Messenger, c'est le gestionnaire du message qui rembourse et confirme, et non
+l'écouteur qui le met en file.
+
+`PreorderWithdrawn` n'est pas annoncé de nouveau : appelez `withdraw()` dans une transaction, comme
+[plus haut](#une-précommande), et un écouteur qui lève une exception laisse la précommande ouverte, pour que l'acheteur
+essaie de nouveau.
 
 ## La garantie de prix
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=673d7be3d5745ab327d9f837ee2d4bedf908ec0f740618203ff9d6e04914c5ac -->
+<!-- phil-dev source-sha256=66d28a94f3e332d8e05b77366cc94e0748590e0012cd54f50e97f9828313f332 -->
 # Mise à niveau
 
 [English](UPGRADE.md)
@@ -29,6 +29,30 @@ Les précommandes déjà marquées avisées comptent comme confirmées. L'ancien
 l'avis : si un écouteur a échoué pendant une sortie encore dans son délai d'avis, remettez `noticed_at` à null pour les
 précommandes ouvertes dont l'acheteur n'a pas été avisé, et le passage suivant redemande leur avis.
 
+### Confirmer chaque annulation
+
+`PreorderCancelled` part de nouveau tant que l'application ne l'a pas confirmé. L'écouteur, ou le gestionnaire du
+message qu'il envoie, appelle `Preorders::confirmCancellation($orderNumber)` une fois le remboursement fait. Sans cet
+appel, chaque passage avec `--cancel` annonce de nouveau les mêmes annulations, une heure plus tard au plus tôt
+(`notice_retry`) : remboursez une fois par paiement. Voir
+[Une sortie abandonnée](doc/fr/preorders.md#une-sortie-abandonnée). Une application qui rembourse sur
+`DeferredSaleCancelled` du noyau confirme aussi.
+
+La même migration ajoute une seconde colonne :
+
+```sql
+ALTER TABLE phil_preorders_preorders ADD cancellation_due_at VARCHAR(26) DEFAULT NULL;
+```
+
+Les précommandes déjà annulées comptent comme confirmées. L'ancienne version perdait l'événement quand un écouteur
+échouait : pour celles qui sont annulées et jamais remboursées, copiez `closed_at` dans `cancellation_due_at`, et le
+passage suivant avec `--cancel` les annonce de nouveau. Comparez-les d'abord aux remboursements déjà faits :
+
+```sql
+UPDATE phil_preorders_preorders SET cancellation_due_at = closed_at
+WHERE state = 'cancelled' AND order_number IN ('…');
+```
+
 ### Trouver les soldes jamais appelés
 
 `phil:preorders:release` n'écrivait pas les ventes différées qu'elle changeait, sauf si un écouteur validait le
@@ -50,7 +74,8 @@ avant de demander le solde : la demande peut arriver longtemps après la sortie.
 ### Le code qui construit ou remplace les services
 
 - `Preorders` prend un `Phil\PreordersBundle\Application\Port\UnitOfWork` comme troisième argument.
-- Un `PreorderStore` à vous prend `$requestedBy` dans `unnoticedPreorders()`, laisse de côté les avis demandés après, et
-  garde `Preorder::noticeRequestedAt()`, que `Preorder::restore()` prend en dernier.
+- Un `PreorderStore` à vous prend `$requestedBy` dans `unnoticedPreorders()`, laisse de côté les avis demandés après,
+  implémente `unconfirmedCancellations()`, et garde `Preorder::noticeRequestedAt()` et `cancellationDueAt()`, que
+  `Preorder::restore()` prend en dernier.
 - La `connection` du bundle est celle du gestionnaire d'entités par défaut, sinon une précommande et sa vente ne
   s'écrivent pas ensemble.

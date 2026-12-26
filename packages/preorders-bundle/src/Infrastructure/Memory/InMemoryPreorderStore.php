@@ -70,6 +70,15 @@ final class InMemoryPreorderStore implements PreorderStore
         return $this->open($releaseKey, $limit, static fn (Preorder $preorder): bool => $preorder->noticedAt() instanceof DateTimeImmutable && $preorder->noticedAt() <= $noticedBy);
     }
 
+    #[Override]
+    public function unconfirmedCancellations(string $releaseKey, DateTimeImmutable $dueBy, int $limit): array
+    {
+        $due = array_filter($this->preorders, static fn (Preorder $preorder): bool => $preorder->releaseKey === $releaseKey && $preorder->awaitsCancellationNotice() && $preorder->cancellationDueAt() <= $dueBy);
+        usort($due, static fn (Preorder $a, Preorder $b): int => [$a->cancellationDueAt(), $a->orderNumber] <=> [$b->cancellationDueAt(), $b->orderNumber]);
+
+        return \array_slice(array_map(static fn (Preorder $preorder): string => $preorder->orderNumber, $due), 0, $limit);
+    }
+
     public function reset(): void
     {
         $this->releases = [];

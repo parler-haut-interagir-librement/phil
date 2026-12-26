@@ -75,7 +75,7 @@ no pre-order is never held back.
 | `change($order, $deliveredOnPurchase)` | Open, before the lock | The lines follow the order as the buyer changed it |
 | `withdraw($orderNumber)` | Open, even locked or noticed | The deferred sale is given up; `PreorderWithdrawn` |
 | `release($key)` | Once out | Its notice asked for, then, once confirmed and the notice period over, billed, or lapsed when the deposit was never paid |
-| `cancel($key)` | The release given up | Cancelled; `PreorderCancelled` |
+| `cancel($key)` | The release given up | Cancelled; `PreorderCancelled`, until confirmed |
 
 ## The release
 
@@ -143,14 +143,61 @@ dispatched during the transaction: their listeners write to the same database, o
 that joins the transaction, and leave to `PreorderBilled` and `PreorderCancelled` what reaches the outside world. One
 that throws undoes the pre-order it was told of and stops the command.
 
-Charging the saved payment method when the balance is called, and refunding a withdrawn or cancelled pre-order, are
-the application's, through the events of the core and of this bundle. `--cancel` gives the release up and cancels its
-open pre-orders the same way. A billed pre-order stays billed when its release is given up afterwards: its refund goes
-through the refunds of the core.
+Charging the saved payment method when the balance is called, and refunding a withdrawn or cancelled pre-order, are the
+application's, through the events of the core and of this bundle. `--cancel` gives the release up and cancels its open
+pre-orders: see [A release given up](#a-release-given-up). A billed pre-order stays billed when its release is given up
+afterwards: its refund goes through the refunds of the core.
 
 Two processes that release the same key at once call each balance once: the second fails on the version of the deferred
 sale, and stops. Where the sale was already paid in full, both may dispatch `PreorderBilled`: run the command once per
 release, or under a lock of symfony/lock.
+
+## A release given up
+
+```sh
+bin/console phil:preorders:release deck-2 --cancel
+```
+
+`Preorders::cancel()` gives the release up, once, then cancels its open pre-orders in batches, and dispatches
+`PreorderCancelled` for each once it is written. The application refunds what was paid, then confirms it:
+
+```php
+use Phil\PreordersBundle\Application\Preorders;
+use Phil\PreordersBundle\Domain\Event\PreorderCancelled;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener]
+final readonly class RefundTheCancelled
+{
+    public function __construct(
+        private Preorders $preorders,
+        private DepositRefunds $refunds,
+    ) {
+    }
+
+    public function __invoke(PreorderCancelled $event): void
+    {
+        $this->refunds->refundOnce($event->orderNumber);
+        $this->preorders->confirmCancellation($event->orderNumber);
+    }
+}
+```
+
+**A cancellation is told until it is confirmed.** One not confirmed after `notice_retry`, an hour by default, is told
+again by the next run with `--cancel`, as is one whose process stopped before its event left. A listener that throws
+stops no other pre-order of the batch: the command then fails with the first failure, and the next runs tell the failed
+cancellations again, once every open pre-order is cancelled. Run the command again, by a scheduled task for instance:
+once it counts no pre-order more than `notice_retry` after the run before, every cancellation is confirmed.
+
+The same cancellation may therefore be told twice: when the process stops between the refund and its confirmation, or
+when a queue takes longer than `notice_retry`. **Refund once per payment, not once per event**: ask
+`Payments::refund()` of phil/commerce-bundle with a key that every try of this refund shares, such as
+`preorder-cancelled-` followed by the payment's id, which the gateway hands to the processor as its idempotency key.
+Without such a key, keep a row of your own, unique by order number, in the transaction that records the refund. With
+Messenger, the handler of the message refunds and confirms, not the listener that queues it.
+
+`PreorderWithdrawn` is not told again: call `withdraw()` in a transaction, as [above](#a-pre-order), and a listener that
+throws leaves the pre-order open, for the buyer to try again.
 
 ## The price guarantee
 

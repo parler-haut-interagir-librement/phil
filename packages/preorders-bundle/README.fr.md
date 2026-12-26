@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c2c16a048909060361e8c51af848ac894f68edd3579df95b2a81f8eb866f46f -->
+<!-- phil-dev source-sha256=c35c696d9e2a86aad17977a910bc9ae286207de1b6c98e581cc735525b5864d1 -->
 # phil/preorders-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/preorders-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/preorders-bundle)
@@ -22,7 +22,8 @@ une fois la commande facturée.
 - Un avis de sortie à chaque acheteur, une semaine avant par défaut : un solde n'est appelé qu'une fois son avis confirmé.
 - Une garantie de prix : l'acheteur ne paie jamais plus que le plus bas des totaux annoncés pour ce qu'il a commandé,
   plus ce qu'il a ajouté à son prix d'alors, un plafond que le noyau commerce applique.
-- Une date repoussée, avec un événement pour les acheteurs ; une sortie abandonnée annule ses précommandes ouvertes.
+- Une date repoussée, avec un événement pour les acheteurs ; une sortie abandonnée annule ses précommandes ouvertes,
+  chacune annoncée à l'application jusqu'à ce qu'elle confirme le remboursement.
 - Une précommande dont l'acompte n'a jamais été payé expire à la sortie au lieu d'être facturée.
 - Magasins Doctrine DBAL et en mémoire ; `phil:preorders:release`, qui reprend là où elle s'est arrêtée.
 
