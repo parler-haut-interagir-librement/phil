@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\McpBundle\Tests\Unit\Infrastructure;
 
 use Mcp\Capability\Registry;
+use Phil\ApiKeysBundle\Application\Contract\CurrentMember;
 use Phil\AuditBundle\Application\AuditTrail;
 use Phil\AuditBundle\PhilAuditBundle;
 use Phil\McpBundle\Application\Approvals;
@@ -96,6 +97,8 @@ final class PhilMcpBundleTest extends TestCase
         self::assertSame([Approvals::class, 'security.token_storage', 'security.csrf.token_manager', 'twig', 'router'], array_map($this->id(...), \array_slice($page->getArguments(), 0, 5)));
         self::assertSame(ContainerInterface::NULL_ON_INVALID_REFERENCE, $this->reference($page->getArgument(1))->getInvalidBehavior());
         self::assertSame('@PhilMcp/layout.html.twig', $page->getArgument(5));
+        self::assertSame(CurrentMember::class, $this->id($page->getArgument(6)));
+        self::assertSame(ContainerInterface::NULL_ON_INVALID_REFERENCE, $this->reference($page->getArgument(6))->getInvalidBehavior());
         self::assertTrue($page->hasTag('controller.service_arguments'));
         self::assertTrue($page->isPublic());
 
@@ -108,6 +111,9 @@ final class PhilMcpBundleTest extends TestCase
         self::assertSame('security.token_storage', $this->id($resolver->getArgument(0)));
         self::assertSame(ContainerInterface::NULL_ON_INVALID_REFERENCE, $this->reference($resolver->getArgument(0))->getInvalidBehavior());
         self::assertSame([], $resolver->getArgument(1));
+        self::assertSame(CurrentMember::class, $this->id($resolver->getArgument(2)));
+        self::assertSame(ContainerInterface::NULL_ON_INVALID_REFERENCE, $this->reference($resolver->getArgument(2))->getInvalidBehavior());
+        self::assertCount(3, $resolver->getArguments(), 'the SAPI is read when the site runs, not when its container is compiled');
 
         self::assertSame(McpServices::LIMITER, $this->id($container->getDefinition(RateLimiterCallLimiter::class)->getArgument(0)));
         $limiter = $container->getDefinition(McpServices::LIMITER);

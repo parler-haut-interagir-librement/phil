@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=75458ca918d70a309f87c7d0fb771ad5c03351cef1dd9f84a6e56aec52d1d4e6 -->
+<!-- phil-dev source-sha256=011dc3f3ce530c729c19d19165014a5fc65bc7f0e7f019abd4105eb1f12dd167 -->
 # Jetons
 
 ## Le format
@@ -25,17 +25,18 @@ contrôle, et lève `MalformedToken` avec une raison qui ne répète jamais le t
 
 ## Les propriétaires
 
-Un jeton agit pour un propriétaire : un type et un identifiant, `TokenOwner`. Le type `user` est un membre, chargé par le
-fournisseur d'utilisateurs du pare-feu à partir de l'identifiant donné ; une chaîne là où un propriétaire est attendu est
-un membre. La configuration déclare les autres types — une organisation, une application, une équipe — avec le
-fournisseur d'utilisateurs qui les charge et les portées que leurs jetons peuvent détenir (voir
-[Configuration](configuration.md) et [Authentification et portées](authentication.md)).
+Un jeton agit pour un propriétaire : un type et un identifiant, `TokenOwner`. Le type `user` est un membre, chargé par
+le fournisseur d'utilisateurs du pare-feu à partir de l'identifiant donné ; une chaîne là où un propriétaire est attendu
+est un membre. Cet identifiant est stable, jamais une adresse courriel : voir [Des identifiants
+stables](authentication.md#des-identifiants-stables). La configuration déclare les autres types — une organisation, une
+application, une équipe — avec le fournisseur d'utilisateurs qui les charge et les portées que leurs jetons peuvent
+détenir (voir [Configuration](configuration.md) et [Authentification et portées](authentication.md)).
 
 ```php
 use Phil\ApiKeysBundle\Domain\Token\TokenOwner;
 
-$tokens->create($user->getUserIdentifier(), 'Deploy script', ['projects:read']);       // a member
-$tokens->create(new TokenOwner('organization', $organization->slug), 'Billing export', ['billing']);
+$tokens->create((string) $member->id, 'Deploy script', ['projects:read']);       // a member
+$tokens->create(new TokenOwner('organization', (string) $organization->id), 'Billing export', ['billing']);
 ```
 
 Un type est une lettre minuscule suivie d'au plus 31 lettres minuscules, chiffres ou `_` ; un identifiant compte de 1 à
@@ -111,9 +112,10 @@ $tokens->revokeAll(new TokenOwner('application', $app->id)); // every active tok
 ```
 
 Un jeton révoqué est refusé sur-le-champ et garde sa ligne, avec la date, jusqu'à la purge. Le révoquer de nouveau ne
-change rien et ne répartit rien. `revokeAll()` révoque chaque jeton actif d'un propriétaire — une organisation qui ferme,
-une application qui est désinstallée, un membre qui part —, jusqu'à dix mille en un appel, chacun annoncé par
-`TokenRevoked`, et retourne combien elle en a révoqué.
+change rien et ne répartit rien. `revokeAll()` révoque chaque jeton actif d'un propriétaire — une organisation qui
+ferme, une application qui est désinstallée, un membre qui part —, quel que soit leur nombre, chacun annoncé par
+`TokenRevoked`, et retourne combien elle en a révoqué. Appelez-la aussi avant que l'identifiant d'un propriétaire change
+ou passe à quelqu'un d'autre.
 
 ## Renouveler
 
@@ -123,7 +125,10 @@ $successor = $tokens->rotate($id, $owner, grace: 600); // the old token works te
 ```
 
 Le successeur a le même propriétaire, le même nom et les mêmes portées, et dure aussi longtemps que l'ancien jeton,
-dans la limite de la durée de vie maximale. Un jeton révoqué ou expiré n'est pas renouvelé.
+dans la limite de la durée de vie maximale. Un jeton révoqué ou expiré n'est pas renouvelé, ni un jeton que `create()`
+refuserait aujourd'hui : une portée qui n'est plus déclarée, ou plus permise à son type de propriétaire, lève
+`InvalidTokenValue` et laisse l'ancien jeton tel quel. Retirer une portée de la configuration ne touche pas les jetons
+déjà émis avec elle : ils la gardent jusqu'à leur expiration ou leur révocation.
 
 De deux renouvellements au même moment — un double clic, un client qui réessaie —, un seul donne un successeur; l'autre
 lève `InvalidTokenValue`. Une seule écriture conditionnelle met fin à l'ancien jeton, dans la transaction qui enregistre

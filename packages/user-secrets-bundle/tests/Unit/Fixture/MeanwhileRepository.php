@@ -71,6 +71,12 @@ final class MeanwhileRepository implements StoredSecretRepository
     }
 
     #[Override]
+    public function inTransaction(): bool
+    {
+        return false;
+    }
+
+    #[Override]
     public function save(StoredSecret ...$secrets): void
     {
         $this->rows->save(...$secrets);

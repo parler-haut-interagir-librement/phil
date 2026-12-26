@@ -95,6 +95,33 @@ same, so a table under another collation never mixes two owners up.
 On MySQL and MariaDB, `bin/console doctrine:migrations:diff` changes the collation of `owner` and `name`, from
 `utf8mb4_bin`. Both compare byte for byte and neither column holds a space, so no key changes.
 
+**Secrets stored under an e-mail address or a user name** — the documentation used `getUserIdentifier()` — move to the
+identifier of `DataSubjectUser::dataSubjectIdentifier()`, account by account, before people store new ones. An `UPDATE`
+of the column `owner` would make them unreadable, since the owner is sealed with the value: read each under the former
+owner and store it under the new one.
+
+```php
+foreach ($repository->ofOwner($old) as $row) {               // StoredSecretRepository, $old the former owner
+    if (null === $row->revokedAt()) {
+        $credential = $secrets->reveal(SecretAccess::forTaskOf($old, 'owner migration'), $row->name());
+        $secrets->store($new, $row->name(), $row->service(), $credential);
+    }
+
+    $repository->remove($row);
+}
+```
+
+Remove the former row with `StoredSecretRepository::remove()`, as here, never with `UserSecrets::remove()`, which would
+revoke at its service the token you copied. An address may have gone to someone else since: a secret older than the
+account that holds the address today belongs to its former holder, so remove it with `UserSecrets::remove()` instead of
+copying it.
+
+**A token is no longer refreshed inside a transaction**: `accessToken()` throws `RefreshInTransaction` there when a
+refresh is due. Call it before the transaction begins; see [OAuth tokens](oauth-tokens.md#not-in-a-transaction).
+
+**A store of your own** implements `StoredSecretRepository::inTransaction()`: whether what it saves could still be
+rolled back; `false` for a store without transactions.
+
 ### Upgrading from 0.2
 
 `bin/console doctrine:migrations:diff` adds the nullable column `consent` and, on MySQL and MariaDB, changes the

@@ -19,6 +19,9 @@ final readonly class KeyRing
 {
     public const int MAX_KEYS = 32;
 
+    /** A rotation starts below this many keys: the places above are kept for compromises, which no rotation may use up. */
+    public const int MAX_KEYS_BEFORE_ROTATION = 24;
+
     /** @var list<Key> */
     private array $keys;
 

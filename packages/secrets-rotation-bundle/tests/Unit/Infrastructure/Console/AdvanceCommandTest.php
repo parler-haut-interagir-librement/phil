@@ -20,7 +20,11 @@ final class AdvanceCommandTest extends TestCase
         $rings = new Rings();
         $tester = new CommandTester(new AdvanceCommand(new SecretsAdvancer($rings->rotator, $rings->inventory)));
 
-        self::assertSame(Command::SUCCESS, $tester->execute([]));
+        self::assertSame(Command::FAILURE, $tester->execute([]));
+        self::assertStringContainsString('On a first installation, run "phil:secrets-rotation:advance --init" once', $tester->getDisplay());
+        self::assertFalse($rings->rotator->hasRings());
+
+        self::assertSame(Command::SUCCESS, $tester->execute(['--init' => true]));
         self::assertSame("cookies: initialized; version 1 signs\npayments: initialized; version 1 signs\ntested: initialized; version 1 signs\n", $tester->getDisplay());
 
         $rings->clock->modify('+31 days');

@@ -43,7 +43,13 @@ security:
             entry_point_path: /login
 ```
 
-The owner of a token created on the member's own page is the member, by their user identifier.
+The owner of a token created on the member's own page is the member, by the identifier the `CurrentMember` service
+gives: their user identifier, unless [`current_member`](extension-points.md#the-current-member) names another service.
+Where the user identifier is an e-mail address, name one: without it, the page lists and revokes, and creating a token
+throws `InvalidTokenValue`.
+
+The list shows every active token, up to a thousand, then the most recent of those revoked or expired, a hundred rows in
+all unless there are more active ones; it says so when some are left out.
 
 ## Another owner's tokens
 
@@ -78,6 +84,8 @@ final class OrganizationTokensVoter extends Voter
 
 ## What protects it
 
+- A request authenticated by an access token, of this bundle or of another handler, is refused: a token limited to a
+  scope would otherwise create another with every scope and a longer life.
 - The creation form carries a CSRF token, id `phil_api_keys_create`; each revocation form carries its own, id
   `phil_api_keys_revoke_<token id>`, checked before anything is revoked.
 - Every answer is `Cache-Control: no-store`, so that the page with a new token is not kept by a cache or the browser's
@@ -118,11 +126,12 @@ phil_api_keys:
         template: account/api_tokens.html.twig
 ```
 
-The template is given `tokens`, `owner` (the `TokenOwner` whose tokens they are), `typed_owner` (whether the page is
-another owner's rather than the member's own), `form`, `issued` (the `IssuedToken` just created, or null), `revoked`,
-`now`, `scope_labels` (the label key of each scope) and `scope_domain`. The HTML is classless — tables, forms, buttons,
-`<time>` — with the `isStack`, `isNarrow`, `isMuted` and `isVisuallyHidden` classes of phil-ux; the status messages
-have `role="status"`, and each revoke button names its token for screen readers.
+The template is given `tokens`, `partial` (whether revoked or expired tokens are left out of them), `owner` (the
+`TokenOwner` whose tokens they are), `typed_owner` (whether the page is another owner's rather than the member's own),
+`form`, `issued` (the `IssuedToken` just created, or null), `revoked`, `now`, `scope_labels` (the label key of each
+scope) and `scope_domain`. The HTML is classless — tables, forms, buttons, `<time>` — with the `isStack`, `isNarrow`,
+`isMuted` and `isVisuallyHidden` classes of phil-ux; the status messages have `role="status"`, and each revoke button
+names its token for screen readers.
 
 ## The translations
 

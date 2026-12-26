@@ -55,7 +55,9 @@ The owner's identifier is personal data: route the channel where the application
 ## Export and erasure with phil/privacy-bundle
 
 With `phil/privacy-bundle` installed, the bundle registers `UserSecretsPrivacy` as the module `user_secrets`, the data
-subject being the owner:
+subject being the owner. The two must be the same value, `DataSubjectUser::dataSubjectIdentifier()`: secrets stored
+under a sign-in identifier are neither exported nor erased, and the report still says `deleted`, since nothing is left
+under the data subject.
 
 - **access and portability**: the export lists the person's secrets — name, service, kind and dates — and never a
   value, which would only travel in clear;

@@ -29,9 +29,12 @@ use Phil\UserSecretsBundle\Tests\Unit\Fixture\FixedRefresher;
 use Phil\UserSecretsBundle\Tests\Unit\Fixture\Keys;
 use Phil\UserSecretsBundle\Tests\Unit\Fixture\RecordingAuditor;
 use Phil\UserSecretsBundle\Tests\Unit\Fixture\RecordingLock;
+use Phil\UserSecretsBundle\Tests\Unit\Fixture\RecordingRevoker;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Throwable;
 
 /**
  * Two processes, A and B, that read the same expired token over one store: what B does while A waits for the service
@@ -230,6 +233,12 @@ final class RefreshRaceTest extends TestCase
             }
 
             #[Override]
+            public function inTransaction(): bool
+            {
+                return false;
+            }
+
+            #[Override]
             public function save(StoredSecret ...$secrets): void
             {
                 $this->rows->save(...$secrets);
@@ -281,6 +290,51 @@ final class RefreshRaceTest extends TestCase
         }
     }
 
+    /**
+     * @return iterable<string, array{Closure(UserSecrets, Owner, SecretName): mixed, class-string<Throwable>, string}>
+     */
+    public static function departures(): iterable
+    {
+        yield 'revoked' => [static fn (UserSecrets $secrets, Owner $owner, SecretName $name) => $secrets->revoke($owner, $name), RevokedSecret::class, 'revoked'];
+        yield 'removed' => [static fn (UserSecrets $secrets, Owner $owner, SecretName $name): bool => $secrets->remove($owner, $name), SecretNotFound::class, 'removed'];
+        yield 'erased' => [static fn (UserSecrets $secrets, Owner $owner): int => $secrets->eraseOwner($owner), SecretNotFound::class, 'erased'];
+    }
+
+    /**
+     * @param Closure(UserSecrets, Owner, SecretName): mixed $leave
+     * @param class-string<Throwable>                        $expected
+     */
+    #[DataProvider('departures')]
+    public function testATokenObtainedForASecretThatLeftMeanwhileIsRevokedAtItsService(Closure $leave, string $expected, string $event): void
+    {
+        $revoker = new RecordingRevoker('github');
+        $other = $this->process(revoker: $revoker);
+        $refresher = new FixedRefresher('github', OAuthToken::of('new', 'rt-new', new DateTimeImmutable('@5000')), function () use ($other, $leave): void {
+            $leave($other, $this->owner(), $this->secretName());
+        });
+
+        try {
+            $this->process($refresher, revoker: $revoker)->accessToken($this->access('a'), $this->secretName());
+            self::fail('The token of a secret that left was handed out.');
+        } catch (RevokedSecret|SecretNotFound $exception) {
+            self::assertInstanceOf($expected, $exception);
+        }
+
+        self::assertSame(['old', 'new'], $revoker->revoked);
+        self::assertSame([$event.' member-1/github', 'revoked_at_service member-1/github', 'revoked_at_service member-1/github'], $this->auditor->lines());
+    }
+
+    public function testATokenOfAReplacedConsentIsNotRevokedAtItsService(): void
+    {
+        $revoker = new RecordingRevoker('github');
+        $refresher = new FixedRefresher('github', OAuthToken::of('from-a', null, new DateTimeImmutable('@5000')), function (): void {
+            $this->process()->store($this->owner(), $this->secretName(), ServiceName::fromString('github'), OAuthToken::of('replaced', 'rt-new', new DateTimeImmutable('@5000')));
+        });
+
+        self::assertSame('replaced', $this->process($refresher, revoker: $revoker)->accessToken($this->access('a'), $this->secretName())->accessToken->reveal());
+        self::assertSame([], $revoker->revoked, 'a service with one consent per application would end the new connection');
+    }
+
     public function testATokenRemovedWhileTheProcessWaitedForTheLockIsNotFound(): void
     {
         $other = $this->process();
@@ -294,9 +348,9 @@ final class RefreshRaceTest extends TestCase
         $this->process(new FixedRefresher('github', OAuthToken::of('new')), $lock)->accessToken($this->access('a'), $this->secretName());
     }
 
-    private function process(?FixedRefresher $refresher = null, ?RefreshLock $lock = null): UserSecrets
+    private function process(?FixedRefresher $refresher = null, ?RefreshLock $lock = null, ?RecordingRevoker $revoker = null): UserSecrets
     {
-        return new UserSecrets($this->repository, Keys::envelope(), new AuditTrail($this->clock, [$this->auditor]), $this->clock, $refresher instanceof FixedRefresher ? [$refresher] : [], 60, [], $lock);
+        return new UserSecrets($this->repository, Keys::envelope(), new AuditTrail($this->clock, [$this->auditor]), $this->clock, $refresher instanceof FixedRefresher ? [$refresher] : [], 60, $revoker instanceof RecordingRevoker ? [$revoker] : [], $lock);
     }
 
     private function stored(): OAuthToken

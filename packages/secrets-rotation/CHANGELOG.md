@@ -6,6 +6,31 @@ All notable changes to `phil/secrets-rotation` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Security
+
+- `compromiseAll()` stopped at the first secret that failed, a damaged ring or a full one, and left the next ones with
+  their leaked keys, which still verified. Every secret is now tried before the first failure is thrown.
+- Rotations could fill a ring to its 32 keys, after which its leaked key could not be compromised. No rotation starts
+  any more in a ring of 24 keys or more: the last places are for compromises.
+
+### Added
+
+- `Rotator::compromiseEach()` and `Rotator::compromiseInventory()`, which give a `Compromise` per secret: its new ring,
+  or why its keys still serve. A secret another process moved past is tried once more.
+- `Rotator::hasRings()`: whether the store holds any ring of the inventory, a damaged one included.
+- `SecretDefinition::outrunsRetirement()`: whether the rotations fill the ring faster than its keys retire.
+- `Exception\ForeignFailure`: an exception from outside the package, by its class and place, never its message.
+
+### Changed
+
+- **A ring of 24 to 32 keys no longer rotates**, until previous keys retire: see [Upgrading](doc/upgrading.md).
+- The refusal of a full ring says what makes room: a shorter retirement policy, or a longer maximal age.
+- `FileKeyRingStore::load()` names the secret whose file does not read.
+
 ## 0.1.0-alpha - 2026-12-08
 
 ### Added

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\UserSecretsBundle\Tests\Unit\Infrastructure;
 
+use Closure;
 use DateTimeImmutable;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Column;
@@ -15,10 +16,14 @@ use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
 use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use Phil\UserSecretsBundle\Application\Audit\AuditTrail;
+use Phil\UserSecretsBundle\Application\Exception\RefreshInTransaction;
+use Phil\UserSecretsBundle\Application\Exception\SecretNotFound;
+use Phil\UserSecretsBundle\Application\SecretAccess;
 use Phil\UserSecretsBundle\Application\UserSecrets;
 use Phil\UserSecretsBundle\Domain\Contract\StoredSecretRepository;
 use Phil\UserSecretsBundle\Domain\Credential\ApiKey;
 use Phil\UserSecretsBundle\Domain\Credential\CredentialKind;
+use Phil\UserSecretsBundle\Domain\Credential\OAuthToken;
 use Phil\UserSecretsBundle\Domain\Model\StoredSecret;
 use Phil\UserSecretsBundle\Domain\ValueObject\Owner;
 use Phil\UserSecretsBundle\Domain\ValueObject\SealedSecret;
@@ -26,7 +31,9 @@ use Phil\UserSecretsBundle\Domain\ValueObject\SecretName;
 use Phil\UserSecretsBundle\Domain\ValueObject\ServiceName;
 use Phil\UserSecretsBundle\Infrastructure\Doctrine\DoctrineStoredSecretRepository;
 use Phil\UserSecretsBundle\Infrastructure\Privacy\UserSecretsPrivacy;
+use Phil\UserSecretsBundle\Tests\Unit\Fixture\FixedRefresher;
 use Phil\UserSecretsBundle\Tests\Unit\Fixture\Keys;
+use Phil\UserSecretsBundle\Tests\Unit\Fixture\RecordingRevoker;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Clock\MockClock;
 
@@ -125,6 +132,71 @@ final class DoctrineRepositoryTest extends RepositoryTestCase
         self::assertSame(['k8', base64_encode("\3other")], [$held->sealed()->keyId, $held->sealed()->ciphertext]);
     }
 
+    public function testARowDeletedByAnotherProcessIsNoLongerHandedOut(): void
+    {
+        $repository = $this->repository();
+        $repository->save($this->row('k1', base64_encode("\3first")));
+
+        $held = $repository->get(Owner::fromString('member-1'), SecretName::fromString('openai'));
+        self::assertNotNull($held);
+        $this->entityManager?->getConnection()->executeStatement('DELETE FROM '.StoredSecret::TABLE);
+
+        self::assertNull($repository->fresh(Owner::fromString('member-1'), SecretName::fromString('openai')));
+        self::assertFalse($this->entityManager?->contains($held));
+        self::assertNull($repository->get(Owner::fromString('member-1'), SecretName::fromString('openai')));
+    }
+
+    public function testAReplacementOfADeletedRowLeavesTheManager(): void
+    {
+        $repository = $this->repository();
+        $repository->save($this->row('k1', base64_encode("\3first")));
+
+        $held = $repository->get(Owner::fromString('member-1'), SecretName::fromString('openai'));
+        self::assertNotNull($held);
+        $previous = $held->sealed();
+        $this->entityManager?->getConnection()->executeStatement('DELETE FROM '.StoredSecret::TABLE);
+
+        self::assertFalse($repository->replace($held, $previous));
+        self::assertFalse($this->entityManager?->contains($held));
+    }
+
+    public function testATokenRemovedWhileItsServiceAnsweredIsNotHandedOut(): void
+    {
+        [$secrets, $refresher, $revoker] = $this->expiredToken(function (): void {
+            $this->entityManager?->getConnection()->executeStatement('DELETE FROM '.StoredSecret::TABLE);
+        });
+
+        try {
+            $secrets->accessToken(SecretAccess::forTaskOf(Owner::fromString('member-1'), 'sync'), SecretName::fromString('github'));
+            self::fail('The token of a removed secret was handed out.');
+        } catch (SecretNotFound) {
+            self::assertCount(1, $refresher->refreshed);
+            self::assertSame(['new'], $revoker->revoked);
+        }
+    }
+
+    public function testATokenIsNotRefreshedInATransactionTheCallerCouldRollBack(): void
+    {
+        [$secrets, $refresher] = $this->expiredToken();
+        $access = SecretAccess::forTaskOf(Owner::fromString('member-1'), 'sync');
+        $this->entityManager?->beginTransaction();
+
+        try {
+            $secrets->accessToken($access, SecretName::fromString('github'));
+            self::fail('A token was refreshed in a transaction.');
+        } catch (RefreshInTransaction $refreshInTransaction) {
+            self::assertSame('The OAuth token "github" is due for a refresh, which a rollback of the current transaction would lose: call accessToken() before the transaction begins.', $refreshInTransaction->getMessage());
+            self::assertSame([], $refresher->refreshed);
+        }
+
+        $this->entityManager?->rollback();
+        self::assertSame('new', $secrets->accessToken($access, SecretName::fromString('github'))->accessToken->reveal());
+
+        $this->entityManager?->beginTransaction();
+        self::assertSame('new', $secrets->accessToken($access, SecretName::fromString('github'))->accessToken->reveal(), 'a valid token is read in a transaction');
+        $this->entityManager?->rollback();
+    }
+
     public function testAValueThatIsNotBase64IsKeptWithNoFormat(): void
     {
         $repository = $this->repository();
@@ -152,6 +224,22 @@ final class DoctrineRepositoryTest extends RepositoryTestCase
 
         self::assertSame(['2026-12-01 14:00:00', '2026-07-01 12:00:00', '2026-12-01 13:00:00'], $this->entityManager?->getConnection()->fetchNumeric('SELECT expires_at, created_at, updated_at FROM '.StoredSecret::TABLE));
         self::assertSame('UTC', $repository->fresh(Owner::fromString('member-1'), SecretName::fromString('openai'))?->createdAt()->getTimezone()->getName());
+    }
+
+    /**
+     * @param ?Closure(): void $meanwhile what another process does while the service answers
+     *
+     * @return array{UserSecrets, FixedRefresher, RecordingRevoker}
+     */
+    private function expiredToken(?Closure $meanwhile = null): array
+    {
+        $clock = new MockClock('@1000');
+        $refresher = new FixedRefresher('github', OAuthToken::of('new', 'rt-new', new DateTimeImmutable('@5000')), $meanwhile);
+        $revoker = new RecordingRevoker('github');
+        $secrets = new UserSecrets($this->repository(), Keys::envelope(), new AuditTrail($clock), $clock, [$refresher], 60, [$revoker]);
+        $secrets->store(Owner::fromString('member-1'), SecretName::fromString('github'), ServiceName::fromString('github'), OAuthToken::of('old', 'rt', new DateTimeImmutable('@900')));
+
+        return [$secrets, $refresher, $revoker];
     }
 
     private function row(string $keyId, string $ciphertext): StoredSecret

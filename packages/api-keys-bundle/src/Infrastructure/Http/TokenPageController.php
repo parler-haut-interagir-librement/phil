@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ApiKeysBundle\Infrastructure\Http;
 
 use Phil\ApiKeysBundle\Application\ApiTokens;
+use Phil\ApiKeysBundle\Application\Contract\CurrentMember;
 use Phil\ApiKeysBundle\Application\Exception\TokenNotFound;
 use Phil\ApiKeysBundle\Application\IssuedToken;
 use Phil\ApiKeysBundle\Application\OwnerTypes;
@@ -12,6 +13,8 @@ use Phil\ApiKeysBundle\Application\ScopeCatalogue;
 use Phil\ApiKeysBundle\Domain\Exception\InvalidTokenValue;
 use Phil\ApiKeysBundle\Domain\Token\TokenOwner;
 use Phil\ApiKeysBundle\Infrastructure\Form\CreateTokenType;
+use Phil\ApiKeysBundle\Infrastructure\Security\ApiTokenHandler;
+use Phil\ApiKeysBundle\Infrastructure\Security\TokenCurrentMember;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormView;
@@ -24,16 +27,17 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
-use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Csrf\CsrfToken;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Symfony\Component\Security\Http\Authenticator\AccessTokenAuthenticator;
 use Twig\Environment;
 
 /**
  * The page where a signed-in member sees their tokens, creates one — its text shown on the answer to the form, once,
  * and never again — and revokes one; and the same page for the tokens of another owner — an organisation, an
  * application — at `/owners/{ownerType}/{owner}`, open only to whom the application's voters grant `MANAGE` on that
- * `TokenOwner`: without such a voter, nobody. Every answer is `Cache-Control: no-store`; revoking needs the CSRF token
+ * `TokenOwner`: without such a voter, nobody. The member is the one `CurrentMember` names. A request authenticated by
+ * an access token is refused, since it could give itself a longer life and more scopes. Every answer is `Cache-Control: no-store`; revoking needs the CSRF token
  * of that token's row and redirects back to the page.
  */
 final readonly class TokenPageController
@@ -64,6 +68,7 @@ final readonly class TokenPageController
         private string $scopeTranslationDomain,
         private ?AuthorizationCheckerInterface $authorization = null,
         private OwnerTypes $owners = new OwnerTypes(),
+        private ?CurrentMember $members = null,
     ) {
     }
 
@@ -128,14 +133,20 @@ final readonly class TokenPageController
      */
     private function owner(?string $type, ?string $id): TokenOwner
     {
-        $user = $this->tokenStorage->getToken()?->getUser();
+        $token = $this->tokenStorage->getToken();
 
-        if (!$user instanceof UserInterface) {
+        if (true === $token?->hasAttribute(ApiTokenHandler::TOKEN_ID_ATTRIBUTE) || true === $token?->hasAttribute(AccessTokenAuthenticator::SCOPE_ATTRIBUTE)) {
+            throw new AccessDeniedException('An access token cannot manage API tokens.');
+        }
+
+        $member = ($this->members ?? new TokenCurrentMember($this->tokenStorage))->identifier();
+
+        if (null === $member) {
             throw new AccessDeniedException('Sign in to manage your API tokens.');
         }
 
         if (null === $type) {
-            return TokenOwner::user($user->getUserIdentifier());
+            return TokenOwner::user($member);
         }
 
         try {
@@ -163,8 +174,10 @@ final readonly class TokenPageController
             $labels[$scope->name] = $scope->label;
         }
 
+        $listing = $this->tokens->listing($owner);
         $response = new Response($this->twig->render($this->template, [
-            'tokens' => $this->tokens->find($owner),
+            'tokens' => $listing->tokens,
+            'partial' => $listing->partial,
             'owner' => $owner,
             'typed_owner' => $typed,
             'form' => $form,

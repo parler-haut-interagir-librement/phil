@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=94c1719cee05efb5e3e7faf5661d9862aba1e55853e6a4c7b503c16d3d86bc9d -->
+<!-- phil-dev source-sha256=54f4efac6d24a41745b018031c551ade66cdc0f2f4f8b7742c7cf5e574609d59 -->
 # Tests
 
 ## Les tests du bundle
@@ -59,7 +59,7 @@ phil_api_keys:
 
 ```php
 $tokens = self::getContainer()->get(ApiTokens::class);
-$issued = $tokens->create('alice@example.com', 'test', ['projects:read']);
+$issued = $tokens->create('01JCB7Q4Y8M2K6T9W3X5Z0R1NA', 'test', ['projects:read']);
 
 $client->request('GET', '/api/projects', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$issued->plainText]);
 ```

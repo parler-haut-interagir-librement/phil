@@ -71,6 +71,7 @@ page, and the service wiring.
 | [Integrations](doc/integrations.md) | Quotas, problem details, anonymized addresses, the events for an audit trail. |
 | [Console](doc/console.md) | The four commands. |
 | [Exceptions](doc/exceptions.md) | What the bundle throws, and when. |
+| [Upgrading](doc/upgrading.md) | What changes from a version to the next. |
 | [Extension points](doc/extension-points.md) | What an application implements, configures, replaces or relies on. |
 | [Testing](doc/testing.md) | The bundle's tests, fuzz targets and benchmark, and how to test an application that uses it. |
 | [Reference](doc/reference.md) | Every type of the bundle, with its role. |

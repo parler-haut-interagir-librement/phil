@@ -19,7 +19,7 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
  *
  * A key the pool does not hold is looked for again at GitHub, which rotates its keys, but at most once per refresh
  * interval, so that requests naming unknown keys cannot make the application call GitHub on each of them. A failed
- * fetch is kept for one refresh interval, not for the whole lifetime.
+ * fetch leaves the keys already held in place until their own expiry; without any, it is kept for one refresh interval.
  */
 final readonly class GitHubPublicKeys
 {
@@ -36,7 +36,7 @@ final readonly class GitHubPublicKeys
 
     public const int MAX_KEY_LENGTH = 4_096;
 
-    public const string CACHE_KEY = 'phil_api_keys.github_secret_scanning_keys';
+    public const string CACHE_KEY = 'phil_api_keys.github_secret_scanning_keys.2';
 
     /**
      * @param positive-int $lifetime        the seconds the keys are kept
@@ -59,19 +59,18 @@ final readonly class GitHubPublicKeys
      */
     public function key(string $identifier): ?string
     {
-        $keys = $this->cache->get(self::CACHE_KEY, $this->fetch(...));
+        $held = $this->cache->get(self::CACHE_KEY, $this->fetch(...));
 
-        if (isset($keys['keys'][$identifier])) {
-            return $keys['keys'][$identifier];
+        if (isset($held['keys'][$identifier])) {
+            return $held['keys'][$identifier];
         }
 
-        if ($this->clock->now()->getTimestamp() - $keys['fetched_at'] < $this->refreshInterval) {
+        if ($this->clock->now()->getTimestamp() - $held['tried_at'] < $this->refreshInterval) {
             return null;
         }
 
-        $this->cache->delete(self::CACHE_KEY);
-
-        return $this->cache->get(self::CACHE_KEY, $this->fetch(...))['keys'][$identifier] ?? null;
+        // An infinite beta computes the entry again while handing the one it replaces to fetch().
+        return $this->cache->get(self::CACHE_KEY, $this->fetch(...), \INF)['keys'][$identifier] ?? null;
     }
 
     /**
@@ -131,11 +130,11 @@ final readonly class GitHubPublicKeys
     }
 
     /**
-     * @return array{fetched_at: int, keys: array<string, string>}
+     * @return array{tried_at: int, expires_at: int, keys: array<string, string>}
      */
     private function fetch(ItemInterface $item): array
     {
-        $fetchedAt = $this->clock->now()->getTimestamp();
+        $now = $this->clock->now()->getTimestamp();
 
         try {
             $response = $this->http->request('GET', $this->url, [
@@ -165,13 +164,22 @@ final readonly class GitHubPublicKeys
 
             $keys = self::parse($body);
         } catch (ExceptionInterface|UnreadableReport) {
+            /** @var array{tried_at: int, expires_at: int, keys: array<string, string>}|null $held */
+            $held = $item->isHit() ? $item->get() : null;
+
+            if (null !== $held && [] !== $held['keys'] && $held['expires_at'] > $now) {
+                $item->expiresAfter($held['expires_at'] - $now);
+
+                return ['tried_at' => $now, 'expires_at' => $held['expires_at'], 'keys' => $held['keys']];
+            }
+
             $item->expiresAfter($this->refreshInterval);
 
-            return ['fetched_at' => $fetchedAt, 'keys' => []];
+            return ['tried_at' => $now, 'expires_at' => $now + $this->refreshInterval, 'keys' => []];
         }
 
         $item->expiresAfter($this->lifetime);
 
-        return ['fetched_at' => $fetchedAt, 'keys' => $keys];
+        return ['tried_at' => $now, 'expires_at' => $now + $this->lifetime, 'keys' => $keys];
     }
 }

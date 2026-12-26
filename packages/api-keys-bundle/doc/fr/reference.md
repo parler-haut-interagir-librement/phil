@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=58058b81f29bd55c3bb3ba1e08078bb8c2ed2396305a6abaceecf93a2a53133b -->
+<!-- phil-dev source-sha256=2d9f8365e845dfd1e1e6f305c45225c67f5fa4597f67e55342080240b4a1e5d9 -->
 # Référence
 
 Chaque type du bundle, par couche.
@@ -21,7 +21,9 @@ Chaque type du bundle, par couche.
 
 | Type | Rôle |
 |---|---|
-| `Application\ApiTokens` | Crée, trouve, révoque (un jeton, ou tous ceux d'un propriétaire), renouvelle, purge et vérifie des jetons, et révoque ceux dont on signale la fuite |
+| `Application\Contract\CurrentMember` | L'identifiant stable du membre connecté |
+| `Application\TokenListing` | Les jetons d'un propriétaire tels qu'une page les montre, et s'il en manque |
+| `Application\ApiTokens` | Crée, trouve, énumère, révoque (un jeton, ou tous ceux d'un propriétaire), renouvelle, purge et vérifie des jetons, et révoque ceux dont on signale la fuite |
 | `Application\IssuedToken` | Un jeton qui vient d'être créé et son texte, montré une fois, jamais sérialisé |
 | `Application\TokenHasher` | Le HMAC-SHA-256 gardé à la place du secret, qui nomme son algorithme et sa version, sous la première clé d'une liste ordonnée, comparé en temps constant à chaque clé |
 | `Application\OwnerTypes` | Les types de propriétaires pour qui un jeton peut agir, et les portées que chacun peut détenir |
@@ -50,6 +52,7 @@ Chaque type du bundle, par couche.
 | `Infrastructure\IpAnonymizer\AnonymizedClientAddress` | L'adresse par une stratégie de `phil/ip-anonymizer` |
 | `Infrastructure\Console\CreateTokenCommand`, `ListTokensCommand`, `RevokeTokenCommand`, `PurgeExpiredTokensCommand` | Les commandes |
 | `Infrastructure\Form\CreateTokenType` | Le formulaire de la page des membres, qui offre les portées qu'un type de propriétaire peut détenir |
+| `Infrastructure\Security\TokenCurrentMember` | Le `CurrentMember` par défaut : l'identifiant d'utilisateur du jeton de sécurité |
 | `Infrastructure\Http\TokenPageController` | La page des membres, la page des jetons d'un autre propriétaire derrière `MANAGE`, et la révocation |
 | `Infrastructure\DependencyInjection\ApiKeysServices` | Le câblage de la configuration |
 | `PhilApiKeysBundle` | Le bundle : sa configuration, l'association Doctrine, les services |

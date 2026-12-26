@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=92e5311ec295bb52924191d8f092e977d5dc1394bd3d40b1a6cec3de128abd0d -->
+<!-- phil-dev source-sha256=a4319f8bf1b8fe601c4e9ba65db44df8c679699ce358c3a500841c80006a7908 -->
 # Installation
 
 ```sh
@@ -32,17 +32,26 @@ phil_secrets_rotation:
             impact: 'Members signed in by a cookie older than 90 days sign in again.'
 ```
 
-Initialisez ensuite les anneaux, à chaque déploiement, avant que l'application ne les lise :
+Initialisez ensuite les anneaux, une seule fois, à la main, avant que l'application ne les lise :
 
 ```sh
-bin/console phil:secrets-rotation:advance
+bin/console phil:secrets-rotation:advance --init
 ```
+
+À chaque déploiement, lancez la même commande **sans `--init`** : elle initialise les secrets ajoutés depuis, et échoue
+quand le magasin ne contient aucun anneau.
 
 Les anneaux sont gardés dans `var/secrets-rotation/`, un fichier par secret lisible par son seul propriétaire, dans un
 dossier que le bundle crée pour son seul propriétaire. Chaque instance doit lire les mêmes anneaux : sur plusieurs
 serveurs, mettez le dossier sur un volume partagé, ou donnez au bundle un magasin propre à l'application
 ([points d'extension](extension-points.md)). Gardez-le hors de la racine web, et hors des sauvegardes que d'autres
 lisent.
+
+**Le dossier doit survivre à un déploiement.** `var/` est souvent recréé à chaque version : partagez
+`var/secrets-rotation/` entre les versions (`shared_dirs` de Deployer, un volume du conteneur), ou donnez à `directory`
+un chemin hors de la version. S'il est perdu, chaque clé l'est : ce qu'elles ont signé est refusé, et ce qu'elles ont
+chiffré ne se lit plus. C'est pourquoi rien d'autre que `--init` ne remplit un magasin vide, ni la commande ni le
+calendrier : un magasin vide après la première installation signale un dossier qui n'est pas partagé ou pas monté.
 
 ## L'avance quotidienne
 

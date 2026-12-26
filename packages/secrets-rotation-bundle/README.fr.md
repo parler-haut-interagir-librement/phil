@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8758a1dc43e51d277b7d3abd5eff3db7a1ec8cbc1d82636f967d7a46bc6ece92 -->
+<!-- phil-dev source-sha256=9b50ea01b88a1cd4aa8f6bb7d232294ba48db008634ed3f0a2d3c1b673876cc4 -->
 # phil/secrets-rotation-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/secrets-rotation-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/secrets-rotation-bundle)
@@ -46,6 +46,7 @@ n'atteint la configuration, le conteneur, la console ni les journaux.
 | [Configuration](doc/fr/configuration.md) | Chaque option, et les services que le bundle définit. |
 | [Commandes](doc/fr/commands.md) | `advance`, `rotate`, `compromise` et `status`. |
 | [Points d'extension](doc/fr/extension-points.md) | `KeyRings` pour un bundle qui signe, le magasin, les testeurs et le rechiffrement. |
+| [Mise à niveau](doc/fr/upgrading.md) | Quoi changer d'une version à la suivante. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, et comment tester du code qui lit un anneau de clés. |
 | [Référence](doc/fr/reference.md) | Chaque type public, avec son rôle. |
 
@@ -67,7 +68,8 @@ phil_secrets_rotation:
 ```
 
 ```sh
-bin/console phil:secrets-rotation:advance      # initializes the ring, at each deployment
+bin/console phil:secrets-rotation:advance --init   # the first installation, once, by hand
+bin/console phil:secrets-rotation:advance          # then at each deployment
 ```
 
 ```php

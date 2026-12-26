@@ -7,11 +7,14 @@ namespace Phil\SecretsRotation\Tests\Unit;
 use DateInterval;
 use DateTimeImmutable;
 use Phil\SecretsRotation\Advance;
+use Phil\SecretsRotation\Compromise;
 use Phil\SecretsRotation\Event\KeyCreated;
 use Phil\SecretsRotation\Event\KeyPromoted;
 use Phil\SecretsRotation\Event\KeyRetired;
 use Phil\SecretsRotation\Event\KeyStaged;
 use Phil\SecretsRotation\Event\SecretCompromised;
+use Phil\SecretsRotation\Exception\ForeignFailure;
+use Phil\SecretsRotation\Exception\InvalidKeyRing;
 use Phil\SecretsRotation\Exception\InvalidStep;
 use Phil\SecretsRotation\Exception\StaleKeyRing;
 use Phil\SecretsRotation\Exception\UnknownSecret;
@@ -25,6 +28,7 @@ use Phil\SecretsRotation\SecretDefinition;
 use Phil\SecretsRotation\SecretStatus;
 use Phil\SecretsRotation\Step;
 use Phil\SecretsRotation\Store\InMemoryKeyRingStore;
+use Phil\SecretsRotation\Tests\Fixtures\FaultyStore;
 use Phil\SecretsRotation\Tests\Fixtures\FrozenClock;
 use Phil\SecretsRotation\Tests\Fixtures\RecordingDispatcher;
 use Phil\SecretsRotation\Tests\Fixtures\ScriptedRewrap;
@@ -32,8 +36,12 @@ use Phil\SecretsRotation\Tests\Fixtures\ScriptedTester;
 use Phil\SecretsRotation\Tests\Fixtures\SequenceGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use RuntimeException;
 
 #[CoversClass(Rotator::class)]
+#[CoversClass(Compromise::class)]
+#[CoversClass(ForeignFailure::class)]
 #[CoversClass(Advance::class)]
 #[CoversClass(InvalidStep::class)]
 #[CoversClass(UnknownSecret::class)]
@@ -224,23 +232,21 @@ final class RotatorTest extends TestCase
         self::assertSame(2, $rotator->promote('app')->current()->version);
     }
 
-    public function testCreatingIsRefusedOnAFullRing(): void
+    public function testARotationLeavesTheLastPlacesToCompromises(): void
     {
         $rotator = $this->rotator($this->definition(retirement: RetirementPolicy::forever()));
-        $rotator->initialize('app');
+        $this->fill($rotator);
+        self::assertCount(24, $rotator->ring('app')->keys());
 
-        for ($rotation = 1; $rotation < KeyRing::MAX_KEYS; ++$rotation) {
+        try {
             $rotator->create('app');
-            $rotator->stage('app');
-            $rotator->promote('app');
+            self::fail('A rotation took a place kept for a compromise.');
+        } catch (InvalidStep $invalidStep) {
+            self::assertSame('Secret "app": its ring holds 24 keys, and a rotation starts below 24: shorten its retirement policy, or lengthen its maximal age, so that previous keys retire.', $invalidStep->getMessage());
         }
 
-        self::assertCount(32, $rotator->ring('app')->keys());
-
-        $this->expectException(InvalidStep::class);
-        $this->expectExceptionMessageIs('Secret "app": its ring holds 32 keys: retire one before a rotation.');
-
-        $rotator->create('app');
+        self::assertCount(25, $rotator->compromise('app')->keys());
+        self::assertCount(26, $rotator->compromise('app', true)->keys());
     }
 
     public function testRetiringFollowsThePolicyWindow(): void
@@ -352,32 +358,132 @@ final class RotatorTest extends TestCase
     public function testCompromiseIsRefusedWhenTheRingWouldOverflow(): void
     {
         $rotator = $this->rotator($this->definition(retirement: RetirementPolicy::forever()));
-        $rotator->initialize('app');
+        $this->fill($rotator);
 
-        for ($rotation = 1; $rotation < KeyRing::MAX_KEYS; ++$rotation) {
-            $rotator->create('app');
-            $rotator->stage('app');
-            $rotator->promote('app');
+        for ($keys = KeyRing::MAX_KEYS_BEFORE_ROTATION; $keys < KeyRing::MAX_KEYS; ++$keys) {
+            $rotator->compromise('app');
         }
+
+        self::assertCount(32, $rotator->ring('app')->keys());
+
+        $this->expectException(InvalidStep::class);
+        $this->expectExceptionMessageIs('Secret "app": its ring would hold more than 32 keys: shorten its retirement policy and retire its previous keys, or start it a new ring, then declare the compromise again.');
+
+        $rotator->compromise('app');
+    }
+
+    public function testAFailureLeavesNoOtherSecretWithItsLeakedKeys(): void
+    {
+        $store = new FaultyStore();
+        $rotator = $this->rotatorOn($store, 'first', 'broken', 'foreign', 'never', 'last');
+
+        foreach (['first', 'broken', 'foreign', 'last'] as $secret) {
+            $rotator->initialize($secret);
+        }
+
+        $store->failures = ['broken' => InvalidKeyRing::because('damaged'), 'foreign' => new RuntimeException('dsn with a password')];
+
+        $compromises = $rotator->compromiseInventory();
+
+        self::assertSame(['first', 'broken', 'foreign', 'last'], array_column($compromises, 'secret'));
+        self::assertSame([true, false, false, true], array_map(static fn (Compromise $compromise): bool => $compromise->done(), $compromises));
+        self::assertSame($store->failures['broken'], $compromises[1]->failure);
+        self::assertInstanceOf(ForeignFailure::class, $compromises[2]->failure);
+        self::assertMatchesRegularExpression('/^Secret "foreign": RuntimeException thrown at RotatorTest\.php:\d+\.$/D', $compromises[2]->failure->getMessage());
+        self::assertSame(2, $store->load('last')?->current()->version);
 
         try {
-            $rotator->compromise('app');
-            self::fail('A ring of 33 keys.');
-        } catch (InvalidStep $invalidStep) {
-            self::assertSame('Secret "app": its ring would hold more than 32 keys: retire a previous key, then declare the compromise again.', $invalidStep->getMessage());
+            $rotator->compromiseAll();
+            self::fail('The failure was not thrown.');
+        } catch (InvalidKeyRing $invalidKeyRing) {
+            self::assertSame($store->failures['broken'], $invalidKeyRing, 'the first failure');
+            self::assertSame(3, $store->load('last')->current()->version, 'thrown once every secret was tried');
         }
+    }
 
-        $this->store = new InMemoryKeyRingStore();
-        $rotator = $this->rotator($this->definition(retirement: RetirementPolicy::forever()));
+    public function testEachSecretNamedIsCompromisedOnce(): void
+    {
+        $rotator = $this->rotator($this->definition('app', RetirementPolicy::forever()), $this->definition('mailer'));
+        $this->rotate($rotator);
+
+        $compromises = $rotator->compromiseEach(['missing', 'app', 'app', 'mailer']);
+        self::assertSame([0, 1, 2], array_keys($compromises));
+
+        self::assertSame(['missing', 'app', 'mailer'], array_column($compromises, 'secret'));
+        self::assertInstanceOf(UnknownSecret::class, $compromises[0]->failure);
+        self::assertSame([2], KeyRingTest::versions($compromises[1]->ring?->compromised() ?? []), 'the current key alone');
+        self::assertInstanceOf(UnknownSecret::class, $compromises[2]->failure);
+        self::assertSame(['The inventory declares no secret "missing".', ''], [$compromises[0]->reason(), $compromises[1]->reason()]);
+        self::assertSame([3, 2, 1], KeyRingTest::versions($rotator->compromiseEach(['app'], true)[0]->ring?->compromised() ?? []));
+    }
+
+    public function testACompromiseAnotherProcessMovedPastIsTriedOnceMore(): void
+    {
+        $store = new FaultyStore();
+        $rotator = $this->rotatorOn($store, 'app');
         $rotator->initialize('app');
 
-        for ($rotation = 1; $rotation < KeyRing::MAX_KEYS - 1; ++$rotation) {
-            $rotator->create('app');
-            $rotator->stage('app');
-            $rotator->promote('app');
-        }
+        $store->beforeSave = static fn (): KeyRing => $rotator->create('app');
 
-        self::assertCount(32, $rotator->compromise('app')->keys());
+        self::assertSame([1], KeyRingTest::versions($rotator->compromiseEach(['app'])[0]->ring?->compromised() ?? []));
+
+        $store->beforeSave = static function () use ($rotator, $store): void {
+            $rotator->compromise('app');
+            $store->beforeSave = static fn (): KeyRing => $rotator->compromise('app');
+        };
+        $compromise = $rotator->compromiseEach(['app'], true)[0];
+        self::assertInstanceOf(StaleKeyRing::class, $compromise->failure, 'once, not for ever');
+    }
+
+    public function testALeakedKeyReplacedMeanwhileIsNotTakenForTheNewOne(): void
+    {
+        $store = new FaultyStore();
+        $rotator = $this->rotatorOn($store, 'app');
+        $rotator->initialize('app');
+        $rotator->create('app');
+        $rotator->stage('app');
+
+        $store->beforeSave = static fn (): KeyRing => $rotator->promote('app');
+
+        $compromise = $rotator->compromiseEach(['app'])[0];
+
+        self::assertFalse($compromise->done());
+        self::assertInstanceOf(StaleKeyRing::class, $compromise->failure);
+        self::assertSame([2, 1], KeyRingTest::versions($rotator->ring('app')->verifying()));
+
+        $rotator->create('app');
+        $rotator->stage('app');
+
+        $store->beforeSave = static fn (): KeyRing => $rotator->promote('app');
+        self::assertSame([3, 2, 1], KeyRingTest::versions($rotator->compromiseEach(['app'], true)[0]->ring?->compromised() ?? []), 'the whole ring reaches it');
+    }
+
+    public function testAListenerThatFailsDoesNotHideACompromiseThatIsDone(): void
+    {
+        $dispatcher = self::createStub(EventDispatcherInterface::class);
+        $dispatcher->method('dispatch')->willThrowException(new RuntimeException('mailer down'));
+        $rotator = new Rotator(new Inventory($this->definition()), $this->store, $this->clock, $dispatcher);
+        $rotator->initialize('app');
+
+        $compromise = $rotator->compromiseEach(['app'])[0];
+
+        self::assertTrue($compromise->done());
+        self::assertSame(2, $compromise->ring->current()->version);
+        self::assertInstanceOf(ForeignFailure::class, $compromise->failure);
+    }
+
+    public function testAStoreHasRingsOnceASecretHasOneEvenDamaged(): void
+    {
+        $store = new FaultyStore();
+        $rotator = $this->rotatorOn($store, 'app', 'mailer');
+        self::assertFalse($rotator->hasRings());
+
+        $store->failures = ['mailer' => InvalidKeyRing::because('damaged')];
+        self::assertTrue($rotator->hasRings());
+
+        $store->failures = [];
+        $rotator->initialize('mailer');
+        self::assertTrue($rotator->hasRings());
     }
 
     public function testCompromiseAllCompromisesEveryInitializedRing(): void
@@ -644,6 +750,21 @@ final class RotatorTest extends TestCase
         $rotator->create('app');
         $rotator->stage('app');
         $rotator->promote('app');
+    }
+
+    /**
+     * Rotates a secret kept forever until no rotation starts any more.
+     */
+    private function fill(Rotator $rotator): void
+    {
+        for ($keys = 1; $keys < KeyRing::MAX_KEYS_BEFORE_ROTATION; ++$keys) {
+            $this->rotate($rotator);
+        }
+    }
+
+    private function rotatorOn(FaultyStore $store, string ...$secrets): Rotator
+    {
+        return new Rotator(new Inventory(...array_map(fn (string $secret): SecretDefinition => $this->definition($secret, RetirementPolicy::forever()), array_values($secrets))), $store, $this->clock);
     }
 
     private function rotator(SecretDefinition ...$definitions): Rotator

@@ -28,8 +28,9 @@ A `KeyRing` holds the keys of one secret in a fixed order:
    compromised;
 4. the **pending** key, created but not placed yet, which neither signs nor verifies.
 
-One rotation is in flight at most — a staged or a pending key — and a ring holds 32 keys at most. Each `Key` has a
-version, never given twice in a ring, and the moments it was created, staged, promoted, demoted and compromised.
+One rotation is in flight at most — a staged or a pending key — and a ring holds 32 keys at most. No rotation starts in
+a ring of 24 keys or more: the last places are for compromises, which a rotation must not be able to block. Each `Key`
+has a version, never given twice in a ring, and the moments it was created, staged, promoted, demoted and compromised.
 `verifying()` gives the keys a signature is checked against, `materials()` their materials in that order, and
 `lookupKeys()` every key but the pending one, compromised keys included, for a keyed lookup.
 
@@ -40,7 +41,7 @@ read at: a second process that applies the same step meets `StaleKeyRing`, reads
 
 | Step | What it does | When it has nothing to do |
 |---|---|---|
-| `create()` | Adds a pending key, the time to place it. Refused on a full ring. | A rotation is in flight. |
+| `create()` | Adds a pending key, the time to place it. Refused on a ring of 24 keys or more. | A rotation is in flight. |
 | `stage()` | The pending key verifies everywhere. | No key is pending. |
 | `test()` | Asks the secret's testers about the staged key; changes nothing. | Refused: no key is staged. |
 | `promote()` | The staged key signs; the current one becomes previous. Refused before `stagedAt + propagation`, on a pending key, and when a tester refuses. | No rotation is in flight. |
@@ -60,6 +61,9 @@ versions, never a material.
 | `RetirementPolicy::forever()` | Never: a keyed lookup list — deleted addresses, burned pseudonyms — is searched under every key it held. |
 
 A compromised key is never retired.
+
+A window much longer than the maximal age fills the ring, and the rotations stop at 24 keys: `P90D` with a maximal age
+of two days holds more than forty previous keys. `SecretDefinition::outrunsRetirement()` tells such a definition.
 
 ## Advancing
 
@@ -82,8 +86,19 @@ verifies everywhere, else by a new key, current at once; a pending key is droppe
 for good, a previous key with its `compromisedAt`, which never signs nor verifies again.
 
 `compromise($secret, wholeRing: true)` takes every key of the ring as known: all are compromised, and a new key signs.
-`compromiseAll()` does that for every initialized secret of the inventory, for the compromise of the operator. Each
-dispatches `SecretCompromised`, with the versions compromised and the version that now signs.
+Each dispatches `SecretCompromised`, with the versions compromised and the version that now signs.
+
+`compromiseEach($secrets, $wholeRing)` takes several secrets, each on its own: a ring that does not read, a store that
+cannot write or a full ring stops none of the others. It gives one `Compromise` per secret: with its ring, the leaked
+keys no longer verify; without one, they **still do**, and `$failure` says why. A secret another process moved past is
+tried once more. When that process replaced the current key, the leaked key is now a previous one: the secret is a
+failure, to compromise again with its whole ring. A listener that throws leaves the ring compromised, with its failure.
+
+`compromiseInventory()` does that for every initialized secret of the inventory, its whole ring, for the compromise of
+the operator. `compromiseAll()` does the same, then throws the first failure once every secret was tried.
+
+An exception that is not of the package — a tester's, a store's, a listener's — becomes a `ForeignFailure`, which keeps
+its class and place and drops its message, where a client may have written a key.
 
 What a compromise breaks is the secret's `impact`: every session, link or message signed under the compromised key is
 refused from then on.

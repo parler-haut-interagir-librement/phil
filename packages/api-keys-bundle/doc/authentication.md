@@ -42,8 +42,8 @@ A token of a type that no provider loads — a type removed from the configurati
 ```yaml
 security:
     providers:
-        members: { entity: { class: App\Entity\Member, property: email } }
-        organizations: { entity: { class: App\Entity\Organization, property: slug } }
+        members: { entity: { class: App\Entity\Member, property: id } }
+        organizations: { entity: { class: App\Entity\Organization, property: id } }
 
 phil_api_keys:
     owner_types:
@@ -54,12 +54,27 @@ phil_api_keys:
 
 A controller tells them apart by the owner type the request carries, or by the class of the user.
 
+## Stable identifiers
+
+A token keeps the identifier its owner had when it was created, and opens whatever account the provider loads by it
+today. An identifier that changes hands takes the token along: a token made under an e-mail address opens the account
+of whoever holds that address next. So:
+
+- name an owner by an identifier that neither changes nor serves twice — a ULID, a UUID, a number —, and give the API
+  firewall a provider that loads by it, as above, even when members sign in by e-mail address on the other firewall;
+- where the user identifier of a session is an e-mail address or a name, name a `CurrentMember` service in
+  `current_member`, from which the members' page takes the owner: see
+  [Extension points](extension-points.md#the-current-member). `ApiTokens::create()` and `rotate()` refuse a member whose
+  identifier contains `@`;
+- where an identifier can change or serve again all the same, such as the slug of an organisation, call
+  `ApiTokens::revokeAll()` for it before the change.
+
 ## What a request authenticated by a token carries
 
 | Where | What |
 |---|---|
 | Roles | `ROLE_API_SCOPE_` and each scope in capitals, every character but letters and digits an underscore: `projects:write` gives `ROLE_API_SCOPE_PROJECTS_WRITE`, and two scopes of the same role are refused; and the owner's roles, unless `grant_user_roles: false` |
-| Security token attributes | `_api_token_id`, the token's identifier, `_api_token_owner_type`, the type of its owner, and `oauth2_scope`, its scopes, the attribute Symfony's authenticator keeps scopes in |
+| Security token attributes | `_api_token_id`, the token's identifier, `_api_token_owner_type` and `_api_token_owner`, the type and the identifier of its owner, and `oauth2_scope`, its scopes, the attribute Symfony's authenticator keeps scopes in |
 | Request attributes | `_api_token_id`, `_api_token_owner_type` and `_api_token_scopes` |
 
 `TokenAuthenticationListener` adds the roles and the identifier, on Symfony's `AuthenticationTokenCreatedEvent` and

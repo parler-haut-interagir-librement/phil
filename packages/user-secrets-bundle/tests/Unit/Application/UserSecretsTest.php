@@ -19,6 +19,7 @@ use Phil\UserSecretsBundle\Domain\Credential\CredentialKind;
 use Phil\UserSecretsBundle\Domain\Credential\OAuthToken;
 use Phil\UserSecretsBundle\Domain\Exception\InvalidSecret;
 use Phil\UserSecretsBundle\Domain\Exception\RevokedSecret;
+use Phil\UserSecretsBundle\Domain\Model\StoredSecret;
 use Phil\UserSecretsBundle\Domain\ValueObject\Owner;
 use Phil\UserSecretsBundle\Domain\ValueObject\SecretName;
 use Phil\UserSecretsBundle\Domain\ValueObject\ServiceName;
@@ -27,6 +28,7 @@ use Phil\UserSecretsBundle\Tests\Unit\Fixture\FixedRefresher;
 use Phil\UserSecretsBundle\Tests\Unit\Fixture\Keys;
 use Phil\UserSecretsBundle\Tests\Unit\Fixture\RecordingAuditor;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 
@@ -66,6 +68,37 @@ final class UserSecretsTest extends TestCase
         self::assertSame(['stored member-1/openai', 'revealed member-1/openai drafting a chapter', 'revealed member-1/openai drafting a chapter'], $this->auditor->lines());
         self::assertSame(1010, $this->repository->get($this->owner(), $this->secretName('openai'))?->lastUsedAt()?->getTimestamp());
         self::assertSame(1010, $this->auditor->events[1]->at->getTimestamp());
+    }
+
+    public function testAnOwnerIsNeverAnEmailAddress(): void
+    {
+        $owner = Owner::fromString('alice@example.com');
+
+        try {
+            $this->secrets()->store($owner, $this->secretName('openai'), $this->service('openai'), ApiKey::of('sk-1'));
+            self::fail('A secret was stored under an e-mail address.');
+        } catch (InvalidSecret $invalidSecret) {
+            self::assertSame('An owner is a stable identifier, never an e-mail address: use the one phil/privacy-bundle knows the person by.', $invalidSecret->getMessage());
+        }
+
+        $sealed = Keys::envelope()->seal($owner, $this->secretName('openai'), $this->service('openai'), ApiKey::of('sk-1'));
+        $this->repository->save(StoredSecret::seal($owner, $this->secretName('openai'), $this->service('openai'), CredentialKind::ApiKey, $sealed, null, $this->clock->now()));
+
+        self::assertSame('sk-1', $this->secrets()->apiKey(SecretAccess::forTaskOf($owner, 'migration'), $this->secretName('openai'))->key->reveal(), 'to move it to a stable identifier');
+        self::assertSame(1, $this->secrets()->eraseOwner($owner));
+    }
+
+    /**
+     * An erasure looks for the secrets under the identifier of the data subject, not under the one people sign in with.
+     */
+    #[TestWith(['doc/secrets.md'])]
+    #[TestWith(['doc/fr/secrets.md'])]
+    public function testTheDocumentationStoresSecretsUnderTheIdentifierOfTheDataSubject(string $file): void
+    {
+        $page = (string) file_get_contents(\dirname(__DIR__, 3).'/'.$file);
+
+        self::assertStringNotContainsString('getUserIdentifier()', $page);
+        self::assertStringContainsString('Owner::fromString($user->dataSubjectIdentifier())', $page);
     }
 
     public function testAnotherOwnersTaskDoesNotFindTheSecret(): void

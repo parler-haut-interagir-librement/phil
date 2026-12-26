@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3706a8fdade074ddb808330a38ad96d7c3627c30b8e05d024e0e0fd498c5a9a2 -->
+<!-- phil-dev source-sha256=0f76923b3821cf7a89f842c5c18d14dc857ff058c16d4d02a0b6914a55171bfb -->
 # Configuration
 
 ```yaml
@@ -46,6 +46,8 @@ Le `Rotator` distribue les événements de la bibliothèque, `KeyCreated`, `KeyS
 ## Ce qui est journalisé
 
 `SecretsAdvancer` journalise, sur le canal `secrets_rotation`, les étapes qu'un secret a franchies et la version qui
-signe (`info`), une clé préparée qu'un testeur a refusée (`warning`), et un secret qui n'a pas pu avancer, par la
-classe et le message de l'exception (`error`), jamais sa pile d'appels, dont les arguments pourraient contenir une
-clé. Rien n'est journalisé quand rien n'était dû.
+signe (`info`), une clé préparée qu'un testeur a refusée (`warning`), et un secret qui n'a pas pu avancer, par la classe
+et le message de l'exception (`error`), jamais sa pile d'appels, dont les arguments pourraient contenir une clé. Une
+exception venue d'ailleurs que de la bibliothèque est journalisée par sa classe et son endroit, sans son message. Un
+magasin sans aucun anneau est une erreur (`error`) à chaque passage du calendrier. Rien n'est journalisé quand rien
+n'était dû.

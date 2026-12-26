@@ -54,7 +54,7 @@ final class SecretsRotationTest extends TestCase
 
     public function testARotationFromTheConsoleReachesKeyRingsWithoutAKeyInTheLogs(): void
     {
-        self::assertSame(Command::SUCCESS, $this->command('phil:secrets-rotation:advance')->execute([]));
+        self::assertSame(Command::SUCCESS, $this->command('phil:secrets-rotation:advance')->execute(['--init' => true]));
         self::assertSame(0o600, fileperms($this->directory.'/rings/webhooks.json') & 0o777);
         self::assertSame(0o700, fileperms($this->directory.'/rings') & 0o777);
 

@@ -1,18 +1,19 @@
-<!-- phil-dev source-sha256=8a356151d043d2082a9565f516faca4fdd3fd2a9ba81c717a69d585f6a1e5588 -->
+<!-- phil-dev source-sha256=452236fcb6392c32d5a2b0e53988f57ba27817bab5788b48a007d4a1b4705e7a -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise.
 
 ## Un stockage
 
-Tout service qui implémente `Phil\ApiKeysBundle\Domain\Contract\ApiTokenRepository`, nommé dans `store`, remplace
-celui du bundle : des jetons sur une autre API de base de données, derrière un cache. Il tient les promesses que
-vérifient les tests de contrat du bundle : `find()` retourne les plus récents d'abord, puis par identifiant, dans la
-limite; `recordUse()` écrit seulement la dernière utilisation, sans rien vider d'autre; `purge()` supprime ce qui a
-expiré ou a été révoqué strictement avant l'instant donné et retourne leur nombre; `replace()` met fin à un jeton
-renouvelé et enregistre son successeur, les deux ou aucun, par une écriture qui exige que la ligne ne soit pas révoquée
-et porte encore l'expiration lue, et retourne `false` sans rien écrire sinon. Un stockage qui lit puis écrit sans cette
-condition laisse deux renouvellements au même moment donner deux successeurs.
+Tout service qui implémente `Phil\ApiKeysBundle\Domain\Contract\ApiTokenRepository`, nommé dans `store`, remplace celui
+du bundle : des jetons sur une autre API de base de données, derrière un cache. Il tient les promesses que vérifient les
+tests de contrat du bundle : `find()` retourne les plus récents d'abord, puis par identifiant, dans la limite;
+`active()` fait de même sans les jetons révoqués ou expirés, écartés avant d'appliquer la limite; `recordUse()` écrit
+seulement la dernière utilisation, sans rien vider d'autre; `purge()` supprime ce qui a expiré ou a été révoqué
+strictement avant l'instant donné et retourne leur nombre; `replace()` met fin à un jeton renouvelé et enregistre son
+successeur, les deux ou aucun, par une écriture qui exige que la ligne ne soit pas révoquée et porte encore l'expiration
+lue, et retourne `false` sans rien écrire sinon. Un stockage qui lit puis écrit sans cette condition laisse deux
+renouvellements au même moment donner deux successeurs.
 
 ```yaml
 phil_api_keys:
@@ -26,6 +27,37 @@ d'utilisateurs (tout service `UserProviderInterface`) qui charge un propriétair
 s'authentifie, et les portées que ses jetons peuvent détenir. Le fournisseur donne au jeton de sécurité l'objet
 utilisateur propre à l'application pour une organisation ou une application. `Phil\ApiKeysBundle\Application\OwnerTypes`,
 un service public, les énumère.
+
+## Le membre actuel
+
+Un `Phil\ApiKeysBundle\Application\Contract\CurrentMember`, nommé dans `current_member`, donne l'identifiant stable
+auquel appartiennent les jetons du membre connecté, ou `null` sans membre. Sans lui, cet identifiant est l'identifiant
+d'utilisateur du jeton de sécurité, ce qui convient à un site où il n'est jamais une adresse courriel et ne ressert
+pas : voir [Des identifiants stables](authentication.md#des-identifiants-stables).
+
+```php
+use Phil\ApiKeysBundle\Application\Contract\CurrentMember;
+use Symfony\Bundle\SecurityBundle\Security;
+
+final readonly class AccountId implements CurrentMember
+{
+    public function __construct(private Security $security)
+    {
+    }
+
+    public function identifier(): ?string
+    {
+        $user = $this->security->getUser();
+
+        return $user instanceof Member ? (string) $user->id : null;
+    }
+}
+```
+
+```yaml
+phil_api_keys:
+    current_member: App\Security\AccountId
+```
 
 ## Qui gère les jetons d'un autre propriétaire
 
@@ -102,5 +134,5 @@ avec `templates/bundles/PhilApiKeysBundle/_tokens.html.twig`.
 | `phil_api_keys.problem_responder` | Le `401` sous forme de détails de problème, nommé comme `entry_point` et `access_token.failure_handler`, quand `phil/api-contract-bundle` est installé |
 | `phil_api_keys.rate_limit_key` | La stratégie de clé de `phil/rate-limit-bundle` par jeton, quand il est installé |
 
-Les attributs de requête `_api_token_id` et `_api_token_scopes`, les attributs du jeton de sécurité `_api_token_id` et
-`oauth2_scope`, et les rôles `ROLE_API_SCOPE_*` font partie du contrat du bundle.
+Les attributs de requête `_api_token_id` et `_api_token_scopes`, les attributs du jeton de sécurité `_api_token_id`,
+`_api_token_owner` et `oauth2_scope`, et les rôles `ROLE_API_SCOPE_*` font partie du contrat du bundle.

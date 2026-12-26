@@ -13,11 +13,14 @@ use Phil\SecretsRotation\Event\KeyPromoted;
 use Phil\SecretsRotation\Event\KeyRetired;
 use Phil\SecretsRotation\Event\KeyStaged;
 use Phil\SecretsRotation\Event\SecretCompromised;
+use Phil\SecretsRotation\Exception\ForeignFailure;
 use Phil\SecretsRotation\Exception\InvalidStep;
+use Phil\SecretsRotation\Exception\SecretsRotationExceptionInterface;
 use Phil\SecretsRotation\Exception\StaleKeyRing;
 use Phil\SecretsRotation\Exception\UnknownSecret;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Throwable;
 
 /**
  * Rotates the secrets of an inventory in four replayable steps, after AWS Secrets Manager: create a pending key, stage
@@ -82,8 +85,8 @@ final readonly class Rotator
             return $ring;
         }
 
-        if (\count($ring->keys()) >= KeyRing::MAX_KEYS) {
-            throw InvalidStep::because($secret, \sprintf('its ring holds %d keys: retire one before a rotation', KeyRing::MAX_KEYS));
+        if (\count($ring->keys()) >= KeyRing::MAX_KEYS_BEFORE_ROTATION) {
+            throw InvalidStep::because($secret, \sprintf('its ring holds %d keys, and a rotation starts below %d: shorten its retirement policy, or lengthen its maximal age, so that previous keys retire', \count($ring->keys()), KeyRing::MAX_KEYS_BEFORE_ROTATION));
         }
 
         $now = $this->clock->now();
@@ -199,6 +202,7 @@ final readonly class Rotator
      * staged unless it waits for a person to place it, a staged key promoted once its delay has passed and its testers
      * agree, a rotation created once the current key is older than the secret's maximal age.
      *
+     * @throws InvalidStep  when a rotation is due on a ring of MAX_KEYS_BEFORE_ROTATION keys or more
      * @throws StaleKeyRing
      */
     public function advance(string $secret): Advance
@@ -278,53 +282,86 @@ final readonly class Rotator
      */
     public function compromise(string $secret, bool $wholeRing = false): KeyRing
     {
-        $definition = $this->inventory->get($secret);
-        $ring = $this->ring($secret);
-        $now = $this->clock->now();
-        $current = $ring->current();
-        $staged = $ring->staged();
-        $compromised = [$current->compromised($now)];
-        $kept = [];
-
-        foreach ($ring->previous() as $previous) {
-            if ($wholeRing && !$previous->isCompromised()) {
-                $compromised[] = $previous->compromised($now);
-            } else {
-                $kept[] = $previous;
-            }
-        }
-
-        $replacement = $staged instanceof Key && !$wholeRing
-            ? $staged->promoted($now)
-            : Key::current($ring->nextVersion, $definition->generator->generate(), $now);
-        $keys = [$replacement, ...$compromised, ...$kept];
-
-        if (\count($keys) > KeyRing::MAX_KEYS) {
-            throw InvalidStep::because($secret, \sprintf('its ring would hold more than %d keys: retire a previous key, then declare the compromise again', KeyRing::MAX_KEYS));
-        }
-
-        $ring = $this->save($ring, $keys);
-        $this->dispatcher?->dispatch(new SecretCompromised($secret, array_map(static fn (Key $key): int => $key->version, $compromised), $replacement->version, $now));
+        [$ring, $event] = $this->compromiseRing($this->ring($secret), $wholeRing);
+        $this->dispatcher?->dispatch($event);
 
         return $ring;
     }
 
     /**
-     * The operator's compromise: every initialized secret of the inventory, its whole ring compromised.
+     * Several secrets compromised, each on its own: the failure of one leaves none of the others with its leaked keys.
+     * A secret another process moved past is tried once more, unless its current key changed meanwhile and $wholeRing
+     * is false: the leaked key is then a previous one, which only $wholeRing reaches.
+     *
+     * @param array<string> $secrets
+     *
+     * @return list<Compromise> one per secret, in their order
+     */
+    public function compromiseEach(array $secrets, bool $wholeRing = false): array
+    {
+        return array_map(fn (string $secret): Compromise => $this->attemptCompromise($secret, $wholeRing), array_values(array_unique($secrets)));
+    }
+
+    /**
+     * The operator's compromise, each secret on its own: every initialized secret of the inventory, its whole ring. A
+     * ring that does not read is a failure, not an uninitialized secret.
+     *
+     * @return list<Compromise> in the order of the inventory
+     */
+    public function compromiseInventory(): array
+    {
+        $initialized = array_filter($this->inventory->names(), function (string $secret): bool {
+            try {
+                return $this->store->load($secret) instanceof KeyRing;
+            } catch (Throwable) {
+                return true;
+            }
+        });
+
+        return $this->compromiseEach($initialized, true);
+    }
+
+    /**
+     * compromiseInventory(), for a caller that wants every ring or an exception: all the secrets are tried before the
+     * first failure is thrown.
      *
      * @return array<string, KeyRing> by secret name
+     *
+     * @throws SecretsRotationExceptionInterface
      */
     public function compromiseAll(): array
     {
         $rings = [];
+        $failure = null;
 
-        foreach ($this->inventory->names() as $secret) {
-            if ($this->store->load($secret) instanceof KeyRing) {
-                $rings[$secret] = $this->compromise($secret, true);
+        foreach ($this->compromiseInventory() as $compromise) {
+            $failure ??= $compromise->failure;
+
+            if ($compromise->ring instanceof KeyRing) {
+                $rings[$compromise->secret] = $compromise->ring;
             }
         }
 
+        if ($failure instanceof SecretsRotationExceptionInterface) {
+            throw $failure;
+        }
+
         return $rings;
+    }
+
+    /**
+     * Whether the store holds the ring of any secret of the inventory. A ring that does not read counts: the store is
+     * not an empty one.
+     */
+    public function hasRings(): bool
+    {
+        return array_any($this->inventory->names(), function (string $secret): bool {
+            try {
+                return $this->store->load($secret) instanceof KeyRing;
+            } catch (Throwable) {
+                return true;
+            }
+        });
     }
 
     public function status(string $secret): SecretStatus
@@ -378,6 +415,69 @@ final readonly class Rotator
     public function report(): array
     {
         return array_map($this->status(...), $this->inventory->names());
+    }
+
+    private function attemptCompromise(string $secret, bool $wholeRing): Compromise
+    {
+        try {
+            $ring = $this->ring($secret);
+
+            try {
+                [$saved, $event] = $this->compromiseRing($ring, $wholeRing);
+            } catch (StaleKeyRing $staleKeyRing) {
+                $fresh = $this->ring($secret);
+
+                if (!$wholeRing && $fresh->current()->version !== $ring->current()->version) {
+                    throw $staleKeyRing;
+                }
+
+                [$saved, $event] = $this->compromiseRing($fresh, $wholeRing);
+            }
+        } catch (Throwable $throwable) {
+            return new Compromise($secret, null, ForeignFailure::of($secret, $throwable));
+        }
+
+        try {
+            $this->dispatcher?->dispatch($event);
+        } catch (Throwable $throwable) {
+            return new Compromise($secret, $saved, ForeignFailure::of($secret, $throwable));
+        }
+
+        return new Compromise($secret, $saved);
+    }
+
+    /**
+     * @return array{KeyRing, SecretCompromised} the ring saved, and the event to dispatch
+     */
+    private function compromiseRing(KeyRing $ring, bool $wholeRing): array
+    {
+        $secret = $ring->secret;
+        $now = $this->clock->now();
+        $staged = $ring->staged();
+        $compromised = [$ring->current()->compromised($now)];
+        $kept = [];
+
+        foreach ($ring->previous() as $previous) {
+            if ($wholeRing && !$previous->isCompromised()) {
+                $compromised[] = $previous->compromised($now);
+            } else {
+                $kept[] = $previous;
+            }
+        }
+
+        $replacement = $staged instanceof Key && !$wholeRing
+            ? $staged->promoted($now)
+            : Key::current($ring->nextVersion, $this->inventory->get($secret)->generator->generate(), $now);
+        $keys = [$replacement, ...$compromised, ...$kept];
+
+        if (\count($keys) > KeyRing::MAX_KEYS) {
+            throw InvalidStep::because($secret, \sprintf('its ring would hold more than %d keys: shorten its retirement policy and retire its previous keys, or start it a new ring, then declare the compromise again', KeyRing::MAX_KEYS));
+        }
+
+        return [
+            $this->save($ring, $keys),
+            new SecretCompromised($secret, array_map(static fn (Key $key): int => $key->version, $compromised), $replacement->version, $now),
+        ];
     }
 
     private function dueAt(SecretDefinition $definition, KeyRing $ring): ?DateTimeImmutable

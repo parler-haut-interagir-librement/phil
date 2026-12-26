@@ -33,6 +33,6 @@ foreach (['cookies', 'payments'] as $secret) {
 
 file_put_contents(getcwd().'/materials', implode("\n", $materials));
 $application = new Application();
-$application->addCommand(new StatusCommand($rings->rotator));
+$application->addCommand(new StatusCommand($rings->rotator, $rings->inventory));
 $application->setAutoExit(false);
 exit($application->run());

@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=e13761657f0b007ddc5acee821757c09f0c2378faa3b46450127456518aa0f09 -->
+<!-- phil-dev source-sha256=2e0691515b475353cf64fc76d2e0b919df90d46882f5aec6929fe25964ddf230 -->
 # Points d'extension
 
 ## Signer avec un anneau de clés
 
-Un service qui signe, hache ou chiffre lit les matériaux de son secret dans `KeyRings` quand il en a besoin, plutôt
+Un service qui signe lit les matériaux de son secret dans `KeyRings` quand il en a besoin, plutôt
 qu'une fois dans son constructeur : un processus en cours voit alors une rotation sans redémarrer.
 
 ```php
@@ -39,6 +39,23 @@ lève `StorageFailure` ou `InvalidKeyRing`. Les trois sont des exceptions d'exé
 dernières clés qu'il a lues — attrape `RuntimeException`. `KeyRingHmac` de la bibliothèque signe et vérifie sur un
 anneau en temps constant.
 
+## Lire ce qu'une ancienne clé a écrit
+
+`materials()` écarte les clés compromises : avec elle, une compromission rend illisible tout ce qu'elles ont chiffré, et
+une liste de recherche oublie tout ce qu'elles ont haché. Un service qui déchiffre, ou qui cherche dans une liste de
+recherche à clé, prend `readingMaterials()` : la clé courante d'abord, puis chaque autre clé qui a déjà écrit, clés
+compromises comprises.
+
+```php
+$hashes = array_map(static fn (string $material): string => hash_hmac('sha256', $address, $material), $this->keyRings->readingMaterials('deleted-addresses'));
+```
+
+**Ne vérifiez jamais une signature, un jeton ou un lien avec `readingMaterials()`** : qui tient la clé qui a fui en
+signerait un. Une valeur lue sous une clé compromise a la même limite : déchiffrez-la avec authentification, et
+chiffrez-la de nouveau sous `current()`.
+
+## Webhooks
+
 `phil/standard-webhooks-bundle` lit ainsi ses clés de signature avec `signing_key_ring: <secret>`.
 
 ## Le magasin
@@ -52,6 +69,8 @@ autre processus l'a dépassée : voir la documentation de la bibliothèque.
 
 `testers` nomme des services `KeyTesterInterface`, interrogés avant qu'une clé préparée ne signe : un fournisseur qui
 doit l'accepter, une signature vérifiée par un pair. `rewrap` nomme le service `RewrapProgressInterface` qui dit ce qui
-reste chiffré sous une clé précédente, pour `retirement: after_rewrap`. Les deux sont des services de l'application,
-trouvés dans un localisateur des identifiants que la configuration nomme ; un service d'un autre type est refusé à la
-construction de l'inventaire.
+reste chiffré sous une clé précédente, pour `retirement: after_rewrap`. Un testeur qui lève une exception n'arrête que
+son propre secret : la promotion attend l'avance suivante, et l'exception est journalisée par sa classe et son endroit,
+sans son message, où le client d'un fournisseur a pu écrire une clé. Pour lire une raison dans le journal, rendez
+`TestResult::failed()` avec une raison à vous. Les deux sont des services de l'application, trouvés dans un localisateur
+des identifiants que la configuration nomme ; un service d'un autre type est refusé à la construction de l'inventaire.

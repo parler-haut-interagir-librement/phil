@@ -9,7 +9,6 @@ use Phil\SecretsRotation\Inventory;
 use Phil\SecretsRotation\RetirementPolicy;
 use Phil\SecretsRotation\Rotator;
 use Phil\SecretsRotation\SecretDefinition;
-use Phil\SecretsRotation\Store\InMemoryKeyRingStore;
 use Symfony\Component\Clock\MockClock;
 
 /**
@@ -20,7 +19,7 @@ final class Rings
 {
     public readonly MockClock $clock;
 
-    public readonly InMemoryKeyRingStore $store;
+    public readonly FaultyStore $store;
 
     public readonly Inventory $inventory;
 
@@ -31,7 +30,7 @@ final class Rings
     public function __construct()
     {
         $this->clock = new MockClock('2026-12-01 00:00:00');
-        $this->store = new InMemoryKeyRingStore();
+        $this->store = new FaultyStore();
         $this->tester = new ScriptedTester();
         $this->inventory = new Inventory(
             new SecretDefinition('cookies', RetirementPolicy::after(new DateInterval('P7D')), maxAge: new DateInterval('P30D')),
@@ -47,7 +46,7 @@ final class Rings
     public function leaks(string $text): bool
     {
         foreach ($this->inventory->names() as $secret) {
-            foreach ($this->store->load($secret)?->keys() ?? [] as $key) {
+            foreach ($this->store->rings->load($secret)?->keys() ?? [] as $key) {
                 $material = $key->material();
 
                 foreach ([$material, bin2hex($material), sodium_bin2base64($material, \SODIUM_BASE64_VARIANT_ORIGINAL), sodium_bin2base64($material, \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING)] as $form) {

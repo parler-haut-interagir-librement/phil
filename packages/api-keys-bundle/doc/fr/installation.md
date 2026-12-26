@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0a1b002553be449dc696c0f5b941d32d15dabb58e0ae2c2ad53c32b72456ec2e -->
+<!-- phil-dev source-sha256=f6c4f3ac0a32f73abe24eac73f430b1598ef12247c263b27f1f9242f446679ff -->
 # Installation
 
 ## Prérequis
@@ -126,10 +126,11 @@ security:
         - { path: ^/api/, roles: IS_AUTHENTICATED_FULLY }
 ```
 
-Le fournisseur d'utilisateurs du pare-feu charge l'utilisateur à partir du propriétaire du jeton : l'identifiant
-d'utilisateur du membre qui l'a créé. Avec `phil/api-contract-bundle`, nommez `phil_api_keys.problem_responder` comme
-`entry_point` du pare-feu et comme `failure_handler` de l'authentificateur pour obtenir des détails de problème : voir
-[Authentification et portées](authentication.md#les-réponses).
+Le fournisseur d'utilisateurs du pare-feu charge l'utilisateur à partir du propriétaire du jeton : l'identifiant stable
+du membre qui l'a créé, jamais une adresse courriel (voir [Des identifiants
+stables](authentication.md#des-identifiants-stables)). Avec `phil/api-contract-bundle`, nommez
+`phil_api_keys.problem_responder` comme `entry_point` du pare-feu et comme `failure_handler` de l'authentificateur pour
+obtenir des détails de problème : voir [Authentification et portées](authentication.md#les-réponses).
 
 ## La page des membres
 

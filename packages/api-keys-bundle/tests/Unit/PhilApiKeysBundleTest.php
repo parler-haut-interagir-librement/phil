@@ -6,6 +6,7 @@ namespace Phil\ApiKeysBundle\Tests\Unit;
 
 use Phil\ApiKeysBundle\Application\ApiTokens;
 use Phil\ApiKeysBundle\Application\Contract\ClientAddressAnonymizer;
+use Phil\ApiKeysBundle\Application\Contract\CurrentMember;
 use Phil\ApiKeysBundle\Application\OwnerTypes;
 use Phil\ApiKeysBundle\Application\ScopeCatalogue;
 use Phil\ApiKeysBundle\Application\TokenHasher;
@@ -29,6 +30,7 @@ use Phil\ApiKeysBundle\Infrastructure\Security\ProblemErrorResponder;
 use Phil\ApiKeysBundle\Infrastructure\Security\RequiresScopeListener;
 use Phil\ApiKeysBundle\Infrastructure\Security\ScopeVoter;
 use Phil\ApiKeysBundle\Infrastructure\Security\TokenAuthenticationListener;
+use Phil\ApiKeysBundle\Infrastructure\Security\TokenCurrentMember;
 use Phil\ApiKeysBundle\PhilApiKeysBundle;
 use Phil\IpAnonymizer\Truncation;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -55,7 +57,7 @@ final class PhilApiKeysBundleTest extends TestCase
         $container = $this->load([]);
 
         self::assertSame('phil_api_keys', $this->extension()->getAlias());
-        self::assertSame(['service_container', TokenFormat::class, TokenHasher::class, ScopeCatalogue::class, OwnerTypes::class, DoctrineApiTokenRepository::class, ApiTokens::class, ApiKeysServices::OWNER_PROVIDERS, ApiTokenHandler::class, ApiKeysServices::TOKEN_EXTRACTOR, TokenAuthenticationListener::class, ProblemErrorResponder::class, ScopeVoter::class, RequiresScopeListener::class, ApiKeysServices::RATE_LIMIT_KEY, CreateTokenCommand::class, ListTokensCommand::class, RevokeTokenCommand::class, PurgeExpiredTokensCommand::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', TokenFormat::class, TokenHasher::class, ScopeCatalogue::class, OwnerTypes::class, DoctrineApiTokenRepository::class, ApiTokens::class, ApiKeysServices::OWNER_PROVIDERS, ApiTokenHandler::class, ApiKeysServices::TOKEN_EXTRACTOR, TokenCurrentMember::class, TokenAuthenticationListener::class, ProblemErrorResponder::class, ScopeVoter::class, RequiresScopeListener::class, ApiKeysServices::RATE_LIMIT_KEY, CreateTokenCommand::class, ListTokensCommand::class, RevokeTokenCommand::class, PurgeExpiredTokensCommand::class], array_keys($container->getDefinitions()));
         self::assertSame(['pat'], $container->getDefinition(TokenFormat::class)->getArguments());
         self::assertSame([self::KEY], $container->getDefinition(TokenHasher::class)->getArguments());
         self::assertSame([[]], $container->getDefinition(ScopeCatalogue::class)->getArguments());
@@ -142,6 +144,9 @@ final class PhilApiKeysBundleTest extends TestCase
         self::assertEquals([new Reference('doctrine.orm.tokens_entity_manager')], $this->load(['entity_manager' => 'tokens'])->getDefinition(DoctrineApiTokenRepository::class)->getArguments());
         $own = $this->load(['store' => 'app.tokens']);
         self::assertSame('app.tokens', (string) $own->getAlias(ApiTokenRepository::class));
+        self::assertSame(TokenCurrentMember::class, (string) $own->getAlias(CurrentMember::class));
+        self::assertEquals([new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $own->getDefinition(TokenCurrentMember::class)->getArguments());
+        self::assertSame('app.member', (string) $this->load(['current_member' => 'app.member'])->getAlias(CurrentMember::class));
         self::assertFalse($own->hasDefinition(DoctrineApiTokenRepository::class));
         self::assertFalse($own->hasDefinition(InMemoryApiTokenRepository::class));
         self::assertSame([5, 5], \array_slice($this->load(['default_lifetime' => 5, 'max_lifetime' => 5])->getDefinition(ApiTokens::class)->getArguments(), 5, 2));
@@ -194,7 +199,7 @@ final class PhilApiKeysBundleTest extends TestCase
         $container = new ContainerBuilder();
         ApiKeysServices::register($container, $this->defaults(), false, false, false);
 
-        self::assertSame(['service_container', TokenFormat::class, TokenHasher::class, ScopeCatalogue::class, OwnerTypes::class, DoctrineApiTokenRepository::class, ApiTokens::class, ApiKeysServices::OWNER_PROVIDERS, ApiTokenHandler::class, ApiKeysServices::TOKEN_EXTRACTOR, TokenAuthenticationListener::class, ScopeVoter::class, RequiresScopeListener::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', TokenFormat::class, TokenHasher::class, ScopeCatalogue::class, OwnerTypes::class, DoctrineApiTokenRepository::class, ApiTokens::class, ApiKeysServices::OWNER_PROVIDERS, ApiTokenHandler::class, ApiKeysServices::TOKEN_EXTRACTOR, TokenCurrentMember::class, TokenAuthenticationListener::class, ScopeVoter::class, RequiresScopeListener::class], array_keys($container->getDefinitions()));
         self::assertFalse($container->hasAlias(ApiKeysServices::PROBLEM_RESPONDER));
         self::assertEquals([new Reference('security.authorization_checker', ContainerInterface::NULL_ON_INVALID_REFERENCE), 'api'], $container->getDefinition(RequiresScopeListener::class)->getArguments());
         self::assertSame([['event' => 'kernel.controller_arguments', 'method' => 'onKernelControllerArguments']], $container->getDefinition(RequiresScopeListener::class)->getTag('kernel.event_listener'));
@@ -219,6 +224,7 @@ final class PhilApiKeysBundleTest extends TestCase
             'scopes',
             new Reference('security.authorization_checker', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             new Reference(OwnerTypes::class),
+            new Reference(CurrentMember::class),
         ], $container->getDefinition(TokenPageController::class)->getArguments());
         self::assertTrue($container->getDefinition(TokenPageController::class)->hasTag('controller.service_arguments'));
         self::assertTrue($container->getDefinition(TokenPageController::class)->isPublic());
@@ -345,6 +351,7 @@ final class PhilApiKeysBundleTest extends TestCase
             ['store' => ''],
             ['entity_manager' => ''],
             ['clock' => ''],
+            ['current_member' => ''],
             ['header' => ''],
             ['realm' => ''],
             ['purge_retention' => -1],
@@ -364,7 +371,7 @@ final class PhilApiKeysBundleTest extends TestCase
             }
         }
 
-        self::assertSame(35, $refused);
+        self::assertSame(36, $refused);
 
         try {
             $this->load(['owner_types' => ['user' => ['provider' => 'p']]]);
@@ -412,7 +419,7 @@ final class PhilApiKeysBundleTest extends TestCase
     /**
      * The configuration by default, as the bundle hands it to the services.
      *
-     * @return array{prefix: string, hash_key: non-empty-list<string>, scopes: array<array-key, array{description: string, label: string|null}>, owner_types: array<string, array{provider: string, scopes: list<string>}>, scope_translation_domain: string, default_lifetime: positive-int, max_lifetime: positive-int, lifetime_choices: list<positive-int>, last_used_throttle: non-negative-int, last_used_address: string|null, store: string, entity_manager: string, clock: string, header: string, realm: string, grant_user_roles: bool, other_authentications: bool, purge_retention: non-negative-int, secret_scanning: array{github: array{enabled: bool, keys_url: string, http_client: string, cache: string, keys_lifetime: positive-int, refresh_interval: positive-int}}, member_page: array{enabled: bool, template: string}}
+     * @return array{prefix: string, hash_key: non-empty-list<string>, scopes: array<array-key, array{description: string, label: string|null}>, owner_types: array<string, array{provider: string, scopes: list<string>}>, scope_translation_domain: string, default_lifetime: positive-int, max_lifetime: positive-int, lifetime_choices: list<positive-int>, last_used_throttle: non-negative-int, last_used_address: string|null, store: string, entity_manager: string, clock: string, current_member: string|null, header: string, realm: string, grant_user_roles: bool, other_authentications: bool, purge_retention: non-negative-int, secret_scanning: array{github: array{enabled: bool, keys_url: string, http_client: string, cache: string, keys_lifetime: positive-int, refresh_interval: positive-int}}, member_page: array{enabled: bool, template: string}}
      */
     private function defaults(): array
     {
@@ -430,6 +437,7 @@ final class PhilApiKeysBundleTest extends TestCase
             'store' => 'doctrine',
             'entity_manager' => 'default',
             'clock' => 'clock',
+            'current_member' => null,
             'header' => 'Authorization',
             'realm' => 'api',
             'grant_user_roles' => true,

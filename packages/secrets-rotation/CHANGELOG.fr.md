@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cdc19683a7af77d5cc9762ed57306565d6e7d4d35d02db3b1cc8684985a45146 -->
+<!-- phil-dev source-sha256=205ab699ecd565d41125bd08291ea171a9e81d2d12d1ef556ffa72342725d81b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,36 @@
 Tous les changements notables de `phil/secrets-rotation` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Sécurité
+
+- `compromiseAll()` s'arrêtait au premier secret en échec, un anneau endommagé ou plein, et laissait aux suivants leurs
+  clés qui avaient fui, et qui vérifiaient encore. Chaque secret est maintenant essayé avant que le premier échec soit
+  levé.
+- Les rotations pouvaient remplir un anneau jusqu'à ses 32 clés, après quoi sa clé qui avait fui ne pouvait plus être
+  compromise. Aucune rotation ne commence plus dans un anneau de 24 clés ou plus : les dernières places sont pour les
+  compromissions.
+
+### Ajouté
+
+- `Rotator::compromiseEach()` et `Rotator::compromiseInventory()`, qui donnent une `Compromise` par secret : son nouvel
+  anneau, ou la raison pour laquelle ses clés servent encore. Un secret qu'un autre processus a dépassé est essayé une
+  fois de plus.
+- `Rotator::hasRings()` : si le magasin contient un anneau de l'inventaire, même endommagé.
+- `SecretDefinition::outrunsRetirement()` : si les rotations remplissent l'anneau plus vite que ses clés ne se retirent.
+- `Exception\ForeignFailure` : une exception venue d'ailleurs, par sa classe et son endroit, jamais son message.
+
+### Modifié
+
+- **Un anneau de 24 à 32 clés ne tourne plus**, tant que des clés précédentes ne se retirent pas : voir la
+  [mise à niveau](doc/fr/upgrading.md).
+- Le refus d'un anneau plein dit ce qui fait de la place : une politique de retrait plus courte, ou un âge maximal plus
+  long.
+- `FileKeyRingStore::load()` nomme le secret dont le fichier ne se lit pas.
 
 ## 0.1.0-alpha - 2026-12-08
 

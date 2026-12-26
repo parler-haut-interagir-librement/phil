@@ -7,6 +7,7 @@ namespace Phil\ApiKeysBundle\Infrastructure\DependencyInjection;
 use Phil\ApiContractBundle\Infrastructure\Http\ProblemDetailsResponse;
 use Phil\ApiKeysBundle\Application\ApiTokens;
 use Phil\ApiKeysBundle\Application\Contract\ClientAddressAnonymizer;
+use Phil\ApiKeysBundle\Application\Contract\CurrentMember;
 use Phil\ApiKeysBundle\Application\OwnerTypes;
 use Phil\ApiKeysBundle\Application\ScopeCatalogue;
 use Phil\ApiKeysBundle\Application\TokenHasher;
@@ -29,6 +30,7 @@ use Phil\ApiKeysBundle\Infrastructure\Security\ProblemErrorResponder;
 use Phil\ApiKeysBundle\Infrastructure\Security\RequiresScopeListener;
 use Phil\ApiKeysBundle\Infrastructure\Security\ScopeVoter;
 use Phil\ApiKeysBundle\Infrastructure\Security\TokenAuthenticationListener;
+use Phil\ApiKeysBundle\Infrastructure\Security\TokenCurrentMember;
 use Phil\IpAnonymizer\Truncation;
 use Phil\RateLimitBundle\Application\Contract\KeyResolver;
 use Phil\Url\Exception\InvalidUrl;
@@ -70,6 +72,7 @@ use Twig\Environment;
  *     store: string,
  *     entity_manager: string,
  *     clock: string,
+ *     current_member: string|null,
  *     header: string,
  *     realm: string,
  *     grant_user_roles: bool,
@@ -168,6 +171,9 @@ final class ApiKeysServices
 
         $container->register(self::TOKEN_EXTRACTOR, HeaderAccessTokenExtractor::class)
             ->setArguments([$config['header'], 0 === strcasecmp($config['header'], self::AUTHORIZATION) ? 'Bearer' : '']);
+
+        $container->register(TokenCurrentMember::class, TokenCurrentMember::class)->setArguments([new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
+        $container->setAlias(CurrentMember::class, $config['current_member'] ?? TokenCurrentMember::class);
 
         $container->register(TokenAuthenticationListener::class, TokenAuthenticationListener::class)
             ->setArguments([$config['grant_user_roles']])
@@ -362,6 +368,7 @@ final class ApiKeysServices
                 $config['scope_translation_domain'],
                 new Reference('security.authorization_checker', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 new Reference(OwnerTypes::class),
+                new Reference(CurrentMember::class),
             ])
             ->addTag('controller.service_arguments')
             ->setPublic(true);

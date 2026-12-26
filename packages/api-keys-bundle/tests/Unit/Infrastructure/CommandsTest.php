@@ -31,11 +31,11 @@ final class CommandsTest extends TestCase
         $clock = new MockClock(Tokens::NOW);
         $command = new CommandTester(new CreateTokenCommand(Tokens::service($repository, $clock), $clock));
 
-        self::assertSame(Command::SUCCESS, $command->execute(['owner' => 'alice@example.com', 'name' => 'Deploy', '--scope' => ['billing', 'projects:read'], '--expires' => '+10 days']));
+        self::assertSame(Command::SUCCESS, $command->execute(['owner' => 'alice', 'name' => 'Deploy', '--scope' => ['billing', 'projects:read'], '--expires' => '+10 days']));
         [$token] = $repository->find(null, 10);
         $lines = explode("\n", trim($command->getDisplay()));
 
-        self::assertSame(\sprintf('Token %s created for user alice@example.com, expiring 2026-11-18T10:00:00+00:00. Copy it now: it is not shown again.', $token->id()), $lines[0]);
+        self::assertSame(\sprintf('Token %s created for user alice, expiring 2026-11-18T10:00:00+00:00. Copy it now: it is not shown again.', $token->id()), $lines[0]);
         self::assertMatchesRegularExpression('/^test_'.$token->id().'_[0-9A-Za-z]{38}$/', $lines[1]);
         self::assertCount(2, $lines);
         self::assertSame(['projects:read', 'billing'], $token->scopes());

@@ -25,6 +25,15 @@ interface ApiTokenRepository
      */
     public function find(?TokenOwner $owner, int $limit): array;
 
+    /**
+     * The active tokens of one owner — neither revoked nor expired at that instant —, in the order of `find()`.
+     *
+     * @param positive-int $limit
+     *
+     * @return list<ApiToken>
+     */
+    public function active(TokenOwner $owner, DateTimeImmutable $now, int $limit): array;
+
     public function save(ApiToken ...$tokens): void;
 
     /**

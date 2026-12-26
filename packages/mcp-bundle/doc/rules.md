@@ -39,7 +39,10 @@ the next. Only separate tokens close that way: one whose scopes read, another wh
 The first call of a tool that writes is refused, and asks for an approval tied to that call: the tool, the arguments
 as the agent gave them, and the caller. The approval waits `approval_ttl` seconds.
 
-The owner of the token — the account it acts for — decides on the page of the approvals, signed in on the site:
+The owner of the token — the account it acts for — decides on the page of the approvals, signed in on the site. The
+account is named by the `CurrentMember` of phil/api-keys-bundle, the stable identifier its tokens belong to: a site that
+signs its members in by e-mail address names its own in `phil_api_keys.current_member`. No member decides for a token of
+an organisation or an application, even one of the same identifier; the operator does, in the console.
 
 ```yaml
 # config/routes/phil_mcp.yaml

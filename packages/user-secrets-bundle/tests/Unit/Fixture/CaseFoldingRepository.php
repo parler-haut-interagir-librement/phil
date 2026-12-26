@@ -74,6 +74,12 @@ final class CaseFoldingRepository implements StoredSecretRepository
     }
 
     #[Override]
+    public function inTransaction(): bool
+    {
+        return false;
+    }
+
+    #[Override]
     public function save(StoredSecret ...$secrets): void
     {
         foreach ($secrets as $secret) {

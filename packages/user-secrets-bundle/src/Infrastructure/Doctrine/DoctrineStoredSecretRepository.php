@@ -7,7 +7,7 @@ namespace Phil\UserSecretsBundle\Infrastructure\Doctrine;
 use Doctrine\Common\Collections\Criteria;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
-use Doctrine\ORM\EntityNotFoundException;
+use Doctrine\ORM\Query;
 use Override;
 use Phil\UserSecretsBundle\Domain\Contract\StoredSecretRepository;
 use Phil\UserSecretsBundle\Domain\Encryption\SealedFormat;
@@ -100,21 +100,35 @@ final readonly class DoctrineStoredSecretRepository implements StoredSecretRepos
     #[Override]
     public function fresh(Owner $owner, SecretName $name): ?StoredSecret
     {
-        $secret = $this->get($owner, $name);
+        $row = $this->entityManager->createQueryBuilder()
+            ->select('s')
+            ->from(StoredSecret::class, 's')
+            ->where('s.owner = :owner')
+            ->andWhere('s.name = :name')
+            ->setParameter('owner', $owner->value)
+            ->setParameter('name', $name->value)
+            ->getQuery()
+            ->setHint(Query::HINT_REFRESH, true)
+            ->getOneOrNullResult();
 
-        if (!$secret instanceof StoredSecret) {
-            return null;
+        if ($row instanceof StoredSecret && $row->isOf($owner, $name)) {
+            return $row;
         }
 
-        try {
-            $this->entityManager->refresh($secret);
-        } catch (EntityNotFoundException) {
-            $this->entityManager->detach($secret);
+        // EntityManager::refresh() says nothing of a row that is gone, and leaves the entity as it was, still managed.
+        $held = $this->entityManager->getUnitOfWork()->tryGetById(['owner' => $owner->value, 'name' => $name->value], StoredSecret::class);
 
-            return null;
+        if ($held instanceof StoredSecret) {
+            $this->entityManager->detach($held);
         }
 
-        return $secret;
+        return null;
+    }
+
+    #[Override]
+    public function inTransaction(): bool
+    {
+        return $this->entityManager->getConnection()->isTransactionActive();
     }
 
     /**
@@ -152,11 +166,7 @@ final readonly class DoctrineStoredSecretRepository implements StoredSecretRepos
             ->execute();
 
         if ($this->entityManager->contains($secret)) {
-            try {
-                $this->entityManager->refresh($secret);
-            } catch (EntityNotFoundException) {
-                $this->entityManager->detach($secret);
-            }
+            $this->fresh($secret->owner(), $secret->name());
         }
 
         return 1 === $updated;

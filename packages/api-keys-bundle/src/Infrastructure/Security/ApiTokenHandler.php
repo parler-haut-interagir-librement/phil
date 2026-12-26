@@ -39,6 +39,9 @@ final readonly class ApiTokenHandler implements AccessTokenHandlerInterface
     /** The attribute of the security token and of the request that holds the type of the token's owner. */
     public const string OWNER_TYPE_ATTRIBUTE = '_api_token_owner_type';
 
+    /** The attribute of the security token that holds the identifier of the token's owner, as the token names it. */
+    public const string OWNER_ATTRIBUTE = '_api_token_owner';
+
     /** The attribute of the request that holds the token's scopes. */
     public const string SCOPES_ATTRIBUTE = '_api_token_scopes';
 
@@ -83,6 +86,7 @@ final readonly class ApiTokenHandler implements AccessTokenHandlerInterface
             self::SCOPE_CLAIM => $token->scopes(),
             self::TOKEN_ID_ATTRIBUTE => $token->id(),
             self::OWNER_TYPE_ATTRIBUTE => $token->ownerType(),
+            self::OWNER_ATTRIBUTE => $token->owner(),
         ]);
     }
 

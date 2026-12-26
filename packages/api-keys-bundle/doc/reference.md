@@ -20,7 +20,9 @@ Every type of the bundle, by layer.
 
 | Type | Role |
 |---|---|
-| `Application\ApiTokens` | Creates, finds, revokes — one, or every token of an owner —, rotates, purges and verifies tokens, and revokes those reported leaked |
+| `Application\Contract\CurrentMember` | The stable identifier of the signed-in member |
+| `Application\TokenListing` | An owner's tokens as a page shows them, and whether some are left out |
+| `Application\ApiTokens` | Creates, finds, lists, revokes — one, or every token of an owner —, rotates, purges and verifies tokens, and revokes those reported leaked |
 | `Application\IssuedToken` | A token just created and its text, shown once, never serialized |
 | `Application\TokenHasher` | The HMAC-SHA-256 kept in place of the secret, naming its algorithm and version, under the first key of an ordered list, checked against every key in constant time |
 | `Application\OwnerTypes` | The owner types a token may act for, and the scopes each may hold |
@@ -49,6 +51,7 @@ Every type of the bundle, by layer.
 | `Infrastructure\IpAnonymizer\AnonymizedClientAddress` | The address through a strategy of `phil/ip-anonymizer` |
 | `Infrastructure\Console\CreateTokenCommand`, `ListTokensCommand`, `RevokeTokenCommand`, `PurgeExpiredTokensCommand` | The commands |
 | `Infrastructure\Form\CreateTokenType` | The form of the members' page, offering the scopes an owner type may hold |
+| `Infrastructure\Security\TokenCurrentMember` | The default `CurrentMember`: the user identifier of the security token |
 | `Infrastructure\Http\TokenPageController` | The members' page, the page of another owner's tokens behind `MANAGE`, and the revocation |
 | `Infrastructure\DependencyInjection\ApiKeysServices` | The wiring of the configuration |
 | `PhilApiKeysBundle` | The bundle: its configuration, the Doctrine mapping, the services |

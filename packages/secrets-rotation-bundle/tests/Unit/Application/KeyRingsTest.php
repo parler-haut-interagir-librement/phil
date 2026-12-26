@@ -44,6 +44,18 @@ final class KeyRingsTest extends TestCase
         self::assertCount(1, $keyRings->materials('cookies'));
     }
 
+    public function testWhatACompromisedKeyWroteIsStillRead(): void
+    {
+        $rings = new Rings();
+        $keyRings = new KeyRings($rings->rotator);
+        $leaked = $rings->rotator->initialize('cookies')->current()->material();
+        $rings->rotator->compromise('cookies');
+        $rings->rotator->create('cookies');
+
+        self::assertSame([$keyRings->current('cookies'), $leaked], $keyRings->readingMaterials('cookies'), 'without the pending key');
+        self::assertSame([$keyRings->current('cookies')], $keyRings->materials('cookies'));
+    }
+
     public function testReadingNeverInitializesARing(): void
     {
         $rings = new Rings();

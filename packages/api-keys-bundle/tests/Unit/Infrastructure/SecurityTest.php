@@ -17,6 +17,7 @@ use Phil\ApiKeysBundle\Infrastructure\Security\ProblemErrorResponder;
 use Phil\ApiKeysBundle\Infrastructure\Security\RequiresScopeListener;
 use Phil\ApiKeysBundle\Infrastructure\Security\ScopeVoter;
 use Phil\ApiKeysBundle\Infrastructure\Security\TokenAuthenticationListener;
+use Phil\ApiKeysBundle\Infrastructure\Security\TokenCurrentMember;
 use Phil\ApiKeysBundle\Tests\Unit\Fixture\FixedAddress;
 use Phil\ApiKeysBundle\Tests\Unit\Fixture\FixedAuthorization;
 use Phil\ApiKeysBundle\Tests\Unit\Fixture\ScopedController;
@@ -35,6 +36,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Component\Security\Core\Authentication\Token\NullToken;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\Authorization\Voter\VoterInterface;
@@ -52,6 +54,7 @@ use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 
 #[CoversClass(ApiTokenHandler::class)]
 #[CoversClass(TokenAuthenticationListener::class)]
+#[CoversClass(TokenCurrentMember::class)]
 #[CoversClass(ProblemErrorResponder::class)]
 #[CoversClass(ScopeVoter::class)]
 #[CoversClass(RequiresScopeListener::class)]
@@ -61,14 +64,14 @@ final class SecurityTest extends TestCase
     public function testTheHandlerGivesTheBadgeOfTheOwnerWithTheScopesAndTheIdentifier(): void
     {
         $tokens = Tokens::service(addresses: new FixedAddress());
-        $issued = $tokens->create('alice@example.com', 'Deploy', ['projects:write', 'billing']);
+        $issued = $tokens->create('alice', 'Deploy', ['projects:write', 'billing']);
         $requests = new RequestStack([Request::create('/', server: ['REMOTE_ADDR' => '203.0.113.7'])]);
         $requests->push(Request::create('/sub', server: ['REMOTE_ADDR' => '198.51.100.1']));
 
         $badge = new ApiTokenHandler($tokens, $requests)->getUserBadgeFrom($issued->plainText);
 
-        self::assertSame('alice@example.com', $badge->getUserIdentifier());
-        self::assertSame(['scope' => ['projects:write', 'billing'], '_api_token_id' => $issued->token->id(), '_api_token_owner_type' => 'user'], $badge->getAttributes());
+        self::assertSame('alice', $badge->getUserIdentifier());
+        self::assertSame(['scope' => ['projects:write', 'billing'], '_api_token_id' => $issued->token->id(), '_api_token_owner_type' => 'user', '_api_token_owner' => 'alice'], $badge->getAttributes());
         self::assertEquals(new DateTimeImmutable(Tokens::NOW), $issued->token->lastUsedAt());
         self::assertSame('anon(203.0.113.7)', $issued->token->lastUsedAddress(), 'the address of the main request');
     }
@@ -76,7 +79,7 @@ final class SecurityTest extends TestCase
     public function testTheHandlerWorksWithAnEmptyStackOfRequests(): void
     {
         $tokens = Tokens::service(addresses: new FixedAddress());
-        $issued = $tokens->create('alice@example.com', 'Deploy', []);
+        $issued = $tokens->create('alice', 'Deploy', []);
 
         new ApiTokenHandler($tokens, new RequestStack())->getUserBadgeFrom($issued->plainText);
 
@@ -86,7 +89,7 @@ final class SecurityTest extends TestCase
     public function testTheHandlerWorksWithoutRequests(): void
     {
         $tokens = Tokens::service(addresses: new FixedAddress());
-        $issued = $tokens->create('alice@example.com', 'Deploy', []);
+        $issued = $tokens->create('alice', 'Deploy', []);
 
         self::assertSame([], new ApiTokenHandler($tokens)->getUserBadgeFrom($issued->plainText)->getAttributes()['scope'] ?? null);
         self::assertNull($issued->token->lastUsedAddress());
@@ -113,17 +116,18 @@ final class SecurityTest extends TestCase
     public function testSymfonysAuthenticatorWithTheHandlerGivesTheRolesOfTheScopes(): void
     {
         $tokens = Tokens::service();
-        $issued = $tokens->create('alice@example.com', 'Deploy', ['projects:write', 'billing']);
+        $issued = $tokens->create('alice', 'Deploy', ['projects:write', 'billing']);
         $request = $this->request('Bearer '.$issued->plainText);
 
         $token = $this->authenticate($request, new TokenAuthenticationListener(), $tokens);
 
         self::assertInstanceOf(PostAuthenticationToken::class, $token);
-        self::assertSame('alice@example.com', $token->getUserIdentifier());
+        self::assertSame('alice', $token->getUserIdentifier());
         self::assertSame('api', $token->getFirewallName());
         self::assertSame(['ROLE_MEMBER', 'ROLE_API_SCOPE_PROJECTS_WRITE', 'ROLE_API_SCOPE_BILLING'], $token->getRoleNames());
         self::assertSame($issued->token->id(), $token->getAttribute(ApiTokenHandler::TOKEN_ID_ATTRIBUTE));
         self::assertSame(['projects:write', 'billing'], $token->getAttribute(AccessTokenAuthenticator::SCOPE_ATTRIBUTE));
+        self::assertSame('alice', $token->getAttribute(ApiTokenHandler::OWNER_ATTRIBUTE));
         self::assertSame($issued->token->id(), $request->attributes->get(ApiTokenHandler::TOKEN_ID_ATTRIBUTE));
         self::assertSame(['projects:write', 'billing'], $request->attributes->get(ApiTokenHandler::SCOPES_ATTRIBUTE));
     }
@@ -142,7 +146,7 @@ final class SecurityTest extends TestCase
         self::assertSame('organization', $token->getAttribute(ApiTokenHandler::OWNER_TYPE_ATTRIBUTE));
         self::assertSame('organization', $request->attributes->get(ApiTokenHandler::OWNER_TYPE_ATTRIBUTE));
 
-        $member = $this->request('Bearer '.$tokens->create('alice@example.com', 'Mine', [])->plainText);
+        $member = $this->request('Bearer '.$tokens->create('alice', 'Mine', [])->plainText);
         self::assertSame('user', $this->authenticate($member, new TokenAuthenticationListener(), $tokens, providers: $providers)->getAttribute(ApiTokenHandler::OWNER_TYPE_ATTRIBUTE));
         self::assertSame('user', $member->attributes->get(ApiTokenHandler::OWNER_TYPE_ATTRIBUTE));
     }
@@ -168,7 +172,7 @@ final class SecurityTest extends TestCase
     public function testTheOwnersRolesMayBeLeftOut(): void
     {
         $tokens = Tokens::service();
-        $issued = $tokens->create('alice@example.com', 'Deploy', ['billing']);
+        $issued = $tokens->create('alice', 'Deploy', ['billing']);
 
         self::assertSame(['ROLE_API_SCOPE_BILLING'], $this->authenticate($this->request('Bearer '.$issued->plainText), new TokenAuthenticationListener(false), $tokens)->getRoleNames());
     }
@@ -176,15 +180,15 @@ final class SecurityTest extends TestCase
     public function testRolesAreGivenOnce(): void
     {
         $tokens = Tokens::service();
-        $issued = $tokens->create('alice@example.com', 'Deploy', ['billing']);
+        $issued = $tokens->create('alice', 'Deploy', ['billing']);
 
         self::assertSame(['ROLE_API_SCOPE_BILLING', 'ROLE_MEMBER'], $this->authenticate($this->request('Bearer '.$issued->plainText), new TokenAuthenticationListener(), $tokens, ['ROLE_API_SCOPE_BILLING', 'ROLE_MEMBER'])->getRoleNames());
     }
 
     public function testTheListenerKeepsTheOtherAttributesOfTheToken(): void
     {
-        $user = new InMemoryUser('alice@example.com', null, ['ROLE_MEMBER']);
-        $passport = new SelfValidatingPassport(new UserBadge('alice@example.com', static fn (): InMemoryUser => $user, ['scope' => [7, 'billing'], '_api_token_id' => 'AAAAAAAAAAAA']));
+        $user = new InMemoryUser('alice', null, ['ROLE_MEMBER']);
+        $passport = new SelfValidatingPassport(new UserBadge('alice', static fn (): InMemoryUser => $user, ['scope' => [7, 'billing'], '_api_token_id' => 'AAAAAAAAAAAA']));
         $created = new PostAuthenticationToken($user, 'api', ['ROLE_MEMBER']);
         $created->setAttribute('kept', 'yes');
 
@@ -201,48 +205,70 @@ final class SecurityTest extends TestCase
 
     public function testTheRolesAreAList(): void
     {
-        $user = new InMemoryUser('alice@example.com', null, ['ROLE_MEMBER', 'ROLE_MEMBER', 'ROLE_X']);
-        $passport = new SelfValidatingPassport(new UserBadge('alice@example.com', static fn (): InMemoryUser => $user, ['scope' => ['billing'], '_api_token_id' => 'AAAAAAAAAAAA']));
+        $user = new InMemoryUser('alice', null, ['ROLE_MEMBER', 'ROLE_MEMBER', 'ROLE_X']);
+        $passport = new SelfValidatingPassport(new UserBadge('alice', static fn (): InMemoryUser => $user, ['scope' => ['billing'], '_api_token_id' => 'AAAAAAAAAAAA']));
         $event = new AuthenticationTokenCreatedEvent(new PostAuthenticationToken($user, 'api', $user->getRoles()), $passport);
 
         new TokenAuthenticationListener()->onAuthenticationTokenCreated($event);
 
         self::assertSame(['ROLE_MEMBER', 'ROLE_X', 'ROLE_API_SCOPE_BILLING'], $event->getAuthenticatedToken()->getRoleNames());
+        self::assertSame('alice', $event->getAuthenticatedToken()->getAttribute(ApiTokenHandler::OWNER_ATTRIBUTE), 'the identifier of the user without the attribute');
+    }
+
+    public function testTheTokenKeepsTheOwnerApartFromTheUserIdentifier(): void
+    {
+        $user = new InMemoryUser('alice@example.com', null);
+        $passport = new SelfValidatingPassport(new UserBadge('elsewhere', static fn (): InMemoryUser => $user, ['_api_token_id' => 'AAAAAAAAAAAA', '_api_token_owner' => '42']));
+        $event = new AuthenticationTokenCreatedEvent(new PostAuthenticationToken($user, 'api', []), $passport);
+
+        new TokenAuthenticationListener()->onAuthenticationTokenCreated($event);
+
+        self::assertSame('42', $event->getAuthenticatedToken()->getAttribute(ApiTokenHandler::OWNER_ATTRIBUTE));
+    }
+
+    public function testTheCurrentMemberIsTheUserOfTheSecurityToken(): void
+    {
+        $storage = new TokenStorage();
+
+        self::assertNull(new TokenCurrentMember(null)->identifier());
+        self::assertNull(new TokenCurrentMember($storage)->identifier());
+        $storage->setToken(new UsernamePasswordToken(new InMemoryUser('alice', null), 'main'));
+        self::assertSame('alice', new TokenCurrentMember($storage)->identifier());
     }
 
     public function testTheListenerLeavesOtherAuthenticationsAlone(): void
     {
-        $user = new InMemoryUser('alice@example.com', null, ['ROLE_MEMBER']);
+        $user = new InMemoryUser('alice', null, ['ROLE_MEMBER']);
         $created = new PostAuthenticationToken($user, 'api', ['ROLE_MEMBER']);
         $listener = new TokenAuthenticationListener();
 
-        $withoutIdentifier = new AuthenticationTokenCreatedEvent($created, new SelfValidatingPassport(new UserBadge('alice@example.com', static fn (): InMemoryUser => $user, ['scope' => 'openid', '_api_token_id' => 12])));
+        $withoutIdentifier = new AuthenticationTokenCreatedEvent($created, new SelfValidatingPassport(new UserBadge('alice', static fn (): InMemoryUser => $user, ['scope' => 'openid', '_api_token_id' => 12])));
         $listener->onAuthenticationTokenCreated($withoutIdentifier);
         self::assertSame($created, $withoutIdentifier->getAuthenticatedToken());
 
-        $withoutAttributes = new AuthenticationTokenCreatedEvent($created, new SelfValidatingPassport(new UserBadge('alice@example.com', static fn (): InMemoryUser => $user)));
+        $withoutAttributes = new AuthenticationTokenCreatedEvent($created, new SelfValidatingPassport(new UserBadge('alice', static fn (): InMemoryUser => $user)));
         $listener->onAuthenticationTokenCreated($withoutAttributes);
         self::assertSame($created, $withoutAttributes->getAuthenticatedToken());
 
         $session = new UsernamePasswordToken($user, 'main', ['ROLE_MEMBER']);
-        $notPostAuthentication = new AuthenticationTokenCreatedEvent($session, new SelfValidatingPassport(new UserBadge('alice@example.com', static fn (): InMemoryUser => $user, ['_api_token_id' => 'AAAAAAAAAAAA'])));
+        $notPostAuthentication = new AuthenticationTokenCreatedEvent($session, new SelfValidatingPassport(new UserBadge('alice', static fn (): InMemoryUser => $user, ['_api_token_id' => 'AAAAAAAAAAAA'])));
         $listener->onAuthenticationTokenCreated($notPostAuthentication);
         self::assertSame($session, $notPostAuthentication->getAuthenticatedToken());
 
         $request = $this->request(null);
-        $listener->onLoginSuccess(new LoginSuccessEvent(self::createStub(AuthenticatorInterface::class), new SelfValidatingPassport(new UserBadge('alice@example.com')), $session, $request, null, 'main'));
+        $listener->onLoginSuccess(new LoginSuccessEvent(self::createStub(AuthenticatorInterface::class), new SelfValidatingPassport(new UserBadge('alice')), $session, $request, null, 'main'));
         self::assertSame([], $request->attributes->all());
     }
 
     public function testTheRequestGetsNoScopesWhenTheTokenHasNone(): void
     {
-        $user = new InMemoryUser('alice@example.com', null);
+        $user = new InMemoryUser('alice', null);
         $token = new PostAuthenticationToken($user, 'api', []);
         $token->setAttribute(ApiTokenHandler::TOKEN_ID_ATTRIBUTE, 'AAAAAAAAAAAA');
 
         $request = $this->request(null);
 
-        new TokenAuthenticationListener()->onLoginSuccess(new LoginSuccessEvent(self::createStub(AuthenticatorInterface::class), new SelfValidatingPassport(new UserBadge('alice@example.com')), $token, $request, null, 'api'));
+        new TokenAuthenticationListener()->onLoginSuccess(new LoginSuccessEvent(self::createStub(AuthenticatorInterface::class), new SelfValidatingPassport(new UserBadge('alice')), $token, $request, null, 'api'));
 
         self::assertSame(['_api_token_id' => 'AAAAAAAAAAAA', '_api_token_owner_type' => 'user', '_api_token_scopes' => []], $request->attributes->all());
     }
@@ -368,7 +394,7 @@ final class SecurityTest extends TestCase
     private function authenticate(Request $request, TokenAuthenticationListener $listener, ?ApiTokens $tokens = null, array $roles = ['ROLE_MEMBER'], ?ServiceLocator $providers = null): TokenInterface
     {
         $tokens ??= Tokens::service();
-        $users = new InMemoryUserProvider(['alice@example.com' => ['roles' => $roles]]);
+        $users = new InMemoryUserProvider(['alice' => ['roles' => $roles]]);
         $authenticator = new AccessTokenAuthenticator(new ApiTokenHandler($tokens, null, $providers), new HeaderAccessTokenExtractor(), $users, realm: 'api');
         $passport = $authenticator->authenticate($request);
         $event = new AuthenticationTokenCreatedEvent($authenticator->createToken($passport, 'api'), $passport);
@@ -386,7 +412,7 @@ final class SecurityTest extends TestCase
     {
         $tokens = Tokens::service(new InMemoryApiTokenRepository(), new MockClock(Tokens::NOW));
 
-        return $this->authenticate($this->request('Bearer '.$tokens->create('alice@example.com', 'n', $scopes)->plainText), new TokenAuthenticationListener(), $tokens);
+        return $this->authenticate($this->request('Bearer '.$tokens->create('alice', 'n', $scopes)->plainText), new TokenAuthenticationListener(), $tokens);
     }
 
     /**

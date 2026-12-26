@@ -5,8 +5,9 @@ Every public type of the bundle, with its role. The library's own types are in i
 | Type | Role |
 |---|---|
 | `PhilSecretsRotationBundle` | The bundle and its configuration `phil_secrets_rotation`. |
-| `Application\KeyRings` | The rings of the inventory for the services that sign: `ring()`, `materials()`, `current()`. |
+| `Application\KeyRings` | The rings of the inventory for the services that sign: `ring()`, `materials()`, `readingMaterials()`, `current()`. |
 | `Application\SecretsAdvancer` | Advances secrets one by one, a failure logged without stopping the others. |
+| `Application\Exception\EmptyStore` | The store holds no ring at all, and nobody said the installation is new. |
 | `Application\AdvanceSecrets` | The message of the daily schedule; it carries nothing. |
 | `Infrastructure\Console\AdvanceCommand` | `phil:secrets-rotation:advance`. |
 | `Infrastructure\Console\RotateCommand` | `phil:secrets-rotation:rotate`. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=56e2d03a11fa7ab5a64acb7835b1d6c84462bd7a6ee3cd644421cd39a78156d4 -->
+<!-- phil-dev source-sha256=c0b5c63a78b6aac0e2f932e07b89baccef9fea2bcedc376d81b4f63b95dc1734 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,8 @@ La prochaine version est la 0.8.0-alpha.
 
 ### Modifié
 
+- `signing_key_ring` exige `phil/secrets-rotation-bundle` 0.2, qui ne laisse plus signer des clés qui ont fui quand une
+  compromission échoue à mi-chemin ; les versions antérieures sont refusées.
 - Requiert `psr/log`, que `symfony/http-kernel` apporte déjà, et `ext-ctype`, que PHP active par défaut.
 - Les dépendances de développement acceptent `phil/rate-limit-bundle` 0.4, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.3.3.

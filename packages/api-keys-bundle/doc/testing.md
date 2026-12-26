@@ -59,7 +59,7 @@ phil_api_keys:
 
 ```php
 $tokens = self::getContainer()->get(ApiTokens::class);
-$issued = $tokens->create('alice@example.com', 'test', ['projects:read']);
+$issued = $tokens->create('01JCB7Q4Y8M2K6T9W3X5Z0R1NA', 'test', ['projects:read']);
 
 $client->request('GET', '/api/projects', server: ['HTTP_AUTHORIZATION' => 'Bearer '.$issued->plainText]);
 ```

@@ -57,6 +57,7 @@ final readonly class TokenAuthenticationListener
         $authenticated->setAttribute(AccessTokenAuthenticator::SCOPE_ATTRIBUTE, $scopes);
         $authenticated->setAttribute(ApiTokenHandler::TOKEN_ID_ATTRIBUTE, $id);
         $authenticated->setAttribute(ApiTokenHandler::OWNER_TYPE_ATTRIBUTE, $attributes[ApiTokenHandler::OWNER_TYPE_ATTRIBUTE] ?? TokenOwner::USER);
+        $authenticated->setAttribute(ApiTokenHandler::OWNER_ATTRIBUTE, $attributes[ApiTokenHandler::OWNER_ATTRIBUTE] ?? $user->getUserIdentifier());
 
         $event->setAuthenticatedToken($authenticated);
     }

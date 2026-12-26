@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=99d58a12617fd8b08be9aa554706bb5bc775b1ee7c84b4b8e5f08173dab57584 -->
+<!-- phil-dev source-sha256=ee52acea02cba2b25b16a47a374d5fa77bd128c462e2222246862f6c23f75693 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -15,6 +15,7 @@ Chaque type public du paquet, avec son rôle.
 | `Rotator` | Les étapes d'une rotation, `advance()`, la compromission, l'état et le rapport. |
 | `Step` | Une étape qu'`advance()` a prise, ou la raison de son arrêt. |
 | `Advance` | Ce qu'`advance()` a fait à un secret. |
+| `Compromise` | Ce qu'est devenu un secret parmi plusieurs compromis : son nouvel anneau, ou la raison pour laquelle ses clés servent encore. |
 | `TestReport` | Ce que les testeurs ont dit d'une clé en scène. |
 | `TestResult` | Ce qu'un testeur a dit. |
 | `SecretStatus` | Où en est un secret : âge, dû, en retard, rotation en vol, retrait, clés compromises. |
@@ -37,4 +38,5 @@ Chaque type public du paquet, avec son rôle.
 | `Exception\InvalidStep` | Une étape qui ne peut pas être prise maintenant. |
 | `Exception\StaleKeyRing` | Un anneau enregistré par-dessus une révision qu'un autre processus a dépassée. |
 | `Exception\UnknownSecret` | Un secret non déclaré, ou pas initialisé. |
+| `Exception\ForeignFailure` | Une exception venue d'ailleurs, par sa classe et son endroit, jamais son message. |
 | `Exception\StorageFailure` | Un magasin qui n'a pas pu lire, verrouiller ou écrire. |

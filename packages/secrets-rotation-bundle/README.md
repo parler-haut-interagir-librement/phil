@@ -42,6 +42,7 @@ console or the logs.
 | [Configuration](doc/configuration.md) | Every option, and the services the bundle defines. |
 | [Commands](doc/commands.md) | `advance`, `rotate`, `compromise` and `status`. |
 | [Extension points](doc/extension-points.md) | `KeyRings` for a bundle that signs, the store, the testers and the rewrap. |
+| [Upgrading](doc/upgrading.md) | What to change from one version to the next. |
 | [Testing](doc/testing.md) | The bundle's tests, and how to test code that reads a key ring. |
 | [Reference](doc/reference.md) | Every public type, with its role. |
 
@@ -63,7 +64,8 @@ phil_secrets_rotation:
 ```
 
 ```sh
-bin/console phil:secrets-rotation:advance      # initializes the ring, at each deployment
+bin/console phil:secrets-rotation:advance --init   # the first installation, once, by hand
+bin/console phil:secrets-rotation:advance          # then at each deployment
 ```
 
 ```php

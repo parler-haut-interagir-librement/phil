@@ -5,7 +5,7 @@ The four commands are registered when `symfony/console` is installed.
 ## phil:api-keys:create
 
 ```sh
-bin/console phil:api-keys:create alice@example.com "Deploy script" --scope=projects:read --scope=projects:write --expires="+30 days"
+bin/console phil:api-keys:create 01JCB7Q4Y8M2K6T9W3X5Z0R1NA "Deploy script" --scope=projects:read --scope=projects:write --expires="+30 days"
 ```
 
 Creates a token for an owner — the identifier its user is loaded by — and prints, on a second line of its own, its
@@ -22,7 +22,7 @@ returns `2`.
 ## phil:api-keys:list
 
 ```sh
-bin/console phil:api-keys:list --owner=alice@example.com --limit=20
+bin/console phil:api-keys:list --owner=01JCB7Q4Y8M2K6T9W3X5Z0R1NA --limit=20
 bin/console phil:api-keys:list --owner=acme --owner-type=organization
 ```
 

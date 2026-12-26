@@ -40,6 +40,7 @@
 | `Phil\UserSecretsBundle\Application\Exception\WrongCredentialKind` | `final class` | A secret read as another kind |
 | `Phil\UserSecretsBundle\Application\Exception\ExpiredToken` | `final class` | A token that cannot be refreshed |
 | `Phil\UserSecretsBundle\Application\Exception\RefreshConflict` | `final class` | A refreshed token that could not be saved over other processes' changes |
+| `Phil\UserSecretsBundle\Application\Exception\RefreshInTransaction` | `final class` | A token due for a refresh inside a transaction of the caller |
 | `Phil\UserSecretsBundle\Application\Exception\UnreadableSecret` | `final class` | A ciphertext that does not open, or one the KMS did not open |
 | `Phil\UserSecretsBundle\Application\Exception\SealingFailed` | `final class` | A value the KMS did not seal |
 | `Phil\UserSecretsBundle\Application\Exception\UnknownKey` | `final class` | A current key the KMS lacks |

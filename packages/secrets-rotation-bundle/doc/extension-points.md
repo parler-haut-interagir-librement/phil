@@ -2,7 +2,7 @@
 
 ## Signing with a key ring
 
-A service that signs, hashes or encrypts reads the materials of its secret from `KeyRings` when it needs them, rather
+A service that signs reads the materials of its secret from `KeyRings` when it needs them, rather
 than once in its constructor: a running worker then sees a rotation without a restart.
 
 ```php
@@ -37,6 +37,22 @@ that is not declared, or whose ring is not initialized yet, throws `UnknownSecre
 `StorageFailure` or `InvalidKeyRing`. All three are runtime exceptions: a bundle with a fallback — the last keys it
 read — catches `RuntimeException`. `KeyRingHmac` of the library signs and verifies over a ring in constant time.
 
+## Reading what an old key wrote
+
+`materials()` leaves the compromised keys out: with it, a compromise makes everything they encrypted unreadable, and a
+lookup list forgets everything they hashed. A service that decrypts, or searches a keyed lookup list, takes
+`readingMaterials()`: the current key first, then every other key that ever wrote, compromised ones included.
+
+```php
+$hashes = array_map(static fn (string $material): string => hash_hmac('sha256', $address, $material), $this->keyRings->readingMaterials('deleted-addresses'));
+```
+
+**Never check a signature, a token or a link with `readingMaterials()`**: whoever holds the leaked key would sign one. A
+value read under a compromised key has the same limit: decrypt it with authentication, and encrypt it again under
+`current()`.
+
+## Webhooks
+
 `phil/standard-webhooks-bundle` reads its signing keys this way with `signing_key_ring: <secret>`.
 
 ## The store
@@ -49,5 +65,8 @@ with the stored one and throws `StaleKeyRing` when another process moved past it
 
 `testers` names `KeyTesterInterface` services, asked before a staged key signs: a provider that must accept it, a
 signature checked by a peer. `rewrap` names the `RewrapProgressInterface` service that tells what remains encrypted under
-a previous key, for `retirement: after_rewrap`. Both are services of the application, found in a locator of the ids the
+a previous key, for `retirement: after_rewrap`. A tester that throws stops its own
+secret only: the promotion waits for the next advance, and the exception is logged by its class and place, without its
+message, where the client of a provider may have written a key. To see a reason in the log, return
+`TestResult::failed()` with one of your own. Both are services of the application, found in a locator of the ids the
 configuration names; a service of another type is refused when the inventory is built.

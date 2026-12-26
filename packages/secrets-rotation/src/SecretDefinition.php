@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\SecretsRotation;
 
 use DateInterval;
+use DateTimeImmutable;
 use Phil\SecretsRotation\Contract\KeyTesterInterface;
 use Phil\SecretsRotation\Contract\RewrapProgressInterface;
 use Phil\SecretsRotation\Exception\InvalidConfiguration;
@@ -65,6 +66,25 @@ final readonly class SecretDefinition
         if (RetirementKind::AfterRewrap === $retirement->kind && !$rewrap instanceof RewrapProgressInterface) {
             throw InvalidConfiguration::because(\sprintf('secret "%s" retires after a rewrap: give it the RewrapProgressInterface that reads what remains', $name));
         }
+    }
+
+    /**
+     * Whether rotations at the maximal age come faster than the retirement window lets previous keys go, so that the
+     * ring fills and the rotations stop. A secret kept forever is not one: its ring fills by choice, however slowly.
+     */
+    public function outrunsRetirement(): bool
+    {
+        if (!$this->maxAge instanceof DateInterval || !$this->retirement->window instanceof DateInterval) {
+            return false;
+        }
+
+        $start = new DateTimeImmutable('2000-01-01 00:00:00 UTC');
+        $age = $start->add($this->maxAge)->getTimestamp() - $start->getTimestamp();
+        $period = $start->add($this->maxAge)->add($this->propagation)->getTimestamp() - $start->getTimestamp();
+        $window = $start->add($this->retirement->window)->getTimestamp() - $start->getTimestamp();
+        $previous = ceil(($window - $age) / $period);
+
+        return 1 + $previous >= KeyRing::MAX_KEYS_BEFORE_ROTATION;
     }
 
     public static function checkName(string $name): void

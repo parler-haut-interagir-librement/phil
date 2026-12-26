@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\McpBundle\Infrastructure\Http;
 
+use Phil\ApiKeysBundle\Application\Contract\CurrentMember;
 use Phil\ApiKeysBundle\Infrastructure\Security\ApiTokenHandler;
 use Phil\McpBundle\Application\Approvals;
 use Phil\McpBundle\Application\Exception\UnknownApproval;
@@ -24,7 +25,8 @@ use Twig\Environment;
 
 /**
  * The page where the owner of the tokens approves or denies the calls their agents wait on: each with its tool, its
- * arguments as the agent gave them, and when it expires. The owner is the account signed in; a request an access
+ * arguments as the agent gave them, and when it expires. The owner is the account signed in, by the identifier the
+ * `CurrentMember` of phil/api-keys-bundle gives, the one its tokens are created under; a request an access
  * token authenticated is refused, so that an agent never approves its own calls. Every decision is posted with a CSRF
  * token, from this site.
  */
@@ -45,6 +47,7 @@ final readonly class ApprovalsController
         private Environment $twig,
         private UrlGeneratorInterface $urls,
         private string $layout = '@PhilMcp/layout.html.twig',
+        private ?CurrentMember $members = null,
     ) {
     }
 
@@ -93,6 +96,7 @@ final readonly class ApprovalsController
             throw new AccessDeniedException('An access token cannot approve the calls of an agent.');
         }
 
-        return $token->getUserIdentifier();
+        return $this->members instanceof CurrentMember
+            ? $this->members->identifier() ?? throw new AccessDeniedException('Sign in to approve the calls of your agents.') : $token->getUserIdentifier();
     }
 }

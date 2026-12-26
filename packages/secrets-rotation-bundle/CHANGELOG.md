@@ -6,6 +6,38 @@ All notable changes to `phil/secrets-rotation-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Security
+
+- `phil:secrets-rotation:compromise` stopped at the first secret that failed, and left the next ones with their leaked
+  keys. Each secret is now compromised on its own; the command names those whose keys still serve and how to run it
+  again.
+- A store lost at a deployment was filled with new keys without a word. `phil:secrets-rotation:advance` and the daily
+  schedule now refuse a store that holds no ring at all; `--init` says the installation is new.
+- The message of an exception thrown by a tester or a store of the application reached the log or the console, where it
+  could hold a provider's key. Only its class and place are kept.
+
+### Added
+
+- `KeyRings::readingMaterials()`: every key that ever wrote, compromised ones included, to decrypt or to search a lookup
+  list. The documentation advised `materials()`, with which a compromise made that data unreadable.
+- `phil:secrets-rotation:compromise` recalls what the compromised keys of an `after_rewrap` or `forever` secret wrote.
+- `phil:secrets-rotation:status` warns of a secret that rotates faster than its previous keys retire.
+
+### Changed
+
+- **A first installation runs `phil:secrets-rotation:advance --init`**, once: see [Upgrading](doc/upgrading.md).
+- Requires `phil/secrets-rotation` 0.2: no rotation starts in a ring of 24 keys or more.
+- `phil:secrets-rotation:status` shows the other secrets when a ring does not read, and fails. In JSON, such a secret
+  has only `secret` and `error`.
+
+### Fixed
+
+- A tester, a rewrap progress or a store that threw an exception of its own stopped the advance of the secrets after it.
+
 ## 0.1.0-alpha - 2026-12-18
 
 ### Added

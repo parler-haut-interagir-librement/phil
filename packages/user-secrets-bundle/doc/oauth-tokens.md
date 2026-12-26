@@ -39,7 +39,16 @@ one token could end the owner's connection. The bundle guards against it twice.
   and the new credential is used, or refreshed in its turn when it expires within the leeway.
 
 A token revoked or removed while it was being refreshed stays so: the refresh fails with `RevokedSecret` or
-`SecretNotFound`.
+`SecretNotFound`, and the new token, which the revocation could not know of, is revoked at the service too: the
+audit trail may then hold two `revoked_at_service` events.
+
+## Not in a transaction
+
+`accessToken()` does not refresh a token while a transaction is open on the store's connection, as under the
+`doctrine_transaction` middleware of Messenger: it throws `RefreshInTransaction` before it calls the service. Rolled
+back, the row would hold again a refresh token the service has consumed, and the next attempt would end the owner's
+connection. Call `accessToken()` before the transaction begins. A token that needs no refresh is read in a transaction
+as elsewhere.
 
 ## Errors
 

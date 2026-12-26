@@ -45,9 +45,9 @@ final readonly class AuthenticatorBench
         $this->format = new TokenFormat('acme');
         $this->hasher = new TokenHasher(Tokens::KEY);
         $this->tokens = new ApiTokens(new InMemoryApiTokenRepository(), $this->format, $this->hasher, Tokens::scopes(), new MockClock(Tokens::NOW));
-        $this->authenticator = new AccessTokenAuthenticator(new ApiTokenHandler($this->tokens), new HeaderAccessTokenExtractor(), new InMemoryUserProvider(['alice@example.com' => ['roles' => ['ROLE_MEMBER']]]), realm: 'api');
+        $this->authenticator = new AccessTokenAuthenticator(new ApiTokenHandler($this->tokens), new HeaderAccessTokenExtractor(), new InMemoryUserProvider(['alice' => ['roles' => ['ROLE_MEMBER']]]), realm: 'api');
         $this->listener = new TokenAuthenticationListener();
-        $this->plainText = $this->tokens->create('alice@example.com', 'bench', ['projects:read', 'billing'])->plainText;
+        $this->plainText = $this->tokens->create('alice', 'bench', ['projects:read', 'billing'])->plainText;
         $this->tokens->verify($this->plainText);
     }
 

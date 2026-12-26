@@ -131,7 +131,7 @@ final class FileKeyRingStoreTest extends TestCase
         file_put_contents($this->directory.'/app.json', str_repeat(' ', KeyRingDocument::MAX_BYTES + 10));
 
         $this->expectException(InvalidKeyRing::class);
-        $this->expectExceptionMessageIs('A key ring document holds 262144 bytes at most.');
+        $this->expectExceptionMessageIs('The key ring of secret "app" does not read: a key ring document holds 262144 bytes at most.');
 
         new FileKeyRingStore($this->directory)->load('app');
     }

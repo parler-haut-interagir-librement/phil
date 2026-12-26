@@ -71,7 +71,7 @@ final class TestKernel extends Kernel
             'password_hashers' => [InMemoryUser::class => 'plaintext'],
             'providers' => [
                 'members' => ['memory' => ['users' => [
-                    'alice@example.com' => ['password' => 'secret', 'roles' => ['ROLE_MEMBER']],
+                    'alice' => ['password' => 'secret', 'roles' => ['ROLE_MEMBER']],
                 ]]],
                 'organizations' => ['memory' => ['users' => [
                     'acme' => ['password' => '', 'roles' => ['ROLE_ORGANIZATION']],

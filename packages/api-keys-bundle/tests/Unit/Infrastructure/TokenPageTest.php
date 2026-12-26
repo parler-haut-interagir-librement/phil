@@ -7,15 +7,18 @@ namespace Phil\ApiKeysBundle\Tests\Unit\Infrastructure;
 use DateTimeImmutable;
 use Override;
 use Phil\ApiKeysBundle\Application\ApiTokens;
+use Phil\ApiKeysBundle\Application\Contract\CurrentMember;
 use Phil\ApiKeysBundle\Application\OwnerTypes;
 use Phil\ApiKeysBundle\Domain\Token\TokenOwner;
 use Phil\ApiKeysBundle\Infrastructure\Form\CreateTokenType;
 use Phil\ApiKeysBundle\Infrastructure\Http\TokenPageController;
 use Phil\ApiKeysBundle\Infrastructure\Memory\InMemoryApiTokenRepository;
+use Phil\ApiKeysBundle\Infrastructure\Security\ApiTokenHandler;
 use Phil\ApiKeysBundle\Tests\Unit\Fixture\FixedCsrf;
 use Phil\ApiKeysBundle\Tests\Unit\Fixture\QueryUrls;
 use Phil\ApiKeysBundle\Tests\Unit\Fixture\Tokens;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Form\ChoiceList\View\ChoiceView;
@@ -35,6 +38,7 @@ use Symfony\Component\Security\Core\Authorization\AccessDecision;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Security\Core\User\InMemoryUser;
+use Symfony\Component\Security\Http\Authenticator\AccessTokenAuthenticator;
 use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Validator\Validation;
 use Twig\Environment;
@@ -46,7 +50,7 @@ use Twig\Loader\ArrayLoader;
 final class TokenPageTest extends TestCase
 {
     private const string TEMPLATE = <<<'TWIG'
-        {{ tokens|map(t => t.name)|join(',') }}|{{ issued ? issued.plainText : '-' }}|{{ revoked ? 'revoked' : '-' }}|{{ now|date('c') }}|{{ scope_labels|json_encode|raw }}|{{ scope_domain }}|{{ form.vars.name }}|{{ owner.type }}:{{ owner.id }}:{{ typed_owner ? 'typed' : 'own' }}
+        {{ tokens|map(t => t.name)|join(',') }}|{{ issued ? issued.plainText : '-' }}|{{ revoked ? 'revoked' : '-' }}|{{ now|date('c') }}|{{ scope_labels|json_encode|raw }}|{{ scope_domain }}|{{ form.vars.name }}|{{ owner.type }}:{{ owner.id }}:{{ typed_owner ? 'typed' : 'own' }}{{ partial ? ':partial' }}
         TWIG;
 
     private ApiTokens $tokens;
@@ -186,6 +190,62 @@ final class TokenPageTest extends TestCase
         }
     }
 
+    public function testATokenBelongsToTheIdentifierOfTheCurrentMember(): void
+    {
+        $members = new readonly class implements CurrentMember {
+            #[Override]
+            public function identifier(): string
+            {
+                return '42';
+            }
+        };
+
+        $response = $this->controller('alice@example.com', members: $members)->page($this->submit(['name' => 'Deploy', 'lifetime' => '7']));
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertSame(['user', '42'], [$this->tokens->find()[0]->ownerType(), $this->tokens->find()[0]->owner()]);
+    }
+
+    public function testAnActiveTokenShowsBehindAHundredRevokedOnes(): void
+    {
+        $this->tokens->create('alice', 'Hidden', []);
+        $this->clock->sleep(1);
+
+        for ($i = 0; $i < 100; ++$i) {
+            $this->tokens->revoke($this->tokens->create('alice', 'Revoked', [])->token->id());
+        }
+
+        $content = (string) $this->controller()->page(Request::create('/'))->getContent();
+
+        self::assertStringContainsString(',Hidden|', $content);
+        self::assertStringEndsWith(':own:partial', $content);
+    }
+
+    #[TestWith([ApiTokenHandler::TOKEN_ID_ATTRIBUTE, null, null])]
+    #[TestWith([AccessTokenAuthenticator::SCOPE_ATTRIBUTE, null, null])]
+    #[TestWith([ApiTokenHandler::TOKEN_ID_ATTRIBUTE, 'organization', 'acme'])]
+    public function testAnAccessTokenManagesNoToken(string $attribute, ?string $type, ?string $owner): void
+    {
+        $acme = new TokenOwner('organization', 'acme');
+        $token = $this->tokens->create(null === $type ? 'alice' : $acme, 'Mine', [])->token;
+        $controller = $this->controller(granted: [$acme], attribute: $attribute);
+
+        foreach ([
+            fn (): mixed => $controller->page($this->submit(['name' => 'Longer', 'lifetime' => '90']), $type, $owner),
+            static fn (): mixed => $controller->revoke(Request::create('/x', 'POST', ['_token' => 'valid-phil_api_keys_revoke_'.$token->id()]), $token->id(), $type, $owner),
+        ] as $call) {
+            try {
+                $call();
+                self::fail('The page answered an access token.');
+            } catch (AccessDeniedException $accessDeniedException) {
+                self::assertSame('An access token cannot manage API tokens.', $accessDeniedException->getMessage());
+            }
+        }
+
+        self::assertCount(1, $this->tokens->find());
+        self::assertFalse($token->isRevoked());
+    }
+
     public function testAnAllowedMemberManagesTheTokensOfAnOrganization(): void
     {
         $acme = new TokenOwner('organization', 'acme');
@@ -296,12 +356,18 @@ final class TokenPageTest extends TestCase
     /**
      * @param list<TokenOwner> $granted the owners whose tokens the member may manage
      */
-    private function controller(?string $user = 'alice', array $granted = [], bool $authorization = true): TokenPageController
+    private function controller(?string $user = 'alice', array $granted = [], bool $authorization = true, ?CurrentMember $members = null, ?string $attribute = null): TokenPageController
     {
         $storage = new TokenStorage();
 
         if (null !== $user) {
-            $storage->setToken(new UsernamePasswordToken(new InMemoryUser($user, null), 'main'));
+            $token = new UsernamePasswordToken(new InMemoryUser($user, null), 'main');
+
+            if (null !== $attribute) {
+                $token->setAttribute($attribute, 'AAAAAAAAAAAA');
+            }
+
+            $storage->setToken($token);
         }
 
         return new TokenPageController(
@@ -332,6 +398,7 @@ final class TokenPageTest extends TestCase
                 }
             } : null,
             $this->owners,
+            $members,
         );
     }
 

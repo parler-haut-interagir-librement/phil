@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b6d1ad5806d64603041e425d314a51462c2f8326869ef2389652c8b648b868ea -->
+<!-- phil-dev source-sha256=3bf8915bb7ccc776c89fd6b36ddeb7dbe59c5fefd816af1427aed52b2effd6c3 -->
 # La page des membres
 
 Une page où un membre connecté liste ses jetons, en crée un (son texte montré une fois, dans la réponse au formulaire)
@@ -44,7 +44,13 @@ security:
             entry_point_path: /login
 ```
 
-Le propriétaire d'un jeton créé sur la page du membre est le membre, par son identifiant d'utilisateur.
+Le propriétaire d'un jeton créé sur la page du membre est le membre, par l'identifiant que donne le service
+`CurrentMember` : son identifiant d'utilisateur, sauf si [`current_member`](extension-points.md#le-membre-actuel) nomme
+un autre service. Là où l'identifiant d'utilisateur est une adresse courriel, nommez-en un : sans lui, la page énumère
+et révoque, et créer un jeton lève `InvalidTokenValue`.
+
+La liste montre chaque jeton actif, jusqu'à mille, puis les plus récents de ceux qui sont révoqués ou expirés, cent
+lignes en tout à moins que les jetons actifs soient plus nombreux ; elle le dit quand il en manque.
 
 ## Les jetons d'un autre propriétaire
 
@@ -79,6 +85,8 @@ final class OrganizationTokensVoter extends Voter
 
 ## Ce qui la protège
 
+- Une requête authentifiée par un jeton d'accès, de ce bundle ou d'un autre gestionnaire, est refusée : un jeton limité
+  à une portée en créerait sinon un autre, avec toutes les portées et une vie plus longue.
 - Le formulaire de création porte un jeton CSRF, d'identifiant `phil_api_keys_create`. Chaque formulaire de révocation
   porte le sien, d'identifiant `phil_api_keys_revoke_<token id>`, vérifié avant toute révocation.
 - Chaque réponse porte `Cache-Control: no-store`, pour que la page qui montre un nouveau jeton ne soit gardée ni par un
@@ -119,11 +127,12 @@ phil_api_keys:
         template: account/api_tokens.html.twig
 ```
 
-Le gabarit reçoit `tokens`, `owner` (le `TokenOwner` dont ce sont les jetons), `typed_owner` (si la page est celle d'un
-autre propriétaire plutôt que celle du membre), `form`, `issued` (l'`IssuedToken` qui vient d'être créé, ou null), `revoked`, `now`,
-`scope_labels` (la clé de libellé de chaque portée) et `scope_domain`. Le HTML est sans classe (tableaux, formulaires,
-boutons, `<time>`), avec les classes `isStack`, `isNarrow`, `isMuted` et `isVisuallyHidden` de phil-ux. Les messages
-d'état portent `role="status"`, et chaque bouton de révocation nomme son jeton pour les lecteurs d'écran.
+Le gabarit reçoit `tokens`, `partial` (si des jetons révoqués ou expirés y manquent), `owner` (le `TokenOwner` dont ce
+sont les jetons), `typed_owner` (si la page est celle d'un autre propriétaire plutôt que celle du membre), `form`,
+`issued` (l'`IssuedToken` qui vient d'être créé, ou null), `revoked`, `now`, `scope_labels` (la clé de libellé de chaque
+portée) et `scope_domain`. Le HTML est sans classe (tableaux, formulaires, boutons, `<time>`), avec les classes
+`isStack`, `isNarrow`, `isMuted` et `isVisuallyHidden` de phil-ux. Les messages d'état portent `role="status"`, et
+chaque bouton de révocation nomme son jeton pour les lecteurs d'écran.
 
 ## Les traductions
 
