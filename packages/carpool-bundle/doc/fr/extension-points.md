@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b956c9b3c204ba672e84528f7dc5862cf821369ed6abf9e78ed4e831b7426fad -->
+<!-- phil-dev source-sha256=ae8f11df349d317e06b73d938ff22cc326d6b7b464047299af06eafc2fc3ce8a -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -93,3 +93,10 @@ copiez son gabarit dans `templates/bundles/PhilCarpoolBundle/` : chacun commence
 qu'écrit une personne est échappé : n'y ajoutez jamais `|raw`.
 
 Les phrases sont dans le domaine `phil_carpool`.
+
+## La feuille de style
+
+La mise en page du bundle n'a aucun style écrit dans la page, qui respecte donc une politique de sécurité du contenu
+stricte. Elle charge `bundles/philcarpool/carpool.css`, que `bin/console assets:install` publie et qu'AssetMapper sert
+aussi, et suit le thème clair ou sombre de la personne. Une mise en page de l'application peut charger la même feuille :
+ses règles s'appliquent dans un élément de la classe `phil-carpool`.
