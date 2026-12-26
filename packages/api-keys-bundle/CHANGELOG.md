@@ -17,6 +17,10 @@ The next version is 0.4.1-alpha.
   reason is logged as an error. A template of your own reads `unavailable`: see [Upgrading](doc/upgrading.md).
   The bundle now requires `psr/log`.
 
+### Changed
+
+- The development requirements take `phil/rate-limit-bundle` from 0.3.3, its latest security release, and no earlier one.
+
 ## Unreleased
 
 The next version is 0.4.0-alpha.

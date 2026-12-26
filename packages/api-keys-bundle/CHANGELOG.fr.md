@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b3e3d3fdfca9e606fa9b73e2149fb6f6911f523e45c16ae55c1002c19053f8b2 -->
+<!-- phil-dev source-sha256=93113535224920800ebd7e68e1ec97df3a779a3522bcf5f7ae843b45bc6deee0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,11 @@ La prochaine version est la 0.4.1-alpha.
   des membres donnait une erreur 500. La page dit maintenant que le site ne peut pas le créer, avec le code `422`, et la
   raison est inscrite au journal comme une erreur. Un gabarit à vous lit `unavailable` : voir
   [Mise à niveau](doc/fr/upgrading.md). Le bundle exige maintenant `psr/log`.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/rate-limit-bundle` à partir de la 0.3.3, sa dernière version de
+  sécurité, et aucune plus ancienne.
 
 ## Non publié
 
