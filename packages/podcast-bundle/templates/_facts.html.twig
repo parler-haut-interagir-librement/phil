@@ -1,0 +1,16 @@
+{#
+ # The date, the duration and the numbers of an episode.
+ #
+ #   episode  the ShownEpisode
+ #   show     the ShowDetails of its podcast
+ #}
+{% trans_default_domain 'phil_podcast' %}
+<p class="phil-podcast__facts">
+    <time datetime="{{ episode.publishedAt|date('c') }}">{{ episode.publishedAt|format_date('long') }}</time>
+    · <span>{{ 'episode.duration'|trans }} <time datetime="{{ episode.isoDuration }}">{{ episode.duration }}</time></span>
+    {% if episode.details.season is not null %}· <span>{{ 'episode.season'|trans({'%number%': episode.details.season}) }}</span>{% endif %}
+    {% if episode.details.number is not null %}· <span>{{ 'episode.number'|trans({'%number%': episode.details.number}) }}</span>{% endif %}
+    {% if episode.details.type.value != 'full' %}· <span>{{ ('episode.type.' ~ episode.details.type.value)|trans }}</span>{% endif %}
+    {% if episode.details.explicit ?? show.explicit %}· <span>{{ 'episode.explicit'|trans }}</span>{% endif %}
+    {% if episode.details.audience.value == 'subscribers' %}· <span>{{ 'episode.subscribers'|trans }}</span>{% endif %}
+</p>

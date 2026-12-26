@@ -1,0 +1,4 @@
+# The directories and the applications keep the address of a feed: choose the prefix before the first one is given out.
+phil_podcast:
+    resource: '@PhilPodcastBundle/config/routes.php'
+    prefix: /podcasts

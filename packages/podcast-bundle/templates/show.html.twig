@@ -1,0 +1,53 @@
+{#
+ # The page of a podcast. Everything its owner wrote is text, escaped by Twig.
+ #
+ #   page    the PodcastPage
+ #   layout  the template to extend
+ #}
+{% extends layout %}
+{% trans_default_domain 'phil_podcast' %}
+{% block title %}{{ page.details.title }}{% endblock %}
+{% block head %}
+    <link rel="alternate" type="application/rss+xml" title="{{ page.details.title }}" href="{{ page.feedUrl }}">
+{% endblock %}
+{% block content %}
+    <article class="phil-podcast">
+        <header lang="{{ page.details.language }}">
+            <h1>{{ page.details.title }}</h1>
+            <img src="{{ page.details.image }}" alt="" width="300" height="300">
+            <p class="phil-podcast__author">{{ page.details.author }}</p>
+            <p class="phil-podcast__description">{{ page.details.description|nl2br }}</p>
+        </header>
+        <ul class="phil-podcast__links">
+            <li><a href="{{ page.feedUrl }}" type="application/rss+xml">{{ 'show.feed'|trans }}</a></li>
+            {% if page.details.website is not null %}<li><a href="{{ page.details.website }}" rel="noopener">{{ 'show.website'|trans }}</a></li>{% endif %}
+            {% for funding in page.details.funding %}
+                <li><a href="{{ funding.url }}" rel="noopener" lang="{{ page.details.language }}">{{ funding.label }}</a></li>
+            {% endfor %}
+        </ul>
+        {{ include('@PhilPodcast/_persons.html.twig', {persons: page.details.persons}, with_context: false) }}
+        <section class="phil-podcast__episodes" aria-labelledby="phil-podcast-episodes">
+            <h2 id="phil-podcast-episodes">{{ 'show.episodes'|trans }}</h2>
+            {% for episode in page.episodes %}
+                <article aria-labelledby="episode-{{ episode.id }}">
+                    <h3 id="episode-{{ episode.id }}"><a href="{{ episode.url }}" lang="{{ page.details.language }}">{{ episode.details.title }}</a></h3>
+                    {{ include('@PhilPodcast/_facts.html.twig', {episode: episode, show: page.details}, with_context: false) }}
+                </article>
+            {% else %}
+                <p>{{ 'show.no_episode'|trans }}</p>
+            {% endfor %}
+        </section>
+        {% if page.pages > 1 %}
+            {# A serial podcast begins with its oldest episode: its next page holds newer ones. #}
+            {% set serial = page.details.type.value == 'serial' %}
+            <nav class="phil-podcast__pages" aria-label="{{ 'show.pages'|trans }}">
+                <ul>
+                    {% if page.page > 1 %}<li><a href="{{ path('phil_podcast_show', {podcast: page.slug, page: page.page - 1}) }}" rel="prev">{{ (serial ? 'show.older' : 'show.newer')|trans }}</a></li>{% endif %}
+                    <li><span aria-current="page">{{ 'show.page'|trans({'%page%': page.page, '%pages%': page.pages}) }}</span></li>
+                    {% if page.page < page.pages %}<li><a href="{{ path('phil_podcast_show', {podcast: page.slug, page: page.page + 1}) }}" rel="next">{{ (serial ? 'show.newer' : 'show.older')|trans }}</a></li>{% endif %}
+                </ul>
+            </nav>
+        {% endif %}
+        {% if page.details.copyright is not null %}<p class="phil-podcast__copyright"><small>{{ page.details.copyright }}</small></p>{% endif %}
+    </article>
+{% endblock %}

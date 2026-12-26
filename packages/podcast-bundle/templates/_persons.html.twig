@@ -1,0 +1,21 @@
+{#
+ # The people heard in a podcast or an episode, or who work on it.
+ #
+ #   persons  a list of Person
+ #}
+{% trans_default_domain 'phil_podcast' %}
+{% if persons is not empty %}
+    <section class="phil-podcast__persons" aria-labelledby="phil-podcast-persons">
+        <h2 id="phil-podcast-persons">{{ 'persons'|trans }}</h2>
+        <ul>
+            {% for person in persons %}
+                {% set key = 'role.' ~ person.role|replace({' ': '_', '-': '_', '/': '_'}) %}
+                {% set role = key|trans %}
+                <li>
+                    {% if person.url is not null %}<a href="{{ person.url }}" rel="noopener">{{ person.name }}</a>{% else %}{{ person.name }}{% endif %}
+                    ({{ role == key ? person.role : role }})
+                </li>
+            {% endfor %}
+        </ul>
+    </section>
+{% endif %}

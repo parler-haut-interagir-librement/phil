@@ -1,0 +1,6 @@
+# Every option has a default: see the configuration guide of phil/podcast-bundle. The private feeds of the subscribers
+# need a key, drawn with "openssl rand -base64 32" and kept with the secrets; give it here in place of the "~":
+#
+#     private_feeds:
+#         keys: ['%env(PODCAST_FEED_KEY)%']
+phil_podcast: ~
