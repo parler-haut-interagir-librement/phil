@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1667f79c3b6930b03e5e446b46094cb7cb677cdc3115b800d8c31500ed331f52 -->
+<!-- phil-dev source-sha256=9c20eba18c0d998cf35407a3a2144e735de4315f1f468df49ca7780a3c7f1aa2 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -292,6 +292,7 @@ règles que suit un changement.
 | [`phil/verification-marks`](https://github.com/parler-haut-interagir-librement/verification-marks) | Des marques qui disent aux lecteurs ce que l'on sait d'un compte : un site qui renvoie au profil, un domaine prouvé, la déclaration d'un vérificateur de confiance, le membre d'un organisme, ou un robot. |
 | [`phil/verification-marks-bundle`](https://github.com/parler-haut-interagir-librement/verification-marks-bundle) | Des marques de vérification dans Symfony : sites et domaines prouvés par HTTP sûr et DNS, gardés dans Doctrine, avec pages de preuve, attribution et retrait, et revérifications planifiées. |
 | [`phil/user-lists`](https://github.com/parler-haut-interagir-librement/user-lists) | Les listes de membres qu'un membre tient : privées par défaut ou partagées, les sources d'un fil, les destinataires d'une invitation, jamais annoncées aux membres qui y figurent. |
+| [`phil/user-lists-bundle`](https://github.com/parler-haut-interagir-librement/user-lists-bundle) | phil/user-lists dans Symfony : les listes de membres gardées dans votre base par Doctrine DBAL, bornes tenues sous verrou, membres bloqués tenus à l'écart, effacées avec le compte. |
 | [`phil/live-chat`](https://github.com/parler-haut-interagir-librement/live-chat) | Clavardage en direct entre les visiteurs d'un site et son personnel, sur phil/conversation-bundle : une file d'attente, des agents qui prennent et passent les conversations, des heures d'ouverture et des transcriptions sur demande. |
 | [`phil/matchmaking-bundle`](https://github.com/parler-haut-interagir-librement/matchmaking-bundle) | Trouvez des partenaires par les annonces : critères, lieu, mises en contact par consentement mutuel, consentement du tuteur pour les mineurs, coordonnées échangées par code QR signé. |
 | [`phil/chat-community`](https://github.com/parler-haut-interagir-librement/chat-community) | Reliez une communauté à un service de clavardage, Discord d'abord : rôles liés, rôles du serveur associés, événements reflétés dans un seul sens, annonces qui ne notifient personne par défaut. |

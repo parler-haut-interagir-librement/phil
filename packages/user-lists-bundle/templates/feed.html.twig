@@ -1,0 +1,46 @@
+{#
+ # The feed of a list, latest first.
+ #
+ # list: UserList. owned: whether the viewer keeps it. items: list of ListFeedItem. authors: {id, name, url} by
+ # identifier. after: the cursor of this page, null on the first. next: the cursor of the next page, or null.
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_user_lists' %}
+
+{% block title %}{{ 'feed.title'|trans({'%title%': list.definition.title}) }}{% endblock %}
+
+{% block main %}
+<h1>{{ 'feed.title'|trans({'%title%': list.definition.title}) }}</h1>
+<p><a href="{{ path('phil_user_lists_show', {list: list.id}) }}">{{ (owned ? 'feed.manage' : 'feed.members')|trans }}</a></p>
+
+{%- if items is empty %}
+<p>{{ 'feed.empty'|trans }}</p>
+{%- else %}
+{%- for item in items %}
+<article>
+    <h2><a href="{{ item.url }}"><bdi>{{ item.title }}</bdi></a></h2>
+    <p>
+        {{ include('@PhilUserLists/_member.html.twig', {member: authors[item.author]}) }}
+        · <time datetime="{{ item.publishedAt|date('c') }}">{{ item.publishedAt|date('Y-m-d H:i') }}</time>
+    </p>
+    {%- if item.summary is not empty %}
+    <p dir="auto">{{ item.summary }}</p>
+    {%- endif %}
+</article>
+{%- endfor %}
+{%- endif %}
+
+{%- if after is not null or next is not null %}
+<nav aria-label="{{ 'pages.label'|trans }}">
+    <ul>
+        {%- if after is not null %}
+        <li><p><a href="{{ path('phil_user_lists_feed', {list: list.id}) }}">{{ 'feed.latest'|trans }}</a></p></li>
+        {%- endif %}
+        {%- if next is not null %}
+        <li><p><a rel="next" href="{{ path('phil_user_lists_feed', {list: list.id, after: next}) }}">{{ 'feed.older'|trans }}</a></p></li>
+        {%- endif %}
+    </ul>
+</nav>
+{%- endif %}
+{% endblock %}

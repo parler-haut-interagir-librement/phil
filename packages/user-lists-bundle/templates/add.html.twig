@@ -1,0 +1,56 @@
+{#
+ # "Add to lists": a box for each of the viewer's lists, and the title of a new one.
+ #
+ # member: {id, name, url}. lists: list of UserList. counts: how many members each holds, by identifier. before: the
+ # lists the member is on, sent back so that only what the viewer changes is written. ticked: the boxes ticked. title: the
+ # new list's title as last sent. saved: whether a change was just made. error: see _error.html.twig.
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_user_lists' %}
+
+{% block title %}{{ 'add.title'|trans({'%name%': member.name}) }}{% endblock %}
+
+{% block main %}
+<h1>{{ 'add.title'|trans({'%name%': member.name}) }}</h1>
+{{ include('@PhilUserLists/_error.html.twig') }}
+{%- if saved and error is null %}
+<p role="status">{{ 'saved'|trans }}</p>
+{%- endif %}
+
+<form method="post" action="{{ path('phil_user_lists_add', {member: member.id}) }}">
+    <input type="hidden" name="_token" value="{{ token }}">
+    {%- for id in before %}
+    <input type="hidden" name="before[]" value="{{ id }}">
+    {%- endfor %}
+    {%- if lists is not empty %}
+    <fieldset>
+        <legend>{{ 'add.lists'|trans }}</legend>
+        <ul>
+            {%- for list in lists %}
+            <li><p>
+                <label>
+                    <input type="checkbox" name="lists[]" value="{{ list.id }}"{% if list.id in ticked %} checked{% endif %}>
+                    <bdi>{{ list.definition.title }}</bdi>
+                    · {{ 'list.members'|trans({'%count%': counts[list.id]|default(0)}) }}
+                    · {{ ('visibility.short.' ~ list.definition.visibility.value)|trans }}
+                </label>
+            </p></li>
+            {%- endfor %}
+        </ul>
+    </fieldset>
+    {%- endif %}
+    <p>
+        <label for="phil-user-lists-new">{{ 'add.new'|trans }}</label>
+        <input id="phil-user-lists-new" name="new_title" maxlength="100" autocomplete="off" value="{{ title }}"{% if error is not null and error.field == 'new_title' %} aria-invalid="true" aria-describedby="phil-user-lists-error"{% endif %}>
+    </p>
+    <p><button type="submit">{{ 'form.save'|trans }}</button></p>
+</form>
+
+<ul>
+    {%- if member.url is not null %}
+    <li><p>{{ include('@PhilUserLists/_member.html.twig') }}</p></li>
+    {%- endif %}
+    <li><p><a href="{{ path('phil_user_lists_index') }}">{{ 'index.title'|trans }}</a></p></li>
+</ul>
+{% endblock %}

@@ -1,0 +1,33 @@
+{#
+ # The fields of a list. form: {title, description, visibility, exclusive, replies_policy}. feed: whether the pages have
+ # a feed, and so its settings. error: see _error.html.twig.
+ #
+ # Here and on the pages, a paragraph around each link, box or button keeps them far enough apart for a finger without a
+ # stylesheet (WCAG 2.2, 2.5.8).
+ #}
+{% trans_default_domain 'phil_user_lists' %}
+{% set wrong = error is null ? null : error.field %}
+<p>
+    <label for="phil-user-lists-title">{{ 'form.title'|trans }}</label>
+    <input id="phil-user-lists-title" name="title" required maxlength="100" autocomplete="off" value="{{ form.title }}"{% if wrong == 'title' %} aria-invalid="true" aria-describedby="phil-user-lists-error"{% endif %}>
+</p>
+<p>
+    <label for="phil-user-lists-description">{{ 'form.description'|trans }}</label>
+    <textarea id="phil-user-lists-description" name="description" rows="3" maxlength="500"{% if wrong == 'description' %} aria-invalid="true" aria-describedby="phil-user-lists-error"{% endif %}>{{ form.description }}</textarea>
+</p>
+<fieldset>
+    <legend>{{ 'form.visibility'|trans }}</legend>
+    <p><label><input type="radio" name="visibility" value="private" required{% if form.visibility != 'shared' %} checked{% endif %}> {{ 'visibility.private'|trans }}</label></p>
+    <p><label><input type="radio" name="visibility" value="shared"{% if form.visibility == 'shared' %} checked{% endif %}> {{ 'visibility.shared'|trans }}</label></p>
+</fieldset>
+{%- if feed %}
+<fieldset>
+    <legend>{{ 'form.replies'|trans }}</legend>
+    {%- for policy in ['list', 'followed', 'none'] %}
+    <p><label><input type="radio" name="replies_policy" value="{{ policy }}" required{% if form.replies_policy == policy %} checked{% endif %}> {{ ('replies.' ~ policy)|trans }}</label></p>
+    {%- endfor %}
+</fieldset>
+<p>
+    <label><input type="checkbox" name="exclusive" value="1"{% if form.exclusive %} checked{% endif %}> {{ 'form.exclusive'|trans }}</label>
+</p>
+{%- endif %}

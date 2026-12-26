@@ -1,0 +1,41 @@
+{#
+ # The member's lists and the form of a new one.
+ #
+ # lists: list of UserList. counts: how many members each holds, by identifier. form, feed: see _fields.html.twig.
+ # deleted: whether a list was just deleted. error: see _error.html.twig.
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_user_lists' %}
+
+{% block title %}{{ 'index.title'|trans }}{% endblock %}
+
+{% block main %}
+<h1>{{ 'index.title'|trans }}</h1>
+{{ include('@PhilUserLists/_error.html.twig') }}
+{%- if deleted and error is null %}
+<p role="status">{{ 'index.deleted'|trans }}</p>
+{%- endif %}
+
+{%- if lists is empty %}
+<p>{{ 'index.none'|trans }}</p>
+{%- else %}
+<ul>
+    {%- for list in lists %}
+    <li><p>
+        <a href="{{ path('phil_user_lists_show', {list: list.id}) }}"><bdi>{{ list.definition.title }}</bdi></a>
+        · {{ 'list.members'|trans({'%count%': counts[list.id]|default(0)}) }}
+        · {{ ('visibility.short.' ~ list.definition.visibility.value)|trans }}
+    </p></li>
+    {%- endfor %}
+</ul>
+<p><a href="{{ path('phil_user_lists_export') }}" download>{{ 'index.export'|trans }}</a></p>
+{%- endif %}
+
+<h2>{{ 'index.new'|trans }}</h2>
+<form method="post" action="{{ path('phil_user_lists_index') }}">
+    <input type="hidden" name="_token" value="{{ token }}">
+    {{ include('@PhilUserLists/_fields.html.twig') }}
+    <p><button type="submit">{{ 'index.create'|trans }}</button></p>
+</form>
+{% endblock %}

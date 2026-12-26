@@ -1,0 +1,6 @@
+# The members' lists of phil/user-lists-bundle: see vendor/phil/user-lists-bundle/doc/installation.md for the tables
+# and vendor/phil/user-lists-bundle/doc/configuration.md for every option.
+phil_user_lists:
+    membership:
+        # "default": nobody who blocks the owner or whom the owner blocks, when phil/user-blocks-bundle is installed.
+        rules: [default]

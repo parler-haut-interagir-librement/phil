@@ -1,0 +1,98 @@
+{#
+ # A list and a page of its members; for its owner, the forms that change it. Members are put on it from their profile,
+ # through the page "Add to lists".
+ #
+ # list: UserList. owned: whether the viewer keeps it. owner: {id, name, url}, or null when the viewer may not see them.
+ # members: list of {id, name, url}, without those the viewer may not see. count: how many members the list holds. page, pages. form, feed: see _fields.html.twig. csv: whether the members are exported
+ # as CSV. saved: whether a change was just made. error: see _error.html.twig.
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_user_lists' %}
+
+{% block title %}{{ list.definition.title }}{% if pages > 1 %} · {{ 'pages.current'|trans({'%page%': page, '%pages%': pages}) }}{% endif %}{% endblock %}
+
+{% block main %}
+<h1><bdi>{{ list.definition.title }}</bdi></h1>
+{{ include('@PhilUserLists/_error.html.twig') }}
+{%- if saved and error is null %}
+<p role="status">{{ 'saved'|trans }}</p>
+{%- endif %}
+
+{%- if list.definition.description is not empty %}
+<p dir="auto">{{ list.definition.description|nl2br }}</p>
+{%- endif %}
+{%- if owned %}
+<p>{{ ('visibility.' ~ list.definition.visibility.value)|trans }}</p>
+{%- elseif owner is not null %}
+<p>{{ 'list.by'|trans }} {{ include('@PhilUserLists/_member.html.twig', {member: owner}) }}</p>
+{%- endif %}
+{%- if feed or owned %}
+<ul>
+    {%- if feed %}
+    <li><p><a href="{{ path('phil_user_lists_feed', {list: list.id}) }}">{{ 'list.feed'|trans }}</a></p></li>
+    {%- endif %}
+    {%- if owned %}
+    <li><p><a href="{{ path('phil_user_lists_index') }}">{{ 'index.title'|trans }}</a></p></li>
+    {%- if csv and count > 0 %}
+    <li><p><a href="{{ path('phil_user_lists_members_csv', {list: list.id}) }}" download>{{ 'list.export'|trans }}</a></p></li>
+    {%- endif %}
+    {%- endif %}
+</ul>
+{%- endif %}
+
+<h2>{{ 'list.members'|trans({'%count%': count}) }}</h2>
+{%- if count == 0 %}
+<p>{{ (owned ? 'list.empty_own' : 'list.empty')|trans }}</p>
+{%- elseif members is not empty %}
+<ul>
+    {%- for member in members %}
+    <li>
+        <p>{{ include('@PhilUserLists/_member.html.twig') }}</p>
+        {%- if owned %}
+        <form method="post" action="{{ path('phil_user_lists_show', {list: list.id, page: page}) }}">
+            <input type="hidden" name="_token" value="{{ token }}">
+            <input type="hidden" name="action" value="remove">
+            <input type="hidden" name="member" value="{{ member.id }}">
+            <p><button type="submit" aria-label="{{ 'list.remove_member'|trans({'%name%': member.name}) }}">{{ 'list.remove'|trans }}</button></p>
+        </form>
+        {%- endif %}
+    </li>
+    {%- endfor %}
+</ul>
+{%- endif %}
+
+{%- if pages > 1 %}
+<nav aria-label="{{ 'pages.label'|trans }}">
+    <ul>
+        {%- if page > 1 %}
+        <li><p><a rel="prev" href="{{ path('phil_user_lists_show', {list: list.id, page: page - 1}) }}">{{ 'pages.previous'|trans }}</a></p></li>
+        {%- endif %}
+        <li aria-current="page"><p>{{ 'pages.current'|trans({'%page%': page, '%pages%': pages}) }}</p></li>
+        {%- if page < pages %}
+        <li><p><a rel="next" href="{{ path('phil_user_lists_show', {list: list.id, page: page + 1}) }}">{{ 'pages.next'|trans }}</a></p></li>
+        {%- endif %}
+    </ul>
+</nav>
+{%- endif %}
+
+{%- if owned %}
+<h2>{{ 'list.edit'|trans }}</h2>
+<form method="post" action="{{ path('phil_user_lists_show', {list: list.id}) }}">
+    <input type="hidden" name="_token" value="{{ token }}">
+    <input type="hidden" name="action" value="update">
+    {{ include('@PhilUserLists/_fields.html.twig') }}
+    <p><button type="submit">{{ 'form.save'|trans }}</button></p>
+</form>
+
+<details>
+    <summary>{{ 'list.delete'|trans }}</summary>
+    <form method="post" action="{{ path('phil_user_lists_show', {list: list.id}) }}">
+        <input type="hidden" name="_token" value="{{ token }}">
+        <input type="hidden" name="action" value="delete">
+        <p>{{ 'list.delete_help'|trans }}</p>
+        <p><button type="submit">{{ 'list.delete_confirm'|trans }}</button></p>
+    </form>
+</details>
+{%- endif %}
+{% endblock %}

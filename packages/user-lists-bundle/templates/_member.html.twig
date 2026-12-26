@@ -1,0 +1,6 @@
+{# A member's name, linked to their profile when they have one. member: {id, name, url}. #}
+{%- if member.url is not null -%}
+    <a href="{{ member.url }}"><bdi>{{ member.name }}</bdi></a>
+{%- else -%}
+    <bdi>{{ member.name }}</bdi>
+{%- endif -%}
