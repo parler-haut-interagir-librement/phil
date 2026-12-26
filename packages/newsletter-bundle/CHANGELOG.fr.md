@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=96a169e07b1621be38cb7244f8d2917cb5ae9383361126f301b4e5be16976878 -->
+<!-- phil-dev source-sha256=09da99af4eda95d8f0b0cdf7fe4d661943e888b7355a9c199b1a4c120a931f3b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/newsletter-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.9.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/automations` 0.2, la version mineure que sa branche principale ouvre,
+  comme la 0.1.
 
 ## Non publié
 

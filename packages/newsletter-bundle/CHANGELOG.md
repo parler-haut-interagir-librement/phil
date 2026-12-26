@@ -8,6 +8,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.9.1-alpha.
+
+### Changed
+
+- The development requirements accept `phil/automations` 0.2, the minor version its main branch opens, as well as 0.1.
+
+## Unreleased
+
 The next version is 0.9.0-alpha.
 
 **To do when upgrading**: give each sender profile an `identity`, without which nothing is sent; run the migration that
