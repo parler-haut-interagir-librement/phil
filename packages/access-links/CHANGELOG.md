@@ -16,6 +16,11 @@ The next version is 0.3.0-alpha.
   answered by a record deleted, and the expired ones deleted a batch at a time, within the campaigns whose name starts
   with a prefix. `InvitationStore` keeps its methods, and the tables do not change.
 
+### Fixed
+
+- On MySQL and MariaDB, the same answer sent twice in the same second is recorded both times: the second one threw
+  `InvitationClosed` although the answer was kept.
+
 ## 0.2.4-alpha - 2026-12-22
 
 ### Fixed

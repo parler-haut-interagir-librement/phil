@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a2e809d5c9e13415aad9429a49d9e06cc41f800eae9dd38ca8ef96aafc618371 -->
+<!-- phil-dev source-sha256=428f95a4df586f1ac9649aec3a3facb6ebf5dbd5fe42fff728022f59ba13392c -->
 # Invitations
 
 ## Inviter
@@ -68,7 +68,8 @@ $invitation->answeredAt;    // the last change
 
 La réponse fait de 1 à 4096 octets d'UTF-8, encodés comme l'application l'entend : un mot, un choix, un petit document
 JSON. Répondre de nouveau la change jusqu'à la clôture. Un lien qui n'ouvre rien lève `LinkNotUsable`, dont le message
-ne dit pas pourquoi ; une réponse après la clôture lève `InvitationClosed`. Une réponse arrête les rappels.
+ne dit pas pourquoi ; une réponse après la clôture lève `InvitationClosed`. La même réponse envoyée deux fois
+dans une seconde, par un double clic, est enregistrée, jamais annoncée close. Une réponse arrête les rappels.
 
 ## Révoquer et compter
 

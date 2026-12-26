@@ -188,11 +188,26 @@ final readonly class DbalInvitationStore implements InvitationStore, ErasableInv
     {
         $at = $now->getTimestamp();
 
-        return 0 < $this->connection->executeStatement(
+        $changed = $this->connection->executeStatement(
             \sprintf('UPDATE %s SET answer = ?, responded_at = COALESCE(responded_at, ?), answered_at = ?, next_reminder_at = NULL WHERE id = ? AND revoked_at IS NULL AND valid_from <= ? AND closes_at > ? AND expires_at > ?', $this->invitationTable),
             [$answer, $at, $at, $invitationId, $at, $at, $at],
             [ParameterType::STRING, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::STRING, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::INTEGER],
         );
+
+        return 0 < $changed || $this->holdsAnswer($invitationId, $answer, $now);
+    }
+
+    /**
+     * Whether the invitation, still open, already holds this answer given this very second: MySQL and MariaDB count the
+     * rows an `UPDATE` changes, not those it finds, and so report none for an answer sent twice.
+     */
+    private function holdsAnswer(string $invitationId, string $answer, DateTimeImmutable $now): bool
+    {
+        $invitation = $this->get($invitationId);
+
+        return $invitation?->answeredAt?->getTimestamp() === $now->getTimestamp()
+            && $invitation->isEditableAt($now)
+            && $invitation->answer === $answer;
     }
 
     #[Override]

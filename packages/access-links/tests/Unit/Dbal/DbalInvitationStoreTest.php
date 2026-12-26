@@ -44,6 +44,22 @@ final class DbalInvitationStoreTest extends InvitationStoreTestCase
         self::assertSame(1, $store->removeAnswered(['Entry-1'], ''));
     }
 
+    public function testAnUpdateThatChangesNothingIsAnsweredByTheAnswerKept(): void
+    {
+        $store = $this->store();
+        $store->add(self::invitation('a', 'member-1'), self::hash(1));
+        $store->add(self::invitation('b', 'member-2'), self::hash(2));
+        self::assertTrue($store->respond(self::id('a'), 'yes', self::at(50)));
+
+        // As MySQL and MariaDB do for a row that already holds the values: no row is counted.
+        $this->connection()->executeStatement(\sprintf('CREATE TRIGGER unchanged BEFORE UPDATE ON %s BEGIN SELECT RAISE(IGNORE); END', DbalInvitationStore::INVITATION_TABLE));
+
+        self::assertTrue($store->respond(self::id('a'), 'yes', self::at(50)));
+        self::assertFalse($store->respond(self::id('a'), 'YES', self::at(50)));
+        self::assertFalse($store->respond(self::id('b'), 'yes', self::at(50)));
+        self::assertFalse($store->respond(self::id('a'), 'yes', self::at(51)));
+    }
+
     public function testTheSchemaHoldsBothTablesOnce(): void
     {
         $store = new DbalInvitationStore($this->connection(), 'acme_invitation', 'acme_link');

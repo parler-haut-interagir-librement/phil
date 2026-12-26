@@ -113,6 +113,19 @@ abstract class InvitationStoreTestCase extends TestCase
         self::assertFalse($store->respond(self::id('b'), 'yes', self::at(50)));
     }
 
+    public function testTheSameAnswerSentTwiceInASecondIsRecordedTwice(): void
+    {
+        $store = $this->store();
+        $store->add(self::invitation('a', 'member-1'), self::hash(1));
+
+        self::assertTrue($store->respond(self::id('a'), 'yes', self::at(50)));
+        self::assertTrue($store->respond(self::id('a'), 'yes', self::at(50)));
+        self::assertSame('yes', $store->get(self::id('a'))?->answer);
+
+        self::assertTrue($store->revoke(self::id('a'), self::at(50)));
+        self::assertFalse($store->respond(self::id('a'), 'yes', self::at(50)));
+    }
+
     public function testNoAnswerBeforeTheLinkOpensNorAfterRevocation(): void
     {
         $store = $this->store();
