@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3ebecc58ae5ecc94a887511f912b4a19e5b2c4080e51597abd3b71d0199f04b -->
+<!-- phil-dev source-sha256=ee87ac084c402ace282dd66d820d304e5489b474adcde9377be1b24749b9a835 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/wiki-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.3-alpha.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/wiki.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 
 ## Non publié
 

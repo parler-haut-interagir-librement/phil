@@ -1,0 +1,40 @@
+/* The pages of the wiki without a layout of the application's own: readable from 320 pixels, in light and dark. */
+.phil-wiki {
+    --phil-wiki-added: light-dark(#c8e6c9, #1b5e20);
+    --phil-wiki-danger: light-dark(#c62828, #ef9a9a);
+    --phil-wiki-removed: light-dark(#ffcdd2, #7f1d1d);
+    --phil-wiki-warning: light-dark(#b45309, #ffb74d);
+
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    margin-inline: auto;
+    max-inline-size: 48rem;
+    /* A long address breaks instead of widening the page. */
+    overflow-wrap: anywhere;
+    padding: 1rem;
+}
+
+.phil-wiki nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+}
+
+.phil-wiki ins {
+    background: var(--phil-wiki-added);
+}
+
+.phil-wiki del {
+    background: var(--phil-wiki-removed);
+}
+
+.phil-wiki .is-wanted {
+    color: var(--phil-wiki-danger);
+}
+
+.phil-wiki .notice {
+    border-inline-start: 0.4rem solid var(--phil-wiki-warning);
+    padding: 0.5rem 1rem;
+}

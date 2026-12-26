@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=814dcece8f137d183cf59953c68c20fce384a214c82a53bf8a78bcb1cc6a3436 -->
+<!-- phil-dev source-sha256=87de6148e21f0f068e967e1f8e81bec8f3efc00f08c395b311a3e135970c15cd -->
 # Gabarits
 
 Le bundle livre trois gabarits Twig et leurs messages anglais et français, dans le domaine `phil_wiki`. Il n'a ni route
@@ -88,3 +88,10 @@ que la couleur. `page_route`, `names` et `layout` fonctionnent comme plus haut.
 
 L'application remplace un message dans son propre `translations/phil_wiki+intl-icu.<locale>.php`, et un gabarit dans
 `templates/bundles/PhilWikiBundle/`.
+
+## La feuille de style
+
+La mise en page du bundle n'a aucun style écrit dans la page, qui respecte donc une politique de sécurité du contenu
+stricte. Elle charge `bundles/philwiki/wiki.css`, que `bin/console assets:install` publie et qu'AssetMapper sert aussi,
+et suit le thème clair ou sombre de la personne. Une mise en page de l'application peut charger la même feuille : ses
+règles s'appliquent dans un élément de la classe `phil-wiki`.
