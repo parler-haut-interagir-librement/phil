@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2c78d492759e87ac4b234990cd7942935d858b6a798349d57f4bd9e3a2fed39c -->
+<!-- phil-dev source-sha256=8b71f5705f9d0827d68be7a90bf1e4f52fda2b6bdf4fa8318aafdf32d08d9831 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/secrets-rotation-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `phil:secrets-rotation:status` avertit d'un secret gardé pour toujours (`forever`) avec un `max_age` : son anneau se
+  remplit, et ses rotations s'arrêtent après 23. La commande dit combien il en reste, `rotations_left` en JSON, puis
+  qu'elles se sont arrêtées.
 
 ## Non publié
 

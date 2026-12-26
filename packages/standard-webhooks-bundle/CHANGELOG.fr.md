@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e9699acf39876045bad6e73f6a61f3349b4e9731845b15d58c8362d473c18b3 -->
+<!-- phil-dev source-sha256=a1d8f85e979f1d84b6d50ec6d2e405d60cb52d74c91b01982ba30198be8c9b08 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/standard-webhooks-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.8.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/secrets-rotation-bundle` 0.3, la version mineure qu'ouvre sa branche
+  principale, en plus de la 0.2.
 
 ## Non publié
 

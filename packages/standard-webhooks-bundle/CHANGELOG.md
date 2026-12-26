@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.8.1-alpha.
+
+### Changed
+
+- The development requirements accept `phil/secrets-rotation-bundle` 0.3, the minor version its main branch opens, as
+  well as 0.2.
+
+## Unreleased
+
 The next version is 0.8.0-alpha.
 
 ### Added

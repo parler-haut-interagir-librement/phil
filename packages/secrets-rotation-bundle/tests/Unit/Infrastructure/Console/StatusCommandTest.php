@@ -77,9 +77,9 @@ final class StatusCommandTest extends TestCase
         self::assertSame(Command::SUCCESS, $tester->execute(['--format' => 'json']));
         self::assertSame([
             'secrets' => [
-                ['secret' => 'cookies', 'initialized' => true, 'version' => 1, 'age_days' => 30, 'due_at' => '2026-12-31T00:00:00+00:00', 'due' => true, 'overdue' => false, 'rotation' => null, 'keys' => 1, 'compromised_keys' => 0],
-                ['secret' => 'payments', 'initialized' => true, 'version' => 2, 'age_days' => 30, 'due_at' => null, 'due' => false, 'overdue' => false, 'rotation' => null, 'keys' => 2, 'compromised_keys' => 1],
-                ['secret' => 'tested', 'initialized' => true, 'version' => 1, 'age_days' => 30, 'due_at' => null, 'due' => false, 'overdue' => false, 'rotation' => 'pending', 'keys' => 2, 'compromised_keys' => 0],
+                ['secret' => 'cookies', 'initialized' => true, 'version' => 1, 'age_days' => 30, 'due_at' => '2026-12-31T00:00:00+00:00', 'due' => true, 'overdue' => false, 'rotation' => null, 'keys' => 1, 'compromised_keys' => 0, 'rotations_left' => null],
+                ['secret' => 'payments', 'initialized' => true, 'version' => 2, 'age_days' => 30, 'due_at' => null, 'due' => false, 'overdue' => false, 'rotation' => null, 'keys' => 2, 'compromised_keys' => 1, 'rotations_left' => null],
+                ['secret' => 'tested', 'initialized' => true, 'version' => 1, 'age_days' => 30, 'due_at' => null, 'due' => false, 'overdue' => false, 'rotation' => 'pending', 'keys' => 2, 'compromised_keys' => 0, 'rotations_left' => null],
             ],
             'overdue' => false,
         ], json_decode($tester->getDisplay(), true, flags: \JSON_THROW_ON_ERROR));
@@ -159,6 +159,57 @@ final class StatusCommandTest extends TestCase
         self::assertStringEndsWith("+\nfast: it rotates faster than its previous keys retire; its ring will fill and its rotations stop. Shorten retirement_window or lengthen max_age.\n", $tester->getDisplay());
     }
 
+    public function testASecretKeptForeverSaysHowManyRotationsAreLeft(): void
+    {
+        $clock = new MockClock('2026-12-01 00:00:00');
+        $inventory = new Inventory(
+            new SecretDefinition('pseudonyms', RetirementPolicy::forever(), new DateInterval('P30D')),
+            new SecretDefinition('on-demand', RetirementPolicy::forever()),
+        );
+        $rotator = new Rotator($inventory, new FaultyStore(), $clock);
+        $tester = new CommandTester(new StatusCommand($rotator, $inventory));
+        $warning = "+\npseudonyms: its previous keys never retire, so its ring fills; rotations left before they stop: %d. Lengthen max_age, or remove it to rotate on compromise only.\n";
+
+        self::assertSame(Command::SUCCESS, $tester->execute([]));
+        self::assertStringEndsWith(\sprintf($warning, 23), $tester->getDisplay());
+
+        $rotator->initialize('pseudonyms');
+        $rotator->initialize('on-demand');
+
+        $tester->execute([]);
+        self::assertStringEndsWith(\sprintf($warning, 23), $tester->getDisplay());
+
+        for ($left = 22; $left >= 0; --$left) {
+            // The month passes and a key is staged, then the propagation delay passes and it signs.
+            $clock->modify('+30 days');
+            $rotator->advance('pseudonyms');
+            $clock->modify('+1 day');
+            $rotator->advance('pseudonyms');
+            $tester->execute(['--format' => 'json']);
+            self::assertSame([$left, null], $this->rotationsLeft($tester->getDisplay()));
+        }
+
+        self::assertSame(Command::SUCCESS, $tester->execute([]));
+        self::assertStringEndsWith("+\npseudonyms: its previous keys never retire and its ring is full: its rotations have stopped, and only a compromise replaces its key. Remove max_age.\n", $tester->getDisplay());
+
+        // A compromise goes past the limit of the rotations.
+        $rotator->compromise('pseudonyms');
+        $tester->execute(['--format' => 'json']);
+        self::assertSame([0, null], $this->rotationsLeft($tester->getDisplay()));
+    }
+
+    /**
+     * @return array<mixed>
+     */
+    private function rotationsLeft(string $json): array
+    {
+        $status = json_decode($json, true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($status);
+        self::assertIsArray($status['secrets']);
+
+        return array_column($status['secrets'], 'rotations_left');
+    }
+
     public function testASecretNotYetInitializedAsJson(): void
     {
         $rings = new Rings();
@@ -168,6 +219,6 @@ final class StatusCommandTest extends TestCase
         $status = json_decode($tester->getDisplay(), true, flags: \JSON_THROW_ON_ERROR);
         self::assertIsArray($status);
         self::assertIsArray($status['secrets']);
-        self::assertSame(['secret' => 'cookies', 'initialized' => false, 'version' => null, 'age_days' => null, 'due_at' => null, 'due' => false, 'overdue' => false, 'rotation' => null, 'keys' => 0, 'compromised_keys' => 0], $status['secrets'][0]);
+        self::assertSame(['secret' => 'cookies', 'initialized' => false, 'version' => null, 'age_days' => null, 'due_at' => null, 'due' => false, 'overdue' => false, 'rotation' => null, 'keys' => 0, 'compromised_keys' => 0, 'rotations_left' => null], $status['secrets'][0]);
     }
 }

@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `phil:secrets-rotation:status` warns of a secret kept `forever` with a `max_age`: its ring fills, and its rotations stop
+  after 23. It says how many are left, `rotations_left` in JSON, then that they have stopped.
+
+## Unreleased
+
 The next version is 0.2.0-alpha.
 
 ### Security

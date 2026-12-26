@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\SecretsRotationBundle\Infrastructure\Console;
 
+use DateInterval;
 use DateTimeImmutable;
 use Override;
 use Phil\SecretsRotation\Exception\ForeignFailure;
 use Phil\SecretsRotation\Exception\SecretsRotationExceptionInterface;
 use Phil\SecretsRotation\Inventory;
+use Phil\SecretsRotation\KeyRing;
+use Phil\SecretsRotation\RetirementKind;
 use Phil\SecretsRotation\Rotator;
 use Phil\SecretsRotation\SecretStatus;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -55,7 +58,9 @@ final class StatusCommand extends Command
         $overdue = false;
         $failed = false;
 
-        foreach ($this->report() as $secret => $status) {
+        $report = $this->report();
+
+        foreach ($report as $secret => $status) {
             if (!$status instanceof SecretStatus) {
                 $failed = true;
                 $table->addRow([$secret, new TableCell('unreadable: '.$status->getMessage(), ['colspan' => 6])]);
@@ -72,6 +77,14 @@ final class StatusCommand extends Command
         foreach ($this->inventory->names() as $secret) {
             if ($this->inventory->get($secret)->outrunsRetirement()) {
                 $output->writeln(\sprintf('<comment>%s: it rotates faster than its previous keys retire; its ring will fill and its rotations stop. Shorten retirement_window or lengthen max_age.</comment>', $secret));
+            }
+
+            $left = $this->rotationsLeft($report[$secret]);
+
+            if (0 === $left) {
+                $output->writeln(\sprintf('<comment>%s: its previous keys never retire and its ring is full: its rotations have stopped, and only a compromise replaces its key. Remove max_age.</comment>', $secret));
+            } elseif (null !== $left) {
+                $output->writeln(\sprintf('<comment>%s: its previous keys never retire, so its ring fills; rotations left before they stop: %d. Lengthen max_age, or remove it to rotate on compromise only.</comment>', $secret, $left));
             }
         }
 
@@ -94,6 +107,7 @@ final class StatusCommand extends Command
                 'rotation' => $status->inFlight?->value,
                 'keys' => $status->keys,
                 'compromised_keys' => $status->compromisedKeys,
+                'rotations_left' => $this->rotationsLeft($status),
             ] : ['secret' => (string) $secret, 'error' => $status->getMessage()];
         }
 
@@ -121,6 +135,27 @@ final class StatusCommand extends Command
         }
 
         return $report;
+    }
+
+    /**
+     * How many more times a secret kept forever rotates at its maximal age: each rotation leaves one more key in its ring,
+     * and none starts in a ring of `KeyRing::MAX_KEYS_BEFORE_ROTATION` keys.
+     *
+     * @return int|null null when its previous keys retire, or when it rotates on demand only
+     */
+    private function rotationsLeft(SecretStatus|SecretsRotationExceptionInterface $status): ?int
+    {
+        if (!$status instanceof SecretStatus) {
+            return null;
+        }
+
+        $definition = $this->inventory->get($status->secret);
+
+        if (RetirementKind::Forever !== $definition->retirement->kind || !$definition->maxAge instanceof DateInterval) {
+            return null;
+        }
+
+        return max(0, KeyRing::MAX_KEYS_BEFORE_ROTATION - max(1, $status->keys));
     }
 
     /**
