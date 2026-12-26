@@ -1,0 +1,10 @@
+{#
+ # The page around the share form, for a site that names no layout of its own in `phil_activitypub.share.layout`: that of
+ # the kit, with its stylesheet.
+ #}
+{% extends '@PhilUxKit/layout.html.twig' %}
+{% block stylesheets %}
+    {{ parent() }}
+    {# A long address without a title breaks instead of widening a page of 320 pixels. #}
+    <style>main { --phil-center-gutter: 1rem; padding-block: 1rem; overflow-wrap: anywhere; }</style>
+{% endblock %}

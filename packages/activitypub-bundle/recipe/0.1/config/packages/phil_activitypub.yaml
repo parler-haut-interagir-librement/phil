@@ -1,0 +1,10 @@
+# The bundle stays idle until "local_actors" names your service, which says who the site federates. Every option has a
+# default: see the configuration guide of phil/activitypub-bundle. The "memory" store forgets everything: a site that
+# keeps its followers takes "doctrine", whose private keys need a secret, drawn with "openssl rand -base64 32" and kept
+# with the secrets:
+#
+#     hosts: [example.com]
+#     local_actors: App\Federation\Actors
+#     store: doctrine
+#     key_secret: '%env(ACTIVITYPUB_KEY_SECRET)%'
+phil_activitypub: ~

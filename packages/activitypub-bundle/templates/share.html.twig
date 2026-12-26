@@ -1,0 +1,31 @@
+{#
+ # Asks for the reader's server, then shows the link that shares the page from it, with the recipes Alert, Button, Field
+ # and Input of the kit.
+ #
+ # Variables: activitypub_layout, page, title, server, link, refused.
+ #}
+{% extends activitypub_layout %}
+{%- set domain = 'phil_activitypub' -%}
+{% block title %}{{ (refused ? 'share.title_refused' : 'share.title')|trans({}, domain) }}{% endblock %}
+{% block content %}
+<section class="phil-activitypub-share isCenter isNarrow isStack">
+    <h1>{{ 'share.title'|trans({}, domain) }}</h1>
+    <p><a href="{{ page }}">{{ title ?: page }}</a></p>
+    {% if link %}
+        {% component (phil_ux_kit('Alert')) with {variant: 'success', role: 'status'} %}{% block content %}
+            {% component (phil_ux_kit('Alert:Description')) %}{% block content %}{{ 'share.ready'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+            {% component (phil_ux_kit('Alert:Action')) %}{% block content %}{% component (phil_ux_kit('Button')) with {as: 'a', variant: 'outline', href: link, rel: 'noopener noreferrer'} %}{% block content %}{{ 'share.open'|trans({'%server%': server}, domain) }}{% endblock %}{% endcomponent %}{% endblock %}{% endcomponent %}
+        {% endblock %}{% endcomponent %}
+    {% endif %}
+    {# Turbo refuses an answer to a POST that is no redirect. #}
+    <form method="post" action="{{ path('phil_activitypub_share', {url: page, title: title}) }}" class="isStack" data-turbo="false">
+        {% component (phil_ux_kit('Field')) with {for: 'phil-activitypub-server', described: true, invalid: refused} %}{% block content %}
+            {% component (phil_ux_kit('Field:Label')) %}{% block content %}{{ 'share.server'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+            {% component (phil_ux_kit('Field:Description')) %}{% block content %}{{ 'share.help'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+            {% if refused %}{{ component(phil_ux_kit('Field:Error'), {errors: ['share.refused'|trans({}, domain)], role: 'alert'}) }}{% endif %}
+            {{ component(phil_ux_kit('Input'), {type: 'text', inputmode: 'url', name: 'server', value: server, maxlength: 255, required: true, autocapitalize: 'none', autocomplete: 'on', spellcheck: 'false'}) }}
+        {% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Button')) with {type: 'submit'} %}{% block content %}{{ 'share.submit'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+    </form>
+</section>
+{% endblock %}

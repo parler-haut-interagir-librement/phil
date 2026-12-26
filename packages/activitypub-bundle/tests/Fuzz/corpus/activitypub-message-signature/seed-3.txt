@@ -1,0 +1,2 @@
+sig=("@authority" "@path"); created=1;expires=2;nonce="a\"b"
+sig=:YWI=:
