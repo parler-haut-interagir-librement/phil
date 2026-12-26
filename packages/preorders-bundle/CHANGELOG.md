@@ -19,19 +19,24 @@ The next version is 0.4.0-alpha.
 - `Preorders::confirmCancellation()`: the application confirms that it took charge of a cancelled pre-order, its refund
   included. `Preorder::cancellationDueAt()`, `awaitsCancellationNotice()`, `retryCancellationNotice()` and
   `confirmCancellation()`.
-- The configuration `notice_retry`, an hour by default: how long a notice, or a cancellation, waits to be confirmed
-  before `ReleaseNoticeDue`, or `PreorderCancelled`, is dispatched again.
+- `Preorders::confirmBilling()`: the application confirms that it took charge of a pre-order billed, its charge included,
+  or lapsed. `Preorder::billingDueAt()`, `awaitsBillingNotice()`, `retryBillingNotice()` and `confirmBilling()`.
+- The configuration `notice_retry`, an hour by default: how long a notice, or a pre-order billed, lapsed or cancelled,
+  waits to be confirmed before its event is dispatched again.
 - The port `Application\Port\UnitOfWork`, with `DoctrineUnitOfWork`.
 
 ### Changed
 
 - **Break.** A pre-order is billed only once its notice is confirmed: an application that does not call
   `confirmNotice()` bills no one, and is asked for the same notices again.
-- **Break.** The table `phil_preorders_preorders` gains the columns `notice_requested_at` and
-  `cancellation_due_at`: generate a migration (`doctrine:migrations:diff`).
+- **Break.** The table `phil_preorders_preorders` gains the columns `notice_requested_at`,
+  `cancellation_due_at` and `billing_due_at`: generate a migration (`doctrine:migrations:diff`).
 - **Break.** `PreorderCancelled` is dispatched again until `confirmCancellation()` is called: a listener refunds once per
   payment, then confirms.
-- **Break.** `PreorderStore` gains `unconfirmedCancellations()`: a store of your own implements it.
+- **Break.** `PreorderBilled` and `PreorderLapsed` are dispatched again until `confirmBilling()` is called: a listener
+  charges once per order number, then confirms. The pre-orders billed or lapsed before the upgrade are not told again.
+- **Break.** `PreorderStore` gains `unconfirmedCancellations()` and `unconfirmedBillings()`: a store of your own
+  implements them.
 - **Break.** `Preorders` takes a `UnitOfWork` as its third argument, and `PreorderStore::unnoticedPreorders()` the time
   of the last request as its second.
 - Accepts `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
@@ -41,6 +46,8 @@ The next version is 0.4.0-alpha.
 - A cancellation whose listener failed, or whose process stopped before its event left, is told again: the pre-order was
   already cancelled, a second `Preorders::cancel()` skipped it, and its buyer was never refunded. One failure no longer
   stops the other pre-orders of the batch.
+- A pre-order billed or lapsed whose listener failed, or whose process stopped before its event left, is told again: the
+  balance was called, but its buyer was never charged. One failure no longer stops the other pre-orders of the batch.
 
 ### Security
 

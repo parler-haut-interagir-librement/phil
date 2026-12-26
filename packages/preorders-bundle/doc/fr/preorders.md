@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=67b1fe19cfe973ce5d955eb8ed0258a158324bf29b0a711421adcf7c5bcc4f7c -->
+<!-- phil-dev source-sha256=f0ffdf9c19ebc822e597b79d8f17b661e262fac799b5c2e35d97a4c101e0a0b7 -->
 # Précommandes
 
 Une sortie, c'est ce qui paraît plus tard : un livre, un paquet de cartes, la deuxième édition d'un jeu. D'ici là, on
@@ -150,14 +150,68 @@ partent pendant la transaction : leurs écouteurs écrivent dans la même base, 
 se joint à la transaction, et laissent à `PreorderBilled` et `PreorderCancelled` ce qui sort de l'application. Celui qui
 lève une exception défait la précommande dont il était averti et arrête la commande.
 
-Débiter le moyen de paiement gardé quand le solde est appelé, et rembourser une précommande retirée ou annulée,
-reviennent à l'application, par les événements du noyau et de ce bundle. `--cancel` abandonne la sortie et annule ses
-précommandes ouvertes : voir [Une sortie abandonnée](#une-sortie-abandonnée). Une précommande facturée le reste si sa
-sortie est abandonnée ensuite : son remboursement passe par les remboursements du noyau.
+Débiter le moyen de paiement gardé quand le solde est appelé, comme [plus bas](#le-débit-du-solde), et rembourser
+une précommande retirée ou annulée, reviennent à l'application, par les événements du noyau et de ce bundle. `--cancel`
+abandonne la sortie et annule ses précommandes ouvertes : voir [Une sortie abandonnée](#une-sortie-abandonnée). Une
+précommande facturée le reste si sa sortie est abandonnée ensuite : son remboursement passe par les remboursements du
+noyau.
+
+## Le débit du solde
+
+L'application débite ce que demande `Preorders::amountDue()`, rien quand la commande est déjà payée, puis le confirme :
+
+```php
+use Phil\PreordersBundle\Application\Preorders;
+use Phil\PreordersBundle\Domain\Event\PreorderBilled;
+use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
+
+#[AsEventListener]
+final readonly class ChargeTheBalance
+{
+    public function __construct(
+        private Preorders $preorders,
+        private BalanceCharges $charges,
+    ) {
+    }
+
+    public function __invoke(PreorderBilled $event): void
+    {
+        $this->charges->chargeOnce($event->orderNumber, 'preorder-billed-'.$event->orderNumber);
+        $this->preorders->confirmBilling($event->orderNumber);
+    }
+}
+```
+
+**Une précommande facturée ou expirée est annoncée jusqu'à sa confirmation.** Celle qui n'est pas confirmée après
+`notice_retry`, une heure par défaut, est annoncée de nouveau au passage suivant, comme celle dont le processus s'est
+arrêté avant le départ de l'événement. Un écouteur qui lève une exception n'arrête aucune autre précommande du lot : la
+commande échoue ensuite avec la première erreur, et les passages suivants annoncent de nouveau celles qui ont échoué, une
+fois qu'aucune autre n'est prête à être facturée. Confirmez aussi `PreorderLapsed`, même s'il n'y a rien à faire. Gardez
+la commande planifiée : quand elle ne compte aucune précommande plus de `notice_retry` après le passage d'avant, toutes
+sont confirmées.
+
+La même précommande peut donc être annoncée deux fois : quand le processus s'arrête entre le débit et sa confirmation, ou
+quand une file prend plus de temps que `notice_retry`. **Débitez une fois par paiement, et non une fois par
+événement.** Une commande a un seul solde, donc son numéro désigne le paiement : `preorder-billed-` suivi du numéro de
+commande est le même à chaque essai, contrairement à une clé tirée à chaque événement ou faite de l'heure.
+`BalanceCharges`, une classe à vous, la remet au processeur comme clé d'idempotence.
+
+`Payments::chargeOffSession()` de phil/commerce-bundle ne prend pas de telle clé : chaque appel crée un autre paiement,
+sous une autre clé. Avant de l'appeler, validez en base une ligne à vous, unique par cette clé. Quand la ligne est déjà
+là, ne débitez pas : cherchez chez le processeur le débit de cette commande, comme sa documentation le demande après un
+échec, puis confirmez, ou débitez s'il n'y en a pas. Les processeurs oublient aussi leurs clés après un temps, 24 heures
+pour certains : la ligne protège l'acheteur au-delà.
+
+Une carte que la banque refuse n'est pas un écouteur qui échoue : confirmez la précommande, et demandez à l'acheteur un
+autre moyen de payer. Avec Messenger, c'est le gestionnaire du message qui débite et confirme, et non l'écouteur qui le
+met en file.
+
+## Deux passages en même temps
 
 Deux processus qui font sortir la même clé en même temps appellent chaque solde une seule fois : le second échoue sur la
-version de la vente différée, et s'arrête. Quand la vente était déjà payée en entier, les deux peuvent envoyer
-`PreorderBilled` : lancez la commande une fois par sortie, ou sous un verrou de symfony/lock.
+version de la vente différée, et s'arrête. Les deux peuvent quand même envoyer `PreorderBilled`, si la vente
+était déjà payée en entier ou s'ils l'annoncent de nouveau : lancez la commande une fois par sortie, ou sous un verrou de
+symfony/lock.
 
 ## Une sortie abandonnée
 

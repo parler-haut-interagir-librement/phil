@@ -22,6 +22,7 @@ called in batches. Lines delivered on purchase, a PDF for instance, leave at onc
 - A date postponed with an event for the buyers; a release given up cancels its open pre-orders,
   each told to the application until it confirms the refund.
 - A pre-order whose deposit was never paid lapses at release instead of being billed.
+- A pre-order billed or lapsed is told to the application until it confirms it, so that no balance called goes uncharged.
 - Doctrine DBAL and in-memory stores; `phil:preorders:release`, which takes up where it stopped.
 
 ## Status

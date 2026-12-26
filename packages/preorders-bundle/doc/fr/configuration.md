@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3fa209b1574c3c9ffce47b7f3efbea7e74ac325b4c8d7238ba814a546840cbd4 -->
+<!-- phil-dev source-sha256=bac8f537677608fcce3a0bba6788cd5be1d66f7454f1c146a9b831ec9bb491be -->
 # Configuration
 
 ```yaml
@@ -23,7 +23,7 @@ phil_preorders:
 | `notice_period` | `P7D` | Le délai entre la confirmation de l'avis de sortie et l'appel du solde, une durée ISO 8601 : une semaine par défaut, pour que l'acheteur puisse se retirer avant d'être débité ; `PT0S` au lot suivant. |
 | `reminder_interval` | `P7D` | Le temps minimal entre deux rappels du verrouillage à un acheteur, compté depuis la commande, une durée ISO 8601 ; il est positif. |
 | `reminder_lead` | `P14D` | Combien de temps avant le verrouillage les rappels commencent, une durée ISO 8601. |
-| `notice_retry` | `PT1H` | Combien de temps un avis de sortie, ou une annulation, attend d'être confirmé avant que l'application ne soit avertie de nouveau, une durée ISO 8601 ; elle est positive. |
+| `notice_retry` | `PT1H` | Combien de temps un avis de sortie, ou une précommande facturée, expirée ou annulée, attend d'être confirmé avant que l'application ne soit avertie de nouveau, une durée ISO 8601 ; elle est positive. |
 
 L'acompte ne se configure pas : il est donné avec chaque précommande, sous la forme d'un `Deposit` de
 phil/commerce-bundle (`Deposit::none()`, `Deposit::share(2_000)` pour 20 %).

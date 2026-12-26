@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=66d28a94f3e332d8e05b77366cc94e0748590e0012cd54f50e97f9828313f332 -->
+<!-- phil-dev source-sha256=3d16e8786ec6287cf963b1b163d15efb2d6e30f485193b38c486dfc9a46e96e6 -->
 # Mise à niveau
 
 [English](UPGRADE.md)
@@ -53,6 +53,31 @@ UPDATE phil_preorders_preorders SET cancellation_due_at = closed_at
 WHERE state = 'cancelled' AND order_number IN ('…');
 ```
 
+### Confirmer chaque précommande facturée ou expirée
+
+`PreorderBilled` et `PreorderLapsed` partent de nouveau tant que l'application ne les a pas confirmés. L'écouteur, ou le
+gestionnaire du message qu'il envoie, appelle `Preorders::confirmBilling($orderNumber)` une fois le solde débité, ou tout
+de suite quand il n'a rien à faire. Sans cet appel, chaque passage annonce de nouveau les mêmes précommandes, une heure
+plus tard au plus tôt (`notice_retry`) : **débitez une fois par numéro de commande**, sinon l'acheteur paie deux fois.
+Voir [Le débit du solde](doc/fr/preorders.md#le-débit-du-solde).
+
+La même migration ajoute une troisième colonne :
+
+```sql
+ALTER TABLE phil_preorders_preorders ADD billing_due_at VARCHAR(26) DEFAULT NULL;
+```
+
+**La mise à niveau ne débite personne de nouveau** : les précommandes déjà facturées ou expirées gardent un
+`billing_due_at` nul, comptent comme confirmées, et ne sont jamais annoncées de nouveau. Ne remplissez pas la colonne
+pour toutes. L'ancienne version perdait l'événement quand un écouteur échouait : pour celles qui sont facturées et dont
+l'acheteur n'a jamais été débité, comparées une à une aux paiements, copiez `closed_at` dans `billing_due_at`, et le
+passage suivant de la sortie les annonce de nouveau :
+
+```sql
+UPDATE phil_preorders_preorders SET billing_due_at = closed_at
+WHERE state IN ('billed', 'lapsed') AND order_number IN ('…');
+```
+
 ### Trouver les soldes jamais appelés
 
 `phil:preorders:release` n'écrivait pas les ventes différées qu'elle changeait, sauf si un écouteur validait le
@@ -69,13 +94,14 @@ WHERE (p.state = 'billed' AND s.state = 'awaiting_balance')
 Pour chaque précommande `billed`, appelez
 `DeferredSales::callBalance($orderNumber, BalanceTrigger::Availability, $at)` ; pour chacune des autres,
 `DeferredSales::cancel($orderNumber, $at)` ; puis validez le gestionnaire d'entités (`flush()`). Prévenez l'acheteur
-avant de demander le solde : la demande peut arriver longtemps après la sortie.
+avant de demander le solde : la demande peut arriver longtemps après la sortie. Une application qui débite sur
+`PreorderBilled` remplit ensuite `billing_due_at` pour celles qui sont `billed`, comme ci-dessus.
 
 ### Le code qui construit ou remplace les services
 
 - `Preorders` prend un `Phil\PreordersBundle\Application\Port\UnitOfWork` comme troisième argument.
 - Un `PreorderStore` à vous prend `$requestedBy` dans `unnoticedPreorders()`, laisse de côté les avis demandés après,
-  implémente `unconfirmedCancellations()`, et garde `Preorder::noticeRequestedAt()` et `cancellationDueAt()`, que
-  `Preorder::restore()` prend en dernier.
+  implémente `unconfirmedCancellations()` et `unconfirmedBillings()`, et garde `Preorder::noticeRequestedAt()`,
+  `cancellationDueAt()` et `billingDueAt()`, que `Preorder::restore()` prend en dernier.
 - La `connection` du bundle est celle du gestionnaire d'entités par défaut, sinon une précommande et sa vente ne
   s'écrivent pas ensemble.

@@ -180,7 +180,8 @@ final class PreorderTest extends TestCase
         $reminded = new DateTimeImmutable('2026-12-20');
         $requested = new DateTimeImmutable('2026-12-30');
         $due = new DateTimeImmutable('2027-01-02');
-        $preorder = Preorder::restore('1', 'deck', [self::later('box')], new DateTimeImmutable('2026-12-01'), $this->cad(1_500), PreorderState::Lapsed, $noticed, $closed, $reminded, true, $requested, $due);
+        $billingDue = new DateTimeImmutable('2027-01-03');
+        $preorder = Preorder::restore('1', 'deck', [self::later('box')], new DateTimeImmutable('2026-12-01'), $this->cad(1_500), PreorderState::Lapsed, $noticed, $closed, $reminded, true, $requested, $due, $billingDue);
 
         self::assertSame($reminded, $preorder->remindedAt());
         self::assertTrue($preorder->remindersStopped());
@@ -189,6 +190,7 @@ final class PreorderTest extends TestCase
         self::assertSame($requested, $preorder->noticeRequestedAt());
         self::assertFalse($preorder->awaitsNotice());
         self::assertSame($due, $preorder->cancellationDueAt());
+        self::assertSame($billingDue, $preorder->billingDueAt());
         self::assertSame($closed, $preorder->closedAt());
         self::assertEquals($this->cad(1_500), $preorder->announcedTotal());
     }
@@ -398,6 +400,58 @@ final class PreorderTest extends TestCase
         $preorder->withdraw($at);
 
         $this->expectExceptionObject(PreorderRefused::preorder('1', PreorderState::Withdrawn, $name));
+        $step($preorder, $at);
+    }
+
+    /**
+     * @return iterable<string, array{callable(Preorder, DateTimeImmutable): void}>
+     */
+    public static function billings(): iterable
+    {
+        yield 'billed' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->bill($at)];
+        yield 'lapsed' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->lapse($at)];
+    }
+
+    #[DataProvider('billings')]
+    public function testABillingIsToldUntilItIsConfirmed(callable $close): void
+    {
+        $at = new DateTimeImmutable('2027-03-01 09:00:00 UTC');
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(1_000), $at);
+        $preorder->notice($at);
+        self::assertFalse($preorder->awaitsBillingNotice());
+
+        $close($preorder, $at);
+        self::assertTrue($preorder->awaitsBillingNotice());
+        self::assertEquals($at, $preorder->billingDueAt());
+        self::assertFalse($preorder->awaitsCancellationNotice());
+
+        $preorder->retryBillingNotice($at->modify('+1 hour'));
+        self::assertEquals($at->modify('+1 hour'), $preorder->billingDueAt());
+        self::assertEquals($at, $preorder->closedAt());
+
+        $preorder->confirmBilling();
+        self::assertFalse($preorder->awaitsBillingNotice());
+        self::assertNull($preorder->billingDueAt());
+    }
+
+    /**
+     * @return iterable<string, array{callable(Preorder, DateTimeImmutable): void, string}>
+     */
+    public static function billingSteps(): iterable
+    {
+        yield 'told again' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->retryBillingNotice($at), 'have its billing told again'];
+        yield 'confirmed' => [static fn (Preorder $p) => $p->confirmBilling(), 'have its billing confirmed'];
+    }
+
+    #[DataProvider('billingSteps')]
+    public function testAPreorderNotBilledHasNoBillingToTell(callable $step, string $name): void
+    {
+        $at = new DateTimeImmutable('2027-03-01 09:00:00 UTC');
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(1_000), $at);
+        $preorder->cancel($at);
+        self::assertFalse($preorder->awaitsBillingNotice());
+
+        $this->expectExceptionObject(PreorderRefused::preorder('1', PreorderState::Cancelled, $name));
         $step($preorder, $at);
     }
 

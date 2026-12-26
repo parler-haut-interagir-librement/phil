@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c35c696d9e2a86aad17977a910bc9ae286207de1b6c98e581cc735525b5864d1 -->
+<!-- phil-dev source-sha256=70d2ab1a31c98ab07ec0f6f91180751c9c0083288e1f6805750e7f889821b019 -->
 # phil/preorders-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/preorders-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/preorders-bundle)
@@ -25,6 +25,8 @@ une fois la commande facturée.
 - Une date repoussée, avec un événement pour les acheteurs ; une sortie abandonnée annule ses précommandes ouvertes,
   chacune annoncée à l'application jusqu'à ce qu'elle confirme le remboursement.
 - Une précommande dont l'acompte n'a jamais été payé expire à la sortie au lieu d'être facturée.
+- Une précommande facturée ou expirée est annoncée à l'application jusqu'à ce qu'elle la confirme, pour qu'aucun solde
+  appelé ne reste sans débit.
 - Magasins Doctrine DBAL et en mémoire ; `phil:preorders:release`, qui reprend là où elle s'est arrêtée.
 
 ## État

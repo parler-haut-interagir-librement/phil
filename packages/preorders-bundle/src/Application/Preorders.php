@@ -17,7 +17,6 @@ use Phil\PreordersBundle\Domain\Delivery;
 use Phil\PreordersBundle\Domain\Event\LockReminderDue;
 use Phil\PreordersBundle\Domain\Event\PreorderBilled;
 use Phil\PreordersBundle\Domain\Event\PreorderCancelled;
-use Phil\PreordersBundle\Domain\Event\PreorderEvent;
 use Phil\PreordersBundle\Domain\Event\PreorderLapsed;
 use Phil\PreordersBundle\Domain\Event\PreorderPlaced;
 use Phil\PreordersBundle\Domain\Event\PreorderWithdrawn;
@@ -30,6 +29,7 @@ use Phil\PreordersBundle\Domain\Exception\InvalidPreorder;
 use Phil\PreordersBundle\Domain\Exception\PreorderRefused;
 use Phil\PreordersBundle\Domain\Preorder;
 use Phil\PreordersBundle\Domain\PreorderLine;
+use Phil\PreordersBundle\Domain\PreorderState;
 use Phil\PreordersBundle\Domain\Release;
 use Phil\PreordersBundle\Domain\ReleaseState;
 use Psr\Clock\ClockInterface;
@@ -43,8 +43,9 @@ use Throwable;
  * never above the price guaranteed to them, a ceiling the commerce core applies. Lines delivered on purchase leave at
  * once, the others once billed.
  *
- * A balance is called only once the application confirmed the release notice of its buyer, {@see confirmNotice()}, and a
- * cancellation is told until it confirmed it, {@see confirmCancellation()}.
+ * A balance is called only once the application confirmed the release notice of its buyer, {@see confirmNotice()}. A
+ * pre-order billed, lapsed or cancelled is told until it confirmed it, {@see confirmBilling()} and
+ * {@see confirmCancellation()}.
  */
 final readonly class Preorders
 {
@@ -339,17 +340,36 @@ final readonly class Preorders
     }
 
     /**
+     * The application took charge of the pre-order billed, or lapsed: `PreorderBilled`, or `PreorderLapsed`, is not
+     * dispatched again for it. Called once the balance is charged, or handed to a service that answers for it. A second
+     * call changes nothing, for a message delivered twice.
+     *
+     * @throws PreorderRefused when the order is no pre-order, or a pre-order neither billed nor lapsed
+     */
+    public function confirmBilling(string $orderNumber): Preorder
+    {
+        $preorder = $this->preorder($orderNumber);
+        $preorder->confirmBilling();
+
+        $this->store->savePreorder($preorder);
+
+        return $preorder;
+    }
+
+    /**
      * Brings the release out, once, then handles up to `$limit` of its open pre-orders: first it asks for the notice of
      * their buyers (`ReleaseNoticeDue`), batch after batch, then it bills those whose notice was confirmed at least the
-     * notice period ago. A notice not confirmed is asked for again after the retry time, and its balance waits. Called
-     * again, it handles the next ones; it returns an empty list once none is ready.
+     * notice period ago, each told by `PreorderBilled`, or `PreorderLapsed`, once written. A notice not confirmed is asked
+     * for again after the retry time, and its balance waits. When none is ready, it tells again up to `$limit` pre-orders
+     * billed or lapsed that the application did not confirm after the retry time. Called again, it handles the next ones;
+     * it returns an empty list once none is left.
      *
-     * A listener that throws stops no other notice of the batch: the first failure is thrown last, and the notices that
-     * failed are asked for again at the next call.
+     * A listener that throws stops no other pre-order of the batch: the first failure is thrown last, and what failed is
+     * asked for, or told, again by the next calls.
      *
      * @phpstan-impure
      *
-     * @return list<string> the order numbers whose notice was asked for, or billed, or lapsed for want of a deposit
+     * @return list<string> the order numbers whose notice was asked for, or billed, or lapsed for want of a deposit, or told again
      *
      * @throws InvalidPreorder
      * @throws PreorderRefused
@@ -402,23 +422,14 @@ final readonly class Preorders
         }
 
         $open = $this->store->openPreorders($key, $limit);
-        $told = [] !== $open ? $open : $this->store->unconfirmedCancellations($key, $now, $limit);
-        $failure = null;
 
-        foreach ($told as $orderNumber) {
-            if ([] !== $open) {
-                $this->cancelPreorder($orderNumber, $now);
-            }
-
-            $thrown = $this->tellCancellation($orderNumber, $now);
-            $failure ??= $thrown;
+        if ([] === $open) {
+            return $this->tell($this->store->unconfirmedCancellations($key, $now, $limit), $now);
         }
 
-        if ($failure instanceof Throwable) {
-            throw $failure;
-        }
-
-        return $told;
+        return $this->tell($open, $now, function (string $orderNumber) use ($now): void {
+            $this->cancelPreorder($orderNumber, $now);
+        });
     }
 
     public function find(string $orderNumber): ?Preorder
@@ -459,23 +470,59 @@ final readonly class Preorders
     }
 
     /**
-     * The retry is written before the event leaves, for a process stopped meanwhile. The event keeps the time of the
-     * cancellation, however often it is told.
+     * Tells the application of each pre-order, closed first by `$close` when given.
+     *
+     * @param list<string>                  $orderNumbers
+     * @param (callable(string): void)|null $close
+     *
+     * @return list<string> the order numbers told
+     *
+     * @throws Throwable the first a listener threw, once every pre-order is told
+     */
+    private function tell(array $orderNumbers, DateTimeImmutable $now, ?callable $close = null): array
+    {
+        $failure = null;
+
+        foreach ($orderNumbers as $orderNumber) {
+            if (null !== $close) {
+                $close($orderNumber);
+            }
+
+            $thrown = $this->tellOne($orderNumber, $now);
+            $failure ??= $thrown;
+        }
+
+        if ($failure instanceof Throwable) {
+            throw $failure;
+        }
+
+        return $orderNumbers;
+    }
+
+    /**
+     * The retry is written before the event leaves, for a process stopped meanwhile. The event keeps the time the
+     * pre-order was closed, however often it is told.
      *
      * @return Throwable|null what a listener threw
      */
-    private function tellCancellation(string $orderNumber, DateTimeImmutable $now): ?Throwable
+    private function tellOne(string $orderNumber, DateTimeImmutable $now): ?Throwable
     {
-        $preorder = $this->retryCancellation($orderNumber, $now->add($this->noticeRetry));
+        $preorder = $this->retry($orderNumber, $now->add($this->noticeRetry));
 
         if (!$preorder instanceof Preorder) {
             return null;
         }
 
+        $event = match ($preorder->state()) {
+            PreorderState::Billed => PreorderBilled::class,
+            PreorderState::Lapsed => PreorderLapsed::class,
+            default => PreorderCancelled::class,
+        };
+
         try {
-            $this->dispatcher?->dispatch(new PreorderCancelled($orderNumber, $preorder->releaseKey, $preorder->closedAt() ?? $now));
+            $this->dispatcher?->dispatch(new $event($orderNumber, $preorder->releaseKey, $preorder->closedAt() ?? $now));
         } catch (Throwable $throwable) {
-            $this->retryCancellation($orderNumber, $now);
+            $this->retry($orderNumber, $now);
 
             return $throwable;
         }
@@ -484,19 +531,22 @@ final readonly class Preorders
     }
 
     /**
-     * Reads the pre-order again: the application may have confirmed the cancellation meanwhile.
+     * Reads the pre-order again: the application may have confirmed it meanwhile.
      *
-     * @return Preorder|null null when the cancellation is confirmed
+     * @return Preorder|null null when it is confirmed
      */
-    private function retryCancellation(string $orderNumber, DateTimeImmutable $dueAt): ?Preorder
+    private function retry(string $orderNumber, DateTimeImmutable $dueAt): ?Preorder
     {
         $preorder = $this->preorder($orderNumber);
 
-        if (!$preorder->awaitsCancellationNotice()) {
+        if ($preorder->awaitsCancellationNotice()) {
+            $preorder->retryCancellationNotice($dueAt);
+        } elseif ($preorder->awaitsBillingNotice()) {
+            $preorder->retryBillingNotice($dueAt);
+        } else {
             return null;
         }
 
-        $preorder->retryCancellationNotice($dueAt);
         $this->store->savePreorder($preorder);
 
         return $preorder;
@@ -524,7 +574,12 @@ final readonly class Preorders
         }
 
         if ($failure instanceof Throwable) {
-            throw $failure;
+            try {
+                // A notice that keeps failing must not hold the charge of the balances already called.
+                $this->tell($this->store->unconfirmedBillings($key, $now, $limit), $now);
+            } finally {
+                throw $failure;
+            }
         }
 
         return $asked;
@@ -550,29 +605,31 @@ final readonly class Preorders
      */
     private function bill(string $key, DateTimeImmutable $now, int $limit): array
     {
-        $billed = $this->store->noticedPreorders($key, $now->sub($this->noticePeriod), $limit);
+        $noticed = $this->store->noticedPreorders($key, $now->sub($this->noticePeriod), $limit);
 
-        foreach ($billed as $orderNumber) {
-            $event = $this->unitOfWork->transactional(function () use ($orderNumber, $key, $now): PreorderEvent {
-                $preorder = $this->preorder($orderNumber);
-
-                if (BillingOutcome::Unpaid === $this->billing->bill($orderNumber, $now)) {
-                    $this->billing->cancel($orderNumber, $now);
-                    $preorder->lapse($now);
-                    $event = new PreorderLapsed($orderNumber, $key, $now);
-                } else {
-                    $preorder->bill($now);
-                    $event = new PreorderBilled($orderNumber, $key, $now);
-                }
-
-                $this->store->savePreorder($preorder);
-
-                return $event;
-            });
-            $this->dispatcher?->dispatch($event);
+        if ([] === $noticed) {
+            return $this->tell($this->store->unconfirmedBillings($key, $now, $limit), $now);
         }
 
-        return $billed;
+        return $this->tell($noticed, $now, function (string $orderNumber) use ($now): void {
+            $this->billPreorder($orderNumber, $now);
+        });
+    }
+
+    private function billPreorder(string $orderNumber, DateTimeImmutable $now): void
+    {
+        $this->unitOfWork->transactional(function () use ($orderNumber, $now): void {
+            $preorder = $this->preorder($orderNumber);
+
+            if (BillingOutcome::Unpaid === $this->billing->bill($orderNumber, $now)) {
+                $this->billing->cancel($orderNumber, $now);
+                $preorder->lapse($now);
+            } else {
+                $preorder->bill($now);
+            }
+
+            $this->store->savePreorder($preorder);
+        });
     }
 
     private function releaseOf(string $key): Release
