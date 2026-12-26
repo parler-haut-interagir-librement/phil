@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=32f08ee7c29ea3659b105ff4ee1b347255a481a4662884441d1b6cf6a6a3c62c -->
+<!-- phil-dev source-sha256=74e3196c868aa75cce96a16b216cfe9436c38f763bd695ab2b90c556866b4059 -->
 # Écrire les crédits
 
 `Credits` ne change jamais : chaque méthode rend de nouveaux crédits. Ce qui enfreint une règle lance `InvalidCredits`,
@@ -40,7 +40,8 @@ Credit::of($kim); // thanked, without a role
 Le deuxième argument de `Role::named()` est le code MARC le plus proche, pour EPUB, qui ne prend que des codes, pour
 l'auteur du PDF et pour la propriété de schema.org. Omettez-le quand aucun code n'est juste : aucun vaut mieux qu'un
 faux. Les rôles français nomment le travail fait, « Illustration », plutôt que la personne, pour qu'aucun ne porte de
-genre.
+genre : `Relator::Editor` est « Direction éditoriale », et `Relator::EditorialDirector`, au-dessus, « Direction
+éditoriale générale ».
 
 Un `LocalizedText` répond dans la langue demandée, sinon dans une forme plus courte de celle-ci, une autre de ses
 régions, l'anglais ou la première de ses langues en ordre alphabétique.

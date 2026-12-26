@@ -116,9 +116,11 @@ final readonly class PostsOfLists implements ListFeedInterface
     {
     }
 
-public function page(ListFeedQuery $query): ListFeedPage { $posts = $this->posts->visibleTo($query->viewer,
-$query->members, $query->list->definition->repliesPolicy, $query->after, $query->limit + 1); $shown =
-\array_slice($posts, 0, $query->limit); $last = array_last($shown);
+    public function page(ListFeedQuery $query): ListFeedPage
+    {
+        $posts = $this->posts->visibleTo($query->viewer, $query->members, $query->list->definition->repliesPolicy, $query->after, $query->limit + 1);
+        $shown = \array_slice($posts, 0, $query->limit);
+        $last = array_last($shown);
 
         return new ListFeedPage(
             array_map(static fn (Post $post): ListFeedItem => new ListFeedItem($post->authorId, '/posts/'.$post->id, $post->title, $post->publishedAt, $post->excerpt), $shown),
