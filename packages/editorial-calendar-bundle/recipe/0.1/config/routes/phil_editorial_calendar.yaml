@@ -1,0 +1,11 @@
+# The pages of the editorial calendar, under the prefix of your choice.
+#
+# A calendar application signs in nowhere: the secret of its address is the key. When an access rule covers the prefix,
+# open the path of the iCalendar stream, and nothing else, above that rule in config/packages/security.yaml:
+#
+#     access_control:
+#         - { path: '^/admin/calendar/feed/[0-9a-f]{64}\.ics$', roles: PUBLIC_ACCESS }
+#         - { path: ^/admin, roles: ROLE_ADMIN }
+phil_editorial_calendar:
+    resource: '@PhilEditorialCalendarBundle/config/routes.php'
+    prefix: /admin/calendar

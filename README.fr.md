@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e601f64ef8dab0475f2d803645fdd36fc769fc2b19777e27431e003eb25caae -->
+<!-- phil-dev source-sha256=128415f12b312cd018d20c614b0c9b6b0ed68bfbc8a0f87782452443978587d9 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,

@@ -1,0 +1,4 @@
+  * Create the three tables: <comment>php bin/console doctrine:migrations:diff</> then <comment>php bin/console doctrine:migrations:migrate</>.
+  * Let a voter grant <comment>PHIL_EDITORIAL_VIEW</>, <comment>PHIL_EDITORIAL_PLAN</> and <comment>PHIL_EDITORIAL_PUBLISH</>: without one, nobody sees the calendar.
+  * Open the path of the iCalendar stream in the access control, as <comment>config/routes/phil_editorial_calendar.yaml</> shows.
+  * Install the packages the pages need: see <comment>vendor/phil/editorial-calendar-bundle/doc/installation.md</>.

@@ -26,7 +26,7 @@
         "ext-sodium": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
-        "phil/editorial-calendar": "^0.1@dev",
+        "phil/editorial-calendar": "^0.1.1@dev",
         "phil/resource": "^0.1@dev",
         "phil/ux-kit-bundle": "^0.11@dev",
         "psr/clock": "^1.0",
@@ -68,6 +68,7 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-twig-component": "^3.9.1",
         "symfony/workflow": "^8.2",
+        "symfony/yaml": "^8.2",
         "twig/extra-bundle": "^3.30",
         "twig/intl-extra": "^3.30"
     },

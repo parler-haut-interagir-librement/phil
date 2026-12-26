@@ -4,7 +4,11 @@
 composer require phil/editorial-calendar-bundle
 ```
 
-Then register the bundle in `config/bundles.php`:
+With Symfony Flex, the recipe registers the bundle, writes `config/packages/phil_editorial_calendar.yaml`, its options
+commented, and imports the routes under `/admin/calendar` in `config/routes/phil_editorial_calendar.yaml`. The tables,
+the rights and the access rule of the iCalendar stream, below, stay yours to write. The recipe lives in the recipes
+repository of PHIL, read once the application lists that repository in `extra.symfony.endpoint`. Without it, register the
+bundle in `config/bundles.php`:
 
 ```php
 Phil\EditorialCalendarBundle\PhilEditorialCalendarBundle::class => ['all' => true],
@@ -62,7 +66,15 @@ A layout of yours needs neither the recipe nor `symfony/ux-twig-component`.
 
 Without these packages, the routes are there and their pages fail; the iCalendar stream needs none of it. A calendar
 application signs in nowhere: leave the path `/feed/{secret}.ics` out of the firewall's access control, the secret being
-its key.
+its key. When a rule covers the prefix, open the stream, and nothing else, above that rule:
+
+```yaml
+# config/packages/security.yaml
+security:
+    access_control:
+        - { path: '^/admin/calendar/feed/[0-9a-f]{64}\.ics$', roles: PUBLIC_ACCESS }
+        - { path: ^/admin, roles: ROLE_ADMIN }
+```
 
 ## The stylesheet and the dragging
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6736abb572a283995857770f5d2daabdbb7afdd5bb3b482c5d1d15cd481931bf -->
+<!-- phil-dev source-sha256=f40e0f033b729aab7edc57fe9d6d9969ce65060e85b083b6968c36326370d7ae -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,3 +29,4 @@ La prochaine version est 0.1.0-alpha.
   calendrier.
 - Les ports `ContentLibrary` et `AuthorDirectory`, pour les titres, les liens et les noms sur les pages.
 - L'export et l'effacement avec `phil/privacy-bundle`.
+- La recette Flex, dans `recipe/0.1`.

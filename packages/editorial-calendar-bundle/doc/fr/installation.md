@@ -1,11 +1,15 @@
-<!-- phil-dev source-sha256=cba78b15773d2863332bb5fa44f5537a26af2e6ab8ce21b478f44159d7b7636f -->
+<!-- phil-dev source-sha256=0d79e45d35c65d40bf80cd3569f9f9830c1de40f7de581561c5e55c0dfb32551 -->
 # Installation
 
 ```sh
 composer require phil/editorial-calendar-bundle
 ```
 
-Enregistrez ensuite le bundle dans `config/bundles.php` :
+Avec Symfony Flex, la recette enregistre le bundle, écrit `config/packages/phil_editorial_calendar.yaml`, ses options en
+commentaire, et importe les routes sous `/admin/calendar` dans `config/routes/phil_editorial_calendar.yaml`. Les tables,
+les droits et la règle d'accès du flux iCalendar, plus bas, restent à écrire. La recette se trouve dans le dépôt de
+recettes de PHIL, lu dès que l'application nomme ce dépôt dans `extra.symfony.endpoint`. Sans elle, enregistrez le bundle
+dans `config/bundles.php` :
 
 ```php
 Phil\EditorialCalendarBundle\PhilEditorialCalendarBundle::class => ['all' => true],
@@ -63,7 +67,16 @@ Une mise en page à vous n'a besoin ni de la recette, ni de `symfony/ux-twig-com
 
 Sans ces paquets, les routes existent et leurs pages échouent ; le flux iCalendar n'a besoin de rien de cela. Une
 application de calendrier ne se connecte nulle part : laissez le chemin `/feed/{secret}.ics` hors du contrôle d'accès du
-pare-feu, le secret étant sa clé.
+pare-feu, le secret étant sa clé. Quand une règle couvre le préfixe, ouvrez le flux, et rien d'autre, au-dessus de cette
+règle :
+
+```yaml
+# config/packages/security.yaml
+security:
+    access_control:
+        - { path: '^/admin/calendar/feed/[0-9a-f]{64}\.ics$', roles: PUBLIC_ACCESS }
+        - { path: ^/admin, roles: ROLE_ADMIN }
+```
 
 ## La feuille de style et le glissement
 
