@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e2f27957dae02b90d3d542e5d01c034453f84cbd0b32166f7a289a960e1b240f -->
+<!-- phil-dev source-sha256=aaae1319a9d328acbaba79da3bf7a79266bd1fdb504968d85852ed95e3bae092 -->
 # phil/watched-words
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/watched-words/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/watched-words)
@@ -45,7 +45,7 @@ mots sont réécrits.
 |---|---|
 | Entrées : mots, expressions, jokers, expressions régulières, casse | Implémenté et testé |
 | Les sept actions, le résultat d'un texte et ses étiquettes | Implémenté et testé |
-| Évasion : casse, accents, formes de compatibilité, caractères invisibles, leetspeak, répétitions, sosies | Implémenté et testé |
+| Évasion : casse, accents, formes de compatibilité, caractères invisibles, leetspeak, répétitions, sosies, et lettres espacées sur demande | Implémenté et testé |
 | Mots permis | Implémenté et testé |
 | Réécriture en segments de texte brut et de lien | Implémenté et testé |
 | Le codec JSON des listes de surveillance | Implémenté, testé et soumis au fuzzing |

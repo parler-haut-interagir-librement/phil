@@ -39,6 +39,8 @@ final readonly class JsonCodec
                 'leetspeak' => $list->evasion->leetspeak,
                 'repeats' => $list->evasion->repeats,
                 'lookalikes' => $list->evasion->lookalikes,
+                // Written only when it is on: a list that does not use it stays readable by the versions before it.
+                ...($list->evasion->spacedLetters ? ['spacedLetters' => true] : []),
             ],
             'allowed' => $list->allowed,
             'entries' => array_map(static fn (WatchedWord $entry): array => [
@@ -73,7 +75,13 @@ final readonly class JsonCodec
             throw InvalidEncoding::because(\sprintf('The codec reads version %d of a watch list.', self::VERSION));
         }
 
-        $evasion = $this->object($data['evasion'], ['leetspeak', 'repeats', 'lookalikes'], 'The evasion settings');
+        $evasion = $data['evasion'];
+
+        if (\is_array($evasion)) {
+            $evasion += ['spacedLetters' => false];
+        }
+
+        $evasion = $this->object($evasion, ['leetspeak', 'repeats', 'lookalikes', 'spacedLetters'], 'The evasion settings');
 
         try {
             return new WatchList(
@@ -83,6 +91,7 @@ final readonly class JsonCodec
                     $this->bool($evasion['leetspeak'], 'leetspeak'),
                     $this->bool($evasion['repeats'], 'repeats'),
                     $this->bool($evasion['lookalikes'], 'lookalikes'),
+                    $this->bool($evasion['spacedLetters'], 'spacedLetters'),
                 ),
             );
         } catch (InvalidInput $invalidInput) {

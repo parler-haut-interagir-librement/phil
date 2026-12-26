@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\WatchedWords;
 
+use Generator;
 use Phil\WatchedWords\Exception\InvalidInput;
 use Phil\WatchedWords\Internal\Folder;
 use Phil\WatchedWords\Internal\Matcher;
 use Phil\WatchedWords\Internal\PatternWord;
+use Phil\WatchedWords\Internal\Speller;
 use Phil\WatchedWords\Internal\TextWord;
 
 /**
@@ -29,6 +31,8 @@ final readonly class Scanner
 
     /** @var list<WatchedWord> */
     private array $entries;
+
+    private Speller $spelled;
 
     private Matcher $folded;
 
@@ -64,6 +68,7 @@ final readonly class Scanner
         }
 
         $this->folder = new Folder($list->evasion);
+        $this->spelled = new Speller($this->folder);
         $this->entries = $list->entries;
         $folded = [];
         $raw = [];
@@ -118,20 +123,21 @@ final readonly class Scanner
         }
 
         $words = $this->words($text);
-        $truncated = null === $words;
+        $spelled = $this->list->evasion->spacedLetters ? $this->spelled->words($text) : [];
+        $truncated = null === $words || null === $spelled;
         $words ??= [];
+        $spelled ??= [];
         $hits = [];
 
         foreach ([$this->folded, $this->raw] as $matcher) {
-            foreach ($matcher->find($words) as [$index, $first, $last]) {
+            foreach ($this->matches($matcher, $words, $spelled) as [$index, $offset, $length]) {
                 if (\count($hits) >= $this->maxHits) {
                     $truncated = true;
 
                     break;
                 }
 
-                $offset = $words[$first]->offset;
-                $hits[] = $this->hit($index, $text, $offset, $words[$last]->offset + $words[$last]->length - $offset);
+                $hits[] = $this->hit($index, $text, $offset, $length);
             }
         }
 
@@ -159,7 +165,7 @@ final readonly class Scanner
             }
         }
 
-        $hits = $this->withoutAllowed($hits, $words);
+        $hits = $this->withoutAllowed($hits, $words, $spelled);
         usort($hits, fn (Hit $a, Hit $b): int => [$a->offset, $b->length, $this->order($a)] <=> [$b->offset, $a->length, $this->order($b)]);
 
         return new ScanResult($text, $hits, $failed, $truncated);
@@ -200,7 +206,7 @@ final readonly class Scanner
             if (!isset($forms[$word])) {
                 $folded = Folder::elements($this->folder->fold($word), $this->folder->collapses());
                 $raw = $this->needsRaw ? Folder::elements(Folder::raw($word), false) : [];
-                $forms[$word] = [$folded, $this->key($folded), $raw, $this->key($raw)];
+                $forms[$word] = [$folded, Folder::key($folded), $raw, Folder::key($raw)];
             }
 
             [$folded, $foldedKey, $raw, $rawKey] = $forms[$word];
@@ -211,11 +217,39 @@ final readonly class Scanner
     }
 
     /**
-     * @param list<array{string, int}> $elements
+     * Where the patterns of a matcher are in the words of a text, then in its words spelled out: the pattern's index,
+     * the offset and the length of each place. A part of a run of letters is left out when the pattern already covers it.
+     *
+     * @param list<TextWord> $words
+     * @param list<TextWord> $spelled
+     *
+     * @return Generator<int, array{int, int, int}>
      */
-    private function key(array $elements): string
+    private function matches(Matcher $matcher, array $words, array $spelled): Generator
     {
-        return implode('', array_column($elements, 0));
+        foreach ($matcher->find($words) as [$index, $first, $last]) {
+            $offset = $words[$first]->offset;
+
+            yield [$index, $offset, $words[$last]->offset + $words[$last]->length - $offset];
+        }
+
+        /** @var array<int, int> $covered where the last spelled place of each pattern ends */
+        $covered = [];
+
+        foreach ($spelled as $word) {
+            $end = $word->offset + $word->length;
+
+            // One at a time: two spelled words may overlap, and no phrase is read across them.
+            foreach ($matcher->find([$word]) as [$index]) {
+                if (isset($covered[$index]) && $end <= $covered[$index]) {
+                    continue;
+                }
+
+                $covered[$index] = $end;
+
+                yield [$index, $word->offset, $word->length];
+            }
+        }
     }
 
     private function hit(int $index, string $text, int $offset, int $length): Hit
@@ -228,10 +262,11 @@ final readonly class Scanner
     /**
      * @param list<Hit>      $hits
      * @param list<TextWord> $words
+     * @param list<TextWord> $spelled
      *
      * @return array<int, Hit> the keys are not kept in order: the caller sorts
      */
-    private function withoutAllowed(array $hits, array $words): array
+    private function withoutAllowed(array $hits, array $words, array $spelled): array
     {
         if ([] === $hits || [] === $this->list->allowed) {
             return $hits;
@@ -239,8 +274,8 @@ final readonly class Scanner
 
         $spans = [];
 
-        foreach ($this->allowed->find($words) as [, $first, $last]) {
-            $spans[] = [$words[$first]->offset, $words[$last]->offset + $words[$last]->length];
+        foreach ($this->matches($this->allowed, $words, $spelled) as [, $offset, $length]) {
+            $spans[] = [$offset, $offset + $length];
         }
 
         return array_filter($hits, static function (Hit $hit) use ($spans): bool {

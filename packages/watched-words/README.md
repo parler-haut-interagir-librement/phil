@@ -37,7 +37,7 @@ text is published, held for a moderator or refused, which tags it receives, and 
 |---|---|
 | Entries: words, phrases, wildcards, regular expressions, case | Implemented and tested |
 | The seven actions, the outcome of a text and its tags | Implemented and tested |
-| Evasion: case, accents, compatibility forms, invisible characters, leetspeak, repeats, lookalikes | Implemented and tested |
+| Evasion: case, accents, compatibility forms, invisible characters, leetspeak, repeats, lookalikes, and spaced letters on request | Implemented and tested |
 | Allowed words | Implemented and tested |
 | Rewriting into plain and link segments | Implemented and tested |
 | The JSON codec of watch lists | Implemented and tested, fuzzed |

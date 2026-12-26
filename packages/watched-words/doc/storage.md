@@ -13,7 +13,7 @@ An entry maps to six columns, all values fit for a database:
 | `argument` | text, nullable | the replacement, address or tag, by action |
 | `case_sensitive` | boolean | false by default |
 
-Allowed words are a list of words patterns, and the evasion settings three booleans. A list holds up to 10,000 entries
+Allowed words are a list of words patterns, and the evasion settings four booleans. A list holds up to 10,000 entries
 and 10,000 allowed words.
 
 ## The JSON codec
@@ -25,6 +25,8 @@ settings column, a file, or an export from one site to another:
 {"v":1,"evasion":{"leetspeak":true,"repeats":true,"lookalikes":true},"allowed":["scunthorpe"],
  "entries":[{"id":"12","pattern":"fuck","kind":"words","action":"block","argument":null,"caseSensitive":false}]}
 ```
+
+`"spacedLetters":true` joins the evasion settings when that setting is on, and is left out otherwise.
 
 ```php
 use Phil\WatchedWords\JsonCodec;

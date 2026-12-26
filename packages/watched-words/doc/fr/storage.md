@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e0cc5111d98805559d98717a2b9e3cba90d7b1318ad960e310ef1a79b3f685a -->
+<!-- phil-dev source-sha256=3b9a0e683683ab09f8d1a2f3c48d9596607fc1db1095b450c4077cef75127937 -->
 # Stockage
 
 ## Colonnes d'une entrée
@@ -14,7 +14,7 @@ Une entrée correspond à six colonnes, toutes des valeurs aptes à une base de 
 | `argument` | texte, nullable | le remplacement, l'adresse ou l'étiquette, selon l'action |
 | `case_sensitive` | booléen | faux par défaut |
 
-Les mots permis sont une liste de motifs de mots, et les réglages d'évasion trois booléens. Une liste compte jusqu'à
+Les mots permis sont une liste de motifs de mots, et les réglages d'évasion quatre booléens. Une liste compte jusqu'à
 10 000 entrées et 10 000 mots permis.
 
 ## Le codec JSON
@@ -26,6 +26,8 @@ colonne de réglages, un fichier ou une exportation d'un site vers un autre :
 {"v":1,"evasion":{"leetspeak":true,"repeats":true,"lookalikes":true},"allowed":["scunthorpe"],
  "entries":[{"id":"12","pattern":"fuck","kind":"words","action":"block","argument":null,"caseSensitive":false}]}
 ```
+
+`"spacedLetters":true` s'ajoute aux réglages d'évasion quand ce réglage est activé, et est omis sinon.
 
 ```php
 use Phil\WatchedWords\JsonCodec;
