@@ -10,8 +10,8 @@ use Phil\TranslationMemory\LanguageTag;
 use Phil\TranslationMemory\Text;
 
 /**
- * One translation kept in the memory: a source text in one language, its target in another, and where it came from —
- * a document, a file — when known. The fingerprint of the source finds exact matches; its plain text, scored, the
+ * One translation kept in the memory: a source text in one language, its target in another, and, when known, where it
+ * came from — a document, a file —, the place it was written for and how far it was checked. The fingerprint of the source finds exact matches; its plain text, scored, the
  * close ones.
  */
 final readonly class MemoryUnit
@@ -21,7 +21,11 @@ final readonly class MemoryUnit
     public string $plain;
 
     /**
-     * @throws InvalidSegment when the source or the target has no words, or a text is not valid UTF-8
+     * @param ?string $context the place the translation was written for, such as a block and its field: the same name each
+     *                         time that place is looked up
+     *
+     * @throws InvalidSegment when the source or the target has no words, the context is empty, or a text is not valid
+     *                        UTF-8
      */
     public function __construct(
         public LanguageTag $sourceLanguage,
@@ -29,8 +33,15 @@ final readonly class MemoryUnit
         public string $source,
         public string $target,
         public ?string $origin = null,
+        public ?string $context = null,
+        public ?Reliability $reliability = null,
     ) {
-        $this->checkTexts($source, $target, $origin ?? '');
+        $this->checkTexts($source, $target, $origin ?? '', $context ?? '');
+
+        if ('' === $context) {
+            throw InvalidSegment::because('The context of a translation unit is not empty; a unit without one has null.');
+        }
+
         $this->checkWords($source, $target);
 
         $this->fingerprint = Fingerprint::of($source);

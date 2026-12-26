@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa9df315d055d56c813234110c329bd480bd90620ec00d9714bf07519e98384b -->
+<!-- phil-dev source-sha256=94bfa34ce88fc9bbc20b47162f18a41351eea07e9d515970573746ca2eec5e0c -->
 # TMX et TBX
 
 Une mémoire de traduction part et arrive en TMX, un glossaire en TBX : les formats d'échange que lisent et écrivent les
@@ -34,10 +34,10 @@ $units = new TmxReader()->read($xml);                          // list<MemoryUni
 </tmx>
 ```
 
-Chaque unité est un `<tu>` avec sa source et sa cible en `<tuv>` ; son origine, quand elle est connue, est une propriété
-`x-origin`. Les balises restent hors des mots qu'un outil peut modifier : une balise ouvrante et la balise fermante qui
-lui correspond deviennent `<bpt>` et `<ept>` qui partagent un numéro, toute autre balise un `<ph>`, chacun contenant le
-HTML qu'il représente.
+Chaque unité est un `<tu>` avec sa source et sa cible en `<tuv>` ; son origine et son contexte, quand ils sont connus,
+sont les propriétés `x-origin` et `x-context`. Les balises restent hors des mots qu'un outil peut modifier : une balise
+ouvrante et la balise fermante qui lui correspond deviennent `<bpt>` et `<ept>` qui partagent un numéro, toute autre
+balise un `<ph>`, chacun contenant le HTML qu'il représente.
 
 `TmxReader` lit du TMX 1.4b, et les versions antérieures dans la mesure où elles concordent. La source d'un `<tu>` est
 le `<tuv>` de son propre `srclang`, ou de celui de l'en-tête ; avec `*all*`, son premier `<tuv>`. Chaque autre `<tuv>`
@@ -53,6 +53,10 @@ foreach (new TmxReader()->read($xml) as $unit) {
     $store->add($unit);
 }
 ```
+
+Chaque unité est `Reliability::Imported`, et ses correspondances [perdent du
+score](memory.md#les-traductions-moins-sûres) pour cette raison. Le deuxième argument de `read()` dit autre chose pour
+un fichier de confiance : `read($xml, Reliability::Reviewed)`. Le fichier lui-même ne dit jamais s'il est fiable.
 
 `InvalidTmx` est lancée pour un texte qui n'est pas du XML bien formé avec une racine `<tmx>`, un type de document, un
 `<header>` ou un `<body>` manquant, une langue qui n'est pas une étiquette, ou trop d'unités, de `<tuv>` ou de nœuds.

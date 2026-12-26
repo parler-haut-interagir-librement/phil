@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace Phil\TranslationMemory\Memory;
 
 /**
- * A unit of the memory proposed for a source, with its score from 0 to 1 — 1 for an exact match only — and its kind.
+ * A unit of the memory proposed for a source, with its score from 0 to 1 — 1 for an exact match only —, its kind, whether
+ * it was written for the same context, and what its score lost to its reliability.
  */
 final readonly class MemoryMatch
 {
@@ -13,6 +14,8 @@ final readonly class MemoryMatch
         public MemoryUnit $unit,
         public float $score,
         public MatchKind $kind,
+        public bool $sameContext = false,
+        public float $penalty = 0.0,
     ) {
     }
 

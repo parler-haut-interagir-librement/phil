@@ -8,6 +8,27 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
+The [upgrade guide](UPGRADE.md) says what an application does about it.
+
+### Added
+
+- `MemoryUnit::$context` names the place a translation was written for. Given to `TranslationMemory::lookup()` and
+  `learn()` as their last argument, it puts first the exact matches of that place, which `MemoryMatch::$sameContext`
+  marks. `TmxWriter` and `TmxReader` keep it as the property `x-context`.
+- `MemoryUnit::$reliability` tells a reviewed translation from an unreviewed or an imported one, and `Penalties`, the
+  sixth argument of `TranslationMemory`, what each loses. `MemoryMatch::$penalty` holds what a match lost.
+
+### Changed
+
+- An exact match may score less than 1: a translation `learn()` kept without a review loses 0.05, and one read from a
+  TMX file 0.1. `Penalties::none()` scores them all alike, as before.
+- `InMemoryStore` keeps one unit for each context of a source, where the latest replaced every other.
+- `TmxReader::read()` gives its units the reliability `imported`, or the one given as its second argument.
+
+## Unreleased
+
 The next version is 0.2.0-alpha.
 
 The [upgrade guide](UPGRADE.md) says what an application does about it.

@@ -5,6 +5,23 @@
 What changes from one minor version of `phil/translation-memory` to the next, and what an application does about it. The
 [changelog](CHANGELOG.md) lists every change.
 
+## From 0.2 to 0.3
+
+### An exact match may score less than 1
+
+`TranslationMemory` takes 0.05 from the score of a translation learnt without a review, and 0.1 from one read from a TMX
+file. An application that tells an exact match by its score reads `MemoryMatch::$kind` instead. To keep the scores of
+0.2, give `penalties: Penalties::none()`.
+
+`TmxReader::read()` marks its units as imported. To read back a memory of your own, give the reliability its
+translations have: `read($xml, Reliability::Reviewed)`, or `null` for unknown.
+
+### A store that keeps contexts
+
+A `MemoryStore` of your own keeps working. To propose first the translation of the same place, it stores the context of
+each unit in its key, next to the languages and the fingerprint, and its reliability; `exact()` then gives the units of
+every context. See [Units and stores](doc/memory.md#units-and-stores).
+
 ## From 0.1 to 0.2
 
 ### A merge no longer replaces a target changed since the export

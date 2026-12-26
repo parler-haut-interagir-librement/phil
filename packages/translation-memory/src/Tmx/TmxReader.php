@@ -12,6 +12,7 @@ use Phil\TranslationMemory\Exception\InvalidLanguage;
 use Phil\TranslationMemory\Exception\InvalidTmx;
 use Phil\TranslationMemory\LanguageTag;
 use Phil\TranslationMemory\Memory\MemoryUnit;
+use Phil\TranslationMemory\Memory\Reliability;
 use Phil\TranslationMemory\Text;
 use Phil\TranslationMemory\Xliff\InlineCodes;
 use Phil\TranslationMemory\Xml;
@@ -23,7 +24,8 @@ use Phil\TranslationMemory\Xml;
  * source of each `<tu>` is the `<tuv>` of its `srclang`, or of the header's; with `*all*`, the first `<tuv>`. Every
  * other `<tuv>` gives a unit from that source into its language. Inline codes come back as the HTML they hold —
  * `<bpt>`, `<ept>`, `<ph>` and `<it>` —, `<hi>` and `<sub>` keep their words, and text is escaped back as inline HTML.
- * A `<tuv>` without words, or a `<tu>` without its source, is left out; a `x-origin` property is the unit's origin.
+ * A `<tuv>` without words, or a `<tu>` without its source, is left out; a `x-origin` property is the unit's origin, a
+ * `x-context` one its context.
  */
 final readonly class TmxReader
 {
@@ -46,13 +48,16 @@ final readonly class TmxReader
     }
 
     /**
+     * @param ?Reliability $reliability how far the translations of this file are trusted, given to each unit; null for
+     *                                  unknown, which loses no score
+     *
      * @return list<MemoryUnit>
      *
      * @throws InvalidTmx when the text is not well-formed XML, declares a document type, is not TMX with a source
      *                    language, holds a language tag that is not one, or more units, languages or nodes than the limits
      *                    allow
      */
-    public function read(string $xml): array
+    public function read(string $xml, ?Reliability $reliability = Reliability::Imported): array
     {
         $excess = Xml::excess($xml, $this->maxNodes, self::MAX_UNITS, 'units', 'tu');
 
@@ -77,7 +82,7 @@ final readonly class TmxReader
             $units = [];
 
             foreach (Xml::children($body, 'tu') as $tu) {
-                array_push($units, ...$this->unit($tu, '' === $tu->getAttribute('srclang') ? $header->getAttribute('srclang') : $tu->getAttribute('srclang')));
+                array_push($units, ...$this->unit($tu, '' === $tu->getAttribute('srclang') ? $header->getAttribute('srclang') : $tu->getAttribute('srclang'), $reliability));
 
                 if (\count($units) > self::MAX_UNITS) {
                     throw InvalidTmx::because(\sprintf('a file gives at most %d units, one for each language of each <tu>.', self::MAX_UNITS));
@@ -93,7 +98,7 @@ final readonly class TmxReader
     /**
      * @return list<MemoryUnit>
      */
-    private function unit(DOMElement $tu, string $sourceLanguage): array
+    private function unit(DOMElement $tu, string $sourceLanguage, ?Reliability $reliability): array
     {
         $tuvs = Xml::children($tu, 'tuv');
 
@@ -128,9 +133,12 @@ final readonly class TmxReader
         }
 
         $origin = null;
+        $context = null;
 
         foreach (Xml::children($tu, 'prop') as $prop) {
-            $origin = TmxWriter::ORIGIN === $prop->getAttribute('type') ? $prop->textContent : $origin;
+            $type = $prop->getAttribute('type');
+            $origin = TmxWriter::ORIGIN === $type ? $prop->textContent : $origin;
+            $context = TmxWriter::CONTEXT === $type && '' !== $prop->textContent ? $prop->textContent : $context;
         }
 
         [$sourceTag, $sourceText] = $variants[$source];
@@ -140,7 +148,7 @@ final readonly class TmxReader
         foreach ($variants as $index => [$language, $text]) {
             if ($index !== $source && Text::hasWords($text)) {
                 // The source is read once: its fingerprint and its plain text are those of every language.
-                $unit = $unit?->translatedInto($language, $text) ?? new MemoryUnit($sourceTag, $language, $sourceText, $text, $origin);
+                $unit = $unit?->translatedInto($language, $text) ?? new MemoryUnit($sourceTag, $language, $sourceText, $text, $origin, $context, $reliability);
                 $units[] = $unit;
             }
         }

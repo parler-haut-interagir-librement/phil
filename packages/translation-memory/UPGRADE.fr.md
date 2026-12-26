@@ -1,10 +1,27 @@
-<!-- phil-dev source-sha256=3e288461e6fd0cc43d8534bab2cd00961f0b505e9b5046ada68185e1e1436e76 -->
+<!-- phil-dev source-sha256=5d30164cf3602d9442807fcce7b85ff66b1c76eeeed07ecefdd7460abdeb62d6 -->
 # Mise à niveau
 
 [English](UPGRADE.md)
 
 Ce qui change d'une version mineure de `phil/translation-memory` à la suivante, et ce qu'une application en fait. Le
 [journal des modifications](CHANGELOG.fr.md) liste chaque changement.
+
+## De la 0.2 à la 0.3
+
+### Une correspondance exacte peut obtenir moins de 1
+
+`TranslationMemory` retire 0,05 au score d'une traduction apprise sans révision, et 0,1 à celui d'une traduction lue
+d'un fichier TMX. Une application qui reconnaît une correspondance exacte à son score lit plutôt `MemoryMatch::$kind`.
+Pour garder les scores de la 0.2, donnez `penalties: Penalties::none()`.
+
+`TmxReader::read()` marque ses unités comme importées. Pour relire une mémoire à vous, donnez la fiabilité de ses
+traductions : `read($xml, Reliability::Reviewed)`, ou `null` si elle est inconnue.
+
+### Un stockage qui garde les contextes
+
+Un `MemoryStore` à vous continue de fonctionner. Pour proposer d'abord la traduction du même endroit, il range le
+contexte de chaque unité dans sa clé, à côté des langues et de l'empreinte, ainsi que sa fiabilité ; `exact()` donne
+alors les unités de tous les contextes. Voir [Unités et stockages](doc/fr/memory.md#unités-et-stockages).
 
 ## De la 0.1 à la 0.2
 
