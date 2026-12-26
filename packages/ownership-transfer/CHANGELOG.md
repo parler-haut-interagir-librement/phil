@@ -6,6 +6,31 @@ All notable changes to `phil/ownership-transfer` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Contract\TransactionInterface`, the optional last argument of `OwnershipTransfers`: `accept()` and `force()` move the
+  resource and record the transfer in one transaction, and send the events once it is committed.
+- **Break.** `OwnershipTransferStoreInterface` gains `waitingTo()` and `waitingFrom()`, which a store of the application
+  implements. See [Upgrading](doc/upgrading.md#from-01-to-02).
+
+### Changed
+
+- **Break.** A forced transfer sends `OwnershipTransferred` before the event of the offer it ended, not after.
+
+### Fixed
+
+- A forced transfer is on record, with the administrator and the reason, before any event is sent: a listener of
+  `TransferCancelled` that failed lost both, while the resource had moved.
+- The offer of a former owner no longer holds back the owner of the resource: it is cancelled when they make theirs.
+- Expired offers that `expire()` has not ended yet no longer hide the ones that wait from `offersTo()` and
+  `offersFrom()`, nor lift the limit of fifty offers per recipient.
+- A reason of several lines sent by a browser is accepted: its line breaks, CRLF or CR, become `\n`, and count as one
+  character.
+
 ## 0.1.0-alpha - 2026-12-16
 
 ### Added

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=288976383e40f2a1c0db4acdf4d9ed4b22eada3a1aa85690de659bc503e48963 -->
+<!-- phil-dev source-sha256=40f5bbb15eb97fd258329795d03f62b8568fd42fb578719a5d8c6bf68af868c5 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -13,6 +13,7 @@ Chaque type public du paquet, avec son rôle.
 | `Contract\OwnerRegistryInterface`, `InMemoryOwnerRegistry` | Qui possède quoi, et le déplacement d'une ressource ; celui en mémoire ajoute `own()` et `roleOf()`. |
 | `Contract\TransferPolicyInterface`, `NamedAdministrators` | Qui reçoit, quels rôles sont gardés, qui impose ; administrateurs et rôles nommés par défaut. |
 | `Contract\OwnershipTransferStoreInterface`, `InMemoryOwnershipTransferStore` | Où les transferts sont gardés. |
+| `Contract\TransactionInterface` | La transaction qui déplace une ressource et l'enregistre d'un seul tenant. |
 | `Event\TransferOffered`, `Event\TransferDeclined`, `Event\TransferCancelled`, `Event\TransferExpired` | Envoyés après qu'une offre est faite, refusée, annulée ou expire, aux seuls identifiants. |
 | `Event\OwnershipTransferred` | Envoyé après qu'une ressource a changé de mains, aux seuls identifiants et avec le fait qu'il ait été imposé. |
 | `Exception\OwnershipTransferExceptionInterface` | Chaque exception du paquet. |

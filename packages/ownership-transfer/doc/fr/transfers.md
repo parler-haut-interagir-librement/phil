@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f2b4e6be683b1bbeb9620e40593c70540ebf9e12ba2f4bdca02bdd2c437d7fe -->
+<!-- phil-dev source-sha256=f7574a1de0db6b351432413b7b2967a966a3d4dc11bf6f9222a968898bbe62f1 -->
 # Transferts
 
 Un transfert fait passer une ressource d'un membre à un autre. La ressource est un `ResourceRef` : son type, comme
@@ -23,8 +23,9 @@ Une offre est refusée quand :
 
 - le membre ne possède pas la ressource (`NotOwner`), ou que le destinataire est le propriétaire (`InvalidTransfer`) ;
 - le rôle n'est pas l'un de ceux que permet la règle (`InvalidTransfer`) ;
-- la ressource est déjà offerte à quelqu'un (`TransferPending`) : le propriétaire annule d'abord cette offre. Une offre
-  expirée cède la place, et est enregistrée comme expirée ;
+- le propriétaire a déjà offert la ressource à quelqu'un (`TransferPending`) : il annule d'abord cette offre. Une offre
+  expirée cède la place, et est enregistrée comme expirée ; celle d'un ancien propriétaire aussi, enregistrée comme
+  annulée ;
 - la règle refuse le destinataire (`RecipientRefused`) ;
 - le destinataire a déjà cinquante offres qui attendent sa réponse (`OfferLimitReached`).
 
@@ -47,8 +48,13 @@ vérifie de nouveau que :
 
 La bibliothèque appelle alors une fois le registre des propriétaires, qui fait du destinataire le propriétaire et
 laisse à l'ancien propriétaire le rôle offert, puis enregistre le transfert comme accepté. Quand le registre lève une
-exception, rien n'est enregistré. Gardez l'écriture du registre et celle du magasin dans une même transaction de la
-base de données, pour que les deux aient lieu ou aucune.
+exception, rien n'est enregistré.
+
+L'écriture du registre et celle du magasin vont dans une même transaction de la base de données, pour que les deux aient
+lieu ou aucune. Passez un `Contract\TransactionInterface` par l'argument `transaction` d'`OwnershipTransfers` :
+`accept()` et `force()` y font ces écritures, et envoient les événements une fois la transaction validée. N'entourez pas
+plutôt tout l'appel : une offre trouvée expirée ou dépassée est enregistrée comme terminée avant que
+`TransferNotPending` soit levée, et votre transaction l'annulerait.
 
 ## Imposer
 
@@ -63,6 +69,13 @@ Seuls les membres que permet la règle imposent un transfert (`NotAllowed`) ; pa
 doit pas déjà posséder la ressource (`InvalidTransfer`), et la règle peut le refuser (`RecipientRefused`). Une
 ressource sans propriétaire peut être donnée ainsi ; le rôle est alors ignoré. Une offre qui attend sur la ressource
 est annulée. L'événement dit que le transfert a été imposé, pour que l'application prévienne l'ancien propriétaire.
+
+Le transfert est enregistré, avec l'administrateur et la raison, avant l'envoi de tout événement :
+`OwnershipTransferred` d'abord, puis celui de l'offre terminée. Un écouteur qui échoue ne fait perdre ni l'un ni
+l'autre.
+
+Le nouveau propriétaire lit la raison, et `exportOf()` la lui donne ; elle reste quand un membre est oublié. Demandez à
+l'administrateur de n'y nommer personne.
 
 ## États
 
@@ -131,6 +144,6 @@ Chaque événement porte l'identifiant du transfert et la clé de la ressource (
 | Offres qui attendent un même destinataire | 50 |
 | Offres qui attendent sur une même ressource | 1 |
 | Transferts par lecture | 1 à 1 000, 100 par défaut |
-| Raison d'un transfert imposé | 1 à 500 caractères, sans caractère de contrôle autre que les sauts de ligne et les tabulations |
+| Raison d'un transfert imposé | 1 à 500 caractères, sans caractère de contrôle autre que les sauts de ligne, gardés et comptés comme `\n`, et les tabulations |
 | Identifiants des membres et des ressources | 1 à 191 octets d'UTF-8 imprimable, jamais une adresse courriel |
 | Types de ressource et rôles | 1 à 32 lettres minuscules, chiffres, `_` ou `-`, commençant par une lettre |

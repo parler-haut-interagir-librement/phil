@@ -52,6 +52,7 @@ one interface, in memory for tests and scripts. It holds no state between calls 
 | [Extension points](doc/extension-points.md) | The ports, events and arguments an application chooses or replaces. |
 | [Testing](doc/testing.md) | The package's tests and benchmark, and how to test code that transfers resources. |
 | [Reference](doc/reference.md) | Every public type, with its role. |
+| [Upgrading](doc/upgrading.md) | From one version to the next. |
 
 ## Quick start
 

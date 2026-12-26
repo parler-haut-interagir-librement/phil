@@ -10,7 +10,7 @@ use Phil\OwnershipTransfer\Transfer;
 
 /**
  * Where the transfers are kept, pending and ended alike. The library checks every identifier and every bound before it
- * calls the store. "Pending" below means the status, whatever the expiry: the library compares the expiry itself.
+ * calls the store. "Pending" below means the status, whatever the expiry; "waiting", pending and not expired yet.
  */
 interface OwnershipTransferStoreInterface
 {
@@ -39,6 +39,22 @@ interface OwnershipTransferStoreInterface
      * @return list<Transfer>
      */
     public function pendingFrom(string $member, int $limit): array;
+
+    /**
+     * The transfers offered to the member that are pending and expire after that time, the oldest offer first. The
+     * limit counts those only: expired offers nobody ended yet never take the place of one that waits.
+     *
+     * @return list<Transfer>
+     */
+    public function waitingTo(string $member, DateTimeImmutable $now, int $limit): array;
+
+    /**
+     * The transfers the member offered that are pending and expire after that time, the oldest offer first, limited as
+     * `waitingTo()` is.
+     *
+     * @return list<Transfer>
+     */
+    public function waitingFrom(string $member, DateTimeImmutable $now, int $limit): array;
 
     /**
      * The pending transfers whose expiry is at or before that time, the earliest expiry first.

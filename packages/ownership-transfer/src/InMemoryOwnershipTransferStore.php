@@ -47,6 +47,16 @@ final class InMemoryOwnershipTransferStore implements OwnershipTransferStoreInte
         return $this->pending(static fn (Transfer $transfer): bool => $member === $transfer->from, $limit);
     }
 
+    public function waitingTo(string $member, DateTimeImmutable $now, int $limit): array
+    {
+        return $this->pending(static fn (Transfer $transfer): bool => $member === $transfer->to && $transfer->isPendingAt($now), $limit);
+    }
+
+    public function waitingFrom(string $member, DateTimeImmutable $now, int $limit): array
+    {
+        return $this->pending(static fn (Transfer $transfer): bool => $member === $transfer->from && $transfer->isPendingAt($now), $limit);
+    }
+
     public function pendingExpiredAt(DateTimeImmutable $now, int $limit): array
     {
         $expired = $this->pending(static fn (Transfer $transfer): bool => $transfer->expiresAt <= $now, \PHP_INT_MAX);

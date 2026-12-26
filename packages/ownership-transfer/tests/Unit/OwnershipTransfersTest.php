@@ -25,6 +25,7 @@ use Phil\OwnershipTransfer\ResourceRef;
 use Phil\OwnershipTransfer\Status;
 use Phil\OwnershipTransfer\Tests\Unit\Fixture\FailingRegistry;
 use Phil\OwnershipTransfer\Tests\Unit\Fixture\RecordingDispatcher;
+use Phil\OwnershipTransfer\Tests\Unit\Fixture\RecordingTransaction;
 use Phil\OwnershipTransfer\Tests\Unit\Fixture\RefusingPolicy;
 use Phil\OwnershipTransfer\Transfer;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -197,6 +198,19 @@ final class OwnershipTransfersTest extends TestCase
         $this->expectExceptionObject(TransferPending::for('group:g1'));
 
         $this->transfers->offer($this->group, 'ana', 'cleo');
+    }
+
+    public function testTheOfferOfAFormerOwnerMakesWayForTheNewOwners(): void
+    {
+        $stale = $this->transfers->offer($this->group, 'ana', 'bob');
+        $this->owners->own($this->group, 'cleo');
+
+        $offer = $this->transfers->offer($this->group, 'cleo', 'dan');
+
+        self::assertSame($offer, $this->transfers->pendingFor($this->group));
+        self::assertSame(Status::Cancelled, $this->store->find($stale->id)?->status);
+        self::assertNull($this->store->find($stale->id)->settledBy);
+        self::assertEquals(new TransferCancelled($stale->id, 'group:g1'), $this->events->events[1]);
     }
 
     public function testAnExpiredOfferMakesWayForANewOne(): void
@@ -479,9 +493,71 @@ final class OwnershipTransfersTest extends TestCase
         self::assertSame('cleo', $this->owners->ownerOf($this->group));
         self::assertEquals([
             new TransferOffered($offer->id, 'group:g1'),
-            new TransferCancelled($offer->id, 'group:g1'),
             new OwnershipTransferred($forced->id, 'group:g1', true),
+            new TransferCancelled($offer->id, 'group:g1'),
         ], $this->events->events);
+    }
+
+    public function testAForcedTransferIsOnRecordBeforeAListenerFails(): void
+    {
+        $offer = $this->transfers->offer($this->group, 'ana', 'bob');
+        $this->events->failOn = TransferCancelled::class;
+
+        try {
+            $this->transfers->force($this->group, 'admin', 'cleo', 'Request 12');
+            self::fail('The listener did not fail.');
+        } catch (RuntimeException) {
+        }
+
+        [$cancelled, $forced] = $this->transfers->historyOf($this->group);
+        self::assertSame([$offer->id, Status::Cancelled], [$cancelled->id, $cancelled->status]);
+        self::assertSame([Status::Forced, 'admin', 'Request 12'], [$forced->status, $forced->settledBy, $forced->reason]);
+        self::assertContainsEquals(new OwnershipTransferred($forced->id, 'group:g1', true), $this->events->events);
+    }
+
+    /**
+     * What the transaction may undo is written inside it; the events, which cannot be, leave after it.
+     */
+    public function testAResourceMovesAndIsRecordedInOneTransaction(): void
+    {
+        $look = fn (): array => [
+            $this->owners->ownerOf($this->group),
+            array_map(static fn (Transfer $transfer): Status => $transfer->status, $this->store->historyOf($this->group, 10, 0)),
+            \count($this->events->events),
+        ];
+        $transaction = new RecordingTransaction($look);
+        $transfers = new OwnershipTransfers($this->store, $this->owners, $this->clock, $this->events, new NamedAdministrators(['admin']), transaction: $transaction);
+
+        $transfers->accept($transfers->offer($this->group, 'ana', 'bob')->id, 'bob');
+
+        self::assertSame([['ana', [Status::Pending], 1], ['bob', [Status::Accepted], 1]], $transaction->seen);
+
+        $transaction->seen = [];
+        $transfers->offer($this->group, 'bob', 'dan');
+        $transfers->force($this->group, 'admin', 'cleo', 'Request 12');
+
+        self::assertSame([
+            ['bob', [Status::Accepted, Status::Pending], 3],
+            ['cleo', [Status::Accepted, Status::Cancelled, Status::Forced], 3],
+        ], $transaction->seen);
+        self::assertCount(5, $this->events->events);
+    }
+
+    public function testAnOfferThatCannotBeAcceptedEndsOutsideTheTransaction(): void
+    {
+        $transaction = new RecordingTransaction(static fn (): null => null);
+        $transfers = new OwnershipTransfers($this->store, $this->owners, $this->clock, transaction: $transaction);
+        $offer = $transfers->offer($this->group, 'ana', 'bob');
+        $this->owners->own($this->group, 'cleo');
+
+        try {
+            $transfers->accept($offer->id, 'bob');
+            self::fail('A stale offer was accepted.');
+        } catch (TransferNotPending) {
+        }
+
+        self::assertSame(Status::Cancelled, $this->store->find($offer->id)?->status);
+        self::assertSame([], $transaction->seen);
     }
 
     public function testAForcedTransferEndsAnExpiredOfferAsExpired(): void
@@ -492,7 +568,7 @@ final class OwnershipTransfersTest extends TestCase
         $this->transfers->force($this->group, 'admin', 'cleo', 'Request 12');
 
         self::assertSame(Status::Expired, $this->store->find($offer->id)?->status);
-        self::assertEquals(new TransferExpired($offer->id, 'group:g1'), $this->events->events[1]);
+        self::assertEquals(new TransferExpired($offer->id, 'group:g1'), $this->events->events[2]);
     }
 
     public function testAnAdministratorGivesAResourceWithoutOwner(): void
@@ -535,6 +611,36 @@ final class OwnershipTransfersTest extends TestCase
 
         self::assertSame([$waiting], $this->transfers->offersTo('dan'));
         self::assertSame([$waiting], $this->transfers->offersFrom('cleo'));
+    }
+
+    /**
+     * Offers whose time ran out, that no scheduled task has ended yet.
+     */
+    public function testExpiredOffersNeverHideTheOnesThatWait(): void
+    {
+        $this->saveOffers(OwnershipTransfers::MAX_PAGE, 'cleo', 'dan', '-8 days', '-1 day');
+        $waiting = new Transfer('02JE0000000000000000000001', new ResourceRef('page', 'waiting'), 'cleo', 'dan', null, Status::Pending, $this->clock->now(), $this->clock->now()->modify('+1 day'));
+        $this->store->save($waiting);
+
+        self::assertSame([$waiting], $this->transfers->offersTo('dan'));
+        self::assertSame([$waiting], $this->transfers->offersFrom('cleo'));
+    }
+
+    public function testExpiredOffersNeverLiftTheLimitOfARecipient(): void
+    {
+        $this->saveOffers(OwnershipTransfers::MAX_PAGE, 'cleo', 'bob', '-8 days', '-1 day');
+        $this->saveOffers(OwnershipTransfers::MAX_PENDING_OFFERS, 'dan', 'bob', '-1 day', '+1 day', '02JE');
+
+        $this->expectExceptionObject(OfferLimitReached::for('bob', 50));
+
+        $this->transfers->offer($this->group, 'ana', 'bob');
+    }
+
+    private function saveOffers(int $count, string $from, string $to, string $offered, string $expires, string $prefix = '01JE'): void
+    {
+        for ($i = 1; $i <= $count; ++$i) {
+            $this->store->save(new Transfer(\sprintf('%s%022d', $prefix, $i), new ResourceRef('page', $prefix.$i), $from, $to, null, Status::Pending, $this->clock->now()->modify($offered), $this->clock->now()->modify($expires)));
+        }
     }
 
     public function testOnlyThoseThePolicyNamesForce(): void

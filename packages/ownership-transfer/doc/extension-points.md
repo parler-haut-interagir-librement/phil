@@ -8,7 +8,8 @@ change them, and its CHANGELOG says how.
 | Keep the transfers elsewhere | Implement `Contract\OwnershipTransferStoreInterface` and pass it to `OwnershipTransfers`. |
 | Say who owns what, and move a resource | Implement `Contract\OwnerRegistryInterface` and pass it to `OwnershipTransfers`. |
 | Decide who receives, which roles are kept and who forces | Implement `Contract\TransferPolicyInterface` and pass it to `OwnershipTransfers`. |
-| Choose how long an offer waits | Pass an ISO 8601 duration, from `PT1H` to `P30D`, as the last argument of `OwnershipTransfers`. |
+| Choose how long an offer waits | Pass an ISO 8601 duration, from `PT1H` to `P30D`, as the `lifetime` argument of `OwnershipTransfers`. |
+| Move and record a resource together | Implement `Contract\TransactionInterface` over the database and pass it as the `transaction` argument of `OwnershipTransfers`. |
 | Tell the recipient, the owner or the former owner | Listen to the events on the PSR-14 dispatcher. |
 | Redirect the old addresses, write the audit trail | Listen to `Event\OwnershipTransferred`. |
 | Ask the owner to authenticate again | Check it before calling `offer()`, with the application's security. |
@@ -21,7 +22,9 @@ change them, and its CHANGELOG says how.
 - `pendingFor()` finds the pending transfer of a resource: a unique key on the resource, limited to pending transfers,
   keeps one at most.
 - `pendingTo()` and `pendingFrom()` give the pending transfers, expired ones included, the oldest offer first: the
-  library compares the expiry itself.
+  library ends them all when a member is forgotten.
+- `waitingTo()` and `waitingFrom()` give those that expire after a time, the oldest offer first. Compare the expiry in
+  the query, before the limit: a page of expired offers would otherwise hide the ones that wait.
 - `pendingExpiredAt()` gives the pending transfers whose expiry is at or before a time, the earliest first: index the
   status and the expiry.
 - `involving()` gives the transfers a member gave, received or settled; `forgetMember()` sets those names to null and
@@ -33,4 +36,4 @@ change them, and its CHANGELOG says how.
 - `ownerOf()` gives the member who owns the resource, or null.
 - `transfer()` makes the recipient the owner and, when a role is given, leaves it to the former owner; without one,
   the former owner keeps no access through ownership. The library calls it once per transfer, before it records the
-  transfer: run both in one database transaction.
+  transfer: write on the connection of the `transaction` given, and both happen or neither does.
