@@ -1,0 +1,30 @@
+/* The pages of the groups without a layout of the application's own: readable from 320 pixels, in light and dark. */
+.phil-groups {
+    --phil-groups-info: light-dark(#1565c0, #90caf9);
+
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    margin-inline: auto;
+    max-inline-size: 48rem;
+    /* A long address breaks instead of widening the page. */
+    overflow-wrap: anywhere;
+    padding: 1rem;
+}
+
+.phil-groups nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+}
+
+.phil-groups .notice {
+    border-inline-start: 0.4rem solid var(--phil-groups-info);
+    padding: 0.5rem 1rem;
+}
+
+.phil-groups :is(input, select, textarea) {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+}
