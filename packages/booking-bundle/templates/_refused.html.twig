@@ -1,0 +1,8 @@
+{# Why a request was refused: `refused`, a list of messages already translated; nothing when it is empty. #}
+{% if refused is not empty %}
+    <div class="phil-booking-alert" role="alert">
+        {% for message in refused %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    </div>
+{% endif %}

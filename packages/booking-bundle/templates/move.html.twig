@@ -1,0 +1,29 @@
+{#
+ # The free starts an appointment may move to, one button each: `page`, a PageType; `appointment`, the GuestAppointment;
+ # `interval`, its time now; `week`, a SlotWeek; `refused`, the reasons of a refusal; `signature`, that of the address.
+ #}
+{% extends layout %}
+{% trans_default_domain 'phil_booking' %}
+{% block title %}{{ 'move.title'|trans }} – {{ page.name|trans({}, 'messages') }}{% endblock %}
+{% block content %}
+    {% set address = {reservation: appointment.reservation, signature: signature} %}
+    <h1>{{ 'move.title'|trans }}</h1>
+    <p>{{ 'move.now'|trans({moment: interval.start|format_datetime('full', 'short', timezone: week.timezone)}) }}</p>
+    <p><a href="{{ path('phil_booking_appointment', address) }}">{{ 'move.keep'|trans }}</a></p>
+    {{ include('@PhilBooking/_refused.html.twig') }}
+    <p>{{ 'week.timezone'|trans({timezone: week.timezone|replace({_: ' '})}) }}</p>
+    <form method="post" action="{{ path('phil_booking_move', address|merge({from: week.first})) }}">
+        {% for day in week.days %}
+            <h2 id="phil-booking-{{ day.day|date('Y-m-d', false) }}">{{ day.day|format_date('full', timezone: week.timezone) }}</h2>
+            <ul class="phil-booking-slots" aria-labelledby="phil-booking-{{ day.day|date('Y-m-d', false) }}">
+                {% for slot in day.slots %}
+                    {% set moment = slot.start|format_datetime('full', 'short', timezone: week.timezone) %}
+                    <li><button type="submit" name="start" value="{{ slot.from }}" aria-label="{{ 'move.to'|trans({moment: moment}) }}">{{ slot.start|format_time('short', timezone: week.timezone) }}</button></li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>{{ 'week.empty'|trans }}</p>
+        {% endfor %}
+    </form>
+    {{ include('@PhilBooking/_weeks.html.twig', {route: 'phil_booking_move', kept: address}) }}
+{% endblock %}

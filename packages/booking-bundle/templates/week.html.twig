@@ -1,0 +1,33 @@
+{#
+ # The free starts of a week, one list of links per day: `page`, a PageType; `week`, a SlotWeek; `kept`, the parameters
+ # every address of the page keeps.
+ #}
+{% extends layout %}
+{% trans_default_domain 'phil_booking' %}
+{% block title %}{{ page.name|trans({}, 'messages') }}{% endblock %}
+{% block content %}
+    {{ include('@PhilBooking/_heading.html.twig') }}
+    {% if page.type.durations|length > 1 %}
+        <nav aria-label="{{ 'week.lengths'|trans }}">
+            <ul class="phil-booking-slots">
+                {% for minutes in page.type.durations %}
+                    <li><a href="{{ path('phil_booking_page', kept|merge({minutes: minutes, from: week.first})) }}"{% if minutes == week.minutes %} aria-current="true"{% endif %}>{{ 'week.minutes'|trans({minutes: minutes}) }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
+    {% endif %}
+    <h2>{{ 'week.title'|trans({day: (week.first ~ 'T12:00:00Z')|format_date('long', timezone: 'UTC')}) }}</h2>
+    <p>{{ 'week.timezone'|trans({timezone: week.timezone|replace({_: ' '})}) }}</p>
+    {% for day in week.days %}
+        <h3 id="phil-booking-{{ day.day|date('Y-m-d', false) }}">{{ day.day|format_date('full', timezone: week.timezone) }}</h3>
+        <ul class="phil-booking-slots" aria-labelledby="phil-booking-{{ day.day|date('Y-m-d', false) }}">
+            {% for slot in day.slots %}
+                <li><a href="{{ path('phil_booking_page', kept|merge({minutes: week.minutes, start: slot.from})) }}"><time datetime="{{ slot.start|date('c', false) }}">{{ slot.start|format_time('short', timezone: week.timezone) }}</time></a></li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>{{ 'week.empty'|trans }}</p>
+    {% endfor %}
+    {{ include('@PhilBooking/_weeks.html.twig', {route: 'phil_booking_page', kept: kept|merge({minutes: week.minutes})}) }}
+    {{ include('@PhilBooking/_policy.html.twig') }}
+{% endblock %}

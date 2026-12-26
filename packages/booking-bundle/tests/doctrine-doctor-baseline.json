@@ -1,0 +1,152 @@
+{
+    "doctrine_doctor_baseline": 1,
+    "findings": [
+        {
+            "id": "4d5ef50c6b",
+            "severity": "warning",
+            "type": "security",
+            "title": "Overprivileged Database User: root",
+            "file": null
+        },
+        {
+            "id": "8a2240e7a8",
+            "severity": "critical",
+            "type": "security",
+            "title": "Hardcoded Database Credentials: user",
+            "file": null
+        },
+        {
+            "id": "a006516ad5",
+            "severity": "critical",
+            "type": "security",
+            "title": "Empty Database Password for User: root",
+            "file": null
+        },
+        {
+            "id": "8688e39aff",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: GuestAppointment::$depositMinorUnits",
+            "file": "packages/booking-bundle/src/Domain/Model/GuestAppointment.php"
+        },
+        {
+            "id": "0196d5f343",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: SessionPackage::$valueMinorUnits",
+            "file": "packages/booking-bundle/src/Domain/Model/SessionPackage.php"
+        },
+        {
+            "id": "f28e0d0dd9",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: DeferredSale::$priceCeilingMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/DeferredSale.php"
+        },
+        {
+            "id": "5f2be29053",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: OrderChange::$totalBeforeMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/OrderChange.php"
+        },
+        {
+            "id": "859cb633b7",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Payment::$amountMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/Payment.php"
+        },
+        {
+            "id": "8e5e7993d8",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Refund::$amountMinorUnits",
+            "file": "packages/commerce-bundle/src/Domain/Model/Refund.php"
+        },
+        {
+            "id": "692e26d114",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: DocumentSequence::$last",
+            "file": "packages/commerce-bundle/src/Infrastructure/Doctrine/Entity/DocumentSequence.php"
+        },
+        {
+            "id": "738fb1b64c",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Instrument::$balanceMinorUnits",
+            "file": "packages/commerce-stored-value-bundle/src/Domain/Model/Instrument.php"
+        },
+        {
+            "id": "22e68630e8",
+            "severity": "warning",
+            "type": "property_type_mismatch",
+            "title": "Type Mismatch: Movement::$amountMinorUnits",
+            "file": "packages/commerce-stored-value-bundle/src/Domain/Model/Movement.php"
+        },
+        {
+            "id": "d8d6fe1432",
+            "severity": "info",
+            "type": "redundant_index",
+            "title": "Redundant Index: phil_commerce_stored_value_movement.IDX_54FE0657551F0F81",
+            "file": "packages/commerce-stored-value-bundle/src/Domain/Model/Movement.php"
+        },
+        {
+            "id": "deec85caa7",
+            "severity": "info",
+            "type": "redundant_index",
+            "title": "Redundant Index: phil_commerce_stored_value_movement.IDX_54FE06573CBF69DD",
+            "file": "packages/commerce-stored-value-bundle/src/Domain/Model/Movement.php"
+        },
+        {
+            "id": "4f90b24953",
+            "severity": "info",
+            "type": "integrity_generic",
+            "title": "Foreign Key Missing _id Suffix",
+            "file": "packages/forms-bundle/src/Domain/Model/AbandonmentCount.php"
+        },
+        {
+            "id": "b9c30c0ef1",
+            "severity": "warning",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in AbandonmentCount (2 columns)",
+            "file": "packages/forms-bundle/src/Domain/Model/AbandonmentCount.php"
+        },
+        {
+            "id": "0e42d493f1",
+            "severity": "info",
+            "type": "integrity_generic",
+            "title": "Foreign Key Missing _id Suffix",
+            "file": "packages/forms-bundle/src/Domain/Model/Attachment.php"
+        },
+        {
+            "id": "a3371b9683",
+            "severity": "info",
+            "type": "integrity_generic",
+            "title": "Foreign Key Missing _id Suffix",
+            "file": "packages/forms-bundle/src/Domain/Model/ChoiceCount.php"
+        },
+        {
+            "id": "a788e7e304",
+            "severity": "critical",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in ChoiceCount (3 columns)",
+            "file": "packages/forms-bundle/src/Domain/Model/ChoiceCount.php"
+        },
+        {
+            "id": "c909067e06",
+            "severity": "info",
+            "type": "integrity_generic",
+            "title": "Foreign Key Missing _id Suffix",
+            "file": "packages/forms-bundle/src/Domain/Model/Entry.php"
+        },
+        {
+            "id": "b7b137f1cd",
+            "severity": "info",
+            "type": "integrity_generic",
+            "title": "Foreign Key Missing _id Suffix",
+            "file": "packages/reservation-bundle/src/Domain/Model/Reservation.php"
+        }
+    ]
+}

@@ -1,0 +1,15 @@
+{#
+ # The links to the week before and the week after: `week`, a SlotWeek; `route` and `kept`, the address and the
+ # parameters it keeps.
+ #}
+{% trans_default_domain 'phil_booking' %}
+<nav aria-label="{{ 'week.navigation'|trans }}">
+    <ul class="phil-booking-weeks">
+        {% if week.previous is not null %}
+            <li><a href="{{ path(route, kept|merge({from: week.previous})) }}" rel="prev">{{ 'week.previous'|trans }}</a></li>
+        {% endif %}
+        {% if week.next is not null %}
+            <li><a href="{{ path(route, kept|merge({from: week.next})) }}" rel="next">{{ 'week.next'|trans }}</a></li>
+        {% endif %}
+    </ul>
+</nav>

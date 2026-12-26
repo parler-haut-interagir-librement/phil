@@ -1,0 +1,19 @@
+{#
+ # The form for the start chosen: `page`, a PageType; `form`, its view; `start`, `minutes` and `timezone`; `refused`, the
+ # reasons of a refusal; `kept`, the parameters every address of the page keeps.
+ #}
+{% extends layout %}
+{% trans_default_domain 'phil_booking' %}
+{% block title %}{% if form.vars.submitted %}{{ 'book.title_error'|trans }}{% endif %}{{ page.name|trans({}, 'messages') }}{% endblock %}
+{% block content %}
+    {{ include('@PhilBooking/_heading.html.twig') }}
+    <p><strong><time datetime="{{ start|date('c', timezone) }}">{{ start|format_datetime('full', 'short', timezone: timezone) }}</time></strong> ({{ 'week.minutes'|trans({minutes: minutes}) }}, {{ timezone|replace({_: ' '}) }})</p>
+    <p><a href="{{ path('phil_booking_page', kept|merge({minutes: minutes, from: start|date('Y-m-d', timezone)})) }}">{{ 'book.other_start'|trans }}</a></p>
+    {{ include('@PhilBooking/_refused.html.twig') }}
+    {{ include('@PhilBooking/_policy.html.twig') }}
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {{ form_rest(form) }}
+        <button type="submit">{{ (page.deposit is null ? 'book.submit' : 'book.submit_deposit')|trans }}</button>
+    {{ form_end(form, {render_rest: false}) }}
+{% endblock %}

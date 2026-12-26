@@ -1,0 +1,5 @@
+{# The name and the description of a type: `page`, a PageType. #}
+<h1>{{ page.name|trans({}, 'messages') }}</h1>
+{% if page.description is not null %}
+    <p>{{ page.description|trans({}, 'messages')|nl2br }}</p>
+{% endif %}

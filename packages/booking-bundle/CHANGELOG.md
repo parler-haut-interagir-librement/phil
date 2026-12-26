@@ -1,0 +1,41 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/booking-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## 0.1.0-alpha - 2026-12-26
+
+### Added
+
+- The booking page, `phil_booking.page`: the free starts week by week, the form, and the signed page of the appointment
+  with its iCalendar file, its move and its cancellation with a reason, in English and French.
+- The `<phil-booking>` element, which shows the page in the sites named by `embed_origins`.
+- `Invitations`: private links with an expiry and a number of uses, and times proposed to one person.
+- Deposits through the `AppointmentDeposits` port: the start is held until the deposit is paid.
+- `SessionPackages`: sessions paid for in advance, on `phil/commerce-stored-value-bundle`.
+- The questions of a type through `phil/forms-bundle`, the cancellations counted in `phil/analytics-bundle`, and the
+  export and erasure of `phil/privacy-bundle`.
+- The command `phil:booking:purge`, the events `AppointmentBooked` and `AppointmentCancelled`, and a limit of bookings
+  per network.
+- The `AwayPeriods` port: absences and holidays are neither listed nor booked.
+- A start off the type's step is refused by `book()`, `hold()` and `reschedule()`.
+- `AppointmentType` and `CancellationPolicy`: a type's resource, the lengths it offers, the step of the starts it
+  lists (its length by default), its notice, its late and no-show fees and whether a booked appointment may be moved.
+- `AppointmentTypes`: the types offered, read from `phil_booking.appointment_types`.
+- `Appointments`: free starts, booking and holding for a length offered, moving before the notice, cancelling with
+  the late fee past it, and no-shows with their fee, all through `Reservations` of `phil/reservation-bundle`.
+- The `AppointmentCharges` port and `Charge`, with its idempotency key; a cancellation by the organiser and a hold are
+  never charged.
+- `RoomShortage` and `Shortage`: the rooms a plan of sessions needs, and the stretches when it has too few, with the
+  sessions that meet them.
+- `RoomOccupancy` and `RoomTime`: the time each room is taken, overlaps counted once, with each engagement's own
+  length.
+- `BookingException`, `InvalidDefinition` and `AppointmentRefused`.
+- The configuration `charges` and `appointment_types`, with each type's `step`, and the services `Appointments` and
+  `AppointmentTypes`.
+- The fuzz target `booking-planning`.
+- The Flex recipe `recipe/0.1`: the bundle registered, the booking page turned on without a type, its routes under
+  `/booking`.

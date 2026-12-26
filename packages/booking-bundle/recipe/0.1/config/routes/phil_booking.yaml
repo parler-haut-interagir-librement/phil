@@ -1,0 +1,4 @@
+# The booking pages, open to every visitor.
+phil_booking:
+    resource: '@PhilBookingBundle/config/routes.php'
+    prefix: /booking

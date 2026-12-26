@@ -1,0 +1,20 @@
+{#
+ # The page every page of the bundle extends unless `phil_booking.page.layout` names the application's own, which then
+ # defines the blocks `title` and `content` and, to be framed by another site, loads `frame.js` as this one does. It loads
+ # nothing from a third party.
+ #}
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|default('en')|replace({_: '-'}) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %}</title>
+    {% block stylesheets %}<link rel="stylesheet" href="{{ asset('bundles/philbooking/booking.css') }}">{% endblock %}
+    {% block scripts %}<script src="{{ asset('bundles/philbooking/frame.js') }}" defer></script>{% endblock %}
+</head>
+<body>
+<main class="phil-booking">
+    {% block content %}{% endblock %}
+</main>
+</body>
+</html>

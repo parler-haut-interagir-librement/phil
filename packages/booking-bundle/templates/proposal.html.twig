@@ -1,0 +1,28 @@
+{#
+ # The times proposed to one person, and the form to book one: `page`, a PageType; `proposal`, a TimeProposal; `starts`,
+ # those still free; `chosen`, the one sent; `timezone`; `form`, its view; `refused`, the reasons of a refusal.
+ #}
+{% extends layout %}
+{% trans_default_domain 'phil_booking' %}
+{% block title %}{% if form.vars.submitted %}{{ 'book.title_error'|trans }}{% endif %}{{ page.name|trans({}, 'messages') }}{% endblock %}
+{% block content %}
+    {{ include('@PhilBooking/_heading.html.twig') }}
+    {{ include('@PhilBooking/_refused.html.twig') }}
+    {% if starts is empty %}
+        <p>{{ 'proposal.none_left'|trans }}</p>
+    {% else %}
+        <p>{{ 'proposal.until'|trans({moment: proposal.expiresAt|format_datetime('long', 'short', timezone: timezone)}) }}</p>
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            <fieldset class="phil-booking-choices">
+                <legend>{{ 'proposal.choose'|trans({timezone: timezone|replace({_: ' '}), minutes: proposal.minutes}) }}</legend>
+                {% for start in starts %}
+                    <label><input type="radio" name="start" value="{{ start.timestamp }}" required{% if chosen is not null and chosen.timestamp == start.timestamp %} checked{% endif %}> <time datetime="{{ start|date('c', timezone) }}">{{ start|format_datetime('full', 'short', timezone: timezone) }}</time></label>
+                {% endfor %}
+            </fieldset>
+            {{ form_rest(form) }}
+            <button type="submit">{{ (page.deposit is null ? 'book.submit' : 'book.submit_deposit')|trans }}</button>
+        {{ form_end(form, {render_rest: false}) }}
+        {{ include('@PhilBooking/_policy.html.twig') }}
+    {% endif %}
+{% endblock %}
