@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3bf8915bb7ccc776c89fd6b36ddeb7dbe59c5fefd816af1427aed52b2effd6c3 -->
+<!-- phil-dev source-sha256=8be3a575c85d1d581e638c073bc3ada34a0223189478b6d2907b746ca3832fa4 -->
 # La page des membres
 
 Une page où un membre connecté liste ses jetons, en crée un (son texte montré une fois, dans la réponse au formulaire)
@@ -47,7 +47,8 @@ security:
 Le propriétaire d'un jeton créé sur la page du membre est le membre, par l'identifiant que donne le service
 `CurrentMember` : son identifiant d'utilisateur, sauf si [`current_member`](extension-points.md#le-membre-actuel) nomme
 un autre service. Là où l'identifiant d'utilisateur est une adresse courriel, nommez-en un : sans lui, la page énumère
-et révoque, et créer un jeton lève `InvalidTokenValue`.
+et révoque, mais ne crée aucun jeton. Elle le dit alors au membre, avec le code `422`, et inscrit la raison au journal,
+comme une erreur, pour vous.
 
 La liste montre chaque jeton actif, jusqu'à mille, puis les plus récents de ceux qui sont révoqués ou expirés, cent
 lignes en tout à moins que les jetons actifs soient plus nombreux ; elle le dit quand il en manque.
@@ -129,9 +130,10 @@ phil_api_keys:
 
 Le gabarit reçoit `tokens`, `partial` (si des jetons révoqués ou expirés y manquent), `owner` (le `TokenOwner` dont ce
 sont les jetons), `typed_owner` (si la page est celle d'un autre propriétaire plutôt que celle du membre), `form`,
-`issued` (l'`IssuedToken` qui vient d'être créé, ou null), `revoked`, `now`, `scope_labels` (la clé de libellé de chaque
+`issued` (l'`IssuedToken` qui vient d'être créé, ou null), `unavailable` (si le site n'a pas pu créer le jeton demandé),
+`revoked`, `now`, `scope_labels` (la clé de libellé de chaque
 portée) et `scope_domain`. Le HTML est sans classe (tableaux, formulaires, boutons, `<time>`), avec les classes
-`isStack`, `isNarrow`, `isMuted` et `isVisuallyHidden` de phil-ux. Les messages d'état portent `role="status"`, et
+`isStack`, `isNarrow`, `isMuted` et `isVisuallyHidden` de phil-ux. Les messages d'état portent `role="status"`, celui d'un jeton non créé `role="alert"`, et
 chaque bouton de révocation nomme son jeton pour les lecteurs d'écran.
 
 ## Les traductions

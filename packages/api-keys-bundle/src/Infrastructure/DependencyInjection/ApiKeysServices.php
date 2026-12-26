@@ -369,6 +369,7 @@ final class ApiKeysServices
                 new Reference('security.authorization_checker', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 new Reference(OwnerTypes::class),
                 new Reference(CurrentMember::class),
+                new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ])
             ->addTag('controller.service_arguments')
             ->setPublic(true);

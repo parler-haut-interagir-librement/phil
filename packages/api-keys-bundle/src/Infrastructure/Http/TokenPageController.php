@@ -16,6 +16,7 @@ use Phil\ApiKeysBundle\Infrastructure\Form\CreateTokenType;
 use Phil\ApiKeysBundle\Infrastructure\Security\ApiTokenHandler;
 use Phil\ApiKeysBundle\Infrastructure\Security\TokenCurrentMember;
 use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -69,6 +70,7 @@ final readonly class TokenPageController
         private ?AuthorizationCheckerInterface $authorization = null,
         private OwnerTypes $owners = new OwnerTypes(),
         private ?CurrentMember $members = null,
+        private ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -85,16 +87,24 @@ final readonly class TokenPageController
         $form->handleRequest($request);
 
         $issued = null;
+        $unavailable = false;
 
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var array{name: string, scopes: list<string>, lifetime: int} $data */
             $data = $form->getData();
-            $issued = $this->tokens->create($tokenOwner, $data['name'], $data['scopes'], $this->clock->now()->modify(\sprintf('+%d days', $data['lifetime'])));
-            // A fresh form, so that the page shows the new token above an empty one.
-            $form = $this->forms->create(CreateTokenType::class, null, $options);
+
+            try {
+                $issued = $this->tokens->create($tokenOwner, $data['name'], $data['scopes'], $this->clock->now()->modify(\sprintf('+%d days', $data['lifetime'])));
+                // A fresh form, so that the page shows the new token above an empty one.
+                $form = $this->forms->create(CreateTokenType::class, null, $options);
+            } catch (InvalidTokenValue $invalidTokenValue) {
+                // The form checked what the member typed: only the site can put this right, by naming a CurrentMember.
+                $this->logger?->error("No API token can be created on the members' page: {reason}", ['reason' => $invalidTokenValue->getMessage(), 'exception' => $invalidTokenValue]);
+                $unavailable = true;
+            }
         }
 
-        return $this->render($request, $tokenOwner, null !== $ownerType, $form->createView(), $issued, $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK);
+        return $this->render($request, $tokenOwner, null !== $ownerType, $form->createView(), $issued, $unavailable, $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK);
     }
 
     /**
@@ -166,7 +176,7 @@ final readonly class TokenPageController
         return $owner;
     }
 
-    private function render(Request $request, TokenOwner $owner, bool $typed, FormView $form, ?IssuedToken $issued, int $status): Response
+    private function render(Request $request, TokenOwner $owner, bool $typed, FormView $form, ?IssuedToken $issued, bool $unavailable, int $status): Response
     {
         $labels = [];
 
@@ -182,6 +192,7 @@ final readonly class TokenPageController
             'typed_owner' => $typed,
             'form' => $form,
             'issued' => $issued,
+            'unavailable' => $unavailable,
             'revoked' => $request->query->getBoolean('revoked'),
             'now' => $this->clock->now(),
             'scope_labels' => $labels,

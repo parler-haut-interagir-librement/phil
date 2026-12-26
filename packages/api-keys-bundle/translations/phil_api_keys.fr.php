@@ -28,4 +28,5 @@ return [
     'api_keys.form.scopes' => 'Portées',
     'api_keys.form.lifetime' => 'Expire dans',
     'api_keys.form.submit' => 'Créer le jeton',
+    'api_keys.form.unavailable' => 'Le jeton n’a pas été créé : ce site ne peut pas encore en créer pour ce compte. Ce que vous avez entré n’est pas en cause ; prévenez les responsables du site.',
 ];

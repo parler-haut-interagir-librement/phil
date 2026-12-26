@@ -72,6 +72,7 @@ final class TestKernel extends Kernel
             'providers' => [
                 'members' => ['memory' => ['users' => [
                     'alice' => ['password' => 'secret', 'roles' => ['ROLE_MEMBER']],
+                    'alice@example.com' => ['password' => 'secret', 'roles' => ['ROLE_MEMBER']],
                 ]]],
                 'organizations' => ['memory' => ['users' => [
                     'acme' => ['password' => '', 'roles' => ['ROLE_ORGANIZATION']],

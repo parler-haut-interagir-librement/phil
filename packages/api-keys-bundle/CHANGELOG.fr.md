@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6bcd1c5c2c28be9b45393efbdd3643fb273a7efcc32f1be8fdfddd0f31edfd62 -->
+<!-- phil-dev source-sha256=b3e3d3fdfca9e606fa9b73e2149fb6f6911f523e45c16ae55c1002c19053f8b2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/api-keys-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Corrigé
+
+- Sur un site qui connecte ses membres par adresse courriel sans nommer de `current_member`, créer un jeton sur la page
+  des membres donnait une erreur 500. La page dit maintenant que le site ne peut pas le créer, avec le code `422`, et la
+  raison est inscrite au journal comme une erreur. Un gabarit à vous lit `unavailable` : voir
+  [Mise à niveau](doc/fr/upgrading.md). Le bundle exige maintenant `psr/log`.
 
 ## Non publié
 

@@ -45,8 +45,8 @@ security:
 
 The owner of a token created on the member's own page is the member, by the identifier the `CurrentMember` service
 gives: their user identifier, unless [`current_member`](extension-points.md#the-current-member) names another service.
-Where the user identifier is an e-mail address, name one: without it, the page lists and revokes, and creating a token
-throws `InvalidTokenValue`.
+Where the user identifier is an e-mail address, name one: without it, the page lists and revokes, but creates no token.
+It then says so to the member, with the status `422`, and logs the reason as an error for you.
 
 The list shows every active token, up to a thousand, then the most recent of those revoked or expired, a hundred rows in
 all unless there are more active ones; it says so when some are left out.
@@ -128,9 +128,10 @@ phil_api_keys:
 
 The template is given `tokens`, `partial` (whether revoked or expired tokens are left out of them), `owner` (the
 `TokenOwner` whose tokens they are), `typed_owner` (whether the page is another owner's rather than the member's own),
-`form`, `issued` (the `IssuedToken` just created, or null), `revoked`, `now`, `scope_labels` (the label key of each
+`form`, `issued` (the `IssuedToken` just created, or null), `unavailable` (whether the site could not create the token
+asked for), `revoked`, `now`, `scope_labels` (the label key of each
 scope) and `scope_domain`. The HTML is classless — tables, forms, buttons, `<time>` — with the `isStack`, `isNarrow`,
-`isMuted` and `isVisuallyHidden` classes of phil-ux; the status messages have `role="status"`, and each revoke button
+`isMuted` and `isVisuallyHidden` classes of phil-ux; the status messages have `role="status"`, the one of a token not created `role="alert"`, and each revoke button
 names its token for screen readers.
 
 ## The translations
