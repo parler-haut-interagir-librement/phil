@@ -176,7 +176,7 @@ final class PhilSpacesBundleTest extends TestCase
     public function testTheLayoutAndTheDomainOfThePages(): void
     {
         $container = $this->container([[]], self::EVERYTHING);
-        self::assertSame('@PhilUxKit/layout.html.twig', $container->getDefinition(SpaceGuard::class)->getArgument(6));
+        self::assertSame('@PhilSpaces/layout.html.twig', $container->getDefinition(SpaceGuard::class)->getArgument(6));
         self::assertSame('messages', $container->getDefinition(ModuleLabels::class)->getArgument(1));
 
         $container = $this->container([['pages' => ['layout' => 'base.html.twig', 'translation_domain' => 'modules']]], self::EVERYTHING);

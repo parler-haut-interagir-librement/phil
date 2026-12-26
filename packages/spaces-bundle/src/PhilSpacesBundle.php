@@ -45,7 +45,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
  */
 final class PhilSpacesBundle extends AbstractBundle
 {
-    public const string DEFAULT_LAYOUT = '@PhilUxKit/layout.html.twig';
+    public const string DEFAULT_LAYOUT = '@PhilSpaces/layout.html.twig';
 
     /** The tag of the services that are a `Phil\Spaces\ModuleDefinition`. */
     public const string MODULE_TAG = 'phil_spaces.module';

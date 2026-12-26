@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d1e39eea2f0b79dc9440a7fb415fda5c736b15af8e7d62edbce92ce70266c9f -->
+<!-- phil-dev source-sha256=323d71b6828de614aec5cc40831f82895835fac74ee6864d3edb0b9756d5553b -->
 # Configuration
 
 Chaque option, avec sa valeur par défaut :
@@ -11,7 +11,7 @@ phil_spaces:
     modules: []
     pages:
         enabled: true
-        layout: '@PhilUxKit/layout.html.twig'
+        layout: '@PhilSpaces/layout.html.twig'
         translation_domain: messages
 ```
 
@@ -21,7 +21,7 @@ phil_spaces:
 | `entity_manager` | `default` | Le gestionnaire d'entités Doctrine de la table. |
 | `modules` | `[]` | Des modules déclarés ici, avant ceux déclarés en services. |
 | `pages.enabled` | `true` | Inscrit les pages, quand TwigBundle, SecurityBundle et, pour la mise en page par défaut, PhilUxKitBundle sont là. |
-| `pages.layout` | `@PhilUxKit/layout.html.twig` | Le gabarit Twig que les pages prolongent ; il définit les blocs `title` et `content`. |
+| `pages.layout` | `@PhilSpaces/layout.html.twig` | Le gabarit Twig que les pages prolongent, celui de phil/ux-kit-bundle par défaut ; il définit les blocs `title` et `content`. |
 | `pages.translation_domain` | `messages` | Le domaine des libellés de vos modules, réglages, permissions et rôles. |
 
 ## Un module

@@ -10,7 +10,7 @@ phil_spaces:
     modules: []
     pages:
         enabled: true
-        layout: '@PhilUxKit/layout.html.twig'
+        layout: '@PhilSpaces/layout.html.twig'
         translation_domain: messages
 ```
 
@@ -20,7 +20,7 @@ phil_spaces:
 | `entity_manager` | `default` | The Doctrine entity manager of the table. |
 | `modules` | `[]` | Modules declared here, before those declared as services. |
 | `pages.enabled` | `true` | Registers the pages, when TwigBundle, SecurityBundle and, for the default layout, PhilUxKitBundle are there. |
-| `pages.layout` | `@PhilUxKit/layout.html.twig` | The Twig layout the pages extend; it defines the blocks `title` and `content`. |
+| `pages.layout` | `@PhilSpaces/layout.html.twig` | The Twig layout the pages extend, that of phil/ux-kit-bundle by default; it defines the blocks `title` and `content`. |
 | `pages.translation_domain` | `messages` | The domain of the labels of your modules, settings, permissions and roles. |
 
 ## A module

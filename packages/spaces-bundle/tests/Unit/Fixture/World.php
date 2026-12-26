@@ -81,7 +81,7 @@ final readonly class World
     /**
      * @param list<VoterInterface> $voters those of the application
      */
-    public function __construct(array $voters = [], string $layout = '@PhilUxKit/layout.html.twig', string $locale = 'en', ?Clubs $clubs = null)
+    public function __construct(array $voters = [], string $layout = '@PhilSpaces/layout.html.twig', string $locale = 'en', ?Clubs $clubs = null)
     {
         $this->chess = new SpaceRef('group', 'chess');
         $this->store = new WatchedStore();
