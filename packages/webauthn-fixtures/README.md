@@ -17,6 +17,7 @@ is a development requirement; nothing in it belongs in production code.
 | `Authenticator`: an ES256, RS256 or EdDSA key, as COSE and SPKI, and sign-ins with any part changed or tampered with | Implemented and tested |
 | `Device`: a P-256 passkey with its credential and counter, registrations with or without an attestation statement, sign-ins | Implemented and tested |
 | `CborEncoder` and `CborWriter`: CBOR from PHP values, and item by item for malformed input | Implemented and tested |
+| `W3cExample`: the fifteen examples of WebAuthn Level 3, written by the W3C | Implemented and tested |
 
 ## Documentation
 
@@ -56,3 +57,5 @@ explains, never in a public issue.
 ## License
 
 MIT, © Philippe Gamache, doing business as Le Gnome Archiviste; a Parler Haut Interagir Librement project. See [LICENSE](LICENSE).
+
+The examples in `resources/w3c` come from the W3C, under its [Software and Document License](resources/w3c/LICENSE).

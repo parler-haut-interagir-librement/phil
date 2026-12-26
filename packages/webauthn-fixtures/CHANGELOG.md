@@ -6,6 +6,17 @@ All notable changes to `phil/webauthn-fixtures` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `W3cExample`: the fifteen examples of the "Test Vectors" of WebAuthn Level 3, a registration and a sign-in each, and
+  the certificate their attestations chain to. They cover ES256, ES384, ES512, RS256, Ed25519 and Ed448, a cross-origin
+  frame, a `topOrigin`, a credential identifier of 1023 bytes and the attestation formats. The data is under the W3C
+  Software and Document License, in `resources/w3c`.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added
