@@ -1,0 +1,103 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\SpeakersBundle\Infrastructure\Http;
+
+use Phil\SpeakersBundle\Application\Contract\AttendeeIdentity;
+use Phil\SpeakersBundle\Application\Feedbacks;
+use Phil\SpeakersBundle\Domain\Contract\TalkRepository;
+use Phil\SpeakersBundle\Domain\Enum\Refusal;
+use Phil\SpeakersBundle\Domain\Exception\InputRefused;
+use Phil\SpeakersBundle\Domain\Model\Talk;
+use Psr\Clock\ClockInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Csrf\CsrfToken;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
+use Twig\Environment;
+
+/**
+ * The page where an attendee says what they thought of a published talk, and changes it.
+ */
+final readonly class FeedbackController
+{
+    public const string CSRF = 'phil_speakers_feedback';
+
+    public function __construct(
+        private Feedbacks $feedback,
+        private TalkRepository $talks,
+        private AttendeeIdentity $identity,
+        private ClockInterface $clock,
+        private Environment $twig,
+        private ?CsrfTokenManagerInterface $csrf = null,
+        private string $layout = '@PhilSpeakers/layout.html.twig',
+    ) {
+    }
+
+    public function feedback(Request $request, string $talk): Response
+    {
+        $about = $this->talks->get($talk);
+
+        if (!$about instanceof Talk || !$about->isPublished()) {
+            throw new NotFoundHttpException();
+        }
+
+        $person = $this->identity->current();
+        $refused = null;
+
+        if ($request->isMethod('POST')) {
+            try {
+                $this->check($request, $person);
+                $this->feedback->give($about->id, (string) $person, $request->request->getInt('rating'), $request->request->getString('comment'), $request->request->getString('signature'));
+
+                return $this->secure(new RedirectResponse($request->getBaseUrl().$request->getPathInfo().'?saved=1', Response::HTTP_SEE_OTHER));
+            } catch (InputRefused $refusal) {
+                $refused = $refusal;
+            }
+        }
+
+        $status = match (true) {
+            $refused instanceof InputRefused => Response::HTTP_UNPROCESSABLE_ENTITY,
+            null === $person => Response::HTTP_FORBIDDEN,
+            default => Response::HTTP_OK,
+        };
+
+        return $this->secure(new Response($this->twig->render('@PhilSpeakers/feedback.html.twig', [
+            'layout' => $this->layout,
+            'talk' => $about,
+            'open' => $this->feedback->isOpen($about, $this->clock->now()),
+            'known' => null !== $person,
+            'given' => null === $person ? null : $this->feedback->of($about->id, $person),
+            'csrf_token' => $this->csrf?->getToken(self::CSRF)->getValue(),
+            'refusal' => $refused instanceof InputRefused ? ['key' => $refused->refusal->translationKey(), 'parameters' => $refused->parameters] : null,
+            'posted' => $refused instanceof InputRefused ? SpaceForm::posted($request->request) : null,
+            'saved' => $request->query->getBoolean('saved'),
+        ]), $status));
+    }
+
+    /**
+     * @throws InputRefused
+     */
+    private function check(Request $request, ?string $person): void
+    {
+        if ($this->csrf instanceof CsrfTokenManagerInterface && !$this->csrf->isTokenValid(new CsrfToken(self::CSRF, $request->request->getString('_token')))) {
+            throw InputRefused::because(Refusal::Csrf);
+        }
+
+        if (null === $person) {
+            throw InputRefused::because(Refusal::NotAttendee);
+        }
+    }
+
+    private function secure(Response $response): Response
+    {
+        $response->setPrivate();
+        $response->headers->addCacheControlDirective('no-store');
+        $response->headers->set('X-Robots-Tag', 'noindex');
+
+        return $response;
+    }
+}

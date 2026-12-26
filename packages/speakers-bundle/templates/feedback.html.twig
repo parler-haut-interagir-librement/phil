@@ -1,0 +1,50 @@
+{#
+ # The page where an attendee gives their feedback on a talk, once it is over. It works without JavaScript.
+ #
+ #   talk        the Talk
+ #   open        whether feedback is taken now
+ #   known       whether the application knows who is reading
+ #   given       the Feedback they gave before, or null
+ #   csrf_token  the CSRF token, posted as `_token`; none when null
+ #   refusal     the key and the parameters of a refusal, or null
+ #   posted      what was posted and refused, to fill the form again, or null
+ #   saved       whether the feedback was just kept
+ #   layout      the template to extend
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_speakers' %}
+
+{% block title %}{{ 'feedback.title'|trans({'%talk%': talk.title}) }}{% endblock %}
+
+{% block content %}
+    {% set rating = posted.rating ?? (given.rating ?? null) %}
+    <h1>{{ 'feedback.title'|trans({'%talk%': talk.title}) }}</h1>
+    {% if saved %}<p role="status">{{ 'feedback.saved'|trans }}</p>{% endif %}
+    {% if refusal is not null %}<p id="refusal" role="alert">{{ refusal.key|trans(refusal.parameters) }}</p>{% endif %}
+    {% if not open %}
+        <p>{{ 'feedback.closed'|trans }}</p>
+    {% elseif not known %}
+        <p>{{ 'feedback.sign_in'|trans }}</p>
+    {% else %}
+        <form method="post"{% if refusal is not null %} aria-describedby="refusal"{% endif %}>
+            {% if csrf_token is not null %}<input type="hidden" name="_token" value="{{ csrf_token }}">{% endif %}
+            <fieldset>
+                <legend>{{ 'feedback.rating'|trans }}</legend>
+                {% for value in 1..5 %}
+                    <label><input type="radio" name="rating" value="{{ value }}" required{% if rating == value %} checked{% endif %}> {{ ('feedback.rating_' ~ value)|trans }}</label>
+                {% endfor %}
+            </fieldset>
+            <p>
+                <label for="comment">{{ 'feedback.comment'|trans }}</label>
+                <textarea id="comment" name="comment" rows="6" maxlength="2000">{{ posted.comment ?? (given.comment ?? '') }}</textarea>
+            </p>
+            <p>
+                <label for="signature">{{ 'feedback.signature'|trans }}</label>
+                <input type="text" id="signature" name="signature" maxlength="120" aria-describedby="signature-help" value="{{ posted.signature ?? (given.signature ?? '') }}">
+                <small id="signature-help">{{ 'feedback.signature_help'|trans }}</small>
+            </p>
+            <button type="submit">{{ (given is null ? 'feedback.send' : 'feedback.change')|trans }}</button>
+        </form>
+    {% endif %}
+{% endblock %}
