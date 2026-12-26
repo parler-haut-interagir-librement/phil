@@ -55,8 +55,8 @@ final readonly class CalendarPages
 
         return new CalendarPage(
             $query,
-            $query->with(date: $this->step($query, -1)),
-            $query->with(date: $this->step($query, 1)),
+            $query->with(date: $this->step($query, forward: false)),
+            $query->with(date: $this->step($query, forward: true)),
             $query->with(date: $this->today()),
             $period,
             $window->calendar,
@@ -94,13 +94,14 @@ final readonly class CalendarPages
     }
 
     /**
-     * Where a content is edited, when it is an address a link may have.
+     * Where a content is edited, when it is an address a link may have. A browser drops the tabs and the ends of lines
+     * of an address, which could turn a path into another site.
      */
     public function address(ResourceReference $content): ?string
     {
         $address = IdeaContent::is($content) ? null : $this->contents?->address($content);
 
-        return null !== $address && 1 === preg_match('#^(?:https?://|/(?![/\\\\]))#i', $address) ? $address : null;
+        return null !== $address && 1 === preg_match('#^(?:https?://|/(?![/\\\\]))[^\x00-\x1F]*$#Di', $address) ? $address : null;
     }
 
     /**
@@ -122,24 +123,25 @@ final readonly class CalendarPages
             default => $query->date->modify('first day of this month'),
         };
 
-        return [$first, $first->modify(match ($query->view) {
+        // Where the clocks skip midnight, a day starts at 1:00; the ones after it still start at midnight.
+        return [$first->setTime(0, 0), $first->modify(match ($query->view) {
             'day' => '+1 day',
             'week' => '+7 days',
             default => '+1 month',
-        })];
+        })->setTime(0, 0)];
     }
 
     /**
      * The first day of the period before or after; a month is never skipped from its 31st.
      */
-    private function step(CalendarQuery $query, int $way): DateTimeImmutable
+    private function step(CalendarQuery $query, bool $forward): DateTimeImmutable
     {
         [$from, $to] = $this->bounds($query);
 
-        return 1 === $way ? $to : $from->modify(match ($query->view) {
+        return $forward ? $to : $from->modify(match ($query->view) {
             'day' => '-1 day',
             'week' => '-7 days',
             default => '-1 month',
-        });
+        })->setTime(0, 0);
     }
 }

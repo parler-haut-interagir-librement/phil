@@ -30,7 +30,8 @@ use Symfony\Component\Uid\Uuid;
  * of `Publications`. Who may do it is for the caller to check, as the pages do with `CalendarAccess`.
  *
  * Each change names the revision it was made on, and is refused as stale when someone else changed the item or the
- * batch since.
+ * batch since. The revision of the batch, where a method takes one, is that of the batch whose items the caller checked
+ * the rights on: an item scheduled meanwhile would otherwise escape them.
  */
 final readonly class EditorialPlanner
 {
@@ -94,11 +95,12 @@ final readonly class EditorialPlanner
      * @throws NotFound
      * @throws InputRefused when the workflow does not allow it, and for `published`, which `Publications` does
      */
-    public function moveTo(string $id, int $revision, ItemState $state): PlannedItem
+    public function moveTo(string $id, int $revision, ItemState $state, ?int $batchRevision = null): PlannedItem
     {
         $from = ItemState::Idea;
-        $changed = $this->calendar->changeItem($id, function (EditorialItem $entity, ?EditorialBatch $batch, array $members) use ($revision, $state, &$from): void {
+        $changed = $this->calendar->changeItem($id, function (EditorialItem $entity, ?EditorialBatch $batch, array $members) use ($revision, $state, $batchRevision, &$from): void {
             self::refuseStale($revision, $entity->revision());
+            self::refuseStaleBatch($batchRevision, $batch);
             $item = $entity->item();
             $from = $item->state;
 
@@ -115,8 +117,8 @@ final readonly class EditorialPlanner
 
             try {
                 $entity->replace($calendar->transition($item->id, $state)->item($item->id));
-            } catch (InvalidTransition $refused) {
-                throw InputRefused::because(Refusal::Transition, previous: $refused);
+            } catch (InvalidTransition $invalidTransition) {
+                throw InputRefused::because(Refusal::Transition, previous: $invalidTransition);
             }
 
             if (ItemState::Withdrawn === $state && $batch instanceof EditorialBatch) {
@@ -160,10 +162,11 @@ final readonly class EditorialPlanner
      * @throws NotFound
      * @throws InputRefused
      */
-    public function remove(string $id, int $revision): void
+    public function remove(string $id, int $revision, ?int $batchRevision = null): void
     {
-        $removed = $this->calendar->changeItem($id, function (EditorialItem $entity, ?EditorialBatch $batch, array $members) use ($revision): void {
+        $removed = $this->calendar->changeItem($id, function (EditorialItem $entity, ?EditorialBatch $batch, array $members) use ($revision, $batchRevision): void {
             self::refuseStale($revision, $entity->revision());
+            self::refuseStaleBatch($batchRevision, $batch);
 
             if ($batch instanceof EditorialBatch) {
                 $this->takeOut($entity, $batch, $members);
@@ -196,9 +199,9 @@ final readonly class EditorialPlanner
      * @throws NotFound
      * @throws InputRefused when it is in another batch or no longer to publish, or the batch is full or published
      */
-    public function joinBatch(string $item, int $revision, string $batch): PlannedItem
+    public function joinBatch(string $item, int $revision, string $batch, ?int $batchRevision = null): PlannedItem
     {
-        return $this->putIn($item, $revision, $batch);
+        return $this->putIn($item, $revision, $batch, $batchRevision);
     }
 
     /**
@@ -208,11 +211,12 @@ final readonly class EditorialPlanner
      * @throws NotFound
      * @throws InputRefused
      */
-    public function leaveBatch(string $item, int $revision): PlannedItem
+    public function leaveBatch(string $item, int $revision, ?int $batchRevision = null): PlannedItem
     {
         $from = ItemState::Idea;
-        $changed = $this->calendar->changeItem($item, function (EditorialItem $entity, ?EditorialBatch $batch, array $members) use ($revision, &$from): void {
+        $changed = $this->calendar->changeItem($item, function (EditorialItem $entity, ?EditorialBatch $batch, array $members) use ($revision, $batchRevision, &$from): void {
             self::refuseStale($revision, $entity->revision());
+            self::refuseStaleBatch($batchRevision, $batch);
             $from = $entity->state();
             self::refuseDone($entity);
 
@@ -257,7 +261,7 @@ final readonly class EditorialPlanner
 
             foreach ($items as $entity) {
                 $left[] = [$entity, $entity->state()];
-                self::release($entity, $batch);
+                $this->release($entity, $batch);
             }
 
             $this->calendar->removeBatch($batch);
@@ -296,10 +300,11 @@ final readonly class EditorialPlanner
      * @throws NotFound
      * @throws InputRefused
      */
-    private function putIn(string $item, int $revision, EditorialBatch|string $batch): PlannedItem
+    private function putIn(string $item, int $revision, EditorialBatch|string $batch, ?int $batchRevision = null): PlannedItem
     {
-        $joined = $this->calendar->join($item, $batch, static function (EditorialItem $entity, EditorialBatch $batch, array $members) use ($revision): void {
+        $joined = $this->calendar->join($item, $batch, static function (EditorialItem $entity, EditorialBatch $batch, array $members) use ($revision, $batchRevision): void {
             self::refuseStale($revision, $entity->revision());
+            self::refuseStaleBatch($batchRevision, $batch);
             self::refuseDone($entity);
 
             if (null !== $entity->batch()) {
@@ -324,7 +329,7 @@ final readonly class EditorialPlanner
      */
     private function takeOut(EditorialItem $entity, EditorialBatch $batch, array $members): void
     {
-        self::release($entity, $batch);
+        $this->release($entity, $batch);
 
         if (array_all($members, static fn (EditorialItem $member): bool => $member->id === $entity->id)) {
             $this->calendar->removeBatch($batch);
@@ -333,7 +338,7 @@ final readonly class EditorialPlanner
         }
     }
 
-    private static function release(EditorialItem $entity, EditorialBatch $batch): void
+    private function release(EditorialItem $entity, EditorialBatch $batch): void
     {
         $item = $entity->item();
 
@@ -385,6 +390,16 @@ final readonly class EditorialPlanner
     private static function refuseStale(int $given, int $current): void
     {
         if ($given !== $current) {
+            throw InputRefused::because(Refusal::Stale);
+        }
+    }
+
+    /**
+     * @throws InputRefused
+     */
+    private static function refuseStaleBatch(?int $given, ?EditorialBatch $batch): void
+    {
+        if (null !== $given && $given !== $batch?->revision()) {
             throw InputRefused::because(Refusal::Stale);
         }
     }

@@ -64,7 +64,7 @@ final readonly class VotersAccess implements CalendarAccess
     #[Override]
     public function mayFollow(string $person): bool
     {
-        if (null === $this->userChecker || null === $this->users || null === $this->accounts) {
+        if (!$this->userChecker instanceof UserAuthorizationCheckerInterface || !$this->users instanceof UserProviderInterface || !$this->accounts instanceof UserCheckerInterface) {
             return false;
         }
 

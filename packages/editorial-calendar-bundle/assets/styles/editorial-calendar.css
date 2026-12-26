@@ -3,6 +3,11 @@
 .phil-editorial {
     --phil-editorial-line: #6b7280;
     --phil-editorial-over: #1d4ed8;
+    overflow-wrap: anywhere;
+}
+
+.phil-editorial :is(input, select) {
+    max-inline-size: 100%;
 }
 
 .phil-editorial nav ul,
@@ -39,7 +44,6 @@
     min-inline-size: 0;
     padding: 0.5em;
     border: 1px solid var(--phil-editorial-line);
-    overflow-wrap: anywhere;
 }
 
 .phil-editorial__day h3 {

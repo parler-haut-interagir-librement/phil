@@ -46,7 +46,7 @@ final readonly class BatchController
         $this->kit->open();
         $total = $this->calendar->countOpenBatches();
         $last = $this->pages->lastPage($total);
-        $page = min(max(1, $request->query->getInt('page', 1)), $last);
+        $page = min(max(1, $request->query->getInt('page')), $last);
 
         return $this->kit->page('batches', [
             'batches' => $this->calendar->openBatches($this->pages->perPage, ($page - 1) * $this->pages->perPage),

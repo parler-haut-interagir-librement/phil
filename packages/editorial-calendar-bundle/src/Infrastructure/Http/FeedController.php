@@ -6,6 +6,7 @@ namespace Phil\EditorialCalendarBundle\Infrastructure\Http;
 
 use Phil\EditorialCalendarBundle\Application\Contract\CalendarAccess;
 use Phil\EditorialCalendarBundle\Application\EditorialFeeds;
+use Phil\EditorialCalendarBundle\Application\LocalTime;
 use Phil\EditorialCalendarBundle\Domain\Exception\InputRefused;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -22,6 +23,7 @@ final readonly class FeedController
         private PageKit $kit,
         private EditorialFeeds $feeds,
         private CalendarAccess $access,
+        private LocalTime $time,
     ) {
     }
 
@@ -66,6 +68,7 @@ final readonly class FeedController
             'issued_at' => $this->feeds->issuedAt($person),
             'followed' => $this->access->mayFollow($person),
             'revoked' => $revoked,
+            'zone' => $this->time->zone->getName(),
         ], $refused);
     }
 }

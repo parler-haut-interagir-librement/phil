@@ -31,8 +31,6 @@ final readonly class FeedFileController
             'X-Robots-Tag' => 'noindex, nofollow',
             'Referrer-Policy' => 'no-referrer',
         ]);
-        $response->setPrivate();
-        $response->headers->addCacheControlDirective('no-cache');
         // The moment of the writing left out, the same calendar has the same tag.
         $response->setEtag(hash('xxh128', preg_replace('/^DTSTAMP:.*\R/m', '', $stream) ?? $stream));
         $response->isNotModified($request);

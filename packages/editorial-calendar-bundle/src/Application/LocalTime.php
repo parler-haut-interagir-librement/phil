@@ -43,7 +43,7 @@ final readonly class LocalTime
      */
     public function read(string $value, ?DateTimeImmutable $shown = null): ?DateTimeImmutable
     {
-        $value = substr(trim($value), 0, 20);
+        $value = trim($value);
 
         if ('' === $value) {
             return null;
@@ -53,13 +53,7 @@ final readonly class LocalTime
             return $shown;
         }
 
-        $moment = DateTimeImmutable::createFromFormat('!'.self::FIELD, $value, $this->zone);
-
-        if (!$moment instanceof DateTimeImmutable || $value !== $moment->format(self::FIELD) || !$this->isKept($moment)) {
-            throw InputRefused::because(Refusal::Moment);
-        }
-
-        return $moment;
+        return $this->parse($value);
     }
 
     /**
@@ -67,7 +61,7 @@ final readonly class LocalTime
      */
     public function day(string $value): ?DateTimeImmutable
     {
-        $day = 10 === \strlen($value) ? DateTimeImmutable::createFromFormat('!Y-m-d', $value, $this->zone) : false;
+        $day = str_contains($value, "\0") ? null : DateTimeImmutable::createFromFormat('!Y-m-d', $value, $this->zone);
 
         return $day instanceof DateTimeImmutable && $value === $day->format('Y-m-d') && $this->isKept($day) ? $day : null;
     }
@@ -79,17 +73,28 @@ final readonly class LocalTime
      */
     public function onDay(?DateTimeImmutable $moment, string $day): DateTimeImmutable
     {
-        if (!$this->day($day) instanceof DateTimeImmutable) {
-            throw InputRefused::because(Refusal::Moment);
-        }
-
         $local = $moment?->setTimezone($this->zone);
 
         if ($day === $local?->format('Y-m-d')) {
             return $local;
         }
 
-        return $this->read($day.'T'.($local?->format('H:i') ?? '12:00')) ?? throw InputRefused::because(Refusal::Moment);
+        return $this->parse($day.'T'.($local?->format('H:i') ?? '12:00'));
+    }
+
+    /**
+     * @throws InputRefused
+     */
+    private function parse(string $value): DateTimeImmutable
+    {
+        // PHP throws on a null byte instead of refusing the value.
+        $moment = str_contains($value, "\0") ? null : DateTimeImmutable::createFromFormat(self::FIELD, $value, $this->zone);
+
+        if (!$moment instanceof DateTimeImmutable || $value !== $moment->format(self::FIELD) || !$this->isKept($moment)) {
+            throw InputRefused::because(Refusal::Moment);
+        }
+
+        return $moment;
     }
 
     private function isKept(DateTimeImmutable $moment): bool

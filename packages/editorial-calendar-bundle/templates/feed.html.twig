@@ -5,6 +5,7 @@
  #   issued_at   when the current one was made, or null when there is none
  #   followed    whether the stream answers this account
  #   revoked     whether the address was just revoked
+ #   zone        the time zone of the calendar
  #   csrf_token  the CSRF token, posted as `_token`
  #   refusal     why the form was refused, or null
  #   layout      the template to extend
@@ -29,7 +30,7 @@
                 <p id="feed-once">{{ 'feed.once'|trans }}</p>
             </div>
         {% elseif issued_at is not null %}
-            <p>{{ 'feed.issued'|trans({'%date%': issued_at|format_datetime('long', 'short')}) }}</p>
+            <p>{{ 'feed.issued'|trans({'%date%': issued_at|format_datetime('long', 'short', timezone: zone)}) }}</p>
         {% endif %}
         {# Turbo refuses an answer that does not redirect, and the address would be made without being shown. #}
         <form method="post" action="{{ path('phil_editorial_feed') }}" data-turbo="false">

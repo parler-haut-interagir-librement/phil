@@ -25,7 +25,6 @@ final readonly class DoctrineFeedTokenRepository implements FeedTokenRepository
         $this->entityManager->wrapInTransaction(function () use ($token): void {
             $this->forget($token->person);
             $this->entityManager->persist($token);
-            $this->entityManager->flush();
         });
     }
 

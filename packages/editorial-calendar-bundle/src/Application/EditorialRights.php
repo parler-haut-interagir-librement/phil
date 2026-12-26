@@ -21,7 +21,7 @@ final readonly class EditorialRights
 
     public function mayChange(PlannedItem $item): bool
     {
-        return $this->access->mayPlan($item) && (!self::isPublishing($item->state) || $this->access->mayPublish($item));
+        return $this->access->mayPlan($item) && (!$this->isPublishing($item->state) || $this->access->mayPublish($item));
     }
 
     /**
@@ -40,7 +40,7 @@ final readonly class EditorialRights
      */
     public function mayLeaveBatch(array $items): bool
     {
-        return array_all($items, fn (PlannedItem $item): bool => !self::isPublishing($item->state) || $this->access->mayPublish($item));
+        return array_all($items, fn (PlannedItem $item): bool => !$this->isPublishing($item->state) || $this->access->mayPublish($item));
     }
 
     /**
@@ -53,7 +53,7 @@ final readonly class EditorialRights
 
     public function mayMoveTo(PlannedItem $item, ItemState $state): bool
     {
-        return self::isPublishing($item->state) || self::isPublishing($state) ? $this->access->mayPublish($item) : $this->access->mayPlan($item);
+        return $this->isPublishing($item->state) || $this->isPublishing($state) ? $this->access->mayPublish($item) : $this->access->mayPlan($item);
     }
 
     /**
@@ -72,7 +72,7 @@ final readonly class EditorialRights
         }));
     }
 
-    private static function isPublishing(ItemState $state): bool
+    private function isPublishing(ItemState $state): bool
     {
         return ItemState::Scheduled === $state || ItemState::Published === $state;
     }

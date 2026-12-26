@@ -30,7 +30,7 @@ final readonly class PageKit
         private UrlGeneratorInterface $urls,
         private Environment $twig,
         private CsrfTokenManagerInterface $csrf,
-        private string $layout = '@PhilEditorialCalendar/layout.html.twig',
+        private string $layout,
     ) {
     }
 
@@ -59,7 +59,7 @@ final readonly class PageKit
      */
     public function page(string $template, array $context, ?InputRefused $refused = null): Response
     {
-        return self::private(new Response($this->twig->render('@PhilEditorialCalendar/'.$template.'.html.twig', [
+        return $this->private(new Response($this->twig->render('@PhilEditorialCalendar/'.$template.'.html.twig', [
             'layout' => $this->layout,
             'csrf_token' => $this->csrf->getToken(self::CSRF)->getValue(),
             'refusal' => $refused instanceof InputRefused ? ['key' => $refused->refusal->translationKey(), 'parameters' => $refused->parameters, 'stale' => Refusal::Stale === $refused->refusal] : null,
@@ -72,7 +72,7 @@ final readonly class PageKit
      */
     public function redirect(string $route, array $parameters = []): Response
     {
-        return self::private(new RedirectResponse($this->urls->generate($route, $parameters), Response::HTTP_SEE_OTHER));
+        return $this->private(new RedirectResponse($this->urls->generate($route, $parameters), Response::HTTP_SEE_OTHER));
     }
 
     /**
@@ -86,7 +86,7 @@ final readonly class PageKit
     /**
      * No cache keeps it, no search engine lists it, no other site learns its address.
      */
-    public static function private(Response $response): Response
+    private function private(Response $response): Response
     {
         $response->headers->set('Cache-Control', 'no-store, private');
         $response->headers->set('X-Content-Type-Options', 'nosniff');

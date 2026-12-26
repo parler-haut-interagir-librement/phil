@@ -103,7 +103,7 @@ final readonly class Publications
                 $done = $entry->batch ? $this->applyBatch($entry->id, $this->clock->now()) : $this->applyItem($entry->id, $this->clock->now());
             } catch (Throwable $cause) {
                 // Deleted, or put in a batch, since the list was read: nothing failed.
-                if (!$cause instanceof NotFound && !($cause instanceof InputRefused && Refusal::Stale === $cause->refusal)) {
+                if (!$cause instanceof NotFound && (!$cause instanceof InputRefused || Refusal::Stale !== $cause->refusal)) {
                     ++$failed;
                     $this->fail($entry, $cause);
                 }
@@ -149,8 +149,8 @@ final readonly class Publications
 
             try {
                 $published = $item->transitionTo(ItemState::Published, Text::utc($now));
-            } catch (InvalidTransition $refused) {
-                throw InputRefused::because(Refusal::Transition, previous: $refused);
+            } catch (InvalidTransition $invalidTransition) {
+                throw InputRefused::because(Refusal::Transition, previous: $invalidTransition);
             }
 
             $this->publisher?->publish($published);
@@ -190,8 +190,8 @@ final readonly class Publications
 
             try {
                 $applied = $calendar->applyBatch($batch->id, Text::utc($now));
-            } catch (BatchFailed $failed) {
-                throw InputRefused::because(Refusal::BatchItem, ['%title%' => $calendar->item($failed->item)->title], $failed);
+            } catch (BatchFailed $batchFailed) {
+                throw InputRefused::because(Refusal::BatchItem, ['%title%' => $calendar->item($batchFailed->item)->title], $batchFailed);
             }
 
             foreach ($entities as $entity) {

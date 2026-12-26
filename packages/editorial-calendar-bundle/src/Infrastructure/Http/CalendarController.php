@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\EditorialCalendarBundle\Infrastructure\Http;
 
 use Phil\EditorialCalendar\ItemState;
+use Phil\EditorialCalendar\PlannedItem;
 use Phil\EditorialCalendarBundle\Application\CalendarPages;
 use Phil\EditorialCalendarBundle\Application\CalendarQuery;
 use Phil\EditorialCalendarBundle\Application\Contract\CalendarAccess;
@@ -13,6 +14,7 @@ use Phil\EditorialCalendarBundle\Application\EditorialPlanner;
 use Phil\EditorialCalendarBundle\Application\EditorialRights;
 use Phil\EditorialCalendarBundle\Application\LocalTime;
 use Phil\EditorialCalendarBundle\Domain\Contract\CalendarRepository;
+use Phil\EditorialCalendarBundle\Domain\Enum\Refusal;
 use Phil\EditorialCalendarBundle\Domain\Exception\InputRefused;
 use Phil\EditorialCalendarBundle\Domain\Exception\NotFound;
 use Phil\EditorialCalendarBundle\Domain\Model\EditorialItem;
@@ -69,7 +71,7 @@ final readonly class CalendarController
 
         try {
             $this->kit->check($request);
-            $this->planner->moveToDay($entity->id, self::revision($request, $entity->revision()), $request->request->getString('day'));
+            $this->planner->moveToDay($entity->id, $this->revision($request, $entity->revision()), $request->request->getString('day'));
         } catch (NotFound) {
             throw new NotFoundHttpException();
         } catch (InputRefused $refused) {
@@ -84,10 +86,10 @@ final readonly class CalendarController
         $this->kit->open();
         $total = $this->calendar->countUnplaced();
         $last = $this->pages->lastPage($total);
-        $page = min(max(1, $request->query->getInt('page', 1)), $last);
+        $page = min(max(1, $request->query->getInt('page')), $last);
 
         return $this->kit->page('unplaced', [
-            'items' => array_map(static fn (EditorialItem $entity) => $entity->item(), $this->calendar->unplaced($this->pages->perPage, ($page - 1) * $this->pages->perPage)),
+            'items' => array_map(static fn (EditorialItem $entity): PlannedItem => $entity->item(), $this->calendar->unplaced($this->pages->perPage, ($page - 1) * $this->pages->perPage)),
             'total' => $total,
             'page' => $page,
             'pages' => $last,
@@ -97,13 +99,13 @@ final readonly class CalendarController
     }
 
     /**
-     * The revision posted, checked first against the one whose rights were just checked.
+     * The revision posted, when it is the one whose rights were just checked.
+     *
+     * @throws InputRefused
      */
-    private static function revision(Request $request, int $current): int
+    private function revision(Request $request, int $current): int
     {
-        $given = $request->request->getInt('revision');
-
-        return $given === $current ? $given : 0;
+        return $request->request->getInt('revision') === $current ? $current : throw InputRefused::because(Refusal::Stale);
     }
 
     private function show(CalendarQuery $query, ?InputRefused $refused = null, ?string $done = null): Response
@@ -128,13 +130,13 @@ final readonly class CalendarController
      */
     private function query(array $fields): CalendarQuery
     {
-        $view = self::text($fields, 'view');
+        $view = $this->text($fields, 'view');
         $author = null;
         $section = null;
 
         try {
-            $author = '' === self::text($fields, 'author') ? null : Text::author(self::text($fields, 'author'));
-            $section = Text::section(self::text($fields, 'section'));
+            $author = '' === $this->text($fields, 'author') ? null : Text::author($this->text($fields, 'author'));
+            $section = Text::section($this->text($fields, 'section'));
         } catch (InputRefused) {
             // The form shows the filter as it is applied.
         }
@@ -144,17 +146,17 @@ final readonly class CalendarController
                 'day', 'week' => $view,
                 default => 'month',
             },
-            $this->time->day(self::text($fields, 'date')) ?? $this->pages->today(),
+            $this->time->day($this->text($fields, 'date')) ?? $this->pages->today(),
             $author,
             $section,
-            ItemState::tryFrom(self::text($fields, 'state')),
+            ItemState::tryFrom($this->text($fields, 'state')),
         );
     }
 
     /**
      * @param array<array-key, mixed> $fields
      */
-    private static function text(array $fields, string $name): string
+    private function text(array $fields, string $name): string
     {
         $value = $fields[$name] ?? '';
 

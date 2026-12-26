@@ -44,7 +44,6 @@ use Symfony\Component\Security\Core\Authorization\UserAuthorizationCheckerInterf
 use Symfony\Component\Security\Core\User\UserCheckerInterface;
 use Symfony\Component\Security\Core\User\UserProviderInterface;
 use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
-use Twig\Environment;
 
 /**
  * Registers the services of the bundle from its configuration.
@@ -55,6 +54,8 @@ use Twig\Environment;
  */
 final class EditorialCalendarServices
 {
+    public const string LAYOUT = '@PhilEditorialCalendar/layout.html.twig';
+
     /**
      * @param Config $config
      */
@@ -165,7 +166,7 @@ final class EditorialCalendarServices
 
         $controllers = [FeedFileController::class => [new Reference(EditorialFeeds::class), $config['feed']['name']]];
 
-        if (class_exists(Environment::class) && interface_exists(CsrfTokenManagerInterface::class)) {
+        if (interface_exists(CsrfTokenManagerInterface::class)) {
             $container->register(PageKit::class, PageKit::class)
                 ->setArguments([...self::references(CalendarAccess::class, 'router', 'twig', 'security.csrf.token_manager'), $config['layout']]);
             $shared = [PageKit::class, CalendarPages::class, CalendarRepository::class, EditorialPlanner::class];
@@ -173,7 +174,7 @@ final class EditorialCalendarServices
                 CalendarController::class => self::references(...$shared, ...[EditorialRights::class, CalendarAccess::class, EditorialFeeds::class, LocalTime::class]),
                 ItemController::class => self::references(...$shared, ...[Publications::class, EditorialRights::class, CalendarAccess::class, LocalTime::class]),
                 BatchController::class => self::references(...$shared, ...[Publications::class, EditorialRights::class, LocalTime::class]),
-                FeedController::class => self::references(PageKit::class, EditorialFeeds::class, CalendarAccess::class),
+                FeedController::class => self::references(PageKit::class, EditorialFeeds::class, CalendarAccess::class, LocalTime::class),
             ];
         }
 

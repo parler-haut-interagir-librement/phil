@@ -60,7 +60,7 @@ final class Text
     {
         $tag = trim($value);
 
-        return 1 === preg_match('/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}$/D', $tag) ? $tag : throw InputRefused::because(Refusal::Language);
+        return 1 === preg_match('/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}\z/', $tag) ? $tag : throw InputRefused::because(Refusal::Language);
     }
 
     /**
@@ -70,8 +70,8 @@ final class Text
     {
         try {
             return new AuthorId(trim($value));
-        } catch (InvalidItem $invalid) {
-            throw InputRefused::because(Refusal::Author, previous: $invalid);
+        } catch (InvalidItem $invalidItem) {
+            throw InputRefused::because(Refusal::Author, previous: $invalidItem);
         }
     }
 
@@ -86,7 +86,7 @@ final class Text
 
         return match (true) {
             '' === $section => null,
-            1 === preg_match('/^[A-Za-z0-9._:-]{1,128}$/D', $section) => $section,
+            1 === preg_match('/^[A-Za-z0-9._:-]{1,128}\z/', $section) => $section,
             default => throw InputRefused::because(Refusal::Section),
         };
     }
@@ -106,11 +106,11 @@ final class Text
 
         try {
             $content = ResourceReference::fromString($reference);
-        } catch (InvalidResource $invalid) {
-            throw InputRefused::because(Refusal::Content, previous: $invalid);
+        } catch (InvalidResource $invalidResource) {
+            throw InputRefused::because(Refusal::Content, previous: $invalidResource);
         }
 
-        return 1 === preg_match('/^[^\p{Cc}]+$/Du', $content->id) ? $content : throw InputRefused::because(Refusal::Content);
+        return 1 === preg_match('/^[^\p{Cc}]+\z/u', $content->id) ? $content : throw InputRefused::because(Refusal::Content);
     }
 
     /**

@@ -10,7 +10,8 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
+    ->addPathToScan(__DIR__.'/tests', isDev: true)
     // Its service `clock`, which exists only once the component is installed.
     ->ignoreErrorsOnPackages(['symfony/clock'], [ErrorType::UNUSED_DEPENDENCY])
     // Optional: each is used only when the application has it, as `suggest` says.
-    ->ignoreErrorsOnPackages(['phil/privacy-bundle', 'phil/scheduled-transitions-bundle', 'symfony/console', 'symfony/security-core', 'symfony/security-csrf', 'twig/twig'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ->ignoreErrorsOnPackages(['phil/privacy-bundle', 'phil/scheduled-transitions-bundle', 'symfony/console', 'symfony/security-core', 'symfony/security-csrf'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);

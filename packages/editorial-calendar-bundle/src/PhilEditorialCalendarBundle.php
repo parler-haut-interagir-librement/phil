@@ -48,7 +48,7 @@ final class PhilEditorialCalendarBundle extends AbstractBundle
                 ->scalarNode('layout')
                     ->info('The template the pages extend, with the blocks "title" and "content".')
                     ->cannotBeEmpty()
-                    ->defaultValue('@PhilEditorialCalendar/layout.html.twig')
+                    ->defaultValue(EditorialCalendarServices::LAYOUT)
                 ->end()
                 ->scalarNode('time_zone')
                     ->info('The time zone people plan in, such as "America/Toronto"; the one of PHP when null.')
@@ -131,7 +131,6 @@ final class PhilEditorialCalendarBundle extends AbstractBundle
     #[Override]
     public function build(ContainerBuilder $container): void
     {
-        parent::build($container);
         $container->addCompilerPass(new OptionalServicesPass());
     }
 

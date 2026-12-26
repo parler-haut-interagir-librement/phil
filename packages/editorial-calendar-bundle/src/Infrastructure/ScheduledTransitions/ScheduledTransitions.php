@@ -37,8 +37,8 @@ final readonly class ScheduledTransitions implements TransitionReader
             ->andWhere('transition.dueAt >= :from')
             ->andWhere('transition.dueAt < :to')
             ->setParameter('pending', TransitionStatus::Pending->value)
-            ->setParameter('from', self::utc($from))
-            ->setParameter('to', self::utc($to))
+            ->setParameter('from', $this->utc($from))
+            ->setParameter('to', $this->utc($to))
             ->orderBy('transition.dueAt', 'ASC')
             ->addOrderBy('transition.id', 'ASC')
             ->setMaxResults(self::LIMIT)
@@ -53,7 +53,7 @@ final readonly class ScheduledTransitions implements TransitionReader
     /**
      * That bundle keeps the wall clock of UTC in a column without a time zone.
      */
-    private static function utc(DateTimeImmutable $moment): string
+    private function utc(DateTimeImmutable $moment): string
     {
         return $moment->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     }

@@ -51,7 +51,7 @@ final readonly class EditorialFeeds
     public function issue(string $person): string
     {
         $secret = sodium_bin2hex(random_bytes(32));
-        $this->tokens->replace(new FeedToken($person, self::digest($secret), $this->clock->now()));
+        $this->tokens->replace(new FeedToken($person, $this->digest($secret), $this->clock->now()));
 
         return $secret;
     }
@@ -81,7 +81,7 @@ final readonly class EditorialFeeds
             return null;
         }
 
-        $token = $this->tokens->byDigest(self::digest($secret));
+        $token = $this->tokens->byDigest($this->digest($secret));
 
         if (!$token instanceof FeedToken || !$this->access->mayFollow($token->person)) {
             return null;
@@ -93,7 +93,7 @@ final readonly class EditorialFeeds
         return new ICalendarWriter($this->domain)->write($this->calendar->between($from, $to, self::MAX_ENTRIES)->calendar, $from, $to, $now, $name);
     }
 
-    private static function digest(string $secret): string
+    private function digest(string $secret): string
     {
         return hash('sha256', $secret);
     }

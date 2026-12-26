@@ -64,7 +64,7 @@ final readonly class ItemController
         }
 
         if (!$request->isMethod('POST')) {
-            $fields = self::fields($request->query->all());
+            $fields = $this->fields($request->query->all());
             $fields['publish_at'] = $this->suggested($request->query->getString('date'));
             $fields['locale'] = '' === $fields['locale'] ? strtr($request->getLocale(), '_', '-') : $fields['locale'];
             $fields['author'] = '' === $fields['author'] ? $this->self() : $fields['author'];
@@ -72,13 +72,13 @@ final readonly class ItemController
             return $this->form($fields);
         }
 
-        $fields = self::fields($request->request->all());
+        $fields = $this->fields($request->request->all());
 
         try {
             $this->kit->check($request);
             $item = $this->planner->plan($this->input($fields));
-        } catch (InputRefused $refused) {
-            return $this->form($fields, $refused);
+        } catch (InputRefused $inputRefused) {
+            return $this->form($fields, $inputRefused);
         }
 
         return $this->kit->redirect('phil_editorial_item', ['id' => $item->id, 'done' => 'created']);
@@ -105,7 +105,7 @@ final readonly class ItemController
         } catch (InputRefused $refused) {
             return $this->show(
                 $this->find($id),
-                'save' === $action ? self::fields($request->request->all()) : null,
+                'save' === $action ? $this->fields($request->request->all()) : null,
                 // Sent again as it is, a stale form is refused again, never forced.
                 'save' === $action ? $request->request->getInt('revision') : null,
                 $refused,
@@ -124,6 +124,8 @@ final readonly class ItemController
         $fields = $request->request;
         $item = $entity->item();
         $revision = $fields->getInt('revision');
+        // Read before its items: the planner then refuses what was checked on fewer of them.
+        $of = null === $entity->batch() ? null : $this->calendar->batch($entity->batch())?->revision();
 
         if ('state' === $action) {
             $state = ItemState::tryFrom($fields->getString('state')) ?? throw new BadRequestHttpException();
@@ -133,7 +135,7 @@ final readonly class ItemController
             if (ItemState::Published === $state) {
                 $this->publications->publishItem($item->id, $revision);
             } else {
-                $this->planner->moveTo($item->id, $revision, $state);
+                $this->planner->moveTo($item->id, $revision, $state, $of);
             }
 
             return;
@@ -144,11 +146,11 @@ final readonly class ItemController
         $this->refuseStale($revision, $entity);
 
         match ($action) {
-            'save' => $this->planner->edit($item->id, $revision, $this->input(self::fields($fields->all()), $item)),
+            'save' => $this->planner->edit($item->id, $revision, $this->input($this->fields($fields->all()), $item)),
             'join' => $this->join($item, $revision, $fields->getString('batch')),
             'start' => $this->planner->startBatch($fields->getString('batch_title'), $this->time->read($fields->getString('batch_at')), $item->id, $revision),
-            'leave' => $this->planner->leaveBatch($item->id, $revision),
-            'remove' => $fields->getBoolean('confirm') ? $this->planner->remove($item->id, $revision) : throw InputRefused::because(Refusal::Confirmation),
+            'leave' => $this->planner->leaveBatch($item->id, $revision, $of),
+            'remove' => $fields->getBoolean('confirm') ? $this->planner->remove($item->id, $revision, $of) : throw InputRefused::because(Refusal::Confirmation),
             default => throw new BadRequestHttpException(),
         };
     }
@@ -159,8 +161,9 @@ final readonly class ItemController
      */
     private function join(PlannedItem $item, int $revision, string $batch): void
     {
+        $of = $this->calendar->batch($batch)?->revision() ?? throw NotFound::batch();
         $this->refuseUnless($this->rights->mayChangeBatch($this->members($batch)));
-        $this->planner->joinBatch($item->id, $revision, $batch);
+        $this->planner->joinBatch($item->id, $revision, $batch, $of);
     }
 
     /**
@@ -273,7 +276,7 @@ final readonly class ItemController
      *
      * @return array{title: string, content: string, locale: string, author: string, section: string, publish_at: string}
      */
-    private static function fields(array $given): array
+    private function fields(array $given): array
     {
         $fields = [];
 

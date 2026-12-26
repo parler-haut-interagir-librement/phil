@@ -50,7 +50,7 @@ final readonly class EditorialCalendarPrivacy implements PersonalDataExporter, P
     #[Override]
     public function export(DataSubject $subject): array
     {
-        $author = self::author($subject);
+        $author = $this->author($subject);
         $items = [];
 
         foreach ($author instanceof AuthorId ? $this->of($author) : [] as $item) {
@@ -78,7 +78,7 @@ final readonly class EditorialCalendarPrivacy implements PersonalDataExporter, P
     #[Override]
     public function erase(DataSubject $subject): ErasureReport
     {
-        $author = self::author($subject);
+        $author = $this->author($subject);
 
         if ($author instanceof AuthorId && self::ERASED !== $author->value) {
             $this->calendar->replaceAuthor($author, new AuthorId(self::ERASED));
@@ -92,7 +92,7 @@ final readonly class EditorialCalendarPrivacy implements PersonalDataExporter, P
     /**
      * The subject as an author; null when no item can have it, an email address for instance.
      */
-    private static function author(DataSubject $subject): ?AuthorId
+    private function author(DataSubject $subject): ?AuthorId
     {
         try {
             return new AuthorId($subject->value);

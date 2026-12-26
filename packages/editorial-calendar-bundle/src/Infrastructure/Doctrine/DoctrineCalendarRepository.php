@@ -13,6 +13,7 @@ use Override;
 use Phil\EditorialCalendar\AuthorId;
 use Phil\EditorialCalendar\EditorialCalendar;
 use Phil\EditorialCalendar\ItemState;
+use Phil\EditorialCalendar\PlannedItem;
 use Phil\EditorialCalendarBundle\Domain\CalendarWindow;
 use Phil\EditorialCalendarBundle\Domain\Contract\CalendarRepository;
 use Phil\EditorialCalendarBundle\Domain\DueEntry;
@@ -96,7 +97,7 @@ final readonly class DoctrineCalendarRepository implements CalendarRepository
             }
         }
 
-        return new CalendarWindow(EditorialCalendar::of(array_map(static fn (EditorialItem $item) => $item->item(), $items), $planned), $revisions, $truncated);
+        return new CalendarWindow(EditorialCalendar::of(array_map(static fn (EditorialItem $item): PlannedItem => $item->item(), $items), $planned), $revisions, $truncated);
     }
 
     #[Override]
