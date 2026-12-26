@@ -52,6 +52,12 @@ interface StoredSecretRepository
      */
     public function replace(StoredSecret $secret, SealedSecret $previous): bool;
 
+    /**
+     * Whether what is saved now could still be rolled back by the caller. A token is then not refreshed: the service
+     * would have consumed the old one, which the rollback brings back.
+     */
+    public function inTransaction(): bool;
+
     public function save(StoredSecret ...$secrets): void;
 
     public function remove(StoredSecret ...$secrets): void;

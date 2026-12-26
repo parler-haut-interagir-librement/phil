@@ -10,7 +10,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.0-alpha.
 
+### Security
+
+- The documentation stored secrets under `getUserIdentifier()`, often an e-mail address: an erasure by the privacy
+  bundle left them in place, and the next holder of the address got them. It now takes the identifier of
+  `DataSubjectUser::dataSubjectIdentifier()`, and `UserSecrets::store()` refuses an owner that holds an `@`:
+  [installation](doc/installation.md#upgrading-from-03) tells how to move the secrets already stored.
+- With Doctrine, a secret removed while its token was being refreshed was still handed to the task.
+- A token obtained while its secret was being revoked, removed or erased is revoked at its service too: only the former
+  one was, and the consent could stay open there.
+- `SecretValue` no longer shows its value in `dump()` nor in the profiler.
+
 ### Added
+
+- `RefreshInTransaction`, thrown by `accessToken()` when a refresh is due inside a transaction, before the service is
+  called: a rollback brought back a refresh token the service had consumed.
 
 - `phil:user-secrets:verify` opens every secret, whatever its key, without writing anything, and lists by owner, name and
   master key those that do not open. Until now only a rotation to a new key told them. From code,
@@ -18,6 +32,7 @@ The next version is 0.4.0-alpha.
 
 ### Changed
 
+- `StoredSecretRepository` gains `inTransaction()`, which a store of your own implements.
 - On MySQL and MariaDB, `BinaryKeysListener` maps `owner` and `name` in `utf8mb4_0900_bin`, which needs MySQL 8.0.17, and
   in `utf8mb4_nopad_bin` on MariaDB, no longer in `utf8mb4_bin`, as the family's other keys. Run
   `doctrine:migrations:diff`; no key changes, since neither column ever held a space.

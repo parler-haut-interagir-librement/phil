@@ -46,7 +46,8 @@
         "symfony/event-dispatcher": "^8.2",
         "symfony/framework-bundle": "^8.2",
         "symfony/http-kernel": "^8.2.2",
-        "symfony/lock": "^8.2"
+        "symfony/lock": "^8.2",
+        "symfony/var-dumper": "^8.2"
     },
     "suggest": {
         "phil/privacy-bundle": "To erase and export a person's credentials with the rest of their account",

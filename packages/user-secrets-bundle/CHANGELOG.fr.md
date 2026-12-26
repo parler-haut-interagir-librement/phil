@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c752f2c6462cd278eb5b21c023ae15f1378125ae6f20dd5b852d66554916687 -->
+<!-- phil-dev source-sha256=e8bf5eaa772378f7afbcb19ef7ab4824c8439e016c25134b3f72df27b9c6611e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,7 +11,22 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.4.0-alpha.
 
+### Sécurité
+
+- La documentation rangeait les secrets sous `getUserIdentifier()`, souvent une adresse courriel : un effacement par le
+  bundle de vie privée les laissait en place, et le titulaire suivant de l'adresse les obtenait. Elle prend maintenant
+  l'identifiant de `DataSubjectUser::dataSubjectIdentifier()`, et `UserSecrets::store()` refuse un propriétaire qui
+  contient un `@` : l'[installation](doc/fr/installation.md#migrer-depuis-03) dit comment déplacer les secrets déjà
+  rangés.
+- Avec Doctrine, un secret supprimé pendant l'actualisation de son jeton était quand même remis à la tâche.
+- Un jeton obtenu pendant que son secret était révoqué, supprimé ou effacé est aussi révoqué auprès de son service :
+  seul l'ancien l'était, et l'autorisation pouvait y rester ouverte.
+- `SecretValue` ne montre plus sa valeur dans `dump()` ni dans le profileur.
+
 ### Ajouté
+
+- `RefreshInTransaction`, levée par `accessToken()` quand une actualisation est due dans une transaction, avant l'appel
+  au service : une annulation ramenait un jeton d'actualisation que le service avait consommé.
 
 - `phil:user-secrets:verify` ouvre chaque secret, quelle que soit sa clé, sans rien écrire, et liste par propriétaire, par
   nom et par clé maîtresse ceux qui ne s'ouvrent pas. Jusqu'ici, seule une rotation vers une nouvelle clé les donnait.
@@ -19,6 +34,7 @@ La prochaine version est la 0.4.0-alpha.
 
 ### Modifié
 
+- `StoredSecretRepository` gagne `inTransaction()`, qu'un stockage à vous implémente.
 - Sur MySQL et MariaDB, `BinaryKeysListener` associe `owner` et `name` en `utf8mb4_0900_bin`, qui demande MySQL
   8.0.17, et en `utf8mb4_nopad_bin` sur MariaDB, et non plus en `utf8mb4_bin`, comme les autres clés de la famille.
   Lancez `doctrine:migrations:diff` ; aucune clé ne change, puisqu'aucune des deux colonnes n'a jamais contenu

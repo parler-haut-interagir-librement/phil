@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5afe33d8be49cfad2f36e5ce094b3ebd0150e47b5bb44db8b4883c96ab2dd98c -->
+<!-- phil-dev source-sha256=b01e4e2febf7e5400fb89309a0240603c3440cb595743d7a367de7705d4e8c78 -->
 # Stocker et lire les secrets
 
 `UserSecrets` est le service du bundle. Chaque méthode nomme le propriétaire — la personne, par l'identifiant opaque
@@ -13,7 +13,7 @@ use Phil\UserSecretsBundle\Domain\ValueObject\Owner;
 use Phil\UserSecretsBundle\Domain\ValueObject\SecretName;
 use Phil\UserSecretsBundle\Domain\ValueObject\ServiceName;
 
-$owner = Owner::fromString($user->getUserIdentifier());
+$owner = Owner::fromString($user->dataSubjectIdentifier());   // the identifier phil/privacy-bundle knows them by
 
 $secrets->store($owner, SecretName::fromString('openai'), ServiceName::fromString('openai'), ApiKey::of($key));
 $secrets->store($owner, SecretName::fromString('github'), ServiceName::fromString('github'), OAuthToken::of(
@@ -26,6 +26,14 @@ $secrets->store($owner, SecretName::fromString('github'), ServiceName::fromStrin
 
 Stocker sous un nom qui existe déjà remplace la valeur, son service et sa nature, et lève une révocation ; la date de
 création reste. Le nom est au choix du propriétaire : `github.work` et `github.home` peuvent tous deux ouvrir `github`.
+
+**Le propriétaire est un identifiant stable, jamais celui de la connexion.** Une adresse courriel ou un nom
+d'utilisateur change, ou passe à quelqu'un d'autre, qui tiendrait alors les secrets de son ancien titulaire. Donnez la
+valeur que le compte rend par `DataSubjectUser::dataSubjectIdentifier()`, la même que la personne concernée de
+`phil/privacy-bundle` : un effacement cherche les secrets sous cet identifiant, et laisse, sans un mot, ceux qui sont
+rangés sous un autre. `store()` refuse un propriétaire qui contient un `@` par une `InvalidSecret` ; les lignes déjà
+rangées ainsi se lisent, se suppriment et s'effacent encore. Pour les déplacer, voir
+[Migrer depuis 0.3](installation.md#migrer-depuis-03).
 
 Un propriétaire compte de 1 à 255 octets, sans espace ni caractère de contrôle. Un nom et un service sont faits de
 lettres minuscules, de chiffres, de `_`, de `.` et de `-`, commencent par une lettre et comptent 64 caractères au plus.
@@ -59,7 +67,8 @@ personne —, et jamais à partir d'une valeur que fournit la requête. Le but, 
 avec la lecture.
 
 Une lecture date la dernière utilisation du secret. Les valeurs arrivent sous forme de `SecretValue`, qui s'affiche
-comme `[redacted]` dans `var_dump()`, `print_r()` et les traces de pile, et refuse la sérialisation. Appelez
+comme `[redacted]` dans `var_dump()`, `print_r()` et les traces de pile, reste cachée dans `dump()` et le profileur, et
+refuse la sérialisation. Appelez
 `reveal()` au moment où la valeur est envoyée au service.
 
 ## Révoquer, supprimer, effacer

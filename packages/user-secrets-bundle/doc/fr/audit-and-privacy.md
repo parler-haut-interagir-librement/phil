@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b1c803aaa727ac5550625dba3d048d5826e1f284f6cae9d183f0294ecff19e56 -->
+<!-- phil-dev source-sha256=74a33b650e424637b14936257e47d114e390863eac70b1e4f1529b38add6ae4b -->
 # Audit et vie privée
 
 ## Les événements
@@ -58,7 +58,9 @@ journaux d'audit.
 ## Exportation et effacement avec phil/privacy-bundle
 
 Quand `phil/privacy-bundle` est installé, le bundle enregistre `UserSecretsPrivacy` comme module `user_secrets`, la
-personne concernée étant le propriétaire :
+personne concernée étant le propriétaire. Les deux doivent être la même valeur,
+`DataSubjectUser::dataSubjectIdentifier()` : des secrets rangés sous un identifiant de connexion ne sont ni exportés ni
+effacés, et le rapport dit quand même `deleted`, puisqu'il ne reste rien sous la personne concernée.
 
 - **accès et portabilité** : l'exportation liste les secrets de la personne — nom, service, nature et dates — et
   jamais une valeur, qui ne pourrait voyager qu'en clair ;

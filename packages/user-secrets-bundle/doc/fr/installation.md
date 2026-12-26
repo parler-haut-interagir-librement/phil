@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=05b680c1ccb45abc691e0dbef53856213b1124cc322e1d2f723f332f7b95c436 -->
+<!-- phil-dev source-sha256=e9f8eb228ccf64fd11e9b192ebb1f47c4f7d392aa024d49555f4a374ba074010 -->
 # Installation
 
 ## Prérequis
@@ -98,6 +98,34 @@ une table sous une autre collation ne confond jamais deux propriétaires.
 
 Sur MySQL et MariaDB, `bin/console doctrine:migrations:diff` change la collation de `owner` et de `name`, qui était
 `utf8mb4_bin`. Les deux comparent octet par octet et aucune des colonnes ne contient d'espace : aucune clé ne change.
+
+**Les secrets rangés sous une adresse courriel ou un nom d'utilisateur** — la documentation employait
+`getUserIdentifier()` — passent à l'identifiant de `DataSubjectUser::dataSubjectIdentifier()`, compte par compte, avant
+que les gens n'en stockent de nouveaux. Un `UPDATE` de la colonne `owner` les rendrait illisibles, puisque le
+propriétaire est scellé avec la valeur : lisez chacun sous l'ancien propriétaire et stockez-le sous le nouveau.
+
+```php
+foreach ($repository->ofOwner($old) as $row) {               // StoredSecretRepository, $old the former owner
+    if (null === $row->revokedAt()) {
+        $credential = $secrets->reveal(SecretAccess::forTaskOf($old, 'owner migration'), $row->name());
+        $secrets->store($new, $row->name(), $row->service(), $credential);
+    }
+
+    $repository->remove($row);
+}
+```
+
+Supprimez l'ancienne ligne avec `StoredSecretRepository::remove()`, comme ici, jamais avec `UserSecrets::remove()`, qui
+révoquerait auprès du service le jeton tout juste copié. Une adresse a pu passer à quelqu'un d'autre depuis : un secret
+plus vieux que le compte qui tient l'adresse aujourd'hui appartient à son ancien titulaire, alors supprimez-le avec
+`UserSecrets::remove()` au lieu de le copier.
+
+**Un jeton n'est plus actualisé dans une transaction** : `accessToken()` y lève `RefreshInTransaction` quand une
+actualisation est due. Appelez-la avant le début de la transaction ; voir
+[Jetons OAuth](oauth-tokens.md#pas-dans-une-transaction).
+
+**Un stockage à vous** implémente `StoredSecretRepository::inTransaction()` : si ce qu'il enregistre pourrait encore
+être annulé ; `false` pour un stockage sans transactions.
 
 ### Migrer depuis 0.2
 

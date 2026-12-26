@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8915575b7386aa3c028ccb83745ccab08b3ffb4caa831a19026c000e2abdd1f -->
+<!-- phil-dev source-sha256=ab65f1aa5edb4d1364e3a1665b471161d8f098feff7117ddfdabccf2a06849e0 -->
 # Jetons OAuth
 
 ## Un jeton
@@ -44,7 +44,16 @@ propriétaire. Le bundle s'en garde de deux façons.
   dans le délai de grâce.
 
 Un jeton révoqué ou supprimé pendant son actualisation le reste : l'actualisation échoue avec `RevokedSecret` ou
-`SecretNotFound`.
+`SecretNotFound`, et le jeton tout juste obtenu, que la révocation ne pouvait pas connaître, est aussi révoqué auprès du
+service : la piste d'audit peut alors contenir deux événements `revoked_at_service`.
+
+## Pas dans une transaction
+
+`accessToken()` n'actualise pas un jeton pendant qu'une transaction est ouverte sur la connexion du stockage, comme sous
+l'intergiciel `doctrine_transaction` de Messenger : elle lève `RefreshInTransaction` avant d'appeler le service. Après
+une annulation, la ligne contiendrait de nouveau un jeton d'actualisation que le service a consommé, et l'essai suivant
+mettrait fin à la connexion du propriétaire. Appelez `accessToken()` avant le début de la transaction. Un jeton qui n'a
+pas besoin d'être actualisé se lit dans une transaction comme ailleurs.
 
 ## Erreurs
 

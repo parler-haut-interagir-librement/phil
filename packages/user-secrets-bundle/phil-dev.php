@@ -63,6 +63,10 @@ return [
                     '\\$secrets = \\$this->entityManager->getRepository\\(StoredSecret::class\\)->findBy\\(\\[\'owner\' => \\$owner->value\\], \\[\'name\' => \'ASC\'\\]\\);',
                 ],
             ],
+            // Doctrine looks whether the hint is set, not at its value.
+            'TrueValue' => [
+                'ignoreSourceCodeByRegex' => ['.*setHint\\(Query::HINT_REFRESH, true\\).*'],
+            ],
             // The count of the secrets left, by key: SQLite hands it as an integer, other drivers may hand it as a string.
             'CastInt' => [
                 'ignoreSourceCodeByRegex' => [

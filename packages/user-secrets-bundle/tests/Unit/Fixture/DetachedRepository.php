@@ -64,6 +64,12 @@ final readonly class DetachedRepository implements StoredSecretRepository
     }
 
     #[Override]
+    public function inTransaction(): bool
+    {
+        return false;
+    }
+
+    #[Override]
     public function save(StoredSecret ...$secrets): void
     {
         $this->rows->save(...$this->copies(array_values($secrets)));

@@ -12,7 +12,7 @@ use Phil\UserSecretsBundle\Domain\ValueObject\Owner;
 use Phil\UserSecretsBundle\Domain\ValueObject\SecretName;
 use Phil\UserSecretsBundle\Domain\ValueObject\ServiceName;
 
-$owner = Owner::fromString($user->getUserIdentifier());
+$owner = Owner::fromString($user->dataSubjectIdentifier());   // the identifier phil/privacy-bundle knows them by
 
 $secrets->store($owner, SecretName::fromString('openai'), ServiceName::fromString('openai'), ApiKey::of($key));
 $secrets->store($owner, SecretName::fromString('github'), ServiceName::fromString('github'), OAuthToken::of(
@@ -25,6 +25,13 @@ $secrets->store($owner, SecretName::fromString('github'), ServiceName::fromStrin
 
 Storing under a name that exists replaces the value, its service and its kind, and lifts a revocation; the creation
 date stays. The name is the owner's choice — `github.work` and `github.home` may both open `github`.
+
+**The owner is a stable identifier, never the one people sign in with.** An e-mail address or a user name changes, or
+goes to someone else, who would then hold the secrets of its former holder. Give the value the account returns from
+`DataSubjectUser::dataSubjectIdentifier()`, the same as the data subject of `phil/privacy-bundle`: an erasure looks for
+the secrets under that identifier, and leaves, without a word, those stored under another. `store()` refuses an owner
+that holds an `@` with `InvalidSecret`; rows already stored under one are still read, removed and erased. To move them,
+see [Upgrading from 0.3](installation.md#upgrading-from-03).
 
 An owner is 1 to 255 bytes without whitespace or control characters; a name and a service are lowercase letters,
 digits, `_`, `.` and `-`, starting with a letter, at most 64 characters.
@@ -57,7 +64,8 @@ signed-in person, a message handler whose message names the person — and never
 The purpose, 1 to 255 bytes, goes to the audit trail with the read.
 
 A read dates the secret's last use. The values come as `SecretValue`, which prints as `[redacted]` in `var_dump()`,
-`print_r()` and stack traces and refuses serialization; call `reveal()` at the moment the value is sent to the service.
+`print_r()` and stack traces, stays hidden in `dump()` and the profiler, and refuses serialization; call `reveal()` at
+the moment the value is sent to the service.
 
 ## Revoking, removing, erasing
 

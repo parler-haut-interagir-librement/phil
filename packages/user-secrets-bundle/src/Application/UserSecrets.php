@@ -13,6 +13,7 @@ use Phil\UserSecretsBundle\Application\Contract\TokenRevoker;
 use Phil\UserSecretsBundle\Application\Encryption\Envelope;
 use Phil\UserSecretsBundle\Application\Exception\ExpiredToken;
 use Phil\UserSecretsBundle\Application\Exception\RefreshConflict;
+use Phil\UserSecretsBundle\Application\Exception\RefreshInTransaction;
 use Phil\UserSecretsBundle\Application\Exception\SecretNotFound;
 use Phil\UserSecretsBundle\Application\Exception\UnknownKey;
 use Phil\UserSecretsBundle\Application\Exception\UnreadableSecret;
@@ -22,6 +23,7 @@ use Phil\UserSecretsBundle\Domain\Contract\StoredSecretRepository;
 use Phil\UserSecretsBundle\Domain\Credential\ApiKey;
 use Phil\UserSecretsBundle\Domain\Credential\CredentialKind;
 use Phil\UserSecretsBundle\Domain\Credential\OAuthToken;
+use Phil\UserSecretsBundle\Domain\Exception\InvalidSecret;
 use Phil\UserSecretsBundle\Domain\Exception\RevokedSecret;
 use Phil\UserSecretsBundle\Domain\Model\StoredSecret;
 use Phil\UserSecretsBundle\Domain\ValueObject\Owner;
@@ -73,9 +75,16 @@ final readonly class UserSecrets
 
     /**
      * Stores a value under the name, replacing the previous one, revoked or not.
+     *
+     * @throws InvalidSecret when the owner is an e-mail address, which changes, or goes to someone else who would then
+     *                       hold these secrets; the rows already stored under one are still read, removed and erased
      */
     public function store(Owner $owner, SecretName $name, ServiceName $service, Credential $credential): void
     {
+        if (str_contains($owner->value, '@')) {
+            throw InvalidSecret::because('An owner is a stable identifier, never an e-mail address: use the one phil/privacy-bundle knows the person by.');
+        }
+
         $now = $this->clock->now();
         $sealed = $this->envelope->seal($owner, $name, $service, $credential);
         $secret = $this->owned($this->secrets->get($owner, $name), $owner, $name);
@@ -136,8 +145,9 @@ final readonly class UserSecrets
      * @throws UnknownKey
      * @throws UnreadableSecret
      * @throws WrongCredentialKind
-     * @throws ExpiredToken        when it has expired and cannot be refreshed
-     * @throws RefreshConflict     when the refreshed token could not be saved over other processes' changes
+     * @throws ExpiredToken         when it has expired and cannot be refreshed
+     * @throws RefreshConflict      when the refreshed token could not be saved over other processes' changes
+     * @throws RefreshInTransaction when a refresh is due while a transaction is open: the service is not called
      */
     public function accessToken(SecretAccess $access, SecretName $name): OAuthToken
     {
@@ -260,7 +270,8 @@ final readonly class UserSecrets
      * Refreshes the token at its service and saves it by a compare-and-swap: when another process changed the row
      * meanwhile, its token is kept if it is fresh; otherwise this one is saved over the new row, a few times at most.
      * A token refreshed from a credential the owner has replaced since — another consent on the row — is dropped, and
-     * the new credential refreshed in its place: saving it would bring back what the owner replaced.
+     * the new credential refreshed in its place: saving it would bring back what the owner replaced. When the secret was
+     * revoked or removed meanwhile, the service was asked to revoke the former token: this one is revoked too.
      *
      * @return array{StoredSecret, OAuthToken, bool} the row, the token handed out, and whether this process refreshed it
      */
@@ -277,7 +288,13 @@ final readonly class UserSecrets
                 return [$secret, $fresh, true];
             }
 
-            $secret = $this->secrets->fresh($secret->owner(), $secret->name()) ?? throw SecretNotFound::named($secret->name()->value);
+            $reread = $this->secrets->fresh($secret->owner(), $secret->name());
+
+            if (!$reread instanceof StoredSecret || $reread->revokedAt() instanceof DateTimeImmutable) {
+                $this->revokeAtService($secret, $fresh);
+            }
+
+            $secret = $reread ?? throw SecretNotFound::named($secret->name()->value);
             $current = $this->tokenOf($secret);
 
             if (!$this->expiring($current)) {
@@ -297,10 +314,17 @@ final readonly class UserSecrets
 
     /**
      * @throws ExpiredToken
+     * @throws RefreshInTransaction
      */
     private function refreshed(StoredSecret $secret, OAuthToken $token): OAuthToken
     {
-        return $token->refreshedBy($this->refresherOf($secret, $token)->refresh($secret->service(), $token));
+        $refresher = $this->refresherOf($secret, $token);
+
+        if ($this->secrets->inTransaction()) {
+            throw RefreshInTransaction::named($secret->name()->value);
+        }
+
+        return $token->refreshedBy($refresher->refresh($secret->service(), $token));
     }
 
     /**

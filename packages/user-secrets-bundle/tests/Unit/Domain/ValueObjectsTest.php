@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\UserSecretsBundle\Tests\Unit\Domain;
 
 use LogicException;
+use Phil\UserSecretsBundle\Domain\Credential\ApiKey;
+use Phil\UserSecretsBundle\Domain\Credential\OAuthToken;
 use Phil\UserSecretsBundle\Domain\Encryption\SealedAlgorithm;
 use Phil\UserSecretsBundle\Domain\Encryption\SealedFormat;
 use Phil\UserSecretsBundle\Domain\Exception\InvalidSecret;
@@ -17,6 +19,8 @@ use Phil\UserSecretsBundle\Domain\ValueObject\ServiceName;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\VarDumper\Cloner\VarCloner;
+use Symfony\Component\VarDumper\Dumper\CliDumper;
 
 #[CoversClass(Owner::class)]
 #[CoversClass(SecretName::class)]
@@ -103,6 +107,22 @@ final class ValueObjectsTest extends TestCase
         self::assertTrue($value->equals(SecretValue::of('sk-live-123')));
         self::assertFalse($value->equals(SecretValue::of('sk-live-124')));
         self::assertSame(['value' => '[redacted]'], $value->__debugInfo());
+    }
+
+    public function testASecretValueStaysHiddenInADump(): void
+    {
+        $dump = '';
+        $dumper = new CliDumper(static function (string $line) use (&$dump): void {
+            $dump .= $line;
+        });
+
+        foreach ([ApiKey::of('sk-live-123'), OAuthToken::of('at-live-123', 'rt-live-123')] as $credential) {
+            $dumper->dump(new VarCloner()->cloneVar($credential));
+            $dump .= print_r($credential, true).var_export($credential, true);
+        }
+
+        self::assertStringContainsString('SecretValue', $dump);
+        self::assertStringNotContainsString('-live-', $dump);
     }
 
     public function testASecretValueIsNeverEmpty(): void

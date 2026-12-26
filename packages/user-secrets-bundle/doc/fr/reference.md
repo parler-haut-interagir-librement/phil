@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=87a77c62a8fddb8233ff32c82da2274d92a6c2d822c1abc50939fb14a437b8c0 -->
+<!-- phil-dev source-sha256=c781352fe3a58285a9e2a471bc5302b31804bde6a5fe87edc78a9e0fd063885f -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -41,6 +41,7 @@
 | `Phil\UserSecretsBundle\Application\Exception\WrongCredentialKind` | `final class` | Un secret lu comme une autre nature |
 | `Phil\UserSecretsBundle\Application\Exception\ExpiredToken` | `final class` | Un jeton qui ne peut pas être actualisé |
 | `Phil\UserSecretsBundle\Application\Exception\RefreshConflict` | `final class` | Un jeton actualisé qui n'a pas pu être enregistré par-dessus les changements d'autres processus |
+| `Phil\UserSecretsBundle\Application\Exception\RefreshInTransaction` | `final class` | Un jeton à actualiser dans une transaction de l'appelant |
 | `Phil\UserSecretsBundle\Application\Exception\UnreadableSecret` | `final class` | Un texte chiffré qui ne s'ouvre pas, ou que le KMS n'a pas ouvert |
 | `Phil\UserSecretsBundle\Application\Exception\SealingFailed` | `final class` | Une valeur que le KMS n'a pas scellée |
 | `Phil\UserSecretsBundle\Application\Exception\UnknownKey` | `final class` | Une clé courante qui manque au KMS |
