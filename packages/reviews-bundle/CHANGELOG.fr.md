@@ -9,6 +9,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.2.1-alpha.
+
+**À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où l'index est déjà là sous le même nom. Si une
+migration qui le retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff le
+rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit la table avec ses lignes ; d'ici là,
+l'ancienne contrainte refuse toujours les doublons.
+
+### Corrigé
+
+- `doctrine:migrations:diff` n'écrit plus de migration qui retire l'index unique qui garde un seul avis par membre et
+  par sujet, `uniq_phil_review_author` : chaque diff après le premier le faisait, et cette migration l'enlevait sur
+  MySQL et échouait sur PostgreSQL. Les tables le déclarent maintenant comme un index unique, ce que Doctrine relit.
+
+## Non publié
+
 La prochaine version est la 0.2.0-alpha.
 
 **À faire en mettant à niveau** : lancez la migration qui ajoute la colonne `version` à `phil_review`, avant que le

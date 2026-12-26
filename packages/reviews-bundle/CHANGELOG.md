@@ -8,6 +8,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.1-alpha.
+
+**When upgrading**: nothing to run on MySQL or PostgreSQL, where the index is already there under the same name. If a
+migration that dropped it ran on MySQL, remove the duplicates written since, then the next diff adds it back. On SQLite,
+the next diff writes one migration that rebuilds the table with its rows; until it runs, the former constraint still
+refuses the duplicates.
+
+### Fixed
+
+- `doctrine:migrations:diff` no longer writes a migration that drops the unique index that keeps a member to one review
+  of a subject, `uniq_phil_review_author`: every diff after the first did, and that migration removed it on MySQL and
+  failed on PostgreSQL. The tables now declare it as a unique index, which is how Doctrine reads it back.
+
+## Unreleased
+
 The next version is 0.2.0-alpha.
 
 **To do when upgrading**: run the migration that adds the column `version` to `phil_review`, before the new code serves
