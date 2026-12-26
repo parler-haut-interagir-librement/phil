@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'line.one_time' => "Don\u{a0}: %fund%",
+    'line.monthly' => "Don mensuel\u{a0}: %fund%",
+    'line.tip' => "Pourboire à la plateforme, avec un don\u{a0}: %fund%",
+    'option.amount' => 'Montant',
+    'option.tribute' => 'Fait',
+    'option.honour' => 'En hommage à',
+    'option.memory' => 'À la mémoire de',
+    'option.tribute_name' => 'Nom',
+    'option.tribute_notify' => 'Courriel de la personne à aviser du don',
+    'option.message' => 'Message',
+    'option.message_visibility' => 'Message montré',
+    'option.private' => 'À l’organisme seulement',
+    'option.public' => 'Publiquement',
+    'option.anonymous' => 'Anonyme',
+    'option.yes' => 'Oui',
+    'mail.thank_you.subject' => "Merci de votre don\u{a0}: %fund%",
+    'mail.thank_you.hello' => 'Bonjour,',
+    'mail.thank_you.hello_name' => 'Bonjour %name%,',
+    'mail.thank_you.one_time' => 'Nous avons reçu votre don de %amount% (%fund%). Merci!',
+    'mail.thank_you.monthly' => 'Nous avons reçu votre don mensuel de %amount% (%fund%). Merci de donner chaque mois!',
+    'mail.thank_you.honour' => 'Vous l’avez fait en hommage à %tribute%.',
+    'mail.thank_you.memory' => 'Vous l’avez fait à la mémoire de %tribute%.',
+    'mail.thank_you.goal' => "Jusqu’ici, %raised% ont été recueillis sur notre objectif de %target% (%percent%\u{a0}%).",
+    'mail.thank_you.goal_reached' => "Notre objectif de %target% est atteint\u{a0}: %raised% ont été recueillis.",
+    'mail.tribute.subject_honour' => 'Un don en hommage à %tribute%',
+    'mail.tribute.subject_memory' => 'Un don à la mémoire de %tribute%',
+    'mail.tribute.hello' => 'Bonjour,',
+    'mail.tribute.honour' => '%donor% a fait un don en hommage à %tribute% (%fund%).',
+    'mail.tribute.honour_anonymous' => 'Une personne qui préfère rester anonyme a fait un don en hommage à %tribute% (%fund%).',
+    'mail.tribute.memory' => '%donor% a fait un don à la mémoire de %tribute% (%fund%).',
+    'mail.tribute.memory_anonymous' => 'Une personne qui préfère rester anonyme a fait un don à la mémoire de %tribute% (%fund%).',
+    'mail.tribute.why' => 'Vous recevez ce message, une seule fois, parce que la personne qui a donné nous a demandé de vous aviser.',
+];

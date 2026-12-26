@@ -1,0 +1,14 @@
+# The donations of phil/donations-bundle: see vendor/phil/donations-bundle/doc/installation.md for the tables, and
+# vendor/phil/donations-bundle/doc/configuration.md for every option.
+phil_donations:
+    # The service, a DonorDirectory, that knows who made a gift: the thank-you and the tax receipts need it.
+    # donors: App\Donation\Donors
+    # What the donors give to. Without a fund, no gift is sold.
+    # funds:
+    #     general:
+    #         title: General fund
+    #         currency: CAD
+    #         minimum: '5.00'
+    #         maximum: '10000.00'
+    #         suggested: ['25.00', '50.00', '100.00']
+    #         goal: { steps: { budget: '30000.00' } }

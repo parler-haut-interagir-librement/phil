@@ -1,0 +1,8 @@
+{
+    "bundles": {
+        "Phil\\DonationsBundle\\PhilDonationsBundle": ["all"]
+    },
+    "copy-from-recipe": {
+        "config/": "%CONFIG_DIR%/"
+    }
+}

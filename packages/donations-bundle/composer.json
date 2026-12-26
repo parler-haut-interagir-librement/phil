@@ -1,0 +1,98 @@
+{
+    "name": "phil/donations-bundle",
+    "description": "One-time or monthly donations through the commerce core, to funds with goals: balance or annual budget, a starting amount, milestones reused by crowdfunding.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "donations",
+        "fundraising",
+        "funding-goals",
+        "recurring-donations",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-filter": "*",
+        "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
+        "phil/commerce-bundle": "^0.6@dev || ^0.7@dev",
+        "phil/ddd": "^0.1@dev",
+        "phil/ddd-bundle": "^0.5@dev",
+        "phil/milestones": "^0.1@dev",
+        "phil/money": "^0.2@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/translation-contracts": "^3.6"
+    },
+    "require-dev": {
+        "ext-intl": "*",
+        "ext-pdo_sqlite": "*",
+        "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/orm": "^3.8",
+        "phil/commerce-subscription-bundle": "^0.5@dev",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
+        "phil/receipt-email": "^0.3@dev",
+        "phpunit/phpunit": "^13.4",
+        "psr/log": "^3.0",
+        "symfony/console": "^8.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/event-dispatcher-contracts": "^3.8",
+        "symfony/filesystem": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/mailer": "^8.2.2",
+        "symfony/messenger": "^8.2",
+        "symfony/mime": "^8.2.2",
+        "symfony/process": "^8.2",
+        "symfony/scheduler": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/yaml": "^8.2"
+    },
+    "conflict": {
+        "phil/commerce-subscription-bundle": "<0.5",
+        "phil/privacy-bundle": "<0.6.4",
+        "phil/receipt-email": "<0.3",
+        "symfony/mailer": "<8.2.2",
+        "symfony/mime": "<8.2.2"
+    },
+    "suggest": {
+        "ext-intl": "To write the amounts of the mails in the language of the donor",
+        "doctrine/orm": "For the tables of the gifts and pledges added to the schema the ORM generates",
+        "phil/commerce-subscription-bundle": "To charge the monthly gifts and try a failed payment again",
+        "phil/privacy-bundle": "For the gifts in the export and the erasure of a person's data",
+        "phil/receipt-email": "To issue the official tax receipts of a registered charity",
+        "symfony/console": "To ask for the yearly tax receipts by a command",
+        "symfony/mailer": "To thank the donors and tell of a gift made in someone's name, with symfony/messenger",
+        "symfony/messenger": "To send the mails and issue the tax receipts from a worker"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\DonationsBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\DonationsBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

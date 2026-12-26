@@ -1,0 +1,38 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'line.one_time' => 'Donation to %fund%',
+    'line.monthly' => 'Monthly donation to %fund%',
+    'line.tip' => 'Tip for the platform, with a donation to %fund%',
+    'option.amount' => 'Amount',
+    'option.tribute' => 'Made',
+    'option.honour' => 'In honour of',
+    'option.memory' => 'In memory of',
+    'option.tribute_name' => 'Name',
+    'option.tribute_notify' => 'E-mail to tell of the gift',
+    'option.message' => 'Message',
+    'option.message_visibility' => 'Message shown',
+    'option.private' => 'To the organization only',
+    'option.public' => 'Publicly',
+    'option.anonymous' => 'Anonymous',
+    'option.yes' => 'Yes',
+    'mail.thank_you.subject' => 'Thank you for your donation to %fund%',
+    'mail.thank_you.hello' => 'Hello,',
+    'mail.thank_you.hello_name' => 'Hello %name%,',
+    'mail.thank_you.one_time' => 'We received your donation of %amount% to %fund%. Thank you!',
+    'mail.thank_you.monthly' => 'We received your monthly donation of %amount% to %fund%. Thank you for giving every month!',
+    'mail.thank_you.honour' => 'You made it in honour of %tribute%.',
+    'mail.thank_you.memory' => 'You made it in memory of %tribute%.',
+    'mail.thank_you.goal' => 'So far, %raised% of our goal of %target% has been raised (%percent%%).',
+    'mail.thank_you.goal_reached' => 'Our goal of %target% is reached, with %raised% raised.',
+    'mail.tribute.subject_honour' => 'A donation in honour of %tribute%',
+    'mail.tribute.subject_memory' => 'A donation in memory of %tribute%',
+    'mail.tribute.hello' => 'Hello,',
+    'mail.tribute.honour' => '%donor% made a donation to %fund% in honour of %tribute%.',
+    'mail.tribute.honour_anonymous' => 'Someone who prefers to stay anonymous made a donation to %fund% in honour of %tribute%.',
+    'mail.tribute.memory' => '%donor% made a donation to %fund% in memory of %tribute%.',
+    'mail.tribute.memory_anonymous' => 'Someone who prefers to stay anonymous made a donation to %fund% in memory of %tribute%.',
+    'mail.tribute.why' => 'You receive this message, once, because the person who gave asked us to tell you.',
+];
