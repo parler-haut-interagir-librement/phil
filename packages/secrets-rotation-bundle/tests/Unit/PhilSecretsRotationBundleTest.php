@@ -77,8 +77,10 @@ final class PhilSecretsRotationBundleTest extends TestCase
             self::assertTrue($container->getDefinition($command)->hasTag('console.command'));
         }
 
-        foreach ([RotateCommand::class, CompromiseCommand::class, StatusCommand::class] as $command) {
-            self::assertEquals([new Reference(Rotator::class)], $container->getDefinition($command)->getArguments());
+        self::assertEquals([new Reference(Rotator::class)], $container->getDefinition(RotateCommand::class)->getArguments());
+
+        foreach ([CompromiseCommand::class, StatusCommand::class] as $command) {
+            self::assertEquals([new Reference(Rotator::class), new Reference(Inventory::class)], $container->getDefinition($command)->getArguments());
         }
     }
 

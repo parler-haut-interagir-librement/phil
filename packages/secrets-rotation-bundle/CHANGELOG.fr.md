@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b8586cc7ba9aa6d7869ba94f24a80f172fbdf514bcf01511677119890fc085e -->
+<!-- phil-dev source-sha256=2c78d492759e87ac4b234990cd7942935d858b6a798349d57f4bd9e3a2fed39c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,42 @@
 Tous les changements notables de `phil/secrets-rotation-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Sécurité
+
+- `phil:secrets-rotation:compromise` s'arrêtait au premier secret en échec, et laissait aux suivants leurs clés qui
+  avaient fui. Chaque secret est maintenant compromis pour soi ; la commande nomme ceux dont les clés servent encore et
+  dit comment la relancer.
+- Un magasin perdu à un déploiement se remplissait de clés neuves sans un mot. `phil:secrets-rotation:advance` et le
+  calendrier quotidien refusent maintenant un magasin sans aucun anneau ; `--init` dit que l'installation est neuve.
+- Le message d'une exception levée par un testeur ou un magasin de l'application arrivait au journal ou à la console, où
+  il pouvait contenir la clé d'un fournisseur. Seuls sa classe et son endroit sont gardés.
+
+### Ajouté
+
+- `KeyRings::readingMaterials()` : chaque clé qui a déjà écrit, clés compromises comprises, pour déchiffrer ou chercher
+  dans une liste. La documentation conseillait `materials()`, avec laquelle une compromission rendait ces données
+  illisibles.
+- `phil:secrets-rotation:compromise` rappelle ce que les clés compromises d'un secret `after_rewrap` ou `forever` ont
+  écrit.
+- `phil:secrets-rotation:status` avertit d'un secret qui tourne plus vite que ses clés précédentes ne se retirent.
+
+### Modifié
+
+- **Une première installation lance `phil:secrets-rotation:advance --init`**, une seule fois : voir la
+  [mise à niveau](doc/fr/upgrading.md).
+- Exige `phil/secrets-rotation` 0.2 : aucune rotation ne commence dans un anneau de 24 clés ou plus.
+- `phil:secrets-rotation:status` montre les autres secrets quand un anneau ne se lit pas, et échoue. En JSON, un tel
+  secret n'a que `secret` et `error`.
+
+### Corrigé
+
+- Un testeur, un suivi de rechiffrement ou un magasin qui levait une exception à lui arrêtait l'avance des secrets
+  suivants.
 
 ## 0.1.0-alpha - 2026-12-18
 

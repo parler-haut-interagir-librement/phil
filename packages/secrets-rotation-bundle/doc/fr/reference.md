@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5edb0dee5042094a658d931331738d0cff6e61c809b6b1d63356377324853b97 -->
+<!-- phil-dev source-sha256=90f0b92edb88169e715b3f8e948a863b90ef58b6be3afbccb9923a9861b6bac7 -->
 # Référence
 
 Chaque type public du bundle, avec son rôle. Les types de la bibliothèque sont dans sa propre référence.
@@ -6,8 +6,9 @@ Chaque type public du bundle, avec son rôle. Les types de la bibliothèque sont
 | Type | Rôle |
 |---|---|
 | `PhilSecretsRotationBundle` | Le bundle et sa configuration `phil_secrets_rotation`. |
-| `Application\KeyRings` | Les anneaux de l'inventaire pour les services qui signent : `ring()`, `materials()`, `current()`. |
+| `Application\KeyRings` | Les anneaux de l'inventaire pour les services qui signent : `ring()`, `materials()`, `readingMaterials()`, `current()`. |
 | `Application\SecretsAdvancer` | Avance les secrets un à un, un échec journalisé sans arrêter les autres. |
+| `Application\Exception\EmptyStore` | Le magasin ne contient aucun anneau, et personne n'a dit que l'installation est neuve. |
 | `Application\AdvanceSecrets` | Le message du calendrier quotidien ; il ne porte rien. |
 | `Infrastructure\Console\AdvanceCommand` | `phil:secrets-rotation:advance`. |
 | `Infrastructure\Console\RotateCommand` | `phil:secrets-rotation:rotate`. |

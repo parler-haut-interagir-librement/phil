@@ -176,8 +176,10 @@ final class PhilSecretsRotationBundle extends AbstractBundle
         if (class_exists(Command::class)) {
             $services->set(AdvanceCommand::class)->args([new Reference(SecretsAdvancer::class)])->tag('console.command');
 
-            foreach ([RotateCommand::class, CompromiseCommand::class, StatusCommand::class] as $command) {
-                $services->set($command)->args([new Reference(Rotator::class)])->tag('console.command');
+            $services->set(RotateCommand::class)->args([new Reference(Rotator::class)])->tag('console.command');
+
+            foreach ([CompromiseCommand::class, StatusCommand::class] as $command) {
+                $services->set($command)->args([new Reference(Rotator::class), new Reference(Inventory::class)])->tag('console.command');
             }
         }
 

@@ -1,13 +1,17 @@
-<!-- phil-dev source-sha256=a419f10a59b5c597bdab385a0611e19a871db96311b9cc7bd02bb2cade957016 -->
+<!-- phil-dev source-sha256=766244fbb73fe13176bcad4c53c5a7791fd7c2a9426ac521d0e1006affdb2acc -->
 # Commandes
 
 Les commandes exigent `symfony/console`. Aucune n'affiche une clé.
 
-## `phil:secrets-rotation:advance [secrets...]`
+## `phil:secrets-rotation:advance [secrets...] [--init]`
 
 Ce que fait le calendrier quotidien, sur demande : chaque étape due pour les secrets nommés, ou pour tout l'inventaire.
-Elle initialise les anneaux que le magasin ne contient pas encore : lancez-la à chaque déploiement. Elle échoue quand un
-secret n'a pas pu avancer ou qu'un testeur a refusé sa clé préparée.
+Elle initialise l'anneau d'un secret que vous avez ajouté : lancez-la à chaque déploiement. Elle échoue quand un secret
+n'a pas pu avancer ou qu'un testeur a refusé sa clé préparée ; les autres avancent quand même.
+
+Quand le magasin ne contient aucun anneau, elle échoue et ne crée rien, puisque des clés perdues avec leur dossier ont
+la même apparence. À une première installation, `--init` dit que le magasin est neuf : donnez-la une seule fois, à la
+main, jamais dans un script de déploiement.
 
 ```text
 $ bin/console phil:secrets-rotation:advance
@@ -37,10 +41,24 @@ ne signe ni ne vérifie plus jamais ; ce qu'elle a signé est refusé dès lors.
 est tenue pour connue. Avec `--all`, chaque secret initialisé de l'inventaire, tout son anneau : le serveur lui-même a
 été compromis. La commande demande d'abord, sauf avec `--force` ; sans réponse, rien n'est compromis.
 
+Chaque secret est compromis pour soi : un échec n'arrête aucun des autres. La commande échoue alors, nomme les secrets
+dont les clés qui ont fui **servent encore**, et donne la commande à relancer pour ceux-là seulement. Elle rappelle
+aussi ce qui reste à faire pour un secret `after_rewrap` — chiffrer de nouveau ce que les clés compromises ont chiffré —
+ou `forever` — continuer de chercher sous elles.
+
+```text
+$ bin/console phil:secrets-rotation:compromise --all --force
+remember-me: version 4 signs; 3 keys compromised
+payments: NOT compromised, its keys still serve: The key ring of secret "payments" does not read: the key ring document is not JSON: Syntax error.
+webhooks: version 3 signs; 2 keys compromised
+```
+
 ## `phil:secrets-rotation:status`
 
 L'âge de chaque secret, son échéance, sa rotation en cours, ses clés et ses clés compromises. Elle échoue quand une
-rotation est en retard — sept jours après son échéance et son délai de propagation —, pour qu'une surveillance alerte.
+rotation est en retard — sept jours après son échéance et son délai de propagation — ou qu'un anneau ne se lit pas, pour
+qu'une surveillance alerte ; les autres secrets sont quand même montrés. Elle avertit d'un secret qui tourne plus vite
+que ses clés précédentes ne se retirent : son anneau se remplit, et ses rotations s'arrêtent à 24 clés.
 
 ```text
 +-------------+---------+------------+------------------+----------+------+-------------+
@@ -52,7 +70,8 @@ rotation est en retard — sept jours après son échéance et son délai de pro
 ```
 
 Avec `--format=json`, un objet par secret — `secret`, `initialized`, `version`, `age_days`, `due_at`, `due`,
-`overdue`, `rotation`, `keys`, `compromised_keys` — et `overdue` pour l'ensemble ; jamais une clé.
+`overdue`, `rotation`, `keys`, `compromised_keys` — et `overdue` pour l'ensemble ; jamais une clé. Un
+secret dont l'anneau ne se lit pas n'a que `secret` et `error`.
 
 ## Symfony AI Mate
 

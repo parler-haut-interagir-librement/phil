@@ -4,10 +4,19 @@ declare(strict_types=1);
 
 namespace Phil\SecretsRotationBundle\Tests\Unit\Infrastructure\Console;
 
+use DateInterval;
+use Phil\SecretsRotation\Exception\InvalidKeyRing;
+use Phil\SecretsRotation\Inventory;
+use Phil\SecretsRotation\RetirementPolicy;
+use Phil\SecretsRotation\Rotator;
+use Phil\SecretsRotation\SecretDefinition;
 use Phil\SecretsRotationBundle\Infrastructure\Console\StatusCommand;
+use Phil\SecretsRotationBundle\Tests\Fixtures\FaultyStore;
 use Phil\SecretsRotationBundle\Tests\Fixtures\Rings;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
+use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -17,7 +26,7 @@ final class StatusCommandTest extends TestCase
     public function testEachSecretShowsItsAgeAndRotation(): void
     {
         $rings = new Rings();
-        $tester = new CommandTester(new StatusCommand($rings->rotator));
+        $tester = new CommandTester(new StatusCommand($rings->rotator, $rings->inventory));
         $rings->rotator->initialize('cookies');
         $rings->rotator->initialize('payments');
         $rings->rotator->compromise('payments');
@@ -47,7 +56,8 @@ final class StatusCommandTest extends TestCase
 
     public function testASecretNotYetInitializedIsShownAsSuch(): void
     {
-        $tester = new CommandTester(new StatusCommand(new Rings()->rotator));
+        $rings = new Rings();
+        $tester = new CommandTester(new StatusCommand($rings->rotator, $rings->inventory));
 
         self::assertSame(Command::SUCCESS, $tester->execute([]));
         self::assertStringContainsString('| cookies  | not initialized |            |     |          |      |             |', $tester->getDisplay());
@@ -56,7 +66,7 @@ final class StatusCommandTest extends TestCase
     public function testTheStatusAsJsonHoldsNoKey(): void
     {
         $rings = new Rings();
-        $tester = new CommandTester(new StatusCommand($rings->rotator));
+        $tester = new CommandTester(new StatusCommand($rings->rotator, $rings->inventory));
         $rings->rotator->initialize('cookies');
         $rings->rotator->initialize('payments');
         $rings->rotator->compromise('payments');
@@ -82,9 +92,77 @@ final class StatusCommandTest extends TestCase
         self::assertFalse($rings->leaks($tester->getDisplay()));
     }
 
+    public function testARingThatDoesNotReadHidesNoOtherSecret(): void
+    {
+        $rings = new Rings();
+        $tester = new CommandTester(new StatusCommand($rings->rotator, $rings->inventory));
+        $rings->rotator->initialize('tested');
+        $rings->store->failures = ['cookies' => InvalidKeyRing::because('damaged'), 'payments' => new RuntimeException('witness')];
+
+        self::assertSame(Command::FAILURE, $tester->execute([]));
+        self::assertStringContainsString('| cookies  | unreadable: Damaged.', $tester->getDisplay());
+        self::assertStringContainsString('| payments | unreadable: Secret "payments": RuntimeException thrown at ', $tester->getDisplay());
+        self::assertStringContainsString('| tested   | 1  ', $tester->getDisplay());
+        self::assertStringNotContainsString('witness', $tester->getDisplay());
+
+        self::assertSame(Command::FAILURE, $tester->execute(['--format' => 'json']));
+        $status = json_decode($tester->getDisplay(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($status);
+        self::assertIsArray($status['secrets']);
+        self::assertSame(['secret' => 'cookies', 'error' => 'Damaged.'], $status['secrets'][0]);
+        self::assertFalse($status['overdue']);
+        self::assertCount(3, $status['secrets']);
+    }
+
+    public function testTheReasonSpansTheRowOfTheSecret(): void
+    {
+        $rings = new Rings();
+        $tester = new CommandTester(new StatusCommand($rings->rotator, $rings->inventory));
+        $rings->store->failures = ['cookies' => InvalidKeyRing::because('damaged')];
+
+        self::assertSame(Command::FAILURE, $tester->execute([]));
+        self::assertSame(<<<'TXT'
+            +----------+-----------------+------------+------+----------+------+-------------+
+            | Secret   | Version         | Age (days) | Due  | Rotation | Keys | Compromised |
+            +----------+-----------------+------------+------+----------+------+-------------+
+            | cookies  | unreadable: Damaged.                                                |
+            | payments | not initialized |            |      |          |      |             |
+            | tested   | not initialized |            |      |          |      |             |
+            +----------+-----------------+------------+------+----------+------+-------------+
+
+            TXT, $tester->getDisplay());
+    }
+
+    public function testASecretNamedWithDigitsOnly(): void
+    {
+        $inventory = new Inventory(new SecretDefinition('2026', RetirementPolicy::immediately()));
+        $store = new FaultyStore();
+        $store->failures = ['2026' => InvalidKeyRing::because('damaged')];
+
+        $tester = new CommandTester(new StatusCommand(new Rotator($inventory, $store, new MockClock()), $inventory));
+
+        self::assertSame(Command::FAILURE, $tester->execute([]));
+        self::assertStringContainsString('| 2026 ', str_replace('   |', ' |', $tester->getDisplay()));
+        self::assertSame(Command::FAILURE, $tester->execute(['--format' => 'json']));
+        self::assertStringContainsString('"secret": "2026"', $tester->getDisplay());
+    }
+
+    public function testASecretThatRotatesFasterThanItsKeysRetireIsWarnedAbout(): void
+    {
+        $inventory = new Inventory(
+            new SecretDefinition('fast', RetirementPolicy::after(new DateInterval('P90D')), new DateInterval('P2D')),
+            new SecretDefinition('slow', RetirementPolicy::after(new DateInterval('P90D')), new DateInterval('P30D')),
+        );
+        $tester = new CommandTester(new StatusCommand(new Rotator($inventory, new FaultyStore(), new MockClock()), $inventory));
+
+        self::assertSame(Command::SUCCESS, $tester->execute([]));
+        self::assertStringEndsWith("+\nfast: it rotates faster than its previous keys retire; its ring will fill and its rotations stop. Shorten retirement_window or lengthen max_age.\n", $tester->getDisplay());
+    }
+
     public function testASecretNotYetInitializedAsJson(): void
     {
-        $tester = new CommandTester(new StatusCommand(new Rings()->rotator));
+        $rings = new Rings();
+        $tester = new CommandTester(new StatusCommand($rings->rotator, $rings->inventory));
 
         self::assertSame(Command::SUCCESS, $tester->execute(['--format' => 'json']));
         $status = json_decode($tester->getDisplay(), true, flags: \JSON_THROW_ON_ERROR);

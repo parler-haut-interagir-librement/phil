@@ -44,6 +44,8 @@ The `Rotator` dispatches the library's events, `KeyCreated`, `KeyStaged`, `KeyPr
 
 ## What is logged
 
-`SecretsAdvancer` logs, on the `secrets_rotation` channel, the steps a secret took and the version that signs
-(`info`), a staged key a tester refused (`warning`), and a secret that could not advance, by the class and message of
-the exception (`error`), never its trace, whose arguments could hold a key. Nothing is logged when nothing was due.
+`SecretsAdvancer` logs, on the `secrets_rotation` channel, the steps a secret took and the version that signs (`info`),
+a staged key a tester refused (`warning`), and a secret that could not advance, by the class and message of the
+exception (`error`), never its trace, whose arguments could hold a key. An exception from outside the library is logged
+by its class and place, without its message. A store that holds no ring is an `error` at each run of the schedule.
+Nothing is logged when nothing was due.

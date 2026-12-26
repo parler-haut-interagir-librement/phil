@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace Phil\SecretsRotationBundle\Infrastructure\Console;
 
 use Override;
-use Phil\SecretsRotation\Exception\SecretsRotationExceptionInterface;
-use Phil\SecretsRotation\KeyRing;
+use Phil\SecretsRotation\Exception\StaleKeyRing;
+use Phil\SecretsRotation\Inventory;
+use Phil\SecretsRotation\RetirementKind;
 use Phil\SecretsRotation\Rotator;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -22,13 +23,15 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  *     bin/console phil:secrets-rotation:compromise --all --force            # the server itself was breached.
  *
  * Another key signs at once, with no propagation delay: what the compromised keys signed is refused from then on, so
- * the command asks first, unless --force.
+ * the command asks first, unless --force. Each secret is compromised on its own: one that fails stops none of the others,
+ * and the command says which still serve their leaked keys and how to run it again for those alone.
  */
 #[AsCommand(name: 'phil:secrets-rotation:compromise', description: 'Declares secrets compromised: another key signs at once')]
 final class CompromiseCommand extends Command
 {
     public function __construct(
         private readonly Rotator $rotator,
+        private readonly Inventory $inventory,
     ) {
         parent::__construct();
     }
@@ -65,34 +68,41 @@ final class CompromiseCommand extends Command
             return Command::FAILURE;
         }
 
-        try {
-            $rings = $all ? $this->rotator->compromiseAll() : $this->compromise($secrets, true === $input->getOption('whole-ring'));
-        } catch (SecretsRotationExceptionInterface $secretsRotationException) {
-            $io->error($secretsRotationException->getMessage());
+        $wholeRing = $all || true === $input->getOption('whole-ring');
+        $compromises = $all ? $this->rotator->compromiseInventory() : $this->rotator->compromiseEach($secrets, $wholeRing);
+        $failed = [];
+        $status = Command::SUCCESS;
 
-            return Command::FAILURE;
+        foreach ($compromises as $compromise) {
+            if (null === $compromise->ring) {
+                $failed[] = $compromise->secret;
+                // The leaked key may be a previous one now: without --whole-ring, only its replacement would be compromised.
+                $wholeRing = $wholeRing || $compromise->failure instanceof StaleKeyRing;
+                $io->writeln(\sprintf('<error>%s: NOT compromised, its keys still serve: %s</error>', $compromise->secret, $compromise->reason()));
+
+                continue;
+            }
+
+            $io->writeln(\sprintf('%s: version %d signs; %d keys compromised', $compromise->secret, $compromise->ring->current()->version, \count($compromise->ring->compromised())));
+
+            if (null !== $compromise->failure) {
+                $status = Command::FAILURE;
+                $io->writeln(\sprintf('<comment>%s: compromised, but a listener failed: %s</comment>', $compromise->secret, $compromise->reason()));
+            }
+
+            match ($this->inventory->get($compromise->secret)->retirement->kind) {
+                RetirementKind::AfterRewrap => $io->writeln(\sprintf('%s: encrypt again what the compromised keys encrypted', $compromise->secret)),
+                RetirementKind::Forever => $io->writeln(\sprintf('%s: keep searching under the compromised keys, with KeyRings::readingMaterials()', $compromise->secret)),
+                default => null,
+            };
         }
 
-        foreach ($rings as $secret => $ring) {
-            $io->writeln(\sprintf('%s: version %d signs; %d keys compromised', $secret, $ring->current()->version, \count($ring->compromised())));
+        if ([] === $failed) {
+            return $status;
         }
 
-        return Command::SUCCESS;
-    }
+        $io->error(\sprintf('%d of %d secrets still serve their leaked keys. Once the cause is fixed, run: bin/console phil:secrets-rotation:compromise %s%s', \count($failed), \count($compromises), implode(' ', $failed), $wholeRing ? ' --whole-ring' : ''));
 
-    /**
-     * @param list<string> $secrets
-     *
-     * @return array<string, KeyRing>
-     */
-    private function compromise(array $secrets, bool $wholeRing): array
-    {
-        $rings = [];
-
-        foreach ($secrets as $secret) {
-            $rings[$secret] = $this->rotator->compromise($secret, $wholeRing);
-        }
-
-        return $rings;
+        return Command::FAILURE;
     }
 }
