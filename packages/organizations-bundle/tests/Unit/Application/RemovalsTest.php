@@ -18,12 +18,14 @@ use Phil\OrganizationsBundle\Domain\Model\Removal;
 use Phil\OrganizationsBundle\Domain\ValueObject\MemberId;
 use Phil\OrganizationsBundle\Tests\Fixtures\Stage;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Members::class)]
 #[CoversClass(Invitations::class)]
 #[CoversClass(DomainJoin::class)]
 #[CoversClass(DomainJoinRefused::class)]
+#[CoversClass(InvitationNotUsable::class)]
 #[CoversClass(MemberErasure::class)]
 #[CoversClass(Removal::class)]
 #[CoversClass(RemovalLifted::class)]
@@ -58,24 +60,38 @@ final class RemovalsTest extends TestCase
         self::assertSame('dan', $this->stage->invitations->accept($old, Stage::member('dan'))->memberId->value);
     }
 
-    public function testAnInvitationMadeInTheSameSecondIsAnOldOne(): void
+    /**
+     * @param int<1, 5> $uses
+     */
+    #[TestWith([1])]
+    #[TestWith([5])]
+    public function testAnInvitationMadeSinceDoesNotLetThemBackInUntilTheRemovalIsLifted(int $uses): void
     {
         $this->remove();
+        $this->stage->clock->sleep(60);
+        $new = $this->stage->invitations->create($this->acme->id, $this->ann, ['member'], null, $uses)->token;
 
-        $this->assertInvitationRefused($this->stage->invitations->create($this->acme->id, $this->ann, ['member'], null, 5)->token);
+        $this->assertInvitationRefused($new);
+        self::assertSame(0, $this->stage->invitations->invitations($this->acme->id)[0]->uses);
+        self::assertSame(['cam'], $this->removed());
+
+        $this->stage->members->liftRemoval($this->acme->id, $this->ann, $this->cam);
+        self::assertSame('cam', $this->stage->invitations->accept($new, $this->cam)->memberId->value);
     }
 
-    public function testAnInvitationMadeSinceLetsThemBackInAndLiftsTheRemoval(): void
+    public function testAnInvitationThatNoLongerHoldsSaysNothingOfTheRemoval(): void
     {
-        $old = $this->stage->invitations->create($this->acme->id, $this->ann, ['member'], null, 5)->token;
+        $issued = $this->stage->invitations->create($this->acme->id, $this->ann, ['member']);
+        $this->stage->invitations->revoke($this->acme->id, $issued->invitation->id, $this->ann);
         $this->remove();
-        $this->stage->clock->sleep(1);
 
-        $this->stage->invitations->accept($this->stage->invitations->create($this->acme->id, $this->ann, ['member'], null, 5)->token, $this->cam);
-        self::assertSame([], $this->stage->members->removals($this->acme->id));
-
-        $this->stage->members->leave($this->acme->id, $this->cam);
-        self::assertSame('cam', $this->stage->invitations->accept($old, $this->cam)->memberId->value);
+        try {
+            $this->stage->invitations->accept($issued->token, $this->cam);
+            self::fail('A revoked invitation was used.');
+        } catch (InvitationNotUsable $invitationNotUsable) {
+            self::assertSame(InvitationNotUsable::REVOKED, $invitationNotUsable->reason);
+            self::assertSame('This invitation cannot be used.', $invitationNotUsable->getMessage());
+        }
     }
 
     public function testTheDomainNoLongerLetsAMemberRemovedBackIn(): void
@@ -184,9 +200,10 @@ final class RemovalsTest extends TestCase
     {
         try {
             $this->stage->invitations->accept($token, $this->cam);
-            self::fail('A member removed came back by an old invitation.');
+            self::fail('A member removed came back by an invitation.');
         } catch (InvitationNotUsable $invitationNotUsable) {
             self::assertSame(InvitationNotUsable::REMOVED, $invitationNotUsable->reason);
+            self::assertSame('This member was removed from the organization: no invitation lets them back in until someone who manages its members lifts the removal or adds them.', $invitationNotUsable->getMessage());
         }
 
         self::assertNull($this->stage->members->membership($this->acme->id, $this->cam));

@@ -42,12 +42,13 @@ nothing of a token; its `reason` tells the application which:
 | `used_up` | It was used as many times as it allows |
 | `archived` | Its organization is archived |
 | `creator` | Its creator is no longer a member who may invite and grant its roles, or was erased |
-| `removed` | The member was removed from the organization since it was made |
+| `removed` | The member was removed from the organization, and the removal is not lifted |
 
 A member who is already a member gets `AlreadyMember`, and the invitation is not used.
 
-Someone removed from the organization since the invitation was made is refused, and the invitation is not used; the
-others still use it. See [Someone who comes back](members-and-roles.md#someone-who-comes-back).
+Someone removed from the organization is refused, whether the invitation was made before the removal or since, and the
+invitation is not used; the others still use it. `preview()` does not know who asks, so it shows the invitation: only
+`accept()` refuses. See [Someone who comes back](members-and-roles.md#someone-who-comes-back).
 
 ## Revoking and listing
 

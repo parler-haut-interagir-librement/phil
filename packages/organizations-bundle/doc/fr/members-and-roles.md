@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2a74016ec780bc4468462419d30188eadf75b6b51a1df7558642e66a25d41fff -->
+<!-- phil-dev source-sha256=7df2ed50c5812f1ace0d71357717e3b5797ec81f11cd03ceee54e035a18553a4 -->
 # Membres et rôles
 
 ## Les membres
@@ -93,7 +93,7 @@ permissions de l'acteur lève `PermissionDenied` ; un membre ajouté deux fois l
 Une personne retirée ne revient pas d'elle-même. Le bundle garde une trace du retrait — l'organisation, le membre et le
 moment, rien de plus — et lui refuse :
 
-- une invitation faite avant le retrait, ou dans la même seconde, avec la raison `removed` ;
+- toute invitation, faite avant le retrait ou depuis, même à plusieurs utilisations, avec la raison `removed` ;
 - le domaine vérifié de son adresse, quand `domain_join` est activé.
 
 Une personne partie d'elle-même n'est pas refusée.
@@ -104,12 +104,13 @@ $members->liftRemoval($acme->id, $actor, $member);   // members.manage
 ```
 
 Lever un retrait n'ajoute personne : la personne peut de nouveau utiliser une invitation qui tient encore, ou le
-domaine. L'ajouter par `add()` le lève aussi, et une invitation faite depuis le retrait de même : quiconque détient
-`members.invite` peut la laisser revenir, et une invitation à plusieurs utilisations faite pour d'autres aussi, si
-elle lui parvient. Refusez-la dans l'application, avant qu'elle appelle `accept()`, quand c'est trop large.
+domaine. L'ajouter par `add()` le lève aussi. Les deux demandent `members.manage` : qui ne détient que `members.invite`
+ne peut pas laisser revenir une personne retirée. Pour l'inviter de nouveau, levez d'abord le retrait.
 
-La trace n'expire pas. Un effacement des données personnelles du membre la supprime, et rien ne refuse alors une
-personne qui a encore le même identifiant : une application qui efface sans fermer le compte garde elle-même le refus.
+La trace n'expire pas, mais c'est une donnée personnelle : **un effacement des données personnelles du membre la supprime
+aussi**. Si son compte reste ouvert avec le même identifiant, il peut alors revenir par le domaine vérifié ou par une
+invitation. Une application qui efface les données d'une personne ferme son compte, ou tient elle-même le refus : elle
+n'appelle plus `Invitations::accept()` ni `DomainJoin::join()` pour elle.
 
 ## Le dernier propriétaire
 

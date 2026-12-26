@@ -18,10 +18,11 @@ The next version is 0.6.0-alpha.
 
 ### Changed
 
-- **Break.** Someone removed from an organization no longer comes back on their own: `Invitations::accept()` refuses an
-  invitation made before the removal, with the reason `removed`, and `DomainJoin::join()` refuses the domain of their
-  address. An invitation made since, `Members::add()` or `Members::liftRemoval()` lets them in. Someone who left by
-  themselves is not concerned, nor a removal made before the upgrade, of which there is no trace.
+- **Break.** Someone removed from an organization no longer comes back on their own: `Invitations::accept()` refuses every
+  invitation, made before the removal or since, with the reason `removed` and a message of its own, and
+  `DomainJoin::join()` refuses the domain of their address. Only `Members::liftRemoval()` or `Members::add()`, by someone
+  who holds `members.manage`, lets them in. Someone who left by themselves is not concerned, nor a removal made before
+  the upgrade, of which there is no trace.
 - **Break.** The new table `phil_organization_removal` needs a migration before the new version runs: see
   [Upgrading](doc/upgrading.md#from-05-to-06).
 - **Break.** `OrganizationStore` gains `removal()`, `removals()`, `removalsOf()`, `saveRemoval()` and `deleteRemoval()`,

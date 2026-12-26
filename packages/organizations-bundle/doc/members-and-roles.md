@@ -89,7 +89,7 @@ one. A role the configuration does not declare throws `UnknownRole`; a change be
 Someone removed does not come back on their own. The bundle keeps a trace of the removal — the organization, the member
 and the moment, nothing more — and refuses them:
 
-- an invitation made before the removal, or in the same second, with the reason `removed`;
+- every invitation, made before the removal or since, one with several uses included, with the reason `removed`;
 - the verified domain of their address, when `domain_join` is on.
 
 Someone who left by themselves is not kept out.
@@ -100,12 +100,13 @@ $members->liftRemoval($acme->id, $actor, $member);   // members.manage
 ```
 
 Lifting a removal adds nobody: the person may again use an invitation that still holds, or the domain. Adding them with
-`add()` lifts it too, and so does an invitation made since the removal: whoever holds `members.invite` can let them back
-in, and an invitation with several uses made for others does too if it reaches them. Refuse them in the application,
-before it calls `accept()`, when that is too wide.
+`add()` lifts it too. Both ask for `members.manage`: whoever holds only `members.invite` cannot let someone removed back
+in. To invite them again, lift the removal first.
 
-The trace has no expiry. An erasure of the member's personal data deletes it, and nothing then keeps out someone who
-still has the same identifier: an application that erases without closing the account keeps the refusal itself.
+The trace has no expiry, but it is personal data: **an erasure of the member's personal data deletes it too**. If their
+account stays open with the same identifier, they may then come back by the verified domain or by an invitation. An
+application that erases someone's data closes their account, or keeps the refusal itself: it no longer calls
+`Invitations::accept()` nor `DomainJoin::join()` for them.
 
 ## The last owner
 

@@ -116,7 +116,7 @@ final readonly class Invitations
      *
      * @throws InvitationNotUsable when the token is malformed or unknown, the invitation is expired, revoked or used
      *                             up, the organization is archived, its creator may no longer grant its roles, or the
-     *                             member was removed since it was made
+     *                             member was removed and the removal is not lifted
      * @throws AlreadyMember       when the member is already a member; the invitation is not used
      */
     public function accept(#[SensitiveParameter] string $token, MemberId $member): Membership
@@ -133,9 +133,7 @@ final readonly class Invitations
                 throw AlreadyMember::ofOrganization($organization->id->value);
             }
 
-            $removal = $this->store->removal($organization->id, $member);
-
-            if ($removal instanceof Removal && !$removal->precedes($invitation)) {
+            if ($this->store->removal($organization->id, $member) instanceof Removal) {
                 throw InvitationNotUsable::because(InvitationNotUsable::REMOVED);
             }
 
@@ -145,7 +143,6 @@ final readonly class Invitations
 
             $membership = Membership::join($organization->id, $member, $invitation->roles, JoinMethod::Invitation, $now);
             $this->store->saveMembership($membership);
-            $this->store->deleteRemoval($organization->id, $member);
 
             $events->record(
                 new InvitationAccepted($organization->id->value, $invitation->id->value, $member->value),

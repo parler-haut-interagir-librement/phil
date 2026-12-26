@@ -37,8 +37,8 @@ use Psr\Clock\ClockInterface;
  * is never left without someone who may grant and revoke. A member who leaves the organization leaves its teams and its
  * units.
  *
- * Someone removed does not come back on their own: a trace of the removal refuses the invitations made before it and the
- * verified domain, until a member who manages members lifts it or adds them back.
+ * Someone removed does not come back on their own: a trace of the removal refuses every invitation, even one made since,
+ * and the verified domain, until a member who manages members lifts it or adds them back.
  */
 final readonly class Members
 {
