@@ -6,16 +6,15 @@ All notable changes to `phil/credits` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Added
 
 - `Credits`: the credits of a work, always valid and immutable — groups of contributors in order, the works it uses, its
   rights and how it was made.
 - `Relator`: 97 roles of the MARC vocabulary, in English and in French; `Role::named()` for the others, with the nearest
-  code when there is one.
+  code when there is one. `EditorialDirector` is « Direction éditoriale générale » in French, above `Editor`, « Direction
+  éditoriale ».
 - `withoutContributor()`: the credits without a person who asks to be removed.
 - `StandardGroup`: the usual headings of a credits page, translated; any other heading in its own words.
 - `Attribution`: a work of someone else, its credit line apart from the terms of its reuse; `attributionsToConfirm()`

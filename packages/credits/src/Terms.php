@@ -290,7 +290,7 @@ final readonly class Terms
                 Relator::DialogueAuthor->value => 'Dialogues',
                 Relator::Director->value => 'Réalisation',
                 Relator::Editor->value => 'Direction éditoriale',
-                Relator::EditorialDirector->value => 'Direction de la publication',
+                Relator::EditorialDirector->value => 'Direction éditoriale générale',
                 Relator::Engraver->value => 'Gravure',
                 Relator::Expert->value => 'Expertise',
                 Relator::FilmEditor->value => 'Montage',

@@ -37,7 +37,8 @@ Credit::of($kim); // thanked, without a role
 
 The second argument of `Role::named()` is the nearest MARC code, for EPUB, which takes only codes, for the author of the
 PDF and for the property of schema.org. Leave it out when no code is right: none is better than a wrong one. The French
-roles name the work done, « Illustration », rather than the person, so that none carries a gender.
+roles name the work done, « Illustration », rather than the person, so that none carries a gender: `Relator::Editor` is
+« Direction éditoriale », and `Relator::EditorialDirector`, above it, « Direction éditoriale générale ».
 
 A `LocalizedText` answers in the language asked, else in a shorter form of it, another region of it, English, or the
 first of its languages in alphabetical order.

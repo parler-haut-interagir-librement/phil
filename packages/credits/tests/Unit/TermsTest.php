@@ -62,7 +62,7 @@ final class TermsTest extends TestCase
         $terms = Terms::french();
 
         self::assertSame('Direction éditoriale', $terms->role(Relator::Editor));
-        self::assertSame('Direction de la publication', $terms->role(Relator::EditorialDirector));
+        self::assertSame('Direction éditoriale générale', $terms->role(Relator::EditorialDirector));
         self::assertSame('Tests de jeu', $terms->group(StandardGroup::Playtesting));
         self::assertSame('Vidéo', $terms->part(Part::Video));
         self::assertSame('en partie avec l’IA générative', $terms->generativeAi(GenerativeAi::Partial));
