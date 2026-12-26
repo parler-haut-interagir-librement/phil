@@ -6,9 +6,7 @@ All notable changes to `phil/podcast-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-26
 
 ### Added
 
@@ -32,7 +30,8 @@ The next version is 0.1.0-alpha.
 - `PodcastPrivacy`: the private feeds in the export and the erasure of `phil/privacy-bundle`.
 - `FeedCheck` and `phil:podcast:check`: what the public feed lacks before it goes to the directories.
 - The pages of a podcast and of an episode, without JavaScript, in English and French, and their routes in
-  `config/routes.php`.
+  `config/routes.php`; drawn with the recipes Badge, Button, Card, Collapsible and Pagination of `phil/ux-kit-bundle`,
+  in its layout.
 - A Flex recipe, with the routes and the configuration.
 - The documentation in `doc/`, one file per topic, indexed by the README.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

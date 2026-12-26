@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c05dfea7766a263d9fe101318c69f40f170ff22661e77bb22112a4f1d7493fcb -->
+<!-- phil-dev source-sha256=8848d46a3ff912eea3c3f203e4ecc1402c17f29a38e13f7c28d677daac2dd1ff -->
 # phil/podcast-bundle
 
 [![OpenSSF
@@ -28,7 +28,7 @@ Les téléchargements sont comptés à la manière des lignes directrices de l'I
 | Chapitres et transcriptions sur `phil/timed-text` | Fait et testé |
 | Épisodes réservés aux abonnés, fils privés sur `phil/access-links` | Fait et testé |
 | Téléchargements comptés avec `phil/ip-anonymizer` | Fait et testé |
-| Pages d'un balado et d'un épisode, en anglais et en français | Fait et testé |
+| Pages d'un balado et d'un épisode, dessinées avec le kit PHIL UX, en anglais et en français | Fait et testé |
 | Export et effacement avec `phil/privacy-bundle` | Fait et testé |
 | Importer un balado d'un autre hébergeur, en déménager un ailleurs | Fait et testé |
 | Vérifier un fil avant de le donner aux répertoires | Fait et testé |
@@ -54,6 +54,7 @@ Les téléchargements sont comptés à la manière des lignes directrices de l'I
 
 ```php
 // config/bundles.php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\PodcastBundle\PhilPodcastBundle::class => ['all' => true],
 ```
 

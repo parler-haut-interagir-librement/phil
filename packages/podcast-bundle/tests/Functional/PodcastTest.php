@@ -123,7 +123,8 @@ final class PodcastTest extends WebTestCase
         $older = $this->client->click($page->filter('nav a')->link());
         self::assertSame(['One'], $older->filter('h3')->extract(['_text']));
         self::assertSame([['/podcasts/show?page=1', 'Newer episodes']], $older->filter('nav a')->extract(['href', '_text']));
-        self::assertSame('March 1, 2027 · Duration: 1:30 · Season 2 · Episode 3 · Bonus · Explicit content', $older->filter('article article .phil-podcast__facts')->text());
+        self::assertSame(['Bonus', 'Explicit content'], $older->filter('[data-slot=badge]')->extract(['_text']));
+        self::assertSame('March 1, 2027 · Duration: 1:30 · Season 2 · Episode 3 Bonus Explicit content', $older->filter('article article .phil-podcast__facts')->text());
     }
 
     /**
@@ -155,6 +156,8 @@ final class PodcastTest extends WebTestCase
         $texts->saveChapters($id, '{"version":"1.2.0","chapters":[{"startTime":0,"title":"Start"},{"startTime":61.5,"url":"https://more.example/"}]}', ChapterFormat::Json);
         $page = $this->page('/podcasts/show/episodes/one');
         self::assertSame('One – The Show', $page->filter('title')->text());
+        self::assertSame('#main', $page->filter('body > a')->attr('href'));
+        self::assertSame(['/phil-ux/phil-ux.css'], $page->filter('link[rel=stylesheet]')->extract(['href']));
         self::assertStringContainsString('overflow-wrap: anywhere', $page->filter('style')->text(), 'a long address does not widen the page');
         self::assertSame('http://localhost/podcasts/show/episodes/one', $page->filter('link[rel=canonical]')->attr('href'));
         self::assertSame([['http://localhost/podcasts/show/episodes/one/audio.mp3', 'audio/mpeg']], $page->filter('audio source')->extract(['src', 'type']));

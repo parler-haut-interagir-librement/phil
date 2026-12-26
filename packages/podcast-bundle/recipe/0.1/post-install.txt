@@ -1,0 +1,5 @@
+  * Create the tables: <comment>php bin/console doctrine:migrations:diff</> then <comment>php bin/console doctrine:migrations:migrate</>.
+  * For the pages, require <comment>symfony/asset symfony/twig-bundle symfony/translation symfony/ux-twig-component twig/extra-bundle twig/intl-extra</>,
+    and install the recipes of the kit they draw, each with
+    <comment>php bin/console ux:install <recipe> --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle</>:
+    badge, button, card, collapsible, pagination and skip-link.

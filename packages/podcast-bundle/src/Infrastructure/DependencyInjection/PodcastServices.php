@@ -58,7 +58,6 @@ use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
 use Symfony\Contracts\Cache\CacheInterface;
-use Twig\Environment;
 
 /**
  * Registers the services of the bundle from its configuration.
@@ -254,11 +253,8 @@ final class PodcastServices
         $controllers = [
             FeedController::class => [...self::references(EpisodeGate::class, PodcastFeed::class), $config['feed']['max_age']],
             EpisodeFileController::class => [...self::references(EpisodeGate::class, AudioStorage::class, Downloads::class), $config['feed']['max_age']],
+            PodcastPageController::class => [...self::references(PodcastPages::class, 'twig'), $config['layout']],
         ];
-
-        if (class_exists(Environment::class)) {
-            $controllers[PodcastPageController::class] = [...self::references(PodcastPages::class, 'twig'), $config['layout']];
-        }
 
         foreach ($controllers as $controller => $arguments) {
             $container->register($controller, $controller)->setArguments($arguments)->addTag('controller.service_arguments')->setPublic(true);

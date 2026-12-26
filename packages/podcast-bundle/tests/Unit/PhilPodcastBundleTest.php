@@ -43,6 +43,7 @@ use Phil\PodcastBundle\Tests\Unit\Fixture\Urls;
 use Phil\PodcastBundle\Tests\Unit\Fixture\World;
 use Phil\PodcastBundle\Tests\Unit\Fixture\WorldTestCase;
 use Phil\TimedText\ChapterFormat;
+use Phil\UxKitBundle\Application\RecipeNames;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\LoggerInterface;
@@ -77,7 +78,7 @@ final class PhilPodcastBundleTest extends WorldTestCase
         EpisodeTexts::class, EpisodeGate::class, PodcastFeed::class, FeedCheck::class, PodcastPages::class, PodcastImport::class, FeedController::class, EpisodeFileController::class, PodcastPageController::class,
     ];
 
-    private const array ALL = ['twig' => true, 'translator' => true, 'cache.app' => true, 'security.authorization_checker' => true, 'event_dispatcher' => true, 'logger' => true, 'http_client' => true, 'audio' => true];
+    private const array ALL = ['twig' => true, 'translator' => true, 'components' => true, 'kit' => true, 'cache.app' => true, 'security.authorization_checker' => true, 'event_dispatcher' => true, 'logger' => true, 'http_client' => true, 'audio' => true];
 
     public function testTheDefaults(): void
     {
@@ -267,11 +268,14 @@ final class PhilPodcastBundleTest extends WorldTestCase
         self::assertInstanceOf(PodcastImport::class, $container->get(PodcastImport::class));
     }
 
-    public function testThePagesAskForTwigAndTheTranslatorBoth(): void
+    public function testThePagesAskForTwigTheTranslatorAndTheKit(): void
     {
-        self::assertFalse($this->compile([], ['twig' => true])->has(PodcastPageController::class));
-        self::assertFalse($this->compile([], ['translator' => true])->has(PodcastPageController::class));
-        self::assertTrue($this->compile([], ['translator' => true, 'twig' => true])->has(PodcastPageController::class));
+        $all = ['twig' => true, 'translator' => true, 'components' => true, 'kit' => true];
+        self::assertTrue($this->compile([], $all)->has(PodcastPageController::class));
+
+        foreach (array_keys($all) as $missing) {
+            self::assertFalse($this->compile([], array_diff_key($all, [$missing => true]))->has(PodcastPageController::class), $missing);
+        }
     }
 
     public function testTheCountMayBeTurnedOff(): void
@@ -309,6 +313,8 @@ final class PhilPodcastBundleTest extends WorldTestCase
         $application = [
             'twig' => ['twig', new Environment(new ArrayLoader(['@PhilPodcast/show.html.twig' => '{{ layout }} {{ page.pages }}']))],
             'translator' => ['translator', new stdClass()],
+            'components' => ['ux.twig_component.component_factory', new stdClass()],
+            'kit' => [RecipeNames::class, new RecipeNames()],
             'cache.app' => ['cache.app', new ArrayAdapter()],
             'security.authorization_checker' => ['security.authorization_checker', $checker],
             'event_dispatcher' => ['event_dispatcher', $this->world->dispatcher],

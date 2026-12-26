@@ -14,4 +14,4 @@ return new Configuration()
     // Its service `clock`, which exists only once the component is installed.
     ->ignoreErrorsOnPackages(['symfony/clock'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
     // Optional: each is used only when the application has it, as `suggest` says.
-    ->ignoreErrorsOnPackages(['phil/privacy-bundle', 'symfony/cache-contracts', 'symfony/console', 'symfony/security-core', 'twig/twig'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ->ignoreErrorsOnPackages(['phil/privacy-bundle', 'symfony/cache-contracts', 'symfony/console', 'symfony/security-core'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);

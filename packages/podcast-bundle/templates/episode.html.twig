@@ -1,12 +1,13 @@
 {#
- # The page of an episode: its player, its notes, its chapters and its transcripts, without JavaScript. Everything its
- # author wrote, and every transcript, is text, escaped by Twig.
+ # The page of an episode: the player of the browser, its download in the kit's Button, its notes, its chapters, and its
+ # transcripts in Collapsible, without JavaScript. Everything its author wrote, and every transcript, is text, escaped
+ # by Twig.
  #
  #   page    the EpisodePage
  #   layout  the template to extend
  #}
 {% extends layout %}
-{% trans_default_domain 'phil_podcast' %}
+{% set domain = 'phil_podcast' %}
 {% block title %}{{ page.episode.details.title }} – {{ page.podcast.title }}{% endblock %}
 {% block head %}
     <link rel="canonical" href="{{ page.episode.url }}">
@@ -22,26 +23,26 @@
             <img src="{{ episode.details.image ?? page.podcast.image }}" alt="" width="300" height="300">
             {{ include('@PhilPodcast/_facts.html.twig', {episode: episode, show: page.podcast}, with_context: false) }}
         </header>
-        <audio controls preload="none" aria-label="{{ 'episode.player'|trans({'%title%': episode.details.title}) }}">
+        <audio controls preload="none" aria-label="{{ 'episode.player'|trans({'%title%': episode.details.title}, domain) }}">
             <source src="{{ episode.audioUrl }}" type="{{ episode.audioType }}">
         </audio>
-        <p><a href="{{ episode.audioUrl }}" download>{{ 'episode.download'|trans }}</a></p>
+        <p>{% component (phil_ux_kit('Button')) with {as: 'a', variant: 'outline', href: episode.audioUrl, download: true} %}{% block content %}{{ 'episode.download'|trans({}, domain) }}{% endblock %}{% endcomponent %}</p>
         {% if episode.details.notes is not null %}
             <section aria-labelledby="phil-podcast-notes">
-                <h2 id="phil-podcast-notes">{{ 'episode.notes'|trans }}</h2>
+                <h2 id="phil-podcast-notes">{{ 'episode.notes'|trans({}, domain) }}</h2>
                 <p lang="{{ lang }}">{{ episode.details.notes|nl2br }}</p>
             </section>
         {% endif %}
         {{ include('@PhilPodcast/_persons.html.twig', {persons: page.persons}, with_context: false) }}
         {% if page.chapters is not empty %}
             <section aria-labelledby="phil-podcast-chapters">
-                <h2 id="phil-podcast-chapters">{{ 'chapters.heading'|trans }}</h2>
+                <h2 id="phil-podcast-chapters">{{ 'chapters.heading'|trans({}, domain) }}</h2>
                 <ol class="phil-podcast__chapters">
                     {% for chapter in page.chapters %}
-                        {% set title = chapter.title ?: 'chapters.untitled'|trans({'%number%': loop.index}) %}
+                        {% set title = chapter.title ?: 'chapters.untitled'|trans({'%number%': loop.index}, domain) %}
                         <li>
                             <a href="{{ chapter.audioUrl }}"><time datetime="{{ chapter.isoStart }}">{{ chapter.start }}</time> <span{% if chapter.title %} lang="{{ lang }}"{% endif %}>{{ title }}</span></a>
-                            {% if chapter.url is not null %}(<a href="{{ chapter.url }}" rel="noopener" aria-label="{{ 'chapters.link_of'|trans({'%title%': title}) }}">{{ 'chapters.link'|trans }}</a>){% endif %}
+                            {% if chapter.url is not null %}(<a href="{{ chapter.url }}" rel="noopener" aria-label="{{ 'chapters.link_of'|trans({'%title%': title}, domain) }}">{{ 'chapters.link'|trans({}, domain) }}</a>){% endif %}
                         </li>
                     {% endfor %}
                 </ol>
@@ -49,30 +50,30 @@
         {% endif %}
         {% if page.transcripts is not empty %}
             <section aria-labelledby="phil-podcast-transcript">
-                <h2 id="phil-podcast-transcript">{{ 'transcript.heading'|trans }}</h2>
+                <h2 id="phil-podcast-transcript">{{ 'transcript.heading'|trans({}, domain) }}</h2>
                 <ul class="phil-podcast__transcript-files">
                     {% for transcript in page.transcripts %}
                         {# The language alone: the tag is kept in lowercase, and `fr_ca` names nothing. #}
                         {% set name = transcript.language|split('-')|first|language_name|capitalize ~ ('-' in transcript.language ? ' (' ~ transcript.language ~ ')' : '') %}
                         <li>
-                            {{ name }}{{ 'transcript.colon'|trans }}
-                            {% for extension, url in transcript.files %}<a href="{{ url }}" hreflang="{{ transcript.language }}" aria-label="{{ 'transcript.file'|trans({'%language%': name, '%format%': extension|upper}) }}">{{ extension|upper }}</a>{{ loop.last ? '' : ', ' }}{% endfor %}
+                            {{ name }}{{ 'transcript.colon'|trans({}, domain) }}
+                            {% for extension, url in transcript.files %}<a href="{{ url }}" hreflang="{{ transcript.language }}" aria-label="{{ 'transcript.file'|trans({'%language%': name, '%format%': extension|upper}, domain) }}">{{ extension|upper }}</a>{{ loop.last ? '' : ', ' }}{% endfor %}
                         </li>
                     {% endfor %}
                 </ul>
                 {% for transcript in page.transcripts|filter(one => one.parts is not empty) %}
-                    <details class="phil-podcast__transcript">
-                        <summary>{{ 'transcript.read'|trans }}</summary>
-                        <div lang="{{ transcript.language }}">
+                    {% component (phil_ux_kit('Collapsible')) with {class: 'phil-podcast__transcript'} %}{% block content %}
+                        {% component (phil_ux_kit('Collapsible:Trigger')) %}{% block content %}{{ 'transcript.read'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                        {% component (phil_ux_kit('Collapsible:Content')) with {lang: transcript.language} %}{% block content %}
                             {% for part in transcript.parts %}
                                 <p>
                                     <time datetime="{{ part.isoStart }}">{{ part.start }}</time>
-                                    {% if part.speaker is not null %}<cite>{{ part.speaker }}</cite>{{ 'transcript.colon'|trans }}{% endif %}
+                                    {% if part.speaker is not null %}<cite>{{ part.speaker }}</cite>{{ 'transcript.colon'|trans({}, domain) }}{% endif %}
                                     {{ part.text }}
                                 </p>
                             {% endfor %}
-                        </div>
-                    </details>
+                        {% endblock %}{% endcomponent %}
+                    {% endblock %}{% endcomponent %}
                 {% endfor %}
             </section>
         {% endif %}

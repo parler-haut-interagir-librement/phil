@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff550c51cb0740c9b6040de495046ea3a4712c491747b3224fd700a3a956d52e -->
+<!-- phil-dev source-sha256=e038bace0fdccfa21fe7aa071e4f35683f220ff5fbdd2c85c88b888811861ba6 -->
 # Installation
 
 ```sh
@@ -6,10 +6,11 @@ composer require phil/podcast-bundle
 ```
 
 La recette Flex enregistre le bundle et écrit `config/packages/phil_podcast.yaml` et `config/routes/phil_podcast.yaml`.
-Sans Flex, enregistrez le bundle, puis écrivez [les routes](#les-routes) :
+Sans Flex, enregistrez le bundle et celui du kit, puis écrivez [les routes](#les-routes) :
 
 ```php
 // config/bundles.php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\PodcastBundle\PhilPodcastBundle::class => ['all' => true],
 ```
 
@@ -56,14 +57,31 @@ Les adresses d'un fil sont absolues, sur l'hôte de la requête : réglez `frame
 
 ## Les pages
 
-Les deux pages ont besoin de `symfony/twig-bundle`, `symfony/translation`, `twig/extra-bundle` et `twig/intl-extra`, qui
-écrit les dates et les noms des langues :
+Les deux pages ont besoin de `symfony/twig-bundle`, `symfony/translation`, `symfony/ux-twig-component`,
+`twig/extra-bundle` et `twig/intl-extra`, qui écrit les dates et les noms des langues :
 
 ```sh
-composer require symfony/twig-bundle symfony/translation twig/extra-bundle twig/intl-extra
+composer require symfony/asset symfony/twig-bundle symfony/translation symfony/ux-twig-component twig/extra-bundle twig/intl-extra
 ```
 
-Sans eux, les fils et les fichiers fonctionnent, et les deux routes des pages répondent par une erreur.
+Elles sont dessinées avec les recettes `Badge`, `Button`, `Card`, `Collapsible`, `Pagination` et `SkipLink` du kit PHIL UX,
+que le Symfony UX Toolkit copie dans l'application :
+
+```sh
+for recipe in badge button card collapsible pagination skip-link; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
+```
+
+On les trouve sous le sous-répertoire des composants de la configuration `ux_toolkit` ; là où le Toolkit n'est pas
+activé, comme souvent en production, répétez-le dans `phil_ux_kit.components.subdirectory`. Le kit journalise les
+recettes qui manquent.
+
+Les pages étendent la mise en page du kit, qui charge sa feuille de style avec `symfony/asset`, sauf si `layout` nomme la
+vôtre.
+
+Sans ces paquets, les fils et les fichiers fonctionnent, et les deux routes des pages répondent par une erreur. Sans les
+recettes, les deux pages échouent.
 
 ## Une fois par jour
 

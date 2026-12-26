@@ -1,20 +1,10 @@
 {#
  # The page every page of the bundle extends unless `phil_podcast.layout` names the application's own, which then
- # defines the blocks `title`, `head` and `content`. It loads no file.
+ # defines the blocks `title`, `head` and `content`: that of the kit, with its stylesheet.
  #}
-<!DOCTYPE html>
-<html lang="{{ app.request.locale|default('en')|replace({_: '-'}) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}{% endblock %}</title>
+{% extends '@PhilUxKit/layout.html.twig' %}
+{% block stylesheets %}
+    {{ parent() }}
     {# A long address in the notes breaks instead of widening a page of 320 pixels. #}
-    <style>main { overflow-wrap: anywhere; } main :is(img, audio) { max-width: 100%; }</style>
-    {% block head %}{% endblock %}
-</head>
-<body>
-<main>
-    {% block content %}{% endblock %}
-</main>
-</body>
-</html>
+    <style>main { max-inline-size: 48rem; margin-inline: auto; padding: 1rem; overflow-wrap: anywhere; } main :is(img, audio) { max-width: 100%; }</style>
+{% endblock %}

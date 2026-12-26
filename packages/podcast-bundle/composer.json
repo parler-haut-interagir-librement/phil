@@ -38,6 +38,7 @@
         "phil/slug": "^0.1@dev",
         "phil/timed-text": "^0.1.4@dev",
         "phil/url": "^0.3.1@dev",
+        "phil/ux-kit-bundle": "^0.11@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "psr/log": "^3.0",
@@ -47,7 +48,8 @@
         "symfony/http-foundation": "^8.2.2",
         "symfony/http-kernel": "^8.2.2",
         "symfony/routing": "^8.2.2",
-        "symfony/uid": "^8.2"
+        "symfony/uid": "^8.2",
+        "twig/twig": "^3.32.1"
     },
     "require-dev": {
         "ext-pdo_sqlite": "*",
@@ -57,6 +59,7 @@
         "phil/privacy-bundle": "^0.7@dev",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",
+        "symfony/asset": "^8.2",
         "symfony/browser-kit": "^8.2.2",
         "symfony/cache": "^8.2",
         "symfony/cache-contracts": "^3.6",
@@ -75,24 +78,25 @@
         "symfony/security-core": "^8.2.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bundle": "^8.2",
+        "symfony/ux-twig-component": "^3.9.1",
         "symfony/yaml": "^8.2",
         "twig/extra-bundle": "^3.30",
-        "twig/intl-extra": "^3.30",
-        "twig/twig": "^3.32.1"
+        "twig/intl-extra": "^3.30"
     },
     "conflict": {
         "phil/audio-bundle": "<0.3.1",
         "phil/privacy-bundle": "<0.7",
-        "symfony/security-core": "<8.2.2",
-        "twig/twig": "<3.32.1"
+        "symfony/security-core": "<8.2.2"
     },
     "suggest": {
         "phil/audio-bundle": "To read the duration of an audio file with ffprobe",
         "phil/privacy-bundle": "For the private feeds in the export and the erasure of a person's data",
+        "symfony/asset": "For the stylesheet of the kit on the pages",
         "symfony/cache": "To count the downloads: the salt of the day is kept in a cache pool",
         "symfony/console": "For the commands that import a podcast and delete the listener digests of the past days",
         "symfony/security-core": "To let the voters of the application say who hears the episodes for the subscribers",
         "symfony/twig-bundle": "For the pages, with symfony/translation",
+        "symfony/ux-twig-component": "For the recipes of the kit the pages draw",
         "twig/extra-bundle": "To register twig/intl-extra",
         "twig/intl-extra": "For the dates and the names of the languages on the pages"
     },
@@ -118,6 +122,16 @@
     "extra": {
         "branch-alias": {
             "dev-main": "0.1.x-dev"
+        },
+        "phil-ux-kit": {
+            "recipes": [
+                "badge",
+                "button",
+                "card",
+                "collapsible",
+                "pagination",
+                "skip-link"
+            ]
         }
     }
 }

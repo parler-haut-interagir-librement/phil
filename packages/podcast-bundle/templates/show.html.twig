@@ -1,11 +1,12 @@
 {#
- # The page of a podcast. Everything its owner wrote is text, escaped by Twig.
+ # The page of a podcast: its links in the kit's Button, its episodes in Card and its pages in Pagination. Everything
+ # its owner wrote is text, escaped by Twig.
  #
  #   page    the PodcastPage
  #   layout  the template to extend
  #}
 {% extends layout %}
-{% trans_default_domain 'phil_podcast' %}
+{% set domain = 'phil_podcast' %}
 {% block title %}{{ page.details.title }}{% endblock %}
 {% block head %}
     <link rel="alternate" type="application/rss+xml" title="{{ page.details.title }}" href="{{ page.feedUrl }}">
@@ -18,35 +19,41 @@
             <p class="phil-podcast__author">{{ page.details.author }}</p>
             <p class="phil-podcast__description">{{ page.details.description|nl2br }}</p>
         </header>
-        <ul class="phil-podcast__links">
-            <li><a href="{{ page.feedUrl }}" type="application/rss+xml">{{ 'show.feed'|trans }}</a></li>
-            {% if page.details.website is not null %}<li><a href="{{ page.details.website }}" rel="noopener">{{ 'show.website'|trans }}</a></li>{% endif %}
+        <p class="phil-podcast__links isCluster">
+            {% component (phil_ux_kit('Button')) with {as: 'a', variant: 'outline', href: page.feedUrl, type: 'application/rss+xml'} %}{% block content %}{{ 'show.feed'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+            {% if page.details.website is not null %}{% component (phil_ux_kit('Button')) with {as: 'a', variant: 'outline', href: page.details.website, rel: 'noopener'} %}{% block content %}{{ 'show.website'|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endif %}
             {% for funding in page.details.funding %}
-                <li><a href="{{ funding.url }}" rel="noopener" lang="{{ page.details.language }}">{{ funding.label }}</a></li>
+                {% component (phil_ux_kit('Button')) with {as: 'a', variant: 'outline', href: funding.url, rel: 'noopener', lang: page.details.language} %}{% block content %}{{ funding.label }}{% endblock %}{% endcomponent %}
             {% endfor %}
-        </ul>
+        </p>
         {{ include('@PhilPodcast/_persons.html.twig', {persons: page.details.persons}, with_context: false) }}
-        <section class="phil-podcast__episodes" aria-labelledby="phil-podcast-episodes">
-            <h2 id="phil-podcast-episodes">{{ 'show.episodes'|trans }}</h2>
+        <section class="phil-podcast__episodes isStack" aria-labelledby="phil-podcast-episodes">
+            <h2 id="phil-podcast-episodes">{{ 'show.episodes'|trans({}, domain) }}</h2>
             {% for episode in page.episodes %}
-                <article aria-labelledby="episode-{{ episode.id }}">
-                    <h3 id="episode-{{ episode.id }}"><a href="{{ episode.url }}" lang="{{ page.details.language }}">{{ episode.details.title }}</a></h3>
-                    {{ include('@PhilPodcast/_facts.html.twig', {episode: episode, show: page.details}, with_context: false) }}
-                </article>
+                {% component (phil_ux_kit('Card')) with {'aria-labelledby': 'episode-' ~ episode.id} %}{% block content %}
+                    {% component (phil_ux_kit('Card:Header')) %}{% block content %}
+                        {% component (phil_ux_kit('Card:Title')) with {level: 3, id: 'episode-' ~ episode.id} %}{% block content %}<a href="{{ episode.url }}" lang="{{ page.details.language }}">{{ episode.details.title }}</a>{% endblock %}{% endcomponent %}
+                    {% endblock %}{% endcomponent %}
+                    {% component (phil_ux_kit('Card:Content')) %}{% block content %}{{ include('@PhilPodcast/_facts.html.twig', {episode: episode, show: page.details}, with_context: false) }}{% endblock %}{% endcomponent %}
+                {% endblock %}{% endcomponent %}
             {% else %}
-                <p>{{ 'show.no_episode'|trans }}</p>
+                <p>{{ 'show.no_episode'|trans({}, domain) }}</p>
             {% endfor %}
         </section>
         {% if page.pages > 1 %}
             {# A serial podcast begins with its oldest episode: its next page holds newer ones. #}
             {% set serial = page.details.type.value == 'serial' %}
-            <nav class="phil-podcast__pages" aria-label="{{ 'show.pages'|trans }}">
-                <ul>
-                    {% if page.page > 1 %}<li><a href="{{ path('phil_podcast_show', {podcast: page.slug, page: page.page - 1}) }}" rel="prev">{{ (serial ? 'show.older' : 'show.newer')|trans }}</a></li>{% endif %}
-                    <li><span aria-current="page">{{ 'show.page'|trans({'%page%': page.page, '%pages%': page.pages}) }}</span></li>
-                    {% if page.page < page.pages %}<li><a href="{{ path('phil_podcast_show', {podcast: page.slug, page: page.page + 1}) }}" rel="next">{{ (serial ? 'show.newer' : 'show.older')|trans }}</a></li>{% endif %}
-                </ul>
-            </nav>
+            {% component (phil_ux_kit('Pagination')) with {label: 'show.pages'|trans({}, domain)} %}{% block content %}
+                {% component (phil_ux_kit('Pagination:Content')) %}{% block content %}
+                    {% if page.page > 1 %}
+                        {% component (phil_ux_kit('Pagination:Item')) %}{% block content %}{% component (phil_ux_kit('Button')) with {as: 'a', variant: 'outline', href: path('phil_podcast_show', {podcast: page.slug, page: page.page - 1}), rel: 'prev'} %}{% block content %}{{ (serial ? 'show.older' : 'show.newer')|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endblock %}{% endcomponent %}
+                    {% endif %}
+                    {% component (phil_ux_kit('Pagination:Item')) %}{% block content %}<span aria-current="page">{{ 'show.page'|trans({'%page%': page.page, '%pages%': page.pages}, domain) }}</span>{% endblock %}{% endcomponent %}
+                    {% if page.page < page.pages %}
+                        {% component (phil_ux_kit('Pagination:Item')) %}{% block content %}{% component (phil_ux_kit('Button')) with {as: 'a', variant: 'outline', href: path('phil_podcast_show', {podcast: page.slug, page: page.page + 1}), rel: 'next'} %}{% block content %}{{ (serial ? 'show.newer' : 'show.older')|trans({}, domain) }}{% endblock %}{% endcomponent %}{% endblock %}{% endcomponent %}
+                    {% endif %}
+                {% endblock %}{% endcomponent %}
+            {% endblock %}{% endcomponent %}
         {% endif %}
         {% if page.details.copyright is not null %}<p class="phil-podcast__copyright"><small>{{ page.details.copyright }}</small></p>{% endif %}
     </article>
