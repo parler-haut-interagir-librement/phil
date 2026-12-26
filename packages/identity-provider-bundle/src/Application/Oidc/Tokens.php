@@ -84,6 +84,10 @@ final readonly class Tokens
 
     private Actors $actors;
 
+    private GrantRevocation $revocation;
+
+    private Consents $consents;
+
     public function __construct(
         private ClientRepository $clients,
         private GrantRepository $grants,
@@ -97,6 +101,8 @@ final readonly class Tokens
         ?Delegations $delegations = null,
     ) {
         $this->actors = new Actors($delegations, $settings->actorChainLimit);
+        $this->revocation = new GrantRevocation($grants, $settings);
+        $this->consents = new Consents($clients);
     }
 
     /**
@@ -146,7 +152,7 @@ final readonly class Tokens
 
         // Checked before the code is spent: whoever holds an intercepted code without its verifier can neither spend it
         // nor, by replaying it, revoke the tokens it gave.
-        if ($grant->isExpired($now) || $grant->redirectUri() !== $redirectUri || !$this->provesPkce($verifier, $grant->codeChallenge())) {
+        if ($grant->isExpired($now) || $grant->redirectUri() !== $redirectUri || !Pkce::answers($verifier, $grant->codeChallenge())) {
             throw OAuthError::invalidGrant('The code expired, or its redirect address or PKCE verifier does not match.');
         }
 
@@ -160,6 +166,10 @@ final readonly class Tokens
 
         if (!$this->actorsHold($account->id(), $grant->actors(), $now)) {
             throw OAuthError::invalidGrant('The delegation of the code no longer holds.');
+        }
+
+        if (!$this->consents->hold($client, $account->id(), $grant->actors(), $grant->scopes())) {
+            throw OAuthError::invalidGrant('The consent the code was issued under was withdrawn.');
         }
 
         return $this->issue($client, $account, $grant->scopes(), $grant->family(), $grant->sessionId(), $grant->authTime(), $grant->methods(), $grant->nonce(), $now, $audience, $grant->actors());
@@ -202,6 +212,12 @@ final readonly class Tokens
             $this->revokeFamily($token->family(), null, $now);
 
             throw OAuthError::invalidGrant('The delegation of the refresh token no longer holds.');
+        }
+
+        if (!$this->consents->hold($client, (string) $token->accountId(), $token->actors(), $token->scopes())) {
+            $this->revokeFamily($token->family(), null, $now);
+
+            throw OAuthError::invalidGrant('The consent the refresh token was issued under was withdrawn.');
         }
 
         $audience = $this->audience($client, $resource);
@@ -326,8 +342,16 @@ final readonly class Tokens
 
         $scopes = ExchangeRules::scopes($subject->scopes(), $scope);
 
-        [$row, $accessToken] = $this->accessTokenFor($this->keys->active(), $client, $accountId, $scopes, $subject->family(), $subject->sessionId(), $subject->authTime(), $subject->methods(), $now, $expires, $audience, $actors);
+        [$row, $accessToken] = $this->accessTokenFor($this->keys->active(), $client, $accountId, $scopes, $subject->family(), $subject->sessionId(), $subject->authTime(), $subject->methods(), $now, $expires, $audience, $actors, $subject->id());
         $this->grants->saveToken($row);
+
+        // The subject token may have been revoked, alone or with its family or session, after it was read and before the
+        // new one was saved.
+        if ($this->grants->isTokenRevoked($subject->id()) || $this->grants->isFamilyRevoked($subject->family())) {
+            $this->revocation->revokeToken($row, $now);
+
+            throw OAuthError::invalidGrant('The subject token was revoked while it was exchanged.');
+        }
 
         $this->journal->record(IdentityEventType::TokensIssued, $account->id(), array_filter(['client' => $client->id(), 'family' => $subject->family(), 'grant' => 'token_exchange', 'actor' => $actors[0] ?? null], static fn (?string $value): bool => null !== $value));
 
@@ -341,7 +365,8 @@ final readonly class Tokens
     }
 
     /**
-     * Revokes a token of the client, access or refresh; a refresh token takes its family with it.
+     * Revokes a token of the client, access or refresh; a refresh token takes its family with it, an access token those
+     * exchanged from it.
      */
     public function revoke(Client $client, #[SensitiveParameter] string $token): void
     {
@@ -356,8 +381,7 @@ final readonly class Tokens
         if (TokenKind::Refresh === $issued->kind()) {
             $this->revokeFamily($issued->family(), null, $now);
         } else {
-            $issued->revoke($now);
-            $this->grants->saveToken($issued);
+            $this->revocation->revokeToken($issued, $now);
         }
 
         $this->journal->record(IdentityEventType::TokenRevoked, $issued->accountId(), ['client' => $client->id(), 'kind' => $issued->kind()->value]);
@@ -519,14 +543,6 @@ final readonly class Tokens
     }
 
     /**
-     * Whether the verifier answers the challenge of the code: both present and matching, or both absent.
-     */
-    private function provesPkce(?string $verifier, ?string $challenge): bool
-    {
-        return null === $challenge ? null === $verifier : null !== $verifier && Pkce::verify($verifier, $challenge);
-    }
-
-    /**
      * The audience of an access token: the resource the client named, in its canonical form, which it must have
      * registered; null for the provider.
      *
@@ -630,12 +646,9 @@ final readonly class Tokens
         return $account;
     }
 
-    /**
-     * Revokes the family, its mark kept as long as a token issued now could live.
-     */
     private function revokeFamily(string $family, ?string $accountId, DateTimeImmutable $now): void
     {
-        $this->grants->revokeFamily($family, $now, $now->add(new DateInterval(\sprintf('PT%dS', max($this->settings->refreshTokenLifetime, $this->settings->accessTokenLifetime)))));
+        $this->revocation->revokeFamily($family, $now);
 
         if (null !== $accountId) {
             $this->journal->record(IdentityEventType::TokenReuseDetected, $accountId, ['family' => $family]);
@@ -661,11 +674,11 @@ final readonly class Tokens
      *
      * @return array{IssuedToken, string}
      */
-    private function accessTokenFor(Signer $key, Client $client, string $accountId, array $scopes, string $family, ?string $sessionId, DateTimeImmutable $authTime, array $methods, DateTimeImmutable $now, DateTimeImmutable $expires, ?string $audience, array $actors): array
+    private function accessTokenFor(Signer $key, Client $client, string $accountId, array $scopes, string $family, ?string $sessionId, DateTimeImmutable $authTime, array $methods, DateTimeImmutable $now, DateTimeImmutable $expires, ?string $audience, array $actors, ?string $parentId = null): array
     {
         $jti = Base64Url::encode(random_bytes(24));
 
-        return [IssuedToken::issue($jti, TokenKind::Access, $family, $client->id(), $accountId, $scopes, $sessionId, $authTime, $methods, $now, $expires, $audience, $actors), Jws::encode(array_filter([
+        return [IssuedToken::issue($jti, TokenKind::Access, $family, $client->id(), $accountId, $scopes, $sessionId, $authTime, $methods, $now, $expires, $audience, $actors, $parentId), Jws::encode(array_filter([
             'iss' => $this->settings->issuer,
             'sub' => new Subjects($this->settings)->of($accountId, $client),
             'aud' => $audience ?? $this->settings->issuer,

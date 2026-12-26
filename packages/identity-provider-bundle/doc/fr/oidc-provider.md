@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a2198da12d8f9251bed83bc9448247557a92c8f6a0bc53381bec77771a562cc1 -->
+<!-- phil-dev source-sha256=8d301eddf78f2f602d0480e787c0cf342496a0ba332fecb0a2ca2539e3e3cd88 -->
 # Fournisseur OpenID Connect
 
 Le module `oidc` fait du site un fournisseur OpenID Connect pour ses clients : d'autres sites et applications
@@ -302,7 +302,7 @@ ressources qui transmet la requête d'une personne à un autre service est le ca
 - Le nouveau jeton est pour la ressource que le client nomme parmi les siennes — `resource`, ou `audience`, pas les
   deux — ou pour le fournisseur ; avec les portées du jeton, ou moins par `scope`, jamais `offline_access`. Il ne vit
   pas plus longtemps que le jeton échangé, dans sa famille et sa session : révoquer la famille, ou fermer la session,
-  met fin aux deux.
+  met fin aux deux ; révoquer le jeton échangé met fin à ceux qui en viennent, l'un après l'autre.
 - Un `actor_token`, avec un `actor_token_type` du même type, est le jeton d'accès de la personne qui agit : le nouveau
   jeton la nomme dans `act`, une fois la chaîne vérifiée comme une délégation. Un jeton sujet qui nomme déjà des
   acteurs n'en prend aucun.
@@ -434,7 +434,10 @@ signature) — et dont `jwks()` et `publicKey()` publient les clés publiques. N
 ## Consentement et déconnexion
 
 La page de consentement nomme le client et chaque portée en mots ; le consentement couvre les portées accordées, et une
-demande de plus redemande. Le compte le retire depuis la page de ses sessions, ce qui révoque les jetons du client.
+demande de plus redemande. Le compte le retire depuis la page de ses sessions, ce qui révoque les codes
+et les jetons du client, ceux que d'autres clients en ont échangés et ceux où le compte est celui qui agit. Un code ou
+un jeton d'actualisation ne sert que tant que le consentement couvre ses portées, pour un client qui n'est pas de
+première partie : celui émis ou renouvelé au moment du retrait est refusé.
 
 `/oidc/logout` avec un `id_token_hint` émis pour le compte connecté déconnecte sur-le-champ ; sans lui, il demande à la
 personne de confirmer, de sorte qu'un lien ne peut déconnecter personne. Il retourne ensuite au

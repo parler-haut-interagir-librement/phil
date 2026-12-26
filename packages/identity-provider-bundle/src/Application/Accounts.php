@@ -13,6 +13,7 @@ use Phil\IdentityProviderBundle\Application\Contract\AfterResponse;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
 use Phil\IdentityProviderBundle\Application\Exception\Refused;
 use Phil\IdentityProviderBundle\Application\Identifier\UlidAccountIdGenerator;
+use Phil\IdentityProviderBundle\Application\Oidc\GrantRevocation;
 use Phil\IdentityProviderBundle\Domain\Account\AccountState;
 use Phil\IdentityProviderBundle\Domain\Contract\AccountRepository;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
@@ -39,7 +40,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
  * Only an active account signs in: a change of state away from `active` closes its sessions.
  *
  * A new password drops the change of address that waits, and closes the account's other sessions and the tokens issued
- * in them; a reset closes them all. A reset that proves the address for the first time also removes what `SignInMethods`
+ * in them; a reset closes them all, and revokes every token, those issued in no session included. A reset that proves the address for the first time also removes what `SignInMethods`
  * names and the phone number, since someone else may have registered the address and added them. A reset
  * link is used once: its password is set only while the account still has the password the link was signed over,
  * read again under a lock of its row. Failed sign-ins are counted the same way, so that two at once count twice.
@@ -58,6 +59,7 @@ final readonly class Accounts
         private AddressCanonicalizer $canonicalizer = new EmailCanonicalizer(),
         private ?AfterResponse $afterResponse = null,
         private ?SignInMethods $methods = null,
+        private ?GrantRevocation $grants = null,
     ) {
     }
 
@@ -198,14 +200,14 @@ final readonly class Accounts
     }
 
     /**
-     * @throws Refused when the name is longer than 100 characters
+     * @throws Refused when the name is longer than 100 characters, or holds a control character or a line break
      */
     public function rename(Account $account, ?string $displayName): void
     {
         try {
             $account->rename($displayName);
         } catch (InvalidValue) {
-            throw Refused::because('name.too_long');
+            throw $this->nameRefused($displayName);
         }
 
         $this->accounts->save($account);
@@ -294,6 +296,8 @@ final readonly class Accounts
         }
 
         $this->sessions?->closeAll($account);
+        // Those issued in no session as well, which closing the sessions leaves.
+        $this->grants?->revokeAll($account->id(), $now);
 
         return true;
     }
@@ -371,6 +375,11 @@ final readonly class Accounts
         $this->accounts->save($account);
     }
 
+    private function nameRefused(?string $displayName): Refused
+    {
+        return Refused::because(mb_strlen(trim((string) $displayName)) > Account::NAME_MAX_LENGTH ? 'name.too_long' : 'name.invalid');
+    }
+
     /**
      * The address of a registration in its normalized form, once the address, the password and the name are in shape.
      *
@@ -391,7 +400,7 @@ final readonly class Accounts
         try {
             Account::normalizeName($displayName);
         } catch (InvalidValue) {
-            throw Refused::because('name.too_long');
+            throw $this->nameRefused($displayName);
         }
 
         return $normalized;

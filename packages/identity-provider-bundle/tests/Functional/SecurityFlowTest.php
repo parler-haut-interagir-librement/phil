@@ -115,6 +115,35 @@ final class SecurityFlowTest extends FunctionalTestCase
         self::assertResponseRedirects('http://localhost/login', message: 'The session was signed out: the first step comes again.');
     }
 
+    public function testWrongCodesAreCountedAcrossSessionsAndNetworks(): void
+    {
+        $account = $this->account();
+        $factors = $this->service(SecondFactors::class);
+        $secret = $factors->enroll($account)['secret'];
+        $codes = $factors->confirm($account, Totp::fromBase32($secret)->at(time()));
+
+        for ($try = 0; $try < 10; ++$try) {
+            if (0 === $try % 4) {
+                $this->client->getCookieJar()->clear();
+                $this->client->setServerParameter('REMOTE_ADDR', '192.0.2.'.($try + 1));
+                $this->signIn();
+            }
+
+            $crawler = $this->client->request('GET', '/two-factor');
+            $this->client->submit($crawler->filter('form')->first()->form(['code' => '000000']));
+            self::assertResponseRedirects('/two-factor');
+        }
+
+        $this->client->getCookieJar()->clear();
+        $this->signIn();
+        $crawler = $this->client->request('GET', '/two-factor');
+        $this->client->submit($crawler->filter('form')->eq(1)->form(['code' => $codes[0]]));
+        self::assertResponseRedirects('/two-factor', message: 'A right code waits as well.');
+        $this->client->followRedirect();
+        self::assertSelectorTextContains('[data-slot="alert"]', 'Too many wrong codes');
+        self::assertSame(10, $factors->remainingRecoveryCodes($account), 'the code was not read');
+    }
+
     public function testASensitiveActionAsksToProveItAgain(): void
     {
         $this->account();

@@ -12,8 +12,10 @@ Every public type of the package, with its role.
 | `Contract\CredentialSource` | The application's passkeys, read and told of each use. |
 | `Contract\ChallengeStore` | Where a challenge waits for its answer, taken once. |
 | `Contract\ConfirmationStore` | Where confirmations are kept, one for each person and action, and consumed in one step. |
+| `Contract\StoreScope` | What keeps apart the sign-ins of one person in a store every session shares. |
 | `Memory\InMemoryStore` | Both stores in memory, for tests and single-person processes. |
 | `Symfony\SessionStore` | Both stores in the Symfony session. |
+| `Symfony\SessionScope` | A `StoreScope` made of a random secret kept in the Symfony session. |
 | `Symfony\LockedStore` | A shared store put under a symfony/lock lock for each person and action. |
 | `Cache\CacheStore` | Both stores in a PSR-6 cache pool shared by every server. |
 | `Symfony\PasskeyConfirmationVoter` | `PASSKEY_CONFIRMED` on a `SensitiveAction`, with a request for re-authentication when denied. |

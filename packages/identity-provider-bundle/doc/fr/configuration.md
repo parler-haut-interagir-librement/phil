@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bea606a231307bcca22a9a9d593ae7962fdee867a707f3edbd85d5adbf58b9df -->
+<!-- phil-dev source-sha256=f8122da85f618d8ff78666a229931b5bb241919fdd12768fb7117256a4b20682 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_identity_provider`. Chaque option a une valeur par défaut, sauf les
@@ -124,6 +124,9 @@ phil_identity_provider:
 | `passkeys.attestation.backup` | `allowed` | Si une clé d'accès qui peut être synchronisée avec d'autres appareils est `allowed` (permise), `required` (exigée) ou `forbidden` (interdite). |
 | `totp.issuer` | `null` | L'émetteur que montre l'application d'authentification ; le nom du site quand la valeur est nulle. |
 | `totp.window` | `1` | Les périodes de 30 secondes acceptées avant et après la période courante, de 0 à 10. |
+| `totp.lockout.threshold` | `10` | Les codes faux de suite sur un compte, quels que soient la session et le réseau, avant la première attente. |
+| `totp.lockout.base` | `60` | Les secondes de la première attente, doublées à chaque nouveau code faux. |
+| `totp.lockout.max` | `3600` | La plus longue attente, en secondes. |
 | `sms.sender` | `null` | Identifiant de service d'un `SmsSender` ; un texteur sur les transports SMS du composant Notifier, sans bus, quand la valeur est nulle. |
 | `sms.from` | `''` | L'expéditeur des messages texte, quand le transport en permet un. |
 | `sms.message` | `Your code: {code}` | Le texte, `{code}` étant remplacé par le code. |

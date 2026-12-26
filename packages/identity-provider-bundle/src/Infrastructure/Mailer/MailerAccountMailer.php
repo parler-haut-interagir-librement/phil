@@ -21,7 +21,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * templates `@PhilIdentityProvider/email/<message>.html.twig` and `<message>.txt.twig` — the text part writes the link
  * in full —, its subject from the translation domain `phil_identity_provider`. Each goes to the sign-in address, but
  * the link that confirms a change, which goes to the address that waits, and the notice of the change, which goes to
- * the former address.
+ * the former address. A message greets by name only an address verified as the account's.
  *
  * Each message is rendered and handed to the transport in the process of the request that asks for it — once its
  * response is out, by `AfterResponseAccountMailer`, which decorates this mailer. It never goes through
@@ -60,6 +60,18 @@ final readonly class MailerAccountMailer implements AccountMailer
     }
 
     #[Override]
+    public function sendEmailChangeRequested(Account $account): void
+    {
+        $this->send($account, 'email_change_requested', []);
+    }
+
+    #[Override]
+    public function sendCodesLocked(Account $account): void
+    {
+        $this->send($account, 'codes_locked', []);
+    }
+
+    #[Override]
     public function sendEmailChanged(Account $account, string $previous): void
     {
         $this->send($account, 'email_changed', ['address' => $account->email()], $previous);
@@ -88,13 +100,16 @@ final readonly class MailerAccountMailer implements AccountMailer
      */
     private function send(Account $account, string $message, #[SensitiveParameter] array $context, ?string $to = null): void
     {
+        // Anyone can register the address of someone else under a name of their choice, a sentence and a link: only an address
+        // proven to be the account's is greeted by name.
+        $name = null === $to && $account->isEmailVerified() ? $account->displayName() : null;
         $email = new TemplatedEmail()
             ->from($this->from)
             ->to(new Address($to ?? $account->email()))
             ->subject($this->translator->trans('email.'.$message.'.subject', ['%site%' => $this->siteName], 'phil_identity_provider'))
             ->htmlTemplate('@PhilIdentityProvider/email/'.$message.'.html.twig')
             ->textTemplate('@PhilIdentityProvider/email/'.$message.'.txt.twig')
-            ->context($context + ['site' => $this->siteName, 'name' => $account->displayName()]);
+            ->context($context + ['site' => $this->siteName, 'name' => $name]);
         $email->getHeaders()->add(new TrackingHeader(false, false));
 
         $this->renderer->render($email);

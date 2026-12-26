@@ -20,7 +20,12 @@ The next version is 0.9.0-alpha.
   environment. A site installed with an earlier recipe removes the line itself: see
   [upgrading](doc/installation.md#upgrading-from-08).
 - `SignInMethods`, which removes together the passkeys, second factors, linked identities, other addresses and consents
-  of an account, and the event `identity.account.unproven_methods_removed`.
+  of an account, and the event `identity.account.unproven_methods_removed`. `countOf()` counts them.
+- `totp.lockout`, the wait after wrong codes of the second step, with `CodeAttempts`, the email `codes_locked` and the
+  events `identity.second_factor.failed` and `identity.second_factor.locked`.
+- `AccountUser::getSessionGeneration()`, over which the firewall signs its remember-me cookies: see
+  [remember me](doc/sessions.md#remember-me).
+- `Oidc\GrantRevocation`, which revokes what an account granted, to one client or to all.
 
 ### Changed
 
@@ -33,7 +38,15 @@ The next version is 0.9.0-alpha.
   change again.
 - **Break.** A password reset that verifies the address for the first time removes the passkeys, the authenticator
   application, the recovery codes, the linked identities, the phone number, the other addresses and the consents added
-  before; the page says so. An account whose address was already verified keeps them.
+  before; the page says so. An account whose address was already verified keeps them, and the page lists them.
+- **Break.** `AccountMailer` gains `sendEmailChangeRequested()` and `sendCodesLocked()`; `GrantRepository` gains
+  `exchangedFor()`, `isTokenRevoked()` and `grantedBy()`; `AccountSessionRepository::purge()` keeps the sessions closed
+  since the date given. `OneTimeCodeAuthenticator` takes `CodeAttempts` third.
+- **Break.** The account gains `failed_codes`, `codes_locked_until` and `session_generation`, and the token `parent_id`:
+  a migration to run, see [upgrading](doc/installation.md#upgrading-from-08).
+- **Break.** `Authorization::issueCode()` answers `access_denied` for an account with an authenticator application whose
+  session proved no second factor.
+- A name with a control character or a line break is refused with `name.invalid`.
 - The development requirements accept `phil/rate-limit-bundle` 0.4, the minor version its main branch opens, as well as
   0.3.3.
 - Accepts `phil/rate-limit` 0.2, the minor version its main branch opens, as well as 0.1.3.
@@ -44,12 +57,30 @@ The next version is 0.9.0-alpha.
 
 ### Fixed
 
+- The purge removed a session as soon as it was closed, so that its device looked new, and risky, at the next sign-in.
+
 - `audit: auto` and `activity.log: auto` find `phil/audit-bundle` whatever the order the two bundles are registered in:
   no event of the accounts reached its trail, and the page `/account/activity` stayed off. Both turn on with the upgrade
   where that bundle has a `serializer`: see
   [Upgrading from 0.8](doc/installation.md#upgrading-from-08).
 
 ### Security
+
+- Requires `phil/passwords` 0.4.2-alpha, its latest security release; earlier versions are no longer accepted.
+- The wrong codes of the second step are counted on the account: the count was the session's, so that whoever knew the
+  password could guess without end by signing in again every four codes.
+- A remember-me cookie or HTTP Basic opened the page asked for, and the OpenID Connect provider with it, without the
+  second step of an account that has an authenticator application.
+- A session closed from another device came back by its remember-me cookie. The cookie is cleared, and a copy of it
+  refused when the firewall signs it over `sessionGeneration`.
+- A withdrawn consent left its codes usable, a refresh under way kept its tokens, and the tokens exchanged by another
+  client, or where the account is the one that acts, stayed active.
+- A token exchanged from another is revoked with it, and none is given for a token revoked meanwhile.
+- A sign-in link sent to the former address no longer signs in after a change of address.
+- The emails greet by name only at the verified address of the account: a registration could send a text of its author's
+  choice, a link included, to anyone's address.
+- The current address is told as soon as a change of address is asked for, and again once it is done.
+- A password reset also revokes the tokens tied to no session.
 
 - Refuses `spomky-labs/pki-framework` before 1.6.5, which `web-token/jwt-library` installs: the earlier versions have
   advisories, the last one `GHSA-p4fv-3wh4-fgcj` of 2026-12-23, by which a chain of certificates costs seconds of CPU.

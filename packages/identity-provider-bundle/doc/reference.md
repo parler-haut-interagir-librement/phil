@@ -12,7 +12,9 @@
 | `Application\EmailCanonicalizer` | The canonical form of an address, its subaddress left out on demand. |
 | `Application\Identifier\UlidAccountIdGenerator`, `UuidV7AccountIdGenerator` | The identifiers of new accounts: ULID or UUIDv7. |
 | `Application\AccountLinks`, `Application\SignedLinks` | The links that verify an address, confirm a change of address and reset a password, signed or stored. |
-| `Application\SignInMethods` | The passkeys, second factors, linked identities, other addresses and consents of an account, removed together. |
+| `Application\SignInMethods` | The passkeys, second factors, linked identities, other addresses and consents of an account, counted, or removed together. |
+| `Application\CodeAttempts` | The wrong codes of the second step, counted on the account, and the wait they lead to. |
+| `Application\Oidc\GrantRevocation` | Revokes the codes and tokens an account granted, to one client or to all, by whole families. |
 | `Application\PasswordRules` | What a new password must be. |
 | `Application\Passkeys` | The WebAuthn ceremonies and the list of passkeys. |
 | `Application\SecondFactors` | The authenticator application and the recovery codes. |

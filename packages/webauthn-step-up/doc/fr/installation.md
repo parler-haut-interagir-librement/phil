@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c4650879595bbc0d1e0adae83c7df4b544cedd7fbfb0c11495b30c737f80c7ff -->
+<!-- phil-dev source-sha256=b8b89b5d154d1003c3374fa13d3b053cbc3b8c0b1d4f91e4f9e3d2054a0e2ae6 -->
 # Installation
 
 ```sh
@@ -18,7 +18,7 @@ PSR-6 de `psr/cache` 3, comme `symfony/cache` : le paquet suggère les deux.
 |---|---|
 | `RelyingParty` | L'identifiant de partie de confiance sous lequel les clés d'accès ont été enregistrées, les origines des pages du site, et les secondes qu'une personne a pour répondre (300 par défaut). |
 | `Contract\CredentialSource` | Les clés d'accès de l'application : une petite classe sur sa propre table. |
-| `Contract\ChallengeStore` | Où un défi attend sa réponse : `Symfony\SessionStore` dans une application Symfony ; `Cache\CacheStore` sous `Symfony\LockedStore` quand les sessions sont partagées entre serveurs, comme le montre [le mode sudo de Symfony](symfony.md). |
+| `Contract\ChallengeStore` | Où un défi attend sa réponse : `Symfony\SessionStore` dans une application Symfony ; `Cache\CacheStore` sous `Symfony\LockedStore` pour une API sans session, ou quand les serveurs partagent les sessions sans les verrouiller, avec un `Contract\StoreScope`, comme le montre [le mode sudo de Symfony](symfony.md). |
 | `Contract\ConfirmationStore` | Où les confirmations sont gardées : le même `SessionStore`. |
 | `Psr\Clock\ClockInterface` | L'horloge. |
 

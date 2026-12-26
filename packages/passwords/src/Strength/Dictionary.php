@@ -106,7 +106,8 @@ final readonly class Dictionary
     /**
      * The dictionary of what the application knows of the person — name, email address, username, birth date —, and of
      * the parts of three characters or more in each — split on `@` and whitespace, and into runs of letters and digits —,
-     * so that `jean.dupont@example.com` also gives `jean.dupont`, `jean` and `dupont`. Entries longer than MAX_ENTRY_LENGTH are cut.
+     * so that `jean.dupont@example.com` also gives `jean.dupont`, `jean` and `dupont`. Entries longer than MAX_ENTRY_LENGTH are
+     * cut, once in lower case: `İ` becomes two characters there.
      *
      * @param list<string> $inputs
      */
@@ -130,7 +131,7 @@ final readonly class Dictionary
             }
         }
 
-        return self::of(self::USER_INPUTS, $entries);
+        return self::of(self::USER_INPUTS, array_map(static fn (string $entry): string => mb_substr(mb_strtolower($entry), 0, self::MAX_ENTRY_LENGTH), $entries));
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=01312f3d7faf8bc428e03deb2720ec131cfc4900916b539ad57c3e3aa5993a70 -->
+<!-- phil-dev source-sha256=52dbcef9a90b6169cd6b260218d9729c701f339965a99b9dbee72decd23bdcc8 -->
 # Comptes et mots de passe
 
 ## Comptes
@@ -148,6 +148,10 @@ actuelle abandonne le changement ; en demander une autre le remplace, et le lien
 nouveau mot de passe, changé, réinitialisé ou retiré, fait de même : il abandonne le changement en attente et met fin à
 son lien, puisque qui l'a demandé est peut-être la personne que le nouveau mot de passe écarte.
 
+L'adresse actuelle reçoit un avis dès que le changement est demandé, `AccountMailer::sendEmailChangeRequested()` : qui
+tient une session ou un mot de passe volé déplacerait sinon le compte avant que la personne l'apprenne. Il ne nomme pas
+la nouvelle adresse, et dit de choisir un nouveau mot de passe, qui abandonne le changement.
+
 Le lien de `/confirm-email` est signé comme un lien de vérification, sur l'adresse, celle qui attend et la date du
 dernier changement du mot de passe, et dure `links.verify_lifetime` secondes. L'ouvrir affiche une page qui demande de
 confirmer ; le formulaire qu'elle envoie appelle `Accounts::confirmEmailChange()` : sous un verrou de la ligne du
@@ -260,13 +264,16 @@ phil_identity_provider:
 elle n'en a pas : l'adresse est cherchée, et le lien signé et envoyé, une fois la réponse partie. Le lien de `/reset-password` est signé sur l'adresse à laquelle il a été envoyé, l'empreinte du mot de passe et la date
 de son dernier changement : il cesse de fonctionner dès que le mot de passe ou l'adresse change — un lien encore en
 circulation à une ancienne adresse ne réinitialise rien —, ou après `links.reset_lifetime` secondes. Le suivre et choisir un mot de
-passe vérifie aussi l'adresse, ce que le lien a prouvé, et ferme toutes les sessions du compte.
+passe vérifie aussi l'adresse, ce que le lien a prouvé, ferme toutes les sessions du compte et révoque tous les codes
+et jetons qu'il a accordés, ceux liés à aucune session compris.
 
 Quand l'adresse n'était pas encore vérifiée, quelqu'un d'autre a pu l'inscrire et préparer son retour. La
 réinitialisation retire alors aussi, dans la même transaction, les clés d'accès, l'application d'authentification, les
 codes de récupération, les identités liées, le numéro de téléphone, les autres adresses et les consentements du compte ;
 la page le dit, et `identity.account.unproven_methods_removed` est journalisé avec le nombre de chacun. Un compte dont
-l'adresse était déjà vérifiée les garde tous : passez-les en revue après un doute.
+l'adresse était déjà vérifiée les garde tous, et la page liste ce qui l'ouvre encore — clés d'accès,
+application, codes de récupération, identités liées, téléphone, autres adresses, applications autorisées —, à passer en
+revue après un doute.
 
 Le lien sert une fois même quand deux requêtes le présentent en même temps : `Accounts::resetPassword()` pose le mot de
 passe par `AccountRepository::apply()`, qui relit le compte sous un verrou de sa ligne, et seulement s'il a encore

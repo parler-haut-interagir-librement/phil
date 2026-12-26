@@ -43,6 +43,7 @@ use Phil\IdentityProviderBundle\Infrastructure\Console\SealSigningKeysCommand;
 use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\IdentityProviderServices;
 use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\KeyAndAttestationServices;
 use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
+use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\LoginLinkAddressPass;
 use Phil\IdentityProviderBundle\Infrastructure\DependencyInjection\LoginLinkPostOnlyPass;
 use Phil\IdentityProviderBundle\Infrastructure\Doctrine\DoctrineAccountRepository;
 use Phil\IdentityProviderBundle\Infrastructure\Doctrine\DoctrineLinkTokenRepository;
@@ -324,6 +325,7 @@ final class PhilIdentityProviderBundleTest extends TestCase
         self::assertContains(KitSubdirectoryPass::class, $passes);
         self::assertContains(RateLimitGuard::class, $passes);
         self::assertContains(LoginLinkPostOnlyPass::class, $passes);
+        self::assertContains(LoginLinkAddressPass::class, $passes);
     }
 
     public function testTheSessionBoundsOfZeroAreNoBoundAndOthersAreKept(): void

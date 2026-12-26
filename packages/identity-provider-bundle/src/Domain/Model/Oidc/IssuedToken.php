@@ -15,7 +15,7 @@ use Phil\IdentityProviderBundle\Domain\Oidc\TokenKind;
  * a client asked for itself by the `client_credentials` grant —, scopes, session, when and how the account
  * authenticated, when it was issued and expires, when a refresh token was rotated, when it was revoked, the resource it
  * is for — null for the provider itself, whose userinfo it reads —, and the accounts that act for its account, the
- * nearest first — null when the account acts for itself.
+ * nearest first — null when the account acts for itself —, and the token it was exchanged for, if any.
  *
  * A rotated refresh token presented again is a reuse: the whole family is revoked (OAuth 2.0 Security Best Current
  * Practice, RFC 9700, section 4.14).
@@ -24,6 +24,7 @@ use Phil\IdentityProviderBundle\Domain\Oidc\TokenKind;
 #[ORM\Table(name: self::TABLE)]
 #[ORM\Index(name: 'phil_identity_token_family', columns: ['family'])]
 #[ORM\Index(name: 'phil_identity_token_account', columns: ['account_id'])]
+#[ORM\Index(name: 'phil_identity_token_parent', columns: ['parent_id'])]
 #[ORM\Index(name: 'phil_identity_token_expires_at', columns: ['expires_at'])]
 final class IssuedToken
 {
@@ -66,22 +67,33 @@ final class IssuedToken
         private readonly ?string $audience = null,
         #[ORM\Column(name: 'actors', type: 'json', nullable: true)]
         private readonly ?array $actors = null,
+        #[ORM\Column(name: 'parent_id', length: 64, nullable: true)]
+        private readonly ?string $parentId = null,
     ) {
     }
 
     /**
      * @param list<string> $scopes
      * @param list<string> $methods
-     * @param list<string> $actors  the accounts that act for the account, the nearest first
+     * @param list<string> $actors   the accounts that act for the account, the nearest first
+     * @param ?string      $parentId the token this one was exchanged for
      */
-    public static function issue(string $id, TokenKind $kind, string $family, string $clientId, ?string $accountId, array $scopes, ?string $sessionId, DateTimeImmutable $authTime, array $methods, DateTimeImmutable $issuedAt, DateTimeImmutable $expiresAt, ?string $audience = null, array $actors = []): self
+    public static function issue(string $id, TokenKind $kind, string $family, string $clientId, ?string $accountId, array $scopes, ?string $sessionId, DateTimeImmutable $authTime, array $methods, DateTimeImmutable $issuedAt, DateTimeImmutable $expiresAt, ?string $audience = null, array $actors = [], ?string $parentId = null): self
     {
-        return new self($id, $kind, $family, $clientId, $accountId, $scopes, $sessionId, $authTime, $methods, $issuedAt, $expiresAt, null, null, $audience, [] === $actors ? null : $actors);
+        return new self($id, $kind, $family, $clientId, $accountId, $scopes, $sessionId, $authTime, $methods, $issuedAt, $expiresAt, null, null, $audience, [] === $actors ? null : $actors, $parentId);
     }
 
     public static function idOfRefresh(string $value): string
     {
         return hash('sha256', $value);
+    }
+
+    /**
+     * The identifier of the access token this one was exchanged for (RFC 8693); null for a token of another grant.
+     */
+    public function parentId(): ?string
+    {
+        return $this->parentId;
     }
 
     public function id(): string

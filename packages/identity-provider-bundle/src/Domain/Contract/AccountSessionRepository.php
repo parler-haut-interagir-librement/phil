@@ -44,7 +44,8 @@ interface AccountSessionRepository
     public function forget(string $accountId): int;
 
     /**
-     * Removes the sessions closed or last seen before the date.
+     * Removes the sessions closed before the date, and those still open last seen before it. A session closed since stays:
+     * it says that its device is known.
      *
      * @return int the sessions removed
      */

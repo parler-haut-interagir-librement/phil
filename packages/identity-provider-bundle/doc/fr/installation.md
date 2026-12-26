@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be936cd7d7edf7de72922b203e5dcb1181d5df9a8b5fb15366b51ec6c870b875 -->
+<!-- phil-dev source-sha256=59c09af95f9d085e42a110094d0c61fa416830a895ff6f5ff9c33ce5b9658235 -->
 # Installation
 
 ```sh
@@ -51,8 +51,21 @@ utilisateurs : Argon2id (`sodium`). Générez la migration des tables avec `bin/
   redemande le changement.
 - Une réinitialisation qui vérifie l'adresse pour la première fois retire les clés d'accès, seconds facteurs, identités
   liées, numéro de téléphone, autres adresses et consentements ajoutés avant. Avec un gabarit à vous pour
-  `account/reset_done`, montrez `reset.first_proof` quand `first_proof` est vrai. Un `Accounts` que vous construisez
-  vous-même prend `SignInMethods` en dernier pour le faire.
+  `account/reset_done`, montrez `reset.first_proof` quand `first_proof` est vrai, et les nombres de
+  `remaining`, les accès qu'un compte déjà vérifié garde. Un `Accounts` que vous construisez vous-même prend
+  `SignInMethods`, puis `Oidc\GrantRevocation`.
+- `phil_identity_account` gagne `failed_codes`, `codes_locked_until` et `session_generation`, et `phil_identity_token`
+  gagne `parent_id`, avec son index : lancez `bin/console doctrine:migrations:diff` et migrez. Aucune ligne ne change.
+- `AccountMailer` gagne `sendEmailChangeRequested()`, l'avis envoyé à l'adresse actuelle dès qu'un changement est
+  demandé, et `sendCodesLocked()` ; avec des gabarits à vous, ajoutez `email/email_change_requested` et
+  `email/codes_locked`. `name` est nul dans tout message à une adresse qui n'est pas vérifiée comme celle du compte.
+- `GrantRepository` gagne `exchangedFor()`, `isTokenRevoked()` et `grantedBy()`, et `AccountSessionRepository::purge()`
+  garde les sessions fermées depuis la date : un stockage à vous suit.
+- Avec `remember_me` ou `http_basic` dans le pare-feu, un compte qui a une application d'authentification est maintenant
+  envoyé à la deuxième étape dès la première requête aussi. Avec `remember_me`, donnez à ses `signature_properties`
+  `[password, sessionGeneration]` (voir [Se souvenir de moi](sessions.md#se-souvenir-de-moi)).
+- Un code ou un jeton d'actualisation d'un client qui n'est pas de première partie est refusé dès que le compte ne
+  consent plus à ses portées. Une application qui enregistre elle-même des codes enregistre aussi le consentement.
 
 ## Mise à niveau depuis 0.5
 
@@ -188,7 +201,7 @@ security:
                 enable_csrf: true
             login_link:                       # the module login_link
                 check_route: phil_identity_provider_login_link_check
-                signature_properties: [userIdentifier, passwordChangedAt]
+                signature_properties: [userIdentifier, email, passwordChangedAt]
                 lifetime: 600
                 max_uses: 1
                 check_post_only: true         # set by the bundle whatever is written here

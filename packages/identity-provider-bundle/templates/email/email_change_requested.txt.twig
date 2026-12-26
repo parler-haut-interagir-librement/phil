@@ -1,0 +1,7 @@
+{# The text part of the notice of a change of the sign-in address that was asked, sent to the current address. #}
+{% set d = 'phil_identity_provider' %}
+{{ name is not null ? 'email.greeting_name'|trans({'%name%': name}, d) : 'email.greeting'|trans({}, d) }}
+
+{{ 'email.email_change_requested.body'|trans({'%site%': site}, d) }}
+
+{{ 'email.email_change_requested.action'|trans({}, d) }}

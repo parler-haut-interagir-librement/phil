@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0655bab89711f3eb4650f35329ee53a9a35d0c22156bfddd542b99f60e0c66d -->
+<!-- phil-dev source-sha256=68d684c706af7753fabf9b0bd9457be1b47b176f35d7027bc38332c2347e0632 -->
 # Application d'authentification et codes de récupération
 
 ## L'application d'authentification
@@ -57,5 +57,16 @@ détient déjà, et envoie la personne là où elle allait. Seules les routes no
 défi, le code qu'il envoie, la connexion par clé d'accès et celles de `open_routes` comme la route de déconnexion —, de
 sorte que la personne peut se déconnecter ; aucun préfixe n'ouvre une route, pas même le trait de soulignement de celles
 du profileur, qu'une application inscrit dans `open_routes` en développement si elle veut la barre d'outils.
+
+Une requête qui connecte d'elle-même, par un cookie « se souvenir de moi » ou par HTTP Basic, est envoyée au défi
+aussitôt, avant la page demandée. HTTP Basic sans session ne passe jamais la deuxième étape : gardez-le pour les comptes
+sans application.
+
+Les codes faux sont comptés sur le compte, quels que soient la session et le réseau, et le mot de passe n'efface pas le
+compte. À partir de `totp.lockout.threshold` de suite, 10 par défaut, aucun code de l'application ni code de
+récupération n'est lu pendant `totp.lockout.base` secondes, une minute, une attente qui double à chaque nouveau code
+faux jusqu'à `totp.lockout.max`, une heure. La première attente envoie un courriel, `AccountMailer::sendCodesLocked()` :
+quelqu'un qui connaît le mot de passe essaie. Un code juste efface le compte ; une clé d'accès connecte pendant ce
+temps. `identity.second_factor.failed` et `identity.second_factor.locked` sont journalisés.
 
 Le `login_throttling` du pare-feu s'applique à `OneTimeCodeAuthenticator` comme à n'importe quel authentificateur.

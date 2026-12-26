@@ -44,6 +44,24 @@ interface GrantRepository
      */
     public function forSession(string $sessionId): array;
 
+    /**
+     * @return list<IssuedToken> the tokens exchanged for the token, revoked or not
+     */
+    public function exchangedFor(string $tokenId): array;
+
+    /**
+     * Whether the token is revoked or gone, read from the store and not from an object read before.
+     */
+    public function isTokenRevoked(string $tokenId): bool;
+
+    /**
+     * What a client, or all of them, received from the account, or from another it acts for: every code, used or not,
+     * since a used one may still be giving its tokens, and the tokens not revoked.
+     *
+     * @return list<AuthorizationCode|IssuedToken>
+     */
+    public function grantedBy(string $accountId, ?string $clientId = null): array;
+
     public function saveToken(IssuedToken ...$tokens): void;
 
     /**

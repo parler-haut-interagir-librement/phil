@@ -8,10 +8,14 @@ use Phil\IdentityProviderBundle\Application\AccountUser;
 use Phil\IdentityProviderBundle\Application\SecondFactors;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\HttpKernel\KernelEvents;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
 
 /**
  * The second step of a sign-in: an account with a confirmed authenticator application, signed in by a method that is
@@ -19,6 +23,10 @@ use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInt
  * request until the token holds a strong proof (`otp`, `hwk`, `mfa`). Only routes named exactly stay open: the
  * challenge, the code it posts, the sign-in with a passkey, and those the configuration lists — the logout route, and in
  * development the profiler's `_wdt` and `_profiler` if wanted. No prefix opens a route.
+ *
+ * A request may also sign in on its own, without the session of an earlier one: by a remember-me cookie, by HTTP Basic.
+ * It is sent to the challenge as it signs in; an authenticator that answers itself, such as a form, leaves that to the
+ * next request.
  */
 final readonly class SecondFactorListener
 {
@@ -63,16 +71,39 @@ final readonly class SecondFactorListener
             return;
         }
 
-        if (Proofs::provenSince($token, Proofs::STRONG, 0) || !$this->factors->hasTotp($user->account)) {
+        if ($this->isMissing($token, $user)) {
+            $event->setResponse($this->challenge($request));
+        }
+    }
+
+    #[AsEventListener(event: LoginSuccessEvent::class, priority: -32)]
+    public function onLoginSuccess(LoginSuccessEvent $event): void
+    {
+        $request = $event->getRequest();
+        $route = $request->attributes->get('_route');
+        $user = $event->getUser();
+
+        if ($event->getResponse() instanceof Response || !$user instanceof AccountUser || (\is_string($route) && $this->isOpen($route))) {
             return;
         }
 
-        // A previous session was required above: the request has one.
-        if ($request->isMethodSafe()) {
+        if ($this->isMissing($event->getAuthenticatedToken(), $user)) {
+            $event->setResponse($this->challenge($request));
+        }
+    }
+
+    private function isMissing(?TokenInterface $token, AccountUser $user): bool
+    {
+        return !Proofs::provenSince($token, Proofs::STRONG, 0) && $this->factors->hasTotp($user->account);
+    }
+
+    private function challenge(Request $request): RedirectResponse
+    {
+        if ($request->isMethodSafe() && $request->hasSession()) {
             $request->getSession()->set(self::TARGET, $request->getRequestUri());
         }
 
-        $event->setResponse(new RedirectResponse($this->urls->generate(self::CHALLENGE_ROUTE)));
+        return new RedirectResponse($this->urls->generate(self::CHALLENGE_ROUTE));
     }
 
     private function isOpen(string $route): bool

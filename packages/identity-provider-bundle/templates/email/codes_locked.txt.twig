@@ -1,0 +1,7 @@
+{# The text part of the warning of wrong codes tried at the second step. #}
+{% set d = 'phil_identity_provider' %}
+{{ name is not null ? 'email.greeting_name'|trans({'%name%': name}, d) : 'email.greeting'|trans({}, d) }}
+
+{{ 'email.codes_locked.body'|trans({'%site%': site}, d) }}
+
+{{ 'email.codes_locked.action'|trans({}, d) }}

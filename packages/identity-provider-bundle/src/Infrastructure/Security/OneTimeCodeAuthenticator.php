@@ -6,6 +6,8 @@ namespace Phil\IdentityProviderBundle\Infrastructure\Security;
 
 use Override;
 use Phil\IdentityProviderBundle\Application\AccountUser;
+use Phil\IdentityProviderBundle\Application\CodeAttempts;
+use Phil\IdentityProviderBundle\Application\Exception\Refused;
 use Phil\IdentityProviderBundle\Application\SecondFactors;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,7 +33,8 @@ use Symfony\Component\Security\Http\Util\TargetPathTrait;
  * where they were going.
  *
  * Five wrong codes in a row sign the session out: the next guesses need the first step again, under its own limits,
- * rather than trying the million codes of an authenticator application one after the other.
+ * rather than trying the million codes of an authenticator application one after the other. `CodeAttempts` also counts
+ * them on the account, which signing in again does not clear.
  */
 final class OneTimeCodeAuthenticator extends AbstractAuthenticator implements InteractiveAuthenticatorInterface
 {
@@ -50,6 +53,7 @@ final class OneTimeCodeAuthenticator extends AbstractAuthenticator implements In
     public function __construct(
         private readonly TokenStorageInterface $tokens,
         private readonly SecondFactors $factors,
+        private readonly CodeAttempts $attempts,
         private readonly UrlGeneratorInterface $urls,
         private readonly string $defaultTarget = '/',
     ) {
@@ -71,9 +75,15 @@ final class OneTimeCodeAuthenticator extends AbstractAuthenticator implements In
         }
 
         $code = $request->request->getString('code');
-        $valid = 'recovery' === $request->request->getString('kind')
-            ? $this->factors->useRecoveryCode($user->account, $code)
-            : $this->factors->verifyTotp($user->account, $code);
+        $recovery = 'recovery' === $request->request->getString('kind');
+
+        try {
+            $valid = $this->attempts->attempt($user->account, fn (): bool => $recovery
+                ? $this->factors->useRecoveryCode($user->account, $code)
+                : $this->factors->verifyTotp($user->account, $code));
+        } catch (Refused) {
+            throw new CustomUserMessageAuthenticationException('code.locked');
+        }
 
         if (!$valid) {
             throw new CustomUserMessageAuthenticationException('code.invalid');

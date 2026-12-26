@@ -174,6 +174,35 @@ final class ModelsTest extends TestCase
         self::assertEquals($now->modify('+1 day'), $account->stateChangedAt(), 'erased again, nothing changes');
     }
 
+    public function testTheGenerationOfTheRememberedSessionsAndTheCodesCounted(): void
+    {
+        $now = new DateTimeImmutable('2026-11-14 10:00:00');
+        $account = Account::register(self::ID, 'ada@example.com', $now);
+        self::assertSame(0, $account->sessionGeneration());
+        $account->closeRememberedSessions();
+        self::assertSame(1, $account->sessionGeneration());
+
+        $account->countCode($now, new LockoutPolicy(1, 60, 3600));
+        self::assertTrue($account->areCodesLocked($now));
+        $account->erase($now);
+        self::assertSame(0, $account->failedCodes());
+        self::assertNull($account->codesLockedUntil());
+    }
+
+    public function testANameHoldsNoControlCharacterNorLineBreak(): void
+    {
+        self::assertSame('Ada Lovelace é', Account::normalizeName(' Ada Lovelace é '));
+
+        foreach (["Ada\nLovelace", "Ada\u{2028}Lovelace", "Ada\u{2029}Lovelace", "Ada\0Lovelace", "Ada\u{85}Lovelace", "Ada\xFF"] as $name) {
+            try {
+                Account::normalizeName($name);
+                self::fail('Accepted.');
+            } catch (InvalidValue $invalid) {
+                self::assertStringContainsString('control character', $invalid->getMessage());
+            }
+        }
+    }
+
     public function testThePasswordAndTheLock(): void
     {
         $now = new DateTimeImmutable('2026-11-14 10:00:00');

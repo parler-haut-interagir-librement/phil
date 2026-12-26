@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8af9697a28732e628634705f8055310e7ef42d4f0c28b6588ee3d56935bde19 -->
+<!-- phil-dev source-sha256=9c49dd731c0a826644f9aa605fe12c52e858c690fc3b6732b1b9e07319228338 -->
 # Activité récente
 
 La page `/account/activity` montre à un compte ce qu'il a traversé ces derniers temps, pour que son titulaire repère
@@ -19,7 +19,7 @@ que pour son titulaire : elle demande une preuve récente, comme les actions sen
 
 | Groupe | Événements |
 |---|---|
-| Connexion (`sign_in`) | `identity.session.opened`, `identity.session.closed`, `identity.sign_in.failed`, `identity.account.locked`, `identity.sign_in.risky`, `identity.recovery_codes.used`, `identity.login_link.sent`, `identity.oidc.token_reuse` |
+| Connexion (`sign_in`) | `identity.session.opened`, `identity.session.closed`, `identity.sign_in.failed`, `identity.account.locked`, `identity.sign_in.risky`, `identity.recovery_codes.used`, `identity.second_factor.failed`, `identity.second_factor.locked`, `identity.login_link.sent`, `identity.oidc.token_reuse` |
 | Appareil ou méthode (`device`) | `identity.passkey.added`, `identity.passkey.removed`, `identity.totp.enabled`, `identity.totp.disabled`, `identity.phone.verified`, `identity.phone.removed`, `identity.external.linked`, `identity.external.unlinked` |
 | Changement sensible (`change`) | `identity.account.registered`, `identity.account.registration_for_known_email`, `identity.account.email_change_requested`, `identity.account.email_changed`, `identity.account.state_changed`, `identity.account.unproven_methods_removed`, `identity.address.set`, `identity.address.removed`, `identity.links.revoked`, `identity.password.changed`, `identity.password.reset_requested`, `identity.password.reset`, `identity.recovery_codes.generated`, `identity.consent.granted`, `identity.consent.withdrawn` |
 

@@ -77,6 +77,24 @@ final class InterleavedGrants implements GrantRepository
     }
 
     #[Override]
+    public function exchangedFor(string $tokenId): array
+    {
+        return $this->inner->exchangedFor($tokenId);
+    }
+
+    #[Override]
+    public function isTokenRevoked(string $tokenId): bool
+    {
+        return $this->inner->isTokenRevoked($tokenId);
+    }
+
+    #[Override]
+    public function grantedBy(string $accountId, ?string $clientId = null): array
+    {
+        return $this->inner->grantedBy($accountId, $clientId);
+    }
+
+    #[Override]
     public function saveToken(IssuedToken ...$tokens): void
     {
         $this->inner->saveToken(...$tokens);

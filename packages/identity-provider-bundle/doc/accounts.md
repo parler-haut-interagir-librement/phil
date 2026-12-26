@@ -142,6 +142,10 @@ address that waits under it. Asking for the current address drops the change; as
 the link sent before stops working. So does a new password, changed, reset or removed: it drops the change that waits,
 and ends its link, since whoever asked for it may be the one the new password shuts out.
 
+The current address receives a notice as soon as the change is asked for, `AccountMailer::sendEmailChangeRequested()`:
+whoever holds a stolen session or password would otherwise move the account before its owner hears of it. It names no
+new address, and says to choose a new password, which drops the change.
+
 The link of `/confirm-email` is signed like a verification link, over the address, the one that waits and the date of
 the last change of the password, and lasts `links.verify_lifetime` seconds. Opening it shows a page that asks to
 confirm; the form it posts runs `Accounts::confirmEmailChange()`: under a lock of the account's row, the address that
@@ -246,13 +250,15 @@ phil_identity_provider:
 does not: the address is looked up, and the link signed and sent, once the response is out. The link of `/reset-password` is signed over the address it was sent to, the password hash and the date of its last
 change: it stops working once the password or the address changes — a link still out at a former address resets
 nothing —, or after `links.reset_lifetime` seconds. Following it and choosing a password also verifies the
-address, which the link proved, and closes every session of the account.
+address, which the link proved, closes every session of the account and revokes every code and token it granted, those
+tied to no session included.
 
 When the address was not verified yet, someone else may have registered it and prepared their return. The reset then
 also removes, in the same transaction, the passkeys, the authenticator application, the recovery codes, the linked
 identities, the phone number, the other addresses and the consents of the account; the page says so, and
 `identity.account.unproven_methods_removed` is journalled with how many of each. An account whose address was already
-verified keeps them all: review them after a doubt.
+verified keeps them all, and the page lists what still opens it — passkeys, application, recovery codes, linked
+identities, phone, other addresses, applications allowed —, to be reviewed after a doubt.
 
 The link is used once even when two requests present it at the same time: `Accounts::resetPassword()` sets the
 password through `AccountRepository::apply()`, which reads the account again under a lock of its row, and only while

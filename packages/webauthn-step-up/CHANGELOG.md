@@ -6,6 +6,28 @@ All notable changes to `phil/webauthn-step-up` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `Contract\StoreScope`, what keeps apart, in a store shared by every session, the challenges and confirmations of one
+  sign-in from those of another; `Symfony\SessionScope` implements it with a random secret kept in the Symfony session.
+
+### Changed
+
+- **Break.** `Cache\CacheStore` takes a `StoreScope` after its pool: see [the cache store](doc/symfony.md#the-cache-store).
+  The confirmations and challenges kept before the upgrade are asked again.
+
+### Security
+
+- A confirmation kept by `Cache\CacheStore` serves only the sign-in it was given in. Someone who held another session of
+  the same person could use it, up to a day and even after the person had signed out, and could replace the challenge the
+  person was answering.
+- `Cache\CacheStore` no longer keeps the person's identifier nor the digest of the action in the pool, as its
+  documentation said; the identifier of the passkey and the time stay.
+
 ## 0.2.0-alpha - 2026-12-18
 
 ### Added

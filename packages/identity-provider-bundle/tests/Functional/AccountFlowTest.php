@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\IdentityProviderBundle\Tests\Functional;
 
 use DateTimeImmutable;
+use Phil\IdentityProviderBundle\Application\SecondFactors;
+use Phil\IdentityProviderBundle\Domain\Totp\Totp;
 use Phil\IdentityProviderBundle\Infrastructure\Http\AccountController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\Pages;
 use Phil\IdentityProviderBundle\Infrastructure\Mailer\MailerAccountMailer;
@@ -15,6 +17,7 @@ use Phil\IdentityProviderBundle\Infrastructure\Security\PasswordSignInListener;
 use Phil\IdentityProviderBundle\Infrastructure\Security\SessionListener;
 use Phil\IdentityProviderBundle\Infrastructure\Twig\IdentityExtension;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\Mime\Email;
 
 /**
@@ -101,8 +104,13 @@ final class AccountFlowTest extends FunctionalTestCase
         self::assertSame('ada@lovelace.example', $stored->pendingEmail());
         self::assertTrue($stored->isEmailVerified());
         self::assertNull($this->accounts()->findByEmail('ada@lovelace.example'));
-        self::assertEmailCount(1);
-        $email = self::getMailerMessage();
+        self::assertEmailCount(2);
+        $notice = self::getMailerMessage(0);
+        self::assertInstanceOf(Email::class, $notice);
+        self::assertSame('ada@example.com', $notice->getTo()[0]->getAddress());
+        self::assertStringContainsString('asked to replace this address', (string) $notice->getTextBody());
+        self::assertStringNotContainsString('lovelace', (string) $notice->getTextBody());
+        $email = self::getMailerMessage(1);
         self::assertInstanceOf(Email::class, $email);
         self::assertSame('ada@lovelace.example', $email->getTo()[0]->getAddress());
         self::assertSame('Confirm your new email address for Example', $email->getSubject());
@@ -128,8 +136,8 @@ final class AccountFlowTest extends FunctionalTestCase
         self::assertSelectorTextContains('h1', 'Address changed');
         $changed = $this->accounts()->get($stored->id());
         self::assertSame(['ada@lovelace.example', null, true], [$changed?->email(), $changed?->pendingEmail(), $changed?->isEmailVerified()]);
-        self::assertEmailCount(2);
-        $notice = self::getMailerMessage(1);
+        self::assertEmailCount(3);
+        $notice = self::getMailerMessage(2);
         self::assertInstanceOf(Email::class, $notice);
         self::assertSame('ada@example.com', $notice->getTo()[0]->getAddress());
         self::assertSame('Your email address changed on Example', $notice->getSubject());
@@ -143,7 +151,7 @@ final class AccountFlowTest extends FunctionalTestCase
         // An address another account takes meanwhile is refused when the link is followed.
         $crawler = $this->client->request('GET', '/account');
         $this->client->submit($crawler->selectButton('Change the address')->form(['email' => 'carol@example.com']));
-        $message = self::getMailerMessage(2);
+        $message = self::getMailerMessage(4);
         self::assertInstanceOf(Email::class, $message);
         preg_match('#href="([^"]+)"#', (string) $message->getHtmlBody(), $link);
         $this->account('carol@example.com');
@@ -255,6 +263,23 @@ final class AccountFlowTest extends FunctionalTestCase
         self::assertResponseStatusCodeSame(410);
         $this->signIn(password: 'violet staple horse battery correct');
         self::assertResponseRedirects('/home');
+    }
+
+    public function testAResetListsWhatStillOpensTheAccount(): void
+    {
+        $account = $this->account();
+        $account->verifyPhone('+15145550123', new DateTimeImmutable('2026-12-01 10:00:00'));
+        $this->accounts()->save($account);
+        $factors = $this->service(SecondFactors::class);
+        $factors->confirm($account, Totp::fromBase32($factors->enroll($account)['secret'])->at(time()));
+
+        $this->client->request('GET', '/forgot-password');
+        $this->client->submitForm('Send the link', ['email' => 'ada@example.com']);
+        $this->client->request('GET', $this->lastLink());
+
+        $crawler = $this->client->submitForm('Save the password', ['password' => 'violet staple horse battery correct']);
+
+        self::assertSame(['An authenticator application', '10 recovery codes', 'A phone number'], $crawler->filter('main li')->each(static fn (Crawler $item): string => $item->text()));
     }
 
     public function testANewPasswordEndsTheLinkOfAChangeOfAddress(): void

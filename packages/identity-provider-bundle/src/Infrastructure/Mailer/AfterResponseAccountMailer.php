@@ -37,6 +37,18 @@ final readonly class AfterResponseAccountMailer implements AccountMailer
     }
 
     #[Override]
+    public function sendEmailChangeRequested(Account $account): void
+    {
+        $this->afterResponse->defer(fn () => $this->mailer->sendEmailChangeRequested($account));
+    }
+
+    #[Override]
+    public function sendCodesLocked(Account $account): void
+    {
+        $this->afterResponse->defer(fn () => $this->mailer->sendCodesLocked($account));
+    }
+
+    #[Override]
     public function sendEmailChanged(Account $account, string $previous): void
     {
         $this->afterResponse->defer(fn () => $this->mailer->sendEmailChanged($account, $previous));

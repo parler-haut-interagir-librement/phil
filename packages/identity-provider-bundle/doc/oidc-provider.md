@@ -286,7 +286,8 @@ to another service is the case it serves.
   `invalid_request`.
 - The new token is for the resource the client names among its own — `resource`, or `audience`, not both — or for the
   provider; with the scopes of the token, or fewer by `scope`, never `offline_access`. It lives no longer than the token
-  exchanged, in its family and its session: revoking the family, or closing the session, ends both.
+  exchanged, in its family and its session: revoking the family, or closing the session, ends both; revoking the
+  token exchanged ends those that came from it, one after the other.
 - An `actor_token`, with `actor_token_type` of the same type, is the access token of the person who acts: the new token
   names them in `act`, after the chain is checked as a delegation is. A subject token that already names actors takes
   none.
@@ -411,7 +412,10 @@ JWA writes it (for ES256, `r` and `s` of 32 bytes each, not the DER of a signatu
 ## Consent and logout
 
 The consent page names the client and each scope in words; the consent covers the scopes granted, and a request for
-more asks again. The account withdraws it from the page of its sessions, which revokes the client's tokens.
+more asks again. The account withdraws it from the page of its sessions, which revokes the
+client's codes and tokens, those exchanged from them by other clients and those where the account is the one that acts.
+A code or a refresh token is used only while the consent still covers its scopes, for a client that is not first-party:
+one issued or renewed at the moment of the withdrawal is refused.
 
 `/oidc/logout` with an `id_token_hint` issued for the account signed in signs out at once; without one, it asks the
 person to confirm, so that a link cannot sign anyone out. It then goes back to the `post_logout_redirect_uri` the

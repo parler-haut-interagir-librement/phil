@@ -11,6 +11,7 @@ use Phil\IdentityProviderBundle\Application\Contract\AccountMailer;
 use Phil\IdentityProviderBundle\Application\Contract\LogoutNotifier;
 use Phil\IdentityProviderBundle\Application\Contract\Transactions;
 use Phil\IdentityProviderBundle\Application\Event\IdentityEventType;
+use Phil\IdentityProviderBundle\Domain\Contract\AccountRepository;
 use Phil\IdentityProviderBundle\Domain\Contract\AccountSessionRepository;
 use Phil\IdentityProviderBundle\Domain\Contract\GrantRepository;
 use Phil\IdentityProviderBundle\Domain\Encoding\Base64Url;
@@ -32,6 +33,9 @@ use Psr\Clock\ClockInterface;
  * the last sighting is written at most once every `touchInterval` seconds, an idle session may close up to that many
  * seconds early.
  *
+ * A remember-me cookie of Symfony outlives the session it was given with. Closing sessions from another device moves the
+ * account to its next generation of sessions, which ends the cookies signed over it, those of every device.
+ *
  * The opening is written with the coarse name of its device, so that the recent activity page still names it once the
  * session is closed. A sign-in from a device the account never used, when it has signed in before, is risky: the
  * session is marked, the event is written, and the account is warned by email.
@@ -49,6 +53,7 @@ final readonly class Sessions
         private ?LogoutNotifier $logout = null,
         private ?int $idleTimeout = 7200,
         private ?int $maxAge = 43200,
+        private ?AccountRepository $accounts = null,
     ) {
         if (null !== $idleTimeout && $idleTimeout < 1 || null !== $maxAge && $maxAge < 1) {
             throw InvalidValue::because('The idle timeout and the maximum age of a session are null or at least one second.');
@@ -146,11 +151,31 @@ final readonly class Sessions
         return $open;
     }
 
+    /**
+     * Closes a session from another device, and ends the remember-me cookies of the account.
+     */
     public function close(Account $account, string $id): bool
     {
-        $session = $this->sessions->get($id);
+        $session = $this->openSession($account, $id);
 
-        if (!$session instanceof AccountSession || $session->accountId() !== $account->id() || $session->isClosed()) {
+        if (!$session instanceof AccountSession) {
+            return false;
+        }
+
+        $this->endRememberedSessions($account);
+        $this->closeSession($session);
+
+        return true;
+    }
+
+    /**
+     * Closes the session of the device that signs out: the other devices stay remembered.
+     */
+    public function signOut(Account $account, string $id): bool
+    {
+        $session = $this->openSession($account, $id);
+
+        if (!$session instanceof AccountSession) {
             return false;
         }
 
@@ -166,6 +191,8 @@ final readonly class Sessions
      */
     public function closeAll(Account $account, ?string $except = null): int
     {
+        // Even without an open session: a device may still hold a cookie.
+        $this->endRememberedSessions($account);
         $closed = 0;
 
         foreach ($this->sessions->openFor($account->id()) as $session) {
@@ -176,6 +203,22 @@ final readonly class Sessions
         }
 
         return $closed;
+    }
+
+    private function openSession(Account $account, string $id): ?AccountSession
+    {
+        $session = $this->sessions->get($id);
+
+        return $session instanceof AccountSession && $session->accountId() === $account->id() && !$session->isClosed() ? $session : null;
+    }
+
+    private function endRememberedSessions(Account $account): void
+    {
+        $this->accounts?->apply($account, static function (Account $stored): bool {
+            $stored->closeRememberedSessions();
+
+            return true;
+        });
     }
 
     /**

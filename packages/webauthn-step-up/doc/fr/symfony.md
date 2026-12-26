@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=11b31b3fc2d621985bfb3cacc076f743112c4385641c2bcbda50359bc478de37 -->
+<!-- phil-dev source-sha256=9516cb5b87b355257756f661fbec60fe26a0d98142a7160ce888ee76882cf5ef -->
 # Le mode sudo de Symfony
 
 Symfony 8.2 permet à un voteur de refuser un attribut en demandant une nouvelle authentification, et inscrit sur le
@@ -95,10 +95,18 @@ d'une requête : le gestionnaire natif de fichiers de PHP et `PdoSessionHandler`
 ## Le magasin en cache
 
 `Cache\CacheStore` garde les défis et les confirmations dans un pool de cache PSR-6, comme un pool symfony/cache sur
-Redis ou sur la base de données, pour les sessions partagées entre serveurs ou une API sans session. Ses clés sont des
-condensés de 64 caractères que tout pool accepte : le pool ne garde ni l'identifiant d'une personne ni une action en
-clair. Un défi expire après 600 secondes, le plus long délai, et une confirmation après un jour, la plus longue
-fraîcheur ; `StepUp` vérifie leur âge réel.
+Redis ou sur la base de données, pour une API sans session, ou pour des sessions partagées entre serveurs quand deux
+requêtes au même moment ne doivent pas consommer une même confirmation. Ses clés sont des condensés de 64 caractères que
+tout pool accepte : le pool ne garde ni l'identifiant d'une personne ni une action en clair ; il garde l'identifiant de
+la clé d'accès et l'heure de la confirmation. Un défi expire après 600 secondes, le plus long délai, et une confirmation
+après un jour, la plus longue fraîcheur ; `StepUp` vérifie leur âge réel.
+
+Toutes les sessions d'une personne partagent le pool. Le magasin prend un `Contract\StoreScope`, demandé à chaque usage,
+qui les sépare : sans lui, une confirmation donnée dans une session servirait à qui en tient une autre. Une portée vide
+est refusée. `Symfony\SessionScope` garde un secret aléatoire dans la session de Symfony, que la déconnexion oublie. Une
+API sans session donne l'identifiant stable de la connexion, comme le `sid` de son jeton ; le condensé d'un jeton d'accès
+convient aussi, mais la confirmation se perd à chaque renouvellement du jeton. Ne donnez jamais l'identifiant de la
+personne, que toutes ses sessions partagent.
 
 Un pool PSR-6 lit puis supprime en deux temps : placez le magasin en cache sous le magasin verrouillé dès que plus d'un
 processus sert le site. Quand le pool dit qu'une suppression a échoué, le magasin ne rend rien, pour qu'une
@@ -118,6 +126,10 @@ services:
     Phil\WebauthnStepUp\Cache\CacheStore:
         arguments:
             $pool: '@cache.step_up'
+            $scope: '@Phil\WebauthnStepUp\Symfony\SessionScope'
+    Phil\WebauthnStepUp\Symfony\SessionScope:
+        arguments:
+            $requests: '@request_stack'
     Phil\WebauthnStepUp\Symfony\LockedStore:
         arguments:
             $challenges: '@Phil\WebauthnStepUp\Cache\CacheStore'

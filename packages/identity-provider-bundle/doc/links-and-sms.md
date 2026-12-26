@@ -5,13 +5,14 @@
 The module `login_link` offers `/login/link`: the address typed, a link from the `login_link` authenticator of Symfony
 Security sent to it through the transports of the Mailer component, and the same answer whether the address has an account or not. The
 firewall configures the authenticator, its check route `phil_identity_provider_login_link_check`, its lifetime, its
-uses and the properties it signs over — `userIdentifier` and `passwordChangedAt` keep a link from outliving a
-password change:
+uses and the properties it signs over — `userIdentifier`, `email` and `passwordChangedAt` keep a link from outliving a
+change of address or of password. The bundle adds `email` to the authenticators of its route that leave it out
+(`LoginLinkAddressPass`), so that a link sent to a former address no longer signs in:
 
 ```yaml
 login_link:
     check_route: phil_identity_provider_login_link_check
-    signature_properties: [userIdentifier, passwordChangedAt]
+    signature_properties: [userIdentifier, email, passwordChangedAt]
     lifetime: 600
     max_uses: 1
     check_post_only: true

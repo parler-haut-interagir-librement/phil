@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a62ecf17803e13df6e41cce1b58ed7b1042bfb6bfb52972ede844094c9be293 -->
+<!-- phil-dev source-sha256=84b55ceae50818bb3214361b369a14989b17809927fea45e736e1d00f2af7691 -->
 # Appareils et sessions
 
 Le module `sessions` lie chaque session PHP à une ligne de `phil_identity_session` : un identifiant opaque de 256 bits
@@ -69,6 +69,23 @@ compte, un mot de passe réinitialisé toutes (voir [Comptes et mots de passe](a
 activé, la page liste aussi les applications que le compte a autorisées, dont on retire le consentement depuis la page,
 ce qui révoque leurs jetons.
 
+## Se souvenir de moi
+
+Un cookie « se souvenir de moi » de Symfony connecte sans session : fermer la session seule n'y mettrait pas fin.
+Signez-le sur la génération des sessions du compte :
+
+```yaml
+remember_me:
+    secret: '%kernel.secret%'
+    signature_properties: [password, sessionGeneration]
+```
+
+Fermer une session depuis un autre appareil, ou les fermer toutes, commence une nouvelle génération : tous les cookies
+« se souvenir de moi » du compte cessent de fonctionner, sur les appareils restés ouverts aussi, qui se reconnectent une
+fois leur session finie. L'appareil dont la session a été fermée perd aussi son cookie à sa requête suivante. Se
+déconnecter efface le cookie de cet appareil seulement et ne commence aucune génération. Un cookie ne prouve aucun second
+facteur : voir [la deuxième étape](totp.md#la-deuxième-étape).
+
 ## Connexions risquées
 
 Une connexion depuis un appareil que le compte n'a jamais utilisé, quand il s'est déjà connecté, est risquée : la
@@ -77,5 +94,6 @@ et l'heure, avec la marche à suivre si ce n'était pas la personne.
 
 ## Purge
 
-`phil:identity-provider:purge --session-days=30` retire les sessions fermées et celles inactives depuis plus que le
-nombre de jours donné.
+`phil:identity-provider:purge --session-days=30` retire les sessions fermées, ou inactives, depuis plus que le nombre
+de jours donné. Une session fermée depuis reste tout ce temps, pour que son appareil soit encore connu et ne paraisse pas
+risqué.

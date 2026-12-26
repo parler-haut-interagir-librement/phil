@@ -24,6 +24,9 @@ final readonly class StrengthEstimator
 {
     public const int MAX_LENGTH = 128;
 
+    /** The bytes that hold the characters analysed: a UTF-8 character takes four at most. */
+    private const int MAX_BYTES = 4 * self::MAX_LENGTH;
+
     /** The most user inputs kept: each becomes entries of a dictionary looked up in every analysis. */
     public const int MAX_USER_INPUTS = 32;
 
@@ -51,9 +54,10 @@ final readonly class StrengthEstimator
      */
     public function estimate(#[SensitiveParameter] string $password, array $userInputs = []): Strength
     {
-        $characters = mb_str_split(mb_scrub($password, 'UTF-8'));
-        $length = \count($characters);
-        $characters = \array_slice($characters, 0, self::MAX_LENGTH);
+        $length = mb_strlen(mb_scrub($password, 'UTF-8'), 'UTF-8');
+        // Only a prefix is split, so that a password of megabytes costs no array of as many characters.
+        $prefix = mb_scrub(substr($password, 0, self::MAX_BYTES), 'UTF-8');
+        $characters = \array_slice(mb_str_split($prefix, 1, 'UTF-8'), 0, self::MAX_LENGTH);
 
         $inputs = DictionaryMatcher::of([Dictionary::ofUserInputs(\array_slice($userInputs, 0, self::MAX_USER_INPUTS))]);
         [$guesses, $sequence] = new Analyser([$this->dictionary, $inputs], $this->spatial, new DateMatcher($this->referenceYear ?? idate('Y')))->analyse($characters);

@@ -93,6 +93,17 @@ final class DictionaryTest extends TestCase
         );
     }
 
+    /**
+     * `İ` is one character, and two in lower case.
+     */
+    public function testAnInputThatGrowsInLowerCaseIsCut(): void
+    {
+        $inputs = [str_repeat('a', 63).'İ', str_repeat('İ', 70), 'İstanbul Ville'];
+        $ranks = Dictionary::ofUserInputs($inputs)->ranks();
+
+        self::assertSame([str_repeat('a', 63).'i', str_repeat("i\u{307}", 32), "i\u{307}stanbul ville", "i\u{307}stanbul", 'ville'], array_keys($ranks));
+    }
+
     public function testCaseOfEveryScript(): void
     {
         self::assertSame(1, Dictionary::of('site', ['ÉTÉ'])->rank('été'));

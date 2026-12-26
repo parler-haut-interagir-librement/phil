@@ -151,6 +151,7 @@ final class InfrastructureDetailsTest extends TestCase
         };
         $createdAt = new DateTimeImmutable('2026-11-14 10:00:00');
         $account = Account::register('01JCZ6Q7Y3W0000000000000AA', 'ada@example.com', $createdAt, 'Ada');
+        $account->verifyEmail($createdAt);
 
         $accountMailer = new MailerAccountMailer($mailer, $mailer, $translator, 'accounts@example.com', 'Example');
         $accountMailer->sendRiskySignIn($account, AccountSession::open('s', $account->id(), 'Safari on iOS', [], true, $createdAt));

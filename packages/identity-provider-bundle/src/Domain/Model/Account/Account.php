@@ -86,6 +86,12 @@ final class Account
         private ?DateTimeImmutable $stateChangedAt = null,
         #[ORM\Column(name: 'pending_email', length: self::EMAIL_MAX_LENGTH, nullable: true)]
         private ?string $pendingEmail = null,
+        #[ORM\Column(name: 'failed_codes', options: ['default' => 0])]
+        private int $failedCodes = 0,
+        #[ORM\Column(name: 'codes_locked_until', type: 'datetime_utc_immutable', nullable: true)]
+        private ?DateTimeImmutable $codesLockedUntil = null,
+        #[ORM\Column(name: 'session_generation', options: ['default' => 0])]
+        private int $sessionGeneration = 0,
     ) {
     }
 
@@ -238,6 +244,7 @@ final class Account
         $this->roles = [];
         $this->failedSignIns = 0;
         $this->lockedUntil = null;
+        $this->clearFailedCodes();
         $this->changeState(AccountState::Closed, $now);
     }
 
@@ -412,6 +419,57 @@ final class Account
     /**
      * Whether the account is refused at sign-in: any state but `active`.
      */
+    /**
+     * The codes of the second factor tried in a row without success, whatever the session or the network address.
+     */
+    public function failedCodes(): int
+    {
+        return $this->failedCodes;
+    }
+
+    public function codesLockedUntil(): ?DateTimeImmutable
+    {
+        return $this->codesLockedUntil;
+    }
+
+    public function areCodesLocked(DateTimeImmutable $now): bool
+    {
+        return $this->codesLockedUntil instanceof DateTimeImmutable && $now < $this->codesLockedUntil;
+    }
+
+    /**
+     * Counts a code as wrong before it is checked, so that codes tried at once are all counted.
+     */
+    public function countCode(DateTimeImmutable $now, LockoutPolicy $policy): void
+    {
+        ++$this->failedCodes;
+        $this->codesLockedUntil = $policy->lockedUntil($this->failedCodes, $now);
+    }
+
+    /**
+     * Only a right code clears the count: a password, new or right, does not, since the second factor guards against
+     * whoever knows it.
+     */
+    public function clearFailedCodes(): void
+    {
+        $this->failedCodes = 0;
+        $this->codesLockedUntil = null;
+    }
+
+    /**
+     * How many times the sessions of the account were closed from elsewhere: a remember-me cookie signed over it stops
+     * working at the next.
+     */
+    public function sessionGeneration(): int
+    {
+        return $this->sessionGeneration;
+    }
+
+    public function closeRememberedSessions(): void
+    {
+        ++$this->sessionGeneration;
+    }
+
     public function isDisabled(): bool
     {
         return !$this->state->signsIn();
@@ -435,7 +493,7 @@ final class Account
     /**
      * The display name trimmed, null when empty.
      *
-     * @throws InvalidValue past NAME_MAX_LENGTH characters
+     * @throws InvalidValue past NAME_MAX_LENGTH characters, or with a control character or a line break
      */
     public static function normalizeName(?string $name): ?string
     {
@@ -443,6 +501,10 @@ final class Account
 
         if (mb_strlen($name) > self::NAME_MAX_LENGTH) {
             throw InvalidValue::because('A display name holds at most 100 characters.');
+        }
+
+        if (1 !== preg_match('/^[^\p{Cc}\p{Zl}\p{Zp}]*$/u', $name)) {
+            throw InvalidValue::because('A display name holds no control character nor line break.');
         }
 
         return '' === $name ? null : $name;

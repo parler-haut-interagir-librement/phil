@@ -77,7 +77,7 @@ final readonly class DoctrineAccountSessionRepository implements AccountSessionR
     #[Override]
     public function purge(DateTimeImmutable $before): int
     {
-        $removed = $this->entityManager->createQuery(\sprintf('DELETE FROM %s s WHERE s.closedAt IS NOT NULL OR s.lastSeenAt < :before', AccountSession::class))
+        $removed = $this->entityManager->createQuery(\sprintf('DELETE FROM %s s WHERE s.closedAt < :before OR (s.closedAt IS NULL AND s.lastSeenAt < :before)', AccountSession::class))
             ->setParameter('before', $before, Types::DATETIME_UTC_IMMUTABLE)
             ->execute();
 
