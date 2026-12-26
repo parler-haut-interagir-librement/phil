@@ -61,6 +61,7 @@ final readonly class PasskeySource implements CredentialSource
                 PublicKey::fromCose($passkey->publicKey),    // or PublicKey::fromSpki()
                 $passkey->signCount,
                 $passkey->userHandle,                        // null when unknown
+                $passkey->backupEligible,                    // the flag BE, null when unknown
             ),
             $this->passkeys->findByUser($user),
         );
@@ -72,6 +73,9 @@ final readonly class PasskeySource implements CredentialSource
     }
 }
 ```
+
+The backup eligibility is the flag BE of the authenticator data at registration. It never changes: given, a passkey that
+answers with another one is refused; null, it is not checked.
 
 `PublicKey::fromCose()` reads the COSE key that most WebAuthn libraries keep from the attested credential data;
 `PublicKey::fromSpki()` reads what the browser's `AuthenticatorAttestationResponse.getPublicKey()` gives. The user

@@ -8,6 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.9.1-alpha.
+
+### Security
+
+- Requires `phil/webauthn` 0.2: a passkey that says it is backed up without being eligible for backup is refused, at
+  registration and at sign-in, and so is an answer with a `topOrigin`, the sign of a cross-origin frame.
+- A sign-in is refused when the passkey's backup eligibility is no longer the one recorded at its registration.
+  `RelyingParty::verifyAssertion()` takes it, last and optional.
+
+## Unreleased
+
 The next version is 0.9.0-alpha.
 
 ### Added

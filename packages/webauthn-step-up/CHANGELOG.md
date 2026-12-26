@@ -8,6 +8,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.4.0-alpha.
+
+### Added
+
+- `StoredCredential::$backupEligible`, last and optional: whether the passkey was registered as eligible for backup.
+  See [the passkeys](doc/installation.md#the-passkeys).
+
+### Security
+
+- Requires `phil/webauthn` 0.2: a passkey that says it is backed up without being eligible for backup is refused, and so
+  is an answer with a `topOrigin`, the sign of a cross-origin frame.
+- A passkey whose backup eligibility is no longer the one of its registration is refused, when the application gives it.
+
+## Unreleased
+
 The next version is 0.3.0-alpha.
 
 ### Added

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e7dfb4d42a142760d85a0d73b5d20b87dba1a621aacadaf5e89fe5ebad8aabce -->
+<!-- phil-dev source-sha256=046f8db2e4d96186bfd6ad42b9489b21fa4e02c2ef87a009554e670e4cf63689 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/identity-provider-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.9.1-alpha.
+
+### Sécurité
+
+- Exige `phil/webauthn` 0.2 : une clé d'accès qui se dit sauvegardée sans pouvoir l'être est refusée, à l'enregistrement
+  et à la connexion, de même qu'une réponse avec un `topOrigin`, le signe d'un cadre d'une autre origine.
+- Une connexion est refusée quand la possibilité d'être sauvegardée de la clé d'accès n'est plus celle notée à son
+  enregistrement. `RelyingParty::verifyAssertion()` la reçoit, en dernier et facultatif.
 
 ## Non publié
 

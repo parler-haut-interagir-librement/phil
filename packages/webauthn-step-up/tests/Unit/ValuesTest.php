@@ -160,6 +160,7 @@ final class ValuesTest extends TestCase
         self::assertSame($key, $credential->publicKey);
         self::assertSame(0, new StoredCredential('i', $key)->signCount);
         self::assertNull(new StoredCredential('i', $key)->userHandle);
+        self::assertNull(new StoredCredential('i', $key)->backupEligible);
 
         foreach ([['', 0], [str_repeat('i', 1024), 0], ['i', -1], ['i', 0x100000000]] as [$id, $count]) {
             try {

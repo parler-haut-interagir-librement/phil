@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=92dec6ec48cb16055da8b668149994272fa689cd648a7013b4a14825ef75a77c -->
+<!-- phil-dev source-sha256=f82f49b7cbe558d438c872e18878e0593ac60e4922a557f4b80bcbb9b8ca5d53 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/webauthn-step-up` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- `StoredCredential::$backupEligible`, en dernier et facultatif : si la clé d'accès a été inscrite comme pouvant être
+  sauvegardée. Voir [les clés d'accès](doc/fr/installation.md#les-clés-daccès).
+
+### Sécurité
+
+- Exige `phil/webauthn` 0.2 : une clé d'accès qui se dit sauvegardée sans pouvoir l'être est refusée, de même qu'une
+  réponse avec un `topOrigin`, le signe d'un cadre d'une autre origine.
+- Une clé d'accès dont la possibilité d'être sauvegardée n'est plus celle de son inscription est refusée, quand
+  l'application la donne.
 
 ## Non publié
 

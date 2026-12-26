@@ -103,7 +103,7 @@ final class StepUpTest extends TestCase
 
             foreach ([PublicKey::fromCose($authenticator->cose()), PublicKey::fromSpki($authenticator->spki())] as $key) {
                 $this->credentials->credentials['ada'] = [new StoredCredential('credential-1', $key)];
-                $answer = $authenticator->assert($this->stepUp->options('ada', $this->action)['challenge'], flags: 0x15);
+                $answer = $authenticator->assert($this->stepUp->options('ada', $this->action)['challenge'], flags: 0x1D);
 
                 self::assertTrue($this->stepUp->confirm('ada', $this->action, $answer['json'])->backedUp, $algorithm->name);
             }
@@ -278,6 +278,33 @@ final class StepUpTest extends TestCase
         $this->expectException(Refused::class);
         $this->expectExceptionMessageIsOrContains('signature');
         $this->stepUp->confirm('ada', $this->action, $this->authenticator->assert($challenge, credentialId: 'other')['json']);
+    }
+
+    /**
+     * @return iterable<string, array{?bool, int, bool}>
+     */
+    public static function eligibilities(): iterable
+    {
+        yield 'not known' => [null, 0x0D, true];
+        yield 'eligible still' => [true, 0x1D, true];
+        yield 'not eligible still' => [false, 0x05, true];
+        yield 'gained' => [false, 0x1D, false];
+        yield 'lost' => [true, 0x05, false];
+    }
+
+    #[DataProvider('eligibilities')]
+    public function testABackupEligibilityKeptByTheApplicationNeverChanges(?bool $stored, int $flags, bool $accepted): void
+    {
+        $this->credentials->credentials['ada'] = [new StoredCredential('credential-1', PublicKey::fromCose($this->authenticator->cose()), backupEligible: $stored)];
+
+        if (!$accepted) {
+            $this->expectException(Refused::class);
+            $this->expectExceptionMessageIsOrContains('changed its backup eligibility');
+        }
+
+        $answer = $this->authenticator->assert($this->stepUp->options('ada', $this->action)['challenge'], flags: $flags);
+
+        self::assertSame('ada', $this->stepUp->confirm('ada', $this->action, $answer['json'])->user);
     }
 
     /**

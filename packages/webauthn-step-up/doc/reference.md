@@ -7,7 +7,7 @@ Every public type of the package, with its role.
 | `StepUp` | The service: `options()`, `confirm()`, `isConfirmed()` and `spend()`. |
 | `SensitiveAction` | An action to confirm: its name, its parameters, its freshness; its digest. |
 | `RelyingParty` | The relying party identifier, the origins and the timeout, checked when built. |
-| `StoredCredential` | A passkey the application keeps: its identifier, its public key, its counter, its user handle. |
+| `StoredCredential` | A passkey the application keeps: its identifier, its public key, its counter, its user handle, its backup eligibility. |
 | `Confirmation` | A confirmation that held: who, which action, when, with which passkey, synced or not. |
 | `Contract\CredentialSource` | The application's passkeys, read and told of each use. |
 | `Contract\ChallengeStore` | Where a challenge waits for its answer, taken once. |
