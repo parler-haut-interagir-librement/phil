@@ -63,7 +63,8 @@ final class CuratedListsPrivacyTest extends TestCase
     public function testTheExportNamesTheListsTheMemberCuratesWithTheirOwner(): void
     {
         $shared = $this->lists->create('member-2', new ListDefinition('Not theirs to tell'));
-        $this->lists->addCollaborator('member-2', $shared->id, 'member-1');
+        $this->lists->inviteCollaborator('member-2', $shared->id, 'member-1');
+        $this->lists->acceptInvitation('member-1', $shared->id);
         $this->lists->add('member-2', $shared->id, new ItemRef('game', 'g-1'), 'Private');
 
         self::assertSame(['collaborations' => [$shared->id]], $this->privacy()->export(DataSubject::fromString('member-1')));
@@ -73,12 +74,25 @@ final class CuratedListsPrivacyTest extends TestCase
         self::assertSame([], $this->lists->get('member-2', $shared->id)->collaborators);
     }
 
+    public function testAnInvitationIsExportedAndErased(): void
+    {
+        $list = $this->lists->create('member-2', new ListDefinition('Theirs'));
+        $this->lists->inviteCollaborator('member-2', $list->id, 'member-1');
+
+        self::assertSame(['invitations' => [$list->id]], $this->privacy()->export(DataSubject::fromString('member-1')));
+
+        $this->privacy()->erase(DataSubject::fromString('member-1'));
+        self::assertSame([], $this->privacy()->export(DataSubject::fromString('member-1')));
+        self::assertSame([], $this->lists->get('member-2', $list->id)->invited);
+    }
+
     public function testANoteSomeoneElseWroteIsNotTheirs(): void
     {
         $open = $this->lists->create('member-2', new ListDefinition('Open', '', Access::Open));
         $theirs = $this->lists->add('member-1', $open->id, new ItemRef('game', 'g-1'), 'Mine');
         $hers = $this->lists->add('member-2', $open->id, new ItemRef('game', 'g-2'), 'Hers');
-        $this->lists->addCollaborator('member-2', $open->id, 'member-1');
+        $this->lists->inviteCollaborator('member-2', $open->id, 'member-1');
+        $this->lists->acceptInvitation('member-1', $open->id);
         $this->lists->annotate('member-1', $open->id, $hers->id, 'By member-1');
         $this->lists->annotate('member-2', $open->id, $theirs->id, 'By member-2');
 

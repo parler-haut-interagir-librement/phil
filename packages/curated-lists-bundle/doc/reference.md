@@ -7,13 +7,13 @@ Every public type of the package, with its role.
 | `Phil\CuratedListsBundle\PhilCuratedListsBundle` | The bundle: its configuration `phil_curated_lists` and its services. |
 | `Phil\CuratedListsBundle\Application\Contract\CurrentMemberInterface` | Port: the signed-in member of the pages. |
 | `Phil\CuratedListsBundle\Application\Contract\MemberDirectoryInterface` | Port: the names and the profiles of the members, 200 at most per call. |
-| `Phil\CuratedListsBundle\Application\Contract\MemberFinderInterface` | Port: the member an owner names to share the curation of a list. |
+| `Phil\CuratedListsBundle\Application\Contract\MemberFinderInterface` | Port: the member an owner names to invite them to curate a list. |
 | `Phil\CuratedListsBundle\Application\MemberCard` | A member as the pages show them: a name and the address of a profile. |
 | `Phil\CuratedListsBundle\Application\Link` | The check of the addresses the pages link: a path of the site or an http(s) address. |
 | `Phil\CuratedListsBundle\Application\ListAdditions` | One item put on several lists at once, or on a new one. |
 | `Phil\CuratedListsBundle\Application\Exception\MemberNotIdentified` | Someone is signed in under a name no member can have. |
-| `Phil\CuratedListsBundle\Infrastructure\Http\ListsController` | The member's lists and the form of a new one. |
-| `Phil\CuratedListsBundle\Infrastructure\Http\ListController` | A list, its entries, its collaborators and the forms that change it. |
+| `Phil\CuratedListsBundle\Infrastructure\Http\ListsController` | The member's lists, the invitations they answer and the form of a new one. |
+| `Phil\CuratedListsBundle\Infrastructure\Http\ListController` | A list, its entries, its collaborators, the members invited and the forms that change it. |
 | `Phil\CuratedListsBundle\Infrastructure\Http\EntryController` | An entry: its note, its place and its removal. |
 | `Phil\CuratedListsBundle\Infrastructure\Http\AddToListController` | The page "Add to a list". |
 | `Phil\CuratedListsBundle\Infrastructure\Http\ListsOfItemController` | The page "In these lists". |

@@ -48,7 +48,8 @@ final class ListsOfItemPageTest extends TestCase
         $stage = new Stage('bob', items: new Items(unlinked: ['chess']));
         $shared = $stage->list('ada', 'Ours', 'chess');
         $stage->list('ada', 'Hers', 'chess');
-        $stage->lists->addCollaborator('ada', $shared->id, 'bob');
+        $stage->lists->inviteCollaborator('ada', $shared->id, 'bob');
+        $stage->lists->acceptInvitation('bob', $shared->id);
 
         $response = $stage->get('/lists/with/game/chess');
 

@@ -86,7 +86,8 @@ final class EntryPageTest extends TestCase
     {
         $stage = new Stage($member);
         $list = $stage->list('ada', new ListDefinition('Games', '', Access::Closed), 'chess');
-        $stage->lists->addCollaborator('ada', $list->id, 'cleo');
+        $stage->lists->inviteCollaborator('ada', $list->id, 'cleo');
+        $stage->lists->acceptInvitation('cleo', $list->id);
 
         if (!$curator) {
             $this->expectException(NotFoundHttpException::class);

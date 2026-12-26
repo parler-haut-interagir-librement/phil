@@ -21,8 +21,9 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
  * identifier.
  *
  * The export gives the lists the member owns, with their entries, the entries they added to the lists of others, without
- * a note someone else wrote, and the identifiers of the lists they curate as a collaborator. The erasure deletes the member's lists with their entries, their place among the
- * collaborators of others' lists and every entry they added, and empties the notes they wrote on the entries of others,
+ * a note someone else wrote, and the identifiers of the lists they curate as a collaborator and of those they are
+ * invited to. The erasure deletes the member's lists with their entries, their place among the collaborators of others'
+ * lists, the invitations made to them and every entry they added, and empties the notes they wrote on the entries of others,
  * so that nothing they wrote stays under another's name; run again, it finds nothing more and reports the same.
  */
 final readonly class CuratedListsPrivacy implements PersonalDataExporter, PersonalDataEraser
@@ -44,9 +45,12 @@ final readonly class CuratedListsPrivacy implements PersonalDataExporter, Person
     #[Override]
     public function export(DataSubject $subject): array
     {
+        $id = static fn (CuratedList $list): string => $list->id;
+
         try {
             $export = $this->lists->exportOf($subject->value) + [
-                'collaborations' => array_map(static fn (CuratedList $list): string => $list->id, $this->lists->listsCuratedBy($subject->value)),
+                'collaborations' => array_map($id, $this->lists->listsCuratedBy($subject->value)),
+                'invitations' => array_map($id, $this->lists->invitationsOf($subject->value)),
             ];
         } catch (CuratedListsExceptionInterface) {
             return [];

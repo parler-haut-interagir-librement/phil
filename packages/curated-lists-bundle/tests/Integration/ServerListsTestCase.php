@@ -90,7 +90,8 @@ abstract class ServerListsTestCase extends TestCase
         $lists->move('bob', $open, $lists->entries('bob', $open)[1]->id, 1);
         self::assertSame([['club/échecs', 'Très bon'], ['42', '']], $this->entries($lists, $open));
 
-        $lists->addCollaborator('bob', $open, 'ada');
+        $lists->inviteCollaborator('bob', $open, 'ada');
+        $lists->acceptInvitation('ada', $open);
         $lists->annotate('ada', $open, $lists->entries('bob', $open)[1]->id, 'By ada');
 
         $privacy = new CuratedListsPrivacy($lists, self::TABLE);

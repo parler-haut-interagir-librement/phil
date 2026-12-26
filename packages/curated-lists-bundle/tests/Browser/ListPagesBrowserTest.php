@@ -84,8 +84,12 @@ final class ListPagesBrowserTest extends TestCase
         }
 
         $lists->add('ada', self::$public, new ItemRef('game', 'catan'));
-        $lists->addCollaborator('ada', self::$own, 'layla');
-        $lists->addCollaborator('bob', $lists->create('bob', new ListDefinition('À deux'))->id, 'ada');
+        $lists->inviteCollaborator('ada', self::$own, 'layla');
+        $lists->acceptInvitation('layla', self::$own);
+
+        $shared = $lists->create('bob', new ListDefinition('À deux'));
+        $lists->inviteCollaborator('bob', $shared->id, 'ada');
+        $lists->acceptInvitation('ada', $shared->id);
 
         $kernel->shutdown();
     }
@@ -168,6 +172,40 @@ final class ListPagesBrowserTest extends TestCase
         $this->submit($browser, 'details button', WebDriverKeys::ENTER);
         $browser->waitFor('[role=status]');
         self::assertCount(1, $browser->findElements(WebDriverBy::cssSelector('main ul a')));
+        $this->assertSound($browser);
+    }
+
+    #[DataProvider('languages')]
+    public function testAnInvitedMemberAnswersWithTheKeyboard(string $language): void
+    {
+        $kernel = new TestKernel('browser', true);
+        $kernel->boot();
+
+        $lists = $kernel->getContainer()->get(CuratedLists::class);
+        self::assertInstanceOf(CuratedLists::class, $lists);
+
+        foreach (['ألعاب قصيرة', 'Jeux de société coopératifs'] as $title) {
+            $lists->inviteCollaborator('bob', $lists->create('bob', new ListDefinition($title, 'Une description'))->id, 'ada');
+        }
+
+        $kernel->shutdown();
+
+        $browser = $this->browser($language);
+        $this->signIn($browser);
+        self::assertStringContainsString('ألعاب قصيرة', $this->nameOf($browser, 'button[value=accept]'));
+        $this->assertSound($browser);
+
+        $this->submit($browser, 'button[value=decline]', WebDriverKeys::ENTER);
+        $browser->waitFor('[role=status]');
+        self::assertStringContainsString('coopératifs', $this->nameOf($browser, 'button[value=accept]'));
+        $this->submit($browser, 'button[value=accept]', WebDriverKeys::ENTER);
+        $browser->waitFor('[role=status]');
+        self::assertSame('Jeux de société coopératifs', $browser->findElement(WebDriverBy::cssSelector('h1'))->getText());
+        $this->assertSound($browser);
+
+        $browser->request('GET', '/lists/'.self::$own);
+        $this->submit($browser, '#phil-curated-lists-member', 'Bob'.WebDriverKeys::ENTER);
+        $browser->waitFor('h3');
         $this->assertSound($browser);
     }
 

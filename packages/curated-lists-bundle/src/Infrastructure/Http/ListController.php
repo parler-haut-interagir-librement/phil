@@ -21,8 +21,8 @@ use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
- * One list and its entries, a page at a time, for whoever may see it. Its owner changes it here and shares its curation;
- * a collaborator leaves it. An entry is changed on its own page.
+ * One list and its entries, a page at a time, for whoever may see it. Its owner changes it here and invites others
+ * to curate it; a collaborator leaves it. An entry is changed on its own page.
  */
 final readonly class ListController
 {
@@ -69,6 +69,7 @@ final readonly class ListController
             'owned' => $found->owner === $viewer,
             'curator' => $curator,
             'owner' => $this->pages->describe([$found->owner], $viewer, $curator)[$found->owner] ?? null,
+            'invitations' => $found->owner === $viewer ? $this->pages->describe($found->invited, $viewer, true) : [],
             'collaborators' => $curator ? $this->pages->describe($found->collaborators, $viewer, true) : [],
             'entries' => $this->shown(\array_slice($entries, $offset, $this->perPage), $offset, $viewer, $curator),
             'count' => \count($entries),
@@ -80,6 +81,7 @@ final readonly class ListController
             'finder' => $this->finder instanceof MemberFinderInterface,
             'invited' => 'invite' === $action ? $request->request->getString('member') : '',
             'saved' => null !== $viewer && '1' === $request->query->getString('saved'),
+            'joined' => $curator && '1' === $request->query->getString('joined'),
         ], $error, $found->isPublic());
     }
 
@@ -138,7 +140,7 @@ final readonly class ListController
         }
 
         try {
-            $this->lists->addCollaborator($owner, $list->id, $member);
+            $this->lists->inviteCollaborator($owner, $list->id, $member);
         } catch (ListLimitReached) {
             throw new ChangeRefused('error.collaborators_limit', ['%max%' => CuratedLists::MAX_COLLABORATORS], 'member');
         }
