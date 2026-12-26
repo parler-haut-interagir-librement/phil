@@ -20,8 +20,8 @@ final readonly class NumberRange implements FilterValue
         public bool $minExcluded = false,
         public bool $maxExcluded = false,
     ) {
-        self::check($min);
-        self::check($max);
+        $this->check($min);
+        $this->check($max);
 
         if (null !== $min && null !== $max && $min > $max) {
             throw InvalidClause::because('A range of numbers ends after it starts.');
@@ -60,8 +60,8 @@ final readonly class NumberRange implements FilterValue
 
     public function contains(int|float $number): bool
     {
-        $afterMin = null === $this->min || $number > $this->min || (!$this->minExcluded && $number >= $this->min);
-        $beforeMax = null === $this->max || $number < $this->max || (!$this->maxExcluded && $number <= $this->max);
+        $afterMin = null === $this->min || ($this->minExcluded ? $number > $this->min : $number >= $this->min);
+        $beforeMax = null === $this->max || ($this->maxExcluded ? $number < $this->max : $number <= $this->max);
 
         return $afterMin && $beforeMax;
     }
@@ -69,14 +69,14 @@ final readonly class NumberRange implements FilterValue
     public function write(): string
     {
         return match (true) {
-            null === $this->min => ($this->maxExcluded ? '<' : '<=').self::decimal($this->max ?? 0),
+            null === $this->min => ($this->maxExcluded ? '<' : '<=').self::decimal($this->max),
             null === $this->max => ($this->minExcluded ? '>' : '>=').self::decimal($this->min),
             $this->min >= $this->max => self::decimal($this->min),
             default => self::decimal($this->min).'..'.self::decimal($this->max),
         };
     }
 
-    private static function check(int|float|null $number): void
+    private function check(int|float|null $number): void
     {
         if (null !== $number && !self::isWritable($number)) {
             throw InvalidClause::because('A number has at most 15 digits before the point and 6 after it.');
@@ -94,22 +94,20 @@ final readonly class NumberRange implements FilterValue
     }
 
     /**
-     * The shortest decimal writing that reads back as the number, never with an exponent.
+     * The shortest decimal writing that reads back as the number, never with an exponent; nothing for no number.
      */
-    private static function decimal(int|float $number): string
+    private static function decimal(int|float|null $number): string
     {
-        if (\is_int($number)) {
+        if (!\is_float($number)) {
             return (string) $number;
         }
 
-        for ($decimals = 0; $decimals < 6; ++$decimals) {
+        $decimals = 0;
+
+        do {
             $written = \sprintf('%.*F', $decimals, $number);
+        } while ((float) $written !== $number && ++$decimals <= 6);
 
-            if ((float) $written === $number) {
-                return $written;
-            }
-        }
-
-        return \sprintf('%.6F', $number);
+        return $written;
     }
 }

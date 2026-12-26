@@ -23,16 +23,16 @@ use Phil\SearchQuery\Text;
  */
 final class ClauseReader
 {
-    /** Spaces, and closing quotation marks that close nothing. */
-    private const string BETWEEN = '['.Plain::SPACE.Quotes::CLOSING.']';
-
     private const string WORD = '[^'.Plain::SPACE.Quotes::OPENING.Quotes::CLOSING.']+';
 
     /** @var list<Clause> */
     private array $clauses = [];
 
-    /** @var array<string, true> the options already given */
+    /** @var list<string> the options already given */
     private array $options = [];
+
+    /** Whether the last clause is excluded and what follows touches it. */
+    private bool $excludesNext = false;
 
     private readonly ValueReader $values;
 
@@ -51,50 +51,47 @@ final class ClauseReader
     public function read(): array
     {
         while (true) {
-            $this->cursor->take(self::BETWEEN.'+');
+            $this->cursor->take(Quotes::BETWEEN.'+');
 
             if ($this->cursor->isAtEnd()) {
                 return $this->clauses;
             }
 
-            if (\count($this->clauses) >= $this->limits->clauses) {
-                $start = $this->cursor->position;
-                $this->cursor->moveToEnd();
-                $this->cursor->report(ProblemKind::TooManyClauses, $start, ['limit' => (string) $this->limits->clauses]);
-
-                return $this->clauses;
+            if (\count($this->clauses) < $this->limits->clauses) {
+                $this->readClause();
+            } else {
+                $this->leaveOutTheRest();
             }
-
-            $this->readClause();
         }
+    }
+
+    private function leaveOutTheRest(): void
+    {
+        $start = $this->cursor->position;
+        $this->cursor->moveToEnd();
+        $this->cursor->report(ProblemKind::TooManyClauses, $start, ['limit' => (string) $this->limits->clauses]);
     }
 
     private function readClause(): void
     {
         $start = $this->cursor->position;
         // A hyphen, or the minus sign some keyboards give, right before what it excludes.
-        $excluded = null !== $this->cursor->take('[-\x{2212}](?!'.self::BETWEEN.'|$)');
+        $excluded = null !== $this->cursor->take('[-\x{2212}](?!'.Quotes::BETWEEN.'|$)') || $this->excludesNext;
 
-        while ($this->skipUnclosedBracket() || Quotes::skipUnclosed($this->cursor)) {
-            if ($excluded) {
-                // `-« solo` still excludes the word: asking for it would be the opposite of what was typed.
-                $this->cursor->take(self::BETWEEN.'+');
-            }
+        while ($this->skipUnclosedBracket($excluded) || Quotes::skipUnclosed($this->cursor, $excluded)) {
         }
 
-        if ($this->readLabel($start, $excluded) || $this->readPhrase($start, $excluded) || $this->readFilter($start, $excluded)) {
-            return;
+        if (!$this->readLabel($start, $excluded) && !$this->readPhrase($start, $excluded) && !$this->readFilter($start, $excluded)) {
+            $this->readWord($start, $excluded);
         }
 
-        $this->readWord($start, $excluded);
-
-        // The phrase of `-unknown:"solo game"` is excluded with the word it touches.
-        if ($excluded && \count($this->clauses) < $this->limits->clauses) {
-            $this->readPhrase($this->cursor->position, true);
-        }
+        // `-unknown:"solo game"` and `-"solo"game` exclude both parts: asking for the second would be the opposite of what
+        // was typed.
+        $this->cursor->take('['.Quotes::CLOSING.']+');
+        $this->excludesNext = $excluded && null !== $this->cursor->peek('[^'.Plain::SPACE.']');
     }
 
-    private function skipUnclosedBracket(): bool
+    private function skipUnclosedBracket(bool $excluded): bool
     {
         $start = $this->cursor->position;
 
@@ -103,6 +100,10 @@ final class ClauseReader
         }
 
         $this->cursor->report(ProblemKind::UnclosedBracket, $start);
+
+        if ($excluded) {
+            $this->cursor->take(Quotes::BETWEEN.'+');
+        }
 
         return true;
     }
@@ -115,10 +116,11 @@ final class ClauseReader
             return false;
         }
 
-        preg_match('/^([^=<>!~]*+)(?:(!=|>=|<=|=|<|>|~)(.*))?$/Dsu', $typed[1], $parts);
-        $name = self::textOrNull($parts[1] ?? '');
-        $operator = LabelOperator::tryFrom($parts[2] ?? '');
-        $value = self::textOrNull($parts[3] ?? '');
+        $named = strcspn($typed[1], '=<>!~');
+        $compared = substr($typed[1], $named);
+        $operator = LabelOperator::tryFrom(substr($compared, 0, 2)) ?? LabelOperator::tryFrom(substr($compared, 0, 1));
+        $name = $this->textOrNull(substr($typed[1], 0, $named));
+        $value = $this->textOrNull(substr($compared, \strlen($operator->value ?? '')));
 
         if (max(mb_strlen($name ?? '', 'UTF-8'), mb_strlen($value ?? '', 'UTF-8')) > $this->limits->valueCharacters) {
             $this->reportTooLong($start);
@@ -166,7 +168,7 @@ final class ClauseReader
         }
 
         $this->cursor->take('[^:]++:');
-        $values = $this->values->read($field, $name, $start);
+        $values = $this->values->read($field, $name, $start, $excluded);
 
         if ([] !== $values && $this->allows($field, $name, $start, $excluded)) {
             $this->clauses[] = new Filter($field, $values, $excluded, $this->cursor->spanFrom($start));
@@ -186,7 +188,7 @@ final class ClauseReader
 
         $problem = match (true) {
             $excluded => ProblemKind::ExcludedOption,
-            isset($this->options[$field->name]) => ProblemKind::RepeatedOption,
+            \in_array($field->name, $this->options, true) => ProblemKind::RepeatedOption,
             default => null,
         };
 
@@ -196,7 +198,7 @@ final class ClauseReader
             return false;
         }
 
-        $this->options[$field->name] = true;
+        $this->options[] = $field->name;
 
         return true;
     }
@@ -216,10 +218,10 @@ final class ClauseReader
     private function readWord(int $start, bool $excluded): void
     {
         // Nothing is left when an ignored quotation mark or bracket ended the word.
-        $word = preg_replace('/[,;!?…]+$/Du', '', $this->cursor->take(self::WORD)[0] ?? '') ?? '';
+        $word = mb_rtrim($this->cursor->take(self::WORD)[0] ?? '', ',;!?…', 'UTF-8');
 
         // A dash or a full stop on its own is nothing to find.
-        if ('' === $word || 1 === preg_match('/^\p{P}+$/Du', $word)) {
+        if ('' === $word || null !== Pattern::match('/^\p{P}+$/Du', $word)) {
             return;
         }
 
@@ -235,7 +237,7 @@ final class ClauseReader
         $this->cursor->report(ProblemKind::ValueTooLong, $start, ['limit' => (string) $this->limits->valueCharacters]);
     }
 
-    private static function textOrNull(string $typed): ?string
+    private function textOrNull(string $typed): ?string
     {
         $text = Plain::clean($typed);
 

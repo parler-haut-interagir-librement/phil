@@ -9,7 +9,8 @@ namespace Phil\SearchQuery;
  */
 enum ProblemKind: string
 {
-    case NotUtf8 = 'not-utf8';
+    /** The text is not UTF-8, or PCRE gave up on it because `pcre.backtrack_limit` is set very low. */
+    case Unreadable = 'unreadable';
     case TooLong = 'too-long';
     case TooManyClauses = 'too-many-clauses';
     case ValueTooLong = 'value-too-long';
@@ -48,7 +49,7 @@ enum ProblemKind: string
     public function english(): string
     {
         return match ($this) {
-            self::NotUtf8 => 'This search could not be read.',
+            self::Unreadable => 'This search could not be read.',
             self::TooLong => 'This search is too long: only its first {limit} characters are read.',
             self::TooManyClauses => 'A search has at most {limit} words and filters: the rest is ignored.',
             self::ValueTooLong => 'A word or a value has at most {limit} characters: this one is ignored.',

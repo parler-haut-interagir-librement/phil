@@ -130,7 +130,7 @@ final readonly class Query implements Stringable
 
         if ($clause instanceof Filter && $clause->field->single) {
             $option = $clause->field->name;
-            $clauses = array_values(array_filter($clauses, static fn (Clause $given): bool => !$given instanceof Filter || $given->field->name !== $option));
+            $clauses = array_filter($clauses, static fn (Clause $given): bool => !$given instanceof Filter || $given->field->name !== $option);
         }
 
         return new self([...$clauses, $clause]);

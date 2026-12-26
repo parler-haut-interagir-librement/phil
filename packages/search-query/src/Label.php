@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\SearchQuery;
 
 use Phil\SearchQuery\Exception\InvalidClause;
+use Phil\SearchQuery\Reading\Pattern;
 use Phil\SearchQuery\Reading\Plain;
 
 /**
@@ -37,7 +38,7 @@ final readonly class Label implements Clause
      */
     public function number(): int|float|null
     {
-        if (null === $this->value || 1 !== preg_match(self::NUMBER, $this->value)) {
+        if (!self::isNumber($this->value)) {
             return null;
         }
 
@@ -57,14 +58,22 @@ final readonly class Label implements Clause
     public static function fault(?string $name, ?LabelOperator $operator, ?string $value): ?string
     {
         return match (true) {
-            null === $name && null === $operator => 'A label has a name, a value, or both.',
-            (null === $operator) !== (null === $value) => 'A label has an operator and a value, or neither.',
-            null !== $name && (!Plain::isPlain($name) || 1 === preg_match('/[\[\]=<>!~]/', $name)) => 'The name of a label is a text without brackets, "=", "<", ">", "!" or "~".',
-            null !== $value && (!Plain::isPlain($value) || 1 === preg_match('/[\[\]]/', $value)) => 'The value of a label is a text without brackets.',
-            null === $operator || null === $value || !$operator->isOrdering() => null,
+            null === $name && !$operator instanceof LabelOperator => 'A label has a name, a value, or both.',
+            (!$operator instanceof LabelOperator) !== (null === $value) => 'A label has an operator and a value, or neither.',
+            null !== $name && (!Plain::isPlain($name) || false !== strpbrk($name, '[]=<>!~')) => 'The name of a label is a text without brackets, "=", "<", ">", "!" or "~".',
+            null !== $value && (!Plain::isPlain($value) || false !== strpbrk($value, '[]')) => 'The value of a label is a text without brackets.',
+            !$operator instanceof LabelOperator || !$operator->isOrdering() => null,
             null === $name => 'A label compared by order has a name.',
-            1 !== preg_match(self::NUMBER, $value) => 'A label compared by order has a number as its value.',
+            !self::isNumber($value) => 'A label compared by order has a number as its value.',
             default => null,
         };
+    }
+
+    /**
+     * @phpstan-assert-if-true !null $value
+     */
+    private static function isNumber(?string $value): bool
+    {
+        return null !== $value && null !== Pattern::match(self::NUMBER, $value);
     }
 }

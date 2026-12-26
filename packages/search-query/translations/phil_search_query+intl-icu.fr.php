@@ -6,7 +6,7 @@ declare(strict_types=1);
  * The messages of the problems in French, in ICU MessageFormat, by kind of problem.
  */
 return [
-    'not-utf8' => 'Cette recherche n’a pas pu être lue.',
+    'unreadable' => 'Cette recherche n’a pas pu être lue.',
     'too-long' => 'Cette recherche est trop longue : seuls ses {limit} premiers caractères sont lus.',
     'too-many-clauses' => 'Une recherche a au plus {limit} mots et filtres : le reste est ignoré.',
     'value-too-long' => 'Un mot ou une valeur a au plus {limit} caractères : le vôtre est ignoré.',

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Phil\SearchQuery\Reading;
 
-use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use DateTimeZone;
@@ -19,7 +18,7 @@ use Phil\SearchQuery\Value\NumberRange;
  */
 final readonly class Ranges
 {
-    private const string COMPARED = '/^(>=|<=|>|<|=|)(.*)$/Dsu';
+    private const string COMPARISON = '<>=';
 
     private const array RELATIVE_DAYS = [
         'yesterday' => -1,
@@ -40,19 +39,20 @@ final readonly class Ranges
             return self::numbersBetween($typed);
         }
 
-        preg_match(self::COMPARED, $typed, $match);
-        $number = self::number($match[2] ?? '');
+        $compared = strspn($typed, self::COMPARISON);
+        $number = self::number(substr($typed, $compared));
 
         if (null === $number) {
             return ProblemKind::NotANumber;
         }
 
-        return match ($match[1] ?? '') {
+        return match (substr($typed, 0, $compared)) {
             '>' => NumberRange::moreThan($number),
             '>=' => NumberRange::atLeast($number),
             '<' => NumberRange::lessThan($number),
             '<=' => NumberRange::atMost($number),
-            default => NumberRange::exactly($number),
+            '', '=' => NumberRange::exactly($number),
+            default => ProblemKind::NotANumber,
         };
     }
 
@@ -65,8 +65,8 @@ final readonly class Ranges
             return self::daysBetween($typed, $now);
         }
 
-        preg_match(self::COMPARED, $typed, $match);
-        $period = self::period($match[2] ?? '', $now);
+        $compared = strspn($typed, self::COMPARISON);
+        $period = self::period(substr($typed, $compared), $now);
 
         if (null === $period) {
             return ProblemKind::NotADate;
@@ -77,12 +77,13 @@ final readonly class Ranges
         $after = self::neighbour($last, 1);
         $before = self::neighbour($first, -1);
 
-        return match ($match[1] ?? '') {
+        return match (substr($typed, 0, $compared)) {
             '>' => null === $after ? ProblemKind::NotADate : DateRange::since($after),
             '>=' => DateRange::since($first),
             '<' => null === $before ? ProblemKind::NotADate : DateRange::until($before),
             '<=' => DateRange::until($last),
-            default => DateRange::between($first, $last),
+            '', '=' => DateRange::between($first, $last),
+            default => ProblemKind::NotADate,
         };
     }
 
@@ -120,7 +121,7 @@ final readonly class Ranges
 
     private static function number(string $typed): int|float|null
     {
-        if (1 !== preg_match('/^-?\d{1,15}(\.\d{1,6})?$/D', $typed)) {
+        if (null === Pattern::match('/^-?\d{1,15}(\.\d{1,6})?$/D', $typed)) {
             return null;
         }
 
@@ -139,13 +140,9 @@ final readonly class Ranges
         $relative = self::RELATIVE_DAYS[Plain::fold($typed)] ?? null;
 
         if (null !== $relative) {
-            $day = null === $now ? null : self::neighbour($now->format('Y-m-d'), $relative);
+            $day = $now instanceof DateTimeInterface ? self::neighbour($now->format('Y-m-d'), $relative) : null;
 
             return null === $day ? null : [$day, $day];
-        }
-
-        if (1 !== preg_match('/^\d{4}(-\d{2})?(-\d{2})?$/D', $typed)) {
-            return null;
         }
 
         $first = match (\strlen($typed)) {
@@ -175,8 +172,7 @@ final readonly class Ranges
         }
 
         $date = new DateTimeImmutable($day, new DateTimeZone('UTC'));
-        $interval = new DateInterval(\sprintf('P%dD', abs($days)));
-        $neighbour = ($days < 0 ? $date->sub($interval) : $date->add($interval))->format('Y-m-d');
+        $neighbour = $date->modify(\sprintf('%+d days', $days))->format('Y-m-d');
 
         return DateRange::isDay($neighbour) ? $neighbour : null;
     }

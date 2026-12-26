@@ -41,10 +41,11 @@ final readonly class ValueReader
      *
      * @param string $typedName the name the person typed, for the messages
      * @param int    $start     the byte the clause starts at
+     * @param bool   $excluded  whether the filter is excluded
      *
      * @return list<FilterValue>
      */
-    public function read(Field $field, string $typedName, int $start): array
+    public function read(Field $field, string $typedName, int $start, bool $excluded): array
     {
         $max = $field->maxValues($this->limits->values);
         $values = [];
@@ -53,7 +54,7 @@ final readonly class ValueReader
 
         do {
             $from = $this->cursor->position;
-            $typed = $this->next();
+            $typed = $this->next($excluded);
 
             if ('' === $typed) {
                 continue;
@@ -85,9 +86,9 @@ final readonly class ValueReader
         return $values;
     }
 
-    private function next(): string
+    private function next(bool $excluded): string
     {
-        while (Quotes::skipUnclosed($this->cursor)) {
+        while (Quotes::skipUnclosed($this->cursor, $excluded)) {
         }
 
         return Quotes::read($this->cursor) ?? $this->cursor->take(self::BARE)[0] ?? '';
@@ -101,9 +102,9 @@ final readonly class ValueReader
 
         return match ($field->kind) {
             FieldKind::Text => new TextValue($typed),
-            FieldKind::Choice => self::textOr($field->choiceSpelled($typed), ProblemKind::NotAChoice),
-            FieldKind::Path => self::textOr(Plain::path($typed), ProblemKind::NotAPath),
-            FieldKind::Flag => self::flag($typed),
+            FieldKind::Choice => $this->textOr($field->choiceSpelled($typed), ProblemKind::NotAChoice),
+            FieldKind::Path => $this->textOr(Plain::path($typed), ProblemKind::NotAPath),
+            FieldKind::Flag => $this->flag($typed),
             FieldKind::Number => Ranges::numbers($typed),
             FieldKind::Date => Ranges::days($typed, $this->now),
         };
@@ -121,12 +122,12 @@ final readonly class ValueReader
         ]);
     }
 
-    private static function textOr(?string $text, ProblemKind $problem): TextValue|ProblemKind
+    private function textOr(?string $text, ProblemKind $problem): TextValue|ProblemKind
     {
         return null === $text ? $problem : new TextValue($text);
     }
 
-    private static function flag(string $typed): FlagValue|ProblemKind
+    private function flag(string $typed): FlagValue|ProblemKind
     {
         $folded = Plain::fold($typed);
 

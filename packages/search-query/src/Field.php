@@ -81,7 +81,7 @@ final readonly class Field
      */
     public function named(string ...$aliases): self
     {
-        $all = array_values(array_unique([...$this->aliases, ...array_values($aliases)]));
+        $all = array_values(array_unique([...$this->aliases, ...$aliases]));
 
         if (\count($all) > self::MAX_ALIASES) {
             throw InvalidSyntax::because(\sprintf('A field has %d other names at most; "%s" has %d.', self::MAX_ALIASES, $this->name, \count($all)));

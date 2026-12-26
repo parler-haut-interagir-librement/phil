@@ -8,10 +8,7 @@ declare(strict_types=1);
 
 use Phil\SearchQuery\ProblemKind;
 
-$messages = [];
-
-foreach (ProblemKind::cases() as $kind) {
-    $messages[$kind->value] = $kind->english();
-}
-
-return $messages;
+return array_combine(
+    array_column(ProblemKind::cases(), 'value'),
+    array_map(static fn (ProblemKind $kind): string => $kind->english(), ProblemKind::cases()),
+);

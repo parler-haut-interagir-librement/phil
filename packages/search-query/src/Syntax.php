@@ -17,6 +17,9 @@ final readonly class Syntax
 {
     public const int MAX_FIELDS = 50;
 
+    /** The letters of the longest name, 64, once case folded: "ß" becomes "ss". */
+    private const int MAX_COMPARED = 192;
+
     /** @var array<string, Field> each name, case folded, and its field */
     private array $names;
 
@@ -63,11 +66,22 @@ final readonly class Syntax
     public function nearest(string $name): ?string
     {
         $folded = Plain::fold($name);
-        $allowed = min(2, intdiv(mb_strlen($folded) - 1, 2));
+        $length = mb_strlen($folded, 'UTF-8');
+
+        if ($length > self::MAX_COMPARED) {
+            return null;
+        }
+
+        // levenshtein() counts bytes, and "é" has two: each letter of the name becomes one byte, any other letter one more.
+        /** @var array<array-key, int<0, 191>> $letters */
+        $letters = array_flip(mb_str_split($folded, 1, 'UTF-8'));
+        $bytes = array_map(\chr(...), $letters);
+        $typed = $this->bytes($folded, $bytes);
+        $allowed = min(2, intdiv($length - 1, 2));
         $nearest = null;
 
         foreach (array_keys($this->names) as $known) {
-            $distance = levenshtein($folded, $known);
+            $distance = levenshtein($typed, $this->bytes($known, $bytes));
 
             if ($distance <= $allowed) {
                 $allowed = $distance - 1;
@@ -76,5 +90,13 @@ final readonly class Syntax
         }
 
         return $nearest;
+    }
+
+    /**
+     * @param array<array-key, string> $bytes the byte of each letter
+     */
+    private function bytes(string $name, array $bytes): string
+    {
+        return implode('', array_map(static fn (string $letter): string => $bytes[$letter] ?? "\xFF", mb_str_split($name, 1, 'UTF-8')));
     }
 }

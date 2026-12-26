@@ -42,7 +42,7 @@ final class Cursor
      */
     public function peek(string $pattern): ?array
     {
-        return 1 === preg_match('~\G(?:'.$pattern.')~su', $this->text, $match, 0, $this->position) ? $match : null;
+        return Pattern::match('~\G(?:'.$pattern.')~su', $this->text, $this->position);
     }
 
     /**
@@ -73,7 +73,7 @@ final class Cursor
         $before = substr($this->text, 0, $start);
         $inside = $this->textFrom($start);
 
-        return new Span(mb_strlen($before, 'UTF-8'), mb_strlen($inside, 'UTF-8'), self::utf16($before), self::utf16($inside));
+        return new Span(mb_strlen($before, 'UTF-8'), mb_strlen($inside, 'UTF-8'), $this->utf16($before), $this->utf16($inside));
     }
 
     /**
@@ -102,7 +102,7 @@ final class Cursor
         return substr($this->text, $start, $this->position - $start);
     }
 
-    private static function utf16(string $text): int
+    private function utf16(string $text): int
     {
         return intdiv(\strlen(mb_convert_encoding($text, 'UTF-16LE', 'UTF-8')), 2);
     }

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Phil\SearchQuery;
 
 use DateTimeInterface;
+use Phil\SearchQuery\Exception\PatternGaveUp;
 use Phil\SearchQuery\Reading\ClauseReader;
 use Phil\SearchQuery\Reading\Cursor;
+use Phil\SearchQuery\Reading\Pattern;
 use Phil\SearchQuery\Reading\Plain;
 
 /**
@@ -27,13 +29,21 @@ final readonly class QueryParser
      */
     public function parse(string $text, ?DateTimeInterface $now = null): Query
     {
-        // Enough bytes to hold one character more than the limit, whatever their size: the rest is never looked at.
-        $head = mb_strcut($text, 0, 4 * ($this->limits->characters + 1), 'UTF-8');
-
-        if (!mb_check_encoding($head, 'UTF-8')) {
-            return new Query([], [new Problem(ProblemKind::NotUtf8, new Span(0, 0, 0, 0))]);
+        try {
+            // One character past the limit tells that the text is longer: the rest is never read.
+            return mb_check_encoding($text, 'UTF-8') ? $this->read(mb_substr($text, 0, $this->limits->characters + 1, 'UTF-8'), $now) : $this->unreadable();
+        } catch (PatternGaveUp) {
+            return $this->unreadable();
         }
+    }
 
+    private function unreadable(): Query
+    {
+        return new Query([], [new Problem(ProblemKind::Unreadable, new Span(0, 0, 0, 0))]);
+    }
+
+    private function read(string $head, ?DateTimeInterface $now): Query
+    {
         $cut = mb_strlen($head, 'UTF-8') > $this->limits->characters;
         $cursor = new Cursor($cut ? $this->cut($head) : $head);
         $clauses = new ClauseReader($cursor, $this->syntax, $this->limits, $now)->read();
@@ -46,18 +56,12 @@ final readonly class QueryParser
     }
 
     /**
-     * The characters within the limit, without the word the limit cuts, unless it is the only one.
+     * Of one character more than the limit, the characters within the limit, without the word the limit cuts, unless it is the only one.
      */
     private function cut(string $text): string
     {
-        $kept = mb_substr($text, 0, $this->limits->characters, 'UTF-8');
+        $whole = Pattern::match('/^.*[^'.Plain::SPACE.'](?=['.Plain::SPACE.'])/su', $text);
 
-        if (1 === preg_match('/^['.Plain::SPACE.']/u', mb_substr($text, $this->limits->characters, 1, 'UTF-8'))) {
-            return $kept;
-        }
-
-        $whole = preg_replace('/[^'.Plain::SPACE.']+$/Du', '', $kept) ?? '';
-
-        return '' === $whole ? $kept : $whole;
+        return $whole[0] ?? mb_substr($text, 0, $this->limits->characters, 'UTF-8');
     }
 }

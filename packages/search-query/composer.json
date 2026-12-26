@@ -17,8 +17,8 @@
         "ext-mbstring": "*"
     },
     "require-dev": {
-        "phpunit/phpunit": "^13.4",
-        "roave/security-advisories": "dev-latest"
+        "ext-intl": "*",
+        "phpunit/phpunit": "^13.4"
     },
     "suggest": {
         "symfony/translation": "To show the messages of the problems in English or in French"

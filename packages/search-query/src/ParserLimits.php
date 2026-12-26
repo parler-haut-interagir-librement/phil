@@ -32,13 +32,13 @@ final readonly class ParserLimits
         public int $values = 20,
         public int $valueCharacters = 100,
     ) {
-        self::check('The characters of a text', $characters, self::MAX_CHARACTERS);
-        self::check('The clauses of a query', $clauses, self::MAX_CLAUSES);
-        self::check('The values of a filter', $values, self::MAX_VALUES);
-        self::check('The characters of a value', $valueCharacters, self::MAX_VALUE_CHARACTERS);
+        $this->check('The characters of a text', $characters, self::MAX_CHARACTERS);
+        $this->check('The clauses of a query', $clauses, self::MAX_CLAUSES);
+        $this->check('The values of a filter', $values, self::MAX_VALUES);
+        $this->check('The characters of a value', $valueCharacters, self::MAX_VALUE_CHARACTERS);
     }
 
-    private static function check(string $what, int $value, int $max): void
+    private function check(string $what, int $value, int $max): void
     {
         if ($value < 1 || $value > $max) {
             throw InvalidLimits::outOfRange($what, $value, $max);

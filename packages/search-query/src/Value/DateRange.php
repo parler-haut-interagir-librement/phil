@@ -7,6 +7,7 @@ namespace Phil\SearchQuery\Value;
 use DateTimeImmutable;
 use DateTimeZone;
 use Phil\SearchQuery\Exception\InvalidClause;
+use Phil\SearchQuery\Reading\Pattern;
 
 /**
  * The days from one to another, both included, written `2026-12-24`. A day, a month and a year are ranges too.
@@ -91,6 +92,8 @@ final readonly class DateRange implements FilterValue
      */
     public static function isDay(string $day): bool
     {
-        return 1 === preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $day, $parts) && checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]);
+        $parts = Pattern::match('/^(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})$/D', $day);
+
+        return null !== $parts && checkdate((int) $parts['month'], (int) $parts['day'], (int) $parts['year']);
     }
 }

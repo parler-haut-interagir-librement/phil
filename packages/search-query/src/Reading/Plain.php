@@ -27,10 +27,12 @@ final readonly class Plain
 
     /**
      * Every run of white space and control characters one space, nothing around them.
+     *
+     * @param string $text valid UTF-8
      */
     public static function clean(string $text): string
     {
-        return trim(preg_replace('/['.self::SPACE.']+/u', ' ', $text) ?? '');
+        return trim(Pattern::replace('/['.self::SPACE.']+/u', ' ', $text));
     }
 
     /**
@@ -38,7 +40,7 @@ final readonly class Plain
      */
     public static function isPlain(string $text): bool
     {
-        return '' !== $text && self::clean($text) === $text && mb_strlen($text, 'UTF-8') <= ParserLimits::MAX_VALUE_CHARACTERS;
+        return '' !== $text && mb_check_encoding($text, 'UTF-8') && self::clean($text) === $text && mb_strlen($text, 'UTF-8') <= ParserLimits::MAX_VALUE_CHARACTERS;
     }
 
     /**
@@ -73,6 +75,6 @@ final readonly class Plain
 
     public static function bareOrQuoted(string $text): string
     {
-        return 1 === preg_match(self::BARE, $text) ? $text : self::quote($text);
+        return null === Pattern::match(self::BARE, $text) ? self::quote($text) : $text;
     }
 }
