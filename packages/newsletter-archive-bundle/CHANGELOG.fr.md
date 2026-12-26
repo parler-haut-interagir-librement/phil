@@ -9,6 +9,22 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.6-alpha.
+
+**À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où les index sont déjà là sous les mêmes noms. Si une
+migration qui les retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les
+rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit la table avec ses lignes ; d'ici là, les
+anciennes contraintes refusent toujours les doublons.
+
+### Corrigé
+
+- `doctrine:migrations:diff` n'écrit plus de migration qui retire les index uniques qui gardent un slug et un lien pour
+  un seul numéro, `phil_newsletter_archive_slug` et `phil_newsletter_archive_link` : chaque diff après le premier le
+  faisait, et cette migration les enlevait sur MySQL et échouait sur PostgreSQL. Les tables les déclarent maintenant
+  comme des index uniques, ce que Doctrine relit.
+
+## Non publié
+
 La prochaine version est la 0.1.5-alpha.
 
 ### Sécurité

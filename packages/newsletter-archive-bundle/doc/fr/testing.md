@@ -14,6 +14,9 @@ qui écrit les adresses de l'abonné. La suite fonctionnelle, sous `tests/Functi
 FrameworkBundle, DoctrineBundle sur SQLite, TwigBundle, SecurityBundle, l'infolettre et l'archive — et lit les pages par
 son navigateur.
 
+La suite d'intégration, sous `tests/Integration`, crée les tables sur MySQL 8.4 et PostgreSQL 17, à
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est ignorée sans elles : la migration suivante n'a rien à faire.
+
 La sécurité de l'archive a ses propres tests : un lien révoqué répond 404 ; aucune page ne contient le jeton signé,
 l'adresse, l'identifiant externe, le lien de désabonnement ou de préférences, ni le pixel espion d'un abonné, même à
 partir d'un gabarit qui les écrit ; un numéro non publié quitte la liste et sa page ; effacer un abonné laisse la
