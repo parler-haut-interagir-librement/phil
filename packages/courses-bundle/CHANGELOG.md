@@ -8,6 +8,22 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.9.1-alpha.
+
+**When upgrading**: nothing to run on MySQL or PostgreSQL, where the indexes are already there under the same names. If
+a migration that dropped them ran on MySQL, remove the duplicates written since, then the next diff adds them back. On
+SQLite, the next diff, or `CourseTables::upgrade()`, writes one migration that rebuilds the tables with their rows;
+until it runs, the former constraints still refuse the duplicates.
+
+### Fixed
+
+- `doctrine:migrations:diff` no longer writes a migration that drops the unique indexes that keep an enrollment, a
+  registration, a SCORM attempt, an enrollment in a path and the language of an equivalent course from being written
+  twice, `uniq_phil_course_*`: every diff after the first did, and that migration removed them on MySQL and failed on
+  PostgreSQL. The tables now declare them as unique indexes, which is how Doctrine reads them back.
+
+## Unreleased
+
 The next version is 0.9.0-alpha.
 
 ### Changed

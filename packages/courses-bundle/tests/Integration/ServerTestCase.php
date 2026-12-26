@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\DBAL\Types\Types;
 use Override;
@@ -75,6 +76,20 @@ abstract class ServerTestCase extends TestCase
         if (isset($this->connection)) {
             Store::drop($this->connection);
             $this->connection->close();
+        }
+    }
+
+    /**
+     * A constraint would be read back as an index the bundle does not declare, and dropped by the next migration.
+     */
+    public function testTheNextMigrationHasNothingToDo(): void
+    {
+        $connection = $this->connection;
+        $manager = $connection->createSchemaManager();
+
+        foreach (CourseTables::configure(Schema::editor()->create(), $connection->getDatabasePlatform())->getTables() as $table) {
+            $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+            self::assertSame([], $connection->getDatabasePlatform()->getAlterTableSQL($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName($name), $table)), $name);
         }
     }
 
