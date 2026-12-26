@@ -52,7 +52,7 @@ final class ShoppableImageBrowserTest extends TestCase
         const field = (row, name) => all('.shoppable-editor__rows > li')[row].querySelector(`[data-field="${name}"]`);
         const rows = () => all('.shoppable-editor__rows > li').map((row) => ['sku', 'left', 'top'].map((name) => row.querySelector(`[data-field="${name}"]`).value));
         const markers = () => all('.shoppable-editor__marker').map((marker) => marker.textContent);
-    
+
         JS_WRAP;
 
     private static ?WebServerManager $server = null;
