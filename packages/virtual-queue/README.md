@@ -19,6 +19,8 @@ the rules and the state of one line; the application stores it, shows it and sen
   open the groups one after the other.
 - **A return window**: a called visitor has a set time to come; past it, the ticket is missed, and the staff may put it
   back in the line with its number, as many times as the policy allows.
+- **More time**: a visitor who is not ready steps back behind the next parties and keeps their ticket, without asking
+  the staff.
 - **Estimated waits**: the parties ahead times the pace measured on the parties served during the last half hour, or
   the configured service time while too few were served.
 - **Reminders**: the line lists the visitors whose turn is near — a few parties ahead, or a few minutes away — once
@@ -35,7 +37,9 @@ the rules and the state of one line; the application stores it, shows it and sen
 | Joining, calling by seats, serving, leaving | Implemented and tested |
 | Boarding groups | Implemented and tested |
 | Return window, missed tickets and requeues | Implemented and tested |
+| Steps back | Implemented and tested |
 | Wait estimates and reminders | Implemented and tested |
+| Figures by day, with their CSV export | Implemented and tested |
 | Ticket codes | Implemented and tested |
 | The JSON codec of a line | Implemented and tested, fuzzed |
 
@@ -46,6 +50,7 @@ the rules and the state of one line; the application stores it, shows it and sen
 | [Installation](doc/installation.md) | Requirements, installing, a first line. |
 | [Calls](doc/calls.md) | Joining, calls by seats, groups, the return window, serving and leaving. |
 | [Estimates and reminders](doc/estimates.md) | How waits are estimated and when visitors are reminded. |
+| [Figures by day](doc/figures.md) | The share of no-shows and the waits as they were, with a CSV export. |
 | [Storage](doc/storage.md) | The JSON codec, versions, locks and ticket codes. |
 | [Extension points](doc/extension-points.md) | What an application may replace or add, and what is stable. |
 | [Testing](doc/testing.md) | The tests, the fuzz target and the benchmark. |

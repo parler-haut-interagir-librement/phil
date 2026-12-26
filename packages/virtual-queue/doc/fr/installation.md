@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ce4e169c0bf599b62f86cb5691c4d8cdca7db0771eba0c2e41e00328d1fcb3e -->
+<!-- phil-dev source-sha256=2490ee70ebeefd921f9d6a0bd7b14e9f3eb42686d22d4dc7dc5324ef9675e736 -->
 # Installation
 
 ```sh
@@ -41,6 +41,7 @@ $line = new Line($policy);
 | `reminderSeconds` | 0 (jamais) à une journée | 600 |
 | `reminderPositions` | 0 (jamais) à la capacité | 3 |
 | `groupSize` | 1 à la capacité, ou null | null |
+| `maxStepsBack` | 0 (jamais) à 10 | 1 |
 
 ## Les heures
 

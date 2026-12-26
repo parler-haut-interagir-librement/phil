@@ -8,6 +8,13 @@ declare(strict_types=1);
  */
 return [
     'paths' => ['src', 'tests'],
+    'infection' => [
+        'mutators' => [
+            // A ticket's number is 1 or more, and one equal to the highest is refused already, as given twice.
+            'DecrementInteger' => ['ignoreSourceCodeByRegex' => ['.*\\$highest = 0;.*']],
+            'LessThan' => ['ignoreSourceCodeByRegex' => ['.*\\$number < \\$highest.*']],
+        ],
+    ],
     'docs' => ['public' => true, 'translations' => 'blocking'],
     'fuzz' => [
         // The codec on stored lines nobody wrote, from the seeds of tests/Fuzz/corpus/virtual-queue-line.

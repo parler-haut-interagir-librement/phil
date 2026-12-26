@@ -8,8 +8,8 @@ use Phil\VirtualQueue\Exception\InvalidPolicy;
 
 /**
  * The rules of one line: how many tickets it gives, how large a party may be, how long a called visitor has to come
- * back, how waits are estimated, when visitors are reminded, and whether tickets are called by groups. Every setting
- * is checked when the policy is built; times are in seconds.
+ * back, how often they may step back, how waits are estimated, when visitors are reminded, and whether tickets are
+ * called by groups. Every setting is checked when the policy is built; times are in seconds.
  */
 final readonly class QueuePolicy
 {
@@ -36,6 +36,8 @@ final readonly class QueuePolicy
      *                                    the capacity
      * @param int|null $groupSize         the tickets of one boarding group, from 1 to the capacity; null calls every
      *                                    ticket in order, without groups
+     * @param int      $maxStepsBack      how many times a visitor may step back in the line to get more time, from 0
+     *                                    (never) to 10
      *
      * @throws InvalidPolicy when a setting is outside its range
      */
@@ -50,6 +52,7 @@ final readonly class QueuePolicy
         public int $reminderSeconds = 600,
         public int $reminderPositions = 3,
         public ?int $groupSize = null,
+        public int $maxStepsBack = 1,
     ) {
         $this->check('capacity', $capacity, 1, self::MAX_CAPACITY);
         $this->check('maxPartySize', $maxPartySize, 1, self::MAX_PARTY_SIZE);
@@ -60,6 +63,7 @@ final readonly class QueuePolicy
         $this->check('minSamples', $minSamples, 1, 1_000);
         $this->check('reminderSeconds', $reminderSeconds, 0, self::MAX_SECONDS);
         $this->check('reminderPositions', $reminderPositions, 0, $capacity);
+        $this->check('maxStepsBack', $maxStepsBack, 0, 10);
 
         if (null !== $groupSize) {
             $this->check('groupSize', $groupSize, 1, $capacity);

@@ -498,11 +498,11 @@ final class LineTest extends TestCase
         $at = self::moment(0);
         $cases = [
             'The line holds at most 2 tickets.' => [new Ticket('a', 1, 1, null, TicketStatus::Waiting, $at), new Ticket('b', 2, 1, null, TicketStatus::Waiting, $at), new Ticket('c', 3, 1, null, TicketStatus::Waiting, $at)],
-            'The ticket "a" is not number 1 of its group.' => [new Ticket('a', 2, 1, null, TicketStatus::Waiting, $at)],
-            'The ticket "b" is not number 2 of its group.' => [new Ticket('a', 1, 1, null, TicketStatus::Waiting, $at), new Ticket('b', 1, 1, null, TicketStatus::Waiting, $at)],
-            'The ticket "g" is not number 1 of its group.' => [new Ticket('g', 1, 1, 1, TicketStatus::Waiting, $at)],
-            'The ticket "p" has a larger party or more requeues than the policy allows.' => [new Ticket('p', 1, 4, null, TicketStatus::Waiting, $at)],
-            'The ticket "r" has a larger party or more requeues than the policy allows.' => [new Ticket('r', 1, 3, null, TicketStatus::Waiting, $at, requeues: 2)],
+            'The ticket "a" is not at the place of its number 2.' => [new Ticket('a', 2, 1, null, TicketStatus::Waiting, $at)],
+            'The ticket "b" is not at the place of its number 1.' => [new Ticket('a', 1, 1, null, TicketStatus::Waiting, $at), new Ticket('b', 1, 1, null, TicketStatus::Waiting, $at)],
+            'The ticket "g" is not in the group of its number 1.' => [new Ticket('g', 1, 1, 1, TicketStatus::Waiting, $at)],
+            'The ticket "p" has a larger party, more requeues or more steps back than the policy allows.' => [new Ticket('p', 1, 4, null, TicketStatus::Waiting, $at)],
+            'The ticket "r" has a larger party, more requeues or more steps back than the policy allows.' => [new Ticket('r', 1, 3, null, TicketStatus::Waiting, $at, requeues: 2)],
             'The ticket "a" is in the line twice.' => [new Ticket('a', 1, 1, null, TicketStatus::Waiting, $at), new Ticket('a', 2, 1, null, TicketStatus::Waiting, $at)],
         ];
 

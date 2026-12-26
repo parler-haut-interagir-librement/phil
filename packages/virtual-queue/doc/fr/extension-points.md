@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3767b2153efb40f51e93d3ecb1f9519c99165cd4485b2d8a98341a3d87dbff39 -->
+<!-- phil-dev source-sha256=84b286fbcc08f341de984f31183f9aef79173e1ac418d6768f27619a97bc0f28 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -13,15 +13,18 @@ mineure peut les changer, et son CHANGELOG dit comment.
 | Afficher un écran d'appel | Lire `withStatus(TicketStatus::Called)` |
 | Suivre un billet sans compte | Employer `TicketCode::generate()` comme identifiant et `TicketCode::normalize()` sur ce que tapent les visiteurs |
 | Faire tourner la fenêtre de retour | Appeler `expire()` avant chaque appel, ou selon un horaire |
+| Laisser les visiteurs demander plus de temps | Appeler `stepBack()` avec les places qu'ils choisissent, ou un ou deux choix à soi |
+| Suivre les absents et les attentes | Donner à `DailyFigures::of()` les files gardées, et servir `csv()` au personnel |
 | Changer l'estimation du rythme | Régler `throughputWindow`, `minSamples` et `serviceSeconds` |
 
 ## Ce qui est stable
 
 - Les valeurs de `TicketStatus`, `Refusal` et `EstimateBasis`, propres aux colonnes de base de données et aux clés de
   traduction.
-- La forme JSON de la version 1 de `LineCodec` : une forme ultérieure prend une autre version.
-- L'ordre des appels : par numéro, les groupes d'abord, un groupe plus grand jamais dépassé sauf quand les places sont
-  comblées.
+- La forme JSON de la version 2 de `LineCodec` : une forme ultérieure prend une autre version.
+- Les colonnes de `DailyFigures::csv()` : une colonne ultérieure s'ajoute à la fin.
+- L'ordre des appels : par numéro sauf les reculs, les groupes d'abord, un groupe plus grand jamais dépassé sauf quand
+  les places sont comblées.
 
 ## Exceptions
 

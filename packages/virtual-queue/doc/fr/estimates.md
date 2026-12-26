@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=cabfa258b29d0d51e578cfc87eab25ac17420e4b103a3a4818c879207ff464fa -->
+<!-- phil-dev source-sha256=4c656b803da86ff32600583018889e005e6df3ea6b8bbb00d7f16a02b920f9c0 -->
 # Estimations et rappels
 
 ## L'attente estimée
 
 `Line::estimate($id, $now)` donne une `Estimate` pour un billet en attente :
 
-- `partiesAhead` : les groupes en attente au numéro plus petit, quel que soit leur groupe d'embarquement. Les groupes
+- `partiesAhead` : les groupes en attente appelés avant lui, quel que soit leur groupe d'embarquement. Les groupes
   appelés ne comptent pas : leur tour est venu.
 - `seconds` : `partiesAhead` multiplié par le rythme, arrondi à la seconde supérieure ; `minutes()` l'arrondit à la
   minute supérieure.
@@ -36,7 +36,7 @@ de rappel, dans un groupe ouvert :
 
 Chaque règle est désactivée à 0. L'application avise chaque visiteur — une notification poussée, un courriel, un
 texto, comme elle veut —, puis appelle `markReminded($id)`, pour que l'exécution suivante ne liste plus le billet. Un
-billet remis en file peut recevoir un nouveau rappel.
+billet remis en file ou qui a reculé peut recevoir un nouveau rappel.
 
 ```php
 foreach ($line->dueReminders($now) as $ticket) {

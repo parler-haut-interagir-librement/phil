@@ -22,6 +22,7 @@ final class QueuePolicyTest extends TestCase
         self::assertSame(8, $policy->maxPartySize);
         self::assertSame(600, $policy->returnWindow);
         self::assertSame(1, $policy->maxRequeues);
+        self::assertSame(1, $policy->maxStepsBack);
         self::assertSame(120, $policy->serviceSeconds);
         self::assertSame(1_800, $policy->throughputWindow);
         self::assertSame(3, $policy->minSamples);
@@ -47,6 +48,7 @@ final class QueuePolicyTest extends TestCase
         yield 'reminderSeconds' => ['reminderSeconds', 0, 86_400];
         yield 'reminderPositions' => ['reminderPositions', 0, 20_000];
         yield 'groupSize' => ['groupSize', 1, 20_000];
+        yield 'maxStepsBack' => ['maxStepsBack', 0, 10];
     }
 
     #[DataProvider('provideRanges')]
