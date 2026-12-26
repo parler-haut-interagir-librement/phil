@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.3-alpha.
+
+### Security
+
+- Refuses `phil/helpdesk-bundle` before 0.4.1-alpha, its latest security release, when installed; earlier versions are
+  no longer accepted.
+
+## Unreleased
+
 The next version is 0.1.2-alpha.
 
 ### Changed

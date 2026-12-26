@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ffcbb41cafe56b396b6cf998f25843c2bffc7c78518d16d2cfd52ff0190ecfc -->
+<!-- phil-dev source-sha256=f88b9aca2224f2f9f99e887816697c243df001e0361d0c678aab8e99e87d0fd7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/inbound-mail-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- Refuse `phil/helpdesk-bundle` avant la 0.4.1-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## Non publié
 

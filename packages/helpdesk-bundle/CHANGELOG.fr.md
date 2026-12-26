@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a66987acb39b174ee1e161e3075cc832377dda109e51cdf38c54ddb11432e61b -->
+<!-- phil-dev source-sha256=fb9943d8d7487f9479ed737701d0ccb6b86e49da5c2292d46e23aa255bdbc51f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `phil/helpdesk-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Modifié
+
+- **Migration, sous MySQL et MariaDB.** `requester` et `assignee` de `phil_helpdesk_ticket` prennent le jeu de caractères
+  `utf8mb4` et la collation `utf8mb4_bin`, selon la plateforme de la connexion. Exécutez `doctrine:migrations:diff`, ou
+  l'instruction de [Mettre à niveau depuis la 0.4.0](doc/fr/installation.md#mettre-à-niveau-depuis-la-040). PostgreSQL et
+  SQLite comparent déjà les octets.
+
+### Sécurité
+
+- Sous MySQL et MariaDB, dont la collation par défaut confond la casse et les accents, `alice`, `Alice` et `álice` étaient
+  une seule personne pour les demandes : chacune voyait celles des autres dans sa liste, l'exportation de ses données les
+  contenait, et l'effacement de l'une ôtait le demandeur et le responsable des autres. Les identifiants se comparent octet
+  par octet une fois la migration exécutée.
 
 ## Non publié
 
