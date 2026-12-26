@@ -29,6 +29,12 @@ final readonly class MisreadingTupleStore implements TupleStore
     }
 
     #[Override]
+    public function replace(ResourceReference $object, array $clear, array $write): void
+    {
+        $this->inner->replace($object, $clear, $write);
+    }
+
+    #[Override]
     public function matching(ResourceReference $object, array $relations, array $subjects): array
     {
         [$object, $relation] = $this->misreads[$object->toString().'#'.$relations[0]] ?? [$object, $relations[0]];

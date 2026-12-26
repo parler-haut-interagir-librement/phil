@@ -86,7 +86,7 @@ return [
     ],
     'phpstan' => [
         // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.
-        'excludePaths' => ['tests/Fuzz/*'],
+        'excludePaths' => ['tests/Fuzz/*', 'tests/Integration/race.php'],
     ],
     'docs' => ['public' => true, 'translations' => 'blocking'],
 ];

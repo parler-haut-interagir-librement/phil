@@ -8,6 +8,7 @@ use Override;
 use Phil\Resource\ResourceReference;
 use Phil\ResourcePermissions\Contract\TupleScope;
 use Phil\ResourcePermissions\Contract\TupleStore;
+use Phil\ResourcePermissions\Model\SubjectType;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -41,6 +42,19 @@ final class InMemoryTupleStore implements TupleStore
         }
 
         $this->partitions[$partition] = $tuples;
+    }
+
+    #[Override]
+    public function replace(ResourceReference $object, array $clear, array $write): void
+    {
+        $partition = $this->partition();
+        $this->partitions[$partition] = array_filter(
+            $this->partitions[$partition] ?? [],
+            static fn (RelationTuple $tuple): bool => !$tuple->object->equals($object)
+                || !\array_key_exists($tuple->relation, $clear)
+                || (null !== $clear[$tuple->relation] && !array_any($clear[$tuple->relation], static fn (SubjectType $type): bool => $type->accepts($tuple->subject))),
+        );
+        $this->update([], $write);
     }
 
     #[Override]

@@ -7,6 +7,7 @@ by the limit it is given, and leaves the model's rules to `RelationWriter`. Each
 | Method | Does |
 |---|---|
 | `update($delete, $write)` | Deletes then writes, all of it or nothing. |
+| `replace($object, $clear, $write)` | Clears relations of an object, whole or for some types of subjects, then writes; replacements of the same object wait for one another. |
 | `matching($object, $relations, $subjects)` | The tuples on an object among some relations and subjects, exactly. |
 | `subjects($object, $relation, $limit, $setsOnly)` | The tuples of a relation on an object, ordered by subject. |
 | `objects($kind, $relation, $subject, $limit)` | The tuples of a relation given to a subject, on objects of a kind, ordered by object. |
@@ -46,9 +47,13 @@ collation that folds case or pads never applies a tuple to another resource; a w
 still meets the identifiers it folds, until the table is upgraded. On MySQL the primary key holds at most 2,808 bytes,
 within the 3,072 an index key may hold.
 
-Every statement starts with `scope = ?`, the partition of the call. An update is one transaction: each tuple deleted
-or written is deleted by its key, then each written one inserted. `matching()` reads at most 256 relations and 256
-subjects. Every read adds `expires_at IS NULL OR expires_at > ?`, the clock's second.
+Every statement starts with `scope = ?`, the partition of the call. An update is one transaction: each tuple deleted or
+written is deleted by its key, then each written one inserted. A replacement first holds its object until the
+transaction ends: it inserts then deletes a row with an empty relation, which no tuple has, and the primary key makes
+any other replacement of that object wait, even when the object has no tuple. Inside a transaction of the application,
+the wait lasts until that one ends; one under `REPEATABLE READ` on PostgreSQL still deletes only what its snapshot sees,
+so keep the default isolation level there. `matching()` reads at most 256 relations and 256 subjects. Every read adds
+`expires_at IS NULL OR expires_at > ?`, the clock's second.
 
 ## The schema
 
@@ -64,6 +69,14 @@ On MySQL and MariaDB, the migration, or `schemaUpdate()`, changes the collation 
 `subject_id` from `utf8mb4_bin` to the one above. Under `utf8mb4_bin` no two keys could differ by trailing spaces alone,
 so the change cannot fail on duplicates. A grant written for `doc:1 ` while one for `doc:1` was there replaced it, and
 the other way round: list the rows whose identifiers end with a space, and write again the grants their owners meant.
+
+### Upgrading to 0.3
+
+The table does not change. A store of the application implements `replace()`: in one transaction, hold the object, even
+without a tuple, delete what the store holds then, and write. Before the upgrade, look for tuples whose type the model
+no longer accepts: they stop counting, which closes an access, or opens one when they stood on a relation an
+`exclusion()` subtracts. A listing where one object goes past the budget is now incomplete instead of throwing: read
+`complete`.
 
 ## The purge
 

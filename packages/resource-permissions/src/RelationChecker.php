@@ -25,7 +25,11 @@ use Phil\ResourcePermissions\Model\SubjectType;
  * well: a no that may come from the cut never grants access.
  *
  * A listing walks the same rewrites backwards from the subject to gather candidates — at most the budget's
- * candidates —, then checks each one, so that it never lists an object that `check()` would refuse.
+ * candidates —, then checks each one, so that it never lists an object that `check()` would refuse. A candidate whose
+ * check goes past the budget is left out and the list is incomplete: an object shared too widely by someone else never
+ * empties the list.
+ *
+ * A tuple whose subject's type the direct rewrite no longer accepts stays in the store and counts for nothing.
  *
  * A tuple the store hands out for another object or relation than the one asked for — a database collation that folds
  * case or pads with spaces gives `doc:1 `'s for `doc:1` — is never followed and never grants.
@@ -82,7 +86,15 @@ final readonly class RelationChecker implements RelationCheck
                 return new ObjectList($objects, false);
             }
 
-            if (null !== $this->evaluate(new Traversal($this->budget), $subject, $relation, $candidate, 0)) {
+            try {
+                $granted = null !== $this->evaluate(new Traversal($this->budget), $subject, $relation, $candidate, 0);
+            } catch (TraversalBudgetExceeded) {
+                $complete = false;
+
+                continue;
+            }
+
+            if ($granted) {
                 $objects[] = $candidate;
             }
         }
@@ -132,7 +144,7 @@ final readonly class RelationChecker implements RelationCheck
     private function rewrite(Traversal $traversal, Subject $subject, string $relation, ResourceReference $object, Rewrite $rewrite, int $depth): ?array
     {
         return match ($rewrite->kind) {
-            RewriteKind::Direct => $this->direct($traversal, $subject, $relation, $object, $depth),
+            RewriteKind::Direct => $this->direct($traversal, $subject, $relation, $object, $rewrite->types, $depth),
             RewriteKind::Computed => $this->evaluate($traversal, $subject, (string) $rewrite->relation, $object, $depth + 1),
             RewriteKind::FromRelated => $this->fromRelated($traversal, $subject, (string) $rewrite->via, (string) $rewrite->relation, $object, $depth),
             RewriteKind::Union => $this->union($traversal, $subject, $relation, $object, $rewrite->children, $depth),
@@ -142,21 +154,32 @@ final readonly class RelationChecker implements RelationCheck
     }
 
     /**
+     * The types are those of this very rewrite, not every type `Model::accepts()` knows for the relation: two direct
+     * rewrites of one relation each answer for their own.
+     *
+     * @param list<SubjectType> $types
+     *
      * @return list<RelationTuple>|null
      */
-    private function direct(Traversal $traversal, Subject $subject, string $relation, ResourceReference $object, int $depth): ?array
+    private function direct(Traversal $traversal, Subject $subject, string $relation, ResourceReference $object, array $types, int $depth): ?array
     {
+        $accepted = static fn (Subject $holder): bool => array_any($types, static fn (SubjectType $type): bool => $type->accepts($holder));
         $candidates = $subject->isSet() || $subject->isEvery() ? [$subject] : [$subject, Subject::every($subject->reference->key)];
         $traversal->read();
 
         foreach ($this->store->matching($object, [$relation], $candidates) as $tuple) {
-            if (self::isOn($tuple, $object, $relation) && $tuple->subject->reaches($subject)) {
+            if (self::isOn($tuple, $object, $relation) && $tuple->subject->reaches($subject) && $accepted($tuple->subject)) {
                 return [$tuple];
             }
         }
 
         foreach ($this->follow($traversal, $object, $relation, true) as $tuple) {
             $set = $tuple->subject;
+
+            if (!$accepted($set)) {
+                continue;
+            }
+
             $through = $this->evaluate($traversal, $subject, (string) $set->relation, $set->reference, $depth + 1);
 
             if (null !== $through) {
@@ -175,7 +198,7 @@ final readonly class RelationChecker implements RelationCheck
         foreach ($this->follow($traversal, $object, $via, false) as $tuple) {
             $related = $tuple->subject->reference;
 
-            if ($tuple->subject->isSet() || $tuple->subject->isEvery() || !$this->model->hasRelation($related->key, $relation)) {
+            if ($tuple->subject->isSet() || $tuple->subject->isEvery() || !$this->model->accepts($object->key, $via, $tuple->subject) || !$this->model->hasRelation($related->key, $relation)) {
                 continue;
             }
 

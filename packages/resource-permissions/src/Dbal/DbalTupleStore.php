@@ -24,6 +24,7 @@ use Phil\ResourcePermissions\Contract\TupleScope;
 use Phil\ResourcePermissions\Contract\TupleStore;
 use Phil\ResourcePermissions\Exception\InvalidRelation;
 use Phil\ResourcePermissions\Exception\UnscopedTuples;
+use Phil\ResourcePermissions\Model\SubjectType;
 use Phil\ResourcePermissions\Partition;
 use Phil\ResourcePermissions\RelationTuple;
 use Phil\ResourcePermissions\SinglePartition;
@@ -108,21 +109,24 @@ final readonly class DbalTupleStore implements TupleStore
     {
         $partition = $this->partition();
 
-        $this->connection->transactional(function (Connection $connection) use ($partition, $delete, $write): void {
-            foreach ([...$delete, ...$write] as $tuple) {
-                $connection->executeStatement(
-                    \sprintf('DELETE FROM %s WHERE scope = ? AND object_kind = ? AND object_id = ? AND relation = ? AND subject_kind = ? AND subject_id = ? AND subject_relation = ?', $this->table),
-                    [$partition, ...$this->key($tuple)],
-                );
+        $this->connection->transactional(function () use ($partition, $delete, $write): void {
+            $this->write($partition, $delete, $write);
+        });
+    }
+
+    #[Override]
+    public function replace(ResourceReference $object, array $clear, array $write): void
+    {
+        $partition = $this->partition();
+
+        $this->connection->transactional(function () use ($partition, $object, $clear, $write): void {
+            $this->lock($partition, $object);
+
+            foreach ($clear as $relation => $types) {
+                $this->clear($partition, $object, $relation, $types);
             }
 
-            foreach ($write as $tuple) {
-                $connection->executeStatement(
-                    \sprintf('INSERT INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', $this->table, self::COLUMNS),
-                    [$partition, ...$this->key($tuple), $tuple->expiresAt?->getTimestamp()],
-                    [...array_pad([], 7, ParameterType::STRING), null === $tuple->expiresAt ? ParameterType::NULL : ParameterType::INTEGER],
-                );
-            }
+            $this->write($partition, [], $write);
         });
     }
 
@@ -215,6 +219,66 @@ final readonly class DbalTupleStore implements TupleStore
             [$this->partition(), $this->now()],
             [ParameterType::STRING, ParameterType::INTEGER],
         ));
+    }
+
+    /**
+     * Holds `$object` until the transaction ends, on every server and without a table of locks: a row no tuple can have —
+     * its relation is empty — is inserted then deleted, and the primary key makes any other transaction inserting it wait.
+     * `ON DUPLICATE KEY UPDATE` has those that wait on MySQL and MariaDB ask for an exclusive lock at once; a plain
+     * insert would first share one, and three of them would deadlock.
+     */
+    private function lock(string $partition, ResourceReference $object): void
+    {
+        $row = [$partition, $object->key, $object->id];
+        $this->connection->executeStatement(
+            \sprintf("INSERT INTO %s (%s) VALUES (?, ?, ?, '', '', '', '', NULL)%s", $this->table, self::COLUMNS, $this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform ? ' ON DUPLICATE KEY UPDATE expires_at = NULL' : ''),
+            $row,
+        );
+        $this->connection->executeStatement(\sprintf("DELETE FROM %s WHERE scope = ? AND object_kind = ? AND object_id = ? AND relation = ''", $this->table), $row);
+    }
+
+    /**
+     * @param list<SubjectType>|null $types every subject when null
+     */
+    private function clear(string $partition, ResourceReference $object, string $relation, ?array $types): void
+    {
+        $sql = \sprintf('DELETE FROM %s WHERE scope = ? AND object_kind = ? AND object_id = ? AND relation = ?', $this->table);
+        $parameters = [$partition, $object->key, $object->id, $relation];
+
+        if (null === $types) {
+            $this->connection->executeStatement($sql, $parameters);
+
+            return;
+        }
+
+        foreach ($types as $type) {
+            $this->connection->executeStatement(
+                $sql.' AND subject_kind = ? AND subject_relation = ?'.(null === $type->relation ? \sprintf(" AND subject_id %s '%s'", $type->every ? '=' : '<>', Subject::EVERY) : ''),
+                [...$parameters, $type->kind, $type->relation ?? ''],
+            );
+        }
+    }
+
+    /**
+     * @param list<RelationTuple> $delete
+     * @param list<RelationTuple> $write
+     */
+    private function write(string $partition, array $delete, array $write): void
+    {
+        foreach ([...$delete, ...$write] as $tuple) {
+            $this->connection->executeStatement(
+                \sprintf('DELETE FROM %s WHERE scope = ? AND object_kind = ? AND object_id = ? AND relation = ? AND subject_kind = ? AND subject_id = ? AND subject_relation = ?', $this->table),
+                [$partition, ...$this->key($tuple)],
+            );
+        }
+
+        foreach ($write as $tuple) {
+            $this->connection->executeStatement(
+                \sprintf('INSERT INTO %s (%s) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', $this->table, self::COLUMNS),
+                [$partition, ...$this->key($tuple), $tuple->expiresAt?->getTimestamp()],
+                [...array_pad([], 7, ParameterType::STRING), null === $tuple->expiresAt ? ParameterType::NULL : ParameterType::INTEGER],
+            );
+        }
     }
 
     /**

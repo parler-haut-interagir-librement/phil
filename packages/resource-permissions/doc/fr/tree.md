@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3e4bd8e49234a1b99099f8e42ab23b3f2da3f94f20675c0015095bcbe0ee773b -->
+<!-- phil-dev source-sha256=4516066cd6603ed30b9dba9c8beebeee6105724c1bc36002496ab1199cd88bfc -->
 # Permissions dans un arbre
 
 `Tree\TreePermissions` donne à chaque nœud d'un arbre — un livre, un chapitre, une page ; une collection et ses
@@ -52,4 +52,5 @@ caractères, selon la règle du nom d'une relation.
 
 Une décision lit au plus 64 rôles, une lecture du magasin par nœud, et parcourt au plus `$maxDepth` nœuds — 64 par
 défaut —, au-delà de quoi elle lève `TraversalBudgetExceeded`. Un nœud à deux parents, ou qui est son propre ancêtre,
-lève `InvalidTree`. `move()` remplace tous les parents qu'un nœud avait.
+lève `InvalidTree`. `move()` remplace tous les parents qu'un nœud avait, et de deux déplacements
+simultanés, seul le dernier reste.

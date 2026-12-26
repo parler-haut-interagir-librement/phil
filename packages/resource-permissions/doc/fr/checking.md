@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff0c47e51841bf4f66e778d0fcceccedd0d7985210e05d10d39b42cb95aeb9f9 -->
+<!-- phil-dev source-sha256=99570bf893725f037e75b260f423bbdf62fa8391d3f8b61123b09b093ea55b4e -->
 # Vérifier et lister
 
 `RelationChecker` implémente `Contract\RelationCheck` à partir d'un `Model`, d'un `TupleStore` et d'un `Budget`.
@@ -14,8 +14,10 @@ Une vérification parcourt la réécriture de la relation :
 
 - **directe** : une lecture du magasin trouve le sujet lui-même, et tous les objets de son type quand le sujet est un
   objet ; puis chaque ensemble de sujets écrit sur la relation — `group:staff#member` — est vérifié à son tour ;
+  un tuple ne compte que si ce `direct()` même nomme le type de son sujet ;
 - **calculée** : l'autre relation, sur le même objet ;
-- **issue d'un objet lié** : chaque objet vers lequel la relation suivie pointe, et la relation lue sur lui ;
+- **issue d'un objet lié** : chaque objet vers lequel la relation suivie pointe, d'un type que cette relation accepte, et
+  la relation lue sur lui ;
 - l'**union** répond oui au premier opérande qui répond oui ; l'**intersection** exige chaque opérande ; l'**exclusion**
   exige la base et non le côté soustrait.
 
@@ -42,8 +44,10 @@ un groupe, ou toute relation qui revient sur elle-même, est rassemblé par tour
 Chaque candidat est ensuite vérifié avec `check()` : la liste ne contient donc jamais un objet qu'une vérification
 refuserait. Une exclusion ou une intersection filtre les candidats de son premier opérande.
 
-La limite va de 1 à 1 000. La liste est incomplète quand plus d'objets réussissent la vérification que la limite, ou
-quand les candidats atteignent le `maxCandidates` du budget ; une application qui parcourt davantage de pages utilise
+La limite va de 1 à 1 000. La liste est incomplète quand plus d'objets réussissent la vérification que la limite, quand
+les candidats atteignent le `maxCandidates` du budget, ou quand la vérification d'un candidat dépasse le budget : seul
+cet objet est écarté, pour qu'un document partagé avec des centaines de groupes ne vide jamais la liste d'un autre
+membre ; une application qui parcourt davantage de pages utilise
 une requête à elle sur les tuples, ou une relation plus étroite.
 
 ## Le budget
@@ -59,8 +63,12 @@ new Budget(maxDepth: 32, maxReads: 500, maxFanOut: 200, maxCandidates: 1000);
 | `maxFanOut` | 200 | Les ensembles de sujets, ou les objets liés, derrière une relation. Les sujets qui sont un seul objet ne comptent pas : une seule lecture les trouve. |
 | `maxCandidates` | 1 000 | Les objets qu'une liste examine. |
 
-Chaque limite va de 1 à 100 000. Une vérification ou une liste qui dépasse une limite lève `TraversalBudgetExceeded` :
-la réponse est inconnue, et l'appelant refuse l'accès. Les voters de `phil/access-bundle` refusent et le journalisent.
+Les ensembles de sujets qu'un modèle n'accepte plus comptent encore dans `maxFanOut` jusqu'à leur suppression.
+
+Chaque limite va de 1 à 100 000. Une vérification, ou la collecte d'une liste, qui dépasse une limite lève
+`TraversalBudgetExceeded` : la réponse est inconnue, et l'appelant refuse l'accès. Les voters de `phil/access-bundle`
+refusent et le journalisent. La collecte lit une fois par groupe du sujet : une application où n'importe qui peut
+ajouter un membre à des groupes en borne le nombre.
 
 ## Cycles
 

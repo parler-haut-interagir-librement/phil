@@ -29,7 +29,8 @@
         "doctrine/orm": "^3.8",
         "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
-        "symfony/clock": "^8.2"
+        "symfony/clock": "^8.2",
+        "symfony/process": "^8.2"
     },
     "suggest": {
         "doctrine/dbal": "To keep the tuples in a database with DbalTupleStore",
@@ -49,7 +50,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

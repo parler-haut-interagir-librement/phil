@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 /*
  * The relation checker on graphs nobody wrote: each pair of bytes of the input is a tuple among a few objects —
- * nested and cyclic groups, folders under folders or under themselves, every member, exclusions —, then every check
- * gives a yes or a no, or refuses with TraversalBudgetExceeded, never anything else; an explanation exists exactly when
- * the check says yes, and starts on the object; a listing holds only objects the check accepts, and every one of them
- * when it says it is complete.
+ * nested and cyclic groups, folders under folders or under themselves, every member, exclusions, subjects the model
+ * does not accept —, then every check gives a yes or a no, or refuses with TraversalBudgetExceeded, never anything else;
+ * its answer is the one it gives without the tuples the model does not accept; an explanation exists exactly when the
+ * check says yes, and starts on the object; a listing holds only objects the check accepts, and every one of them when
+ * it says it is complete.
  *
  * Run by `phil-dev fuzz`, which sets PHIL_DEV_AUTOLOAD and gives this file the fuzzer's `$config`.
  */
@@ -44,6 +45,7 @@ $model = new Model(
             Rewrite::computed('blocked'),
         ),
         'both' => Rewrite::intersection(Rewrite::computed('editor'), Rewrite::computed('viewer')),
+        'shared' => Rewrite::union(Rewrite::direct('member'), Rewrite::exclusion(Rewrite::direct('member:*', 'group#member'), Rewrite::computed('blocked'))),
     ]),
 );
 $members = array_map(static fn (int $i): Subject => Subject::of(ResourceReference::of('member', 'm'.$i)), range(0, 3));
@@ -64,19 +66,22 @@ $config->setTarget(static function (string $input) use ($model, $members, $group
             2 => Subject::every('member'),
             default => Subject::of($folders[$b & 3]),
         };
-        $relation = ['member', 'parent', 'blocked', 'editor', 'viewer', 'viewer', 'editor', 'member'][$a >> 5];
+        $relation = ['member', 'parent', 'blocked', 'editor', 'viewer', 'shared', 'editor', 'member'][$a >> 5];
         $object = 'member' === $relation ? $groups[$a & 3] : $folders[$a & 3];
 
-        if ($model->accepts($object->key, $relation, $subject)) {
-            $tuples[] = new RelationTuple($object, $relation, $subject);
-        }
+        $tuples[] = new RelationTuple($object, $relation, $subject);
     }
 
     $store->update([], $tuples);
-    $checker = new RelationChecker($model, $store, new Budget(maxDepth: 12, maxReads: 200, maxFanOut: 8, maxCandidates: 16));
+    $budget = new Budget(maxDepth: 12, maxReads: 200, maxFanOut: 8, maxCandidates: 16);
+    $checker = new RelationChecker($model, $store, $budget);
+    $acceptedStore = new InMemoryTupleStore(new MockClock('2026-11-13 10:00:00 UTC'));
+    $acceptedStore->update([], array_values(array_filter($tuples, static fn (RelationTuple $tuple): bool => $model->accepts($tuple->object->key, $tuple->relation, $tuple->subject))));
+
+    $reference = new RelationChecker($model, $acceptedStore, $budget);
 
     foreach ($members as $member) {
-        foreach (['viewer', 'both', 'editor'] as $relation) {
+        foreach (['viewer', 'both', 'editor', 'shared'] as $relation) {
             $accepted = [];
 
             try {
@@ -85,6 +90,10 @@ $config->setTarget(static function (string $input) use ($model, $members, $group
 
                     if ($checker->check($member, $relation, $folder) !== ($explanation instanceof Explanation)) {
                         throw new LogicException('A check and its explanation disagree.');
+                    }
+
+                    if ($reference->check($member, $relation, $folder) !== ($explanation instanceof Explanation)) {
+                        throw new LogicException('A tuple the model does not accept changed an answer.');
                     }
 
                     if ($explanation instanceof Explanation) {

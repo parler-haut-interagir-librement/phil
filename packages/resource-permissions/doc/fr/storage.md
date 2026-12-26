@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bda5a5301aad5449ebc6248e2dfd1d2c66f31112028b53887e584abf41c06f81 -->
+<!-- phil-dev source-sha256=fca5732ce5e4f6dfb474fadad9d5c3b351a52e3913795bc7306c527aa805aa3c -->
 # Stockage
 
 Un `Contract\TupleStore` conserve les tuples. Il ne retourne jamais un tuple expiré selon sa propre horloge, borne
@@ -8,6 +8,7 @@ chaque lecture par la limite qu'on lui donne, et laisse les règles du modèle �
 | Méthode | Fait |
 |---|---|
 | `update($delete, $write)` | Supprime puis écrit, d'un seul coup ou pas du tout. |
+| `replace($object, $clear, $write)` | Vide des relations d'un objet, entières ou pour certains types de sujets, puis écrit ; les remplacements d'un même objet s'attendent l'un l'autre. |
 | `matching($object, $relations, $subjects)` | Les tuples d'un objet parmi certaines relations et certains sujets, exactement. |
 | `subjects($object, $relation, $limit, $setsOnly)` | Les tuples d'une relation sur un objet, ordonnés par sujet. |
 | `objects($kind, $relation, $subject, $limit)` | Les tuples d'une relation donnée à un sujet, sur des objets d'un type, ordonnés par objet. |
@@ -50,7 +51,12 @@ les identifiants qu'elle confond, jusqu'à la mise à niveau de la table. Sur My
 2 808 octets, dans les 3 072 que peut contenir une clé d'index.
 
 Chaque instruction commence par `scope = ?`, la partition de l'appel. Une mise à jour est une transaction : chaque tuple
-supprimé ou écrit est d'abord supprimé par sa clé, puis chaque tuple à écrire est inséré. `matching()` lit au plus 256 relations et 256 sujets. Chaque lecture ajoute
+supprimé ou écrit est d'abord supprimé par sa clé, puis chaque tuple à écrire est inséré.
+Un remplacement retient d'abord son objet jusqu'à la fin de la transaction : il insère puis supprime une ligne dont la
+relation est vide, ce qu'aucun tuple n'a, et la clé primaire fait attendre tout autre remplacement de cet objet, même
+quand l'objet n'a aucun tuple. Dans une transaction de l'application, l'attente dure jusqu'à la fin de celle-ci ; sous
+`REPEATABLE READ` sur PostgreSQL, il ne supprime encore que ce que voit son instantané : gardez-y le niveau d'isolation
+par défaut. `matching()` lit au plus 256 relations et 256 sujets. Chaque lecture ajoute
 `expires_at IS NULL OR expires_at > ?`, la seconde de l'horloge.
 
 ## Le schéma
@@ -68,6 +74,14 @@ Sur MySQL et MariaDB, la migration, ou `schemaUpdate()`, fait passer la collatio
 finales seulement : le changement ne peut échouer sur des doublons. Une permission écrite pour `doc:1 ` alors qu'il en
 existait une pour `doc:1` l'a remplacée, et inversement : listez les lignes dont les identifiants finissent par une
 espace, et écrivez de nouveau les permissions que leurs propriétaires voulaient.
+
+### Mise à niveau vers 0.3
+
+La table ne change pas. Un magasin de l'application implémente `replace()` : dans une seule transaction, retenir
+l'objet, même sans tuple, supprimer ce que le magasin contient à ce moment, puis écrire. Avant la mise à niveau,
+cherchez les tuples dont le modèle n'accepte plus le type : ils cessent de compter, ce qui ferme un accès, ou en ouvre
+un quand ils étaient sur une relation que soustrait un `exclusion()`. Une liste dont un objet dépasse le budget est
+maintenant incomplète au lieu de lever une exception : lisez `complete`.
 
 ## La purge
 

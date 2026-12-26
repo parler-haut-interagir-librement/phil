@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f60979652fb2d0027f4a824ceab3b6cbbe457f6072ba821de226655b863f2b2 -->
+<!-- phil-dev source-sha256=6b17923c641904719e527f4b14b9f3d34d81bd697024515928095edee72f4159 -->
 # Le modèle
 
 ## Sujets
@@ -71,6 +71,11 @@ Ainsi, une vérification, une liste et une écriture ne rencontrent jamais que c
 si un tuple peut être donné à un sujet : l'une des réécritures directes de la relation accepte le type du sujet. Une
 relation calculée seulement à partir d'autres ne reçoit aucun tuple.
 
+Un tuple écrit sous un modèle antérieur reste dans le magasin quand le modèle cesse d'accepter son type, et ne compte
+plus : retirer `member:*` de `viewer` ferme aussitôt ce qui était ouvert à tous. Cela vaut dans les deux sens : retirer
+`group#member` d'une relation `blocked` débloque les groupes qu'elle contenait. Chaque `direct()` répond pour les types
+qu'il nomme, pas pour ceux qu'un autre `direct()` de la même relation nomme.
+
 ## Écrire des tuples
 
 `RelationWriter` écrit ce que le modèle accepte :
@@ -79,8 +84,13 @@ relation calculée seulement à partir d'autres ne reçoit aucun tuple.
 $writer->grant($doc, 'viewer', $member, new DateTimeImmutable('+30 days')); // until that second
 $writer->revoke($doc, 'viewer', $member);
 $writer->update(revoke: [$oldTuple], grant: [$newTuple]);                   // all of it or nothing
+$writer->replace($doc, ['owner' => null], [$newOwner]);                      // whatever the store holds then
 $writer->forget($member);                                                   // every tuple on it or given to it
 ```
 
 Une mise à jour touche au plus 1 000 tuples. Chaque tuple accordé est vérifié d'abord : un tuple que le modèle
 n'accepte pas fait refuser toute la mise à jour, et rien n'est écrit.
+
+`replace()` vide des relations entières d'un objet — ou, à la place de `null`, les sujets de certains types seulement,
+`[SubjectType::fromString('member:*')]` —, puis écrit : de deux remplacements simultanés, seul le dernier reste, là où
+deux mises à jour qui suppriment chacune le tuple qu'elles ont lu laisseraient toutes deux le leur.

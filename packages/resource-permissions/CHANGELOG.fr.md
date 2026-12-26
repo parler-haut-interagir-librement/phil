@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=366cf387698d1029b60a8ebf5265255acabac39f41ccd54cbd60633a6bfb8fab -->
+<!-- phil-dev source-sha256=925ad2f0bf1920e7acd53d1a3b845d024231b819cbf77a75084d133646aebf71 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,35 @@
 Tous les changements notables de `phil/resource-permissions` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `RelationWriter::replace()` et `Contract\TupleStore::replace()` vident des relations d'un objet, entières ou pour
+  certains types de sujets, puis écrivent, quoi que l'appelant ait lu avant : de deux remplacements simultanés, seul le
+  dernier reste, sur chaque base de données et même pour un objet sans tuple.
+
+### Modifié
+
+- **Rupture.** `Contract\TupleStore` gagne `replace()`, qu'implémente un magasin de l'application. La table ne change
+  pas. Voir [Mise à niveau vers 0.3](doc/fr/storage.md#mise-à-niveau-vers-03).
+
+### Sécurité
+
+- **Rupture.** `RelationChecker` n'accorde par un tuple, et ne le suit, que si le `direct()` évalué nomme le type de son
+  sujet. Un tuple écrit sous un modèle antérieur donnait encore accès après le retrait de `member:*`, de `group#member`
+  ou d'un type de `parent`, alors qu'`objects()` ne montrait plus l'objet ; et dans une relation à plusieurs `direct()`,
+  l'un accordait par les tuples d'un autre, si bien qu'un `exclusion()` ou un `intersection()` pouvait être contourné. Un
+  tuple qui n'est plus accepté sur une relation soustraite cesse aussi de compter.
+- Un objet dont la vérification dépasse le budget est écarté d'`objects()`, dont la liste est alors incomplète, au lieu
+  de la faire échouer : qui partageait un document avec des centaines de groupes vidait la liste des membres à qui il
+  était partagé.
+- `TreePermissions::move()` remplace chaque parent, en une seule étape : deux déplacements simultanés laissaient un nœud
+  sous les deux parents, et un nœud qui en avait plus de dix en gardait, si bien que `fromRelated()` donnait encore accès
+  par un dossier quitté.
 
 ## 0.2.1-alpha - 2026-12-15
 

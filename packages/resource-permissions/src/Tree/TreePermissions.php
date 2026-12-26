@@ -43,12 +43,14 @@ final readonly class TreePermissions
     }
 
     /**
-     * Places `$node` under `$parent`, or at the root when `$parent` is null, replacing its parent.
+     * Places `$node` under `$parent`, or at the root when `$parent` is null, replacing every parent it has: of two
+     * simultaneous moves, the last alone remains.
      */
     public function move(ResourceReference $node, ?ResourceReference $parent): void
     {
-        $this->store->update(
-            $this->store->subjects($node, $this->parentRelation, 10),
+        $this->store->replace(
+            $node,
+            [$this->parentRelation => null],
             $parent instanceof ResourceReference ? [new RelationTuple($node, $this->parentRelation, Subject::of($parent))] : [],
         );
     }
