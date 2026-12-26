@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80d7c1aa6899f009cb1f483d3c0434b768cff92bf070310b9f53c31d2f42ab94 -->
+<!-- phil-dev source-sha256=096bae72a7c9b50af317e8e7714cf9064b6a73557f46470af8bb13072c3a917a -->
 # Installation
 
 ```sh
@@ -61,7 +61,7 @@ final readonly class PasskeySource implements CredentialSource
             static fn (Passkey $passkey): StoredCredential => new StoredCredential(
                 $passkey->credentialId,                      // raw bytes
                 PublicKey::fromCose($passkey->publicKey),    // or PublicKey::fromSpki()
-                $passkey->signCount,
+                $passkey->signCount,                         // 0 when the application keeps none
                 $passkey->userHandle,                        // null when unknown
                 $passkey->backupEligible,                    // the flag BE, null when unknown
             ),
@@ -76,8 +76,10 @@ final readonly class PasskeySource implements CredentialSource
 }
 ```
 
-La possibilité d'être sauvegardée est l'indicateur BE des données d'authentificateur à l'inscription. Elle ne change
-jamais : donnée, une clé d'accès qui répond avec une autre est refusée ; nulle, elle n'est pas vérifiée.
+Chaque argument est obligatoire, pour qu'aucun ne soit oublié sans bruit. La possibilité d'être sauvegardée est
+l'indicateur BE des données d'authentificateur à l'inscription : gardez-la avec chaque clé d'accès. Elle ne change
+jamais : donnée, une clé d'accès qui répond avec une autre est refusée. Nulle, elle dit que l'application ne la connaît
+pas, et elle n'est pas vérifiée : voir [Mise à niveau](upgrading.md#une-clé-daccès-inscrite-sans-elle).
 
 `PublicKey::fromCose()` lit la clé COSE que la plupart des bibliothèques WebAuthn gardent des données de justificatif
 attesté ; `PublicKey::fromSpki()` lit ce que donne `AuthenticatorAttestationResponse.getPublicKey()` du navigateur.

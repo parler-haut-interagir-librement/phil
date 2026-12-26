@@ -45,6 +45,7 @@ a sudo mode does. Outside Symfony's security, the library works alone.
 | [Confirming an action](doc/confirmation.md) | The two requests of a confirmation, the browser's side, freshness and spending. |
 | [Symfony's sudo mode](doc/symfony.md) | The voter, the re-authentication entry point, the proofs of the token, the session store, the cache store, the locked store. |
 | [Security](doc/security.md) | What is verified, in which order, what a refusal tells, and the limits. |
+| [Upgrading](doc/upgrading.md) | What to change from one version to the next. |
 | [Extension points](doc/extension-points.md) | What an application may replace or add, and when it is stable. |
 | [Testing](doc/testing.md) | The package's tests and fuzz targets. |
 | [Reference](doc/reference.md) | Every public type, with its role. |

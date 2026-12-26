@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f82f49b7cbe558d438c872e18878e0593ac60e4922a557f4b80bcbb9b8ca5d53 -->
+<!-- phil-dev source-sha256=5da0b1c04f76857792436a1c9922d7b00853a2bb57ebd56aabda59c52f06672d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,15 +13,21 @@ La prochaine version est la 0.4.0-alpha.
 
 ### Ajouté
 
-- `StoredCredential::$backupEligible`, en dernier et facultatif : si la clé d'accès a été inscrite comme pouvant être
-  sauvegardée. Voir [les clés d'accès](doc/fr/installation.md#les-clés-daccès).
+- `StoredCredential::$backupEligible` : si la clé d'accès a été inscrite comme pouvant être sauvegardée. Voir
+  [les clés d'accès](doc/fr/installation.md#les-clés-daccès).
+
+### Modifié
+
+- **Rupture.** `StoredCredential` prend tous ses arguments : `$signCount` et `$userHandle` perdent leur valeur par
+  défaut, et `$backupEligible` n'en a pas. Un argument oublié désactivait sa vérification sans rien dire ; null dit que
+  l'application ne connaît pas la valeur. Voir [Mise à niveau](doc/fr/upgrading.md#de-la-03-à-la-04).
 
 ### Sécurité
 
 - Exige `phil/webauthn` 0.2 : une clé d'accès qui se dit sauvegardée sans pouvoir l'être est refusée, de même qu'une
   réponse avec un `topOrigin`, le signe d'un cadre d'une autre origine.
-- Une clé d'accès dont la possibilité d'être sauvegardée n'est plus celle de son inscription est refusée, quand
-  l'application la donne.
+- Une clé d'accès dont la possibilité d'être sauvegardée n'est plus celle de son inscription est refusée, sauf si
+  l'application dit par null ne pas la connaître.
 
 ## Non publié
 
