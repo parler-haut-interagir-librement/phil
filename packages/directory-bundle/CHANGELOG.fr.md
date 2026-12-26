@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=089de572ad12bc8379defc876e367794e48b05d1dfae29443e8430a1f268af7e -->
+<!-- phil-dev source-sha256=c5101a48c15592648740019c9b2b381c0f95b5fd34bf694feed3c0911abfc324 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.4.2-alpha.
+
 ### Modifié
 
 - Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.6.
+
+### Sécurité
+
+- Exige `phil/content-bundle` 0.5.2-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ## 0.4.1-alpha - 2026-12-22
 

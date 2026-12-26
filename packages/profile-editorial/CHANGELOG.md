@@ -6,6 +6,16 @@ All notable changes to `phil/profile-editorial` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.5-alpha.
+
+### Security
+
+- Requires `phil/markup-bundle` 0.1.8-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/structured-data-bundle` 0.2.2-alpha, its latest security release; earlier versions are no longer
+  accepted.
+
 ## 0.1.4-alpha - 2026-12-22
 
 ### Security
