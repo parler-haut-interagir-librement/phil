@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb74205aa11113fbd922b7c59ae73aa9ab4470605a50d5454a3b8ef52f58ff57 -->
+<!-- phil-dev source-sha256=262c40bd1ad790888acd3a7dca1d12dca9bd41bf3162d05164b74b8692d8b8ce -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,8 +13,8 @@ La prochaine version est la 0.1.3-alpha.
 
 ### Modifié
 
-- Les dépendances de développement acceptent `phil/organizations-bundle` 0.6, la version mineure qu'ouvre sa branche
-  principale, en plus de la 0.5.
+- Les dépendances de développement prennent `phil/organizations-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, et aucune plus ancienne.
 
 ## Non publié
 
