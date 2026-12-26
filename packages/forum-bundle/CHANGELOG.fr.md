@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=12ab07c9e243a9edff6171125e731b71e4ada5be99aff69e3908c51256242f6d -->
+<!-- phil-dev source-sha256=caade8faac623df4ff715342f2c66f7c612cd32d3bf05539013253d57418144c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/forum-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.4-alpha.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/forum.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 
 ## 0.2.3-alpha - 2026-12-22
 
