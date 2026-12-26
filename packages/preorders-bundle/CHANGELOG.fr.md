@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bfac2013afb4630bf71fc3f627ed1ad9e12658576663120b8bb493ea1580f1f9 -->
+<!-- phil-dev source-sha256=d040627698059e41372bf7a547167a8494b6237a53a06d6474fc565bddb1e6b8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,19 +17,31 @@ La [mise à niveau](UPGRADE.fr.md) dit ce qu'une application change.
 
 - `Preorders::confirmNotice()` : l'application confirme qu'un acheteur est avisé de la sortie, ce qui fait partir le
   délai d'avis. `Preorder::noticeRequestedAt()`, `requestNotice()` et `awaitsNotice()`.
-- La configuration `notice_retry`, une heure par défaut : combien de temps un avis attend d'être confirmé avant que
-  `ReleaseNoticeDue` ne parte de nouveau.
+- `Preorders::confirmCancellation()` : l'application confirme qu'elle a pris en charge une précommande annulée,
+  remboursement compris. `Preorder::cancellationDueAt()`, `awaitsCancellationNotice()`, `retryCancellationNotice()` et
+  `confirmCancellation()`.
+- La configuration `notice_retry`, une heure par défaut : combien de temps un avis, ou une annulation, attend d'être
+  confirmé avant que `ReleaseNoticeDue`, ou `PreorderCancelled`, ne parte de nouveau.
 - Le port `Application\Port\UnitOfWork`, avec `DoctrineUnitOfWork`.
 
 ### Modifié
 
 - **Rupture.** Une précommande n'est facturée qu'une fois son avis confirmé : une application qui n'appelle pas
   `confirmNotice()` ne facture personne, et se fait redemander les mêmes avis.
-- **Rupture.** La table `phil_preorders_preorders` gagne la colonne `notice_requested_at` : générez une migration
-  (`doctrine:migrations:diff`).
+- **Rupture.** La table `phil_preorders_preorders` gagne les colonnes `notice_requested_at` et
+  `cancellation_due_at` : générez une migration (`doctrine:migrations:diff`).
+- **Rupture.** `PreorderCancelled` part de nouveau tant que `confirmCancellation()` n'est pas appelée : un écouteur
+  rembourse une fois par paiement, puis confirme.
+- **Rupture.** `PreorderStore` gagne `unconfirmedCancellations()` : un magasin à vous l'implémente.
 - **Rupture.** `Preorders` prend un `UnitOfWork` comme troisième argument, et `PreorderStore::unnoticedPreorders()`
   l'heure de la dernière demande comme deuxième.
 - Accepte `phil/commerce-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
+
+### Corrigé
+
+- Une annulation dont l'écouteur a échoué, ou dont le processus s'est arrêté avant le départ de l'événement, est
+  annoncée de nouveau : la précommande était déjà annulée, un second `Preorders::cancel()` la sautait, et son acheteur
+  n'était jamais remboursé. Un échec n'arrête plus les autres précommandes du lot.
 
 ### Sécurité
 

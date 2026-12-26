@@ -74,4 +74,10 @@ final class CopyingStore implements PreorderStore
     {
         return $this->kept->noticedPreorders($releaseKey, $noticedBy, $limit);
     }
+
+    #[Override]
+    public function unconfirmedCancellations(string $releaseKey, DateTimeImmutable $dueBy, int $limit): array
+    {
+        return $this->kept->unconfirmedCancellations($releaseKey, $dueBy, $limit);
+    }
 }

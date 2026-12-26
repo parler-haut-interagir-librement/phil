@@ -43,7 +43,8 @@ use Throwable;
  * never above the price guaranteed to them, a ceiling the commerce core applies. Lines delivered on purchase leave at
  * once, the others once billed.
  *
- * A balance is called only once the application confirmed the release notice of its buyer, {@see confirmNotice()}.
+ * A balance is called only once the application confirmed the release notice of its buyer, {@see confirmNotice()}, and a
+ * cancellation is told until it confirmed it, {@see confirmCancellation()}.
  */
 final readonly class Preorders
 {
@@ -86,7 +87,7 @@ final readonly class Preorders
         }
 
         if ($origin->add($noticeRetry) <= $origin) {
-            throw InvalidPreorder::because('The time before a release notice is asked for again is positive.');
+            throw InvalidPreorder::because('The time before a notice is asked for again is positive.');
         }
 
         if (1 === $reminderLead->invert) {
@@ -321,6 +322,23 @@ final readonly class Preorders
     }
 
     /**
+     * The application took charge of the cancellation of the pre-order, its refund included: `PreorderCancelled` is not
+     * dispatched again for it. Called once the refund is made, or handed to a service that answers for it. A second call
+     * changes nothing, for a message delivered twice.
+     *
+     * @throws PreorderRefused when the order is no pre-order, or a pre-order not cancelled
+     */
+    public function confirmCancellation(string $orderNumber): Preorder
+    {
+        $preorder = $this->preorder($orderNumber);
+        $preorder->confirmCancellation();
+
+        $this->store->savePreorder($preorder);
+
+        return $preorder;
+    }
+
+    /**
      * Brings the release out, once, then handles up to `$limit` of its open pre-orders: first it asks for the notice of
      * their buyers (`ReleaseNoticeDue`), batch after batch, then it bills those whose notice was confirmed at least the
      * notice period ago. A notice not confirmed is asked for again after the retry time, and its balance waits. Called
@@ -356,11 +374,16 @@ final readonly class Preorders
     }
 
     /**
-     * Gives the release up, once, and cancels up to `$limit` of its open pre-orders, as {@see release()} bills them.
+     * Gives the release up, once, and cancels up to `$limit` of its open pre-orders, each told by `PreorderCancelled`
+     * once written. When none is open, it tells again up to `$limit` cancellations the application did not confirm after
+     * the retry time. It returns an empty list once neither is left.
+     *
+     * A listener that throws stops no other pre-order of the batch: the first failure is thrown last, and the
+     * cancellations that failed are told again by the next calls.
      *
      * @phpstan-impure
      *
-     * @return list<string> the order numbers cancelled
+     * @return list<string> the order numbers cancelled, or told again
      *
      * @throws InvalidPreorder
      * @throws PreorderRefused
@@ -378,21 +401,24 @@ final readonly class Preorders
             throw PreorderRefused::release($key, $release->state(), 'be given up');
         }
 
-        $done = [];
+        $open = $this->store->openPreorders($key, $limit);
+        $told = [] !== $open ? $open : $this->store->unconfirmedCancellations($key, $now, $limit);
+        $failure = null;
 
-        foreach ($this->store->openPreorders($key, $limit) as $orderNumber) {
-            $this->unitOfWork->transactional(function () use ($orderNumber, $now): void {
-                $preorder = $this->preorder($orderNumber);
-                $preorder->cancel($now);
+        foreach ($told as $orderNumber) {
+            if ([] !== $open) {
+                $this->cancelPreorder($orderNumber, $now);
+            }
 
-                $this->billing->cancel($orderNumber, $now);
-                $this->store->savePreorder($preorder);
-            });
-            $this->dispatcher?->dispatch(new PreorderCancelled($orderNumber, $key, $now));
-            $done[] = $orderNumber;
+            $thrown = $this->tellCancellation($orderNumber, $now);
+            $failure ??= $thrown;
         }
 
-        return $done;
+        if ($failure instanceof Throwable) {
+            throw $failure;
+        }
+
+        return $told;
     }
 
     public function find(string $orderNumber): ?Preorder
@@ -419,6 +445,61 @@ final readonly class Preorders
     public function mayDeliver(string $orderNumber, string $reference): bool
     {
         return $this->store->findPreorder($orderNumber)?->mayDeliver($reference) ?? true;
+    }
+
+    private function cancelPreorder(string $orderNumber, DateTimeImmutable $now): void
+    {
+        $this->unitOfWork->transactional(function () use ($orderNumber, $now): void {
+            $preorder = $this->preorder($orderNumber);
+            $preorder->cancel($now);
+
+            $this->billing->cancel($orderNumber, $now);
+            $this->store->savePreorder($preorder);
+        });
+    }
+
+    /**
+     * The retry is written before the event leaves, for a process stopped meanwhile. The event keeps the time of the
+     * cancellation, however often it is told.
+     *
+     * @return Throwable|null what a listener threw
+     */
+    private function tellCancellation(string $orderNumber, DateTimeImmutable $now): ?Throwable
+    {
+        $preorder = $this->retryCancellation($orderNumber, $now->add($this->noticeRetry));
+
+        if (!$preorder instanceof Preorder) {
+            return null;
+        }
+
+        try {
+            $this->dispatcher?->dispatch(new PreorderCancelled($orderNumber, $preorder->releaseKey, $preorder->closedAt() ?? $now));
+        } catch (Throwable $throwable) {
+            $this->retryCancellation($orderNumber, $now);
+
+            return $throwable;
+        }
+
+        return null;
+    }
+
+    /**
+     * Reads the pre-order again: the application may have confirmed the cancellation meanwhile.
+     *
+     * @return Preorder|null null when the cancellation is confirmed
+     */
+    private function retryCancellation(string $orderNumber, DateTimeImmutable $dueAt): ?Preorder
+    {
+        $preorder = $this->preorder($orderNumber);
+
+        if (!$preorder->awaitsCancellationNotice()) {
+            return null;
+        }
+
+        $preorder->retryCancellationNotice($dueAt);
+        $this->store->savePreorder($preorder);
+
+        return $preorder;
     }
 
     /**

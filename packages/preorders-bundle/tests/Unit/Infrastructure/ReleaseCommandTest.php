@@ -58,7 +58,7 @@ final class ReleaseCommandTest extends TestCase
         $tester = $this->tester();
 
         self::assertSame(Command::SUCCESS, $tester->execute(['release' => 'deck', '--cancel' => true]));
-        self::assertSame('Release "deck" given up: 3 pre-orders cancelled.', trim($tester->getDisplay()));
+        self::assertSame('Release "deck" given up: 3 pre-orders cancelled or told again.', trim($tester->getDisplay()));
     }
 
     public function testARefusalFails(): void

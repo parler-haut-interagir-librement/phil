@@ -16,19 +16,31 @@ The next version is 0.4.0-alpha.
 
 - `Preorders::confirmNotice()`: the application confirms that a buyer is told the release is out, which starts the
   notice period. `Preorder::noticeRequestedAt()`, `requestNotice()` and `awaitsNotice()`.
-- The configuration `notice_retry`, an hour by default: how long a notice waits to be confirmed before
-  `ReleaseNoticeDue` is dispatched again.
+- `Preorders::confirmCancellation()`: the application confirms that it took charge of a cancelled pre-order, its refund
+  included. `Preorder::cancellationDueAt()`, `awaitsCancellationNotice()`, `retryCancellationNotice()` and
+  `confirmCancellation()`.
+- The configuration `notice_retry`, an hour by default: how long a notice, or a cancellation, waits to be confirmed
+  before `ReleaseNoticeDue`, or `PreorderCancelled`, is dispatched again.
 - The port `Application\Port\UnitOfWork`, with `DoctrineUnitOfWork`.
 
 ### Changed
 
 - **Break.** A pre-order is billed only once its notice is confirmed: an application that does not call
   `confirmNotice()` bills no one, and is asked for the same notices again.
-- **Break.** The table `phil_preorders_preorders` gains the column `notice_requested_at`: generate a migration
-  (`doctrine:migrations:diff`).
+- **Break.** The table `phil_preorders_preorders` gains the columns `notice_requested_at` and
+  `cancellation_due_at`: generate a migration (`doctrine:migrations:diff`).
+- **Break.** `PreorderCancelled` is dispatched again until `confirmCancellation()` is called: a listener refunds once per
+  payment, then confirms.
+- **Break.** `PreorderStore` gains `unconfirmedCancellations()`: a store of your own implements it.
 - **Break.** `Preorders` takes a `UnitOfWork` as its third argument, and `PreorderStore::unnoticedPreorders()` the time
   of the last request as its second.
 - Accepts `phil/commerce-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
+
+### Fixed
+
+- A cancellation whose listener failed, or whose process stopped before its event left, is told again: the pre-order was
+  already cancelled, a second `Preorders::cancel()` skipped it, and its buyer was never refunded. One failure no longer
+  stops the other pre-orders of the batch.
 
 ### Security
 

@@ -15,7 +15,8 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * `phil:preorders:release`: brings a release out, asks for the notice of its buyers and bills their pre-orders batch
- * after batch, or, with `--cancel`, gives it up and cancels them. Each pre-order is written with its deferred sale before
+ * after batch, or, with `--cancel`, gives it up, cancels them and
+ * tells again the cancellations not confirmed. Each pre-order is written with its deferred sale before
  * the next. Run again after a failure, or once the notice period is over, it takes up where it stopped.
  */
 #[AsCommand(name: 'phil:preorders:release', description: 'Brings a release out, tells its buyers and bills their pre-orders')]
@@ -48,7 +49,7 @@ final readonly class ReleaseCommand
             return Command::FAILURE;
         }
 
-        $output->writeln(\sprintf($cancel ? 'Release "%s" given up: %d pre-orders cancelled.' : 'Release "%s" out: %d pre-orders told, billed or lapsed.', OutputFormatter::escape($release), $count));
+        $output->writeln(\sprintf($cancel ? 'Release "%s" given up: %d pre-orders cancelled or told again.' : 'Release "%s" out: %d pre-orders told, billed or lapsed.', OutputFormatter::escape($release), $count));
 
         return Command::SUCCESS;
     }

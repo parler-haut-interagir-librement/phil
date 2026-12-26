@@ -27,6 +27,29 @@ The pre-orders already marked noticed count as confirmed. The former version mar
 over: if a listener failed during a release still in its notice period, set `noticed_at` to null for the open pre-orders
 whose buyer was not told, and the next run asks for their notice again.
 
+### Confirm each cancellation
+
+`PreorderCancelled` is dispatched again until the application confirms it. The listener, or the handler of the message it
+sends, calls `Preorders::confirmCancellation($orderNumber)` once the refund is made. Without that call, each run with
+`--cancel` tells the same cancellations again, an hour later at the earliest (`notice_retry`): refund once per payment.
+See [A release given up](doc/preorders.md#a-release-given-up). An application that refunds on `DeferredSaleCancelled` of
+the core confirms as well.
+
+The same migration adds a second column:
+
+```sql
+ALTER TABLE phil_preorders_preorders ADD cancellation_due_at VARCHAR(26) DEFAULT NULL;
+```
+
+The pre-orders already cancelled count as confirmed. The former version lost the event when a listener failed: for those
+cancelled and never refunded, copy `closed_at` into `cancellation_due_at`, and the next run with `--cancel` tells them
+again. List them against the refunds made before you do:
+
+```sql
+UPDATE phil_preorders_preorders SET cancellation_due_at = closed_at
+WHERE state = 'cancelled' AND order_number IN ('…');
+```
+
 ### Find the balances never called
 
 `phil:preorders:release` did not write the deferred sales it changed, unless a listener flushed the entity manager. This
@@ -48,6 +71,7 @@ is asked: it may come long after the release.
 
 - `Preorders` takes a `Phil\PreordersBundle\Application\Port\UnitOfWork` as its third argument.
 - A `PreorderStore` of your own takes `$requestedBy` in `unnoticedPreorders()`, leaves out the notices asked for after
-  it, and keeps `Preorder::noticeRequestedAt()`, which `Preorder::restore()` takes last.
+  it, implements `unconfirmedCancellations()`, and keeps `Preorder::noticeRequestedAt()` and `cancellationDueAt()`, which
+  `Preorder::restore()` takes last.
 - The `connection` of the bundle is the one of the default entity manager, or a pre-order and its sale are not written
   together.

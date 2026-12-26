@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3151206114efc38dd558d8516666e9746d067d6f7d5f6a87e143ae3cfec92f60 -->
+<!-- phil-dev source-sha256=39bdf0df7b11a37bb18bdca9d5b93810b89b35b9da54b97e4084dee1dae475df -->
 # Abus
 
 Chaque paquet qui arrête un client tient son propre journal : un 429 ici, un verdict de robot là, une vérification
@@ -43,8 +43,9 @@ L'adresse est celle que donne `Request::getClientIp()` : derrière un proxy, ell
 L'événement est distribué pour chaque signalement. Le journal garde une ligne par type, client et route à chaque
 `window`, une minute par défaut : un client qui inonde une route fait une ligne par minute, et une alerte derrière le
 canal se déclenche une fois. Les signalements journalisés récemment vivent dans le pool de cache du bundle, ou
-`abuse.cache_pool` ; sans pool, chaque signalement est journalisé. Le pool n'a pas à être partagé par les serveurs : un
-pool local journalise un signalement une fois par serveur.
+`abuse.cache_pool` ; sans pool, chaque signalement est journalisé. Il l'est aussi tant que le pool lève une exception :
+un signalement qui ne peut être lu ni gardé ne change jamais la réponse au visiteur. Le pool n'a pas à être partagé par
+les serveurs : un pool local journalise un signalement une fois par serveur.
 
 ```yaml
 phil_rate_limit:

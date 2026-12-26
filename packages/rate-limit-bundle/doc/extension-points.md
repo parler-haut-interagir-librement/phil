@@ -65,7 +65,7 @@ abuse. Replace the service `phil_rate_limit.abuse.client` to keep another form o
 ### `AbuseMemory`
 
 `Phil\RateLimitBundle\Application\Contract\AbuseMemory` — the reports logged lately. Replace the service
-`phil_rate_limit.abuse.memory` to keep them elsewhere than in a cache pool.
+`phil_rate_limit.abuse.memory` to keep them elsewhere than in a cache pool. While it throws, every report is logged.
 
 | Method | Contract |
 |---|---|

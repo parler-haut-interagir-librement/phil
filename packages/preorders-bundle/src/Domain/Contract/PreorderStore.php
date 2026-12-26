@@ -65,4 +65,14 @@ interface PreorderStore
      * @return list<string> the order numbers, at most `$limit`
      */
     public function noticedPreorders(string $releaseKey, DateTimeImmutable $noticedBy, int $limit): array;
+
+    /**
+     * The cancelled pre-orders of the release whose cancellation the application is to be told at `$dueBy` or before,
+     * the earliest due first, then by order number: one that keeps failing goes behind the others.
+     *
+     * @param positive-int $limit
+     *
+     * @return list<string> the order numbers, at most `$limit`
+     */
+    public function unconfirmedCancellations(string $releaseKey, DateTimeImmutable $dueBy, int $limit): array;
 }

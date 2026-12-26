@@ -179,7 +179,8 @@ final class PreorderTest extends TestCase
         $noticed = new DateTimeImmutable('2026-12-31');
         $reminded = new DateTimeImmutable('2026-12-20');
         $requested = new DateTimeImmutable('2026-12-30');
-        $preorder = Preorder::restore('1', 'deck', [self::later('box')], new DateTimeImmutable('2026-12-01'), $this->cad(1_500), PreorderState::Lapsed, $noticed, $closed, $reminded, true, $requested);
+        $due = new DateTimeImmutable('2027-01-02');
+        $preorder = Preorder::restore('1', 'deck', [self::later('box')], new DateTimeImmutable('2026-12-01'), $this->cad(1_500), PreorderState::Lapsed, $noticed, $closed, $reminded, true, $requested, $due);
 
         self::assertSame($reminded, $preorder->remindedAt());
         self::assertTrue($preorder->remindersStopped());
@@ -187,6 +188,7 @@ final class PreorderTest extends TestCase
         self::assertSame($noticed, $preorder->noticedAt());
         self::assertSame($requested, $preorder->noticeRequestedAt());
         self::assertFalse($preorder->awaitsNotice());
+        self::assertSame($due, $preorder->cancellationDueAt());
         self::assertSame($closed, $preorder->closedAt());
         self::assertEquals($this->cad(1_500), $preorder->announcedTotal());
     }
@@ -358,6 +360,45 @@ final class PreorderTest extends TestCase
 
         self::assertSame(1, $preorder->lines()[0]->quantity);
         self::assertEquals($this->cad(1_000), $preorder->announcedTotal());
+    }
+
+    public function testACancellationIsToldUntilItIsConfirmed(): void
+    {
+        $at = new DateTimeImmutable('2027-03-01 09:00:00 UTC');
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(1_000), $at);
+        self::assertFalse($preorder->awaitsCancellationNotice());
+
+        $preorder->cancel($at);
+        self::assertTrue($preorder->awaitsCancellationNotice());
+        self::assertEquals($at, $preorder->cancellationDueAt());
+
+        $preorder->retryCancellationNotice($at->modify('+1 hour'));
+        self::assertEquals($at->modify('+1 hour'), $preorder->cancellationDueAt());
+        self::assertEquals($at, $preorder->closedAt());
+
+        $preorder->confirmCancellation();
+        self::assertFalse($preorder->awaitsCancellationNotice());
+        self::assertNull($preorder->cancellationDueAt());
+    }
+
+    /**
+     * @return iterable<string, array{callable(Preorder, DateTimeImmutable): void, string}>
+     */
+    public static function cancellationSteps(): iterable
+    {
+        yield 'told again' => [static fn (Preorder $p, DateTimeImmutable $at) => $p->retryCancellationNotice($at), 'have its cancellation told again'];
+        yield 'confirmed' => [static fn (Preorder $p) => $p->confirmCancellation(), 'have its cancellation confirmed'];
+    }
+
+    #[DataProvider('cancellationSteps')]
+    public function testAPreorderNotCancelledHasNoCancellationToTell(callable $step, string $name): void
+    {
+        $at = new DateTimeImmutable('2027-03-01 09:00:00 UTC');
+        $preorder = Preorder::place('1', 'deck', [self::later('box')], $this->cad(1_000), $at);
+        $preorder->withdraw($at);
+
+        $this->expectExceptionObject(PreorderRefused::preorder('1', PreorderState::Withdrawn, $name));
+        $step($preorder, $at);
     }
 
     public function testTheUnitsAChangeAdds(): void

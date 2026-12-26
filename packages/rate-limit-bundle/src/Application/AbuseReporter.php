@@ -10,6 +10,7 @@ use Phil\RateLimitBundle\Application\Event\AbuseDetected;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Request;
+use Throwable;
 
 /**
  * The common channel of abuse: the refusals and bans of this bundle, and what other packages detect — a robot verdict,
@@ -18,7 +19,7 @@ use Symfony\Component\HttpFoundation\Request;
  *
  * The client is the anonymized network of the request's address, never the address. Every report is dispatched; the
  * log keeps one line per kind, client and route each window, so that a flood makes one line and one alert, not
- * thousands. Without a memory, every report is logged.
+ * thousands. Without a memory, or with one that fails, every report is logged.
  */
 final readonly class AbuseReporter
 {
@@ -50,11 +51,23 @@ final readonly class AbuseReporter
             return;
         }
 
-        if ($this->memory instanceof AbuseMemory && !$this->memory->isNew($abuse->kind."\0".$abuse->client."\0".$abuse->route, $this->window)) {
+        if ($this->memory instanceof AbuseMemory && !$this->isNew($this->memory, $abuse->kind."\0".$abuse->client."\0".$abuse->route)) {
             return;
         }
 
         $this->logger->warning(self::MESSAGE, ['kind' => $abuse->kind, 'client' => $abuse->client, 'route' => $abuse->route] + $abuse->details);
+    }
+
+    /**
+     * A memory that fails says nothing: an exception here would answer the refused visitor a 500.
+     */
+    private function isNew(AbuseMemory $memory, string $fingerprint): bool
+    {
+        try {
+            return $memory->isNew($fingerprint, $this->window);
+        } catch (Throwable) {
+            return true;
+        }
     }
 
     private function clientOf(?Request $request): ?string

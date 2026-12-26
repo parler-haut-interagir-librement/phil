@@ -151,6 +151,30 @@ final class ReleasePersistenceTest extends TestCase
         self::assertFalse($active);
     }
 
+    public function testACancellationWhoseListenerFailedIsToldAgainByTheNextRun(): void
+    {
+        $told = 0;
+        $this->dispatcher->listener = function (object $event) use (&$told): void {
+            if ($event instanceof PreorderCancelled) {
+                1 === ++$told ? throw new RuntimeException('The refund failed.') : $this->preorders->confirmCancellation($event->orderNumber);
+            }
+        };
+
+        try {
+            $this->command('deck', true);
+            self::fail('The failure was hidden.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The refund failed.', $runtimeException->getMessage());
+        }
+
+        $this->entityManager->clear();
+        self::assertSame(DeferredSaleState::Cancelled, $this->sales->find('1')?->state());
+
+        $this->command('deck', true);
+        $this->command('deck', true);
+        self::assertSame(2, $told);
+    }
+
     public function testABalanceThatIsNotWrittenLeavesThePreorderOpen(): void
     {
         $this->preorders->release('deck');
