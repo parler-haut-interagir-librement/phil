@@ -1,0 +1,21 @@
+/* The pages of the profiles and their directory without a layout of the application's own: readable from 320 pixels, in light and dark. */
+.phil-profiles {
+    --phil-profiles-muted: light-dark(#595959, #b8b8b8);
+
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    margin-inline: auto;
+    max-inline-size: 48rem;
+    /* A long address breaks instead of widening the page. */
+    overflow-wrap: anywhere;
+    padding: 1rem;
+}
+
+.phil-profiles dt {
+    font-weight: bold;
+}
+
+.phil-profiles .audience {
+    color: var(--phil-profiles-muted);
+    font-size: 0.875em;
+}
