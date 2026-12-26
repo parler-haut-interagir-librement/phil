@@ -6,6 +6,7 @@ namespace Phil\OwnershipTransferBundle\Tests\Unit;
 
 use Phil\OwnershipTransfer\Contract\OwnerRegistryInterface;
 use Phil\OwnershipTransfer\Contract\OwnershipTransferStoreInterface;
+use Phil\OwnershipTransfer\Contract\TransactionInterface;
 use Phil\OwnershipTransfer\Contract\TransferPolicyInterface;
 use Phil\OwnershipTransfer\InMemoryOwnershipTransferStore;
 use Phil\OwnershipTransfer\NamedAdministrators;
@@ -16,6 +17,7 @@ use Phil\OwnershipTransferBundle\Infrastructure\Console\ExpireCommand;
 use Phil\OwnershipTransferBundle\Infrastructure\DependencyInjection\OwnershipTransferServices;
 use Phil\OwnershipTransferBundle\Infrastructure\DependencyInjection\RequirementsPass;
 use Phil\OwnershipTransferBundle\Infrastructure\Doctrine\DbalOwnershipTransferStore;
+use Phil\OwnershipTransferBundle\Infrastructure\Doctrine\DbalTransaction;
 use Phil\OwnershipTransferBundle\Infrastructure\Doctrine\OwnershipTransferSchemaListener;
 use Phil\OwnershipTransferBundle\Infrastructure\Http\Access;
 use Phil\OwnershipTransferBundle\Infrastructure\Http\OfferController;
@@ -85,7 +87,10 @@ final class PhilOwnershipTransferBundleTest extends TestCase
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             new Reference(TransferPolicyInterface::class),
             'P7D',
+            new Reference(TransactionInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ], $container->getDefinition(OwnershipTransfers::class)->getArguments());
+        self::assertSame(DbalTransaction::class, (string) $container->getAlias(TransactionInterface::class));
+        self::assertEquals([$connection], $container->getDefinition(DbalTransaction::class)->getArguments());
         self::assertTrue($container->getDefinition(OwnershipTransfers::class)->isPublic());
         self::assertEquals([$transfers], $container->getDefinition(ExpireOffersHandler::class)->getArguments());
         self::assertSame([['handles' => ExpireOffers::class]], $container->getDefinition(ExpireOffersHandler::class)->getTag('messenger.message_handler'));
@@ -101,6 +106,7 @@ final class PhilOwnershipTransferBundleTest extends TestCase
     public function testTheMemoryStore(): void
     {
         $container = $this->load([['store' => 'memory']]);
+        self::assertFalse($container->hasAlias(TransactionInterface::class));
 
         self::assertSame(InMemoryOwnershipTransferStore::class, (string) $container->getAlias(OwnershipTransferStoreInterface::class));
         self::assertTrue($container->getAlias(OwnershipTransferStoreInterface::class)->isPublic());

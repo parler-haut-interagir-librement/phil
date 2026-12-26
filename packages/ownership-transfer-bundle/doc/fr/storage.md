@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=82a15791a419388a7593910aa198e8810d306ee68cc8f0ecf06a9c74fd5f5378 -->
+<!-- phil-dev source-sha256=4412e2f17febcf886a6b8f46135f208d110af7f55f1c9fa36a16e13d92acf8a1 -->
 # Stockage
 
 ## La table
@@ -52,6 +52,9 @@ Avec phil/privacy-bundle installé, le module `ownership_transfer` répond aux d
 - l'effacement annule les offres que le membre a faites ou reçues, puis retire son nom de chaque transfert. Les
   transferts restent, pour que l'historique de chaque ressource garde ses dates et ses statuts pour ses autres
   propriétaires ; le rapport dit `anonymised`. Le relancer ne trouve rien de plus et rapporte la même chose.
+
+La raison d'un transfert imposé est montrée au nouveau propriétaire et donnée dans son export, et l'effacement la
+garde : un nom qui y est écrit reste. Le formulaire le dit à l'administrateur.
 
 Quand une ressource est supprimée, l'application appelle `OwnershipTransfers::forgetResource()`, qui retire ses
 transferts.

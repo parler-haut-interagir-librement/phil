@@ -50,4 +50,7 @@ With phil/privacy-bundle installed, the module `ownership_transfer` answers a me
   stay, so the history of each resource keeps its dates and statuses for its other owners; the report says
   `anonymised`. Running it again finds nothing more and reports the same.
 
+The reason of a forced transfer is shown to the new owner and given in their export, and the erasure keeps it: a name
+written in it stays. The form tells the administrator so.
+
 When a resource is deleted, the application calls `OwnershipTransfers::forgetResource()`, which removes its transfers.

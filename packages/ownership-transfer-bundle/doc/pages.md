@@ -52,7 +52,8 @@ A form the library refuses comes back with the form, a message announced to scre
 | The offer no longer waits: answered, cancelled or expired | 409 | `refused.not_pending` |
 
 A second offer on a resource already offered is refused rather than replacing the first: its owner cancels that offer
-before making another.
+before making another. The offer of a former owner does not count: the page leaves it out, and the new owner's offer
+cancels it.
 
 ## Layout and translations
 

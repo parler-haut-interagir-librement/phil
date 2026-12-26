@@ -169,6 +169,21 @@ final class DbalOwnershipTransferStoreTest extends TestCase
         self::assertSame([], $this->store->pendingTo('member-9', 10));
     }
 
+    public function testTheOffersThatWaitLeaveOutTheExpiredOnesBeforeTheLimit(): void
+    {
+        $this->store->save($this->offer(1, 'page:p1', 'member-1', 'member-2', '08:00', '12:00'));
+        $this->store->save($this->offer(2, 'page:p2', 'member-1', 'member-2', '10:00', '12:00:01'));
+        $this->store->save($this->offer(3, 'page:p3', 'member-1', 'member-2', '09:00', '13:00'));
+        $this->store->save($this->offer(4, 'page:p4', 'member-1', 'member-2', '08:00', '13:00')->settled(Status::Declined, $this->at('09:00'), 'member-2'));
+
+        self::assertSame([$this->id(3), $this->id(2)], $this->ids($this->store->waitingTo('member-2', $this->at('12:00'), 10)));
+        self::assertSame([$this->id(3)], $this->ids($this->store->waitingTo('member-2', $this->at('12:00'), 1)));
+        self::assertSame([], $this->store->waitingTo('member-1', $this->at('12:00'), 10));
+        self::assertSame([$this->id(3), $this->id(2)], $this->ids($this->store->waitingFrom('member-1', $this->at('12:00'), 10)));
+        self::assertSame([$this->id(3)], $this->ids($this->store->waitingFrom('member-1', $this->at('12:00'), 1)));
+        self::assertSame([], $this->store->waitingFrom('member-2', $this->at('12:00'), 10));
+    }
+
     public function testTheExpiredOffersEarliestExpiryFirst(): void
     {
         $this->store->save($this->offer(1, 'page:p1', 'member-1', 'member-2', '10:00', '12:00'));

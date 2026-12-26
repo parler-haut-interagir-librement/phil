@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f487bcd63b6f01ec0dbbc8f081e7bf1e99aeaa8a62820b184cb6478221a4b699 -->
+<!-- phil-dev source-sha256=9b89ab796a4e2ab0ff63f5055e57c89aafe3a81635ee5da256900f03a48c10e6 -->
 # Pages
 
 Les pages sont des formulaires HTML simples qui marchent sans JavaScript, rendus par Twig dans la mise en page que
@@ -55,7 +55,8 @@ statut :
 | L'offre n'attend plus : répondue, annulée ou expirée | 409 | `refused.not_pending` |
 
 Une deuxième offre sur une ressource déjà offerte est refusée plutôt que de remplacer la première : son propriétaire
-annule cette offre avant d'en faire une autre.
+annule cette offre avant d'en faire une autre. L'offre d'un ancien propriétaire ne compte pas : la page la laisse de
+côté, et l'offre du nouveau l'annule.
 
 ## Mise en page et traductions
 

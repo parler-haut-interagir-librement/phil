@@ -17,7 +17,8 @@
         <label for="phil-ownership-transfer-recipient">{{ 'resource.recipient'|trans({}, domain) }}</label>
         <input id="phil-ownership-transfer-recipient" name="recipient" required maxlength="191" autocomplete="off">
         <label for="phil-ownership-transfer-reason">{{ 'force.reason'|trans({}, domain) }}</label>
-        <textarea id="phil-ownership-transfer-reason" name="reason" required maxlength="500"></textarea>
+        <textarea id="phil-ownership-transfer-reason" name="reason" required maxlength="500" aria-describedby="phil-ownership-transfer-reason-help"></textarea>
+        <p id="phil-ownership-transfer-reason-help">{{ 'force.reason_help'|trans({}, domain) }}</p>
         <label for="phil-ownership-transfer-role">{{ 'resource.kept_role'|trans({}, domain) }}</label>
         <select id="phil-ownership-transfer-role" name="kept_role">
             <option value="">{{ 'offer.no_role'|trans({}, domain) }}</option>

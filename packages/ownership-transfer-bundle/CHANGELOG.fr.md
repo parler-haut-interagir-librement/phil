@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5d6e870b1c8a4946d761ae70eb811921d2efb8fd620e25adaabd98b7698da39 -->
+<!-- phil-dev source-sha256=c722d272abe4adde40d288b84437031ffd18b42d09a18ca0346a0d560095cca5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,14 +9,33 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.3-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- Accepter et imposer un transfert déplacent la ressource et l'enregistrent dans une même transaction de `connection`,
+  quand le registre des propriétaires écrit sur elle : voir
+  [Installation](doc/fr/installation.md#le-registre-des-propriétaires). Une panne entre les deux écritures laissait la
+  ressource déplacée et son offre toujours en attente.
+- Le champ de la raison dit à l'administrateur que le nouveau propriétaire la lit, et qu'elle reste après l'effacement
+  des données d'une personne.
 
 ### Modifié
 
+- **Rupture.** Exige `phil/ownership-transfer` 0.2, dont le transfert imposé envoie `OwnershipTransferred` avant
+  l'événement de l'offre qu'il termine.
 - Les avis des pages sont marqués `data-slot="alert"`, sans la classe `isAlert`, que `phil/ux-css` 0.9 n'a plus. Il leur
   faut `phil/ux-css` 0.8 ou plus : avec une version antérieure, ils perdent leur allure.
 - Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.6.
+
+### Corrigé
+
+- Un transfert imposé garde l'administrateur et la raison quand un écouteur de `TransferCancelled` échoue.
+- Une raison de plusieurs lignes est acceptée : un navigateur envoie CRLF, qui était refusé.
+- La page d'une ressource montre le formulaire à son propriétaire quand l'offre qui attend est celle d'un ancien : elle
+  montrait un bouton d'annulation qui répondait 404.
+- Les offres expirées qu'aucune tâche planifiée n'a encore terminées ne cachent plus les valides sur la page des offres.
 
 ## 0.1.2-alpha - 2026-12-22
 

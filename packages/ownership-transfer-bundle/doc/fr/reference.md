@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7cd8a073a7892d330141fcb46bbe9342ec87c8252a4469090027bf627531e41d -->
+<!-- phil-dev source-sha256=408c302ac45cf4b11756056dbb575f17ada672ec34843d643c6bec180980352d -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -11,6 +11,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\OwnershipTransferBundle\Application\Exception\OwnershipTransferBundleExceptionInterface` | Toute exception du bundle. |
 | `Phil\OwnershipTransferBundle\Application\Exception\StoredTransferUnreadable` | Une ligne de la table que le bundle n'a jamais écrite. |
 | `Phil\OwnershipTransferBundle\Infrastructure\Doctrine\DbalOwnershipTransferStore` | Le magasin sur Doctrine DBAL. |
+| `Phil\OwnershipTransferBundle\Infrastructure\Doctrine\DbalTransaction` | La transaction, sur la connexion du magasin, qui déplace une ressource et l'enregistre. |
 | `Phil\OwnershipTransferBundle\Infrastructure\Doctrine\OwnershipTransferTables` | La table et ses index, décrits une fois. |
 | `Phil\OwnershipTransferBundle\Infrastructure\Doctrine\OwnershipTransferSchemaListener` | Ajoute la table au schéma que génère l'ORM. |
 | `Phil\OwnershipTransferBundle\Infrastructure\Http\OfferController` | Les offres du membre, et une offre à accepter, refuser ou annuler. |

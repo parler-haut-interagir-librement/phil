@@ -81,6 +81,8 @@ abstract class ServerStoresTestCase extends TestCase
         self::assertSame('member-e', $store->pendingFor(new ResourceRef('page', 'page-e'))?->to);
         self::assertSame('Member-E', $store->pendingFor(new ResourceRef('page', 'Page-E'))?->to);
         self::assertCount(1, $store->pendingTo('member-e', 10));
+        self::assertCount(1, $store->waitingTo('member-e', new DateTimeImmutable('2026-06-08 09:59:59.9 UTC'), 10));
+        self::assertSame([], $store->waitingTo('member-e', new DateTimeImmutable('2026-06-08 10:00:00.5 UTC'), 10));
     }
 
     public function testTheLibrarysWholeRound(): void
