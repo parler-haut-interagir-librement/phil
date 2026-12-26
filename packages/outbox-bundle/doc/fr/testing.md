@@ -13,9 +13,10 @@ phil/outbox sur SQLite en mémoire, et le relais, l'exécuteur et les commandes 
 suite fonctionnelle démarre une petite application avec FrameworkBundle et DoctrineBundle sur SQLite. Dans le
 monodépôt, Infection maintient le paquet à 100 % des mutants couverts.
 
-La suite d'intégration exécute les tests de contrat et les tests de transaction sur de vrais serveurs, lus dans
-l'environnement et ignorés en leur absence : MySQL 8.4 à `PHIL_TEST_MYSQL_URL`, PostgreSQL 17 à
-`PHIL_TEST_POSTGRESQL_URL`. Dans le monodépôt, `vendor/bin/phil-dev services up` les démarre dans Docker.
+La suite d'intégration exécute les tests de contrat et les tests de transaction sur de vrais serveurs, et vérifie que la
+migration suivante laisse la table telle quelle. Les serveurs sont lus dans l'environnement et ignorés en leur absence :
+MySQL 8.4 à `PHIL_TEST_MYSQL_URL`, PostgreSQL 17 à `PHIL_TEST_POSTGRESQL_URL`. Dans le monodépôt,
+`vendor/bin/phil-dev services up` les démarre dans Docker.
 
 ## Le banc d'essai
 

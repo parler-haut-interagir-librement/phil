@@ -17,6 +17,7 @@ use Phil\Outbox\RecordId;
 use Phil\Outbox\RecordState;
 use Phil\Outbox\Test\OutboxStoreTestCase;
 use Phil\OutboxBundle\Infrastructure\Doctrine\DbalOutboxStore;
+use Phil\OutboxBundle\Infrastructure\Doctrine\OutboxTable;
 use Phil\OutboxBundle\Tests\Unit\Fixture\Databases;
 use RuntimeException;
 
@@ -86,6 +87,20 @@ abstract class ServerOutboxStoreTestCase extends OutboxStoreTestCase
 
         self::assertSame($lower->id->value, $store->add($lower)->value);
         self::assertSame([$upper->id->value, $lower->id->value], self::ids($store->claim('cccccccccccccccccccccccccccccccc', 10, self::at('10:00:00'), self::at('10:01:00'))));
+    }
+
+    /**
+     * A constraint would be read back as an index the bundle does not declare, and dropped by the next migration.
+     */
+    public function testTheNextMigrationHasNothingToDo(): void
+    {
+        $this->createStore();
+        $connection = $this->connection();
+        $platform = $connection->getDatabasePlatform();
+        $manager = $connection->createSchemaManager();
+        $table = new OutboxTable();
+
+        self::assertSame([], $platform->getAlterTableSQL($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName($table->name), $table->definition($platform))));
     }
 
     #[Override]
