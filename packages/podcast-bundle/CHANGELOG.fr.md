@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=030d21025886cf12dcbe91314c33ef500d27224fb2199857afa69f41ff0b120b -->
+<!-- phil-dev source-sha256=782a83823261fc3d7b688242e4d8a3826f28c86eb8bbe6efd1ae42bba62d0e0d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/podcast-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Corrigé
+
+- Les pages n'ont plus de `<style>` dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  largeur, leurs marges et la coupure d'une longue adresse viennent de `public/podcast.css`, que `assets:install` publie.
 
 ## 0.1.0-alpha - 2026-12-26
 

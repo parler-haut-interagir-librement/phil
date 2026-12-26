@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e038bace0fdccfa21fe7aa071e4f35683f220ff5fbdd2c85c88b888811861ba6 -->
+<!-- phil-dev source-sha256=07836f54ea5bb478d430b5090424e126344a47715635cd97822e15b9281261fb -->
 # Installation
 
 ```sh
@@ -64,8 +64,8 @@ Les deux pages ont besoin de `symfony/twig-bundle`, `symfony/translation`, `symf
 composer require symfony/asset symfony/twig-bundle symfony/translation symfony/ux-twig-component twig/extra-bundle twig/intl-extra
 ```
 
-Elles sont dessinées avec les recettes `Badge`, `Button`, `Card`, `Collapsible`, `Pagination` et `SkipLink` du kit PHIL UX,
-que le Symfony UX Toolkit copie dans l'application :
+Elles sont dessinées avec les recettes `Badge`, `Button`, `Card`, `Collapsible`, `Pagination` et `SkipLink` du kit PHIL
+UX, que le Symfony UX Toolkit copie dans l'application :
 
 ```sh
 for recipe in badge button card collapsible pagination skip-link; do
@@ -77,8 +77,8 @@ On les trouve sous le sous-répertoire des composants de la configuration `ux_to
 activé, comme souvent en production, répétez-le dans `phil_ux_kit.components.subdirectory`. Le kit journalise les
 recettes qui manquent.
 
-Les pages étendent la mise en page du kit, qui charge sa feuille de style avec `symfony/asset`, sauf si `layout` nomme la
-vôtre.
+Les pages étendent la mise en page du kit, qui charge sa feuille de style avec `symfony/asset`, puis celle du bundle,
+`podcast.css`, que `bin/console assets:install` publie, sauf si `layout` nomme la vôtre.
 
 Sans ces paquets, les fils et les fichiers fonctionnent, et les deux routes des pages répondent par une erreur. Sans les
 recettes, les deux pages échouent.
