@@ -1,0 +1,49 @@
+{#
+ # The fields of an item.
+ #
+ #   fields   their values: `title`, `content`, `locale`, `author`, `section`, `publish_at`
+ #   authors  the authors to choose from, their names by identifier; empty to type an identifier
+ #   zone     the time zone of the moment
+ #   moment   whether the item has a moment of its own
+ #   fixed    whether the content and the moment can no longer change
+ #}
+{% trans_default_domain 'phil_editorial_calendar' %}
+
+<p>
+    <label for="item-title">{{ 'field.title'|trans }}</label>
+    <input type="text" id="item-title" name="title" value="{{ fields.title }}" maxlength="500" required autocomplete="off">
+</p>
+<p>
+    <label for="item-content">{{ 'field.content'|trans }}</label>
+    <input type="text" id="item-content" name="content" value="{{ fields.content }}" maxlength="320" autocomplete="off" spellcheck="false" aria-describedby="item-content-help"{% if fixed %} readonly{% endif %}>
+    <span id="item-content-help">{{ 'field.content_help'|trans }}</span>
+</p>
+<p>
+    <label for="item-locale">{{ 'field.locale'|trans }}</label>
+    <input type="text" id="item-locale" name="locale" value="{{ fields.locale }}" maxlength="30" size="8" required autocomplete="off" spellcheck="false" aria-describedby="item-locale-help">
+    <span id="item-locale-help">{{ 'field.locale_help'|trans }}</span>
+</p>
+<p>
+    <label for="item-author">{{ 'field.author'|trans }}</label>
+    {% if authors is empty %}
+        <input type="text" id="item-author" name="author" value="{{ fields.author }}" maxlength="128" required autocomplete="off" spellcheck="false" aria-describedby="item-author-help">
+        <span id="item-author-help">{{ 'field.author_help'|trans }}</span>
+    {% else %}
+        <select id="item-author" name="author" required>
+            {% if authors[fields.author] is not defined %}<option value="{{ fields.author }}" selected>{{ fields.author == '' ? 'field.choose'|trans : fields.author }}</option>{% endif %}
+            {% for id, name in authors %}<option value="{{ id }}"{% if id ~ '' == fields.author %} selected{% endif %}>{{ name }}</option>{% endfor %}
+        </select>
+    {% endif %}
+</p>
+<p>
+    <label for="item-section">{{ 'field.section'|trans }}</label>
+    <input type="text" id="item-section" name="section" value="{{ fields.section }}" maxlength="128" autocomplete="off" spellcheck="false" aria-describedby="item-section-help">
+    <span id="item-section-help">{{ 'field.section_help'|trans }}</span>
+</p>
+{% if moment %}
+    <p>
+        <label for="item-moment">{{ 'field.moment'|trans }}</label>
+        <input type="datetime-local" id="item-moment" name="publish_at" value="{{ fields.publish_at }}" aria-describedby="item-moment-help"{% if fixed %} readonly{% endif %}>
+        <span id="item-moment-help">{{ 'field.moment_help'|trans({'%zone%': zone}) }}</span>
+    </p>
+{% endif %}

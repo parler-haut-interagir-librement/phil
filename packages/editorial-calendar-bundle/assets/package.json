@@ -1,0 +1,24 @@
+{
+    "name": "@phil/editorial-calendar-bundle",
+    "description": "Moves an item of the editorial calendar to another day by dragging it",
+    "version": "0.1.0",
+    "license": "MIT",
+    "type": "module",
+    "main": "src/editorial_calendar_controller.js",
+    "symfony": {
+        "controllers": {
+            "editorial-calendar": {
+                "main": "src/editorial_calendar_controller.js",
+                "webpackMode": "lazy",
+                "fetch": "lazy",
+                "enabled": true
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0"
+    }
+}

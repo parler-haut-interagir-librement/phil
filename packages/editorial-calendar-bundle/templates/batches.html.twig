@@ -1,0 +1,45 @@
+{#
+ # The batches still to publish.
+ #
+ #   batches      the EditorialBatch of the page
+ #   total        how many there are
+ #   page, pages  the page, and how many there are
+ #   zone         the time zone of the calendar
+ #   removed      whether a batch was just deleted
+ #   layout       the template to extend
+ #}
+{% extends layout %}
+{% trans_default_domain 'phil_editorial_calendar' %}
+
+{% block title %}{{ 'batches.title'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="phil-editorial">
+        <p><a href="{{ path('phil_editorial_calendar') }}">{{ 'calendar.back'|trans }}</a></p>
+        <h1>{{ 'batches.title'|trans }}</h1>
+        {% if removed %}<p role="status">{{ 'batches.removed'|trans }}</p>{% endif %}
+        <p>{{ 'batches.help'|trans }}</p>
+        {% if batches is empty %}
+            <p>{{ 'batches.none'|trans }}</p>
+        {% else %}
+            <table>
+                <caption>{{ 'batches.caption'|trans({'%total%': total, '%zone%': zone}) }}</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">{{ 'batch.name'|trans }}</th>
+                        <th scope="col">{{ 'field.moment'|trans }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for batch in batches %}
+                        <tr>
+                            <th scope="row"><a href="{{ path('phil_editorial_batch', {id: batch.id}) }}">{{ batch.title }}</a></th>
+                            <td>{% if batch.publishAt is null %}{{ 'batch.by_hand'|trans }}{% else %}<time datetime="{{ batch.publishAt|date('c', false) }}">{{ batch.publishAt|format_datetime('medium', 'short', timezone: zone) }}</time>{% endif %}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {{ include('@PhilEditorialCalendar/_pages.html.twig', {route: 'phil_editorial_batches', parameters: {}, page: page, pages: pages, label: 'pages.label'|trans}, with_context: false) }}
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{#
+ # An entry of a day: an item, a batch with its items, or a transition planned elsewhere.
+ #
+ #   entry      the Entry
+ #   late       whether it should be out and is not
+ #   zone       the time zone of the calendar
+ #   names      the CalendarPages
+ #   revisions  the revision of each item, by identifier
+ #   movable    whether the item may be moved to another day
+ #}
+{% trans_default_domain 'phil_editorial_calendar' %}
+
+<li class="phil-editorial__entry phil-editorial__entry--{{ entry.kind.value }}"{% if movable %} draggable="true" data-item="{{ entry.key }}" data-revision="{{ revisions[entry.key] }}"{% endif %}>
+    <time datetime="{{ entry.at|date('c', false) }}">{{ entry.at|format_time('short', timezone: zone) }}</time>
+    {% if late %}<strong>{{ 'calendar.late'|trans }}</strong>{% endif %}
+    {% if entry.kind.value == 'item' %}
+        {{ include('@PhilEditorialCalendar/_item.html.twig', {item: entry.items|first, names: names}, with_context: false) }}
+    {% elseif entry.kind.value == 'batch' %}
+        <a href="{{ path('phil_editorial_batch', {id: entry.key}) }}">{{ 'calendar.batch'|trans({'%title%': entry.batch.title}) }}</a>
+        <ul>
+            {% for item in entry.items %}<li>{{ include('@PhilEditorialCalendar/_item.html.twig', {item: item, names: names}, with_context: false) }}</li>{% endfor %}
+        </ul>
+    {% else %}
+        {{ 'calendar.transition'|trans({'%transition%': entry.transition.transition, '%content%': names.content(entry.transition.resource)}) }}
+    {% endif %}
+</li>

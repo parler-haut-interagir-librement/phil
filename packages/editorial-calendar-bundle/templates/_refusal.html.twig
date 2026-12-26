@@ -1,0 +1,14 @@
+{#
+ # Why the last form was refused.
+ #
+ #   refusal  its `key`, its `parameters`, and whether the form is `stale`, or null
+ #   here     the address of the page as it is now
+ #}
+{% trans_default_domain 'phil_editorial_calendar' %}
+
+{% if refusal is not null %}
+    <div role="alert" class="phil-editorial__refusal">
+        <p>{{ refusal.key|trans(refusal.parameters) }}</p>
+        {% if refusal.stale %}<p><a href="{{ here }}" target="_blank">{{ 'refusal.current'|trans }}</a></p>{% endif %}
+    </div>
+{% endif %}
