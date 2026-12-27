@@ -48,7 +48,7 @@ Every public type of the package, with its role. The namespaces are under `Phil\
 | `Infrastructure\Twig\Components\CartComponent` | The Live Component `PhilStorefrontCart`. |
 | `Infrastructure\Security\OrderVoter` | The attribute `phil_commerce_storefront.view_order`. |
 | `Infrastructure\Doctrine\DoctrineCartRepository`, `DoctrineCheckoutRepository`, `DoctrineCustomerOrders`, `DoctrineUnitOfWork` | The Doctrine adapters. |
-| `Infrastructure\Doctrine\BinaryKeysListener` | The binary collation of the order numbers on MySQL and MariaDB. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The binary collation of the order numbers and the customers on MySQL and MariaDB. |
 | `Infrastructure\AccessLinks\AccessLinksClaimLinks` | The claim links on `phil/access-links`, campaign `phil_storefront_claim`. |
 | `Infrastructure\Mailer\MailerClaimLinkSender` | The claim email, through Symfony Mailer's transports. |
 | `Infrastructure\Messenger\MessengerClaimLinkRequests` | Dispatches `SendClaimLink` to the bus `claims.bus` names. |

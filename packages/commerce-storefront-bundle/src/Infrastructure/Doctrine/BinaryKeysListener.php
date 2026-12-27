@@ -10,9 +10,10 @@ use Phil\CommerceStorefrontBundle\Domain\Model\Cart;
 use Phil\CommerceStorefrontBundle\Domain\Model\Checkout;
 
 /**
- * Gives the order numbers of the bundle's entities the binary collation of MySQL and MariaDB as the ORM loads their
- * metadata: the checkout of `A-1` is never found for `a-1`, and the orders of a customer are joined to their checkouts by
- * the index, which a comparison between two collations gives up. `phil/commerce-bundle` does the same for its tables.
+ * Gives the order numbers and the customers of the bundle's entities the binary collation of MySQL and MariaDB as the ORM
+ * loads their metadata: the checkout of `A-1` is never found for `a-1`, the orders `Ann` claimed are never listed for
+ * `ann`, and the orders of a customer are joined to their checkouts by the index, which a comparison between two
+ * collations gives up. `phil/commerce-bundle` does the same for its tables.
  */
 final readonly class BinaryKeysListener
 {
@@ -21,7 +22,7 @@ final readonly class BinaryKeysListener
      */
     public const array FIELDS = [
         Cart::class => ['orderNumber'],
-        Checkout::class => ['orderNumber'],
+        Checkout::class => ['orderNumber', 'claimedBy'],
     ];
 
     public function loadClassMetadata(LoadClassMetadataEventArgs $event): void

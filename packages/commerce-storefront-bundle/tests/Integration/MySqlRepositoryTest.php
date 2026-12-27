@@ -8,7 +8,6 @@ use DateTimeImmutable;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\CommerceStorefrontBundle\Domain\Model\Cart;
-use Phil\CommerceStorefrontBundle\Domain\Model\Checkout;
 use Phil\CommerceStorefrontBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceStorefrontBundle\Infrastructure\Doctrine\DoctrineCartRepository;
 use Phil\CommerceStorefrontBundle\Infrastructure\Doctrine\DoctrineCheckoutRepository;
@@ -32,11 +31,15 @@ final class MySqlRepositoryTest extends RepositoryTestCase
             $connection->executeStatement('ALTER TABLE '.$table.' MODIFY order_number VARCHAR(64) COLLATE utf8mb4_0900_ai_ci NOT NULL');
         }
 
+        $connection->executeStatement('ALTER TABLE phil_storefront_checkout MODIFY claimed_by VARCHAR(255) COLLATE utf8mb4_0900_ai_ci DEFAULT NULL');
+
         $at = new DateTimeImmutable('2026-12-01 10:00');
 
-        foreach (['A-1', 'B-1'] as $number) {
+        foreach (['A-1' => 'Ann', 'B-1' => 'ann'] as $number => $customer) {
+            $checkout = $this->placed($number, '2026-12-01 10:00');
+            $checkout->claim($customer, $at);
             $this->entityManager->persist(Cart::open(hash('sha256', $number), $number, 'web', $at));
-            $this->entityManager->persist(Checkout::start($number, $at));
+            $this->entityManager->persist($checkout);
         }
 
         $this->entityManager->flush();
@@ -63,6 +66,7 @@ final class MySqlRepositoryTest extends RepositoryTestCase
         $checkouts = new DoctrineCheckoutRepository($this->entityManager);
         self::assertNull($checkouts->find('a-1'));
         self::assertSame('A-1', $checkouts->find('A-1')?->orderNumber);
+        self::assertSame(['B-1'], $connection->fetchFirstColumn("SELECT order_number FROM phil_storefront_checkout WHERE claimed_by = 'ann'"));
     }
 
     #[Override]

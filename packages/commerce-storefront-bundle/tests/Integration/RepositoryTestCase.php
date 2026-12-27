@@ -178,7 +178,31 @@ abstract class RepositoryTestCase extends TestCase
         }
     }
 
-    private function placed(string $number, string $at): Checkout
+    public function testCustomersWhoseIdentifiersAreAlmostTheSameSeeTheirOwnOrdersOnly(): void
+    {
+        $this->order('UPPER', 'Ann', '2026-12-01 10:00');
+        $this->order('LOWER', 'ann', '2026-12-01 11:00');
+        $this->order('CLAIMED-UPPER', null, '2026-12-01 12:00', 'Ann');
+        $this->order('CLAIMED-LOWER', null, '2026-12-01 13:00', 'ann');
+        $this->order('CLAIMED-ACCENT', null, '2026-12-01 14:00', 'ánn');
+        $this->order('CLAIMED-SPACE', null, '2026-12-01 15:00', 'ann ');
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $orders = new DoctrineCustomerOrders($this->entityManager);
+
+        foreach ([
+            'Ann' => ['CLAIMED-UPPER', 'UPPER'],
+            'ann' => ['CLAIMED-LOWER', 'LOWER'],
+            'ánn' => ['CLAIMED-ACCENT'],
+            'ann ' => ['CLAIMED-SPACE'],
+            'ANN' => [],
+        ] as $customer => $numbers) {
+            self::assertSame($numbers, array_map(static fn (Order $order): string => $order->number, $orders->ordersOf($customer, null, 10)), \sprintf('"%s"', $customer));
+        }
+    }
+
+    protected function placed(string $number, string $at): Checkout
     {
         $checkout = Checkout::start($number, new DateTimeImmutable($at));
         $checkout->describe(EmailAddress::of('buyer@example.com'), ShippingAddress::of('Ada', '1 Main', null, 'Montreal', 'QC', null, 'CA'), false);
