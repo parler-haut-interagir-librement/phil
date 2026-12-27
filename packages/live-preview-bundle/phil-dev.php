@@ -7,8 +7,6 @@ declare(strict_types=1);
  * configurations, nothing else.
  */
 return [
-    // Being written: the gates leave it out when asked to (--skip-planned, PHIL_DEV_SKIP_PLANNED=1).
-    'status' => 'planned',
     'paths' => ['src', 'tests', 'config'],
     'twig' => ['paths' => ['templates']],
     'docs' => ['translations' => 'blocking'],

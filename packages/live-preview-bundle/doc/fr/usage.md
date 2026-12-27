@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=f39d9ac73796b3f65aa4b17dbf6fd2fdaf9f2d07acffec2d44bfe0c8e937cd70 -->
+<!-- phil-dev source-sha256=a79eeabf1dd3bbeb1dae5e891ab34008017af32c49f409b6ada6bf4ab79628a3 -->
 # Utilisation
 
 ## Décrire ce qui est montré
 
-Écrivez un `PreviewTarget` pour chaque sorte de contenu. Il s'enregistre de lui-même quand vos services sont
-autoconfigurés.
+Écrivez un `PreviewTarget` pour chaque sorte de contenu. Il s'enregistre de lui-même quand
+l'autoconfiguration de vos services est active.
 
 ```php
 use App\Entity\Article;

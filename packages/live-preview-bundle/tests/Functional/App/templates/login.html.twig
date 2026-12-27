@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+{% block title %}Signing in{% endblock %}
+{% block body %}
+<main>
+    <h1>Signing in</h1>
+    <form method="post" action="/login">
+        <label>Name <input name="_username" autocomplete="username"></label>
+        <label>Password <input name="_password" type="password" autocomplete="current-password"></label>
+        <button>Sign in</button>
+    </form>
+</main>
+{% endblock %}

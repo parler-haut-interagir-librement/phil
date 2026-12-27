@@ -4,6 +4,8 @@
  */
 .phil-live-preview-layout {
     display: grid;
+    /* Never as wide as the longest address a check shows. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
     align-items: start;
 }
@@ -23,6 +25,7 @@
 
 .phil-live-preview {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.75rem;
     min-inline-size: 0;
 }
@@ -55,7 +58,7 @@
 }
 
 /* No more specific than the focus below, which would not show on the size chosen. */
-.phil-live-preview :where(button[aria-pressed='true']) {
+.phil-live-preview :where(button[aria-pressed="true"]) {
     font-weight: 700;
     text-decoration: underline;
     outline: 2px solid currentcolor;

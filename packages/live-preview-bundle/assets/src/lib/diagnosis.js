@@ -60,3 +60,15 @@ export async function diagnose(url, signal, scope = globalThis) {
         return 'unavailable';
     }
 }
+
+/**
+ * Asks for the page of the form, so that the next login leads back to it: Symfony returns to the last page refused,
+ * which could be the empty frame.
+ */
+export async function askToComeBack(scope = globalThis) {
+    try {
+        await scope.fetch(scope.location.href, { credentials: 'same-origin', cache: 'no-store', redirect: 'manual' });
+    } catch {
+        // The login then leads where the application chose.
+    }
+}

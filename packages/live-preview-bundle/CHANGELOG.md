@@ -22,8 +22,8 @@ The next version is 0.1.0-alpha.
   session that ended.
 - `preview_field()` and `preview_block()`: a click in the preview leads to the field; written in previews only.
 - Checks of the page in the panel: `phil/accessibility-check` when it is installed, the length of the title, and those
-  of the application through `PreviewCheck`.
+  of the application through `PreviewCheck`. A check that throws is logged and listed: the preview stays.
 - A frame whose policy runs no script, and bounds on the input and the page.
-- The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
+- The buttons and the list of the panel drawn with the recipes `button` and `select` of `phil/ux-kit-bundle`.
 - The documentation in `doc/`, one file per topic, indexed by the README.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

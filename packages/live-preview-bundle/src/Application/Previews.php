@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\LivePreviewBundle\Application;
 
 use Phil\LivePreviewBundle\Application\Contract\PreviewAccess;
-use Phil\LivePreviewBundle\Application\Contract\PreviewCheck;
 use Phil\LivePreviewBundle\Application\Exception\PreviewNotFound;
 use Phil\LivePreviewBundle\Application\Exception\PreviewTooLarge;
 
@@ -17,17 +16,11 @@ final readonly class Previews
     /** The longest page shown, in bytes: 4 MiB. */
     public const int MAX_PAGE_BYTES = 4_194_304;
 
-    /** The most results listed for one page. */
-    public const int MAX_RESULTS = 200;
-
-    /**
-     * @param iterable<PreviewCheck> $checks
-     */
     public function __construct(
         private PreviewTargets $targets,
         private PreviewAccess $access,
         private PreviewMarkers $markers,
-        private iterable $checks = [],
+        private PageChecks $checks,
     ) {
     }
 
@@ -58,28 +51,6 @@ final readonly class Previews
             throw PreviewTooLarge::page(self::MAX_PAGE_BYTES);
         }
 
-        return new PreviewResult($page, $request->mode->checked ? $this->check($page, $request) : null);
-    }
-
-    /**
-     * @return ?list<CheckResult> null when there is no check to run
-     */
-    private function check(PreviewPage $page, PreviewRequest $request): ?array
-    {
-        $results = null;
-
-        foreach ($this->checks as $check) {
-            $results ??= [];
-
-            foreach ($check->check($page, $request) as $result) {
-                $results[] = $result;
-
-                if (\count($results) >= self::MAX_RESULTS) {
-                    return $results;
-                }
-            }
-        }
-
-        return $results;
+        return new PreviewResult($page, $request->mode->checked ? $this->checks->run($page, $request) : null);
     }
 }

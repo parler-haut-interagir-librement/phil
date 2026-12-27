@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0285106a2eeea8a0973c1b6396bf1d344c8c8ac26ee48a0fc4382f86a10a50b8 -->
+<!-- phil-dev source-sha256=42138ecd7dbc6b01a37aa68d430bcd2cfc5b5539a9bcbf40bf86c70a844a052e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,8 +24,9 @@ La prochaine version est la 0.1.0-alpha.
   hôte ou une session terminée.
 - `preview_field()` et `preview_block()` : un clic dans l'aperçu mène au champ ; écrits dans les aperçus seulement.
 - Des vérifications de la page dans le panneau : `phil/accessibility-check` s'il est installé, la longueur du titre, et
-  celles de l'application par `PreviewCheck`.
+  celles de l'application par `PreviewCheck`. Une vérification qui lève une exception est journalisée et énumérée :
+  l'aperçu reste.
 - Un cadre dont la politique n'exécute aucun script, et des bornes sur la saisie et la page.
-- Le squelette du paquet : `composer.json`, `phil-dev.php` et `composer-dependency-analyser.php`.
+- Les boutons et la liste du panneau dessinés avec les recettes `button` et `select` de `phil/ux-kit-bundle`.
 - La documentation dans `doc/`, un fichier par sujet, indexée par le README.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

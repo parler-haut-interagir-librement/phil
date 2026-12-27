@@ -31,6 +31,7 @@ return [
     'phil_live_preview.message.tooLarge' => 'This content is too long to be previewed.',
     'phil_live_preview.message.unavailable' => 'The preview cannot be shown in this page.',
     'phil_live_preview.check.accessibilityFailed' => 'The accessibility of this page could not be checked: it is too long, or its text is not valid.',
+    'phil_live_preview.check.failed' => 'One of the checks could not be run on this page.',
     'phil_live_preview.check.title.missing' => 'The page has no title.',
     'phil_live_preview.check.title.short' => 'The title of the page has %length% characters; %min% or more tell it better from the others.',
     'phil_live_preview.check.title.long' => 'The title of the page has %length% characters; search results may cut it after %max%.',

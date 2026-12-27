@@ -10,6 +10,7 @@ namespace Phil\LivePreviewBundle\Infrastructure\Http;
 final class Routes
 {
     public const string FRAME = 'phil_live_preview_frame';
+
     public const string RENDER = 'phil_live_preview_render';
 
     private function __construct()

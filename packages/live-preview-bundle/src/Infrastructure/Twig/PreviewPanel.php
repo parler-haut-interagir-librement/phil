@@ -17,7 +17,7 @@ use Twig\Environment;
 /**
  * The panel of a target beside the form it is edited with.
  *
- * @phpstan-type Devices array<string, array{label: ?string, width: int, height: int}>
+ * @phpstan-type Devices array<array-key, array{label: ?string, width: int, height: int}>
  */
 final readonly class PreviewPanel
 {
@@ -53,7 +53,7 @@ final readonly class PreviewPanel
         $parameters = ['target' => $target];
 
         if (null !== $id) {
-            $parameters['id'] = (string) $id;
+            $parameters['id'] = $id;
         }
 
         return $twig->render(self::TEMPLATE, [
@@ -78,7 +78,7 @@ final readonly class PreviewPanel
 
         foreach ($this->devices as $name => $device) {
             $devices[] = [
-                'label' => $device['label'] ?? (\in_array($name, self::NAMED, true) ? $this->trans('device.'.$name) : $name),
+                'label' => $device['label'] ?? (\in_array($name, self::NAMED, true) ? $this->trans('device.'.$name) : (string) $name),
                 'width' => $device['width'],
                 'height' => $device['height'],
             ];

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=75af4f29190aa516669e8a2168f08ea162b8a20697979f3ddc9519bd2ce9525c -->
+<!-- phil-dev source-sha256=7c01c0e9622d014466a3fe5e287617da350c39e9542a33c04db7c211a8c6a81a -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -15,6 +15,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\LivePreviewBundle\Application\PreviewResult` | La page, avec ce que les vérifications ont trouvé. |
 | `Phil\LivePreviewBundle\Application\CheckResult` | Un résultat d'une vérification. |
 | `Phil\LivePreviewBundle\Application\CheckLevel` | Son importance : erreur, avertissement ou remarque. |
+| `Phil\LivePreviewBundle\Application\PageChecks` | Exécute les vérifications sur une page, 200 résultats au plus. |
 | `Phil\LivePreviewBundle\Application\Previews` | Rend un aperçu, une fois l'accès accordé. |
 | `Phil\LivePreviewBundle\Application\PreviewTargets` | Les cibles, par nom. |
 | `Phil\LivePreviewBundle\Application\PreviewMarkers` | Les attributs qui mènent à un champ ou à un bloc. |

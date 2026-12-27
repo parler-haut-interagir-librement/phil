@@ -9,6 +9,7 @@ use Phil\AccessibilityCheck\AccessibilityChecker;
 use Phil\LivePreviewBundle\Application\Contract\PreviewAccess;
 use Phil\LivePreviewBundle\Application\Contract\PreviewCheck;
 use Phil\LivePreviewBundle\Application\Contract\PreviewTarget;
+use Phil\LivePreviewBundle\Application\PageChecks;
 use Phil\LivePreviewBundle\Application\PreviewMarkers;
 use Phil\LivePreviewBundle\Application\Previews;
 use Phil\LivePreviewBundle\Application\PreviewTargets;
@@ -35,6 +36,7 @@ use Symfony\Component\DependencyInjection\Reference;
 final class LivePreviewServices
 {
     public const string TARGET_TAG = 'phil_live_preview.target';
+
     public const string CHECK_TAG = 'phil_live_preview.check';
 
     /** The checker of the panel, apart from the application's own; an application redefines it to give it a policy. */
@@ -58,12 +60,19 @@ final class LivePreviewServices
         $container->register(SecurityPreviewAccess::class, SecurityPreviewAccess::class)
             ->setArguments([new Reference('security.authorization_checker', ContainerInterface::NULL_ON_INVALID_REFERENCE), $config['attribute']]);
         $container->setAlias(PreviewAccess::class, SecurityPreviewAccess::class);
+        $container->register(PageChecks::class, PageChecks::class)
+            ->setArguments([
+                new TaggedIteratorArgument(self::CHECK_TAG),
+                new Reference('translator'),
+                new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            ])
+            ->addTag('monolog.logger', ['channel' => 'phil_live_preview']);
         $container->register(Previews::class, Previews::class)
             ->setArguments([
                 new Reference(PreviewTargets::class),
                 new Reference(PreviewAccess::class),
                 new Reference(PreviewMarkers::class),
-                new TaggedIteratorArgument(self::CHECK_TAG),
+                new Reference(PageChecks::class),
             ]);
 
         self::checks($container, $config['checks']);

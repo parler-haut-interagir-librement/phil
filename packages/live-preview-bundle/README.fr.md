@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43da4b2b872d4760f5ee44099cb4f72486d07af967b8d28709be37c6730f3afd -->
+<!-- phil-dev source-sha256=ef18b9e9f23276d46965dc4ea2171dee649987bcc0e9c6a0cd2d889edb8d70fa -->
 # phil/live-preview-bundle
 
 **Aperçu en direct : plusieurs cibles, tailles d'appareil, HTML remplacé sur place par le morphing de Turbo.**
@@ -16,15 +16,13 @@ avec la saisie du formulaire, par vos propres gabarits, et rien n'est enregistr�
 - **Sûr** : seul qui peut modifier un contenu en voit l'aperçu, aucun script de la page ne s'exécute, et rien n'est mis
   en cache.
 
-**Pas encore testé.** Le code est écrit ; ses tests ne le sont pas, et aucune version n'est sortie.
-
 ## État
 
 | Partie | État |
 |---|---|
-| `PhilLivePreviewBundle` et sa configuration `phil_live_preview` | Écrit, testé en partie |
-| Cibles, modes, accès, vérifications et fonctions Twig | Écrit, pas encore testé |
-| Le panneau : contrôleur, gabarit et feuille de style | Écrit, pas encore testé dans un navigateur |
+| `PhilLivePreviewBundle` et sa configuration `phil_live_preview` | Fait et testé |
+| Cibles, modes, accès, vérifications et fonctions Twig | Fait et testé |
+| Le panneau : contrôleur, gabarit et feuille de style | Fait et testé dans Chrome, essayé une fois dans Firefox 162 ; Safari n'est pas encore essayé |
 
 ## Documentation
 

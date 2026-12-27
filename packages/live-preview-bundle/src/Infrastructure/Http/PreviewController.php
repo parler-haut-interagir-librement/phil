@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\LivePreviewBundle\Infrastructure\Http;
 
 use JsonException;
-use Phil\LivePreviewBundle\Application\CheckResult;
 use Phil\LivePreviewBundle\Application\Exception\InvalidPreview;
 use Phil\LivePreviewBundle\Application\Exception\PreviewNotFound;
 use Phil\LivePreviewBundle\Application\Exception\PreviewTooLarge;
@@ -33,7 +32,7 @@ final readonly class PreviewController
     ) {
     }
 
-    public function __invoke(Request $request, string $target, string $mode, ?string $id = null): Response
+    public function __invoke(Request $request, string $target, string $mode, ?string $id = null): JsonResponse
     {
         if (!$this->isTrusted($request)) {
             return $this->error('This request is not allowed.', Response::HTTP_FORBIDDEN);
@@ -44,7 +43,7 @@ final readonly class PreviewController
 
             return $this->answer([
                 'html' => $result->page->html,
-                'checks' => null === $result->checks ? null : array_map(static fn (CheckResult $check): array => $check->toArray(), $result->checks),
+                'checks' => $result->checks,
             ], Response::HTTP_OK);
         } catch (PreviewNotFound $notFound) {
             return $this->error($notFound->getMessage(), Response::HTTP_NOT_FOUND);

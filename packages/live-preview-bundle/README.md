@@ -15,15 +15,13 @@ input of the form, through your own templates, and nothing is saved.
 - **Safe**: only whoever may edit a content may preview it, no script of the page runs, and nothing is
   cached.
 
-**Not tested yet.** The code is written; its tests are not, and no version is out.
-
 ## Status
 
 | Part | State |
 |---|---|
-| `PhilLivePreviewBundle` and its configuration `phil_live_preview` | Written, partly tested |
-| Targets, modes, access, checks and Twig functions | Written, not tested yet |
-| The panel: controller, template and stylesheet | Written, not tested yet in a browser |
+| `PhilLivePreviewBundle` and its configuration `phil_live_preview` | Implemented and tested |
+| Targets, modes, access, checks and Twig functions | Implemented and tested |
+| The panel: controller, template and stylesheet | Implemented and tested in Chrome, tried once in Firefox 162; Safari is not tried yet |
 
 ## Documentation
 

@@ -21,12 +21,4 @@ final readonly class CheckResult
         public ?string $field = null,
     ) {
     }
-
-    /**
-     * @return array{level: string, message: string, detail: ?string, field: ?string}
-     */
-    public function toArray(): array
-    {
-        return ['level' => $this->level->value, 'message' => $this->message, 'detail' => $this->detail, 'field' => $this->field];
-    }
 }

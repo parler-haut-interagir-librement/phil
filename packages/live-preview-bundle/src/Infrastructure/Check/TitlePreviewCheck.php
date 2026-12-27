@@ -19,6 +19,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 final readonly class TitlePreviewCheck implements PreviewCheck
 {
     public const int MIN_LENGTH = 10;
+
     public const int MAX_LENGTH = 60;
 
     public function __construct(

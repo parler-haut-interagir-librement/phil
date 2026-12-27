@@ -99,7 +99,7 @@ In the templates of the content, mark what a field or a block of the form shows:
 Both write a `data-` attribute while the bundle renders a preview, and nothing on the published page. A click on the
 element puts the focus in the field, or in the first of those under its name when it has several, as a date or a list of
 choices does. The panel also lists the marked fields as buttons, for people who do not use a mouse. `is_live_preview()`
-tells a template it is being previewed. A block just added has no identifier yet: pass `null`, and only its field is
+tells a template it is being previewed. A new block has no identifier yet: pass `null`, and only its field is
 marked.
 
 **Never cache what is rendered with these functions**: a fragment kept by `{% cache %}` during a preview would carry

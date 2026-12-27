@@ -41,22 +41,40 @@ export function controlOf(form, name) {
     );
 
     return (
-        controls.find((control) => control.name === name) ??
-        controls.find((control) => control.name.startsWith(`${name}[`)) ??
-        null
+        controls.find((control) => control.name === name) ?? controls.find((control) => isUnder(control, name)) ?? null
     );
 }
 
-/** What the form calls the control: the legend of its choices, its label, its accessible name, or its name. */
-export function labelOf(control) {
+function isUnder(control, name) {
+    return control.name === name || control.name.startsWith(`${name}[`);
+}
+
+/** The text that names all the controls under a name: the legend of their own fieldset, or what Symfony writes before them. */
+function groupLabelOf(control, name) {
+    const fieldset = control.closest('fieldset');
+
+    if (fieldset && [...fieldset.elements].every((element) => !element.name || isUnder(element, name))) {
+        return fieldset.querySelector('legend')?.textContent;
+    }
+
+    // `article[date]` is in the element `article_date`, after a label that is for no control.
+    const label = control.closest(
+        `[id="${name.replaceAll(']', '').replaceAll('[', '_').replaceAll('"', '')}"]`,
+    )?.previousElementSibling;
+
+    return label?.matches('label, legend') ? label.textContent : null;
+}
+
+/** What the form calls the field: the name of its group when it has several controls, its label, its accessible name, or its name. */
+export function labelOf(control, name = control.name) {
     const choices = 'radio' === control.type || ('checkbox' === control.type && control.name.endsWith('[]'));
     const text =
-        (choices ? control.closest('fieldset')?.querySelector('legend')?.textContent : null) ??
+        (choices || control.name !== name ? groupLabelOf(control, name) : null) ??
         control.labels?.[0]?.textContent ??
         control.getAttribute('aria-label') ??
         '';
 
-    return text.replace(/\s+/g, ' ').trim() || control.name;
+    return text.replace(/\s+/g, ' ').trim() || name;
 }
 
 /** Whether the control took the focus, the collapsed sections around it opened first. */

@@ -4,9 +4,10 @@
 composer require phil/live-preview-bundle
 ```
 
-Then register the bundle in `config/bundles.php`:
+Then register the bundle in `config/bundles.php`, after that of the kit it draws with:
 
 ```php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\LivePreviewBundle\PhilLivePreviewBundle::class => ['all' => true],
 ```
 
@@ -28,6 +29,12 @@ phil_live_preview:
 |---|---|---|
 | `phil_live_preview_frame` | `GET /frame` | The empty document previews are written in |
 | `phil_live_preview_render` | `POST /render/{target}/{mode}/{id}` | The page rendered with the input of the form, and what the checks found |
+
+## The recipes of the kit
+
+The panel draws its buttons and its list with two recipes of `phil/ux-kit-bundle`, `button` and `select`: install them
+as the [guide of the kit](https://github.com/parler-haut-interagir-librement/ux-kit-bundle/blob/main/doc/installation.md)
+says. `symfony/ux-twig-component`, which renders them, comes with this bundle.
 
 ## The controller and the stylesheet
 
@@ -77,5 +84,6 @@ The panel says why, in words for the person who edits. It names no header, addre
 Protect the path of the routes with `access_control`, so that a session that ended is told from a refusal: without it,
 the voters refuse the anonymous visitor and the answer is the `404` of a content that does not exist.
 
-Once the person has signed in again in another tab, the next change of the form loads the frame again and shows the
-preview.
+When a session ended, the panel asks for the page of the form once more, so that the next login comes back to it rather
+than to the empty frame. Once the person has signed in again in another tab, the next change of the form loads the frame
+again and shows the preview.

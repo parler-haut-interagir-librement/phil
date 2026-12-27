@@ -1,13 +1,14 @@
-<!-- phil-dev source-sha256=53fd486303e146a67e2331fde5df789d4cca35a88b75e05a5e0529b5d4ab00ba -->
+<!-- phil-dev source-sha256=b60404753e403a06f905f43a0a96a98b2b64683d16c5f090e7bebada5071ae84 -->
 # Installation
 
 ```sh
 composer require phil/live-preview-bundle
 ```
 
-Enregistrez ensuite le bundle dans `config/bundles.php` :
+Enregistrez ensuite le bundle dans `config/bundles.php`, après celui du kit qui le dessine :
 
 ```php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\LivePreviewBundle\PhilLivePreviewBundle::class => ['all' => true],
 ```
 
@@ -29,6 +30,13 @@ phil_live_preview:
 |---|---|---|
 | `phil_live_preview_frame` | `GET /frame` | Le document vide où les aperçus sont écrits |
 | `phil_live_preview_render` | `POST /render/{target}/{mode}/{id}` | La page rendue avec la saisie du formulaire, et ce que les vérifications ont trouvé |
+
+## Les recettes du kit
+
+Le panneau dessine ses boutons et sa liste avec deux recettes de `phil/ux-kit-bundle`, `button` et `select` :
+installez-les comme le dit le
+[guide du kit](https://github.com/parler-haut-interagir-librement/ux-kit-bundle/blob/main/doc/installation.md).
+`symfony/ux-twig-component`, qui les affiche, vient avec ce bundle.
 
 ## Le contrôleur et la feuille de style
 
@@ -80,5 +88,6 @@ erreur de votre site :
 Protégez le chemin des routes par `access_control`, pour distinguer une session terminée d'un refus : sans lui, les
 voters refusent la personne anonyme, et la réponse est la `404` d'un contenu qui n'existe pas.
 
-Une fois la personne reconnectée dans un autre onglet, le prochain changement du formulaire recharge le cadre et montre
-l'aperçu.
+Quand une session est terminée, le panneau demande une fois de plus la page du formulaire, pour que la prochaine
+connexion y revienne plutôt qu'au cadre vide. Une fois la personne reconnectée dans un autre onglet, le prochain
+changement du formulaire recharge le cadre et montre l'aperçu.

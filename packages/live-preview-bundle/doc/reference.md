@@ -14,6 +14,7 @@ Every public type of the package, with its role.
 | `Phil\LivePreviewBundle\Application\PreviewResult` | The page, with what the checks found. |
 | `Phil\LivePreviewBundle\Application\CheckResult` | One result of a check. |
 | `Phil\LivePreviewBundle\Application\CheckLevel` | How much it matters: error, warning or notice. |
+| `Phil\LivePreviewBundle\Application\PageChecks` | Runs the checks on a page, 200 results at most. |
 | `Phil\LivePreviewBundle\Application\Previews` | Renders a preview, once the access to it is granted. |
 | `Phil\LivePreviewBundle\Application\PreviewTargets` | The targets, by name. |
 | `Phil\LivePreviewBundle\Application\PreviewMarkers` | The attributes that lead to a field or a block. |

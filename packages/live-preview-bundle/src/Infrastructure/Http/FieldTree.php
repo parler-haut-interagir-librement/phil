@@ -44,7 +44,7 @@ final class FieldTree
                 throw InvalidPreview::because('The fields are a list of names and values.');
             }
 
-            $tree = self::put($tree, self::path($pair[0]), $pair[1]);
+            self::put($tree, self::path($pair[0]), $pair[1]);
         }
 
         return $tree;
@@ -55,15 +55,13 @@ final class FieldTree
      */
     private static function path(string $name): array
     {
-        if (1 !== preg_match('/^([^\[\]]+)((?:\[[^\[\]]*\])*)$/D', $name, $matches)) {
+        // PHP drops the spaces before a name.
+        if (1 !== preg_match('/^ *([^\[\]\x00 ][^\[\]\x00]*)((?:\[[^\[\]\x00]*\])*)$/D', $name, $matches)) {
             throw InvalidPreview::because('The name of a field is not one a form gives.');
         }
 
-        $path = [strtr($matches[1], '. ', '__')];
-
-        if ('' !== $matches[2]) {
-            $path = [...$path, ...explode('][', substr($matches[2], 1, -1))];
-        }
+        $first = strtr($matches[1], '. ', '__');
+        $path = '' === $matches[2] ? [$first] : [$first, ...explode('][', substr($matches[2], 1, -1))];
 
         if (\count($path) > self::MAX_DEPTH) {
             throw InvalidPreview::because(\sprintf('The name of a field has %d levels at most.', self::MAX_DEPTH));
@@ -73,30 +71,34 @@ final class FieldTree
     }
 
     /**
+     * Written through a reference: a copy of the tree for each field would cost the square of their number.
+     *
      * @param array<array-key, mixed> $tree
      * @param non-empty-list<string>  $path
      *
-     * @return array<array-key, mixed>
-     *
      * @throws InvalidPreview when the value goes after the highest number a list can have
      */
-    private static function put(array $tree, array $path, string $value): array
+    private static function put(array &$tree, array $path, string $value): void
     {
-        $key = $path[0];
-        $rest = \array_slice($path, 1);
-        $child = '' === $key ? null : $tree[$key] ?? null;
-        $child = [] === $rest ? $value : self::put(\is_array($child) ? $child : [], $rest, $value);
+        $node = &$tree;
 
-        if ('' === $key) {
-            if (\array_key_exists(\PHP_INT_MAX, $tree)) {
-                throw InvalidPreview::because('The number of a field is too high.');
+        foreach ($path as $key) {
+            if (!\is_array($node)) {
+                $node = [];
             }
 
-            $tree[] = $child;
-        } else {
-            $tree[$key] = $child;
+            if ('' === $key) {
+                if (\array_key_exists(\PHP_INT_MAX, $node)) {
+                    throw InvalidPreview::because('The number of a field is too high.');
+                }
+
+                $node[] = null;
+                $key = array_key_last($node);
+            }
+
+            $node = &$node[$key];
         }
 
-        return $tree;
+        $node = $value;
     }
 }

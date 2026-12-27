@@ -1,10 +1,13 @@
 import { Controller } from '@hotwired/stimulus';
 import { pairsOf, requestPreview } from './lib/client.js';
-import { diagnose, isElsewhere } from './lib/diagnosis.js';
+import { askToComeBack, diagnose, isElsewhere } from './lib/diagnosis.js';
 import { loadMorph, writable, writePage } from './lib/document.js';
 import { controlOf, fieldsIn, focusControl, labelOf, placeAround } from './lib/fields.js';
 
 const CLOSED_INTERVAL = 500;
+
+/** How long an empty frame may be loading before the panel asks why it stays so. */
+const BLANK_DELAY = 5000;
 
 /**
  * The preview of a form, asked of the server after each pause in the typing and written in place in the frame, or in a
@@ -69,6 +72,7 @@ export default class extends Controller {
     disconnect() {
         clearTimeout(this.timer);
         clearInterval(this.closedTimer);
+        clearTimeout(this.blankTimer);
         this.request?.abort();
         this.diagnosis?.abort();
         window.removeEventListener('pagehide', this.onLeave);
@@ -108,7 +112,7 @@ export default class extends Controller {
             }
 
             if ('ok' !== answer.status) {
-                this.sayKey(answer.status);
+                this.sayWhy(answer.status);
 
                 return;
             }
@@ -173,15 +177,33 @@ export default class extends Controller {
         }
 
         if (null !== reason) {
-            this.sayKey(reason);
-        } else if (!this.reloaded) {
+            this.sayWhy(reason);
+        } else if (!this.reloaded && !this.isBlank()) {
             // It may hold the login page of a session opened again since.
             this.reloaded = true;
             this.sayKey('unavailable');
             this.frameTarget.src = this.frameValue;
         } else {
-            this.sayKey(this.frameTarget.contentDocument ? 'unavailable' : 'framing');
+            this.sayKey(this.frameTarget.contentDocument && !this.isBlank() ? 'unavailable' : 'framing');
         }
+    }
+
+    /**
+     * Whether the frame holds nothing yet: it is loading, or refused by a browser that says so in no other way, as
+     * Firefox does for the `frame-src` of the page.
+     */
+    isBlank() {
+        return !this.window && 'about:blank' === this.frameTarget.contentDocument?.URL;
+    }
+
+    waitForFrame() {
+        this.unseen = true;
+        clearTimeout(this.blankTimer);
+        this.blankTimer = setTimeout(() => {
+            if (this.isBlank()) {
+                this.explain();
+            }
+        }, BLANK_DELAY);
     }
 
     /** Whether the frame was refused, or holds another page, such as a login; one still loading is neither. */
@@ -193,10 +215,7 @@ export default class extends Controller {
         // The browser keeps the document of a refused frame out of reach.
         const doc = this.frameTarget.contentDocument;
 
-        return (
-            !doc ||
-            ('complete' === doc.readyState && 'about:blank' !== doc.URL && !writable(this.frameTarget.contentWindow))
-        );
+        return !doc || ('complete' === doc.readyState && !this.isBlank() && !writable(this.frameTarget.contentWindow));
     }
 
     /** Writes the last preview where it is shown; when that is not loaded yet, its `load` event does it. */
@@ -284,7 +303,13 @@ export default class extends Controller {
         }
 
         this.write()
-            .then(() => (this.refused() ? this.explain() : null))
+            .then(() => {
+                if (this.refused()) {
+                    return this.explain();
+                }
+
+                return this.isBlank() ? this.waitForFrame() : null;
+            })
             .catch(() => this.sayKey('failed'));
     }
 
@@ -355,6 +380,8 @@ export default class extends Controller {
     sayFound(checks) {
         if (this.refused()) {
             this.explain();
+        } else if (this.isBlank()) {
+            this.waitForFrame();
         } else if (null === checks) {
             this.say('');
         } else if (0 === checks.length) {
@@ -395,11 +422,21 @@ export default class extends Controller {
 
         const button = document.createElement('button');
         button.type = 'button';
+        button.className = 'isOutline isSmall';
         button.dataset.field = name;
-        button.textContent = labelOf(control);
+        button.textContent = labelOf(control, name);
         button.addEventListener('click', () => this.goTo({ field: name, block: null }));
 
         return [button];
+    }
+
+    /** Says why there is no preview; after a session that ended, the next login comes back here. */
+    sayWhy(reason) {
+        this.sayKey(reason);
+
+        if ('session' === reason) {
+            askToComeBack();
+        }
     }
 
     sayKey(key) {

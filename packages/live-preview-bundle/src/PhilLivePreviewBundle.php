@@ -21,6 +21,7 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
 final class PhilLivePreviewBundle extends AbstractBundle
 {
     public const string CONTROLLERS_DIR = __DIR__.'/../assets/src';
+
     public const string STYLES_DIR = __DIR__.'/../assets/styles';
 
     /** What the voters are asked for by default: the right to edit. */
