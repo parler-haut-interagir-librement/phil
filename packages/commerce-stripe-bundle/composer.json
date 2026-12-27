@@ -36,10 +36,13 @@
         "symfony/dependency-injection": "^8.2"
     },
     "require-dev": {
-        "phil/commerce-pos-bundle": "^0.5@dev",
+        "phil/commerce-pos-bundle": "^0.6@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/http-client": "^8.2.2"
+    },
+    "conflict": {
+        "phil/commerce-pos-bundle": "<0.6"
     },
     "suggest": {
         "phil/commerce-pos-bundle": "To take payments on Stripe Terminal readers driven from the server."

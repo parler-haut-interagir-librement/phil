@@ -14,6 +14,8 @@ The next version is 0.2.5-alpha.
 
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
+- Refuses `phil/commerce-pos-bundle` before 0.6: on MySQL and MariaDB, the PIN of `Ann` opened the register for `ann`.
+  Run its migration on MySQL and MariaDB.
 
 ## 0.2.4-alpha - 2026-12-26
 

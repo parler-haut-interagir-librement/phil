@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=95ad209bc58aae48fdd68604e81dea212c62d9ecf71d5738684e1c10ae26a528 -->
+<!-- phil-dev source-sha256=fcbd7a573ac5c553b4ece2ed444a529a1b4ab7023cb03199192baa6865eb31bb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/local-pickup` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.5-alpha.
+
+### Sécurité
+
+- Refuse `phil/commerce-pos-bundle` avant la 0.6 : sur MySQL et MariaDB, le NIP de `Ann` ouvrait la caisse à `ann`.
+  Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.1.4-alpha - 2026-12-26
 
