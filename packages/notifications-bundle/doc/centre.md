@@ -26,9 +26,10 @@ Under the prefix the application chose, for the recipient of the current request
 | `phil_notifications_archive`, `/{id}/archive` | `POST` | Archives the notification |
 
 A change answers `{"unread": n}` to a request that accepts JSON, and redirects a form with `303` to the page it came
-from on this site, or to `/`. A visitor, a request without the token or sent from another site gets a `403`; a
-notification of someone else, a `404`. The token is `phil_notifications`, stateless: in the form field `_token` or in
-the header `X-Phil-Notifications-Token`, checked with the browser's `Sec-Fetch-Site`, `Origin` or `Referer`.
+from on this site, or to `/`. The answer carries `Vary: Accept`, so that a cache keeps the two forms apart. A visitor, a
+request without the token or sent from another site gets a `403`; a notification of someone else, a `404`. The token is
+`phil_notifications`, stateless: in the form field `_token` or in the header `X-Phil-Notifications-Token`, checked with
+the browser's `Sec-Fetch-Site`, `Origin` or `Referer`.
 
 ## Toasts
 
