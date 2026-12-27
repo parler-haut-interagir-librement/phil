@@ -42,7 +42,7 @@ return [
             'TrueValue' => [
                 'ignoreSourceCodeByRegex' => [
                     '.*->addColumn\\(self::column\\(\'(criterion|label|voter|subject_type|subject_id)\', Types::STRING, true, .*',
-                    '.*return self::column\\(\\$name, Types::STRING, true, 36\\)->edit\\(\\)->setFixed\\(true\\)->create\\(\\);.*',
+                    '.*return self::column\\(\\$name, Types::STRING, true, 36, \\$binary\\)->edit\\(\\)->setFixed\\(true\\)->create\\(\\);.*',
                 ],
             ],
             // The aggregates always give their columns, and a group has one row at least: what stands after "??" or in

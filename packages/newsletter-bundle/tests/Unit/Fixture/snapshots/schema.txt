@@ -61,7 +61,7 @@ phil_newsletter_link
   url_hash string(64) not null
   url text(-) not null
   primary campaign_id,link_index
-  unique phil_newsletter_link_u0 (campaign_id,url_hash)
+  index phil_newsletter_link_u0 (campaign_id,url_hash) unique
 phil_newsletter_list
   id string(36) not null
   site string(64) not null
@@ -71,7 +71,7 @@ phil_newsletter_list
   sender_profile string(64) not null
   created_at bigint(-) not null
   primary id
-  unique phil_newsletter_list_u0 (site,list_key)
+  index phil_newsletter_list_u0 (site,list_key) unique
 phil_newsletter_membership
   subscriber_id string(36) not null
   list_id string(36) not null
@@ -111,7 +111,7 @@ phil_newsletter_send_run
   layout text(-) null
   asked_at bigint(-) null
   primary id
-  unique phil_newsletter_send_run_u0 (campaign_id,run_number)
+  index phil_newsletter_send_run_u0 (campaign_id,run_number) unique
 phil_newsletter_soft_bounce
   subscriber_id string(36) not null
   notice_hash string(64) not null
@@ -129,7 +129,7 @@ phil_newsletter_subscriber
   soft_bounces integer(-) not null
   primary id
   index phil_newsletter_subscriber_i0 (external_id)
-  unique phil_newsletter_subscriber_u0 (site,email_key)
+  index phil_newsletter_subscriber_u0 (site,email_key) unique
 phil_newsletter_suppression
   site string(64) not null
   email_hash string(64) not null

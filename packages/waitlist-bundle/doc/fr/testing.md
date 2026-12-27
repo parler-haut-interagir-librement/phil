@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5bf2dc649d9a3046c033e15e8a0c1eeb0fffcd32b8f0a254b8d192a31eb5432c -->
+<!-- phil-dev source-sha256=f7a31d095f71b2ed16d101e3a232cd7054a2a5ac12513fd64365fedc00e7f0dc -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -17,4 +17,8 @@ Infection maintient le bundle à 100 % des mutants tués.
 vendor/bin/phpunit packages/waitlist-bundle/tests
 ```
 
-Les tests n'ont besoin d'aucun serveur : SQLite s'exécute en mémoire.
+Les tests unitaires et fonctionnels n'ont besoin d'aucun serveur : SQLite s'exécute en mémoire. La suite d'intégration,
+sous `tests/Integration`, s'exécute sur MySQL 8.4 et PostgreSQL 17, à `PHIL_TEST_MYSQL_URL` et
+`PHIL_TEST_POSTGRESQL_URL`, et est ignorée sans eux : les tables de la version précédente sont migrées avec leurs
+lignes, la migration suivante n'a rien à faire, et deux participants ou deux sujets qui diffèrent par la casse ne sont
+jamais mêlés.

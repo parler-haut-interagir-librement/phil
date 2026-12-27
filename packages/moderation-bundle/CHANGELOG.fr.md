@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0aa164633dc7e27302e825253c07e03c21a0a55c6f11db0de408fd784f22e271 -->
+<!-- phil-dev source-sha256=25a4c88f1be399da1b1492304ad231fb26a5a4115dd4203be6f8a6724c5e8976 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,33 @@
 Tous les changements notables de `phil/moderation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; un membre sorti du bac à sable par l'approbation d'un autre y
+revient, et ce qu'il a publié entre-temps est à revoir. Voir [Mise à niveau depuis
+0.5](doc/fr/installation.md#mise-à-niveau-depuis-05). Sur PostgreSQL, il n'y a rien à exécuter. Si une migration qui
+retirait les index uniques a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les
+rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit les tables avec leurs lignes ; d'ici là, les
+anciennes contraintes refusent toujours les doublons.
+
+### Corrigé
+
+- `doctrine:migrations:diff` n'écrit plus de migration qui retire les index uniques qui gardent un seul exposé des
+  motifs et un seul appel par décision, `uniq_phil_moderation_statement_decision` et
+  `uniq_phil_moderation_appeal_decision` : chaque diff après le premier le faisait, et cette migration les enlevait sur
+  MySQL et échouait sur PostgreSQL. Les tables les déclarent maintenant comme des index uniques, ce que Doctrine relit.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, `Ada` ne sort plus du bac à sable quand `ada` en sort : l'écouteur de schéma ne donnait pas sa
+  plateforme à `ModerationTables::configure()`, si bien que les tables créées par `doctrine:migrations:diff` ignoraient
+  la casse et les accents, et un nouveau membre pouvait publier sans examen. Les notes, exposés des motifs, recours et
+  signalements de deux tels membres étaient lus ensemble. Les clés prennent maintenant la collation `utf8mb4_bin` que la
+  documentation promettait.
 
 ## 0.5.1-alpha - 2026-12-26
 

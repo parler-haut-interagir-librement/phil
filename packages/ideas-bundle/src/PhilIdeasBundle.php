@@ -20,6 +20,7 @@ use Phil\IdeasBundle\Application\Supports;
 use Phil\IdeasBundle\Domain\Contract\IdeaRepositoryInterface;
 use Phil\IdeasBundle\Infrastructure\Console\MaintainCommand;
 use Phil\IdeasBundle\Infrastructure\Defaults\ConfiguredBoardRules;
+use Phil\IdeasBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\IdeasBundle\Infrastructure\Doctrine\DoctrineIdeaRepository;
 use Phil\IdeasBundle\Infrastructure\Memory\InMemoryIdeaRepository;
 use Phil\IdeasBundle\Infrastructure\Policy\OpenIdeasPolicy;
@@ -180,6 +181,7 @@ final class PhilIdeasBundle extends AbstractBundle
             $services->alias(IdeaRepositoryInterface::class, InMemoryIdeaRepository::class)->public();
         } else {
             $services->set(DoctrineIdeaRepository::class)->args([new Reference(\sprintf('doctrine.orm.%s_entity_manager', $config['entity_manager']))]);
+            $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
             $services->alias(IdeaRepositoryInterface::class, DoctrineIdeaRepository::class)->public();
         }
 

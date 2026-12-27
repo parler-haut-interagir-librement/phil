@@ -174,4 +174,16 @@ final class CampaignTest extends TestCase
         $this->expectException(InvalidNewsletterValue::class);
         new Template('w', null, '', "\xFF", $at);
     }
+
+    public function testAnIdentifierIsTheSameWriterWhateverSpacesEndIt(): void
+    {
+        $campaign = new Campaign('c-1', Site::of('acme'), 'l-1', 'Subject', 'Body', author: 'ann ');
+        $campaign->edit('Subject', 'Body', '', null, null, null, $campaign->clickTracking, 'bob');
+
+        self::assertTrue($campaign->wasWrittenBy('ann'));
+        self::assertTrue($campaign->wasWrittenBy('bob '));
+        self::assertFalse($campaign->wasWrittenBy('Bob'));
+        self::assertFalse($campaign->wasWrittenBy(' bob'));
+        self::assertFalse(new Campaign('c-2', Site::of('acme'), 'l-1', 'Subject', 'Body')->wasWrittenBy('ann'));
+    }
 }

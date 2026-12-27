@@ -6,6 +6,15 @@ All notable changes to `phil/classifieds-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- Refuses `phil/calendar-bundle` before 0.5.0-alpha when installed, where MySQL let a member read and erase the calendar
+  of another; earlier versions are no longer accepted.
+
 ## 0.1.0-alpha - 2026-12-26
 
 ### Added

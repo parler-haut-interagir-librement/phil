@@ -15,6 +15,7 @@ node --import ./tests/js/register.mjs --test tests/js
 | `tests/Unit/Infrastructure` | The DBAL stores and their tables, two connections to one SQLite file writing one review, voting and computing at once, the moderation, the privacy, the `AggregateRating` absent when a review was not collected on the site, the spam guard, the rate limits, the command and the Twig functions. |
 | `tests/Unit` | The configuration, the services registered with each optional package, and the Flex recipe. |
 | `tests/Functional` | The pages in an application: the forms without JavaScript, the votes with and without JSON, the responses, the contests, the errors and the pages of reviews. |
+| `tests/Integration` | The tables on MySQL 8.4 and PostgreSQL 17, at `PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, skipped without them: once created, the next migration has nothing to do; and the migration of the tables of 0.2, which keeps their rows and then keeps apart members who differ by case or accents. |
 | `tests/js` | The Stimulus controller of the votes, under Node's test runner. |
 
 The unit suite runs without a kernel, a database server or a network. In the monorepo, Infection holds the package at

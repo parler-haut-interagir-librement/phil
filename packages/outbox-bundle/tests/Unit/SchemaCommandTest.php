@@ -33,7 +33,7 @@ final class SchemaCommandTest extends TestCase
         self::assertSame(Command::SUCCESS, $tester->execute(['--force' => true]));
         $this->assertSees('Created: events_out.', $tester);
         self::assertTrue($connection->createSchemaManager()->tableExists('events_out'));
-        self::assertCount(4, $connection->createSchemaManager()->introspectTableIndexesByUnquotedName('events_out'));
+        self::assertCount(6, $connection->createSchemaManager()->introspectTableIndexesByUnquotedName('events_out'));
 
         self::assertSame(Command::SUCCESS, $tester->execute(['--force' => true]));
         $this->assertSees('The outbox table events_out is there.', $tester);

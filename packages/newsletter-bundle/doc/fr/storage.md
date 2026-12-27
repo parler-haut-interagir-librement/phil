@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15f430837741627a878cc66065d2e862b6393c01b740498fe2edb6345dae9392 -->
+<!-- phil-dev source-sha256=dc6be76b4a07af6a96b03991b58deb4e339d16909a49bc1af06e7881fda1b7e1 -->
 # Stockage
 
 Le bundle conserve ses données dans des tables d'une connexion Doctrine DBAL, sur PostgreSQL, MySQL, MariaDB ou SQLite.
@@ -65,12 +65,55 @@ sites, les clés et les identifiants sont comparés tels qu'ils sont écrits : l
 | `phil_newsletter_suppression` | `site`, `email_hash` |
 | `phil_newsletter_send_run` | `id`, `campaign_id` |
 | `phil_newsletter_soft_bounce` | `subscriber_id`, `notice_hash` |
-| `phil_newsletter_consent` | `id`, `site`, `email_hash`, `list_id`, `act`, `source`, `form_version`, `implied` |
+| `phil_newsletter_consent` | `id`, `site`, `email_hash`, `list_id` |
 
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin`, selon la
 plateforme de la connexion : la collation par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents.
 Les collations par défaut de PostgreSQL sont déterministes, égales seulement quand les octets le sont, et SQLite compare
 les octets : leurs colonnes gardent la valeur par défaut.
+
+### Mise à niveau depuis 0.9
+
+Avant la 0.10, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB gardaient la collation par défaut
+de la connexion, car l'écouteur de schéma ne donnait pas la plateforme : les clés ignoraient la casse et les accents.
+`doctrine:migrations:diff` écrit maintenant la migration qui amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la
+avec `doctrine:migrations:migrate`. MySQL réécrit les tables et retient les écritures pendant ce temps : choisissez un
+moment calme pour les grandes. Les valeurs ne font que se distinguer davantage : chaque ligne est gardée. Sur PostgreSQL
+et SQLite, le diff n'a rien à écrire pour la collation.
+
+Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
+
+```php
+use Doctrine\DBAL\Schema\Schema;
+use Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchema;
+
+$manager = $connection->createSchemaManager();
+$tables = NewsletterSchema::configure(Schema::editor()->create(), $connection->getDatabasePlatform())->getTables();
+
+foreach ($tables as $table) {
+    $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+    $current = $manager->introspectTableByUnquotedName($name);
+    $manager->alterTable($manager->createComparator()->compareTables($current, $table));
+}
+```
+
+**Ce que la collation avait déjà confondu reste à réparer.** Une personne qui s'est abonnée avec `muller@example.com`
+après `müller@example.com` a été prise pour cette dernière : rien n'a été écrit pour son adresse, aucune erreur n'a été
+levée, et rien dans les tables ne le dit. Cherchez-la dans les formulaires ou les journaux de l'application, et
+demandez-lui de s'abonner de nouveau. Un compte dont l'identifiant ne différait d'un autre que par la casse ou les
+accents a pu être lié à l'abonnement de l'autre : vérifiez l'`external_id` de ces comptes. Avec `approval.four_eyes`, la
+deuxième de deux telles personnes à modifier une campagne n'était pas gardée, et pouvait approuver la campagne qu'elle
+avait modifiée : revoyez les campagnes approuvées avant la migration.
+
+`utf8mb4_bin` ignore les espaces à la fin d'un texte. Le bundle compare les identifiants externes avec leur longueur, et
+compte pour une seule deux personnes qui ne diffèrent que par ces espaces parmi celles qui ont modifié une campagne. Si
+une campagne contient les deux, la migration s'arrête sur `Duplicate entry` sans perdre une ligne de la table ;
+trouvez-les avant, supprimez celle qui a les espaces, puis relancez-la :
+
+```sql
+SELECT campaign_id, RTRIM(editor) FROM phil_newsletter_campaign_editor
+GROUP BY campaign_id, BINARY RTRIM(editor), RTRIM(editor) HAVING COUNT(*) > 1;
+```
 
 ### Mise à niveau depuis 0.8
 
@@ -108,11 +151,8 @@ par défaut : approuvez-la, ou mettez `approval.required: false` pour envoyer sa
 
 ### Mise à niveau depuis 0.1
 
-Les tables d'une installation 0.1 sur MySQL ou MariaDB gardaient la collation de la connexion.
-`doctrine:migrations:diff` écrit la migration qui amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la avec
-`doctrine:migrations:migrate`. Le changement ne fait que distinguer davantage les valeurs : aucune ligne existante ne
-brise une clé. Les lignes qu'une collation insensible à la casse avait déjà fusionnées restent fusionnées ; les valeurs
-écrites à partir de la migration sont gardées distinctes. Sur PostgreSQL et SQLite, le diff est vide.
+Les tables d'une installation 0.1 sur MySQL ou MariaDB gardaient la collation de la connexion, et aucune version avant
+la 0.10 n'écrivait la migration qui la change : voir [Mise à niveau depuis 0.9](#mise-à-niveau-depuis-09).
 
 Un envoi et une exécution d'envoi sont chacun créés par une insertion qui laisse en paix une ligne du même identifiant —
 `ON CONFLICT DO NOTHING` sur PostgreSQL, `INSERT IGNORE` sur MySQL et MariaDB, `INSERT OR IGNORE` sur SQLite —, de sorte

@@ -33,6 +33,35 @@ php bin/console doctrine:migrations:migrate
 The services read the time from the `clock` service, which FrameworkBundle registers with `symfony/clock`, and send
 their events through the `event_dispatcher` service when there is one.
 
+## Collation of the keys
+
+**Keys compare byte by byte**, as PHP compares them: the entry of `Ann` is never given to `ann`. `BinaryKeysListener`
+gives these fields the binary collation when the ORM loads their metadata on MySQL or MariaDB; the mapping itself stays
+the same on every platform.
+
+| Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
+|---|---|
+| `phil_waitlist` | `subject_id` |
+| `phil_waitlist_entry` | `participant` |
+
+On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation: the default
+collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
+columns keep the default.
+
+## Upgrading from 0.2
+
+Until 0.3, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
+writes the migration that brings them to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. The server rewrites
+the tables and holds the writes meanwhile: choose a quiet moment for large ones. Every row is kept. On PostgreSQL and
+SQLite the diff has nothing to write.
+
+**What the collation had already confused stays to be repaired.** When `ann` joined a list where `Ann` was waiting, they
+were given the entry of `Ann`, and nothing was written for them: ask them to join again. The lists of the subjects `S-1`
+and `s-1` were one: its entries stay on the subject that opened it, and the other opens its own.
+
+The identifier of a participant or of a subject never holds a space: the final spaces that `utf8mb4_bin` ignores cannot
+confuse two of them.
+
 ## Lapsing the offers on a schedule
 
 An offer lapses when `phil:waitlist:lapse` runs after its deadline. Run it every minute, from Symfony Scheduler:

@@ -59,13 +59,13 @@ final readonly class DbalSubscriberRepository implements SubscriberRepository
     #[Override]
     public function byExternalId(Site $site, string $externalId): ?Subscriber
     {
-        return $this->one('site = ? AND external_id = ?', [$site->key, $externalId]);
+        return $this->one('site = ? AND '.Sql::same('external_id'), [$site->key, $externalId, $externalId]);
     }
 
     #[Override]
     public function withExternalId(string $externalId): array
     {
-        return array_map($this->subscriber(...), $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s WHERE external_id = ? ORDER BY site', self::COLUMNS, NewsletterSchema::SUBSCRIBERS), [$externalId]));
+        return array_map($this->subscriber(...), $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s WHERE %s ORDER BY site', self::COLUMNS, NewsletterSchema::SUBSCRIBERS, Sql::same('external_id')), [$externalId, $externalId]));
     }
 
     #[Override]
@@ -77,7 +77,7 @@ final readonly class DbalSubscriberRepository implements SubscriberRepository
     #[Override]
     public function forgetPendingExternalId(string $externalId): void
     {
-        $this->connection->update(NewsletterSchema::MEMBERSHIPS, ['pending_external_id' => null], ['pending_external_id' => $externalId]);
+        $this->connection->executeStatement(\sprintf('UPDATE %s SET pending_external_id = NULL WHERE %s', NewsletterSchema::MEMBERSHIPS, Sql::same('pending_external_id')), [$externalId, $externalId]);
     }
 
     #[Override]

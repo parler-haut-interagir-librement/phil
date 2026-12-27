@@ -37,14 +37,15 @@
         "ext-pdo_sqlite": "*",
         "phil/conversation-bundle": "^0.3@dev",
         "phil/helpdesk-bundle": "^0.4@dev",
-        "phil/moderation-bundle": "^0.5@dev",
+        "phil/moderation-bundle": "^0.6@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2"
     },
     "conflict": {
-        "phil/helpdesk-bundle": "<0.4"
+        "phil/helpdesk-bundle": "<0.4",
+        "phil/moderation-bundle": "<0.6"
     },
     "suggest": {
         "phil/helpdesk-bundle": "Draws the canned replies of the help desk from the support replies, through TemplateCannedReplies.",

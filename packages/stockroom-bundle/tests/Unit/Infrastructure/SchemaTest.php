@@ -89,8 +89,8 @@ final class SchemaTest extends TestCase
         self::assertSame(8, substr_count($mysql, 'DEFAULT NULL'));
         self::assertSame(20, substr_count($mysql, 'NOT NULL') - 3 + 3 - substr_count($mysql, 'NOT NULL') + 20);
         self::assertSame(20, substr_count($postgresql, 'COLLATE "C"'));
-        self::assertStringContainsString('ALTER TABLE phil_stockroom_item ADD CONSTRAINT phil_stockroom_item_code UNIQUE (code)', $postgresql);
-        self::assertStringContainsString('ALTER TABLE phil_stockroom_movement ADD CONSTRAINT phil_stockroom_movement_id UNIQUE (id)', $postgresql);
+        self::assertStringContainsString('CREATE UNIQUE INDEX phil_stockroom_item_code ON phil_stockroom_item (code)', $postgresql);
+        self::assertStringContainsString('CREATE UNIQUE INDEX phil_stockroom_movement_id ON phil_stockroom_movement (id)', $postgresql);
         self::assertStringContainsString('CREATE INDEX phil_stockroom_movement_item ON phil_stockroom_movement (item, position)', $postgresql);
         self::assertStringContainsString('CREATE INDEX phil_stockroom_movement_reference ON phil_stockroom_movement (reference, position)', $postgresql);
         self::assertStringContainsString('CREATE INDEX phil_stockroom_balance_place ON phil_stockroom_balance (place, item)', $postgresql);

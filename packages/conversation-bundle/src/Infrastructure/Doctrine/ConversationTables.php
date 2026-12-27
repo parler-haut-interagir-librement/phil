@@ -9,10 +9,10 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\ColumnEditor;
 use Doctrine\DBAL\Schema\Index;
+use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Schema\UniqueConstraint;
 use Doctrine\DBAL\Types\Types;
 use Phil\ConversationBundle\Domain\ValueObject\ParticipantId;
 
@@ -62,7 +62,8 @@ final class ConversationTables
                 ->addColumn(self::column('last_message_at', Types::DATETIME_UTC_IMMUTABLE, true))
                 ->addColumn(self::column('last_sequence', Types::BIGINT, true))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
-                ->addUniqueConstraint(UniqueConstraint::editor()->setUnquotedName('uniq_phil_conversation_direct')->setUnquotedColumnNames('direct_key')->create())
+                // An index rather than a constraint, which Doctrine reads back as an index: every diff would then drop it.
+                ->addIndex(Index::editor()->setUnquotedName('uniq_phil_conversation_direct')->setUnquotedColumnNames('direct_key')->setType(IndexType::UNIQUE)->create())
                 ->addIndex(Index::editor()->setUnquotedName('idx_phil_conversation_subject_key')->setUnquotedColumnNames('subject_key')->create())
                 ->create());
         }
@@ -92,7 +93,7 @@ final class ConversationTables
                 ->addColumn(self::column('body_key', Types::STRING, false, self::KEY_LENGTH))
                 ->addColumn(self::column('sent_at', Types::DATETIME_UTC_IMMUTABLE, true))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('seq')->create())
-                ->addUniqueConstraint(UniqueConstraint::editor()->setUnquotedName('uniq_phil_conversation_message')->setUnquotedColumnNames('id')->create())
+                ->addIndex(Index::editor()->setUnquotedName('uniq_phil_conversation_message')->setUnquotedColumnNames('id')->setType(IndexType::UNIQUE)->create())
                 ->addIndex(Index::editor()->setUnquotedName('idx_phil_conversation_message_thread')->setUnquotedColumnNames('conversation_id', 'seq')->create())
                 ->addIndex(Index::editor()->setUnquotedName('idx_phil_conversation_message_author')->setUnquotedColumnNames('author')->create())
                 ->addIndex(Index::editor()->setUnquotedName('idx_phil_conversation_message_key')->setUnquotedColumnNames('body_key')->create())

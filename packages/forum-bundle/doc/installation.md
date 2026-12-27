@@ -51,6 +51,49 @@ server, a console command and a Messenger worker running in different time zones
 the one of `datetime_immutable`. An instant read back is in UTC; display it in the reader's time zone, as Twig's `date`
 filter does.
 
+### Collation of the keys
+
+**Keys compare byte by byte**, as PHP compares them: the votes, the read marks and the posts of `Ann` are never those of
+`ann`. `BinaryKeysListener` gives these fields the binary collation when the ORM loads their metadata on MySQL or
+MariaDB; the mapping itself stays the same on every platform.
+
+| Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
+|---|---|
+| `phil_forum_forum` | `forum_key`, `parent_key` |
+| `phil_forum_post` | `author` |
+| `phil_forum_read_mark` | `member` |
+| `phil_forum_thread` | `forum_key`, `author` |
+| `phil_forum_vote` | `voter` |
+
+On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation: the default
+collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
+columns keep the default.
+
+### Upgrading from 0.2
+
+Until 0.3, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
+writes the migration that brings them to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. The server rewrites
+the tables and holds the writes meanwhile: choose a quiet moment for large ones. Every row is kept. On PostgreSQL and
+SQLite the diff has nothing to write.
+
+**What the collation had already confused stays to be repaired.** When `ann` voted after `Ann`, nothing was written for
+them, and withdrawing that vote removed the vote of `Ann`: they vote again. A read mark was shared: the threads that
+`ann` read stay marked for whoever opened them first. An erasure made for `Ann` before the migration also gave the
+threads and the replies of `ann` to the stand-in, which cannot be undone from the tables.
+
+`utf8mb4_bin` ignores the spaces that end a text. The bundle compares the members with their length, so that `ann`
+followed by a space never reads, counts nor removes what is of `ann`; the tables hold one vote and one read mark for the
+two, and saving the second throws the `UniqueConstraintViolationException` of Doctrine. If the tables already hold both,
+the migration stops on `Duplicate entry` without losing a row; find them before it, delete those with the spaces, then
+run it again:
+
+```sql
+SELECT subject_id, RTRIM(voter) FROM phil_forum_vote
+GROUP BY subject_id, BINARY RTRIM(voter), RTRIM(voter) HAVING COUNT(*) > 1;
+SELECT thread_id, RTRIM(member) FROM phil_forum_read_mark
+GROUP BY thread_id, BINARY RTRIM(member), RTRIM(member) HAVING COUNT(*) > 1;
+```
+
 ## The maintenance
 
 Timers, archiving after inactivity and the refresh of the Hot keys happen when the maintenance runs. Run it every few

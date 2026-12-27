@@ -8,10 +8,10 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
+use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Schema\UniqueConstraint;
 use Doctrine\DBAL\Types\Types;
 
 /**
@@ -72,8 +72,9 @@ final class ArchiveSchema
                     self::column('link_issued_at', Types::DATETIME_UTC_IMMUTABLE, true),
                 )
                 ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('campaign_id')->create())
-                ->addUniqueConstraint(UniqueConstraint::editor()->setUnquotedName(self::ISSUES.'_slug')->setUnquotedColumnNames('site', 'slug')->create())
-                ->addUniqueConstraint(UniqueConstraint::editor()->setUnquotedName(self::ISSUES.'_link')->setUnquotedColumnNames('link_hash')->create())
+                // An index rather than a constraint, which Doctrine reads back as an index: every diff would then drop it.
+                ->addIndex(Index::editor()->setUnquotedName(self::ISSUES.'_slug')->setUnquotedColumnNames('site', 'slug')->setType(IndexType::UNIQUE)->create())
+                ->addIndex(Index::editor()->setUnquotedName(self::ISSUES.'_link')->setUnquotedColumnNames('link_hash')->setType(IndexType::UNIQUE)->create())
                 ->addIndex(Index::editor()->setUnquotedName(self::ISSUES.'_published')->setUnquotedColumnNames('site', 'published_at', 'sent_at')->create())
                 ->create(),
             Table::editor()

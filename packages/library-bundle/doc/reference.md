@@ -32,6 +32,7 @@ Every type of the bundle, with its role.
 | `Infrastructure\Doctrine\DbalTitleSearch` | The search with DBAL |
 | `Application\Contract\LoanTransaction` | The port that runs a loan and its stock movement in one transaction |
 | `Infrastructure\Doctrine\DbalLoanTransaction` | That transaction on the library's DBAL connection, wired when `phil/stockroom-bundle` shares it |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers of members and of their subjects in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Stockroom\StockroomLink` | The stock moves through `phil/stockroom`, in the transactions of `phil/stockroom-bundle` when it is installed |
 | `Infrastructure\Stockroom\NoStockLink` | No stockroom: nothing moves |
 | `Infrastructure\Messenger\MessengerReminderSender` | Sends each reminder as a message |

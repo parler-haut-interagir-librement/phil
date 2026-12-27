@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f97f0f7d6920acf642b4fb86296fb62fb26820adbb61a44194fb99776a3bd41 -->
+<!-- phil-dev source-sha256=0fcecf92de2d54dbef8c878265f346e43ba4cd3f72157646ec9d0b9c9caa25a8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/reservation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Sécurité
+
+- Refuse `phil/calendar-bundle` avant la 0.5.0-alpha quand il est installé, où MySQL laissait un membre lire et effacer
+  le calendrier d'un autre ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-12-22
 

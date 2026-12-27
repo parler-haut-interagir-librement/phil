@@ -6,6 +6,29 @@ All notable changes to `phil/forum-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row; it stops if two of them differ by final spaces only. See
+[Upgrading from 0.2](doc/installation.md#upgrading-from-02). On PostgreSQL, there is nothing to run.
+
+### Changed
+
+- `doctrine/dbal` moves from the development requirements to the requirements: the listener of the keys reads its
+  platforms. The ORM already installs it.
+
+### Security
+
+- On MySQL and MariaDB, `ann` votes after `Ann`, has read marks of their own, and no longer removes the votes of `Ann`;
+  erasing one no longer erases the other, and the forum `News` is no longer read for `news`: these columns set no
+  collation, so that they folded case and accents. `BinaryKeysListener` gives them `utf8mb4_bin`.
+- What is of a member is never read, counted nor removed under an identifier that differs by final spaces only, which
+  `utf8mb4_bin` ignores: voting for the second of the two throws the `UniqueConstraintViolationException` of Doctrine.
+- Refuses `phil/moderation-bundle` before 0.6.0-alpha when installed, where MySQL let a member out of the sandbox with
+  another; earlier versions are no longer accepted.
+
 ## 0.2.3-alpha - 2026-12-22
 
 ### Changed

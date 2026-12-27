@@ -11,7 +11,7 @@ vendor/bin/phpunit --no-configuration tests
 |---|---|
 | `tests/Unit` | The configuration and its services; one contract of the five stores, held by the adapters in memory of `phil/stockroom` and by the bundle's on SQLite in memory; the rows read back; the tables, their collations and the schema listener; the command; the transactions, their lock statement, the order of the locks, the rollback and the joining of the caller's transaction. |
 | `tests/Functional` | An application with FrameworkBundle and DoctrineBundle on SQLite: the tables in the schema the ORM generates, the stockroom and its deployments in a transaction, the command. |
-| `tests/Integration` | The same contract of the stores on MySQL 8.4 and PostgreSQL 17, the byte-by-byte collations, and an item locked by a transaction seen from a second connection. |
+| `tests/Integration` | The same contract of the stores on MySQL 8.4 and PostgreSQL 17, the byte-by-byte collations, tables the next migration leaves alone, and an item locked by a transaction seen from a second connection. |
 
 The unit suite runs without a kernel, a server or a network. In the monorepo, Infection holds the package at 100 % of
 covered mutants.

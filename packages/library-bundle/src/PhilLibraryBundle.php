@@ -18,6 +18,7 @@ use Phil\LibraryBundle\Infrastructure\Console\ForgetHistoryCommand;
 use Phil\LibraryBundle\Infrastructure\Console\SendRemindersCommand;
 use Phil\LibraryBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\LibraryBundle\Infrastructure\DependencyInjection\LibraryPass;
+use Phil\LibraryBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\LibraryBundle\Infrastructure\Doctrine\DbalTitleSearch;
 use Phil\LibraryBundle\Infrastructure\Doctrine\DoctrineCopyRepository;
 use Phil\LibraryBundle\Infrastructure\Doctrine\DoctrineLoanRepository;
@@ -160,6 +161,7 @@ final class PhilLibraryBundle extends AbstractBundle
             }
         }
 
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
         $services->set(DbalTitleSearch::class)->args([new Reference('doctrine.dbal.default_connection'), new Reference('clock')]);
         $services->alias(TitleSearch::class, DbalTitleSearch::class)->public();
         $services->set(NoStockLink::class);

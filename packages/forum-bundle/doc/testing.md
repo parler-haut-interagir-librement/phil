@@ -11,6 +11,11 @@ The unit suite, under `tests/Unit`, runs without a kernel or a network: the Doct
 against the same contract tests as the memory store, and the container is built from the bundle alone. In the
 monorepo, Infection holds the package at 100 % of covered mutants.
 
+The integration suite, under `tests/Integration`, runs the Doctrine store on MySQL 8.4 and PostgreSQL 17, at
+`PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them: the tables of the version before are
+migrated with their rows, the next migration has nothing to do, and two members who differ by case, accents or a final
+space are never mixed.
+
 ## Testing code that uses the forums
 
 Set `store: memory` in the test environment:

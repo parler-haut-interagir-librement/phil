@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d348f4d909d90eaee274b0b93fa0dce50199767c6ea9dd01f3504bc199ee89a2 -->
+<!-- phil-dev source-sha256=78aed549c76ee0fbc283689583d518caef6ba8931e0bfbdcfc6cc65f7041357f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,11 @@ La prochaine version est la 0.3.4-alpha.
   plus ancienne.
 - Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.6.
+
+### Sécurité
+
+- Refuse `phil/slug-bundle` avant la 0.3.0-alpha quand il est installé, où MySQL mêlait les historiques de deux sujets ;
+  les versions antérieures ne sont plus acceptées.
 
 ## 0.3.3-alpha - 2026-12-18
 

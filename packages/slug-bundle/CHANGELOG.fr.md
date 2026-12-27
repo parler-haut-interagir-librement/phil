@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2db2e9ef131dd7addd1b5490d0d86dea9c7cc81945220ffe3c3a3a0c2af38a9 -->
+<!-- phil-dev source-sha256=005bb38632a0d62e47b84b108334eade880396fadd1cdfbdea80a9a16ed64f4e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `phil/slug-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; une requête trouve les sujets dont l'historique a été réécrit
+par celui d'un autre. Voir [Mise à niveau depuis 0.2](doc/fr/history.md#mise-à-niveau-depuis-02). Sur PostgreSQL, il n'y
+a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, un changement du sujet `Ada` ne réécrit plus l'historique d'`ada` : l'écouteur de schéma ne
+  donnait pas sa plateforme à `SlugHistoryTable::configure()`, si bien que la table créée par `doctrine:migrations:diff`
+  ignorait la casse et les accents, et que les anciennes adresses d'un sujet menaient à la page d'un autre. Les clés
+  prennent maintenant la collation `utf8mb4_bin` que la documentation promettait, et les sujets qui diffèrent par des
+  espaces finales restent distincts.
 
 ## 0.2.1-alpha - 2026-12-22
 
