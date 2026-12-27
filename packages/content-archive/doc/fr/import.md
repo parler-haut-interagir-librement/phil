@@ -14,7 +14,7 @@ $rules = Rules::defaults()->withKind('author', Strategy::Attach);
 $preview = $importer->preview($archive, $rules);
 
 foreach ($preview->having(Outcome::Missing, Outcome::Absent) as $line) {
-    // Demandez un enregistrement du site cible : $line->ref, $line->title, $line->pointedBy.
+    // Ask for a record of the target site: $line->ref, $line->title, $line->pointedBy.
 }
 
 $matches = Matches::none()->with(new ItemRef('author', 'ana'), '7');
@@ -60,7 +60,7 @@ perdu :
 
 ```php
 foreach ($preview->losingFormatting() as $line) {
-    // Nommer le contenu et ses constats : $line->title, $line->issues.
+    // Name the content and its issues: $line->title, $line->issues.
 }
 ```
 

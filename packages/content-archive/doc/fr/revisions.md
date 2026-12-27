@@ -32,7 +32,7 @@ use Phil\ShareLinks\SharedResource;
 $ref = new RevisionRef(new ItemRef('page', '42'), 'r5');
 $resource = new SharedResource(RevisionRef::RESOURCE_TYPE, $ref->resourceId());
 
-// À l'ouverture du lien.
+// When the link is opened.
 $review = $revisions->review($history, RevisionRef::fromResourceId($resource->id));
 ```
 
@@ -49,8 +49,8 @@ use Phil\ContentArchive\Revision\RevisionPurge;
 $purge = new RevisionPurge($store, $revisions);
 $plan = $purge->preview(new ItemRef('page', '42'), drafts: 20);
 
-$plan->kept();    // chaque révision qui reste, et pourquoi
-$plan->removed(); // chaque révision qui part, et pourquoi
+$plan->kept();    // each revision that stays, and why
+$plan->removed(); // each revision that goes, and why
 $purge->apply($plan);
 ```
 

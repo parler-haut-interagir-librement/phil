@@ -72,18 +72,18 @@ $models = new ContentModels(new ContentModel('page', parent: 'parent', rules: [
     new FieldRule('publishedAt', FieldType::DateTime),
 ], bookkeeping: ['views']));
 
-// Sur le site source.
+// On the source site.
 $origin = new Origin('site-a.example', ['https://site-a.example']);
 $package = new Exporter($sourceSite, new NativeClock())->export($origin, [new ItemRef('page', '42')]);
 $export = new ArchiveWriter($models)->write($package);
 file_put_contents('site-a.zip', $export->bytes);
 
-// Sur le site cible.
+// On the target site.
 $archive = new ArchiveReader($models)->read((string) file_get_contents('site-a.zip'));
 $importer = new ArchiveImporter($targetSite, $identities, $models);
 $preview = $importer->preview($archive);
 
-$preview->count(Outcome::Created);  // montré à l'éditeur avant l'import
+$preview->count(Outcome::Created);  // shown to the editor before importing
 $report = $importer->import($preview);
 ```
 
