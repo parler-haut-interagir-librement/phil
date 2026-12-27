@@ -40,6 +40,7 @@ phil_speakers:
 | Route | Page |
 |---|---|
 | `phil_speakers_space` | The space of a speaker, `/speakers/space`: the value of `links.page`. |
+| `phil_speakers_link` | Where a speaker has a lost link sent again, `/speakers/link`. |
 | `phil_speakers_space_slides` | A file of slides, for a speaker of the talk. |
 | `phil_speakers_slides` | A file of slides shown to everyone. |
 | `phil_speakers_feedback` | The feedback form of a talk. |
@@ -64,4 +65,8 @@ Turn on the CSRF protection of the framework, with `symfony/security-csrf`: with
 PHP drops, without an error, the fields of a form past `max_input_vars`, 1,000 by default. Each form ends with a field
 that says it is whole: one cut short is refused, and nothing of it is saved.
 
-The links and the messages are mailed with `symfony/mailer` and `symfony/messenger`.
+The links and the messages are mailed with `symfony/mailer` and `symfony/messenger`; the page of the lost links needs
+both.
+
+The public forms are limited, with a cache pool every server shares: in production, see
+[the limits](configuration.md#the-limits-of-the-public-forms) before the first deployment.

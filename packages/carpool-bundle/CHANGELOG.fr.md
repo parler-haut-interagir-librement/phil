@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=188450f226c70ff007ab9732d5fddfa33b572ef5e9012842968004ab843f294c -->
+<!-- phil-dev source-sha256=934d696277e626e515a3b49ecf185cc524cfa08f5278ab650f712ee783297823 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/carpool-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Corrigé
+
+- L'effacement des données d'un membre supprime aussi une demande que le conducteur refuse pendant l'effacement : elle
+  restait, avec l'identifiant du membre, dans un rapport qui la disait supprimée.
 
 ## 0.1.0-alpha - 2026-12-26
 

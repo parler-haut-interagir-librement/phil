@@ -51,6 +51,7 @@ final readonly class CatalogCodeLookup implements CodeLookup
         try {
             return Gtin::fromString(str_replace(['-', ' '], '', $code));
         } catch (InvalidBarcode) {
+            // It may still be an ISBN-10, which is not a GTIN as written.
         }
 
         try {

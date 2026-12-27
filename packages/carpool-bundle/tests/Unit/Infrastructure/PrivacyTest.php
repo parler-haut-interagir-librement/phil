@@ -105,6 +105,19 @@ final class PrivacyTest extends TestCase
         self::assertCount(1, array_filter($this->world->dispatcher->events, static fn (object $event): bool => $event instanceof RideCancelled));
     }
 
+    public function testARequestDeclinedDuringTheErasureIsDeletedToo(): void
+    {
+        $this->world->ask($this->world->ride(), 'ada');
+        $late = $this->world->ask($this->world->ride('eve'), 'ada');
+        $elsewhere = new World($this->world->entityManager->getConnection(), create: false);
+        $this->world->dispatcher->on(SeatWithdrawn::class, static fn () => $elsewhere->seats->decline($late->id, 'eve'));
+
+        $this->privacy->erase(DataSubject::fromString('ada'));
+
+        self::assertSame([1, 2, 0, 0], $this->world->rows());
+        self::assertSame([], $this->privacy->export(DataSubject::fromString('ada')));
+    }
+
     public function testARideWithoutCoordinatesIsExported(): void
     {
         $this->world->ride('ada');

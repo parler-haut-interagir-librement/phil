@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Phil\SpeakersBundle;
 
 use Override;
+use Phil\RateLimit\RateLimitGuard;
 use Phil\SpeakersBundle\Infrastructure\DependencyInjection\OptionalServicesPass;
 use Phil\SpeakersBundle\Infrastructure\DependencyInjection\SpeakersServices;
+use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
@@ -117,6 +119,17 @@ final class PhilSpeakersBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('rate_limit')
+                    ->info('The limits of the public forms; they cannot be turned off.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('cache_pool')->info('A pool on a shared store: one local to each server is refused in the prod environment.')->cannotBeEmpty()->defaultValue('cache.app')->end()
+                        ->booleanNode('single_server')->info('Accepts a pool local to the server in the prod environment, for an application on one server.')->defaultFalse()->end()
+                        ->append($this->limit('feedback', 'The opinions one person sends.', 20, '10 minutes'))
+                        ->append($this->limit('links', 'The personal links asked for from one network.', 10, '1 hour'))
+                        ->append($this->limit('links_per_address', 'The personal links asked for one email address.', 3, '1 day'))
+                    ->end()
+                ->end()
                 ->arrayNode('messages')
                     ->info('The messages of the speakers to their attendees.')
                     ->addDefaultsIfNotSet()
@@ -158,6 +171,7 @@ final class PhilSpeakersBundle extends AbstractBundle
     {
         // Priority 1: before the MessengerPass of symfony/messenger, which wires the handlers this pass may remove.
         $container->addCompilerPass(new OptionalServicesPass(), priority: 1);
+        $container->addCompilerPass(new RateLimitGuard());
     }
 
     #[Override]
@@ -184,13 +198,27 @@ final class PhilSpeakersBundle extends AbstractBundle
         $builder->prependExtensionConfig('doctrine', ['orm' => 'default' === $manager ? $mappings : ['entity_managers' => [$manager => $mappings]]]);
     }
 
+    private function limit(string $name, string $info, int $limit, string $interval): ArrayNodeDefinition
+    {
+        $node = new ArrayNodeDefinition($name);
+        $node
+            ->info($info)
+            ->addDefaultsIfNotSet()
+            ->children()
+                ->integerNode('limit')->min(1)->defaultValue($limit)->end()
+                ->scalarNode('interval')->info('A sliding window, such as "10 minutes".')->cannotBeEmpty()->defaultValue($interval)->end()
+            ->end();
+
+        return $node;
+    }
+
     /**
      * @param array<array-key, mixed> $config the configuration, processed by the tree above
      */
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{enabled: bool, entity_manager: string, connection: string, layout: string, links: array{keys: list<string>, page: ?string, parameter: string, lifetime: string}, slides: array{directory: string, max_bytes: int, per_talk: int, inspector: ?string}, feedback: array{key: ?string, window: string}, messages: array{per_talk: int}, mailer: array{from: ?string}, attendees: ?string, attendee_identity: ?string, member_profiles: ?string, privacy: array{account_kind: string}} $config */
+        /** @var array{enabled: bool, entity_manager: string, connection: string, layout: string, links: array{keys: list<string>, page: ?string, parameter: string, lifetime: string}, slides: array{directory: string, max_bytes: int, per_talk: int, inspector: ?string}, feedback: array{key: ?string, window: string}, rate_limit: array{cache_pool: string, single_server: bool, feedback: array{limit: int, interval: string}, links: array{limit: int, interval: string}, links_per_address: array{limit: int, interval: string}}, messages: array{per_talk: int}, mailer: array{from: ?string}, attendees: ?string, attendee_identity: ?string, member_profiles: ?string, privacy: array{account_kind: string}} $config */
         $builder->setParameter('phil_speakers.enabled', $config['enabled']);
 
         if ($config['enabled']) {

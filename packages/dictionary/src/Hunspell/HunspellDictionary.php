@@ -431,6 +431,7 @@ final readonly class HunspellDictionary
 
             return $name;
         } catch (ValueError) {
+            // Its message names the encoding as rewritten for mbstring; the one below names it as the file does.
         }
 
         throw InvalidLexicalData::because(\sprintf('The Hunspell encoding "%s" is not one mbstring converts.', $set));

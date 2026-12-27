@@ -6,6 +6,15 @@ All notable changes to `phil/carpool-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Fixed
+
+- The erasure of a member's data also deletes a request that its driver declines while the erasure runs: it stayed, with
+  the member's identifier, in a report that said it was deleted.
+
 ## 0.1.0-alpha - 2026-12-26
 
 ### Added

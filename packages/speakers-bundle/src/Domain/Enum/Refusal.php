@@ -21,6 +21,7 @@ enum Refusal: string
     case TooManyLinks = 'too_many_links';
     case Timezone = 'timezone';
     case Period = 'period';
+    case EventBusy = 'event_busy';
     case Window = 'window';
     case TooManyWindows = 'too_many_windows';
     case TooManySpeakers = 'too_many_speakers';
@@ -37,6 +38,7 @@ enum Refusal: string
     case NotAttendee = 'not_attendee';
     case MessagesOff = 'messages_off';
     case TooManyMessages = 'too_many_messages';
+    case TooManyRequests = 'too_many_requests';
     case Csrf = 'csrf';
     case CutShort = 'cut_short';
 

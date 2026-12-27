@@ -66,11 +66,12 @@ final class TestKernel extends Kernel
     }
 
     /**
-     * Creates the tables again from the mappings the bundles give to the ORM, and removes the files of the slides.
+     * Creates the tables again from the mappings the bundles give to the ORM, and removes the files of the slides and
+     * the counts of the limits.
      */
     public function resetDatabase(): void
     {
-        new Filesystem()->remove(self::root().'/slides-'.$this->environment);
+        new Filesystem()->remove([self::root().'/slides-'.$this->environment, self::root().'/pools-'.$this->environment]);
         $registry = $this->getContainer()->get('doctrine');
         \assert($registry instanceof ManagerRegistry);
 
@@ -121,6 +122,7 @@ final class TestKernel extends Kernel
             'translator' => $full ? ['fallbacks' => ['en']] : false,
             'csrf_protection' => $full && 'without_csrf' !== $this->environment,
             'assets' => $full,
+            'cache' => ['directory' => self::root().'/pools-'.$this->environment],
             'mailer' => $full ? ['dsn' => 'null://null', 'envelope' => ['sender' => 'team@example.org']] : false,
             'scheduler' => ['enabled' => $full],
             'messenger' => $full ? ['transports' => ['async' => 'in-memory://?serialize=true'], 'routing' => ['Phil\SpeakersBundle\Application\Message\*' => 'async']] : false,

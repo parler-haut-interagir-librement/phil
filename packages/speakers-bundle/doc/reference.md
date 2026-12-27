@@ -23,6 +23,7 @@ Every public type of the package, with its role. The names are under `Phil\Speak
 | `Application\Contract\SlideStorage` | Port: where the files of the slides are kept. |
 | `Application\Contract\SlideInspector` | Port: whether a file is accepted. |
 | `Application\Message\SendSpeakerLink` | Messenger message: mail a personal link. |
+| `Application\Message\SendRequestedLinks` | Messenger message: mail again the links of an address, if it is a speaker's. |
 | `Application\Message\AnnounceToAttendees` | Messenger message: hand a message to its attendees. |
 | `Application\Message\SendToAttendee` | Messenger message: mail it to one attendee. |
 | `Application\View\SpaceView` | The space of a speaker at an event. |

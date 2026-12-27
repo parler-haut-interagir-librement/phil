@@ -132,6 +132,22 @@ final class SpeakersBrowserTest extends TestCase
         self::assertSame([4, 'Clear'], [$this->service(Feedbacks::class)->of($this->talk, 'zoe')?->rating(), $this->service(Feedbacks::class)->of($this->talk, 'zoe')?->comment()]);
     }
 
+    public function testALinkIsAskedForWithTheKeyboardAndWithoutJavaScriptUntilTheLimit(): void
+    {
+        $browser = $this->open('/speakers/link', javascript: false);
+
+        for ($sent = 0; $sent < 3; ++$sent) {
+            $this->type('#email', 'nobody@example.org'.WebDriverKeys::ENTER);
+            $browser->wait()->until(WebDriverExpectedCondition::urlContains('sent=1'));
+            self::assertCount(1, $browser->findElements(WebDriverBy::cssSelector('[role=status]')));
+            $this->open('/speakers/link', javascript: false);
+        }
+
+        $this->type('#email', 'nobody@example.org'.WebDriverKeys::ENTER);
+        $browser->waitFor('[role=alert]');
+        self::assertStringStartsWith('Too many forms', $browser->findElement(WebDriverBy::cssSelector('[role=alert]'))->getText());
+    }
+
     /**
      * No page scrolls sideways at 320 pixels, a window of 1,280 at 400 %, and axe-core finds nothing.
      */
@@ -142,7 +158,7 @@ final class SpeakersBrowserTest extends TestCase
         $this->service(SpeakerEvents::class)->giveAvailability('spring', $this->ana, new AvailabilityWindows([new Interval(new DateTimeImmutable('-1 day 09:00'), new DateTimeImmutable('-1 day 12:00'))]));
         $this->service(Feedbacks::class)->give($this->talk, 'ben', 4, str_repeat('Clear and lively. ', 20), 'Ben');
 
-        foreach ([$this->space, $this->space.'&saved=profile', '/speakers/space?token=unknown', '/speakers/'.$this->ana, $this->feedback(), $this->feedback().'?saved=1'] as $path) {
+        foreach ([$this->space, $this->space.'&saved=profile', '/speakers/space?token=unknown', '/speakers/'.$this->ana, $this->feedback(), $this->feedback().'?saved=1', '/speakers/link', '/speakers/link?sent=1'] as $path) {
             $browser = $this->open($path, $language);
             self::assertSame($language, $browser->executeScript('return document.documentElement.lang;'));
             $this->assertSound($browser, $path);
@@ -150,7 +166,7 @@ final class SpeakersBrowserTest extends TestCase
 
         self::assertCount(5, $this->open($this->feedback(), $language)->findElements(WebDriverBy::name('rating')));
 
-        foreach ([[$this->space, '#link-url-1', 'nowhere'], [$this->space, '#talk-'.$this->talk.'-url', 'nowhere']] as [$path, $field, $typed]) {
+        foreach ([[$this->space, '#link-url-1', 'nowhere'], [$this->space, '#talk-'.$this->talk.'-url', 'nowhere'], ['/speakers/link', '#email', 'nowhere']] as [$path, $field, $typed]) {
             $browser = $this->open($path, $language);
             // The browser itself refuses what is no address: the server is asked all the same.
             $browser->executeScript('document.querySelectorAll("form").forEach((form) => { form.noValidate = true; });');

@@ -22,4 +22,4 @@ return new Configuration()
         'Symfony\Component\DependencyInjection\Loader\Configurator\service',
     ])
     // Optional: each is used only when the application has it, as `suggest` says.
-    ->ignoreErrorsOnPackages(['phil/privacy-bundle', 'phil/upload-scan', 'symfony/http-foundation', 'symfony/http-kernel', 'symfony/mailer', 'symfony/messenger', 'symfony/mime', 'symfony/routing', 'symfony/security-core', 'symfony/security-csrf', 'symfony/translation-contracts', 'twig/twig'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ->ignoreErrorsOnPackages(['phil/privacy-bundle', 'phil/upload-scan', 'psr/log', 'symfony/http-foundation', 'symfony/http-kernel', 'symfony/mailer', 'symfony/messenger', 'symfony/mime', 'symfony/routing', 'symfony/security-core', 'symfony/security-csrf', 'symfony/translation-contracts', 'twig/twig'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
