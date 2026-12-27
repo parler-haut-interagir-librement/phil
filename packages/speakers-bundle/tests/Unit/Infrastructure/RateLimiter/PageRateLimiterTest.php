@@ -70,10 +70,16 @@ final class PageRateLimiterTest extends TestCase
         self::assertSame(hash_hmac('sha256', 'zoe@example.org', hash_hkdf('sha256', World::KEY, 32, 'phil_speakers.page_limiter')), $factory->key);
     }
 
+    public function testAPersonIsNeverTakenForANetwork(): void
+    {
+        self::assertSame('person:network:192.0.2.17', PageRateLimiter::person('network:192.0.2.17'));
+    }
+
     public function testTheNetworkOfARequest(): void
     {
         foreach ([
             '192.0.2.17' => 'network:192.0.2.17',
+            '::ffff:192.0.2.17' => 'network:::ffff:192.0.2.17',
             '2001:db8:1:2:3:4:5:6' => 'network:2001:db8:1:2::',
             '2001:db8:1:2:ffff::1' => 'network:2001:db8:1:2::',
             '2001:db8:1:3::1' => 'network:2001:db8:1:3::',

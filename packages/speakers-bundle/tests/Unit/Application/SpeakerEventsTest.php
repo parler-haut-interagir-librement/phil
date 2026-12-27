@@ -244,4 +244,13 @@ final class SpeakerEventsTest extends TestCase
         $this->world->entityManager->flush();
         self::assertSame(1, $this->world->count('phil_speakers_speaker'));
     }
+
+    /**
+     * Removed by another request as soon as it was added.
+     */
+    public function testAnEventGoneAsSoonAsItIsAddedIsRefused(): void
+    {
+        $this->world->connection->executeStatement("CREATE TRIGGER gone AFTER INSERT ON phil_speakers_event BEGIN DELETE FROM phil_speakers_event WHERE id = 'summer'; END");
+        self::assertRefused(Refusal::EventBusy, fn () => $this->world->event('summer'));
+    }
 }

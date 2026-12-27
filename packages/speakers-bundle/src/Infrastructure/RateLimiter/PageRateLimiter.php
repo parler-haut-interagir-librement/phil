@@ -56,6 +56,14 @@ final readonly class PageRateLimiter
     }
 
     /**
+     * Someone the application knows, never taken for a network.
+     */
+    public static function person(string $person): string
+    {
+        return 'person:'.$person;
+    }
+
+    /**
      * An IPv4 address, or the /64 of an IPv6 one, inside which a single host changes its address at will.
      */
     public static function network(Request $request): string

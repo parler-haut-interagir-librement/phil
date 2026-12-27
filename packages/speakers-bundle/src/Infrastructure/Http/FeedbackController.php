@@ -54,7 +54,7 @@ final readonly class FeedbackController
         if ($request->isMethod('POST')) {
             try {
                 // By person rather than by network: a whole audience shares the address of its venue.
-                $retryAfter = $this->limiter->retryAfter(null === $person ? PageRateLimiter::network($request) : 'person:'.$person);
+                $retryAfter = $this->limiter->retryAfter(null === $person ? PageRateLimiter::network($request) : PageRateLimiter::person($person));
 
                 if (null !== $retryAfter) {
                     throw InputRefused::because(Refusal::TooManyRequests);
