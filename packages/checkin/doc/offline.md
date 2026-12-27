@@ -28,13 +28,13 @@ their attendance from the ledger in chunks of 500, and returns an `OfflineManife
     "key": "q0Vh3…",
     "policy": {"earlySeconds": 1800, "antiPassback": true},
     "credentials": [
-        ["5d41…", "reg-4411", null, 1794128400, 1794387600, null, 1, false, false]
+        ["5d41…", "reg-4411", null, 1794128400, 1794387600, null, 1, false, false, false]
     ]
 }
 ```
 
 Each credential is a list: fingerprint, identifier, label or null, opening and closing as Unix timestamps or null,
-maximum entries or null, entries used, inside, revoked. The key is in URL-safe base64 without padding.
+maximum entries or null, entries used, inside, revoked, attendance to verify. The key is in URL-safe base64 without padding.
 
 ### What a lost device gives away
 
@@ -109,7 +109,13 @@ staff review the conflicts — a conflict it may undo by recording the ledger's 
 
 An instant older than the maximum age (two days by default) or later than now plus the clock skew (five minutes by
 default) is rejected; one in the future within the skew is recorded as now. Scans made offline are ordered among
-themselves; one made before an online scan already recorded is still counted after it.
+themselves; one made before a scan already recorded is still counted after it.
+
+This order decides who is inside. The exit of a holder who has since come back, synchronised after their return, leaves
+them out of `inside` although they are on the site. It is recorded as a `Conflict`, `AlreadyAdmitted`, and the
+attendance is `toVerify` until the next scan made online: see [a presence to verify](checking-in.md#a-presence-to-verify).
+A safety list never reads `inside` alone. An exit and an entry of the same second cannot be ordered, and are treated the
+same way.
 
 `apply()` takes the profile of the device as its fourth argument: every scan of a profile that does not work offline,
 a `Kiosk`, and every exit of a profile that does not see holders out, is rejected. Without it, the device is trusted

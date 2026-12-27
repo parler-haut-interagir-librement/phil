@@ -16,7 +16,7 @@
 | `DeviceAction` | What a device may do: `CheckIn`, `CheckOut`, `WorkOffline`, `ShowHolder`, `SearchByName`; `scan()`. |
 | `ScanOutcome` | What a scan decided; `changesAttendance()`. |
 | `AdmissionPolicy` | The early window and anti-passback; `decide()`. |
-| `Attendance` | Entries, inside, last entry and version; `none()`, `restore()`, `after()`. |
+| `Attendance` | Entries, inside, to verify, last entry, last exit and version; `none()`, `restore()`, `after()`. |
 | `CheckIn` | One scan of a known credential with its decision; `decided()`, `restore()`. |
 | `CheckInDesk` | The online check-in; `scan()`. |
 | `ScanResult` | What the desk answers; `collided()` for a scan identifier recorded for another scan. |

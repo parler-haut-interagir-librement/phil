@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85222bce106990aabc08587aee9a4fa250867694a0c4e2047e1527d75329320d -->
+<!-- phil-dev source-sha256=2606ed748631583c4e480b33ae20c1482768fd48f61c54829b1ba8465338742e -->
 # Référence
 
 ## `Phil\Checkin`
@@ -17,7 +17,7 @@
 | `DeviceAction` | Ce qu'un appareil peut faire : `CheckIn`, `CheckOut`, `WorkOffline`, `ShowHolder`, `SearchByName` ; `scan()`. |
 | `ScanOutcome` | Ce qu'une lecture a décidé ; `changesAttendance()`. |
 | `AdmissionPolicy` | La fenêtre anticipée et l'anti-retour ; `decide()`. |
-| `Attendance` | Entrées, à l'intérieur, dernière entrée et version ; `none()`, `restore()`, `after()`. |
+| `Attendance` | Entrées, à l'intérieur, à vérifier, dernière entrée, dernière sortie et version ; `none()`, `restore()`, `after()`. |
 | `CheckIn` | Une lecture d'un titre connu avec sa décision ; `decided()`, `restore()`. |
 | `CheckInDesk` | L'enregistrement en ligne ; `scan()`. |
 | `ScanResult` | Ce que répond le guichet ; `collided()` pour un identifiant de lecture inscrit pour une autre lecture. |
