@@ -20,7 +20,8 @@ use Phil\WikiBundle\Domain\ValueObject\WantedPage;
 
 /**
  * The wiki in Doctrine: each write is flushed before the method returns, within the transaction of
- * `transactional()` when one runs, and the listings sort and filter in SQL on the indexed columns.
+ * `transactional()` when one runs, and the listings sort and filter in SQL on the indexed columns. An author is compared
+ * with the length of the identifier too: `utf8mb4_bin` ignores final spaces, which PHP does not.
  */
 final readonly class DoctrineWikiRepository implements WikiRepositoryInterface, PageLockInterface
 {
@@ -299,7 +300,7 @@ final readonly class DoctrineWikiRepository implements WikiRepositoryInterface, 
             $changed = $this->entityManager->createQueryBuilder()
                 ->update(Revision::class, 'r')
                 ->set('r.author', ':to')
-                ->where('r.author = :from')
+                ->where('r.author = :from AND LENGTH(r.author) = LENGTH(:from)')
                 ->setParameter('to', $replacement)
                 ->setParameter('from', $author)
                 ->getQuery()

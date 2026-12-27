@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a81bf621c8d6dfbc41e42276ccfc161fd6b15937bb7137d58c51bb5134cc6f96 -->
+<!-- phil-dev source-sha256=10c818d42a4e6f2688cfd2a9722d07c97356395e0411a2cf208224e56fedb855 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -32,6 +32,7 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Contract\WikiRepositoryInterface` | Où le wiki est gardé. |
 | `Domain\Contract\PageLockInterface` | Un magasin qui verrouille une page pendant qu'elle est enregistrée. |
 | `Infrastructure\Doctrine\DoctrineWikiRepository` | Le wiki dans Doctrine, écrit à chaque modification. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Infrastructure\Memory\InMemoryWikiRepository` | Le wiki en mémoire, pour les tests. |
 | `Infrastructure\Policy\OpenWikiPolicy` | La politique quand l'application n'en nomme aucune. |
 | `Infrastructure\Routing\RouterPageUrls` | Les adresses à partir de deux routes de l'application. |

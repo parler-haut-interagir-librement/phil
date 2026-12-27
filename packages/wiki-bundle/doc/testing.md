@@ -12,7 +12,8 @@ Doctrine store on SQLite in memory, and the container built from the configurati
 contract. In the monorepo, Infection holds the package at 100 % of covered mutants.
 
 `tests/Integration/` saves one page from two connections to MySQL and PostgreSQL, named by `PHIL_TEST_MYSQL_URL` and
-`PHIL_TEST_POSTGRESQL_URL`; without them it is skipped.
+`PHIL_TEST_POSTGRESQL_URL`; without them it is skipped. It also migrates the tables of the version before with their
+rows: two identifiers that differ by case, accents or a final space are never mixed.
 
 ## The fuzz target
 

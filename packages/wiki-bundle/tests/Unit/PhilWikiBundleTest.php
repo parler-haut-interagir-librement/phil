@@ -23,6 +23,7 @@ use Phil\WikiBundle\Application\WikiMaintenance;
 use Phil\WikiBundle\Application\WikiPages;
 use Phil\WikiBundle\Domain\Contract\WikiRepositoryInterface;
 use Phil\WikiBundle\Domain\Event\PageRevisionErased;
+use Phil\WikiBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\WikiBundle\Infrastructure\Doctrine\DoctrineWikiRepository;
 use Phil\WikiBundle\Infrastructure\Memory\InMemoryWikiRepository;
 use Phil\WikiBundle\Infrastructure\Policy\OpenWikiPolicy;
@@ -96,6 +97,7 @@ final class PhilWikiBundleTest extends TestCase
         self::assertFalse($container->hasAlias(PageUrlsInterface::class));
         self::assertFalse($container->hasDefinition(WikiBlockStore::class));
         self::assertFalse($container->hasDefinition(InMemoryWikiRepository::class));
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertFalse($container->hasDefinition(ProtectedWikiPolicy::class));
         self::assertFalse($container->hasAlias(WikiViewersInterface::class));
     }
@@ -114,6 +116,7 @@ final class PhilWikiBundleTest extends TestCase
         self::assertSame(InMemoryWikiRepository::class, (string) $container->getAlias(WikiRepositoryInterface::class));
         self::assertTrue($container->getAlias(WikiRepositoryInterface::class)->isPublic());
         self::assertFalse($container->hasDefinition(DoctrineWikiRepository::class));
+        self::assertFalse($container->hasDefinition(BinaryKeysListener::class));
         self::assertSame('app.policy', (string) $container->getAlias(WikiPolicyInterface::class));
         self::assertTrue($container->getAlias(WikiPolicyInterface::class)->isPublic());
         self::assertFalse($container->hasDefinition(OpenWikiPolicy::class));

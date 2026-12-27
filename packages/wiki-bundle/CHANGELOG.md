@@ -8,7 +8,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.3-alpha.
+The next version is 0.5.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row. See [Upgrading from 0.4](doc/installation.md#upgrading-from-04).
+On PostgreSQL, there is nothing to run.
 
 ### Added
 
@@ -19,6 +23,14 @@ The next version is 0.4.3-alpha.
 ### Changed
 
 - Requires `doctrine/dbal` 4.6 or later, which `doctrine/orm` installed already.
+
+### Security
+
+- On MySQL and MariaDB, erasing `Ann` no longer erases `ann` from their revisions, and the wiki `Club` no longer opens
+  nor lists the pages of `club`; a page is filed under `Été` and `Ete` at once, which was refused as a duplicate: these
+  columns set no collation, so that they folded case and accents. `BinaryKeysListener` gives them `utf8mb4_bin`.
+- An erasure never takes the revisions of a member whose identifier differs by final spaces only, which `utf8mb4_bin`
+  ignores.
 
 ### Fixed
 
