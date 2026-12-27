@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1620bac5b911a031037eb0791c9ddca7ab4093f7954f8143a7233a08d787902 -->
+<!-- phil-dev source-sha256=c49f465b282e82980b971eb3896d6c25f8aa3869d868e1146644a76afa492926 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.2-alpha.
+La prochaine version est la 0.3.0-alpha.
 
 ### Sécurité
 
+- **Migration.** Sur MySQL et MariaDB, `ann` n'achète plus sur le crédit de `Ann`, ni aux prix de son groupe, et ne
+  voit plus ses créances : `BinaryKeysListener` donne à `buyer` et à `order_number` la collation `utf8mb4_bin`, et le
+  dépôt distingue deux acheteurs qui ne diffèrent que par une espace finale. Voir [Mise à niveau vers la
+  0.3](doc/fr/installation.md#mise-à-niveau-vers-la-03).
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- Demande `doctrine/dbal` 4.6 par son nom, qui venait jusqu'ici avec l'ORM.
 
 ## 0.2.1-alpha - 2026-12-26
 
