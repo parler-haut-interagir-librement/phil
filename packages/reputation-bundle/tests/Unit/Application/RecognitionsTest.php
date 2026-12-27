@@ -23,6 +23,7 @@ use Phil\ReputationBundle\Application\NoMemberLocks;
 use Phil\ReputationBundle\Application\NoTransaction;
 use Phil\ReputationBundle\Application\Recognitions;
 use Phil\ReputationBundle\Tests\Unit\Fixture\Dispatcher;
+use Phil\ReputationBundle\Tests\Unit\Fixture\Log;
 use Phil\ReputationBundle\Tests\Unit\Fixture\WatchedTransaction;
 use Phil\ReputationBundle\Tests\Unit\Fixture\World;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -252,6 +253,16 @@ final class RecognitionsTest extends TestCase
         });
         self::assertSame([$first, $second], $dispatcher->events);
         self::assertSame($first, new HeldEvents()->dispatch($first));
+    }
+
+    public function testWithoutADispatcherOrALoggerNothingFails(): void
+    {
+        $event = new stdClass();
+        $log = new Log();
+        $failing = new Dispatcher(static fn (): never => throw new LogicException('Down'));
+
+        self::assertSame([$event, $event], [new HeldEvents(logger: $log)->dispatch($event), new HeldEvents($failing)->dispatch($event)]);
+        self::assertSame([], $log->lines);
     }
 
     public function testWorkThatFailsTellsNothingAndTheNextTellsItsOwn(): void

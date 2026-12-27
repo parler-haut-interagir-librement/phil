@@ -469,8 +469,11 @@ final class ReputationTest extends TestCase
     public function testACorrectionSentTwiceUnderAKeyIsRecordedOnce(): void
     {
         self::assertInstanceOf(ReputationChange::class, $this->reputation->correct('ada', 5, 'mod', 'One', 'form-1'));
+        $first = $this->clock->now();
+        $this->clock->sleep(3600);
         self::assertNull($this->reputation->correct('ada', 5, 'mod', 'One', 'form-1'));
         self::assertSame(6, $this->reputation->pointsOf('ada'));
+        self::assertEquals($first, $this->reputation->historyOf('ada')[0]->at);
 
         // Anything else than the same correction sent again is another one.
         $this->reputation->correct('ada', 5, 'mod', 'One', 'form-2');
