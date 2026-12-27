@@ -1,0 +1,30 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/editorial-calendar-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## Unreleased
+
+The next version is 0.1.0-alpha.
+
+### Added
+
+- The calendar of `phil/editorial-calendar` with Doctrine, and its page by day, week or month, with filters by author,
+  section and state, empty days, late publications, and the conflicts and gaps to check. It works without JavaScript, in
+  English and French, on the layout of `phil/ux-kit-bundle`; a Stimulus controller moves an item by dragging it.
+- `EditorialPlanner`: plans items, an idea before its content exists included, takes them through their states, moves
+  them, and puts them in batches. A change made on an older revision is refused.
+- `Publications` and the command `phil:editorial-calendar:publish`: an item, or a whole batch, published with its
+  contents in one transaction, by hand or once its moment has come, and tried again after a failure.
+- Events once a change is saved; a listener that fails is logged, and the page or the command goes on.
+- The port `ContentPublisher`, and `TransitionHandlerPublisher`, which publishes through the handlers of
+  `phil/scheduled-transitions-bundle`; the transitions of that bundle are shown in the calendar.
+- The rights to see, plan and publish, by voters or through the port `CalendarAccess`: what is scheduled or published is
+  changed only by who may publish.
+- Secret iCalendar addresses, one per account, that stop answering when the account loses the right to see the calendar.
+- The ports `ContentLibrary` and `AuthorDirectory`, for the titles, the links and the names on the pages.
+- Export and erasure with `phil/privacy-bundle`.
+- The Flex recipe, in `recipe/0.1`.

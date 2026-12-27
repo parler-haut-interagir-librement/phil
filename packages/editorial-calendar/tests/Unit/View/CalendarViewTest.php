@@ -142,6 +142,29 @@ final class CalendarViewTest extends TestCase
         self::assertSame('2026-11-02T05:00:00+00:00', $month->days[1]->from->format('c'));
     }
 
+    /**
+     * In Santiago the clocks go from 23:59 to 1:00 in the night to 6 September 2026: that day has no midnight.
+     */
+    public function testAnEntryIsOnOneDayWhereMidnightIsSkipped(): void
+    {
+        $content = ResourceReference::of('page', '1');
+        $calendar = EditorialCalendar::of([
+            PlannedItem::plan('that-day', $content, 'One', 'es', new AuthorId('ada'), new DateTimeImmutable('2026-09-06 04:30Z')),
+            PlannedItem::plan('next-day', $content, 'Two', 'es', new AuthorId('ada'), new DateTimeImmutable('2026-09-07 03:30Z')),
+        ]);
+        [$date, $zone] = [new DateTimeImmutable('2026-09-06 12:00Z'), new DateTimeZone('America/Santiago')];
+
+        $day = new CalendarView()->day($calendar, $date, $zone);
+        self::assertSame(['that-day'], $this->keys($day->entries));
+        self::assertSame(['2026-09-06T04:00:00+00:00', '2026-09-07T03:00:00+00:00'], [$day->from->format('c'), $day->to->format('c')]);
+
+        $month = new CalendarView()->month($calendar, $date, $zone);
+        self::assertSame([['that-day'], ['next-day']], [$this->keys($month->days[5]->entries), $this->keys($month->days[6]->entries)]);
+
+        $week = new CalendarView()->week($calendar, $date, $zone, 7);
+        self::assertSame([['that-day'], ['next-day']], [$this->keys($week->days[0]->entries), $this->keys($week->days[1]->entries)]);
+    }
+
     public function testABatchIsOneEntryWithItsItems(): void
     {
         $period = new CalendarView($this->transitions())->list($this->calendar(), new DateTimeImmutable('2026-11-16 12:00Z'), new DateTimeImmutable('2026-11-17Z'));

@@ -82,14 +82,16 @@ final readonly class CalendarView
     private function days(EditorialCalendar $calendar, DateTimeImmutable $first, int $count, Filter $filter): Period
     {
         $from = Moment::utc($first);
-        $to = Moment::utc($first->modify(\sprintf('+%d days', $count)));
+        // Where the clocks skip midnight, a day starts at 1:00; the days after it still start at midnight.
+        $midnight = static fn (int $day): DateTimeImmutable => $first->modify(\sprintf('+%d days', $day))->setTime(0, 0);
+        $to = Moment::utc($midnight($count));
         $entries = $this->entries($calendar, $from, $to, $filter);
         $days = [];
 
         for ($i = 0; $i < $count; ++$i) {
-            $start = $first->modify(\sprintf('+%d days', $i));
+            $start = $midnight($i);
             $dayFrom = Moment::utc($start);
-            $dayTo = Moment::utc($start->modify('+1 day'));
+            $dayTo = Moment::utc($midnight($i + 1));
             $days[] = new Day(
                 $start->format('Y-m-d'),
                 $dayFrom,

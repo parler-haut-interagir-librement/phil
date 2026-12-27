@@ -1,0 +1,115 @@
+{
+    "name": "phil/editorial-calendar-bundle",
+    "description": "An editorial calendar for Symfony: ideas to published pages by day, week or month, batches that go out whole or not at all, and private iCalendar feeds.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "editorial-calendar",
+        "publishing",
+        "scheduling",
+        "content",
+        "icalendar"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "ext-sodium": "*",
+        "doctrine/dbal": "^4.6",
+        "doctrine/orm": "^3.8",
+        "phil/editorial-calendar": "^0.1.1@dev",
+        "phil/resource": "^0.1@dev",
+        "phil/ux-kit-bundle": "^0.11@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/uid": "^8.2",
+        "twig/twig": "^3.32.1"
+    },
+    "require-dev": {
+        "ext-pdo_sqlite": "*",
+        "doctrine/doctrine-bundle": "^3.4",
+        "phil/dev-tools": "^0.9@alpha",
+        "phil/privacy-bundle": "^0.7@dev",
+        "phil/scheduled-transitions-bundle": "^0.3@dev",
+        "php-webdriver/webdriver": "^1.16",
+        "phpunit/phpunit": "^13.4",
+        "symfony/asset": "^8.2",
+        "symfony/asset-mapper": "^8.2",
+        "symfony/browser-kit": "^8.2.2",
+        "symfony/console": "^8.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/event-dispatcher-contracts": "^3.8",
+        "symfony/filesystem": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/panther": "^2.4",
+        "symfony/process": "^8.2",
+        "symfony/security-bundle": "^8.2.2",
+        "symfony/security-core": "^8.2.2",
+        "symfony/security-csrf": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/ux-twig-component": "^3.9.1",
+        "symfony/workflow": "^8.2",
+        "symfony/yaml": "^8.2",
+        "twig/extra-bundle": "^3.30",
+        "twig/intl-extra": "^3.30"
+    },
+    "conflict": {
+        "phil/privacy-bundle": "<0.7",
+        "symfony/security-core": "<8.2.2"
+    },
+    "suggest": {
+        "phil/privacy-bundle": "For the items of an author in the export and the erasure of their data",
+        "phil/scheduled-transitions-bundle": "To show its transitions in the calendar, and to publish through its handlers",
+        "symfony/asset": "For the stylesheets of the pages",
+        "symfony/asset-mapper": "To serve the stylesheet and the controller that moves an item by dragging it",
+        "symfony/console": "For the command that publishes what is due",
+        "symfony/security-core": "To let the voters of the application say who sees, plans and publishes",
+        "symfony/security-csrf": "For the pages",
+        "symfony/stimulus-bundle": "For the controller that moves an item by dragging it",
+        "symfony/twig-bundle": "For the pages, with symfony/translation",
+        "symfony/ux-twig-component": "For the layout of the kit, which the pages extend",
+        "twig/extra-bundle": "To register twig/intl-extra",
+        "twig/intl-extra": "For the dates and the names of the languages on the pages"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\EditorialCalendarBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\EditorialCalendarBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        },
+        "phil-ux-kit": {
+            "recipes": [
+                "skip-link"
+            ]
+        }
+    }
+}

@@ -1,0 +1,42 @@
+{#
+ # The secret address of the calendar, for the account signed in.
+ #
+ #   address     the address just made, shown this once, or null
+ #   issued_at   when the current one was made, or null when there is none
+ #   followed    whether the stream answers this account
+ #   revoked     whether the address was just revoked
+ #   zone        the time zone of the calendar
+ #   csrf_token  the CSRF token, posted as `_token`
+ #   refusal     why the form was refused, or null
+ #   layout      the template to extend
+ #}
+{% extends layout %}
+{% trans_default_domain 'phil_editorial_calendar' %}
+
+{% block title %}{{ 'feed.title'|trans }}{% endblock %}
+
+{% block content %}
+    <div class="phil-editorial">
+        <p><a href="{{ path('phil_editorial_calendar') }}">{{ 'calendar.back'|trans }}</a></p>
+        <h1>{{ 'feed.title'|trans }}</h1>
+        {% if revoked %}<p role="status">{{ 'feed.revoked'|trans }}</p>{% endif %}
+        {{ include('@PhilEditorialCalendar/_refusal.html.twig', {refusal: refusal, here: path('phil_editorial_feed')}, with_context: false) }}
+        <p>{{ 'feed.help'|trans }}</p>
+        {% if not followed %}<p role="note">{{ 'feed.closed'|trans }}</p>{% endif %}
+        {% if address is not null %}
+            <div role="status">
+                <p><label for="feed-address">{{ 'feed.address'|trans }}</label></p>
+                <p><input type="text" id="feed-address" value="{{ address }}" readonly size="80" aria-describedby="feed-once"></p>
+                <p id="feed-once">{{ 'feed.once'|trans }}</p>
+            </div>
+        {% elseif issued_at is not null %}
+            <p>{{ 'feed.issued'|trans({'%date%': issued_at|format_datetime('long', 'short', timezone: zone)}) }}</p>
+        {% endif %}
+        {# Turbo refuses an answer that does not redirect, and the address would be made without being shown. #}
+        <form method="post" action="{{ path('phil_editorial_feed') }}" data-turbo="false">
+            <input type="hidden" name="_token" value="{{ csrf_token }}">
+            <p><button type="submit" name="action" value="issue">{{ (issued_at is null ? 'feed.issue' : 'feed.replace')|trans }}</button></p>
+            {% if issued_at is not null %}<p><button type="submit" name="action" value="revoke">{{ 'feed.revoke'|trans }}</button></p>{% endif %}
+        </form>
+    </div>
+{% endblock %}
