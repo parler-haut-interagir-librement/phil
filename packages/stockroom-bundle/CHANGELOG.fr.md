@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c71a0622de86da487e985dd6320e4c843429267944661e58e24422c123d7841 -->
+<!-- phil-dev source-sha256=7b8aab56fc7d8f8e73659407493f7e3067ff8c708be2993b1eabe4820ac87ade -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/stockroom-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+**À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où les index sont déjà là sous les mêmes noms. Si une
+migration qui les retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les
+rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit les tables des articles et des mouvements avec
+leurs lignes ; d'ici là, les anciennes contraintes refusent toujours les doublons.
+
+### Corrigé
+
+- `doctrine:migrations:diff` n'écrit plus de migration qui retire les index uniques qui empêchent deux articles de porter
+  le même code et un mouvement d'être écrit deux fois, `phil_stockroom_item_code` et `phil_stockroom_movement_id` :
+  chaque diff après le premier le faisait, et cette migration les enlevait sur MySQL et échouait sur PostgreSQL. Les
+  tables les déclarent maintenant comme des index uniques, ce que Doctrine relit.
 
 ## 0.1.1-alpha - 2026-12-08
 

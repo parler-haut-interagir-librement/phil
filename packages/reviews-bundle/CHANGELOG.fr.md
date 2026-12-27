@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8cc380e1508a22ccdc7fb59c48ee2ebdff30d056f303ee24825cd1d9c4da0d1b -->
+<!-- phil-dev source-sha256=483b0321bb713b67cc443ede14ea81df0309d09c1d1f59a567ee854c18e62138 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/reviews-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+**À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où l'index est déjà là sous le même nom. Si une
+migration qui le retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff le
+rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit la table avec ses lignes ; d'ici là,
+l'ancienne contrainte refuse toujours les doublons.
+
+### Corrigé
+
+- `doctrine:migrations:diff` n'écrit plus de migration qui retire l'index unique qui garde un seul avis par membre et
+  par sujet, `uniq_phil_review_author` : chaque diff après le premier le faisait, et cette migration l'enlevait sur
+  MySQL et échouait sur PostgreSQL. Les tables le déclarent maintenant comme un index unique, ce que Doctrine relit.
 
 ## 0.2.0-alpha - 2026-12-26
 

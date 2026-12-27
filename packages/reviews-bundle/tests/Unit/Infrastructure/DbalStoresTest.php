@@ -7,6 +7,7 @@ namespace Phil\ReviewsBundle\Tests\Unit\Infrastructure;
 use DateTimeImmutable;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Index\IndexedColumn;
+use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\Name\UnqualifiedName;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
@@ -329,12 +330,8 @@ final class DbalStoresTest extends TestCase
 
             foreach ($table->getIndexes() as $index) {
                 if ('primary' !== $index->getObjectName()->toString()) {
-                    $described[] = $name.' index '.$index->getObjectName()->toString().' '.implode(',', array_map(static fn (IndexedColumn $column): string => $column->getColumnName()->toString(), $index->getIndexedColumns()));
+                    $described[] = $name.(IndexType::UNIQUE === $index->getType() ? ' unique ' : ' index ').$index->getObjectName()->toString().' '.implode(',', array_map(static fn (IndexedColumn $column): string => $column->getColumnName()->toString(), $index->getIndexedColumns()));
                 }
-            }
-
-            foreach ($table->getUniqueConstraints() as $constraint) {
-                $described[] = $name.' unique '.$constraint->getObjectName()?->toString().' '.implode(',', array_map(static fn (UnqualifiedName $column): string => $column->toString(), $constraint->getColumnNames()));
             }
 
             foreach ($table->getColumns() as $column) {

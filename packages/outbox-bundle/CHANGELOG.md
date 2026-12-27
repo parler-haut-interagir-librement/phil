@@ -6,6 +6,22 @@ All notable changes to `phil/outbox-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+**When upgrading**: nothing to run on MySQL or PostgreSQL, where the indexes are already there under the same names. If
+a migration that dropped them ran on MySQL, remove the duplicates written since, then the next diff adds them back. On
+SQLite, the next diff writes one migration that rebuilds the table with its rows; until it runs, the former
+constraints still refuse the duplicates.
+
+### Fixed
+
+- `doctrine:migrations:diff` no longer writes a migration that drops the unique indexes that keep a record from being
+  written twice, `phil_outbox_id` and `phil_outbox_idempotency`: every diff after the first did, and that migration
+  removed them on MySQL and failed on PostgreSQL. The table now declares them as unique indexes, which is how Doctrine
+  reads them back.
+
 ## 0.3.0-alpha - 2026-12-18
 
 ### Added

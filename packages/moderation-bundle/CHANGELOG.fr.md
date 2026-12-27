@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0aa164633dc7e27302e825253c07e03c21a0a55c6f11db0de408fd784f22e271 -->
+<!-- phil-dev source-sha256=40a3a8ad4f5b48bf9628afc1990330d0ed2687cd2666f1a96fe940cf691e533e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/moderation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.2-alpha.
+
+**À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où les index sont déjà là sous les mêmes noms. Si une
+migration qui les retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les
+rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit les tables avec leurs lignes ; d'ici là, les
+anciennes contraintes refusent toujours les doublons.
+
+### Corrigé
+
+- `doctrine:migrations:diff` n'écrit plus de migration qui retire les index uniques qui gardent un seul exposé des
+  motifs et un seul appel par décision, `uniq_phil_moderation_statement_decision` et
+  `uniq_phil_moderation_appeal_decision` : chaque diff après le premier le faisait, et cette migration les enlevait sur
+  MySQL et échouait sur PostgreSQL. Les tables les déclarent maintenant comme des index uniques, ce que Doctrine relit.
 
 ## 0.5.1-alpha - 2026-12-26
 

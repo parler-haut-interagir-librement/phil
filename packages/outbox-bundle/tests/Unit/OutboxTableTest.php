@@ -10,6 +10,7 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index\IndexedColumn;
+use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\Name\UnqualifiedName;
 use Doctrine\DBAL\Schema\Schema;
 use InvalidArgumentException;
@@ -49,20 +50,19 @@ final class OutboxTableTest extends TestCase
         self::assertTrue($table->getColumn('type')->getNotnull());
         self::assertTrue($table->getColumn('state')->getNotnull());
 
+        $indexes = [];
         $unique = [];
 
-        foreach ($table->getUniqueConstraints() as $constraint) {
-            $unique[$constraint->getObjectName()?->toString() ?? ''] = array_map(static fn (UnqualifiedName $name): string => $name->toString(), $constraint->getColumnNames());
-        }
-
-        self::assertSame(['phil_outbox_id' => ['id'], 'phil_outbox_idempotency' => ['type', 'idempotency_key']], $unique);
-
-        $indexes = [];
-
         foreach ($table->getIndexes() as $index) {
-            $indexes[$index->getObjectName()->toString()] = array_map(static fn (IndexedColumn $column): string => $column->getColumnName()->toString(), $index->getIndexedColumns());
+            $name = $index->getObjectName()->toString();
+            $indexes[$name] = array_map(static fn (IndexedColumn $column): string => $column->getColumnName()->toString(), $index->getIndexedColumns());
+
+            if (IndexType::UNIQUE === $index->getType()) {
+                $unique[$name] = $indexes[$name];
+            }
         }
 
+        self::assertSame(['phil_outbox_id' => ['id'], 'phil_outbox_idempotency' => ['type', 'idempotency_key'], 'primary' => ['position']], $unique);
         self::assertSame(['state', 'available_at', 'position'], $indexes['phil_outbox_due']);
         self::assertSame(['ordering_key', 'position'], $indexes['phil_outbox_ordering']);
         self::assertSame(['claimed_by'], $indexes['phil_outbox_claim']);

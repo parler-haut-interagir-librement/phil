@@ -6,6 +6,22 @@ All notable changes to `phil/moderation-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.2-alpha.
+
+**When upgrading**: nothing to run on MySQL or PostgreSQL, where the indexes are already there under the same names. If
+a migration that dropped them ran on MySQL, remove the duplicates written since, then the next diff adds them back. On
+SQLite, the next diff writes one migration that rebuilds the tables with their rows; until it runs, the former
+constraints still refuse the duplicates.
+
+### Fixed
+
+- `doctrine:migrations:diff` no longer writes a migration that drops the unique indexes that keep a decision to one
+  statement of reasons and one appeal, `uniq_phil_moderation_statement_decision` and
+  `uniq_phil_moderation_appeal_decision`: every diff after the first did, and that migration removed them on MySQL and
+  failed on PostgreSQL. The tables now declare them as unique indexes, which is how Doctrine reads them back.
+
 ## 0.5.1-alpha - 2026-12-26
 
 ### Changed

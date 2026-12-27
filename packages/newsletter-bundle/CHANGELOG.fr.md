@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3cf20e09bbfdced6688e759e52710ca05c8f38efc64384d98d8dcb57e25a4b32 -->
+<!-- phil-dev source-sha256=8b76f373cdfb0345231f4b55297687ce9889dede6a96d77d368b3b46a06d52bc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/newsletter-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.9.1-alpha.
+
+**À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où les index sont déjà là sous les mêmes noms. Si une
+migration qui les retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les
+rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit les tables avec leurs lignes ; d'ici là, les
+anciennes contraintes refusent toujours les doublons.
+
+### Corrigé
+
+- `doctrine:migrations:diff` n'écrit plus de migration qui retire les index uniques qui empêchent d'écrire deux fois une
+  liste, une personne abonnée, un lien ou un envoi, `phil_newsletter_*_u0` : chaque diff après le premier le faisait, et
+  cette migration les enlevait sur MySQL et échouait sur PostgreSQL. Les tables les déclarent maintenant comme des index
+  uniques, ce que Doctrine relit.
 
 ## 0.9.0-alpha - 2026-12-26
 

@@ -8,10 +8,10 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
+use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Schema\UniqueConstraint;
 use Doctrine\DBAL\Types\Types;
 use Phil\ModerationBundle\Domain\Identifiers;
 use Phil\ModerationBundle\Domain\ValueObject\Deferral;
@@ -152,7 +152,8 @@ final class ModerationTables
                 ->addColumn(self::column('issued_at', Types::DATETIME_UTC_IMMUTABLE, null, true))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
                 ->addIndex(self::index('idx_phil_moderation_statement_recipient', 'recipient', 'issued_at'))
-                ->addUniqueConstraint(UniqueConstraint::editor()->setUnquotedName('uniq_phil_moderation_statement_decision')->setUnquotedColumnNames('decision_id')->create())
+                // An index rather than a constraint, which Doctrine reads back as an index: every diff would then drop it.
+                ->addIndex(Index::editor()->setUnquotedName('uniq_phil_moderation_statement_decision')->setUnquotedColumnNames('decision_id')->setType(IndexType::UNIQUE)->create())
                 ->create(),
             Table::editor()
                 ->setUnquotedName(self::APPEALS)
@@ -169,7 +170,7 @@ final class ModerationTables
                 ->addColumn(self::column('response', Types::TEXT, null, false))
                 ->addColumn(self::column('resolved_at', Types::DATETIME_UTC_IMMUTABLE, null, false))
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
-                ->addUniqueConstraint(UniqueConstraint::editor()->setUnquotedName('uniq_phil_moderation_appeal_decision')->setUnquotedColumnNames('decision_id')->create())
+                ->addIndex(Index::editor()->setUnquotedName('uniq_phil_moderation_appeal_decision')->setUnquotedColumnNames('decision_id')->setType(IndexType::UNIQUE)->create())
                 ->addIndex(self::index('idx_phil_moderation_appeal_open', 'outcome', 'filed_at'))
                 ->addIndex(self::index('idx_phil_moderation_appeal_appellant', 'appellant'))
                 ->addIndex(self::index('idx_phil_moderation_appeal_reviewer', 'reviewer'))

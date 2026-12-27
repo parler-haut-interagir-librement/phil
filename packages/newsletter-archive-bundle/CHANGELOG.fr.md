@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb3bb4a7d6001108a7955dd88be07045ed77ffdfdf49cec0b9c10064ab282e57 -->
+<!-- phil-dev source-sha256=38f0f8ecb3b4fd0896e2c2b5320d3767811d2726f9d2b5c59bfb7757774a794f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/newsletter-archive-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.6-alpha.
+
+**À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où les index sont déjà là sous les mêmes noms. Si une
+migration qui les retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les
+rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit la table avec ses lignes ; d'ici là, les
+anciennes contraintes refusent toujours les doublons.
+
+### Corrigé
+
+- `doctrine:migrations:diff` n'écrit plus de migration qui retire les index uniques qui gardent un slug et un lien pour
+  un seul numéro, `phil_newsletter_archive_slug` et `phil_newsletter_archive_link` : chaque diff après le premier le
+  faisait, et cette migration les enlevait sur MySQL et échouait sur PostgreSQL. Les tables les déclarent maintenant
+  comme des index uniques, ce que Doctrine relit.
 
 ## 0.1.5-alpha - 2026-12-26
 

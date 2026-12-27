@@ -9,10 +9,10 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
+use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Schema\UniqueConstraint;
 use Doctrine\DBAL\Types\Types;
 use Phil\CoursesBundle\Domain\Equivalence\LanguageTag;
 use Phil\CoursesBundle\Domain\Model\Catalogue;
@@ -224,8 +224,8 @@ final class CourseTables
                 ->addColumn(self::column('enrolled_at', Types::DATETIME_UTC_IMMUTABLE, true))
                 ->addColumn(self::column('completed_at', Types::DATETIME_UTC_IMMUTABLE, false))
                 ->addPrimaryKeyConstraint(self::primary('id'))
-                ->addUniqueConstraint(self::unique('uniq_phil_course_enrollment', 'course_id', 'learner'))
-                ->addUniqueConstraint(self::unique('uniq_phil_course_registration', 'registration'))
+                ->addIndex(self::unique('uniq_phil_course_enrollment', 'course_id', 'learner'))
+                ->addIndex(self::unique('uniq_phil_course_registration', 'registration'))
                 ->addIndex(self::index('idx_phil_course_enrollment_learner', 'learner'))
                 ->create(),
             self::PROGRESS => Table::editor()->setUnquotedName(self::PROGRESS)
@@ -309,7 +309,7 @@ final class CourseTables
                 ->addColumn(self::column('elapsed', Types::INTEGER, false))
                 ->addColumn(self::column('session_opened_at', Types::DATETIME_UTC_IMMUTABLE, false))
                 ->addPrimaryKeyConstraint(self::primary('id'))
-                ->addUniqueConstraint(self::unique('uniq_phil_course_scorm_attempt', 'enrollment_id', 'activity_id', 'number'))
+                ->addIndex(self::unique('uniq_phil_course_scorm_attempt', 'enrollment_id', 'activity_id', 'number'))
                 ->create(),
             self::SCORM_DATA => Table::editor()->setUnquotedName(self::SCORM_DATA)
                 ->addColumn(self::key('attempt_id', $binary))
@@ -389,7 +389,7 @@ final class CourseTables
                 ->addColumn(self::column('enrolled_at', Types::DATETIME_UTC_IMMUTABLE, true))
                 ->addColumn(self::column('completed_at', Types::DATETIME_UTC_IMMUTABLE, false))
                 ->addPrimaryKeyConstraint(self::primary('id'))
-                ->addUniqueConstraint(self::unique('uniq_phil_course_path_enrollment', 'path_id', 'learner'))
+                ->addIndex(self::unique('uniq_phil_course_path_enrollment', 'path_id', 'learner'))
                 ->addIndex(self::index('idx_phil_course_path_enrollment_learner', 'learner', 'completed_at'))
                 ->create(),
             self::EQUIVALENCE => Table::editor()->setUnquotedName(self::EQUIVALENCE)
@@ -404,7 +404,7 @@ final class CourseTables
                 ->addColumn(self::id('group_id'))
                 ->addColumn(self::column('language', Types::STRING, true, LanguageTag::MAX_LENGTH))
                 ->addPrimaryKeyConstraint(self::primary('course_id'))
-                ->addUniqueConstraint(self::unique('uniq_phil_course_equivalent_language', 'group_id', 'language'))
+                ->addIndex(self::unique('uniq_phil_course_equivalent_language', 'group_id', 'language'))
                 ->create(),
             self::CATALOGUE => Table::editor()->setUnquotedName(self::CATALOGUE)
                 ->addColumn(self::id('id'))
@@ -483,12 +483,14 @@ final class CourseTables
     }
 
     /**
+     * An index rather than a constraint, which Doctrine reads back as an index: every diff would then drop it.
+     *
      * @param non-empty-string $name
      * @param non-empty-string $column
      * @param non-empty-string ...$columns
      */
-    private static function unique(string $name, string $column, string ...$columns): UniqueConstraint
+    private static function unique(string $name, string $column, string ...$columns): Index
     {
-        return UniqueConstraint::editor()->setUnquotedName($name)->setUnquotedColumnNames($column, ...$columns)->create();
+        return Index::editor()->setUnquotedName($name)->setUnquotedColumnNames($column, ...$columns)->setType(IndexType::UNIQUE)->create();
     }
 }

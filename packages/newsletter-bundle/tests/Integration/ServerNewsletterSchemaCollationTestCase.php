@@ -41,6 +41,20 @@ abstract class ServerNewsletterSchemaCollationTestCase extends TestCase
         }
     }
 
+    /**
+     * A constraint would be read back as an index the bundle does not declare, and dropped by the next migration.
+     */
+    public function testTheNextMigrationHasNothingToDo(): void
+    {
+        $connection = $this->connection();
+        $manager = $connection->createSchemaManager();
+
+        foreach (NewsletterSchema::configure(Schema::editor()->create(), $connection->getDatabasePlatform())->getTables() as $table) {
+            $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+            self::assertSame([], $connection->getDatabasePlatform()->getAlterTableSQL($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName($name), $table)), $name);
+        }
+    }
+
     #[Override]
     protected function tearDown(): void
     {

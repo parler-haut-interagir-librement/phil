@@ -6,10 +6,10 @@ namespace Phil\ReviewsBundle\Infrastructure\Doctrine;
 
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
+use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Schema\UniqueConstraint;
 use Doctrine\DBAL\Types\Types;
 use Phil\ReviewsBundle\Domain\ValueObject\MemberId;
 use Phil\ReviewsBundle\Domain\ValueObject\SubjectRef;
@@ -76,7 +76,8 @@ final class ReviewTables
                 // A default, so that the migration that adds the column passes over the reviews already there.
                 ->addColumn(self::column('version', Types::INTEGER, true)->edit()->setDefaultValue(0)->create())
                 ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
-                ->addUniqueConstraint(UniqueConstraint::editor()->setUnquotedName('uniq_phil_review_author')->setUnquotedColumnNames('subject_type', 'subject_id', 'author')->create())
+                // An index rather than a constraint, which Doctrine reads back as an index: every diff would then drop it.
+                ->addIndex(Index::editor()->setUnquotedName('uniq_phil_review_author')->setUnquotedColumnNames('subject_type', 'subject_id', 'author')->setType(IndexType::UNIQUE)->create())
                 ->addIndex(Index::editor()->setUnquotedName('idx_phil_review_subject')->setUnquotedColumnNames('subject_type', 'subject_id', 'status', 'written_at')->create())
                 ->addIndex(Index::editor()->setUnquotedName('idx_phil_review_author')->setUnquotedColumnNames('author')->create())
                 ->addIndex(Index::editor()->setUnquotedName('idx_phil_review_responder')->setUnquotedColumnNames('response_by')->create())
