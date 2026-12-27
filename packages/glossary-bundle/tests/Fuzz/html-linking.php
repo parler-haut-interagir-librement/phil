@@ -34,6 +34,7 @@ $entries = [
     GlossaryEntry::create('r-d', 'R&D', 'Research.'),
     GlossaryEntry::create('open-access', 'open access', 'Free.'),
     GlossaryEntry::create('la', 'l’a', 'A word.'),
+    GlossaryEntry::create('ecole', 'École d’été', 'A school.', discouraged: ['Ecole d’été']),
     GlossaryEntry::create('net', '.NET', 'A platform.'),
 ];
 $linking = TermMatcher::linking($entries);
