@@ -20,7 +20,8 @@ JavaScript, a link that opens nothing, a closed poll and the organizer's table.
 
 The integration suite, under `tests/Integration`, runs on real servers, read from the environment and skipped without
 it: `PHIL_TEST_MYSQL_URL` for MySQL 8.4 and `PHIL_TEST_POSTGRESQL_URL` for PostgreSQL 17. Concurrent processes join one
-poll and never take more places than it has.
+poll and never take more places than it has. The tables of the version before are migrated with their rows, and two
+accounts that differ by case, accents or a final space are never mixed.
 
 The tests of the Stimulus controllers, under `tests/js`, run with Node's test runner, Stimulus resolved to a stub.
 

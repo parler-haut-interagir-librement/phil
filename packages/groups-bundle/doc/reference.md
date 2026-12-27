@@ -36,6 +36,7 @@ Every public type of the package, with its role.
 | `Phil\GroupsBundle\Domain\Exception\LastOrganizer` | The change would leave the group without an organizer. |
 | `Phil\GroupsBundle\Domain\Exception\SlugTaken` | Another group goes by the slug. |
 | `Phil\GroupsBundle\Infrastructure\Doctrine\DoctrineGroupRepository`, `DoctrineMeetingRepository` | The Doctrine stores. |
+| `Phil\GroupsBundle\Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Phil\GroupsBundle\Infrastructure\Memory\InMemoryGroupRepository`, `InMemoryMeetingRepository` | The memory stores, for tests and scripts. |
 | `Phil\GroupsBundle\Infrastructure\Policy\TrustLevelCreationPolicy` | Creation opened by a privilege of the trust ladder. |
 | `Phil\GroupsBundle\Infrastructure\Policy\OpenCreationPolicy` | Creation open to every member. |

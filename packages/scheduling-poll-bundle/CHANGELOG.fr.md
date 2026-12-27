@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f43627a657c6cde01a5f6097f031d8206e12e49c5e45b545f4ed9c04602e56a0 -->
+<!-- phil-dev source-sha256=c92c9ca0380d3e50ba00b2dd9bfdf84166fe066eb2086f44c8ca2902badf3ef3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/scheduling-poll-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.4](doc/fr/installation.md#mise-à-niveau-depuis-04). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, l'export et l'effacement du compte `ann` ne prennent plus les réponses, le nom et l'adresse
+  d'`Ann` : la colonne des comptes ne fixait aucune collation, si bien qu'elle ignorait la casse et les accents.
+  `BinaryKeysListener` lui donne `utf8mb4_bin`, ainsi qu'à celle des organisateurs.
+- Ni l'un ni l'autre ne prend ce qui est à un compte qui ne diffère que par des espaces finales, que `utf8mb4_bin`
+  ignore.
 
 ## 0.4.0-alpha - 2026-12-26
 

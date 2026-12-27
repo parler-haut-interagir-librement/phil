@@ -43,3 +43,46 @@ levels sets `creation.privilege: ~` or names its own policy in `creation.policy`
 With Doctrine, the bundle adds its attribute mapping to the ORM and keeps four tables: `phil_groups_group`,
 `phil_groups_membership`, `phil_groups_meeting` and `phil_groups_attendance`. Generate the migration with Doctrine
 Migrations as for the application's own entities.
+
+### Collation of the keys
+
+**Keys compare byte by byte**, as PHP compares them: the memberships, the attendance and the groups of `Ann` are never
+those of `ann`. `BinaryKeysListener` gives these fields the binary collation when the ORM loads their metadata on MySQL
+or MariaDB; the mapping itself stays the same on every platform.
+
+| Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
+|---|---|
+| `phil_groups_attendance` | `member`, `recorded_by` |
+| `phil_groups_group` | `created_by` |
+| `phil_groups_meeting` | `created_by` |
+| `phil_groups_membership` | `member`, `invited_by` |
+
+On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation: the default
+collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
+columns keep the default.
+
+### Upgrading from 0.4
+
+Until 0.5, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
+writes the migration that brings them to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. It was tried on MySQL
+8.4 and MariaDB 11.8. The server rewrites the tables and holds the writes meanwhile: choose a quiet moment for large
+ones. Every row is kept. On PostgreSQL and SQLite the diff has nothing to write.
+
+**What the collation had already confused stays to be repaired.** When `Ann` was in a group, `ann` was taken for them,
+with their role: `ann` could not join, saw what `Ann` sees, and leaving took `Ann` out. `ann` joins again, and the
+organizers check the members of each group. An erasure made for one of the two before the migration also removed the
+memberships and the attendance of the other, and gave their groups to the stand-in, which cannot be undone from the
+tables.
+
+`utf8mb4_bin` ignores the spaces that end a text. The bundle compares the members with their length, so that `ann`
+followed by a space never reads, exports nor erases what is of `ann`; the tables hold one membership and one attendance
+for the two, and saving the second throws the `UniqueConstraintViolationException` of Doctrine. If the tables already
+hold both, the migration stops on `Duplicate entry` without losing a row; find them before it, delete those with the
+spaces, then run it again:
+
+```sql
+SELECT group_id, RTRIM(member) FROM phil_groups_membership
+GROUP BY group_id, BINARY RTRIM(member), RTRIM(member) HAVING COUNT(*) > 1;
+SELECT meeting_id, occurrence, RTRIM(member) FROM phil_groups_attendance
+GROUP BY meeting_id, occurrence, BINARY RTRIM(member), RTRIM(member) HAVING COUNT(*) > 1;
+```

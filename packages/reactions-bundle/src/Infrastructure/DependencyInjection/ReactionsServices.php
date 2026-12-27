@@ -29,6 +29,7 @@ use Phil\ReactionsBundle\Application\ReactionCatalog;
 use Phil\ReactionsBundle\Application\Reactions;
 use Phil\ReactionsBundle\Application\ReactionsPerMember;
 use Phil\ReactionsBundle\Domain\Repository\ReactionRepository;
+use Phil\ReactionsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ReactionsBundle\Infrastructure\Doctrine\DoctrineReactionRepository;
 use Phil\ReactionsBundle\Infrastructure\Http\ReactionController;
 use Phil\ReactionsBundle\Infrastructure\Http\ReactionGuard;
@@ -171,6 +172,7 @@ final class ReactionsServices
         }
 
         $container->register(DoctrineReactionRepository::class, DoctrineReactionRepository::class)->setArguments([new Reference('doctrine.dbal.'.$connection.'_connection')]);
+        $container->register(BinaryKeysListener::class, BinaryKeysListener::class)->addTag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
         $container->setAlias(ReactionRepository::class, DoctrineReactionRepository::class)->setPublic(true);
     }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=82c72a614be2fe2a0a96b3c54d17f53d87caece0a4943255faa5e39d788e8f77 -->
+<!-- phil-dev source-sha256=de56c22aa7e374fd25c269e0522467ccab3b938ec78e0970bb78b1225255c388 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.4.3-alpha.
+La prochaine version est la 0.5.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.4](doc/fr/installation.md#mise-à-niveau-depuis-04). Sur PostgreSQL, il n'y a rien à exécuter.
 
 ### Ajouté
 
@@ -21,6 +25,15 @@ La prochaine version est la 0.4.3-alpha.
 ### Modifié
 
 - Demande `doctrine/dbal` 4.6 ou plus récent, que `doctrine/orm` installait déjà.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, effacer `Ann` n'efface plus `ann` de ses révisions, et le wiki `Club` n'ouvre ni ne liste plus
+  les pages de `club` ; une page se classe à la fois sous `Été` et `Ete`, ce qui était refusé comme un doublon : ces
+  colonnes ne fixaient aucune collation, si bien qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur
+  donne `utf8mb4_bin`.
+- Un effacement ne prend jamais les révisions d'un membre dont l'identifiant ne diffère que par des espaces finales, que
+  `utf8mb4_bin` ignore.
 
 ### Corrigé
 

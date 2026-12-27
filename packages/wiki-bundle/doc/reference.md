@@ -31,6 +31,7 @@ Every public type of the package, with its role.
 | `Domain\Contract\WikiRepositoryInterface` | Where the wiki is kept. |
 | `Domain\Contract\PageLockInterface` | A store that locks a page while it is saved. |
 | `Infrastructure\Doctrine\DoctrineWikiRepository` | The wiki in Doctrine, flushed at each write. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Infrastructure\Memory\InMemoryWikiRepository` | The wiki in memory, for tests. |
 | `Infrastructure\Policy\OpenWikiPolicy` | The policy when the application names none. |
 | `Infrastructure\Routing\RouterPageUrls` | The addresses from two routes of the application. |

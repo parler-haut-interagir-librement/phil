@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd3bdc6c7ad2091d7913a82e53db58722f5d9c3737a4584afdd11fc4d5ab43cf -->
+<!-- phil-dev source-sha256=8bf641c7483a521bb8e48a4335f8da64d9b24528f55261d09eda88b84924e2cc -->
 # Tests
 
 ```sh
@@ -10,6 +10,7 @@ cd packages/reactions-bundle && node --import ./tests/js/register.mjs --test tes
 |---|---|
 | `tests/Unit` | Le domaine, le catalogue, réagir et retirer, ce que voit celui qui regarde, les stockages selon un même contrat sur SQLite en mémoire, l'effacement relu dans les lignes brutes par `AssertsRawErasure` de phil/privacy-bundle, la garde, le contrôleur, le composant, les adaptateurs et la configuration |
 | `tests/Functional` | Un noyau avec les recettes de chaque kit copiées là où le ferait le Toolkit, dans un sous-répertoire ou non, et le stockage Doctrine sur un fichier SQLite à lui : la page, les simples formulaires, la signature, la liste des noms et le Live Component ; avec AssetMapperBundle et StimulusBundle, la table des contrôleurs que compile StimulusBundle, les deux contrôleurs chargés paresseusement |
+| `tests/Integration` | La table de la version précédente migrée avec ses lignes sur MySQL 8.4 et PostgreSQL 17, à `PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, sautée sans eux : deux membres ou deux contenus qui diffèrent par la casse, les accents ou une espace finale ne sont jamais mêlés |
 | `tests/js` | Les contrôleurs Stimulus sous l'exécuteur de tests de Node |
 | `tests/Benchmark` | Une page de 20 contenus lus en un lot, puis dessinés par le composant entier dans un noyau réinitialisé entre deux requêtes |
 | `tests/Worker` | La page que mesure `composer bench:worker phil/reactions-bundle`, servie par FrankenPHP en mode *worker* ; avec `--ext`, sur une image dotée de `ext-intl` |

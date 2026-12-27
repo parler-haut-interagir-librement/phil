@@ -25,6 +25,7 @@
 | `Application\Event\*` | `ReactionAdded`, `ReactionRemoved` |
 | `Application\Exception\*` | `ReactionRefused`, `UnknownReaction`, `TooManyReactions`, `ReactionLimitReached` |
 | `Infrastructure\Doctrine\DoctrineReactionRepository`, `Infrastructure\Memory\InMemoryReactionRepository` | The stores: the table, its moments in UTC; memory, emptied between two requests |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Security\AuthorizationCheckerAccess`, `TokenCurrentMember` | Symfony Security |
 | `Infrastructure\RateLimiter\SymfonyThrottle` | symfony/rate-limiter, per member |
 | `Infrastructure\Messenger\EventsOnTheBus` | The events on the bus |

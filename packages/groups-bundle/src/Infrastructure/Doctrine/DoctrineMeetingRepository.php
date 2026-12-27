@@ -11,7 +11,8 @@ use Phil\GroupsBundle\Domain\Model\Attendance;
 use Phil\GroupsBundle\Domain\Model\Meeting;
 
 /**
- * The meetings and their attendance in Doctrine: each write is flushed before the method returns.
+ * The meetings and their attendance in Doctrine: each write is flushed before the method returns. A member is
+ * compared with the length of the identifier too: `utf8mb4_bin` ignores final spaces, which PHP does not.
  */
 final readonly class DoctrineMeetingRepository implements MeetingRepositoryInterface
 {
@@ -64,7 +65,9 @@ final readonly class DoctrineMeetingRepository implements MeetingRepositoryInter
     #[Override]
     public function attendanceOf(string $meetingId, string $occurrence, string $member): ?Attendance
     {
-        return $this->entityManager->find(Attendance::class, ['meetingId' => $meetingId, 'occurrence' => $occurrence, 'member' => $member]);
+        $attendance = $this->entityManager->find(Attendance::class, ['meetingId' => $meetingId, 'occurrence' => $occurrence, 'member' => $member]);
+
+        return $attendance?->member() === $member ? $attendance : null;
     }
 
     #[Override]
@@ -99,7 +102,7 @@ final readonly class DoctrineMeetingRepository implements MeetingRepositoryInter
         return $this->entityManager->createQueryBuilder()
             ->select('a')
             ->from(Attendance::class, 'a')
-            ->where('a.member = :member')
+            ->where('a.member = :member AND LENGTH(a.member) = LENGTH(:member)')
             ->setParameter('member', $member)
             ->orderBy('a.meetingId')
             ->addOrderBy('a.occurrence')
@@ -114,7 +117,7 @@ final readonly class DoctrineMeetingRepository implements MeetingRepositoryInter
     {
         $this->entityManager->createQueryBuilder()
             ->delete(Attendance::class, 'a')
-            ->where('a.member = :member')
+            ->where('a.member = :member AND LENGTH(a.member) = LENGTH(:member)')
             ->setParameter('member', $member)
             ->getQuery()
             ->execute();
@@ -140,7 +143,7 @@ final readonly class DoctrineMeetingRepository implements MeetingRepositoryInter
         return $this->entityManager->createQueryBuilder()
             ->update($class, 'r')
             ->set('r.'.$property, ':replacement')
-            ->where(\sprintf('r.%s = :member', $property))
+            ->where(\sprintf('r.%1$s = :member AND LENGTH(r.%1$s) = LENGTH(:member)', $property))
             ->setParameter('replacement', $replacement)
             ->setParameter('member', $member)
             ->getQuery()

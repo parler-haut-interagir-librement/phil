@@ -68,8 +68,10 @@ abstract class RepositoryTestCase extends TestCase
         $this->add('0001', $this->one, 'ada', 'like');
         $this->add('0002', $this->one, 'linus', 'like');
         $this->add('0004', $this->two, 'ada', 'love');
+        $this->add('0005', $this->two, 'ada', 'clap');
 
         self::assertSame(['0001', '0003'], $this->ids($this->one, 'ada'));
+        self::assertSame(['0004', '0005'], $this->ids($this->two, 'ada'));
         self::assertSame(['article:1' => ['like', 'thanks']], $this->store->chosenBy('ada', ['article:1']));
         self::assertSame(['article:1' => ['like' => 2, 'thanks' => 1]], array_map(static function (array $codes): array {
             ksort($codes);
@@ -163,9 +165,9 @@ abstract class RepositoryTestCase extends TestCase
 
     public function testTheReactionsOfAMember(): void
     {
-        $this->add('0001', $this->one, 'ada', 'like');
-        $this->add('0002', $this->one, 'linus', 'like');
         $this->add('0003', $this->two, 'ada', 'thanks');
+        $this->add('0002', $this->one, 'linus', 'like');
+        $this->add('0001', $this->one, 'ada', 'like');
 
         self::assertSame(['0001', '0003'], array_map(static fn (Reaction $reaction): string => $reaction->id, $this->store->ofMember('ada')));
         self::assertSame([], $this->store->ofMember('nobody'));

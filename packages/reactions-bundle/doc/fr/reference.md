@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28a2f6c43b95a08b0bd39dba2262b1ab527a2531250d49f0ff89bcdaf9971deb -->
+<!-- phil-dev source-sha256=8d557175cb64641ae8e415c2033f3f5d8ea5ab555e4d6a7e96131cade7b7a9ac -->
 # Référence
 
 | Type ou fichier | Rôle |
@@ -26,6 +26,7 @@
 | `Application\Event\*` | `ReactionAdded`, `ReactionRemoved` |
 | `Application\Exception\*` | `ReactionRefused`, `UnknownReaction`, `TooManyReactions`, `ReactionLimitReached` |
 | `Infrastructure\Doctrine\DoctrineReactionRepository`, `Infrastructure\Memory\InMemoryReactionRepository` | Les stockages : la table, ses instants en UTC ; la mémoire, vidée entre deux requêtes |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM |
 | `Infrastructure\Security\AuthorizationCheckerAccess`, `TokenCurrentMember` | Symfony Security |
 | `Infrastructure\RateLimiter\SymfonyThrottle` | symfony/rate-limiter, par membre |
 | `Infrastructure\Messenger\EventsOnTheBus` | Les événements sur le bus |

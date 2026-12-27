@@ -11,7 +11,12 @@ composer test -- packages/groups-bundle/tests
 | `tests/Unit/Infrastructure` | One contract run against the memory and the Doctrine stores on SQLite; the creation policies over `phil/trust-levels`; the templates; the pages, rendered through the routes of `config/routes.php` with the bundle's messages, and the form of a group. |
 | `tests/Unit/PhilGroupsBundleTest.php` | The configuration, the services in memory, the Doctrine mapping. |
 
-The tests need no server.
+The integration suite, under `tests/Integration`, runs the Doctrine stores on MySQL 8.4 and PostgreSQL 17, at
+`PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them: the tables of the version before are
+migrated with their rows, the next migration has nothing to do, and two identifiers that differ by case, accents or a
+final space are never mixed.
+
+The other tests need no server.
 
 ## Fuzzing
 

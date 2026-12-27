@@ -44,6 +44,36 @@ php bin/console doctrine:migrations:diff
 php bin/console doctrine:migrations:migrate
 ```
 
+### Collation of the keys
+
+**Keys compare byte by byte**, as PHP compares them: the answers of the account `Ann` are never those of `ann`.
+`BinaryKeysListener` gives these fields the binary collation when the ORM loads their metadata on MySQL or MariaDB; the
+mapping itself stays the same on every platform.
+
+| Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
+|---|---|
+| `phil_scheduling_poll` | `organizer` |
+| `phil_scheduling_poll_respondent` | `account` |
+
+On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation: the default
+collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
+columns keep the default.
+
+### Upgrading from 0.4
+
+Until 0.5, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
+writes the migration that brings them to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. It was tried on MySQL
+8.4 and MariaDB 11.8. The server rewrites the tables and holds the writes meanwhile: choose a quiet moment for large
+ones. Every row is kept. On PostgreSQL and SQLite the diff has nothing to write.
+
+**What the collation had already confused stays to be repaired.** An export made for one of the two accounts before the
+migration also held the answers, the name and the address of the other, and an erasure deleted them, which cannot be
+undone from the tables.
+
+`utf8mb4_bin` ignores the spaces that end a text. The bundle compares the accounts with their length, so that `ann`
+followed by a space never exports nor erases what is of `ann`. No account is a key of these tables: the migration finds
+no duplicate to stop on.
+
 ## The routes
 
 ```yaml

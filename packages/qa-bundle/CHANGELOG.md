@@ -8,7 +8,24 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.1-alpha.
+The next version is 0.4.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row; it stops if two of them differ by final spaces only. See
+[Upgrading from 0.3](doc/installation.md#upgrading-from-03). On PostgreSQL, there is nothing to run.
+
+### Changed
+
+- `doctrine/dbal` moves from the development requirements to the requirements: the listener of the keys reads its
+  platforms. The ORM already installs it.
+
+### Security
+
+- On MySQL and MariaDB, `ann` votes and answers after `Ann`, and no longer removes the votes of `Ann`; erasing one no
+  longer erases the other, and the section `News` is no longer listed for `news`: these columns set no collation, so
+  that they folded case and accents. `BinaryKeysListener` gives them `utf8mb4_bin`.
+- What is of a member is never read, counted nor removed under an identifier that differs by final spaces only, which
+  `utf8mb4_bin` ignores: voting for the second of the two throws the `UniqueConstraintViolationException` of Doctrine.
 
 ### Fixed
 

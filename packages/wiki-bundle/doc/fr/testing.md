@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9fa0668df0eafedc50914a70d99b02d8d1e56cb1cdd1d526c2fffab3495a9479 -->
+<!-- phil-dev source-sha256=a108a904452cedebac4bbca57511d0cedf1be1e274fb0555316af70b02d458e9 -->
 # Tests
 
 ## Les tests du paquet
@@ -13,7 +13,9 @@ Doctrine sur SQLite en mémoire, et le conteneur bâti à partir de la configura
 contrat. Dans le monodépôt, Infection tient le paquet à 100 % des mutants couverts.
 
 `tests/Integration/` enregistre une page depuis deux connexions à MySQL et à PostgreSQL, nommées par
-`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL` ; sans elles, il est sauté.
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL` ; sans elles, il est sauté. Il migre aussi les tables de la version
+précédente avec leurs lignes : deux identifiants qui diffèrent par la casse, les accents ou une espace finale ne sont
+jamais mêlés.
 
 ## La cible de fuzzing
 

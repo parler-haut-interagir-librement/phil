@@ -18,7 +18,8 @@ use Throwable;
  * The registrations with Doctrine. `exclusively()` runs its work in a transaction that first updates the session's
  * row, then reads the session again: the database holds the other requests on the session until it commits, and the
  * work sees the capacity and the status another request may have changed. A refusal rolls the transaction back and
- * leaves the entity manager open.
+ * leaves the entity manager open. A participant is compared with the length of the identifier too: `utf8mb4_bin`
+ * ignores final spaces, which PHP does not.
  */
 final readonly class DoctrineRegistrationRepository implements RegistrationRepository
 {
@@ -48,7 +49,7 @@ final readonly class DoctrineRegistrationRepository implements RegistrationRepos
             ->select('r')
             ->from(Registration::class, 'r')
             ->where('r.session = :session')
-            ->andWhere('r.participant = :participant')
+            ->andWhere('r.participant = :participant AND LENGTH(r.participant) = LENGTH(:participant)')
             ->andWhere('r.status = :live')
             ->setParameter('session', $session->id)
             ->setParameter('participant', $participant)

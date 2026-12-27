@@ -15,4 +15,9 @@ Infection holds the bundle at 100 % of mutants killed.
 vendor/bin/phpunit packages/workshops-bundle/tests
 ```
 
-The tests need no server: SQLite runs in memory.
+The integration suite, under `tests/Integration`, runs the Doctrine stores on MySQL 8.4 and PostgreSQL 17, at
+`PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them: the tables of the version before are
+migrated with their rows, the next migration has nothing to do, and two identifiers that differ by case, accents or a
+final space are never mixed.
+
+The other tests need no server: SQLite runs in memory.

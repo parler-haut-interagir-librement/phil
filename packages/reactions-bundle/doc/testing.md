@@ -9,6 +9,7 @@ cd packages/reactions-bundle && node --import ./tests/js/register.mjs --test tes
 |---|---|
 | `tests/Unit` | The domain, the catalogue, reacting and withdrawing, what a viewer sees, the stores against one contract on SQLite in memory, the erasure read in the raw rows by `AssertsRawErasure` of phil/privacy-bundle, the guard, the controller, the component, the adapters and the configuration |
 | `tests/Functional` | A kernel with the recipes of each kit copied where the Toolkit would, in a subdirectory or not, and the Doctrine store on a SQLite file of its own: the page, the plain forms, the signature, the list of names and the Live Component; with AssetMapperBundle and StimulusBundle, the controllers map StimulusBundle compiles, both controllers fetched lazily |
+| `tests/Integration` | The table of the version before migrated with its rows on MySQL 8.4 and PostgreSQL 17, at `PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, skipped without them: two members or two contents that differ by case, accents or a final space are never mixed |
 | `tests/js` | The Stimulus controllers under Node's test runner |
 | `tests/Benchmark` | A page of 20 contents read in one batch, and drawn by the whole component in a kernel reset between two requests |
 | `tests/Worker` | The page `composer bench:worker phil/reactions-bundle` measures, served by FrankenPHP in worker mode; with `--ext`, on an image with `ext-intl` |

@@ -17,6 +17,7 @@ use Phil\QaBundle\Application\QaPages;
 use Phil\QaBundle\Application\Questions;
 use Phil\QaBundle\Application\Votes;
 use Phil\QaBundle\Domain\Contract\QuestionRepositoryInterface;
+use Phil\QaBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\QaBundle\Infrastructure\Doctrine\DoctrineQuestionRepository;
 use Phil\QaBundle\Infrastructure\Memory\InMemoryQuestionRepository;
 use Phil\QaBundle\Infrastructure\Policy\OpenQaPolicy;
@@ -162,6 +163,7 @@ final class PhilQaBundle extends AbstractBundle
             $services->alias(QuestionRepositoryInterface::class, InMemoryQuestionRepository::class)->public();
         } else {
             $services->set(DoctrineQuestionRepository::class)->args([new Reference(\sprintf('doctrine.orm.%s_entity_manager', $config['entity_manager']))]);
+            $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
             $services->alias(QuestionRepositoryInterface::class, DoctrineQuestionRepository::class)->public();
         }
 

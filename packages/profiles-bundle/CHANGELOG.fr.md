@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f28e7fea27977f3e8c0bfbffb23512d2613e52d20aae7af2229729959ab9146 -->
+<!-- phil-dev source-sha256=68a50eebcc4d1928f1fcd36d0a7eb3ceef7ccd608f397b0879cd688bf5b74b40 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,20 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des
+espaces finales. Voir [Mise à niveau depuis 0.3](doc/fr/installation.md#mise-à-niveau-depuis-03). Sur PostgreSQL, il n'y
+a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, `ann` ne lit, ne change, n'exporte ni n'efface plus le profil, les champs et les anciens noms
+  d'`Ann` : ces colonnes ne fixaient aucune collation, si bien qu'elles ignoraient la casse et les accents.
+  `BinaryKeysListener` leur donne `utf8mb4_bin`.
+- Ce qui est à un membre n'est jamais lu ni enlevé sous un identifiant qui ne diffère que par des espaces finales, que
+  `utf8mb4_bin` ignore : créer le profil du second des deux lève la `UniqueConstraintViolationException` de Doctrine.
 
 ### Corrigé
 

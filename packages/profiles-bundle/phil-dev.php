@@ -16,6 +16,9 @@ return [
         'excludePaths' => ['tests/Fuzz/*'],
     ],
     'infection' => [
+        // The test of the pruning saves thousands of rows: its time alone nears Infection's 10 seconds, past which it skips
+        // the mutants of the store.
+        'timeout' => 60,
         'mutators' => [
             // The offset of the check only has to be 0 or more: 0 and 1 pass it alike, and nothing else reads it.
             'IncrementInteger' => ['ignoreSourceCodeByRegex' => ['.*Identifier::page\\(\\$limit, 0\\);.*']],

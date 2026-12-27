@@ -17,6 +17,7 @@ use Phil\ProfilesBundle\Domain\ValueObject\FieldDefinitions;
 use Phil\ProfilesBundle\Domain\ValueObject\Viewer;
 use Phil\ProfilesBundle\Infrastructure\Access\OpenProfileAccess;
 use Phil\ProfilesBundle\Infrastructure\Access\UserBlocksProfileAccess;
+use Phil\ProfilesBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ProfilesBundle\Infrastructure\Doctrine\DoctrineProfileRepository;
 use Phil\ProfilesBundle\Infrastructure\Http\HttpLinkChecker;
 use Phil\ProfilesBundle\Infrastructure\Memory\InMemoryProfileRepository;
@@ -71,6 +72,7 @@ final class PhilProfilesBundleTest extends TestCase
         self::assertEquals([new Reference('doctrine.orm.default_entity_manager')], $container->getDefinition(DoctrineProfileRepository::class)->getArguments());
         self::assertTrue($container->getAlias(ProfileRepositoryInterface::class)->isPublic());
         self::assertFalse($container->hasDefinition(InMemoryProfileRepository::class));
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
     }
 
     public function testAnotherEntityManager(): void
@@ -87,6 +89,7 @@ final class PhilProfilesBundleTest extends TestCase
         self::assertSame(InMemoryProfileRepository::class, (string) $container->getAlias(ProfileRepositoryInterface::class));
         self::assertTrue($container->getAlias(ProfileRepositoryInterface::class)->isPublic());
         self::assertFalse($container->hasDefinition(DoctrineProfileRepository::class));
+        self::assertFalse($container->hasDefinition(BinaryKeysListener::class));
     }
 
     public function testTheAccess(): void

@@ -16,7 +16,8 @@ use Phil\QaBundle\Domain\Model\Vote;
 
 /**
  * The questions, answers and votes in Doctrine: each write is flushed before the method returns, and the listings
- * sort in SQL on the indexed columns.
+ * sort in SQL on the indexed columns. A member is compared with the length of the identifier too: `utf8mb4_bin` ignores
+ * final spaces, which PHP does not.
  */
 final readonly class DoctrineQuestionRepository implements QuestionRepositoryInterface
 {
@@ -152,7 +153,17 @@ final readonly class DoctrineQuestionRepository implements QuestionRepositoryInt
     #[Override]
     public function answerBy(string $questionId, string $author): ?Answer
     {
-        return $this->entityManager->getRepository(Answer::class)->findOneBy(['questionId' => $questionId, 'author' => $author]);
+        /** @var ?Answer */
+        return $this->entityManager->createQueryBuilder()
+            ->select('a')
+            ->from(Answer::class, 'a')
+            ->where('a.questionId = :question')
+            ->andWhere('a.author = :author AND LENGTH(a.author) = LENGTH(:author)')
+            ->setParameter('question', $questionId)
+            ->setParameter('author', $author)
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult();
     }
 
     #[Override]
@@ -170,7 +181,9 @@ final readonly class DoctrineQuestionRepository implements QuestionRepositoryInt
     #[Override]
     public function vote(string $postId, string $voter): ?Vote
     {
-        return $this->entityManager->find(Vote::class, ['postId' => $postId, 'voter' => $voter]);
+        $vote = $this->entityManager->find(Vote::class, ['postId' => $postId, 'voter' => $voter]);
+
+        return $vote?->voter() === $voter ? $vote : null;
     }
 
     #[Override]
@@ -225,7 +238,7 @@ final readonly class DoctrineQuestionRepository implements QuestionRepositoryInt
         $voted = $this->entityManager->createQueryBuilder()
             ->select('v.postId')
             ->from(Vote::class, 'v')
-            ->where('v.voter = :voter')
+            ->where('v.voter = :voter AND LENGTH(v.voter) = LENGTH(:voter)')
             ->andWhere('v.postId IN (:posts)')
             ->setParameter('voter', $voter)
             ->setParameter('posts', $postIds)
@@ -264,7 +277,7 @@ final readonly class DoctrineQuestionRepository implements QuestionRepositoryInt
         return $this->entityManager->createQueryBuilder()
             ->select('v')
             ->from(Vote::class, 'v')
-            ->where($column.' = :value')
+            ->where(\sprintf('%1$s = :value AND LENGTH(%1$s) = LENGTH(:value)', $column))
             ->setParameter('value', $value)
             ->orderBy('v.createdAt')
             ->addOrderBy('v.postId')
@@ -295,7 +308,7 @@ final readonly class DoctrineQuestionRepository implements QuestionRepositoryInt
         $changed = $this->entityManager->createQueryBuilder()
             ->update($class, 'x')
             ->set(\sprintf('x.%s', $field), ':to')
-            ->where(\sprintf('x.%s = :from', $field))
+            ->where(\sprintf('x.%1$s = :from AND LENGTH(x.%1$s) = LENGTH(:from)', $field))
             ->setParameter('to', $to)
             ->setParameter('from', $from)
             ->getQuery()

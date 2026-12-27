@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aedd30e5f6c47167b46e6cec8c50d54482c52070f9285aef22bae853c95e8e16 -->
+<!-- phil-dev source-sha256=1c171898a7e337233d3644e9c765879f9da598fa2aaac0daa20cba383bab3d9f -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -37,6 +37,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\GroupsBundle\Domain\Exception\LastOrganizer` | Le changement laisserait le groupe sans organisateur. |
 | `Phil\GroupsBundle\Domain\Exception\SlugTaken` | Un autre groupe porte ce slug. |
 | `Phil\GroupsBundle\Infrastructure\Doctrine\DoctrineGroupRepository`, `DoctrineMeetingRepository` | Les dépôts Doctrine. |
+| `Phil\GroupsBundle\Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Phil\GroupsBundle\Infrastructure\Memory\InMemoryGroupRepository`, `InMemoryMeetingRepository` | Les dépôts en mémoire, pour les tests et les scripts. |
 | `Phil\GroupsBundle\Infrastructure\Policy\TrustLevelCreationPolicy` | Création ouverte par un privilège de l'échelle de confiance. |
 | `Phil\GroupsBundle\Infrastructure\Policy\OpenCreationPolicy` | Création ouverte à tous les membres. |

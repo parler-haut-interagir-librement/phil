@@ -14,7 +14,8 @@ use Phil\GroupsBundle\Domain\Model\Group;
 use Phil\GroupsBundle\Domain\Model\Membership;
 
 /**
- * The groups and memberships in Doctrine: each write is flushed before the method returns.
+ * The groups and memberships in Doctrine: each write is flushed before the method returns. A member is compared
+ * with the length of the identifier too: `utf8mb4_bin` ignores final spaces, which PHP does not.
  */
 final readonly class DoctrineGroupRepository implements GroupRepositoryInterface
 {
@@ -75,7 +76,9 @@ final readonly class DoctrineGroupRepository implements GroupRepositoryInterface
     #[Override]
     public function membership(string $groupId, string $member): ?Membership
     {
-        return $this->entityManager->find(Membership::class, ['groupId' => $groupId, 'member' => $member]);
+        $membership = $this->entityManager->find(Membership::class, ['groupId' => $groupId, 'member' => $member]);
+
+        return $membership?->member() === $member ? $membership : null;
     }
 
     #[Override]
@@ -153,7 +156,7 @@ final readonly class DoctrineGroupRepository implements GroupRepositoryInterface
         return $this->entityManager->createQueryBuilder()
             ->select('m')
             ->from(Membership::class, 'm')
-            ->where('m.member = :member')
+            ->where('m.member = :member AND LENGTH(m.member) = LENGTH(:member)')
             ->andWhere('m.groupId > :after')
             ->setParameter('member', $member)
             ->setParameter('after', $after ?? '')
@@ -200,7 +203,7 @@ final readonly class DoctrineGroupRepository implements GroupRepositoryInterface
         return $this->entityManager->createQueryBuilder()
             ->update($class, 'r')
             ->set('r.'.$property, ':replacement')
-            ->where(\sprintf('r.%s = :member', $property))
+            ->where(\sprintf('r.%1$s = :member AND LENGTH(r.%1$s) = LENGTH(:member)', $property))
             ->setParameter('replacement', $replacement)
             ->setParameter('member', $member)
             ->getQuery()

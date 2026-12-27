@@ -25,6 +25,7 @@ use Phil\WikiBundle\Application\WikiMaintenance;
 use Phil\WikiBundle\Application\WikiPages;
 use Phil\WikiBundle\Domain\Contract\WikiRepositoryInterface;
 use Phil\WikiBundle\Domain\Event\PageRevisionErased;
+use Phil\WikiBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\WikiBundle\Infrastructure\Doctrine\DoctrineWikiRepository;
 use Phil\WikiBundle\Infrastructure\Memory\InMemoryWikiRepository;
 use Phil\WikiBundle\Infrastructure\Policy\OpenWikiPolicy;
@@ -253,6 +254,7 @@ final class PhilWikiBundle extends AbstractBundle
             $services->alias(WikiRepositoryInterface::class, InMemoryWikiRepository::class)->public();
         } else {
             $services->set(DoctrineWikiRepository::class)->args([new Reference(\sprintf('doctrine.orm.%s_entity_manager', $config['entity_manager']))]);
+            $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
             $services->alias(WikiRepositoryInterface::class, DoctrineWikiRepository::class)->public();
         }
 

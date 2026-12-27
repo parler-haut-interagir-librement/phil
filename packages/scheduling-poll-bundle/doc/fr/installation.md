@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f13177fa57f634129bd94519614ff221eb602b5a362d1a638700fd439432e831 -->
+<!-- phil-dev source-sha256=fe4158996912fe3ef6c247906751b315ffc919cef913c636b2fa6ce502670e25 -->
 # Installation
 
 ```sh
@@ -41,6 +41,38 @@ Le bundle fait correspondre ses entités pour Doctrine — `phil_scheduling_poll
 php bin/console doctrine:migrations:diff
 php bin/console doctrine:migrations:migrate
 ```
+
+### Collation des clés
+
+**Les clés se comparent octet par octet**, comme PHP les compare : les réponses du compte `Ann` ne sont jamais celles
+d'`ann`. `BinaryKeysListener` donne à ces champs la collation binaire quand l'ORM charge leurs métadonnées sur MySQL ou
+MariaDB ; le mappage lui-même reste le même sur toutes les plateformes.
+
+| Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
+|---|---|
+| `phil_scheduling_poll` | `organizer` |
+| `phil_scheduling_poll_respondent` | `account` |
+
+Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation
+par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. PostgreSQL et SQLite comparent déjà les
+octets : leurs colonnes gardent la valeur par défaut.
+
+### Mise à niveau depuis 0.4
+
+Avant la 0.5, ces colonnes gardaient la collation par défaut de la connexion sur MySQL et MariaDB.
+`doctrine:migrations:diff` écrit la migration qui les amène à `utf8mb4_bin` ; exécutez-la avec
+`doctrine:migrations:migrate`. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit les tables et
+retient les écritures pendant ce temps : choisissez un moment calme pour les grandes. Chaque ligne est gardée. Sur
+PostgreSQL et SQLite, le diff n'a rien à écrire.
+
+**Ce que la collation avait déjà confondu reste à réparer.** Un export fait pour l'un des deux comptes avant la
+migration contenait aussi les réponses, le nom et l'adresse de l'autre, et un effacement les supprimait, ce que les
+tables ne permettent pas de défaire.
+
+`utf8mb4_bin` ignore les espaces à la fin d'un texte. Le bundle compare les comptes avec leur longueur, pour qu'`ann`
+suivi d'une espace n'exporte ni n'efface jamais ce qui est à `ann`. Aucun compte n'est une clé de ces tables : la
+migration ne trouve aucun doublon qui l'arrête.
+
 ## Les routes
 
 ```yaml

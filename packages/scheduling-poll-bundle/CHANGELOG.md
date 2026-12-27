@@ -6,6 +6,21 @@ All notable changes to `phil/scheduling-poll-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row. See [Upgrading from 0.4](doc/installation.md#upgrading-from-04).
+On PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, the export and the erasure of the account `ann` no longer take the answers, the name and the
+  address of `Ann`: the column of the accounts set no collation, so that it folded case and accents.
+  `BinaryKeysListener` gives it, and the one of the organizers, `utf8mb4_bin`.
+- Neither takes what is of an account that differs by final spaces only, which `utf8mb4_bin` ignores.
+
 ## 0.4.0-alpha - 2026-12-26
 
 ### Added
