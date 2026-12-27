@@ -20,6 +20,7 @@ use Phil\CarpoolBundle\Application\WaitingList;
 use Phil\CarpoolBundle\Domain\Contract\CarpoolRepository;
 use Phil\CarpoolBundle\Infrastructure\Console\PurgeCommand;
 use Phil\CarpoolBundle\Infrastructure\Conversation\ConversationLinks;
+use Phil\CarpoolBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CarpoolBundle\Infrastructure\Doctrine\DoctrineCarpoolRepository;
 use Phil\CarpoolBundle\Infrastructure\Http\BoardController;
 use Phil\CarpoolBundle\Infrastructure\Http\CarpoolPage;
@@ -63,6 +64,7 @@ final class CarpoolServices
         $container->register(DoctrineCarpoolRepository::class, DoctrineCarpoolRepository::class)
             ->setArguments([new Reference('doctrine.orm.'.$config['entity_manager'].'_entity_manager')]);
         $container->setAlias(CarpoolRepository::class, DoctrineCarpoolRepository::class)->setPublic(true);
+        $container->register(BinaryKeysListener::class, BinaryKeysListener::class)->addTag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         self::ports($container, $config);
         self::application($container, $config);

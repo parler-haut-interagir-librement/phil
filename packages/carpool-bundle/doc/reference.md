@@ -50,6 +50,7 @@ Every public type of the package, with its role. The names are under `Phil\Carpo
 | `Domain\Exception\InputRefused` | A rule is broken; `refusal` says which. |
 | `Domain\Exception\NotFound` | Nothing there, or nothing for who asks. |
 | `Infrastructure\Doctrine\DoctrineCarpoolRepository` | The storage in Doctrine ORM. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Infrastructure\Security\SignedInMember` | The user signed in, as the member. |
 | `Infrastructure\Security\VotedEventAccess` | The access by the voters: `PHIL_CARPOOL_JOIN`, `PHIL_CARPOOL_TEAM`. |
 | `Infrastructure\UserBlocks\BlockedMembers` | The blocks of `phil/user-blocks`. |

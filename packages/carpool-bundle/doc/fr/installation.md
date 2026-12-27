@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce9247dd4fe669a2f2819e57a3e66d000c44f88d9af3224a1ec2c6c47686c9fe -->
+<!-- phil-dev source-sha256=7be9083dfcfaafe604f14855f84ac391a1db1232d1e2153d96a43e0649f13755 -->
 # Installation
 
 ```sh
@@ -25,6 +25,35 @@ php bin/console doctrine:migrations:migrate
 ```
 
 Elle crée quatre tables : `phil_carpool_event`, `phil_carpool_ride`, `phil_carpool_request` et `phil_carpool_waiting`.
+
+### Collation des clés
+
+**Les clés se comparent octet par octet**, comme PHP les compare : l'évènement `Fall` n'est jamais l'évènement `fall`.
+Un membre se cherche par le SHA-256 de son identifiant, qu'aucune collation ne confond : ces colonnes restent telles
+quelles. `BinaryKeysListener` donne à ces champs la collation binaire quand l'ORM charge leurs métadonnées sur MySQL ou
+MariaDB ; le mappage lui-même reste le même sur toutes les plateformes.
+
+| Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
+|---|---|
+| `phil_carpool_event` | `id` |
+| `phil_carpool_request` | `event_id` |
+| `phil_carpool_ride` | `event_id` |
+| `phil_carpool_waiting` | `event_id` |
+
+Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation
+par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. PostgreSQL et SQLite comparent déjà les
+octets : leurs colonnes gardent la valeur par défaut.
+
+### Mise à niveau depuis 0.1
+
+Avant la 0.2, ces colonnes gardaient la collation par défaut de la connexion sur MySQL et MariaDB.
+`doctrine:migrations:diff` écrit la migration qui les amène à `utf8mb4_bin` ; exécutez-la avec
+`doctrine:migrations:migrate`. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit les tables et
+retient les écritures pendant ce temps : choisissez un moment calme pour les grandes. Chaque ligne est gardée. Sur
+PostgreSQL et SQLite, le diff n'a rien à écrire.
+
+**Ce que la collation avait déjà confondu reste à réparer.** Quand l'évènement `Fall` existait, enregistrer `fall`
+échouait : enregistrez-le de nouveau après la migration. Rien n'a été écrit sous le mauvais évènement.
 
 ## Les pages
 

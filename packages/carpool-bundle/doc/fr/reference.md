@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1b24ab0eeda9c5237d41e587013b4dafbc10abcf0b1dfd4671dd95a3a1f247d -->
+<!-- phil-dev source-sha256=01fa651bbf5771213ac642898c72483db4c9ca2133bafeb9b631da7cdb037cf9 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les noms sont sous `Phil\CarpoolBundle`.
@@ -51,6 +51,7 @@ Chaque type public du paquet, avec son rôle. Les noms sont sous `Phil\CarpoolBu
 | `Domain\Exception\InputRefused` | Une règle n'est pas respectée ; `refusal` dit laquelle. |
 | `Domain\Exception\NotFound` | Rien là, ou rien pour qui le demande. |
 | `Infrastructure\Doctrine\DoctrineCarpoolRepository` | Le stockage dans Doctrine ORM. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Infrastructure\Security\SignedInMember` | L'utilisateur connecté, comme membre. |
 | `Infrastructure\Security\VotedEventAccess` | L'accès par les voteurs : `PHIL_CARPOOL_JOIN`, `PHIL_CARPOOL_TEAM`. |
 | `Infrastructure\UserBlocks\BlockedMembers` | Les blocages de `phil/user-blocks`. |
