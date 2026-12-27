@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a814b48070c283f9130f91b1ca8f5717273fb53b66c267940019493afc1b215 -->
+<!-- phil-dev source-sha256=ad3090b9a369e3f2d37a471fb0e15b16e3d912dd3694d6400323c29d3a351680 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -389,6 +389,7 @@ règles que suit un changement.
 | [`phil/search-synonyms`](https://github.com/parler-haut-interagir-librement/search-synonyms) | Des règles de synonymes par langue, vérifiées pour leurs chevauchements, lues et écrites aux formats Solr et JSON. |
 | [`phil/translation-memory`](https://github.com/parler-haut-interagir-librement/translation-memory) | La traduction par segments : une mémoire de traduction, un glossaire, des contrôles de qualité, et les échanges XLIFF, TMX et TBX. |
 | [`phil/translation-bundle`](https://github.com/parler-haut-interagir-librement/translation-bundle) | La traduction par segments dans Symfony : un écran de traduction, une mémoire et des glossaires dans Doctrine, des révisions et les échanges XLIFF. |
+| [`phil/translation-ui`](https://github.com/parler-haut-interagir-librement/translation-ui) | Des pages pour traduire les contenus et les messages d'un site : les langues côte à côte, une file de relecture, un rapport avant publication, l'aperçu des pluriels, et des liens depuis les pages du site. |
 | [`phil/media-bundle`](https://github.com/parler-haut-interagir-librement/media-bundle) | Une médiathèque pour Symfony : des images autour de leur point focal en WebP ou AVIF, des SVG purifiés, des composants adaptatifs et un explorateur de fichiers. |
 | [`phil/audio`](https://github.com/parler-haut-interagir-librement/audio) | De l'audio derrière un port : transcodage par ffmpeg, métadonnées, crêtes de la forme d'onde calculées sur le serveur, extraits, politique d'écoute du créateur, chapitres et transcriptions en texte minuté. |
 | [`phil/audio-bundle`](https://github.com/parler-haut-interagir-librement/audio-bundle) | L'audio dans Symfony : versions et formes d'onde produites par des tâches Messenger, téléversements par la médiathèque, et un composant de lecteur accessible. |

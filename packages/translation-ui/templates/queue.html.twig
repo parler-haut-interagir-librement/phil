@@ -1,0 +1,70 @@
+{% extends layout %}
+{% trans_default_domain 'phil_translation_ui' %}
+{% block title %}{{ 'queue.title'|trans({'%language%': names.of(language)}) }}{% endblock %}
+{% block content %}
+    {% set csrf = 'phil--translation-bundle--csrf' %}
+    <div class="phil-translation-ui" data-controller="{{ csrf }}" data-action="submit->{{ csrf }}#fill">
+        <p><a href="{{ path('phil_translation_ui_overview') }}">{{ 'overview.back'|trans }}</a></p>
+        <h1>{{ 'queue.title'|trans({'%language%': names.of(language)}) }}</h1>
+        <p role="status">{{ done ? 'queue.done'|trans }}</p>
+
+        <nav aria-label="{{ 'queue.filters'|trans }}">
+            <ul class="phil-translation-actions">
+                {% for choice in filters %}
+                    <li><a href="{{ path('phil_translation_ui_queue', {language: language.value, filter: choice.value}) }}"{{ choice == filter ? ' aria-current="page"' }}>{{ ('filter.' ~ choice.value)|trans }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
+        <p>{{ ('filter_help.' ~ filter.value)|trans({'%language%': names.of(language)}) }}</p>
+
+        {% if page.views is empty %}
+            <p>{{ (page.next ? 'queue.none_here' : (is_first ? 'queue.none' : 'queue.none_left'))|trans }}</p>
+        {% else %}
+            <ol class="phil-translation-list">
+                {% for view in page.views %}
+                    {% set reference = view.document.reference %}
+                    <li id="{{ view.anchor }}">
+                        <h2 id="{{ view.anchor }}-title">{{ view.document.title }}, {{ 'queue.text'|trans({'%number%': view.position + 1}) }}</h2>
+                        <p>{{ include('@PhilTranslationUi/_standing.html.twig') }}</p>
+                        <dl>
+                            <dt>{{ names.of(view.document.source.language) }}</dt>
+                            <dd>{{ include('@PhilTranslationUi/_text.html.twig', {language: view.document.source.language, text: view.segment.source}) }}</dd>
+                            {% if view.segment.target is not null %}
+                                <dt>{{ names.of(language) }}</dt>
+                                <dd>{{ include('@PhilTranslationUi/_text.html.twig', {language: language, text: view.segment.target}) }}</dd>
+                            {% endif %}
+                            {% if view.isFallback %}
+                                <dt>{{ 'served.now'|trans({'%language%': names.of(view.servedIn)}) }}</dt>
+                                <dd>{{ include('@PhilTranslationUi/_text.html.twig', {language: view.servedIn, text: view.servedText}) }}</dd>
+                            {% endif %}
+                        </dl>
+                        <form method="post" action="{{ path('phil_translation_ui_segment_save', {document: reference, language: language.value}) }}" class="phil-translation-actions">
+                            <input type="hidden" name="_csrf_token" value="{{ token }}">
+                            <input type="hidden" name="key" value="{{ view.segment.key }}">
+                            <input type="hidden" name="shown" value="{{ view.shown }}">
+                            <input type="hidden" name="target" value="{{ view.segment.target }}">
+                            <input type="hidden" name="queue_filter" value="{{ place.filter }}">
+                            <input type="hidden" name="queue_from" value="{{ place.from }}">
+                            <input type="hidden" name="queue_skip" value="{{ place.skip }}">
+                            {% if can_review[reference] and view.standing.value in ['translated', 'suggested', 'copied'] %}
+                                {{ include('@PhilTranslationUi/_button.html.twig', {label: 'action.approve', given: {name: 'action', value: 'approve', 'aria-describedby': view.anchor ~ '-title'}, variant: 'primary'}) }}
+                            {% endif %}
+                            {% if view.standing.value == 'copied' %}
+                                {{ include('@PhilTranslationUi/_button.html.twig', {label: 'action.keep', given: {name: 'action', value: 'keep', 'aria-describedby': view.anchor ~ '-title'}}) }}
+                            {% endif %}
+                            {% if view.standing.value == 'stale' %}
+                                {{ include('@PhilTranslationUi/_button.html.twig', {label: 'action.confirm', given: {name: 'action', value: 'confirm', 'aria-describedby': view.anchor ~ '-title'}}) }}
+                            {% endif %}
+                            <a href="{{ path('phil_translation_ui_segment', {document: reference, language: language.value, key: view.segment.key, return: return}) }}" aria-label="{{ 'segment.open_label'|trans({'%language%': names.of(language), '%text%': view.segment.source|striptags|slice(0, 60)}) }}">{{ 'segment.open'|trans }}</a>
+                        </form>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% endif %}
+        {{ include('@PhilTranslationUi/_pager.html.twig', {
+            previous_url: is_first ? null : path('phil_translation_ui_queue', {language: language.value, filter: filter.value}),
+            next_url: page.next ? path('phil_translation_ui_queue', {language: language.value, filter: filter.value, from: page.next[0], skip: page.next[1]}) : null,
+            previous_label: 'pager.start',
+        }) }}
+    </div>
+{% endblock %}

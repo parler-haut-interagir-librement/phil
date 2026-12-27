@@ -1,0 +1,53 @@
+{% extends layout %}
+{% trans_default_domain 'phil_translation_ui' %}
+{% block title %}{{ 'publication.title'|trans({'%language%': names.of(language)}) }}{% endblock %}
+{% block content %}
+    {% set here = {language: language.value, waiting: only_waiting ? 1 : 0} %}
+    <div class="phil-translation-ui">
+        <p><a href="{{ path('phil_translation_ui_overview') }}">{{ 'overview.back'|trans }}</a></p>
+        <h1 id="phil-translation-publication-title">{{ 'publication.title'|trans({'%language%': names.of(language)}) }}</h1>
+        <p>{{ 'publication.help'|trans({'%language%': names.of(language)}) }}</p>
+        <nav aria-label="{{ 'publication.which'|trans }}">
+            <ul class="phil-translation-actions">
+                <li><a href="{{ path('phil_translation_ui_publication', {language: language.value}) }}"{{ only_waiting ? '' : ' aria-current="page"' }}>{{ 'publication.all'|trans }}</a></li>
+                <li><a href="{{ path('phil_translation_ui_publication', {language: language.value, waiting: 1}) }}"{{ only_waiting ? ' aria-current="page"' }}>{{ 'publication.waiting'|trans }}</a></li>
+            </ul>
+        </nav>
+        <p>{{ 'publication.read'|trans({'%read%': page.read, '%noted%': page.lines|length}) }}</p>
+        {% if page.lines is not empty %}
+            {% component (phil_ux_kit('Table')) with {class: 'phil-translation-table', 'aria-labelledby': 'phil-translation-publication-title'} %}{% block content %}
+                    {% component (phil_ux_kit('Table:Header')) %}{% block content %}
+                        {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+                            {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ 'overview.content'|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                            {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ 'publication.public'|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                            {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ 'publication.state'|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                            {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ 'publication.total'|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                            {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ 'publication.missing'|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                            {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ 'publication.inherited'|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                            {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ 'publication.copied'|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                        {% endblock %}{% endcomponent %}
+                    {% endblock %}{% endcomponent %}
+                    {% component (phil_ux_kit('Table:Body')) %}{% block content %}
+                        {% for line in page.lines %}
+                            {% set is_planned = line.state.value != 'not-planned' %}
+                            {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+                                {% component (phil_ux_kit('Table:Head')) with {scope: 'row'} %}{% block content %}
+                                    {% if is_planned %}<a href="{{ path('phil_translation_ui_document', {document: line.document.reference, languages: [language.value]}) }}">{{ line.document.title }}</a>{% else %}{{ line.document.title }}{% endif %}
+                                {% endblock %}{% endcomponent %}
+                                {% component (phil_ux_kit('Table:Cell')) %}{% block content %}{{ (line.document.isPublished ? 'publication.yes' : 'publication.no')|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                                {% component (phil_ux_kit('Table:Cell')) %}{% block content %}{{ ('publication_state.' ~ line.state.value)|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                                {% component (phil_ux_kit('Table:Cell')) %}{% block content %}{{ is_planned ? line.total : '–' }}{% endblock %}{% endcomponent %}
+                                {% component (phil_ux_kit('Table:Cell')) %}{% block content %}{{ is_planned ? line.missing : '–' }}{% endblock %}{% endcomponent %}
+                                {% component (phil_ux_kit('Table:Cell')) %}{% block content %}{{ is_planned ? line.inherited : '–' }}{% endblock %}{% endcomponent %}
+                                {% component (phil_ux_kit('Table:Cell')) %}{% block content %}{{ is_planned ? line.copied : '–' }}{% endblock %}{% endcomponent %}
+                            {% endblock %}{% endcomponent %}
+                        {% endfor %}
+                    {% endblock %}{% endcomponent %}
+                {% endblock %}{% endcomponent %}
+        {% endif %}
+        {{ include('@PhilTranslationUi/_pager.html.twig', {
+            previous_url: previous is null ? null : path('phil_translation_ui_publication', here|merge({from: previous})),
+            next_url: page.next is null ? null : path('phil_translation_ui_publication', here|merge({from: page.next})),
+        }) }}
+    </div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends layout %}
+{% trans_default_domain 'phil_translation_ui' %}
+{% block title %}{{ 'document.title'|trans({'%content%': document.title}) }}{% endblock %}
+{% block content %}
+    <div class="phil-translation-ui">
+        <p><a href="{{ path('phil_translation_ui_overview') }}">{{ 'overview.back'|trans }}</a></p>
+        <h1 id="phil-translation-document-title">{{ 'document.title'|trans({'%content%': document.title}) }}</h1>
+
+        {% if possible|length > 1 %}
+            <form method="get" action="{{ path('phil_translation_ui_document', {document: document.reference}) }}">
+                <fieldset>
+                    <legend>{{ 'document.choose'|trans({'%count%': max_columns}) }}</legend>
+                    {% for language in possible %}
+                        <label>{{ component(phil_ux_kit('Checkbox'), {name: 'languages[]', value: language.value, checked: language.value in chosen}) }} {{ names.of(language) }}</label>
+                    {% endfor %}
+                </fieldset>
+                {{ include('@PhilTranslationUi/_button.html.twig', {label: 'document.show'}) }}
+            </form>
+        {% endif %}
+
+        {% if positions is empty %}
+            <p>{{ 'document.empty'|trans }}</p>
+        {% else %}
+            {% component (phil_ux_kit('Table')) with {class: 'phil-translation-table', 'aria-labelledby': 'phil-translation-document-title'} %}{% block content %}
+                    {% component (phil_ux_kit('Table:Header')) %}{% block content %}
+                        {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+                            {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ names.of(document.source.language) }}{% endblock %}{% endcomponent %}
+                            {% for reading in columns %}{% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ names.of(reading.language) }}{% endblock %}{% endcomponent %}{% endfor %}
+                        {% endblock %}{% endcomponent %}
+                    {% endblock %}{% endcomponent %}
+                    {% component (phil_ux_kit('Table:Body')) %}{% block content %}
+                        {% for position in positions %}
+                            {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+                                {% component (phil_ux_kit('Table:Head')) with {scope: 'row'} %}{% block content %}{{ include('@PhilTranslationUi/_text.html.twig', {language: document.source.language, text: columns[0].views[position].segment.source}) }}{% endblock %}{% endcomponent %}
+                                {% for reading in columns %}
+                                    {% set view = reading.views[position] %}
+                                    {% component (phil_ux_kit('Table:Cell')) %}{% block content %}
+                                        {% if view.segment.target is not null %}<p>{{ include('@PhilTranslationUi/_text.html.twig', {language: view.language, text: view.segment.target}) }}</p>{% endif %}
+                                        <p>
+                                            {{ include('@PhilTranslationUi/_standing.html.twig') }}
+                                            <a href="{{ path('phil_translation_ui_segment', {document: document.reference, language: view.language.value, key: view.segment.key, return: return}) }}" aria-label="{{ 'segment.open_label'|trans({'%language%': names.of(view.language), '%text%': view.segment.source|striptags|slice(0, 60)}, 'phil_translation_ui') }}">{{ 'segment.open'|trans({}, 'phil_translation_ui') }}</a>
+                                        </p>
+                                    {% endblock %}{% endcomponent %}
+                                {% endfor %}
+                            {% endblock %}{% endcomponent %}
+                        {% endfor %}
+                    {% endblock %}{% endcomponent %}
+                {% endblock %}{% endcomponent %}
+            {{ include('@PhilTranslationUi/_pager.html.twig', {
+                previous_url: previous is null ? null : path('phil_translation_ui_document', {document: document.reference, languages: chosen, from: previous}),
+                next_url: next is null ? null : path('phil_translation_ui_document', {document: document.reference, languages: chosen, from: next}),
+            }) }}
+        {% endif %}
+    </div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% set domain = 'phil_translation_ui' %}
+{% set links = [] %}
+{% if previous_url %}{% set links = links|merge([{href: previous_url, rel: 'prev', text: (previous_label ?? 'pager.previous')|trans({}, domain)}]) %}{% endif %}
+{% if next_url %}{% set links = links|merge([{href: next_url, rel: 'next', text: (next_label ?? 'pager.next')|trans({}, domain)}]) %}{% endif %}
+{% if links is not empty %}
+    {% component (phil_ux_kit('Pagination')) with {label: 'pager.label'|trans({}, domain)} %}{% block content %}
+        {% component (phil_ux_kit('Pagination:Content')) %}{% block content %}
+            {% for link in links %}
+                {% component (phil_ux_kit('Pagination:Item')) %}{% block content %}
+                    {% component (phil_ux_kit('Pagination:Link')) with {href: link.href, rel: link.rel, size: 'default'} %}{% block content %}{{ link.text }}{% endblock %}{% endcomponent %}
+                {% endblock %}{% endcomponent %}
+            {% endfor %}
+        {% endblock %}{% endcomponent %}
+    {% endblock %}{% endcomponent %}
+{% endif %}

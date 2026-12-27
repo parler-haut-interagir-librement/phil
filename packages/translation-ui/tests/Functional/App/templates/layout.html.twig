@@ -1,0 +1,4 @@
+{% extends '@PhilTranslationUi/layout.html.twig' %}
+
+{# What an application writes for the recipes, whose styles are its own. #}
+{% block stylesheets %}<style>[data-slot=table-container] { overflow-x: auto; } textarea { max-width: 100%; } button, [data-slot=pagination-link] { display: inline-flex; align-items: center; min-height: 1.5rem; } {{ source('@styles/translation-ui.css')|raw }}</style>{% endblock %}
