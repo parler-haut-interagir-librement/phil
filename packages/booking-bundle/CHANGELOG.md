@@ -15,6 +15,11 @@ The next version is 0.1.1-alpha.
 - The development requirements ask for `phil/commerce-bundle` 0.8, which tells apart, on MySQL and MariaDB, two orders
   whose numbers differ by case.
 
+### Security
+
+- Refuses `phil/commerce-stored-value-bundle` before 0.4: on MySQL and MariaDB, the store credit of `Ann` was spent by
+  `ann`. Run its migration on MySQL and MariaDB.
+
 ## 0.1.0-alpha - 2026-12-26
 
 ### Added

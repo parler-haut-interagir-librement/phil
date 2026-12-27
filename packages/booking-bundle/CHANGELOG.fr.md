@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f298820ec47adb7f3d703e9d0cbf15c17f9085bd96153118c78905eccbc00ef -->
+<!-- phil-dev source-sha256=9fc6d13a751fb08746d5786701df110a929c1313be73c57a400d9b8f505cff2f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.1.1-alpha.
 
 - Les dépendances de développement demandent `phil/commerce-bundle` 0.8, qui distingue sur MySQL et MariaDB deux commandes
   dont les numéros diffèrent par la casse.
+
+### Sécurité
+
+- Refuse `phil/commerce-stored-value-bundle` avant la 0.4 : sur MySQL et MariaDB, `ann` dépensait le crédit en magasin
+  de `Ann`. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.1.0-alpha - 2026-12-26
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b6c4f7ca3626d1d999a22a2c258c276402a86b573e2a0c281dbbe53ba387563 -->
+<!-- phil-dev source-sha256=386a02b4ec014b147eb13e313cd73767c0caf49d6858d629834fad1d43bff0a4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,8 @@ La prochaine version est la 0.6.0-alpha.
   `order_number` la collation `utf8mb4_bin` dans les trois tables. Voir les [notes de mise à niveau](UPGRADE.fr.md).
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/commerce-stored-value-bundle` avant la 0.4 : sur MySQL et MariaDB, `ann` dépensait le crédit en magasin
+  de `Ann`. Exécutez sa migration sur MySQL et MariaDB.
 
 ### Corrigé
 

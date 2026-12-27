@@ -17,6 +17,8 @@ The next version is 0.6.0-alpha.
   `order_number` the `utf8mb4_bin` collation in the three tables. See the [upgrade notes](UPGRADE.md).
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
+- Refuses `phil/commerce-stored-value-bundle` before 0.4: on MySQL and MariaDB, the store credit of `Ann` was spent by
+  `ann`. Run its migration on MySQL and MariaDB.
 
 ### Fixed
 

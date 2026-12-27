@@ -18,6 +18,7 @@ use Phil\CommerceStoredValueBundle\Application\StoredValueGateway;
 use Phil\CommerceStoredValueBundle\Application\StoredValueLiability;
 use Phil\CommerceStoredValueBundle\Application\StoredValuePayments;
 use Phil\CommerceStoredValueBundle\Domain\Repository\InstrumentRepository;
+use Phil\CommerceStoredValueBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceStoredValueBundle\Infrastructure\Doctrine\DoctrineStoredValueRepository;
 use Phil\CommerceStoredValueBundle\Infrastructure\Mailer\GiftCardCodeSeal;
 use Phil\CommerceStoredValueBundle\Infrastructure\Mailer\GiftCardCodeUnsealer;
@@ -206,6 +207,11 @@ final class PhilCommerceStoredValueBundleTest extends TestCase
         $this->expectExceptionMessageIsOrContains('PhilCommerceStoredValueBundle is a module of the core of commerce: register PhilCommerceBundle, from phil/commerce-bundle, too.');
 
         $this->prepending()->prepend(new ContainerBuilder());
+    }
+
+    public function testTheMappingIsAdaptedToMySqlAsTheOrmLoadsIt(): void
+    {
+        self::assertSame([['event' => 'loadClassMetadata']], $this->load([])->getDefinition(BinaryKeysListener::class)->getTag('doctrine.event_listener'));
     }
 
     /**

@@ -6,6 +6,15 @@ All notable changes to `phil/trade-in-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Security
+
+- Requires `phil/commerce-stored-value-bundle` 0.4, and no longer accepts the versions before it, where, on MySQL and
+  MariaDB, the store credit of `Ann` was spent by `ann`. Run its migration on MySQL and MariaDB.
+
 ## 0.1.3-alpha - 2026-12-26
 
 ### Security

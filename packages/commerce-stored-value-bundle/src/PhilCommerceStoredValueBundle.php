@@ -15,6 +15,7 @@ use Phil\CommerceStoredValueBundle\Application\StoreCredits;
 use Phil\CommerceStoredValueBundle\Application\StoredValueGateway;
 use Phil\CommerceStoredValueBundle\Application\StoredValueLiability;
 use Phil\CommerceStoredValueBundle\Application\StoredValuePayments;
+use Phil\CommerceStoredValueBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceStoredValueBundle\Infrastructure\Doctrine\DoctrineStoredValueRepository;
 use Phil\CommerceStoredValueBundle\Infrastructure\Mailer\GiftCardCodeSeal;
 use Phil\CommerceStoredValueBundle\Infrastructure\Mailer\GiftCardCodeUnsealer;
@@ -145,6 +146,8 @@ final class PhilCommerceStoredValueBundle extends AbstractBundle
         foreach ([GiftCards::class, GiftCardBatches::class, StoreCredits::class, StoredValuePayments::class, StoredValueLiability::class] as $service) {
             $services->set($service)->autowire()->public();
         }
+
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         // The ports by reflection: the bundle class wires adapters, and names no class of the domain.
         foreach ([DoctrineStoredValueRepository::class] as $adapter) {
