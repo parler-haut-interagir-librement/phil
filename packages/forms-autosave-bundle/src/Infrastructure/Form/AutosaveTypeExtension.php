@@ -34,8 +34,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * The option `autosave`. On a root form, `true` or an array turns the controller on: the form's tag gets the
  * controller, the draft's key — derived from the form, its subject and its user —, the version of its structure, the
  * settings and the labels, and, with the server store, the URL of the draft and the name of its CSRF cookie. A
- * submitted form is kept in the request; if it is valid when the response leaves, its key is told to the browser,
- * which forgets the draft, and the server's copy is deleted. On a field, `false` keeps it out of drafts — something sensitive — and `true` puts it in, even hidden; the
+ * submitted form is kept in the request; if it is valid when a response other than an error leaves, its key is told to
+ * the browser, which forgets the draft, and the server's copy sent with the form is deleted. On a field, `false` keeps it out of drafts — something sensitive — and `true` puts it in, even hidden; the
  * field of `phil/block-editor-bundle` is put in, its editor mounted again when a draft is restored.
  */
 final class AutosaveTypeExtension extends AbstractTypeExtension

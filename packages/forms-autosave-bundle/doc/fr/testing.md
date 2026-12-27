@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62f3b6acc79d2211ae437a82b2ffac8f418260db9f63aae2785d8f4724711cb9 -->
+<!-- phil-dev source-sha256=5d319b0ae1ddf8286344d42948208ba450c8c58d6a3cde03a4163399f0d64cce -->
 # Tests
 
 ## Les tests du bundle
@@ -24,8 +24,8 @@ serveur lit son URL dans `PHIL_TEST_MYSQL_URL` ou `PHIL_TEST_POSTGRESQL_URL` et 
 `tests/Functional` démarre un noyau avec FrameworkBundle en français, DoctrineBundle sur SQLite, TwigBundle,
 KeyManagementBundle avec un client `sodium://` local et le bundle avec son stockage serveur. Il joue un formulaire de sa
 page à sa soumission : la balise et le gabarit d'état, des brouillons enregistrés scellés, lus, refusés d'un utilisateur à l'autre
-et sans jeton, une soumission invalide qui garde le brouillon, et une soumission valide qui inscrit le témoin et
-supprime la copie du serveur.
+et sans jeton, une soumission invalide et une erreur qui gardent le brouillon, une soumission valide qui garde la
+révision d'un autre onglet, et une qui inscrit le témoin et supprime la copie du serveur.
 
 `tests/js` exécute le contrôleur et ses modules sous l'exécuteur de tests de Node, sur une petite imitation du DOM : les
 champs conservés et exclus, les valeurs lues et réécrites, les éditeurs remontés, le stockage refusé ou plein, les

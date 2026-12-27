@@ -19,27 +19,31 @@ where the option `autosave` puts it.
 | `labels` | English | The texts of the live region, the notice and its buttons |
 
 When it connects, the controller forgets the drafts the server said were sent, reads the draft of its key, and, unless
-the form comes back invalid, puts it back and shows the notice. With an endpoint, it then reads the server's draft:
-put back when the browser had none; told as newer when it is another revision than the one this browser read and holds
-other values. Each `input` or `change` saves once the typing stops; `submit` and `pagehide` save at once.
+the form comes back invalid, puts it back and shows the notice. With an endpoint, it then reads the server's draft: put
+back when the browser had none and nothing was typed meanwhile; otherwise told as newer when it is another revision than
+the one this browser read and holds other values. Each `input` or `change` saves once the typing stops; `submit` and
+`pagehide` save at once. `submit` also drops the save waiting for the server, which the next change schedules again, and
+tells the server the [revision sent](forms.md#submissions).
 
 Its actions are those of the notice's buttons:
 
 | Action | |
 |---|---|
-| `discard` | Puts back the values the page was shown with, removes the draft, here and on the server |
+| `discard` | Puts back the values the page was shown with, removes the draft, here and on the server; when either fails, the notice stays to try again |
 | `dismiss` | Hides the notice; after a conflict, the values in the form replace the newer draft at the next save |
 | `useServer` | Puts the newer draft of the server in the form |
 
 It dispatches `phil--forms-autosave-bundle--autosave:restored`, with the fields put back in `detail.fields`, and
-`phil--forms-autosave-bundle--autosave:discarded`. Each field it changes receives a bubbling `change` event.
+`phil--forms-autosave-bundle--autosave:discarded`, once the draft is deleted. Each field it changes receives a bubbling
+`change` event.
 
 ## The status
 
 The live region is the target `status`, `role="status"` and `aria-live="polite"`: it says each save, a restore, a
-discard, a conflict, a draft too large, or a browser that refuses storage. The notice is the target `notice`, with its
-`message` and the buttons `useServer`, `discard` and `dismiss`, each shown only when it applies. The bundle's template
-and the kits' `AutosaveStatus` draw them; without them, the controller adds its own at the top of the form.
+discard done or failed, a conflict, a draft too large, or a browser that refuses storage. The notice is the target
+`notice`, with its `message` and the buttons `useServer`, `discard` and `dismiss`, each shown only when it applies. The
+bundle's template and the kits' `AutosaveStatus` draw them; without them, the controller adds its own at the top of the
+form.
 
 A form that grows past `maxBytes` keeps the last draft saved below it, until it expires or the form is sent: the status
 says `tooLargeKept`, that the draft before the latest changes is still there, or `tooLarge` when there is none.
@@ -49,7 +53,7 @@ says `tooLargeKept`, that the draft before the latest changes is still there, or
 | Module | |
 |---|---|
 | `lib/fields.js` | Which fields are kept, their values read and written back, two sets compared, editors mounted again |
-| `lib/storage.js` | Drafts in local storage under `phil-autosave:<key>`, every access guarded; the cookie of sent forms |
+| `lib/storage.js` | Drafts in local storage under `phil-autosave:<key>`, every access guarded; the cookies of sent forms |
 | `lib/debounce.js` | A step run once the changes stop, flushed or cancelled |
 | `lib/csrf.js` | A new token for each request that changes a draft, in a header and a cookie |
 | `lib/server.js` | `DraftClient`: read, save by revision, discard; a failed request answered, never thrown |

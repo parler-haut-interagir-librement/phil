@@ -20,6 +20,7 @@ final readonly class AutosaveLabels
         'savedServer' => 'Draft saved.',
         'restored' => 'Your unsaved input was restored.',
         'discarded' => 'The draft was discarded.',
+        'discardFailed' => 'The draft could not be discarded: it may come back. Try again.',
         'conflict' => 'A newer draft was saved from another device or tab.',
         'tooLarge' => 'This form is too large to be kept as a draft.',
         'tooLargeKept' => 'This form is now too large to be kept as a draft. The draft saved before your latest changes is still there.',

@@ -16,7 +16,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
 
 /**
- * A page with a long form kept as a draft: a title that may not be empty, a body, a password and a secret field.
+ * A page with a long form kept as a draft: a title that may not be empty, a body, a password and a secret field. With `?down`, a valid
+ * form is answered 503, as by an application that could not handle it.
  */
 final readonly class PostController
 {
@@ -40,7 +41,7 @@ final readonly class PostController
         }
 
         if ($form->isSubmitted() && $form->isValid()) {
-            return new RedirectResponse('/done');
+            return $request->query->has('down') ? new Response('Try later.', Response::HTTP_SERVICE_UNAVAILABLE) : new RedirectResponse('/done');
         }
 
         return new Response($this->twig->render('post.html.twig', ['form' => $form->createView()]));

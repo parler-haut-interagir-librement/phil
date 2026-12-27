@@ -9,8 +9,8 @@ use Symfony\Component\Form\FormInterface;
 
 /**
  * A form submitted in the request, kept in its attributes until the response: if it is still valid then — once the
- * application has added its own errors, if any —, its draft is forgotten in the browser and, for a signed-in user of
- * the server store, deleted on the server.
+ * application has added its own errors, if any — and the response is no error, its draft is forgotten in the browser
+ * and, for a signed-in user of the server store, the revision sent with it deleted on the server.
  */
 final readonly class SubmittedDraft
 {

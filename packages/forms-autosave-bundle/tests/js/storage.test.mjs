@@ -10,6 +10,7 @@ import {
     readDraft,
     removeDraft,
     storageKey,
+    tellSent,
     writeDraft,
 } from '../../assets/src/lib/storage.js';
 import { FakeStorage } from './fakes.mjs';
@@ -117,12 +118,28 @@ test('a draft is written under its key, refused above the size, or when the brow
     assert.equal(writeDraft(refusing, KEY, draft, bytes), 'unavailable');
 });
 
-test('removing never throws', () => {
+test('removing never throws, and tells whether the draft can still be read', () => {
     const storage = new FakeStorage({ [storageKey(KEY)]: 'x' });
-    removeDraft(storage, KEY);
+    assert.equal(removeDraft(storage, KEY), true);
     assert.equal(storage.entries.size, 0);
-    removeDraft(null, KEY);
-    removeDraft(refusing, KEY);
+    assert.equal(removeDraft(null, KEY), true);
+    assert.equal(removeDraft(refusing, KEY), true, 'a draft that cannot be read does not come back');
+
+    const readOnly = new FakeStorage({ [storageKey(KEY)]: 'x' });
+    readOnly.removeItem = () => {
+        throw new Error('SecurityError');
+    };
+    assert.equal(removeDraft(readOnly, KEY), false);
+});
+
+test('the revision sent with a form is told for a minute, or taken back', () => {
+    const secure = { cookie: '', location: { protocol: 'https:' } };
+    tellSent(secure, KEY, 3);
+    assert.equal(secure.cookie, `phil_forms_autosave_sent_${KEY}=3; path=/; max-age=60; samesite=lax; secure`);
+
+    const plain = { cookie: '' };
+    tellSent(plain, KEY, null);
+    assert.equal(plain.cookie, `phil_forms_autosave_sent_${KEY}=; path=/; max-age=0; samesite=lax`);
 });
 
 test('the keys the server said were sent are read from the cookie', () => {
