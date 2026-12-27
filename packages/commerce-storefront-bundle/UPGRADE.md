@@ -7,6 +7,36 @@ it. The [changelog](CHANGELOG.md) lists every change.
 
 ## From 0.3 to 0.4
 
+### A reserved product opens to its audience only
+
+The page of a product reserved with `Product::reserveFor()` now answers 404 to a shopper its audience does not admit,
+and the cart refuses it to them. A customer named by the audience needs nothing: they are the customer
+`CustomerAccounts` gives. For an audience that names a **group**, tell the storefront the groups of who looks, or no
+page of these products opens:
+
+```php
+use Phil\CommerceStorefrontBundle\Application\Contract\CustomerGroups;
+
+final readonly class ShopGroups implements CustomerGroups
+{
+    public function __construct(private Members $members)
+    {
+    }
+
+    public function groupsOf(?string $customer): array
+    {
+        return null === $customer ? [] : $this->members->groupsOf($customer);
+    }
+}
+```
+
+```yaml
+services:
+    Phil\CommerceStorefrontBundle\Application\Contract\CustomerGroups: '@App\Shop\ShopGroups'
+```
+
+The order is still placed for the group it holds: keep calling `OrderModifier::changeAudience()` on the cart, as before.
+
 ### The order numbers and the customers compare byte by byte
 
 On MySQL and MariaDB, `order_number` takes the `utf8mb4_bin` collation in `phil_storefront_checkout` and

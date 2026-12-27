@@ -6,25 +6,27 @@ namespace Phil\CommerceStorefrontBundle\Application;
 
 use Phil\CommerceBundle\Domain\Channel\Visibility;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
-use Phil\CommerceCatalogBundle\Application\ProductAvailability;
+use Phil\CommerceCatalogBundle\Application\ProductAccess;
 use Phil\CommerceCatalogBundle\Application\ProductSchema;
 use Phil\CommerceCatalogBundle\Application\ProductSellables;
 use Phil\CommerceCatalogBundle\Application\ProductTexts;
 use Phil\CommerceCatalogBundle\Application\ProductVariants;
 use Phil\CommerceCatalogBundle\Domain\Model\Product;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\Shopper;
 use Phil\Money\Money;
 use Psr\Clock\ClockInterface;
 
 /**
- * Reads what a product's page shows, through the catalogue's public services: a product hidden from the channel, or
- * withdrawn, has no page.
+ * Reads what a product's page shows, through the catalogue's public services: a product hidden from the channel,
+ * withdrawn, or reserved to others than the shopper, has no page. A variant the shopper is not offered leaves no trace
+ * on its family's page, its values among the choices included.
  */
 final readonly class ProductDetails
 {
     public function __construct(
         private ProductRepository $products,
-        private ProductAvailability $availability,
+        private ProductAccess $access,
         private ProductVariants $variants,
         private ProductTexts $texts,
         private DisplayPrices $prices,
@@ -33,9 +35,10 @@ final readonly class ProductDetails
     }
 
     /**
-     * @param string|null $url the absolute address of the page, for its schema
+     * @param string|null  $url     the absolute address of the page, for its schema
+     * @param Shopper|null $shopper who looks at the page; a guest of no group when null
      */
-    public function of(string $sku, ?string $channel, ?string $locale = null, ?string $url = null): ?ProductView
+    public function of(string $sku, ?string $channel, ?string $locale = null, ?string $url = null, ?Shopper $shopper = null): ?ProductView
     {
         $product = $this->products->find($sku);
 
@@ -43,7 +46,8 @@ final readonly class ProductDetails
             return null;
         }
 
-        $offer = $this->availability->of($product, $channel);
+        $shopper ??= Shopper::guest();
+        $offer = $this->access->offerTo($product, $channel, $shopper);
 
         if (Visibility::Hidden === $offer->visibility) {
             return null;
@@ -54,9 +58,12 @@ final readonly class ProductDetails
         $names = $this->texts->of([$product, ...$variants], $locale);
         $price = $offer->priceShown && !$product->isFamily() ? $this->prices->of(SellableReference::of(ProductSellables::TYPE, $product->sku), $channel, $now) : null;
         $views = [];
+        $choices = array_fill_keys($product->axes(), []);
+        $reserved = $this->access->isReserved($product);
 
         foreach ($variants as $variant) {
-            $variantOffer = $this->availability->of($variant, $channel);
+            $reserved = $reserved || $this->access->isReserved($variant);
+            $variantOffer = $this->access->offerTo($variant, $channel, $shopper);
 
             if (Visibility::Hidden === $variantOffer->visibility) {
                 continue;
@@ -69,6 +76,12 @@ final readonly class ProductDetails
                 $variantOffer->priceShown ? $this->prices->of(SellableReference::of(ProductSellables::TYPE, $variant->sku), $channel, $now) : null,
                 $variantOffer->orderable,
             );
+
+            foreach ($variant->options() as $axis => $value) {
+                if (!\in_array($value, $choices[$axis] ?? [], true)) {
+                    $choices[$axis][] = $value;
+                }
+            }
         }
 
         $attributes = $this->variants->attributesOf($product);
@@ -86,9 +99,10 @@ final readonly class ProductDetails
             $price,
             $offer->orderable && !$product->isFamily(),
             $attributes,
-            $product->isFamily() ? $this->variants->choices($product) : [],
+            $choices,
             $views,
             $schema,
+            $reserved,
         );
     }
 }

@@ -83,6 +83,33 @@ final class ReservedSalesTest extends TestCase
         self::assertFalse($this->access($medium)->isReserved(Product::variant($shirt, 'SHIRT-L', ['size' => 'L'])));
     }
 
+    public function testAVariantIsReservedByItsSubFamilyAsWell(): void
+    {
+        $tee = $this->product('TEE');
+        $tee->defineAxes(['colour', 'size'], ['colour']);
+
+        $black = Product::subFamily($tee, 'TEE-BLACK', ['colour' => 'black']);
+        $medium = Product::variant($tee, 'TEE-BLACK-M', ['colour' => 'black', 'size' => 'M'], subFamily: $black);
+        $white = Product::subFamily($tee, 'TEE-WHITE', ['colour' => 'white']);
+        $other = Product::variant($tee, 'TEE-WHITE-M', ['colour' => 'white', 'size' => 'M'], subFamily: $white);
+        $black->reserveFor(Audience::of(['club']));
+
+        $products = new InMemoryProducts($tee, $black, $medium, $white, $other);
+        $access = new ProductAccess(new ProductAvailability($products), $products);
+
+        self::assertTrue($access->isReserved($medium));
+        self::assertEquals(Offer::hidden(), $access->offerTo($medium, 'web', Shopper::guest()));
+        self::assertFalse($access->admits($medium, Shopper::guest()));
+        self::assertFalse(new ReservedSales($products, $access)->covers(SellableReference::of('product', 'TEE-BLACK-M'), 1, Order::open('1', Currency::of('CAD'))));
+        self::assertEquals(Offer::full(), $access->offerTo($medium, 'web', Shopper::of(null, ['club'])));
+        self::assertFalse($access->isReserved($other));
+
+        $tee->reserveFor(Audience::of(['press']));
+        self::assertFalse($access->admits($medium, Shopper::of(null, ['club'])));
+        self::assertFalse($access->admits($medium, Shopper::of(null, ['press'])));
+        self::assertTrue($access->admits($medium, Shopper::of(null, ['club', 'press'])));
+    }
+
     public function testTheCartKeepsAReservedLineOnlyForItsAudience(): void
     {
         $dice = $this->product('DICE');

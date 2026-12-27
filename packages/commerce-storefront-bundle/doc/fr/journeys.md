@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=14817e51896c51f52522d8cd9936bf11c6601d44e1514e6d62abbac250440785 -->
+<!-- phil-dev source-sha256=b7d9f6223add64b3e83a69af679828ba481297a3cec2452a17403eb25e211a25 -->
 # Parcours
 
 Chaque page de la vitrine, sous le préfixe avec lequel l'application importe les routes. Une page GET ne change rien ;
@@ -33,6 +33,12 @@ dont les listes de prix du canal, comme le panier le fixera —, sauf si le cana
 l'ajoute au panier tant qu'il peut être commandé. Une famille offre en liste ses variantes encore vendues. Un produit
 retiré ou caché répond 404 ; celui que le canal réserve à son lien direct a sa page.
 
+Un produit dont la vente est réservée répond 404, comme un produit qui n'existe pas, à un acheteur que son audience
+n'admet pas : le client de `CustomerAccounts` dans les groupes de `CustomerGroups`. Quand son audience est annoncée, sa
+page a le prix sans le formulaire. Une famille omet les variantes réservées à d'autres. Une telle page varie selon
+l'acheteur : elle part avec `Cache-Control: private, no-store`. Voyez
+[Ventes réservées](https://github.com/parler-haut-interagir-librement/commerce-catalog-bundle/blob/main/doc/fr/reserved-sales.md).
+
 La page porte le `Product` de schema.org du produit dans un `<script type="application/ld+json">`, sans jeton et sans
 offre quand le prix est caché ou que le produit est une famille.
 
@@ -49,8 +55,8 @@ dans le même panier ; une fois sa commande passée, le produit suivant en ouvre
   dont le composant reprend les boutons quand JavaScript s'exécute. Chaque action nomme sa ligne, jamais sa position :
   quand le panier a changé dans un autre onglet et qu'une ligne affichée n'y est plus, rien ne change et la page le dit.
 
-Une ligne contient de 1 à `max_quantity` unités. Un produit que le canal ne laisse pas commander, un SKU inconnu ou
-une quantité hors des bornes répond 422 avec une page qui le dit.
+Une ligne contient de 1 à `max_quantity` unités. Un produit que le canal ne laisse pas commander ou réservé à d'autres,
+un SKU inconnu ou une quantité hors des bornes répond 422 avec une page qui le dit.
 
 ## Passage à la caisse — `/checkout`, `/checkout/delivery`, `/checkout/review`, `POST /checkout/place`
 

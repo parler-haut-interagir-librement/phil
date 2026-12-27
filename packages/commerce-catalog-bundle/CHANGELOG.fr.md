@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2e56552f7c143c522011bc7051748004af1be0963375c2b490bc5a9ab0821d4 -->
+<!-- phil-dev source-sha256=b78533369c78bc065855aadfa93fffbe2825e0d65bd293c8f27b9c23717846b2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,10 @@ La prochaine version est la 0.4.0-alpha.
 - **Migration.** Sur MySQL et MariaDB, `ann` demande un exemplaire communautaire même si `Ann` a déjà le sien, et la
   commande `a-1` finance des exemplaires à côté de `A-1` : `BinaryKeysListener` donne à `claimant` et à `order_number`
   la collation `utf8mb4_bin`. Voir [Mise à niveau vers la 0.4](doc/fr/installation.md#mise-à-niveau-vers-la-04).
+- Une vente réservée sur une sous-famille réserve maintenant ses variantes : seules l'audience du produit et celle de sa
+  famille étaient lues, si bien que les variantes d'une sous-famille réservée étaient listées, publiées dans les flux de
+  produits et vendues à tout le monde. `ProductAccess`, `ReservedSales`, les deux listes et les flux lisent les trois.
+  Rien à changer dans l'application.
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/commerce-logistics-bundle` avant la 0.7 : sur MySQL et MariaDB, les réservations et les envois de la

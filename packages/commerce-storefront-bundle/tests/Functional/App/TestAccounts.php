@@ -17,10 +17,13 @@ final class TestAccounts implements CustomerAccounts
     /** @var list<string> */
     public static array $registered = [];
 
+    /** Whether the customers are named by an email address, which the core refuses as an identifier. */
+    public static bool $byEmail = false;
+
     #[Override]
     public function customerOf(string $userIdentifier): string
     {
-        return 'customer-'.$userIdentifier;
+        return self::$byEmail ? $userIdentifier.'@example.com' : 'customer-'.$userIdentifier;
     }
 
     #[Override]

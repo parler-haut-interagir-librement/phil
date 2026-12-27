@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b702695f0114aa8fa21e8ed78bcf3ffc159b8b0b11c97f8e5ec6cfb345b8657b -->
+<!-- phil-dev source-sha256=f1cbf7c9e37fb1cbdb8cb51682a76a18dc89a1f20ad9702507931badd6f5918e -->
 # Référence
 
 Chaque type public du module.
@@ -42,7 +42,7 @@ Chaque type public du module.
 | `Application\ProductAvailability` | `final readonly class`, la `SellableAvailability` du noyau | Les sélections des canaux et les offres des produits, celle d'une variante rendue plus stricte par celle de sa famille et de sa sous-famille ; `of()` |
 | `Application\Contract\ProductListing` | interface | Les produits qu'un canal montre, page par page |
 | `Application\Contract\ShopperListing` | interface | Les produits qu'un canal montre à un acheteur, page par page |
-| `Application\ProductAccess` | `final readonly class` | Ce qui est offert d'un produit à un acheteur, ses audiences et celle de sa famille comprises ; `offerTo()`, `admits()`, `isReserved()` |
+| `Application\ProductAccess` | `final readonly class` | Ce qui est offert d'un produit à un acheteur, ses audiences, celles de sa famille et de sa sous-famille comprises ; `offerTo()`, `admits()`, `isReserved()` |
 | `Application\ReservedSales` | `final readonly class`, le `SellableStock` du noyau | Une ligne réservée qui n'est plus vendue, à la revue du panier, à une commande dont l'audience n'admet ni le client ni le groupe |
 | `Application\Contract\ProductCosts` | interface | Ce que coûte à la boutique une unité d'un produit |
 | `Application\Contract\UnitCosts` | interface | Ce que coûte une unité d'un *SKU*, d'après les valeurs que donne le stock |

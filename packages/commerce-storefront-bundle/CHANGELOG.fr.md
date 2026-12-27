@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ee9c9ae9fab9fb42d96a601b60b6460bb1f942e01b36e96f622cfc109a4f003 -->
+<!-- phil-dev source-sha256=a4add4453fae4c83ca03cc4ecac7f4874ce652e2e48d7c998d48bdbec50efd60 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,12 @@ Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 
 ### Sécurité
 
+- La page d'un produit dont la vente est réservée ne s'ouvre qu'à son audience : elle s'ouvrait à tout le monde, avec son
+  prix et ses données schema.org. Les autres reçoivent la réponse d'un produit qui n'existe pas, sur la page comme de
+  `POST /cart/add`, qui prenait le produit et montrait son nom et son prix dans le panier. La page d'une famille ne
+  montre plus ses variantes réservées, ni leurs valeurs parmi `ProductView::$choices`. La page d'un produit réservé part
+  avec `Cache-Control: private, no-store`. Une vente réservée à un groupe demande le nouveau port `CustomerGroups` :
+  voyez les notes de mise à niveau.
 - **Migration.** Sur MySQL et MariaDB, le passage à la caisse et le panier de la commande `A-1` ne sont plus trouvés
   pour `a-1`, et la commande `a-1` a son propre passage à la caisse : `BinaryKeysListener` donne à `order_number` la
   collation `utf8mb4_bin` dans les deux tables.
@@ -27,11 +33,26 @@ Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
   passage à la caisse par le numéro de commande : exécutez les deux migrations ensemble.
 - Refuse `phil/commerce-logistics-bundle` avant la 0.7 : sur MySQL et MariaDB, les réservations et les envois de la
   commande `A-1` étaient pris pour ceux de `a-1`. Exécutez sa migration sur MySQL et MariaDB.
-- Demande `phil/commerce-catalog-bundle` 0.4, et n'accepte plus les versions antérieures, où, sur MySQL et MariaDB,
-  l'exemplaire communautaire de `Ann` était pris pour celui de `ann`. Exécutez sa migration sur MySQL et MariaDB.
+- Demande `phil/commerce-catalog-bundle` 0.4, et n'accepte plus les versions antérieures, qui vendaient à tout le monde
+  les variantes d'une sous-famille réservée et où, sur MySQL et MariaDB, l'exemplaire communautaire de `Ann` était pris
+  pour celui de `ann`. Exécutez sa migration sur MySQL et MariaDB.
+
+### Ajouté
+
+- Le port `Application\Contract\CustomerGroups` donne les groupes de qui regarde la boutique, pour les ventes réservées à
+  un groupe ; `NoCustomerGroups`, la valeur par défaut, n'en donne aucun. `StorefrontContext::shopper()` donne
+  l'acheteur.
+
+### Corrigé
+
+- Un client connecté qu'une audience nomme peut passer sa commande : la revue avait lieu avant que la commande ait son
+  client, et refusait toujours la ligne réservée.
 
 ### Modifié
 
+- **Rupture.** `ProductDetails` prend `ProductAccess` à la place de `ProductAvailability`, et `Carts` prend le
+  `ProductRepository` et `ProductAccess` après `OrderNumbers`. `ProductDetails::of()` et `Carts::add()` prennent
+  l'acheteur en dernier, un invité s'il est omis. Une application qui ne construit ni l'un ni l'autre ne change rien.
 - Demande `doctrine/dbal` 4.6 par son nom, qui venait jusqu'ici avec l'ORM.
 
 ## 0.3.0-alpha - 2026-12-26
