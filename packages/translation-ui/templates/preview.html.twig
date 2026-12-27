@@ -1,0 +1,13 @@
+{% extends layout %}
+{% trans_default_domain 'phil_translation_ui' %}
+{% block title %}{{ 'preview.title'|trans({'%content%': document.title, '%language%': names.of(language)}) }}{% endblock %}
+{% block content %}
+    <div class="phil-translation-ui">
+        <p><a href="{{ path('phil_translation_ui_document', {document: document.reference}) }}">{{ 'segment.whole'|trans }}</a></p>
+        <h1>{{ 'preview.title'|trans({'%content%': document.title, '%language%': names.of(language)}) }}</h1>
+        <p>{{ 'preview.help'|trans }}</p>
+        {% if key and not is_highlighted %}<p>{{ 'preview.not_shown'|trans }}</p>{% endif %}
+        {# Drawn by phil/ujo, which cleans every text of the content. #}
+        <article class="phil-translation-preview" lang="{{ language.value }}" dir="auto" aria-label="{{ 'preview.region'|trans }}">{{ preview|raw }}</article>
+    </div>
+{% endblock %}

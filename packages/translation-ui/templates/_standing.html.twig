@@ -1,0 +1,4 @@
+{% trans_default_domain 'phil_translation_ui' %}
+<span class="phil-translation-standing" data-standing="{{ view.standing.value }}">{{ ('standing.' ~ view.standing.value)|trans }}</span>
+{% if view.isMachine %}<span class="phil-translation-standing">{{ 'standing.machine'|trans }}</span>{% endif %}
+{% if view.isFallback %}<span class="phil-translation-served">{{ 'served.in'|trans({'%language%': names.of(view.servedIn)}) }}</span>{% endif %}

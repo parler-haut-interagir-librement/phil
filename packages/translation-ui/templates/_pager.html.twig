@@ -1,0 +1,7 @@
+{% trans_default_domain 'phil_translation_ui' %}
+{% if previous_url or next_url %}
+    <nav aria-label="{{ 'pager.label'|trans }}" class="phil-translation-actions">
+        {% if previous_url %}<a href="{{ previous_url }}" rel="prev">{{ (previous_label ?? 'pager.previous')|trans }}</a>{% endif %}
+        {% if next_url %}<a href="{{ next_url }}" rel="next">{{ (next_label ?? 'pager.next')|trans }}</a>{% endif %}
+    </nav>
+{% endif %}

@@ -1,0 +1,139 @@
+{% extends layout %}
+{% trans_default_domain 'phil_translation_ui' %}
+{% block title %}{{ error ? 'error.title'|trans ~ ' ' }}{{ 'segment.title'|trans({'%content%': document.title, '%language%': names.of(language)}) }}{% endblock %}
+{% block content %}
+    {% set csrf = 'phil--translation-bundle--csrf' %}
+    {% set segment = view.segment %}
+    {% set address = {document: document.reference, language: language.value} %}
+    {% set kept = return ? {return: return} : {} %}
+    <div class="phil-translation-ui" data-controller="{{ csrf }}" data-action="submit->{{ csrf }}#fill">
+        <p class="phil-translation-actions">
+            {% if return %}<a href="{{ return }}">{{ 'segment.back'|trans }}</a>{% endif %}
+            <a href="{{ path('phil_translation_ui_document', {document: document.reference}) }}">{{ 'segment.whole'|trans }}</a>
+            {% if message is null %}<a href="{{ path('phil_translation_ui_preview', address|merge({key: segment.key, _fragment: 'phil-translated'})) }}">{{ 'segment.preview'|trans }}</a>{% endif %}
+        </p>
+        <h1>{{ 'segment.title'|trans({'%content%': document.title, '%language%': names.of(language)}) }}</h1>
+        <p>{{ 'segment.place'|trans({'%number%': view.position + 1, '%total%': total}) }}{% if message %} <code>{{ message.id }}</code>{% endif %}</p>
+        <p>{{ include('@PhilTranslationUi/_standing.html.twig') }}</p>
+
+        <p role="status">{{ done ? ('done.' ~ done.value)|trans }}</p>
+        {% if error %}<p id="phil-translation-error" class="phil-translation-error" role="alert">{{ error.translationKey|trans }}</p>{% endif %}
+
+        <section aria-labelledby="phil-translation-source-title">
+            <h2 id="phil-translation-source-title">{{ names.of(document.source.language) }}</h2>
+            <p>{{ include('@PhilTranslationUi/_text.html.twig', {language: document.source.language, text: segment.source}) }}</p>
+            {% if change %}<p>{{ 'segment.source_changed'|trans }} <span lang="{{ document.source.language.value }}">{{ change|raw }}</span></p>{% endif %}
+            {% if terms is not empty %}
+                <h3>{{ 'segment.terms'|trans }}</h3>
+                <ul>
+                    {% for hit in terms %}
+                        <li>
+                            <span lang="{{ document.source.language.value }}">{{ hit.text }}</span>:
+                            {% if hit.term.kept %}{{ 'segment.term_kept'|trans }}{% else %}<span lang="{{ language.value }}">{{ hit.term.translations|join(', ') }}</span>{% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+
+        <section aria-labelledby="phil-translation-target-title">
+            <h2 id="phil-translation-target-title">{{ names.of(language) }}</h2>
+            {% if view.isFallback %}
+                <p>{{ 'served.now'|trans({'%language%': names.of(view.servedIn)}) }} {{ include('@PhilTranslationUi/_text.html.twig', {language: view.servedIn, text: view.servedText}) }}</p>
+            {% endif %}
+            {% if error and error.isConflict and written is not null and segment.target is not null %}
+                <p>{{ 'segment.current'|trans }} {{ include('@PhilTranslationUi/_text.html.twig', {language: language, text: segment.target}) }}</p>
+            {% endif %}
+            <form method="post" action="{{ path('phil_translation_ui_segment_save', address) }}" data-turbo="false">
+                <input type="hidden" name="_csrf_token" value="{{ token }}">
+                <input type="hidden" name="key" value="{{ segment.key }}">
+                <input type="hidden" name="shown" value="{{ view.shown }}">
+                <input type="hidden" name="return" value="{{ return }}">
+                <p>
+                    <label for="phil-translation-target">{{ 'segment.target'|trans }}</label>
+                    {# The line break after the tag is dropped by the browser: without it, the first one of the text would be. #}
+                    <textarea id="phil-translation-target" name="target" rows="6" maxlength="{{ max_target }}" lang="{{ language.value }}" dir="auto"{{ error ? ' aria-describedby="phil-translation-error"' }}>
+{{ written ?? segment.target }}</textarea>
+                </p>
+                <p class="phil-translation-actions">
+                    <button type="submit" name="action" value="save">{{ 'action.save'|trans }}</button>
+                    <button type="submit" name="action" value="suggest">{{ 'action.suggest'|trans }}</button>
+                    {% if can_review %}<button type="submit" name="action" value="approve">{{ 'action.approve'|trans }}</button>{% endif %}
+                    {% if view.standing.value == 'stale' %}<button type="submit" name="action" value="confirm">{{ 'action.confirm'|trans }}</button>{% endif %}
+                    {% if view.standing.value != 'kept' %}<button type="submit" name="action" value="keep">{{ 'action.keep'|trans }}</button>{% endif %}
+                    {% if segment.target is not null %}<button type="submit" name="action" value="clear">{{ 'action.clear'|trans }}</button>{% endif %}
+                </p>
+                <p>{{ 'segment.help'|trans }}</p>
+            </form>
+        </section>
+
+        {% if checks is not empty %}
+            <section aria-labelledby="phil-translation-checks-title">
+                <h2 id="phil-translation-checks-title">{{ 'segment.checks'|trans }}</h2>
+                <ul>
+                    {% for issue in checks %}
+                        {# A check the application added has no title here: its message says enough. #}
+                        {% set title = ('check.' ~ issue.check)|trans %}
+                        <li>{{ title != 'check.' ~ issue.check ? title }} <span lang="en">{{ issue.message }}</span></li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if source_plurals is not empty or target_plurals is not empty %}
+            <section aria-labelledby="phil-translation-plurals-title">
+                <h2 id="phil-translation-plurals-title">{{ 'plural.title'|trans }}</h2>
+                <p>{{ 'plural.help'|trans }}</p>
+                {% if target_plurals is not empty %}
+                    {{ include('@PhilTranslationUi/_plurals.html.twig', {rows: target_plurals, language: language}) }}
+                {% elseif segment.target is not null %}
+                    <p><strong>{{ 'plural.lost'|trans }}</strong></p>
+                {% endif %}
+                {% if source_plurals is not empty %}
+                    {{ include('@PhilTranslationUi/_plurals.html.twig', {rows: source_plurals, language: document.source.language}) }}
+                {% endif %}
+            </section>
+        {% endif %}
+
+        {% if suggestions is not empty %}
+            <section aria-labelledby="phil-translation-memory-title">
+                <h2 id="phil-translation-memory-title">{{ 'segment.memory'|trans }}</h2>
+                <ul class="phil-translation-list">
+                    {% for match in suggestions %}
+                        <li>
+                            <span id="phil-translation-match-{{ loop.index }}">{{ include('@PhilTranslationUi/_text.html.twig', {language: language, text: match.unit.target}) }}</span>
+                            ({{ 'segment.match'|trans({'%percent%': match.percent}) }})
+                            <form method="post" action="{{ path('phil_translation_ui_segment_save', address) }}" data-turbo="false">
+                                <input type="hidden" name="_csrf_token" value="{{ token }}">
+                                <input type="hidden" name="key" value="{{ segment.key }}">
+                                <input type="hidden" name="shown" value="{{ view.shown }}">
+                                <input type="hidden" name="return" value="{{ return }}">
+                                <input type="hidden" name="target" value="{{ match.unit.target }}">
+                                <button type="submit" name="action" value="suggest" aria-describedby="phil-translation-match-{{ loop.index }}">{{ 'action.use'|trans }}</button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        {% endif %}
+
+        {% if others is not empty %}
+            <section aria-labelledby="phil-translation-others-title">
+                <h2 id="phil-translation-others-title">{{ 'segment.others'|trans }}</h2>
+                <dl>
+                    {% for other in others %}
+                        <dt>{{ names.of(other.language) }}</dt>
+                        <dd>{{ include('@PhilTranslationUi/_text.html.twig', {language: other.language, text: other.segment.target}) }} {{ include('@PhilTranslationUi/_standing.html.twig', {view: other}) }}</dd>
+                    {% endfor %}
+                </dl>
+            </section>
+        {% endif %}
+
+        {{ include('@PhilTranslationUi/_pager.html.twig', {
+            previous_url: before ? path('phil_translation_ui_segment', address|merge(kept)|merge({key: before.segment.key})) : null,
+            next_url: after ? path('phil_translation_ui_segment', address|merge(kept)|merge({key: after.segment.key})) : null,
+            previous_label: 'segment.before',
+            next_label: 'segment.after',
+        }) }}
+    </div>
+{% endblock %}
