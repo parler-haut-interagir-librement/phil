@@ -22,6 +22,12 @@ constraints still refuse the duplicates.
   diff after the first did, and that migration removed them on MySQL and failed on PostgreSQL. The tables now declare
   them as unique indexes, which is how Doctrine reads them back.
 
+### Security
+
+- [Real time](doc/integrations.md#real-time) asks for a Mercure hub 1.1.10 or later, or FrankenPHP 1.14.3 or later for
+  its built-in hub: on Mercure 1.1.7 to 1.1.9, one subscriber can stall publishing for the whole hub
+  (GHSA-rfxm-m5vr-5j49, high), which no release of the bundle or of its dependencies closes.
+
 ## 0.3.0-alpha - 2026-12-26
 
 ### Added

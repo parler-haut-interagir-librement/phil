@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=633dcabc8c6913891f520897b55b737a4fc8ef30a4fbf02628ca406a0c16e648 -->
+<!-- phil-dev source-sha256=23b32baeef71af745e1ef0f95f4e772884023ba3ae5161383c40313ce39ca9d2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/edit-lock-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.4-alpha.
+
+### Sécurité
+
+- [Le hub](doc/fr/mercure.md#le-hub) demande un hub Mercure 1.1.10 ou plus récent, ou FrankenPHP 1.14.3 ou plus récent
+  pour son hub intégré : sur Mercure 1.1.7 à 1.1.9, un seul abonné peut ralentir toute la publication du hub
+  (GHSA-rfxm-m5vr-5j49, haute), ce qu'aucune version du bundle ni de ses dépendances ne ferme.
 
 ## 0.3.3-alpha - 2026-12-26
 

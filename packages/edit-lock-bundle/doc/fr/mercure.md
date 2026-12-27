@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ac3964de318dcf77396e8bfe32138b15c75faf19803dc0f463d716fcd3b62ad -->
+<!-- phil-dev source-sha256=17937cee5dd4b10c8deeed8d78b2775d0a4f7c3e93f27019bbb8d8cfda7ad2b5 -->
 # Mercure
 
 ## Sujets
@@ -46,12 +46,13 @@ blocs sont destinés au contrôleur, qui les applique au document de l'éditeur 
 
 ## Le hub
 
-Faites tourner un hub Mercure 1.1.7 ou plus récent : cette version corrige treize failles du hub, dont cinq hautes. Pour
-le hub intégré de FrankenPHP, la directive `mercure` de son Caddyfile, faites tourner FrankenPHP 1.14.2 ou plus récent :
-cette version embarque Mercure 1.1.9 et corrige treize failles de FrankenPHP, dont une haute ; une image construite sur
-une étiquette flottante comme `dunglas/frankenphp:1` la prend lorsqu'elle est reconstruite avec `--pull`. Le bundle
-joint le hub par symfony/mercure et MercureBundle, qui n'ont rien à changer : les failles sont dans le hub et dans
-FrankenPHP, et seules ces versions les ferment.
+Faites tourner un hub Mercure 1.1.10 ou plus récent. Pour le hub intégré de FrankenPHP, la directive `mercure` de son
+Caddyfile, faites tourner FrankenPHP 1.14.3 ou plus récent, qui embarque Mercure 1.1.10. Sur Mercure 1.1.7 à 1.1.9, un
+seul abonné peut ralentir toute la publication du hub par un *URL Pattern* forgé (GHSA-rfxm-m5vr-5j49, haute), sans
+jeton quand le hub accepte les abonnés anonymes ; les versions antérieures ont leurs propres failles. Une image
+construite sur une étiquette flottante comme `dunglas/frankenphp:1` prend les correctifs lorsqu'elle est reconstruite
+avec `--pull`. Le bundle joint le hub par symfony/mercure et MercureBundle, qui n'ont rien à changer : les failles sont
+dans le hub et dans FrankenPHP, et seules ces versions les ferment.
 
 ## Sans hub
 

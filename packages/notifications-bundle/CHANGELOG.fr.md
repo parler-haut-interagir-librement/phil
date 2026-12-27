@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a94c68d71390bcfa30d2cf8739796154ab3e9c3ef575171131c3e91b3148cc2c -->
+<!-- phil-dev source-sha256=78f97cd0a864061830dca0f96f5e575539e3a1e5fde08b70caf74e355dae8922 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,12 @@ La prochaine version est la 0.8.1-alpha.
 
 - La réponse à une modification, en JSON ou par une redirection selon `Accept`, porte `Vary: Accept`, pour qu'un cache
   garde les deux formes à part.
+
+### Sécurité
+
+- [Mercure](doc/fr/installation.md#mercure) demande un hub Mercure 1.1.10 ou plus récent, ou FrankenPHP 1.14.3 ou plus
+  récent pour son hub intégré : sur Mercure 1.1.7 à 1.1.9, un seul abonné peut ralentir toute la publication du hub
+  (GHSA-rfxm-m5vr-5j49, haute), ce qu'aucune version du bundle ni de ses dépendances ne ferme.
 
 ## 0.8.0-alpha - 2026-12-26
 
