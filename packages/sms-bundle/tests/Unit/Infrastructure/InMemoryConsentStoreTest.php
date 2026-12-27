@@ -37,6 +37,17 @@ final class InMemoryConsentStoreTest extends TestCase
         self::assertSame([], $store->history('+15145550100'));
     }
 
+    public function testAMessageIsFoundByItsDigest(): void
+    {
+        $store = new InMemoryConsentStore();
+        $digest = hash('sha256', 'SM1');
+        self::assertFalse($store->holds('+33612345678', $digest));
+        $store->add(new ConsentRecord('+33612345678', ConsentStatus::OptedOut, new DateTimeImmutable('2026-12-04 10:00:00'), ConsentSource::Keyword, 'STOP', $digest));
+        self::assertTrue($store->holds('+33612345678', $digest));
+        self::assertFalse($store->holds('+33612345678', hash('sha256', 'SM2')));
+        self::assertFalse($store->holds('+15145550100', $digest));
+    }
+
     private function record(string $phone, ConsentStatus $status): ConsentRecord
     {
         return new ConsentRecord($phone, $status, new DateTimeImmutable(), ConsentSource::Application, '');

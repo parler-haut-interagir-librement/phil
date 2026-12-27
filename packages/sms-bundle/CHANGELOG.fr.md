@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=087d22f7ff1e345afb764dc4fc2d1534f659974b098573059a1c75a57b742d9d -->
+<!-- phil-dev source-sha256=1018e8c38edd707aaf68b2c8ad2aa104bad82623df9f2a5527118ab7bbcc293c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,32 @@
 Tous les changements notables de `phil/sms-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+**À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit **avant** que le nouveau
+code réponde. Elle ajoute deux colonnes à `phil_sms_consent` et garde chaque ligne. Voir
+[Mise à niveau depuis 0.2](doc/fr/configuration.md#mise-à-niveau-depuis-02).
+
+### Sécurité
+
+- **Migration.** Un START que le fournisseur livre de nouveau, ou en retard, après un STOP ne redonne plus le
+  consentement : la personne recevait de nouveau des textos sans l'avoir demandé. Un texto déjà lu est reconnu par son
+  identifiant, et un START envoyé avant le dernier retrait ne change rien ; ni l'un ni l'autre n'a pour réponse un mot de
+  bienvenue. Donnez à `InboundSms` son `id`, et l'heure d'envoi du texto. Voir
+  [Recevoir](doc/fr/sending-and-receiving.md#recevoir).
+
+### Ajouté
+
+- `Consents::text()` enregistre ce qu'une personne a envoyé par texto, et `InboundSms::digest()` distingue un texto d'un
+  autre. Un `ConsentRecord` garde l'empreinte de son message et l'heure de son envoi.
+
+### Modifié
+
+- **Rupture** : `ConsentStoreInterface` gagne `holds()` : un dépôt écrit par vous l'implémente, et garde `messageDigest`
+  et `messageAt`.
 
 ## 0.2.0-alpha - 2026-12-26
 

@@ -66,6 +66,20 @@ final class DbalConsentStoreTest extends TestCase
         self::assertSame('2026-12-10T09:00:00+00:00', $store->latest('+15145550100')?->at->format(\DATE_ATOM));
     }
 
+    public function testTheMessageIsKeptWithWhenItWasSentAndFoundByItsDigest(): void
+    {
+        $store = $this->store();
+        $digest = hash('sha256', 'SM1');
+        $record = new ConsentRecord('+15145550100', ConsentStatus::OptedOut, new DateTimeImmutable('2026-12-10 09:01:00 UTC'), ConsentSource::Keyword, 'STOP', $digest, new DateTimeImmutable('2026-12-10 04:00:00 America/Toronto'));
+        $store->add($record);
+
+        self::assertEquals($record, $store->latest('+15145550100'));
+        self::assertSame('2026-12-10 09:00:00', $this->connection->fetchOne('SELECT message_at FROM '.ConsentTable::NAME));
+        self::assertTrue($store->holds('+15145550100', $digest));
+        self::assertFalse($store->holds('+15145550100', hash('sha256', 'SM2')));
+        self::assertFalse($store->holds('+15145550101', $digest));
+    }
+
     /**
      * @return iterable<string, array{array<string, mixed>, bool}>
      */
@@ -83,6 +97,8 @@ final class DbalConsentStoreTest extends TestCase
         yield 'an instant that does not read' => [['recorded_at' => 'yesterday-ish'] + $row, false];
         yield 'no instant' => [['recorded_at' => null] + $row, false];
         yield 'no evidence' => [['evidence' => null] + $row, false];
+        yield 'a digest that is not one' => [['message_digest' => 'SM1'] + $row, true];
+        yield 'a time of sending that does not read' => [['message_at' => 'yesterday-ish'] + $row, false];
         yield 'evidence too long' => [['evidence' => str_repeat('x', ConsentRecord::MAX_EVIDENCE + 1)] + $row, true];
     }
 
@@ -95,7 +111,7 @@ final class DbalConsentStoreTest extends TestCase
     #[DataProvider('unreadableRows')]
     public function testARowThatNoLongerReadsIsNeverSkipped(array $row, bool $invalid): void
     {
-        $this->connection->executeStatement('CREATE TABLE '.ConsentTable::NAME.' (id INTEGER PRIMARY KEY AUTOINCREMENT, phone, status, recorded_at, source, evidence)');
+        $this->connection->executeStatement('CREATE TABLE '.ConsentTable::NAME.' (id INTEGER PRIMARY KEY AUTOINCREMENT, phone, status, recorded_at, source, evidence, message_digest, message_at)');
         $this->connection->insert(ConsentTable::NAME, $row);
 
         $phone = $row['phone'];
@@ -113,12 +129,22 @@ final class DbalConsentStoreTest extends TestCase
         }
     }
 
+    public function testADigestThatIsNotTextNoLongerReads(): void
+    {
+        $this->connection->executeStatement('CREATE TABLE '.ConsentTable::NAME.' (id INTEGER PRIMARY KEY AUTOINCREMENT, phone, status, recorded_at, source, evidence, message_digest, message_at)');
+        $this->connection->executeStatement('INSERT INTO '.ConsentTable::NAME." VALUES (1, '+15145550100', 'opted_out', '2026-12-10 09:00:00', 'keyword', 'STOP', 1, NULL)");
+
+        $this->expectException(UnreadableConsentRecord::class);
+
+        new DbalConsentStore($this->connection)->latest('+15145550100');
+    }
+
     public function testTheTableIsAddedOnce(): void
     {
         $schema = ConsentTable::configure(Schema::editor()->create());
 
         self::assertSame([
-            'CREATE TABLE phil_sms_consent (id INT AUTO_INCREMENT NOT NULL, phone VARCHAR(19) NOT NULL, status VARCHAR(16) NOT NULL, recorded_at DATETIME NOT NULL, source VARCHAR(16) NOT NULL, evidence VARCHAR(2000) NOT NULL, INDEX phil_sms_consent_phone (phone, id), PRIMARY KEY (id))',
+            'CREATE TABLE phil_sms_consent (id INT AUTO_INCREMENT NOT NULL, phone VARCHAR(19) NOT NULL, status VARCHAR(16) NOT NULL, recorded_at DATETIME NOT NULL, source VARCHAR(16) NOT NULL, evidence VARCHAR(2000) NOT NULL, message_digest VARCHAR(64) DEFAULT NULL, message_at DATETIME DEFAULT NULL, INDEX phil_sms_consent_phone (phone, id), PRIMARY KEY (id))',
         ], $schema->toSql(new MySQLPlatform()));
         self::assertSame($schema, ConsentTable::configure($schema));
     }

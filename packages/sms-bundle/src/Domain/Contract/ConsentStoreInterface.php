@@ -21,6 +21,13 @@ interface ConsentStoreInterface
     public function latest(string $phone): ?ConsentRecord;
 
     /**
+     * Whether a record of a number has this `messageDigest`: its message was already read.
+     *
+     * @param string $phone the number in E.164
+     */
+    public function holds(string $phone, string $messageDigest): bool;
+
+    /**
      * Every record of a number, the oldest first.
      *
      * @param string $phone the number in E.164
