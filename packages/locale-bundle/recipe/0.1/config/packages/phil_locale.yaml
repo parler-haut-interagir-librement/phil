@@ -1,0 +1,7 @@
+# The languages of phil/locale-bundle: see vendor/phil/locale-bundle/doc/installation.md for the table and
+# vendor/phil/locale-bundle/doc/configuration.md for every option.
+phil_locale:
+    # The locales the site is translated into, the default one first.
+    locales:
+        en: ~
+        # fr: { formats: [fr_CA, fr_FR] }

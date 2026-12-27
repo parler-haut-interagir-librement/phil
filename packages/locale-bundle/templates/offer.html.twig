@@ -1,0 +1,19 @@
+{#- The languages of the site, for a visitor who asked for none of them: a button each, that posts the choice, the
+    language being read included, which ends the question too. -#}
+<nav class="phil-locale-offer" aria-label="{{ 'offer.label'|trans({}, 'phil_locale') }}">
+    {% component (phil_ux_kit('Alert')) with {variant: 'primary'} %}
+        {% block content %}
+            <p>{{ 'offer.text'|trans({}, 'phil_locale') }}</p>
+            <ul role="list">
+                {% for link in links %}
+                    <li>
+                        <form method="post" action="{{ action }}">
+                            <input type="hidden" name="{{ fields.target }}" value="{{ link.url ?? current }}">
+                            {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'outline', name: fields.locale, value: link.locale.value, lang: link.tag} %}{% block content %}{{ link.name }}{% endblock %}{% endcomponent %}
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endblock %}
+    {% endcomponent %}
+</nav>

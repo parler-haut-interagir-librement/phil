@@ -371,6 +371,7 @@ rules a change follows.
 |---|---|
 | [`phil/content-bundle`](https://github.com/parler-haut-interagir-librement/content-bundle) | Content by language, stage and version: drafts published through a workflow, bodies published as UJO, routes that keep old slugs, and an administration. |
 | [`phil/locale-dimensions`](https://github.com/parler-haut-interagir-librement/locale-dimensions) | Languages, versions and the fallback chains between languages, as plain value objects. |
+| [`phil/locale-bundle`](https://github.com/parler-haut-interagir-librement/locale-bundle) | The language of each request: ordered sources, the closest served locale by CLDR, and a switcher that keeps the page. |
 | [`phil/publishing`](https://github.com/parler-haut-interagir-librement/publishing) | The events a page sends when it goes online or offline, for the listeners that follow it. |
 | [`phil/content-archive`](https://github.com/parler-haut-interagir-librement/content-archive) | A portable archive of contents: their exact documents, Markdown a person can edit, media, and a preview before import. |
 | [`phil/content-expiry`](https://github.com/parler-haut-interagir-librement/content-expiry) | Content that shows its age, is verified language by language, stays under embargo until its date, and is marked, moved, taken offline or put in the trash when it expires. |

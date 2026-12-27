@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad3090b9a369e3f2d37a471fb0e15b16e3d912dd3694d6400323c29d3a351680 -->
+<!-- phil-dev source-sha256=4a9061ed96dc9cf55a3bd0085b959061ce2e842becd45663551ccfb00a571d5c -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -373,6 +373,7 @@ règles que suit un changement.
 |---|---|
 | [`phil/content-bundle`](https://github.com/parler-haut-interagir-librement/content-bundle) | Du contenu par langue, étape et version : brouillons publiés par un workflow, corps publiés en UJO, routes qui gardent les anciens slugs, et une administration. |
 | [`phil/locale-dimensions`](https://github.com/parler-haut-interagir-librement/locale-dimensions) | Les langues, les versions et les chaînes de repli entre langues, en objets-valeurs. |
+| [`phil/locale-bundle`](https://github.com/parler-haut-interagir-librement/locale-bundle) | La langue de chaque requête : des sources ordonnées, la langue servie la plus proche selon CLDR, et un sélecteur qui garde la page. |
 | [`phil/publishing`](https://github.com/parler-haut-interagir-librement/publishing) | Les événements qu'envoie une page quand elle est mise en ligne ou retirée, pour ceux qui la suivent. |
 | [`phil/content-archive`](https://github.com/parler-haut-interagir-librement/content-archive) | Une archive portable de contenus : leurs documents exacts, du Markdown qu'une personne peut retoucher, les médias, et un aperçu avant l'import. |
 | [`phil/content-expiry`](https://github.com/parler-haut-interagir-librement/content-expiry) | Du contenu qui montre son âge, se vérifie langue par langue, reste sous embargo jusqu'à sa date, puis est marqué, déplacé, retiré du site ou mis à la corbeille quand il expire. |
