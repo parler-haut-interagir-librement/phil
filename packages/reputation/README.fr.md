@@ -1,7 +1,10 @@
 <!-- phil-dev source-sha256=19b5d2996ce5423b95806dda3859b45aaac652b9b94c1ff72fd61dbc1639dd65 -->
 # phil/reputation
 
-**Les membres gagnent de la réputation seulement de ce que leurs pairs reconnaissent : des points sous un plafond quotidien, un plancher sous lequel personne ne tombe, une reconnaissance retirée qui reprend exactement ce qu'elle a donné, le vote en série annulé pour la journée, aucun vote négatif, et un historique lisible ; les points alimentent les niveaux de confiance plutôt que d'ouvrir des droits à eux seuls.**
+**Les membres gagnent de la réputation seulement de ce que leurs pairs reconnaissent : des points sous un
+plafond quotidien, un plancher sous lequel personne ne tombe, une reconnaissance retirée qui reprend exactement ce
+qu'elle a donné, le vote en série annulé pour la journée, aucun vote négatif, et un historique lisible ; les points
+alimentent les niveaux de confiance plutôt que d'ouvrir des droits à eux seuls.**
 
 phil/reputation donne à une application — une communauté de questions et réponses, une plateforme de cours, un forum —
 une mesure de l'**aide reconnue**. Les pairs **reconnaissent** une contribution — la trouvent utile, l'acceptent comme
