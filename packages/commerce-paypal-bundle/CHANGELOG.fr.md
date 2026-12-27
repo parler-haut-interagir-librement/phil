@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=41bec73784796b217ac853d94696f8b3f668b7381e4b88b5da78ab892b34adca -->
+<!-- phil-dev source-sha256=3d3a54500e1e1e2c7bf6c86ca69e92c3a64035e48245e06424d1ef84a0bcac33 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/commerce-paypal-bundle` seront consignés
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-26
 
 ### Modifié
 

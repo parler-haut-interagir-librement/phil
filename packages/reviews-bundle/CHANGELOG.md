@@ -6,9 +6,7 @@ All notable changes to `phil/reviews-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 **To do when upgrading**: run the migration that adds the column `version` to `phil_review`, before the new code serves
 requests; the reviews already there take 0.

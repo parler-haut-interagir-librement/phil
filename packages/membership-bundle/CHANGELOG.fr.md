@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b81616994bbed184659314cbcdc3701d3a0dc1f769f72af4006507be0775433 -->
+<!-- phil-dev source-sha256=49f374f08acdf6e9889587b4613b882419a3b08607e382e01015506fe36df5f1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/membership-bundle` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-26
 
 ### Modifié
 

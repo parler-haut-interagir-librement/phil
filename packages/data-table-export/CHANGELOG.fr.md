@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c64f9fe59d8084500b843d39999b58243e41179d8115e98703a44f135600de7 -->
+<!-- phil-dev source-sha256=dec8279b2e4c8c0b246f2078a4a4e06eb44467d5391b686d249bbed7e59b0c8c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/data-table-export` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2026-12-26
 
 ### Modifié
 

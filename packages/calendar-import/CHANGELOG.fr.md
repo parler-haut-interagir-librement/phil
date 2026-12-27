@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7bd42bbd1e730e4be7eacfa52502616a84e3a6f9ec97ddda0c60c1a85e66b510 -->
+<!-- phil-dev source-sha256=3f0d878502650be477ab2719e9edfbda3d767234843aeb471af5cbb4606f6191 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/calendar-import` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-26
 
 **À faire en mettant à niveau** : faites garder `SourceState::$version` à votre `SourceStateStore` et faites-lui dire
 s'il a enregistré, comme le montrent les [Points d'extension](doc/fr/extension-points.md#garder-létat-dune-source) ; les

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f7399f89151b6c06e3ca81c8e911198d615184a50966979ef9aefa3e598e4b0a -->
+<!-- phil-dev source-sha256=7b953e704d9ec07356eb908ad2953174ac7f8b47f3cd052373291619a9d6cff0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/contact-sync` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.3-alpha.
+## 0.1.3-alpha - 2026-12-26
 
 ### Sécurité
 

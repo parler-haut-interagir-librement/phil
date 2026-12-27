@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e15fdf2368df99fc7a394cf3272bafb22e0cb9e6aa49326d2250135f3fd1da5 -->
+<!-- phil-dev source-sha256=8a2d0344b1790dc423b49fa357f9e3e7b04f43d53636abefd6f8444168ec2c9b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/search-console` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-26
 
 ### Modifié
 

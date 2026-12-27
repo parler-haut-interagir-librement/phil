@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ff27a46ade13d05223f12a6c89be6908018afafc7524f77d43c0f19bea72ed9 -->
+<!-- phil-dev source-sha256=67d3a25adcccb5e1f44879adbf2ee4f1022be4a07d2f9d2d9f60e8fdeb968e88 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/mime-reader` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Sécurité
 

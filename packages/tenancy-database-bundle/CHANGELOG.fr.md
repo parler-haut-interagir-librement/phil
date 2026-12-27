@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=921e4088ad9f2f625fc70d72c4ac32cfc1b96638316d4a1de798c71c11b3dbb7 -->
+<!-- phil-dev source-sha256=f1622b52f226794d4f62ea412fd8d225507a8ca0e95389d18fbd4b7a4470937a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/tenancy-database-bundle` sont consignés 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-26
 
 ### Modifié
 

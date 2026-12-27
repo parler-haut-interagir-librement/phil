@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1d11f6eb5efdccd3023f65300bcd97a8364a4408c803c5cdc0dc8098f4fa2bc -->
+<!-- phil-dev source-sha256=6baa1a7e24825b9bd6b8e8774abe10d82717336bb2fc58a85b35eaa2b1a55d6b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/ip-anonymizer` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-26
 
 Documentation seulement.
 

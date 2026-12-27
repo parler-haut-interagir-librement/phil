@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=63542a2f1ca45a20ea2c36f51b8d38f08587d3ddef1666d4b0f5ffcc83325e41 -->
+<!-- phil-dev source-sha256=57fb900e0be4267071627afb370d757310c1b6f497ced354c1083e670439e863 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-stored-value-bundle` sont consig
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.1-alpha.
+## 0.3.1-alpha - 2026-12-26
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ccacd60d0ebabfa6c7098ab2de6fc02eb9c74d582f3a982d0e008693a7f8b0d5 -->
+<!-- phil-dev source-sha256=30dae98fc5b62ca2b74df5b56dd1be56b135729ba782d166b4ff497bcba70996 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/elections-bundle` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Ajouté
 

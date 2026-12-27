@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d213a58a8719bef6e27dece7ac7cd8e95f2c80ea629e1fd9aefd36a5825aa9f9 -->
+<!-- phil-dev source-sha256=aebd760874fbb6d06efa237e9c2dfb9c33efd87e8db61b8a1458aa95b8af9dcc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/content-transfer-bundle` sont consignés 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.1-alpha - 2026-12-26
 
 ### Modifié
 

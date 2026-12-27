@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=469d5ac8f08cf5aa067865f3f2219cb6035de241241c7bc2bf9de70044475a43 -->
+<!-- phil-dev source-sha256=8f82638e926297ecb567f7eccaccc29316e3a354b2e48dd2687f5d88c46367c3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/listings` sont consignés dans ce fichier
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Sécurité
 

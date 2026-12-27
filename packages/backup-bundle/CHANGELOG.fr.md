@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a8b7471dc93441060562a739742d0ac9fa9c2fd1b9da1b2978121d62391b03b3 -->
+<!-- phil-dev source-sha256=55c08217fc2103d42cfcd0f2051ddbb957202147d9ad68288c438fdcb25007bf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/backup-bundle` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-26
 
 ### Sécurité
 

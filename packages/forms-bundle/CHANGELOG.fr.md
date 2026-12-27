@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d6d9fe580a93fbc66b2d69449422ec07b71b7c0bde290ccc135a4876d9c585b3 -->
+<!-- phil-dev source-sha256=0506ae614478a28f84dce5bcccd671b999aa748266d51fbdf0f0dcf05a9f11e3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/forms-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-26
 
 **À faire à la mise à jour** : exécutez `doctrine:migrations:diff`, puis la migration qu'elle écrit, avec le
 déploiement. Elle crée `phil_form_attachment` et `phil_form_abandonment`, que lisent le retrait d'un formulaire ou d'une

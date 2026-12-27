@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fdcf2d344ee88b2bb6f29439b3f8958f108ba07bf8cebf6afebc397280db68ae -->
+<!-- phil-dev source-sha256=5d784bf8eb2a1a717409885eae0c9307f9f9a68842e88554c7d803d64c6cf95b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/audit-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.2-alpha.
+## 0.4.2-alpha - 2026-12-26
 
 ### Modifié
 

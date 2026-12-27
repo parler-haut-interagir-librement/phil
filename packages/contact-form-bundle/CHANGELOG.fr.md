@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0735d74aa11081c379d6ead7e5b08ac5c4c4b88437f153b1f6bd8412220c4099 -->
+<!-- phil-dev source-sha256=b88a450b871a7ec24f3a26a326ebff6052e131d4b0b39694f3c97b4773f35a04 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/contact-form-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-26
 
 ### Ajouté
 

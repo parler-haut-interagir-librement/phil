@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=55993ea0e49cd66430a9598211d4b9dc213974c851efbd91fc58f82ad763f4a0 -->
+<!-- phil-dev source-sha256=79c848b2c65051dcca6074b79276896087ffac09f65e0f4c9d8ff50aae8b53e2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/phone` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est 0.1.3-alpha.
+## 0.1.3-alpha - 2026-12-26
 
 ### Modifié
 

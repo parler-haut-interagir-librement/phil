@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c0a861ad6554da34f4c54f630ee355c19cd7305f0efb795e8c24853e9ffbfba -->
+<!-- phil-dev source-sha256=e8483ad859924b0a1e97aad170dba745dae5ce8facba3c06e2f4a555841aed51 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/search-console-bundle` seront consignés 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-26
 
 ### Sécurité
 

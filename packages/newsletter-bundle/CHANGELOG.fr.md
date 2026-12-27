@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=96a169e07b1621be38cb7244f8d2917cb5ae9383361126f301b4e5be16976878 -->
+<!-- phil-dev source-sha256=3cf20e09bbfdced6688e759e52710ca05c8f38efc64384d98d8dcb57e25a4b32 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/newsletter-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.9.0-alpha.
+## 0.9.0-alpha - 2026-12-26
 
 **À faire à la mise à niveau** : donner à chaque profil d'expéditeur une `identity`, sans laquelle rien n'est envoyé ;
 exécuter la migration qui ajoute les tables `phil_newsletter_consent`, `phil_newsletter_soft_bounce` et

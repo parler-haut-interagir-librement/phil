@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eba199884d9e743f13fcca594fa04697df415b2e53bfd954cb21eda341145a7c -->
+<!-- phil-dev source-sha256=c30a31a46b4fbb5833abfa4395c7a3b43f13dbe3a44f8dcaa33acabbe28ffc3b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/coupons-bundle` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-26
 
 ### Modifié
 

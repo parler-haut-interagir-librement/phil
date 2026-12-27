@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d522380897fb6c599b453d28e2fd49afc83510065f848dcce71b86b7a4b3787 -->
+<!-- phil-dev source-sha256=fea5cc3576f98ccdce8ace2fe311e594d63cf84017381020cb94efbc1c84fc02 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/social-cards` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.4-alpha.
+## 0.1.4-alpha - 2026-12-26
 
 ### Modifié
 

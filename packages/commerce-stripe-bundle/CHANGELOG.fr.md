@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25c013f4ca88280e15fdc0aee886d5449f3fa01b97925ec8c9e5feae25e199ef -->
+<!-- phil-dev source-sha256=51c02ffbbc66e7781362d983941d67eebcc0e8e3cdaf2f98d7bc41d6969f2257 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-stripe-bundle` seront consignés
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.1-alpha.
+## 0.4.1-alpha - 2026-12-26
 
 ### Modifié
 

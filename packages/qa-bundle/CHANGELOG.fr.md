@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c8ecbd17b8639cf5545d4683f69083de7404f509e71b67e1f54c30044031391a -->
+<!-- phil-dev source-sha256=36baf222c7e7908aecb59cbfc187dcb921058de5e4e263c890dfd622e0c1827a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/qa-bundle` seront consignés dans ce fich
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-26
 
 ### Ajouté
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6e870d1604783ffaa5ab3936aac02cf6aa1bb8ab4dbff3c3b0962aac8d0ffdf -->
+<!-- phil-dev source-sha256=2e5d6233c10fa7f380816004dae61fc8049c3b25164ac9c9378019d4ad05b360 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/media-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.8.0-alpha.
+## 0.8.0-alpha - 2026-12-26
 
 Lancez `bin/console phil:media:orientation` une fois après la mise à jour : elle corrige les photos gardées avant elle.
 

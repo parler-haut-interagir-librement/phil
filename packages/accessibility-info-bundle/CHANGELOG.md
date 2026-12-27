@@ -6,9 +6,7 @@ All notable changes to `phil/accessibility-info-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Added
 

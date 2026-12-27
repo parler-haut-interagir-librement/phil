@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=11598e1b658e942c197bc1dcee188ac420a5b34dcb8ed66b1a066bfd6b5ceac3 -->
+<!-- phil-dev source-sha256=baaa5024ef8573f7a0b03e8983955c712734906da96acf4bb81e947a53c0320b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/shifts-bundle` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.1-alpha.
+## 0.3.1-alpha - 2026-12-26
 
 ### Modifié
 

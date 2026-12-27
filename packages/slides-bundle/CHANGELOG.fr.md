@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5bd7c2e718b85c482c0652baa2de97b5eeedfceae99394d99bd8621a3c3c284e -->
+<!-- phil-dev source-sha256=8ffa2db2db13f43a93388d6d9036dd422fe8dce259b37aae92211625b0ea489f -->
 <!-- phil-dev source-sha256=0 -->
 # Journal des modifications
 
@@ -8,9 +8,7 @@ Tous les changements notables de `phil/slides-bundle` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.8-alpha.
+## 0.1.8-alpha - 2026-12-26
 
 ### Modifié
 

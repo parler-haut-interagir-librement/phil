@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03398e73bf8338253631f126a4a92ebed24b68b1a6a6376b0254d8ec97aa701d -->
+<!-- phil-dev source-sha256=6bfe1c4a032d78bab358c21d0cf6781aae3bcb4efe185d7c4d3b5ba565a18851 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/resource-permissions` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-26
 
 ### Ajouté
 

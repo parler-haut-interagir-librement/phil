@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=38022bf1c81a4849f7c18c9df8ae081138e9052b274784a63fb1f31e4d42a7ab -->
+<!-- phil-dev source-sha256=e1119f259ef7f1e9bb8e1217b1e9d7d77c435efcb19a56272a442ce42705bd9f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/print-preflight-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-26
 
 Développement seulement.
 

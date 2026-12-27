@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=652eabe6891e593f4f77d607e1d92fb71bd5e90deec1409cef1afbaec0de2a58 -->
+<!-- phil-dev source-sha256=9379b258c943f71a8ce4b85395ccf99a18ec700752b560837ad2b60f7ebff00c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/settings-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.2-alpha.
+## 0.4.2-alpha - 2026-12-26
 
 ### Modifié
 

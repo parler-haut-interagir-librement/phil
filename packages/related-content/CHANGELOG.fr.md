@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81a11422d6c4377536c2174835eabf0f3bd53f38f8849c1fd3fa4766f4abef34 -->
+<!-- phil-dev source-sha256=f2376b40d71639c1bd32126024d9d70c7fbf3d0bebddab898fcf478e05921625 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/related-content` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-26
 
 ### Sécurité
 

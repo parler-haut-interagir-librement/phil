@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3010191fe3f7d8130461b97588e7dd1404a5ec7b5afc5db1a31c0091e5d8daf1 -->
+<!-- phil-dev source-sha256=cd23bd17435ad9c85930049ecf5f0f68ae497ccc46191cc5e26bafed48445ff5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/identity-provider-google-bundle` seront c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-26
 
 ### Modifié
 

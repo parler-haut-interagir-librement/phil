@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=133b8e34ccdc56df454a808f694679ffe69e9adff17e7a009c115dd77adf3e1d -->
+<!-- phil-dev source-sha256=135c7b7fe450ec18bdd7a382e8e2bb39ef3f855357aef194bd538bb3003b4781 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-quick-order-bundle` seront consi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-26
 
 ### Modifié
 

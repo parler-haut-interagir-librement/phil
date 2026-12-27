@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68d47431d15e49b051d3658529c92e6d0309caed7322aaf8b53298fe0d07dd68 -->
+<!-- phil-dev source-sha256=d4b8f2ea1c1b21823eba8ff216fdeafe07161ff0f961dae729d90089174fcda7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/ux-bundle` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Modifié
 

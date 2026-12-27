@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07de536980c4aefa777082cd4424930184b4c28d6022d4a45074dcca99c52585 -->
+<!-- phil-dev source-sha256=f0970502ab5a333db350a59442ea333ae508b0f277730ee71523226824db2eea -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/organizations-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-26
 
 ### Ajouté
 

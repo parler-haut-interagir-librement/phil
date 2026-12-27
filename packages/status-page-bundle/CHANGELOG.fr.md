@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a69d49560edbe249d67de471788a27cfe7f2bdb2d111ed1fadeed3f0a80f9e3 -->
+<!-- phil-dev source-sha256=cb180b12c03d5d46a57bbb75339769bf511c3356b83f37d7a8ae96857681c953 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/status-page-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-26
 
 ### Modifié
 

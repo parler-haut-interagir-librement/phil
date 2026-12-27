@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7df4f0edf57c6fa20242bf8b45ce9b30efbca34ea380965d0766c5968f9f9173 -->
+<!-- phil-dev source-sha256=89b026c9c6733dd6467d3b68c8815d954241ae2f010cdbd3eabf20659203fef5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/timed-text` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.4-alpha.
+## 0.1.4-alpha - 2026-12-26
 
 ### Modifié
 

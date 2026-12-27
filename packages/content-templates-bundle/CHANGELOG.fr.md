@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=55398794d90f5262289400412c6df6ae586059db0bebc212cb53fba4457aa75a -->
+<!-- phil-dev source-sha256=1907ca9d39300ec96f799c4ff8e355eb9d663541e3fea7486067766fa93cfc91 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/content-templates-bundle` sont consignés
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-26
 
 ### Modifié
 

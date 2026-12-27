@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e78b00ca8830e9e4d0bcc7b9700c60b042bd10f35f1e92246955a734c399aa1c -->
+<!-- phil-dev source-sha256=c3504aaa4c07447f3498aa2ee02827974ffbf30fb63e57da95cad1403c7dc6ec -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/backup` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-26
 
 ### Corrigé
 

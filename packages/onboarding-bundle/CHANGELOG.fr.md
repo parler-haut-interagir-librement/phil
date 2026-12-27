@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=16f2a10b998f824c1f8c19dacd134c5ca47ef9cb222d94484412e05410115fcb -->
+<!-- phil-dev source-sha256=d056f6e11d8cb96335e5876c00526c39907f034c6627af2c5b1a436805040409 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/onboarding-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-26
 
 ### Modifié
 

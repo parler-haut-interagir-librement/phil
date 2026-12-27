@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51a82a999cdf8411f97aed206f3f85fbdb4dcde5af64ebfbbfd228462dea10fb -->
+<!-- phil-dev source-sha256=f469931b0cd83003965c86c67f9570fece894fcee600ee0d03b0664d74bc989d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/poll-bundle` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.1-alpha.
+## 0.5.1-alpha - 2026-12-26
 
 ### Modifié
 

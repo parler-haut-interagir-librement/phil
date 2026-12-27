@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=744419110d26f547a00e9346aa87d5f097c7c7d4fd7a97fde453a68463fe9635 -->
+<!-- phil-dev source-sha256=aef8c3f5e5597289cec12e63a182e5708498ae1f517a2bb4b974e736fcd8e43d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/svg-blocks` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.5-alpha.
+## 0.1.5-alpha - 2026-12-26
 
 ### Modifié
 

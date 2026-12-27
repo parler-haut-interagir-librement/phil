@@ -6,9 +6,7 @@ All notable changes to `phil/forms-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-26
 
 **To do when upgrading**: run `doctrine:migrations:diff`, then the migration it writes, with the deployment. It creates
 `phil_form_attachment` and `phil_form_abandonment`, which removing a form or an entry and `phil:forms:purge` read.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=44cf69f4a5393ebdf22bf5d8138c909ab18de36b2cfdd13f195769458e3fb7e6 -->
+<!-- phil-dev source-sha256=0aa164633dc7e27302e825253c07e03c21a0a55c6f11db0de408fd784f22e271 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/moderation-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.1-alpha.
+## 0.5.1-alpha - 2026-12-26
 
 ### Modifié
 

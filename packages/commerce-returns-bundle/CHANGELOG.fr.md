@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c272ee71fc750a701c4037595c182585100c04b2eb4d7e21e43ab928f7a167c9 -->
+<!-- phil-dev source-sha256=ab88d7953e97ac8553d66357bcad26de6f6c9a6ad2431d51c8fcdbac062f7bd0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-returns-bundle` sont consignés 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-26
 
 Elle ajoute deux colonnes : les [notes de mise à niveau](UPGRADE.fr.md) donnent la migration.
 

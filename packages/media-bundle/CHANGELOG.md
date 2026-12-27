@@ -6,9 +6,7 @@ All notable changes to `phil/media-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.8.0-alpha.
+## 0.8.0-alpha - 2026-12-26
 
 Run `bin/console phil:media:orientation` once after the update: it corrects the photos kept before it.
 

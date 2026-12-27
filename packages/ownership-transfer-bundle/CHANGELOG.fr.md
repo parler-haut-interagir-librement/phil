@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c722d272abe4adde40d288b84437031ffd18b42d09a18ca0346a0d560095cca5 -->
+<!-- phil-dev source-sha256=3e403ec5b219713a7b5147f56cf9780be743d974f7d1d767888d2933c1351687 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/ownership-transfer-bundle` sont consigné
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Ajouté
 

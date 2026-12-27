@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5faf75a04da492f87126947cf23a6dc4821931e279396b5a1e22b4efbd68df5f -->
+<!-- phil-dev source-sha256=a97ced8401b30aa103b25a1b5fdf8f2023262ab56211c04167217f054914d9f6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/passwords` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.2-alpha.
+## 0.4.2-alpha - 2026-12-26
 
 ### Modifié
 

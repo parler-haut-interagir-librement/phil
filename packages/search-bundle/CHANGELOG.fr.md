@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9602719e7715a57b0721dddc4408e5e2b5b77883f2329f7d3f622a8944242a97 -->
+<!-- phil-dev source-sha256=7fde0cb7610b5d2092530bc49a75e7c8fd89bd041fa2dc5f9dbe29de325142eb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/search-bundle` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2026-12-26
 
 ### Modifié
 

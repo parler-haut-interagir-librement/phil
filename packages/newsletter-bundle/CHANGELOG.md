@@ -6,9 +6,7 @@ All notable changes to `phil/newsletter-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.9.0-alpha.
+## 0.9.0-alpha - 2026-12-26
 
 **To do when upgrading**: give each sender profile an `identity`, without which nothing is sent; run the migration that
 adds the tables `phil_newsletter_consent`, `phil_newsletter_soft_bounce` and `phil_newsletter_campaign_editor`, the

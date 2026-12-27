@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88671fb73cf0da425092cef8ecee81a054b07b5f8fe015ebf312ae3fd75deddd -->
+<!-- phil-dev source-sha256=84075027c4af0a83b0db3108f02f9ffb11cdd5718bf0b5c63893966b1d12d21c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/access-bundle` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-26
 
 ### Ajouté
 

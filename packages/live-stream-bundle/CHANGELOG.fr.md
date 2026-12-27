@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35bb89ea06148ec65a68f995e5f87d31e3b822d3893e01848f389bdd818ceb1a -->
+<!-- phil-dev source-sha256=f39eb12b6648b4491cbdbced8e505a34622a766cebc37a3c03b9f6dee201c9b1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/live-stream-bundle` seront consignés dan
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-26
 
 ### Sécurité
 

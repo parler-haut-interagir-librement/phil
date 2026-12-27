@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0b114be784e03348594ad1aae02fcfbbef82902ba8ab82aa05108c79471ae59a -->
+<!-- phil-dev source-sha256=e1931011e33bea8e192e70b9956aecff5caf835ba29eedf7e201b4039e82e164 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/rate-limit` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Ajouté
 

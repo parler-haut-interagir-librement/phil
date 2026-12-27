@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2c78d492759e87ac4b234990cd7942935d858b6a798349d57f4bd9e3a2fed39c -->
+<!-- phil-dev source-sha256=aec39a435836933e3abf96eb6e9f9155b275fbbfbf695a77ae8417910f1b8f42 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/secrets-rotation-bundle` seront consigné
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Sécurité
 

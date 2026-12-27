@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=efe12aa4ffb848d45a4dd0f20ccdc0e6fdd867698bbd7d6a3cf80ec4c3aea52e -->
+<!-- phil-dev source-sha256=a4424d3845ab380b58dcb2e03f17ab8fc2e61b3703e2dbc02ff644db73c889b2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/monitoring-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2026-12-26
 
 ### Ajouté
 

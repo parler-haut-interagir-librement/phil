@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b023016f108c4e76a6f2c772041c70d0bd18da28cbc330b8bfd15f995280a67 -->
+<!-- phil-dev source-sha256=a42ab7551882c08b6240c5ef781822a996a71878f3d496cb18f1311e16bd6e06 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/mentoring-bundle` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Ajouté
 

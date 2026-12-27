@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=867f8260bcea35c333482d35d516c34891d9c41e1f55877fe16a5c45d059a142 -->
+<!-- phil-dev source-sha256=4a2eb47facbd34968f48cd02ba8b3f0a8cfd36f2c2c333147290ba7ec8c674c5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/tasks-bundle` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Ajouté
 

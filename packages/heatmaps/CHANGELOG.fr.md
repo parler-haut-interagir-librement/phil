@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=696eede8cc07be2c2ae9a9df34965807555864ee2cdd580246ff5245124ec681 -->
+<!-- phil-dev source-sha256=2027a1a1cc3aa40cda630ab8439ca69d7292c5ebdff0887e57cbe1ea35d98a95 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/heatmaps` seront consignés dans ce fichi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-26
 
 ### Sécurité
 

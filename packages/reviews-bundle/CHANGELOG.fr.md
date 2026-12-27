@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b8f9c3c5cf88f11d8e09160b781bf225a352aac697517268d379e5680e16cfc -->
+<!-- phil-dev source-sha256=8cc380e1508a22ccdc7fb59c48ee2ebdff30d056f303ee24825cd1d9c4da0d1b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/reviews-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 **À faire en mettant à niveau** : lancez la migration qui ajoute la colonne `version` à `phil_review`, avant que le
 nouveau code serve des requêtes ; les avis déjà là prennent 0.

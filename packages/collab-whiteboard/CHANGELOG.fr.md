@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=011f63fb395145cca9ffd9e6991888b1e1bdda65577f33236d89c92ab917e5a9 -->
+<!-- phil-dev source-sha256=6264c4404e12a9239ad78267a7bb79ed9deb95899b158a72a62de4aa5c8fc2eb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/collab-whiteboard` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-26
 
 ### Corrigé
 

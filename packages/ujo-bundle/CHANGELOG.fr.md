@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28cd7832c58a5198b34905bd869758377fea9c02421888b5da878ff84885bcce -->
+<!-- phil-dev source-sha256=6f7899c60338e571e7e181e850b789a9ee8f35af33f579c361a7f18c0cb08359 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/ujo-bundle` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.6-alpha - 2026-12-26
 
 ### Modifié
 

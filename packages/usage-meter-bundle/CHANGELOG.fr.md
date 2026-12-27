@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9fb3e22049f0c33cd4a27903e81617ac79906f6ddb13a4338fcad040d2f61e4 -->
+<!-- phil-dev source-sha256=c807f512cb6bdeaa56c3f0b8076ddcbc3418b89fef0fc0751e7be3571e8086e6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/usage-meter-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.5-alpha.
+## 0.1.5-alpha - 2026-12-26
 
 ### Modifié
 

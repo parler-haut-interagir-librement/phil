@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3a1a37b01d0e46f29f616345eb0f98d693fd419ad9b91fb62c4b79c9078789fd -->
+<!-- phil-dev source-sha256=087d22f7ff1e345afb764dc4fc2d1534f659974b098573059a1c75a57b742d9d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/sms-bundle` seront consignés dans ce fic
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Ajouté
 

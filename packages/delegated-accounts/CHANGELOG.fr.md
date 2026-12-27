@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=22ae3adea2f4589d7ec3a5216ec006ce7164a9c4c78bd82806346c6db6c27fe7 -->
+<!-- phil-dev source-sha256=2dc12b6e9f998d80dc1c58a7caf4b92cd2d703640e896d267f8cf5c47089c15a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/delegated-accounts` seront consignés dan
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Ajouté
 

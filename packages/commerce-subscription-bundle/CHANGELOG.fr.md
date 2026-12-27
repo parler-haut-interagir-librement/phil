@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a2a714ba3d8f064b350f8b0d9dced0af91202dc9fa619c9d0c2afafb8ac2f384 -->
+<!-- phil-dev source-sha256=9a931a70756e69e8a6518094a7c910cbe148525ee793b15cdda99423db61100a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-subscription-bundle` sont consig
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-26
 
 ### Ajouté
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d5f0e7916b40e8094860fbddc0b53a6a5228dceb84670343d7fda8db9f9808a7 -->
+<!-- phil-dev source-sha256=25d303ecc274de1add2e9c3ffccfe1b23afea829346f219f525b434bf87c0fd8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/usage-meter` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-26
 
 ### Modifié
 

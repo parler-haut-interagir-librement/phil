@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e4d49a9a885de83f0ee9a638a6a7cce34a88b1389e28d2a99b9e193d8ff89e0 -->
+<!-- phil-dev source-sha256=144577c53fdaf832baaff28e2031059cb4b03d77f1024d9f9ab57142c47e2b2c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/text-diff-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.4-alpha - 2026-12-26
 
 ### Modifié
 

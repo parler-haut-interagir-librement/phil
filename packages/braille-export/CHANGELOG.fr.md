@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=890c9f264b65cb50b2344d08ee776dedb4e6916351557fd34ce8f6845e00179c -->
+<!-- phil-dev source-sha256=d113b591a167640413438efe009fe895a17e59ee031e309514e2bb37f1f50b94 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/braille-export` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.2-alpha - 2026-12-26
 
 ### Modifié
 

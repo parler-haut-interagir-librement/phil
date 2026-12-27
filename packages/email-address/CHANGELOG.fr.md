@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=11ceb393da4596805f350a73b0a4d1247b2329079e40f128d9f7f6720e6d4517 -->
+<!-- phil-dev source-sha256=bd27858d1bd8b0a4bfa83d91da686517dc70b564287a47647435b5c10435af0e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/email-address` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-26
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=40434e6fd39fb11d028dd7c3c6aa5f25f37461757ef125fe6660126f1eb4d29f -->
+<!-- phil-dev source-sha256=e567b80d39d712886e2da90e7c30de1ff10fedee88a2b18c4bcbf68ae45561fd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/mind-map` seront consignés dans ce fichi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.3-alpha.
+## 0.1.3-alpha - 2026-12-26
 
 ### Sécurité
 

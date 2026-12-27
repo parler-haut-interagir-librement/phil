@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e0f586490a90f5d5f135fb7f48906b8fe039d195bdc2f0998ba2e39fd3770ab3 -->
+<!-- phil-dev source-sha256=c933888946c75d39c8d2b72bc772c0ef496cea22201146414d5322e6658c257f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/audio-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.1-alpha.
+## 0.3.1-alpha - 2026-12-26
 
 ### Modifié
 

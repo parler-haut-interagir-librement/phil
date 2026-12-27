@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=24a1adc4f9d85afe4ac375d6bfae60ef9a90d7ba4bd02db6a949922692bf7bf7 -->
+<!-- phil-dev source-sha256=ac4b7cf88bc7760159e6ac942e7d5a3bd40e8aa001a3912682550e3c4a810a6a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/mcp-bundle` seront consignés dans ce fic
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-26
 
 ### Sécurité
 

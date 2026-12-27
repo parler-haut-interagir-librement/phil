@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3630f347bac7e74289ddfafaad38daee898c76966635a4a09baebdbbf03d8e1d -->
+<!-- phil-dev source-sha256=80db586545fb2a7d870a8a34e3c579c7994e0b3cd893924198771758fd46e521 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/feed-import` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-26
 
 ### Modifié
 

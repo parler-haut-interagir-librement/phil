@@ -6,9 +6,7 @@ All notable changes to `phil/calendar-import` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-26
 
 **To do when upgrading**: make your `SourceStateStore` keep `SourceState::$version` and return whether it saved, as
 [Extension points](doc/extension-points.md#keeping-the-state-of-a-source) shows; the states already kept are at 0.

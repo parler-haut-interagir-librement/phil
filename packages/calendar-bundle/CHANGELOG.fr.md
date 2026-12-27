@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97810e3be9945a61be41f5009810edc32136aeec6bbdbbb3bda6f3b8c22526bf -->
+<!-- phil-dev source-sha256=512c949584994f2629287732aaa21cc39055e7fb737110534f4811f02ef56325 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/calendar-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.1-alpha.
+## 0.4.1-alpha - 2026-12-26
 
 ### Modifié
 

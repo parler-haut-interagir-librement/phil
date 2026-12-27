@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c57263479247414c174b343683642ab6f832ddd8ba8487a1d543d30a32c09a6d -->
+<!-- phil-dev source-sha256=515343eba6de1de319a4986be8e26b7d02697c2ef0c31bc6e295f207176c4af0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/comments-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.4.1-alpha - 2026-12-26
 
 ### Modifié
 

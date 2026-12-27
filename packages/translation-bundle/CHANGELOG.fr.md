@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28f914177e91cb5a37441f9b0a7d5242afaefe5eafe7d51a9e70bb0d139ebaca -->
+<!-- phil-dev source-sha256=a348457b963813d3bfc5a19c9165884c8ce319b20d28fc345fe0942c6d2c59be -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/translation-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-26
 
 Le [guide de mise à niveau](UPGRADE.fr.md) dit ce qu'une application en fait.
 

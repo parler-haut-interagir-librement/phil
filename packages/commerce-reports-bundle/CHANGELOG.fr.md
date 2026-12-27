@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c38b0124bec22ed761f8b4230612e338f04edd3b76e423984a3c940285d03dd7 -->
+<!-- phil-dev source-sha256=c9bd2322d2efcdde713238600b3474fe6280803fa38951c3b79e1016294b78b1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-reports-bundle` sont consignés 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.4-alpha.
+## 0.2.4-alpha - 2026-12-26
 
 ### Modifié
 

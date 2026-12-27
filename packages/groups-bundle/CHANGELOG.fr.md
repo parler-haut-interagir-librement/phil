@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f5c19e00839190312139ff55d7c9f94f6ab0e665959dd34517bd4074108318c9 -->
+<!-- phil-dev source-sha256=1a48d7e36635c65837b42865e3f29810aa7411501645b6b84b737e2efd48b53e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/groups-bundle` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-26
 
 ### Ajouté
 

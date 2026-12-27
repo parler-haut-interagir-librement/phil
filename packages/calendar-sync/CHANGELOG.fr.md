@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26478a837bce330e8f26375ddba8e6c4d3ec853c4d561dc6f0b595e3a4438405 -->
+<!-- phil-dev source-sha256=cb1ebc3014167aa95461c9562177959407ae1303f88fed7b1d4d81f81af18b84 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/calendar-sync` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.8-alpha.
+## 0.1.8-alpha - 2026-12-26
 
 ### Modifié
 

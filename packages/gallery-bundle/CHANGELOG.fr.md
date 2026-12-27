@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68dc6696e76816253a02c093f73fc04f3f8d32a63258d3ff412d8b4a14eaac39 -->
+<!-- phil-dev source-sha256=ca6f1a9f4c8b9f24927958ad367cc0a985eeb6599c8f2c6a0e4cd093c36dec2a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/gallery-bundle` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-26
 
 ### Ajouté
 

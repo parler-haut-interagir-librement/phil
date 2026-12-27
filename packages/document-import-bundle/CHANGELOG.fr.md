@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f61d8b79f3858b07d722afdc14f356b384d3b0754446d901049916cca5d6b40 -->
+<!-- phil-dev source-sha256=b4d66a887b9ab5615a6382de23e61c1d4c421c9940f734079ed17af176f5d8ee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/document-import-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.2-alpha.
+## 0.2.2-alpha - 2026-12-26
 
 ### Modifié
 

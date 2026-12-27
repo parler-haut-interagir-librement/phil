@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=265674aa345191e56091402b95f17b72def52db82ab8f0ab8641652c478182e9 -->
+<!-- phil-dev source-sha256=a929e57d0fb69c398bf561e686e32a81a5ff25d8ec8dbcdb10f83f0d4cdc206c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/competencies` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.5-alpha.
+## 0.1.5-alpha - 2026-12-26
 
 ### Sécurité
 

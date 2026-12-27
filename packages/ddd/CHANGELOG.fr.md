@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b419c60f6cccf6e1ebc80aa36c2575098b2f9b23f930ae5ae2fc9c2792e799f5 -->
+<!-- phil-dev source-sha256=6cf63c701c844d8371fbe851b1a2841aabcb290a3e6c884e9ce6ca725ab95404 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/ddd` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Unreleased
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-26
 
 ### Modifié
 

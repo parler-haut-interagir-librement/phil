@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e9699acf39876045bad6e73f6a61f3349b4e9731845b15d58c8362d473c18b3 -->
+<!-- phil-dev source-sha256=4192ef282fddccc134a0d2f787709dfbfe8cae0a7d58560d8ad05593b24b143a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/standard-webhooks-bundle` sont consignés
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.8.0-alpha.
+## 0.8.0-alpha - 2026-12-26
 
 ### Ajouté
 
