@@ -8,9 +8,12 @@ use DateTimeImmutable;
 use Phil\Checkin\AdmissionPolicy;
 use Phil\Checkin\Attendance;
 use Phil\Checkin\CheckIn;
+use Phil\Checkin\CheckInDesk;
 use Phil\Checkin\CheckpointId;
 use Phil\Checkin\Contract\CheckInLedger;
 use Phil\Checkin\Credential;
+use Phil\Checkin\CredentialCode;
+use Phil\Checkin\CredentialStatus;
 use Phil\Checkin\DeviceId;
 use Phil\Checkin\DeviceProfile;
 use Phil\Checkin\Direction;
@@ -63,9 +66,9 @@ final class OfflineSyncTest extends TestCase
             $this->scan('a', 'T-2', -120, Direction::In, ScanOutcome::Admitted),
         ]);
 
-        self::assertSame([['id' => 'a', 'status' => 'recorded'], ['id' => 'b', 'status' => 'recorded'], ['id' => 'c', 'status' => 'recorded']], $report->toArray());
-        self::assertSame(3, $report->count(SyncStatus::Recorded));
-        self::assertSame(0, $report->count(SyncStatus::Conflict));
+        self::assertSame([['id' => 'a', 'status' => 'recorded'], ['id' => 'b', 'status' => 'conflict'], ['id' => 'c', 'status' => 'recorded']], $report->toArray());
+        self::assertSame(2, $report->count(SyncStatus::Recorded));
+        self::assertSame(1, $report->count(SyncStatus::Conflict), 'an exit at the instant of an entry cannot be ordered');
 
         $recorded = $ledger->all();
         self::assertSame(['a', 'b', 'c'], array_map(static fn (CheckIn $checkIn): string => $checkIn->id->value, $recorded));
@@ -352,5 +355,94 @@ final class OfflineSyncTest extends TestCase
     private function scan(string $id, string $credential, int $offset, Direction $direction, ScanOutcome $outcome): OfflineScan
     {
         return OfflineScan::of(ScanId::of($id), $credential, $direction, $outcome, $this->clock->now()->modify(\sprintf('%+d seconds', $offset)));
+    }
+
+    /**
+     * @return iterable<string, array{list<int>, bool, bool}>
+     */
+    public static function arrivals(): iterable
+    {
+        yield 'in, out, back' => [[0, 1, 2], true, false];
+        yield 'in, back, out' => [[0, 2, 1], false, true];
+        yield 'out, in, back' => [[1, 0, 2], true, false];
+        yield 'out, back, in' => [[1, 2, 0], true, false];
+        yield 'back, in, out' => [[2, 0, 1], false, true];
+        yield 'back, out, in' => [[2, 1, 0], true, false];
+    }
+
+    /**
+     * @param list<int> $order
+     */
+    #[DataProvider('arrivals')]
+    public function testAHolderWhoCameBackIsNeverSimplyOutWhateverTheOrderTheJournalsArrive(array $order, bool $inside, bool $toVerify): void
+    {
+        $ledger = new InMemoryCheckInLedger();
+        $scans = [
+            OfflineScan::of(ScanId::of('in'), 'T-2', Direction::In, ScanOutcome::Admitted, new DateTimeImmutable('2026-11-08T09:00:00+00:00')),
+            OfflineScan::of(ScanId::of('out'), 'T-2', Direction::Out, ScanOutcome::CheckedOut, new DateTimeImmutable('2026-11-08T09:20:00+00:00')),
+            OfflineScan::of(ScanId::of('back'), 'T-2', Direction::In, ScanOutcome::Admitted, new DateTimeImmutable('2026-11-08T09:40:00+00:00')),
+        ];
+
+        foreach ($order as $door => $scan) {
+            $this->sync($ledger)->apply($this->hall, DeviceId::of('door-'.$door), [$scans[$scan]]);
+        }
+
+        $attendance = $ledger->attendance('T-2');
+        self::assertSame([$inside, $toVerify, 2], [$attendance->inside, $attendance->toVerify, $attendance->entries]);
+        self::assertEquals($scans[2]->scannedAt, $attendance->lastEntryAt);
+    }
+
+    public function testAnExitSynchronisedAfterTheReturnIsAConflictAndTheNextExitOnlineSettlesIt(): void
+    {
+        $ledger = new InMemoryCheckInLedger();
+        $online = new CheckInDesk($this->catalog, $ledger, $this->clock, new AdmissionPolicy(antiPassback: false));
+        $exit = OfflineScan::of(ScanId::of('out'), 'T-2', Direction::Out, ScanOutcome::CheckedOut, new DateTimeImmutable('2026-11-08T10:10:00+00:00'));
+
+        $online->scan(CredentialCode::of('CODE-2'), $this->hall, $this->device);
+        $this->clock->sleep(1_200);
+        $online->scan(CredentialCode::of('CODE-2'), $this->hall, $this->device);
+
+        $report = $this->sync($ledger)->apply($this->hall, DeviceId::of('door-2'), [$exit]);
+        self::assertSame(1, $report->count(SyncStatus::Conflict));
+        self::assertSame(ScanOutcome::AlreadyAdmitted, $ledger->find($exit->id)?->conflict);
+        self::assertSame([$ledger->find($exit->id)], $report->recorded());
+        self::assertTrue($ledger->attendance('T-2')->toVerify);
+
+        $this->clock->sleep(60);
+        $left = $online->scan(CredentialCode::of('CODE-2'), $this->hall, $this->device, Direction::Out);
+        self::assertSame(ScanOutcome::CheckedOut, $left->outcome);
+        self::assertFalse($left->attendance->inside);
+        self::assertFalse($left->attendance->toVerify);
+    }
+
+    public function testAReturnRefusedWhileTheExitWasNotSynchronisedLeavesThePresenceToVerify(): void
+    {
+        $ledger = new InMemoryCheckInLedger();
+        $online = new CheckInDesk($this->catalog, $ledger, $this->clock);
+
+        $online->scan(CredentialCode::of('CODE-2'), $this->hall, $this->device);
+
+        $this->clock->sleep(1_200);
+        self::assertSame(ScanOutcome::AlreadyAdmitted, $online->scan(CredentialCode::of('CODE-2'), $this->hall, $this->device)->outcome);
+
+        $this->sync($ledger)->apply($this->hall, DeviceId::of('door-2'), [
+            OfflineScan::of(ScanId::of('out'), 'T-2', Direction::Out, ScanOutcome::CheckedOut, new DateTimeImmutable('2026-11-08T10:10:00+00:00')),
+        ]);
+
+        self::assertTrue($ledger->attendance('T-2')->toVerify);
+    }
+
+    public function testALateExitTheLedgerDecidesOtherwiseKeepsItsDecision(): void
+    {
+        $this->catalog = new FixedCredentials(['CODE-1' => Credential::of('T-1', status: CredentialStatus::Revoked)]);
+        $ledger = new InMemoryCheckInLedger();
+        $report = $this->sync($ledger)->apply($this->hall, $this->device, [
+            OfflineScan::of(ScanId::of('a-in'), 'T-1', Direction::In, ScanOutcome::Admitted, new DateTimeImmutable('2026-11-08T09:00:00+00:00')),
+            OfflineScan::of(ScanId::of('b-out'), 'T-1', Direction::Out, ScanOutcome::CheckedOut, new DateTimeImmutable('2026-11-08T09:00:00+00:00')),
+        ]);
+
+        self::assertSame(2, $report->count(SyncStatus::Conflict));
+        self::assertTrue($ledger->attendance('T-1')->toVerify);
+        self::assertSame(ScanOutcome::Revoked, $ledger->find(ScanId::of('b-out'))?->conflict);
     }
 }

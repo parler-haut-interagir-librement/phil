@@ -24,9 +24,10 @@ final readonly class ManifestEntry
 
     /**
      * The entry as the device reads it, a list in this order: fingerprint, credential identifier, label or null,
-     * opening and closing as Unix timestamps or null, maximum entries or null, entries used, inside, revoked.
+     * opening and closing as Unix timestamps or null, maximum entries or null, entries used, inside, revoked,
+     * attendance to verify.
      *
-     * @return array{string, string, ?string, ?int, ?int, ?int, int, bool, bool}
+     * @return array{string, string, ?string, ?int, ?int, ?int, int, bool, bool, bool}
      */
     public function toArray(): array
     {
@@ -40,6 +41,7 @@ final readonly class ManifestEntry
             $this->attendance->entries,
             $this->attendance->inside,
             CredentialStatus::Revoked === $this->credential->status,
+            $this->attendance->toVerify,
         ];
     }
 }

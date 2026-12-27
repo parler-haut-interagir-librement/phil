@@ -25,6 +25,9 @@ use Psr\Clock\ClockInterface;
  * holder already met at the door — with the ledger's decision as its conflict when the two differ, so that the staff
  * can see the entries two offline devices both admitted.
  *
+ * An exit older than an entry the ledger holds is a conflict too, `AlreadyAdmitted`: the holder came back before their
+ * exit was synchronised. The attendance is then to verify, never settled by the clocks of the devices.
+ *
  * A scan whose identifier is recorded is a duplicate when the scan recorded is the same — made offline, of the same
  * credential, at the same checkpoint, by the same device, in the same direction, with the same outcome — and a
  * collision otherwise, recorded neither way; a scan whose credential the catalog no longer knows, or whose
@@ -121,6 +124,11 @@ final readonly class OfflineSync
             $decided = $this->policy->decide($credential, $seen, $checkpoint, $scan->direction, $scannedAt);
             $conflict = $decided === $scan->outcome ? null : $decided;
             $checkIn = CheckIn::decided($scan->id, $credential, $checkpoint, $scan->direction, $scan->outcome, $device, $scannedAt, $now, $seen, true, $conflict);
+
+            if (!$conflict instanceof ScanOutcome && ScanOutcome::CheckedOut === $scan->outcome && $seen->after($checkIn)->toVerify) {
+                $conflict = ScanOutcome::AlreadyAdmitted;
+                $checkIn = CheckIn::decided($scan->id, $credential, $checkpoint, $scan->direction, $scan->outcome, $device, $scannedAt, $now, $seen, true, $conflict);
+            }
 
             if ($this->ledger->append($checkIn)) {
                 return [$conflict instanceof ScanOutcome ? SyncStatus::Conflict : SyncStatus::Recorded, $checkIn];

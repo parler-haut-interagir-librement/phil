@@ -60,8 +60,19 @@ export class Manifest {
             entries,
             inside,
             revoked,
+            toVerify = false,
         ] of data.credentials) {
-            this.entries.set(print, { id, label, validFrom, validUntil, maxEntries, entries, inside, revoked });
+            this.entries.set(print, {
+                id,
+                label,
+                validFrom,
+                validUntil,
+                maxEntries,
+                entries,
+                inside,
+                revoked,
+                toVerify,
+            });
         }
 
         for (const [print, entry] of Object.entries(changes ?? {})) {
@@ -206,7 +217,12 @@ export class Manifest {
 
         return this.update(
             print,
-            { ...this.entries.get(print), entries: attendance.entries, inside: attendance.inside },
+            {
+                ...this.entries.get(print),
+                entries: attendance.entries,
+                inside: attendance.inside,
+                toVerify: true === attendance.toVerify,
+            },
             store,
         );
     }

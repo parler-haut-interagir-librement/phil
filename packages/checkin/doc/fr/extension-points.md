@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bbbcf3c60b45fc928cf7409efb940456822cb76938678c614a614016b1569935 -->
+<!-- phil-dev source-sha256=edd6a36bd805da676ea8ff17f00191502a01a723f4c97b3f923103abc3d97a02 -->
 # Points d'extension
 
 La bibliothèque a trois ports, des interfaces de `Phil\Checkin\Contract`. Leurs adaptateurs appartiennent à
@@ -73,6 +73,9 @@ interface CheckInLedger
 - `attendance()` replie les admissions et les sorties d'un titre d'accès : leur nombre est la version, les admissions
   sont les entrées, la dernière d'entre elles dit si le détenteur est à l'intérieur. `Attendance::restore()` la
   reconstruit à partir des valeurs stockées, et `Attendance::none()` est un titre jamais scanné.
+  Donnez-lui aussi les trois derniers arguments — la dernière sortie, la dernière entrée refusée `AlreadyAdmitted`, et si
+  le dernier passage a été fait hors ligne — : sans eux, `toVerify` reste faux, et une personne dont la sortie est
+  synchronisée après son retour quitte la liste de sécurité.
 - `attendances()` répond une entrée par identifiant demandé, pour les manifestes ; elle n'est jamais appelée avec une
   liste vide.
 - `append()` est atomique. Elle retourne false, et n'inscrit rien, quand l'identifiant de lecture est déjà inscrit, ou

@@ -214,6 +214,7 @@ export default class extends Controller {
                 revoked: true === entry.revoked || this.manifest.revokes(entry.id),
                 entries: kept?.entries ?? 0,
                 inside: kept?.inside ?? false,
+                toVerify: kept?.toVerify ?? false,
             },
         };
     }

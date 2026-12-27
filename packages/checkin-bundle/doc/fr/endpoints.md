@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c1523296daa57f03dc3a6d41c1d282bb5418c6aa1c5d9b7fa7e9473f996df3b -->
+<!-- phil-dev source-sha256=14ed67ed8432c9f260b34935bc445aa361f7101b8ddd0cebad9ccc132dde2bcf -->
 # Points de terminaison
 
 Chaque point de terminaison répond en JSON avec `Cache-Control: no-store, private`, et seulement :
@@ -29,7 +29,7 @@ tentative soit enregistrée une seule fois. La sortie d'une borne reçoit `not_a
     "replayed": false,
     "id": "0f8fad5b…",
     "credential": {"id": "ticket-4411", "label": "Élise Tremblay"},
-    "attendance": {"entries": 1, "inside": true, "lastEntryAt": 1794132061}
+    "attendance": {"entries": 1, "inside": true, "toVerify": false, "lastEntryAt": 1794132061}
 }
 ```
 
@@ -41,6 +41,10 @@ identifiant déjà inscrit est une `collision`, sans `id` ni `credential`, et l'
 identifiant. Quand le registre reste
 occupé sous des lectures du même titre d'accès, la réponse est 503 `{"error": "busy"}`, et l'appareil renvoie la
 lecture sous le même identifiant.
+
+`attendance.toVerify` est vrai quand l'ordre des passages est en doute, une sortie synchronisée après le retour de la
+personne : quiconque est `inside` ou `toVerify` reste sur une liste de sécurité. Voyez le `doc/checking-in.md` de
+`phil/checkin`.
 
 ## `GET /manifest?checkpoint=…&device=…`
 

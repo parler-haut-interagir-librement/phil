@@ -6,6 +6,21 @@ All notable changes to `phil/checkin` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.2-alpha.
+
+### Fixed
+
+- A holder who came back is no longer simply out when their exit, scanned offline at another door, is synchronised after
+  their return: `Attendance::$toVerify` is true, until the next scan made online. **A safety list that reads `inside`
+  alone still misses them: read `inside` or `toVerify`.** The library does not sort by the clocks of the devices.
+- Such an exit is recorded with `AlreadyAdmitted` as its conflict, and its status is `Conflict` rather than `Recorded`.
+- The exit of a holder whose presence is to verify is `CheckedOut`, no longer refused as `NotInside`.
+- `Attendance::$lastEntryAt` is the latest entry, no longer the last one synchronised, in `InMemoryCheckInLedger` too.
+- `Attendance::restore()` takes three more optional arguments, `lastExitAt`, `turnedAwayAt` and `lastOffline`: a ledger of
+  your own that leaves them out never has a presence to verify. An entry of the offline manifest ends with `toVerify`.
+
 ## 0.3.1-alpha - 2026-12-22
 
 ### Fixed

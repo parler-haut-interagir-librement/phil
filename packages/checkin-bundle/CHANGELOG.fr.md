@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee40c4189e9111d9f6ad916097f494d873e9f45e6d14ab4fa4d02fd019313677 -->
+<!-- phil-dev source-sha256=4312381d575d30735155d35aface22de9c68390af5cc9ac07c325b694a45049b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/checkin-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.1-alpha.
+
+### Modifié
+
+- Demande `phil/checkin` 0.3.2, qui dit quand une présence est à vérifier.
+
+### Corrigé
+
+- Le registre dit qu'une présence est à vérifier quand une sortie lue hors ligne est synchronisée après le retour de la
+  personne, comptée comme sortie alors qu'elle était sur le site. Les lectures déjà inscrites sont lues de la même
+  façon : aucune migration.
+- `POST /scan` répond `attendance.toVerify`, et le poste le garde : hors ligne comme en ligne, une personne dont la
+  présence est à vérifier peut sortir.
 
 ## 0.5.0-alpha - 2026-12-26
 

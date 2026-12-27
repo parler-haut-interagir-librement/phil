@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a950adcba2d4434560e2fbefcdb174765a18fb11732a91ca8ad9bc29e756c7d7 -->
+<!-- phil-dev source-sha256=e7fc02a3641722c6e69ba3587a734e03218f14e4d7980824217334c1584a7b8d -->
 # Hors ligne
 
 Une porte ne ferme pas quand le réseau tombe. Un appareil qui s'attend à le perdre télécharge d'avance un manifeste hors
@@ -30,13 +30,13 @@ lit leur fréquentation dans le registre par tranches de 500, et retourne un `Of
     "key": "q0Vh3…",
     "policy": {"earlySeconds": 1800, "antiPassback": true},
     "credentials": [
-        ["5d41…", "reg-4411", null, 1794128400, 1794387600, null, 1, false, false]
+        ["5d41…", "reg-4411", null, 1794128400, 1794387600, null, 1, false, false, false]
     ]
 }
 ```
 
 Chaque titre d'accès est une liste : empreinte, identifiant, libellé ou null, ouverture et fermeture en horodatages Unix
-ou null, entrées maximales ou null, entrées utilisées, à l'intérieur, révoqué. La clé est en base64 adapté aux URL, sans
+ou null, entrées maximales ou null, entrées utilisées, à l'intérieur, révoqué, fréquentation à vérifier. La clé est en base64 adapté aux URL, sans
 remplissage.
 
 ### Ce que livre un appareil perdu
@@ -121,6 +121,12 @@ Un instant plus ancien que l'âge maximal (deux jours par défaut) ou postérieu
 (cinq minutes par défaut) est rejeté ; un instant futur dans les limites du décalage est inscrit comme maintenant. Les
 lectures faites hors ligne sont ordonnées entre elles ; une lecture faite avant une lecture en ligne déjà inscrite est
 tout de même comptée après elle.
+
+Cet ordre décide qui est à l'intérieur. La sortie d'une personne revenue depuis, synchronisée après son retour, la
+retire de `inside` alors qu'elle est sur le site. Elle est inscrite comme un `Conflict`, `AlreadyAdmitted`, et la
+fréquentation est `toVerify` jusqu'à la prochaine lecture faite en ligne : voyez
+[une présence à vérifier](checking-in.md#une-présence-à-vérifier). Une liste de sécurité ne lit jamais `inside` seul. Une
+sortie et une entrée de la même seconde ne peuvent pas être ordonnées, et sont traitées de la même façon.
 
 `apply()` prend le profil de l'appareil en quatrième argument : chaque lecture d'un profil qui ne travaille pas hors
 ligne, un `Kiosk`, et chaque sortie d'un profil qui ne fait sortir personne, est rejetée. Sans lui, l'appareil reçoit

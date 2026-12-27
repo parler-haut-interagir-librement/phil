@@ -6,6 +6,21 @@ All notable changes to `phil/checkin-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.1-alpha.
+
+### Changed
+
+- Requires `phil/checkin` 0.3.2, which says when a presence is to verify.
+
+### Fixed
+
+- The ledger says that a presence is to verify when an exit scanned offline is synchronised after the return of its
+  holder, who was counted as out while on the site. The scans already recorded are read the same way: no migration.
+- `POST /scan` answers `attendance.toVerify`, and the desk keeps it: offline as online, a holder whose presence is to
+  verify may check out.
+
 ## 0.5.0-alpha - 2026-12-26
 
 ### Added

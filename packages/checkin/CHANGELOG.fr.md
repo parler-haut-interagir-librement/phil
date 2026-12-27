@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c852640b282291fdfe224203dccaa3ec83ce5b66204c59349ef73f84f84bedcc -->
+<!-- phil-dev source-sha256=9ec06e8d2321a0e6e73fd210835395790d20b671c5c685594cc02541b1345963 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `phil/checkin` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Corrigé
+
+- Une personne revenue n'est plus simplement sortie quand sa sortie, lue hors ligne à une autre porte, est synchronisée
+  après son retour : `Attendance::$toVerify` est vrai, jusqu'à la prochaine lecture faite en ligne. **Une liste de
+  sécurité qui lit `inside` seul la manque encore : lisez `inside` ou `toVerify`.** La librairie ne trie pas selon
+  l'horloge des appareils.
+- Une telle sortie est inscrite avec `AlreadyAdmitted` comme conflit, et son statut est `Conflict` plutôt que `Recorded`.
+- La sortie d'une personne dont la présence est à vérifier donne `CheckedOut` ; elle n'est plus refusée `NotInside`.
+- `Attendance::$lastEntryAt` est l'entrée la plus récente, et non plus la dernière synchronisée, dans
+  `InMemoryCheckInLedger` aussi.
+- `Attendance::restore()` prend trois arguments facultatifs de plus, `lastExitAt`, `turnedAwayAt` et `lastOffline` : un
+  registre à vous qui les omet n'a jamais de présence à vérifier. Une entrée du manifeste hors ligne finit par `toVerify`.
 
 ## 0.3.1-alpha - 2026-12-22
 

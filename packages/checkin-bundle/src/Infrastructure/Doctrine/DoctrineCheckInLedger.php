@@ -34,7 +34,8 @@ use Phil\Checkin\ScanOutcome;
  * attendance, are refused by the database itself. Instants are Unix timestamps; the scanned code is never stored.
  *
  * The attendance of a credential is folded from its admissions and check-outs: the highest sequence is the version,
- * the admissions are the entries, the direction of the last one says whether the holder is inside.
+ * the admissions are the entries, the direction of the last one says whether the holder is inside. The instants of the
+ * scans are read beside it, for an exit synchronised after the return of its holder: see `Attendance::$toVerify`.
  *
  * **Identifiers compare byte by byte.** On MySQL and MariaDB, whose default collations fold case and accents, the scan,
  * the credential, the checkpoint and the device take `utf8mb4` and `utf8mb4_bin`, so that the attendance of the
@@ -62,27 +63,39 @@ final readonly class DoctrineCheckInLedger implements CheckInLedger, AdmissionHi
     public function attendances(array $credentialIds): array
     {
         $attendances = array_fill_keys($credentialIds, Attendance::none());
-        $types = [ArrayParameterType::STRING];
-
-        /** @var list<array{credential_id: string, version: int|string, entries: int|string, last_entry_at: int|string|null}> $counts */
-        $counts = $this->connection->fetchAllAssociative(\sprintf(
-            "SELECT credential_id, MAX(sequence) AS version, SUM(CASE WHEN direction = 'in' THEN 1 ELSE 0 END) AS entries, MAX(CASE WHEN direction = 'in' THEN scanned_at END) AS last_entry_at FROM %s WHERE credential_id IN (?) AND sequence IS NOT NULL GROUP BY credential_id",
+        /** @var list<array{credential_id: string, version: int|string, entries: int|string, last_entry_at: int|string|null, last_exit_at: int|string|null, turned_away_at: int|string|null, direction: string, offline: bool|int|string}> $rows */
+        $rows = $this->connection->fetchAllAssociative(\sprintf(
+            <<<'SQL'
+                SELECT s.credential_id, s.direction, s.offline, l.version, l.entries, l.last_entry_at, l.last_exit_at,
+                    (SELECT MAX(r.scanned_at) FROM %1$s r WHERE r.credential_id = s.credential_id AND r.outcome = 'already_admitted' AND (r.recorded_at <= s.recorded_at OR r.conflict = 'admitted')) AS turned_away_at
+                FROM %1$s s
+                INNER JOIN (
+                    SELECT credential_id, MAX(sequence) AS version, SUM(CASE WHEN direction = 'in' THEN 1 ELSE 0 END) AS entries,
+                        MAX(CASE WHEN direction = 'in' THEN scanned_at END) AS last_entry_at, MAX(CASE WHEN direction = 'out' THEN scanned_at END) AS last_exit_at
+                    FROM %1$s WHERE credential_id IN (?) AND sequence IS NOT NULL GROUP BY credential_id
+                ) l ON l.credential_id = s.credential_id AND l.version = s.sequence
+                SQL,
             self::TABLE,
-        ), [$credentialIds], $types);
+        ), [$credentialIds], [ArrayParameterType::STRING]);
 
-        /** @var array<string, string> $last */
-        $last = $this->connection->fetchAllKeyValue(\sprintf(
-            'SELECT s.credential_id, s.direction FROM %1$s s INNER JOIN (SELECT credential_id, MAX(sequence) AS version FROM %1$s WHERE credential_id IN (?) AND sequence IS NOT NULL GROUP BY credential_id) l ON l.credential_id = s.credential_id AND l.version = s.sequence',
-            self::TABLE,
-        ), [$credentialIds], $types);
-
-        foreach ($counts as $count) {
-            $id = $count['credential_id'];
-            $lastEntryAt = null === $count['last_entry_at'] ? null : new DateTimeImmutable('@'.$count['last_entry_at']);
-            $attendances[$id] = Attendance::restore((int) $count['version'], (int) $count['entries'], Direction::In->value === ($last[$id] ?? null), $lastEntryAt);
+        foreach ($rows as $row) {
+            $attendances[$row['credential_id']] = Attendance::restore(
+                (int) $row['version'],
+                (int) $row['entries'],
+                Direction::In->value === $row['direction'],
+                $this->instant($row['last_entry_at']),
+                $this->instant($row['last_exit_at']),
+                $this->instant($row['turned_away_at']),
+                (bool) $row['offline'],
+            );
         }
 
         return $attendances;
+    }
+
+    private function instant(int|string|null $timestamp): ?DateTimeImmutable
+    {
+        return null === $timestamp ? null : new DateTimeImmutable('@'.$timestamp);
     }
 
     #[Override]

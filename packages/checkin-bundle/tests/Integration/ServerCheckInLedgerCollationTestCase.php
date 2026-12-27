@@ -4,11 +4,20 @@ declare(strict_types=1);
 
 namespace Phil\CheckinBundle\Tests\Integration;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Tools\DsnParser;
 use Override;
+use Phil\Checkin\Attendance;
+use Phil\Checkin\CheckIn;
+use Phil\Checkin\CheckpointId;
+use Phil\Checkin\Credential;
+use Phil\Checkin\DeviceId;
+use Phil\Checkin\Direction;
+use Phil\Checkin\ScanId;
+use Phil\Checkin\ScanOutcome;
 use Phil\CheckinBundle\Infrastructure\Doctrine\DoctrineCheckInLedger;
 use PHPUnit\Framework\TestCase;
 
@@ -40,6 +49,19 @@ abstract class ServerCheckInLedgerCollationTestCase extends TestCase
         foreach (['Badge-7', 'badge-7', 'BADGE-7', 'bädge-7'] as $value) {
             self::assertSame([$value], $connection->fetchFirstColumn('SELECT credential_id FROM '.DoctrineCheckInLedger::TABLE.' WHERE credential_id = ?', [$value]), $value);
         }
+    }
+
+    public function testAnExitSynchronisedAfterTheReturnLeavesThePresenceToVerify(): void
+    {
+        $ledger = new DoctrineCheckInLedger($this->connection());
+
+        foreach ([['in', Direction::In, ScanOutcome::Admitted, 1000], ['back', Direction::In, ScanOutcome::Admitted, 1200], ['out', Direction::Out, ScanOutcome::CheckedOut, 1100]] as [$id, $direction, $outcome, $at]) {
+            $seen = $ledger->attendance('T-1');
+            self::assertTrue($ledger->append(CheckIn::decided(ScanId::of($id), Credential::of('T-1', maxEntries: null), CheckpointId::of('hall'), $direction, $outcome, DeviceId::of('door-1'), new DateTimeImmutable('@'.$at), new DateTimeImmutable('@2000'), $seen, true)));
+        }
+
+        self::assertEquals(Attendance::restore(3, 2, false, new DateTimeImmutable('@1200'), new DateTimeImmutable('@1100'), null, true), $ledger->attendance('T-1'));
+        self::assertTrue($ledger->attendance('T-1')->toVerify);
     }
 
     #[Override]
