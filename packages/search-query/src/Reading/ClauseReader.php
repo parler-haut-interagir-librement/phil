@@ -39,6 +39,9 @@ final class ClauseReader
     /** Whether the last clause is excluded and what follows touches it. */
     private bool $excludesNext = false;
 
+    /** Whether the last clause is of the list an excluded filter starts, and a comma ends or follows it: `-tag:a, b`. */
+    private bool $listGoesOn = false;
+
     private readonly ValueReader $values;
 
     public function __construct(
@@ -72,33 +75,48 @@ final class ClauseReader
 
     private function leaveOutTheRest(): void
     {
-        $start = $this->cursor->position;
-        $this->cursor->moveToEnd();
-        $this->cursor->report(ProblemKind::TooManyClauses, $start, ['limit' => (string) $this->limits->clauses]);
-    }
-
         // A question mark typed at the end is nothing to look for.
         if (null !== $this->cursor->take('['.Plain::SPACE.'\p{P}]*+$')) {
             return;
         }
 
+        $start = $this->cursor->position;
+        $this->cursor->moveToEnd();
+        $this->cursor->report(ProblemKind::TooManyClauses, $start, ['limit' => (string) $this->limits->clauses]);
+    }
+
     private function readClause(): void
     {
         $start = $this->cursor->position;
         // A hyphen, or the minus sign some keyboards give, right before what it excludes.
-        $excluded = null !== $this->cursor->take('[-\x{2212}](?!'.Quotes::BETWEEN.'|$)') || $this->excludesNext;
+        $excluded = null !== $this->cursor->take('[-\x{2212}](?!'.Quotes::BETWEEN.'|$)') || $this->excludesNext || ($this->listGoesOn && !$this->isAtFilterOrLabel());
 
         while ($this->skipUnclosedBracket($excluded) || Quotes::skipUnclosed($this->cursor, $excluded)) {
         }
 
-        if (!$this->readLabel($start, $excluded) && !$this->readPhrase($start, $excluded) && !$this->readFilter($start, $excluded)) {
-            $this->readWord($start, $excluded);
+        $filtered = false;
+
+        if (!$this->readLabel($start, $excluded) && !$this->readPhrase($start, $excluded)) {
+            $filtered = $this->readFilter($start, $excluded);
+
+            if (!$filtered) {
+                $this->readWord($start, $excluded);
+            }
         }
+
+        $this->listGoesOn = $excluded && ($filtered || $this->listGoesOn) && null !== $this->cursor->peek('(?<=,)|,');
 
         // `-unknown:"solo game"` and `-"solo"game` exclude both parts: asking for the second would be the opposite of what
         // was typed.
         $this->cursor->take('['.Quotes::CLOSING.']+');
         $this->excludesNext = $excluded && null !== $this->cursor->peek('[^'.Plain::SPACE.']');
+    }
+
+    private function isAtFilterOrLabel(): bool
+    {
+        $name = $this->cursor->peek('('.self::NAME.'):')[1] ?? null;
+
+        return (null !== $name && $this->syntax->field($name) instanceof Field) || ($this->syntax->labels && null !== $this->cursor->peek('\['));
     }
 
     private function skipUnclosedBracket(bool $excluded): bool
