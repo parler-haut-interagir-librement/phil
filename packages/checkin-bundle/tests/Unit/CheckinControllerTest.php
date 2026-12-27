@@ -61,7 +61,7 @@ final class CheckinControllerTest extends TestCase
             'replayed' => false,
             'id' => 's1',
             'credential' => ['id' => 'T-1', 'label' => 'Élise'],
-            'attendance' => ['entries' => 1, 'inside' => true, 'lastEntryAt' => $this->clock->now()->getTimestamp()],
+            'attendance' => ['entries' => 1, 'inside' => true, 'toVerify' => false, 'lastEntryAt' => $this->clock->now()->getTimestamp()],
         ], $this->json($response));
         self::assertSame('door-1', $this->ledger->all()[0]->device->value);
     }
@@ -74,14 +74,14 @@ final class CheckinControllerTest extends TestCase
         $out = $this->json($controller->scan($this->post(['code' => 'CODE-2', 'checkpoint' => 'hall', 'device' => 'door-1', 'direction' => 'out'])));
 
         self::assertSame('checked_out', $out['outcome']);
-        self::assertSame(['entries' => 1, 'inside' => false, 'lastEntryAt' => $this->clock->now()->getTimestamp()], $out['attendance']);
+        self::assertSame(['entries' => 1, 'inside' => false, 'toVerify' => false, 'lastEntryAt' => $this->clock->now()->getTimestamp()], $out['attendance']);
         self::assertMatchesRegularExpression('/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/D', \is_string($out['id']) ? $out['id'] : '');
     }
 
     public function testAnUnknownCodeIsAnsweredWithoutCredential(): void
     {
         self::assertSame(
-            ['outcome' => 'unknown', 'replayed' => false, 'id' => null, 'credential' => null, 'attendance' => ['entries' => 0, 'inside' => false, 'lastEntryAt' => null]],
+            ['outcome' => 'unknown', 'replayed' => false, 'id' => null, 'credential' => null, 'attendance' => ['entries' => 0, 'inside' => false, 'toVerify' => false, 'lastEntryAt' => null]],
             $this->json($this->controller()->scan($this->post(['code' => 'NOPE', 'checkpoint' => 'hall', 'device' => 'door-1']))),
         );
     }

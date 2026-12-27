@@ -27,7 +27,7 @@ A kiosk's exit is `not_allowed`.
     "replayed": false,
     "id": "0f8fad5b…",
     "credential": {"id": "ticket-4411", "label": "Élise Tremblay"},
-    "attendance": {"entries": 1, "inside": true, "lastEntryAt": 1794132061}
+    "attendance": {"entries": 1, "inside": true, "toVerify": false, "lastEntryAt": 1794132061}
 }
 ```
 
@@ -39,6 +39,9 @@ already recorded is a `collision`, without `id` nor `credential`, and the device
 identifier. When the ledger stays busy
 under scans of the same credential, the answer is 503 `{"error": "busy"}`, and the device sends the scan again under
 the same identifier.
+
+`attendance.toVerify` is true when the order of the scans is in doubt, an exit synchronised after the return of its
+holder: whoever is `inside` or `toVerify` stays on a safety list. See `phil/checkin`'s `doc/checking-in.md`.
 
 ## `GET /manifest?checkpoint=…&device=…`
 
