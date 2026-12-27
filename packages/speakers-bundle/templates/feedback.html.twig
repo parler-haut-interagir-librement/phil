@@ -1,0 +1,40 @@
+{#
+ # The page where an attendee gives their feedback on a talk, once it is over. It works without JavaScript.
+ #
+ #   talk        the Talk
+ #   open        whether feedback is taken now
+ #   known       whether the application knows who is reading
+ #   given       the Feedback they gave before, or null
+ #   csrf_token  the CSRF token, posted as `_token`; none when null
+ #   refusal     the key and the parameters of a refusal, or null
+ #   posted      what was posted and refused, to fill the form again, or null
+ #   saved       whether the feedback was just kept
+ #   layout      the template to extend
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_speakers' %}
+{% import '@PhilSpeakers/_kit.html.twig' as kit %}
+
+{% block title %}{{ 'feedback.title'|trans({'%talk%': talk.title}) }}{% endblock %}
+
+{% block content %}
+    {% set rating = posted.rating ?? (given.rating ?? null) %}
+    <h1>{{ 'feedback.title'|trans({'%talk%': talk.title}) }}</h1>
+    {% if saved %}{{ kit.alert('feedback.saved'|trans, 'success', {role: 'status'}) }}{% endif %}
+    {% if refusal is not null %}{{ kit.alert(refusal.key|trans(refusal.parameters), 'danger', {id: 'refusal', role: 'alert'}) }}{% endif %}
+    {% if not open %}
+        <p>{{ 'feedback.closed'|trans }}</p>
+    {% elseif not known %}
+        <p>{{ 'feedback.sign_in'|trans }}</p>
+    {% else %}
+        <form method="post"{% if refusal is not null %} aria-describedby="refusal"{% endif %}>
+            {% if csrf_token is not null %}<input type="hidden" name="_token" value="{{ csrf_token }}">{% endif %}
+            {{ kit.radios('rating', 'feedback.rating'|trans, 'rating', rating ~ '', {1: 'feedback.rating_1'|trans, 2: 'feedback.rating_2'|trans, 3: 'feedback.rating_3'|trans, 4: 'feedback.rating_4'|trans, 5: 'feedback.rating_5'|trans}, {required: true}) }}
+            {{ kit.textarea('comment', 'feedback.comment'|trans, posted.comment ?? (given.comment ?? ''), {name: 'comment', rows: 6, maxlength: 2000}) }}
+            {{ kit.input('signature', 'feedback.signature'|trans, {name: 'signature', maxlength: 120, value: posted.signature ?? (given.signature ?? '')}, 'feedback.signature_help'|trans) }}
+            {{ include('@PhilSpeakers/_complete.html.twig', with_context: false) }}
+            {{ kit.button((given is null ? 'feedback.send' : 'feedback.change')|trans) }}
+        </form>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,32 @@
+{# The form of the availability, in the space of a speaker; the variables are those of `space.html.twig`. #}
+{% trans_default_domain 'phil_speakers' %}
+{% import '@PhilSpeakers/_kit.html.twig' as kit %}
+{% set again = refusal is not null and refusal.action is same as('availability') ? posted : null %}
+{% set windows = space.availability is null ? [] : space.availability.intervals %}
+{% set answer = again.answer ?? (space.availability is null ? 'unknown' : (windows is empty ? 'never' : 'windows')) %}
+{% set local = 'Y-m-d\\TH:i' %}
+{% set froms = again is null ? windows|map(window => window.start|date(local, false)) : again.from ?? [] %}
+{% set untils = again is null ? windows|map(window => window.end|date(local, false)) : again.until ?? [] %}
+{% set rows = min(50, max(froms|length, untils|length) + 3) %}
+{% set first = space.startsAt|date(local, false) %}
+{% set last = space.endsAt|date(local, false) %}
+<section aria-labelledby="availability-title">
+    <h2 id="availability-title">{{ 'availability.heading'|trans }}</h2>
+    <p id="availability-help">{{ 'availability.help'|trans({'%from%': space.startsAt|format_datetime('long', 'short', timezone: space.timezone), '%until%': space.endsAt|format_datetime('long', 'short', timezone: space.timezone), '%timezone%': space.timezone|replace({_: ' '})}) }}</p>
+    {{ include('@PhilSpeakers/_refusal.html.twig', {refusal: refusal, action: 'availability'}, with_context: false) }}
+    <form method="post" action="{{ link }}">
+        {{ include('@PhilSpeakers/_token.html.twig', {csrf_token: csrf_token, action: 'availability'}, with_context: false) }}
+        {{ kit.radios('answer', 'availability.answer'|trans, 'answer', answer, {unknown: 'availability.unknown'|trans, windows: 'availability.windows'|trans, never: 'availability.never'|trans}, {disabled: not space.editable}) }}
+        <fieldset aria-describedby="availability-help"{% if not space.editable %} disabled{% endif %}>
+            <legend>{{ 'availability.windows_legend'|trans }}</legend>
+            {% for row in 0..(rows - 1) %}
+                {{ kit.input('from-' ~ row, 'availability.from'|trans({'%number%': row + 1}), {type: 'datetime-local', name: 'from[]', min: first, max: last, value: froms[row] ?? ''}) }}
+                {{ kit.input('until-' ~ row, 'availability.until'|trans({'%number%': row + 1}), {type: 'datetime-local', name: 'until[]', min: first, max: last, value: untils[row] ?? ''}) }}
+            {% endfor %}
+        </fieldset>
+        {% if space.editable %}
+            {{ include('@PhilSpeakers/_complete.html.twig', with_context: false) }}
+            {{ kit.button('availability.save'|trans) }}
+        {% endif %}
+    </form>
+</section>

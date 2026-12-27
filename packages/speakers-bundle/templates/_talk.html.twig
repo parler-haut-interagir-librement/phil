@@ -1,0 +1,135 @@
+{# One talk in the space of a speaker: `one`, a SpaceTalk; the other variables are those of `space.html.twig`. #}
+{% trans_default_domain 'phil_speakers' %}
+{% import '@PhilSpeakers/_kit.html.twig' as kit %}
+{% set talk = one.talk %}
+{% set id = 'talk-' ~ talk.id %}
+{% set mine = refusal is not null and refusal.talk is same as(talk.id) ? refusal.action : null %}
+{% set text = mine is same as('talk') ? posted : null %}
+{% set slides_again = mine is same as('slides') ? posted : null %}
+{% set message = mine is same as('message') ? posted : null %}
+<article aria-labelledby="{{ id }}">
+    <h3 id="{{ id }}">{{ talk.title }}</h3>
+    <dl>
+        <dt>{{ 'talk.when'|trans }}</dt>
+        <dd>
+            {% if one.interval is null %}
+                {{ 'talk.unscheduled'|trans }}
+            {% else %}
+                <time datetime="{{ one.interval.start|date('c', false) }}">{{ one.interval.start|format_datetime('full', 'short', timezone: space.timezone) }}</time>
+                – <time datetime="{{ one.interval.end|date('c', false) }}">{{ one.interval.end|format_time('short', timezone: space.timezone) }}</time>
+            {% endif %}
+        </dd>
+        {% if talk.room is not null %}
+            <dt>{{ 'talk.room'|trans }}</dt>
+            <dd>{{ talk.room }}</dd>
+        {% endif %}
+        {% if one.roomNote is not null %}
+            <dt>{{ 'talk.room_note'|trans }}</dt>
+            <dd>{{ one.roomNote|nl2br }}</dd>
+        {% endif %}
+        <dt>{{ 'talk.speakers'|trans }}</dt>
+        <dd>{{ one.speakers|join(', ') }}</dd>
+    </dl>
+
+    <section aria-labelledby="{{ id }}-text">
+        <h4 id="{{ id }}-text">{{ 'talk.text'|trans }}</h4>
+        {{ include('@PhilSpeakers/_refusal.html.twig', {refusal: refusal, action: 'talk', talk: talk.id}, with_context: false) }}
+        {% if space.editable %}
+            {% if text is not null and refusal.key is same as('refusal.stale') %}
+                <details open>
+                    <summary>{{ 'talk.current'|trans }}</summary>
+                    <p>{{ talk.title }}</p>
+                    {% if talk.description is not null %}<p>{{ talk.description|nl2br }}</p>{% endif %}
+                </details>
+            {% endif %}
+            <form method="post" action="{{ link }}">
+                {{ include('@PhilSpeakers/_token.html.twig', {csrf_token: csrf_token, action: 'talk', talk: talk.id}, with_context: false) }}
+                <input type="hidden" name="revision" value="{{ talk.revision }}">
+                {{ kit.input(id ~ '-title-field', 'talk.title'|trans, {name: 'title', required: true, maxlength: 200, value: text.title ?? talk.title}) }}
+                {{ kit.textarea(id ~ '-description', 'talk.description'|trans, text.description ?? talk.description, {name: 'description', rows: 8, maxlength: 10000}) }}
+                {{ include('@PhilSpeakers/_complete.html.twig', with_context: false) }}
+                {{ kit.button('talk.save'|trans) }}
+            </form>
+        {% elseif talk.description is not null %}
+            <p>{{ talk.description|nl2br }}</p>
+        {% endif %}
+    </section>
+
+    <section aria-labelledby="{{ id }}-slides">
+        <h4 id="{{ id }}-slides">{{ 'slides.heading'|trans }}</h4>
+        {{ include('@PhilSpeakers/_refusal.html.twig', {refusal: refusal, action: 'slides', talk: talk.id}, with_context: false) }}
+        {% if one.slides is not empty %}
+            <ul>
+                {% for slides in one.slides %}
+                    <li>
+                        <a href="{{ slides.url ?? path('phil_speakers_space_slides', {slides: slides.id, (token_parameter): token}) }}" rel="noreferrer">{{ slides.label }}</a>
+                        ({{ ('slides.audience_' ~ slides.audience.value)|trans }})
+                        <form method="post" action="{{ link }}">
+                            {{ include('@PhilSpeakers/_token.html.twig', {csrf_token: csrf_token, action: 'remove_slides', talk: talk.id}, with_context: false) }}
+                            <input type="hidden" name="slides" value="{{ slides.id }}">
+                            {{ include('@PhilSpeakers/_complete.html.twig', with_context: false) }}
+                            {{ kit.button('slides.remove'|trans, {variant: 'outline', size: 'sm', 'aria-label': 'slides.remove_named'|trans({'%label%': slides.label})}) }}
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {% if one.slides|length < max_slides %}
+            <form method="post" action="{{ link }}" enctype="multipart/form-data">
+                {{ include('@PhilSpeakers/_token.html.twig', {csrf_token: csrf_token, action: 'slides', talk: talk.id}, with_context: false) }}
+                {{ kit.input(id ~ '-label', 'slides.label'|trans, {name: 'label', required: true, maxlength: 120, value: slides_again.label ?? ''}) }}
+                {{ kit.input(id ~ '-file', 'slides.file'|trans, {type: 'file', name: 'file', accept: '.pdf,.pptx,.odp'}, 'slides.file_help'|trans({'%max%': max_megabytes})) }}
+                {{ kit.input(id ~ '-url', 'slides.url'|trans, {type: 'url', name: 'url', maxlength: 2048, placeholder: 'https://', value: slides_again.url ?? ''}) }}
+                {{ kit.checkbox(id ~ '-everyone', 'slides.everyone'|trans, {name: 'everyone', checked: slides_again.everyone is defined}) }}
+                {{ include('@PhilSpeakers/_complete.html.twig', with_context: false) }}
+                {{ kit.button('slides.add'|trans) }}
+            </form>
+        {% endif %}
+    </section>
+
+    <section aria-labelledby="{{ id }}-feedback">
+        <h4 id="{{ id }}-feedback">{{ 'space_feedback.heading'|trans }}</h4>
+        {% if one.rating is null %}
+            <p>{{ 'space_feedback.none'|trans }}</p>
+        {% else %}
+            <p>{{ 'space_feedback.rating'|trans({'%rating%': one.rating|format_number({fraction_digit: 1}), '%count%': one.feedback|length}) }}</p>
+            <ul>
+                {% for feedback in one.feedback|filter(feedback => feedback.comment is not null) %}
+                    <li>
+                        <blockquote>{{ feedback.comment|nl2br }}</blockquote>
+                        <p>{{ feedback.signature ?? 'space_feedback.anonymous'|trans }}</p>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </section>
+
+    {% if one.attendeeCount is not null %}
+        <section aria-labelledby="{{ id }}-attendees">
+            <h4 id="{{ id }}-attendees">{{ 'attendees.heading'|trans }}</h4>
+            <p>{{ 'attendees.count'|trans({'%count%': one.attendeeCount}) }}</p>
+            {% if one.attendees is not empty %}
+                <details>
+                    <summary>{{ 'attendees.names'|trans }}</summary>
+                    <ul>
+                        {% for name in one.attendees %}
+                            <li>{{ name }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% if one.attendees|length < one.attendeeCount %}<p>{{ 'attendees.first'|trans({'%count%': one.attendees|length}) }}</p>{% endif %}
+                </details>
+            {% endif %}
+            {{ include('@PhilSpeakers/_refusal.html.twig', {refusal: refusal, action: 'message', talk: talk.id}, with_context: false) }}
+            {% if one.messagesLeft > 0 and one.attendeeCount > 0 %}
+                <form method="post" action="{{ link }}">
+                    {{ include('@PhilSpeakers/_token.html.twig', {csrf_token: csrf_token, action: 'message', talk: talk.id}, with_context: false) }}
+                    <p>{{ 'message.help'|trans({'%left%': one.messagesLeft}) }}</p>
+                    {{ kit.input(id ~ '-subject', 'message.subject'|trans, {name: 'subject', required: true, maxlength: 150, value: message.subject ?? ''}) }}
+                    {{ kit.textarea(id ~ '-body', 'message.body'|trans, message.body ?? '', {name: 'body', rows: 6, required: true, maxlength: 5000}) }}
+                    {{ include('@PhilSpeakers/_complete.html.twig', with_context: false) }}
+                    {{ kit.button('message.send'|trans) }}
+                </form>
+            {% endif %}
+        </section>
+    {% endif %}
+</article>
