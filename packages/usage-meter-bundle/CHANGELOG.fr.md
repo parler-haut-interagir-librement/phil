@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9fb3e22049f0c33cd4a27903e81617ac79906f6ddb13a4338fcad040d2f61e4 -->
+<!-- phil-dev source-sha256=8be6d6527b254bfaf254238958500a36e3d2b194e495af62ad27486c194190ec -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/usage-meter-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.6-alpha.
+
+### Sécurité
+
+- Demande `phil/usage-meter` 0.2, et n'accepte plus les versions antérieures, où MySQL comptait sur un seul compteur
+  deux comptes dont les identifiants diffèrent par la casse ou les accents. Exécutez sa migration sur MySQL et MariaDB.
 
 ## Non publié
 

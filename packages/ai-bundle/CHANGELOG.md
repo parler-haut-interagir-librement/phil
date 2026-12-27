@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.6-alpha.
+
+### Security
+
+- Requires `phil/usage-meter` 0.2, and no longer accepts the versions before it, where MySQL counted two accounts whose
+  identifiers differ by case or accents on one counter. Run its migration on MySQL and MariaDB.
+
+## Unreleased
+
 The next version is 0.1.5-alpha.
 
 ### Changed

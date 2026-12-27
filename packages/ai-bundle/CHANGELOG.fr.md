@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f4d2543c79399ac44ae465069b9b101c677beac92b270b204b021cd41fcb54a5 -->
+<!-- phil-dev source-sha256=53fd0797bf36f6a9bb3b7cd6404c02059e1217de103ada5113e6c9226267e42a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/ai-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.6-alpha.
+
+### Sécurité
+
+- Demande `phil/usage-meter` 0.2, et n'accepte plus les versions antérieures, où MySQL comptait sur un seul compteur
+  deux comptes dont les identifiants diffèrent par la casse ou les accents. Exécutez sa migration sur MySQL et MariaDB.
 
 ## Non publié
 

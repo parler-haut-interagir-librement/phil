@@ -16,8 +16,9 @@ vendor/bin/phpunit packages/usage-meter/tests
 ```
 
 The suite `tests/Integration` runs the same contract on a real MySQL 8.4 and PostgreSQL 17, with a refund and an
-increment from two connections; each server's test reads its URL from `PHIL_TEST_MYSQL_URL` or
-`PHIL_TEST_POSTGRESQL_URL` and is skipped without it:
+increment from two connections, the migration of the tables of 0.1 with their rows, and subjects that differ by case,
+accents or a final space; each server's test reads its URL from `PHIL_TEST_MYSQL_URL` or `PHIL_TEST_POSTGRESQL_URL` and
+is skipped without it:
 
 ```sh
 PHIL_TEST_MYSQL_URL='mysql://phil:phil@127.0.0.1:13306/phil_test?serverVersion=8.4' \
