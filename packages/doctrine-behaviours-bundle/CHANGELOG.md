@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.5-alpha.
+
+### Security
+
+- Refuses `phil/slug-bundle` before 0.3.0-alpha when installed, where MySQL mixed the histories of two subjects; earlier
+  versions are no longer accepted.
+
+## Unreleased
+
 The next version is 0.3.4-alpha.
 
 ### Changed

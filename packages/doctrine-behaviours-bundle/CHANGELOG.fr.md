@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d348f4d909d90eaee274b0b93fa0dce50199767c6ea9dd01f3504bc199ee89a2 -->
+<!-- phil-dev source-sha256=def74c586008524137da1702664927d35d2e40f85b0bf848eb73520c13ac5829 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/doctrine-behaviours-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.5-alpha.
+
+### Sécurité
+
+- Refuse `phil/slug-bundle` avant la 0.3.0-alpha quand il est installé, où MySQL mêlait les historiques de deux sujets ;
+  les versions antérieures ne sont plus acceptées.
 
 ## Non publié
 

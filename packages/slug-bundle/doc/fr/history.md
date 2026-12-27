@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1981b346443fa14a0b0425a2feb4e5cd38ec43f58a19f1ac13976616fc49ab6f -->
+<!-- phil-dev source-sha256=6d6f16ee0820698b5fe9d3d5f51513ccb94eeee84ad1cba29133af94695ccc39 -->
 # Historique des anciens slugs
 
 Quand un titre change, son slug change souvent avec lui, et chaque lien vers l'ancienne adresse se brise. L'historique
@@ -45,13 +45,48 @@ plateforme de la connexion : la collation par défaut de MySQL 8, `utf8mb4_0900_
 Les collations par défaut de PostgreSQL sont déterministes, égales seulement quand les octets le sont, et SQLite compare
 les octets : leurs colonnes gardent la valeur par défaut.
 
+#### Mise à niveau depuis 0.2
+
+Avant la 0.3, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB gardaient la collation par défaut de
+la connexion, car l'écouteur de schéma ne donnait pas la plateforme : les clés ignoraient la casse et les accents.
+`doctrine:migrations:diff` écrit maintenant la migration qui amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la
+avec `doctrine:migrations:migrate`. MySQL réécrit les tables et retient les écritures pendant ce temps : choisissez un
+moment calme pour les grandes. Les valeurs ne font que se distinguer davantage : chaque ligne est gardée. Sur PostgreSQL
+et SQLite, le diff n'a rien à écrire pour la collation.
+
+Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
+
+```php
+use Doctrine\DBAL\Schema\Schema;
+use Phil\SlugBundle\Infrastructure\Doctrine\SlugHistoryTable;
+
+$manager = $connection->createSchemaManager();
+$tables = SlugHistoryTable::configure(Schema::editor()->create(), $connection->getDatabasePlatform())->getTables();
+
+foreach ($tables as $table) {
+    $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+    $current = $manager->introspectTableByUnquotedName($name);
+    $manager->alterTable($manager->createComparator()->compareTables($current, $table));
+}
+```
+
+**Ce que la collation avait déjà confondu reste à réparer.** Un changement du sujet `Ada` réécrivait aussi le slug
+actuel d'`ada`, dont les anciennes adresses menaient alors à la page de l'autre, et oublier l'un oubliait les deux.
+Après la migration, cette requête liste les slugs que plusieurs sujets d'une portée partagent ; enregistrez un
+changement du sujet fautif, ou corrigez ses lignes :
+
+```sql
+SELECT scope, current_slug FROM phil_slug_history
+GROUP BY scope, current_slug HAVING COUNT(DISTINCT subject) > 1;
+```
+
+`utf8mb4_bin` ignore les espaces à la fin d'un texte : l'historique compare les sujets avec leur longueur, pour que `42`
+reste distinct du même identifiant suivi d'une espace.
+
 #### Mise à niveau depuis 0.1
 
-Les tables d'une installation 0.1 sur MySQL ou MariaDB gardaient la collation de la connexion.
-`doctrine:migrations:diff` écrit la migration qui amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la avec
-`doctrine:migrations:migrate`. Le changement ne fait que distinguer davantage les valeurs : aucune ligne existante ne
-brise une clé. Les lignes qu'une collation insensible à la casse avait déjà fusionnées restent fusionnées ; les valeurs
-écrites à partir de la migration sont gardées distinctes. Sur PostgreSQL et SQLite, le diff est vide.
+Les tables d'une installation 0.1 sur MySQL ou MariaDB gardaient la collation de la connexion, et aucune version avant
+la 0.3 n'écrivait la migration qui la change : voir [Mise à niveau depuis 0.2](#mise-à-niveau-depuis-02).
 
 ## Portées et sujets
 
