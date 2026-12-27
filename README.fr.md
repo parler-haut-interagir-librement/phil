@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f5e48e81bf2bf49177adca0bd966baf6b75d73b24891fb96b641003a3f6a75f -->
+<!-- phil-dev source-sha256=60c40d5e979a4851582313b2a3f6fe11b05159e753cac6854c34b50f836179db -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -375,6 +375,7 @@ règles que suit un changement.
 | [`phil/locale-dimensions`](https://github.com/parler-haut-interagir-librement/locale-dimensions) | Les langues, les versions et les chaînes de repli entre langues, en objets-valeurs. |
 | [`phil/publishing`](https://github.com/parler-haut-interagir-librement/publishing) | Les événements qu'envoie une page quand elle est mise en ligne ou retirée, pour ceux qui la suivent. |
 | [`phil/content-archive`](https://github.com/parler-haut-interagir-librement/content-archive) | Une archive portable de contenus : leurs documents exacts, du Markdown qu'une personne peut retoucher, les médias, et un aperçu avant l'import. |
+| [`phil/content-expiry`](https://github.com/parler-haut-interagir-librement/content-expiry) | Du contenu qui montre son âge, se vérifie langue par langue, reste sous embargo jusqu'à sa date, puis est marqué, déplacé, retiré du site ou mis à la corbeille quand il expire. |
 | [`phil/content-transfer`](https://github.com/parler-haut-interagir-librement/content-transfer) | Déplacer du contenu entre des sites avec ses médias et ses liens : un paquet vérifié, un aperçu avant l'import, des liens réécrits, une mise à jour plutôt qu'une copie au second envoi. |
 | [`phil/content-transfer-bundle`](https://github.com/parler-haut-interagir-librement/content-transfer-bundle) | Déplacer du contenu entre sites Symfony : des paquets tirés sans risque de l'API d'un autre site, gardés dans Doctrine jusqu'à leur import, une table des correspondances qui met à jour au lieu de copier. |
 | [`phil/content-templates`](https://github.com/parler-haut-interagir-librement/content-templates) | Commencer un contenu à partir d'un gabarit, ou répondre par une réponse type : champs avec consignes, variables sûres de date et d'auteur, paragraphes facultatifs, rangées répétées, jamais de code. |

@@ -1,0 +1,25 @@
+{#
+ # What readers are told of a content that is expired, no longer verified, or old. Nothing is drawn for any other.
+ #
+ #   state     the ExpiryState, from Freshness::of()
+ #   timezone  the time zone of the dates; UTC by default
+ #}
+{% if state.warnsReaders %}
+    {% set domain = 'phil_content_expiry' %}
+    {% set zone = timezone|default('UTC') %}
+    <aside aria-label="{{ 'notice.label'|trans({}, domain) }}">
+        {% component (phil_ux_kit('Alert')) with {variant: state.status.value == 'expired' ? 'warning' : 'neutral'} %}{% block content %}
+            {% if state.status.value == 'expired' %}
+                <p>{{ 'notice.expired'|trans({'%date%': state.record.expiresAt|date('Y-m-d', zone)}, domain) }}</p>
+            {% elseif state.status.value == 'unverified' %}
+                <p>{{ 'notice.unverified'|trans({}, domain) }}</p>
+            {% endif %}
+            {% if state.isDated and state.age %}
+                <p>{{ 'notice.dated'|trans({'%age%': state.age.translationKey|trans({'%count%': state.age.count}, domain)}, domain) }}</p>
+            {% endif %}
+            {% if state.record and state.record.verifiedAt and not state.changedSinceVerification %}
+                <p>{{ 'notice.verified'|trans({'%date%': state.record.verifiedAt|date('Y-m-d', zone)}, domain) }}</p>
+            {% endif %}
+        {% endblock %}{% endcomponent %}
+    </aside>
+{% endif %}
