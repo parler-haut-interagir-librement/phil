@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2beb081118b5ba6d824b91e061b0be0c7d351ff3487e35725f75688a6e740477 -->
+<!-- phil-dev source-sha256=739549c44cd5a7458770050c37ea4162f591f52f838fd1319f10fca7adf8f867 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,9 +14,10 @@ La prochaine version est 0.1.0-alpha.
 ### Ajouté
 
 - `Speakers` : des présentateurs avec ou sans compte, un profil pour tous les événements, retrouvés par leur adresse
-  ou leur compte ; `copyFromAccount()` par le port `MemberProfiles`.
+  ou leur compte ; `copyFromAccount()` par le port `MemberProfiles`, qui lit par défaut le profil public de
+  `phil/profiles-bundle`.
 - `SpeakerEvents` : les événements, les personnes invitées à chacun, une biographie pour un seul événement, et les
-  disponibilités de chaque personne.
+  disponibilités de chaque personne ; `remove()` retire un événement avec tout ce qu'il contient.
 - `Talks` : titres, présentateurs dans l'ordre, heure, salle, publication, et une note que seules lisent les personnes
   qui présentent dans une salle.
 - `AvailabilityPlanner` : les moments où toutes les personnes d'une conférence sont disponibles, et les conférences à un
@@ -32,6 +33,7 @@ La prochaine version est 0.1.0-alpha.
 - `SpeakerPages` : la page publique d'une personne avec ses conférences de tous les événements, et les présentateurs
   d'un programme.
 - `SpeakersPrivacy` : export et effacement avec `phil/privacy-bundle`.
-- Des pages qui marchent sans JavaScript, en anglais et en français, et leurs routes dans `config/routes.php`.
+- Des pages qui marchent sans JavaScript, en anglais et en français, dessinées avec les recettes de
+  `phil/ux-kit-bundle`, et leurs routes dans `config/routes.php`.
 - La documentation dans `doc/`, un fichier par sujet, indexée par le README.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

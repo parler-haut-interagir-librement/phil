@@ -39,8 +39,10 @@ phil_speakers:
 | `mailer.from` | `null` | The sender of the mails, `Name <address>`; the headers of the Mailer when null. |
 | `attendees` | `null` | An `AttendeeDirectory`: who registered to a talk. Without it, no list and no message. |
 | `attendee_identity` | `null` | An `AttendeeIdentity`: who gives feedback; the user signed in when null. |
-| `member_profiles` | `null` | A `MemberProfiles`: the public profile of an account. |
-| `privacy.account_kind` | `user` | The kind of the references of the accounts, for `phil/privacy-bundle`. |
+| `member_profiles` | `null` | A `MemberProfiles`: the public profile of an account; that of `phil/profiles-bundle` when null. |
+| `privacy.account_kind` | `user` | The kind of the references of the accounts, for `phil/privacy-bundle` and `phil/profiles-bundle`. |
+
+`links.lifetime` and `feedback.window` are ISO 8601 durations longer than nothing, such as `P90D` or `PT12H`.
 
 Draw each key at random and keep it with the secrets of the application, for instance with `openssl rand -base64 32`.
 To change the one of the links, put the new one first and keep the old one until the links expire. Changing

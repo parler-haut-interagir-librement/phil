@@ -9,6 +9,7 @@ use Phil\AccessLinks\Dbal\DbalInvitationStore;
 use Phil\AccessLinks\LinkFormat;
 use Phil\AccessLinks\TokenHasher;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataExporter;
+use Phil\ProfilesBundle\Application\ProfilePages;
 use Phil\SpeakersBundle\Application\AttendeeMessages;
 use Phil\SpeakersBundle\Application\AvailabilityPlanner;
 use Phil\SpeakersBundle\Application\Contract\AttendeeDirectory;
@@ -33,6 +34,7 @@ use Phil\SpeakersBundle\Domain\Contract\ParticipationRepository;
 use Phil\SpeakersBundle\Domain\Contract\SpeakerEventRepository;
 use Phil\SpeakersBundle\Domain\Contract\SpeakerRepository;
 use Phil\SpeakersBundle\Domain\Contract\TalkRepository;
+use Phil\SpeakersBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\SpeakersBundle\Infrastructure\Doctrine\DoctrineFeedbackRepository;
 use Phil\SpeakersBundle\Infrastructure\Doctrine\DoctrineMessageRepository;
 use Phil\SpeakersBundle\Infrastructure\Doctrine\DoctrineParticipationRepository;
@@ -48,6 +50,7 @@ use Phil\SpeakersBundle\Infrastructure\Messenger\AnnounceToAttendeesHandler;
 use Phil\SpeakersBundle\Infrastructure\Messenger\SendSpeakerLinkHandler;
 use Phil\SpeakersBundle\Infrastructure\Messenger\SendToAttendeeHandler;
 use Phil\SpeakersBundle\Infrastructure\Privacy\SpeakersPrivacy;
+use Phil\SpeakersBundle\Infrastructure\Profiles\PublicProfiles;
 use Phil\SpeakersBundle\Infrastructure\Security\SignedInAttendee;
 use Phil\SpeakersBundle\Infrastructure\Storage\FilesystemSlideStorage;
 use Phil\Url\Url;
@@ -106,6 +109,8 @@ final class SpeakersServices
             $container->register($repository, $repository)->setArguments([new Reference('doctrine.orm.'.$config['entity_manager'].'_entity_manager')]);
             $container->setAlias($port, $repository)->setPublic(true);
         }
+
+        $container->register(BinaryKeysListener::class, BinaryKeysListener::class)->addTag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
     }
 
     /**
@@ -120,10 +125,12 @@ final class SpeakersServices
             $container->register(SignedInAttendee::class, SignedInAttendee::class)->setArguments([self::optional('security.token_storage')]);
         }
 
+        $container->register(PublicProfiles::class, PublicProfiles::class)->setArguments([new Reference(ProfilePages::class), $config['privacy']['account_kind']]);
+
         $chosen = [
             AttendeeDirectory::class => $config['attendees'],
             AttendeeIdentity::class => $config['attendee_identity'] ?? ($container->hasDefinition(SignedInAttendee::class) ? SignedInAttendee::class : null),
-            MemberProfiles::class => $config['member_profiles'],
+            MemberProfiles::class => $config['member_profiles'] ?? PublicProfiles::class,
             SlideInspector::class => $config['slides']['inspector'],
         ];
 
@@ -187,7 +194,7 @@ final class SpeakersServices
             ->setPublic(true);
         $container->register(SpeakerEvents::class, SpeakerEvents::class)
             ->setArguments([
-                ...self::references(SpeakerEventRepository::class, ParticipationRepository::class, SpeakerRepository::class, TalkRepository::class, 'clock'),
+                ...self::references(SpeakerEventRepository::class, ParticipationRepository::class, SpeakerRepository::class, TalkRepository::class, 'clock', TalkSlides::class),
                 self::optional('event_dispatcher'),
                 self::optional(SpeakerLinks::class),
             ])

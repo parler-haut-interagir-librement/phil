@@ -23,6 +23,9 @@ use Symfony\Component\HttpFoundation\InputBag;
  */
 final class SpaceForm
 {
+    /** The fields of rows, posted as lists. */
+    private const array ROWS = ['link_label', 'link_url', 'from', 'until'];
+
     /**
      * @param InputBag<bool|float|int|string> $fields
      *
@@ -73,20 +76,42 @@ final class SpaceForm
     }
 
     /**
-     * What was posted, to fill the form again after a refusal: strings and lists of strings, nothing else.
+     * PHP drops the fields past `max_input_vars` without an error: each form ends with a field that says it is whole.
      *
      * @param InputBag<bool|float|int|string> $fields
      *
-     * @return array<array-key, list<string>|string>
+     * @throws InputRefused when it is not there
      */
-    public static function posted(InputBag $fields): array
+    public static function checkComplete(InputBag $fields): void
     {
+        if (!$fields->has('complete')) {
+            throw InputRefused::because(Refusal::CutShort);
+        }
+    }
+
+    /**
+     * What was posted, to fill the form again after a refusal: lists of strings for the rows, strings for the rest, and
+     * nothing of another shape, which no page posts. `null` for a form cut short: filled again without its end, it would
+     * be saved without it.
+     *
+     * @param InputBag<bool|float|int|string> $fields
+     *
+     * @return array<array-key, list<string>|string>|null
+     */
+    public static function posted(InputBag $fields, InputRefused $refused): ?array
+    {
+        if (Refusal::CutShort === $refused->refusal) {
+            return null;
+        }
+
         $posted = [];
 
         foreach ($fields->all() as $name => $value) {
-            if (\is_string($value)) {
+            $isRow = \in_array($name, self::ROWS, true);
+
+            if (\is_string($value) && !$isRow) {
                 $posted[$name] = $value;
-            } elseif (\is_array($value)) {
+            } elseif (\is_array($value) && $isRow) {
                 $posted[$name] = array_map(static fn (mixed $one): string => \is_string($one) ? $one : '', array_values($value));
             }
         }

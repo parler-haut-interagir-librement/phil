@@ -1,7 +1,8 @@
-<!-- phil-dev source-sha256=a62a3ce9e8e10efe1300430b10a951918df2e92c140980628505ce8bf887c1e4 -->
+<!-- phil-dev source-sha256=928c07df8bcf4e4b1e4090cf6a1983e6bdabf883554fd3b340eb1f4f40e8974e -->
 # phil/speakers-bundle
 
-**Les présentateurs sur le bundle de profils : aucun compte requis, profil réutilisé d'un événement à l'autre, disponibilités, diapositives et rétroaction.**
+**Les présentateurs sur le bundle de profils : aucun compte requis, profil réutilisé d'un événement à l'autre,
+disponibilités, diapositives et rétroaction.**
 
 phil/speakers-bundle est un bundle Symfony pour les personnes qui présentent à un événement. L'organisation les gère,
 avec ou sans compte : une personne est un seul profil, gardé d'un événement à l'autre, avec une biographie qui peut
@@ -13,25 +14,24 @@ les participants ont pensé et leur écrit. Le bundle trouve les moments où **t
 disponibles, leurs autres conférences enlevées, et énumère les conférences placées à un moment qui ne convient pas à
 quelqu'un.
 
-Tout ce qu'écrit une personne qui présente ou qui participe est du texte simple, échappé par Twig : aucun gabarit du
-bundle n'emploie `|raw`.
-
-**Écrit, pas encore testé.** Le code est complet pour sa première version ; ses tests restent à écrire.
+Les pages marchent sans JavaScript, en anglais et en français, sur la mise en page et les recettes de
+`phil/ux-kit-bundle`. Tout ce qu'écrit une personne qui présente ou qui participe est du texte simple, échappé par
+Twig : aucun gabarit du bundle n'emploie `|raw`.
 
 ## État
 
 | Partie | État |
 |---|---|
-| Présentateurs sans compte, un profil pour tous les événements, une biographie pour un seul | Écrit, non testé |
-| Disponibilités dans le fuseau de l'événement, moments communs, conflits d'horaire | Écrit, non testé |
-| Liens personnels sur `phil/access-links`, envoyés par courriel | Écrit, non testé |
-| L'espace : profil, disponibilités, conférences, diapositives, rétroaction, inscrits, note de la salle | Écrit, non testé |
-| Diapositives par adresse ou par fichier : PDF, PowerPoint, OpenDocument | Écrit, non testé |
-| Rétroaction de 1 à 5 avec commentaire, anonyme sauf si elle est signée | Écrit, non testé |
-| Messages aux inscrits, un courriel chacun | Écrit, non testé |
-| Page publique avec les conférences de tous les événements | Écrit, non testé |
-| Export et effacement avec `phil/privacy-bundle` | Écrit, non testé |
-| Lecture du profil de `phil/profiles-bundle` | Un port, et un exemple à copier |
+| Présentateurs sans compte, un profil pour tous les événements, une biographie pour un seul | Fait et testé |
+| Disponibilités dans le fuseau de l'événement, moments communs, conflits d'horaire | Fait et testé |
+| Liens personnels sur `phil/access-links`, envoyés par courriel | Fait et testé |
+| L'espace : profil, disponibilités, conférences, diapositives, rétroaction, inscrits, note de la salle | Fait et testé |
+| Diapositives par adresse ou par fichier : PDF, PowerPoint, OpenDocument | Fait et testé |
+| Rétroaction de 1 à 5 avec commentaire, anonyme sauf si elle est signée | Fait et testé |
+| Messages aux inscrits, un courriel chacun | Fait et testé |
+| Page publique avec les conférences de tous les événements | Fait et testé |
+| Export et effacement avec `phil/privacy-bundle` | Fait et testé |
+| Le profil public d'un membre, par `phil/profiles-bundle` | Fait et testé |
 | Une photo | Pas écrit |
 
 ## Documentation
@@ -44,7 +44,7 @@ bundle n'emploie `|raw`.
 | [L'espace personnel](doc/fr/space.md) | Les liens, ce qui se change et jusqu'à quand, diapositives, messages. |
 | [Rétroaction](doc/fr/feedback.md) | Qui la donne, quand, et ce qui reste anonyme. |
 | [Points d'extension](doc/fr/extension-points.md) | Les ports, les événements, les gabarits. |
-| [Tests](doc/fr/testing.md) | Les tests du bundle, et les serveurs que lisent ses tests d'intégration. |
+| [Tests](doc/fr/testing.md) | Ce que couvrent les tests, et les serveurs qu'ils lisent. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque service du bundle. |
 
 ## Démarrage rapide

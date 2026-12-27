@@ -26,12 +26,13 @@
         "ext-zip": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
-        "phil/access-links": "^0.2.2@dev",
+        "phil/access-links": "^0.2.2@dev || ^0.3@dev",
         "phil/email-address": "^0.1.1@dev",
-        "phil/profiles-bundle": "^0.2@dev",
+        "phil/profiles-bundle": "^0.2@dev || ^0.3@dev",
         "phil/reservation": "^0.1@dev",
         "phil/resource": "^0.1@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
+        "phil/ux-kit-bundle": "^0.11@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/clock": "^8.2",
@@ -40,21 +41,35 @@
         "symfony/uid": "^8.2"
     },
     "require-dev": {
-        "doctrine/doctrine-bundle": "^3.3",
-        "phil/privacy-bundle": "^0.6@dev",
-        "phil/upload-scan": "*@dev",
+        "ext-pdo_sqlite": "*",
+        "doctrine/doctrine-bundle": "^3.4",
+        "phil/dev-tools": "^0.9@alpha",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
+        "phil/upload-scan": "^0.1.2@dev",
+        "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
+        "symfony/asset": "^8.2",
+        "symfony/browser-kit": "^8.2.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/filesystem": "^8.2",
+        "symfony/framework-bundle": "^8.2",
         "symfony/http-foundation": "^8.2.2",
         "symfony/http-kernel": "^8.2.2",
         "symfony/mailer": "^8.2.2",
         "symfony/messenger": "^8.2",
         "symfony/mime": "^8.2.2",
+        "symfony/panther": "^2.4",
+        "symfony/process": "^8.2",
         "symfony/routing": "^8.2.2",
+        "symfony/security-bundle": "^8.2.2",
         "symfony/security-core": "^8.2.2",
         "symfony/security-csrf": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/translation-contracts": "^3.6",
         "symfony/twig-bundle": "^8.2",
+        "symfony/ux-twig-component": "^3.9.1",
         "twig/extra-bundle": "^3.30",
         "twig/intl-extra": "^3.30",
         "twig/twig": "^3.32.1"
@@ -67,11 +82,13 @@
     "suggest": {
         "phil/privacy-bundle": "For the speakers and the feedback in the export and the erasure of a person's data",
         "phil/upload-scan": "To have the files of slides scanned before they are kept",
+        "symfony/asset": "For the stylesheet of the kit on the pages",
         "symfony/mailer": "To send the personal links and the messages to the attendees, with symfony/messenger",
         "symfony/messenger": "To send the personal links and the messages to the attendees, with symfony/mailer",
         "symfony/security-core": "To know who gives feedback, from the user signed in",
         "symfony/security-csrf": "For a CSRF token in the forms of the pages",
-        "symfony/twig-bundle": "For the pages, with symfony/translation and symfony/routing",
+        "symfony/twig-bundle": "For the pages, with symfony/translation, symfony/routing and symfony/ux-twig-component",
+        "symfony/ux-twig-component": "For the recipes of the kit the pages draw",
         "twig/extra-bundle": "To register twig/intl-extra",
         "twig/intl-extra": "For the dates and the numbers of the pages, in the language of the reader"
     },
@@ -90,6 +107,18 @@
     "extra": {
         "branch-alias": {
             "dev-main": "0.1.x-dev"
+        },
+        "phil-ux-kit": {
+            "recipes": [
+                "alert",
+                "button",
+                "checkbox",
+                "field",
+                "input",
+                "radio-group",
+                "skip-link",
+                "textarea"
+            ]
         }
     }
 }

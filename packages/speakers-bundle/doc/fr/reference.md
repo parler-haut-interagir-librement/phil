@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=94a84e74be5ad7a891f6fd1ec6498876e295a07dceed1487e48f61d52c49b718 -->
+<!-- phil-dev source-sha256=9fc2ec60d97cd98f6b5f9b99085e1c9039aa25bfc582f62930c462be7c5004c2 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les noms sont sous `Phil\SpeakersBundle`.
@@ -7,7 +7,7 @@ Chaque type public du paquet, avec son rôle. Les noms sont sous `Phil\SpeakersB
 |---|---|
 | `PhilSpeakersBundle` | Le bundle : sa configuration `phil_speakers`, ses services et son mappage Doctrine. |
 | `Application\Speakers` | Crée, trouve, change, publie et efface les présentateurs. |
-| `Application\SpeakerEvents` | Les événements, les personnes invitées, leurs disponibilités et leur biographie pour un événement. |
+| `Application\SpeakerEvents` | Les événements, leur retrait, les personnes invitées, leurs disponibilités et leur biographie pour un événement. |
 | `Application\Talks` | Les conférences, leurs présentateurs, heure, salle, publication, et les notes des salles. |
 | `Application\TalkSlides` | Ajoute, lit et retire les diapositives. |
 | `Application\SlidesType` | Les fichiers de diapositives acceptés : PDF, PowerPoint, OpenDocument. |
@@ -43,6 +43,7 @@ Chaque type public du paquet, avec son rôle. Les noms sont sous `Phil\SpeakersB
 | `Domain\Model\Feedback` | Un avis, dans `phil_speakers_feedback`. |
 | `Domain\Model\AttendeeMessage` | Un message aux inscrits, dans `phil_speakers_message`. |
 | `Domain\Model\MessageDelivery` | À qui un message est parti, dans `phil_speakers_delivery`. |
+| `Domain\ValueObject\EventRemains` | Ce qu'un événement laisse à nettoyer une fois ses lignes parties. |
 | `Domain\ValueObject\SpeakerProfile` | Ce qu'une personne dit d'elle-même. |
 | `Domain\ValueObject\ProfileLink` | Une adresse Web avec son texte. |
 | `Domain\ValueObject\AvailabilityWindows` | Des plages de disponibilité : jointes, croisées, retranchées. |
@@ -59,6 +60,8 @@ Chaque type public du paquet, avec son rôle. Les noms sont sous `Phil\SpeakersB
 | `Domain\Contract\MessageRepository` | Port : où sont gardés les messages et leurs envois ; Doctrine par défaut. |
 | `Infrastructure\Storage\FilesystemSlideStorage` | Garde les fichiers de diapositives dans un dossier. |
 | `Infrastructure\Scan\UploadScanInspector` | Les analyse avec `phil/upload-scan`. |
+| `Infrastructure\Profiles\PublicProfiles` | Le profil public d'un membre dans `phil/profiles-bundle`. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Donne aux clés une collation binaire sur MySQL et MariaDB. |
 | `Infrastructure\Security\SignedInAttendee` | L'utilisateur connecté, comme auteur d'un avis. |
 | `Infrastructure\Privacy\SpeakersPrivacy` | Export et effacement pour `phil/privacy-bundle`, module `speakers`. |
 

@@ -125,8 +125,16 @@ final readonly class SpeakerLinks
     {
         $invitation = $participation->invitation();
 
+        return null !== $invitation && $this->revokeInvitation($invitation);
+    }
+
+    /**
+     * Closes every link of an invitation of `phil/access-links`.
+     */
+    public function revokeInvitation(string $invitation): bool
+    {
         try {
-            return null !== $invitation && $this->links->revoke($invitation);
+            return $this->links->revoke($invitation);
         } catch (UnknownInvitation) {
             return false;
         }

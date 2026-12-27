@@ -11,13 +11,12 @@ use Doctrine\ORM\QueryBuilder;
 use Override;
 use Phil\SpeakersBundle\Domain\Contract\TalkRepository;
 use Phil\SpeakersBundle\Domain\Exception\NotFound;
-use Phil\SpeakersBundle\Domain\Model\AttendeeMessage;
-use Phil\SpeakersBundle\Domain\Model\Feedback;
-use Phil\SpeakersBundle\Domain\Model\MessageDelivery;
 use Phil\SpeakersBundle\Domain\Model\RoomNote;
 use Phil\SpeakersBundle\Domain\Model\Slides;
+use Phil\SpeakersBundle\Domain\Model\SpeakerEvent;
 use Phil\SpeakersBundle\Domain\Model\Talk;
 use Phil\SpeakersBundle\Domain\Model\TalkSpeaker;
+use Phil\SpeakersBundle\Domain\Text;
 
 /**
  * The talks and what they hold, in the tables `phil_speakers_talk`, `phil_speakers_talk_speaker`,
@@ -27,42 +26,44 @@ final readonly class DoctrineTalkRepository implements TalkRepository
 {
     private LockedRow $rows;
 
+    private HeldRows $held;
+
     public function __construct(
         private EntityManagerInterface $entityManager,
     ) {
         $this->rows = new LockedRow($entityManager);
+        $this->held = new HeldRows($entityManager);
     }
 
     #[Override]
     public function add(Talk $talk, array $speakers): void
     {
-        $this->entityManager->persist($talk);
-        $this->persistSpeakers($talk->id, $speakers);
-        $this->entityManager->flush();
+        $this->rows->with(SpeakerEvent::class, $talk->event, 'event', function () use ($talk, $speakers): void {
+            $this->entityManager->persist($talk);
+            $this->persistSpeakers($talk->id, $speakers);
+        });
     }
 
     #[Override]
     public function get(string $id): ?Talk
     {
-        $talk = $this->select()->where('t.id = :id')->setParameter('id', strtolower($id))->getQuery()->setHint(Query::HINT_REFRESH, true)->getOneOrNullResult();
-
-        return $talk instanceof Talk ? $talk : null;
+        return $this->many([$id])[0] ?? null;
     }
 
     #[Override]
     public function many(array $ids): array
     {
-        if ([] === $ids) {
-            return [];
-        }
-
         /** @var list<Talk> */
-        return $this->select()->where('t.id IN (:ids)')->setParameter('ids', array_map(strtolower(...), $ids))->getQuery()->setHint(Query::HINT_REFRESH, true)->getResult();
+        return $this->select()->where('t.id IN (:ids)')->setParameter('ids', array_map(strtolower(...), array_values(array_filter($ids, Text::isKey(...)))))->getQuery()->setHint(Query::HINT_REFRESH, true)->getResult();
     }
 
     #[Override]
     public function ofEvent(string $event): array
     {
+        if (!Text::isKey($event)) {
+            return [];
+        }
+
         /** @var list<Talk> */
         return $this->select()
             ->addSelect('CASE WHEN t.startsAt IS NULL THEN 1 ELSE 0 END AS HIDDEN unscheduled')
@@ -80,6 +81,10 @@ final readonly class DoctrineTalkRepository implements TalkRepository
     #[Override]
     public function ofSpeaker(string $speaker): array
     {
+        if (!Text::isKey($speaker)) {
+            return [];
+        }
+
         /** @var list<Talk> */
         return $this->select()
             ->addSelect('CASE WHEN t.startsAt IS NULL THEN 1 ELSE 0 END AS HIDDEN unscheduled')
@@ -133,8 +138,7 @@ final readonly class DoctrineTalkRepository implements TalkRepository
     public function assign(string $talk, array $speakers): void
     {
         $this->rows->with(Talk::class, strtolower($talk), 'talk', function (Talk $talk) use ($speakers): void {
-            $this->delete(TalkSpeaker::class, 'e.talk = :value', $talk->id);
-            $this->forget(TalkSpeaker::class);
+            $this->held->delete(TalkSpeaker::class, 'talk', [$talk->id]);
             $this->persistSpeakers($talk->id, $speakers);
         });
     }
@@ -142,6 +146,10 @@ final readonly class DoctrineTalkRepository implements TalkRepository
     #[Override]
     public function withdraw(string $speaker, ?string $event = null): void
     {
+        if (!Text::isKey($speaker)) {
+            return;
+        }
+
         $query = $this->entityManager->createQueryBuilder()
             ->delete(TalkSpeaker::class, 'ts')
             ->where('ts.speaker = :speaker')
@@ -152,27 +160,21 @@ final readonly class DoctrineTalkRepository implements TalkRepository
         }
 
         $query->getQuery()->execute();
-        $this->forget(TalkSpeaker::class);
+        $this->held->letGo(TalkSpeaker::class);
     }
 
     #[Override]
-    public function remove(string $id): bool
+    public function remove(string $id): ?array
     {
         try {
-            return $this->rows->with(Talk::class, strtolower($id), 'talk', function (Talk $talk): bool {
-                $this->delete(MessageDelivery::class, 'e.message IN (SELECT m.id FROM '.AttendeeMessage::class.' m WHERE m.talk = :value)', $talk->id);
-
-                foreach ([AttendeeMessage::class, Feedback::class, Slides::class, TalkSpeaker::class] as $held) {
-                    $this->delete($held, 'e.talk = :value', $talk->id);
-                    $this->forget($held);
-                }
-
+            return $this->rows->with(Talk::class, strtolower($id), 'talk', function (Talk $talk): array {
+                $slides = $this->held->removeOfTalks([$talk->id]);
                 $this->entityManager->remove($talk);
 
-                return true;
+                return $slides;
             });
         } catch (NotFound) {
-            return false;
+            return null;
         }
     }
 
@@ -193,7 +195,7 @@ final readonly class DoctrineTalkRepository implements TalkRepository
     #[Override]
     public function slides(string $id): ?Slides
     {
-        return $this->entityManager->getRepository(Slides::class)->findOneBy(['id' => strtolower($id)]);
+        return Text::isKey($id) ? $this->entityManager->getRepository(Slides::class)->findOneBy(['id' => strtolower($id)]) : null;
     }
 
     #[Override]
@@ -215,24 +217,21 @@ final readonly class DoctrineTalkRepository implements TalkRepository
     #[Override]
     public function removeSlides(string $id): bool
     {
-        $deleted = $this->delete(Slides::class, 'e.id = :value', strtolower($id));
-        $this->forget(Slides::class);
-
-        return 1 === $deleted;
+        return Text::isKey($id) && 1 === $this->held->delete(Slides::class, 'id', [strtolower($id)]);
     }
 
     #[Override]
     public function saveRoomNote(RoomNote $note): void
     {
-        $kept = $this->entityManager->find(RoomNote::class, ['event' => $note->event, 'room' => $note->room]);
+        $this->rows->with(SpeakerEvent::class, $note->event, 'event', function () use ($note): void {
+            $kept = $this->entityManager->find(RoomNote::class, ['event' => $note->event, 'room' => $note->room]);
 
-        if ($kept instanceof RoomNote) {
-            $kept->rewrite($note->note());
-        } else {
-            $this->entityManager->persist($note);
-        }
-
-        $this->entityManager->flush();
+            if ($kept instanceof RoomNote) {
+                $kept->rewrite($note->note());
+            } else {
+                $this->entityManager->persist($note);
+            }
+        });
     }
 
     #[Override]
@@ -259,29 +258,6 @@ final readonly class DoctrineTalkRepository implements TalkRepository
     {
         foreach ($speakers as $place => $speaker) {
             $this->entityManager->persist(new TalkSpeaker($talk, $speaker, $place));
-        }
-    }
-
-    /**
-     * @param class-string   $class
-     * @param literal-string $where
-     */
-    private function delete(string $class, string $where, string $value): int
-    {
-        $deleted = $this->entityManager->createQueryBuilder()->delete($class, 'e')->where($where)->setParameter('value', $value)->getQuery()->execute();
-
-        return \is_int($deleted) ? $deleted : 0;
-    }
-
-    /**
-     * Lets go of the entities a DELETE removed behind the entity manager.
-     *
-     * @param class-string $class
-     */
-    private function forget(string $class): void
-    {
-        foreach ($this->entityManager->getUnitOfWork()->getIdentityMap()[$class] ?? [] as $entity) {
-            $this->entityManager->detach($entity);
         }
     }
 

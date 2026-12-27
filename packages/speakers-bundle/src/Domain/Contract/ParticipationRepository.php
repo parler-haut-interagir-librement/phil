@@ -13,7 +13,14 @@ use Phil\SpeakersBundle\Domain\Model\Participation;
  */
 interface ParticipationRepository
 {
-    public function add(Participation $participation): void;
+    /**
+     * Adds the participation under the lock of its event, unless the speaker has one there.
+     *
+     * @return Participation the one kept
+     *
+     * @throws NotFound when the event is gone
+     */
+    public function add(Participation $participation): Participation;
 
     public function get(string $id): ?Participation;
 

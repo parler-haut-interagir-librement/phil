@@ -63,47 +63,23 @@ final readonly class Attendees implements AttendeeDirectory
 
 ### The profile of a member
 
-With `phil/profiles-bundle`, what a visitor who is not signed in reads:
+By default, `Speakers::copyFromAccount()` reads the profile a member has in `phil/profiles-bundle`, as a visitor who is
+not signed in reads it: what the member keeps for other members, or from everyone, never reaches a programme. The
+accounts are the references of the kind `privacy.account_kind`.
 
-```php
-namespace App\Speakers;
-
-use Phil\ProfilesBundle\Application\ProfilePages;
-use Phil\ProfilesBundle\Application\ShownLink;
-use Phil\ProfilesBundle\Domain\ValueObject\Viewer;
-use Phil\Resource\ResourceReference;
-use Phil\SpeakersBundle\Application\Contract\MemberProfiles;
-use Phil\SpeakersBundle\Domain\ValueObject\ProfileLink;
-use Phil\SpeakersBundle\Domain\ValueObject\SpeakerProfile;
-
-final readonly class PublicProfiles implements MemberProfiles
-{
-    public function __construct(private ProfilePages $pages)
-    {
-    }
-
-    public function publicProfile(ResourceReference $account): ?SpeakerProfile
-    {
-        $view = $this->pages->view($account->id, Viewer::visitor());
-
-        return null === $view ? null : new SpeakerProfile(
-            $view->displayName,
-            $view->pronouns,
-            biography: $view->bio,
-            links: array_map(static fn (ShownLink $link): ProfileLink => new ProfileLink((string) parse_url($link->url, PHP_URL_HOST), $link->url), $view->links),
-        );
-    }
-}
-```
+Name a `MemberProfiles` of yours in `member_profiles` when the profiles are elsewhere. It answers `null` for an account
+without a public profile, and the speaker keeps the profile they have.
 
 ## The events
 
-Dispatched through the PSR-14 dispatcher, in `Phil\SpeakersBundle\Domain\Event`. They carry identifiers only.
+Dispatched through the PSR-14 dispatcher, in `Phil\SpeakersBundle\Domain\Event`. They carry identifiers only, and come
+once the change is written: a listener that fails undoes nothing.
 
 | Event | Identifiers |
 |---|---|
 | `SpeakerCreated`, `SpeakerUpdated`, `SpeakerErased` | `speaker` |
 | `AvailabilityGiven` | `event`, `speaker` |
+| `EventRemoved` | `event` |
 | `TalkUpdated`, `TalkRemoved` | `talk` |
 | `SlidesChanged` | `talk` |
 | `FeedbackGiven` | `talk` |
@@ -111,9 +87,10 @@ Dispatched through the PSR-14 dispatcher, in `Phil\SpeakersBundle\Domain\Event`.
 
 ## The templates
 
-The pages extend the template named by `layout`, which defines the blocks `title` and `content`. To change a page,
-copy its template to `templates/bundles/PhilSpeakersBundle/`: each begins with the list of its variables.
-`space.html.twig` has the blocks `profile`, `availability` and `talks`. Everything written by a person is escaped:
-never add `|raw` to it.
+The pages extend the template named by `layout`, which defines the blocks `title` and `content`; by default, it is the
+layout of `phil/ux-kit-bundle`. They are drawn with its recipes, which an application replaces by its own copies. To
+change a page, copy its template to `templates/bundles/PhilSpeakersBundle/`: each begins with the list of its variables.
+`space.html.twig` has the blocks `profile`, `availability` and `talks`. Everything written by a person is escaped: never
+add `|raw` to it.
 
 The sentences are in the domain `phil_speakers`.

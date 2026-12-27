@@ -95,8 +95,7 @@ final readonly class SpeakerSpace
     {
         $participation = $this->enter($token);
         $this->events->writeBiography($participation->event, $participation->speaker, $eventBiography);
-        $this->speakers->revise($participation->speaker, $profile);
-        $this->speakers->publish($participation->speaker, $published);
+        $this->speakers->revise($participation->speaker, $profile, $published);
     }
 
     /**

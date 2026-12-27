@@ -29,10 +29,10 @@ final class Feedback
     private int $rating;
 
     #[ORM\Column(name: 'comment', type: 'text', nullable: true)]
-    private ?string $comment = null;
+    private ?string $comment;
 
     #[ORM\Column(name: 'signature', length: Text::MAX_NAME, nullable: true)]
-    private ?string $signature = null;
+    private ?string $signature;
 
     #[ORM\Column(name: 'given_at', type: 'datetime_utc_immutable')]
     private DateTimeImmutable $givenAt;

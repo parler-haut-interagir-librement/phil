@@ -6,7 +6,7 @@ Every public type of the package, with its role. The names are under `Phil\Speak
 |---|---|
 | `PhilSpeakersBundle` | The bundle: its configuration `phil_speakers`, its services and its Doctrine mapping. |
 | `Application\Speakers` | Creates, finds, changes, publishes and erases speakers. |
-| `Application\SpeakerEvents` | The events, the speakers invited, their availability and their biography for one event. |
+| `Application\SpeakerEvents` | The events, their removal, the speakers invited, their availability and their biography for one event. |
 | `Application\Talks` | The talks, their speakers, time, room, publication, and the notes of the rooms. |
 | `Application\TalkSlides` | Adds, reads and removes slides. |
 | `Application\SlidesType` | The files of slides accepted: PDF, PowerPoint, OpenDocument. |
@@ -42,6 +42,7 @@ Every public type of the package, with its role. The names are under `Phil\Speak
 | `Domain\Model\Feedback` | A feedback, in `phil_speakers_feedback`. |
 | `Domain\Model\AttendeeMessage` | A message to the attendees, in `phil_speakers_message`. |
 | `Domain\Model\MessageDelivery` | To whom a message went, in `phil_speakers_delivery`. |
+| `Domain\ValueObject\EventRemains` | What an event leaves to clean up once its rows are gone. |
 | `Domain\ValueObject\SpeakerProfile` | What a speaker says of themselves. |
 | `Domain\ValueObject\ProfileLink` | A web address with its label. |
 | `Domain\ValueObject\AvailabilityWindows` | Spans of availability: joined, intersected, taken out. |
@@ -58,6 +59,8 @@ Every public type of the package, with its role. The names are under `Phil\Speak
 | `Domain\Contract\MessageRepository` | Port: where the messages and their deliveries are kept; Doctrine by default. |
 | `Infrastructure\Storage\FilesystemSlideStorage` | Keeps the files of slides in a directory. |
 | `Infrastructure\Scan\UploadScanInspector` | Scans them with `phil/upload-scan`. |
+| `Infrastructure\Profiles\PublicProfiles` | The public profile of a member in `phil/profiles-bundle`. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Gives the keys a binary collation on MySQL and MariaDB. |
 | `Infrastructure\Security\SignedInAttendee` | The user signed in, as the author of a feedback. |
 | `Infrastructure\Privacy\SpeakersPrivacy` | Export and erasure for `phil/privacy-bundle`, module `speakers`. |
 

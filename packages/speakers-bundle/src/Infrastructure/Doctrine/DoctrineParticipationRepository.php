@@ -10,6 +10,8 @@ use Doctrine\ORM\Query;
 use Override;
 use Phil\SpeakersBundle\Domain\Contract\ParticipationRepository;
 use Phil\SpeakersBundle\Domain\Model\Participation;
+use Phil\SpeakersBundle\Domain\Model\SpeakerEvent;
+use Phil\SpeakersBundle\Domain\Text;
 
 /**
  * The speakers of each event in the table `phil_speakers_participation`.
@@ -25,10 +27,17 @@ final readonly class DoctrineParticipationRepository implements ParticipationRep
     }
 
     #[Override]
-    public function add(Participation $participation): void
+    public function add(Participation $participation): Participation
     {
-        $this->entityManager->persist($participation);
-        $this->entityManager->flush();
+        return $this->rows->with(SpeakerEvent::class, $participation->event, 'event', function () use ($participation): Participation {
+            $kept = $this->of($participation->event, $participation->speaker);
+
+            if (!$kept instanceof Participation) {
+                $this->entityManager->persist($participation);
+            }
+
+            return $kept ?? $participation;
+        });
     }
 
     #[Override]
@@ -94,6 +103,10 @@ final readonly class DoctrineParticipationRepository implements ParticipationRep
      */
     private function select(string $where, array $parameters): array
     {
+        if (!array_all($parameters, Text::isKey(...))) {
+            return [];
+        }
+
         $query = $this->entityManager->createQueryBuilder()
             ->select('p')
             ->from(Participation::class, 'p')

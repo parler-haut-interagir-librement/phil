@@ -131,4 +131,5 @@ Keep it to yourself: whoever has it can change what is there.',
     'refusal.messages_off' => 'Messages to the attendees are not available.',
     'refusal.too_many_messages' => 'This talk has already sent its %max% messages.',
     'refusal.csrf' => 'The page was open for too long. Send the form again.',
+    'refusal.cut_short' => 'The form arrived cut short and nothing was saved: the site accepts fewer fields than this form has. Write to the organisers.',
 ];

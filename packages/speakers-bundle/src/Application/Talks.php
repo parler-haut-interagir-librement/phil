@@ -130,9 +130,9 @@ final readonly class Talks
     public function remove(string $id): bool
     {
         $talk = strtolower($id);
-        $slides = $this->talks->slidesOf([$talk])[$talk] ?? [];
+        $slides = $this->talks->remove($talk);
 
-        if (!$this->talks->remove($talk)) {
+        if (null === $slides) {
             return false;
         }
 

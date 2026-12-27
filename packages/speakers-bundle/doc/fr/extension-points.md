@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4fcfcbee5f091a174d989d2170fa7d1094ce0e90936a959da4e991dbbbb52a40 -->
+<!-- phil-dev source-sha256=ed0de091d1ac45ec9f73d9c5a2805e0319c3c248373c2d2772c42c5872abaf8d -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -6,8 +6,8 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 
 ## Les ports
 
-Écrivez un service qui implémente le port, dans `Phil\SpeakersBundle\Application\Contract`, et nommez-le dans l'option
-:
+Écrivez un service qui implémente le port, dans `Phil\SpeakersBundle\Application\Contract`, et nommez-le dans
+l'option :
 
 | Port | Option | Ce qu'il dit |
 |---|---|---|
@@ -65,47 +65,23 @@ final readonly class Attendees implements AttendeeDirectory
 
 ### Le profil d'un membre
 
-Avec `phil/profiles-bundle`, ce que lit un visiteur non connecté :
+Par défaut, `Speakers::copyFromAccount()` lit le profil qu'un membre a dans `phil/profiles-bundle`, tel que le lit un
+visiteur non connecté : ce que le membre garde pour les autres membres, ou pour lui, n'atteint jamais un programme. Les
+comptes sont les références du genre `privacy.account_kind`.
 
-```php
-namespace App\Speakers;
-
-use Phil\ProfilesBundle\Application\ProfilePages;
-use Phil\ProfilesBundle\Application\ShownLink;
-use Phil\ProfilesBundle\Domain\ValueObject\Viewer;
-use Phil\Resource\ResourceReference;
-use Phil\SpeakersBundle\Application\Contract\MemberProfiles;
-use Phil\SpeakersBundle\Domain\ValueObject\ProfileLink;
-use Phil\SpeakersBundle\Domain\ValueObject\SpeakerProfile;
-
-final readonly class PublicProfiles implements MemberProfiles
-{
-    public function __construct(private ProfilePages $pages)
-    {
-    }
-
-    public function publicProfile(ResourceReference $account): ?SpeakerProfile
-    {
-        $view = $this->pages->view($account->id, Viewer::visitor());
-
-        return null === $view ? null : new SpeakerProfile(
-            $view->displayName,
-            $view->pronouns,
-            biography: $view->bio,
-            links: array_map(static fn (ShownLink $link): ProfileLink => new ProfileLink((string) parse_url($link->url, PHP_URL_HOST), $link->url), $view->links),
-        );
-    }
-}
-```
+Nommez un `MemberProfiles` à vous dans `member_profiles` quand les profils sont ailleurs. Il répond `null` pour un compte
+sans profil public, et la personne garde le profil qu'elle a.
 
 ## Les événements
 
-Émis par le répartiteur PSR-14, dans `Phil\SpeakersBundle\Domain\Event`. Ils ne portent que des identifiants.
+Émis par le répartiteur PSR-14, dans `Phil\SpeakersBundle\Domain\Event`. Ils ne portent que des identifiants, et
+viennent une fois le changement écrit : un écouteur qui échoue ne défait rien.
 
 | Événement | Identifiants |
 |---|---|
 | `SpeakerCreated`, `SpeakerUpdated`, `SpeakerErased` | `speaker` |
 | `AvailabilityGiven` | `event`, `speaker` |
+| `EventRemoved` | `event` |
 | `TalkUpdated`, `TalkRemoved` | `talk` |
 | `SlidesChanged` | `talk` |
 | `FeedbackGiven` | `talk` |
@@ -113,9 +89,10 @@ final readonly class PublicProfiles implements MemberProfiles
 
 ## Les gabarits
 
-Les pages étendent le gabarit que nomme `layout`, qui définit les blocs `title` et `content`. Pour changer une page,
-copiez son gabarit dans `templates/bundles/PhilSpeakersBundle/` : chacun commence par la liste de ses variables.
-`space.html.twig` a les blocs `profile`, `availability` et `talks`. Tout ce qu'écrit une personne est échappé : n'y
-ajoutez jamais `|raw`.
+Les pages étendent le gabarit que nomme `layout`, qui définit les blocs `title` et `content` ; par défaut, c'est la mise
+en page de `phil/ux-kit-bundle`. Elles sont dessinées avec ses recettes, qu'une application remplace par ses copies.
+Pour changer une page, copiez son gabarit dans `templates/bundles/PhilSpeakersBundle/` : chacun commence par la liste de
+ses variables. `space.html.twig` a les blocs `profile`, `availability` et `talks`. Tout ce qu'écrit une personne est
+échappé : n'y ajoutez jamais `|raw`.
 
 Les phrases sont dans le domaine `phil_speakers`.

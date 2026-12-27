@@ -1,18 +1,5 @@
 {#
  # The page every page of the bundle extends unless `phil_speakers.layout` names the application's own, which then
- # defines the blocks `title` and `content`. It loads nothing from a third party.
+ # defines the blocks `title` and `content`.
  #}
-<!DOCTYPE html>
-<html lang="{{ app.request.locale|default('en')|replace({_: '-'}) }}">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{% block title %}{% endblock %}</title>
-    {% block stylesheets %}{% endblock %}
-</head>
-<body>
-<main>
-    {% block content %}{% endblock %}
-</main>
-</body>
-</html>
+{% extends '@PhilUxKit/layout.html.twig' %}

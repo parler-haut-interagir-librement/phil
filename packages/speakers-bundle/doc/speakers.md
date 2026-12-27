@@ -23,7 +23,7 @@ new event never overwrites it, nor their address, nor their account. `create()` 
 else has. Tie a speaker found by their address to an account with `contact()`: until then, an export or an erasure asked
 for under the account does not find them.
 
-`copyFromAccount()` replaces the profile by the public one of the account, through the `MemberProfiles` port; see
+`copyFromAccount()` replaces the profile by the public one of the account in `phil/profiles-bundle`; see
 [Extension points](extension-points.md).
 
 `erase()` removes the speaker, their availability, their links, the messages they wrote and their name on their talks.
@@ -40,6 +40,14 @@ $events->writeBiography('spring-2027', $ana->id, 'Ana draws the map of this year
 The identifier is the application's own: 1 to 64 letters, digits, dots, hyphens and underscores. Speakers change their
 talks and their availability until `editableUntil`, the start of the event by default. The biography written for an
 event replaces the one of the profile there, and nowhere else.
+
+```php
+$events->withdraw('spring-2027', $ana->id); // their name leaves the talks of this event, and their links close
+$events->remove('spring-2027');             // the event goes, with everything it holds
+```
+
+`remove()` takes the talks, their slides and files, feedback and messages, the notes of the rooms, the invitations and
+their links. The speakers stay, with the other events. Nothing brings an event removed back: export first what you keep.
 
 ## Talks
 

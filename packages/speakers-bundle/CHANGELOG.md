@@ -13,8 +13,10 @@ The next version is 0.1.0-alpha.
 ### Added
 
 - `Speakers`: speakers with or without an account, one profile for every event, found again by their address or their
-  account; `copyFromAccount()` through the `MemberProfiles` port.
-- `SpeakerEvents`: events, the speakers invited to each, a biography for one event, and when each speaker is available.
+  account; `copyFromAccount()` through the `MemberProfiles` port, which reads the public profile of
+  `phil/profiles-bundle` by default.
+- `SpeakerEvents`: events, the speakers invited to each, a biography for one event, and when each speaker is available;
+  `remove()` removes an event with everything it holds.
 - `Talks`: titles, speakers in order, time, room, publication, and a note only the speakers of a room read.
 - `AvailabilityPlanner`: the times every speaker of a talk is available, and the talks at a time that does not suit
   one of them.
@@ -27,6 +29,7 @@ The next version is 0.1.0-alpha.
 - `AttendeeMessages`: a message to the attendees through Messenger, one mail each, so many per talk at most.
 - `SpeakerPages`: the public page of a speaker with their talks at every event, and the speakers of a programme.
 - `SpeakersPrivacy`: export and erasure with `phil/privacy-bundle`.
-- Pages that work without JavaScript, in English and French, and their routes in `config/routes.php`.
+- Pages that work without JavaScript, in English and French, drawn with the recipes of `phil/ux-kit-bundle`, and their
+  routes in `config/routes.php`.
 - The documentation in `doc/`, one file per topic, indexed by the README.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

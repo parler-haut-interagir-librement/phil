@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=60600821ac21de38ad9d678e02b79586f45a5ae4300c2ed7f4770cd768636e14 -->
+<!-- phil-dev source-sha256=f5eb0750a01a8a51218d20243df34a151de7c39a51ae5043d8e9053e94dbd58b -->
 # Présentateurs
 
 Les services de cette page appartiennent à l'organisation : aucun ne vérifie qui demande. Appelez-les depuis des pages
@@ -25,7 +25,7 @@ $ana = $speakers->reuseOrCreate(
 d'autre a. Rattachez à un compte une personne trouvée par son adresse avec `contact()` : d'ici là, un export ou un
 effacement demandé sous le compte ne la trouve pas.
 
-`copyFromAccount()` remplace le profil par le profil public du compte, par le port `MemberProfiles` ; voyez les
+`copyFromAccount()` remplace le profil par le profil public du compte dans `phil/profiles-bundle` ; voyez les
 [points d'extension](extension-points.md).
 
 `erase()` retire la personne, ses disponibilités, ses liens, les messages qu'elle a écrits et son nom sur ses
@@ -42,6 +42,15 @@ $events->writeBiography('spring-2027', $ana->id, 'Ana draws the map of this year
 L'identifiant est celui de l'application : de 1 à 64 lettres, chiffres, points, traits d'union et traits de soulignement.
 Les conférences et les disponibilités se changent jusqu'à `editableUntil`, le début de l'événement par défaut. La
 biographie écrite pour un événement remplace celle du profil à cet endroit, et nulle part ailleurs.
+
+```php
+$events->withdraw('spring-2027', $ana->id); // their name leaves the talks of this event, and their links close
+$events->remove('spring-2027');             // the event goes, with everything it holds
+```
+
+`remove()` retire les conférences, leurs diapositives et fichiers, leurs avis et messages, les notes des salles, les
+invitations et leurs liens. Les personnes restent, avec les autres événements. Rien ne ramène un événement retiré :
+exportez d'abord ce que vous gardez.
 
 ## Conférences
 

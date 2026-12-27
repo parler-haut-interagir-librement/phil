@@ -50,7 +50,7 @@ enum SlidesType: string
 
     /**
      * Whether an entry is a program: the VBA project of PowerPoint, the Basic libraries and the scripts of OpenDocument.
-     * An archive of more entries than a presentation has is not read through, and counts as one.
+     * A folder of theirs left empty holds none. An archive of more entries than a presentation has is not read through, and counts as one.
      */
     private static function hasMacros(ZipArchive $archive): bool
     {
@@ -61,7 +61,7 @@ enum SlidesType: string
         for ($index = 0; $index < $archive->numFiles; ++$index) {
             $name = $archive->getNameIndex($index);
 
-            if (false === $name || 1 === preg_match('~(?:^|/)vbaProject\.bin$|^(?:Basic|Scripts)/~i', $name)) {
+            if (false === $name || 1 === preg_match('~(?:^|/)vbaProject\.bin$|^(?:Basic|Scripts)/.~i', $name)) {
                 return true;
             }
         }

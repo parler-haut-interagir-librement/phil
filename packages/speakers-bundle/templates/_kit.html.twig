@@ -1,0 +1,53 @@
+{#
+ # The recipes of the PHIL UX kit the pages call, with their texts already translated. The attributes are `given`: inside
+ # the block of a component, `attributes` is the component's own.
+ #}
+
+{% macro alert(text, variant = 'neutral', given = {}) %}
+    {% component (phil_ux_kit('Alert')) with given|merge({variant: variant}) %}{% block content %}<p>{{ text }}</p>{% endblock %}{% endcomponent %}
+{% endmacro %}
+
+{% macro button(text, given = {}) %}
+    {% component (phil_ux_kit('Button')) with {type: 'submit'}|merge(given) %}{% block content %}{{ text }}{% endblock %}{% endcomponent %}
+{% endmacro %}
+
+{% macro input(id, text, given = {}, help = null) %}
+    {% component (phil_ux_kit('Field')) with {for: id, described: help is not null} %}{% block content %}
+        {% component (phil_ux_kit('Field:Label')) %}{% block content %}{{ text }}{% endblock %}{% endcomponent %}
+        {{ component(phil_ux_kit('Input'), {type: 'text'}|merge(given)) }}
+        {% if help is not null %}{% component (phil_ux_kit('Field:Description')) %}{% block content %}{{ help }}{% endblock %}{% endcomponent %}{% endif %}
+    {% endblock %}{% endcomponent %}
+{% endmacro %}
+
+{% macro textarea(id, text, written, given = {}, help = null) %}
+    {% component (phil_ux_kit('Field')) with {for: id, described: help is not null} %}{% block content %}
+        {% component (phil_ux_kit('Field:Label')) %}{% block content %}{{ text }}{% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Textarea')) with given %}{% block content %}{{ written }}{% endblock %}{% endcomponent %}
+        {% if help is not null %}{% component (phil_ux_kit('Field:Description')) %}{% block content %}{{ help }}{% endblock %}{% endcomponent %}{% endif %}
+    {% endblock %}{% endcomponent %}
+{% endmacro %}
+
+{% macro checkbox(id, text, given = {}, help = null) %}
+    {% component (phil_ux_kit('Field')) with {for: id, described: help is not null, orientation: 'horizontal'} %}{% block content %}
+        {{ component(phil_ux_kit('Checkbox'), {value: '1'}|merge(given)) }}
+        {% component (phil_ux_kit('Field:Content')) %}{% block content %}
+            {% component (phil_ux_kit('Field:Label')) %}{% block content %}{{ text }}{% endblock %}{% endcomponent %}
+            {% if help is not null %}{% component (phil_ux_kit('Field:Description')) %}{% block content %}{{ help }}{% endblock %}{% endcomponent %}{% endif %}
+        {% endblock %}{% endcomponent %}
+    {% endblock %}{% endcomponent %}
+{% endmacro %}
+
+{# Radio buttons in a fieldset: `choices` gives the text of each value. #}
+{% macro radios(id, legend, field, checked, choices, given = {}) %}
+    {% component (phil_ux_kit('Field:Set')) with {disabled: given.disabled ?? false} %}{% block content %}
+        {% component (phil_ux_kit('Field:Legend')) with {id: id ~ '-legend', variant: 'label'} %}{% block content %}{{ legend }}{% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('RadioGroup')) with {name: field, value: checked, required: given.required ?? false, 'aria-labelledby': id ~ '-legend'} %}{% block content %}
+            {% for choice, text in choices %}
+                {% component (phil_ux_kit('Field')) with {for: id ~ '-' ~ choice, orientation: 'horizontal'} %}{% block content %}
+                    {{ component(phil_ux_kit('RadioGroup:Item'), {value: choice ~ '', id: id ~ '-' ~ choice}) }}
+                    {% component (phil_ux_kit('Field:Label')) %}{% block content %}{{ text }}{% endblock %}{% endcomponent %}
+                {% endblock %}{% endcomponent %}
+            {% endfor %}
+        {% endblock %}{% endcomponent %}
+    {% endblock %}{% endcomponent %}
+{% endmacro %}

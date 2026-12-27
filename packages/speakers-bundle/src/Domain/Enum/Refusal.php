@@ -38,6 +38,7 @@ enum Refusal: string
     case MessagesOff = 'messages_off';
     case TooManyMessages = 'too_many_messages';
     case Csrf = 'csrf';
+    case CutShort = 'cut_short';
 
     public function translationKey(): string
     {

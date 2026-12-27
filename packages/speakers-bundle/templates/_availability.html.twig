@@ -1,5 +1,6 @@
 {# The form of the availability, in the space of a speaker; the variables are those of `space.html.twig`. #}
 {% trans_default_domain 'phil_speakers' %}
+{% import '@PhilSpeakers/_kit.html.twig' as kit %}
 {% set again = refusal is not null and refusal.action is same as('availability') ? posted : null %}
 {% set windows = space.availability is null ? [] : space.availability.intervals %}
 {% set answer = again.answer ?? (space.availability is null ? 'unknown' : (windows is empty ? 'never' : 'windows')) %}
@@ -14,28 +15,18 @@
     <p id="availability-help">{{ 'availability.help'|trans({'%from%': space.startsAt|format_datetime('long', 'short', timezone: space.timezone), '%until%': space.endsAt|format_datetime('long', 'short', timezone: space.timezone), '%timezone%': space.timezone|replace({_: ' '})}) }}</p>
     {{ include('@PhilSpeakers/_refusal.html.twig', {refusal: refusal, action: 'availability'}, with_context: false) }}
     <form method="post" action="{{ link }}">
-        {% if csrf_token is not null %}<input type="hidden" name="_token" value="{{ csrf_token }}">{% endif %}
-        <input type="hidden" name="action" value="availability">
-        <fieldset{% if not space.editable %} disabled{% endif %}>
-            <legend>{{ 'availability.answer'|trans }}</legend>
-            {% for value in ['unknown', 'windows', 'never'] %}
-                <p>
-                    <input type="radio" id="answer-{{ value }}" name="answer" value="{{ value }}"{% if answer is same as(value) %} checked{% endif %}>
-                    <label for="answer-{{ value }}">{{ ('availability.' ~ value)|trans }}</label>
-                </p>
-            {% endfor %}
-        </fieldset>
+        {{ include('@PhilSpeakers/_token.html.twig', {csrf_token: csrf_token, action: 'availability'}, with_context: false) }}
+        {{ kit.radios('answer', 'availability.answer'|trans, 'answer', answer, {unknown: 'availability.unknown'|trans, windows: 'availability.windows'|trans, never: 'availability.never'|trans}, {disabled: not space.editable}) }}
         <fieldset aria-describedby="availability-help"{% if not space.editable %} disabled{% endif %}>
             <legend>{{ 'availability.windows_legend'|trans }}</legend>
             {% for row in 0..(rows - 1) %}
-                <p>
-                    <label for="from-{{ row }}">{{ 'availability.from'|trans({'%number%': row + 1}) }}</label>
-                    <input type="datetime-local" id="from-{{ row }}" name="from[]" min="{{ first }}" max="{{ last }}" value="{{ froms[row] ?? '' }}">
-                    <label for="until-{{ row }}">{{ 'availability.until'|trans({'%number%': row + 1}) }}</label>
-                    <input type="datetime-local" id="until-{{ row }}" name="until[]" min="{{ first }}" max="{{ last }}" value="{{ untils[row] ?? '' }}">
-                </p>
+                {{ kit.input('from-' ~ row, 'availability.from'|trans({'%number%': row + 1}), {type: 'datetime-local', name: 'from[]', min: first, max: last, value: froms[row] ?? ''}) }}
+                {{ kit.input('until-' ~ row, 'availability.until'|trans({'%number%': row + 1}), {type: 'datetime-local', name: 'until[]', min: first, max: last, value: untils[row] ?? ''}) }}
             {% endfor %}
         </fieldset>
-        {% if space.editable %}<button type="submit">{{ 'availability.save'|trans }}</button>{% endif %}
+        {% if space.editable %}
+            {{ include('@PhilSpeakers/_complete.html.twig', with_context: false) }}
+            {{ kit.button('availability.save'|trans) }}
+        {% endif %}
     </form>
 </section>

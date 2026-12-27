@@ -18,7 +18,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  */
 final class SlidesResponse
 {
-    public static function of(TalkSlides $files, Slides $slides): Response
+    public static function of(TalkSlides $files, Slides $slides): StreamedResponse
     {
         $stream = $files->read($slides) ?? throw new NotFoundHttpException();
         $name = trim(preg_replace('/[\/\\\\%\p{C}]+/u', '-', $slides->label) ?? '', '-. ');

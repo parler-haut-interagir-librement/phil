@@ -13,6 +13,7 @@ use Phil\SpeakersBundle\Domain\Enum\SlidesAudience;
 use Phil\SpeakersBundle\Domain\Exception\InputRefused;
 use Phil\SpeakersBundle\Domain\Exception\NotFound;
 use Phil\SpeakersBundle\Domain\Text;
+use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -63,21 +64,22 @@ final readonly class SpeakerSpaceController
             return $this->page($this->context($view, $token, $request->query->getString('saved')), Response::HTTP_OK);
         }
 
-        $action = $request->request->getString('action');
-
         try {
+            $action = $request->request->getString('action');
             $this->check($request);
             $this->act($action, $token, $view, $request);
 
             return $this->secure(new RedirectResponse($this->links->for($token)->toString().'&saved='.$action, Response::HTTP_SEE_OTHER));
         } catch (NotFound) {
             throw $this->notFound();
+        } catch (BadRequestException $malformed) {
+            throw new BadRequestHttpException(previous: $malformed, headers: self::HEADERS);
         } catch (InputRefused $refused) {
             // Read again: another request may have changed what the refusal is about.
             return $this->page([
                 ...$this->context($this->space->view($token) ?? $view, $token),
                 'refusal' => ['action' => $action, 'talk' => $request->request->getString('talk'), 'key' => $refused->refusal->translationKey(), 'parameters' => $refused->parameters],
-                'posted' => SpaceForm::posted($request->request),
+                'posted' => SpaceForm::posted($request->request, $refused),
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
     }
@@ -110,7 +112,7 @@ final readonly class SpeakerSpaceController
             'slides' => $this->addSlides($token, $talk, $request),
             'remove_slides' => $this->space->removeSlides($token, $talk, $fields->getString('slides')),
             'message' => $this->space->messageAttendees($token, $talk, $fields->getString('subject'), $fields->getString('body')),
-            default => throw new BadRequestHttpException(),
+            default => throw new BadRequestException('The form names no action of the space.'),
         };
     }
 
@@ -138,7 +140,7 @@ final readonly class SpeakerSpaceController
     }
 
     /**
-     * @throws InputRefused when the CSRF token is not the right one, or PHP dropped a body past `post_max_size`
+     * @throws InputRefused when the CSRF token is not the right one, or PHP dropped the body, or its end
      */
     private function check(Request $request): void
     {
@@ -149,6 +151,8 @@ final readonly class SpeakerSpaceController
         if ($this->csrf instanceof CsrfTokenManagerInterface && !$this->csrf->isTokenValid(new CsrfToken(self::CSRF, $request->request->getString('_token')))) {
             throw InputRefused::because(Refusal::Csrf);
         }
+
+        SpaceForm::checkComplete($request->request);
     }
 
     /**

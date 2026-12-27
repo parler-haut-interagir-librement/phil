@@ -131,4 +131,5 @@ Gardez-le pour vous : toute personne qui l’a peut changer ce qui s’y trouve.
     'refusal.messages_off' => 'Les messages aux personnes inscrites ne sont pas offerts.',
     'refusal.too_many_messages' => 'Cette conférence a déjà envoyé ses %max% messages.',
     'refusal.csrf' => 'La page est restée ouverte trop longtemps. Envoyez de nouveau le formulaire.',
+    'refusal.cut_short' => 'Le formulaire est arrivé coupé et rien n’a été enregistré : le site accepte moins de champs que ce formulaire n’en a. Écrivez à l’organisation.',
 ];

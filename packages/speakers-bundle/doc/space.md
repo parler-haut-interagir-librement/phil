@@ -15,7 +15,8 @@ Links sent before keep opening until they are revoked. Past sixteen links, or on
 expiry, the next link starts a new series and the ones before close.
 
 The mail holds the link in clear. When the Mailer sends through Messenger, as it does by default where both are there,
-the mail waits in the transport of `SendEmailMessage`, and in the one of the failed messages: keep both private.
+the mail waits in the transport of `SendEmailMessage`, and in the one of the failed messages: keep both private. The
+message of this bundle, `SendSpeakerLink`, holds no link: it is issued when the mail is written.
 
 Whoever has the link can act for the speaker. That is why the space never shows or changes the address of the speaker,
 which only `Speakers::contact()` does. The page goes with `Referrer-Policy: no-referrer` and `no-store`. Keep the query

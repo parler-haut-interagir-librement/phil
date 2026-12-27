@@ -10,9 +10,10 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
+    ->addPathToScan(__DIR__.'/config', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
-    // The adapter to its public profiles is an example in doc/extension-points.md until the monorepo installs it.
-    ->ignoreErrorsOnPackages(['phil/profiles-bundle'], [ErrorType::UNUSED_DEPENDENCY])
+    // The layout of the pages is named in a template, and its recipes too.
+    ->ignoreErrorsOnPackages(['phil/ux-kit-bundle'], [ErrorType::PROD_DEPENDENCY_ONLY_IN_DEV])
     // Its service `clock`, which exists only once the component is installed.
     ->ignoreErrorsOnPackages(['symfony/clock'], [ErrorType::UNUSED_DEPENDENCY])
     // Optional: each is used only when the application has it, as `suggest` says.

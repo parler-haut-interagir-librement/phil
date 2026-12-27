@@ -7,11 +7,18 @@ composer install
 vendor/bin/phpunit --no-configuration tests
 ```
 
-The unit suite, under `tests/Unit`, runs without a kernel, a database or a network. For now it covers the configuration
-of the bundle only: the tests of the rest are still to be written.
+| Suite | What it covers |
+|---|---|
+| `tests/Unit` | Every service on SQLite: profiles, events, talks, availability, slides, links, feedback and messages, each refusal, a listener or a server that fails, two requests at once; the forms, the controllers, the configuration and the services. |
+| `tests/Functional` | The bundle in an application: the whole way of a speaker and of an attendee, every form refused, a member whose profile closes, a person erased, an entity manager of its own, an application without Twig, Messenger or the Mailer. |
+| `tests/Integration` | The tables on MySQL 8.4 and PostgreSQL 17, the keys compared byte by byte, and four processes that do the same thing at the same instant. |
+| `tests/Browser` | The pages in Chrome: with the keyboard and without JavaScript, 320 pixels wide, checked by axe-core in English and in French. |
 
-A test that needs a real server — MySQL, PostgreSQL, Gotenberg — reads its URL from an environment variable and is
-skipped without it: `PHIL_TEST_MYSQL_URL`, `PHIL_TEST_POSTGRESQL_URL` and `PHIL_GOTENBERG_URL`.
+The integration suite reads `PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them. MariaDB is
+not tried yet.
 
-A test that calls an HTTP service is marked `#[UseRecord]` and replays the HAR file committed beside it, offline;
-`SYMFONY_HTTP_RECORDER=record` records it again against the real service, with its secrets masked.
+## Testing an application
+
+Test your `AttendeeDirectory` above all: a person registered to the talk, one registered to another, and a page that
+begins after the last person. The time comes from the service `clock`: `Symfony\Component\Clock\MockClock` opens the
+feedback without waiting for the end of the talk.

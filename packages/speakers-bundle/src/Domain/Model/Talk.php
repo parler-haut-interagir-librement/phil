@@ -46,7 +46,7 @@ final class Talk
     private string $title;
 
     #[ORM\Column(name: 'description', type: 'text', nullable: true)]
-    private ?string $description = null;
+    private ?string $description;
 
     #[ORM\Column(name: 'revision', type: 'integer')]
     private int $revision = 1;

@@ -28,7 +28,7 @@ final class RoomNote
     public readonly string $room;
 
     #[ORM\Column(name: 'note', type: 'text')]
-    private string $note = '';
+    private string $note;
 
     /**
      * @throws InputRefused

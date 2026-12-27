@@ -89,11 +89,16 @@ final readonly class Speakers
     }
 
     /**
+     * @param bool|null $published whether the speaker has a public page, unchanged when null
+     *
      * @throws NotFound
      */
-    public function revise(string $id, SpeakerProfile $profile): Speaker
+    public function revise(string $id, SpeakerProfile $profile, ?bool $published = null): Speaker
     {
-        $speaker = $this->speakers->change($id, fn (Speaker $speaker) => $speaker->revise($profile, $this->clock->now()));
+        $speaker = $this->speakers->change($id, function (Speaker $speaker) use ($profile, $published): void {
+            $speaker->revise($profile, $this->clock->now());
+            $speaker->publish($published ?? $speaker->isPublished(), $this->clock->now());
+        });
         $this->events?->dispatch(new SpeakerUpdated($speaker->id));
 
         return $speaker;

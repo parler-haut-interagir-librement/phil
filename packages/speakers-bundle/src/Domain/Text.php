@@ -6,10 +6,10 @@ namespace Phil\SpeakersBundle\Domain;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use Exception;
 use Phil\SpeakersBundle\Domain\Enum\Refusal;
 use Phil\SpeakersBundle\Domain\Exception\InputRefused;
 use Symfony\Component\Uid\Uuid;
+use Throwable;
 
 /**
  * The rules every value kept goes through.
@@ -31,7 +31,8 @@ final class Text
     {
         $line = mb_check_encoding($value, 'UTF-8') ? trim(preg_replace('/[\p{Cc}\p{Zl}\p{Zp}\x{202A}-\x{202E}\x{2066}-\x{2069}]+/u', ' ', $value) ?? '') : '';
 
-        if ('' === $line || mb_strlen($line) > $max) {
+        // A line of spaces and invisible characters alone shows as nothing.
+        if (1 !== preg_match('/[^\p{Z}\p{C}]/u', $line) || mb_strlen($line) > $max) {
             throw InputRefused::because(Refusal::Line, ['%max%' => $max]);
         }
 
@@ -72,6 +73,15 @@ final class Text
     }
 
     /**
+     * Whether a key may be one the tables hold. Any other is looked for nowhere: PostgreSQL reads a key no further than
+     * its first NUL byte, and would find the row of another one.
+     */
+    public static function isKey(string $value): bool
+    {
+        return 1 === preg_match('/^[\x21-\x7E]{1,64}$/D', $value);
+    }
+
+    /**
      * An identifier of the application: an event, a session.
      *
      * @throws InputRefused
@@ -102,17 +112,19 @@ final class Text
     }
 
     /**
+     * A time zone by its name, such as `America/Toronto`: an offset does not know when the clocks change.
+     *
      * @throws InputRefused
      */
     public static function timezone(string $value): DateTimeZone
     {
         try {
-            return \strlen($value) <= 64 ? new DateTimeZone($value) : throw InputRefused::because(Refusal::Timezone);
-        } catch (InputRefused $refused) {
-            throw $refused;
-        } catch (Exception) {
+            $timezone = new DateTimeZone($value);
+        } catch (Throwable) {
             throw InputRefused::because(Refusal::Timezone);
         }
+
+        return \in_array($timezone->getName(), DateTimeZone::listIdentifiers(DateTimeZone::ALL_WITH_BC), true) ? $timezone : throw InputRefused::because(Refusal::Timezone);
     }
 
     /**

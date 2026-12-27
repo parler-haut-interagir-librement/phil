@@ -17,7 +17,11 @@ use Phil\SpeakersBundle\Domain\Model\Talk;
 interface TalkRepository
 {
     /**
+     * Adds the talk under the lock of its event.
+     *
      * @param list<string> $speakers their identifiers, in the order of the programme
+     *
+     * @throws NotFound when the event is gone
      */
     public function add(Talk $talk, array $speakers): void;
 
@@ -76,8 +80,10 @@ interface TalkRepository
     /**
      * Removes a talk, its speakers, its slides, its feedback and its messages; the files of the slides are the
      * caller's.
+     *
+     * @return list<Slides>|null the slides removed, `null` when there is no such talk
      */
-    public function remove(string $id): bool;
+    public function remove(string $id): ?array;
 
     /**
      * Adds slides unless the talk has that many already, counted under the lock of the talk.

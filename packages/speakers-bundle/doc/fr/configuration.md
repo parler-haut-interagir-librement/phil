@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d3c8c5ed085bf828ef2e691d104516cf5e4b45fd43fa04bacd82efa08d0eac8 -->
+<!-- phil-dev source-sha256=dbe47678bc105fb13128e4a840504ddc1efdb547bbcc7095f65ccbfbfc7c57fd -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_speakers` :
@@ -40,8 +40,10 @@ phil_speakers:
 | `mailer.from` | `null` | L'expéditeur des courriels, `Nom <adresse>` ; les en-têtes du Mailer si nul. |
 | `attendees` | `null` | Un `AttendeeDirectory` : qui est inscrit à une conférence. Sans lui, ni liste ni message. |
 | `attendee_identity` | `null` | Un `AttendeeIdentity` : qui donne son avis ; l'utilisateur connecté si nul. |
-| `member_profiles` | `null` | Un `MemberProfiles` : le profil public d'un compte. |
-| `privacy.account_kind` | `user` | Le genre des références des comptes, pour `phil/privacy-bundle`. |
+| `member_profiles` | `null` | Un `MemberProfiles` : le profil public d'un compte ; celui de `phil/profiles-bundle` si nul. |
+| `privacy.account_kind` | `user` | Le genre des références des comptes, pour `phil/privacy-bundle` et `phil/profiles-bundle`. |
+
+`links.lifetime` et `feedback.window` sont des durées ISO 8601 plus longues que rien, comme `P90D` ou `PT12H`.
 
 Tirez chaque clé au hasard et gardez-la avec les secrets de l'application, par exemple avec `openssl rand -base64 32`.
 Pour changer celle des liens, mettez la nouvelle en premier et gardez l'ancienne jusqu'à l'expiration des liens.

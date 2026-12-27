@@ -10,12 +10,15 @@ use Phil\SpeakersBundle\Domain\Contract\SpeakerEventRepository;
 use Phil\SpeakersBundle\Domain\Contract\SpeakerRepository;
 use Phil\SpeakersBundle\Domain\Contract\TalkRepository;
 use Phil\SpeakersBundle\Domain\Event\AvailabilityGiven;
+use Phil\SpeakersBundle\Domain\Event\EventRemoved;
+use Phil\SpeakersBundle\Domain\Event\TalkRemoved;
 use Phil\SpeakersBundle\Domain\Exception\InputRefused;
 use Phil\SpeakersBundle\Domain\Exception\NotFound;
 use Phil\SpeakersBundle\Domain\Model\Participation;
 use Phil\SpeakersBundle\Domain\Model\SpeakerEvent;
 use Phil\SpeakersBundle\Domain\Text;
 use Phil\SpeakersBundle\Domain\ValueObject\AvailabilityWindows;
+use Phil\SpeakersBundle\Domain\ValueObject\EventRemains;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Uid\Uuid;
@@ -32,6 +35,7 @@ final readonly class SpeakerEvents
         private SpeakerRepository $speakers,
         private TalkRepository $talks,
         private ClockInterface $clock,
+        private TalkSlides $slides,
         private ?EventDispatcherInterface $dispatcher = null,
         private ?SpeakerLinks $links = null,
     ) {
@@ -69,6 +73,35 @@ final readonly class SpeakerEvents
     }
 
     /**
+     * Removes an event with its talks, their slides, their feedback and their messages, the notes of its rooms, and the
+     * participations, whose links close. The speakers stay, with their profile.
+     */
+    public function remove(string $id): bool
+    {
+        $remains = $this->events->remove($id);
+
+        if (!$remains instanceof EventRemains) {
+            return false;
+        }
+
+        foreach ($remains->invitations as $invitation) {
+            $this->links?->revokeInvitation($invitation);
+        }
+
+        foreach ($remains->slides as $slides) {
+            $this->slides->deleteFile($slides);
+        }
+
+        foreach ($remains->talks as $talk) {
+            $this->dispatcher?->dispatch(new TalkRemoved($talk));
+        }
+
+        $this->dispatcher?->dispatch(new EventRemoved($id));
+
+        return true;
+    }
+
+    /**
      * Invites a speaker to an event; one invited already keeps what they gave.
      *
      * @throws NotFound
@@ -77,14 +110,8 @@ final readonly class SpeakerEvents
     {
         $this->get($event);
         $invited = $this->speakers->get($speaker)->id ?? throw NotFound::of('speaker');
-        $participation = $this->participations->of($event, $invited);
 
-        if (!$participation instanceof Participation) {
-            $participation = new Participation(Uuid::v7()->toRfc4122(), $event, $invited, $this->clock->now());
-            $this->participations->add($participation);
-        }
-
-        return $participation;
+        return $this->participations->add(new Participation(Uuid::v7()->toRfc4122(), $event, $invited, $this->clock->now()));
     }
 
     /**

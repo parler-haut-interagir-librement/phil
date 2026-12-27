@@ -12,13 +12,13 @@
 {% block title %}{{ page.profile.name }}{% endblock %}
 
 {% block content %}
-    <article class="phil-speakers-page">
+    <article>
         <h1>{{ page.profile.name }}</h1>
-        {% if page.profile.pronouns is not null %}<p class="phil-speakers-page__pronouns">{{ page.profile.pronouns }}</p>{% endif %}
-        {% if page.profile.headline is not null %}<p class="phil-speakers-page__headline">{{ page.profile.headline }}</p>{% endif %}
-        {% if page.profile.biography is not null %}<p class="phil-speakers-page__biography">{{ page.profile.biography|nl2br }}</p>{% endif %}
+        {% if page.profile.pronouns is not null %}<p>{{ page.profile.pronouns }}</p>{% endif %}
+        {% if page.profile.headline is not null %}<p>{{ page.profile.headline }}</p>{% endif %}
+        {% if page.profile.biography is not null %}<p>{{ page.profile.biography|nl2br }}</p>{% endif %}
         {% if page.profile.links is not empty %}
-            <ul class="phil-speakers-page__links">
+            <ul>
                 {% for link in page.profile.links %}
                     <li><a href="{{ link.url }}" rel="nofollow noopener ugc">{{ link.label }}</a></li>
                 {% endfor %}
@@ -27,12 +27,12 @@
         <section aria-labelledby="phil-speakers-talks">
             <h2 id="phil-speakers-talks">{{ 'page.talks'|trans }}</h2>
             {% for talk in page.talks %}
-                <article class="phil-speakers-page__talk" aria-labelledby="talk-{{ talk.id }}">
+                <article aria-labelledby="talk-{{ talk.id }}">
                     <h3 id="talk-{{ talk.id }}">{{ talk.title }}</h3>
                     <p>
                         {{ talk.event }}
                         {% if talk.interval is not null %}
-                            <time datetime="{{ talk.interval.start|date('c', false) }}">{{ talk.interval.start|format_datetime('long', 'short', timezone: talk.interval.start.timezone.name) }}</time>
+                            <time datetime="{{ talk.interval.start|date('c', false) }}">{{ talk.interval.start|format_datetime('long', 'short', timezone: talk.interval.start.getTimezone().getName()) }}</time>
                         {% endif %}
                     </p>
                     {% if talk.description is not null %}<p>{{ talk.description|nl2br }}</p>{% endif %}

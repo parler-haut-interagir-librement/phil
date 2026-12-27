@@ -73,7 +73,7 @@ final readonly class FeedbackController
             'given' => null === $person ? null : $this->feedback->of($about->id, $person),
             'csrf_token' => $this->csrf?->getToken(self::CSRF)->getValue(),
             'refusal' => $refused instanceof InputRefused ? ['key' => $refused->refusal->translationKey(), 'parameters' => $refused->parameters] : null,
-            'posted' => $refused instanceof InputRefused ? SpaceForm::posted($request->request) : null,
+            'posted' => $refused instanceof InputRefused ? SpaceForm::posted($request->request, $refused) : null,
             'saved' => $request->query->getBoolean('saved'),
         ]), $status));
     }
@@ -86,6 +86,8 @@ final readonly class FeedbackController
         if ($this->csrf instanceof CsrfTokenManagerInterface && !$this->csrf->isTokenValid(new CsrfToken(self::CSRF, $request->request->getString('_token')))) {
             throw InputRefused::because(Refusal::Csrf);
         }
+
+        SpaceForm::checkComplete($request->request);
 
         if (null === $person) {
             throw InputRefused::because(Refusal::NotAttendee);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\SpeakersBundle\Infrastructure\Doctrine;
 
 use Closure;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
@@ -14,6 +15,7 @@ use Phil\SpeakersBundle\Domain\Contract\SpeakerRepository;
 use Phil\SpeakersBundle\Domain\Enum\Refusal;
 use Phil\SpeakersBundle\Domain\Exception\InputRefused;
 use Phil\SpeakersBundle\Domain\Model\Speaker;
+use Phil\SpeakersBundle\Domain\Text;
 
 /**
  * The speakers in the table `phil_speakers_speaker`.
@@ -32,25 +34,26 @@ final readonly class DoctrineSpeakerRepository implements SpeakerRepository
     public function add(Speaker $speaker): void
     {
         $this->checkUnique($speaker);
-        $this->entityManager->persist($speaker);
-        $this->entityManager->flush();
+
+        try {
+            $this->entityManager->persist($speaker);
+            $this->entityManager->flush();
+        } catch (UniqueConstraintViolationException $uniqueConstraintViolationException) {
+            throw $this->taken($uniqueConstraintViolationException);
+        }
     }
 
     #[Override]
     public function get(string $id): ?Speaker
     {
-        return $this->one($this->select()->where('s.id = :id')->setParameter('id', strtolower($id)));
+        return $this->many([$id])[strtolower($id)] ?? null;
     }
 
     #[Override]
     public function many(array $ids): array
     {
-        if ([] === $ids) {
-            return [];
-        }
-
         /** @var list<Speaker> $speakers */
-        $speakers = $this->select()->where('s.id IN (:ids)')->setParameter('ids', $ids)->getQuery()->setHint(Query::HINT_REFRESH, true)->getResult();
+        $speakers = $this->select()->where('s.id IN (:ids)')->setParameter('ids', array_map(strtolower(...), array_values(array_filter($ids, Text::isKey(...)))))->getQuery()->setHint(Query::HINT_REFRESH, true)->getResult();
 
         return array_column($speakers, null, 'id');
     }
@@ -58,7 +61,9 @@ final readonly class DoctrineSpeakerRepository implements SpeakerRepository
     #[Override]
     public function byEmail(string $email): ?Speaker
     {
-        return $this->one($this->select()->where('s.email = :email')->setParameter('email', $email));
+        $speaker = $this->one($this->select()->where('s.email = :email')->setParameter('email', $email));
+
+        return $speaker?->email() === $email ? $speaker : null;
     }
 
     #[Override]
@@ -66,13 +71,17 @@ final readonly class DoctrineSpeakerRepository implements SpeakerRepository
     {
         $speaker = $this->one($this->select()->where('s.account = :account')->setParameter('account', $account->toString()));
 
-        // MySQL compares without case by default, and two accounts may differ by it alone.
+        // PostgreSQL reads the value no further than its first NUL byte, and would find the speaker of another account.
         return true === $speaker?->account()?->equals($account) ? $speaker : null;
     }
 
     #[Override]
     public function search(string $name, int $limit): array
     {
+        if (!mb_check_encoding($name, 'UTF-8') || str_contains($name, "\0")) {
+            return [];
+        }
+
         /** @var list<Speaker> */
         return $this->select()
             ->where("LOWER(s.name) LIKE :name ESCAPE '!'")
@@ -88,12 +97,16 @@ final readonly class DoctrineSpeakerRepository implements SpeakerRepository
     #[Override]
     public function change(string $id, Closure $change): Speaker
     {
-        return $this->rows->with(Speaker::class, strtolower($id), 'speaker', function (Speaker $speaker) use ($change): Speaker {
-            $change($speaker);
-            $this->checkUnique($speaker);
+        try {
+            return $this->rows->with(Speaker::class, strtolower($id), 'speaker', function (Speaker $speaker) use ($change): Speaker {
+                $change($speaker);
+                $this->checkUnique($speaker);
 
-            return $speaker;
-        });
+                return $speaker;
+            });
+        } catch (UniqueConstraintViolationException $uniqueConstraintViolationException) {
+            throw $this->taken($uniqueConstraintViolationException);
+        }
     }
 
     #[Override]
@@ -109,6 +122,14 @@ final readonly class DoctrineSpeakerRepository implements SpeakerRepository
         $this->entityManager->flush();
 
         return true;
+    }
+
+    /**
+     * What another request took between the check and the write: each server names the constraint or its column.
+     */
+    private function taken(UniqueConstraintViolationException $violation): InputRefused
+    {
+        return InputRefused::because(1 === preg_match('/phil_speakers_speaker[._]account/i', $violation->getMessage()) ? Refusal::AccountTaken : Refusal::EmailTaken);
     }
 
     /**

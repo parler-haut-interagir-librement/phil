@@ -28,8 +28,8 @@ use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigura
  */
 final class PhilSpeakersBundle extends AbstractBundle
 {
-    /** An ISO 8601 duration in its designator form, with at least one part. */
-    private const string DURATION = '/^P(?=\d|T\d)(?:\d+Y)?(?:\d+M)?(?:\d+W)?(?:\d+D)?(?:T(?=\d)(?:\d+H)?(?:\d+M)?(?:\d+S)?)?$/D';
+    /** An ISO 8601 duration in its designator form, longer than nothing. */
+    private const string DURATION = '/^P(?=.*[1-9])(?:\d+Y)?(?:\d+M)?(?:\d+W)?(?:\d+D)?(?:T(?=\d)(?:\d+H)?(?:\d+M)?(?:\d+S)?)?$/D';
 
     #[Override]
     protected string $extensionAlias = 'phil_speakers';
@@ -82,8 +82,8 @@ final class PhilSpeakersBundle extends AbstractBundle
                             ->info('How long a link opens after the event, an ISO 8601 duration.')
                             ->defaultValue('P90D')
                             ->validate()
-                                ->ifTrue(self::isNoDuration(...))
-                                ->thenInvalid('The lifetime of a link is an ISO 8601 duration, such as "P90D"; %s is not.')
+                                ->ifTrue($this->isNoDuration(...))
+                                ->thenInvalid('The lifetime of a link is an ISO 8601 duration, such as "P90D", longer than nothing; %s is not.')
                             ->end()
                         ->end()
                     ->end()
@@ -111,8 +111,8 @@ final class PhilSpeakersBundle extends AbstractBundle
                             ->info('How long after a talk its feedback is taken, an ISO 8601 duration.')
                             ->defaultValue('P30D')
                             ->validate()
-                                ->ifTrue(self::isNoDuration(...))
-                                ->thenInvalid('The window of the feedback is an ISO 8601 duration, such as "P30D"; %s is not.')
+                                ->ifTrue($this->isNoDuration(...))
+                                ->thenInvalid('The window of the feedback is an ISO 8601 duration, such as "P30D", longer than nothing; %s is not.')
                             ->end()
                         ->end()
                     ->end()
@@ -140,7 +140,7 @@ final class PhilSpeakersBundle extends AbstractBundle
                     ->defaultNull()
                 ->end()
                 ->scalarNode('member_profiles')
-                    ->info('The service, a MemberProfiles, that gives the public profile of an account.')
+                    ->info('The service, a MemberProfiles, that gives the public profile of an account; the one of phil/profiles-bundle when null.')
                     ->defaultNull()
                 ->end()
                 ->arrayNode('privacy')
@@ -164,14 +164,25 @@ final class PhilSpeakersBundle extends AbstractBundle
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        if ($builder->hasExtension('doctrine')) {
-            $container->extension('doctrine', ['orm' => ['mappings' => ['PhilSpeakersBundle' => [
-                'type' => 'attribute',
-                'is_bundle' => false,
-                'dir' => __DIR__.'/Domain/Model',
-                'prefix' => 'Phil\SpeakersBundle\Domain\Model',
-            ]]]]);
+        if (!$builder->hasExtension('doctrine')) {
+            return;
         }
+
+        $manager = 'default';
+
+        foreach ($builder->getExtensionConfig($this->extensionAlias) as $config) {
+            $named = \is_array($config) ? $config['entity_manager'] ?? null : null;
+            $manager = \is_string($named) && '' !== $named ? $named : $manager;
+        }
+
+        $mappings = ['mappings' => ['PhilSpeakersBundle' => [
+            'type' => 'attribute',
+            'is_bundle' => false,
+            'dir' => __DIR__.'/Domain/Model',
+            'prefix' => 'Phil\SpeakersBundle\Domain\Model',
+        ]]];
+
+        $builder->prependExtensionConfig('doctrine', ['orm' => 'default' === $manager ? $mappings : ['entity_managers' => [$manager => $mappings]]]);
     }
 
     /**
@@ -188,7 +199,7 @@ final class PhilSpeakersBundle extends AbstractBundle
         }
     }
 
-    private static function isNoDuration(mixed $duration): bool
+    private function isNoDuration(mixed $duration): bool
     {
         return !\is_string($duration) || 1 !== preg_match(self::DURATION, $duration);
     }

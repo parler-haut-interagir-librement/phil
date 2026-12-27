@@ -39,26 +39,26 @@ final class Speaker
     private string $name;
 
     #[ORM\Column(name: 'pronouns', length: SpeakerProfile::MAX_PRONOUNS, nullable: true)]
-    private ?string $pronouns = null;
+    private ?string $pronouns;
 
     #[ORM\Column(name: 'headline', length: SpeakerProfile::MAX_HEADLINE, nullable: true)]
-    private ?string $headline = null;
+    private ?string $headline;
 
     #[ORM\Column(name: 'biography', type: 'text', nullable: true)]
-    private ?string $biography = null;
+    private ?string $biography;
 
     /** @var list<array{label: string, url: string}> */
     #[ORM\Column(name: 'links', type: 'json')]
-    private array $links = [];
+    private array $links;
 
     #[ORM\Column(name: 'email', length: 254, nullable: true)]
-    private ?string $email = null;
+    private ?string $email;
 
     #[ORM\Column(name: 'account', length: 320, nullable: true)]
-    private ?string $account = null;
+    private ?string $account;
 
     #[ORM\Column(name: 'locale', length: Text::MAX_LOCALE, nullable: true)]
-    private ?string $locale = null;
+    private ?string $locale;
 
     #[ORM\Column(name: 'published', type: 'boolean')]
     private bool $published = false;

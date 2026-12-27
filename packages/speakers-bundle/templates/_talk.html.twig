@@ -1,12 +1,13 @@
 {# One talk in the space of a speaker: `one`, a SpaceTalk; the other variables are those of `space.html.twig`. #}
 {% trans_default_domain 'phil_speakers' %}
+{% import '@PhilSpeakers/_kit.html.twig' as kit %}
 {% set talk = one.talk %}
 {% set id = 'talk-' ~ talk.id %}
 {% set mine = refusal is not null and refusal.talk is same as(talk.id) ? refusal.action : null %}
 {% set text = mine is same as('talk') ? posted : null %}
 {% set slides_again = mine is same as('slides') ? posted : null %}
 {% set message = mine is same as('message') ? posted : null %}
-<article class="phil-speakers-space__talk" aria-labelledby="{{ id }}">
+<article aria-labelledby="{{ id }}">
     <h3 id="{{ id }}">{{ talk.title }}</h3>
     <dl>
         <dt>{{ 'talk.when'|trans }}</dt>
@@ -42,19 +43,12 @@
                 </details>
             {% endif %}
             <form method="post" action="{{ link }}">
-                {% if csrf_token is not null %}<input type="hidden" name="_token" value="{{ csrf_token }}">{% endif %}
-                <input type="hidden" name="action" value="talk">
-                <input type="hidden" name="talk" value="{{ talk.id }}">
+                {{ include('@PhilSpeakers/_token.html.twig', {csrf_token: csrf_token, action: 'talk', talk: talk.id}, with_context: false) }}
                 <input type="hidden" name="revision" value="{{ talk.revision }}">
-                <p>
-                    <label for="{{ id }}-title-field">{{ 'talk.title'|trans }}</label>
-                    <input type="text" id="{{ id }}-title-field" name="title" required maxlength="200" value="{{ text.title ?? talk.title }}">
-                </p>
-                <p>
-                    <label for="{{ id }}-description">{{ 'talk.description'|trans }}</label>
-                    <textarea id="{{ id }}-description" name="description" rows="8" maxlength="10000">{{ text.description ?? talk.description }}</textarea>
-                </p>
-                <button type="submit">{{ 'talk.save'|trans }}</button>
+                {{ kit.input(id ~ '-title-field', 'talk.title'|trans, {name: 'title', required: true, maxlength: 200, value: text.title ?? talk.title}) }}
+                {{ kit.textarea(id ~ '-description', 'talk.description'|trans, text.description ?? talk.description, {name: 'description', rows: 8, maxlength: 10000}) }}
+                {{ include('@PhilSpeakers/_complete.html.twig', with_context: false) }}
+                {{ kit.button('talk.save'|trans) }}
             </form>
         {% elseif talk.description is not null %}
             <p>{{ talk.description|nl2br }}</p>
@@ -71,11 +65,10 @@
                         <a href="{{ slides.url ?? path('phil_speakers_space_slides', {slides: slides.id, (token_parameter): token}) }}" rel="noreferrer">{{ slides.label }}</a>
                         ({{ ('slides.audience_' ~ slides.audience.value)|trans }})
                         <form method="post" action="{{ link }}">
-                            {% if csrf_token is not null %}<input type="hidden" name="_token" value="{{ csrf_token }}">{% endif %}
-                            <input type="hidden" name="action" value="remove_slides">
-                            <input type="hidden" name="talk" value="{{ talk.id }}">
+                            {{ include('@PhilSpeakers/_token.html.twig', {csrf_token: csrf_token, action: 'remove_slides', talk: talk.id}, with_context: false) }}
                             <input type="hidden" name="slides" value="{{ slides.id }}">
-                            <button type="submit" aria-label="{{ 'slides.remove_named'|trans({'%label%': slides.label}) }}">{{ 'slides.remove'|trans }}</button>
+                            {{ include('@PhilSpeakers/_complete.html.twig', with_context: false) }}
+                            {{ kit.button('slides.remove'|trans, {variant: 'outline', size: 'sm', 'aria-label': 'slides.remove_named'|trans({'%label%': slides.label})}) }}
                         </form>
                     </li>
                 {% endfor %}
@@ -83,27 +76,13 @@
         {% endif %}
         {% if one.slides|length < max_slides %}
             <form method="post" action="{{ link }}" enctype="multipart/form-data">
-                {% if csrf_token is not null %}<input type="hidden" name="_token" value="{{ csrf_token }}">{% endif %}
-                <input type="hidden" name="action" value="slides">
-                <input type="hidden" name="talk" value="{{ talk.id }}">
-                <p>
-                    <label for="{{ id }}-label">{{ 'slides.label'|trans }}</label>
-                    <input type="text" id="{{ id }}-label" name="label" required maxlength="120" value="{{ slides_again.label ?? '' }}">
-                </p>
-                <p>
-                    <label for="{{ id }}-file">{{ 'slides.file'|trans }}</label>
-                    <input type="file" id="{{ id }}-file" name="file" accept=".pdf,.pptx,.odp" aria-describedby="{{ id }}-file-help">
-                    <small id="{{ id }}-file-help">{{ 'slides.file_help'|trans({'%max%': max_megabytes}) }}</small>
-                </p>
-                <p>
-                    <label for="{{ id }}-url">{{ 'slides.url'|trans }}</label>
-                    <input type="url" id="{{ id }}-url" name="url" maxlength="2048" placeholder="https://" value="{{ slides_again.url ?? '' }}">
-                </p>
-                <p>
-                    <input type="checkbox" id="{{ id }}-everyone" name="everyone" value="1"{% if slides_again.everyone is defined %} checked{% endif %}>
-                    <label for="{{ id }}-everyone">{{ 'slides.everyone'|trans }}</label>
-                </p>
-                <button type="submit">{{ 'slides.add'|trans }}</button>
+                {{ include('@PhilSpeakers/_token.html.twig', {csrf_token: csrf_token, action: 'slides', talk: talk.id}, with_context: false) }}
+                {{ kit.input(id ~ '-label', 'slides.label'|trans, {name: 'label', required: true, maxlength: 120, value: slides_again.label ?? ''}) }}
+                {{ kit.input(id ~ '-file', 'slides.file'|trans, {type: 'file', name: 'file', accept: '.pdf,.pptx,.odp'}, 'slides.file_help'|trans({'%max%': max_megabytes})) }}
+                {{ kit.input(id ~ '-url', 'slides.url'|trans, {type: 'url', name: 'url', maxlength: 2048, placeholder: 'https://', value: slides_again.url ?? ''}) }}
+                {{ kit.checkbox(id ~ '-everyone', 'slides.everyone'|trans, {name: 'everyone', checked: slides_again.everyone is defined}) }}
+                {{ include('@PhilSpeakers/_complete.html.twig', with_context: false) }}
+                {{ kit.button('slides.add'|trans) }}
             </form>
         {% endif %}
     </section>
@@ -143,19 +122,12 @@
             {{ include('@PhilSpeakers/_refusal.html.twig', {refusal: refusal, action: 'message', talk: talk.id}, with_context: false) }}
             {% if one.messagesLeft > 0 and one.attendeeCount > 0 %}
                 <form method="post" action="{{ link }}">
-                    {% if csrf_token is not null %}<input type="hidden" name="_token" value="{{ csrf_token }}">{% endif %}
-                    <input type="hidden" name="action" value="message">
-                    <input type="hidden" name="talk" value="{{ talk.id }}">
+                    {{ include('@PhilSpeakers/_token.html.twig', {csrf_token: csrf_token, action: 'message', talk: talk.id}, with_context: false) }}
                     <p>{{ 'message.help'|trans({'%left%': one.messagesLeft}) }}</p>
-                    <p>
-                        <label for="{{ id }}-subject">{{ 'message.subject'|trans }}</label>
-                        <input type="text" id="{{ id }}-subject" name="subject" required maxlength="150" value="{{ message.subject ?? '' }}">
-                    </p>
-                    <p>
-                        <label for="{{ id }}-body">{{ 'message.body'|trans }}</label>
-                        <textarea id="{{ id }}-body" name="body" rows="6" required maxlength="5000">{{ message.body ?? '' }}</textarea>
-                    </p>
-                    <button type="submit">{{ 'message.send'|trans }}</button>
+                    {{ kit.input(id ~ '-subject', 'message.subject'|trans, {name: 'subject', required: true, maxlength: 150, value: message.subject ?? ''}) }}
+                    {{ kit.textarea(id ~ '-body', 'message.body'|trans, message.body ?? '', {name: 'body', rows: 6, required: true, maxlength: 5000}) }}
+                    {{ include('@PhilSpeakers/_complete.html.twig', with_context: false) }}
+                    {{ kit.button('message.send'|trans) }}
                 </form>
             {% endif %}
         </section>

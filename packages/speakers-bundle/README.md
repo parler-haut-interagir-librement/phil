@@ -11,24 +11,23 @@ they are available, edit the title and the description of their talks, add their
 thought and write to them. The bundle finds the times **every speaker of a talk** is available, their other talks taken
 out, and lists the talks placed at a time that does not suit someone.
 
+The pages work without JavaScript, in English and in French, on the layout and the recipes of `phil/ux-kit-bundle`.
 Everything a speaker or an attendee writes is plain text, escaped by Twig: no template of the bundle uses `|raw`.
-
-**Written, not tested yet.** The code is complete for its first version; its tests are still to be written.
 
 ## Status
 
 | Part | State |
 |---|---|
-| Speakers without an account, one profile for every event, a biography for one event | Written, not tested |
-| Availability in the time zone of the event, common times, schedule conflicts | Written, not tested |
-| Personal links on `phil/access-links`, sent by mail | Written, not tested |
-| The speaker's space: profile, availability, talks, slides, feedback, attendees, note of the room | Written, not tested |
-| Slides by address or by file: PDF, PowerPoint, OpenDocument | Written, not tested |
-| Feedback from 1 to 5 with a comment, anonymous unless signed | Written, not tested |
-| Messages of a speaker to the attendees, one mail each | Written, not tested |
-| Public page of a speaker with their talks at every event | Written, not tested |
-| Export and erasure with `phil/privacy-bundle` | Written, not tested |
-| Reading the profile of `phil/profiles-bundle` | A port, and an example to copy |
+| Speakers without an account, one profile for every event, a biography for one event | Implemented and tested |
+| Availability in the time zone of the event, common times, schedule conflicts | Implemented and tested |
+| Personal links on `phil/access-links`, sent by mail | Implemented and tested |
+| The speaker's space: profile, availability, talks, slides, feedback, attendees, note of the room | Implemented and tested |
+| Slides by address or by file: PDF, PowerPoint, OpenDocument | Implemented and tested |
+| Feedback from 1 to 5 with a comment, anonymous unless signed | Implemented and tested |
+| Messages of a speaker to the attendees, one mail each | Implemented and tested |
+| Public page of a speaker with their talks at every event | Implemented and tested |
+| Export and erasure with `phil/privacy-bundle` | Implemented and tested |
+| The public profile of a member, from `phil/profiles-bundle` | Implemented and tested |
 | A photo of the speaker | Not written |
 
 ## Documentation
@@ -41,7 +40,7 @@ Everything a speaker or an attendee writes is plain text, escaped by Twig: no te
 | [The speaker's space](doc/space.md) | Links, what a speaker changes and until when, slides, messages. |
 | [Feedback](doc/feedback.md) | Who gives it, when, and what stays anonymous. |
 | [Extension points](doc/extension-points.md) | The ports, the events, the templates. |
-| [Testing](doc/testing.md) | The bundle's tests, and the servers its integration tests read. |
+| [Testing](doc/testing.md) | What the tests cover, and the servers they read. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |
 
 ## Quick start

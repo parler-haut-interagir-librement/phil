@@ -14,16 +14,13 @@ use Phil\SpeakersBundle\Domain\Contract\MessageRepository;
 use Phil\SpeakersBundle\Domain\Model\AttendeeMessage;
 use Phil\SpeakersBundle\Domain\Model\MessageDelivery;
 use Phil\SpeakersBundle\Domain\Model\Talk;
+use Phil\SpeakersBundle\Domain\Text;
 
 /**
  * The messages in the table `phil_speakers_message`, and whom each was sent to in `phil_speakers_delivery`.
  */
 final readonly class DoctrineMessageRepository implements MessageRepository
 {
-    private const string MESSAGES = AttendeeMessage::TABLE;
-
-    private const string DELIVERIES = MessageDelivery::TABLE;
-
     private LockedRow $rows;
 
     public function __construct(
@@ -49,7 +46,7 @@ final readonly class DoctrineMessageRepository implements MessageRepository
     #[Override]
     public function get(string $id): ?AttendeeMessage
     {
-        return $this->entityManager->getRepository(AttendeeMessage::class)->findOneBy(['id' => $id]);
+        return Text::isKey($id) ? $this->entityManager->getRepository(AttendeeMessage::class)->findOneBy(['id' => $id]) : null;
     }
 
     #[Override]
@@ -75,7 +72,7 @@ final readonly class DoctrineMessageRepository implements MessageRepository
     #[Override]
     public function ofSpeaker(string $speaker): array
     {
-        return $this->entityManager->getRepository(AttendeeMessage::class)->findBy(['speaker' => strtolower($speaker)], ['sentAt' => 'ASC', 'id' => 'ASC']);
+        return !Text::isKey($speaker) ? [] : $this->entityManager->getRepository(AttendeeMessage::class)->findBy(['speaker' => strtolower($speaker)], ['sentAt' => 'ASC', 'id' => 'ASC']);
     }
 
     #[Override]
@@ -90,12 +87,12 @@ final readonly class DoctrineMessageRepository implements MessageRepository
         $connection = $this->entityManager->getConnection();
 
         // Read first, so that a message handled again does not fail a statement inside a transaction already open.
-        if (false !== $connection->fetchOne('SELECT 1 FROM '.self::DELIVERIES.' WHERE message_id = ? AND attendee = ?', [$message, self::hash($attendee)])) {
+        if (false !== $connection->fetchOne('SELECT 1 FROM '.$this->table(MessageDelivery::class).' WHERE message_id = ? AND attendee = ?', [$message, $this->hash($attendee)])) {
             return false;
         }
 
         try {
-            $connection->insert(self::DELIVERIES, ['message_id' => $message, 'attendee' => self::hash($attendee), 'claimed_at' => $now], ['claimed_at' => Types::DATETIME_UTC_IMMUTABLE]);
+            $connection->insert($this->table(MessageDelivery::class), ['message_id' => $message, 'attendee' => $this->hash($attendee), 'claimed_at' => $now], ['claimed_at' => Types::DATETIME_UTC_IMMUTABLE]);
 
             return true;
         } catch (UniqueConstraintViolationException) {
@@ -106,7 +103,7 @@ final readonly class DoctrineMessageRepository implements MessageRepository
     #[Override]
     public function release(string $message, string $attendee): void
     {
-        $this->entityManager->getConnection()->delete(self::DELIVERIES, ['message_id' => $message, 'attendee' => self::hash($attendee)]);
+        $this->entityManager->getConnection()->delete($this->table(MessageDelivery::class), ['message_id' => $message, 'attendee' => $this->hash($attendee)]);
     }
 
     #[Override]
@@ -118,20 +115,29 @@ final readonly class DoctrineMessageRepository implements MessageRepository
     #[Override]
     public function forgetSpeaker(string $speaker): int
     {
-        return $this->removeWhere('speaker_id = ?', strtolower($speaker), ParameterType::STRING);
+        return Text::isKey($speaker) ? $this->removeWhere('speaker_id = ?', strtolower($speaker), ParameterType::STRING) : 0;
     }
 
     #[Override]
     public function forgetAttendee(string $attendee): int
     {
-        return (int) $this->entityManager->getConnection()->delete(self::DELIVERIES, ['attendee' => self::hash($attendee)]);
+        return (int) $this->entityManager->getConnection()->delete($this->table(MessageDelivery::class), ['attendee' => $this->hash($attendee)]);
     }
 
     /**
-     * The identifier as the table keeps it: of one length, and told from another that differs by its case alone, which
-     * MySQL does not do by default.
+     * The table as the application maps it, which may rename it.
+     *
+     * @param class-string $class
      */
-    private static function hash(string $attendee): string
+    private function table(string $class): string
+    {
+        return $this->entityManager->getClassMetadata($class)->getTableName();
+    }
+
+    /**
+     * The identifier as the table keeps it: of one length, whatever bytes the application's own holds.
+     */
+    private function hash(string $attendee): string
     {
         return hash('sha256', $attendee);
     }
@@ -142,10 +148,10 @@ final readonly class DoctrineMessageRepository implements MessageRepository
     private function removeWhere(string $where, DateTimeImmutable|string $value, ParameterType|string $type): int
     {
         $connection = $this->entityManager->getConnection();
-        $removed = $connection->transactional(static function () use ($connection, $where, $value, $type): int {
-            $connection->executeStatement('DELETE FROM '.self::DELIVERIES.' WHERE message_id IN (SELECT id FROM '.self::MESSAGES.' WHERE '.$where.')', [$value], [$type]);
+        $removed = $connection->transactional(function () use ($connection, $where, $value, $type): int {
+            $connection->executeStatement('DELETE FROM '.$this->table(MessageDelivery::class).' WHERE message_id IN (SELECT id FROM '.$this->table(AttendeeMessage::class).' WHERE '.$where.')', [$value], [$type]);
 
-            return (int) $connection->executeStatement('DELETE FROM '.self::MESSAGES.' WHERE '.$where, [$value], [$type]);
+            return (int) $connection->executeStatement('DELETE FROM '.$this->table(AttendeeMessage::class).' WHERE '.$where, [$value], [$type]);
         });
 
         foreach ($this->entityManager->getUnitOfWork()->getIdentityMap()[AttendeeMessage::class] ?? [] as $message) {

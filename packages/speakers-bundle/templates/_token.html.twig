@@ -1,0 +1,4 @@
+{# What begins each form of the space: the CSRF token and what the form does. #}
+{% if csrf_token is not null %}<input type="hidden" name="_token" value="{{ csrf_token }}">{% endif %}
+<input type="hidden" name="action" value="{{ action }}">
+{% if talk is defined %}<input type="hidden" name="talk" value="{{ talk }}">{% endif %}
