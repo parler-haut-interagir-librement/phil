@@ -19,7 +19,8 @@ use Phil\ForumBundle\Domain\Model\Vote;
 
 /**
  * The forums in Doctrine: each write is flushed before the method returns, the listings sort in SQL on the indexed
- * columns, and the moves of a merge or a split are bulk updates.
+ * columns, and the moves of a merge or a split are bulk updates. A member is compared with the length of the
+ * identifier too: `utf8mb4_bin` ignores final spaces, which PHP does not.
  */
 final readonly class DoctrineForumRepository implements ForumRepositoryInterface
 {
@@ -192,7 +193,7 @@ final readonly class DoctrineForumRepository implements ForumRepositoryInterface
     #[Override]
     public function countThreadsSince(string $author, DateTimeImmutable $since): int
     {
-        return $this->count(Thread::class, 't.id', 't.author = :author AND t.createdAt >= :since', ['author' => $author, 'since' => $since]);
+        return $this->count(Thread::class, 't.id', 't.author = :author AND LENGTH(t.author) = LENGTH(:author) AND t.createdAt >= :since', ['author' => $author, 'since' => $since]);
     }
 
     #[Override]
@@ -256,13 +257,13 @@ final readonly class DoctrineForumRepository implements ForumRepositoryInterface
     #[Override]
     public function lastReplyBy(string $threadId, string $author): ?DateTimeImmutable
     {
-        return $this->latest($this->replies($threadId, true)->andWhere('p.author = :author')->setParameter('author', $author));
+        return $this->latest($this->replies($threadId, true)->andWhere('p.author = :author AND LENGTH(p.author) = LENGTH(:author)')->setParameter('author', $author));
     }
 
     #[Override]
     public function countRepliesSince(string $author, DateTimeImmutable $since): int
     {
-        return $this->count(Post::class, 't.id', 't.author = :author AND t.createdAt >= :since', ['author' => $author, 'since' => $since]);
+        return $this->count(Post::class, 't.id', 't.author = :author AND LENGTH(t.author) = LENGTH(:author) AND t.createdAt >= :since', ['author' => $author, 'since' => $since]);
     }
 
     #[Override]
@@ -305,7 +306,9 @@ final readonly class DoctrineForumRepository implements ForumRepositoryInterface
     #[Override]
     public function vote(string $subjectId, string $voter): ?Vote
     {
-        return $this->entityManager->find(Vote::class, ['subjectId' => $subjectId, 'voter' => $voter]);
+        $vote = $this->entityManager->find(Vote::class, ['subjectId' => $subjectId, 'voter' => $voter]);
+
+        return $vote?->voter() === $voter ? $vote : null;
     }
 
     #[Override]
@@ -357,7 +360,7 @@ final readonly class DoctrineForumRepository implements ForumRepositoryInterface
         return $this->entityManager->createQueryBuilder()
             ->select('v')
             ->from(Vote::class, 'v')
-            ->where('v.voter = :voter')
+            ->where('v.voter = :voter AND LENGTH(v.voter) = LENGTH(:voter)')
             ->setParameter('voter', $voter)
             ->orderBy('v.createdAt')
             ->addOrderBy('v.subjectId')
@@ -377,7 +380,7 @@ final readonly class DoctrineForumRepository implements ForumRepositoryInterface
         $voted = $this->entityManager->createQueryBuilder()
             ->select('v.subjectId')
             ->from(Vote::class, 'v')
-            ->where('v.voter = :voter')
+            ->where('v.voter = :voter AND LENGTH(v.voter) = LENGTH(:voter)')
             ->andWhere('v.subjectId IN (:subjects)')
             ->setParameter('voter', $voter)
             ->setParameter('subjects', $subjectIds)
@@ -390,7 +393,9 @@ final readonly class DoctrineForumRepository implements ForumRepositoryInterface
     #[Override]
     public function readMark(string $threadId, string $member): ?ReadMark
     {
-        return $this->entityManager->find(ReadMark::class, ['threadId' => $threadId, 'member' => $member]);
+        $mark = $this->entityManager->find(ReadMark::class, ['threadId' => $threadId, 'member' => $member]);
+
+        return $mark?->member() === $member ? $mark : null;
     }
 
     #[Override]
@@ -411,7 +416,7 @@ final readonly class DoctrineForumRepository implements ForumRepositoryInterface
         $found = $this->entityManager->createQueryBuilder()
             ->select('m')
             ->from(ReadMark::class, 'm')
-            ->where('m.member = :member')
+            ->where('m.member = :member AND LENGTH(m.member) = LENGTH(:member)')
             ->andWhere('m.threadId IN (:threads)')
             ->setParameter('member', $member)
             ->setParameter('threads', $threadIds)
@@ -507,7 +512,7 @@ final readonly class DoctrineForumRepository implements ForumRepositoryInterface
     {
         $deleted = $this->entityManager->createQueryBuilder()
             ->delete($class, 'x')
-            ->where(\sprintf('x.%s = :value', $field))
+            ->where(\sprintf('x.%1$s = :value AND LENGTH(x.%1$s) = LENGTH(:value)', $field))
             ->setParameter('value', $value)
             ->getQuery()
             ->execute();
@@ -523,7 +528,7 @@ final readonly class DoctrineForumRepository implements ForumRepositoryInterface
         $changed = $this->entityManager->createQueryBuilder()
             ->update($class, 'x')
             ->set(\sprintf('x.%s', $field), ':to')
-            ->where(\sprintf('x.%s = :from', $field))
+            ->where(\sprintf('x.%1$s = :from AND LENGTH(x.%1$s) = LENGTH(:from)', $field))
             ->setParameter('to', $to)
             ->setParameter('from', $from)
             ->getQuery()

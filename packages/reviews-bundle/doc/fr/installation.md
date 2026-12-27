@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a478d3c55a16ef1eeb5cfc039ba73721af7ae84b1e80e4e71788ab2baf496b54 -->
+<!-- phil-dev source-sha256=df4dfc0f9054ae560e92443c5f6dfde044b808a9bde1b98b8ffa472503907d5d -->
 # Installation
 
 ```sh
@@ -41,6 +41,53 @@ php bin/console doctrine:migrations:migrate
 
 La version 0.2 ajoute à `phil_review` la colonne `version`, un entier qui vaut 0 pour les avis déjà là : écrivez et
 lancez la migration comme ci-dessus avant que le nouveau code serve des requêtes.
+
+### Collation des clés
+
+**Les clés se comparent octet par octet**, comme PHP les compare : l'avis d'`ada` n'empêche jamais celui d'`Ada`, et le
+sujet `game:Catan` n'est pas `game:catan`.
+
+| Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
+|---|---|
+| `phil_review` | `id`, `subject_type`, `subject_id`, `author`, `response_by` |
+| `phil_review_score` | `review_id`, `criterion` |
+| `phil_review_superlative` | `review_id`, `label` |
+| `phil_review_vote` | `review_id`, `voter` |
+| `phil_review_subject` | `subject_type`, `subject_id` |
+
+Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation
+par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. PostgreSQL et SQLite comparent déjà les
+octets : leurs colonnes gardent la valeur par défaut.
+
+### Mise à niveau depuis 0.2
+
+Avant la 0.3, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB gardaient la collation par défaut de
+la connexion, car l'écouteur de schéma ne donnait pas la plateforme : les clés ignoraient la casse et les accents.
+`doctrine:migrations:diff` écrit maintenant la migration qui amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la
+avec `doctrine:migrations:migrate`. MySQL réécrit les tables et retient les écritures pendant ce temps : choisissez un
+moment calme pour les grandes. Les valeurs ne font que se distinguer davantage : chaque ligne est gardée. Sur PostgreSQL
+et SQLite, le diff n'a rien à écrire pour la collation.
+
+Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
+
+```php
+use Doctrine\DBAL\Schema\Schema;
+use Phil\ReviewsBundle\Infrastructure\Doctrine\ReviewTables;
+
+$manager = $connection->createSchemaManager();
+$tables = ReviewTables::configure(Schema::editor()->create(), $connection->getDatabasePlatform())->getTables();
+
+foreach ($tables as $table) {
+    $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+    $current = $manager->introspectTableByUnquotedName($name);
+    $manager->alterTable($manager->createComparator()->compareTables($current, $table));
+}
+```
+
+**Ce que la collation avait déjà confondu reste à réparer.** Après l'avis d'`ada`, celui d'`Ada` ou d'`adà` sur le même
+sujet était refusé comme un doublon : rien n'en a été gardé, et il peut être écrit à partir de la migration. Le vote de
+la deuxième personne remplaçait celui de la première. Deux sujets dont les identifiants ne diffèrent que par la casse ou
+les accents partageaient une seule note : lancez `phil:reviews:recompute` après la migration.
 
 ## Les pages
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae43697dad44b7749cf4cc773740d60ae41c1acd8c843b9094b6593889461e1b -->
+<!-- phil-dev source-sha256=141fd24af8caa51922176dc94304d9fb755358a998f08f60e56283c33a95acc3 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les services marqués publics peuvent être obtenus du conteneur.
@@ -35,6 +35,7 @@ Chaque type public du paquet, avec son rôle. Les services marqués publics peuv
 | `Integration\UserBlocks\UserBlocksInteractions` | Les blocages de phil/user-blocks. |
 | `Domain\Contract\ForumRepositoryInterface` | Où sont gardés les forums, les fils, les réponses, les votes et les marques de lecture. |
 | `Infrastructure\Doctrine\DoctrineForumRepository` | Le magasin Doctrine ORM, des requêtes bornées sur des colonnes indexées. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants des membres et de leurs sujets en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Infrastructure\Memory\InMemoryForumRepository` | Le magasin en mémoire, pour les tests. |
 | `Integration\Moderation\ForumThreadTarget` | Le type `forum.thread` de phil/moderation-bundle. |
 | `Integration\Moderation\ForumPostTarget` | Le type `forum.post` de phil/moderation-bundle. |

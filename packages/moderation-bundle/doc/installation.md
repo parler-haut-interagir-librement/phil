@@ -50,6 +50,38 @@ connection's platform: the default collation of MySQL 8, `utf8mb4_0900_ai_ci`, f
 default collations are deterministic, equal only when the bytes are, and SQLite compares bytes: their columns keep the
 default.
 
+#### Upgrading from 0.5
+
+Until 0.6, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB kept the default collation of the
+connection, since the schema listener did not give the platform: the keys folded case and accents.
+`doctrine:migrations:diff` now writes the migration that brings the columns above to `utf8mb4_bin`; run it with
+`doctrine:migrations:migrate`. MySQL rewrites the tables and holds the writes meanwhile: choose a quiet moment for large
+ones. Values only become more distinct: every row is kept. On PostgreSQL and SQLite the diff has nothing to write for
+the collation.
+
+Without the ORM, bring each table to its new columns in a migration of the application:
+
+```php
+use Doctrine\DBAL\Schema\Schema;
+use Phil\ModerationBundle\Infrastructure\Doctrine\ModerationTables;
+
+$manager = $connection->createSchemaManager();
+$tables = ModerationTables::configure(Schema::editor()->create(), $connection->getDatabasePlatform())->getTables();
+
+foreach ($tables as $table) {
+    $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+    $current = $manager->introspectTableByUnquotedName($name);
+    $manager->alterTable($manager->createComparator()->compareTables($current, $table));
+}
+```
+
+**What the collation had already confused stays to be repaired.** When `ada` left the sandbox, `Ada` and `adà` left it
+too, without an approved post. After the migration they are back in it, and their next posts are reviewed: look again at
+those they published in the meantime. If `Ada` had an approved post of her own, no row was written for her: she goes
+through the sandbox once more. The deferral of a target whose identifier differs from another's by case or accents only
+was kept as one: check the deferrals of such targets. The reports, decisions, notes, statements and appeals each kept
+their own row, and are read apart from the migration on.
+
 #### Upgrading from 0.2
 
 The incident mode moves to `phil/incident-mode-bundle`: the `incident` key of the configuration, the pages of the
@@ -57,10 +89,8 @@ incidents and `phil_moderation_suspended()` go ([Upgrading from 0.2](incident-mo
 
 #### Upgrading from 0.1
 
-The tables of a 0.1 install on MySQL or MariaDB kept the connection's collation. `doctrine:migrations:diff` writes the
-migration that brings the columns above to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. The change only
-makes values more distinct, so no existing row breaks a key. Rows that a case-insensitive collation had already merged
-stay merged; values written from the migration on are kept apart. On PostgreSQL and SQLite the diff is empty.
+The tables of a 0.1 install on MySQL or MariaDB kept the connection's collation, and no version before 0.6 wrote the
+migration that changes it: see [Upgrading from 0.5](#upgrading-from-05).
 
 ## The routes
 

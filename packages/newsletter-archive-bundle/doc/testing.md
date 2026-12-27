@@ -13,6 +13,9 @@ site that writes the subscriber's addresses. The functional suite, under `tests/
 — FrameworkBundle, DoctrineBundle on SQLite, TwigBundle, SecurityBundle, the newsletter and the archive — and reads
 the pages through its browser.
 
+The integration suite, under `tests/Integration`, creates the tables on MySQL 8.4 and PostgreSQL 17, at
+`PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them: the next migration has nothing to do.
+
 The security of the archive has tests of its own: a revoked link answers 404; no page holds a subscriber's signed
 token, address, external identifier, unsubscription or preference link, or tracking pixel, even from a template that
 writes them; an unpublished issue leaves the list and its page; erasing a subscriber leaves the web version byte for

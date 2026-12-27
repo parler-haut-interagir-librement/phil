@@ -6,6 +6,15 @@ All notable changes to `phil/rate-limit-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.1-alpha.
+
+### Fixed
+
+- The answer to a refusal, a problem in JSON or the page, carries `Vary: Accept`, beside the `Vary` of the exception, so
+  that a cache keeps the two forms apart.
+
 ## 0.4.0-alpha - 2026-12-26
 
 ### Changed

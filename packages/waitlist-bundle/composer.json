@@ -23,6 +23,7 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
@@ -32,7 +33,6 @@
         "symfony/uid": "^8.2"
     },
     "require-dev": {
-        "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
         "phil/notifications-bundle": "^0.8@dev",
@@ -65,7 +65,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

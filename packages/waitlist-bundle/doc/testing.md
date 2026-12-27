@@ -16,4 +16,7 @@ Infection holds the bundle at 100 % of mutants killed.
 vendor/bin/phpunit packages/waitlist-bundle/tests
 ```
 
-The tests need no server: SQLite runs in memory.
+The unit and functional tests need no server: SQLite runs in memory. The integration suite, under `tests/Integration`,
+runs on MySQL 8.4 and PostgreSQL 17, at `PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without
+them: the tables of the version before are migrated with their rows, the next migration has nothing to do, and two
+participants or two subjects that differ by case are never mixed.

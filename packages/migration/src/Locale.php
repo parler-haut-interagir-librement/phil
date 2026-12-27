@@ -19,4 +19,12 @@ final class Locale
 
         return $locale;
     }
+
+    /**
+     * The language of a locale: `fr` for `fr_CA`.
+     */
+    public static function language(string $locale): string
+    {
+        return explode('_', $locale)[0];
+    }
 }

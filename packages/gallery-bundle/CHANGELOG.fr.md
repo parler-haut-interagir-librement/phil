@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca6f1a9f4c8b9f24927958ad367cc0a985eeb6599c8f2c6a0e4cd093c36dec2a -->
+<!-- phil-dev source-sha256=449e1bbe47cdb357e18b3910b682e32b8e34e3c3f37588a43ad0df76aa57f206 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/gallery-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Refuse `phil/calendar-bundle` avant la 0.5.0-alpha quand il est installé, où MySQL laissait un membre lire et effacer
+  le calendrier d'un autre ; les versions antérieures ne sont plus acceptées.
+- Refuse `phil/moderation-bundle` avant la 0.6.0-alpha quand il est installé, où MySQL faisait sortir un membre du bac à
+  sable avec un autre ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.0-alpha - 2026-12-26
 

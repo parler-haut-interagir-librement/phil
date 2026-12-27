@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=f4dabf752127909ce67aff3026b5c40d1c3029b81aef5e6280a2fac7d17d06b2 -->
+<!-- phil-dev source-sha256=4aaeeac0afd1f7599660900045d00eb06f201dcf966b70c0af0f1845318aafed -->
 # Tests
 
 | Domaine | Ce qui est couvert |
 |---|---|
 | `Numbering` | Chaque style, les limites des chiffres romains et des tours de symboles, les refus |
-| `NoteOptions`, `NoteLabels` | Les plages des options, la recherche par locale et par langue, les deux langues |
+| `NoteOptions`, `NoteLabels` | Les plages des options, la recherche par locale et par langue, les six langues |
 | `NoteResolver` | L'ordre de lecture, les blocs imbriqués et les éléments de liste, les blocs littéraux, chaque redémarrage, chaque problème, les identifiants faits de chiffres |
 | `Html\NotesRenderer` | Le HTML exact de chaque emplacement, les liens de retour, les sections, l'assainissement, les liens dans des liens, les espaces, les préfixes, l'échappement |
 | `Text\NotesPlainText` | Les renvois marqués, les notes listées, les blocs littéraux, les conversions de l'appelant |

@@ -16,6 +16,11 @@ The next version is 0.3.4-alpha.
 - The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
   0.6.
 
+### Security
+
+- Refuses `phil/slug-bundle` before 0.3.0-alpha when installed, where MySQL mixed the histories of two subjects; earlier
+  versions are no longer accepted.
+
 ## 0.3.3-alpha - 2026-12-18
 
 ### Changed

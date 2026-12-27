@@ -64,8 +64,10 @@ whose target is not on the page shows without a highlight; a selector the browse
 The target scrolls into view at once when the reader asks for reduced motion, through the system's
 `prefers-reduced-motion` or the `data-motion="reduce"` that `phil/settings-bundle` writes on the root element, and
 smoothly otherwise; the stylesheet drops the highlight's transition the same way. Each change is sent to the endpoints
-with the token in the header `X-Phil-Onboarding-Token`; one that fails dispatches `phil--onboarding-bundle--tour:failed`
-and the tour goes on. The controller also dispatches `shown`, with the flow and the step, `closed` and `finished`.
+with the token in the header `X-Phil-Onboarding-Token`, and gets JSON where a form gets a `303`: the answer carries
+`Vary: Accept`, so that a cache keeps the two forms apart. A change that fails dispatches
+`phil--onboarding-bundle--tour:failed` and the tour goes on. The controller also dispatches `shown`, with the flow and
+the step, `closed` and `finished`.
 
 Without JavaScript, the tour does not show: the checklist is the way through the flow.
 

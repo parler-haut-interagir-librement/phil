@@ -21,6 +21,7 @@ use Phil\ForumBundle\Domain\Contract\ForumRepositoryInterface;
 use Phil\ForumBundle\Infrastructure\Console\MaintainCommand;
 use Phil\ForumBundle\Infrastructure\Defaults\AllInteractions;
 use Phil\ForumBundle\Infrastructure\Defaults\NoNewcomers;
+use Phil\ForumBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ForumBundle\Infrastructure\Doctrine\DoctrineForumRepository;
 use Phil\ForumBundle\Infrastructure\Memory\InMemoryForumRepository;
 use Phil\ForumBundle\Infrastructure\Policy\OpenForumPolicy;
@@ -70,6 +71,7 @@ final class PhilForumBundleTest extends TestCase
 
         self::assertSame(DoctrineForumRepository::class, (string) $container->getAlias(ForumRepositoryInterface::class));
         self::assertTrue($container->getAlias(ForumRepositoryInterface::class)->isPublic());
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertSame('doctrine.orm.default_entity_manager', $this->reference($container->getDefinition(DoctrineForumRepository::class)->getArgument(0)));
         self::assertSame(OpenForumPolicy::class, (string) $container->getAlias(ForumPolicyInterface::class));
         self::assertSame([[], []], $container->getDefinition(OpenForumPolicy::class)->getArguments());
@@ -218,6 +220,7 @@ final class PhilForumBundleTest extends TestCase
         $container = $this->load([['store' => 'memory', 'moderators' => ['mod']]]);
         self::assertSame(InMemoryForumRepository::class, (string) $container->getAlias(ForumRepositoryInterface::class));
         self::assertFalse($container->has(DoctrineForumRepository::class));
+        self::assertFalse($container->has(BinaryKeysListener::class));
         $container->compile(true);
 
         $forums = $container->get(Forums::class);

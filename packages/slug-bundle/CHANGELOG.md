@@ -6,6 +6,21 @@ All notable changes to `phil/slug-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row; a query finds the subjects whose history was rewritten by
+another's. See [Upgrading from 0.2](doc/history.md#upgrading-from-02). On PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, a change of the subject `Ada` no longer rewrites the history of `ada`: the schema listener did
+  not give its platform to `SlugHistoryTable::configure()`, so that the table created by `doctrine:migrations:diff`
+  folded case and accents, and the old addresses of one subject led to the page of another. The keys now take the
+  `utf8mb4_bin` collation that the documentation promised, and subjects that differ by final spaces stay apart.
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Changed

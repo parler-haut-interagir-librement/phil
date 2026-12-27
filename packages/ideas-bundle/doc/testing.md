@@ -13,6 +13,11 @@ change not saved is lost as it would be in a database; a consultation runs from 
 phil/poll-bundle in memory; and the container is built from the bundle alone. In the monorepo, Infection holds the
 package at 100 % of covered mutants.
 
+The integration suite, under `tests/Integration`, runs the Doctrine store on MySQL 8.4 and PostgreSQL 17, at
+`PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them: the tables of the version before are
+migrated with their rows, the next migration has nothing to do, and two members who differ by case, accents or a final
+space are never mixed.
+
 ## Testing code that uses the ideas
 
 Set `store: memory` in the test environment:

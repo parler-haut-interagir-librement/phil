@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9bce0e0cfd8501937abeb81a8d33d7283036e5e04ffaa902a344d2b5da675e8 -->
+<!-- phil-dev source-sha256=e00e72e429d0590bb46eebf47a75af191d9b5eeeddbaf017da639aa2a5547560 -->
 # Utilisation
 
 ## La balise
@@ -68,7 +68,11 @@ $outcome = new ContributionRecorder($store, $clock)->record('shop', $plan, $cont
 
 Un affichage enregistré ajoute un à chaque cellule que ses clics ont atteinte, **une fois par cellule**, à chaque
 niveau de la page entière jusqu'au plus fin, et un à la bande de sa profondeur de défilement. Plusieurs clics d'un
-affichage sur une cellule comptent une fois, pour qu'un visiteur ne puisse pas atteindre le seuil seul.
+affichage sur une cellule comptent une fois.
+
+Le seuil compte des affichages, pas des personnes. Un visiteur qui recharge la page compte de nouveau, et peut
+l'atteindre seul : le paquet ne garde rien qui dirait que les deux visites viennent d'une même personne. Là où quelques
+visiteurs reviennent souvent, sur un site interne ou une page derrière une connexion, choisissez un seuil plus haut.
 
 ## La grille
 

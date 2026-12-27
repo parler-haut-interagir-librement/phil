@@ -29,6 +29,9 @@ and several `NoteReference` values.
 A chapter or a page marker counts wherever it stands, nested or not. `Note::$scope` gives the run a note belongs to. A
 note referenced again in a later run keeps the number of its first reference.
 
+`$resolver->withRestart(Restart::Document)` gives the same resolver, its numbering and other options kept, with another
+restart: for one list of notes at the end of a document whose printed edition restarts at each chapter.
+
 ## Numbering
 
 | Factory | Writes |

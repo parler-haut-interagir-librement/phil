@@ -6,6 +6,36 @@ All notable changes to `phil/newsletter-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.10.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row; someone whose address was taken for another's has to subscribe
+again, and the migration stops if two editors of a campaign differ by final spaces only. See [Upgrading from
+0.9](doc/storage.md#upgrading-from-09). On PostgreSQL, there is nothing to run. If a migration that dropped the unique
+indexes ran on MySQL, remove the duplicates written since, then the next diff adds them back. On SQLite, the next diff
+writes one migration that rebuilds the tables with their rows; until it runs, the former constraints still refuse the
+duplicates.
+
+### Fixed
+
+- `doctrine:migrations:diff` no longer writes a migration that drops the unique indexes that keep a list, a subscriber,
+  a link and a send run from being written twice, `phil_newsletter_*_u0`: every diff after the first did, and that
+  migration removed them on MySQL and failed on PostgreSQL. The tables now declare them as unique indexes, which is how
+  Doctrine reads them back.
+
+### Security
+
+- On MySQL and MariaDB, `muller@example.com` subscribes after `müller@example.com`: the schema listener did not give its
+  platform to `NewsletterSchema::configure()`, so that the tables created by `doctrine:migrations:diff` folded case and
+  accents. The second address was taken for the first, nothing was written for it and no error was raised. The keys now
+  take the `utf8mb4_bin` collation that the documentation promised.
+- An account reads, links and erases the subscriptions of its own external id only, no longer those of an identifier
+  that differs by case, accents or a final space.
+- Under `approval.four_eyes`, the second of two editors whose identifiers differ by case or accents only is kept, and no
+  longer approves the campaign they edited. Two identifiers that differ by final spaces only count as one.
+
 ## 0.9.0-alpha - 2026-12-26
 
 **To do when upgrading**: give each sender profile an `identity`, without which nothing is sent; run the migration that

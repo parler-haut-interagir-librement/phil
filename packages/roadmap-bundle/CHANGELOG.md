@@ -6,6 +6,15 @@ All notable changes to `phil/roadmap-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- Requires `phil/ideas-bundle` 0.4.0-alpha: earlier versions, where MySQL took the support of a member for another's,
+  are no longer accepted.
+
 ## 0.1.0-alpha - 2026-12-26
 
 ### Added

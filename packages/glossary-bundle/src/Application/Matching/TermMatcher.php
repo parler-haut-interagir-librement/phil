@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\GlossaryBundle\Application\Matching;
 
 use LogicException;
+use Normalizer;
 use Phil\GlossaryBundle\Domain\ValueObject\GlossaryEntry;
 use Phil\GlossaryBundle\Domain\ValueObject\Spelling;
 
@@ -19,7 +20,8 @@ use Phil\GlossaryBundle\Domain\ValueObject\Spelling;
  * The text is HTML text, escaped: a space of a spelling matches any run of white space or no-break spaces, written as
  * characters or as `&nbsp;`; an apostrophe matches `'`, `’` and their entities; a hyphen matches `-`, `‐` and `‑`; `&`,
  * `<`, `>` and `"` match their entities. Letters compare without case, Unicode-aware, unless the term says the case
- * counts; accents always count.
+ * counts; accents always count, whether the text writes a letter and its accents as one character or as several, the
+ * composed and decomposed forms of Unicode. The text itself is never normalized: offsets are those of its own bytes.
  *
  * The spellings are indexed by their first word: a text is split into words once, and only the spellings that start with
  * a word of the text are tried there, longest first, by one anchored expression per first word. A glossary of thousands
@@ -144,7 +146,7 @@ final readonly class TermMatcher
         $free = 0;
 
         foreach ($words[0] as [$word, $offset]) {
-            $expressions = $this->byFirstWord[mb_strtolower($word)] ?? [];
+            $expressions = $this->byFirstWord[mb_strtolower((string) Normalizer::normalize($word, Normalizer::FORM_C))] ?? [];
 
             // A word of an entity, as `amp` of `&amp;` or `x26` of `&#x26;`, starts no spelling.
             if ($offset < $free || ($offset > 0 && ('&' === $text[$offset - 1] || '#' === $text[$offset - 1]))) {
@@ -287,7 +289,7 @@ final readonly class TermMatcher
      */
     private static function pattern(string $spelling): string
     {
-        return strtr(preg_quote($spelling, '~'), [
+        return strtr(implode('', array_map(self::forms(...), mb_str_split(preg_quote($spelling, '~')))), [
             ' ' => '(?:\s|\x{00A0}|\x{202F}|&(?:nbsp|#0*160|#x0*a0);)+',
             "'" => self::APOSTROPHE,
             '’' => self::APOSTROPHE,
@@ -299,5 +301,15 @@ final readonly class TermMatcher
             '\>' => '(?:>|&(?:gt|#0*62|#x0*3e);)',
             '"' => '(?:"|&(?:quot|#0*34|#x0*22);)',
         ]);
+    }
+
+    /**
+     * A character, composed as every spelling is, or its decomposed form.
+     */
+    private static function forms(string $character): string
+    {
+        $decomposed = (string) Normalizer::normalize($character, Normalizer::FORM_D);
+
+        return $decomposed === $character ? $character : '(?:'.$character.'|'.$decomposed.')';
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1dddc5c4b132b2fdec80c338936da41f6e4aa08b31e568ecb09d8846e675f74a -->
+<!-- phil-dev source-sha256=df0e24c9d721a296bb40bb65ef5baf7b3a5f4ce4acfb641dd0a5e4d912989d27 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,10 +11,22 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.9.1-alpha.
 
+**À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où les index sont déjà là sous les mêmes noms. Si une
+migration qui les retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les
+rajoute. Sur SQLite, le prochain diff, ou `CourseTables::upgrade()`, écrit une migration qui reconstruit les tables avec
+leurs lignes ; d'ici là, les anciennes contraintes refusent toujours les doublons.
+
 ### Sécurité
 
 - Refuse `phil/commerce-bundle` avant la 0.8 : sur MySQL et MariaDB, ces versions prenaient l'une pour l'autre deux
   commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+
+### Corrigé
+
+- `doctrine:migrations:diff` n'écrit plus de migration qui retire les index uniques qui empêchent d'écrire deux fois une
+  inscription à un cours ou à un parcours, un enregistrement cmi5, une tentative SCORM ou la langue d'un cours
+  équivalent, `uniq_phil_course_*` : chaque diff après le premier le faisait, et cette migration les enlevait sur MySQL
+  et échouait sur PostgreSQL. Les tables les déclarent maintenant comme des index uniques, ce que Doctrine relit.
 
 ## 0.9.0-alpha - 2026-12-26
 

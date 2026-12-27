@@ -48,6 +48,10 @@ keep their order. Two notes are the same when they only differ by the spaces aro
 migration, and only in French by another, is told once in French and once in English. A piece of news is told once
 the same way, when its title, its lines, each without the spaces around it, and its address are the same.
 
+A region reads what is written in its language: a note in `fr` alone is told in `fr_CA`, and a note in both is told there
+in its `fr_CA` words. Nothing else is read instead: not `fr_CA` for `fr`, nor `fr_FR` for `fr_CA`, nor English. Two
+channels of one transport, one in `fr` and one in `fr_CA`, therefore tell the same note twice: keep one.
+
 Announcing comes after Doctrine committed, so a migration announced is a migration kept.
 
 ## Channels
@@ -63,7 +67,7 @@ Announcing comes after Doctrine committed, so a migration announced is a migrati
 | `Channel` argument | Default | Role |
 |---|---|---|
 | `transport` | | The chatter transport, as `symfony/notifier` names it |
-| `locale` | | The locale the announcement is read in; a note or a piece of news not written in it is left out |
+| `locale` | | The locale the announcement is read in; a note or a piece of news not written in it is read in its language, `fr` for `fr_CA`, and left out when it is in neither |
 | `content` | `Content::Notes` | The release notes, or the news |
 | `title` | `''` | The title of the first message; none when empty |
 | `continued` | `''` | The title of the messages that follow; none when empty |

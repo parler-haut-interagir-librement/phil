@@ -18,6 +18,7 @@ use Phil\WaitlistBundle\Domain\Event\OfferExtended;
 use Phil\WaitlistBundle\Domain\Event\OfferLapsed;
 use Phil\WaitlistBundle\Domain\Event\PlaceOffered;
 use Phil\WaitlistBundle\Infrastructure\Console\LapseOffersCommand;
+use Phil\WaitlistBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\WaitlistBundle\Infrastructure\Doctrine\DoctrineEntryRepository;
 use Phil\WaitlistBundle\Infrastructure\Doctrine\DoctrineWaitlistRepository;
 use Phil\WaitlistBundle\Integration\Notifications\WaitlistNotifier;
@@ -52,6 +53,7 @@ final class PhilWaitlistBundleTest extends TestCase
         self::assertTrue($container->getAlias(EntryRepository::class)->isPublic());
         self::assertSame(FirstInLine::class, (string) $container->getAlias(OfferPolicy::class));
         self::assertSame('doctrine.orm.entity_manager', (string) $this->reference($container->getDefinition(DoctrineEntryRepository::class), 0));
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertTrue($container->getDefinition(LapseOffersCommand::class)->hasTag('console.command'));
         self::assertSame(Waitlists::class, (string) $this->reference($container->getDefinition(LapseOffersCommand::class), 0));
         self::assertTrue($container->hasDefinition(FirstInLine::class));

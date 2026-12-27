@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\BrailleExport\Translation\Internal;
 
+use Normalizer;
 use Phil\BrailleExport\Exception\UntranslatableCharacter;
 use Phil\BrailleExport\Translation\Braille;
 
@@ -115,7 +116,7 @@ final readonly class Grade1
      */
     public function translate(string $text, bool $strict): string
     {
-        $characters = mb_str_split($text, 1, 'UTF-8');
+        $characters = mb_str_split($this->compose($text), 1, 'UTF-8');
         $count = \count($characters);
         $braille = '';
         $index = 0;
@@ -141,6 +142,19 @@ final readonly class Grade1
         }
 
         return $braille;
+    }
+
+    /**
+     * A letter and its combining accents as the one letter the table knows. Any other sequence is left as it is: its base
+     * letter still has braille, where the composed letter would have none.
+     */
+    private function compose(string $text): string
+    {
+        return preg_replace_callback('/\p{L}\p{M}+/u', function (array $match): string {
+            $letter = (string) Normalizer::normalize($match[0], Normalizer::FORM_C);
+
+            return isset($this->letters[$letter]) || isset($this->capitals[$letter]) ? $letter : $match[0];
+        }, $text) ?? $text;
     }
 
     /**

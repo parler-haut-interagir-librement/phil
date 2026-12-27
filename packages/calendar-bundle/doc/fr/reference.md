@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a87cd4e28aeda235422aed09365cb11b3cac0ad3cb6b48457e45b1760b204f1 -->
+<!-- phil-dev source-sha256=86bb23d218c535fb7d7b567518815a2266c4ed193d66e0e9cd8993df3d073312 -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -41,6 +41,7 @@
 | `Application\View\CalendarViews`, `HostLabels` | service, port | Les vues d'une page ; les noms que l'application donne à ses organisateurs |
 | `Application\View\AlmanacImport` | `final readonly class` | Les dates de l'almanach d'une année en événements, une seule fois |
 | `Infrastructure\Doctrine\DoctrineEventRepository`, `DoctrineVenueRepository`, `DoctrineAttendanceRepository`, `DoctrineCalendarChoiceRepository`, `DoctrinePersonalFeedTokenRepository` | dépôt | Les ports sur Doctrine ORM ; participants comptés et énumérés, les lignes d'un membre comptées et oubliées, avec DBAL |
+| `Infrastructure\Doctrine\BinaryKeysListener` | écouteur | Les identifiants des membres et de leurs sujets en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM |
 | `Infrastructure\Form\EventType`, `VenueType`, `CalendarChoiceType`, `TagsTransformer` | types de formulaire, transformateur de données | Les formulaires d'événement, de lieu et de choix |
 | `Infrastructure\Http\CalendarFeedController` | contrôleur | `calendar.ics` |
 | `Infrastructure\Http\ICalendarResponse` | réponse | Un fichier iCalendar |

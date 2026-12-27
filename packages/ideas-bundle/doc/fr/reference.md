@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3c68ca400dc0fd636e116f077a65321f58f6ddb7581daee7c6ee274e8dfffff6 -->
+<!-- phil-dev source-sha256=f7badb513392cf9206e22fdfe754557763024ae446617bd5d349d2a75b7bc329 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les services marqués publics peuvent être pris du conteneur.
@@ -31,6 +31,7 @@ Chaque type public du paquet, avec son rôle. Les services marqués publics peuv
 | `Integration\Poll\PollBundleConsultations` | Les sondages de phil/poll-bundle. |
 | `Domain\Contract\IdeaRepositoryInterface` | Où les idées, appuis, mises à jour et consultations sont gardés. |
 | `Infrastructure\Doctrine\DoctrineIdeaRepository` | Le magasin Doctrine ORM : requêtes bornées sur des colonnes indexées, mises à jour en bloc des appuis, une mise à jour conditionnelle pour fermer une consultation. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants des membres et de leurs sujets en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Infrastructure\Memory\InMemoryIdeaRepository` | Le magasin en mémoire, pour les tests. |
 
 ## Modèle

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e734d9b1383df391a964a2e87cd2eaeb359d3d590310be5180be0463cf9428e7 -->
+<!-- phil-dev source-sha256=a19ea78ebaa3dd8dccc4500658ed0f235c807052e95a2ecadfebf043b725b474 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,11 +11,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.2-alpha.
 
-Développement seulement.
-
 ### Modifié
 
 - Les prérequis de développement demandent la dernière mineure de chaque dépendance (`doctrine/dbal` 4.6).
+
+### Corrigé
+
+- `Release::notesIn()` et `Release::newsIn()` donnent à une région ce qui est écrit dans sa langue : un canal en `fr_CA`
+  n'annonçait rien d'une note écrite en `fr` seulement. Une note écrite dans les deux garde ses mots pour la région. Un
+  canal muet jusqu'ici se met à annoncer ; à côté d'un canal en `fr` sur le même transport, il annonce la même note une
+  deuxième fois.
 
 ## 0.1.1-alpha - 2026-11-18
 

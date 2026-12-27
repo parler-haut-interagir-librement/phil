@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c65ba6bacbd51bee5a0cc934645e9a0d6795fecd22596af6a7a5438dd438cde8 -->
+<!-- phil-dev source-sha256=a61a887db82db2d0854fa7168bbb3456d640c6c7e0b42b7113da5327feb88b2f -->
 # Installation
 
 ## Prérequis
@@ -52,6 +52,39 @@ plateforme de la connexion : la collation par défaut de MySQL 8, `utf8mb4_0900_
 Les collations par défaut de PostgreSQL sont déterministes, égales seulement quand les octets le sont, et SQLite compare
 les octets : leurs colonnes gardent la valeur par défaut.
 
+#### Mise à niveau depuis 0.5
+
+Avant la 0.6, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB gardaient la collation par défaut de
+la connexion, car l'écouteur de schéma ne donnait pas la plateforme : les clés ignoraient la casse et les accents.
+`doctrine:migrations:diff` écrit maintenant la migration qui amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la
+avec `doctrine:migrations:migrate`. MySQL réécrit les tables et retient les écritures pendant ce temps : choisissez un
+moment calme pour les grandes. Les valeurs ne font que se distinguer davantage : chaque ligne est gardée. Sur PostgreSQL
+et SQLite, le diff n'a rien à écrire pour la collation.
+
+Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
+
+```php
+use Doctrine\DBAL\Schema\Schema;
+use Phil\ModerationBundle\Infrastructure\Doctrine\ModerationTables;
+
+$manager = $connection->createSchemaManager();
+$tables = ModerationTables::configure(Schema::editor()->create(), $connection->getDatabasePlatform())->getTables();
+
+foreach ($tables as $table) {
+    $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+    $current = $manager->introspectTableByUnquotedName($name);
+    $manager->alterTable($manager->createComparator()->compareTables($current, $table));
+}
+```
+
+**Ce que la collation avait déjà confondu reste à réparer.** Quand `ada` sortait du bac à sable, `Ada` et `adà` en
+sortaient aussi, sans publication approuvée. Après la migration, ces membres y reviennent et leurs prochaines
+publications sont examinées : revoyez celles que ces membres ont publiées entre-temps. Si `Ada` avait sa propre
+publication approuvée, aucune ligne n'a été écrite pour ce compte : il repasse une fois par le bac à sable. Le report
+d'une cible dont l'identifiant ne diffère d'un autre que par la casse ou les accents était gardé en un seul : vérifiez
+les reports de ces cibles. Les signalements, décisions, notes, exposés des motifs et recours ont chacun gardé leur
+ligne, et sont lus séparément à partir de la migration.
+
 #### Mise à niveau depuis 0.2
 
 Le mode d'incident passe à `phil/incident-mode-bundle` : la clé `incident` de la configuration, les pages des incidents
@@ -59,11 +92,8 @@ et `phil_moderation_suspended()` disparaissent ([Mise à niveau depuis 0.2](inci
 
 #### Mise à niveau depuis 0.1
 
-Les tables d'une installation 0.1 sur MySQL ou MariaDB gardaient la collation de la connexion.
-`doctrine:migrations:diff` écrit la migration qui amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la avec
-`doctrine:migrations:migrate`. Le changement ne fait que distinguer davantage les valeurs : aucune ligne existante ne
-brise une clé. Les lignes qu'une collation insensible à la casse avait déjà fusionnées restent fusionnées ; les valeurs
-écrites à partir de la migration sont gardées distinctes. Sur PostgreSQL et SQLite, le diff est vide.
+Les tables d'une installation 0.1 sur MySQL ou MariaDB gardaient la collation de la connexion, et aucune version avant
+la 0.6 n'écrivait la migration qui la change : voir [Mise à niveau depuis 0.5](#mise-à-niveau-depuis-05).
 
 ## Les routes
 

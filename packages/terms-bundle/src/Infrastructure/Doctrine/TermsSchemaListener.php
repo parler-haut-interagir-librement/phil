@@ -24,6 +24,6 @@ final readonly class TermsSchemaListener
             return;
         }
 
-        $event->setSchema(TermsTables::configure($event->getSchema()));
+        $event->setSchema(TermsTables::configure($event->getSchema(), $this->connection->getDatabasePlatform()));
     }
 }

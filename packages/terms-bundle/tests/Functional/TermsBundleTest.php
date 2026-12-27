@@ -62,6 +62,7 @@ final class TermsBundleTest extends KernelTestCase
         $stopped = $this->request('GET', '/forum', ['X-Member' => '42']);
         self::assertSame(303, $stopped->getStatusCode());
         self::assertSame('/terms/accept?target=/forum', $stopped->headers->get('Location'));
+        self::assertSame(['Accept'], $stopped->getVary());
 
         $page = $this->request('GET', '/terms/accept?target=/forum', ['X-Member' => '42', 'Accept-Language' => 'fr']);
         self::assertSame(200, $page->getStatusCode());
@@ -85,6 +86,7 @@ final class TermsBundleTest extends KernelTestCase
 
         self::assertSame(403, $response->getStatusCode());
         self::assertSame('application/problem+json', $response->headers->get('Content-Type'));
+        self::assertSame(['Accept'], $response->getVary());
         self::assertStringContainsString('"url":"\/terms\/terms\/v1"', (string) $response->getContent());
     }
 

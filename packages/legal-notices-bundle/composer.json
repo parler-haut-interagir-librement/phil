@@ -22,7 +22,7 @@
     "require": {
         "php": ">=8.5",
         "ext-intl": "*",
-        "phil/legal-notices": "^0.2.1@dev",
+        "phil/legal-notices": "^0.2.2@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "symfony/clock": "^8.2",
@@ -63,7 +63,8 @@
     },
     "conflict": {
         "phil/backup-bundle": "<0.3",
-        "phil/markup": "<0.6"
+        "phil/markup": "<0.6",
+        "phil/terms-bundle": "<0.7"
     },
     "suggest": {
         "phil/backup-bundle": "For the retention of the backups, read from its rotation, in the privacy policy",

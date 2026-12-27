@@ -1,12 +1,13 @@
-<!-- phil-dev source-sha256=cde2a3dd59efc93099d0a9f82eb3529df2d73641c304a6dfdd81015a16b75a5d -->
+<!-- phil-dev source-sha256=3a866bedf9cfbd52447ae81f31e43aed831f2160d3ad44312efb8c0b3399d86d -->
 # Installation
 
 ```sh
 composer require phil/braille-export
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente avec `mbstring`, et `phil/ujo` 0.1, avec lequel il lit les
-documents UJO. Il ne démarre aucun programme et n'a besoin d'aucun service.
+Le paquet exige PHP 8.5 ou une version plus récente avec `mbstring`, et `phil/ujo` 0.3 ou 0.4, avec lequel il
+lit les documents UJO. Les lettres accentuées sont composées avec le `Normalizer` de PHP, celui d'`ext-intl` ou celui de
+`symfony/polyfill-intl-normalizer` quand l'extension manque. Il ne démarre aucun programme et n'a besoin d'aucun service.
 
 ## Choisir un traducteur
 

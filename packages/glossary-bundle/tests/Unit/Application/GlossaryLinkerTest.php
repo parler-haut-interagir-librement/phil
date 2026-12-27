@@ -38,6 +38,16 @@ final class GlossaryLinkerTest extends TestCase
         );
     }
 
+    public function testADecomposedTextIsLinkedAsWritten(): void
+    {
+        $matcher = TermMatcher::linking([GlossaryEntry::create('ecole', 'École', 'A school.')]);
+
+        self::assertSame(
+            "<p>L’<a class=\"glossary-term\" href=\"/fr/glossary#ecole\" data-glossary-term=\"ecole\">e\u{301}cole</a> d’e\u{301}te\u{301}</p>",
+            new GlossaryLinker(new FixedUrls())->link("<p>L’e\u{301}cole d’e\u{301}te\u{301}</p>", $matcher, GlossaryScope::of('default', 'fr')),
+        );
+    }
+
     public function testEverySpellingIsLinkedWhenAsked(): void
     {
         $linker = new GlossaryLinker(new FixedUrls(), firstOnly: false);

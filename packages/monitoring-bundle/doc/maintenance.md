@@ -18,8 +18,8 @@ The services `Maintenance` — `enable()`, `disable()`, `current()` — do the s
 
 ## What visitors get
 
-While the site is in maintenance, every main request answers `503 Service Unavailable` with `Retry-After` and
-`Cache-Control: no-store`:
+While the site is in maintenance, every main request answers `503 Service Unavailable` with `Retry-After`,
+`Cache-Control: no-store` and `Vary: Accept`, so that a cache keeps the forms apart:
 
 - in JSON, `{"status":"maintenance","retry_after":600}`, when the request prefers JSON;
 - the template `maintenance.template` otherwise, given the `MaintenanceState` as `maintenance`;

@@ -63,12 +63,53 @@ the site `Acme` is not `acme`.
 | `phil_newsletter_suppression` | `site`, `email_hash` |
 | `phil_newsletter_send_run` | `id`, `campaign_id` |
 | `phil_newsletter_soft_bounce` | `subscriber_id`, `notice_hash` |
-| `phil_newsletter_consent` | `id`, `site`, `email_hash`, `list_id`, `act`, `source`, `form_version`, `implied` |
+| `phil_newsletter_consent` | `id`, `site`, `email_hash`, `list_id` |
 
 On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation, given the
 connection's platform: the default collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL's
 default collations are deterministic, equal only when the bytes are, and SQLite compares bytes: their columns keep the
 default.
+
+### Upgrading from 0.9
+
+Until 0.10, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB kept the default collation of the
+connection, since the schema listener did not give the platform: the keys folded case and accents.
+`doctrine:migrations:diff` now writes the migration that brings the columns above to `utf8mb4_bin`; run it with
+`doctrine:migrations:migrate`. MySQL rewrites the tables and holds the writes meanwhile: choose a quiet moment for large
+ones. Values only become more distinct: every row is kept. On PostgreSQL and SQLite the diff has nothing to write for
+the collation.
+
+Without the ORM, bring each table to its new columns in a migration of the application:
+
+```php
+use Doctrine\DBAL\Schema\Schema;
+use Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchema;
+
+$manager = $connection->createSchemaManager();
+$tables = NewsletterSchema::configure(Schema::editor()->create(), $connection->getDatabasePlatform())->getTables();
+
+foreach ($tables as $table) {
+    $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+    $current = $manager->introspectTableByUnquotedName($name);
+    $manager->alterTable($manager->createComparator()->compareTables($current, $table));
+}
+```
+
+**What the collation had already confused stays to be repaired.** Someone who subscribed as `muller@example.com` after
+`müller@example.com` was taken for that subscriber: nothing was written for their address, no error was raised, and
+nothing in the tables tells it. Look for them in the forms or the logs of the application, and ask them to subscribe
+again. An account whose identifier differed from another's by case or accents only may have been linked to the other's
+subscription: check the `external_id` of those accounts. Under `approval.four_eyes`, the second of two such editors was
+not kept, and could approve the campaign they had edited: look again at the campaigns approved before the migration.
+
+`utf8mb4_bin` ignores the spaces that end a text. The bundle compares the external ids with their length, and counts two
+editors that differ by these spaces only as one. If a campaign holds both, the migration stops on `Duplicate entry`
+without losing a row of the table; find them before it, delete the one with the spaces, then run it again:
+
+```sql
+SELECT campaign_id, RTRIM(editor) FROM phil_newsletter_campaign_editor
+GROUP BY campaign_id, BINARY RTRIM(editor), RTRIM(editor) HAVING COUNT(*) > 1;
+```
 
 ### Upgrading from 0.8
 
@@ -103,10 +144,8 @@ it, or set `approval.required: false` to send without one. See [Upgrading to 0.3
 
 ### Upgrading from 0.1
 
-The tables of a 0.1 install on MySQL or MariaDB kept the connection's collation. `doctrine:migrations:diff` writes the
-migration that brings the columns above to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. The change only
-makes values more distinct, so no existing row breaks a key. Rows that a case-insensitive collation had already merged
-stay merged; values written from the migration on are kept apart. On PostgreSQL and SQLite the diff is empty.
+The tables of a 0.1 install on MySQL or MariaDB kept the connection's collation, and no version before 0.10 wrote the
+migration that changes it: see [Upgrading from 0.9](#upgrading-from-09).
 
 A delivery and a send run are each created by an insert that leaves a row of the same id alone — `ON CONFLICT DO
 NOTHING` on PostgreSQL, `INSERT IGNORE` on MySQL and MariaDB, `INSERT OR IGNORE` on SQLite —, so that one campaign

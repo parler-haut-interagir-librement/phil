@@ -35,4 +35,13 @@ final readonly class NoteResolver
 
         return $collector->resolution($this->options->numberingFor($locale));
     }
+
+    /**
+     * The same resolver, its other options kept: one list of notes for the whole document needs `Restart::Document`, or
+     * two notes would bear the same number in it.
+     */
+    public function withRestart(Restart $restart): self
+    {
+        return new self($this->options->withRestart($restart));
+    }
 }

@@ -12,8 +12,13 @@ The next version is 0.1.1-alpha.
 
 ### Changed
 
-- The development requirements take `phil/waitlist-bundle` 0.2, the minor version published on 2026-12-15, and no
+- The development requirements take `phil/waitlist-bundle` 0.3, the minor version its main branch opens, and no
   earlier one.
+
+### Security
+
+- Refuses `phil/waitlist-bundle` before 0.3.0-alpha when installed, where MySQL gave a participant the entry of another;
+  earlier versions are no longer accepted.
 
 ## 0.1.0-alpha - 2026-11-27
 

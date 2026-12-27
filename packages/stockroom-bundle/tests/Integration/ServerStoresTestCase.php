@@ -67,6 +67,23 @@ abstract class ServerStoresTestCase extends StoresTestCase
         }, 'sword');
     }
 
+    /**
+     * A constraint would be read back as an index the bundle does not declare, and dropped by the next migration.
+     */
+    public function testTheNextMigrationHasNothingToDo(): void
+    {
+        $stores = $this->stores();
+        $connection = $stores->connection;
+        self::assertNotNull($connection);
+        $platform = $connection->getDatabasePlatform();
+        $manager = $connection->createSchemaManager();
+
+        foreach ($stores->tables->definitions($platform) as $table) {
+            $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+            self::assertSame([], $platform->getAlterTableSQL($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName($name), $table)), $name);
+        }
+    }
+
     abstract protected function shortLockWait(Connection $connection): void;
 
     private function connect(): Connection

@@ -25,6 +25,6 @@ final readonly class SlugHistorySchemaListener
             return;
         }
 
-        $event->setSchema(SlugHistoryTable::configure($event->getSchema()));
+        $event->setSchema(SlugHistoryTable::configure($event->getSchema(), $this->connection->getDatabasePlatform()));
     }
 }

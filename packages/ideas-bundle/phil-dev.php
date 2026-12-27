@@ -33,7 +33,7 @@ return [
                 ],
             ],
             // The members deleted by batches keep the query small; deleting them one by one deletes the same rows.
-            'UnwrapArrayChunk' => ['ignoreSourceCodeByRegex' => ['.*foreach \\(array_chunk\\(\\[\\.\\.\\.\\$present, \\$toAuthor\\], self::BATCH\\) as \\$members\\).*']],
+            'UnwrapArrayChunk' => ['ignoreSourceCodeByRegex' => ['.*foreach \\(array_chunk\\(\\$present, self::BATCH\\) as \\$members\\).*']],
             // The keys of the supports join a ULID of 26 characters and a member, which holds no null byte: the order of
             // the parts, or their separator, never makes two keys meet.
             'Concat' => ['ignoreSourceCodeByRegex' => ['.*return \\$ideaId\\."\\\\0"\\.\\$member;.*']],

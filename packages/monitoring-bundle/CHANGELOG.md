@@ -6,6 +6,15 @@ All notable changes to `phil/monitoring-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.1-alpha.
+
+### Fixed
+
+- The maintenance answer, in JSON, as a page or in plain text, carries `Vary: Accept`, so that a cache keeps the forms
+  apart.
+
 ## 0.6.0-alpha - 2026-12-26
 
 ### Added

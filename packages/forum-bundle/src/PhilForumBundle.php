@@ -23,6 +23,7 @@ use Phil\ForumBundle\Domain\Contract\ForumRepositoryInterface;
 use Phil\ForumBundle\Infrastructure\Console\MaintainCommand;
 use Phil\ForumBundle\Infrastructure\Defaults\AllInteractions;
 use Phil\ForumBundle\Infrastructure\Defaults\NoNewcomers;
+use Phil\ForumBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ForumBundle\Infrastructure\Doctrine\DoctrineForumRepository;
 use Phil\ForumBundle\Infrastructure\Memory\InMemoryForumRepository;
 use Phil\ForumBundle\Infrastructure\Policy\OpenForumPolicy;
@@ -192,6 +193,7 @@ final class PhilForumBundle extends AbstractBundle
             $services->alias(ForumRepositoryInterface::class, InMemoryForumRepository::class)->public();
         } else {
             $services->set(DoctrineForumRepository::class)->args([new Reference(\sprintf('doctrine.orm.%s_entity_manager', $config['entity_manager']))]);
+            $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
             $services->alias(ForumRepositoryInterface::class, DoctrineForumRepository::class)->public();
         }
 

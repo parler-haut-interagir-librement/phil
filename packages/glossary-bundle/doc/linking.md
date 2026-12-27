@@ -20,10 +20,12 @@ title="International Standard Book Number">ISBN</abbr></a>.</p>
   created in changes nothing.
 - **Whole words**: `ISBN` never inside `ISBNs` unless `ISBNs` is a spelling too, nor inside `xISBN`.
 - **Without case**, Unicode-aware, unless the term says the case counts. Accents always count: `côte` is not `cote`.
+- **In both forms of Unicode**: `é` as one character, or as `e` followed by its accent, as text copied from a PDF often
+  is. A letter with two accents of which only one is composed is not recognised.
 - **Through the forms of HTML text**: a space of a spelling matches any run of white space or no-break spaces,
   written as characters or as `&nbsp;`; an apostrophe matches `'`, `’` and their entities; a hyphen matches `-`, `‐`
   and `‑`; `&`, `<`, `>` and `"` match their entities, so `R&D` is found in `R&amp;D`.
-- **The text as written**: the link wraps the spelling found, its case and entities kept.
+- **The text as written**: the link wraps the spelling found, its case, its entities and its Unicode form kept.
 - **Up to `linking.max_links`** links per text, 50 by default.
 
 The terms excepted by the caller are never linked, and their spellings still take their text: the glossary page passes

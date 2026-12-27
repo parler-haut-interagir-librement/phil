@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=846994b36a0a0b33680eed6a2ad81e73834ed379e7989c9fa7a6b619711097b1 -->
+<!-- phil-dev source-sha256=09d0c90e387e959e60036b492459b28b69e20a8b608800f4f9d99ce60bad9679 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/conversation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+**À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où les index sont déjà là sous les mêmes noms. Si une
+migration qui les retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les
+rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit les tables avec leurs lignes ; d'ici là, les
+anciennes contraintes refusent toujours les doublons.
+
+### Corrigé
+
+- `doctrine:migrations:diff` n'écrit plus de migration qui retire les index uniques qui empêchent d'écrire deux fois une
+  conversation directe ou un message, `uniq_phil_conversation_direct` et `uniq_phil_conversation_message` : chaque diff
+  après le premier le faisait, et cette migration les enlevait sur MySQL et échouait sur PostgreSQL. Les tables les
+  déclarent maintenant comme des index uniques, ce que Doctrine relit.
 
 ## 0.3.0-alpha - 2026-12-26
 

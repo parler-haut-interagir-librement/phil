@@ -9,10 +9,10 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\Index;
+use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Schema\UniqueConstraint;
 use Doctrine\DBAL\Types\Types;
 use InvalidArgumentException;
 use Phil\Outbox\OutboxRecord;
@@ -80,11 +80,10 @@ final readonly class OutboxTable
                 Column::editor()->setUnquotedName('settled_at')->setTypeName(Types::BIGINT)->setNotNull(false)->create(),
             )
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('position')->create())
-            ->setUniqueConstraints(
-                UniqueConstraint::editor()->setUnquotedName($this->name.'_id')->setUnquotedColumnNames('id')->create(),
-                UniqueConstraint::editor()->setUnquotedName($this->name.'_idempotency')->setUnquotedColumnNames('type', 'idempotency_key')->create(),
-            )
             ->setIndexes(
+                // Unique indexes rather than constraints, which Doctrine reads back as indexes: every diff would then drop them.
+                Index::editor()->setUnquotedName($this->name.'_id')->setUnquotedColumnNames('id')->setType(IndexType::UNIQUE)->create(),
+                Index::editor()->setUnquotedName($this->name.'_idempotency')->setUnquotedColumnNames('type', 'idempotency_key')->setType(IndexType::UNIQUE)->create(),
                 $this->index('due', 'state', 'available_at', 'position'),
                 $this->index('ordering', 'ordering_key', 'position'),
                 $this->index('claim', 'claimed_by'),

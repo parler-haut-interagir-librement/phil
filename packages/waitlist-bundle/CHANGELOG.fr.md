@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ffe5385a991aaecd77e7cee681ecb5b6e70d87bed2b18a97d68f4b86181162f2 -->
+<!-- phil-dev source-sha256=1d004e2b080603b75d4d643cbdb20ec8667bc28b45858bd248031e05d38ed6f5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/waitlist-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.2](doc/fr/installation.md#mise-à-niveau-depuis-02). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Modifié
+
+- `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes. L'ORM
+  l'installe déjà.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, `ann` ne reçoit plus l'inscription d'`Ann`, ni la liste du sujet `S-1` pour `s-1` : les
+  participants et les sujets ne fixaient aucune collation, si bien qu'ils ignoraient la casse. `BinaryKeysListener` leur
+  donne `utf8mb4_bin`.
 
 ## 0.2.2-alpha - 2026-12-26
 

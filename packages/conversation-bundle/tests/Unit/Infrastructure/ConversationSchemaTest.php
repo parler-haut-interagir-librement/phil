@@ -10,6 +10,8 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Schema\Column;
+use Doctrine\DBAL\Schema\Index\IndexedColumn;
+use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\Schema;
 use Phil\ConversationBundle\Infrastructure\Doctrine\ConversationTables;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -58,6 +60,17 @@ final class ConversationSchemaTest extends TestCase
                 'who_can_write:string:1:16:0:0',
             ],
         ], $this->columns($schema));
+    }
+
+    public function testADirectConversationAndAMessageAreKeptOnce(): void
+    {
+        $schema = ConversationTables::configure(Schema::editor()->create());
+
+        foreach ([ConversationTables::CONVERSATION => ['uniq_phil_conversation_direct', 'direct_key'], ConversationTables::MESSAGE => ['uniq_phil_conversation_message', 'id']] as $table => [$name, $column]) {
+            $index = $schema->getTable($table)->getIndex($name);
+            self::assertSame(IndexType::UNIQUE, $index->getType());
+            self::assertSame([$column], array_map(static fn (IndexedColumn $indexed): string => $indexed->getColumnName()->toString(), $index->getIndexedColumns()));
+        }
     }
 
     public function testTheParticipantsCompareByteByByteOnMySqlAlone(): void

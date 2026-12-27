@@ -32,7 +32,8 @@ One region after the last block, the notes in the order of their first reference
 ```
 
 A note referenced twice has two backlinks, each followed by its rank. With `Restart::Chapter` and one region at the end,
-the same number may stand on two notes: pair a restart with the end of the section, or with a placement in flow.
+the same number may stand on two notes: pair a restart with the end of the section, or with a placement in flow, or
+resolve the document with `$resolver->withRestart(Restart::Document)`.
 
 ## End of each section
 

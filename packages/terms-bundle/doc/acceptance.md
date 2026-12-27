@@ -25,8 +25,9 @@ acceptance is older than its days. `AcceptanceChecker::pending()` gives those ve
 ```
 
 A request is an API's when its path is under one of `gate.api_paths`, its format is JSON, or its first acceptable type
-is JSON. A visitor, a sub-request, the bundle's own routes (`phil_terms_*`), `gate.exempt_routes` and the paths under
-`gate.exempt_paths` pass: a logout route, the assets of the page and a health check belong there.
+is JSON. The answer carries `Vary: Accept`, so that a cache keeps the two forms apart. A visitor, a sub-request, the
+bundle's own routes (`phil_terms_*`), `gate.exempt_routes` and the paths under `gate.exempt_paths` pass: a logout route,
+the assets of the page and a health check belong there.
 
 Each request reads the versions of each policy once, then asks the store one question per required policy, on the
 index of the member, the policy and the version.

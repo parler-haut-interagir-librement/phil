@@ -8,6 +8,7 @@ use Phil\FootnotesSidenotes\Html\NotesRenderer;
 use Phil\FootnotesSidenotes\NoteLabels;
 use Phil\FootnotesSidenotes\NoteResolver;
 use Phil\FootnotesSidenotes\Placement;
+use Phil\FootnotesSidenotes\Restart;
 use Phil\FootnotesSidenotes\Stylesheet;
 use Phil\PagedMediaBundle\Application\PrintableHtml;
 use Phil\Ujo\Document;
@@ -35,7 +36,9 @@ final readonly class PrintedNotes
      */
     public function page(Document $document, string $locale = 'en', Placement $placement = Placement::PageFoot, bool $countPerPage = false, ?string $title = null): NotesPage
     {
-        $resolution = $this->resolver->resolve($document, $locale);
+        // One list for the whole document: a number that starts again would stand on two of its notes.
+        $resolver = Placement::EndOfDocument === $placement ? $this->resolver->withRestart(Restart::Document) : $this->resolver;
+        $resolution = $resolver->resolve($document, $locale);
         $body = new NotesRenderer($this->renderer, NoteLabels::forLocale($locale))->render($document, $resolution, $placement);
         $sheets = [Stylesheet::Screen, Stylesheet::Print, ...($countPerPage ? [Stylesheet::PrintPerPage] : [])];
 

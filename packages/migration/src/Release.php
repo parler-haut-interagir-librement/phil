@@ -29,7 +29,7 @@ final readonly class Release
     }
 
     /**
-     * The notes written in a locale, each once; a note not written in it is left out.
+     * The notes written in a locale, else in its language, each once; a note written in neither is left out.
      *
      * @return list<string>
      */
@@ -37,7 +37,7 @@ final readonly class Release
     {
         $notes = [];
 
-        foreach (array_column($this->notes, $locale) as $note) {
+        foreach ($this->written($this->notes, $locale) as $note) {
             $notes[trim($note)] ??= $note;
         }
 
@@ -45,7 +45,7 @@ final readonly class Release
     }
 
     /**
-     * The news written in a locale, each piece once; a piece of news not written in it is left out.
+     * The news written in a locale, else in its language, each piece once; a piece written in neither is left out.
      *
      * @return list<News>
      */
@@ -54,7 +54,7 @@ final readonly class Release
         $news = [];
         $seen = [];
 
-        foreach (array_column($this->news, $locale) as $piece) {
+        foreach ($this->written($this->news, $locale) as $piece) {
             $compared = [$piece->title, array_map(trim(...), $piece->lines), $piece->url];
 
             if (!\in_array($compared, $seen, true)) {
@@ -64,5 +64,30 @@ final readonly class Release
         }
 
         return $news;
+    }
+
+    /**
+     * What each announcement says to the readers of a locale. A region reads its language; never another region, nor
+     * another language.
+     *
+     * @template T of string|News
+     *
+     * @param list<array<string, T>> $announcements
+     *
+     * @return list<T>
+     */
+    private function written(array $announcements, string $locale): array
+    {
+        $written = [];
+
+        foreach ($announcements as $locales) {
+            $text = $locales[$locale] ?? $locales[Locale::language($locale)] ?? null;
+
+            if (null !== $text) {
+                $written[] = $text;
+            }
+        }
+
+        return $written;
     }
 }

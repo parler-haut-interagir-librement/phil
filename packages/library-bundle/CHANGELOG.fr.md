@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=029855e6acbf160caa91875d9f7724df8d918a4176f153ef5aed6c8c2b8ccf52 -->
+<!-- phil-dev source-sha256=ff37f557d70eee67062257b98786bad07ac930f17685588248f871326174943a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,22 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.2](doc/fr/installation.md#mise-à-niveau-depuis-02). Sur PostgreSQL, il n'y a rien à exécuter.
+
 ### Modifié
 
 - Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.6.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, `ann` ne lit plus les prêts d'`Ann`, leurs limites ne comptent plus les prêts l'une de l'autre,
+  et oublier l'une n'oublie plus l'autre : le membre d'un prêt ne fixait aucune collation, si bien qu'il ignorait la
+  casse. `BinaryKeysListener` lui donne `utf8mb4_bin`.
 
 ## 0.2.0-alpha - 2026-12-22
 

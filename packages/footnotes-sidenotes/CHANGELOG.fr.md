@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5788d5c73f82861e667627fcd6e191fb72af5ea8d911b0d5f811e2e0cbea8670 -->
+<!-- phil-dev source-sha256=cc764c6f5fdb480e6e448ca6907e19565b673f2bd9876bc1f53f53bb9707e29d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/footnotes-sidenotes` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `NoteLabels::spanish()`, `german()`, `italian()` et `portuguese()` : les libellés dans ces langues, que
+  `NoteLabels::forLocale()` donne pour leurs locales au lieu de ceux de l'anglais.
+- `NoteResolver::withRestart()` et `NoteOptions::withRestart()` donnent la même numérotation avec un autre redémarrage,
+  pour une seule liste de notes à la fin d'un document numéroté par chapitre.
+
+### Corrigé
+
+- `NoteLabels::forLocale()` lit la langue entière de la locale : `fry`, le frison, ne reçoit plus les libellés français.
 
 ## 0.1.2-alpha - 2026-12-26
 

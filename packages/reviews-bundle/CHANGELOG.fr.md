@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8cc380e1508a22ccdc7fb59c48ee2ebdff30d056f303ee24825cd1d9c4da0d1b -->
+<!-- phil-dev source-sha256=fc812f6e036a801fc9ea7f53b35fc994628815e3c83c13be37aed98362f0e2c1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,33 @@
 Tous les changements notables de `phil/reviews-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; un membre refusé comme doublon peut écrire son avis, et
+`phil:reviews:recompute` recalcule les notes des sujets pris pour un seul. Voir [Mise à niveau depuis
+0.2](doc/fr/installation.md#mise-à-niveau-depuis-02). Sur PostgreSQL, il n'y a rien à exécuter. Si une migration qui
+retirait l'index unique a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff le
+rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit la table avec ses lignes ; d'ici là,
+l'ancienne contrainte refuse toujours les doublons.
+
+### Corrigé
+
+- `doctrine:migrations:diff` n'écrit plus de migration qui retire l'index unique qui garde un seul avis par membre et
+  par sujet, `uniq_phil_review_author` : chaque diff après le premier le faisait, et cette migration l'enlevait sur
+  MySQL et échouait sur PostgreSQL. Les tables le déclarent maintenant comme un index unique, ce que Doctrine relit.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, `Ada` écrit un avis après `ada` : les tables ne fixaient aucune collation, si bien qu'elles
+  ignoraient la casse et les accents, que le deuxième avis était refusé comme un doublon, que le vote d'un membre
+  remplaçait celui de l'autre, et qu'un export ou un effacement touchait les deux. `ReviewTables::configure()` prend la
+  plateforme, que l'écouteur de schéma lui donne, et les clés prennent la collation `utf8mb4_bin`.
+- Refuse `phil/moderation-bundle` avant la 0.6.0-alpha quand il est installé, où MySQL faisait sortir un membre du bac à
+  sable avec un autre ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.0-alpha - 2026-12-26
 

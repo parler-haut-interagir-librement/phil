@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43dd498e7e1ff8a38ccb03629550659a12c153c70ac0acb8a97089bbd520c253 -->
+<!-- phil-dev source-sha256=e3ad90180eb26662048f82d10b5437070698bf2236ea6e22d2b8d231d8fd42bf -->
 # Résoudre les notes
 
 `NoteResolver::resolve()` prend un document et donne une `Resolution`. Le document devrait d'abord être normalisé, comme
@@ -31,6 +31,10 @@ seule note, avec un seul numéro et plusieurs valeurs `NoteReference`.
 
 Un chapitre ou un marqueur de page compte où qu'il se trouve, imbriqué ou non. `Note::$scope` donne la série à laquelle
 une note appartient. Une note appelée de nouveau dans une série ultérieure garde le numéro de son premier renvoi.
+
+`$resolver->withRestart(Restart::Document)` donne le même résolveur, sa numérotation et ses autres options gardées, avec
+un autre redémarrage : pour une seule liste de notes à la fin d'un document dont l'édition imprimée recommence à chaque
+chapitre.
 
 ## Numérotation
 

@@ -6,6 +6,16 @@ All notable changes to `phil/glossary-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Fixed
+
+- A term with an accent was not found in a text that writes the accent as its own character (Unicode form NFD), as text
+  copied from a PDF often does: it was neither linked nor, for a spelling to correct, reported. It is now, the text
+  kept as written. A glossary compiled before the update stays in the cache pool for an hour at most.
+
 ## 0.1.3-alpha - 2026-12-22
 
 ### Security

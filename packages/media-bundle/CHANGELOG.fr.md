@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e5d6233c10fa7f380816004dae61fc8049c3b25164ac9c9378019d4ad05b360 -->
+<!-- phil-dev source-sha256=904661c35d4075d39fb4f621e93e0d6e7c8dd6cf6685574819113e0e41ed1e94 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/media-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.8.1-alpha.
+
+### Corrigé
+
+- Les réponses de l'explorateur qui sont, selon `Accept`, en JSON ou en page, ou en JSON ou par une redirection, portent
+  `Vary: Accept`, pour qu'un cache garde les deux formes à part.
 
 ## 0.8.0-alpha - 2026-12-26
 

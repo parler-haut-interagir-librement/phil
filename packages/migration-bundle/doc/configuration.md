@@ -31,7 +31,8 @@ phil_migration:
 | `max_length` | `2000` | The longest message the transport takes, 100 at least: 2000 characters on Discord |
 
 `{counter}` becomes ` (2/3)` when a release takes more than one message, and nothing when it takes one. A title
-takes half of a message at most. A note or a piece of news not written in the locale of a channel is left out of
-it, so one channel per locale tells a release in each language.
+takes half of a message at most. A note or a piece of news not written in the locale of a channel, nor in its
+language, is left out of it, so one channel per locale tells a release in each language. A channel in `fr_CA` tells a
+note written in `fr` alone: beside a channel in `fr` on the same transport, it tells it a second time.
 
 How a release is cut into messages is described in the reference of `phil/migration`.

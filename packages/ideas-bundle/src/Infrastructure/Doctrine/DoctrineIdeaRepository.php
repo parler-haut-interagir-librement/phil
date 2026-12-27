@@ -25,7 +25,8 @@ use Phil\IdeasBundle\Domain\ValueObject\ConsultationResult;
 /**
  * The ideas in Doctrine: each write is flushed before the method returns, the listings sort in SQL on the indexed
  * columns, the supports of a status or a merge change by bulk updates, a support is added by an insert the key lets
- * through once, and a consultation closes by a conditional update that the database lets through once.
+ * through once, and a consultation closes by a conditional update that the database lets through once. A member is
+ * compared with the length of the identifier too: `utf8mb4_bin` ignores final spaces, which PHP does not.
  */
 final readonly class DoctrineIdeaRepository implements IdeaRepositoryInterface
 {
@@ -143,7 +144,9 @@ final readonly class DoctrineIdeaRepository implements IdeaRepositoryInterface
     #[Override]
     public function support(string $ideaId, string $member): ?Support
     {
-        return $this->entityManager->find(Support::class, ['ideaId' => $ideaId, 'member' => $member]);
+        $support = $this->entityManager->find(Support::class, ['ideaId' => $ideaId, 'member' => $member]);
+
+        return $support?->member() === $member ? $support : null;
     }
 
     #[Override]
@@ -197,7 +200,7 @@ final readonly class DoctrineIdeaRepository implements IdeaRepositoryInterface
     #[Override]
     public function countActiveSupportsBy(string $member, string $board): int
     {
-        return $this->count(Support::class, 'x.ideaId', 'x.member = :member AND x.board = :board AND x.active = :active', ['member' => $member, 'board' => $board, 'active' => true]);
+        return $this->count(Support::class, 'x.ideaId', 'x.member = :member AND LENGTH(x.member) = LENGTH(:member) AND x.board = :board AND x.active = :active', ['member' => $member, 'board' => $board, 'active' => true]);
     }
 
     #[Override]
@@ -233,7 +236,7 @@ final readonly class DoctrineIdeaRepository implements IdeaRepositoryInterface
                 ->getQuery()
                 ->getSingleColumnResult();
 
-            foreach (array_chunk([...$present, $toAuthor], self::BATCH) as $members) {
+            foreach (array_chunk($present, self::BATCH) as $members) {
                 $this->entityManager->createQueryBuilder()
                     ->delete(Support::class, 's')
                     ->where('s.ideaId = :from')
@@ -243,6 +246,15 @@ final readonly class DoctrineIdeaRepository implements IdeaRepositoryInterface
                     ->getQuery()
                     ->execute();
             }
+
+            $this->entityManager->createQueryBuilder()
+                ->delete(Support::class, 's')
+                ->where('s.ideaId = :from')
+                ->andWhere('s.member = :author AND LENGTH(s.member) = LENGTH(:author)')
+                ->setParameter('from', $fromIdeaId)
+                ->setParameter('author', $toAuthor)
+                ->getQuery()
+                ->execute();
 
             $moved = $this->entityManager->createQueryBuilder()
                 ->update(Support::class, 's')
@@ -271,7 +283,7 @@ final readonly class DoctrineIdeaRepository implements IdeaRepositoryInterface
         $supported = $this->entityManager->createQueryBuilder()
             ->select('s.ideaId')
             ->from(Support::class, 's')
-            ->where('s.member = :member')
+            ->where('s.member = :member AND LENGTH(s.member) = LENGTH(:member)')
             ->andWhere('s.ideaId IN (:ideas)')
             ->setParameter('member', $member)
             ->setParameter('ideas', $ideaIds)
@@ -288,7 +300,7 @@ final readonly class DoctrineIdeaRepository implements IdeaRepositoryInterface
         return $this->entityManager->createQueryBuilder()
             ->select('s')
             ->from(Support::class, 's')
-            ->where('s.member = :member')
+            ->where('s.member = :member AND LENGTH(s.member) = LENGTH(:member)')
             ->setParameter('member', $member)
             ->orderBy('s.createdAt')
             ->addOrderBy('s.ideaId')
@@ -304,7 +316,7 @@ final readonly class DoctrineIdeaRepository implements IdeaRepositoryInterface
         return $this->entityManager->createQueryBuilder()
             ->select('i')
             ->from(Idea::class, 'i')
-            ->where('i.author = :member')
+            ->where('i.author = :member AND LENGTH(i.author) = LENGTH(:member)')
             ->andWhere('i.id > :after')
             ->setParameter('member', $author)
             ->setParameter('after', $after ?? '')
@@ -321,7 +333,7 @@ final readonly class DoctrineIdeaRepository implements IdeaRepositoryInterface
         return $this->entityManager->createQueryBuilder()
             ->select('s')
             ->from(Support::class, 's')
-            ->where('s.member = :member')
+            ->where('s.member = :member AND LENGTH(s.member) = LENGTH(:member)')
             ->andWhere('s.ideaId > :after')
             ->setParameter('member', $member)
             ->setParameter('after', $after ?? '')
@@ -516,7 +528,7 @@ final readonly class DoctrineIdeaRepository implements IdeaRepositoryInterface
         $changed = $this->entityManager->createQueryBuilder()
             ->update($class, 'x')
             ->set(\sprintf('x.%s', $field), ':to')
-            ->where(\sprintf('x.%s = :from', $field))
+            ->where(\sprintf('x.%1$s = :from AND LENGTH(x.%1$s) = LENGTH(:from)', $field))
             ->setParameter('to', $to)
             ->setParameter('from', $from)
             ->getQuery()

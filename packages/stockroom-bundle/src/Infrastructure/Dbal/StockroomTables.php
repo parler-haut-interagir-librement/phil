@@ -10,10 +10,10 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\ColumnEditor;
 use Doctrine\DBAL\Schema\Index;
+use Doctrine\DBAL\Schema\Index\IndexType;
 use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
-use Doctrine\DBAL\Schema\UniqueConstraint;
 use Doctrine\DBAL\Types\Types;
 use InvalidArgumentException;
 use Phil\Stockroom\Text;
@@ -128,7 +128,7 @@ final readonly class StockroomTables
                     $this->key($platform, 'item_condition', false),
                 )
                 ->setPrimaryKeyConstraint($this->primaryKey('id'))
-                ->setUniqueConstraints(UniqueConstraint::editor()->setUnquotedName($this->items.'_code')->setUnquotedColumnNames('code')->create())
+                ->setIndexes($this->uniqueIndex($this->items.'_code', 'code'))
                 ->create(),
             Table::editor()
                 ->setUnquotedName($this->balances)
@@ -155,8 +155,8 @@ final readonly class StockroomTables
                     $this->text('note', Text::NOTE, true),
                 )
                 ->setPrimaryKeyConstraint($this->primaryKey('position'))
-                ->setUniqueConstraints(UniqueConstraint::editor()->setUnquotedName($this->movements.'_id')->setUnquotedColumnNames('id')->create())
                 ->setIndexes(
+                    $this->uniqueIndex($this->movements.'_id', 'id'),
                     $this->index($this->movements.'_item', 'item', 'position'),
                     $this->index($this->movements.'_reference', 'reference', 'position'),
                 )
@@ -239,5 +239,16 @@ final readonly class StockroomTables
     private function index(string $name, string ...$columns): Index
     {
         return Index::editor()->setUnquotedName($name)->setUnquotedColumnNames(...$columns)->create();
+    }
+
+    /**
+     * An index rather than a constraint, which Doctrine reads back as an index: every diff would then drop it.
+     *
+     * @param non-empty-string $name
+     * @param non-empty-string $column
+     */
+    private function uniqueIndex(string $name, string $column): Index
+    {
+        return Index::editor()->setUnquotedName($name)->setUnquotedColumnNames($column)->setType(IndexType::UNIQUE)->create();
     }
 }

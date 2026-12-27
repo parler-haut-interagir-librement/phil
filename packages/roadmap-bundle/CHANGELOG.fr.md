@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2507c4813727840e81b3ba72a1bffb7026b35938198e10c3dfb078e9af50454a -->
+<!-- phil-dev source-sha256=1739d889f5c1985937822de909f4f722dac0e00916bd4b15663035c0b0aa26df -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/roadmap-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `phil/ideas-bundle` 0.4.0-alpha : les versions antérieures, où MySQL prenait l'appui d'un membre pour celui d'un
+  autre, ne sont plus acceptées.
 
 ## 0.1.0-alpha - 2026-12-26
 

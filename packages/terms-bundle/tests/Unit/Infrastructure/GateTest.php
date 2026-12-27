@@ -97,6 +97,7 @@ final class GateTest extends TestCase
         self::assertSame(403, $response->getStatusCode());
         self::assertSame('application/problem+json', $response->headers->get('Content-Type'));
         self::assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+        self::assertSame(['Accept'], $response->getVary());
         self::assertSame([
             'type' => 'https://example.org/problems/terms',
             'title' => 'Terms to accept',
@@ -124,7 +125,10 @@ final class GateTest extends TestCase
     #[DataProvider('pages')]
     public function testAPageIsSentToTheAcceptancePage(Request $request): void
     {
-        self::assertSame(303, $this->handle($this->kit(), $request)?->getStatusCode());
+        $response = $this->handle($this->kit(), $request);
+
+        self::assertSame(303, $response?->getStatusCode());
+        self::assertSame(['Accept'], $response->getVary());
     }
 
     public function testTheProblemIsTranslated(): void

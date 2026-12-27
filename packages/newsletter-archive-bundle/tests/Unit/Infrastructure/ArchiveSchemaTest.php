@@ -80,8 +80,10 @@ final class ArchiveSchemaTest extends TestCase
     {
         $uniques = [];
 
-        foreach ($table->getUniqueConstraints() as $constraint) {
-            $uniques[$constraint->getObjectName()?->toString() ?? ''] = $this->names($constraint->getColumnNames());
+        foreach ($table->getIndexes() as $index) {
+            if (IndexType::UNIQUE === $index->getType() && 'primary' !== $index->getObjectName()->toString()) {
+                $uniques[$index->getObjectName()->toString()] = array_map(static fn (IndexedColumn $column): string => $column->getColumnName()->toString(), $index->getIndexedColumns());
+            }
         }
 
         return $uniques;

@@ -13,7 +13,6 @@ use Doctrine\DBAL\Schema\PrimaryKeyConstraint;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\DBAL\Schema\TableEditor;
-use Doctrine\DBAL\Schema\UniqueConstraint;
 use Doctrine\DBAL\Types\Types;
 
 /**
@@ -193,7 +192,8 @@ final class NewsletterSchema
         }
 
         foreach ($unique as $i => $columnNames) {
-            $editor->addUniqueConstraint(UniqueConstraint::editor()->setUnquotedName($name.'_u'.$i)->setUnquotedColumnNames(...$columnNames)->create());
+            // An index rather than a constraint, which Doctrine reads back as an index: every diff would then drop it.
+            $editor->addIndex(Index::editor()->setUnquotedName($name.'_u'.$i)->setUnquotedColumnNames(...$columnNames)->setType(IndexType::UNIQUE)->create());
         }
 
         return $editor->create();

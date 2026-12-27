@@ -12,9 +12,10 @@ phil/outbox on SQLite in memory, and the relay, the runner and the commands run 
 boots a small application with FrameworkBundle and DoctrineBundle on SQLite. In the monorepo, Infection holds the
 package at 100 % of covered mutants.
 
-The integration suite runs the contract tests and the transaction tests on real servers, read from the environment and
-skipped without them: MySQL 8.4 at `PHIL_TEST_MYSQL_URL`, PostgreSQL 17 at `PHIL_TEST_POSTGRESQL_URL`. In the monorepo,
-`vendor/bin/phil-dev services up` starts them in Docker.
+The integration suite runs the contract tests and the transaction tests on real servers, and checks that the next
+migration leaves the table alone. The servers are read from the environment and skipped without them: MySQL 8.4 at
+`PHIL_TEST_MYSQL_URL`, PostgreSQL 17 at `PHIL_TEST_POSTGRESQL_URL`. In the monorepo, `vendor/bin/phil-dev services up`
+starts them in Docker.
 
 ## The benchmark
 

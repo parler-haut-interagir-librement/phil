@@ -24,6 +24,6 @@ final readonly class ModerationSchemaListener
             return;
         }
 
-        $event->setSchema(ModerationTables::configure($event->getSchema()));
+        $event->setSchema(ModerationTables::configure($event->getSchema(), $this->connection->getDatabasePlatform()));
     }
 }
