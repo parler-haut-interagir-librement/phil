@@ -152,12 +152,14 @@ final class ScannerTest extends TestCase
     public function testATextTheExpressionEngineGivesUpOnIsIncomplete(): void
     {
         $entry = new WatchedWord('entry', 'bad', Action::Flag);
+        // Built before the limits: an entry is read by an expression too, which would give up as well.
+        $scanners = [new Scanner(new WatchList([$entry])), new Scanner(new WatchList([$entry], [], new Evasion(spacedLetters: true)))];
         $limits = [(string) \ini_get('pcre.jit'), (string) \ini_get('pcre.backtrack_limit')];
         ini_set('pcre.jit', '0');
         ini_set('pcre.backtrack_limit', '1');
 
         try {
-            $results = [Scanner::test($entry, 'b a d'), Scanner::test($entry, 'b a d', new Evasion(spacedLetters: true))];
+            $results = array_map(static fn (Scanner $scanner): ScanResult => $scanner->scan('b a d'), $scanners);
         } finally {
             ini_set('pcre.jit', $limits[0]);
             ini_set('pcre.backtrack_limit', $limits[1]);
