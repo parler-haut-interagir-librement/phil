@@ -65,6 +65,7 @@ final class CentreControllerTest extends TestCase
 
         self::assertSame(200, $response->getStatusCode());
         self::assertSame('{"unread":1}', $response->getContent());
+        self::assertSame(['Accept'], $response->getVary());
         self::assertSame(NotificationState::Read, $this->repository->find('42', 'a')?->state);
         self::assertSame('2026-11-08 12:00:00', $this->repository->find('42', 'a')->readAt?->format('Y-m-d H:i:s'));
     }
@@ -82,6 +83,7 @@ final class CentreControllerTest extends TestCase
 
         self::assertSame(Response::HTTP_SEE_OTHER, $response->getStatusCode());
         self::assertSame('https://site.test/events/7', $response->headers->get('Location'));
+        self::assertSame(['Accept'], $response->getVary());
     }
 
     public function testAFormFromAnotherSiteGoesHome(): void

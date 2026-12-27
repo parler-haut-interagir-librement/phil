@@ -40,6 +40,7 @@ final class TooManyRequestsResponderTest extends TestCase
             self::assertSame('{"type":"about:blank","title":"Too many requests","status":429,"detail":"Too many requests. Try again in 12 seconds.","retry_after":12}', $response->getContent());
             self::assertSame('12', $response->headers->get('Retry-After'));
             self::assertSame('"api";r=0;t=30', $response->headers->get('RateLimit'));
+            self::assertSame(['Accept'], $response->getVary());
         }
     }
 
@@ -59,7 +60,16 @@ final class TooManyRequestsResponderTest extends TestCase
             self::assertStringContainsString('<p role="status">Too many requests. Try again in 12 seconds.</p>', (string) $response->getContent());
             self::assertSame('12', $response->headers->get('Retry-After'));
             self::assertSame('"api";q=5', $response->headers->get('RateLimit-Policy'));
+            self::assertSame(['Accept'], $response->getVary());
         }
+    }
+
+    public function testTheVaryOfTheExceptionIsKept(): void
+    {
+        $event = $this->event(new TooManyRequests(Decision::refused(5, 0, 30, 12), ['Vary' => 'Origin']), $this->request(accept: 'application/json'));
+        new TooManyRequestsResponder()->onKernelException($event);
+
+        self::assertSame(['Origin', 'Accept'], $event->getResponse()?->getVary());
     }
 
     public function testTheTemplateAndTheWordsAreTheApplications(): void
@@ -122,6 +132,7 @@ final class TooManyRequestsResponderTest extends TestCase
         self::assertSame(503, $json->getResponse()?->getStatusCode());
         self::assertSame('{"type":"about:blank","title":"Service unavailable","status":503,"detail":"The service is unavailable for now. Try again in 60 seconds.","retry_after":60}', $json->getResponse()->getContent());
         self::assertSame('60', $json->getResponse()->headers->get('Retry-After'));
+        self::assertSame(['Accept'], $json->getResponse()->getVary());
 
         $page = $this->event($unavailable, $this->request());
         new TooManyRequestsResponder(new Environment(new TwigLoader(['mine.html.twig' => '{{ status }}|{{ title }}|{{ detail }}|{{ retry_after }}|{{ limiter }}']), ['strict_variables' => true]), 'mine.html.twig', $translator)->onKernelException($page);
@@ -129,6 +140,7 @@ final class TooManyRequestsResponderTest extends TestCase
         self::assertSame(503, $page->getResponse()?->getStatusCode());
         self::assertSame('503|Service indisponible|Le service est indisponible pour le moment. Réessayez dans 60 secondes.|60|api', $page->getResponse()->getContent());
         self::assertSame('60', $page->getResponse()->headers->get('Retry-After'));
+        self::assertSame(['Accept'], $page->getResponse()->getVary());
     }
 
     /**

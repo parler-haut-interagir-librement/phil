@@ -68,6 +68,7 @@ final readonly class AcceptanceGate
         $event->setResponse($this->isApi($request) ? $this->problem($pending) : new RedirectResponse(
             $this->urls->generate(AcceptanceController::ROUTE, ['target' => $request->getRequestUri()]),
             Response::HTTP_SEE_OTHER,
+            ['Vary' => 'Accept'],
         ));
     }
 
@@ -123,6 +124,6 @@ final readonly class AcceptanceGate
                 'version' => $version->number,
                 'url' => $this->urls->generate(PolicyController::VERSION_ROUTE, ['policy' => $version->policy, 'number' => $version->number]),
             ], $pending),
-        ], Response::HTTP_FORBIDDEN, ['Content-Type' => 'application/problem+json', 'Cache-Control' => 'no-store']);
+        ], Response::HTTP_FORBIDDEN, ['Content-Type' => 'application/problem+json', 'Cache-Control' => 'no-store', 'Vary' => 'Accept']);
     }
 }

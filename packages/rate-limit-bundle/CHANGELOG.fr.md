@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb9e5bb9f1d55e2bb2d6ad44f78f86f4f2e2fc31a6a03acb4ec16e84bd18d9a2 -->
+<!-- phil-dev source-sha256=156e24daaf384688e61dca8b72c00db60c286a79493ee29750f0bd7d6e93f803 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/rate-limit-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Corrigé
+
+- La réponse à un refus, un problème en JSON ou la page, porte `Vary: Accept`, à côté du `Vary` de l'exception, pour
+  qu'un cache garde les deux formes à part.
 
 ## 0.4.0-alpha - 2026-12-26
 

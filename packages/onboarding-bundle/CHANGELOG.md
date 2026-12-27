@@ -6,6 +6,15 @@ All notable changes to `phil/onboarding-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Fixed
+
+- The answer to a change, JSON or a redirect according to `Accept`, carries `Vary: Accept`, so that a cache keeps the
+  two forms apart.
+
 ## 0.3.0-alpha - 2026-12-26
 
 ### Changed

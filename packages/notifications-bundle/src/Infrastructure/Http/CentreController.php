@@ -86,10 +86,10 @@ final readonly class CentreController
         }
 
         if (\in_array('application/json', $request->getAcceptableContentTypes(), true)) {
-            return new JsonResponse(['unread' => $this->repository->unreadCount($recipient)]);
+            return new JsonResponse(['unread' => $this->repository->unreadCount($recipient)], headers: ['Vary' => 'Accept']);
         }
 
-        return new RedirectResponse($this->back($request), Response::HTTP_SEE_OTHER);
+        return new RedirectResponse($this->back($request), Response::HTTP_SEE_OTHER, ['Vary' => 'Accept']);
     }
 
     /**

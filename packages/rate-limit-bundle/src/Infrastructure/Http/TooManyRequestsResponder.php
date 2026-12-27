@@ -82,6 +82,8 @@ final readonly class TooManyRequestsResponder
         }
 
         $response->headers->add($exception->getHeaders());
+        $response->setVary('Accept', false);
+
         $event->setResponse($response);
     }
 

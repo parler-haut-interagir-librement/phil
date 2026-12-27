@@ -84,4 +84,5 @@ to a provider. It gets the challenge of RFC 9470:
 ```http
 HTTP/1.1 401 Unauthorized
 WWW-Authenticate: Bearer error="insufficient_user_authentication", error_description="A stronger authentication is required.", acr_values="urn:example:two-factor", max_age="300"
+Vary: Accept
 ```

@@ -39,7 +39,7 @@ final readonly class AssuranceChallengeListener
         }
 
         $event->allowCustomResponseCode();
-        $event->setResponse(new Response('', Response::HTTP_UNAUTHORIZED, ['WWW-Authenticate' => $this->challenge($level)]));
+        $event->setResponse(new Response('', Response::HTTP_UNAUTHORIZED, ['WWW-Authenticate' => $this->challenge($level), 'Vary' => 'Accept']));
     }
 
     private function isScripted(Request $request): bool

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ed3fe40438b67825fcc71d327de6850ad48ba3e67f42a2d4bac54e5208e5a84 -->
+<!-- phil-dev source-sha256=e8ae30305a4cee59eab7da8f45967893177bd9b62bef36dc860b8e903e26e7ec -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.7.0-alpha.
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; un membre que l'acceptation d'un autre laissait passer se
 voit demander la sienne. Voir [Mise à niveau depuis 0.6](doc/fr/installation.md#mise-à-niveau-depuis-06). Sur
 PostgreSQL, il n'y a rien à exécuter.
+
+### Corrigé
+
+- La réponse de la porte, un problème en JSON ou une redirection vers la page d'acceptation, porte `Vary: Accept`, pour
+  qu'un cache garde les deux formes à part.
 
 ### Sécurité
 

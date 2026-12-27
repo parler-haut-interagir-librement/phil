@@ -157,6 +157,7 @@ final class ElevationTest extends FunctionalTestCase
             'Bearer error="insufficient_user_authentication", error_description="A stronger authentication is required.", acr_values="urn:example:strong"',
             $response->headers->get('WWW-Authenticate'),
         );
+        self::assertSame(['Accept'], $response->getVary());
     }
 
     public function testAnElevationDoesNotPushTheCapBack(): void

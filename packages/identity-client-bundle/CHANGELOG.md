@@ -6,6 +6,15 @@ All notable changes to `phil/identity-client-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.1-alpha.
+
+### Fixed
+
+- The challenge of RFC 9470 a script gets in place of a redirect carries `Vary: Accept`, so that a cache keeps the two
+  answers apart.
+
 ## 0.4.0-alpha - 2026-12-26
 
 ### Changed

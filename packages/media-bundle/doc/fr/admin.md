@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df891928d040aba89927ae3e1030c610429817c7e187270905d562163eeb3e3d -->
+<!-- phil-dev source-sha256=1526fc5ed79a8a76557dbb01f38d4eeade7226a883dce0ac4d4504a4bb35bb3f -->
 # L'explorateur de fichiers
 
 ## Routes
@@ -48,7 +48,8 @@ autre fichier montre son extension.
 
 Chaque formulaire fonctionne sans JavaScript : il envoie, et le navigateur est renvoyé par un `303` vers la liste, qui
 dit ce qui a été fait ou ce qui a été refusé : un fichier trop gros, un nom refusé, une collection qui existe, un média
-utilisé. Interrogées en JSON, les mêmes routes répondent en JSON, `422` en cas de refus.
+utilisé. Interrogées en JSON, les mêmes routes répondent en JSON, `422` en cas de refus. La réponse
+porte `Vary: Accept`, pour qu'un cache garde les deux formes à part.
 
 Un formulaire envoyé depuis un autre site est refusé par un `403`. `ExplorerAccess` exige deux choses :
 
@@ -88,8 +89,8 @@ Un document PDF peut porter des fichiers en lui — un tableur de noms derrière
 qui partent avec chacune de ses copies. Chaque PDF de la liste mène à `phil_media_admin_attachments`, qui les liste
 avant que le document soit publié : leurs noms, leurs descriptions et leurs tailles déclarées, et les noms que plus
 d'un porte, chaque doublon marqué. Demandée en JSON, elle répond `{"complete": bool, "files": [{"name",
-"description", "size", "duplicate"}]}`. Un média qui n'est pas un PDF est un `404` ; l'attribut est demandé sur le
-média.
+"description", "size", "duplicate"}]}`, et porte `Vary: Accept` dans les deux formes. Un média qui n'est pas un PDF est
+un `404` ; l'attribut est demandé sur le média.
 
 `MediaLibrary::pdfAttachments()` donne la même liste, `PdfAttachments`, ou `null` pour un autre fichier. Elle lit
 chaque spécification de fichier qui en intègre un (`/EF`) — l'arbre `EmbeddedFiles`, les annotations
