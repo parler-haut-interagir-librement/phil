@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace Phil\WikiBundle\Tests\Unit\Application;
 
+use Closure;
+use Phil\Ujo\Block;
 use Phil\Ujo\Document;
 use Phil\WikiBundle\Application\Content;
 use Phil\WikiBundle\Application\Levels;
 use Phil\WikiBundle\Application\Pages;
 use Phil\WikiBundle\Application\WikiAccess;
 use Phil\WikiBundle\Domain\Exception\MoveRefused;
+use Phil\WikiBundle\Domain\Exception\PageConflict;
 use Phil\WikiBundle\Domain\Exception\RevisionNotFound;
 use Phil\WikiBundle\Domain\Model\Link;
 use Phil\WikiBundle\Domain\Model\Page;
@@ -20,6 +23,7 @@ use Phil\WikiBundle\Tests\Unit\Fixture\RecordingRepository;
 use Phil\WikiBundle\Tests\Unit\Fixture\RulesPolicy;
 use Phil\WikiBundle\Tests\Unit\Fixture\World;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Uid\Ulid;
@@ -127,6 +131,73 @@ final class PagesStoreTest extends TestCase
 
         self::assertSame([[$revision]], $this->store->calls('saveRevision'));
         self::assertSame([$page->id()], $this->store->savedPages());
+    }
+
+    /**
+     * The save that came first, between the read of the page and the transaction of the next one: an amendment, or a
+     * revision more.
+     *
+     * @return iterable<string, array{string}>
+     */
+    public static function firstSavers(): iterable
+    {
+        yield 'an amendment' => ['alice'];
+        yield 'a new revision' => ['bob'];
+    }
+
+    #[DataProvider('firstSavers')]
+    public function testASaveOvertakenIsRefused(string $first): void
+    {
+        $page = $this->create('Page', text: 'One');
+        $this->world->pages->edit($page->id(), 'alice', World::doc('Two'), 1);
+        $pages = $this->world->pages;
+        $overtake = static fn (string $text): Closure => static fn (): Revision => $pages->autosave($page->id(), $first, static fn (): Document => World::doc($text));
+        $message = 'The page was saved by another edit in the meantime.';
+
+        $this->store->overtaking = $overtake('First');
+        self::assertThrown(PageConflict::class, $message, static fn (): Revision => $pages->edit($page->id(), 'cy', World::doc('Second'), 2));
+        self::assertStringContainsString('First', $this->latest($page)->content());
+
+        $this->store->overtaking = $overtake('Third');
+        self::assertThrown(PageConflict::class, $message, static fn (): Revision => $pages->restore($page->id(), 'cy', 1));
+        self::assertStringContainsString('Third', $this->latest($page)->content());
+    }
+
+    #[DataProvider('firstSavers')]
+    public function testAnAutosaveOvertakenIsAppliedToTheNewerContent(string $first): void
+    {
+        $page = $this->create('Page', text: 'One');
+        $append = static fn (string $id): Closure => static fn (Document $content): Document => $content->withBlocks([...$content->blocks, new Block($id, 'paragraph', ['text' => $id])]);
+        $this->store->overtaking = fn (): Revision => $this->world->pages->autosave($page->id(), $first, $append('first'));
+
+        $revision = $this->world->pages->autosave($page->id(), 'alice', $append('second'));
+
+        self::assertSame(['One', 'first', 'second'], $this->world->content->texts($this->world->content->decode($revision->content())));
+        self::assertSame($revision, $this->latest($page));
+    }
+
+    public function testAnAutosaveAlwaysOvertakenGivesUp(): void
+    {
+        $page = $this->create('Page', text: 'One');
+        $tries = 0;
+
+        self::assertThrown(PageConflict::class, 'The page was saved by another edit in the meantime.', function () use ($page, &$tries): void {
+            $this->world->pages->autosave($page->id(), 'alice', function () use ($page, &$tries): Document {
+                ++$tries;
+                $this->store->overtaking = function () use ($page, $tries): void {
+                    $this->world->pages->edit($page->id(), 'bob', World::doc('Bob '.$tries), $page->latestRevision());
+                };
+
+                return World::doc('Alice');
+            });
+        });
+        self::assertSame(3, $tries);
+        self::assertStringContainsString('Bob 3', $this->latest($page)->content());
+    }
+
+    private function latest(Page $page): Revision
+    {
+        return $this->store->revision($page->id(), $page->latestRevision()) ?? self::fail('The page has no latest revision.');
     }
 
     public function testARenameSavesThePage(): void

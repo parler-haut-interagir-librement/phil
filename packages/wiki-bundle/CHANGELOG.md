@@ -6,6 +6,28 @@ All notable changes to `phil/wiki-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.3-alpha.
+
+### Added
+
+- `Revision::fingerprint()`, and the `baseFingerprint` argument of `Pages::edit()`: the content an edit was made on.
+- `PageLockInterface`, which a store of your own implements so that two saves of one page wait for each other.
+  `DoctrineWikiRepository` does.
+
+### Changed
+
+- Requires `doctrine/dbal` 4.6 or later, which `doctrine/orm` installed already.
+
+### Fixed
+
+- An edit no longer writes over an autosave made since its author opened the page. An autosave amends the latest
+  revision under the same number, so the number alone did not tell. **Send the fingerprint with the form** and give it
+  to `Pages::edit()`: a call that names the number only still works, and still does not see an amendment made before it.
+- Two saves of one page at once no longer lose one of them: the page is locked and read again before it is written. An
+  edit or a restoration that comes second throws `PageConflict`; an autosave applies its change to the newer content.
+
 ## 0.4.2-alpha - 2026-12-26
 
 ### Changed
