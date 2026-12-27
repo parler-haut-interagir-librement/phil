@@ -66,6 +66,14 @@ final class ContributionRecorderTest extends TestCase
         self::assertSame([12 => 1], $this->store->scrollCounts($this->key('product')));
     }
 
+    public function testTwoPageViewsAlikeCountTwice(): void
+    {
+        $this->record(new Contribution('/', [Point::of(0.1, 0.1)]));
+        $this->record(new Contribution('/', [Point::of(0.1, 0.1)]));
+
+        self::assertSame(['0/0/0' => 2, '1/0/0' => 2, '2/0/0' => 2], $this->store->cellCounts($this->key('home')));
+    }
+
     public function testAClickInAnExcludedAreaIsDropped(): void
     {
         self::assertSame(RecordOutcome::NothingToRecord, $this->record(new Contribution('/shop/tea', [Point::of(0.5, 0.95)])));

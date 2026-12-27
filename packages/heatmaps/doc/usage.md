@@ -65,8 +65,11 @@ $outcome = new ContributionRecorder($store, $clock)->record('shop', $plan, $cont
 | `Recorded` | The contribution counted. |
 
 A recorded page view adds one to each cell its clicks reached, **once per cell**, at every level from the whole page
-down to the finest, and one to the band of its scroll depth. Many clicks of one page view on one cell count once, so
-that one visitor cannot reach the threshold alone.
+down to the finest, and one to the band of its scroll depth. Many clicks of one page view on one cell count once.
+
+The threshold counts page views, not people. A visitor who loads the page again counts again, and may reach it alone: the
+package keeps nothing that would tell the two visits are one person's. Where a few visitors come back often, on an
+internal site or a page behind a login, choose a higher threshold.
 
 ## The grid
 
