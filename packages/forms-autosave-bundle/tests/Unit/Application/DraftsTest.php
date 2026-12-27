@@ -287,6 +287,29 @@ final class DraftsTest extends TestCase
         self::assertSame(1, $drafts->purge());
     }
 
+    public function testOnlyTheRevisionSentWithAFormIsDiscarded(): void
+    {
+        $owner = $this->keys->owner('ada');
+        $store = new RacingStore(function (InMemoryDraftStore $store) use ($owner): void {
+            $read = $store->find($owner, $this->key);
+            self::assertNotNull($read);
+            $store->replace($read, $read->next('{"version":"v","fields":{}}', $this->clock->now(), 60));
+        });
+        $store->inner->insert(Draft::first($owner, $this->key, '{"version":"v","fields":{}}', $this->clock->now(), 60));
+
+        $drafts = new Drafts($store, new PlainSealer(), $this->keys, $this->clock, 60);
+
+        $drafts->discardSent('bob', $this->key, 1);
+        $drafts->discardSent('ada', $this->key, 2);
+        self::assertSame([], $store->deleted);
+
+        $drafts->discardSent('ada', $this->key, 1);
+        self::assertSame(2, $drafts->read('ada', $this->key)?->revision, 'a revision saved meanwhile stays');
+
+        $drafts->discardSent('ada', $this->key, 2);
+        self::assertNull($drafts->read('ada', $this->key));
+    }
+
     public function testThePlainSealerKeepsTheContentAsItIs(): void
     {
         $sealer = new PlainSealer();

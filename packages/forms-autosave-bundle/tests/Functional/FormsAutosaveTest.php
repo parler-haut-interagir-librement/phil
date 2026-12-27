@@ -9,6 +9,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\FormsAutosaveBundle\Domain\Model\Draft;
+use Phil\FormsAutosaveBundle\Infrastructure\Http\DoneCookie;
 use Phil\FormsAutosaveBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -94,6 +95,18 @@ final class FormsAutosaveTest extends WebTestCase
         self::assertSame('true', $this->client->getCrawler()->filter('form')->attr($prefix.'invalid-value'));
         self::assertSame(200, $this->api('GET', $key)[0], 'an invalid submission keeps the draft');
 
+        $this->client->getCookieJar()->set(new Cookie(DoneCookie::SENT.$key, '1'));
+        $this->client->request('POST', '/posts/7?down=1', ['post' => ['title' => 'Sent', 'body' => 'x']], server: ['HTTP_X_USER' => 'ada']);
+        self::assertResponseStatusCodeSame(503);
+        self::assertSame([], $this->client->getResponse()->headers->getCookies());
+        self::assertSame(200, $this->api('GET', $key)[0], 'an error keeps the draft of a valid form');
+
+        self::assertSame([200, ['revision' => 2]], $this->api('PUT', $key, ['revision' => 1, 'version' => 'v1', 'fields' => ['post[title]' => ['Another tab']]]));
+        $this->client->request('POST', '/posts/7', ['post' => ['title' => 'Sent', 'body' => 'x']], server: ['HTTP_X_USER' => 'ada']);
+        self::assertResponseRedirects('/done');
+        self::assertSame(200, $this->api('GET', $key)[0], 'a revision saved by another tab stays');
+
+        $this->client->getCookieJar()->set(new Cookie(DoneCookie::SENT.$key, '2'));
         $this->client->request('POST', '/posts/7', ['post' => ['title' => 'Sent', 'body' => 'x']], server: ['HTTP_X_USER' => 'ada']);
         self::assertResponseRedirects('/done');
         self::assertSame($key, $this->client->getResponse()->headers->getCookies()[0]->getValue());

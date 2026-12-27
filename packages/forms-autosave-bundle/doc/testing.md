@@ -21,7 +21,8 @@ version reaches it through the schema diff. Each server's test reads its URL fro
 `tests/Functional` boots a kernel with FrameworkBundle in French, DoctrineBundle on SQLite, TwigBundle,
 KeyManagementBundle with a local `sodium://` client and the bundle with its server store, and plays a form from its page
 to its submission: the tag and the status template, drafts saved sealed, read, refused across users and without a token,
-an invalid submission that keeps the draft, and a valid one that sets the cookie and deletes the server's copy.
+an invalid submission and an error that keep the draft, a valid one that keeps the revision of another tab, and one that
+sets the cookie and deletes the server's copy.
 
 `tests/js` runs the controller and its modules under Node's test runner, on a small stand-in for the DOM: the fields
 kept and left out, values read and written back, editors mounted again, storage refused or full, drafts expired or of

@@ -290,3 +290,172 @@ test('discarding also discards the server draft', async () => {
     assert.deepEqual(calls.map((call) => call[1]), ['GET', 'DELETE']);
     controller.disconnect();
 });
+
+function heldFetch() {
+    const calls = [];
+    globalThis.fetch = (url, init) =>
+        new Promise((resolve) => {
+            calls.push({ method: init.method, answer: (status, body = null) => resolve({ status, json: async () => body }) });
+        });
+
+    return calls;
+}
+
+test('what is typed while the server draft is read is not replaced by it', async () => {
+    const calls = heldFetch();
+    const storage = new FakeStorage();
+    const title = field('text', 'title', { value: '' });
+    const { controller, element, part } = mount([title], { endpointValue: '/d/k' }, page(storage));
+    title.value = 'Typed meanwhile';
+    element.emit('input');
+    calls[0].answer(200, { revision: 3, version: 'v1', fields: { title: ['Old'] } });
+    await settle();
+
+    assert.equal(title.value, 'Typed meanwhile');
+    assert.equal(part('message').textContent, ENGLISH.conflict);
+    assert.equal(part('useServer').hidden, false);
+    controller.flush();
+    assert.deepEqual(stored(storage).fields, { title: ['Typed meanwhile'] });
+    controller.useServer();
+    assert.equal(title.value, 'Old', 'the older draft can still be used');
+    controller.disconnect();
+});
+
+test('a draft is told as discarded only once the server deleted it, and can be tried again', async () => {
+    const calls = heldFetch();
+    const storage = new FakeStorage({ [storageKey(KEY)]: draft({ title: ['Draft'] }, { revision: 2 }) });
+    const title = field('text', 'title', { value: 'Shown' });
+    const { controller, part } = mount([title], { endpointValue: '/d/k' }, page(storage));
+    calls[0].answer(200, { revision: 2, version: 'v1', fields: { title: ['Draft'] } });
+    await settle();
+
+    controller.discard();
+    controller.discard();
+    await settle();
+    assert.deepEqual(calls.map((call) => call.method), ['GET', 'DELETE'], 'one deletion at a time');
+    assert.notEqual(part('status').textContent, ENGLISH.discarded);
+    calls[1].answer(500);
+    await settle();
+    assert.equal(part('status').textContent, ENGLISH.discardFailed);
+    assert.equal(part('message').textContent, ENGLISH.discardFailed);
+    assert.equal(part('notice').hidden, false);
+    assert.equal(part('discard').hidden, false);
+    assert.equal(controller.revision, 2, 'the draft of the server is still the one read');
+    assert.equal(controller.dispatched.some(([name]) => 'discarded' === name), false);
+
+    controller.discard();
+    await settle();
+    calls[2].answer(204);
+    await settle();
+    assert.equal(part('status').textContent, ENGLISH.discarded);
+    assert.equal(part('notice').hidden, true);
+    assert.equal(controller.revision, null);
+    assert.deepEqual(controller.dispatched.at(-1), ['discarded', null]);
+    assert.equal(controller.local.pending, false, 'the values put back are not saved as a new draft');
+    controller.disconnect();
+});
+
+test('a draft the browser refuses to remove is not told as discarded', () => {
+    const storage = new FakeStorage({ [storageKey(KEY)]: draft({ title: ['Draft'] }) });
+    storage.removeItem = () => {
+        throw new Error('SecurityError');
+    };
+    const { controller, part } = mount([field('text', 'title', { value: 'Shown' })], {}, page(storage));
+    controller.discard();
+
+    assert.equal(part('status').textContent, ENGLISH.discardFailed);
+    assert.equal(part('notice').hidden, false);
+});
+
+test('a save on its way is waited for before the deletion, and does not bring the draft back', async () => {
+    const calls = heldFetch();
+    const storage = new FakeStorage();
+    const title = field('text', 'title', { value: 'Mine' });
+    const { controller, part } = mount([title], { endpointValue: '/d/k' }, page(storage));
+    calls[0].answer(204);
+    await settle();
+
+    const pushed = controller.push();
+    controller.discard();
+    await controller.push();
+    assert.equal(controller.remote.pending, true, 'nothing is sent while the draft is discarded');
+    controller.remote.cancel();
+    await settle();
+    assert.deepEqual(calls.map((call) => call.method), ['GET', 'PUT']);
+    calls[1].answer(200, { revision: 1 });
+    await pushed;
+    await settle();
+    assert.equal(calls[2].method, 'DELETE');
+    calls[2].answer(204);
+    await settle();
+    assert.equal(storage.getItem(storageKey(KEY)), null);
+    assert.equal(part('status').textContent, ENGLISH.discarded);
+    controller.disconnect();
+});
+
+test('a server draft read before a discard is not put back after it', async () => {
+    const calls = heldFetch();
+    const title = field('text', 'title', { value: '' });
+    const { controller, part } = mount([title], { endpointValue: '/d/k' });
+    controller.discard();
+    await settle();
+    calls[1].answer(204);
+    await settle();
+    calls[0].answer(200, { revision: 1, version: 'v1', fields: { title: ['Old'] } });
+    await settle();
+
+    assert.equal(title.value, '');
+    assert.equal(part('notice').hidden, true);
+    controller.disconnect();
+});
+
+test('what is typed during a save is not told as saved on the server', async () => {
+    const calls = heldFetch();
+    const title = field('text', 'title', { value: 'One' });
+    const { controller, part } = mount([title], { endpointValue: '/d/k' });
+    calls[0].answer(204);
+    await settle();
+    const pushed = controller.push();
+    title.value = 'Two';
+    calls[1].answer(200, { revision: 1 });
+    await pushed;
+
+    assert.notEqual(part('status').textContent, ENGLISH.savedServer);
+    assert.equal(controller.revision, 1);
+    controller.disconnect();
+});
+
+test('sending the form tells the revision held, and drops the save waiting for the server', async () => {
+    const calls = serverAnswering([200, { revision: 4, version: 'v1', fields: { title: ['Mine'] } }]);
+    const storage = new FakeStorage();
+    const doc = page(storage);
+    const title = field('text', 'title', { value: 'Mine' });
+    const { controller, element } = mount([title], { endpointValue: '/d/k' }, doc);
+    await settle();
+    title.value = 'Mine, longer';
+    element.emit('input');
+    element.emit('submit');
+
+    assert.deepEqual(stored(storage).fields, { title: ['Mine, longer'] });
+    assert.equal(controller.remote.pending, false);
+    assert.equal(doc.cookie, `phil_forms_autosave_sent_${KEY}=4; path=/; max-age=60; samesite=lax; secure`);
+    assert.equal(calls.length, 1);
+    controller.disconnect();
+
+    const local = page();
+    mount([field('text', 'title')], {}, local).element.emit('submit');
+    assert.equal(local.cookie, '', 'without the server store, nothing to tell');
+});
+
+test('a form back from an invalid submission keeps the revision it was sent with, not that of another tab', async () => {
+    for (const [title, revision, conflict] of [['Sent', 4, false], ['Other tab', null, true]]) {
+        const storage = new FakeStorage({ [storageKey(KEY)]: draft({ title: [title] }, { revision: 4 }) });
+        serverAnswering([200, { revision: 4, version: 'v1', fields: { title: ['Older'] } }]);
+        const { controller, part } = mount([field('text', 'title', { value: 'Sent' })], { endpointValue: '/d/k', invalidValue: true }, page(storage));
+        await settle();
+
+        assert.equal(controller.revision, revision, title);
+        assert.equal(part('notice').hidden, !conflict, title);
+        controller.disconnect();
+    }
+});

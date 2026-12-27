@@ -7,6 +7,9 @@ export const PREFIX = 'phil-autosave:';
 /** The cookie the server sets with the keys of the forms sent and valid, separated by dots. */
 export const DONE_COOKIE = 'phil_forms_autosave_done';
 
+/** The start of the name of the cookie that tells the server which revision of a draft leaves with its form. */
+export const SENT_COOKIE = 'phil_forms_autosave_sent_';
+
 /** The characters and lengths of a key, as the server derives them. */
 export const KEY = /^[A-Za-z0-9_-]{16,64}$/;
 
@@ -123,12 +126,22 @@ function hasDraft(storage, key) {
     }
 }
 
+/** Removes a draft; whether none can be read any more. */
 export function removeDraft(storage, key) {
     try {
         storage?.removeItem(storageKey(key));
     } catch {
-        // Nothing to remove from a storage the browser refuses.
+        // A browser may refuse the removal and still give the draft back: what can be read decides.
     }
+
+    return !hasDraft(storage, key);
+}
+
+/** Tells the server, for a minute, the revision that leaves with a form, or that the page holds none. */
+export function tellSent(doc, key, revision) {
+    const secure = 'https:' === doc.location?.protocol ? '; secure' : '';
+    const value = null === revision ? '; path=/; max-age=0' : `${revision}; path=/; max-age=60`;
+    doc.cookie = `${SENT_COOKIE}${key}=${value}; samesite=lax${secure}`;
 }
 
 /** The keys a cookie string lists as done. */

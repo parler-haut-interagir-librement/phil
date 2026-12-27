@@ -197,6 +197,44 @@ final class AdaptersTest extends TestCase
         self::assertSame('phil:forms-autosave:purge', new PurgeCommand(new Drafts($store, new PlainSealer(), $keys, $clock))->getName());
     }
 
+    public function testAnErrorResponseForgetsNothing(): void
+    {
+        $clock = new MockClock('2026-11-08 15:00:00 UTC');
+        $drafts = new Drafts(new InMemoryDraftStore(), new PlainSealer(), new DraftKeys('secret'), $clock, 60);
+        $key = DraftKey::of('aaaaaaaaaaaaaaaa');
+        $drafts->save('ada', $key, null, DraftContent::of('v', []));
+        $request = new Request([], [], [DoneCookie::ATTRIBUTE => [$this->submitted($key->value, 'ada')]], [DoneCookie::SENT.$key->value => '1']);
+        $listener = new DoneCookie($clock, $drafts);
+
+        foreach ([400, 422, 503] as $status) {
+            self::assertNull($this->cookie($listener, $request, $status));
+            self::assertNotNull($drafts->read('ada', $key));
+        }
+
+        self::assertSame($key->value, $this->cookie($listener, $request, 399)?->getValue());
+        self::assertNull($drafts->read('ada', $key));
+    }
+
+    public function testOnlyTheRevisionSentWithTheFormIsDeleted(): void
+    {
+        self::assertSame('phil_forms_autosave_sent_', DoneCookie::SENT);
+        $clock = new MockClock('2026-11-08 15:00:00 UTC');
+        $drafts = new Drafts(new InMemoryDraftStore(), new PlainSealer(), new DraftKeys('secret'), $clock, 60);
+        $key = DraftKey::of('aaaaaaaaaaaaaaaa');
+        $drafts->save('ada', $key, null, DraftContent::of('v', []));
+        $drafts->save('ada', $key, 1, DraftContent::of('v', ['a' => ['another tab']]));
+
+        foreach ([[], [DoneCookie::SENT.$key->value => '1'], [DoneCookie::SENT.$key->value => 'x'], [DoneCookie::SENT.$key->value => '2x'], [DoneCookie::SENT.$key->value => "2\n"], [DoneCookie::SENT.$key->value => 'x2'], [DoneCookie::SENT.$key->value => '02'], [DoneCookie::SENT.$key->value => '20000000000'], [DoneCookie::SENT.$key->value => ['2']], [DoneCookie::SENT.'bbbbbbbbbbbbbbbb' => '2']] as $cookies) {
+            $request = new Request([], [], [DoneCookie::ATTRIBUTE => [$this->submitted($key->value, 'ada')]], $cookies);
+            self::assertSame($key->value, $this->cookie(new DoneCookie($clock, $drafts), $request)?->getValue(), 'the browser still forgets its copy');
+            self::assertSame(2, $drafts->read('ada', $key)?->revision);
+        }
+
+        $request = new Request([], [], [DoneCookie::ATTRIBUTE => [$this->submitted($key->value, 'ada')]], [DoneCookie::SENT.$key->value => '2']);
+        $this->cookie(new DoneCookie($clock, $drafts), $request);
+        self::assertNull($drafts->read('ada', $key));
+    }
+
     public function testTheServerCopiesOfValidFormsAreDeleted(): void
     {
         $clock = new MockClock('2026-11-08 15:00:00 UTC');
@@ -211,7 +249,7 @@ final class AdaptersTest extends TestCase
             $this->submitted($keys[0], 'ada'),
             $this->submitted($keys[1], 'ada', false),
             $this->submitted($keys[2]),
-        ]]);
+        ]], array_fill_keys(array_map(static fn (string $key): string => DoneCookie::SENT.$key, $keys), '1'));
         $this->cookie(new DoneCookie($clock, $drafts), $request);
 
         self::assertNull($drafts->read('ada', DraftKey::of($keys[0])));
@@ -232,9 +270,9 @@ final class AdaptersTest extends TestCase
         return new SubmittedDraft($form, DraftKey::of($key), $user);
     }
 
-    private function cookie(DoneCookie $listener, Request $request): ?Cookie
+    private function cookie(DoneCookie $listener, Request $request, int $status = 200): ?Cookie
     {
-        $event = new ResponseEvent(self::createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST, new Response());
+        $event = new ResponseEvent(self::createStub(HttpKernelInterface::class), $request, HttpKernelInterface::MAIN_REQUEST, new Response(status: $status));
         $listener($event);
 
         return $event->getResponse()->headers->getCookies()[0] ?? null;

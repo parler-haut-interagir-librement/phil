@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57569070a27aed333c4a79b3ce10cbfc53f6d8c2f603974b2860f1f3dcfddacd -->
+<!-- phil-dev source-sha256=c12f6ec4bb5fe01450c33b76df34c5f7e6f0da48b8513cfbd58a3909046b8875 -->
 # JavaScript
 
 ## Le contrôleur
@@ -21,29 +21,31 @@ balise du formulaire, où l'option `autosave` le place.
 
 À sa connexion, le contrôleur oublie les brouillons dont le serveur a dit qu'ils avaient été envoyés et lit le brouillon
 de sa clé. Sauf si le formulaire revient invalide, il le remet en place et affiche l'avis. Avec un point de terminaison,
-il lit ensuite le brouillon du serveur : il le remet en place quand le navigateur n'en avait aucun, et le signale comme
-plus récent quand c'est une autre révision que celle lue par ce navigateur et qu'il contient d'autres valeurs. Chaque
-`input` ou `change` enregistre une fois la frappe arrêtée ; `submit` et `pagehide` enregistrent tout de suite.
+il lit ensuite le brouillon du serveur : il le remet en place quand le navigateur n'en avait aucun et que rien n'a été
+tapé entre-temps, et sinon le signale comme plus récent quand c'est une autre révision que celle lue par ce navigateur
+et qu'il contient d'autres valeurs. Chaque `input` ou `change` enregistre une fois la frappe arrêtée ; `submit` et
+`pagehide` enregistrent tout de suite. `submit` annule aussi l'enregistrement qui attendait de partir vers le serveur,
+que la modification suivante programme de nouveau, et dit au serveur la [révision envoyée](forms.md#soumissions).
 
 Ses actions sont celles des boutons de l'avis :
 
 | Action | |
 |---|---|
-| `discard` | Remet les valeurs avec lesquelles la page a été affichée et retire le brouillon, ici et sur le serveur |
+| `discard` | Remet les valeurs avec lesquelles la page a été affichée et retire le brouillon, ici et sur le serveur ; si l'un des deux échoue, l'avis reste pour essayer de nouveau |
 | `dismiss` | Masque l'avis ; après un conflit, les valeurs du formulaire remplacent le brouillon plus récent au prochain enregistrement |
 | `useServer` | Met dans le formulaire le brouillon plus récent du serveur |
 
 Il émet `phil--forms-autosave-bundle--autosave:restored`, avec les champs remis en place dans `detail.fields`, et
-`phil--forms-autosave-bundle--autosave:discarded`. Chaque champ qu'il modifie reçoit un événement `change` qui se
-propage.
+`phil--forms-autosave-bundle--autosave:discarded`, une fois le brouillon supprimé. Chaque champ qu'il modifie reçoit un
+événement `change` qui se propage.
 
 ## L'état
 
 La région active est la cible `status`, `role="status"` et `aria-live="polite"` : elle annonce chaque enregistrement,
-une restauration, un abandon, un conflit, un brouillon trop gros ou un navigateur qui refuse le stockage. L'avis est la
-cible `notice`, avec son `message` et les boutons `useServer`, `discard` et `dismiss`, chacun affiché seulement quand il
-s'applique. Le gabarit du bundle et l'`AutosaveStatus` des trousses les dessinent ; sans eux, le contrôleur ajoute les
-siens en haut du formulaire.
+une restauration, un abandon réussi ou raté, un conflit, un brouillon trop gros ou un navigateur qui refuse le stockage.
+L'avis est la cible `notice`, avec son `message` et les boutons `useServer`, `discard` et `dismiss`, chacun affiché
+seulement quand il s'applique. Le gabarit du bundle et l'`AutosaveStatus` des trousses les dessinent ; sans eux, le
+contrôleur ajoute les siens en haut du formulaire.
 
 Un formulaire qui grossit au-delà de `maxBytes` garde le dernier brouillon conservé en deçà, jusqu'à son échéance ou à
 l'envoi du formulaire : l'état dit `tooLargeKept`, que le brouillon d'avant les derniers changements est toujours là, ou
@@ -54,7 +56,7 @@ l'envoi du formulaire : l'état dit `tooLargeKept`, que le brouillon d'avant les
 | Module | |
 |---|---|
 | `lib/fields.js` | Les champs conservés, leurs valeurs lues et réécrites, la comparaison de deux ensembles, les éditeurs remontés |
-| `lib/storage.js` | Les brouillons dans le stockage local sous `phil-autosave:<key>`, chaque accès protégé ; le témoin des formulaires envoyés |
+| `lib/storage.js` | Les brouillons dans le stockage local sous `phil-autosave:<key>`, chaque accès protégé ; les témoins des formulaires envoyés |
 | `lib/debounce.js` | Une étape exécutée une fois les modifications arrêtées, forcée ou annulée |
 | `lib/csrf.js` | Un nouveau jeton pour chaque requête qui modifie un brouillon, dans un en-tête et un témoin |
 | `lib/server.js` | `DraftClient` : lire, enregistrer par révision, abandonner ; une requête échouée reçoit une réponse, jamais une exception |

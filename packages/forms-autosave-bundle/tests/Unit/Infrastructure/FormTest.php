@@ -287,6 +287,8 @@ final class FormTest extends TestCase
 
         $valid = $this->factory(server: true)->createNamed('post', FormType::class, new Post(5), ['autosave' => true, 'data_class' => Post::class])->add('title', TextType::class);
         $request->attributes->remove(DoneCookie::ATTRIBUTE);
+        $request->cookies->set(DoneCookie::SENT.$key->value, '1');
+
         $valid->submit(['title' => 'Done']);
         self::assertSame($key->value, $this->respond($request));
         self::assertNull($this->drafts->read('ada', $key));

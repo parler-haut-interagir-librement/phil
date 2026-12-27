@@ -113,6 +113,19 @@ final readonly class Drafts
     }
 
     /**
+     * Deletes the draft sent with a form, only while it is still at the revision the page held: one saved since from
+     * another tab or device was not in the form, and stays.
+     */
+    public function discardSent(string $user, DraftKey $key, int $revision): void
+    {
+        $draft = $this->store->find($this->keys->owner($user), $key);
+
+        if ($draft?->revision() === $revision) {
+            $this->store->remove($draft);
+        }
+    }
+
+    /**
      * Deletes every expired draft, and tells how many.
      */
     public function purge(): int

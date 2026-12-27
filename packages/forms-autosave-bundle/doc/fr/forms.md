@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3e353cbf55da79f08151b44ff584e7cd1b6c032664fad01880e9a424447c2d5f -->
+<!-- phil-dev source-sha256=418de7b51d7dbc934713965f3dcaea6df9c3b606a59ac45a4787f111403da746 -->
 # Formulaires
 
 ## L'option `autosave`
@@ -65,7 +65,16 @@ le document restauré.
 ## Soumissions
 
 Un formulaire soumis est gardé dans la requête. Quand la réponse part, si le formulaire est toujours valide (après les
-erreurs que l'application a elle-même ajoutées, le cas échéant), sa clé est inscrite dans le témoin
-`phil_forms_autosave_done` et sa copie sur le serveur est supprimée. Le contrôleur lit le témoin sur la page suivante où
-il s'exécute, oublie ces brouillons et supprime le témoin. Une soumission invalide garde le brouillon, et la page
-affiche les valeurs soumises plutôt que le brouillon.
+erreurs que l'application a elle-même ajoutées, le cas échéant) et que la réponse n'est pas une erreur, `4xx` ou `5xx`,
+sa clé est inscrite dans le témoin `phil_forms_autosave_done` et sa copie sur le serveur est supprimée. Le contrôleur
+lit le témoin sur la page suivante où il s'exécute, oublie ces brouillons et supprime le témoin. Une soumission invalide
+garde le brouillon, et la page affiche les valeurs soumises plutôt que le brouillon. Une erreur le garde aussi :
+l'application n'a peut-être rien conservé du formulaire.
+
+Seul le brouillon parti avec le formulaire est supprimé sur le serveur. À l'événement `submit`, le contrôleur annule
+l'enregistrement qui attendait de partir vers le serveur et nomme la révision qu'il tient dans le témoin
+`phil_forms_autosave_sent_<key>`, gardé une minute. Un brouillon à une autre révision, enregistré depuis un autre onglet
+ou un autre appareil, reste et est proposé au prochain affichage du formulaire. Reste aussi le brouillon d'un formulaire
+envoyé sans ce témoin, par un script qui appelle `form.submit()`, lequel n'émet pas d'événement `submit`, ou celui d'un
+enregistrement que le serveur avait reçu sans y avoir encore répondu à l'envoi du formulaire. La copie du navigateur,
+une seule par formulaire pour tous ses onglets, est toujours oubliée.

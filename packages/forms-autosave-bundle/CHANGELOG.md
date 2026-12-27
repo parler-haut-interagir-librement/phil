@@ -6,6 +6,25 @@ All notable changes to `phil/forms-autosave-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.1-alpha.
+
+### Fixed
+
+- With the server store, what is typed while the server's draft is read is no longer replaced by it: the notice of a
+  newer draft is shown, and the user chooses.
+- A draft is told as discarded only once the browser and the server both deleted it. Otherwise the new label
+  `discardFailed` says so, in English and French, and the notice stays to try again. A save on its way is waited for
+  first, so that it does not bring the draft back, and the values put back are no longer saved as a new draft.
+- A valid form answered by an error, `4xx` or `5xx`, keeps its draft, in the browser and on the server. See
+  [Submissions](doc/forms.md#submissions).
+- A form sent deletes only the revision of the server's draft that left with it: a draft saved since from another tab or
+  device stays. The controller names that revision in the cookie `phil_forms_autosave_sent_<key>`, for a minute; assets
+  compiled before this version do not, and the server's draft then stays until it is discarded or expires.
+- `Draft saved.` is no longer said when the input changed while the draft was sent.
+- After an invalid submission, the draft sent with the form is no longer told as a newer one from another device.
+
 ## 0.5.0-alpha - 2026-12-26
 
 ### Changed

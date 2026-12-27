@@ -62,6 +62,14 @@ restored document.
 ## Submissions
 
 A submitted form is kept in the request. When the response leaves, if the form is still valid — after the errors the
-application added itself, if any —, its key is set in the cookie `phil_forms_autosave_done` and its server copy is
-deleted. The controller reads the cookie on the next page it runs on, forgets those drafts, and deletes the cookie.
-An invalid submission keeps the draft, and the page shows the submitted values rather than the draft.
+application added itself, if any — and the response is no error, `4xx` or `5xx`, its key is set in the cookie
+`phil_forms_autosave_done` and its server copy is deleted. The controller reads the cookie on the next page it runs on,
+forgets those drafts, and deletes the cookie. An invalid submission keeps the draft, and the page shows the submitted
+values rather than the draft. An error keeps it too, as the application may have kept nothing of the form.
+
+Only the draft that left with the form is deleted on the server. On `submit`, the controller drops the save still
+waiting for the server and names the revision it holds in the cookie `phil_forms_autosave_sent_<key>`, kept a minute. A
+draft at another revision, saved from another tab or device, stays and is offered the next time the form is shown. So
+does the draft of a form sent without that cookie, by a script that calls `form.submit()`, which fires no `submit`
+event, or of a save the server received but had not answered yet when the form was sent. The browser's own copy, one per
+form for all its tabs, is always forgotten.

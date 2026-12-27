@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81d2cd24dd655284131b86506e7cc58ddd55538e8a4f360e25211435990e595d -->
+<!-- phil-dev source-sha256=90361aaa0e5fd9f9f96b89b7e8a0dea7af1acee3369c2cc8f6cc66e581cc0148 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,28 @@
 Tous les changements notables de `phil/forms-autosave-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.1-alpha.
+
+### Corrigé
+
+- Avec le stockage serveur, ce qui est tapé pendant la lecture du brouillon du serveur n'est plus remplacé par lui :
+  l'avis d'un brouillon plus récent s'affiche, et l'utilisateur choisit.
+- Un brouillon n'est annoncé comme abandonné qu'une fois supprimé par le navigateur et par le serveur. Sinon, le nouveau
+  libellé `discardFailed` le dit, en anglais et en français, et l'avis reste pour essayer de nouveau. Un enregistrement
+  en route est d'abord attendu, pour qu'il ne ramène pas le brouillon, et les valeurs remises en place ne sont plus
+  enregistrées comme un nouveau brouillon.
+- Un formulaire valide auquel répond une erreur, `4xx` ou `5xx`, garde son brouillon, dans le navigateur et sur le
+  serveur. Voir [Soumissions](doc/fr/forms.md#soumissions).
+- Un formulaire envoyé ne supprime que la révision du brouillon du serveur partie avec lui : un brouillon enregistré
+  depuis par un autre onglet ou un autre appareil reste. Le contrôleur nomme cette révision dans le témoin
+  `phil_forms_autosave_sent_<key>`, pour une minute ; les fichiers compilés avant cette version ne le font pas, et le
+  brouillon du serveur reste alors jusqu'à son abandon ou son échéance.
+- « Brouillon gardé. » n'est plus annoncé quand la saisie a changé pendant l'envoi du brouillon.
+- Après une soumission invalide, le brouillon parti avec le formulaire n'est plus signalé comme plus récent et venu
+  d'un autre appareil.
 
 ## 0.5.0-alpha - 2026-12-26
 
