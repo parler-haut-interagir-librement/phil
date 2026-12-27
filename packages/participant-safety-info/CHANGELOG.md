@@ -6,6 +6,34 @@ All notable changes to `phil/participant-safety-info` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+See [Upgrade](UPGRADE.md).
+
+### Added
+
+- `SafetyInfoVault::awaitingAgreement()` lists the participants to ask again once an event is postponed, and
+  `SafetyInfoVault::renew()` keeps the information until the date the participant agreed to.
+
+### Changed
+
+- **Break**: `Contract\SafetyInfoStore` has four more methods: `keepUntil()`, `participantsKeptUntilBefore()`, `events()`
+  and `deleteOfEvent()`.
+
+### Fixed
+
+- The information of a postponed event was purged at its former date, without anyone being told. The participant can now
+  be asked to agree to the new date; without their answer, the information still goes away at the former one.
+
+### Security
+
+- `purge()` reads the current window of each event. The information of an event moved earlier was kept until the date
+  known at the submission, after the event had ended.
+- `read()` and `breakGlass()` no longer open information past the date its participant agreed to. After a
+  postponement, it stayed readable as long as the purge had not run.
+
 ## 0.1.0-alpha - 2026-11-27
 
 ### Added

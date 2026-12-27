@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b14f0b7386baae6e2662113d013f94fad4f7846bca069dbc0f620d761c722234 -->
+<!-- phil-dev source-sha256=063fc0ac476be6293fc947dd4073c32276593e44d631b26664720eb00af87b4a -->
 # phil/participant-safety-info
 
 **Garde chiffrés les contacts d'urgence, les allergies et les besoins d'un participant à un événement, lisibles seulement par ses responsables, chaque lecture journalisée.**
@@ -29,7 +29,8 @@ médicaments.
 | Lecture par les responsables pendant la fenêtre d'accès, journalisée d'abord | Implémenté et testé |
 | Bris de glace par l'équipe, avec une raison, journalisé et annoncé | Implémenté et testé |
 | Scellement par KeyManagement de Symfony, lié à l'événement et au participant | Implémenté et testé |
-| La purge une fois la fenêtre fermée | Implémenté et testé |
+| La purge une fois la fenêtre fermée, où que l'événement ait été déplacé | Implémenté et testé |
+| L'accord redemandé quand l'événement est reporté | Implémenté et testé |
 | Le magasin, le journal, les rôles et les fenêtres sur une base de données | Ports seulement ; implémentations en mémoire pour les tests |
 
 ## Documentation
@@ -42,6 +43,7 @@ médicaments.
 | [Points d'extension](doc/fr/extension-points.md) | Les ports qu'une application implémente, et quand ils sont stables. |
 | [Tests](doc/fr/testing.md) | Les tests du paquet et sa cible de fuzzing. |
 | [Référence](doc/fr/reference.md) | Chaque type public, avec son rôle. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version mineure à la suivante, et quoi faire. |
 
 ## Démarrage rapide
 

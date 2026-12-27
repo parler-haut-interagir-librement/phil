@@ -6,6 +6,22 @@ All notable changes to `phil/error-tracking` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Changed
+
+- An invalid byte of a text becomes `U+FFFD` rather than `?`. A group whose message or file held one changes
+  fingerprint once, and so does a group whose message held an e-mail address with an accent.
+
+### Security
+
+- `Scrubber` filters an e-mail address with accents or in another alphabet, whole. `andré@example.net` and
+  `joe@exämple.com` were kept, and only the end of `élodie@example.net` was filtered. The accents are also read when
+  JSON escapes them, when an address of the web encodes them, and when the text is not valid UTF-8. The events and
+  groups already kept hold those addresses until they are purged.
+
 ## 0.2.0-alpha - 2026-12-26
 
 See [Upgrade](UPGRADE.md).

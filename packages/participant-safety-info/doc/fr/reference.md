@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=85724f8b779ee25bce87c79b9abb721285b1669e00af503621b7770933a74463 -->
+<!-- phil-dev source-sha256=8ded34686c6724787c5df17e7ff02e186cab5f10a0733bfb2823153ce1c92f39 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
 
 | Type | Genre | Rôle |
 |---|---|---|
-| `SafetyInfoVault` | `final readonly class` | Tout chemin vers l'information : soumettre, lire, briser la glace, copier, effacer, journaliser, purger |
+| `SafetyInfoVault` | `final readonly class` | Tout chemin vers l'information : soumettre, lire, briser la glace, copier, redemander l'accord, le renouveler, effacer, journaliser, purger |
 | `SafetyInfo` | `final readonly class` | Ce qu'un participant dit : jusqu'à trois contacts, allergies, besoins, notes |
 | `EmergencyContact` | `final readonly class` | Une personne à appeler : un nom, un lien, un numéro de téléphone |
 | `SafetyInfoCodec` | `final class` | La forme en clair de l'information, JSON de version 1, décodé strictement |

@@ -63,6 +63,54 @@ final class InMemoryStoresTest extends TestCase
         self::assertNotNull($store->get('e', 'b'));
     }
 
+    public function testAKeptDateChangesAloneAndOnlyForARecordThatExists(): void
+    {
+        $store = new InMemorySafetyInfoStore();
+        $old = new DateTimeImmutable('2026-12-01');
+        $new = new DateTimeImmutable('2026-12-09');
+        $store->save(new SealedSafetyInfo('e', 'a', 's', $old, $old));
+
+        self::assertTrue($store->keepUntil('e', 'a', $new));
+        self::assertFalse($store->keepUntil('e', 'b', $new));
+        self::assertEquals(new SealedSafetyInfo('e', 'a', 's', $old, $new), $store->get('e', 'a'));
+        self::assertNull($store->get('e', 'b'));
+    }
+
+    public function testTheParticipantsKeptUntilBeforeADateAreSortedAndPaged(): void
+    {
+        $store = new InMemorySafetyInfoStore();
+        $old = new DateTimeImmutable('2026-12-01');
+        $now = new DateTimeImmutable('2026-12-02');
+
+        foreach (['10', 'c', 'a', '9', 'b'] as $participant) {
+            $store->save(new SealedSafetyInfo('e', $participant, 's', $old, $old));
+        }
+
+        $store->save(new SealedSafetyInfo('e', 'd', 's', $old, $now));
+        $store->save(new SealedSafetyInfo('f', 'z', 's', $old, $old));
+
+        self::assertSame(['10', '9', 'a', 'b', 'c'], $store->participantsKeptUntilBefore('e', $now, 10));
+        self::assertSame(['10', '9'], $store->participantsKeptUntilBefore('e', $now, 2));
+        self::assertSame(['a', 'b'], $store->participantsKeptUntilBefore('e', $now, 2, '9'));
+        self::assertSame(['9', 'a', 'b', 'c'], $store->participantsKeptUntilBefore('e', $now, 10, '10'));
+    }
+
+    public function testTheRecordsOfAnEventAreDeletedWithinTheLimit(): void
+    {
+        $store = new InMemorySafetyInfoStore();
+        $at = new DateTimeImmutable('2026-12-01');
+
+        foreach ([['f', 'a'], ['e', 'a'], ['e', 'b'], ['e', 'c']] as [$event, $participant]) {
+            $store->save(new SealedSafetyInfo($event, $participant, 's', $at, $at));
+        }
+
+        self::assertSame(['f', 'e'], $store->events());
+        self::assertSame(2, $store->deleteOfEvent('e', 2));
+        self::assertNotNull($store->get('e', 'c'));
+        self::assertSame(1, $store->deleteOfEvent('e', 2));
+        self::assertSame(['f'], $store->events());
+    }
+
     public function testTheJournalReadsTheLatestReadingsOfAParticipantFirst(): void
     {
         $journal = new InMemoryAccessJournal();

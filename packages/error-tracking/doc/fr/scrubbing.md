@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f8bdfdd22281fa6bb5b87dd65c2f08704736a5453499514fe0624e162e3ac8f4 -->
+<!-- phil-dev source-sha256=bc0bb0eeecafb9597c801b4ec965bfac454afaf882350b9a1b4bd20d22ee200f -->
 # Assainissement
 
 `ErrorTracker` remet chaque événement au `Scrubber` avant que l'empreinte, le magasin ou l'alerteur ne le voient.
@@ -14,7 +14,7 @@
 | `Referer`, `Origin` | chaque valeur de la chaîne de requête, et le fragment | comme pour l'adresse de la requête |
 | Tout autre en-tête dont la valeur est une adresse ou un chemin | comme pour l'adresse de la requête | comme pour l'adresse de la requête |
 | Le fichier d'un cadre qui est une adresse `http` ou `https` | comme pour l'adresse de la requête | comme pour l'adresse de la requête |
-| Chaque texte | une adresse courriel, écrite avec `@` ou `%40` | `[email]` |
+| Chaque texte | une adresse courriel, dans tout alphabet, écrite avec `@` ou `%40`, ses accents tels quels, échappés par JSON ou encodés | `[email]` |
 | Chaque texte | les identifiants de connexion d'une adresse, avec ou sans mot de passe, jusqu'au dernier `@` de son autorité : `scheme://user:password@`, `scheme://token@` | `scheme://[Filtered]@` |
 | Chaque texte | un identifiant de connexion `Bearer`, `Basic` ou `Token` | `Bearer [Filtered]` |
 | Chaque texte | la valeur d'une paire au nom sensible : `name=value`, `name: value`, `'name' => 'value'`, JSON, échappé ou non ; une valeur entre guillemets en entier | `name=[Filtered]` |
@@ -24,6 +24,9 @@ des fichiers sont laissés tels quels : ils contiennent des chemins et des noms 
 script écrit dans une page a cette page pour fichier : le cadre d'une erreur du navigateur peut donc contenir l'adresse
 de la page. Il est filtré comme une adresse, avant l'empreinte, et deux visiteurs aux jetons différents tombent dans le
 même groupe.
+
+Une adresse courriel commence là où commencent les lettres qui la touchent : dans une langue écrite sans espaces, les
+mots qui la précèdent sont filtrés avec elle.
 
 Un nom est sensible quand il contient, sans égard à la casse, l'un de `pass`, `secret`, `token`, `jwt`, `api-key`,
 `api_key`, `apikey`, `access-key`, `access_key`, `auth`, `oidc`, `assertion`, `credential`, `session`, `cookie`, `csrf`,

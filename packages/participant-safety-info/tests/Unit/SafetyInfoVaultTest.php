@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Phil\ParticipantSafetyInfo\Tests\Unit;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\ParticipantSafetyInfo\AccessReason;
 use Phil\ParticipantSafetyInfo\AccessRecord;
 use Phil\ParticipantSafetyInfo\AccessWindow;
 use Phil\ParticipantSafetyInfo\Contract\AccessJournal;
+use Phil\ParticipantSafetyInfo\Contract\AccessWindows;
 use Phil\ParticipantSafetyInfo\Event\SafetyInfoErased;
 use Phil\ParticipantSafetyInfo\Event\SafetyInfoRead;
 use Phil\ParticipantSafetyInfo\Event\SafetyInfoSubmitted;
@@ -383,6 +385,162 @@ final class SafetyInfoVaultTest extends TestCase
         self::assertNotNull($this->vault->readOwn('later', 'sam'));
     }
 
+    public function testAPostponedEventKeepsTheInformationOnlyOfThoseWhoAgree(): void
+    {
+        $this->vault->submit('con', 'alex', Info::sample());
+        $this->vault->submit('con', 'sam', Info::sample());
+        self::assertSame([], $this->vault->awaitingAgreement('con'));
+
+        $this->reschedule('con', '2026-12-18', '2026-12-26');
+
+        self::assertSame(['alex', 'sam'], $this->vault->awaitingAgreement('con'));
+        self::assertTrue($this->vault->renew('con', 'sam', new DateTimeImmutable('2026-12-26 00:00:00 UTC')));
+        self::assertSame(['alex'], $this->vault->awaitingAgreement('con'));
+
+        $this->clock->modify('2026-12-20 00:00:00');
+
+        self::assertNull($this->vault->read('con', 'alex', 'lead'), 'nobody reads past the date the participant agreed to');
+        self::assertNull($this->vault->breakGlass('con', 'alex', 'volunteer', 'Fainted near hall B.'));
+        self::assertSame([], $this->journal->recordsOf('con', 'alex', 10));
+        self::assertEquals(Info::sample(), $this->vault->read('con', 'sam', 'lead'));
+        self::assertSame(1, $this->vault->purge());
+        self::assertNull($this->vault->readOwn('con', 'alex'));
+        self::assertEquals(Info::sample(), $this->vault->readOwn('con', 'sam'));
+    }
+
+    public function testAnEventMovedEarlierIsPurgedOnceItsNewWindowHasClosed(): void
+    {
+        $this->vault->submit('con', 'alex', Info::sample());
+        $this->vault->submit('con', 'sam', Info::sample());
+        $this->vault->submit('later', 'sam', Info::sample());
+        $this->reschedule('con', '2026-11-29', '2026-12-03');
+        self::assertSame([], $this->vault->awaitingAgreement('con'));
+
+        $this->clock->modify('2026-12-03 00:00:00');
+        self::assertSame(0, $this->vault->purge());
+
+        $this->clock->modify('2026-12-03 00:00:01');
+        self::assertSame(1, $this->vault->purge(1));
+        self::assertSame(1, $this->vault->purge());
+        self::assertNull($this->vault->readOwn('con', 'alex'));
+        self::assertNull($this->vault->readOwn('con', 'sam'));
+        self::assertNotNull($this->vault->readOwn('later', 'sam'));
+    }
+
+    public function testAnEventPostponedThenMovedEarlierIsPurgedAtItsLastWindow(): void
+    {
+        $this->vault->submit('con', 'sam', Info::sample());
+        $this->reschedule('con', '2026-12-18', '2026-12-26');
+        $this->vault->renew('con', 'sam', new DateTimeImmutable('2026-12-26 00:00:00 UTC'));
+        $this->reschedule('con', '2026-12-08', '2026-12-10');
+        $this->clock->modify('2026-12-10 00:00:01');
+
+        self::assertSame(1, $this->vault->purge());
+        self::assertNull($this->vault->readOwn('con', 'sam'));
+    }
+
+    public function testAPurgeStaysWithinItsLimitAcrossItsTwoReasons(): void
+    {
+        $agreed = new DateTimeImmutable('2026-12-01 00:00:00 UTC');
+        $this->store->save(new SealedSafetyInfo('con', 'sam', 'sealed', $agreed, $agreed));
+        $later = new DateTimeImmutable('2027-01-01 00:00:00 UTC');
+
+        foreach (['a', 'b', 'c'] as $participant) {
+            $this->store->save(new SealedSafetyInfo('past', $participant, 'sealed', $agreed, $later));
+        }
+
+        self::assertSame(3, $this->vault->purge(3));
+        self::assertNotNull($this->store->get('past', 'c'));
+        self::assertSame(1, $this->vault->purge(3));
+    }
+
+    public function testAFullPurgeReadsNoWindow(): void
+    {
+        $this->vault->submit('con', 'alex', Info::sample());
+        $this->vault->submit('later', 'sam', Info::sample());
+
+        $this->clock->modify('2026-12-06 00:00:01');
+        $windows = self::createMock(AccessWindows::class);
+        $windows->expects($this->never())->method('windowOf');
+        $vault = new SafetyInfoVault($this->store, new RecordingSealer(), new FixedRoles([]), $windows, $this->journal, $this->clock);
+
+        self::assertSame(1, $vault->purge(1));
+    }
+
+    public function testNobodyReadsAtTheVeryDateTheParticipantAgreedTo(): void
+    {
+        $this->vault->submit('con', 'sam', Info::sample());
+        $this->reschedule('con', '2026-12-05', '2026-12-26');
+        $this->clock->modify('2026-12-05 23:59:59');
+        self::assertNotNull($this->vault->read('con', 'sam', 'lead'));
+
+        $this->clock->modify('2026-12-06 00:00:00');
+        self::assertNull($this->vault->read('con', 'sam', 'lead'));
+    }
+
+    public function testAnEventWithoutAWindowKeepsItsInformationUntilTheAgreedDate(): void
+    {
+        $this->vault->submit('con', 'sam', Info::sample());
+        $this->windows->windows = [];
+
+        self::assertSame(0, $this->vault->purge());
+        self::assertSame([], $this->vault->awaitingAgreement('con'));
+
+        $this->clock->modify('2026-12-06 00:00:01');
+        self::assertSame(1, $this->vault->purge());
+    }
+
+    public function testAnAgreementIsWorthTheDateTheParticipantSawAndNoLaterThanTheWindow(): void
+    {
+        $this->vault->submit('con', 'sam', Info::sample());
+        $this->reschedule('con', '2026-12-18', '2026-12-26');
+
+        self::assertTrue($this->vault->renew('con', 'sam', new DateTimeImmutable('2026-12-20 00:00:00 UTC')));
+        self::assertEquals(new DateTimeImmutable('2026-12-20 00:00:00 UTC'), $this->store->get('con', 'sam')?->retainUntil);
+        self::assertSame(['sam'], $this->vault->awaitingAgreement('con'));
+
+        self::assertTrue($this->vault->renew('con', 'sam', new DateTimeImmutable('2030-01-01 00:00:00 UTC')));
+        self::assertEquals(new DateTimeImmutable('2026-12-26 00:00:00 UTC'), $this->store->get('con', 'sam')?->retainUntil);
+        self::assertEquals(new DateTimeImmutable('2026-12-02 10:00:00 UTC'), $this->store->get('con', 'sam')?->sealedAt);
+        self::assertEquals(Info::sample(), $this->vault->readOwn('con', 'sam'));
+        self::assertFalse($this->vault->renew('con', 'alex', new DateTimeImmutable('2026-12-26 00:00:00 UTC')));
+    }
+
+    #[DataProvider('closedEvents')]
+    public function testNobodyAgreesForAnEventClosedOrWithoutAWindow(string $event): void
+    {
+        $agreed = new DateTimeImmutable('2026-10-01 00:00:00 UTC');
+        $this->store->save(new SealedSafetyInfo($event, 'sam', 'sealed', $agreed, $agreed));
+
+        self::assertSame([], $this->vault->awaitingAgreement($event));
+        $this->expectException(AccessDenied::class);
+
+        $this->vault->renew($event, 'sam', new DateTimeImmutable('2027-01-01 00:00:00 UTC'));
+    }
+
+    public function testTheParticipantsToAskAreReadPageByPage(): void
+    {
+        for ($i = 0; $i < 501; ++$i) {
+            $this->vault->submit('con', \sprintf('p%03d', $i), Info::sample());
+        }
+
+        $this->reschedule('con', '2026-12-18', '2026-12-26');
+
+        self::assertCount(500, $this->vault->awaitingAgreement('con'));
+        self::assertCount(500, $this->vault->awaitingAgreement('con', 500));
+        self::assertSame(['p000'], $this->vault->awaitingAgreement('con', 1));
+        self::assertSame(['p500'], $this->vault->awaitingAgreement('con', 500, 'p499'));
+    }
+
+    #[DataProvider('badJournalPages')]
+    public function testAPageOfTheParticipantsToAskHoldsOneTo500(int $limit): void
+    {
+        $this->expectException(InvalidSafetyInfo::class);
+        $this->expectExceptionMessageIsOrContains('A page of the participants to ask holds 1 to 500 of them.');
+
+        $this->vault->awaitingAgreement('con', $limit);
+    }
+
     public function testThePurgeDeletes1000RecordsByDefault(): void
     {
         $closed = new DateTimeImmutable('2026-10-05 00:00:00 UTC');
@@ -445,6 +603,10 @@ final class SafetyInfoVaultTest extends TestCase
         yield 'read, reader' => ['read', 'reader', 'A reader'];
         yield 'erase, event' => ['erase', '', 'An event'];
         yield 'erase, participant' => ['erase', 'participant', 'A participant'];
+        yield 'renew, event' => ['renew', '', 'An event'];
+        yield 'renew, participant' => ['renew', 'participant', 'A participant'];
+        yield 'awaitingAgreement, event' => ['awaitingAgreement', '', 'An event'];
+        yield 'awaitingAgreement, participant' => ['awaitingAgreement', 'participant', 'A participant'];
         yield 'readingsOf, event' => ['readingsOf', '', 'An event'];
         yield 'readingsOf, participant' => ['readingsOf', 'participant', 'A participant'];
     }
@@ -464,6 +626,8 @@ final class SafetyInfoVaultTest extends TestCase
             'readOwn' => $this->vault->readOwn($event, $participant),
             'read' => $this->vault->read($event, $participant, $reader),
             'erase' => $this->vault->erase($event, $participant),
+            'renew' => $this->vault->renew($event, $participant, new DateTimeImmutable('2026-12-06 00:00:00 UTC')),
+            'awaitingAgreement' => $this->vault->awaitingAgreement($event, 1, $participant),
             default => $this->vault->readingsOf($event, $participant),
         };
     }
@@ -475,6 +639,12 @@ final class SafetyInfoVaultTest extends TestCase
 
         self::assertEquals(Info::sample(), $vault->read('con', 'sam', 'lead'));
         self::assertTrue($vault->erase('con', 'sam'));
+    }
+
+    private function reschedule(string $event, string $opensAt, string $closesAt): void
+    {
+        $utc = new DateTimeZone('UTC');
+        $this->windows->windows[$event] = new AccessWindow(new DateTimeImmutable($opensAt, $utc), new DateTimeImmutable($closesAt, $utc));
     }
 
     private function vault(?AccessJournal $journal = null): SafetyInfoVault

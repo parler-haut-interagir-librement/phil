@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad53a6c8db992903c35c9a333088f5528c8d2078c762550839bd0d9a53438b1a -->
+<!-- phil-dev source-sha256=0545d90dd80e5935a8c4ac1a82f57578f5f14c0b024b1f4f5daa81e9bd5c135c -->
 # Installation
 
 ```sh
@@ -30,4 +30,5 @@ Le KMS est n'importe quel client du composant KeyManagement de Symfony qui gén�
 Sodium ou OpenSSL pour un seul serveur, un KMS infonuagique autrement. La clé maîtresse n'atteint jamais le paquet.
 
 Planifiez `$vault->purge()` — toutes les heures, par exemple — afin que l'information d'un événement soit effacée une
-fois sa fenêtre fermée.
+fois sa fenêtre fermée. Quand un événement est reporté, redemandez leur accord à ses participants : voir
+[Un événement qui change de date](access-rules.md#un-événement-qui-change-de-date).

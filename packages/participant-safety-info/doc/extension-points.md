@@ -7,18 +7,20 @@ change them, and its CHANGELOG says how.
 
 | Port | What it answers | Where it is read |
 |---|---|---|
-| `Contract\SafetyInfoStore` | The sealed records, one per event and participant; the deletion of those kept until before a date, by lots | `SafetyInfoVault` |
+| `Contract\SafetyInfoStore` | The sealed records, one per event and participant; the date each is kept until; the events that have some; the deletion, by lots, of those kept until before a date or of an event | `SafetyInfoVault` |
 | `Contract\EventRoles` | The `Role` of a person for an event: responsible, team, or none | `read()`, `breakGlass()` |
-| `Contract\AccessWindows` | The `AccessWindow` of an event, or `null` | `submit()`, `read()`, `breakGlass()` |
+| `Contract\AccessWindows` | The `AccessWindow` of an event, or `null` | `submit()`, `read()`, `breakGlass()`, `renew()`, `awaitingAgreement()`, `purge()` |
 | `Contract\AccessJournal` | The readings by someone else, written before the opening; the latest of a participant | `read()`, `breakGlass()`, `readingsOf()` |
 | `Contract\SafetyInfoSealer` | Seals and opens a text under a context | `SafetyInfoVault`; `KeyManagement\KeyManagementSealer` |
 
 `Memory\InMemorySafetyInfoStore` and `Memory\InMemoryAccessJournal` implement the store and the journal in memory,
 for tests and demonstrations; they keep their records for the life of the object.
 
-An implementation of the store keeps a unique key on the event and the participant, deletes by lots of at most
-`$limit` rows, and never logs the sealed text. An implementation of the journal fails loudly rather than drop a
-record: the vault stops the reading when it throws.
+An implementation of the store keeps a unique key on the event and the participant, deletes by lots of at most `$limit`
+rows, and never logs the sealed text. Its `keepUntil()` updates the date alone, in one statement: a record read then
+saved again would bring back what the participant replaced or erased in between. Its `participantsKeptUntilBefore()`
+sorts and compares the identifiers the same way, byte by byte. An implementation of the journal fails loudly rather than
+drop a record: the vault stops the reading when it throws.
 
 ## What an application may replace
 

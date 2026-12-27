@@ -101,6 +101,35 @@ final class ScrubberTest extends TestCase
         self::assertSame($scrubbed, new Scrubber()->text($text));
     }
 
+    #[TestWith(['Mail to andré@example.net failed', 'Mail to [email] failed'])]
+    #[TestWith(['Mail to renée@example.net failed', 'Mail to [email] failed'])]
+    #[TestWith(['Mail to élodie@example.net failed', 'Mail to [email] failed'])]
+    #[TestWith(["Mail to andre\u{301}@example.net failed", 'Mail to [email] failed'])]
+    #[TestWith(['Mail to joe@exämple.com failed', 'Mail to [email] failed'])]
+    #[TestWith(['Mail to joe@mail.québec failed', 'Mail to [email] failed'])]
+    #[TestWith(['Mail to ИВАН@ПРИМЕР.РФ failed', 'Mail to [email] failed'])]
+    #[TestWith(['Mail to «andré@example.net», then', 'Mail to «[email]», then'])]
+    #[TestWith(['/u/andr%C3%A9%40example.net', '/u/[email]'])]
+    #[TestWith(['/u/joe%40ex%c3%a4mple.com%20x', '/u/[email]%20x'])]
+    #[TestWith(['{"to":"andr\u00e9@ex\u00E4mple.com"}', '{"to":"[email]"}'])]
+    #[TestWith(['{\"to\":\"\\\\u00e9lodie.c\\\\u00f4te@example.com\"}', '{\"to\":\"[email]\"}'])]
+    #[TestWith(["Mail to andr\xE9@example.net failed", 'Mail to [email] failed'])]
+    #[TestWith(["Mail to joe@ex\xE4mple.com failed \xE9", "Mail to [email] failed \xE9"])]
+    #[TestWith(['token andré@example.com refused', 'token [email] refused'])]
+    #[TestWith(['Écrit à @example.com, élan@local', 'Écrit à @example.com, élan@local'])]
+    public function testAnAddressWithAccentsIsFilteredWhole(string $text, string $scrubbed): void
+    {
+        self::assertSame($scrubbed, new Scrubber()->text($text));
+    }
+
+    /**
+     * A message in another encoding loses its accents before it is scrubbed.
+     */
+    public function testAnAddressInAMessageThatIsNotUtf8IsFilteredWhole(): void
+    {
+        self::assertSame('RuntimeException: No [email] nor [email]', new Scrubber()->scrub(Events::one("No andr\xE9@example.net nor joe@ex\xE4mple.com"))->title());
+    }
+
     #[TestWith(['https://example.com/reset?token=abc&email=a@b.co&page=2#top', 'https://example.com/reset?token=[Filtered]&email=[Filtered]&page=[Filtered]'])]
     #[TestWith(['/search?q=jane&&flag', '/search?q=[Filtered]&flag=[Filtered]'])]
     #[TestWith(['/users/jane@example.com/edit#x', '/users/[email]/edit'])]
