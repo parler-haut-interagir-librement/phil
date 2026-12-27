@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5febdb8959bd0f2aeddfdbe23e0d3d6ca7aa69bd03c833077e50b6804c092b6a -->
+<!-- phil-dev source-sha256=78c1ea0b0b0a789ed060f9511ee7a4fc9dd32b62af1c9e1c71095a8d4744bcd0 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les noms commencent par `Phil\TranslationUi\`.
@@ -31,8 +31,8 @@ Chaque type public du paquet, avec son rôle. Les noms commencent par `Phil\Tran
 | `Domain\ValueObject\DocumentReading`, `SegmentView` | Les textes d'un contenu dans une langue, et celui que le public lit vraiment |
 | `Domain\ValueObject\PublicationLine` | Une ligne du rapport avant publication |
 | `Domain\ValueObject\PluralRow` | Une ligne de l'aperçu des pluriels |
-| `Domain\ValueObject\LocalPath` | Une page de ce site où revenir |
 | `Infrastructure\Html\MarkedHtml` | Change les marques d'une page en liens |
+| `Infrastructure\Http\LocalPath` | Une page de ce site où revenir |
 | `Infrastructure\Http\Routes` | Les noms des routes |
 
 ## Commandes

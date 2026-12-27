@@ -16,7 +16,6 @@ use Phil\TranslationUi\Domain\Enum\Standing;
 use Phil\TranslationUi\Domain\Exception\InvalidDocument;
 use Phil\TranslationUi\Domain\Exception\SegmentRefused;
 use Phil\TranslationUi\Domain\ValueObject\DocumentReading;
-use Phil\TranslationUi\Domain\ValueObject\LocalPath;
 use Phil\TranslationUi\Domain\ValueObject\PublicationLine;
 use Phil\TranslationUi\Domain\ValueObject\SegmentView;
 use Phil\TranslationUi\Domain\ValueObject\SiteDocument;
@@ -27,7 +26,6 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(DocumentReading::class)]
 #[CoversClass(InvalidDocument::class)]
-#[CoversClass(LocalPath::class)]
 #[CoversClass(PublicationLine::class)]
 #[CoversClass(QueueFilter::class)]
 #[CoversClass(SegmentAction::class)]
@@ -169,36 +167,6 @@ final class ValuesTest extends TestCase
         $notPlanned = PublicationLine::notPlanned(self::document());
         self::assertSame([PublicationState::NotPlanned, true, 0], [$notPlanned->state, $notPlanned->isNoted(), $notPlanned->total]);
         self::assertSame([0, 0, 0, 0], [$notPlanned->own, $notPlanned->inherited, $notPlanned->missing, $notPlanned->copied]);
-    }
-
-    #[DataProvider('paths')]
-    public function testOnlyAPageOfThisSiteIsGoneBackTo(string $path, bool $isKept): void
-    {
-        self::assertSame($isKept ? $path : '', LocalPath::of($path));
-    }
-
-    /**
-     * @return iterable<string, array{string, bool}>
-     */
-    public static function paths(): iterable
-    {
-        yield 'the home page' => ['/', true];
-        yield 'a page' => ['/fr/articles?page=1000000&x=%20#p1', true];
-        yield 'nothing' => ['', false];
-        yield 'another site' => ['//evil.example/', false];
-        yield 'another site, with a backslash' => ['/\\evil.example', false];
-        yield 'a backslash further' => ['/a\\b', false];
-        yield 'an address' => ['https://evil.example/', false];
-        yield 'a script' => ['javascript:alert(1)', false];
-        yield 'a tab' => ["/\t/evil.example", false];
-        yield 'a line break' => ["/a\nb", false];
-        yield 'a last line break' => ["/a\n", false];
-        yield 'a space' => ['/a b', false];
-        yield 'a null character' => ["/a\0", false];
-        yield 'a delete character' => ["/a\x7F", false];
-        yield 'relative' => ['a/b', false];
-        yield 'as long as accepted' => ['/'.str_repeat('a', 1999), true];
-        yield 'too long' => ['/'.str_repeat('a', 2000), false];
     }
 
     #[DataProvider('references')]

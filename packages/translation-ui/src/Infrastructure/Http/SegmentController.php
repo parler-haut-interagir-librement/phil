@@ -15,7 +15,6 @@ use Phil\TranslationUi\Application\SegmentEditor;
 use Phil\TranslationUi\Domain\Enum\QueueFilter;
 use Phil\TranslationUi\Domain\Enum\SegmentAction;
 use Phil\TranslationUi\Domain\Exception\SegmentRefused;
-use Phil\TranslationUi\Domain\ValueObject\LocalPath;
 use Phil\TranslationUi\Domain\ValueObject\SegmentView;
 use Phil\TranslationUi\Domain\ValueObject\SiteDocument;
 use Phil\TranslationUi\Infrastructure\Html\MarkedHtml;

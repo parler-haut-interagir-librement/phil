@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Phil\TranslationUi\Domain\ValueObject;
+namespace Phil\TranslationUi\Infrastructure\Http;
 
 /**
  * The page of this site a person came from, to go back to; never another site.

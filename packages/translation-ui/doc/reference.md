@@ -30,8 +30,8 @@ Every public type of the package, with its role. The names start with `Phil\Tran
 | `Domain\ValueObject\DocumentReading`, `SegmentView` | The texts of a content in a language, and the one the public really reads |
 | `Domain\ValueObject\PublicationLine` | A line of the publication report |
 | `Domain\ValueObject\PluralRow` | A line of the preview of the plurals |
-| `Domain\ValueObject\LocalPath` | A page of this site to go back to |
 | `Infrastructure\Html\MarkedHtml` | Turns the marks of a page into links |
+| `Infrastructure\Http\LocalPath` | A page of this site to go back to |
 | `Infrastructure\Http\Routes` | The names of the routes |
 
 ## Commands

@@ -9,7 +9,6 @@ use Phil\TranslationUi\Application\DocumentReader;
 use Phil\TranslationUi\Application\ListPlace;
 use Phil\TranslationUi\Application\PublicationReport;
 use Phil\TranslationUi\Domain\ValueObject\DocumentReading;
-use Phil\TranslationUi\Domain\ValueObject\LocalPath;
 use Phil\TranslationUi\Domain\ValueObject\SiteDocument;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
