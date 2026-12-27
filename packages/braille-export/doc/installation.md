@@ -4,8 +4,9 @@
 composer require phil/braille-export
 ```
 
-The package needs PHP 8.5 or later with `mbstring`, and `phil/ujo` 0.1, which it reads UJO documents with. It starts
-no program and needs no service.
+The package needs PHP 8.5 or later with `mbstring`, and `phil/ujo` 0.3 or 0.4, which it reads UJO documents with.
+Accented letters are composed with PHP's `Normalizer`, from `ext-intl` or from `symfony/polyfill-intl-normalizer` when
+the extension is missing. It starts no program and needs no service.
 
 ## Choosing a translator
 

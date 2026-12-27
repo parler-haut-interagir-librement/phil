@@ -22,13 +22,17 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
-        "phil/ujo": "^0.3@dev || ^0.4@dev"
+        "phil/ujo": "^0.3@dev || ^0.4@dev",
+        "symfony/polyfill-intl-normalizer": "^1.33"
     },
     "require-dev": {
         "ext-ctype": "*",
         "ext-dom": "*",
         "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4"
+    },
+    "suggest": {
+        "ext-intl": "Faster composition of accented letters than the polyfill of Normalizer"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
