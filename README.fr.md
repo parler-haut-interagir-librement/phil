@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c2d302f70693e1bde23fc0a9e0a6c54443716a680338139109d1f5d57dab6a31 -->
+<!-- phil-dev source-sha256=43ddb18ef5e204f1d2a950f471b4a913444237dd0ef312997f096ff9d5c42533 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -276,6 +276,7 @@ règles que suit un changement.
 | [`phil/trust-levels`](https://github.com/parler-haut-interagir-librement/trust-levels) | Ouvrez des droits aux membres à mesure qu'ils gagnent la confiance, sans score affiché : niveaux gardés avec un délai de grâce, fixés à la main, accès aux groupes, masquage et pseudonymes modérés. |
 | [`phil/trust-levels-bundle`](https://github.com/parler-haut-interagir-librement/trust-levels-bundle) | Laissez les membres gagner des droits à mesure qu'ils montrent qu'on peut leur faire confiance, dans Symfony : une échelle en configuration, des niveaux gardés dans Doctrine, des évaluations planifiées, des membres de confiance qui masquent. |
 | [`phil/reputation`](https://github.com/parler-haut-interagir-librement/reputation) | Reconnaissez les membres qui aident les autres sans jeux de karma : des points venus des pairs seulement, un plafond quotidien, un retrait exact, le vote en série annulé et aucun vote contre. |
+| [`phil/reputation-bundle`](https://github.com/parler-haut-interagir-librement/reputation-bundle) | Laissez les membres reconnaître l'aide des autres dans Symfony : grand livre Doctrine, historique privé, corrections avec leur raison et votes en série montrés aux modérateurs. |
 | [`phil/spaces`](https://github.com/parler-haut-interagir-librement/spaces) | Laissez groupes, organisations et cours activer chacun leurs modules : un seul registre de ce qu'apportent les modules, avec réglages, onglets et rôles par espace. |
 | [`phil/groups-bundle`](https://github.com/parler-haut-interagir-librement/groups-bundle) | Donnez aux clubs et aux équipes un lieu à eux : groupes avec visibilité et règles d'adhésion, rôles, rencontres récurrentes, présences pour les organisateurs, modules par groupe. |
 | [`phil/ownership-transfer`](https://github.com/parler-haut-interagir-librement/ownership-transfer) | Confier une page, un cours ou un groupe à un autre membre : une offre qu'il accepte ou refuse, un rôle que l'ancien propriétaire garde, des transferts forcés par un administrateur, un historique. |

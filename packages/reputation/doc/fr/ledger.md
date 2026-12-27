@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f4ea1aa576883cb9925b79ed5b13ea44df37838ffb621a4d404e458ad8c2541 -->
+<!-- phil-dev source-sha256=c57000394d717c8dc2873fad9172c458cd0c3f691b62c8def118a97d44edbd10 -->
 # Le registre
 
 Chaque reconnaissance, correction et « pas utile » est une `Entry` du registre du membre. Les points s'y lisent à
@@ -68,6 +68,9 @@ $reputation->correct($member, -50, $moderator, 'Answers copied from another site
 Un modérateur corrige une réputation à la main, à la hausse ou à la baisse, de 1 à 100 000 points, avec une raison de
 1 à 500 caractères montrée dans l'historique du membre. Une correction compte hors plafond et ne fait jamais tomber
 le membre sous le plancher ; chacune est sa propre entrée. Personne ne corrige sa propre réputation.
+
+Un formulaire peut partir deux fois, par un double clic : donnez à `correct()` une clé du formulaire comme dernier
+argument, `once`, et la même correction renvoyée sous cette clé rend `null` et n'enregistre rien.
 
 Seule une correction abaisse une réputation. Un signalement n'enlève jamais de points de lui-même : la modération
 décide, et corrige s'il le faut.

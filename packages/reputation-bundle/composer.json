@@ -1,0 +1,123 @@
+{
+    "name": "phil/reputation-bundle",
+    "description": "Let members recognize each other's help in Symfony: a Doctrine ledger, a private history page, corrections with a reason, and serial votes for moderators.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "reputation",
+        "peer-recognition",
+        "community",
+        "trust-levels",
+        "moderation",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-sodium": "*",
+        "doctrine/dbal": "^4.6",
+        "phil/reputation": "^0.1.1@dev",
+        "phil/ux-kit-bundle": "^0.11@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/cache-contracts": "^3.6",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2"
+    },
+    "require-dev": {
+        "ext-pdo_sqlite": "*",
+        "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/orm": "^3.8",
+        "phil/dev-tools": "^0.9@alpha",
+        "phil/moderation-bundle": "^0.5@dev",
+        "phil/privacy-bundle": "^0.7@dev",
+        "phil/qa-bundle": "^0.3@dev",
+        "phil/trust-levels": "^0.1@dev",
+        "phil/trust-levels-bundle": "^0.1@dev",
+        "php-webdriver/webdriver": "^1.16",
+        "phpunit/phpunit": "^13.4",
+        "symfony/asset": "^8.2",
+        "symfony/browser-kit": "^8.2.2",
+        "symfony/cache": "^8.2.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/event-dispatcher-contracts": "^3.8",
+        "symfony/filesystem": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/lock": "^8.2",
+        "symfony/messenger": "^8.2",
+        "symfony/panther": "^2.4",
+        "symfony/process": "^8.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/security-bundle": "^8.2.2",
+        "symfony/security-core": "^8.2.2",
+        "symfony/security-csrf": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/translation-contracts": "^3.6",
+        "symfony/twig-bridge": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/uid": "^8.2",
+        "symfony/ux-twig-component": "^3.9.1",
+        "symfony/yaml": "^8.2",
+        "twig/twig": "^3.32.1"
+    },
+    "conflict": {
+        "symfony/http-foundation": "<8.2.2",
+        "symfony/http-kernel": "<8.2.2",
+        "symfony/routing": "<8.2.2",
+        "symfony/security-core": "<8.2.2",
+        "twig/twig": "<3.32.1"
+    },
+    "suggest": {
+        "doctrine/doctrine-bundle": "For the ledger, kept by the \"doctrine\" store",
+        "doctrine/orm": "To add the table to the schema the ORM generates, so that a migration creates it",
+        "phil/moderation-bundle": "To put a peer who votes in series in the moderators' queue",
+        "phil/privacy-bundle": "For the export and the erasure of a member's ledger",
+        "phil/qa-bundle": "To give reputation for the votes and the accepted answers",
+        "phil/trust-levels-bundle": "To let a trust level ask for recognized help",
+        "symfony/asset": "For the stylesheet of the layout of the kit",
+        "symfony/lock": "To run the changes of a member one at a time across processes",
+        "symfony/security-bundle": "For the pages and the rights of the moderators",
+        "symfony/security-csrf": "For the CSRF token of the correction form",
+        "symfony/translation": "For the pages in English and French",
+        "symfony/twig-bundle": "For the pages",
+        "symfony/ux-twig-component": "For the recipes of the kit the pages draw with"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\ReputationBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\ReputationBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        },
+        "phil-ux-kit": {
+            "recipes": [
+                "skip-link",
+                "table",
+                "timeline"
+            ]
+        }
+    }
+}

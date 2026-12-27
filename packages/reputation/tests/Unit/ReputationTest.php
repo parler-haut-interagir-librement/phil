@@ -466,6 +466,25 @@ final class ReputationTest extends TestCase
         self::assertSame(11, $this->reputation->pointsOf('ada'));
     }
 
+    public function testACorrectionSentTwiceUnderAKeyIsRecordedOnce(): void
+    {
+        self::assertInstanceOf(ReputationChange::class, $this->reputation->correct('ada', 5, 'mod', 'One', 'form-1'));
+        $first = $this->clock->now();
+        $this->clock->sleep(3600);
+        self::assertNull($this->reputation->correct('ada', 5, 'mod', 'One', 'form-1'));
+        self::assertSame(6, $this->reputation->pointsOf('ada'));
+        self::assertEquals($first, $this->reputation->historyOf('ada')[0]->at);
+
+        // Anything else than the same correction sent again is another one.
+        $this->reputation->correct('ada', 5, 'mod', 'One', 'form-2');
+        $this->reputation->correct('ada', 5, 'mod', 'Two', 'form-1');
+        $this->reputation->correct('ada', 5, 'max', 'One', 'form-1');
+        $this->reputation->correct('ada', 6, 'mod', 'One', 'form-1');
+        $this->reputation->correct('bob', 5, 'mod', 'One', 'form-1');
+        self::assertCount(5, $this->reputation->historyOf('ada'));
+        self::assertSame(6, $this->reputation->pointsOf('bob'));
+    }
+
     public function testNotHelpfulIsAPrivateSignalWorthNoPoints(): void
     {
         $this->reputation->markNotHelpful('bob', 'ada', 'answer:1');

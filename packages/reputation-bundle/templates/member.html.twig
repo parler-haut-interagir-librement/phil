@@ -1,0 +1,56 @@
+{#
+ # A member's reputation, for the moderators. member: their identifier. standing: Standing. history: list of
+ # HistoryEntry. may_correct: whether the form is shown. token: the CSRF token. once: the key of this form, sent back so
+ # that a double click corrects once. errors: the names of the fields refused, "points" and "reason". points, reason: the form as last sent. max_points, max_reason: their bounds.
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_reputation' %}
+
+{% block title %}{{ errors is not empty ? 'correct.error_title'|trans ~ ' ' : '' }}{{ 'member.title'|trans({'%member%': member}) }}{% endblock %}
+
+{% block content %}
+<h1>{{ 'member.heading'|trans }}</h1>
+<dl>
+    <dt>{{ 'member.name'|trans }}</dt>
+    {#- An identifier may be long and have no space: it may break, on a narrow screen. #}
+    <dd><bdi>{% for part in member|split('', 12) %}{{ part }}<wbr>{% endfor %}</bdi></dd>
+    <dt>{{ 'standing.points'|trans }}</dt>
+    <dd>{{ standing.points }}</dd>
+    <dt>{{ 'standing.today'|trans }}</dt>
+    <dd>{{ standing.earnedToday }}</dd>
+</dl>
+
+{%- if may_correct %}
+
+<h2 id="phil-reputation-correct">{{ 'correct.title'|trans }}</h2>
+{%- if errors is not empty %}
+<div role="alert">
+    <p>{{ 'correct.refused'|trans }}</p>
+    <ul>
+        {%- for field in errors %}
+        <li id="phil-reputation-{{ field }}-error"><a href="#phil-reputation-{{ field }}">{{ ('correct.' ~ field ~ '_error')|trans({'%max%': field == 'points' ? max_points : max_reason}) }}</a></li>
+        {%- endfor %}
+    </ul>
+</div>
+{%- endif %}
+<form method="post" action="{{ path('phil_reputation_member', {member: member}) }}" aria-labelledby="phil-reputation-correct">
+    <input type="hidden" name="_token" value="{{ token }}">
+    <input type="hidden" name="once" value="{{ once }}">
+    <p>
+        <label for="phil-reputation-points">{{ 'correct.points'|trans }}</label>
+        <input type="text" id="phil-reputation-points" name="points" value="{{ points }}" required maxlength="8" autocomplete="off" aria-describedby="phil-reputation-points-help{% if 'points' in errors %} phil-reputation-points-error{% endif %}"{% if 'points' in errors %} aria-invalid="true"{% endif %}>
+        <span id="phil-reputation-points-help">{{ 'correct.points_help'|trans({'%max%': max_points}) }}</span>
+    </p>
+    <p>
+        <label for="phil-reputation-reason">{{ 'correct.reason'|trans }}</label>
+        <textarea id="phil-reputation-reason" name="reason" rows="4" required maxlength="{{ max_reason }}" aria-describedby="phil-reputation-reason-help{% if 'reason' in errors %} phil-reputation-reason-error{% endif %}"{% if 'reason' in errors %} aria-invalid="true"{% endif %}>{{ reason }}</textarea>
+        <span id="phil-reputation-reason-help">{{ 'correct.reason_help'|trans({'%max%': max_reason}) }}</span>
+    </p>
+    <button type="submit">{{ 'correct.submit'|trans }}</button>
+</form>
+{%- endif %}
+
+<h2>{{ 'history.title'|trans }}</h2>
+{{ include('@PhilReputation/_history.html.twig', {history: history}, with_context: false) }}
+{% endblock %}

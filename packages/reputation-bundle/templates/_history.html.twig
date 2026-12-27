@@ -1,0 +1,40 @@
+{#
+ # The lines of a history. history: list of HistoryEntry. It never names a peer.
+ #}
+{%- if history is empty %}
+<p>{{ 'history.empty'|trans({}, 'phil_reputation') }}</p>
+{%- else %}
+{%- set kit = {Timeline: phil_ux_kit('Timeline'), TimelineItem: phil_ux_kit('Timeline:Item')} %}
+{% component (kit.Timeline) %}
+    {%- block content %}
+    {%- for entry in history %}
+    {% component (kit.TimelineItem) with {datetime: entry.at, format: 'Y-m-d H:i', allDay: false} %}
+        {%- block content %}
+        <p>
+            {%- if entry.kind is not null %}
+                {%- set key = 'kind.' ~ entry.kind %}
+                {%- set label = key|trans({}, 'phil_reputation') %}
+                {{- label == key ? entry.kind : label }}
+            {%- else %}
+                {{- 'history.correction'|trans({}, 'phil_reputation') }}
+            {%- endif %}
+            {%- if entry.subject is not null %} ·
+                {% if entry.subject.url is not null %}<a href="{{ entry.subject.url }}">{{ entry.subject.title }}</a>{% else %}<bdi>{{ entry.subject.title }}</bdi>{% endif %}
+            {%- elseif entry.hidden %} · {{ 'history.hidden'|trans({}, 'phil_reputation') }}
+            {%- endif %} ·
+            {{ 'history.points'|trans({'%points%': (entry.counted > 0 ? '+' : '') ~ entry.counted}, 'phil_reputation') }}
+        </p>
+        {%- if entry.annulled %}
+        <p>{{ 'history.annulled'|trans({}, 'phil_reputation') }}</p>
+        {%- elseif entry.counted != entry.points %}
+        <p>{{ 'history.capped'|trans({'%points%': entry.points}, 'phil_reputation') }}</p>
+        {%- endif %}
+        {%- if entry.reason is not null %}
+        <p>{{ 'history.reason'|trans({}, 'phil_reputation') }} <bdi>{{ entry.reason|nl2br }}</bdi></p>
+        {%- endif %}
+        {%- endblock %}
+    {%- endcomponent %}
+    {%- endfor %}
+    {%- endblock %}
+{%- endcomponent %}
+{%- endif %}

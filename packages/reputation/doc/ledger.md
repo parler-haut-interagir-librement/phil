@@ -66,6 +66,9 @@ A moderator corrects a reputation by hand, up or down, by 1 to 100 000 points, w
 shown in the member's history. A correction counts outside the cap and never takes the member under the floor; each
 is its own entry. Nobody corrects their own reputation.
 
+A form may be sent twice by a double click: give `correct()` a key of the form as its last argument, `once`, and the
+same correction sent again under that key returns `null` and records nothing.
+
 Only a correction lowers a reputation. A report never removes points by itself: the moderation decides, and corrects
 if it must.
 
