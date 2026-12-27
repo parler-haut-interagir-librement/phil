@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d1073af48903a2ae80ac3715ad1360b3d38984a6283d3e2ff5f5cd9f22a5837d -->
+<!-- phil-dev source-sha256=206e590d0eea534ab155ca2970d979f66104587e1dca2aa4a2384e5742db6c13 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -27,5 +27,6 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\ContractsBundle\Domain\Event\ContractSent`, `SignatureRequested`, `SignatureRecorded`, `ContractCompleted`, `ContractDeclined`, `ContractExpired`, `ContractTerminated`, `ContractRenewed`, `ContractEnding` | Les événements de la vie d'un contrat, sur `ContractEvent`. |
 | `Phil\ContractsBundle\Domain\Exception\ContractRefused` | Ce que lance le contexte. |
 | `Phil\ContractsBundle\Infrastructure\Doctrine\DoctrineContractRepository` | Le stockage sur Doctrine ORM. |
+| `Phil\ContractsBundle\Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Phil\ContractsBundle\Infrastructure\Console\FollowUpCommand` | `phil:contracts:follow-up`. |
 | `Phil\ContractsBundle\Infrastructure\Privacy\ContractPrivacy` | Les contrats et les signatures dans une demande d'accès. |

@@ -11,6 +11,7 @@ use Phil\ContractsBundle\Domain\Contract\ContractRepository;
 use Phil\ContractsBundle\Domain\Exception\ContractRefused;
 use Phil\ContractsBundle\Domain\Template\TemplateCatalog;
 use Phil\ContractsBundle\Infrastructure\Console\FollowUpCommand;
+use Phil\ContractsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ContractsBundle\Infrastructure\Doctrine\DoctrineContractRepository;
 use Phil\ContractsBundle\Infrastructure\Privacy\ContractPrivacy;
 use Phil\ContractsBundle\PhilContractsBundle;
@@ -56,6 +57,7 @@ final class PhilContractsBundleTest extends TestCase
         self::assertSame(DoctrineContractRepository::class, (string) $container->getAlias(ContractRepository::class));
         self::assertTrue($container->getAlias(ContractRepository::class)->isPublic());
         self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineContractRepository::class)->getArguments());
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         $catalog = $container->getDefinition(TemplateCatalog::class)->getArguments();
         self::assertIsArray($catalog[0]);
         self::assertSame(['nda'], array_keys($catalog[0]));
