@@ -26,6 +26,8 @@ The [upgrade notes](UPGRADE.md) give the steps.
   number: run both migrations together.
 - Refuses `phil/commerce-logistics-bundle` before 0.7: on MySQL and MariaDB, the reservations and shipments of the
   order `A-1` were taken for those of `a-1`. Run its migration on MySQL and MariaDB.
+- Requires `phil/commerce-catalog-bundle` 0.4, and no longer accepts the versions before it, where, on MySQL and
+  MariaDB, the community copy of `Ann` was taken for one of `ann`. Run its migration on MySQL and MariaDB.
 
 ### Changed
 

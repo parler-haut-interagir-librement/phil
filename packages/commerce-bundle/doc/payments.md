@@ -329,9 +329,12 @@ also returned those of `Ann`. `doctrine:migrations:diff` writes the migration th
 meanwhile: choose a quiet moment for large ones. Every row is kept. On PostgreSQL and SQLite the diff is empty.
 
 The migration covers `phil/commerce-storefront-bundle` 0.4 too, whose checkouts are joined to the orders: run both
-together, since a comparison between two collations gives up the index. Several other modules keep the default collation
-in their own tables, and still take `A-1` and `a-1` for one: until their changelogs say otherwise, do not number two
-orders that differ by case only.
+together, since a comparison between two collations gives up the index. The modules that keep order numbers or
+customers in tables of their own do the same in `phil/commerce-returns-bundle` 0.6,
+`phil/commerce-stored-value-bundle` 0.4, `phil/commerce-pos-bundle` 0.6, `phil/commerce-wholesale-bundle` 0.3,
+`phil/commerce-logistics-bundle` 0.7, `phil/commerce-subscription-bundle` 0.6, `phil/commerce-syndication-bundle` 0.4,
+`phil/commerce-promotions-bundle` 0.4 and `phil/commerce-catalog-bundle` 0.4, in the same migration; their upgrade
+notes say what to list before it.
 
 **What the collation had already confused.** Two orders never shared a row: the second number was refused, and nothing
 was written for it. A payment, a receipt or a quote written under another case than its order's was found with it, and

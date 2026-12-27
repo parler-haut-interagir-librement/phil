@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7a3a4768fd1be6cc07f073bda6f0cb61ab46a4b5fa80bd3179b456341d0203db -->
+<!-- phil-dev source-sha256=d2e56552f7c143c522011bc7051748004af1be0963375c2b490bc5a9ab0821d4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.3-alpha.
+La prochaine version est la 0.4.0-alpha.
 
 ### Sécurité
 
+- **Migration.** Sur MySQL et MariaDB, `ann` demande un exemplaire communautaire même si `Ann` a déjà le sien, et la
+  commande `a-1` finance des exemplaires à côté de `A-1` : `BinaryKeysListener` donne à `claimant` et à `order_number`
+  la collation `utf8mb4_bin`. Voir [Mise à niveau vers la 0.4](doc/fr/installation.md#mise-à-niveau-vers-la-04).
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/commerce-logistics-bundle` avant la 0.7 : sur MySQL et MariaDB, les réservations et les envois de la

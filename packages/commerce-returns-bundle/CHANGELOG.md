@@ -23,6 +23,8 @@ The next version is 0.6.0-alpha.
   order `A-1` were taken for those of `a-1`. Run its migration on MySQL and MariaDB.
 - Refuses `phil/commerce-promotions-bundle` before 0.4: on MySQL and MariaDB, the uses of a promotion by `Ann` counted
   against `ann`. Run its migration on MySQL and MariaDB.
+- Refuses `phil/commerce-catalog-bundle` before 0.4: on MySQL and MariaDB, the community copy of `Ann` was taken for
+  one of `ann`. Run its migration on MySQL and MariaDB.
 
 ### Fixed
 

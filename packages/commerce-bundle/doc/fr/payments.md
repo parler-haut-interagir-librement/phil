@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18c9482522a0a6ac63d2dd70bb21cf878a9da70bad9c29fb7564c6a97637730d -->
+<!-- phil-dev source-sha256=3e96c4b9f1a3ff9569b9a1f7ef11de4e603968c4b222f5ece4256ccaabfe74ae -->
 # Paiements
 
 Une commande passée est payée par un ou plusieurs paiements, chacun par un mode dont la passerelle parle à un
@@ -343,11 +343,13 @@ sur les commandes de `ann` rendait aussi celles de `Ann`. `doctrine:migrations:d
 serveur réécrit les tables et retient les écritures pendant ce temps : choisissez un moment calme pour les grandes.
 Chaque ligne est gardée. Sur PostgreSQL et SQLite, le diff est vide.
 
-La migration couvre aussi `phil/commerce-storefront-bundle` 0.4, dont les passages à la caisse sont joints aux
-commandes : exécutez les deux ensemble, car une comparaison entre deux collations perd l'index. Plusieurs autres
-modules gardent la collation par défaut dans leurs propres tables, et prennent encore `A-1` et `a-1` pour une seule
-commande : tant que leur journal des modifications ne dit pas le contraire, ne numérotez pas deux commandes qui ne
-diffèrent que par la casse.
+La migration couvre aussi `phil/commerce-storefront-bundle` 0.4, dont les passages à la caisse sont joints aux commandes
+: exécutez les deux ensemble, puisqu'une comparaison entre deux collations renonce à l'index. Les modules qui gardent
+des numéros de commande ou des clients dans leurs propres tables font de même dans `phil/commerce-returns-bundle` 0.6,
+`phil/commerce-stored-value-bundle` 0.4, `phil/commerce-pos-bundle` 0.6, `phil/commerce-wholesale-bundle` 0.3,
+`phil/commerce-logistics-bundle` 0.7, `phil/commerce-subscription-bundle` 0.6, `phil/commerce-syndication-bundle` 0.4,
+`phil/commerce-promotions-bundle` 0.4 et `phil/commerce-catalog-bundle` 0.4, dans la même migration ; leurs notes de
+mise à niveau disent quoi lister avant.
 
 **Ce que la collation avait déjà confondu.** Deux commandes n'ont jamais partagé une ligne : le deuxième numéro était
 refusé, et rien n'était écrit pour lui. Un paiement, un reçu ou un devis écrit sous une autre casse que sa commande

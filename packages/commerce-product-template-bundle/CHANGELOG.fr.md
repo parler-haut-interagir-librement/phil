@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a301e5aedab24f1e10918c8a5319e43d4489d03186c5cdbc680b9e494d38421 -->
+<!-- phil-dev source-sha256=ca342d2e45e8ca8a0fd9522a5f791781b865f15dc1713feefdd3667ee923adea -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.2.2-alpha.
 
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+- Demande `phil/commerce-catalog-bundle` 0.4, et n'accepte plus les versions antérieures, où, sur MySQL et MariaDB,
+  l'exemplaire communautaire de `Ann` était pris pour celui de `ann`. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.2.1-alpha - 2026-12-26
 

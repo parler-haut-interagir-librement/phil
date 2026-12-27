@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6f31df5a5cdc401601295d33f6f4bcc5f2872e2688f0ca64faf38535e77052b9 -->
+<!-- phil-dev source-sha256=838ee678c3a0d3ca4f68c7d60298f478b71b4a4ac9f1f4df49b81e5dea41811a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,8 @@ La prochaine version est la 0.6.0-alpha.
   commande `A-1` étaient pris pour ceux de `a-1`. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/commerce-promotions-bundle` avant la 0.4 : sur MySQL et MariaDB, les utilisations d'une promotion par
   `Ann` comptaient contre `ann`. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/commerce-catalog-bundle` avant la 0.4 : sur MySQL et MariaDB, l'exemplaire communautaire de `Ann` était
+  pris pour celui de `ann`. Exécutez sa migration sur MySQL et MariaDB.
 
 ### Corrigé
 
