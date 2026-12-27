@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c62541f75d0b536351112064f77600f0614ad712a0a186be60af165f30e4e0b9 -->
+<!-- phil-dev source-sha256=407bd13b79cc7e19a43871d76a07fe12f808a1ede4b8b49cc8c917d61bb3f341 -->
 <!-- phil-dev source-sha256=0 -->
 # Mise à niveau
 
@@ -6,6 +6,29 @@
 
 Ce qui change d'une version mineure de `phil/commerce-storefront-bundle` à la suivante, et ce qu'une application en
 fait. Le [journal des modifications](CHANGELOG.fr.md) liste chaque changement.
+
+## De la 0.3 à la 0.4
+
+### Les numéros de commande se comparent octet par octet
+
+Sur MySQL et MariaDB, `order_number` prend la collation `utf8mb4_bin` dans `phil_storefront_checkout` et
+`phil_storefront_cart`, comme les numéros de commande de `phil/commerce-bundle` 0.8. `doctrine:migrations:diff` écrit une
+seule migration pour les deux paquets ; exécutez-la avec `doctrine:migrations:migrate`. Chaque ligne est gardée. Sur
+PostgreSQL et SQLite, le diff est vide.
+
+L'ancienne collation prenait `a-1` pour `A-1` : un passage à la caisse ou un panier écrit sous une autre casse que sa
+commande était trouvé avec elle, et ne l'est plus après la migration. Listez-les **avant** la migration, et écrivez le
+numéro exact de la commande dans ceux qui sont les siens :
+
+```sql
+SELECT 'checkout' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_storefront_checkout x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'cart' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_storefront_cart x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY);
+```
+
+Une commande dont le passage à la caisse était refusé parce que son numéro ne diffère d'un autre que par la casse n'en a
+aucun : son acheteur le recommence.
 
 ## De la 0.2 à la 0.3
 

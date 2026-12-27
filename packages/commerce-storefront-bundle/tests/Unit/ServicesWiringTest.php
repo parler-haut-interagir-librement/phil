@@ -54,6 +54,7 @@ use Phil\CommerceStorefrontBundle\Infrastructure\AccessLinks\AccessLinksClaimLin
 use Phil\CommerceStorefrontBundle\Infrastructure\Console\SweepCartsCommand;
 use Phil\CommerceStorefrontBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
 use Phil\CommerceStorefrontBundle\Infrastructure\DependencyInjection\StorefrontServices;
+use Phil\CommerceStorefrontBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceStorefrontBundle\Infrastructure\Doctrine\DoctrineCartRepository;
 use Phil\CommerceStorefrontBundle\Infrastructure\Doctrine\DoctrineCheckoutRepository;
 use Phil\CommerceStorefrontBundle\Infrastructure\Doctrine\DoctrineCustomerOrders;
@@ -121,6 +122,7 @@ final class ServicesWiringTest extends TestCase
             DoctrineCartRepository::class => [[$manager], false, []],
             DoctrineCheckoutRepository::class => [[$manager], false, []],
             DoctrineCustomerOrders::class => [[$manager], false, []],
+            BinaryKeysListener::class => [[], false, ['doctrine.event_listener' => [['event' => 'loadClassMetadata']]]],
             RandomOrderNumbers::class => [['W-'], false, []],
             ConfiguredTaxZones::class => [[[]], false, []],
             UserIdentifierAccounts::class => [[], false, []],

@@ -5,6 +5,29 @@
 What changes from one minor version of `phil/commerce-storefront-bundle` to the next, and what an application does about
 it. The [changelog](CHANGELOG.md) lists every change.
 
+## From 0.3 to 0.4
+
+### The order numbers compare byte by byte
+
+On MySQL and MariaDB, `order_number` takes the `utf8mb4_bin` collation in `phil_storefront_checkout` and
+`phil_storefront_cart`, as the order numbers of `phil/commerce-bundle` 0.8 do. `doctrine:migrations:diff` writes one
+migration for both packages; run it with `doctrine:migrations:migrate`. Every row is kept. On PostgreSQL and SQLite the
+diff is empty.
+
+The old collation took `a-1` for `A-1`: a checkout or a cart written under another case than its order's was found with
+it, and no longer is after the migration. List them **before** the migration, and write the order's exact number in those
+that are its own:
+
+```sql
+SELECT 'checkout' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_storefront_checkout x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'cart' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_storefront_cart x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY);
+```
+
+An order whose checkout was refused because its number differs from another's by case only has none: its buyer starts the
+checkout again.
+
 ## From 0.2 to 0.3
 
 ### Two columns on the checkout

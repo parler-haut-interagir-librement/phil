@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa7d5b64703121d456945125c77628af878c23a89e9a6b1d471fc9109ab6c12a -->
+<!-- phil-dev source-sha256=abf58f7138559d49ab9ff32548dd8e7dacea0589788d43a78f94f04e94ae3415 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/commerce-storefront-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
+
+### Sécurité
+
+- **Migration.** Sur MySQL et MariaDB, le passage à la caisse et le panier de la commande `A-1` ne sont plus trouvés pour
+  `a-1`, et la commande `a-1` a son propre passage à la caisse : `BinaryKeysListener` donne à `order_number` la collation
+  `utf8mb4_bin` dans les deux tables.
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Les commandes d'un client sont jointes à leur passage à
+  la caisse par le numéro de commande : exécutez les deux migrations ensemble.
 
 ## 0.3.0-alpha - 2026-12-26
 

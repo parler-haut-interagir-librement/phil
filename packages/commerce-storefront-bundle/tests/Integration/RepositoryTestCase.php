@@ -30,7 +30,7 @@ abstract class RepositoryTestCase extends TestCase
 {
     private ?TestKernel $kernel = null;
 
-    private EntityManagerInterface $entityManager;
+    protected EntityManagerInterface $entityManager;
 
     /**
      * The database's URL, or `null` to skip the test.
@@ -162,11 +162,27 @@ abstract class RepositoryTestCase extends TestCase
         self::assertCount(4, $numbers('ada', null, 1_000));
     }
 
+    public function testOrdersWhoseNumbersDifferByCaseHaveTheirOwnCheckout(): void
+    {
+        $this->order('A-1', null, '2026-12-01 10:00', 'ada');
+        $this->order('a-1', null, '2026-12-01 11:00', 'linus');
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $orders = new DoctrineCustomerOrders($this->entityManager);
+        $checkouts = new DoctrineCheckoutRepository($this->entityManager);
+
+        foreach (['ada' => 'A-1', 'linus' => 'a-1'] as $customer => $number) {
+            self::assertSame([$number], array_map(static fn (Order $order): string => $order->number, $orders->ordersOf($customer, null, 10)));
+            self::assertSame($customer, $checkouts->find($number)?->claimedBy());
+        }
+    }
+
     private function placed(string $number, string $at): Checkout
     {
         $checkout = Checkout::start($number, new DateTimeImmutable($at));
         $checkout->describe(EmailAddress::of('buyer@example.com'), ShippingAddress::of('Ada', '1 Main', null, 'Montreal', 'QC', null, 'CA'), false);
-        $checkout->place('key-'.$number.'-0123456789', 'card', new DateTimeImmutable($at));
+        $checkout->place('key-'.bin2hex($number).'-0123456789', 'card', new DateTimeImmutable($at));
 
         return $checkout;
     }
