@@ -17,6 +17,7 @@ use Phil\QaBundle\Application\Votes;
 use Phil\QaBundle\Domain\Contract\QuestionRepositoryInterface;
 use Phil\QaBundle\Domain\Exception\AnswerRefused;
 use Phil\QaBundle\Domain\Model\Answer;
+use Phil\QaBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\QaBundle\Infrastructure\Doctrine\DoctrineQuestionRepository;
 use Phil\QaBundle\Infrastructure\Memory\InMemoryQuestionRepository;
 use Phil\QaBundle\Infrastructure\Policy\OpenQaPolicy;
@@ -77,6 +78,7 @@ final class PhilQaBundleTest extends TestCase
         self::assertTrue($container->getAlias(QuestionRepositoryInterface::class)->isPublic());
         self::assertEquals([new Reference('doctrine.orm.default_entity_manager')], $container->getDefinition(DoctrineQuestionRepository::class)->getArguments());
         self::assertFalse($container->hasDefinition(InMemoryQuestionRepository::class));
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
     }
 
     public function testAnotherEntityManager(): void
@@ -210,6 +212,7 @@ final class PhilQaBundleTest extends TestCase
         $container->set('event_dispatcher', $events = new RecordingDispatcher());
 
         self::assertInstanceOf(InMemoryQuestionRepository::class, $container->get(QuestionRepositoryInterface::class));
+        self::assertFalse($container->has(BinaryKeysListener::class));
         $questions = $container->get(Questions::class);
         $answers = $container->get(Answers::class);
         $votes = $container->get(Votes::class);

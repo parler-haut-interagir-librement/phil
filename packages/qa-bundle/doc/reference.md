@@ -46,6 +46,7 @@ Every public type of the package, with its role.
 | `Phil\QaBundle\Application\AllInteractions` | Everything goes through, without blocks. |
 | `Phil\QaBundle\Integration\UserBlocks\UserBlocksInteractions` | The blocks of `phil/user-blocks`. |
 | `Phil\QaBundle\Infrastructure\Doctrine\DoctrineQuestionRepository` | The Doctrine store. |
+| `Phil\QaBundle\Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Phil\QaBundle\Infrastructure\Memory\InMemoryQuestionRepository` | The memory store, for tests and scripts. |
 
 ## Events

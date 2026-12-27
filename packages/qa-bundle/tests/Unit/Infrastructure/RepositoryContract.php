@@ -204,6 +204,16 @@ abstract class RepositoryContract extends TestCase
         self::assertSame([self::Q2], self::ids($this->store()->staleKeys(1)));
     }
 
+    public function testAnAnswerIsFoundForAMemberWhoGaveSeveral(): void
+    {
+        $this->question(self::Q1, '2026-12-01 10:00');
+        $this->answer(self::A1, self::Q1, 'bob', '2026-12-01 11:00');
+        $this->answer(self::A2, self::Q1, 'bob', '2026-12-01 12:00');
+        $this->refresh();
+
+        self::assertSame('bob', $this->store()->answerBy(self::Q1, 'bob')?->author());
+    }
+
     public function testAnswers(): void
     {
         $this->question(self::Q1, '2026-12-01 10:00');

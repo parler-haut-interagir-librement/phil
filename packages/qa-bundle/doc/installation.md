@@ -19,6 +19,44 @@ With Doctrine, the bundle adds its attribute mapping to the ORM and keeps three 
 `phil_qa_answer` and `phil_qa_vote`. Generate the migration with Doctrine Migrations as for the application's own
 entities.
 
+### Collation of the keys
+
+**Keys compare byte by byte**, as PHP compares them: the votes, the questions and the answers of `Ann` are never those
+of `ann`, and the section `News` is never read for `news`. `BinaryKeysListener` gives these fields the binary collation
+when the ORM loads their metadata on MySQL or MariaDB; the mapping itself stays the same on every platform.
+
+| Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
+|---|---|
+| `phil_qa_answer` | `author` |
+| `phil_qa_question` | `section`, `author`, `accepted_by`, `closed_by` |
+| `phil_qa_vote` | `voter` |
+
+On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation: the default
+collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
+columns keep the default.
+
+### Upgrading from 0.3
+
+Until 0.4, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
+writes the migration that brings them to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. It was tried on MySQL
+8.4 and MariaDB 11.8. The server rewrites the tables and holds the writes meanwhile: choose a quiet moment for large
+ones. Every row is kept. On PostgreSQL and SQLite the diff has nothing to write.
+
+**What the collation had already confused stays to be repaired.** When `ann` voted after `Ann`, nothing was written for
+them, and withdrawing that vote removed the vote of `Ann`: they vote again. With one answer per member, the answer of
+`ann` was refused after the one of `Ann`: they answer again. An erasure made for one of the two before the migration
+also gave the questions and the answers of the other to the stand-in, which cannot be undone from the tables.
+
+`utf8mb4_bin` ignores the spaces that end a text. The bundle compares the members with their length, so that `ann`
+followed by a space never reads nor removes what is of `ann`; the table of votes holds one vote for the two, and saving
+the second throws the `UniqueConstraintViolationException` of Doctrine. If the tables already hold both, the migration
+stops on `Duplicate entry` without losing a row; find them before it, delete those with the spaces, then run it again:
+
+```sql
+SELECT post_id, RTRIM(voter) FROM phil_qa_vote
+GROUP BY post_id, BINARY RTRIM(voter), RTRIM(voter) HAVING COUNT(*) > 1;
+```
+
 ## Who moderates
 
 Out of the box, every member asks, answers and votes in every section, and only the members listed under

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=557f0ded11c7ca88dce621d158f10d5c099f37f0dc0a8e66b2f72696a47dace6 -->
+<!-- phil-dev source-sha256=cc13c7da30fdc0d256488f3fcc3ed8f1f262b7d1bc9e36c3d838d6e64d7d4ec1 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -47,6 +47,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\QaBundle\Application\AllInteractions` | Tout passe, sans blocages. |
 | `Phil\QaBundle\Integration\UserBlocks\UserBlocksInteractions` | Les blocages de `phil/user-blocks`. |
 | `Phil\QaBundle\Infrastructure\Doctrine\DoctrineQuestionRepository` | Le magasin Doctrine. |
+| `Phil\QaBundle\Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Phil\QaBundle\Infrastructure\Memory\InMemoryQuestionRepository` | Le magasin mémoire, pour les tests et les scripts. |
 
 ## Événements
