@@ -38,6 +38,7 @@ enum Refusal: string
     case NotAttendee = 'not_attendee';
     case MessagesOff = 'messages_off';
     case TooManyMessages = 'too_many_messages';
+    case TooManyRequests = 'too_many_requests';
     case Csrf = 'csrf';
     case CutShort = 'cut_short';
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dbe47678bc105fb13128e4a840504ddc1efdb547bbcc7095f65ccbfbfc7c57fd -->
+<!-- phil-dev source-sha256=d18666bebedc5dc9980c11089b0863adca5255a2fb392837b312ed3aa572dfd0 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_speakers` :
@@ -36,6 +36,11 @@ phil_speakers:
 | `slides.inspector` | `null` | Un `SlideInspector` qui accepte un fichier avant qu'il soit gardé. |
 | `feedback.key` | `null` | La clé qui cache qui a donné chaque avis, 32 octets ou plus. Sans elle, il n'y a pas de rétroaction. |
 | `feedback.window` | `P30D` | Combien de temps après une conférence les avis sont pris. |
+| `rate_limit.cache_pool` | `cache.app` | Le pool de cache qui garde les comptes, sous `lock.factory` s'il est défini. |
+| `rate_limit.single_server` | `false` | Si l'application tourne sur un seul serveur : un pool local est alors accepté en production. |
+| `rate_limit.feedback.limit`, `.interval` | `20`, `10 minutes` | Les formulaires de rétroaction qu'une personne envoie, toutes conférences confondues. |
+| `rate_limit.links.limit`, `.interval` | `10`, `1 hour` | Les liens demandés depuis un même réseau. |
+| `rate_limit.links_per_address.limit`, `.interval` | `3`, `1 day` | Les liens demandés pour une même adresse courriel, peu importe qui demande. |
 | `messages.per_talk` | `5` | Le plus de messages aux inscrits d'une conférence ; `0` pour aucun. |
 | `mailer.from` | `null` | L'expéditeur des courriels, `Nom <adresse>` ; les en-têtes du Mailer si nul. |
 | `attendees` | `null` | Un `AttendeeDirectory` : qui est inscrit à une conférence. Sans lui, ni liste ni message. |
@@ -48,3 +53,24 @@ phil_speakers:
 Tirez chaque clé au hasard et gardez-la avec les secrets de l'application, par exemple avec `openssl rand -base64 32`.
 Pour changer celle des liens, mettez la nouvelle en premier et gardez l'ancienne jusqu'à l'expiration des liens.
 Changer `feedback.key` empêche les participants de retrouver leur avis et l'effacement de l'atteindre : gardez-la.
+
+## Les limites des formulaires publics
+
+Elles comptent sur une fenêtre glissante et ne se désactivent pas : elles se règlent. Au-delà, la page répond
+`429 Too Many Requests` avec `Retry-After`, dit d'attendre, et garde ce qui était écrit. Une personne qui donne son avis
+est comptée pour elle-même, parce que tout un public partage l'adresse de la salle. Un réseau est une adresse IPv4, ou le
+/64 d'une adresse IPv6. Les comptes sont gardés sous un hachage à clé, jamais avec une adresse.
+
+Derrière un mandataire, déclarez-le dans `framework.trusted_proxies` : sinon chaque visite a l'adresse du mandataire, et
+toutes partagent un seul compte.
+
+Dans l'environnement `prod`, le conteneur ne se construit pas quand `rate_limit.cache_pool` est local à chaque serveur,
+comme les fichiers que `cache.app` écrit par défaut : chaque serveur compterait de son côté. Nommez un pool sur un
+stockage partagé, ou dites qu'il n'y a qu'un serveur :
+
+```yaml
+# config/packages/phil_speakers.yaml
+phil_speakers:
+    rate_limit: { cache_pool: cache.shared }
+    # or: rate_limit: { single_server: true }
+```

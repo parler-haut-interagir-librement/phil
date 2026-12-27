@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b33d5ab92ccddee8dc63cc117fd8083dc34291937e9a97986010c964e1758cf -->
+<!-- phil-dev source-sha256=4d96fb9eb4764902f543b4a81e4020712dc624faee58a43ff7d51b178a4ac12f -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -270,7 +270,7 @@ règles que suit un changement.
 | [`phil/code-of-conduct`](https://github.com/parler-haut-interagir-librement/code-of-conduct) | Publiez un code de conduite versionné, consignez qui a accepté quelle version, et acheminez les signalements chiffrés aux responsables qui n'y sont pas nommés. |
 | [`phil/participant-safety-info`](https://github.com/parler-haut-interagir-librement/participant-safety-info) | Gardez chiffrés les contacts d'urgence, les allergies et les besoins d'un participant pour un événement, lisibles par ses seuls responsables, chaque lecture journalisée. |
 | [`phil/shifts-bundle`](https://github.com/parler-haut-interagir-librement/shifts-bundle) | Les quarts de bénévoles dans Symfony : horaires et tableau d'échanges enregistrés par Doctrine, pages des bénévoles et des coordonnateurs, un formulaire de quart, des composants Twig, Messenger. |
-| [`phil/speakers-bundle`](https://github.com/parler-haut-interagir-librement/speakers-bundle) | Les présentateurs sur le bundle de profils : aucun compte requis, profil réutilisé d'un événement à l'autre, disponibilités, diapositives et rétroaction. |
+| [`phil/speakers-bundle`](https://github.com/parler-haut-interagir-librement/speakers-bundle) | Les présentateurs de vos événements dans Symfony, sans compte : un profil pour tous les événements, disponibilités, espace personnel, diapositives, rétroaction et messages. |
 | [`phil/waitlist-bundle`](https://github.com/parler-haut-interagir-librement/waitlist-bundle) | Les séances, ateliers et événements complets perdent les places libérées par les annulations : une liste d'attente les offre à tour de rôle, avec un délai, et passe les offres échues au suivant. |
 | [`phil/virtual-queue`](https://github.com/parler-haut-interagir-librement/virtual-queue) | Laissez les visiteurs faire la file d'un kiosque ou d'une activité depuis leur téléphone : appels à tour de rôle ou par groupe d'embarquement, fenêtre de retour, et attente estimée sur le rythme réel. |
 | [`phil/workshops-bundle`](https://github.com/parler-haut-interagir-librement/workshops-bundle) | Les séances d'atelier dans Symfony : places prises sans surréservation, inscriptions en double ignorées, listes d'attente qui offrent à tour de rôle les places libérées. |

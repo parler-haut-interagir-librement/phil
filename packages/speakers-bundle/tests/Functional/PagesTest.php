@@ -140,6 +140,27 @@ final class PagesTest extends ApplicationTestCase
     /**
      * The profile the bundle of the profiles has, as a visitor reads it, without anything to write.
      */
+    public function testTooManyOpinions(): void
+    {
+        $talk = $this->talk($this->speaker());
+        $this->clock->modify('2027-04-10 15:00:00');
+        $this->feedback($talk->id);
+
+        for ($sent = 0; $sent < 20; ++$sent) {
+            $this->browser->submitForm('Send', ['comment' => 'Clear']);
+            self::assertSame(422, $this->answered());
+        }
+
+        $page = $this->browser->submitForm('Send', ['rating' => '4', 'comment' => 'Clear']);
+        self::assertSame([429, 'Clear'], [$this->answered(), $page->filter('#comment')->text()]);
+        self::assertStringStartsWith('Too many forms', $page->filter('[role=alert]')->text());
+        self::assertTrue($this->response()->headers->has('Retry-After'));
+        self::assertNull($this->service(Feedbacks::class)->of($talk->id, 'zoe'));
+        $this->feedback($talk->id, 'ben');
+        $this->browser->submitForm('Send', ['rating' => '4']);
+        self::assertSame(303, $this->answered());
+    }
+
     public function testTheProfileOfAMemberIsCopied(): void
     {
         $this->service(Profiles::class)->create('ana', 'Ana Lopes', Audience::Public);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9fc2ec60d97cd98f6b5f9b99085e1c9039aa25bfc582f62930c462be7c5004c2 -->
+<!-- phil-dev source-sha256=a91278b4745562ecb3ad13f867ebb998fc757165c7a1c0a799dd6d0b16ee5e50 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les noms sont sous `Phil\SpeakersBundle`.
@@ -24,6 +24,7 @@ Chaque type public du paquet, avec son rôle. Les noms sont sous `Phil\SpeakersB
 | `Application\Contract\SlideStorage` | Port : où les fichiers des diapositives sont gardés. |
 | `Application\Contract\SlideInspector` | Port : si un fichier est accepté. |
 | `Application\Message\SendSpeakerLink` | Message Messenger : envoyer un lien personnel. |
+| `Application\Message\SendRequestedLinks` | Message Messenger : renvoyer les liens d'une adresse, si elle est connue. |
 | `Application\Message\AnnounceToAttendees` | Message Messenger : remettre un message aux inscrits. |
 | `Application\Message\SendToAttendee` | Message Messenger : l'envoyer à une personne inscrite. |
 | `Application\View\SpaceView` | L'espace d'une personne à un événement. |

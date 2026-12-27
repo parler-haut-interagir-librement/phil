@@ -1,6 +1,6 @@
 {
     "name": "phil/speakers-bundle",
-    "description": "Speakers on the profiles bundle: no account needed, profile reused across events, availability, slides and feedback.",
+    "description": "Speakers of your events in Symfony, without an account: one profile for every event, availability, a personal space, slides, feedback and messages.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [
@@ -29,6 +29,7 @@
         "phil/access-links": "^0.2.2@dev || ^0.3@dev",
         "phil/email-address": "^0.1.1@dev",
         "phil/profiles-bundle": "^0.2@dev || ^0.3@dev",
+        "phil/rate-limit": "^0.2@dev",
         "phil/reservation": "^0.1@dev",
         "phil/resource": "^0.1@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
@@ -38,6 +39,7 @@
         "symfony/clock": "^8.2",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
+        "symfony/rate-limiter": "^8.2",
         "symfony/uid": "^8.2"
     },
     "require-dev": {
@@ -50,11 +52,14 @@
         "phil/upload-scan": "^0.1.2@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
+        "psr/cache": "^3.0",
         "psr/log": "^3.0",
         "symfony/asset": "^8.2",
         "symfony/browser-kit": "^8.2.2",
+        "symfony/cache": "^8.2.2",
         "symfony/css-selector": "^8.2",
         "symfony/dom-crawler": "^8.2.2",
+        "symfony/error-handler": "^8.2.2",
         "symfony/event-dispatcher": "^8.2",
         "symfony/event-dispatcher-contracts": "^3.8",
         "symfony/filesystem": "^8.2",
@@ -88,6 +93,7 @@
         "phil/privacy-bundle": "For the speakers and the feedback in the export and the erasure of a person's data",
         "phil/upload-scan": "To have the files of slides scanned before they are kept",
         "symfony/asset": "For the stylesheet of the kit on the pages",
+        "symfony/lock": "To count the forms sent at the same instant one by one, through lock.factory",
         "symfony/mailer": "To send the personal links and the messages to the attendees, with symfony/messenger",
         "symfony/messenger": "To send the personal links and the messages to the attendees, with symfony/mailer",
         "symfony/security-core": "To know who gives feedback, from the user signed in",

@@ -11,6 +11,8 @@ $feedbacks->give($talk->id, $attendeeId, 4, 'Clear and lively.', signature: 'Zo√
 The page `phil_speakers_feedback` does the same for the user signed in; an `AttendeeIdentity` of yours recognises them
 otherwise, by a ticket for instance. With an `AttendeeDirectory`, only those registered to the talk are heard.
 
+Each person sends so many forms in a while, `rate_limit.feedback`; past it, the page asks to wait.
+
 ## What stays anonymous
 
 The speakers read the mean, the comments, and a name only when the attendee typed one. They see neither when each

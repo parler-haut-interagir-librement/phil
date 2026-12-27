@@ -6,20 +6,24 @@ namespace Phil\SpeakersBundle\Tests\Unit\Infrastructure\Http;
 
 use Override;
 use Phil\SpeakersBundle\Application\Attendee;
+use Phil\SpeakersBundle\Application\Message\SendRequestedLinks;
 use Phil\SpeakersBundle\Application\TalkSlides;
 use Phil\SpeakersBundle\Domain\Enum\SlidesAudience;
 use Phil\SpeakersBundle\Domain\Model\Feedback;
 use Phil\SpeakersBundle\Domain\Model\Slides;
 use Phil\SpeakersBundle\Domain\ValueObject\SpeakerProfile;
 use Phil\SpeakersBundle\Infrastructure\Http\FeedbackController;
+use Phil\SpeakersBundle\Infrastructure\Http\LinkRequestController;
 use Phil\SpeakersBundle\Infrastructure\Http\SpeakerPageController;
 use Phil\SpeakersBundle\Infrastructure\Http\SpeakerSpaceController;
+use Phil\SpeakersBundle\Infrastructure\RateLimiter\PageRateLimiter;
 use Phil\SpeakersBundle\Infrastructure\Security\SignedInAttendee;
 use Phil\SpeakersBundle\Tests\Unit\Fixture\Tokens;
 use Phil\SpeakersBundle\Tests\Unit\Fixture\World;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\ErrorHandler\BufferingLogger;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,6 +31,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Messenger\Exception\TransportException;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
+use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 use Symfony\Component\Security\Core\Authentication\Token\NullToken;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
@@ -42,6 +49,7 @@ use Twig\Loader\ArrayLoader;
 #[CoversClass(SpeakerSpaceController::class)]
 #[CoversClass(SpeakerPageController::class)]
 #[CoversClass(FeedbackController::class)]
+#[CoversClass(LinkRequestController::class)]
 #[CoversClass(SignedInAttendee::class)]
 final class ControllersTest extends TestCase
 {
@@ -281,6 +289,91 @@ final class ControllersTest extends TestCase
         }
     }
 
+    /**
+     * The count is by person, whatever their network, and by network for someone nobody knows.
+     */
+    public function testTooManyOpinions(): void
+    {
+        $this->world->clock->modify('2027-04-10 15:00');
+        $this->world->registrations->people[] = new Attendee('ben', 'Ben');
+        $limiter = $this->limiter(1);
+        $send = fn (?string $person, string $address): Response => $this->feedbackController($person, $limiter)->feedback(Request::create('/feedback', 'POST', ['rating' => '4', '_token' => 'phil_speakers_feedback', 'complete' => '1'], server: ['REMOTE_ADDR' => $address]), $this->talk);
+        self::assertSame([303, 429, 303, 422, 429, 422], [
+            $send('zoe', '192.0.2.1')->getStatusCode(),
+            $send('zoe', '192.0.2.2')->getStatusCode(),
+            $send('ben', '192.0.2.1')->getStatusCode(),
+            $send(null, '192.0.2.1')->getStatusCode(),
+            $send(null, '192.0.2.1')->getStatusCode(),
+            $send(null, '192.0.2.2')->getStatusCode(),
+        ]);
+
+        $refused = $send('zoe', '192.0.2.1');
+        $given = (array) json_decode((string) $refused->getContent(), true);
+        self::assertSame(['refusal.too_many_requests', '4'], [$given['refusal'], $given['posted']]);
+        self::assertGreaterThan(time(), strtotime((string) $refused->headers->get('Retry-After')));
+        self::assertSame(['no-store, private', 'noindex'], [$refused->headers->get('Cache-Control'), $refused->headers->get('X-Robots-Tag')]);
+        self::assertSame(200, $this->feedbackController('zoe', $limiter)->feedback(Request::create('/feedback'), $this->talk)->getStatusCode());
+        self::assertFalse($this->feedbackController('zoe', $limiter)->feedback(Request::create('/feedback'), $this->talk)->headers->has('Retry-After'));
+    }
+
+    /**
+     * The answer is the same for a speaker, for someone else, and when the mail fails.
+     */
+    public function testALinkAskedForAgain(): void
+    {
+        $shown = ['layout' => 'the layout', 'csrf' => 'phil_speakers_link', 'refusal' => null, 'email' => '', 'sent' => false];
+        self::assertSame([200, $shown, null], $this->link());
+        self::assertSame([200, array_replace($shown, ['sent' => true]), null], $this->link(query: ['sent' => '1']));
+
+        foreach (['ana@example.org', 'nobody@example.org', ' Ana@Example.org '] as $address) {
+            self::assertSame([303, ['target' => '/app.php/link?sent=1'], null], $this->link(['email' => $address]));
+        }
+
+        self::assertEquals([new SendRequestedLinks('ana@example.org'), new SendRequestedLinks('nobody@example.org'), new SendRequestedLinks('ana@example.org')], $this->world->bus->messages);
+
+        $this->world->bus->failure = new TransportException('No server.');
+        $logger = new BufferingLogger();
+        self::assertSame([303, ['target' => '/app.php/link?sent=1'], null], $this->link(['email' => 'ana@example.org'], logger: $logger));
+        self::assertSame([['error', "A speaker's link asked for on the page could not be sent.", ['exception' => $this->world->bus->failure]]], $logger->cleanLogs());
+        self::assertSame(303, $this->link(['email' => 'ana@example.org'])[0]);
+    }
+
+    public function testWhatTheLinkRequestRefuses(): void
+    {
+        foreach (['refusal.email' => ['email' => 'ana'], 'refusal.csrf' => ['email' => 'ana@example.org', '_token' => 'other']] as $key => $fields) {
+            [$status, $given, $retry] = $this->link($fields);
+            self::assertSame([422, $key, $fields['email'], null], [$status, $given['refusal'], $given['email'], $retry]);
+        }
+
+        self::assertSame([422, 'refusal.email'], [$this->link(['email' => ' '])[0], $this->link([])[1]['refusal']]);
+        self::assertSame([], $this->world->bus->messages);
+
+        $without = new LinkRequestController($this->world->links, $this->limiter(), $this->limiter(), $this->twig(['link' => '{{ csrf_token is null ? "none" }}']));
+        self::assertSame('none', $without->request(Request::create('/link'))->getContent());
+        self::assertSame(303, $without->request(Request::create('/link', 'POST', ['email' => 'ana@example.org']))->getStatusCode());
+    }
+
+    /**
+     * So many from one network, then so many for one address whoever asks, a speaker's or not.
+     */
+    public function testTooManyLinksAskedFor(): void
+    {
+        [$networks, $addresses] = [$this->limiter(3), $this->limiter(1)];
+        $ask = fn (string $email, string $from): array => $this->link(['email' => $email], networks: $networks, addresses: $addresses, from: $from);
+
+        foreach (['ana@example.org' => '192.0.2.1', 'nobody@example.org' => '192.0.2.2'] as $email => $from) {
+            [[$first], [$second, $given, $retry]] = [$ask($email, $from), $ask($email, $from)];
+            self::assertSame([303, 429, 'refusal.too_many_requests', $email], [$first, $second, $given['refusal'], $given['email']]);
+            self::assertGreaterThan(time(), strtotime((string) $retry));
+            self::assertSame(429, $ask($email, '192.0.2.9')[0]);
+        }
+
+        self::assertSame([303, 429], [$ask('one@example.org', '192.0.2.1')[0], $ask('two@example.org', '192.0.2.1')[0]]);
+        // Refused for its network, the request did not count for the address.
+        self::assertSame(303, $ask('two@example.org', '192.0.2.3')[0]);
+        self::assertCount(4, $this->world->bus->messages);
+    }
+
     public function testWithoutTheProtectionAgainstForgery(): void
     {
         $twig = $this->twig(['feedback' => '{{ csrf_token is null ? "none" }}', 'space' => '{{ csrf_token is null ? "none" }}']);
@@ -289,7 +382,7 @@ final class ControllersTest extends TestCase
         self::assertSame(303, $space->space($this->post(['action' => 'profile', 'name' => 'Ana', '_token' => null]))->getStatusCode());
 
         $this->world->clock->modify('2027-04-10 15:00');
-        $feedback = new FeedbackController($this->world->feedback, $this->world->talkRows, $this->identity('zoe'), $this->world->clock, $twig);
+        $feedback = new FeedbackController($this->world->feedback, $this->world->talkRows, $this->identity('zoe'), $this->world->clock, $this->limiter(), $twig);
         self::assertSame('none', $feedback->feedback(Request::create('/feedback'), $this->talk)->getContent());
         self::assertSame(303, $feedback->feedback(Request::create('/feedback', 'POST', ['rating' => '4', 'complete' => '1']), $this->talk)->getStatusCode());
         $address = Request::create('/app.php/feedback', 'POST', ['rating' => '4', 'complete' => '1'], server: ['SCRIPT_FILENAME' => 'app.php', 'SCRIPT_NAME' => '/app.php']);
@@ -330,11 +423,11 @@ final class ControllersTest extends TestCase
         return [$response, (array) json_decode((string) $response->getContent(), true)];
     }
 
-    private function feedbackController(?string $person): FeedbackController
+    private function feedbackController(?string $person, ?PageRateLimiter $limiter = null): FeedbackController
     {
         $twig = $this->twig(['feedback' => '{{ {layout: layout, talk: talk.id, open: open, known: known, given: given.rating ?? null, csrf: csrf_token, refusal: refusal.key ?? null, parameters: refusal.parameters ?? null, posted: posted.rating ?? null, saved: saved}|json_encode|raw }}']);
 
-        return new FeedbackController($this->world->feedback, $this->world->talkRows, $this->identity($person), $this->world->clock, $twig, new Tokens(), 'the layout');
+        return new FeedbackController($this->world->feedback, $this->world->talkRows, $this->identity($person), $this->world->clock, $limiter ?? $this->limiter(), $twig, new Tokens(), 'the layout');
     }
 
     /**
@@ -352,6 +445,28 @@ final class ControllersTest extends TestCase
         self::assertSame(['no-store, private', 'noindex'], [$response->headers->get('Cache-Control'), $response->headers->get('X-Robots-Tag')]);
 
         return [$response->getStatusCode(), $response instanceof RedirectResponse ? ['target' => $response->getTargetUrl()] : (array) json_decode((string) $response->getContent(), true)];
+    }
+
+    /**
+     * @param array<string, string>|null $fields
+     * @param array<string, string>      $query
+     *
+     * @return array{int, array<array-key, mixed>, string|null} the status, what the page is given, and `Retry-After`
+     */
+    private function link(?array $fields = null, array $query = [], ?PageRateLimiter $networks = null, ?PageRateLimiter $addresses = null, string $from = '192.0.2.1', ?BufferingLogger $logger = null): array
+    {
+        $twig = $this->twig(['link' => '{{ {layout: layout, csrf: csrf_token, refusal: refusal, email: email, sent: sent}|json_encode|raw }}']);
+        $controller = new LinkRequestController($this->world->links, $networks ?? $this->limiter(), $addresses ?? $this->limiter(), $twig, new Tokens(), 'the layout', $logger);
+        $server = ['REMOTE_ADDR' => $from, 'SCRIPT_FILENAME' => 'app.php', 'SCRIPT_NAME' => '/app.php'];
+        $response = $controller->request(null === $fields ? Request::create('/app.php/link', parameters: $query, server: $server) : Request::create('/app.php/link', 'POST', $fields + ['_token' => 'phil_speakers_link'], server: $server));
+        self::assertSame(['no-store, private', 'noindex'], [$response->headers->get('Cache-Control'), $response->headers->get('X-Robots-Tag')]);
+
+        return [$response->getStatusCode(), $response instanceof RedirectResponse ? ['target' => $response->getTargetUrl()] : (array) json_decode((string) $response->getContent(), true), $response->headers->get('Retry-After')];
+    }
+
+    private function limiter(int $limit = 100): PageRateLimiter
+    {
+        return new PageRateLimiter(new RateLimiterFactory(['id' => 'test', 'policy' => 'fixed_window', 'limit' => $limit, 'interval' => '1 hour'], new InMemoryStorage()), World::KEY);
     }
 
     private function identity(?string $person): SignedInAttendee

@@ -12,6 +12,7 @@ use Phil\ProfilesBundle\Application\ProfilePages;
 use Phil\ProfilesBundle\Domain\ValueObject\FieldDefinitions;
 use Phil\ProfilesBundle\Infrastructure\Access\OpenProfileAccess;
 use Phil\ProfilesBundle\Infrastructure\Memory\InMemoryProfileRepository;
+use Phil\RateLimit\RateLimitGuard;
 use Phil\SpeakersBundle\Application\AttendeeMessages;
 use Phil\SpeakersBundle\Application\AvailabilityPlanner;
 use Phil\SpeakersBundle\Application\Contract\AttendeeDirectory;
@@ -21,6 +22,7 @@ use Phil\SpeakersBundle\Application\Contract\SlideInspector;
 use Phil\SpeakersBundle\Application\Contract\SlideStorage;
 use Phil\SpeakersBundle\Application\Feedbacks;
 use Phil\SpeakersBundle\Application\Message\AnnounceToAttendees;
+use Phil\SpeakersBundle\Application\Message\SendRequestedLinks;
 use Phil\SpeakersBundle\Application\Message\SendSpeakerLink;
 use Phil\SpeakersBundle\Application\Message\SendToAttendee;
 use Phil\SpeakersBundle\Application\SpeakerEvents;
@@ -43,10 +45,12 @@ use Phil\SpeakersBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\SpeakersBundle\Infrastructure\Doctrine\DoctrineTalkRepository;
 use Phil\SpeakersBundle\Infrastructure\Doctrine\InvitationSchemaListener;
 use Phil\SpeakersBundle\Infrastructure\Http\FeedbackController;
+use Phil\SpeakersBundle\Infrastructure\Http\LinkRequestController;
 use Phil\SpeakersBundle\Infrastructure\Http\SpeakerPageController;
 use Phil\SpeakersBundle\Infrastructure\Http\SpeakerSpaceController;
 use Phil\SpeakersBundle\Infrastructure\Mailer\SpeakerMail;
 use Phil\SpeakersBundle\Infrastructure\Messenger\AnnounceToAttendeesHandler;
+use Phil\SpeakersBundle\Infrastructure\Messenger\SendRequestedLinksHandler;
 use Phil\SpeakersBundle\Infrastructure\Messenger\SendSpeakerLinkHandler;
 use Phil\SpeakersBundle\Infrastructure\Messenger\SendToAttendeeHandler;
 use Phil\SpeakersBundle\Infrastructure\Privacy\SpeakersPrivacy;
@@ -62,10 +66,13 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
+use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Cache\Adapter\FilesystemAdapter;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
@@ -139,7 +146,7 @@ final class PhilSpeakersBundleTest extends TestCase
             }
         }
 
-        self::assertSame(29, $checked);
+        self::assertSame(31, $checked);
     }
 
     public function testTheTagsOfTheServices(): void
@@ -150,12 +157,12 @@ final class PhilSpeakersBundleTest extends TestCase
         self::assertSame([['event' => 'postGenerateSchema', 'connection' => 'default']], $container->getDefinition(InvitationSchemaListener::class)->getTag('doctrine.event_listener'));
         self::assertTrue($container->getDefinition(SpeakersPrivacy::class)->isAutoconfigured());
 
-        foreach ([SpeakerSpaceController::class, SpeakerPageController::class, FeedbackController::class] as $controller) {
+        foreach ([SpeakerSpaceController::class, SpeakerPageController::class, FeedbackController::class, LinkRequestController::class] as $controller) {
             self::assertTrue($container->getDefinition($controller)->hasTag('controller.service_arguments'));
             self::assertTrue($container->getDefinition($controller)->isPublic());
         }
 
-        foreach ([SendSpeakerLinkHandler::class => SendSpeakerLink::class, AnnounceToAttendeesHandler::class => AnnounceToAttendees::class, SendToAttendeeHandler::class => SendToAttendee::class] as $handler => $message) {
+        foreach ([SendSpeakerLinkHandler::class => SendSpeakerLink::class, SendRequestedLinksHandler::class => SendRequestedLinks::class, AnnounceToAttendeesHandler::class => AnnounceToAttendees::class, SendToAttendeeHandler::class => SendToAttendee::class] as $handler => $message) {
             self::assertSame([['handles' => $message]], $container->getDefinition($handler)->getTag('messenger.message_handler'));
         }
     }
@@ -191,7 +198,7 @@ final class PhilSpeakersBundleTest extends TestCase
         self::assertSame(['app.registrations', 'app.identity', 'app.profiles', 'app.inspector'], array_map(static fn (string $port): string => (string) $container->getAlias($port), [AttendeeDirectory::class, AttendeeIdentity::class, MemberProfiles::class, SlideInspector::class]));
         self::assertFalse($container->hasDefinition(SignedInAttendee::class));
 
-        foreach ([SpeakerSpaceController::class => 5, SpeakerPageController::class => 3, FeedbackController::class => 6] as $controller => $layout) {
+        foreach ([SpeakerSpaceController::class => 5, SpeakerPageController::class => 3, FeedbackController::class => 7, LinkRequestController::class => 5] as $controller => $layout) {
             self::assertSame('base.html.twig', $container->getDefinition($controller)->getArgument($layout));
         }
 
@@ -245,7 +252,7 @@ final class PhilSpeakersBundleTest extends TestCase
     #[DataProvider('applications')]
     public function testWhatTheApplicationHas(array $config, array $absent, array $gone, bool $sends, bool $messages): void
     {
-        $all = [SpeakerSpaceController::class, SpeakerPageController::class, FeedbackController::class, SendSpeakerLinkHandler::class, AnnounceToAttendeesHandler::class, SendToAttendeeHandler::class, PublicProfiles::class];
+        $all = [SpeakerSpaceController::class, SpeakerPageController::class, FeedbackController::class, LinkRequestController::class, SendSpeakerLinkHandler::class, SendRequestedLinksHandler::class, AnnounceToAttendeesHandler::class, SendToAttendeeHandler::class, PublicProfiles::class];
         $container = $this->container([$config], array_diff_key(self::SERVICES, array_flip($absent)));
         new OptionalServicesPass()->process($container);
 
@@ -264,20 +271,77 @@ final class PhilSpeakersBundleTest extends TestCase
      */
     public static function applications(): iterable
     {
-        $pages = [SpeakerSpaceController::class, SpeakerPageController::class, FeedbackController::class];
-        $handlers = [SendSpeakerLinkHandler::class, AnnounceToAttendeesHandler::class, SendToAttendeeHandler::class];
+        $pages = [SpeakerSpaceController::class, SpeakerPageController::class, FeedbackController::class, LinkRequestController::class];
+        $handlers = [SendSpeakerLinkHandler::class, SendRequestedLinksHandler::class, AnnounceToAttendeesHandler::class, SendToAttendeeHandler::class];
 
         yield 'everything' => [self::EVERYTHING, [], [], true, true];
         yield 'nothing' => [[], array_keys(self::SERVICES), [...$pages, ...$handlers, PublicProfiles::class], false, false];
         yield 'without Twig' => [self::EVERYTHING, ['twig'], $pages, true, true];
         yield 'without the components of Twig' => [self::EVERYTHING, ['ux.twig_component.component_renderer'], $pages, true, true];
         yield 'without the translator' => [self::EVERYTHING, ['translator'], [...$pages, ...$handlers], false, false];
-        yield 'without Messenger' => [self::EVERYTHING, ['messenger.default_bus'], $handlers, false, false];
-        yield 'without the Mailer' => [self::EVERYTHING, ['mailer.mailer'], $handlers, false, false];
+        yield 'without Messenger' => [self::EVERYTHING, ['messenger.default_bus'], [LinkRequestController::class, ...$handlers], false, false];
+        yield 'without the Mailer' => [self::EVERYTHING, ['mailer.mailer'], [LinkRequestController::class, ...$handlers], false, false];
         yield 'without the profiles' => [self::EVERYTHING, [ProfilePages::class], [PublicProfiles::class], true, true];
         yield 'without attendees' => [['attendees' => null] + self::EVERYTHING, [], [AnnounceToAttendeesHandler::class, SendToAttendeeHandler::class], true, false];
-        yield 'without the key of the links' => [['links' => []] + self::EVERYTHING, [], [SpeakerSpaceController::class, SendSpeakerLinkHandler::class], false, true];
+        yield 'without the key of the links' => [['links' => []] + self::EVERYTHING, [], [SpeakerSpaceController::class, LinkRequestController::class, SendSpeakerLinkHandler::class, SendRequestedLinksHandler::class], false, true];
         yield 'without the key of the feedback' => [['feedback' => []] + self::EVERYTHING, [], [FeedbackController::class], true, true];
+    }
+
+    public function testTheLimitsOfTheForms(): void
+    {
+        self::assertSame([
+            [['id' => 'phil_speakers.feedback', 'policy' => 'sliding_window', 'limit' => 20, 'interval' => '10 minutes'], 'cache.app'],
+            [['id' => 'phil_speakers.links', 'policy' => 'sliding_window', 'limit' => 10, 'interval' => '1 hour'], 'cache.app'],
+            [['id' => 'phil_speakers.links_per_address', 'policy' => 'sliding_window', 'limit' => 3, 'interval' => '1 day'], 'cache.app'],
+        ], $this->limits($this->container([self::EVERYTHING], self::SERVICES)));
+
+        $limits = ['cache_pool' => 'app.pool', 'feedback' => ['limit' => 1, 'interval' => '1 minute'], 'links' => ['limit' => 2, 'interval' => '2 minutes'], 'links_per_address' => ['limit' => 1, 'interval' => '3 minutes']];
+        self::assertSame([
+            [['id' => 'phil_speakers.feedback', 'policy' => 'sliding_window', 'limit' => 1, 'interval' => '1 minute'], 'app.pool'],
+            [['id' => 'phil_speakers.links', 'policy' => 'sliding_window', 'limit' => 2, 'interval' => '2 minutes'], 'app.pool'],
+            [['id' => 'phil_speakers.links_per_address', 'policy' => 'sliding_window', 'limit' => 1, 'interval' => '3 minutes'], 'app.pool'],
+        ], $this->limits($this->container([['rate_limit' => $limits] + self::EVERYTHING], self::SERVICES)));
+    }
+
+    /**
+     * A pool local to each server is refused in production, when a page counts in it.
+     *
+     * @param array<string, mixed>                                 $config
+     * @param list<string>                                         $absent
+     * @param array<string, array{store: string, switch: ?string}> $watched
+     */
+    #[DataProvider('pools')]
+    public function testThePoolOfTheLimits(array $config, array $absent, array $watched): void
+    {
+        $container = $this->container([$config + self::EVERYTHING], array_diff_key(self::SERVICES, array_flip($absent)));
+        new OptionalServicesPass()->process($container);
+        self::assertSame($watched, RateLimitGuard::watched($container));
+    }
+
+    /**
+     * @return iterable<string, array{array<string, mixed>, list<string>, array<string, array{store: string, switch: ?string}>}>
+     */
+    public static function pools(): iterable
+    {
+        $watched = ['phil_speakers.rate_limit.cache_pool' => ['store' => 'cache.app', 'switch' => null]];
+
+        yield 'everything' => [[], [], $watched];
+        yield 'the feedback alone' => [['links' => []], [], $watched];
+        yield 'the links alone' => [['feedback' => []], [], $watched];
+        yield 'one server' => [['rate_limit' => ['single_server' => true]], [], []];
+        yield 'no page' => [[], ['twig'], []];
+    }
+
+    /**
+     * The guard is there: the pool of the files of one server does not pass in production.
+     */
+    public function testALocalPoolIsRefusedInProduction(): void
+    {
+        $container = $this->container([self::EVERYTHING], self::SERVICES);
+        $container->setParameter('kernel.environment', 'prod');
+        $container->register('cache.app', FilesystemAdapter::class);
+        $this->expectExceptionMessageIsOrContains('phil_speakers.rate_limit.cache_pool');
+        $container->compile(true);
     }
 
     /**
@@ -323,7 +387,7 @@ final class PhilSpeakersBundleTest extends TestCase
             }
         }
 
-        self::assertSame(['bundle', 'application'], $order);
+        self::assertSame(['bundle', 'application', 'application'], $order);
     }
 
     public function testNothingIsRegisteredWhenTurnedOff(): void
@@ -368,6 +432,14 @@ final class PhilSpeakersBundleTest extends TestCase
 
         foreach (['entity_manager', 'connection', 'layout'] as $name) {
             yield 'no '.$name => [[$name => ''], $name];
+        }
+
+        yield 'no pool' => [['rate_limit' => ['cache_pool' => '']], 'cache_pool'];
+
+        foreach (['feedback', 'links', 'links_per_address'] as $limit) {
+            yield 'a limit of nothing for '.$limit => [['rate_limit' => [$limit => ['limit' => 0]]], $limit];
+            yield 'no interval for '.$limit => [['rate_limit' => [$limit => ['interval' => '']]], $limit];
+            yield 'no limit for '.$limit => [['rate_limit' => [$limit => false]], $limit];
         }
 
         yield 'no directory' => [['slides' => ['directory' => '']], 'directory'];
@@ -443,6 +515,7 @@ final class PhilSpeakersBundleTest extends TestCase
         ($bundle->getContainerExtension() ?? throw new LogicException('No extension.'))->load($configs, $container);
         $container->register('clock', MockClock::class)->setArguments(['2027-03-01 12:00:00', 'UTC']);
         $container->register('event_dispatcher', EventDispatcher::class);
+        $container->register('cache.app', ArrayAdapter::class);
         $container->register('app.registrations', Registrations::class);
         $container->register('app.inspector', Definition::class);
         $container->register('app.profiles', Definition::class);
@@ -460,6 +533,30 @@ final class PhilSpeakersBundleTest extends TestCase
         }
 
         return $container;
+    }
+
+    /**
+     * @return list<array{mixed, string}> the options of each limiter and its pool
+     */
+    private function limits(ContainerBuilder $container): array
+    {
+        $limits = [];
+
+        foreach ([[FeedbackController::class, 4, World::KEY], [LinkRequestController::class, 1, World::KEY], [LinkRequestController::class, 2, World::KEY]] as [$controller, $place, $secret]) {
+            $limiter = $container->getDefinition($controller)->getArgument($place);
+            self::assertInstanceOf(Definition::class, $limiter);
+            self::assertSame($secret, $limiter->getArgument(1));
+            $factory = $limiter->getArgument(0);
+            self::assertInstanceOf(Definition::class, $factory);
+            $storage = $factory->getArgument(1);
+            self::assertInstanceOf(Definition::class, $storage);
+            self::assertEquals(new Reference('lock.factory', ContainerInterface::NULL_ON_INVALID_REFERENCE), $factory->getArgument(2));
+            $pool = $storage->getArgument(0);
+            self::assertInstanceOf(Reference::class, $pool);
+            $limits[] = [$factory->getArgument(0), (string) $pool];
+        }
+
+        return $limits;
     }
 
     private function builder(): ContainerBuilder

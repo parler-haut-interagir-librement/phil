@@ -12,6 +12,7 @@ use Phil\AccessLinks\Exception\InvalidConfiguration;
 use Phil\AccessLinks\Exception\UnknownInvitation;
 use Phil\AccessLinks\InvitationAccess;
 use Phil\AccessLinks\IssuedLink;
+use Phil\SpeakersBundle\Application\Message\SendRequestedLinks;
 use Phil\SpeakersBundle\Application\Message\SendSpeakerLink;
 use Phil\SpeakersBundle\Domain\Contract\ParticipationRepository;
 use Phil\SpeakersBundle\Domain\Contract\SpeakerEventRepository;
@@ -62,8 +63,28 @@ final readonly class SpeakerLinks
     public function send(string $event, string $speaker): void
     {
         $participation = $this->participations->of($event, $speaker) ?? throw NotFound::of('participation');
-        $bus = $this->bus ?? throw new LogicException('Sending a link needs symfony/messenger, symfony/mailer and symfony/translation.');
-        $bus->dispatch(new SendSpeakerLink($participation->id));
+        $this->bus()->dispatch(new SendSpeakerLink($participation->id));
+    }
+
+    /**
+     * Has the links of a speaker sent again to their address, through Messenger, one mail for each event whose link
+     * opens now. Nothing tells the caller whether the address is a speaker's.
+     *
+     * @param string $email the address as `Speaker::address()` gives it
+     */
+    public function request(#[SensitiveParameter] string $email): void
+    {
+        $this->bus()->dispatch(new SendRequestedLinks($email));
+    }
+
+    /**
+     * Whether a link of this speaker opens now.
+     */
+    public function isOpen(Participation $participation): bool
+    {
+        $invitation = $participation->invitation();
+
+        return null !== $invitation && $this->opensUntil($invitation, $this->clock->now());
     }
 
     /**
@@ -138,6 +159,11 @@ final readonly class SpeakerLinks
         } catch (UnknownInvitation) {
             return false;
         }
+    }
+
+    private function bus(): MessageBusInterface
+    {
+        return $this->bus ?? throw new LogicException('Sending a link needs symfony/messenger, symfony/mailer and symfony/translation.');
     }
 
     /**

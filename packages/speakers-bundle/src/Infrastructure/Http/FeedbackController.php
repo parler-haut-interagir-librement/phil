@@ -10,6 +10,7 @@ use Phil\SpeakersBundle\Domain\Contract\TalkRepository;
 use Phil\SpeakersBundle\Domain\Enum\Refusal;
 use Phil\SpeakersBundle\Domain\Exception\InputRefused;
 use Phil\SpeakersBundle\Domain\Model\Talk;
+use Phil\SpeakersBundle\Infrastructure\RateLimiter\PageRateLimiter;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,6 +32,7 @@ final readonly class FeedbackController
         private TalkRepository $talks,
         private AttendeeIdentity $identity,
         private ClockInterface $clock,
+        private PageRateLimiter $limiter,
         private Environment $twig,
         private ?CsrfTokenManagerInterface $csrf = null,
         private string $layout = '@PhilSpeakers/layout.html.twig',
@@ -47,9 +49,17 @@ final readonly class FeedbackController
 
         $person = $this->identity->current();
         $refused = null;
+        $retryAfter = null;
 
         if ($request->isMethod('POST')) {
             try {
+                // By person rather than by network: a whole audience shares the address of its venue.
+                $retryAfter = $this->limiter->retryAfter(null === $person ? PageRateLimiter::network($request) : 'person:'.$person);
+
+                if (null !== $retryAfter) {
+                    throw InputRefused::because(Refusal::TooManyRequests);
+                }
+
                 $this->check($request);
                 $this->feedback->give($about->id, $person ?? throw InputRefused::because(Refusal::NotAttendee), $request->request->getInt('rating'), $request->request->getString('comment'), $request->request->getString('signature'));
 
@@ -60,6 +70,7 @@ final readonly class FeedbackController
         }
 
         $status = match (true) {
+            null !== $retryAfter => Response::HTTP_TOO_MANY_REQUESTS,
             $refused instanceof InputRefused => Response::HTTP_UNPROCESSABLE_ENTITY,
             null === $person => Response::HTTP_FORBIDDEN,
             default => Response::HTTP_OK,
@@ -75,7 +86,7 @@ final readonly class FeedbackController
             'refusal' => $refused instanceof InputRefused ? ['key' => $refused->refusal->translationKey(), 'parameters' => $refused->parameters] : null,
             'posted' => $refused instanceof InputRefused ? SpaceForm::posted($request->request, $refused) : null,
             'saved' => $request->query->getBoolean('saved'),
-        ]), $status));
+        ]), $status, null === $retryAfter ? [] : ['Retry-After' => $retryAfter]));
     }
 
     /**
