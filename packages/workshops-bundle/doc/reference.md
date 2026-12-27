@@ -22,6 +22,7 @@
 | `Infrastructure\Doctrine\DoctrineWorkshopRepository` | The workshops with Doctrine |
 | `Infrastructure\Doctrine\DoctrineSessionRepository` | The sessions with Doctrine |
 | `Infrastructure\Doctrine\DoctrineRegistrationRepository` | The registrations and the lock with Doctrine |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Translation\RefusalMessages` | The refusals and the statuses in the reader's language |
 | `Integration\Waitlist\SessionWaitlists` | Each session's waiting list in phil/waitlist-bundle: join, accept an offer, balance, close |
 | `Integration\Waitlist\WaitlistSeatClaims` | `SeatClaims` read from the session's waiting list |

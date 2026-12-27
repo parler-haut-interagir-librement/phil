@@ -15,6 +15,7 @@ use Phil\WorkshopsBundle\Domain\Contract\WorkshopRepository;
 use Phil\WorkshopsBundle\Domain\Event\RegistrationCancelled;
 use Phil\WorkshopsBundle\Domain\Event\SessionCancelled;
 use Phil\WorkshopsBundle\Domain\Event\SessionResized;
+use Phil\WorkshopsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\WorkshopsBundle\Infrastructure\Doctrine\DoctrineRegistrationRepository;
 use Phil\WorkshopsBundle\Infrastructure\Doctrine\DoctrineSessionRepository;
 use Phil\WorkshopsBundle\Infrastructure\Doctrine\DoctrineWorkshopRepository;
@@ -122,6 +123,8 @@ final class PhilWorkshopsBundle extends AbstractBundle implements CompilerPassIn
                 $services->alias($port, $adapter)->public();
             }
         }
+
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         $services->set(Workshops::class)
             ->args([

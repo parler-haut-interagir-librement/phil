@@ -14,6 +14,7 @@ use Phil\WorkshopsBundle\Domain\Contract\WorkshopRepository;
 use Phil\WorkshopsBundle\Domain\Event\RegistrationCancelled;
 use Phil\WorkshopsBundle\Domain\Event\SessionCancelled;
 use Phil\WorkshopsBundle\Domain\Event\SessionResized;
+use Phil\WorkshopsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\WorkshopsBundle\Infrastructure\Doctrine\DoctrineRegistrationRepository;
 use Phil\WorkshopsBundle\Infrastructure\Doctrine\DoctrineSessionRepository;
 use Phil\WorkshopsBundle\Infrastructure\Doctrine\DoctrineWorkshopRepository;
@@ -40,7 +41,7 @@ final class PhilWorkshopsBundleTest extends TestCase
         $container = $this->load([['max_seats' => 4, 'waitlist' => false]]);
 
         self::assertSame('phil_workshops', $this->extension()->getAlias());
-        self::assertSame(['service_container', DoctrineWorkshopRepository::class, DoctrineSessionRepository::class, DoctrineRegistrationRepository::class, Workshops::class, RefusalMessages::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', DoctrineWorkshopRepository::class, DoctrineSessionRepository::class, DoctrineRegistrationRepository::class, BinaryKeysListener::class, Workshops::class, RefusalMessages::class], array_keys($container->getDefinitions()));
 
         foreach ([WorkshopRepository::class => DoctrineWorkshopRepository::class, SessionRepository::class => DoctrineSessionRepository::class, RegistrationRepository::class => DoctrineRegistrationRepository::class] as $port => $adapter) {
             self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition($adapter)->getArguments());
@@ -48,6 +49,7 @@ final class PhilWorkshopsBundleTest extends TestCase
             self::assertTrue($container->getAlias($port)->isPublic());
         }
 
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertFalse($container->hasAlias(SeatClaims::class));
         self::assertEquals([
             new Reference(WorkshopRepository::class),

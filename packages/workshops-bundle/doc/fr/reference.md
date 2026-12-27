@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ac38f1b27d8a0fb6779d65b5e75d1ce363512d1360b4a77ca2b714756aaf20a -->
+<!-- phil-dev source-sha256=a7b78b0682f25a7f2b93d379bcd34bfbc9f66f14429d19f7d98b4049ee38664e -->
 # Référence
 
 | Type | Rôle |
@@ -23,6 +23,7 @@
 | `Infrastructure\Doctrine\DoctrineWorkshopRepository` | Les ateliers avec Doctrine |
 | `Infrastructure\Doctrine\DoctrineSessionRepository` | Les séances avec Doctrine |
 | `Infrastructure\Doctrine\DoctrineRegistrationRepository` | Les inscriptions et le verrou avec Doctrine |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM |
 | `Infrastructure\Translation\RefusalMessages` | Les refus et les statuts dans la langue du lecteur |
 | `Integration\Waitlist\SessionWaitlists` | La liste d'attente de chaque séance dans phil/waitlist-bundle : joindre, accepter une offre, équilibrer, fermer |
 | `Integration\Waitlist\WaitlistSeatClaims` | `SeatClaims` lu depuis la liste d'attente de la séance |

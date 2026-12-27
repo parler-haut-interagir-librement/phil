@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=40fd15e7a897df160fe9581fefb624275d4f7f2d98d860da43f05f5807afbc50 -->
+<!-- phil-dev source-sha256=577aeaf4720c95413b0af01ab2209173bceb71ecbb99f8f83597333c9084298b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,19 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.1](doc/fr/installation.md#mise-à-niveau-depuis-01). Sur PostgreSQL, il n'y a rien à exécuter.
 
 ### Sécurité
 
+- Sur MySQL et MariaDB, `ann` qui s'inscrit après `Ann` a sa propre inscription, et ne lit ni n'annule plus celle
+  d'`Ann` : la colonne des participants ne fixait aucune collation, si bien qu'elle ignorait la casse et les accents.
+  `BinaryKeysListener` lui donne `utf8mb4_bin`.
+- Une inscription n'est jamais donnée à un participant qui ne diffère que par des espaces finales, que `utf8mb4_bin`
+  ignore.
 - Refuse `phil/waitlist-bundle` avant la 0.3.0-alpha quand il est installé, où MySQL donnait à un participant
   l'inscription d'un autre ; les versions antérieures ne sont plus acceptées.
 
