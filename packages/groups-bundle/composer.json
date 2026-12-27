@@ -22,6 +22,7 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/recurrence": "^0.1@dev",
         "phil/spaces": "^0.1@dev",
@@ -34,7 +35,6 @@
         "symfony/uid": "^8.2"
     },
     "require-dev": {
-        "doctrine/dbal": "^4.6",
         "phil/bench": "^0.1@dev",
         "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phpunit/phpunit": "^13.4",
@@ -74,7 +74,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.4.x-dev"
+            "dev-main": "0.5.x-dev"
         }
     }
 }

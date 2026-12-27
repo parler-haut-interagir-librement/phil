@@ -11,6 +11,7 @@ use Phil\GroupsBundle\Application\Groups;
 use Phil\GroupsBundle\Application\Meetings;
 use Phil\GroupsBundle\Domain\Contract\GroupRepositoryInterface;
 use Phil\GroupsBundle\Domain\Contract\MeetingRepositoryInterface;
+use Phil\GroupsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\GroupsBundle\Infrastructure\Doctrine\DoctrineGroupRepository;
 use Phil\GroupsBundle\Infrastructure\Doctrine\DoctrineMeetingRepository;
 use Phil\GroupsBundle\Infrastructure\Http\GroupsController;
@@ -157,6 +158,7 @@ final class PhilGroupsBundle extends AbstractBundle
             $manager = new Reference(\sprintf('doctrine.orm.%s_entity_manager', $config['entity_manager']));
             $services->set(DoctrineGroupRepository::class)->args([$manager]);
             $services->set(DoctrineMeetingRepository::class)->args([$manager]);
+            $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
             $services->alias(GroupRepositoryInterface::class, DoctrineGroupRepository::class)->public();
             $services->alias(MeetingRepositoryInterface::class, DoctrineMeetingRepository::class)->public();
         }

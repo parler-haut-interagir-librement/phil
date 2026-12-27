@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=71cc7cbb910a2d95691b3dadc222723fb3bae07f1632b8feb8122072989807af -->
+<!-- phil-dev source-sha256=3c6353d16bb31785abad34cd97c824483d2645df4861c8115f54a8749cc8922e -->
 # Tests
 
 ```sh
@@ -12,7 +12,12 @@ composer test -- packages/groups-bundle/tests
 | `tests/Unit/Infrastructure` | Un même contrat exécuté contre les dépôts en mémoire et Doctrine sur SQLite ; les politiques de création au-dessus de `phil/trust-levels` ; les gabarits ; les pages, rendues par les routes de `config/routes.php` avec les messages du bundle, et le formulaire d'un groupe. |
 | `tests/Unit/PhilGroupsBundleTest.php` | La configuration, les services en mémoire, le mapping Doctrine. |
 
-Les tests n'ont besoin d'aucun serveur.
+La suite d'intégration, sous `tests/Integration`, exécute les dépôts Doctrine sur MySQL 8.4 et PostgreSQL 17, à
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est sautée sans eux : elle migre les tables de la version
+précédente avec leurs lignes, la migration suivante n'a rien à faire, et deux identifiants qui diffèrent par la casse,
+les accents ou une espace finale ne sont jamais mêlés.
+
+Les autres tests n'ont besoin d'aucun serveur.
 
 ## Fuzzing
 

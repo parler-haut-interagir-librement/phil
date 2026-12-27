@@ -8,13 +8,25 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.1-alpha.
+The next version is 0.5.0-alpha.
 
-### Fixed
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row; it stops if two of them differ by final spaces only. See
+[Upgrading from 0.4](doc/installation.md#upgrading-from-04). On PostgreSQL, there is nothing to run.
 
-- The pages have no inline style any more, which a strict content security policy refused: their look comes from
-  `public/groups.css`, which `assets:install` publishes.
-- The pages follow the dark theme of the reader, and a long address breaks instead of widening a page of 320 pixels.
+### Changed
+
+- `doctrine/dbal` moves from the development requirements to the requirements: the listener of the keys reads its
+  platforms. The ORM already installs it.
+
+### Security
+
+- On MySQL and MariaDB, `ann` no longer has the role of `Ann` in a group, private ones included, and exporting or
+  erasing one no longer touches the memberships, the attendance and the groups of the other: these columns set no
+  collation, so that they folded case and accents. `BinaryKeysListener` gives them `utf8mb4_bin`.
+- What is of a member is never read, replaced nor removed under an identifier that differs by final spaces only, which
+  `utf8mb4_bin` ignores: adding the second of the two to a group throws the `UniqueConstraintViolationException` of
+  Doctrine.
 
 ## 0.4.0-alpha - 2026-12-26
 

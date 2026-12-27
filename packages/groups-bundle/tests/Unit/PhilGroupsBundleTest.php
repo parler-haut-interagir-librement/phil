@@ -13,6 +13,7 @@ use Phil\GroupsBundle\Domain\Contract\GroupRepositoryInterface;
 use Phil\GroupsBundle\Domain\Contract\MeetingRepositoryInterface;
 use Phil\GroupsBundle\Domain\Exception\ActionNotAllowed;
 use Phil\GroupsBundle\Domain\Model\Group;
+use Phil\GroupsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\GroupsBundle\Infrastructure\Doctrine\DoctrineGroupRepository;
 use Phil\GroupsBundle\Infrastructure\Doctrine\DoctrineMeetingRepository;
 use Phil\GroupsBundle\Infrastructure\Http\GroupsController;
@@ -78,6 +79,7 @@ final class PhilGroupsBundleTest extends TestCase
         self::assertEquals([new Reference('doctrine.orm.default_entity_manager')], $container->getDefinition(DoctrineMeetingRepository::class)->getArguments());
         self::assertTrue($container->getAlias(GroupRepositoryInterface::class)->isPublic());
         self::assertTrue($container->getAlias(MeetingRepositoryInterface::class)->isPublic());
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
     }
 
     public function testDoctrineWhenAskedFor(): void
@@ -176,6 +178,7 @@ final class PhilGroupsBundleTest extends TestCase
 
         self::assertInstanceOf(InMemoryGroupRepository::class, $container->get(GroupRepositoryInterface::class));
         self::assertInstanceOf(InMemoryMeetingRepository::class, $container->get(MeetingRepositoryInterface::class));
+        self::assertFalse($container->has(BinaryKeysListener::class));
         $groups = $container->get(Groups::class);
         self::assertInstanceOf(Groups::class, $groups);
         $group = $groups->create('ana', 'chess', 'Chess');
