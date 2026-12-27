@@ -35,7 +35,8 @@ final class HelpdeskTables
 
     /**
      * The schema with the tables added, each left as it is when the schema already has it. Give the platform the schema
-     * is for: on MySQL and MariaDB, the agents then compare byte by byte, as the participants of the conversations do.
+     * is for: on MySQL and MariaDB, the requesters, the assignees and the agents then compare byte by byte, as the
+     * participants of the conversations do.
      */
     public static function configure(Schema $schema, ?AbstractPlatform $platform = null): Schema
     {
@@ -46,7 +47,7 @@ final class HelpdeskTables
         $editor = $schema->edit();
 
         if (!$schema->hasTable(self::TICKET)) {
-            $editor->addTable(self::ticket());
+            $editor->addTable(self::ticket($platform));
         }
 
         if (!$schema->hasTable(self::MAIL)) {
@@ -60,15 +61,15 @@ final class HelpdeskTables
         return $editor->create();
     }
 
-    private static function ticket(): Table
+    private static function ticket(?AbstractPlatform $platform): Table
     {
         return Table::editor()
             ->setUnquotedName(self::TICKET)
             ->addColumn(self::column('conversation_id', Types::STRING, true, 36)->edit()->setFixed(true)->create())
             ->addColumn(self::column('queue', Types::STRING, true, 64))
             ->addColumn(self::column('status', Types::STRING, true, 16))
-            ->addColumn(self::column('requester', Types::STRING, false, ParticipantId::MAX_LENGTH))
-            ->addColumn(self::column('assignee', Types::STRING, false, ParticipantId::MAX_LENGTH))
+            ->addColumn(self::participant('requester', false, $platform))
+            ->addColumn(self::participant('assignee', false, $platform))
             ->addColumn(self::column('opened_at', Types::DATETIME_UTC_IMMUTABLE, true))
             ->addColumn(self::column('updated_at', Types::DATETIME_UTC_IMMUTABLE, true))
             ->addColumn(self::column('closed_at', Types::DATETIME_UTC_IMMUTABLE, false))
@@ -93,19 +94,25 @@ final class HelpdeskTables
 
     private static function agent(?AbstractPlatform $platform): Table
     {
-        $agent = Column::editor()->setUnquotedName('agent')->setTypeName(Types::STRING)->setLength(ParticipantId::MAX_LENGTH);
-
-        if ($platform instanceof AbstractMySQLPlatform) {
-            $agent->setCharset('utf8mb4')->setCollation('utf8mb4_bin');
-        }
-
         return Table::editor()
             ->setUnquotedName(self::AGENT)
             ->addColumn(self::column('conversation_id', Types::STRING, true, 36)->edit()->setFixed(true)->create())
-            ->addColumn($agent->create())
+            ->addColumn(self::participant('agent', true, $platform))
             ->addPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('conversation_id', 'agent')->create())
             ->addIndex(Index::editor()->setUnquotedName('idx_phil_helpdesk_agent')->setUnquotedColumnNames('agent')->create())
             ->create();
+    }
+
+    /**
+     * A participant's identifier, which the default collation of MySQL and MariaDB would compare without case or accents.
+     *
+     * @param non-empty-string $name
+     */
+    private static function participant(string $name, bool $required, ?AbstractPlatform $platform): Column
+    {
+        $column = self::column($name, Types::STRING, $required, ParticipantId::MAX_LENGTH);
+
+        return $platform instanceof AbstractMySQLPlatform ? $column->edit()->setCharset('utf8mb4')->setCollation('utf8mb4_bin')->create() : $column;
     }
 
     /**

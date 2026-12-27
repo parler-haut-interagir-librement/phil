@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85b4f7756b2582bf9e55596355937662b7550ccce55085ae5e5a4f63d4c42fd6 -->
+<!-- phil-dev source-sha256=7c359af4dcfc1cc4fca134412171ea3aa0a7e6d28743117144516e346502c5c5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.1.3-alpha.
 
 - Refuse `phil/moderation-bundle` avant la 0.6.0-alpha quand il est installé, où MySQL faisait sortir un membre du bac à
   sable avec un autre ; les versions antérieures ne sont plus acceptées.
+- Refuse `phil/helpdesk-bundle` avant la 0.5.0-alpha, sa dernière version de sécurité, quand il est installé ; les
+  versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-12-26
 

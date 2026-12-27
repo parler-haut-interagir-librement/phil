@@ -6,6 +6,19 @@ All notable changes to `phil/inbound-mail-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- Refuses `phil/helpdesk-bundle` before 0.5.0-alpha, its latest security release, when installed; earlier versions are
+  no longer accepted.
+
+### Changed
+
+- Requires `symfony/event-dispatcher`: the bundle dispatches events, and an application without it dispatched none.
+
 ## 0.1.1-alpha - 2026-12-26
 
 ### Changed

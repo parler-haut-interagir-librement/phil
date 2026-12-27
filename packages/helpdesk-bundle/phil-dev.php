@@ -35,6 +35,7 @@ return [
                 'ignoreSourceCodeByRegex' => [
                     '.*self::column\\(.conversation_id., Types::STRING, true, 36\\).*',
                     '.*self::column\\(.message_id., Types::STRING, true, MessageId::MAX_LENGTH\\).*',
+                    '.*self::participant\\(.agent., true, \\$platform\\).*',
                 ],
             ],
             // The identifier is trimmed of its line breaks before the match: without `D`, `$` has no final newline to

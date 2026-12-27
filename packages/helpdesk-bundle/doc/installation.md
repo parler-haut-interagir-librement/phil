@@ -46,7 +46,8 @@ bin/console doctrine:migrations:migrate
 
 Without the ORM, `HelpdeskTables::configure()` adds them to a `Schema`, each one it lacks, as
 `ConversationTables::configure()` does for the conversations. Give it the platform as its second argument: on MySQL and
-MariaDB, the agents then compare byte by byte, as the participants of the conversations do.
+MariaDB, the requesters, the assignees and the agents then compare byte by byte, as the participants of the conversations
+do; without it, their default collation takes `alice`, `Alice` and `álice` for one person.
 
 Keep the tables on the connection of the conversations, `phil_conversation.connection`. On two connections, a mail
 and its answer, or a move and the departure of the agents, are no longer kept together: a failure between the two leaves
@@ -75,6 +76,21 @@ one without the other.
 |---|---|
 | `conversation_id` | The request; with `agent`, the primary key |
 | `agent` | The identifier of the agent |
+
+## Upgrading from 0.4
+
+On MySQL and MariaDB, `requester` and `assignee` take the `utf8mb4_bin` collation. `doctrine:migrations:diff` writes the
+migration; without the ORM, run it by hand:
+
+```sql
+ALTER TABLE phil_helpdesk_ticket
+    MODIFY requester VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+    MODIFY assignee VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL;
+```
+
+The statement rewrites the table, which takes no writes meanwhile. No row changes, but an erasure made before it may have
+taken the requests of someone whose identifier differs only by case or accents: their `requester` or `assignee` is null,
+and only a backup says who it was. On PostgreSQL and SQLite, there is nothing to run.
 
 ## Upgrading from 0.3
 

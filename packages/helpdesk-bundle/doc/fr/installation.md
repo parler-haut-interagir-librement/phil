@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f4ede005435bd3a9ce63b7b8a42c4cf15578acfaa26fe89c7c121a136a4edf21 -->
+<!-- phil-dev source-sha256=593f24a4746bc53739c81b54b33374e93ed25931d9fd22ac02764de9f0289a65 -->
 # Installation
 
 ## Prérequis
@@ -46,7 +46,9 @@ bin/console doctrine:migrations:migrate
 
 Sans l'ORM, `HelpdeskTables::configure()` les ajoute à un `Schema`, chacune qui lui manque, comme
 `ConversationTables::configure()` le fait pour les conversations. Donnez-lui la plateforme en second argument : sous
-MySQL et MariaDB, les agents se comparent alors octet par octet, comme les participants des conversations.
+MySQL et MariaDB, les demandeurs, les responsables et les agents se comparent alors octet par octet, comme les
+participants des conversations ; sans elle, leur collation par défaut prend `alice`, `Alice` et `álice` pour une seule
+personne.
 
 Gardez les tables sur la connexion des conversations, `phil_conversation.connection`. Sur deux connexions, un courriel
 et sa réponse, ou un déplacement et le départ des agents, ne sont plus gardés ensemble : un échec entre les deux laisse
@@ -76,6 +78,22 @@ qu'il en fait sortir :
 |---|---|
 | `conversation_id` | La demande ; avec `agent`, la clé primaire |
 | `agent` | L'identifiant de l'agent |
+
+## Mettre à niveau depuis la 0.4
+
+Sous MySQL et MariaDB, `requester` et `assignee` prennent la collation `utf8mb4_bin`. `doctrine:migrations:diff` écrit la
+migration ; sans l'ORM, exécutez-la à la main :
+
+```sql
+ALTER TABLE phil_helpdesk_ticket
+    MODIFY requester VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL,
+    MODIFY assignee VARCHAR(190) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL;
+```
+
+L'instruction réécrit la table, qui ne prend aucune écriture pendant ce temps. Aucune ligne ne change, mais un effacement
+fait avant elle a pu toucher les demandes d'une personne dont l'identifiant ne diffère que par la casse ou les accents :
+leur `requester` ou leur `assignee` est nul, et seule une sauvegarde dit qui c'était. Sous PostgreSQL et SQLite, il
+n'y a rien à exécuter.
 
 ## Mettre à niveau depuis la 0.3
 

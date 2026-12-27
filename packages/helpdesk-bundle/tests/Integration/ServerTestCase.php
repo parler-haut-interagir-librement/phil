@@ -15,6 +15,7 @@ use Phil\HelpdeskBundle\Domain\Model\Ticket;
 use Phil\HelpdeskBundle\Domain\Ticket\Status;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\HelpdeskTables;
 use Phil\HelpdeskBundle\Tests\Unit\Fixture\Desk;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -24,7 +25,7 @@ use PHPUnit\Framework\TestCase;
  */
 abstract class ServerTestCase extends TestCase
 {
-    private Connection $connection;
+    protected Connection $connection;
 
     /**
      * The variable of the server's URL.
@@ -173,6 +174,37 @@ abstract class ServerTestCase extends TestCase
 
         $desk->helpdesk->move($id, Desk::queue('tech'));
         self::assertSame(['ada'], $desk->participants($id));
+    }
+
+    #[TestWith(['ab3x'])]
+    #[TestWith(['âb3x'])]
+    public function testTheRequestsOfSomeoneWhoseIdentifierDiffersOnlyByCaseOrAccentStayApart(string $other): void
+    {
+        $desk = new Desk(['billing'], connection: $this->connection);
+        $mine = $desk->open('Ab3x');
+        $theirs = $desk->open($other);
+        $desk->helpdesk->assign($mine, Desk::id('Ab3x-agent'), Desk::id('lead'));
+        $desk->helpdesk->assign($theirs, Desk::id($other.'-agent'), Desk::id('lead'));
+
+        self::assertSame([$mine->value], $this->conversations($desk->tickets->ofRequester(Desk::id('Ab3x'), 10)));
+        self::assertSame([$theirs->value], $this->conversations($desk->tickets->ofRequester(Desk::id($other), 10)));
+        self::assertSame([$mine->value], $this->conversations($desk->helpdesk->desk(null, null, Desk::id('Ab3x-agent'))));
+        self::assertSame([$mine->value], $this->conversations($desk->tickets->concerning(Desk::id('Ab3x'))));
+        self::assertSame([$theirs->value], $this->conversations($desk->tickets->concerning(Desk::id($other.'-agent'))));
+
+        self::assertSame(1, $desk->tickets->forget(Desk::id('Ab3x')));
+        self::assertSame(1, $desk->tickets->forget(Desk::id('Ab3x-agent')));
+        self::assertSame([$other, $other.'-agent'], [$desk->tickets->find($theirs)?->requester()?->value, $desk->tickets->find($theirs)?->assignee()?->value]);
+    }
+
+    /**
+     * @param list<Ticket> $tickets
+     *
+     * @return list<string>
+     */
+    private function conversations(array $tickets): array
+    {
+        return array_map(static fn (Ticket $ticket): string => $ticket->conversation->value, $tickets);
     }
 
     /**

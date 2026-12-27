@@ -6,6 +6,22 @@ All notable changes to `phil/helpdesk-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha.
+
+### Security
+
+- On MySQL and MariaDB, whose default collation folds case and accents, `alice`, `Alice` and `álice` were one person to
+  the requests: each saw the requests of the others in their list, the export of their data held them, and the erasure of
+  one took the requester and the assignee of the others. The identifiers compare byte by byte once the migration has run.
+
+### Changed
+
+- **Migration, on MySQL and MariaDB.** `requester` and `assignee` of `phil_helpdesk_ticket` take the `utf8mb4` character
+  set and the `utf8mb4_bin` collation, given the connection's platform. Run `doctrine:migrations:diff`, or the statement
+  of [Upgrading from 0.4](doc/installation.md#upgrading-from-04). PostgreSQL and SQLite compare bytes already.
+
 ## 0.4.0-alpha - 2026-12-26
 
 ### Added

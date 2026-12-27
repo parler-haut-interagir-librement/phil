@@ -35,13 +35,14 @@
         "symfony/config": "^8.2",
         "symfony/console": "^8.2",
         "symfony/dependency-injection": "^8.2",
+        "symfony/event-dispatcher": "^8.2",
         "symfony/key-management": "^8.2",
         "symfony/service-contracts": "^3.8"
     },
     "require-dev": {
         "doctrine/dbal": "^4.6",
         "phil/conversation-bundle": "^0.3@dev",
-        "phil/helpdesk-bundle": "^0.4@dev",
+        "phil/helpdesk-bundle": "^0.5@dev",
         "phil/safe-http": "^0.5@dev || ^0.6@dev",
         "phil/user-blocks": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
@@ -52,7 +53,7 @@
         "symfony/webhook": "^8.2.2"
     },
     "conflict": {
-        "phil/helpdesk-bundle": "<0.4",
+        "phil/helpdesk-bundle": "<0.5",
         "symfony/http-foundation": "<8.2.2",
         "symfony/webhook": "<8.2.2"
     },
