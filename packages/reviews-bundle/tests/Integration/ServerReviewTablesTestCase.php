@@ -8,8 +8,12 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Tools\DsnParser;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Override;
 use Phil\ReviewsBundle\Infrastructure\Doctrine\ReviewTables;
+use Phil\ReviewsBundle\Infrastructure\Doctrine\SchemaListener;
+use Phil\ReviewsBundle\Tests\Unit\Fixture\Store;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,10 +36,51 @@ abstract class ServerReviewTablesTestCase extends TestCase
         $connection = $this->connection();
         $manager = $connection->createSchemaManager();
 
-        foreach (ReviewTables::configure(Schema::editor()->create())->getTables() as $table) {
+        foreach (ReviewTables::configure(Schema::editor()->create(), $connection->getDatabasePlatform())->getTables() as $table) {
             $name = $table->getObjectName()->getUnqualifiedName()->getValue();
             self::assertSame([], $connection->getDatabasePlatform()->getAlterTableSQL($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName($name), $table)), $name);
         }
+    }
+
+    /**
+     * The listener of the version before gave no platform, so that its tables folded case and accents on MySQL.
+     */
+    public function testAnInstallOfTheVersionBeforeIsMigratedWithItsRowsKept(): void
+    {
+        $connection = $this->connection();
+        $manager = $connection->createSchemaManager();
+
+        foreach (ReviewTables::configure(Schema::editor()->create())->getTables() as $table) {
+            $manager->dropTable($table->getObjectName()->toString());
+            $manager->createTable($table);
+        }
+
+        $store = new Store($connection);
+        $store->reviews->write(Store::game(), Store::member('ada'), Store::content(4));
+        $store->reviews->write(Store::game(), Store::member('müller'), Store::content(5));
+
+        $rows = $connection->fetchAllAssociative('SELECT * FROM '.ReviewTables::REVIEW);
+        self::assertCount(2, $rows);
+
+        $entityManager = self::createStub(EntityManagerInterface::class);
+        $entityManager->method('getConnection')->willReturn($connection);
+        $event = new GenerateSchemaEventArgs($entityManager, Schema::editor()->create());
+        new SchemaListener($connection)->postGenerateSchema($event);
+
+        foreach ($event->getSchema()->getTables() as $table) {
+            $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+            $manager->alterTable($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName($name), $table));
+            self::assertTrue($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName($name), $table)->isEmpty(), $name);
+        }
+
+        self::assertEqualsCanonicalizing($rows, $connection->fetchAllAssociative('SELECT * FROM '.ReviewTables::REVIEW));
+
+        foreach (['Ada', 'adà', 'muller'] as $member) {
+            self::assertNull($store->repository->of(Store::game(), Store::member($member)), $member);
+            $store->reviews->write(Store::game(), Store::member($member), Store::content(3));
+        }
+
+        self::assertEqualsCanonicalizing(['ada', 'müller', 'Ada', 'adà', 'muller'], $connection->fetchFirstColumn('SELECT author FROM '.ReviewTables::REVIEW));
     }
 
     #[Override]
@@ -58,7 +103,7 @@ abstract class ServerReviewTablesTestCase extends TestCase
 
         $connection = DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url));
         $this->connection = $connection;
-        $schema = ReviewTables::configure(Schema::editor()->create());
+        $schema = ReviewTables::configure(Schema::editor()->create(), $connection->getDatabasePlatform());
 
         foreach ($schema->getTables() as $table) {
             $connection->executeStatement('DROP TABLE IF EXISTS '.$table->getObjectName()->toString());
