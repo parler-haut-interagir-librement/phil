@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\MentoringBundle\Application;
 
+use Closure;
 use DateTimeImmutable;
+use Generator;
 use Phil\MentoringBundle\Application\Exception\MentoringRefused;
 use Phil\MentoringBundle\Application\Exception\NotFound;
 use Phil\MentoringBundle\Domain\Contract\MeetingRepositoryInterface;
@@ -48,7 +50,7 @@ final readonly class Mentoring
     /** The most open mentors read for one suggestion. */
     public const int CANDIDATES = 1_000;
 
-    /** The notes of an export read at a time. */
+    /** The mentorships, the meetings or the notes an export or an erasure reads at a time. */
     public const int EXPORT_PAGE = 200;
 
     /** The most rows one listing returns. */
@@ -413,24 +415,47 @@ final readonly class Mentoring
 
     /**
      * What the mentoring holds about a participant, for an access request: their profiles, their mentorships without
-     * the other person's name, at most {@see CANDIDATES}, and the notes they wrote — never those of the other person.
+     * the other person's name, the meetings of these and the notes they wrote, never those of the other person. The
+     * meetings and the notes name their mentorship by its identifier.
      *
-     * @return array{profiles: list<array<string, mixed>>, mentorships: list<array<string, mixed>>, notes: list<array<string, mixed>>}
+     * @return array{profiles: list<array<string, mixed>>, mentorships: list<array<string, mixed>>, meetings: list<array<string, mixed>>, notes: list<array<string, mixed>>}
      */
     public function export(string $participant): array
     {
+        $mentorships = [];
+        $meetings = [];
         $notes = [];
-        $after = null;
 
-        while ([] !== $page = $this->notes->writtenBy($participant, self::EXPORT_PAGE, $after)) {
-            foreach ($page as $note) {
-                $after = $note->id;
-                $notes[] = [
-                    'body' => $note->body(),
-                    'visibility' => $note->visibility()->value,
-                    'created_at' => $note->createdAt()->format(\DATE_ATOM),
-                ];
-            }
+        foreach ($this->every(fn (?string $after): array => $this->mentorships->involving($participant, self::EXPORT_PAGE, $after)) as $mentorship) {
+            $mentorships[] = [
+                'id' => $mentorship->id,
+                'program' => $mentorship->program()->title(),
+                'role' => ($participant === $mentorship->mentor() ? Role::Mentor : Role::Mentee)->value,
+                'status' => $mentorship->status()->value,
+                'goals' => $mentorship->goals(),
+                'frequency_days' => $mentorship->frequencyDays(),
+                'proposed_at' => $mentorship->proposedAt()->format(\DATE_ATOM),
+                'started_at' => $mentorship->startedAt()?->format(\DATE_ATOM),
+                'ends_on' => $mentorship->endsOn()?->format(\DATE_ATOM),
+                'ended_at' => $mentorship->endedAt()?->format(\DATE_ATOM),
+            ];
+        }
+
+        foreach ($this->every(fn (?string $after): array => $this->meetings->involving($participant, self::EXPORT_PAGE, $after)) as $meeting) {
+            $meetings[] = [
+                'mentorship' => $meeting->mentorship()->id,
+                'starts_at' => $meeting->startsAt()->format(\DATE_ATOM),
+                'ends_at' => $meeting->endsAt()->format(\DATE_ATOM),
+            ];
+        }
+
+        foreach ($this->every(fn (?string $after): array => $this->notes->writtenBy($participant, self::EXPORT_PAGE, $after)) as $note) {
+            $notes[] = [
+                'mentorship' => $note->mentorship()->id,
+                'body' => $note->body(),
+                'visibility' => $note->visibility()->value,
+                'created_at' => $note->createdAt()->format(\DATE_ATOM),
+            ];
         }
 
         return [
@@ -443,29 +468,21 @@ final readonly class Mentoring
                 'open' => $profile->isOpen(),
                 'created_at' => $profile->createdAt()->format(\DATE_ATOM),
             ], $this->profiles->ofParticipant($participant)),
-            'mentorships' => array_map(static fn (Mentorship $mentorship): array => [
-                'program' => $mentorship->program()->title(),
-                'role' => ($participant === $mentorship->mentor() ? Role::Mentor : Role::Mentee)->value,
-                'status' => $mentorship->status()->value,
-                'goals' => $mentorship->goals(),
-                'proposed_at' => $mentorship->proposedAt()->format(\DATE_ATOM),
-                'started_at' => $mentorship->startedAt()?->format(\DATE_ATOM),
-                'ended_at' => $mentorship->endedAt()?->format(\DATE_ATOM),
-            ], $this->mentorships->ofParticipant($participant, self::CANDIDATES)),
+            'mentorships' => $mentorships,
+            'meetings' => $meetings,
             'notes' => $notes,
         ];
     }
 
     /**
-     * Forgets a participant: their proposed and active mentorships are withdrawn, the notes they wrote and their
-     * profiles removed. Their closed mentorships stay, under the identifier the application gave, for its records.
+     * Forgets a participant: their proposed and active mentorships are withdrawn, however many closed ones they have,
+     * the notes they wrote and their profiles removed. Their closed mentorships stay, under the identifier the
+     * application gave, for its records.
      */
     public function forget(string $participant): void
     {
-        foreach ($this->mentorships->ofParticipant($participant, self::CANDIDATES) as $mentorship) {
-            if ($mentorship->status()->isLive()) {
-                $this->close($mentorship);
-            }
+        foreach ($this->every(fn (?string $after): array => $this->mentorships->involving($participant, self::EXPORT_PAGE, $after, live: true)) as $mentorship) {
+            $this->close($mentorship);
         }
 
         $this->notes->removeByAuthor($participant);
@@ -481,6 +498,28 @@ final readonly class Mentoring
     public function mentorship(string $id): Mentorship
     {
         return $this->mentorships->get($id) ?? throw NotFound::mentorship($id);
+    }
+
+    /**
+     * Every row of a list read by pages, each page after the last identifier of the one before.
+     *
+     * @template T of Mentorship|Meeting|Note
+     *
+     * @param Closure(?string): list<T> $page
+     *
+     * @return Generator<int, T>
+     */
+    private function every(Closure $page): Generator
+    {
+        $after = null;
+
+        while ([] !== $rows = $page($after)) {
+            foreach ($rows as $row) {
+                $after = $row->id;
+
+                yield $row;
+            }
+        }
     }
 
     private function close(Mentorship $mentorship): void

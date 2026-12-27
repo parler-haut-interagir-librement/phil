@@ -518,11 +518,9 @@ final class MentoringTest extends TestCase
         $this->mentoring->addNote($done->id, 'linus', 'Mine.');
         $kept = $this->mentoring->addNote($done->id, 'bob', 'Theirs.', Visibility::Shared);
         $this->events->events = [];
-        $limits = $this->mentorships->limits;
 
         $this->mentoring->forget('linus');
 
-        self::assertSame([...$limits, Mentoring::CANDIDATES], $this->mentorships->limits);
         self::assertSame(MentorshipStatus::Withdrawn, $proposed->status());
         self::assertSame(MentorshipStatus::Completed, $done->status(), 'a closed mentorship stays');
         self::assertSame(MentorshipStatus::Active, $active->status(), 'the others are left alone');

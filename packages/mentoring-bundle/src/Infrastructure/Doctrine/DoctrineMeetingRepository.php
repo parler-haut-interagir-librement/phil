@@ -49,4 +49,22 @@ final readonly class DoctrineMeetingRepository implements MeetingRepositoryInter
             ->getQuery()
             ->getResult();
     }
+
+    #[Override]
+    public function involving(string $participant, int $limit, ?string $after = null): array
+    {
+        /** @var list<Meeting> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('t')
+            ->from(Meeting::class, 't')
+            ->join('t.mentorship', 'm')
+            ->where('m.mentor = :participant OR m.mentee = :participant')
+            ->andWhere('t.id > :after')
+            ->setParameter('participant', $participant)
+            ->setParameter('after', $after ?? '')
+            ->orderBy('t.id')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
 }
