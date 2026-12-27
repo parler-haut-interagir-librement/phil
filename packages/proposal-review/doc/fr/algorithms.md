@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aff680544d8db29c7c81ca88dc1a51d65f08a8ad360431ebf1ae6ed8d663e6da -->
+<!-- phil-dev source-sha256=e8411a4f1bc0977ad1152005f1c894a6b96e3655cd92a81ea08cfe4db42a2545 -->
 # Algorithmes
 
 ## Les notes et leur agrégation
@@ -10,6 +10,12 @@ moyenne pondérée : la note de l'évaluation, de 0 à 1. La note d'une proposit
 - `Aggregation::Mean`, la moyenne : chaque évaluation compte autant.
 - `Aggregation::Median`, la valeur du milieu, ou la moyenne des deux valeurs du milieu : un seul évaluateur sévère ou
   généreux la déplace peu.
+
+Le résultat est arrondi à neuf décimales, et les notes s'additionnent dans un ordre fixe : les mêmes notes, données par
+les évaluateurs dans n'importe quel ordre, font exactement la même note. Deux propositions qui ont les mêmes notes sont
+donc égales selon `===`, et un concours peut partager un prix entre elles. Une note d'un tiers vaut `0.333333333` :
+comparez-la à une autre note rendue par `aggregate()`, pas à `1 / 3`. `Scoring::review()`, la note d'une seule
+évaluation, n'est pas arrondie.
 
 Une proposition sans évaluation n'a pas de note, et `enoughReviews` dit si elle a le minimum de la politique. `Scoring`
 est une classe pure : une application, ou un paquet d'évaluation par les pairs, peut noter et agréger avec elle sans le

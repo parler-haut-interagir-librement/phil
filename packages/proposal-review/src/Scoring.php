@@ -13,6 +13,8 @@ use Phil\ProposalReview\Exception\InvalidInput;
  */
 final readonly class Scoring
 {
+    private const int DECIMALS = 9;
+
     /**
      * Checks that a review scores every criterion, once, within its scale.
      *
@@ -70,7 +72,8 @@ final readonly class Scoring
     }
 
     /**
-     * The score of several reviews; null for none.
+     * The score of several reviews, rounded to nine decimals; null for none. The same scores in any order make the same
+     * score, which `===` may compare.
      *
      * @param list<float> $scores
      */
@@ -82,13 +85,15 @@ final readonly class Scoring
             return null;
         }
 
+        // A sum of floats depends on its order, and rounding does not hide it for a mean halfway between two decimals.
+        sort($scores);
+
         if (Aggregation::Mean === $aggregation) {
-            return array_sum($scores) / $count;
+            return round(array_sum($scores) / $count, self::DECIMALS);
         }
 
-        sort($scores);
         $middle = intdiv($count, 2);
 
-        return 1 === $count % 2 ? $scores[$middle] : ($scores[$middle - 1] + $scores[$middle]) / 2;
+        return round(1 === $count % 2 ? $scores[$middle] : ($scores[$middle - 1] + $scores[$middle]) / 2, self::DECIMALS);
     }
 }

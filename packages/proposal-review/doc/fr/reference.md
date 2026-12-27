@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de95eb09a67261988a2d54096def3bca4be5b05d59bf06c796e5b706db74f145 -->
+<!-- phil-dev source-sha256=1b0d9bb71f3abda9143d2de4b8824aa8cddc0c2c62822e6e8635b353d68fb7b2 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les classes sous `Internal\`, et `Dbal\Tables`, ne font pas partie de l'API publique.
@@ -27,7 +27,7 @@ Chaque type public du paquet, avec son rôle. Les classes sous `Internal\`, et `
 | `Decision` | `Accepted`, `Waitlisted` ou `Rejected`. |
 | `DecisionRecord` | Une décision, qui l'a consignée et quand, et quand elle a été appliquée ; `isPending()`, `appliedAt()`. |
 | `Standing` | Les évaluations d'une proposition, sa note, si elle a assez d'évaluations, et sa décision. |
-| `Scoring` | L'arithmétique des notes : `check()`, `review()`, `aggregate()`. |
+| `Scoring` | L'arithmétique des notes : `check()`, `review()`, `aggregate()`, arrondie à neuf décimales. |
 
 ## Les services
 

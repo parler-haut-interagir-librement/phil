@@ -282,6 +282,28 @@ final class ReviewBoardTest extends TestCase
         self::assertSame($decision, $jury->board->standings('cfp')[3]->decision);
     }
 
+    public function testTheOrderOfTheJudgesNeverBreaksATie(): void
+    {
+        $jury = $this->juryWithProposals(new ReviewPolicy(assignedOnly: false))->at('2026-11-12 00:00:00 UTC');
+
+        // The same three reviews: added in these two orders, their sums differ in the last bit.
+        foreach (['talk-1' => [10, 9, 7], 'talk-2' => [7, 9, 10]] as $proposal => $marks) {
+            foreach ($marks as $judge => $clarity) {
+                $jury->board->review('cfp', $proposal, 'r-'.$judge, $this->scores(1, $clarity));
+            }
+        }
+
+        $scores = [];
+
+        foreach ([SortDirection::Descending, SortDirection::Ascending] as $direction) {
+            $standings = \array_slice($jury->board->standings('cfp', $direction), 0, 2);
+            self::assertSame(['talk-1', 'talk-2'], array_map(static fn (Standing $standing): string => $standing->proposal, $standings));
+            $scores = [...$scores, ...array_map(static fn (Standing $standing): ?float => $standing->score, $standings)];
+        }
+
+        self::assertSame([0.288888889, 0.288888889, 0.288888889, 0.288888889], $scores);
+    }
+
     public function testDecisionsAreRecordedThenAppliedTogether(): void
     {
         $jury = $this->juryWithProposals()->at('2026-11-15 00:00:00 UTC');
