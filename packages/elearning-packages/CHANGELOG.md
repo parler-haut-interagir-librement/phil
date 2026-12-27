@@ -6,6 +6,15 @@ All notable changes to `phil/elearning-packages` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Changed
+
+- `ActivityTree` and a new attempt on a cluster take a time proportional to the number of activities: each one read moved
+  all the activities that waited, which made a large course slow to open.
+
 ## 0.3.0-alpha - 2026-12-26
 
 ### Changed
