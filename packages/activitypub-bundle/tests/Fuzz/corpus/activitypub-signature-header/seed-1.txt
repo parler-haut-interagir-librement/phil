@@ -1,0 +1,1 @@
+keyId="https://remote.example/users/bob#main-key",algorithm="rsa-sha256",headers="(request-target) host date digest",signature="c2lnbg=="

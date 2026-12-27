@@ -1,0 +1,1 @@
+{"id":"https://remote.example/a/2","type":"Update","actor":"https://remote.example/users/bob","object":{"id":"https://remote.example/n/1","type":"Page","name":"t","summary":"s","attributedTo":"https://remote.example/users/bob","updated":"2026-12-06T12:00:00.5+01:00","inReplyTo":"https://example.com/a","audience":"https://remote.example/c/g","url":"https://remote.example/@bob/1"}}

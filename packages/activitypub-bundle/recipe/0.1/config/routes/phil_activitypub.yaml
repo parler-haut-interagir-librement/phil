@@ -1,0 +1,3 @@
+# Without a prefix: the other servers look for WebFinger under /.well-known, and keep the address of an actor for good.
+phil_activitypub:
+    resource: '@PhilActivitypubBundle/config/routes.php'

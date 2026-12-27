@@ -1,0 +1,8 @@
+/* The share page: room at the edges of a narrow screen, on the tokens of PHIL UX. */
+.phil-activitypub-share {
+    --phil-center-gutter: var(--phil-space-md);
+
+    padding-block: var(--phil-space-md);
+    /* A long address without a title breaks instead of widening a page of 320 pixels. */
+    overflow-wrap: anywhere;
+}

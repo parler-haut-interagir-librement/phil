@@ -1,0 +1,2 @@
+sig1=("@method" "@target-uri" "content-digest");created=1796644800;keyid="https://remote.example/users/bob#main-key";alg="rsa-v1_5-sha256"
+sig1=:YWJj:

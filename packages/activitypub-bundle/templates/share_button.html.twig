@@ -1,0 +1,9 @@
+{#
+ # The share button, a link that works without JavaScript, drawn with the Button of the kit. Include it where a page may
+ # be shared:
+ #
+ #     {{ include('@PhilActivitypub/share_button.html.twig', {url: url('app_article', {slug: article.slug}), title: article.title}, with_context = false) }}
+ #
+ # Variables: url, the absolute address of the page; title.
+ #}
+{% component (phil_ux_kit('Button')) with {as: 'a', variant: 'outline', href: path('phil_activitypub_share', {url: url, title: title|default('')}), rel: 'nofollow'} %}{% block content %}{{ 'share.button'|trans({}, 'phil_activitypub') }}{% endblock %}{% endcomponent %}
