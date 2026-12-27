@@ -25,6 +25,9 @@ own. See [Upgrading from 0.6](doc/installation.md#upgrading-from-06). On Postgre
   its platform to `TermsTables::configure()`, so that the tables created by `doctrine:migrations:diff` folded case and
   accents. The export and the erasure of a member's data reached the other's too, and only one of the two got the
   reminder of the day. The keys now take the `utf8mb4_bin` collation that the documentation promised.
+- On MySQL and MariaDB, the acceptance of a member no longer counts for one whose identifier differs by final spaces
+  only, which `utf8mb4_bin` ignores, and the export or the erasure of the second no longer reaches the acceptances and
+  reminders of the first.
 
 ## 0.6.1-alpha - 2026-12-26
 

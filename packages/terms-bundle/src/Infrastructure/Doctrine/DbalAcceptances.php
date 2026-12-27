@@ -21,6 +21,9 @@ use Phil\TermsBundle\Domain\ValueObject\Acceptance;
  */
 final readonly class DbalAcceptances implements AcceptanceRepository
 {
+    /** MySQL's `utf8mb4_bin` ignores the spaces that end a text: without the lengths, `ann ` would equal `ann`. */
+    private const string OF_MEMBER = 'member = ? AND LENGTH(member) = LENGTH(?)';
+
     public function __construct(
         private Connection $connection,
     ) {
@@ -54,15 +57,16 @@ final readonly class DbalAcceptances implements AcceptanceRepository
             $types[] = Types::DATETIME_UTC_IMMUTABLE;
         }
 
-        return array_values(array_filter($this->connection->fetchFirstColumn($sql, $parameters, $types), is_string(...)));
+        // Compared here too: `utf8mb4_bin` finds `ann` for `ann `, who did not accept.
+        return array_values(array_filter($this->connection->fetchFirstColumn($sql, $parameters, $types), static fn (mixed $member): bool => \is_string($member) && \in_array($member, $members, true)));
     }
 
     #[Override]
     public function ofMember(string $member): array
     {
         $rows = $this->connection->fetchAllAssociative(
-            'SELECT member, policy, version, accepted_at, channel, network, locale, text_sha256 FROM '.TermsTables::ACCEPTANCES.' WHERE member = ? ORDER BY id',
-            [$member],
+            'SELECT member, policy, version, accepted_at, channel, network, locale, text_sha256 FROM '.TermsTables::ACCEPTANCES.' WHERE '.self::OF_MEMBER.' ORDER BY id',
+            [$member, $member],
         );
 
         $read = new RowReader($this->connection->getDatabasePlatform());
@@ -73,7 +77,7 @@ final readonly class DbalAcceptances implements AcceptanceRepository
     #[Override]
     public function erase(string $member): int
     {
-        return (int) $this->connection->delete(TermsTables::ACCEPTANCES, ['member' => $member]);
+        return (int) $this->connection->executeStatement('DELETE FROM '.TermsTables::ACCEPTANCES.' WHERE '.self::OF_MEMBER, [$member, $member]);
     }
 
     /**

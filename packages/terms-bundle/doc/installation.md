@@ -81,14 +81,18 @@ connection's platform: the default collation of MySQL 8, `utf8mb4_0900_ai_ci`, f
 default collations are deterministic, equal only when the bytes are, and SQLite compares bytes: their columns keep the
 default.
 
+`utf8mb4_bin` ignores the spaces that end a text. No acceptance is recorded for a member whose identifier holds a space;
+a member who differs from another by final spaces only, in a request or an erasure, is never taken for them: the bundle
+compares the lengths too.
+
 #### Upgrading from 0.6
 
 Until 0.7, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB kept the default collation of the
 connection, since the schema listener did not give the platform: the keys folded case and accents.
 `doctrine:migrations:diff` now writes the migration that brings the columns above to `utf8mb4_bin`; run it with
-`doctrine:migrations:migrate`. MySQL rewrites the tables and holds the writes meanwhile: choose a quiet moment for large
-ones. Values only become more distinct: every row is kept. On PostgreSQL and SQLite the diff has nothing to write for
-the collation.
+`doctrine:migrations:migrate`. It was tried on MySQL 8.4 and MariaDB 11.8. MySQL rewrites the tables and holds the
+writes meanwhile: choose a quiet moment for large ones. Values only become more distinct: every row is kept. On
+PostgreSQL and SQLite the diff has nothing to write for the collation.
 
 Without the ORM, bring each table to its new columns in a migration of the application:
 

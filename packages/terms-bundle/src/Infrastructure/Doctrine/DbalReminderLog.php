@@ -4,10 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\TermsBundle\Infrastructure\Doctrine;
 
-use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
-use Doctrine\DBAL\ParameterType;
 use Override;
 use Phil\TermsBundle\Domain\Contract\ReminderLog;
 
@@ -17,6 +15,9 @@ use Phil\TermsBundle\Domain\Contract\ReminderLog;
  */
 final readonly class DbalReminderLog implements ReminderLog
 {
+    /** MySQL's `utf8mb4_bin` ignores the spaces that end a text: without the lengths, `ann ` would equal `ann`. */
+    private const string OF_MEMBER = 'member = ? AND LENGTH(member) = LENGTH(?)';
+
     public function __construct(
         private Connection $connection,
     ) {
@@ -42,11 +43,12 @@ final readonly class DbalReminderLog implements ReminderLog
     #[Override]
     public function release(string $policy, int $version, array $members, string $day): void
     {
-        $this->connection->executeStatement(
-            'DELETE FROM '.TermsTables::REMINDERS.' WHERE policy = ? AND version = ? AND reminded_on = ? AND member IN (?)',
-            [$policy, $version, $day, $members],
-            [ParameterType::STRING, ParameterType::INTEGER, ParameterType::STRING, ArrayParameterType::STRING],
-        );
+        foreach ($members as $member) {
+            $this->connection->executeStatement(
+                'DELETE FROM '.TermsTables::REMINDERS.' WHERE policy = ? AND version = ? AND reminded_on = ? AND '.self::OF_MEMBER,
+                [$policy, $version, $day, $member, $member],
+            );
+        }
     }
 
     #[Override]
@@ -58,6 +60,6 @@ final readonly class DbalReminderLog implements ReminderLog
     #[Override]
     public function erase(string $member): int
     {
-        return (int) $this->connection->delete(TermsTables::REMINDERS, ['member' => $member]);
+        return (int) $this->connection->executeStatement('DELETE FROM '.TermsTables::REMINDERS.' WHERE '.self::OF_MEMBER, [$member, $member]);
     }
 }
