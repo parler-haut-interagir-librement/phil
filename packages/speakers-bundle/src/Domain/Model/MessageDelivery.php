@@ -13,7 +13,7 @@ use Doctrine\ORM\Mapping as ORM;
  */
 #[ORM\Entity]
 #[ORM\Table(name: self::TABLE)]
-final readonly class MessageDelivery
+final class MessageDelivery
 {
     public const string TABLE = 'phil_speakers_delivery';
 
@@ -23,12 +23,12 @@ final readonly class MessageDelivery
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(name: 'message_id', length: 36, options: ['fixed' => true])]
-        public string $message,
+        public readonly string $message,
         #[ORM\Id]
         #[ORM\Column(name: 'attendee', length: 64, options: ['fixed' => true])]
-        public string $attendee,
+        public readonly string $attendee,
         #[ORM\Column(name: 'claimed_at', type: 'datetime_utc_immutable')]
-        public DateTimeImmutable $claimedAt,
+        public readonly DateTimeImmutable $claimedAt,
     ) {
     }
 }

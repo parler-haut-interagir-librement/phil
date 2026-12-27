@@ -12,19 +12,19 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity]
 #[ORM\Table(name: self::TABLE)]
 #[ORM\Index(name: 'phil_speakers_talk_speaker_speaker', columns: ['speaker_id'])]
-final readonly class TalkSpeaker
+final class TalkSpeaker
 {
     public const string TABLE = 'phil_speakers_talk_speaker';
 
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(name: 'talk_id', length: 36, options: ['fixed' => true])]
-        public string $talk,
+        public readonly string $talk,
         #[ORM\Id]
         #[ORM\Column(name: 'speaker_id', length: 36, options: ['fixed' => true])]
-        public string $speaker,
+        public readonly string $speaker,
         #[ORM\Column(name: 'place', type: 'smallint')]
-        public int $place,
+        public readonly int $place,
     ) {
     }
 }

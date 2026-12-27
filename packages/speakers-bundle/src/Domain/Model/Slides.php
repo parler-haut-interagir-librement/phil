@@ -17,7 +17,7 @@ use Phil\SpeakersBundle\Domain\ValueObject\ProfileLink;
 #[ORM\Entity]
 #[ORM\Table(name: self::TABLE)]
 #[ORM\Index(name: 'phil_speakers_slides_talk', columns: ['talk_id'])]
-final readonly class Slides
+final class Slides
 {
     public const string TABLE = 'phil_speakers_slides';
 
@@ -26,23 +26,23 @@ final readonly class Slides
     private function __construct(
         #[ORM\Id]
         #[ORM\Column(name: 'id', length: 36, options: ['fixed' => true])]
-        public string $id,
+        public readonly string $id,
         #[ORM\Column(name: 'talk_id', length: 36, options: ['fixed' => true])]
-        public string $talk,
+        public readonly string $talk,
         #[ORM\Column(name: 'label', length: self::MAX_LABEL)]
-        public string $label,
+        public readonly string $label,
         #[ORM\Column(name: 'audience', length: 16, enumType: SlidesAudience::class)]
-        public SlidesAudience $audience,
+        public readonly SlidesAudience $audience,
         #[ORM\Column(name: 'added_at', type: 'datetime_utc_immutable')]
-        public DateTimeImmutable $addedAt,
+        public readonly DateTimeImmutable $addedAt,
         #[ORM\Column(name: 'url', length: 2048, nullable: true)]
-        public ?string $url = null,
+        public readonly ?string $url = null,
         #[ORM\Column(name: 'file', length: 100, nullable: true)]
-        public ?string $file = null,
+        public readonly ?string $file = null,
         #[ORM\Column(name: 'mime_type', length: 100, nullable: true)]
-        public ?string $mimeType = null,
+        public readonly ?string $mimeType = null,
         #[ORM\Column(name: 'size', type: 'integer', nullable: true)]
-        public ?int $size = null,
+        public readonly ?int $size = null,
     ) {
     }
 

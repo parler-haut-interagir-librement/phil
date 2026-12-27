@@ -18,7 +18,7 @@ use Phil\SpeakersBundle\Domain\Text;
 #[ORM\Index(name: 'phil_speakers_message_talk', columns: ['talk_id'])]
 #[ORM\Index(name: 'phil_speakers_message_speaker', columns: ['speaker_id'])]
 #[ORM\Index(name: 'phil_speakers_message_sent', columns: ['sent_at'])]
-final readonly class AttendeeMessage
+final class AttendeeMessage
 {
     public const string TABLE = 'phil_speakers_message';
 
@@ -28,22 +28,22 @@ final readonly class AttendeeMessage
 
     #[ORM\Id]
     #[ORM\Column(name: 'id', length: 36, options: ['fixed' => true])]
-    public string $id;
+    public readonly string $id;
 
     #[ORM\Column(name: 'talk_id', length: 36, options: ['fixed' => true])]
-    public string $talk;
+    public readonly string $talk;
 
     #[ORM\Column(name: 'speaker_id', length: 36, options: ['fixed' => true])]
-    public string $speaker;
+    public readonly string $speaker;
 
     #[ORM\Column(name: 'subject', length: self::MAX_SUBJECT)]
-    public string $subject;
+    public readonly string $subject;
 
     #[ORM\Column(name: 'body', type: 'text')]
-    public string $body;
+    public readonly string $body;
 
     #[ORM\Column(name: 'sent_at', type: 'datetime_utc_immutable')]
-    public DateTimeImmutable $sentAt;
+    public readonly DateTimeImmutable $sentAt;
 
     /**
      * @throws InputRefused when the subject or the body is empty or past its bound
