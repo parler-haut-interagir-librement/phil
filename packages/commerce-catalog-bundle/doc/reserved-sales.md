@@ -23,7 +23,7 @@ $dice->reserveFor(null);                                                       /
 | 50 groups and 500 customers at most | Beyond, a group says it better |
 | A group is 1 to 64 visible ASCII characters, as the core's customer group | The order's group is compared as it is |
 | A customer is a stable identifier, never an email address | The core's `Identifier` rule |
-| A variant is reserved by its own audience and by its family's | A shopper buys it only when both admit them |
+| A variant is reserved by its own audience, by its family's and by its sub-family's | A shopper buys it only when all of them admit them |
 
 A stored audience no longer readable keeps the sale reserved to nobody rather than opening it.
 

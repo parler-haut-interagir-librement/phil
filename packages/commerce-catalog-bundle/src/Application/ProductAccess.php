@@ -12,7 +12,8 @@ use Phil\CommerceCatalogBundle\Domain\ValueObject\Shopper;
 
 /**
  * What a shopper is offered of a product, its reserved sale included: the channel's offer (`ProductAvailability`),
- * then the audience of the product and, for a variant, its family's. A page answers 404 when the offer is hidden.
+ * then the audience of the product and, for a variant, its family's and its sub-family's. A page answers 404 when the
+ * offer is hidden.
  *
  * The core's selection port knows the channel, not the buyer: the cart's review and its placing check the audience
  * through `ReservedSales`, and a page asks here before showing the product or its button.
@@ -50,8 +51,8 @@ final readonly class ProductAccess
     }
 
     /**
-     * Whether its sale, or its family's, is reserved: its page then varies by shopper, so that a shared cache never
-     * keeps it — `Cache-Control: private`.
+     * Whether its sale, its family's or its sub-family's, is reserved: its page then varies by shopper, so that a
+     * shared cache never keeps it — `Cache-Control: private`.
      *
      * @phpstan-impure it reads the products as they are now
      */
@@ -61,20 +62,16 @@ final readonly class ProductAccess
     }
 
     /**
-     * @return list<Audience>
+     * @return array<int, Audience>
      */
     private function audiences(Product $product): array
     {
-        $family = null === $product->family() ? null : $this->products->find($product->family());
+        $audiences = [$product->audience()];
 
-        $audiences = [];
-
-        foreach ([$product->audience(), $family?->audience()] as $audience) {
-            if ($audience instanceof Audience) {
-                $audiences[] = $audience;
-            }
+        foreach ([$product->family(), $product->subFamilySku()] as $sku) {
+            $audiences[] = null === $sku ? null : $this->products->find($sku)?->audience();
         }
 
-        return $audiences;
+        return array_filter($audiences, static fn (?Audience $audience): bool => $audience instanceof Audience);
     }
 }

@@ -12,6 +12,9 @@ The next version is 0.3.3-alpha.
 
 ### Security
 
+- A sale reserved on a sub-family now reserves its variants: only the product's own audience and its family's were read,
+  so that the variants of a reserved sub-family were listed, published in the product feeds and sold to everyone.
+  `ProductAccess`, `ReservedSales`, both listings and the feeds read the three. Nothing to change in the application.
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
 

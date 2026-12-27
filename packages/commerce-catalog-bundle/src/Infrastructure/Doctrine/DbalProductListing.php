@@ -101,7 +101,7 @@ final readonly class DbalProductListing implements ProductListing, ShopperListin
             ->select('p.sku', 'p.kind', 'p.name', 'p.price', 'p.currency', 'p.tax_category', 'p.attributes', 'p.orderable', 'p.price_shown', 'p.channels', 'p.family', 'p.parent_sku', 'p.options', 'p.axes', 'p.audience')
             ->addSelect('p.priced_since', 'p.reference_price', 'p.reference_charged_from', 'p.reference_charged_until')
             ->addSelect('f.active AS family_active', 'f.visibility AS family_visibility', 'f.orderable AS family_orderable', 'f.price_shown AS family_price_shown', 'f.channels AS family_channels', 'f.axes AS family_axes', 'f.audience AS family_audience')
-            ->addSelect('s.active AS sub_family_active', 's.visibility AS sub_family_visibility', 's.orderable AS sub_family_orderable', 's.price_shown AS sub_family_price_shown', 's.channels AS sub_family_channels')
+            ->addSelect('s.active AS sub_family_active', 's.visibility AS sub_family_visibility', 's.orderable AS sub_family_orderable', 's.price_shown AS sub_family_price_shown', 's.channels AS sub_family_channels', 's.audience AS sub_family_audience')
             ->from(self::TABLE, 'p')
             ->leftJoin('p', self::TABLE, 'f', 'f.sku = p.family')
             ->leftJoin('p', self::TABLE, 's', 's.sku = p.parent_sku')
@@ -148,7 +148,9 @@ final readonly class DbalProductListing implements ProductListing, ShopperListin
 
         $reserved = false;
 
-        foreach ([$this->audience($row['audience']), null === $row['family'] ? null : $this->audience($row['family_audience'])] as $audience) {
+        foreach ([$row['audience'], $row['family_audience'], $row['sub_family_audience']] as $json) {
+            $audience = $this->audience($json);
+
             if ($audience instanceof Audience) {
                 $offer = $audience->restrict($offer, $shopper);
                 $reserved = true;

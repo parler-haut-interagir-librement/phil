@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=73fe25dca55858c523b33b714c98555a645028be756a9b970f51d9fd36bdaf3e -->
+<!-- phil-dev source-sha256=3ef710da4dea9676a9e0b4a9912be90ac57eeb7dff33a896c4604e7587fb40d1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,10 @@ La prochaine version est la 0.3.3-alpha.
 
 ### Sécurité
 
+- Une vente réservée sur une sous-famille réserve maintenant ses variantes : seules l'audience du produit et celle de sa
+  famille étaient lues, si bien que les variantes d'une sous-famille réservée étaient listées, publiées dans les flux de
+  produits et vendues à tout le monde. `ProductAccess`, `ReservedSales`, les deux listes et les flux lisent les trois.
+  Rien à changer dans l'application.
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
