@@ -11,7 +11,12 @@ composer test -- packages/profiles-bundle/tests
 | `tests/Unit/Infrastructure` | One contract run against the memory and the Doctrine stores on SQLite; the access over `phil/user-blocks`; the reader of `rel="me"` links; the HTTP checker over Symfony's mock client. |
 | `tests/Unit/PhilProfilesBundleTest.php` | The configuration, the services in memory, the Doctrine mapping. |
 
-The tests need no server and no network.
+The integration suite, under `tests/Integration`, runs the Doctrine stores on MySQL 8.4 and PostgreSQL 17, at
+`PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them: the tables of the version before are
+migrated with their rows, the next migration has nothing to do, and two identifiers that differ by case, accents or a
+final space are never mixed.
+
+The other tests need no server and no network.
 
 ## Testing code that uses profiles
 

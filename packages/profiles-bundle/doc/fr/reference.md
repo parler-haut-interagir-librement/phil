@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89b9efbc41aaaef81501fc08ec9c00f1839b771a5a711ef0dd0260deba505a5f -->
+<!-- phil-dev source-sha256=971e530f9a14728fadffdbd249b47a6de94a6027d2636636203079e6f0adcb10 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -31,6 +31,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\ProfilesBundle\Domain\Exception\ProfileNotFound`, `ProfileExists` | Le membre n'a aucun profil, ou en a déjà un. |
 | `Phil\ProfilesBundle\Domain\Exception\ActionNotAllowed` | Le lecteur n'a pas le droit de lire l'historique des noms. |
 | `Phil\ProfilesBundle\Infrastructure\Doctrine\DoctrineProfileRepository` | Le dépôt Doctrine. |
+| `Phil\ProfilesBundle\Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Phil\ProfilesBundle\Infrastructure\Memory\InMemoryProfileRepository` | Le dépôt en mémoire, pour les tests. |
 | `Phil\ProfilesBundle\Infrastructure\Access\OpenProfileAccess` | Ne cache aucun profil au-delà de son audience. |
 | `Phil\ProfilesBundle\Infrastructure\Access\UserBlocksProfileAccess` | Cache un profil aux membres que son propriétaire bloque avec `phil/user-blocks`. |

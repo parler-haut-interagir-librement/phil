@@ -27,3 +27,44 @@ later for the Doctrine store.
 With Doctrine, the bundle adds its attribute mapping to the ORM and keeps three tables: `phil_profiles_profile`,
 `phil_profiles_field` and `phil_profiles_name_change`. Generate the migration with Doctrine Migrations as for the
 application's own entities.
+
+### Collation of the keys
+
+**Keys compare byte by byte**, as PHP compares them: the profile, the fields and the former names of `Ann` are never
+those of `ann`. `BinaryKeysListener` gives these fields the binary collation when the ORM loads their metadata on MySQL
+or MariaDB; the mapping itself stays the same on every platform.
+
+| Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
+|---|---|
+| `phil_profiles_field` | `member` |
+| `phil_profiles_name_change` | `member` |
+| `phil_profiles_profile` | `member` |
+
+On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation: the default
+collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
+columns keep the default.
+
+### Upgrading from 0.3
+
+Until 0.4, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
+writes the migration that brings them to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. It was tried on MySQL
+8.4 and MariaDB 11.8. The server rewrites the tables and holds the writes meanwhile: choose a quiet moment for large
+ones. Every row is kept. On PostgreSQL and SQLite the diff has nothing to write.
+
+**What the collation had already confused stays to be repaired.** When `Ann` had a profile, `ann` was given it: `ann`
+could not create their own, and what they changed was written on the profile of `Ann`. They create their profile after
+the migration, and `Ann` checks theirs. An erasure or an export made for one of the two before the migration also took
+what was of the other; an erased profile cannot be brought back from the tables.
+
+`utf8mb4_bin` ignores the spaces that end a text. The bundle compares the members with their length, so that `ann`
+followed by a space never reads, exports nor erases what is of `ann`; the tables hold one profile for the two, and
+saving the second throws the `UniqueConstraintViolationException` of Doctrine. If the tables already hold both, the
+migration stops on `Duplicate entry` without losing a row; find them before it, delete those with the spaces, then run
+it again:
+
+```sql
+SELECT RTRIM(member) FROM phil_profiles_profile
+GROUP BY BINARY RTRIM(member), RTRIM(member) HAVING COUNT(*) > 1;
+SELECT name, RTRIM(member) FROM phil_profiles_field
+GROUP BY name, BINARY RTRIM(member), RTRIM(member) HAVING COUNT(*) > 1;
+```

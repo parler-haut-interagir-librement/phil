@@ -19,6 +19,7 @@ use Phil\ProfilesBundle\Domain\ValueObject\FieldDefinition;
 use Phil\ProfilesBundle\Domain\ValueObject\FieldDefinitions;
 use Phil\ProfilesBundle\Infrastructure\Access\OpenProfileAccess;
 use Phil\ProfilesBundle\Infrastructure\Access\UserBlocksProfileAccess;
+use Phil\ProfilesBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ProfilesBundle\Infrastructure\Doctrine\DoctrineProfileRepository;
 use Phil\ProfilesBundle\Infrastructure\Http\HttpLinkChecker;
 use Phil\ProfilesBundle\Infrastructure\Memory\InMemoryProfileRepository;
@@ -180,6 +181,7 @@ final class PhilProfilesBundle extends AbstractBundle
             $services->alias(ProfileRepositoryInterface::class, InMemoryProfileRepository::class)->public();
         } else {
             $services->set(DoctrineProfileRepository::class)->args([new Reference(\sprintf('doctrine.orm.%s_entity_manager', $config['entity_manager']))]);
+            $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
             $services->alias(ProfileRepositoryInterface::class, DoctrineProfileRepository::class)->public();
         }
 

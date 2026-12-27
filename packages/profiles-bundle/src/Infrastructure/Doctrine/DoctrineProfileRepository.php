@@ -14,7 +14,8 @@ use Phil\ProfilesBundle\Domain\Model\Profile;
 use Phil\ProfilesBundle\Domain\Model\ProfileField;
 
 /**
- * The profiles, their fields and their history of names in Doctrine: each write is flushed before the method returns.
+ * The profiles, their fields and their history of names in Doctrine: each write is flushed before the method returns. A
+ * member is compared with the length of the identifier too: `utf8mb4_bin` ignores final spaces, which PHP does not.
  */
 final readonly class DoctrineProfileRepository implements ProfileRepositoryInterface
 {
@@ -26,7 +27,9 @@ final readonly class DoctrineProfileRepository implements ProfileRepositoryInter
     #[Override]
     public function find(string $member): ?Profile
     {
-        return $this->entityManager->find(Profile::class, $member);
+        $profile = $this->entityManager->find(Profile::class, $member);
+
+        return $profile?->member() === $member ? $profile : null;
     }
 
     #[Override]
@@ -50,7 +53,7 @@ final readonly class DoctrineProfileRepository implements ProfileRepositoryInter
 
             $profile = $this->entityManager->find(Profile::class, $member, LockMode::PESSIMISTIC_WRITE);
 
-            if (!$profile instanceof Profile) {
+            if ($profile?->member() !== $member) {
                 return null;
             }
 
@@ -76,7 +79,7 @@ final readonly class DoctrineProfileRepository implements ProfileRepositoryInter
         $this->entityManager->flush();
         $this->entityManager->createQueryBuilder()
             ->delete(DisplayNameChange::class, 'c')
-            ->where('c.member = :member')
+            ->where('c.member = :member AND LENGTH(c.member) = LENGTH(:member)')
             ->setParameter('member', $member)
             ->getQuery()
             ->execute();
@@ -89,7 +92,7 @@ final readonly class DoctrineProfileRepository implements ProfileRepositoryInter
         return $this->entityManager->createQueryBuilder()
             ->select('f')
             ->from(ProfileField::class, 'f')
-            ->where('f.member = :member')
+            ->where('f.member = :member AND LENGTH(f.member) = LENGTH(:member)')
             ->setParameter('member', $member)
             ->orderBy('f.name')
             ->getQuery()
@@ -99,7 +102,9 @@ final readonly class DoctrineProfileRepository implements ProfileRepositoryInter
     #[Override]
     public function field(string $member, string $name): ?ProfileField
     {
-        return $this->entityManager->find(ProfileField::class, ['member' => $member, 'name' => $name]);
+        $field = $this->entityManager->find(ProfileField::class, ['member' => $member, 'name' => $name]);
+
+        return $field?->member() === $member ? $field : null;
     }
 
     #[Override]
@@ -129,7 +134,7 @@ final readonly class DoctrineProfileRepository implements ProfileRepositoryInter
 
         foreach ($filters as $name => $key) {
             $query->andWhere(\sprintf(
-                'EXISTS (SELECT f%1$d.name FROM %2$s f%1$d WHERE f%1$d.member = p.member AND f%1$d.name = :name%1$d AND f%1$d.filterKey = :key%1$d AND f%1$d.audience IN (:audiences))',
+                'EXISTS (SELECT f%1$d.name FROM %2$s f%1$d WHERE f%1$d.member = p.member AND LENGTH(f%1$d.member) = LENGTH(p.member) AND f%1$d.name = :name%1$d AND f%1$d.filterKey = :key%1$d AND f%1$d.audience IN (:audiences))',
                 $index,
                 ProfileField::class,
             ))
@@ -158,7 +163,7 @@ final readonly class DoctrineProfileRepository implements ProfileRepositoryInter
         $older = $this->entityManager->createQueryBuilder()
             ->select('c.id')
             ->from(DisplayNameChange::class, 'c')
-            ->where('c.member = :member')
+            ->where('c.member = :member AND LENGTH(c.member) = LENGTH(:member)')
             ->setParameter('member', $change->member())
             ->orderBy('c.changedAt', 'DESC')
             ->addOrderBy('c.id', 'DESC')
@@ -184,7 +189,7 @@ final readonly class DoctrineProfileRepository implements ProfileRepositoryInter
         return $this->entityManager->createQueryBuilder()
             ->select('c')
             ->from(DisplayNameChange::class, 'c')
-            ->where('c.member = :member')
+            ->where('c.member = :member AND LENGTH(c.member) = LENGTH(:member)')
             ->setParameter('member', $member)
             ->orderBy('c.changedAt', 'DESC')
             ->addOrderBy('c.id', 'DESC')

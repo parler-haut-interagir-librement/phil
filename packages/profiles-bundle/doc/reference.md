@@ -30,6 +30,7 @@ Every public type of the package, with its role.
 | `Phil\ProfilesBundle\Domain\Exception\ProfileNotFound`, `ProfileExists` | The member has no profile, or has one already. |
 | `Phil\ProfilesBundle\Domain\Exception\ActionNotAllowed` | The viewer may not read the history of names. |
 | `Phil\ProfilesBundle\Infrastructure\Doctrine\DoctrineProfileRepository` | The Doctrine store. |
+| `Phil\ProfilesBundle\Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Phil\ProfilesBundle\Infrastructure\Memory\InMemoryProfileRepository` | The memory store, for tests. |
 | `Phil\ProfilesBundle\Infrastructure\Access\OpenProfileAccess` | Keeps no profile beyond its audience. |
 | `Phil\ProfilesBundle\Infrastructure\Access\UserBlocksProfileAccess` | Keeps a profile from the members its owner blocks with `phil/user-blocks`. |

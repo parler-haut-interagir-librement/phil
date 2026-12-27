@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c15518fe3f96c6fe5b4c1d9680027cb80a9270971273f968631cb7c221f19a17 -->
+<!-- phil-dev source-sha256=8b043d0aed95877762b1368801e857416cf58f9ea883806cc23da1bdb53f2759 -->
 # Installation
 
 ```sh
@@ -28,3 +28,45 @@ récente, et Doctrine ORM 3.8 ou une version plus récente pour le dépôt Doctr
 Avec Doctrine, le bundle ajoute son mapping d'attributs à l'ORM et garde trois tables : `phil_profiles_profile`,
 `phil_profiles_field` et `phil_profiles_name_change`. Générez la migration avec Doctrine Migrations, comme pour les
 entités de l'application.
+
+### Collation des clés
+
+**Les clés se comparent octet par octet**, comme PHP les compare : le profil, les champs et les anciens noms d'`Ann` ne
+sont jamais ceux d'`ann`. `BinaryKeysListener` donne à ces champs la collation binaire quand l'ORM charge leurs
+métadonnées sur MySQL ou MariaDB ; le mappage lui-même reste le même sur toutes les plateformes.
+
+| Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
+|---|---|
+| `phil_profiles_field` | `member` |
+| `phil_profiles_name_change` | `member` |
+| `phil_profiles_profile` | `member` |
+
+Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation
+par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. PostgreSQL et SQLite comparent déjà les
+octets : leurs colonnes gardent la valeur par défaut.
+
+### Mise à niveau depuis 0.3
+
+Avant la 0.4, ces colonnes gardaient la collation par défaut de la connexion sur MySQL et MariaDB.
+`doctrine:migrations:diff` écrit la migration qui les amène à `utf8mb4_bin` ; exécutez-la avec
+`doctrine:migrations:migrate`. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit les tables et
+retient les écritures pendant ce temps : choisissez un moment calme pour les grandes. Chaque ligne est gardée. Sur
+PostgreSQL et SQLite, le diff n'a rien à écrire.
+
+**Ce que la collation avait déjà confondu reste à réparer.** Quand `Ann` avait un profil, `ann` recevait celui-là :
+`ann` ne pouvait pas créer le sien, et ce qu'elle changeait s'écrivait sur le profil d'`Ann`. Elle crée son profil après
+la migration, et `Ann` vérifie le sien. Un effacement ou un export fait pour l'une des deux avant la migration a aussi
+pris ce qui était à l'autre ; un profil effacé ne revient pas des tables.
+
+`utf8mb4_bin` ignore les espaces à la fin d'un texte. Le bundle compare les membres avec leur longueur, pour qu'`ann`
+suivi d'une espace ne lise, n'exporte ni n'efface jamais ce qui est à `ann` ; les tables gardent un seul profil pour les
+deux, et enregistrer le second lève la `UniqueConstraintViolationException` de Doctrine. Si les tables contiennent déjà
+les deux, la migration s'arrête sur `Duplicate entry` sans perdre une ligne ; trouvez-les avant, supprimez ceux qui ont
+les espaces, puis relancez-la :
+
+```sql
+SELECT RTRIM(member) FROM phil_profiles_profile
+GROUP BY BINARY RTRIM(member), RTRIM(member) HAVING COUNT(*) > 1;
+SELECT name, RTRIM(member) FROM phil_profiles_field
+GROUP BY name, BINARY RTRIM(member), RTRIM(member) HAVING COUNT(*) > 1;
+```

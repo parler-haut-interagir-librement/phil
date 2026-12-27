@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a516fa574ebe715655217d8bfd9822b7163669e427af8d29c748d2b20eeec9d -->
+<!-- phil-dev source-sha256=14f90096ea70909f395dbe9e04d9cdf99af80630258e3634f5390848b0f2a026 -->
 # Tests
 
 ```sh
@@ -12,7 +12,12 @@ composer test -- packages/profiles-bundle/tests
 | `tests/Unit/Infrastructure` | Un même contrat exécuté contre les dépôts en mémoire et Doctrine sur SQLite ; l'accès par-dessus `phil/user-blocks` ; le lecteur des liens `rel="me"` ; le vérificateur HTTP sur le client factice de Symfony. |
 | `tests/Unit/PhilProfilesBundleTest.php` | La configuration, les services en mémoire, le mapping Doctrine. |
 
-Les tests n'ont besoin ni de serveur ni de réseau.
+La suite d'intégration, sous `tests/Integration`, exécute les dépôts Doctrine sur MySQL 8.4 et PostgreSQL 17, à
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est sautée sans eux : elle migre les tables de la version
+précédente avec leurs lignes, la migration suivante n'a rien à faire, et deux identifiants qui diffèrent par la casse,
+les accents ou une espace finale ne sont jamais mêlés.
+
+Les autres tests n'ont besoin ni de serveur ni de réseau.
 
 ## Tester le code qui utilise des profils
 
