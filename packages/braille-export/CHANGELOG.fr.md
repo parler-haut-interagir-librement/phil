@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d113b591a167640413438efe009fe895a17e59ee031e309514e2bb37f1f50b94 -->
+<!-- phil-dev source-sha256=52212bf81bd5635001dd006cb9371c635233d69753e5173f1d33afa74008b6e2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/braille-export` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Corrigé
+
+- Un accent écrit comme un caractère à part après la lettre (forme Unicode NFD) se perdait dans le braille, ou était
+  refusé par un traducteur strict. `e` suivi de U+0301 donne maintenant le braille de `é`, en français et en anglais.
+
+### Modifié
+
+- Exige `symfony/polyfill-intl-normalizer`, qui compose les lettres accentuées là où `ext-intl` manque.
 
 ## 0.1.2-alpha - 2026-12-26
 

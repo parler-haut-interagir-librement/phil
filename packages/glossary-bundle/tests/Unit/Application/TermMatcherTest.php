@@ -97,6 +97,58 @@ final class TermMatcherTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{string, int, string}>
+     */
+    public static function decomposed(): iterable
+    {
+        yield 'the first letter' => ["une E\u{301}cole", 4, "E\u{301}cole"];
+        yield 'another case' => ["une e\u{301}cole", 4, "e\u{301}cole"];
+        yield 'composed' => ['une École', 4, 'École'];
+        yield 'the second word' => ["libre acce\u{300}s", 0, "libre acce\u{300}s"];
+        yield 'a case that counts' => ["la Que\u{301}bec", 3, "Que\u{301}bec"];
+        yield 'two accents on a letter' => ["pho\u{302}\u{309}", 0, "pho\u{302}\u{309}"];
+        yield 'with an entity' => ["libre&nbsp;acce\u{300}s", 0, "libre&nbsp;acce\u{300}s"];
+        yield 'after a decomposed word' => ["e\u{301}te\u{301} École", 8, 'École'];
+        yield 'a leading mark' => [".e\u{301}cole", 0, ".e\u{301}cole"];
+    }
+
+    #[DataProvider('decomposed')]
+    public function testADecomposedTextIsFoundWhereItStands(string $text, int $offset, string $found): void
+    {
+        self::assertSame([[$offset, $found]], array_map(static fn (Hit $hit): array => [$hit->offset, $hit->text], $this->accented()->find($text)));
+    }
+
+    #[DataProvider('otherAccents')]
+    public function testAccentsCountInADecomposedText(string $text): void
+    {
+        self::assertSame([], $this->accented()->find($text));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function otherAccents(): iterable
+    {
+        yield 'an accent more' => ["cote\u{301}"];
+        yield 'another accent' => ["co\u{302}te"];
+        yield 'no accent' => ['ecole'];
+        yield 'another accent on the first letter' => ["e\u{300}cole"];
+        yield 'another case where it counts' => ["que\u{301}bec"];
+    }
+
+    private function accented(): TermMatcher
+    {
+        return TermMatcher::linking([
+            GlossaryEntry::create('ecole', 'École', 'A school.'),
+            GlossaryEntry::create('dot-ecole', '.école', 'A domain.'),
+            GlossaryEntry::create('libre-acces', 'libre accès', 'Free to read.'),
+            GlossaryEntry::create('quebec', 'Québec', 'A city.', caseSensitive: true),
+            GlossaryEntry::create('pho', 'phổ', 'A soup.'),
+            GlossaryEntry::create('cote', 'cote', 'A mark.'),
+        ]);
+    }
+
+    /**
      * @return iterable<string, array{string}>
      */
     public static function apostrophes(): iterable

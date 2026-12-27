@@ -56,6 +56,14 @@ final readonly class NoteOptions
         return $this->locales[$normalized] ?? $this->locales[explode('-', $normalized)[0]] ?? $this->numbering;
     }
 
+    /**
+     * The same options, the numbering starting again elsewhere.
+     */
+    public function withRestart(Restart $restart): self
+    {
+        return clone($this, ['restart' => $restart]);
+    }
+
     private function normalize(string $locale): string
     {
         return strtolower(strtr($locale, '_', '-'));

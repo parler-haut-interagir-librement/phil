@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c55b5a626b5e814f8ab01ee3e528b449f53ad5f74f61f618200a913de7a8979a -->
+<!-- phil-dev source-sha256=5f4181c14fa61ead3449fe31c5b216e8c808df0232faedc3ea849b3fd685916e -->
 # phil/footnotes-sidenotes
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/footnotes-sidenotes/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/footnotes-sidenotes)
@@ -32,7 +32,7 @@ préfixe : plusieurs documents peuvent donc partager une page.
 | `NoteResolver`, `Resolution`, `Note`, `NoteReference`, `Problem`, `ProblemKind` | Implémenté et testé |
 | `NoteOptions`, `Restart`, `Numbering` : décimal, romain, symboles, par locale | Implémenté et testé |
 | `Html\NotesRenderer`, `Placement` : fin du document, fin de section, marge, pied de page | Implémenté et testé |
-| `NoteLabels` : anglais, français, toute autre langue fournie par l'application | Implémenté et testé |
+| `NoteLabels` : anglais, français, espagnol, allemand, italien, portugais, toute autre langue fournie par l'application | Implémenté et testé |
 | `Text\NotesPlainText` : renvois et notes en texte brut | Implémenté et testé |
 | `Stylesheet` : les feuilles pour l'écran et l'impression, le compte par page du moteur | Implémenté et testé |
 

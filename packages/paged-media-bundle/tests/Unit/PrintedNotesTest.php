@@ -4,9 +4,13 @@ declare(strict_types=1);
 
 namespace Phil\PagedMediaBundle\Tests\Unit;
 
+use Phil\FootnotesSidenotes\Note;
+use Phil\FootnotesSidenotes\NoteOptions;
 use Phil\FootnotesSidenotes\NoteResolver;
+use Phil\FootnotesSidenotes\Numbering;
 use Phil\FootnotesSidenotes\Placement;
 use Phil\FootnotesSidenotes\ProblemKind;
+use Phil\FootnotesSidenotes\Restart;
 use Phil\FootnotesSidenotes\Stylesheet;
 use Phil\PagedMediaBundle\Infrastructure\Notes\NotesPage;
 use Phil\PagedMediaBundle\Infrastructure\Notes\PrintedNotes;
@@ -56,6 +60,36 @@ final class PrintedNotesTest extends TestCase
         $printed = $this->printed()->page($this->document('nope'));
 
         self::assertCount(1, $printed->resolution->problemsOf(ProblemKind::MissingNote));
+    }
+
+    public function testNotesNumberedByChapterAreNumberedThroughInOneListAtTheEnd(): void
+    {
+        $options = new NoteOptions(Restart::Chapter, numbering: Numbering::lowerRoman());
+        $printed = new PrintedNotes(new NoteResolver($options), HtmlRenderer::default());
+
+        self::assertSame(['i', 'i'], $this->labels($printed->page($this->chapters())));
+        self::assertSame(['i', 'i'], $this->labels($printed->page($this->chapters(), placement: Placement::EndOfSection)));
+        self::assertSame(['i', 'ii'], $this->labels($printed->page($this->chapters(), placement: Placement::EndOfDocument)));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function labels(NotesPage $printed): array
+    {
+        return array_map(static fn (Note $note): string => $note->label, $printed->resolution->notes);
+    }
+
+    private function chapters(): Document
+    {
+        return new Ujo()->decode((string) json_encode(['blocks' => [
+            ['id' => 'h1', 'type' => 'header', 'data' => ['text' => 'One', 'level' => 1]],
+            ['id' => 'p1', 'type' => 'paragraph', 'data' => ['text' => 'Text<sup data-footnote="n1"></sup>']],
+            ['id' => 'h2', 'type' => 'header', 'data' => ['text' => 'Two', 'level' => 1]],
+            ['id' => 'p2', 'type' => 'paragraph', 'data' => ['text' => 'Text<sup data-footnote="n2"></sup>']],
+            ['id' => 'f1', 'type' => 'footnote', 'data' => ['id' => 'n1', 'text' => 'The first note']],
+            ['id' => 'f2', 'type' => 'footnote', 'data' => ['id' => 'n2', 'text' => 'The second note']],
+        ]]));
     }
 
     private function printed(): PrintedNotes

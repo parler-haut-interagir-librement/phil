@@ -87,9 +87,27 @@ if ([] !== $printed->resolution->problems) {
 $output = $this->pagedMedia->printHtml($printed->page, 'book.pdf');
 ```
 
-The notes are resolved by the `Phil\FootnotesSidenotes\NoteResolver` service, which an application redefines for its
-numbering, and placed at the foot of the page, or as `$placement` says, with the labels of the page's language and the
-screen and print sheets of the package.
+The notes are resolved by the `Phil\FootnotesSidenotes\NoteResolver` service and placed at the foot of the page, or as
+`$placement` says, with the labels of the page's language and the screen and print sheets of the package.
+
+The numbers start again at each chapter, a `header` of level 1. An application redefines the service for another
+numbering; this one goes through the whole document:
+
+```yaml
+# config/services.yaml
+services:
+    Phil\FootnotesSidenotes\NoteOptions:
+        arguments: [!php/enum Phil\FootnotesSidenotes\Restart::Document]
+    Phil\FootnotesSidenotes\NoteResolver:
+        arguments: ['@Phil\FootnotesSidenotes\NoteOptions']
+```
+
+With `Placement::EndOfDocument`, one list holds every note: its numbers go through the document whatever the service
+says, or two notes would bear the same one. With `Placement::EndOfSection`, a `header` of level 1 nested in another block
+starts the numbers again without opening a section, and a list may then hold the same number twice.
+
+The service is also the one autowiring gives to the rest of the application. A web page that lists its notes at the end
+of the document asks it for one numbering: `$resolver->withRestart(Restart::Document)`.
 
 `countPerPage: true` adds the sheet that gives the calls and the markers the engine's footnote counter, for the numbers
 only the engine can know. An engine that follows CSS GCPM starts it again on each page. WeasyPrint 70 counts the notes

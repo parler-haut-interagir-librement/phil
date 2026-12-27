@@ -15,9 +15,11 @@
 
 ## Labels
 
-`NoteLabels` holds the words a reader hears or sees. `NoteLabels::english()`, `french()` and `forLocale()` give the
-ones the package ships; an application builds its own for another language, with `%label%` and `%occurrence%` in them.
+`NoteLabels` holds the words a reader hears or sees. The package ships six languages: `NoteLabels::english()`,
+`french()`, `spanish()`, `german()`, `italian()` and `portuguese()`. `forLocale()` picks one by the language of a locale,
+`es-MX` or `pt_BR`, and English for any other. An application builds its own for another language, with `%label%` and
+`%occurrence%` in them.
 
 ```php
-new NoteLabels('Anmerkungen', 'Anmerkung %label%', 'Zurück zu Verweis %label%', 'Zurück zu Verweis %label%, Vorkommen %occurrence%', 'Anmerkung %label% zeigen');
+new NoteLabels('Noten', 'Noot %label%', 'Terug naar verwijzing %label%', 'Terug naar verwijzing %label%, vermelding %occurrence%', 'Noot %label% tonen');
 ```

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e7eae3b2cc8c5c1a705a1dcc513aeb87774c96952c5e7f381622a8133e8bc905 -->
+<!-- phil-dev source-sha256=f44f0f85a542dba623a86bfa7d4ddcc2c361ae09e2f0ca8f2bf3e22ae2c0e554 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.5-alpha.
+
+### Corrigé
+
+- Exige `phil/legal-notices` 0.2.2-alpha : une page demandée en `fr-CA` montre ses durées de conservation, ses libellés
+  et ses catégories de consentement en français, comme une page demandée en `fr_CA`.
 
 ### Sécurité
 

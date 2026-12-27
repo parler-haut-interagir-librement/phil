@@ -77,8 +77,8 @@ file_put_contents('book.pef', new PefWriter()->write($book));
 
 ## Requirements
 
-PHP 8.5 or later with `mbstring`; `phil/ujo` 0.1. Contracted braille needs a translator with full tables, such as
-`phil/braille-export-liblouis`.
+PHP 8.5 or later with `mbstring`; `phil/ujo` 0.3 or 0.4, and `symfony/polyfill-intl-normalizer` where `ext-intl` is
+missing. Contracted braille needs a translator with full tables, such as `phil/braille-export-liblouis`.
 
 ## Contributing
 

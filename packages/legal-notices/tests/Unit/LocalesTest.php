@@ -22,6 +22,8 @@ final class LocalesTest extends TestCase
         self::assertSame('sr_Latn_RS_2024', Locales::check('sr_Latn_RS_2024'));
         self::assertSame('fr', Locales::language('fr_CA'));
         self::assertSame('fr', Locales::language('fr'));
+        self::assertSame('fr', Locales::language('fr-CA'));
+        self::assertSame('fr', Locales::language('fr-Latn-CA'));
     }
 
     /**
@@ -74,6 +76,10 @@ final class LocalesTest extends TestCase
         self::assertSame('un (Canada)', Locales::find($values, 'fr_CA'));
         self::assertSame('un', Locales::find($values, 'fr_BE'));
         self::assertNull(Locales::find($values, 'de'));
+        self::assertSame('un (Canada)', Locales::find($values, 'fr-CA'));
+        self::assertSame('un', Locales::find($values, 'fr-BE'));
+        self::assertNull(Locales::find($values, 'de-CH'));
+        self::assertSame('Taiwan', Locales::find(['zh' => 'Chinese', 'zh_Hant_TW' => 'Taiwan'], 'zh-Hant-TW'));
         self::assertSame('un', Locales::pick($values, 'fr_CH', 'en'));
         self::assertSame('one', Locales::pick($values, 'de', 'en_GB'));
         self::assertSame('un', Locales::pick(['it' => 'uno', 'fr' => 'un'], 'de', 'fr'));

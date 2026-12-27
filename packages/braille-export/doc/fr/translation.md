@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8c2ce884d860e6dc5b4926578dbac7207aad15d3c54afdd7c44fe5a6cf9bd2fc -->
+<!-- phil-dev source-sha256=f9d44a0a30152f8be1483a8507f71147f16dce0b341f8ad1853d92b58dfa1d3b -->
 # Traduction
 
 ## Le port
@@ -39,6 +39,10 @@ les abréviations de la langue — degré 2, « braille abrégé ».
 Une lettre avec un accent pour lequel le code n'a pas de signe s'écrit comme sa lettre de base : `ñ` donne `n` en
 français. Tout autre caractère sans braille est omis ; `new UncontractedTranslator(strict: true)` lance plutôt
 `UntranslatableCharacter`, pour qu'une application trouve ce que contient son texte.
+
+Un accent peut être écrit comme un caractère à part après la lettre, ce qui arrive souvent dans un texte copié d'un PDF
+ou un nom de fichier de macOS : `e` suivi de U+0301 donne le braille de `é`. Quand la table n'a pas cette lettre, la
+lettre de base est écrite et l'accent est un caractère sans braille.
 
 Le traducteur couvre le texte de la plupart des documents. Un texte qui exige les règles complètes d'un code —
 mathématiques, notation informatique, langues étrangères dans le texte, mise en évidence — exige un traducteur à tables

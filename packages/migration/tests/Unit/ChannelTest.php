@@ -29,6 +29,7 @@ final class ChannelTest extends TestCase
         self::assertSame(["# Nouvelle version\n\n* Un.\n* Deux."], $channel->messages($release));
         self::assertSame(['* One.'], new Channel('bob', 'en')->messages($release));
         self::assertSame([], new Channel('carol', 'de')->messages($release));
+        self::assertSame(["* Un.\n* Deux."], new Channel('dave', 'fr_CA')->messages($release));
         self::assertSame([], new Channel('alice', 'fr', Content::News)->messages($release));
     }
 

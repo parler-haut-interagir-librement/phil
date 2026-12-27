@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d680eb34b9871a33e2f717221451186a05f2fa09ae0bd8dc6cb576e3b6d5de03 -->
+<!-- phil-dev source-sha256=eb1310f313fd176e67acb30f3d805d48f93000874da4470ec3d18a204a721208 -->
 # Référence
 
 ## Annoncer depuis une migration
@@ -50,6 +50,11 @@ français et en anglais par une migration, et seulement en français par une aut
 une fois en anglais. Une nouvelle n'est annoncée qu'une fois de la même façon, quand son titre, ses lignes, chacune
 sans les espaces qui l'entourent, et son adresse sont les mêmes.
 
+Une région lit ce qui est écrit dans sa langue : une note en `fr` seulement est annoncée en `fr_CA`, et une note écrite
+dans les deux y est annoncée avec ses mots de `fr_CA`. Rien d'autre n'est lu à la place : ni `fr_CA` pour `fr`, ni
+`fr_FR` pour `fr_CA`, ni l'anglais. Deux canaux d'un même transport, l'un en `fr` et l'autre en `fr_CA`, annoncent donc
+la même note deux fois : n'en gardez qu'un.
+
 L'annonce vient après que Doctrine a validé, de sorte qu'une migration annoncée est une migration conservée.
 
 ## Canaux
@@ -65,7 +70,7 @@ L'annonce vient après que Doctrine a validé, de sorte qu'une migration annonc�
 | Argument de `Channel` | Valeur par défaut | Rôle |
 |---|---|---|
 | `transport` | | Le transport de chatter, tel que le nomme `symfony/notifier` |
-| `locale` | | La locale dans laquelle l'annonce est lue ; une note ou une nouvelle qui n'y est pas écrite est omise |
+| `locale` | | La locale dans laquelle l'annonce est lue ; une note ou une nouvelle qui n'y est pas écrite est lue dans sa langue, `fr` pour `fr_CA`, et omise si elle n'est dans aucune des deux |
 | `content` | `Content::Notes` | Les notes de version, ou les nouvelles |
 | `title` | `''` | Le titre du premier message ; aucun s'il est vide |
 | `continued` | `''` | Le titre des messages qui suivent ; aucun s'il est vide |

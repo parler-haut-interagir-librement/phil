@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc088b04a604b7e8d7344616e4fbec22214245031192a80d3a4577acaecfa1f1 -->
+<!-- phil-dev source-sha256=d5c3de75a71eb49eb9cfb07913baf0161125d2c617753476330b0ca868b0c357 -->
 # Liaison
 
 `Glossary::link()`, et le filtre `glossary_link` dans Twig, lient les termes d'un glossaire dans un texte HTML :
@@ -22,10 +22,12 @@ title="International Standard Book Number">ISBN</abbr></a>.</p>
 - **Des mots entiers** : `ISBN` jamais dans `ISBNs` à moins que `ISBNs` soit aussi une graphie, ni dans `xISBN`.
 - **Sans la casse**, selon Unicode, à moins que le terme dise que la casse compte. Les accents comptent toujours :
   `côte` n'est pas `cote`.
+- **Sous les deux formes d'Unicode** : `é` en un seul caractère, ou `e` suivi de son accent, comme souvent dans un texte
+  copié d'un PDF. Une lettre à deux accents dont un seul est composé n'est pas reconnue.
 - **À travers les formes du texte HTML** : une espace d'une graphie correspond à toute suite d'espaces ou d'espaces
   insécables, écrites en caractères ou en `&nbsp;` ; une apostrophe correspond à `'`, `’` et leurs entités ; un trait
   d'union à `-`, `‐` et `‑` ; `&`, `<`, `>` et `"` à leurs entités, si bien que `R&D` est trouvé dans `R&amp;D`.
-- **Le texte tel qu'écrit** : le lien entoure la graphie trouvée, sa casse et ses entités gardées.
+- **Le texte tel qu'écrit** : le lien entoure la graphie trouvée, sa casse, ses entités et sa forme Unicode gardées.
 - **Jusqu'à `linking.max_links`** liens par texte, 50 par défaut.
 
 Les termes exceptés par l'appelant ne sont jamais liés, et leurs graphies prennent quand même leur texte : la page du

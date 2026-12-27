@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d60a7c2bb6ea5dc8a4011c41e0e0b67a3e31511ff2c9c137253d53d371f5a333 -->
+<!-- phil-dev source-sha256=debc620b5d7c5a304d40399c2f462d540914b29fa433f2c864576d7ca7bd4f41 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,12 +11,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.3-alpha.
 
-Développement seulement.
-
 ### Modifié
 
 - Les prérequis de développement demandent la dernière mineure de chaque dépendance (`doctrine/dbal` 4.6,
   `doctrine/doctrine-bundle` 3.4).
+
+### Corrigé
+
+- Exige `phil/migration` 0.1.2-alpha : un canal en `fr_CA` annonce les notes et les nouvelles écrites en `fr` seulement,
+  et n'est plus muet. À côté d'un canal en `fr` sur le même transport, il les annonce une deuxième fois : gardez l'un des
+  deux.
 
 ## 0.1.2-alpha - 2026-11-18
 

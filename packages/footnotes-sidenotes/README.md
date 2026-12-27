@@ -27,7 +27,7 @@ several documents can share a page.
 | `NoteResolver`, `Resolution`, `Note`, `NoteReference`, `Problem`, `ProblemKind` | Implemented and tested |
 | `NoteOptions`, `Restart`, `Numbering`: decimal, roman, symbols, per locale | Implemented and tested |
 | `Html\NotesRenderer`, `Placement`: end of document, end of section, margin, page foot | Implemented and tested |
-| `NoteLabels`: English, French, any other from the application | Implemented and tested |
+| `NoteLabels`: English, French, Spanish, German, Italian, Portuguese, any other from the application | Implemented and tested |
 | `Text\NotesPlainText`: references and notes as plain text | Implemented and tested |
 | `Stylesheet`: the screen and print sheets, the per-page count of the engine | Implemented and tested |
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\PagedMediaBundle\Tests\Functional;
 
 use Override;
+use Phil\FootnotesSidenotes\Note;
 use Phil\PagedMedia\Gotenberg\Files;
 use Phil\PagedMedia\Gotenberg\Gotenberg;
 use Phil\PagedMedia\Gotenberg\InputFile;
@@ -24,12 +25,14 @@ use Phil\PagedMediaBundle\Application\PagedMediaQueue;
 use Phil\PagedMediaBundle\Application\Port\JobStore;
 use Phil\PagedMediaBundle\Application\Port\PdfStorage;
 use Phil\PagedMediaBundle\Infrastructure\Messenger\FailedJobPurger;
+use Phil\PagedMediaBundle\Infrastructure\Notes\PrintedNotes;
 use Phil\PagedMediaBundle\Infrastructure\Storage\CacheJobStore;
 use Phil\PagedMediaBundle\Infrastructure\Storage\DirectoryJobStore;
 use Phil\PagedMediaBundle\Tests\Functional\App\GotenbergResponses;
 use Phil\PagedMediaBundle\Tests\Functional\App\StoredFiles;
 use Phil\PagedMediaBundle\Tests\Functional\App\TestKernel;
 use Phil\PagedMediaBundle\Tests\Unit\Fixture\RecordingBus;
+use Phil\Ujo\Ujo;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemPoolInterface;
@@ -82,6 +85,23 @@ final class PagedMediaBundleTest extends TestCase
 
         $this->expectException(NotConfigured::class);
         $media->gotenberg();
+    }
+
+    public function testThePrintedNotesAreNumberedByChapter(): void
+    {
+        $document = new Ujo()->decode((string) json_encode(['blocks' => [
+            ['id' => 'p0', 'type' => 'paragraph', 'data' => ['text' => 'Text<sup data-footnote="n0"></sup>']],
+            ['id' => 'h1', 'type' => 'header', 'data' => ['text' => 'One', 'level' => 1]],
+            ['id' => 'p1', 'type' => 'paragraph', 'data' => ['text' => 'Text<sup data-footnote="n1"></sup>']],
+            ['id' => 'h2', 'type' => 'header', 'data' => ['text' => 'Part', 'level' => 2]],
+            ['id' => 'p2', 'type' => 'paragraph', 'data' => ['text' => 'Text<sup data-footnote="n2"></sup>']],
+            ['id' => 'h3', 'type' => 'header', 'data' => ['text' => 'Two', 'level' => 1]],
+            ['id' => 'p3', 'type' => 'paragraph', 'data' => ['text' => 'Text<sup data-footnote="n3"></sup><sup data-footnote="n1"></sup>']],
+            ...array_map(static fn (int $note): array => ['id' => 'f'.$note, 'type' => 'footnote', 'data' => ['id' => 'n'.$note, 'text' => 'Note']], range(0, 3)),
+        ]]));
+        $printed = $this->service($this->boot([]), PrintedNotes::class, PrintedNotes::class);
+
+        self::assertSame(['1', '1', '2', '1'], array_map(static fn (Note $note): string => $note->label, $printed->page($document)->resolution->notes));
     }
 
     public function testGotenbergAndTheSigningPortsComeFromTheConfiguration(): void

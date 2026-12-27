@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.5-alpha.
 
+### Fixed
+
+- Requires `phil/legal-notices` 0.2.2-alpha: a page asked for in `fr-CA` shows its retention periods, its labels and its
+  consent categories in French, as one asked for in `fr_CA`.
+
 ### Security
 
 - Refuses `phil/terms-bundle` before 0.7.0-alpha when installed, where MySQL let a member through on another's

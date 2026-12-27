@@ -3,7 +3,7 @@
 | Area | What is covered |
 |---|---|
 | `Numbering` | Every style, the limits of roman numerals and of rounds of symbols, refusals |
-| `NoteOptions`, `NoteLabels` | The ranges of options, the search by locale and language, the two languages |
+| `NoteOptions`, `NoteLabels` | The ranges of options, the search by locale and language, the six languages |
 | `NoteResolver` | Reading order, nested blocks and list items, literal blocks, every restart, every problem, identifiers of digits |
 | `Html\NotesRenderer` | The exact HTML of each placement, backlinks, sections, sanitizing, links in links, white space, prefixes, escaping |
 | `Text\NotesPlainText` | References marked, notes listed, literal blocks, the caller's conversions |

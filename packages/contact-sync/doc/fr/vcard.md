@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cbfb32565518b7fd2382e30bf439dab8aacdbd5f35ce5cdfc60e698a7c6e1b66 -->
+<!-- phil-dev source-sha256=f4ec40829cf8d0168c784bcec47e4a10df527926de85312f4600640dd4209b69 -->
 # vCards
 
 ## Lire une fiche
@@ -21,6 +21,11 @@ $reading->notices;  // list<string>: what was read without being kept
 | `TITLE` | `title` |
 | `EMAIL` | `emails` |
 | `TEL`, un numéro avec son indicatif de pays, en texte ou en adresse `tel:` | `phones`, le rôle du premier type qui en nomme un, `TYPE=cell,voice` comme `TYPE="cell,voice"` : `cell`, `fax`, `text`, `pager`, sinon la voix |
+
+Une fiche de `KIND:org`, où que soit cette ligne, est celle d'un organisme : `FN`, sinon `ORG`, est son `organization`,
+et `name` reste vide, si bien qu'elle est réécrite avec `KIND:org`. Un `ORG` différent de `FN`, et un `N`, qui nommerait
+une personne, sont gardés tels quels, avec une notice. Une fiche qui n'a ni `FN` ni `ORG` d'une seule composante est lue
+comme une autre.
 
 ## Ce qui est gardé tel quel
 
