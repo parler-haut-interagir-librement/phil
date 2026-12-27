@@ -13,7 +13,6 @@ use Phil\Reputation\ReputationRules;
 use Phil\ReputationBundle\Application\Contract\LedgerTransactionInterface;
 use Phil\ReputationBundle\Application\Contract\MemberLocksInterface;
 use Psr\Clock\ClockInterface;
-use Psr\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Every change of the ledger, as the application makes it: phil/reputation under a lock per member, in one
@@ -31,7 +30,7 @@ final readonly class Recognitions
         private MemberLocksInterface $locks,
         private LedgerTransactionInterface $transaction,
         private Standings $standings,
-        private ?EventDispatcherInterface $events = null,
+        private HeldEvents $events = new HeldEvents(),
     ) {
     }
 
@@ -57,8 +56,8 @@ final readonly class Recognitions
     /**
      * Corrects the member's reputation by hand, with a reason the member reads. The application checks the moderator's
      * right first, as the page of the bundle does.
-     * @param ?string $once a key of the form that asks for it: the same correction sent twice under it is recorded once
      *
+     * @param ?string $once a key of the form that asks for it: the same correction sent twice under it is recorded once
      *
      * @throws SelfRecognitionRefused when the moderator is the member
      */

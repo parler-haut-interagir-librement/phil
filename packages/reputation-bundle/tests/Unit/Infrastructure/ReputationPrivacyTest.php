@@ -86,12 +86,9 @@ final class ReputationPrivacyTest extends TestCase
             throw new LogicException('Down');
         };
 
-        try {
-            $this->privacy->erase(DataSubject::fromString('bob'));
-            self::fail('The error is not hidden.');
-        } catch (LogicException) {
-            self::assertSame([], $this->store->givenBy('bob'));
-            self::assertSame([], $this->store->entriesOf('bob'));
-        }
+        $this->privacy->erase(DataSubject::fromString('bob'));
+
+        self::assertSame([], $this->store->givenBy('bob'));
+        self::assertSame([], $this->store->entriesOf('bob'));
     }
 }

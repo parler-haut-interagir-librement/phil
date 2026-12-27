@@ -7,10 +7,15 @@ namespace Phil\ReputationBundle\Application;
 use Closure;
 use Override;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * The dispatcher of the library's service: it passes events on at once, except while the work of another package runs in
  * a transaction of the ledger, whose events then leave after the commit, or never when the work fails.
+ *
+ * A listener that fails is logged, and the next events still go: the change is recorded already, an error page would say
+ * otherwise.
  *
  * @internal
  */
@@ -20,6 +25,7 @@ final class HeldEvents implements EventDispatcherInterface
 
     public function __construct(
         private readonly ?EventDispatcherInterface $events = null,
+        private readonly ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -30,7 +36,13 @@ final class HeldEvents implements EventDispatcherInterface
             return $this->buffer->dispatch($event);
         }
 
-        return $this->events?->dispatch($event) ?? $event;
+        try {
+            return $this->events?->dispatch($event) ?? $event;
+        } catch (Throwable $throwable) {
+            $this->logger?->error('A listener of the event {event} failed.', ['event' => $event::class, 'exception' => $throwable]);
+
+            return $event;
+        }
     }
 
     /**

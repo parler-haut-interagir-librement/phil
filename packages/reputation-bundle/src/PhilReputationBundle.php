@@ -213,7 +213,6 @@ final class PhilReputationBundle extends AbstractBundle
 
         $services = $container->services();
         $clock = new Reference('phil_reputation.clock');
-        $events = new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE);
 
         $services->set('phil_reputation.clock', Clock::class)->factory(Clock::get(...));
 
@@ -224,7 +223,7 @@ final class PhilReputationBundle extends AbstractBundle
 
         $this->store($config['store'], $config['connection'], $config['table_prefix'], $services);
 
-        $services->set(HeldEvents::class)->args([$events]);
+        $services->set(HeldEvents::class)->args([new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
         $services->set(Reputation::class)
             ->args([new Reference(ReputationRules::class), new Reference(ReputationStoreInterface::class), $clock, new Reference(HeldEvents::class)])
             ->public();
@@ -241,7 +240,7 @@ final class PhilReputationBundle extends AbstractBundle
         }
 
         $services->set(Recognitions::class)
-            ->args([new Reference(ReputationRules::class), new Reference(ReputationStoreInterface::class), $clock, new Reference(MemberLocksInterface::class), new Reference(LedgerTransactionInterface::class), new Reference(Standings::class), $events])
+            ->args([new Reference(ReputationRules::class), new Reference(ReputationStoreInterface::class), $clock, new Reference(MemberLocksInterface::class), new Reference(LedgerTransactionInterface::class), new Reference(Standings::class), new Reference(HeldEvents::class)])
             ->public();
 
         if (null === $config['subjects']) {

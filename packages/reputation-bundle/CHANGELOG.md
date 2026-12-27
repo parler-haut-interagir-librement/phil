@@ -13,8 +13,8 @@ The next version is 0.1.0-alpha.
 
 ### Added
 
-- `phil/reputation` wired in Symfony: the rules from the configuration, and `Recognitions` for every change, under a lock
-  per member and in one transaction, its events dispatched after the commit.
+- `phil/reputation` wired in Symfony: the rules from the configuration, and `Recognitions` for every change, under a
+  lock per member and in one transaction, its events dispatched after the commit; a listener that fails is logged.
 - The ledger in Doctrine, in the table `phil_reputation_entry`; no total is stored.
 - `Standings`, the points of a member in cache, dropped when they change.
 - The member's own page: points, rules, history and private "not helpful" signals.

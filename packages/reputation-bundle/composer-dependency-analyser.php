@@ -22,7 +22,6 @@ return new Configuration()
         'phil/qa-bundle',
         'phil/trust-levels',
         'phil/trust-levels-bundle',
-        'psr/log',
         'symfony/http-foundation',
         'symfony/http-kernel',
         'symfony/lock',

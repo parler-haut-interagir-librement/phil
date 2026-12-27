@@ -156,7 +156,7 @@ final class RecognitionsTest extends TestCase
     }
 
     /**
-     * The change is committed: one listener in error keeps neither the others from hearing it, nor itself silent.
+     * The change is committed: a listener in error neither hides it nor keeps the other events back.
      */
     public function testAListenerInErrorKeepsNoOtherEventBack(): void
     {
@@ -168,13 +168,11 @@ final class RecognitionsTest extends TestCase
             throw new LogicException('Down for '.$event::class);
         };
 
-        try {
-            $world->recognitions->recognize('helpful', 'bob', 'ada', 'answer:2');
-            self::fail('The error is not hidden.');
-        } catch (LogicException $logicException) {
-            self::assertSame('Down for '.SerialVotingDetected::class, $logicException->getMessage());
-        }
-
+        self::assertInstanceOf(ReputationChange::class, $world->recognitions->recognize('helpful', 'bob', 'ada', 'answer:2'));
+        self::assertSame([
+            ['error', 'A listener of the event {event} failed.', SerialVotingDetected::class, 'Down for '.SerialVotingDetected::class],
+            ['error', 'A listener of the event {event} failed.', ReputationChanged::class, 'Down for '.ReputationChanged::class],
+        ], array_map(static fn (array $line): array => [$line[0], $line[1], $line[2]['event'] ?? null, ($line[2]['exception'] ?? null) instanceof LogicException ? $line[2]['exception']->getMessage() : null], $world->log->lines));
         self::assertSame([SerialVotingDetected::class, ReputationChanged::class], $world->dispatcher->classes());
         self::assertSame(1, $world->standings->of('ada')->points);
     }
@@ -214,12 +212,18 @@ final class RecognitionsTest extends TestCase
             throw new LogicException('Down');
         };
 
-        try {
-            $world->recognitions->forget('bob');
-            self::fail('The error is not hidden.');
-        } catch (LogicException) {
-            self::assertSame([10, 10], [$world->standings->of('ada')->earnedToday, $world->standings->of('dan')->earnedToday]);
-        }
+        $world->recognitions->forget('bob');
+        self::assertSame([10, 10], [$world->standings->of('ada')->earnedToday, $world->standings->of('dan')->earnedToday]);
+    }
+
+    public function testACorrectionSentTwiceIsRecordedAndToldOnce(): void
+    {
+        $world = new World();
+        $world->recognitions->correct('ada', 5, 'mod', "Merged\r\ntwice", 'form-1');
+        $world->recognitions->correct('ada', 5, 'mod', "Merged\ntwice", 'form-1');
+
+        self::assertSame(6, $world->standings->of('ada')->points);
+        self::assertSame([ReputationChanged::class], $world->dispatcher->classes());
     }
 
     public function testWithoutADispatcherNothingIsTold(): void

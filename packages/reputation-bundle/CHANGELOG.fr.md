@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec44e515db6237f5294a298babff09e0b2db2e3df295bcae6836a8759d0699ec -->
+<!-- phil-dev source-sha256=e4810c7e90f5dcd5385e1c426a9fc2a7440035b3512215da912286afec037b35 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,8 +14,9 @@ La prochaine version est la 0.1.0-alpha.
 
 ### Ajouté
 
-- `phil/reputation` branché dans Symfony : les règles lues de la configuration, et `Recognitions` pour chaque changement,
-  sous un verrou par membre et dans une seule transaction, ses événements envoyés après la validation.
+- `phil/reputation` branché dans Symfony : les règles lues de la configuration, et `Recognitions` pour chaque
+  changement, sous un verrou par membre et dans une seule transaction, ses événements envoyés après la validation ;
+  l'erreur d'un écouteur va au journal.
 - Le grand livre dans Doctrine, dans la table `phil_reputation_entry` ; aucun total n'est gardé.
 - `Standings`, les points d'un membre en cache, oubliés quand ils changent.
 - La page du membre : points, règles, historique et signaux « pas utile » privés.

@@ -13,6 +13,7 @@ use Phil\Reputation\Reputation;
 use Phil\Reputation\ReputationRules;
 use Phil\ReputationBundle\Application\Contract\LedgerTransactionInterface;
 use Phil\ReputationBundle\Application\Contract\MemberLocksInterface;
+use Phil\ReputationBundle\Application\HeldEvents;
 use Phil\ReputationBundle\Application\NoMemberLocks;
 use Phil\ReputationBundle\Application\NoTransaction;
 use Phil\ReputationBundle\Application\Recognitions;
@@ -34,6 +35,8 @@ final readonly class World
 
     public Dispatcher $dispatcher;
 
+    public Log $log;
+
     public Reputation $reputation;
 
     public Standings $standings;
@@ -50,9 +53,10 @@ final readonly class World
         $this->clock = new MockClock(self::NOW);
         $this->cache = new ArrayAdapter(clock: $this->clock);
         $this->dispatcher = new Dispatcher();
+        $this->log = new Log();
         $this->reputation = new Reputation($rules, $store, $this->clock);
         $this->standings = new Standings($this->reputation, $this->clock, $this->cache);
-        $this->recognitions = new Recognitions($rules, $store, $this->clock, $locks, $transaction, $this->standings, $this->dispatcher);
+        $this->recognitions = new Recognitions($rules, $store, $this->clock, $locks, $transaction, $this->standings, new HeldEvents($this->dispatcher, $this->log));
     }
 
     public static function database(): Connection

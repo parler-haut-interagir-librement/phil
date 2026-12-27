@@ -40,6 +40,7 @@ use Phil\ReputationBundle\Infrastructure\Security\ReputationVoter;
 use Phil\ReputationBundle\Infrastructure\TrustLevels\EvaluateTrustLevel;
 use Phil\ReputationBundle\Infrastructure\TrustLevels\ReputationActivitySource;
 use Phil\ReputationBundle\PhilReputationBundle;
+use Phil\ReputationBundle\Tests\Unit\Fixture\Log;
 use Phil\TrustLevelsBundle\Application\Evaluations;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -87,11 +88,14 @@ final class PhilReputationBundleTest extends TestCase
         $container->register('event_dispatcher', EventDispatcher::class)->setPublic(true);
         $container->register('cache.app', ArrayAdapter::class)->setPublic(true);
         $container->register('lock.factory', LockFactory::class)->setArguments([new Definition(InMemoryStore::class)]);
+        $container->register('logger', Log::class)->setPublic(true);
         $container->getAlias(MemberLocksInterface::class)->setPublic(true);
         $container->compile(true);
         $heard = [];
         $this->service($container, EventDispatcher::class, 'event_dispatcher')->addListener(ReputationChanged::class, static function (ReputationChanged $event) use (&$heard): void {
             $heard[] = $event->change->member;
+
+            throw new LogicException('A listener.');
         });
         $this->service($container, Recognitions::class)->recognize('helpful', 'bob', 'ada', 'answer:1');
         // The library's own service tells its events too.
@@ -99,6 +103,7 @@ final class PhilReputationBundleTest extends TestCase
         $this->service($container, Standings::class)->of('ada');
 
         self::assertSame(['ada', 'ada'], $heard);
+        self::assertCount(2, $this->service($container, Log::class, 'logger')->lines);
         self::assertCount(1, $this->service($container, ArrayAdapter::class, 'cache.app')->getValues());
         self::assertInstanceOf(SymfonyMemberLocks::class, $container->get(MemberLocksInterface::class));
     }

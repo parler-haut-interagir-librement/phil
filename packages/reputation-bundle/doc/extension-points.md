@@ -20,8 +20,8 @@ Both come from phil/reputation, and `Recognitions` dispatches them after the com
 | `ReputationChanged` | The points of a member moved. |
 | `SerialVotingDetected` | The day's recognitions from one peer to one member were annulled. |
 
-The change is recorded when they leave. A listener in error keeps no other event back; its error is thrown once all of
-them have left.
+The change is recorded when they leave. A listener that fails changes nothing: its error goes to the log, the
+other events are still dispatched, and the page goes on.
 
 ## Templates
 
