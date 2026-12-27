@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9423fd2acfd931a467a2414e2dac782c002d4f277adee04584f2d337d2d45800 -->
+<!-- phil-dev source-sha256=3d111be683befaaa2684b223cb65271b9e65e4bed406c880e451d107c1f33f71 -->
 # Authentification renforcée
 
 Une application peut demander une authentification plus forte ou plus récente sur les pages qui en ont besoin.
@@ -89,4 +89,5 @@ une redirection vers un fournisseur. Elle reçoit le défi de la RFC 9470 :
 ```http
 HTTP/1.1 401 Unauthorized
 WWW-Authenticate: Bearer error="insufficient_user_authentication", error_description="A stronger authentication is required.", acr_values="urn:example:two-factor", max_age="300"
+Vary: Accept
 ```

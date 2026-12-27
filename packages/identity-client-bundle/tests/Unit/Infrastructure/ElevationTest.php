@@ -296,6 +296,7 @@ final class ElevationTest extends TestCase
 
         self::assertNotNull($response);
         self::assertStringNotContainsString('max_age', (string) $response->headers->get('WWW-Authenticate'));
+        self::assertSame(['Accept'], $response->getVary());
     }
 
     public function testAnXmlHttpRequestIsChallenged(): void
