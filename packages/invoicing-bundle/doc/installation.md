@@ -25,7 +25,8 @@ bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
 ```
 
-Without the ORM, `InvoicingTables::configure()` adds it to a schema of your own.
+Without the ORM, `InvoicingTables::configure()` adds it to a schema of your own. Give it the platform of the
+connection: on MySQL and MariaDB, it is what compares the numbers and the references byte by byte.
 
 ## The reminders
 

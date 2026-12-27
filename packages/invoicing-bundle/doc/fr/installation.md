@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35f64a37c0311f91120ecdbdd3593388b916d998c5e3e4e1639e0583621e0ad3 -->
+<!-- phil-dev source-sha256=985a0fb8969b97322af1c719a00088a17be647d621dffbb9cf5586ac9115d23b -->
 # Installation
 
 ```sh
@@ -26,7 +26,8 @@ bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
 ```
 
-Sans l'ORM, `InvoicingTables::configure()` l'ajoute à un schéma à vous.
+Sans l'ORM, `InvoicingTables::configure()` l'ajoute à un schéma à vous. Donnez-lui la plateforme de la connexion : sur
+MySQL et MariaDB, c'est elle qui fait comparer les numéros et les références octet par octet.
 
 ## Les relances
 

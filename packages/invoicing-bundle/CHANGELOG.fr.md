@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c1138bb1891c5bf9f536dce8ba3fc63d36203b10212d64211843676385989808 -->
+<!-- phil-dev source-sha256=e3d21e32a0b3487f7929bc1050268c23c32f8e1432106a422b6ed262a8931643 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/invoicing-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- Le guide d'installation dit de donner la plateforme de la connexion à `InvoicingTables::configure()`, sans laquelle les
+  numéros et les références gardent la collation par défaut de MySQL et MariaDB.
 
 ## 0.2.1-alpha - 2026-12-26
 
