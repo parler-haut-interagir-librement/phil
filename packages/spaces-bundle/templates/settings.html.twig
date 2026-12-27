@@ -1,0 +1,51 @@
+{% extends layout %}
+
+{% block title %}{{ 'title.settings'|trans({'%module%': module_label}, 'phil_spaces') }} – {{ space_label }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'title.settings'|trans({'%module%': module_label}, 'phil_spaces') }}</h1>
+    <p>{{ space_label }}</p>
+    {{ include('@PhilSpaces/_notice.html.twig') }}
+
+    <form method="post" novalidate>
+        {{ include('@PhilSpaces/_token.html.twig') }}
+        {% for field in fields %}
+            {% set field_id = 'phil-spaces-setting-' ~ field.name %}
+            {% set help_id = field.type in ['integer', 'text'] ? field_id ~ '-help' : '' %}
+            {% set described = ((field.refused ? field_id ~ '-error ' : '') ~ help_id)|trim %}
+            <div>
+                {% if field.type == 'boolean' %}
+                    <input type="checkbox" id="{{ field_id }}" name="settings[{{ field.name }}]" value="1"{% if field.value == '1' %} checked{% endif %}{% if field.refused %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>
+                {% endif %}
+                <label for="{{ field_id }}">{{ field.label }}</label>
+                {% if field.type == 'integer' %}
+                    <input type="number" id="{{ field_id }}" name="settings[{{ field.name }}]" value="{{ field.value }}" min="{{ field.min }}" max="{{ field.max }}" step="1" required{% if field.refused %} aria-invalid="true"{% endif %} aria-describedby="{{ described }}">
+                    <small id="{{ help_id }}">{{ 'help.integer'|trans({'%min%': field.min, '%max%': field.max}, 'phil_spaces') }}</small>
+                {% elseif field.type == 'choice' %}
+                    <select id="{{ field_id }}" name="settings[{{ field.name }}]"{% if field.refused %} aria-invalid="true"{% endif %}{% if described %} aria-describedby="{{ described }}"{% endif %}>
+                        {% for choice, label in field.choices %}
+                            <option value="{{ choice }}"{% if choice == field.value %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                {% elseif field.type == 'text' %}
+                    {% if field.multiline %}
+                        {# A browser drops the first line break of a textarea: the one here is not part of the value. #}
+                        <textarea id="{{ field_id }}" name="settings[{{ field.name }}]" rows="5"{% if field.refused %} aria-invalid="true"{% endif %} aria-describedby="{{ described }}">
+{{ field.value }}</textarea>
+                    {% else %}
+                        <input type="text" id="{{ field_id }}" name="settings[{{ field.name }}]" value="{{ field.value }}"{% if field.refused %} aria-invalid="true"{% endif %} aria-describedby="{{ described }}">
+                    {% endif %}
+                    <small id="{{ help_id }}">{{ 'help.text'|trans({'%max%': field.max_length}, 'phil_spaces') }}</small>
+                {% endif %}
+                {% if field.refused %}
+                    <p id="{{ field_id }}-error">{{ ('refused.' ~ field.type)|trans({'%min%': field.min, '%max%': field.type == 'text' ? field.max_length : field.max}, 'phil_spaces') }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+        {# PHP drops the fields past `max_input_vars` without an error: without this last one, nothing is saved. #}
+        <input type="hidden" name="complete" value="1">
+        <button type="submit">{{ 'action.save'|trans({}, 'phil_spaces') }}</button>
+        <button type="submit" name="reset" value="1">{{ 'action.reset_settings'|trans({}, 'phil_spaces') }}</button>
+    </form>
+    <p><a href="{{ path('phil_spaces_modules', {kind: space.kind, id: space.id}) }}">{{ 'title.modules'|trans({'%space%': space_label}, 'phil_spaces') }}</a></p>
+{% endblock %}

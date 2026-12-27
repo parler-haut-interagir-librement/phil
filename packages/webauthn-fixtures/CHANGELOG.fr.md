@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e466561007d183dd46b9f61a15378225629e6d33f3de731a1345323945760f18 -->
+<!-- phil-dev source-sha256=336c571d05496465efab3fa3a2d8e31a0bb31ceed1f8371e5f8f8976e171cc62 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/webauthn-fixtures` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `W3cExample` : les quinze exemples des « Test Vectors » de WebAuthn Level 3, une inscription et une connexion chacun,
+  et le certificat auquel remontent leurs attestations. Ils couvrent ES256, ES384, ES512, RS256, Ed25519 et Ed448, un
+  cadre d'une autre origine, un `topOrigin`, un identifiant de justificatif de 1023 octets et les formats d'attestation.
+  Les données sont sous la licence W3C Software and Document License, dans `resources/w3c`.
 
 ## 0.1.0-alpha - 2026-12-11
 

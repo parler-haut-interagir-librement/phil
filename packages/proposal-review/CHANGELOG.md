@@ -6,6 +6,17 @@ All notable changes to `phil/proposal-review` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Fixed
+
+- `Scoring::aggregate()`, and with it the score of a `Standing`, no longer depends on the order of the reviews: the
+  scores are added in a fixed order and the mean or median is rounded to nine decimals. The same marks given by the
+  judges in another order could differ in the last bit and break a tie, so that one entry won an award it should have
+  shared.
+
 ## 0.2.0-alpha - 2026-12-18
 
 ### Added

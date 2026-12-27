@@ -18,12 +18,6 @@ unique index ran on MySQL, remove the duplicates written since, then the next di
 diff writes one migration that rebuilds the table with its rows; until it runs, the former constraint still refuses the
 duplicates.
 
-### Fixed
-
-- `doctrine:migrations:diff` no longer writes a migration that drops the unique index that keeps a member to one review
-  of a subject, `uniq_phil_review_author`: every diff after the first did, and that migration removed it on MySQL and
-  failed on PostgreSQL. The tables now declare it as a unique index, which is how Doctrine reads it back.
-
 ### Security
 
 - On MySQL and MariaDB, `Ada` writes a review after `ada`: the tables set no collation, so that they folded case and
@@ -32,6 +26,12 @@ duplicates.
   keys take the `utf8mb4_bin` collation.
 - Refuses `phil/moderation-bundle` before 0.6.0-alpha when installed, where MySQL let a member out of the sandbox with
   another; earlier versions are no longer accepted.
+
+### Fixed
+
+- `doctrine:migrations:diff` no longer writes a migration that drops the unique index that keeps a member to one review
+  of a subject, `uniq_phil_review_author`: every diff after the first did, and that migration removed it on MySQL and
+  failed on PostgreSQL. The tables now declare it as a unique index, which is how Doctrine reads it back.
 
 ## 0.2.0-alpha - 2026-12-26
 

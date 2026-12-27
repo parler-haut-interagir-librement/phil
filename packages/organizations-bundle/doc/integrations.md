@@ -86,11 +86,11 @@ Behind a stateless firewall there is no session: `current()` gives `null`, and `
 When `phil/privacy-bundle` is installed, `OrganizationsPrivacy` is its exporter and its eraser for the module
 `organizations`, the data subject being the member identifier:
 
-- the export lists the member's memberships — organization, name, roles, how and when they joined —, their team
-  memberships and the invitations they created, with their uses and when each was revoked;
+- the export lists the member's memberships — organization, name, roles, how and when they joined —, their removals,
+  their team memberships and the invitations they created, with their uses and when each was revoked;
 - the erasure removes their memberships and team memberships, revokes the invitations they created that could still be
-  used, and forgets them as the creator of the others; the report says `deleted` for the memberships, the roles and the
-  team memberships, `pseudonymised` for the invitations. Erasing twice changes nothing more.
+  used, and forgets them as the creator of the others; the report says `deleted` for the memberships, the roles, the
+  removals and the team memberships, `pseudonymised` for the invitations. Erasing twice changes nothing more.
 
 A right of the person is never refused for the organization's sake: the last owner is erased too, and
 `OrganizationLeftWithoutOwner` is dispatched for an operator to name a new owner; `phil:organizations:check-owners`

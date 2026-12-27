@@ -80,5 +80,12 @@ declined, merged — takes no support, so its count shows without a button.
 
 ## Changing the pages
 
-Override a template in `templates/bundles/PhilIdeasBundle/`, or extend it and fill its blocks. The bundle's layout holds
-a few styles of its own; pass `layout` to put the page in the application's.
+Override a template in `templates/bundles/PhilIdeasBundle/`, or extend it and fill its blocks. Pass `layout` to put the
+page in the application's.
+
+## The stylesheet
+
+The bundle's layout has no inline style, so a strict content security policy holds. It loads
+`bundles/philideas/ideas.css`, which `bin/console assets:install` publishes and AssetMapper serves too, and follows the
+light or dark theme of the reader. A layout of the application may load the same sheet: its rules apply inside an
+element of the class `phil-ideas`.

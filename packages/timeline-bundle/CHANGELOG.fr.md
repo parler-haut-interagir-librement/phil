@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c6fc2cba73ee844da21ed40e8fb0d43cff0b6e47b77adcb9a944b5e8c2c52ec -->
+<!-- phil-dev source-sha256=7865712fbb17cb993c28a9224931ebd9c0a49a5104d54987cb91fc4fc5296275 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/timeline-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- Les saisons : `2001-21` est le printemps 2001, comme l'écrit EDTF, `22` l'été, `23` l'automne, `24` l'hiver, et `29` à
+  `32` ceux de l'hémisphère sud. Une saison se range entre l'année et son premier mois, et se dit en anglais et en
+  français, « spring 2001 », « avant le printemps 2001 ». `Season` les nomme, et `FuzzyDate::season()` construit une
+  date.
+
+### Modifié
+
+- `Precision` a un cas de plus, `Season`, entre `Year` et `Month` : un `match` sur ses cas en a besoin.
 
 ## 0.2.0-alpha - 2026-12-26
 

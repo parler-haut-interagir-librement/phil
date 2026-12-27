@@ -6,6 +6,8 @@ namespace Phil\IdentityClientBundle\Infrastructure\Security;
 
 use Override;
 use Phil\IdentityClientBundle\Application\Contract\RefreshOutcomes;
+use Phil\IdentityClientBundle\Application\Event\LocalSessionEnded;
+use Phil\IdentityClientBundle\Application\Event\LocalSessionEndReason;
 use Phil\IdentityClientBundle\Application\Event\RefreshTokenRejected;
 use Phil\IdentityClientBundle\Application\Event\TokensRefreshed;
 use Phil\IdentityClientBundle\Application\Refresh\RefreshOutcome;
@@ -45,6 +47,8 @@ use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
  * A provider that surely did not process the call is asked again a little later. In any other failure, such as a lost
  * answer, it may have rotated the token: the pending outcome stays and the session gives its refresh token up.
  *
+ * A renewed ID token that names another actor than the one who signed in ends the session as a revoked token does.
+ *
  * The event of a refresh is dispatched last, once the result is published, applied to the session and the lock released:
  * a subscriber that throws cannot lose tokens the provider has already rotated, and its exception reaches the caller as
  * any other subscriber's would.
@@ -70,6 +74,7 @@ final class SerializedTokenRefreshListener extends AbstractListener
         private readonly float $waitTimeout,
         private readonly float $lockTtl,
         private readonly string $firewall,
+        private readonly DelegationGuard $delegation,
     ) {
     }
 
@@ -137,7 +142,7 @@ final class SerializedTokenRefreshListener extends AbstractListener
     /**
      * Publishes the outcome and returns it with the event to dispatch, which waits until nothing is left to lose.
      *
-     * @return array{RefreshOutcome, TokensRefreshed|RefreshTokenRejected|null}
+     * @return array{RefreshOutcome, TokensRefreshed|RefreshTokenRejected|LocalSessionEnded|null}
      */
     private function refresh(TokenInterface $token, #[SensitiveParameter] string $refreshToken): array
     {
@@ -157,6 +162,10 @@ final class SerializedTokenRefreshListener extends AbstractListener
             $this->refresher->refresh($token);
             $outcome = new RefreshOutcome(RefreshStatus::Refreshed, array_intersect_key($token->getAttributes(), array_flip(TokenAttribute::REFRESHED)));
             $event = new TokensRefreshed($token->getUserIdentifier());
+            if ($this->delegation->hasAnotherActor($token)) {
+                $outcome = new RefreshOutcome(RefreshStatus::Revoked);
+                $event = new LocalSessionEnded($token->getUserIdentifier(), TokenAttribute::string($token, TokenAttribute::PROVIDER_SESSION), LocalSessionEndReason::DelegationRefused);
+            }
         } catch (OidcInvalidGrantException) {
             $outcome = new RefreshOutcome(RefreshStatus::Revoked);
             $event = new RefreshTokenRejected($token->getUserIdentifier());

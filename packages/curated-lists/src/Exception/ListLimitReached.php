@@ -24,6 +24,6 @@ final class ListLimitReached extends OverflowException implements CuratedListsEx
 
     public static function collaborators(string $list, int $limit): self
     {
-        return new self(\sprintf('The list "%s" has %d collaborators, the most one list has.', $list, $limit));
+        return new self(\sprintf('The list "%s" has %d collaborators and invited members, the most one list has.', $list, $limit));
     }
 }

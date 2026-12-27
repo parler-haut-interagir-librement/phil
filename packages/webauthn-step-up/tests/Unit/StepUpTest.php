@@ -52,8 +52,8 @@ final class StepUpTest extends TestCase
         $this->store = new InMemoryStore();
         $this->authenticator = new Authenticator();
         $this->credentials = new Credentials(['ada' => [
-            new StoredCredential('other', PublicKey::fromCose(new Authenticator(Algorithm::EdDSA)->cose())),
-            new StoredCredential('credential-1', PublicKey::fromCose($this->authenticator->cose()), 0, 'user-1'),
+            new StoredCredential('other', PublicKey::fromCose(new Authenticator(Algorithm::EdDSA)->cose()), 0, null, null),
+            new StoredCredential('credential-1', PublicKey::fromCose($this->authenticator->cose()), 0, 'user-1', null),
         ]]);
         $this->stepUp = new StepUp(new RelyingParty('example.com', ['https://example.com', 'https://www.example.com'], 120), $this->credentials, $this->store, $this->store, $this->clock);
         $this->action = new SensitiveAction('site.delete', ['site' => 42], 0);
@@ -102,8 +102,8 @@ final class StepUpTest extends TestCase
             $authenticator = new Authenticator($algorithm);
 
             foreach ([PublicKey::fromCose($authenticator->cose()), PublicKey::fromSpki($authenticator->spki())] as $key) {
-                $this->credentials->credentials['ada'] = [new StoredCredential('credential-1', $key)];
-                $answer = $authenticator->assert($this->stepUp->options('ada', $this->action)['challenge'], flags: 0x15);
+                $this->credentials->credentials['ada'] = [new StoredCredential('credential-1', $key, 0, null, null)];
+                $answer = $authenticator->assert($this->stepUp->options('ada', $this->action)['challenge'], flags: 0x1D);
 
                 self::assertTrue($this->stepUp->confirm('ada', $this->action, $answer['json'])->backedUp, $algorithm->name);
             }
@@ -120,7 +120,7 @@ final class StepUpTest extends TestCase
     public function testAnAnswerWithoutUserHandleIsReadAsTheCredentialSays(): void
     {
         $this->confirm($this->stepUp->options('ada', $this->action)['challenge'], userHandle: null);
-        $this->credentials->credentials['ada'] = [new StoredCredential('credential-1', PublicKey::fromCose($this->authenticator->cose()), 1)];
+        $this->credentials->credentials['ada'] = [new StoredCredential('credential-1', PublicKey::fromCose($this->authenticator->cose()), 1, null, null)];
 
         self::assertSame('ada', $this->confirm($this->stepUp->options('ada', $this->action)['challenge'], signCount: 2, userHandle: 'anyone')->user);
     }
@@ -281,6 +281,33 @@ final class StepUpTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{?bool, int, bool}>
+     */
+    public static function eligibilities(): iterable
+    {
+        yield 'not known' => [null, 0x0D, true];
+        yield 'eligible still' => [true, 0x1D, true];
+        yield 'not eligible still' => [false, 0x05, true];
+        yield 'gained' => [false, 0x1D, false];
+        yield 'lost' => [true, 0x05, false];
+    }
+
+    #[DataProvider('eligibilities')]
+    public function testABackupEligibilityKeptByTheApplicationNeverChanges(?bool $stored, int $flags, bool $accepted): void
+    {
+        $this->credentials->credentials['ada'] = [new StoredCredential('credential-1', PublicKey::fromCose($this->authenticator->cose()), 0, null, $stored)];
+
+        if (!$accepted) {
+            $this->expectException(Refused::class);
+            $this->expectExceptionMessageIsOrContains('changed its backup eligibility');
+        }
+
+        $answer = $this->authenticator->assert($this->stepUp->options('ada', $this->action)['challenge'], flags: $flags);
+
+        self::assertSame('ada', $this->stepUp->confirm('ada', $this->action, $answer['json'])->user);
+    }
+
+    /**
      * @return iterable<string, array{int, int, bool}>
      */
     public static function counters(): iterable
@@ -296,7 +323,7 @@ final class StepUpTest extends TestCase
     #[DataProvider('counters')]
     public function testACounterMustMoveForwardWhenTheAuthenticatorKeepsOne(int $stored, int $sent, bool $accepted): void
     {
-        $this->credentials->credentials['ada'] = [new StoredCredential('credential-1', PublicKey::fromCose($this->authenticator->cose()), $stored)];
+        $this->credentials->credentials['ada'] = [new StoredCredential('credential-1', PublicKey::fromCose($this->authenticator->cose()), $stored, null, null)];
 
         try {
             $this->confirm($this->stepUp->options('ada', $this->action)['challenge'], signCount: $sent);

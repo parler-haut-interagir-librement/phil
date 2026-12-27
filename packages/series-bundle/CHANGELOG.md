@@ -19,6 +19,12 @@ The next version is 0.2.2-alpha.
 - The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
   0.6.
 
+### Fixed
+
+- The pages have no inline style any more, which a strict content security policy refused: their look comes from
+  `public/series.css`, which `assets:install` publishes.
+- The pages follow the dark theme of the reader, and a long address breaks instead of widening a page of 320 pixels.
+
 ## 0.2.1-alpha - 2026-12-22
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=60d43a8a0126795ee71966dc08e99397154f493f65fc511b10a2afaf7e7b3405 -->
+<!-- phil-dev source-sha256=668267ba3abb9c510cfee65d4f2c60a3a47d8027b465c0e8f92098b39e0bf381 -->
 # Installation
 
 ## Prérequis
@@ -6,6 +6,7 @@
 | Prérequis | Version | Pourquoi |
 |---|---|---|
 | PHP | 8.5 ou plus récent | Le plancher que le module déclare et sur lequel il est testé |
+| `ext-filter` | toute | Lit les options de `phil:commerce-pos:untaxed-sales` |
 | `ext-mbstring` | toute | Compte les caractères des noms, des libellés et des notes |
 | `phil/commerce-bundle` | ^0.2@dev ou ^0.3@dev | Le noyau : ses commandes, `OrderModifier`, ses paiements et `PaymentGateway`, et l'ajustement `Tip` |
 | `phil/ddd-bundle` | ^0.1@dev | `InvalidValue` et `DomainError` |
@@ -160,7 +161,8 @@ de `phil/commerce-bundle` 0.8 :
 
 `doctrine:migrations:diff` écrit une seule migration pour ce module et `phil/commerce-bundle` ; exécutez-la avec
 `doctrine:migrations:migrate`. Chaque ligne est gardée. Le serveur réécrit les tables et retient les écritures pendant
-ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, le diff est vide.
+ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, la collation ne change rien : le diff
+ne contient que les [trois nouvelles colonnes](../../UPGRADE.fr.md#trois-colonnes), qu'il ajoute aussi sur MySQL et MariaDB.
 
 L'ancienne collation prenait `a-1` pour `A-1` : une ligne écrite sous une autre casse que sa commande était trouvée
 avec elle, et ne l'est plus après la migration. Listez ces lignes **avant** la migration, et écrivez-y le numéro exact

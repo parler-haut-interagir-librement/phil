@@ -18,6 +18,7 @@ use Phil\CommercePosBundle\Application\Contract\ReferencePrices;
 use Phil\CommercePosBundle\Application\DiscountLabels;
 use Phil\CommercePosBundle\Application\ReceiptWording;
 use Phil\CommercePosBundle\Application\RegisterCheckout;
+use Phil\CommercePosBundle\Application\SaleTaxZones;
 use Phil\CommercePosBundle\Application\ThermalReceipt;
 use Phil\CommercePosBundle\Domain\Model\RegisterSale;
 use Phil\CommercePosBundle\Domain\Receipt\ReceiptWidth;
@@ -281,7 +282,7 @@ final class ThermalReceiptTest extends TestCase
      */
     private function withReferencePrices(array $references): RegisterCheckout
     {
-        return new RegisterCheckout($this->till->modifier, $this->till->orders, $this->till->registers, $this->till->pos, 'Pourboire', new readonly class($references) implements ReferencePrices {
+        return new RegisterCheckout($this->till->modifier, $this->till->orders, $this->till->registers, $this->till->pos, new SaleTaxZones($this->till->pos, $this->till->channels), 'Pourboire', new readonly class($references) implements ReferencePrices {
             /**
              * @param array<string, Money> $references
              */

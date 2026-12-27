@@ -6,6 +6,16 @@ All notable changes to `phil/digital-signage` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `ScreenWatch`: keeps when each screen last asked for its page, says which ones are responding, silent or never seen,
+  and tells the team once when a screen has not asked for fifteen minutes, or the time you set. The application gives
+  the store, `ScreenContacts`, and the channel, `ScreenAlerts`; `InMemoryScreenContacts` serves the tests.
+
 ## 0.1.3-alpha - 2026-12-26
 
 ### Fixed

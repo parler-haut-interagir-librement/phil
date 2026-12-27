@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c86f80b76cff4f48909f7f22d021be68072b582c162064ffca4b8009d57c38ba -->
+<!-- phil-dev source-sha256=0f82b9c8b602237a4424ebf106b2d93e922eda3924a46328349f6053f6b94a8f -->
 # Gabarits
 
 Le bundle fournit deux gabarits Twig et leurs messages anglais et français, dans le domaine `phil_qa`. Il n'a ni route
@@ -89,3 +89,10 @@ rend que tant que la question est ouverte.
 
 L'application remplace un message dans son propre `translations/phil_qa+intl-icu.<locale>.php`, et un gabarit dans
 `templates/bundles/PhilQaBundle/`.
+
+## La feuille de style
+
+La mise en page du bundle n'a aucun style écrit dans la page, qui respecte donc une politique de sécurité du contenu
+stricte. Elle charge `bundles/philqa/qa.css`, que `bin/console assets:install` publie et qu'AssetMapper sert aussi, et
+suit le thème clair ou sombre de la personne. Une mise en page de l'application peut charger la même feuille : ses
+règles s'appliquent dans un élément de la classe `phil-qa`.

@@ -1,0 +1,38 @@
+/* The pages of the certificates and their register without a layout of the application's own: readable from 320 pixels, in light and dark. */
+.phil-certificates {
+    --phil-certificates-danger: light-dark(#c62828, #ef9a9a);
+    --phil-certificates-ok: light-dark(#2e7d32, #81c784);
+    --phil-certificates-warning: light-dark(#b45309, #ffb74d);
+
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    margin-inline: auto;
+    max-inline-size: 48rem;
+    /* A long address breaks instead of widening the page. */
+    overflow-wrap: anywhere;
+    padding: 1rem;
+}
+
+.phil-certificates input[type="text"] {
+    box-sizing: border-box;
+    inline-size: 100%;
+}
+
+.phil-certificates .valid {
+    border-inline-start: 0.4rem solid var(--phil-certificates-ok);
+    padding: 0.5rem 1rem;
+}
+
+.phil-certificates .expired {
+    border-inline-start: 0.4rem solid var(--phil-certificates-warning);
+    padding: 0.5rem 1rem;
+}
+
+.phil-certificates .revoked {
+    border-inline-start: 0.4rem solid var(--phil-certificates-danger);
+    padding: 0.5rem 1rem;
+}
+
+.phil-certificates dt {
+    font-weight: bold;
+}

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a7aa8d8cbe139ce64256875b4fce83c2aa31b14e42e1926790f3f2c2acbe0ca -->
+<!-- phil-dev source-sha256=d88eda1c84d8e7f105782d5404a0ddaf690b7f7ad98006bd473c14d581b6a5ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/automations` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `StepCounts` : combien d'exécutions ont passé chaque étape d'une automatisation, y ont été filtrées ou y ont échoué,
+  pour voir où elle s'arrête sans ouvrir les exécutions une à une. `AutomationEngine` en prend un comme dernier
+  argument, `$counts`, et ne compte rien sans lui ; `StepCount::ofEach()` liste chaque étape d'une définition avec ses
+  nombres. Les nombres ne nomment ni exécution ni sujet, et restent après la purge des exécutions.
+- `DbalStepCounts`, dont une migration ajoute la table `phil_automation_step_count`, et `InMemoryStepCounts`.
 
 ## 0.1.5-alpha - 2026-12-22
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d86b1f7973eea9cc9f8427a16019bda27da40b66d621794bef5d5721775d4db -->
+<!-- phil-dev source-sha256=c72e5f6aedddf78f63059b8b8ebe9e657e092227506deb9fb136aabf67323c07 -->
 # Groupes d'accès
 
 Un groupe d'accès rassemble des membres qui obtiennent le même accès : les soutiens d'un projet, les participants
@@ -35,9 +35,14 @@ Un point d'entrée que le groupe n'accepte pas est refusé. Entrer de nouveau fa
 renouvelé prolonge l'accès. Entrer envoie `MemberJoinedGroup` et sortir `MemberLeftGroup`, avec des identifiants
 seulement ; une adhésion qui se termine d'elle-même ne déclenche aucun événement.
 
-Une durée s'ajoute au calendrier : `P1M` à partir du 31 janvier 2027 finit le 3 mars, février n'ayant pas de 31, et non
-le 28 février comme les périodes de facturation de `phil/commerce-subscription-bundle`. Écrivez `P30D` pour des
-adhésions de même longueur quel que soit le mois.
+Les mois et les années d'une durée se comptent au calendrier, dans le fuseau du service d'horloge : `P1M` à partir du
+31 janvier 2027 finit le 28 février, le dernier jour d'un mois plus court, comme les périodes de facturation de
+`phil/commerce-subscription-bundle`, et `P1Y` à partir du 29 février finit le 28 février. Les jours et les heures
+s'ajoutent ensuite : `P1M1D` à partir du 31 janvier finit le 1er mars. Écrivez `P30D` pour des adhésions de même longueur
+quel que soit le mois.
+
+Chaque entrée compte à partir du moment où elle est faite. Une adhésion d'un mois renouvelée le 28 février finit le
+28 mars, et non le 31 : un site qui vend des abonnements garde leur propre fin.
 
 Un groupe est ensuite un bénéficiaire comme un membre : un élément partagé avec lui, un espace dont il est membre ou
 administrateur.

@@ -1,0 +1,63 @@
+/* The pages of the bookmarks and the shared lists without a layout of the application's own: readable from 320 pixels, in light and dark. */
+.phil-bookmarks {
+    --phil-bookmarks-line: light-dark(#b0bec5, #546e7a);
+    --phil-bookmarks-warning: light-dark(#b45309, #ffb74d);
+
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    margin-inline: auto;
+    max-inline-size: 48rem;
+    /* A long address breaks instead of widening the page. */
+    overflow-wrap: anywhere;
+    padding: 1rem;
+}
+
+.phil-bookmarks nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+}
+
+.phil-bookmarks .removed {
+    color: var(--phil-bookmarks-warning);
+}
+
+.phil-bookmarks .note {
+    border-inline-start: 0.3rem solid var(--phil-bookmarks-line);
+    padding: 0.5rem 1rem;
+}
+
+.phil-bookmarks table {
+    border-collapse: collapse;
+    inline-size: 100%;
+}
+
+.phil-bookmarks th,
+.phil-bookmarks td {
+    border-block-end: 1px solid var(--phil-bookmarks-line);
+    padding: 0.4rem;
+    text-align: start;
+    vertical-align: top;
+}
+
+/* A wide table scrolls in its own frame, which takes the keyboard: its columns stay readable on a phone. */
+.phil-bookmarks-table {
+    overflow-x: auto;
+}
+
+.phil-bookmarks-table th,
+.phil-bookmarks-table td {
+    min-inline-size: 5rem;
+}
+
+.phil-bookmarks-table th,
+.phil-bookmarks-table button {
+    overflow-wrap: normal;
+}
+
+/* The first column holds the title, the address and the note of a bookmark. */
+.phil-bookmarks-table :is(th, td):first-child {
+    min-inline-size: 14rem;
+}

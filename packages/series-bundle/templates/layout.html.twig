@@ -3,15 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title>{% block title %}{% endblock %}</title>
     {% block head %}{% endblock %}
-    <style>
-        .phil-series { font-family: system-ui, sans-serif; max-width: 48rem; margin: 0 auto; padding: 1rem; }
-        .phil-series nav { display: flex; justify-content: space-between; gap: 1rem; }
-        .phil-series .read { opacity: .7; }
-        .phil-series .locked { opacity: .6; }
-        .phil-series .notice { border-left: .4rem solid #ef6c00; padding: .5rem 1rem; }
-    </style>
+    {% block stylesheets %}
+        {% guard function asset %}
+            <link rel="stylesheet" href="{{ asset('bundles/philseries/series.css') }}">
+        {% else %}
+            <link rel="stylesheet" href="{{ app.request.basePath|default('') }}/bundles/philseries/series.css">
+        {% endguard %}
+    {% endblock %}
 </head>
 <body>
     <main class="phil-series">

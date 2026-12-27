@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa7b8b84396969bc8a242c4ab23d276dcbe3781e71ec3edae23a8f678ea919fe -->
+<!-- phil-dev source-sha256=3d02438e6f15d25cc55de057b12d7f0e4859123e58fd82a36e3ae1e1ce884531 -->
 # L'écran de traduction
 
 ## Routes
@@ -109,8 +109,15 @@ Avec `csrf_protection: false`, le conteneur s'arrête avec une `LogicException` 
 ## La mise en page
 
 L'écran étend le gabarit nommé par `layout`, qui définit les blocs `title` et `content`. Celui du bundle,
-`@PhilTranslation/layout.html.twig`, est une page nue avec quelques styles et aucun script. Faites pointer `layout`
+`@PhilTranslation/layout.html.twig`, est une page nue sans script. Faites pointer `layout`
 vers le gabarit de base de l'application, avec son application Stimulus, pour afficher l'écran dans son
 administration avec le contrôleur `csrf`. Le balisage de la page se trouve dans `<main class="phil-translation">`, avec
 les classes `progress`, `variant`, `done`, `error`, `report`, `state state-<state>`, `conflicts`, `conflict`,
 `kept`, `machine`, `change`, `inherited`, `terms`, `issues`, `checks`, `flags`, `suggestions`, `comments` et `comment`.
+
+## La feuille de style
+
+La mise en page du bundle n'a aucun style écrit dans la page, qui respecte donc une politique de sécurité du contenu
+stricte. Elle charge `bundles/philtranslation/translation.css`, que `bin/console assets:install` publie et
+qu'AssetMapper sert aussi, et suit le thème clair ou sombre de la personne. Une mise en page de l'application peut
+charger la même feuille.

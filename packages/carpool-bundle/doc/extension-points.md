@@ -91,3 +91,10 @@ its template to `templates/bundles/PhilCarpoolBundle/`: each begins with the lis
 by a person is escaped: never add `|raw` to it.
 
 The sentences are in the domain `phil_carpool`.
+
+## The stylesheet
+
+The bundle's layout has no inline style, so a strict content security policy holds. It loads
+`bundles/philcarpool/carpool.css`, which `bin/console assets:install` publishes and AssetMapper serves too, and follows
+the light or dark theme of the reader. A layout of the application may load the same sheet: its rules apply inside an
+element of the class `phil-carpool`.

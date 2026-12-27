@@ -1,0 +1,12 @@
+/* The pages of a podcast and of an episode: their width and their margins, on the tokens of PHIL UX. */
+.phil-podcast {
+    max-inline-size: var(--phil-panel-lg);
+    margin-inline: auto;
+    padding: var(--phil-space-md);
+    /* A long address in the notes breaks instead of widening a page of 320 pixels. */
+    overflow-wrap: anywhere;
+}
+
+.phil-podcast audio {
+    max-inline-size: 100%;
+}

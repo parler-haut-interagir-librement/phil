@@ -12,6 +12,7 @@ declare(strict_types=1);
  */
 
 use Phil\WatchedWords\Action;
+use Phil\WatchedWords\Evasion;
 use Phil\WatchedWords\Exception\InvalidEncoding;
 use Phil\WatchedWords\Exception\InvalidInput;
 use Phil\WatchedWords\JsonCodec;
@@ -38,7 +39,7 @@ $scanner = new Scanner(new WatchList([
     new WatchedWord('hold', '\d{3}-\d{4}', Action::Hold, null, PatternKind::Regex),
     new WatchedWord('flag', 'NASA', Action::Flag, null, PatternKind::Words, true),
     new WatchedWord('phrase', 'kill * now', Action::Hold),
-], ['scunthorpe']));
+], ['scunthorpe'], new Evasion(spacedLetters: true)));
 
 /** @var PhpFuzzer\Config $config */
 $config->setTarget(static function (string $input) use ($codec, $scanner): void {

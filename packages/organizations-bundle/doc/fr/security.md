@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f462d48950a5bac07f2b375e0bf704c2131d81a4d82b38219d4e585177d7942 -->
+<!-- phil-dev source-sha256=b0237138e0d7fc7ea82d8f7460c21a62fd560db4c865fae5dd3be5418f85cf48 -->
 # Notes de sécurité
 
 ## Ce dont le bundle se défend
@@ -19,6 +19,8 @@
   permissions dans une équipe et les rôles dans une unité exigent de toute façon une adhésion à l'organisation.
 - **Les droits laissés derrière.** Avec `phil/access-bundle`, les tuples d'un membre partent dans la transaction qui le
   retire, ou le retrait est refusé ; un effacement les retire dans chaque locataire.
+- **Le retour après un retrait.** Toute invitation, même faite depuis, et le domaine vérifié sont refusés à une
+  personne retirée, jusqu'à ce qu'un membre qui gère les membres lève le retrait ou l'ajoute.
 - **Les tables volées.** Le jeton d'une invitation n'est conservé que sous la forme de son HMAC-SHA-256 calculé avec la
   clé de l'application, sous des clés en rotation ; le jeton n'apparaît dans aucun événement, journal ni table. Les
   empreintes sont recherchées par un index unique, et une empreinte à clé ne dit rien d'un jeton par son temps de
@@ -52,7 +54,8 @@
 ## Ce que fait l'application
 
 - Sur MySQL et MariaDB, appeler le bundle hors d'une transaction à elle : voir [Unités](units.md#les-transactions).
-- Révoquer les invitations ouvertes quand quelqu'un est retiré pour faute : voir
+- Fermer le compte d'une personne retirée dont elle efface les données personnelles, ou tenir elle-même le refus :
+  l'effacement supprime la trace du retrait. Voir
   [Membres et rôles](members-and-roles.md#une-personne-qui-revient).
 - Authentifier les membres et donner au bundle leur identifiant de sujet stable, jamais une adresse courriel.
 - Vérifier un domaine de courriel avant de le consigner, et l'adresse d'un membre avant d'adhérer par le domaine.

@@ -148,14 +148,16 @@ final readonly class RelyingParty
     }
 
     /**
+     * @param ?bool $storedBackupEligible whether the passkey was registered as eligible for backup; not checked when null
+     *
      * @throws MalformedInput     when a part of the response cannot be read
-     * @throws VerificationFailed when it does not answer the challenge, its signature does not verify, or its counter
-     *                            went back
+     * @throws VerificationFailed when it does not answer the challenge, its signature does not verify, its backup flags
+     *                            contradict each other or its registration, or its counter went back
      */
-    public function verifyAssertion(string $clientDataJson, string $authenticatorData, string $signature, string $challenge, string $coseKey, int $storedSignCount): VerifiedAssertion
+    public function verifyAssertion(string $clientDataJson, string $authenticatorData, string $signature, string $challenge, string $coseKey, int $storedSignCount, ?bool $storedBackupEligible = null): VerifiedAssertion
     {
         try {
-            return $this->verifier()->verifyAssertion($clientDataJson, $authenticatorData, $signature, $challenge, PublicKey::fromCose($coseKey), $storedSignCount);
+            return $this->verifier()->verifyAssertion($clientDataJson, $authenticatorData, $signature, $challenge, PublicKey::fromCose($coseKey), $storedSignCount, $storedBackupEligible);
         } catch (MalformedWebauthn $malformed) {
             throw MalformedInput::because($malformed->getMessage());
         } catch (FailedWebauthn $failed) {

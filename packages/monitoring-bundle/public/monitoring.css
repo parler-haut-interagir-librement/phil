@@ -1,0 +1,44 @@
+/* The pages of the queues without a layout of the application's own: readable from 320 pixels, in light and dark. */
+.phil-monitoring {
+    --phil-monitoring-line: light-dark(#b0bec5, #546e7a);
+
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    margin-inline: auto;
+    max-inline-size: 64rem;
+    /* A long address breaks instead of widening the page. */
+    overflow-wrap: anywhere;
+    padding: 1rem;
+}
+
+.phil-monitoring table {
+    border-collapse: collapse;
+    inline-size: 100%;
+}
+
+.phil-monitoring th,
+.phil-monitoring td {
+    border-block-end: 1px solid var(--phil-monitoring-line);
+    padding: 0.4rem;
+    text-align: start;
+    vertical-align: baseline;
+}
+
+.phil-monitoring form {
+    display: inline;
+}
+
+/* A wide table scrolls in its own frame, which takes the keyboard: its columns stay readable on a phone. */
+.phil-monitoring-table {
+    overflow-x: auto;
+}
+
+.phil-monitoring-table th,
+.phil-monitoring-table td {
+    min-inline-size: 5rem;
+}
+
+.phil-monitoring-table th,
+.phil-monitoring-table button {
+    overflow-wrap: normal;
+}

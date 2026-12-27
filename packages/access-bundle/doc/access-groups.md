@@ -34,9 +34,13 @@ An entry point the group does not accept is refused. Coming in again starts the 
 extends the access. Joining dispatches `MemberJoinedGroup` and leaving `MemberLeftGroup`, with identifiers only; a
 membership that ends on its own raises no event.
 
-A duration is added by the calendar: `P1M` from January 31, 2027 ends on March 3, since February has no 31st, and not on
-February 28 as the billing periods of `phil/commerce-subscription-bundle` do. Write `P30D` for memberships of the same
-length whatever the month.
+The months and years of a duration are counted on the calendar, in the timezone of the clock service: `P1M` from
+January 31, 2027 ends on February 28, the last day of a shorter month, as the billing periods of
+`phil/commerce-subscription-bundle` do, and `P1Y` from February 29 ends on February 28. Days and hours come after:
+`P1M1D` from January 31 ends on March 1. Write `P30D` for memberships of the same length whatever the month.
+
+Each entry counts from the moment it is made. A membership of a month renewed on February 28 ends on March 28, not on
+the 31st: a site that sells subscriptions keeps their own end.
 
 A group is then a grantee like a member: an item shared with it, a space whose members or admins it is.
 

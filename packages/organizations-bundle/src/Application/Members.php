@@ -14,11 +14,13 @@ use Phil\OrganizationsBundle\Application\Exception\UnknownRole;
 use Phil\OrganizationsBundle\Domain\Event\MemberJoined;
 use Phil\OrganizationsBundle\Domain\Event\MemberLeft;
 use Phil\OrganizationsBundle\Domain\Event\MemberRolesChanged;
+use Phil\OrganizationsBundle\Domain\Event\RemovalLifted;
 use Phil\OrganizationsBundle\Domain\Event\TeamMemberRemoved;
 use Phil\OrganizationsBundle\Domain\Event\UnitMemberRemoved;
 use Phil\OrganizationsBundle\Domain\Exception\InvalidOrganization;
 use Phil\OrganizationsBundle\Domain\Model\Membership;
 use Phil\OrganizationsBundle\Domain\Model\Organization;
+use Phil\OrganizationsBundle\Domain\Model\Removal;
 use Phil\OrganizationsBundle\Domain\Status\JoinMethod;
 use Phil\OrganizationsBundle\Domain\Status\LeaveReason;
 use Phil\OrganizationsBundle\Domain\ValueObject\MemberId;
@@ -34,6 +36,9 @@ use Psr\Clock\ClockInterface;
  * last owner can never leave, be removed or lose the owner role: the change throws `LastOwner`, and the organization
  * is never left without someone who may grant and revoke. A member who leaves the organization leaves its teams and its
  * units.
+ *
+ * Someone removed does not come back on their own: a trace of the removal refuses every invitation, even one made since,
+ * and the verified domain, until a member who manages members lifts it or adds them back.
  */
 final readonly class Members
 {
@@ -83,6 +88,8 @@ final readonly class Members
 
             $membership = Membership::join($organizationId, $member, $granted, JoinMethod::Added, $this->clock->now());
             $this->store->saveMembership($membership);
+            $this->store->deleteRemoval($organizationId, $member);
+
             $events->record(new MemberJoined($organizationId->value, $member->value, $granted->names, JoinMethod::Added, $actor->value));
 
             return $membership;
@@ -121,7 +128,8 @@ final readonly class Members
     }
 
     /**
-     * Removes a member, and their memberships of the organization's teams; a member removing themselves leaves.
+     * Removes a member, and their memberships of the organization's teams, and keeps a trace of the removal; a member
+     * removing themselves leaves, without one.
      *
      * @throws LastOwner when the member is the last owner
      */
@@ -139,6 +147,35 @@ final readonly class Members
             $membership = $this->member($organization, $member);
             $this->bound($actorMembership, $membership->roles);
             $this->drop($organization, $membership, LeaveReason::Removed, $actor, $events);
+            $this->store->saveRemoval(Removal::of($organizationId, $member, $this->clock->now()));
+        });
+    }
+
+    /**
+     * @param int<1, 1000> $limit
+     *
+     * @return list<Removal> those removed who may not come back on their own, sorted by member
+     */
+    public function removals(OrganizationId $organizationId, int $limit = 100, ?string $afterMember = null): array
+    {
+        return $this->store->removals($organizationId, $limit, $afterMember);
+    }
+
+    /**
+     * Lets someone removed come back on their own, by an invitation still usable or by the verified domain. It adds
+     * nobody, and changes nothing for someone no removal keeps out.
+     *
+     * @throws PermissionDenied when the actor may not manage members
+     */
+    public function liftRemoval(OrganizationId $organizationId, MemberId $actor, MemberId $member): void
+    {
+        $this->work->run(function (EventRecorder $events) use ($organizationId, $actor, $member): void {
+            $organization = $this->access->lock($organizationId);
+            $this->access->require($organization, $actor, Permission::MEMBERS);
+
+            if ($this->store->deleteRemoval($organizationId, $member)) {
+                $events->record(new RemovalLifted($organizationId->value, $member->value, $actor->value));
+            }
         });
     }
 

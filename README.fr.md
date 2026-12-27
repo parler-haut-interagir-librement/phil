@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f2c9013368c08ffa47151e39e50c07e9a5e2cc2063950ac40da8f96bbc54441c -->
+<!-- phil-dev source-sha256=0f5e48e81bf2bf49177adca0bd966baf6b75d73b24891fb96b641003a3f6a75f -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -208,6 +208,7 @@ règles que suit un changement.
 | [`phil/pwa-bundle`](https://github.com/parler-haut-interagir-librement/pwa-bundle) | Un site installable qui se lit hors ligne, sans Workbox : manifeste, service worker, page hors ligne et second écran. |
 | [`phil/announcement-bar`](https://github.com/parler-haut-interagir-librement/announcement-bar) | Montrez aux visiteurs une annonce du site à la fois, datée et ciblée, fermée jusqu'à ce qu'elle change : niveaux, chemins, rôles, langues et expiration du cache. |
 | [`phil/webmention-bundle`](https://github.com/parler-haut-interagir-librement/webmention-bundle) | Envoyez et recevez des Webmentions avec Symfony, à côté d'ActivityPub : sources vérifiées par phil/safe-http, réponses et mentions j'aime lues dans les microformats2, et modération. |
+| [`phil/activitypub-bundle`](https://github.com/parler-haut-interagir-librement/activitypub-bundle) | Fédération complète au Fediverse : un acteur par membre (sur adhésion), groupe, section ou étiquette, WebFinger, boîte d'envoi signée, abonnés, réponses distantes, modération des entrants et bouton de partage, visant la compatibilité avec Lemmy et Mbin. |
 | [`phil/search-console`](https://github.com/parler-haut-interagir-librement/search-console) | Lisez Google Search Console pour tout site : clics et positions par requête, page, pays ou jour, jours provisoires marqués, plans de site et état d'indexation d'une adresse. |
 | [`phil/search-console-bundle`](https://github.com/parler-haut-interagir-librement/search-console-bundle) | Copiez chaque jour les chiffres de Google Search Console dans votre base avec Symfony : identifiants par propriété, copies par Scheduler, jours provisoires remplacés, widgets de tableau de bord. |
 | [`phil/landing-pages`](https://github.com/parler-haut-interagir-librement/landing-pages) | Des pages d'atterrissage pour une campagne ou un lancement, composées de sections prêtes dans le thème du site : calendrier et expiration, noindex, formulaires, aucun JavaScript ajouté. |
@@ -279,6 +280,7 @@ règles que suit un changement.
 | [`phil/reputation`](https://github.com/parler-haut-interagir-librement/reputation) | Reconnaissez les membres qui aident les autres sans jeux de karma : des points venus des pairs seulement, un plafond quotidien, un retrait exact, le vote en série annulé et aucun vote contre. |
 | [`phil/reputation-bundle`](https://github.com/parler-haut-interagir-librement/reputation-bundle) | Laissez les membres reconnaître l'aide des autres dans Symfony : grand livre Doctrine, historique privé, corrections avec leur raison et votes en série montrés aux modérateurs. |
 | [`phil/spaces`](https://github.com/parler-haut-interagir-librement/spaces) | Laissez groupes, organisations et cours activer chacun leurs modules : un seul registre de ce qu'apportent les modules, avec réglages, onglets et rôles par espace. |
+| [`phil/spaces-bundle`](https://github.com/parler-haut-interagir-librement/spaces-bundle) | Des pages où chaque groupe, organisation ou cours de votre site Symfony active ses propres modules, les règle et choisit qui peut s'en servir. |
 | [`phil/groups-bundle`](https://github.com/parler-haut-interagir-librement/groups-bundle) | Donnez aux clubs et aux équipes un lieu à eux : groupes avec visibilité et règles d'adhésion, rôles, rencontres récurrentes, présences pour les organisateurs, modules par groupe. |
 | [`phil/ownership-transfer`](https://github.com/parler-haut-interagir-librement/ownership-transfer) | Confier une page, un cours ou un groupe à un autre membre : une offre qu'il accepte ou refuse, un rôle que l'ancien propriétaire garde, des transferts forcés par un administrateur, un historique. |
 | [`phil/ownership-transfer-bundle`](https://github.com/parler-haut-interagir-librement/ownership-transfer-bundle) | Confier des pages, des cours et des groupes à d'autres membres dans Symfony : offres derrière une connexion récente, pages pour accepter ou refuser, transferts dans Doctrine, offres expirées à l'horaire. |

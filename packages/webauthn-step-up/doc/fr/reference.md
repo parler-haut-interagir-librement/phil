@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a49e079eb3e674a8827ca5cd507776f7e78791e5f04aa3fd714a019000165407 -->
+<!-- phil-dev source-sha256=0c713bedfb350774446907204e6e2b22ac4fdd56ae261b3bc86f373740c93302 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -8,7 +8,7 @@ Chaque type public du paquet, avec son rôle.
 | `StepUp` | Le service : `options()`, `confirm()`, `isConfirmed()` et `spend()`. |
 | `SensitiveAction` | Une action à confirmer : son nom, ses paramètres, sa fraîcheur ; son condensé. |
 | `RelyingParty` | L'identifiant de partie de confiance, les origines et le délai, vérifiés à la construction. |
-| `StoredCredential` | Une clé d'accès que l'application garde : son identifiant, sa clé publique, son compteur, son identifiant d'utilisateur. |
+| `StoredCredential` | Une clé d'accès que l'application garde : son identifiant, sa clé publique, son compteur, son identifiant d'utilisateur, sa possibilité d'être sauvegardée. |
 | `Confirmation` | Une confirmation qui a tenu : qui, quelle action, quand, avec quelle clé d'accès, synchronisée ou non. |
 | `Contract\CredentialSource` | Les clés d'accès de l'application, lues et informées de chaque usage. |
 | `Contract\ChallengeStore` | Où un défi attend sa réponse, pris une seule fois. |

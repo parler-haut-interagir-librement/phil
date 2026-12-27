@@ -11,6 +11,7 @@ use Phil\WatchedWords\Hit;
 use Phil\WatchedWords\Internal\Folder;
 use Phil\WatchedWords\Internal\Matcher;
 use Phil\WatchedWords\Internal\PatternWord;
+use Phil\WatchedWords\Internal\Speller;
 use Phil\WatchedWords\Internal\TextWord;
 use Phil\WatchedWords\Outcome;
 use Phil\WatchedWords\PatternKind;
@@ -31,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Folder::class)]
 #[UsesClass(Matcher::class)]
 #[UsesClass(PatternWord::class)]
+#[UsesClass(Speller::class)]
 #[UsesClass(TextWord::class)]
 #[UsesClass(ScanResult::class)]
 #[UsesClass(WatchedWord::class)]
@@ -70,6 +72,111 @@ final class ScannerTest extends TestCase
         $result = Scanner::test(new WatchedWord('e', $pattern, Action::Flag), $text);
 
         self::assertSame($texts, array_map(static fn (Hit $hit): string => $hit->text, $result->hits));
+    }
+
+    /**
+     * @return iterable<string, array{string, string, list<string>}>
+     */
+    public static function spelledWords(): iterable
+    {
+        yield 'spaces' => ['fuck', 'oh f u c k that', ['f u c k']];
+        yield 'dots' => ['fuck', 'oh f.u.c.k.', ['f.u.c.k']];
+        yield 'dots and spaces' => ['fuck', 'f. u. c. k', ['f. u. c. k']];
+        yield 'separators mixed' => ['fuck', 'f.u c . k', ['f.u c . k']];
+        yield 'no-break space and tab' => ['fuck', "f\u{A0}u\tc k", ["f\u{A0}u\tc k"]];
+        yield 'leetspeak' => ['shit', '$ h ! 7', ['$ h ! 7']];
+        yield 'case and accents' => ['fuck', 'F Ü C K', ['F Ü C K']];
+        yield 'repeats' => ['fuck', 'f f u u c k', ['f f u u c k']];
+        yield 'wildcard' => ['fuck*', 'f u c k e d', ['f u c k e d']];
+        yield 'after a one-letter word' => ['fuck', 'a f u c k', ['f u c k']];
+        yield 'before a one-letter word' => ['fuck', 'f u c k !', ['f u c k']];
+        yield 'after another separator' => ['fuck', 'x f.u.c.k', ['f.u.c.k']];
+        yield 'before another separator' => ['you', 'y o u f.u.c.k', ['y o u']];
+        yield 'after a word spelled another way' => ['you', 'f.u.c.k y o u', ['y o u']];
+        yield 'one place for a wildcard' => ['*fuck*', 'a f u c k !', ['a f u c k !']];
+        yield 'two words spelled out' => ['fuck', 'f u c k  y o u', ['f u c k']];
+        yield 'twice' => ['bad', 'b a d, b.a.d', ['b a d', 'b.a.d']];
+        yield 'spelled out and plain' => ['bad', 'b a d bad', ['b a d', 'bad']];
+        yield 'inside a spelled word' => ['ass', 'c l a s s', []];
+        yield 'letters of whole words' => ['bad', 'b ad, ba d, xb a d, b a dx', []];
+        yield 'another line' => ['bad', "b\na\nd", []];
+        yield 'other marks between' => ['bad', 'b, a, d', []];
+        yield 'two letters' => ['as', 'a s', []];
+        yield 'numbers alone' => ['ass', '4 5 5', []];
+        yield 'not read across a phrase' => ['bad dog', 'b a d  d o g', []];
+    }
+
+    /**
+     * @param list<string> $texts
+     */
+    #[DataProvider('spelledWords')]
+    public function testReadsSpelledWordsWhenAsked(string $pattern, string $text, array $texts): void
+    {
+        $entry = new WatchedWord('entry', $pattern, Action::Block);
+
+        self::assertSame($texts, array_map(static fn (Hit $hit): string => $hit->text, Scanner::test($entry, $text, new Evasion(spacedLetters: true))->hits));
+    }
+
+    public function testDoesNotReadSpelledWordsByDefault(): void
+    {
+        $entry = new WatchedWord('entry', 'fuck', Action::Block);
+
+        foreach ([new Evasion(), Evasion::all(), Evasion::none()] as $evasion) {
+            self::assertSame([], Scanner::test($entry, 'f u c k and f.u.c.k', $evasion)->hits);
+        }
+    }
+
+    public function testACaseSensitiveEntryReadsSpelledWordsAsTyped(): void
+    {
+        $entry = new WatchedWord('entry', 'NASA', Action::Block, caseSensitive: true);
+
+        self::assertCount(1, Scanner::test($entry, 'N.A.S.A', new Evasion(spacedLetters: true))->hits);
+        self::assertCount(0, Scanner::test($entry, 'n.a.s.a', new Evasion(spacedLetters: true))->hits);
+    }
+
+    public function testAnAllowedWordIsAllowedWhenSpelledOut(): void
+    {
+        $scanner = new Scanner(new WatchList([new WatchedWord('entry', '*cunt*', Action::Censor)], ['scunthorpe'], new Evasion(spacedLetters: true)));
+
+        self::assertSame([], $scanner->scan('S c u n t h o r p e')->hits);
+        self::assertSame('oh *******', $scanner->scan('oh c u n t')->rewritten('*'));
+    }
+
+    public function testEachEntryReadsASpelledWord(): void
+    {
+        $scanner = new Scanner(new WatchList([new WatchedWord('wide', '*bad*', Action::Flag), new WatchedWord('exact', 'bad', Action::Flag)], [], new Evasion(spacedLetters: true)));
+
+        self::assertSame(['wide' => 'a b a d', 'exact' => 'b a d'], array_column($scanner->scan('a b a d')->hits, 'text', 'entry'));
+    }
+
+    public function testATextTheExpressionEngineGivesUpOnIsIncomplete(): void
+    {
+        $entry = new WatchedWord('entry', 'bad', Action::Flag);
+        // Built before the limits: an entry is read by an expression too, which would give up as well.
+        $scanners = [new Scanner(new WatchList([$entry])), new Scanner(new WatchList([$entry], [], new Evasion(spacedLetters: true)))];
+        $limits = [(string) \ini_get('pcre.jit'), (string) \ini_get('pcre.backtrack_limit')];
+        ini_set('pcre.jit', '0');
+        ini_set('pcre.backtrack_limit', '1');
+
+        try {
+            $results = array_map(static fn (Scanner $scanner): ScanResult => $scanner->scan('b a d'), $scanners);
+        } finally {
+            ini_set('pcre.jit', $limits[0]);
+            ini_set('pcre.backtrack_limit', $limits[1]);
+        }
+
+        self::assertSame([true, true], array_column($results, 'truncated'));
+        self::assertSame([[], []], array_column($results, 'hits'));
+    }
+
+    public function testReadsALongRunOfLettersOnce(): void
+    {
+        $scanner = new Scanner(new WatchList([new WatchedWord('entry', '*bad*', Action::Flag)], [], new Evasion(spacedLetters: true)));
+        $text = str_repeat('x.y ', 20_000).'b a d';
+        $hits = $scanner->scan($text)->hits;
+
+        self::assertCount(1, $hits);
+        self::assertSame(\strlen($text), $hits[0]->length);
     }
 
     public function testWithoutEvasionComparesFoldedLettersOnly(): void

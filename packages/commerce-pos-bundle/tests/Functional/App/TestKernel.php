@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommercePosBundle\Tests\Functional\App;
 
 use Override;
+use Phil\CommercePosBundle\Tests\Unit\Support\StockRoom;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -95,6 +96,8 @@ final class TestKernel extends Kernel
         if ($this->withCore) {
             $container->extension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:'], 'orm' => []]);
             $container->services()->set(Bookshelf::class)->tag('phil_commerce.sellable_resolver');
+            $container->services()->set(StockRoom::class)->args([['BOOK-RARE' => 0]])->tag('phil_commerce.sellable_stock');
+            $container->extension('phil_commerce', ['tax_rates' => ['standard' => ['QC' => ['GST' => '5', 'QST' => '9.975']]]]);
         }
 
         if ([] !== $this->pos) {

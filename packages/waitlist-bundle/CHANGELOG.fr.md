@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d004e2b080603b75d4d643cbdb20ec8667bc28b45858bd248031e05d38ed6f5 -->
+<!-- phil-dev source-sha256=7be74262b61740069830de53a352b7226e4efd0733105892bce9d0ecd64d52fd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,16 +15,16 @@ La prochaine version est la 0.3.0-alpha.
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
 0.2](doc/fr/installation.md#mise-à-niveau-depuis-02). Sur PostgreSQL, il n'y a rien à exécuter.
 
-### Modifié
-
-- `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes. L'ORM
-  l'installe déjà.
-
 ### Sécurité
 
 - Sur MySQL et MariaDB, `ann` ne reçoit plus l'inscription d'`Ann`, ni la liste du sujet `S-1` pour `s-1` : les
   participants et les sujets ne fixaient aucune collation, si bien qu'ils ignoraient la casse. `BinaryKeysListener` leur
   donne `utf8mb4_bin`.
+
+### Modifié
+
+- `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes. L'ORM
+  l'installe déjà.
 
 ## 0.2.2-alpha - 2026-12-26
 

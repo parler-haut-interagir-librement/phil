@@ -1,19 +1,20 @@
-<!-- phil-dev source-sha256=17618423c6a6eadc284082c8a328e93e42ef2b1d189a28206d6b087cc29e5563 -->
+<!-- phil-dev source-sha256=ae38027c646f67985836235d80008c8c83df28568f1a974ea98010c79ba21494 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
 
 | Type | Rôle |
 |---|---|
-| `Field` | Un champ : clé, type, libellé, obligatoire, valeur par défaut, choix, bornes, échelle, formule, visibilité, permission, section. |
+| `Field` | Un champ : clé, type, libellé, obligatoire, valeur par défaut, choix, bornes, échelle, formule, visibilité, permission, section, dépréciation, condition. |
+| `Condition` | La valeur d'un autre champ qui montre un champ. |
 | `FieldType` | Texte, texte long, entier, décimal, booléen, date, choix, choix multiple ou formule. |
-| `FieldSet` | Les champs d'un genre d'enregistrement et ses relations ; vérifie les formules et les ordonne. |
+| `FieldSet` | Les champs d'un genre d'enregistrement et ses relations ; vérifie les formules et les conditions, et les ordonne. |
 | `Relation` | Des enregistrements liés, par nom, avec leur ensemble de champs, pour les agrégats des formules. |
 | `Kit` | Un groupe nommé de champs appliqué à des catégories ou sur demande. |
 | `Kits` | Toutes les trousses d'une application ; construit l'ensemble de champs d'un enregistrement. |
 | `Formula` | Une formule analysée : les champs et agrégats qu'elle lit, et son calcul. |
 | `Validator` | Vérifie les valeurs saisies d'un enregistrement et calcule ses formules. |
-| `Validation` | Les violations d'une saisie, et son enregistrement quand il n'y en a aucune. |
+| `Validation` | Les violations d'une saisie, ses champs cachés, et son enregistrement quand il n'y en a aucune. |
 | `Violation` | Une valeur refusée : le champ, le code et la limite franchie. |
 | `ViolationCode` | Pourquoi une valeur a été refusée. |
 | `Record` | Les valeurs vérifiées d'un enregistrement, ses valeurs stockées et ses secrets. |

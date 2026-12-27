@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=766244fbb73fe13176bcad4c53c5a7791fd7c2a9426ac521d0e1006affdb2acc -->
+<!-- phil-dev source-sha256=dbee68c99f4864a9f6e45502b1e95c265585f95b02d6c77b2483fbe81ba6156c -->
 # Commandes
 
 Les commandes exigent `symfony/console`. Aucune n'affiche une clé.
@@ -60,6 +60,11 @@ rotation est en retard — sept jours après son échéance et son délai de pro
 qu'une surveillance alerte ; les autres secrets sont quand même montrés. Elle avertit d'un secret qui tourne plus vite
 que ses clés précédentes ne se retirent : son anneau se remplit, et ses rotations s'arrêtent à 24 clés.
 
+Un secret gardé pour toujours (`forever`) avec un `max_age` atteint cette limite, même s'il tourne lentement, après
+23 rotations : la commande dit combien il en reste, puis qu'elles se sont arrêtées. Seule une compromission remplace
+alors sa clé. Une liste de recherche qui doit tourner plus longtemps demande un `max_age` plus long, ou aucun, pour ne
+tourner que sur compromission.
+
 ```text
 +-------------+---------+------------+------------------+----------+------+-------------+
 | Secret      | Version | Age (days) | Due              | Rotation | Keys | Compromised |
@@ -70,7 +75,8 @@ que ses clés précédentes ne se retirent : son anneau se remplit, et ses rotat
 ```
 
 Avec `--format=json`, un objet par secret — `secret`, `initialized`, `version`, `age_days`, `due_at`, `due`,
-`overdue`, `rotation`, `keys`, `compromised_keys` — et `overdue` pour l'ensemble ; jamais une clé. Un
+`overdue`, `rotation`, `keys`, `compromised_keys`, `rotations_left`, nul sauf pour un secret gardé `forever` avec un
+`max_age` — et `overdue` pour l'ensemble ; jamais une clé. Un
 secret dont l'anneau ne se lit pas n'a que `secret` et `error`.
 
 ## Symfony AI Mate

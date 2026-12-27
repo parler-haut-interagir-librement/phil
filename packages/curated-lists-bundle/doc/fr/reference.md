@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a36e658453ea3dc3fe669f6354770df35ca0062ee0f23f0ee2c7d32d78ab1233 -->
+<!-- phil-dev source-sha256=1d9c82f016727057c2768a119c3c607c4e3d50e4ab928728d00bbbde9c97e689 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -8,13 +8,13 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\CuratedListsBundle\PhilCuratedListsBundle` | Le bundle : sa configuration `phil_curated_lists` et ses services. |
 | `Phil\CuratedListsBundle\Application\Contract\CurrentMemberInterface` | Port : le membre connecté des pages. |
 | `Phil\CuratedListsBundle\Application\Contract\MemberDirectoryInterface` | Port : le nom et le profil des membres, 200 au plus par appel. |
-| `Phil\CuratedListsBundle\Application\Contract\MemberFinderInterface` | Port : le membre que nomme un propriétaire pour tenir une liste avec lui. |
+| `Phil\CuratedListsBundle\Application\Contract\MemberFinderInterface` | Port : le membre que nomme un propriétaire pour l'inviter à tenir une liste. |
 | `Phil\CuratedListsBundle\Application\MemberCard` | Un membre tel que les pages le montrent : un nom et l'adresse d'un profil. |
 | `Phil\CuratedListsBundle\Application\Link` | Le contrôle des adresses que lient les pages : un chemin du site ou une adresse http(s). |
 | `Phil\CuratedListsBundle\Application\ListAdditions` | Un élément mis dans plusieurs listes d'un coup, ou dans une nouvelle. |
 | `Phil\CuratedListsBundle\Application\Exception\MemberNotIdentified` | Quelqu'un est connecté sous un nom qu'aucun membre ne peut avoir. |
-| `Phil\CuratedListsBundle\Infrastructure\Http\ListsController` | Les listes du membre et le formulaire d'une nouvelle. |
-| `Phil\CuratedListsBundle\Infrastructure\Http\ListController` | Une liste, ses entrées, ses collaborateurs et les formulaires qui la changent. |
+| `Phil\CuratedListsBundle\Infrastructure\Http\ListsController` | Les listes du membre, les invitations auxquelles il répond et le formulaire d'une nouvelle. |
+| `Phil\CuratedListsBundle\Infrastructure\Http\ListController` | Une liste, ses entrées, ses collaborateurs, les membres invités et les formulaires qui la changent. |
 | `Phil\CuratedListsBundle\Infrastructure\Http\EntryController` | Une entrée : sa note, sa place et son retrait. |
 | `Phil\CuratedListsBundle\Infrastructure\Http\AddToListController` | La page « Ajouter à une liste ». |
 | `Phil\CuratedListsBundle\Infrastructure\Http\ListsOfItemController` | La page « Dans ces listes ». |

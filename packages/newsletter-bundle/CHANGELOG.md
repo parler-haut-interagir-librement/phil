@@ -18,13 +18,6 @@ indexes ran on MySQL, remove the duplicates written since, then the next diff ad
 writes one migration that rebuilds the tables with their rows; until it runs, the former constraints still refuse the
 duplicates.
 
-### Fixed
-
-- `doctrine:migrations:diff` no longer writes a migration that drops the unique indexes that keep a list, a subscriber,
-  a link and a send run from being written twice, `phil_newsletter_*_u0`: every diff after the first did, and that
-  migration removed them on MySQL and failed on PostgreSQL. The tables now declare them as unique indexes, which is how
-  Doctrine reads them back.
-
 ### Security
 
 - On MySQL and MariaDB, `muller@example.com` subscribes after `müller@example.com`: the schema listener did not give its
@@ -35,6 +28,17 @@ duplicates.
   that differs by case, accents or a final space.
 - Under `approval.four_eyes`, the second of two editors whose identifiers differ by case or accents only is kept, and no
   longer approves the campaign they edited. Two identifiers that differ by final spaces only count as one.
+
+### Changed
+
+- The development requirements accept `phil/automations` 0.2, the minor version its main branch opens, as well as 0.1.
+
+### Fixed
+
+- `doctrine:migrations:diff` no longer writes a migration that drops the unique indexes that keep a list, a subscriber,
+  a link and a send run from being written twice, `phil_newsletter_*_u0`: every diff after the first did, and that
+  migration removed them on MySQL and failed on PostgreSQL. The tables now declare them as unique indexes, which is how
+  Doctrine reads them back.
 
 ## 0.9.0-alpha - 2026-12-26
 

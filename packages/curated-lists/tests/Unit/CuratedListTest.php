@@ -18,7 +18,7 @@ final class CuratedListTest extends TestCase
     {
         $at = new DateTimeImmutable('2026-12-04T10:00:00+00:00');
 
-        return new CuratedList('01KBQ8Z0000000000000000000', 'ada', new ListDefinition('Picks', access: $access), ['bob'], $at, $at);
+        return new CuratedList('01KBQ8Z0000000000000000000', 'ada', new ListDefinition('Picks', access: $access), ['bob'], $at, $at, ['dee']);
     }
 
     public function testTheOwnerAndTheCollaboratorsCurateAList(): void
@@ -28,6 +28,7 @@ final class CuratedListTest extends TestCase
         self::assertTrue($list->isCurator('ada'));
         self::assertTrue($list->isCurator('bob'));
         self::assertFalse($list->isCurator('cy'));
+        self::assertFalse($list->isCurator('dee'));
         self::assertFalse($list->isCurator(null));
     }
 
@@ -38,6 +39,7 @@ final class CuratedListTest extends TestCase
         self::assertFalse($list->isPublic());
         self::assertTrue($list->isVisibleTo('ada'));
         self::assertTrue($list->isVisibleTo('bob'));
+        self::assertFalse($list->isVisibleTo('dee'));
         self::assertFalse($list->isVisibleTo('cy'));
         self::assertFalse($list->isVisibleTo(null));
     }
@@ -60,13 +62,13 @@ final class CuratedListTest extends TestCase
 
         $renamed = $list->withDefinition(new ListDefinition('New picks'), $later);
         self::assertSame('New picks', $renamed->definition->title);
-        self::assertSame(['bob'], $renamed->collaborators);
+        self::assertSame([['bob'], ['dee']], [$renamed->collaborators, $renamed->invited]);
         self::assertSame($list->createdAt, $renamed->createdAt);
         self::assertSame($later, $renamed->updatedAt);
         self::assertSame('Picks', $list->definition->title);
 
         $joined = $list->withCollaborators(['bob', 'cy'], $later);
-        self::assertSame(['bob', 'cy'], $joined->collaborators);
+        self::assertSame([['bob', 'cy'], ['dee']], [$joined->collaborators, $joined->invited]);
         self::assertSame($list->definition, $joined->definition);
         self::assertSame($list->createdAt, $joined->createdAt);
         self::assertSame($later, $joined->updatedAt);
@@ -76,6 +78,14 @@ final class CuratedListTest extends TestCase
         self::assertSame($list->owner, $renamed->owner);
     }
 
+    public function testTheInvitedMembersAreReplaced(): void
+    {
+        $list = $this->list(Access::Private);
+
+        self::assertSame(['cy'], $list->withInvited(['cy'])->invited);
+        self::assertEquals($list, $list->withInvited(['cy'])->withInvited(['dee']));
+    }
+
     public function testAListIsExported(): void
     {
         self::assertSame([
@@ -83,6 +93,7 @@ final class CuratedListTest extends TestCase
             'created_at' => '2026-12-04T10:00:00+00:00',
             'updated_at' => '2026-12-04T10:00:00+00:00',
             'collaborators' => ['bob'],
+            'invited' => ['dee'],
             'title' => 'Picks',
             'description' => '',
             'access' => 'closed',

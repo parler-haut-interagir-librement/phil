@@ -17,13 +17,16 @@ use Phil\VirtualQueue\Exception\InvalidPolicy;
  */
 final readonly class LineCodec
 {
-    public const int VERSION = 1;
+    public const int VERSION = 2;
 
     public const int MAX_BYTES = 8_388_608;
 
     private const int MAX_DEPTH = 8;
 
     private const int MAX_TIMESTAMP = 253_402_300_799;
+
+    /** The version before the steps back, still read. */
+    private const int FIRST_VERSION = 1;
 
     private const array POLICY = ['capacity', 'maxPartySize', 'returnWindow', 'maxRequeues', 'serviceSeconds', 'throughputWindow', 'minSamples', 'reminderSeconds', 'reminderPositions', 'groupSize'];
 
@@ -52,6 +55,7 @@ final readonly class LineCodec
                 'ended' => $ticket->endedAt?->getTimestamp(),
                 'requeues' => $ticket->requeues,
                 'reminded' => $ticket->reminded,
+                'stepsBack' => $ticket->stepsBack,
             ];
         }
 
@@ -68,6 +72,7 @@ final readonly class LineCodec
                 'reminderSeconds' => $policy->reminderSeconds,
                 'reminderPositions' => $policy->reminderPositions,
                 'groupSize' => $policy->groupSize,
+                'maxStepsBack' => $policy->maxStepsBack,
             ],
             'open' => $line->isOpen(),
             'openGroup' => $line->openGroup(),
@@ -93,11 +98,12 @@ final readonly class LineCodec
 
         $data = $this->members($data, self::LINE, 'line');
 
-        if (self::VERSION !== $data['v']) {
-            throw InvalidEncoding::because(\sprintf('The codec reads version %d of a stored line.', self::VERSION));
+        if (!\in_array($data['v'], [self::FIRST_VERSION, self::VERSION], true)) {
+            throw InvalidEncoding::because(\sprintf('The codec reads versions %d and %d of a stored line.', self::FIRST_VERSION, self::VERSION));
         }
 
-        $policy = $this->members($data['policy'], self::POLICY, 'policy');
+        $hasStepsBack = self::VERSION === $data['v'];
+        $policy = $this->members($data['policy'], $hasStepsBack ? [...self::POLICY, 'maxStepsBack'] : self::POLICY, 'policy');
 
         if (!\is_array($data['tickets']) || !array_is_list($data['tickets'])) {
             throw InvalidEncoding::because('The tickets of a stored line are a list.');
@@ -115,12 +121,14 @@ final readonly class LineCodec
                 $this->int($policy, 'reminderSeconds'),
                 $this->int($policy, 'reminderPositions'),
                 $this->nullableInt($policy, 'groupSize'),
+                ...($hasStepsBack ? [$this->int($policy, 'maxStepsBack')] : []),
             );
 
             $tickets = [];
+            $members = $hasStepsBack ? [...self::TICKET, 'stepsBack'] : self::TICKET;
 
             foreach ($data['tickets'] as $ticket) {
-                $tickets[] = $this->ticket($this->members($ticket, self::TICKET, 'ticket'));
+                $tickets[] = $this->ticket($this->members($ticket, $members, 'ticket'));
             }
 
             return Line::restore($policy, $tickets, $this->bool($data, 'open'), $this->int($data, 'openGroup'), $this->int($data, 'version'));
@@ -147,7 +155,7 @@ final readonly class LineCodec
             }
         }
 
-        /** @var array{id: string, number: int, party: int, group: int|null, joined: int, called: int|null, returnBy: int|null, ended: int|null, requeues: int, reminded: mixed} $data */
+        /** @var array{id: string, number: int, party: int, group: int|null, joined: int, called: int|null, returnBy: int|null, ended: int|null, requeues: int, reminded: mixed, stepsBack?: mixed} $data */
         return new Ticket(
             $data['id'],
             $data['number'],
@@ -160,6 +168,7 @@ final readonly class LineCodec
             null === $data['ended'] ? null : $this->time($data['ended']),
             $data['requeues'],
             $this->bool($data, 'reminded'),
+            \array_key_exists('stepsBack', $data) ? $this->int($data, 'stepsBack') : 0,
         );
     }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f44f0f85a542dba623a86bfa7d4ddcc2c361ae09e2f0ca8f2bf3e22ae2c0e554 -->
+<!-- phil-dev source-sha256=699b9ca77049d1162a3fcc9f721eac91586d1283b5dc81e9f601d770e1991788 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,15 +11,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.2.5-alpha.
 
-### Corrigé
-
-- Exige `phil/legal-notices` 0.2.2-alpha : une page demandée en `fr-CA` montre ses durées de conservation, ses libellés
-  et ses catégories de consentement en français, comme une page demandée en `fr_CA`.
-
 ### Sécurité
 
 - Refuse `phil/terms-bundle` avant la 0.7.0-alpha quand il est installé, où MySQL laissait passer un membre avec
   l'acceptation d'un autre ; les versions antérieures ne sont plus acceptées.
+
+### Corrigé
+
+- Exige `phil/legal-notices` 0.2.2-alpha : une page demandée en `fr-CA` montre ses durées de conservation, ses libellés
+  et ses catégories de consentement en français, comme une page demandée en `fr_CA`.
 
 ## 0.2.4-alpha - 2026-12-26
 

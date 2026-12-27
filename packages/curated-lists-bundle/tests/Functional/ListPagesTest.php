@@ -65,14 +65,31 @@ final class ListPagesTest extends WebTestCase
         self::assertSame(['chess', 'club/échecs'], $this->games($list));
 
         $browser->followRedirect();
-        $browser->submitForm('Add the collaborator', ['member' => 'Bob']);
-        self::assertSame(['bob'], $this->lists()->get('ada', $list->id)->collaborators);
+        $browser->submitForm('Invite the member', ['member' => 'Bob']);
+        self::assertSame([[], ['bob']], [$this->lists()->get('ada', $list->id)->collaborators, $this->lists()->get('ada', $list->id)->invited]);
 
         $browser->followRedirect();
         $browser->submitForm('Delete for good');
         $browser->followRedirect();
         self::assertSelectorTextSame('[role=status]', 'The list is deleted.');
         self::assertSame([], $this->lists()->listsOf('ada'));
+    }
+
+    public function testAnInvitedMemberAcceptsFromTheirLists(): void
+    {
+        $browser = $this->browser('bob');
+        $list = $this->lists()->create('ada', new ListDefinition('Games'));
+        $this->lists()->inviteCollaborator('ada', $list->id, 'bob');
+
+        $browser->request('GET', '/lists/'.$list->id);
+        self::assertResponseStatusCodeSame(404);
+
+        $browser->request('GET', '/lists/');
+        $browser->submitForm('Accept');
+        self::assertResponseRedirects('/lists/'.$list->id.'?joined=1');
+        $browser->followRedirect();
+        self::assertSelectorTextSame('[role=status]', 'You now curate this list.');
+        self::assertSame(['bob'], $this->lists()->get('ada', $list->id)->collaborators);
     }
 
     public function testAMemberAddsToTheOpenListOfAnother(): void
@@ -244,7 +261,8 @@ final class ListPagesTest extends WebTestCase
         $lists = $this->lists();
         $list = $this->open();
         $lists->add('bob', $list->id, new ItemRef('game', 'risk'));
-        $lists->addCollaborator('ada', $list->id, 'bob');
+        $lists->inviteCollaborator('ada', $list->id, 'bob');
+        $lists->acceptInvitation('bob', $list->id);
 
         $privacy = self::getContainer()->get(CuratedListsPrivacy::class);
         self::assertInstanceOf(CuratedListsPrivacy::class, $privacy);

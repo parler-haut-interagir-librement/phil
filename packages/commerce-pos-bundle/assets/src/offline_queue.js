@@ -70,8 +70,10 @@ export class IndexedDbStore {
 
     /** Queues a sale; a sale already waiting under its id stays as it is. */
     async add(sale) {
-        const store = await this.store('pending', 'readwrite');
+        await this.queueIn(await this.store('pending', 'readwrite'), sale);
+    }
 
+    async queueIn(store, sale) {
         if ((await settled(store.index('id').getKey(sale.id))) === undefined) {
             await settled(store.add({ id: sale.id, sale }));
         }
@@ -98,12 +100,23 @@ export class IndexedDbStore {
             status,
         }));
     }
+
+    /** Puts the refused sales back in the queue, in one transaction: an interruption loses none. */
+    async requeue() {
+        const transaction = (await this.open()).transaction(['pending', 'rejected'], 'readwrite');
+        const rejected = transaction.objectStore('rejected');
+
+        for (const { seq, sale } of await settled(rejected.getAll())) {
+            await this.queueIn(transaction.objectStore('pending'), sale);
+            await settled(rejected.delete(seq));
+        }
+    }
 }
 
 export class OfflineQueue {
     /**
-     * @param {{all: Function, add: Function, remove: Function, reject: Function, rejected: Function}} store where the
-     *        sales wait: an `IndexedDbStore`
+     * @param {{all: Function, add: Function, remove: Function, reject: Function, rejected: Function, requeue: Function}}
+     *        store where the sales wait: an `IndexedDbStore`
      * @param {(sale: object) => Promise<{status: number}>} send posts one sale; a status of 0 is no answer
      */
     constructor(store, send) {
@@ -120,6 +133,18 @@ export class OfflineQueue {
     /** The sales the server refused, each with the status it answered. */
     rejected() {
         return this.store.rejected();
+    }
+
+    /**
+     * Sends the refused sales again, once what they were refused for is fixed; a sale refused again is set aside again.
+     *
+     * @returns {Promise<{sent: number, rejected: number, left: number}>}
+     */
+    async retry() {
+        await this.flushing;
+        await this.store.requeue();
+
+        return this.flush();
     }
 
     enqueue(sale) {

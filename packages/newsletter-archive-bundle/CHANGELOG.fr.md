@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb0a9274bf1146cfa2a5fcb620865bc4234dd4791db8b70b4c7b99b4b3f27c25 -->
+<!-- phil-dev source-sha256=127e5f02dbafeb233a675d1adf15017cc3a6e0ff3f6585331fa425d2e8b00228 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,19 +16,19 @@ migration qui les retirait a été exécutée sur MySQL, supprimez les doublons 
 rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit la table avec ses lignes ; d'ici là, les
 anciennes contraintes refusent toujours les doublons.
 
-### Corrigé
-
-- `doctrine:migrations:diff` n'écrit plus de migration qui retire les index uniques qui gardent un slug et un lien pour
-  un seul numéro, `phil_newsletter_archive_slug` et `phil_newsletter_archive_link` : chaque diff après le premier le
-  faisait, et cette migration les enlevait sur MySQL et échouait sur PostgreSQL. Les tables les déclarent maintenant
-  comme des index uniques, ce que Doctrine relit.
-
 ### Sécurité
 
 - Demande `phil/newsletter-bundle` 0.10, et n'accepte plus les versions antérieures, où MySQL prenait pour une seule
   deux adresses qui diffèrent par un accent. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/slug-bundle` avant la 0.3.0-alpha quand il est installé, où MySQL mêlait les historiques de deux sujets ;
   les versions antérieures ne sont plus acceptées.
+
+### Corrigé
+
+- `doctrine:migrations:diff` n'écrit plus de migration qui retire les index uniques qui gardent un slug et un lien pour
+  un seul numéro, `phil_newsletter_archive_slug` et `phil_newsletter_archive_link` : chaque diff après le premier le
+  faisait, et cette migration les enlevait sur MySQL et échouait sur PostgreSQL. Les tables les déclarent maintenant
+  comme des index uniques, ce que Doctrine relit.
 
 ## 0.1.5-alpha - 2026-12-26
 

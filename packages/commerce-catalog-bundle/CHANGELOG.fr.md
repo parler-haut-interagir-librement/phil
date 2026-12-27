@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b78533369c78bc065855aadfa93fffbe2825e0d65bd293c8f27b9c23717846b2 -->
+<!-- phil-dev source-sha256=62448d6c4287d32d9b69ad90abfc7420a16d2e31c01d9aa99399fde8ad8bd7e6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,11 @@ La prochaine version est la 0.4.0-alpha.
   commande `A-1` étaient pris pour ceux de `a-1`. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/commerce-promotions-bundle` avant la 0.4 : sur MySQL et MariaDB, les utilisations d'une promotion par
   `Ann` comptaient contre `ann`. Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/custom-fields` 0.2 et `phil/custom-fields-bundle` 0.2, les versions
+  mineures qu'ouvrent leurs branches principales.
 
 ## 0.3.2-alpha - 2026-12-26
 

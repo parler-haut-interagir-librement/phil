@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=981b3a46916e2a3164292cbe9ee3825ea5ea9722f7fc246ea629ef97e8a0cd3d -->
+<!-- phil-dev source-sha256=be567b6cceb4f799567c4e4b40914260921c300ad4f7b540dee850d508f479e6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,11 @@ La prochaine version est la 0.4.2-alpha.
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/commerce-pos-bundle` avant la 0.6 : sur MySQL et MariaDB, le NIP de `Ann` ouvrait la caisse à `ann`.
   Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/commerce-pos-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, et aucune plus ancienne.
 
 ## 0.4.1-alpha - 2026-12-26
 

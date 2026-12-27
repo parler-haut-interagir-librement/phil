@@ -40,6 +40,12 @@ final class TokenAttribute
     /** The key of the identity provider, as `phil/saml-sp-bundle` names it. */
     public const string SAML_IDENTITY_PROVIDER = 'phil_saml_sp.identity_provider';
 
+    /** The subject of who acts for the user, as the provider names them; absent when the user acts for themselves. */
+    public const string ACTOR = 'phil_identity_client_actor';
+
+    /** The issuer {@see self::ACTOR} belongs to, when the provider gives it. */
+    public const string ACTOR_ISSUER = 'phil_identity_client_actor_issuer';
+
     /**
      * The attributes a refresh can change.
      */

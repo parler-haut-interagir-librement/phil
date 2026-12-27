@@ -54,6 +54,9 @@ final readonly class Field
      * @param ?string               $formula    what a formula field computes
      * @param ?string               $permission the permission a restricted field needs
      * @param ?string               $section    the group the field is shown in, for the forms
+     * @param ?string               $removedIn  the version of the application that removes the field, which makes it
+     *                                          deprecated: it works as before while its values are moved
+     * @param ?Condition            $shownWhen  the value of another field that shows this one; always shown without it
      *
      * @throws InvalidDefinition when an option is out of bounds or does not suit the type
      */
@@ -71,6 +74,8 @@ final readonly class Field
         public Visibility $visibility = Visibility::Public,
         public ?string $permission = null,
         public ?string $section = null,
+        public ?string $removedIn = null,
+        public ?Condition $shownWhen = null,
     ) {
         if (1 !== preg_match('/^[a-z][a-z0-9_]{0,62}$/D', $key) || \in_array($key, self::RESERVED_KEYS, true)) {
             throw InvalidDefinition::because('A key is lowercase letters, digits and "_", from a letter, 63 characters at most, and no word of the formula language.', $key);
@@ -80,6 +85,10 @@ final readonly class Field
 
         if (null !== $section) {
             $this->checkLabel($section, 'section', $key);
+        }
+
+        if (null !== $removedIn) {
+            $this->checkLabel($removedIn, 'version', $key);
         }
 
         $this->checkVisibility();
@@ -108,6 +117,22 @@ final readonly class Field
         }
 
         return FieldType::Text === $this->type ? self::TEXT_LENGTH : self::LONG_TEXT_LENGTH;
+    }
+
+    /**
+     * Whether the field is on its way out: a version that removes it is named.
+     */
+    public function isDeprecated(): bool
+    {
+        return null !== $this->removedIn;
+    }
+
+    /**
+     * The same field, no longer required: see FieldSet::optional().
+     */
+    public function optional(): self
+    {
+        return clone($this, ['required' => false]);
     }
 
     private function checkLabel(string $label, string $what, string $key): void

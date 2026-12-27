@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba3f10870eb357bd1bb95cb5eaf66f953e8efc2f6babc6e72a7a0c3bd89496c4 -->
+<!-- phil-dev source-sha256=d3eb971a1da414381557832037100b8f2b5b0b774127dc6b6a426ca7e6af524b -->
 # Formulaires
 
 `CustomFieldsType` est le formulaire d'édition des champs personnalisés d'un enregistrement, généré depuis son ensemble
@@ -51,15 +51,28 @@ que les administrateurs l'ont écrit, jamais traduit.
 Un champ est `required` dans le navigateur quand il est obligatoire sans valeur par défaut ; un booléen et un secret ne
 le sont jamais.
 
+## Champs conditionnels
+
+Un champ dont la condition (`shownWhen`, dans `phil/custom-fields`) n'est pas remplie est caché. Le formulaire a
+toujours son enfant, puisque la valeur dont il dépend peut changer à mesure que le formulaire est rempli : la page
+montre et cache sa rangée. La rangée porte ce qu'il faut à un script, `data-shown-when`, la clé du champ dont il dépend,
+et `data-shown-when-values`, la liste JSON des valeurs qui le montrent. Le bundle ne fournit aucun script : sans lui,
+tous les champs sont affichés.
+
+Un tel champ n'est jamais `required` dans le navigateur, qui refuserait d'envoyer un formulaire pour un champ que
+personne ne voit ; le serveur l'exige quand il est montré.
+
 ## Une soumission
 
 Les données du formulaire sont les valeurs stockées de l'enregistrement, par clé. À la soumission :
 
 1. les valeurs que le formulaire ne montre pas — un champ interne sur une page publique, un champ restreint dont la
    personne n'a pas la permission, un secret sur une page publique — gardent la valeur qu'elles avaient ;
-2. un secret laissé vide garde sa valeur ;
-3. les valeurs dont l'ensemble de champs n'a plus les clés, et les formules, sont écartées ;
-4. le validateur de la bibliothèque vérifie tout l'enregistrement. Chaque violation s'affiche à côté de son champ,
+2. un champ que sa condition cache garde la valeur qu'il avait, quoi qu'on envoie pour lui, et ne refuse jamais le
+   formulaire ;
+3. un secret laissé vide garde sa valeur ;
+4. les valeurs dont l'ensemble de champs n'a plus les clés, et les formules, sont écartées ;
+5. le validateur de la bibliothèque vérifie tout l'enregistrement. Chaque violation s'affiche à côté de son champ,
    formulée dans le domaine de traduction `phil_custom_fields`, avec la limite franchie ; la violation d'une valeur que
    le formulaire ne montre pas s'affiche sur le formulaire lui-même, sans nommer le champ. Une valeur qu'un enfant n'a
    pas pu lire — une date qui n'en est pas une — n'affiche que le message de l'enfant.

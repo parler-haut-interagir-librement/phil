@@ -29,38 +29,40 @@
     {% if preview.rows is empty %}
         <p>{{ 'import.empty'|trans }}</p>
     {% else %}
-        <table>
-            <thead>
-                <tr>
-                    <th scope="col">{{ 'import.link'|trans }}</th>
-                    <th scope="col">{{ 'import.list'|trans }}</th>
-                    <th scope="col">{{ 'import.visibility'|trans }}</th>
-                    <th scope="col">{{ 'import.outcome'|trans }}</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for row in preview.rows %}
+        <div class="phil-bookmarks-table" role="region" aria-label="{{ heading }}" tabindex="0">
+            <table>
+                <thead>
                     <tr>
-                        <td>
-                            <strong>{{ row.label }}</strong><br>
-                            <code>{{ row.entry.url }}</code>
-                            {% if row.entry.addedAt is not null %}
-                                <br><time datetime="{{ row.entry.addedAt|date('Y-m-d\\TH:i:sP') }}">{{ row.entry.addedAt|date('Y-m-d') }}</time>
-                            {% endif %}
-                            {% if row.note is not empty %}<p class="note">{{ row.note|nl2br }}</p>{% endif %}
-                            {% if row.noteCut %}<p>{{ 'import.note_cut'|trans }}</p>{% endif %}
-                            {% if row.entry.tags is not empty %}<p>{{ 'import.tags'|trans }} {{ row.entry.tags|join(', ') }}</p>{% endif %}
-                        </td>
-                        <td>{{ row.list ?? 'import.no_list'|trans }}</td>
-                        <td>
-                            {{ 'import.kept_private'|trans }}
-                            {% if row.fileSaysPublic %}<br>{{ 'import.file_public'|trans }}{% endif %}
-                        </td>
-                        <td>{{ ('status.' ~ row.status.value)|trans }}</td>
+                        <th scope="col">{{ 'import.link'|trans }}</th>
+                        <th scope="col">{{ 'import.list'|trans }}</th>
+                        <th scope="col">{{ 'import.visibility'|trans }}</th>
+                        <th scope="col">{{ 'import.outcome'|trans }}</th>
                     </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    {% for row in preview.rows %}
+                        <tr>
+                            <td>
+                                <strong>{{ row.label }}</strong><br>
+                                <code>{{ row.entry.url }}</code>
+                                {% if row.entry.addedAt is not null %}
+                                    <br><time datetime="{{ row.entry.addedAt|date('Y-m-d\\TH:i:sP') }}">{{ row.entry.addedAt|date('Y-m-d') }}</time>
+                                {% endif %}
+                                {% if row.note is not empty %}<p class="note">{{ row.note|nl2br }}</p>{% endif %}
+                                {% if row.noteCut %}<p>{{ 'import.note_cut'|trans }}</p>{% endif %}
+                                {% if row.entry.tags is not empty %}<p>{{ 'import.tags'|trans }} {{ row.entry.tags|join(', ') }}</p>{% endif %}
+                            </td>
+                            <td>{{ row.list ?? 'import.no_list'|trans }}</td>
+                            <td>
+                                {{ 'import.kept_private'|trans }}
+                                {% if row.fileSaysPublic %}<br>{{ 'import.file_public'|trans }}{% endif %}
+                            </td>
+                            <td>{{ ('status.' ~ row.status.value)|trans }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
     {% endif %}
 
     {% if not done and preview.count(enum('Phil\\BookmarksBundle\\Application\\Netscape\\ImportStatus').New) > 0 %}

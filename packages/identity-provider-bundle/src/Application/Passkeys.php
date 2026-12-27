@@ -166,6 +166,7 @@ final readonly class Passkeys
                 $challenge,
                 $passkey->coseKey(),
                 $passkey->signCount(),
+                $passkey->isBackupEligible(),
             );
         } catch (MalformedInput|VerificationFailed) {
             throw Refused::because('passkey.refused');

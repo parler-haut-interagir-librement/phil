@@ -25,6 +25,11 @@ The next version is 0.4.0-alpha.
 - Refuses `phil/commerce-promotions-bundle` before 0.4: on MySQL and MariaDB, the uses of a promotion by `Ann` counted
   against `ann`. Run its migration on MySQL and MariaDB.
 
+### Changed
+
+- The development requirements take `phil/custom-fields` 0.2 and `phil/custom-fields-bundle` 0.2, the minor versions
+  their main branches open.
+
 ## 0.3.2-alpha - 2026-12-26
 
 ### Security

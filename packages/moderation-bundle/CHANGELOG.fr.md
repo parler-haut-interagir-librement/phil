@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25a4c88f1be399da1b1492304ad231fb26a5a4115dd4203be6f8a6724c5e8976 -->
+<!-- phil-dev source-sha256=d7d84a9378de9cd879149b8b08526f686f63b50778916a909841517531495cc9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,13 +19,6 @@ retirait les index uniques a été exécutée sur MySQL, supprimez les doublons 
 rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit les tables avec leurs lignes ; d'ici là, les
 anciennes contraintes refusent toujours les doublons.
 
-### Corrigé
-
-- `doctrine:migrations:diff` n'écrit plus de migration qui retire les index uniques qui gardent un seul exposé des
-  motifs et un seul appel par décision, `uniq_phil_moderation_statement_decision` et
-  `uniq_phil_moderation_appeal_decision` : chaque diff après le premier le faisait, et cette migration les enlevait sur
-  MySQL et échouait sur PostgreSQL. Les tables les déclarent maintenant comme des index uniques, ce que Doctrine relit.
-
 ### Sécurité
 
 - Sur MySQL et MariaDB, `Ada` ne sort plus du bac à sable quand `ada` en sort : l'écouteur de schéma ne donnait pas sa
@@ -33,6 +26,13 @@ anciennes contraintes refusent toujours les doublons.
   la casse et les accents, et un nouveau membre pouvait publier sans examen. Les notes, exposés des motifs, recours et
   signalements de deux tels membres étaient lus ensemble. Les clés prennent maintenant la collation `utf8mb4_bin` que la
   documentation promettait.
+
+### Corrigé
+
+- `doctrine:migrations:diff` n'écrit plus de migration qui retire les index uniques qui gardent un seul exposé des
+  motifs et un seul appel par décision, `uniq_phil_moderation_statement_decision` et
+  `uniq_phil_moderation_appeal_decision` : chaque diff après le premier le faisait, et cette migration les enlevait sur
+  MySQL et échouait sur PostgreSQL. Les tables les déclarent maintenant comme des index uniques, ce que Doctrine relit.
 
 ## 0.5.1-alpha - 2026-12-26
 

@@ -1,0 +1,106 @@
+{
+    "name": "phil/activitypub-bundle",
+    "description": "Full Fediverse federation: an actor per member (opt-in), group, section or tag, WebFinger, signed outbox, followers, remote replies, inbound moderation and share button, aiming at Lemmy and Mbin compatibility.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "symfony-bundle",
+        "activitypub",
+        "fediverse",
+        "federation",
+        "webfinger",
+        "http-signatures"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-filter": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
+        "ext-sodium": "*",
+        "ext-uri": "*",
+        "doctrine/dbal": "^4.6",
+        "doctrine/orm": "^3.8",
+        "phil/safe-http": "^0.6@dev",
+        "phil/ux-kit-bundle": "^0.11@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/config": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/http-client": "^8.2.2",
+        "symfony/http-client-contracts": "^3.8",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/messenger": "^8.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/service-contracts": "^3.6",
+        "twig/twig": "^3.32.1"
+    },
+    "require-dev": {
+        "ext-pdo_sqlite": "*",
+        "doctrine/doctrine-bundle": "^3.4",
+        "phil/publishing": "^0.1.1@dev",
+        "phil/url": "^0.3@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/asset": "^8.2",
+        "symfony/clock": "^8.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/event-dispatcher-contracts": "^3.8",
+        "symfony/filesystem": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/ux-twig-component": "^3.9.1"
+    },
+    "suggest": {
+        "phil/publishing": "To announce the pages of the site as they go online",
+        "symfony/asset": "For the stylesheet of the kit on the share page",
+        "symfony/translation": "To show the share page in the language of the reader",
+        "symfony/twig-bundle": "To show the share page and its button",
+        "symfony/ux-twig-component": "For the recipes of the kit the share page and its button draw"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\ActivitypubBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\ActivitypubBundle\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        },
+        "phil-ux-kit": {
+            "recipes": [
+                "alert",
+                "button",
+                "field",
+                "input",
+                "skip-link"
+            ]
+        }
+    }
+}

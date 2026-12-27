@@ -28,4 +28,5 @@ return [
     'api_keys.form.scopes' => 'Scopes',
     'api_keys.form.lifetime' => 'Expires in',
     'api_keys.form.submit' => 'Create the token',
+    'api_keys.form.unavailable' => 'The token was not created: this site cannot create any for this account yet. What you entered is not the cause; please tell the people who run the site.',
 ];

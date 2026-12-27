@@ -7,6 +7,7 @@ namespace Phil\CustomFieldsBundle\Infrastructure\Form;
 use LogicException;
 use Override;
 use Phil\CustomFields\Audience;
+use Phil\CustomFields\Condition;
 use Phil\CustomFields\Field;
 use Phil\CustomFields\FieldSet;
 use Phil\CustomFields\FieldType;
@@ -29,6 +30,7 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\FormView;
+use Symfony\Component\Form\Util\StringUtil;
 use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
 use Symfony\Component\OptionsResolver\Options;
 use Symfony\Component\OptionsResolver\OptionsResolver;
@@ -40,7 +42,8 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  *
  * The data is the record's stored values, by key. On submission, the values the form does not show — internal or
  * restricted fields the person may not see — are kept as they were, an empty secret keeps its value, and the whole
- * record is checked by the library's validator, whose violations are shown beside their fields. A valid submission
+ * record is checked by the library's validator, whose violations are shown beside their fields. A field its condition
+ * hides is never required, what is sent for it is ignored, and it keeps the value it had. A valid submission
  * gives `Record::stored()`, ready for a JSON column, or the `Record` itself with `output: record`, which a field set with
  * secret fields needs, since stored values leave secrets out.
  *
@@ -134,10 +137,17 @@ final class CustomFieldsType extends AbstractType
             [$type, $childOptions] = $this->child($field);
             $builder->add($field->key, $type, $childOptions + [
                 'label' => $field->label,
+                'row_attr' => $this->conditionAttributes($field->shownWhen),
                 'translation_domain' => false,
                 'property_path' => '['.$field->key.']',
                 'error_bubbling' => false,
             ]);
+        }
+
+        if (array_any($fieldSet->fields, static fn (Field $field): bool => $field->shownWhen instanceof Condition)) {
+            $builder->addEventListener(FormEvents::PRE_SUBMIT, function (FormEvent $event) use ($fieldSet, $related): void {
+                $this->dropHidden($event, $fieldSet, $related);
+            });
         }
 
         $builder->addEventListener(FormEvents::SUBMIT, function (FormEvent $event) use ($fieldSet, $record, $related): void {
@@ -177,7 +187,8 @@ final class CustomFieldsType extends AbstractType
      */
     private function child(Field $field): array
     {
-        $required = $field->required && null === $field->default;
+        // The browser would refuse to send the form for a hidden field it asks for: the validator alone does.
+        $required = $field->required && null === $field->default && !$field->shownWhen instanceof Condition;
 
         if (Visibility::Secret === $field->visibility) {
             // Never shown again: left empty, the secret keeps its value.
@@ -236,6 +247,52 @@ final class CustomFieldsType extends AbstractType
     }
 
     /**
+     * What a script needs to show and hide the row of a field as the form is filled.
+     *
+     * @return array<string, string>
+     */
+    private function conditionAttributes(?Condition $condition): array
+    {
+        if (!$condition instanceof Condition) {
+            return [];
+        }
+
+        return [
+            'data-shown-when' => $condition->field,
+            'data-shown-when-values' => json_encode($condition->values, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
+        ];
+    }
+
+    /**
+     * Takes out what is sent for the hidden fields before their children read it: a date that is not one, in a field
+     * nobody sees, would otherwise refuse the whole form.
+     *
+     * @param array<string, list<Record>> $related
+     */
+    private function dropHidden(FormEvent $event, FieldSet $fieldSet, array $related): void
+    {
+        $sent = $event->getData();
+
+        if (!\is_array($sent)) {
+            return;
+        }
+
+        $form = $event->getForm();
+        $input = [];
+
+        // Whoever fills a field may fill the one its condition reads: every value the conditions need is among those sent.
+        foreach ($fieldSet->fields as $key => $field) {
+            if ($form->has($key)) {
+                $value = $sent[$key] ?? null;
+                // As the children read it: a box is checked when it is sent, and a text is trimmed.
+                $input[$key] = FieldType::Boolean === $field->type ? null !== $value : (\is_string($value) ? StringUtil::trim($value) : $value);
+            }
+        }
+
+        $event->setData(array_diff_key($sent, array_flip($this->values->validate($fieldSet, $input, $related)->hidden)));
+    }
+
+    /**
      * @param array<string, list<Record>> $related
      */
     private function submit(FormEvent $event, FieldSet $fieldSet, bool $record, array $related): void
@@ -266,7 +323,7 @@ final class CustomFieldsType extends AbstractType
             }
         }
 
-        $validation = $this->values->validate($fieldSet, $input, $related);
+        $validation = $this->values->validate($fieldSet, $input, $related, $before);
 
         if ($validation->isValid()) {
             $event->setData($record ? $validation->record() : $validation->record()->stored());

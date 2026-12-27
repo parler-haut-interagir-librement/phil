@@ -1,8 +1,9 @@
 {#
- # The lists the member owns, those they curate with others, and the form of a new one.
+ # The lists the member owns, the invitations they answer, those they curate with others, and the form of a new one.
  #
- # lists, shared: lists of CuratedList. form, open: see _fields.html.twig. deleted, left: whether a list was just deleted,
- # or left. error: see _error.html.twig.
+ # lists, shared: lists of CuratedList. invitations: list of {list, owner}, owner being {id, name, url}, or null when the
+ # member may not see them. form, open: see _fields.html.twig. deleted, left, declined: whether a list was just deleted or
+ # left, or an invitation declined. error: see _error.html.twig.
  #}
 {% extends layout %}
 
@@ -13,8 +14,39 @@
 {% block main %}
 <h1>{{ 'index.title'|trans }}</h1>
 {{ include('@PhilCuratedLists/_error.html.twig') }}
-{%- if (deleted or left) and error is null %}
-<p role="status">{{ (deleted ? 'index.deleted' : 'index.left')|trans }}</p>
+{%- if (deleted or left or declined) and error is null %}
+<p role="status">{{ (deleted ? 'index.deleted' : (left ? 'index.left' : 'index.declined'))|trans }}</p>
+{%- endif %}
+
+{%- if invitations is not empty %}
+<h2>{{ 'invitations.title'|trans }}</h2>
+<p>{{ 'invitations.help'|trans }}</p>
+<ul>
+    {%- for invitation in invitations %}
+    {% set list = invitation.list %}
+    <li>
+        <p>
+            <bdi>{{ list.definition.title }}</bdi>
+            · {{ ('access.short.' ~ list.definition.access.value)|trans }}
+            {%- if invitation.owner is not null %}
+            · {{ 'list.by'|trans }} {{ include('@PhilCuratedLists/_member.html.twig', {member: invitation.owner}) }}
+            {%- endif %}
+        </p>
+        {%- if list.definition.description is not empty %}
+        <p dir="auto">{{ list.definition.description|nl2br }}</p>
+        {%- endif %}
+        <form method="post" action="{{ path('phil_curated_lists_index') }}">
+            <input type="hidden" name="_token" value="{{ token }}">
+            <input type="hidden" name="list" value="{{ list.id }}">
+            <p>
+                <button type="submit" name="action" value="accept" aria-label="{{ 'invitations.accept_list'|trans({'%title%': list.definition.title}) }}">{{ 'invitations.accept'|trans }}</button>
+                <button type="submit" name="action" value="decline" aria-label="{{ 'invitations.decline_list'|trans({'%title%': list.definition.title}) }}">{{ 'invitations.decline'|trans }}</button>
+            </p>
+        </form>
+    </li>
+    {%- endfor %}
+</ul>
+<h2>{{ 'index.own'|trans }}</h2>
 {%- endif %}
 
 {%- if lists is empty %}

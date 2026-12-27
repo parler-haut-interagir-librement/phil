@@ -24,7 +24,7 @@
         "ext-filter": "*",
         "ext-mbstring": "*",
         "doctrine/dbal": "^4.6",
-        "phil/curated-lists": "^0.2@dev",
+        "phil/curated-lists": "^0.3@dev",
         "symfony/clock": "^8.2",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2"
@@ -93,7 +93,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }

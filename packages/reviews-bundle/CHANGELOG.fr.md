@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc812f6e036a801fc9ea7f53b35fc994628815e3c83c13be37aed98362f0e2c1 -->
+<!-- phil-dev source-sha256=79a2147d1a97c85eb2b2d8f6ca099b1641890beac574e35911ae047af16eda05 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,12 +19,6 @@ retirait l'index unique a été exécutée sur MySQL, supprimez les doublons éc
 rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit la table avec ses lignes ; d'ici là,
 l'ancienne contrainte refuse toujours les doublons.
 
-### Corrigé
-
-- `doctrine:migrations:diff` n'écrit plus de migration qui retire l'index unique qui garde un seul avis par membre et
-  par sujet, `uniq_phil_review_author` : chaque diff après le premier le faisait, et cette migration l'enlevait sur
-  MySQL et échouait sur PostgreSQL. Les tables le déclarent maintenant comme un index unique, ce que Doctrine relit.
-
 ### Sécurité
 
 - Sur MySQL et MariaDB, `Ada` écrit un avis après `ada` : les tables ne fixaient aucune collation, si bien qu'elles
@@ -33,6 +27,12 @@ l'ancienne contrainte refuse toujours les doublons.
   plateforme, que l'écouteur de schéma lui donne, et les clés prennent la collation `utf8mb4_bin`.
 - Refuse `phil/moderation-bundle` avant la 0.6.0-alpha quand il est installé, où MySQL faisait sortir un membre du bac à
   sable avec un autre ; les versions antérieures ne sont plus acceptées.
+
+### Corrigé
+
+- `doctrine:migrations:diff` n'écrit plus de migration qui retire l'index unique qui garde un seul avis par membre et
+  par sujet, `uniq_phil_review_author` : chaque diff après le premier le faisait, et cette migration l'enlevait sur
+  MySQL et échouait sur PostgreSQL. Les tables le déclarent maintenant comme un index unique, ce que Doctrine relit.
 
 ## 0.2.0-alpha - 2026-12-26
 

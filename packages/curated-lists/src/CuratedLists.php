@@ -7,10 +7,12 @@ namespace Phil\CuratedLists;
 use Phil\CuratedLists\Contract\ContributionPolicyInterface;
 use Phil\CuratedLists\Contract\CuratedListsStoreInterface;
 use Phil\CuratedLists\Event\CollaboratorAdded;
+use Phil\CuratedLists\Event\CollaboratorInvited;
 use Phil\CuratedLists\Event\CollaboratorRemoved;
 use Phil\CuratedLists\Event\EntryAdded;
 use Phil\CuratedLists\Event\EntryRemoved;
 use Phil\CuratedLists\Event\EntryUpdated;
+use Phil\CuratedLists\Event\InvitationRemoved;
 use Phil\CuratedLists\Event\ListCreated;
 use Phil\CuratedLists\Event\ListDeleted;
 use Phil\CuratedLists\Event\ListUpdated;
@@ -27,8 +29,8 @@ use Symfony\Component\Uid\Ulid;
  * Hand-picked lists of the application's content, each entry with its note: books for a first campaign, the articles to
  * read before a talk, the best games of a year. The content is pointed to, never copied: one item stands in many lists.
  *
- * The owner changes a list, its collaborators and its curators — the owner and the collaborators — add, annotate, move
- * and remove its entries. A list is private, closed (anyone sees it, its curators add) or open (anyone sees it, any
+ * The owner changes a list and invites its collaborators, who answer: nobody curates a list without having accepted. Its
+ * curators — the owner and the collaborators — add, annotate, move and remove its entries. A list is private, closed (anyone sees it, its curators add) or open (anyone sees it, any
  * member the contribution policy accepts adds, and changes or removes what they added; the default policy accepts
  * nobody). A private list the member does not curate reads as no list at all. A list may be ranked: its order is then a rank, numbered in an export.
  *
@@ -42,7 +44,7 @@ final readonly class CuratedLists
     /** The most entries one list holds. */
     public const int MAX_ENTRIES = 1000;
 
-    /** The most collaborators one list has. */
+    /** The most collaborators one list has, the members invited counted with them. */
     public const int MAX_COLLABORATORS = 20;
 
     private ContributionPolicyInterface $policy;
@@ -164,13 +166,25 @@ final readonly class CuratedLists
     }
 
     /**
-     * Makes a member a collaborator of one of the owner's lists, and says whether they were not one yet.
+     * The lists the member is invited to curate and has not answered, in the order they were made: for their own page. A
+     * private list is given too, its title and its description being what the member answers about; not its entries.
+     *
+     * @return list<CuratedList>
+     */
+    public function invitationsOf(string $member): array
+    {
+        return $this->store->listsWithInvitation(Identifier::member($member));
+    }
+
+    /**
+     * Invites a member to curate one of the owner's lists, and says whether they were neither invited nor a collaborator
+     * yet. They have no right on the list before `acceptInvitation()`.
      *
      * @throws ListNotFound       when the owner has no such list, or it was deleted meanwhile
      * @throws InvalidCuratedList when the owner names themselves
-     * @throws ListLimitReached   when the list has `MAX_COLLABORATORS` collaborators already
+     * @throws ListLimitReached   when the list has `MAX_COLLABORATORS` collaborators and invited members already
      */
-    public function addCollaborator(string $owner, string $list, string $member): bool
+    public function inviteCollaborator(string $owner, string $list, string $member): bool
     {
         $found = $this->owned($owner, $list);
         $member = Identifier::member($member);
@@ -179,18 +193,58 @@ final readonly class CuratedLists
             throw InvalidCuratedList::because('The owner of a list is not one of its collaborators.');
         }
 
-        if (!$this->store->addCollaborator($found->id, $member, self::MAX_COLLABORATORS, $this->clock->now())) {
+        if (!$this->store->invite($found->id, $member, self::MAX_COLLABORATORS, $this->clock->now())) {
             return false;
         }
 
-        $this->events?->dispatch(new CollaboratorAdded($found->owner, $found->id, $member));
+        $this->events?->dispatch(new CollaboratorInvited($found->owner, $found->id, $member));
 
         return true;
     }
 
     /**
-     * Takes a collaborator off a list, and says whether they were one: the owner takes off anyone, a collaborator takes
-     * off themselves only. Their entries stay.
+     * Makes the invited member a collaborator of the list, by their own answer. Accepting again changes nothing.
+     *
+     * @throws ListNotFound when the member is not invited, or the owner withdrew the invitation or deleted the list
+     */
+    public function acceptInvitation(string $member, string $list): CuratedList
+    {
+        $member = Identifier::member($member);
+        $list = Identifier::list($list);
+        $accepted = $this->store->acceptInvitation($list, $member, $this->clock->now());
+        $found = $this->store->find($list);
+
+        if (!$found instanceof CuratedList || !$found->isCurator($member)) {
+            throw ListNotFound::for($list);
+        }
+
+        if ($accepted) {
+            $this->events?->dispatch(new CollaboratorAdded($found->owner, $found->id, $member));
+        }
+
+        return $found;
+    }
+
+    /**
+     * Refuses an invitation, and says whether there was one. The owner may invite the member again.
+     */
+    public function declineInvitation(string $member, string $list): bool
+    {
+        $member = Identifier::member($member);
+        $found = $this->store->find(Identifier::list($list));
+
+        if (!$found instanceof CuratedList || !$this->store->removeInvitation($found->id, $member)) {
+            return false;
+        }
+
+        $this->events?->dispatch(new InvitationRemoved($found->owner, $found->id, $member, $member));
+
+        return true;
+    }
+
+    /**
+     * Takes a collaborator off a list, or withdraws an invitation, and says whether there was one or the other: the owner
+     * takes off anyone, a collaborator takes off themselves only. Their entries stay.
      *
      * @throws ListNotFound when the actor is neither the owner nor the collaborator taken off
      */
@@ -202,6 +256,13 @@ final readonly class CuratedLists
 
         if (!$found instanceof CuratedList || ($actor !== $found->owner && ($actor !== $member || !$found->isCurator($actor)))) {
             throw ListNotFound::for($list);
+        }
+
+        // The invitation first: a member who accepts meanwhile is then found among the collaborators.
+        if ($actor === $found->owner && $this->store->removeInvitation($found->id, $member)) {
+            $this->events?->dispatch(new InvitationRemoved($found->owner, $found->id, $member, $actor));
+
+            return true;
         }
 
         if (!$this->store->removeCollaborator($found->id, $member, $this->clock->now())) {
@@ -364,7 +425,7 @@ final readonly class CuratedLists
     }
 
     /**
-     * Erases a member: the lists they own, with their entries, their place among collaborators, every entry they
+     * Erases a member: the lists they own, with their entries, their place among collaborators and the invitations made to them, every entry they
      * added, and the notes they wrote on the entries of others. Nothing is dispatched.
      */
     public function forgetMember(string $member): void

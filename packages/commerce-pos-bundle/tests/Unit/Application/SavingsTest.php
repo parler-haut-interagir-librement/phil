@@ -10,6 +10,7 @@ use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
 use Phil\CommercePosBundle\Application\Contract\ReferencePrices;
 use Phil\CommercePosBundle\Application\RegisterCheckout;
+use Phil\CommercePosBundle\Application\SaleTaxZones;
 use Phil\CommercePosBundle\Domain\Model\CashSession;
 use Phil\CommercePosBundle\Domain\Model\RegisterSale;
 use Phil\CommercePosBundle\Tests\Unit\Support\Till;
@@ -90,7 +91,7 @@ final class SavingsTest extends TestCase
                 return null;
             }
         };
-        $checkout = new RegisterCheckout($this->till->modifier, $this->till->orders, $this->till->registers, $this->till->pos, 'Tip', $prices);
+        $checkout = new RegisterCheckout($this->till->modifier, $this->till->orders, $this->till->registers, $this->till->pos, new SaleTaxZones($this->till->pos, $this->till->channels), 'Tip', $prices);
 
         $checkout->ring($this->till->cart(['GAME' => 1, 'TEA' => 1]), $this->session, 'ada', $this->at);
 
@@ -132,7 +133,7 @@ final class SavingsTest extends TestCase
             }
         };
 
-        return new RegisterCheckout($this->till->modifier, $this->till->orders, $this->till->registers, $this->till->pos, 'Tip', $prices);
+        return new RegisterCheckout($this->till->modifier, $this->till->orders, $this->till->registers, $this->till->pos, new SaleTaxZones($this->till->pos, $this->till->channels), 'Tip', $prices);
     }
 
     private function cad(int $minorUnits): Money

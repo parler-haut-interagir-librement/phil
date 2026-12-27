@@ -57,6 +57,10 @@ overdue — seven days past its due date and its propagation delay — or when a
 on; the other secrets are still shown. It warns of a secret that rotates faster than its previous keys retire: its ring
 fills, and its rotations stop at 24 keys.
 
+A secret kept `forever` with a `max_age` reaches that limit however slowly it rotates, after 23 rotations: the command
+says how many are left, then that they have stopped. Only a compromise then replaces its key. A lookup list that must
+rotate for longer needs a longer `max_age`, or none, to rotate on compromise only.
+
 ```text
 +-------------+---------+------------+------------------+----------+------+-------------+
 | Secret      | Version | Age (days) | Due              | Rotation | Keys | Compromised |
@@ -67,7 +71,8 @@ fills, and its rotations stop at 24 keys.
 ```
 
 With `--format=json`, one object per secret — `secret`, `initialized`, `version`, `age_days`, `due_at`, `due`,
-`overdue`, `rotation`, `keys`, `compromised_keys` — and `overdue` for them all; never a key. A secret whose ring does
+`overdue`, `rotation`, `keys`, `compromised_keys`, `rotations_left`, null unless the secret is kept `forever` with a
+`max_age` — and `overdue` for them all; never a key. A secret whose ring does
 not read has only `secret` and `error`.
 
 ## Symfony AI Mate

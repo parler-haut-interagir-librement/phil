@@ -20,9 +20,11 @@
 | `Phil\TranslationMemory\Memory\TranslationMemory` | `final readonly class` | Exact and fuzzy matches of a source, and learning |
 | `Phil\TranslationMemory\Memory\MemoryStore` | interface | Where translation units are kept |
 | `Phil\TranslationMemory\Memory\InMemoryStore` | `final class` | A store in an array |
-| `Phil\TranslationMemory\Memory\MemoryUnit` | `final readonly class` | A source, its target, their languages and origin |
-| `Phil\TranslationMemory\Memory\MemoryMatch` | `final readonly class` | A unit proposed for a source, its score and kind |
+| `Phil\TranslationMemory\Memory\MemoryUnit` | `final readonly class` | A source, its target, their languages, origin, context and reliability |
+| `Phil\TranslationMemory\Memory\MemoryMatch` | `final readonly class` | A unit proposed for a source, its score, kind, context and penalty |
 | `Phil\TranslationMemory\Memory\MatchKind` | enum | Exact or fuzzy |
+| `Phil\TranslationMemory\Memory\Reliability` | enum | Reviewed, unreviewed or imported |
+| `Phil\TranslationMemory\Memory\Penalties` | `final readonly class` | What the score loses by reliability |
 | `Phil\TranslationMemory\Memory\Similarity` | `final class` | Levenshtein distance, score, trigrams, Dice coefficient |
 | `Phil\TranslationMemory\Glossary\Glossary` | `final readonly class` | The terms of a pair of languages, found and checked |
 | `Phil\TranslationMemory\Glossary\Term` | `final readonly class` | A term, its allowed and refused translations |

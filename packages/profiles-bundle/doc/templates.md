@@ -61,3 +61,10 @@ The `filters` block, below the title, is where the application puts its form on 
 
 The application overrides a message in its own `translations/phil_profiles+intl-icu.<locale>.php`, and a template in
 `templates/bundles/PhilProfilesBundle/`.
+
+## The stylesheet
+
+The bundle's layout has no inline style, so a strict content security policy holds. It loads
+`bundles/philprofiles/profiles.css`, which `bin/console assets:install` publishes and AssetMapper serves too, and
+follows the light or dark theme of the reader. A layout of the application may load the same sheet: its rules apply
+inside an element of the class `phil-profiles`.

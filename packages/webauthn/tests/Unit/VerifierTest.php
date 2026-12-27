@@ -72,6 +72,8 @@ final class VerifierTest extends TestCase
         yield 'another origin' => [static fn (Device $d): array => [$d->clientData(ClientData::CREATE, self::CHALLENGE, 'https://evil.example'), $d->authenticatorData(0x45, self::attested($d))], VerificationFailed::class, 'origin that is not allowed'];
         yield 'nobody present' => [static fn (Device $d): array => [$d->clientData(ClientData::CREATE, self::CHALLENGE), $d->authenticatorData(0x44, self::attested($d))], VerificationFailed::class, 'not present'];
         yield 'nobody verified' => [static fn (Device $d): array => [$d->clientData(ClientData::CREATE, self::CHALLENGE), $d->authenticatorData(0x41, self::attested($d))], VerificationFailed::class, 'not verified'];
+        yield 'backed up without being eligible' => [static fn (Device $d): array => [$d->clientData(ClientData::CREATE, self::CHALLENGE), $d->authenticatorData(0x55, self::attested($d))], VerificationFailed::class, 'without being eligible for backup'];
+        yield 'a top origin' => [static fn (Device $d): array => [str_replace('}', ',"topOrigin":"https://example.com"}', $d->clientData(ClientData::CREATE, self::CHALLENGE)), $d->authenticatorData(0x45, self::attested($d))], VerificationFailed::class, 'origin that is not allowed'];
         yield 'no credential' => [static fn (Device $d): array => [$d->clientData(ClientData::CREATE, self::CHALLENGE), $d->authenticatorData(0x05)], VerificationFailed::class, 'carries no credential'];
         yield 'a key of another curve' => [static fn (Device $d): array => [$d->clientData(ClientData::CREATE, self::CHALLENGE), $d->authenticatorData(0x45, str_repeat("\x00", 16)."\x00\x01c".CborEncoder::encode([1 => 2, 3 => -7, -1 => 2, -2 => CborEncoder::bytes('x'), -3 => CborEncoder::bytes('y')]))], MalformedInput::class, 'P-256'];
     }
@@ -193,6 +195,8 @@ final class VerifierTest extends TestCase
         yield 'another challenge' => [static fn (Device $d): array => [$d->clientData(ClientData::GET, 'b3RoZXI'), $d->authenticatorData(0x05)], VerificationFailed::class, 'another challenge'];
         yield 'another origin' => [static fn (Device $d): array => [$d->clientData(ClientData::GET, self::CHALLENGE, 'https://example.com:8443'), $d->authenticatorData(0x05)], VerificationFailed::class, 'origin that is not allowed'];
         yield 'a cross-origin frame' => [static fn (Device $d): array => [str_replace('"crossOrigin":false', '"crossOrigin":true', $d->clientData(ClientData::GET, self::CHALLENGE)), $d->authenticatorData(0x05)], VerificationFailed::class, 'origin that is not allowed'];
+        yield 'a top origin' => [static fn (Device $d): array => [str_replace('}', ',"topOrigin":"https://example.com"}', $d->clientData(ClientData::GET, self::CHALLENGE)), $d->authenticatorData(0x05)], VerificationFailed::class, 'origin that is not allowed'];
+        yield 'backed up without being eligible' => [static fn (Device $d): array => [$d->clientData(ClientData::GET, self::CHALLENGE), $d->authenticatorData(0x15)], VerificationFailed::class, 'without being eligible for backup'];
         yield 'nobody present' => [static fn (Device $d): array => [$d->clientData(ClientData::GET, self::CHALLENGE), $d->authenticatorData(0x04)], VerificationFailed::class, 'not present'];
         yield 'another relying party' => [static fn (Device $d): array => [$d->clientData(ClientData::GET, self::CHALLENGE), hash('sha256', 'other.example', true).substr($d->authenticatorData(0x05), 32)], VerificationFailed::class, 'another relying party'];
         yield 'a credential' => [static fn (Device $d): array => [$d->clientData(ClientData::CREATE, self::CHALLENGE), $d->authenticatorData(0x45, self::attested($d))], MalformedInput::class, 'carries no credential'];
@@ -216,6 +220,40 @@ final class VerifierTest extends TestCase
         new Verifier('example.com', ['https://example.com'])->verifyAssertion($clientData, $authenticatorData, $device->signature($authenticatorData.hash('sha256', $clientData, true)), self::CHALLENGE, PublicKey::fromCose($device->coseKey()), 0);
     }
 
+    public function testABackupEligibilityThatDoesNotChangeIsAccepted(): void
+    {
+        $verifier = new Verifier('example.com', ['https://example.com']);
+
+        self::assertFalse($this->signIn($verifier, new Device(), 0x05, 0, false)->backupEligible);
+        self::assertFalse($this->signIn($verifier, new Device(), 0x0D, 0, true)->backedUp);
+        self::assertTrue($this->signIn($verifier, new Device(), 0x1D, 0, true)->backedUp);
+    }
+
+    /**
+     * @return iterable<string, array{int, bool}>
+     */
+    public static function eligibilitiesThatChanged(): iterable
+    {
+        yield 'gained' => [0x0D, false];
+        yield 'gained, and backed up' => [0x1D, false];
+        yield 'lost' => [0x05, true];
+    }
+
+    #[DataProvider('eligibilitiesThatChanged')]
+    public function testABackupEligibilityThatChangedSinceTheRegistrationIsRefused(int $flags, bool $stored): void
+    {
+        $this->expectException(VerificationFailed::class);
+        $this->expectExceptionMessageIsOrContains('changed its backup eligibility');
+
+        $this->signIn(new Verifier('example.com', ['https://example.com']), new Device(), $flags, 0, $stored);
+    }
+
+    public function testATopOriginOfAnyValueCountsAsAFrame(): void
+    {
+        self::assertTrue(ClientData::parse('{"type":"t","challenge":"c","origin":"o","topOrigin":"https://example.com"}')->crossOrigin);
+        self::assertTrue(ClientData::parse('{"type":"t","challenge":"c","origin":"o","crossOrigin":false,"topOrigin":null}')->crossOrigin);
+    }
+
     public function testClientDataOfAnyOtherCrossOriginValueCountsAsAFrame(): void
     {
         self::assertTrue(ClientData::parse('{"type":"t","challenge":"c","origin":"o","crossOrigin":"no"}')->crossOrigin);
@@ -232,11 +270,11 @@ final class VerifierTest extends TestCase
         return str_repeat("\x00", 16).pack('n', \strlen($device->credentialId)).$device->credentialId.$device->coseKey();
     }
 
-    private function signIn(Verifier $verifier, Device $device, int $flags, int $stored): VerifiedAssertion
+    private function signIn(Verifier $verifier, Device $device, int $flags, int $stored, ?bool $storedBackupEligible = null): VerifiedAssertion
     {
         $clientData = $device->clientData(ClientData::GET, self::CHALLENGE);
         $authenticatorData = $device->authenticatorData($flags);
 
-        return $verifier->verifyAssertion($clientData, $authenticatorData, $device->signature($authenticatorData.hash('sha256', $clientData, true)), self::CHALLENGE, PublicKey::fromCose($device->coseKey()), $stored);
+        return $verifier->verifyAssertion($clientData, $authenticatorData, $device->signature($authenticatorData.hash('sha256', $clientData, true)), self::CHALLENGE, PublicKey::fromCose($device->coseKey()), $stored, $storedBackupEligible);
     }
 }

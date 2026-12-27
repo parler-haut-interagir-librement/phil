@@ -1,0 +1,4 @@
+# The modules of the spaces of phil/spaces-bundle: see vendor/phil/spaces-bundle/doc/installation.md for the table and
+# the kinds of space, and vendor/phil/spaces-bundle/doc/configuration.md for every option.
+phil_spaces:
+    modules: []

@@ -84,7 +84,7 @@ final class TemplatesTest extends TestCase
         self::assertStringContainsString('<p><a href="/roadmap">The roadmap</a></p>', $html);
         self::assertMatchesRegularExpression('/<p>\s+Shipped\s+· 1 support\s+· <time datetime="2026-12-05T10:02:00\+00:00">2026-12-05<\/time>\s+<\/p>/', $html);
         self::assertMatchesRegularExpression('/Shipped in 2.4 &lt;beta&gt;\s+· <a href="https:\/\/example.org\/notes\?a=1&amp;b=2">Release notes<\/a>/', $html);
-        self::assertStringContainsString('<p style="white-space: pre-line">Dark.'."\n".'Everywhere &lt;soon&gt;.</p>', $html);
+        self::assertStringContainsString('<p>Dark.<br />'."\n".'Everywhere &lt;soon&gt;.</p>', $html);
         self::assertMatchesRegularExpression('/<a href="\/i\/'.$idea->id().'">A &lt;dark&gt; theme for all<\/a>\s+· 1 support/', $html);
         self::assertStringNotContainsString('not linked', $html);
         self::assertStringNotContainsString('Why it was dropped', $html);
@@ -109,7 +109,7 @@ final class TemplatesTest extends TestCase
 
         self::assertMatchesRegularExpression('/<p>\s+Dropped\s+·/', $dropped);
         self::assertStringContainsString('<h2 id="reason">Why it was dropped</h2>', $dropped);
-        self::assertStringContainsString('<p style="white-space: pre-line">Out of &lt;scope&gt;.'."\n".'Sorry.</p>', $dropped);
+        self::assertStringContainsString('<p>Out of &lt;scope&gt;.<br />'."\n".'Sorry.</p>', $dropped);
         self::assertStringContainsString('<p>No idea is linked to it.</p>', $dropped);
         self::assertStringNotContainsString('Release notes', $dropped);
     }
@@ -160,7 +160,7 @@ final class TemplatesTest extends TestCase
         $html = $this->render('changelog', ['board' => 'Produit', 'items' => $world->pages->dropped('product'), 'dropped' => true, 'previous_url' => '/p'], 'fr');
 
         self::assertStringContainsString('<h1>Produit : abandonné</h1>', $html);
-        self::assertMatchesRegularExpression('/<li>\s+Dark mode\s+· Abandonné\s+· <time datetime="[^"]+">2026-12-04<\/time>\s+<p style="white-space: pre-line">Out of &lt;scope&gt;.<\/p>/', $html);
+        self::assertMatchesRegularExpression('/<li>\s+Dark mode\s+· Abandonné\s+· <time datetime="[^"]+">2026-12-04<\/time>\s+<p>Out of &lt;scope&gt;.<\/p>/', $html);
         self::assertStringContainsString('<a href="/p" rel="prev">Précédente</a>', $html);
         self::assertStringNotContainsString('The roadmap', $html);
 

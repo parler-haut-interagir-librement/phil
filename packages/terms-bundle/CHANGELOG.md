@@ -14,11 +14,6 @@ The next version is 0.7.0-alpha.
 brings the keys to `utf8mb4_bin` and keeps every row; a member let through by another's acceptance is asked for their
 own. See [Upgrading from 0.6](doc/installation.md#upgrading-from-06). On PostgreSQL, there is nothing to run.
 
-### Fixed
-
-- The answer of the gate, a problem in JSON or a redirect to the acceptance page, carries `Vary: Accept`, so that a
-  cache keeps the two forms apart.
-
 ### Security
 
 - On MySQL and MariaDB, the acceptance of `Ann` no longer lets `ann` or `ánn` through: the schema listener did not give
@@ -28,6 +23,11 @@ own. See [Upgrading from 0.6](doc/installation.md#upgrading-from-06). On Postgre
 - On MySQL and MariaDB, the acceptance of a member no longer counts for one whose identifier differs by final spaces
   only, which `utf8mb4_bin` ignores, and the export or the erasure of the second no longer reaches the acceptances and
   reminders of the first.
+
+### Fixed
+
+- The answer of the gate, a problem in JSON or a redirect to the acceptance page, carries `Vary: Accept`, so that a
+  cache keeps the two forms apart.
 
 ## 0.6.1-alpha - 2026-12-26
 

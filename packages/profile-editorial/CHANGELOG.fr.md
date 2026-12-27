@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4b10534d410e47773e8b8c963be5d9eb92ce0e3bb53ce713b91faee8d6ab032b -->
+<!-- phil-dev source-sha256=a968763ab674c799d98eb6904dd781984e36ac30dbe4de854c59d9f03f876021 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.1.5-alpha.
+
+### Sécurité
+
+- Exige `phil/markup-bundle` 0.1.8-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
+- Exige `phil/structured-data-bundle` 0.2.2-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ### Modifié
 

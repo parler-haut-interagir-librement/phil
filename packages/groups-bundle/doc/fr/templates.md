@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5b96e947277f85a1770982d278f38469424ab6a63828fd46ee11bba055898ad4 -->
+<!-- phil-dev source-sha256=86471794465cdbf2d6b0c44f76476c9cf8541c70e90495ac874b04aabd21a83b -->
 # Gabarits
 
 Le bundle fournit deux gabarits Twig et leurs messages anglais et français, dans le domaine `phil_groups`. Ses
@@ -72,3 +72,10 @@ return $this->render('@PhilGroups/directory.html.twig', [
 L'application remplace un message dans son propre `translations/phil_groups+intl-icu.<locale>.php`, et un gabarit dans
 `templates/bundles/PhilGroupsBundle/`. L'étiquette d'un onglet de module se traduit dans le domaine par défaut, telle
 que `phil/spaces` la donne.
+
+## La feuille de style
+
+La mise en page du bundle n'a aucun style écrit dans la page, qui respecte donc une politique de sécurité du contenu
+stricte. Elle charge `bundles/philgroups/groups.css`, que `bin/console assets:install` publie et qu'AssetMapper sert
+aussi, et suit le thème clair ou sombre de la personne. Une mise en page de l'application peut charger la même feuille :
+ses règles s'appliquent dans un élément de la classe `phil-groups`.

@@ -26,7 +26,7 @@ final class CatalogTest extends TestCase
             $sources .= file_get_contents((string) $file);
         }
 
-        preg_match_all("/'((?:index|list|collaborators|entry|add|item|pages|form|error)\\.[a-z_.]+|saved)'/", $sources, $found);
+        preg_match_all("/'((?:index|invitations|list|collaborators|entry|add|item|pages|form|error)\\.[a-z_.]+|joined|saved)'/", $sources, $found);
         $named = $found[1];
 
         foreach (Access::cases() as $access) {

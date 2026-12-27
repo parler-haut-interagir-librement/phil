@@ -1,0 +1,1 @@
+{"id":"https://remote.example/follows/1","type":"Follow","actor":"https://remote.example/users/bob","object":"https://example.com/actors/alice"}

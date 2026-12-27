@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc21614646aaca1b1504bc40bc8b1d3b2e0fa03e458c62daae463b844eac807d -->
+<!-- phil-dev source-sha256=7f599583855e0640cc8a1742fb150a6be07e3173f46d238bc753cb93f6781df7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,36 @@
 Tous les changements notables de `phil/curated-lists` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `inviteCollaborator()`, `invitationsOf()`, `acceptInvitation()` et `declineInvitation()` : un membre tient une liste une
+  fois qu'il a accepté. D'ici là, il n'a aucun droit sur elle, et une liste privée se lit encore comme absente.
+- `CuratedList::$invited`, les membres qui n'ont pas répondu, `withInvited()`, et `invited` dans `toArray()`, donc dans les
+  `lists` de `exportOf()`.
+- Les événements `CollaboratorInvited` et `InvitationRemoved`, une invitation déclinée ou annulée.
+
+### Modifié
+
+- **Rupture** : `CuratedLists::addCollaborator()` disparaît : `inviteCollaborator()` la remplace, et le membre répond.
+- **Rupture** : `CuratedListsStoreInterface` perd `addCollaborator()` et gagne `invite()`, `acceptInvitation()`,
+  `removeInvitation()` et `listsWithInvitation()` ; sa `removeCollaborator()` laisse une invitation en place.
+- `CollaboratorAdded` est déclenché quand le membre accepte, et non plus quand le propriétaire le nomme.
+- `removeCollaborator()` permet aussi au propriétaire d'annuler une invitation.
+- `DbalCuratedListsStore` garde le moment d'une invitation dans une nouvelle colonne, `invited_at`, de
+  `phil_curated_list_collaborator` ; `configureSchema()` l'ajoute à une table qui ne l'a pas.
+- Les vingt collaborateurs d'une liste sont comptés avec les membres invités, et viennent dans l'ordre où ils ont accepté.
+
+### À faire en montant de version
+
+- Créez et lancez une migration pour la nouvelle colonne avant que le nouveau code ne serve des requêtes : voir « Monter
+  depuis la 0.2 » dans [doc/fr/storage.md](doc/fr/storage.md). Les collaborateurs d'aujourd'hui le restent.
+- Appelez `inviteCollaborator()`, et donnez au membre une page qui montre `invitationsOf()` et lui permet de répondre.
+- Écoutez `CollaboratorInvited` pour prévenir un membre qu'il est invité, là où vous écoutiez `CollaboratorAdded`.
 
 ## 0.2.0-alpha - 2026-12-26
 

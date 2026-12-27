@@ -14,16 +14,16 @@ The next version is 0.3.0-alpha.
 brings the keys to `utf8mb4_bin` and keeps every row. See [Upgrading from 0.2](doc/installation.md#upgrading-from-02).
 On PostgreSQL, there is nothing to run.
 
-### Changed
-
-- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
-  0.6.
-
 ### Security
 
 - On MySQL and MariaDB, `ann` no longer reads the loans of `Ann`, their limits no longer count each other's loans, and
   forgetting one no longer forgets the other: the member of a loan set no collation, so that it folded case.
   `BinaryKeysListener` gives it `utf8mb4_bin`.
+
+### Changed
+
+- The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
+  0.6.
 
 ## 0.2.0-alpha - 2026-12-22
 

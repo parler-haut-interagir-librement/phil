@@ -10,6 +10,7 @@ use Phil\CommercePosBundle\Domain\Exception\PosRefused;
 use Phil\CommercePosBundle\Domain\Session\CashMovementKind;
 use Phil\CommercePosBundle\Domain\Session\SessionState;
 use Phil\CommercePosBundle\Domain\ValueObject\DrawerCount;
+use Phil\CommercePosBundle\Domain\ValueObject\TaxZoneCode;
 use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
@@ -80,6 +81,8 @@ final class CashSession
         public readonly DateTimeImmutable $openedAt,
         #[ORM\Column(name: 'tax_included', type: 'boolean', options: ['default' => false])]
         public readonly bool $taxIncluded,
+        #[ORM\Column(name: 'tax_zone', length: 64, nullable: true)]
+        public readonly ?string $taxZone,
     ) {
     }
 
@@ -87,15 +90,18 @@ final class CashSession
      * Opens a session on the float counted in the drawer, zero or more. A session whose prices include the taxes — a
      * day at a fair, where the price on the tag is the price paid — sells every cart of the session that way.
      *
+     * The session keeps the tax zone it opens in, its own or the register's: the register may move before the sales it
+     * rang up offline are imported.
+     *
      * @return array{self, CashMovement}
      */
-    public static function open(Register $register, string $by, Money $float, DateTimeImmutable $at, bool $taxIncluded = false): array
+    public static function open(Register $register, string $by, Money $float, DateTimeImmutable $at, bool $taxIncluded = false, ?string $taxZone = null): array
     {
         if ($float->isNegative()) {
             throw InvalidValue::because('A float is zero or more.');
         }
 
-        $session = new self(Uuid::v7()->toRfc4122(), $register->code, $register->currency()->code, $by, $at, $taxIncluded);
+        $session = new self(Uuid::v7()->toRfc4122(), $register->code, $register->currency()->code, $by, $at, $taxIncluded, TaxZoneCode::checked($taxZone) ?? $register->taxZone());
 
         return [$session, $session->move(CashMovementKind::Float, $float, Money::zero($float->currency), $by, $at)];
     }

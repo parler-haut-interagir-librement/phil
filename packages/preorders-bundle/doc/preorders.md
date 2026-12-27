@@ -58,8 +58,8 @@ waits for the release, an order waits for one release only (one deferred balance
 lines at most. `place()` opens the deferred sale of the order in the core with its pre-order policy: the deposit is due
 now, the balance when the release comes out, the goods leave once it is settled.
 
-`place()`, `change()` and `withdraw()` change the deferred sale in the entity manager and write the pre-order at once. Call
-them in a transaction of that entity manager, so that both are kept or neither:
+`place()`, `change()` and `withdraw()` change the deferred sale in the entity manager and write the pre-order at once.
+Call them in a transaction of that entity manager, so that both are kept or neither:
 
 ```php
 $entityManager->wrapInTransaction(
@@ -86,6 +86,26 @@ bin/console phil:preorders:release deck-2 --batch=200
 `Preorders::release()` brings the release out, once, then handles up to `$limit` of its open pre-orders, the earliest
 placed first, and returns their order numbers; each call handles the next ones and returns an empty list once none is
 ready. The command calls it until then, and takes up where it stopped when run again.
+
+**A pre-order that fails does not stop the next ones.** The command logs each failure, goes on, then lists what failed
+and exits with an error; the next run tries it again. Code that loops over `release()` or `cancel()` itself gives the
+same `PreorderFailures` to every call of a run: nothing is thrown for a pre-order, and one that failed is not taken
+again in that run.
+
+```php
+use Phil\PreordersBundle\Application\PreorderFailures;
+
+$failures = new PreorderFailures();
+
+while ([] !== $preorders->release('deck-2', failures: $failures)) {
+}
+
+foreach ($failures->all() as $orderNumber => $failure) {
+    // Each one is already in the log.
+}
+```
+
+Without it, a call handles its whole batch, then throws the first failure.
 
 First the notice of every buyer is asked for: `ReleaseNoticeDue` is dispatched for each open pre-order, and the
 application sends the release notice, by phil/notifications-bundle for instance, then confirms it:
@@ -122,8 +142,8 @@ task once the period is over, bills them. The buyer may withdraw meanwhile. A no
 an hour by default, is asked for again by the next run: the listener sends one notice per order number, as above. A
 second confirmation changes nothing.
 
-A listener that throws stops no other notice of the batch: the command then fails with the first failure, and its next
-run asks for the failed notices again. No balance is called until the listener has taken each of them.
+A listener that throws holds back the balance of its own pre-order only: the run goes on, the command fails at the end,
+and its next run asks for the failed notices again.
 
 Confirm a notice once it is sent, not once it is queued. With Messenger, the handler of the message confirms. With
 phil/outbox-bundle, the listener of `ReleaseNoticeDue` only records an event of the application, which holds the order
@@ -141,7 +161,11 @@ bundle flushes itself: both are kept, or neither, and the application flushes no
 this bundle are dispatched after the commit. Those of the core, `BalanceCalled` and `DeferredSaleCancelled`, are
 dispatched during the transaction: their listeners write to the same database, or send a message through a transport
 that joins the transaction, and leave to `PreorderBilled` and `PreorderCancelled` what reaches the outside world. One
-that throws undoes the pre-order it was told of and stops the command.
+that throws undoes the pre-order it was told of, which stays open for the next run, and the command goes on to the next.
+
+Doctrine closes an entity manager whose transaction failed: the bundle resets it, so that the next pre-orders are
+written. The entities your listeners loaded before are then detached, and what they had not flushed is lost: load them
+again at each event.
 
 Charging the saved payment method when the balance is called, as [below](#the-charge-of-the-balance), and refunding a
 withdrawn or cancelled pre-order, are the application's, through the events of the core and of this bundle. `--cancel`
@@ -174,16 +198,16 @@ final readonly class ChargeTheBalance
 }
 ```
 
-**A pre-order billed or lapsed is told until it is confirmed.** One not confirmed after `notice_retry`, an hour by default,
-is told again by the next run, as is one whose process stopped before its event left. A listener that throws stops no
-other pre-order of the batch: the command then fails with the first failure, and the next runs tell the failed ones
-again, once no other is ready to be billed. Confirm `PreorderLapsed` as well, even with nothing to do for it. Keep the
-command scheduled: once it counts no pre-order more than `notice_retry` after the run before, all are confirmed.
+**A pre-order billed or lapsed is told until it is confirmed.** One not confirmed after `notice_retry`, an hour by
+default, is told again by the next run, as is one whose process stopped before its event left. A listener that throws
+stops no other pre-order: the command fails at the end, and the next runs tell the failed ones again, once no other is
+ready to be billed. Confirm `PreorderLapsed` as well, even with nothing to do for it. Keep the command scheduled: once
+it counts no pre-order more than `notice_retry` after the run before, all are confirmed.
 
 The same pre-order may therefore be told twice: when the process stops between the charge and its confirmation, or when
 a queue takes longer than `notice_retry`. **Charge once per payment, not once per event.** An order has one balance, so
-its order number names the payment: `preorder-billed-` followed by the order number is the same at every try, unlike a key
-drawn at each event or made from the time. `BalanceCharges`, a class of yours, hands it to the processor as its
+its order number names the payment: `preorder-billed-` followed by the order number is the same at every try, unlike a
+key drawn at each event or made from the time. `BalanceCharges`, a class of yours, hands it to the processor as its
 idempotency key.
 
 `Payments::chargeOffSession()` of phil/commerce-bundle takes no such key: each call creates another payment, under
@@ -197,9 +221,9 @@ With Messenger, the handler of the message charges and confirms, not the listene
 
 ## Two runs at once
 
-Two processes that release the same key at once call each balance once: the second fails on the version of the deferred
-sale, and stops. Both may still dispatch `PreorderBilled`, where the sale was already paid in full or when they tell it
-again: run the command once per release, or under a lock of symfony/lock.
+Two processes that release the same key at once call each balance once: the pre-order fails in the second one, on the
+version of the deferred sale, and that run fails at the end. Both may still dispatch `PreorderBilled`, where the sale
+was already paid in full or when they tell it again: run the command once per release, or under a lock of symfony/lock.
 
 ## A release given up
 
@@ -234,9 +258,9 @@ final readonly class RefundTheCancelled
 
 **A cancellation is told until it is confirmed.** One not confirmed after `notice_retry`, an hour by default, is told
 again by the next run with `--cancel`, as is one whose process stopped before its event left. A listener that throws
-stops no other pre-order of the batch: the command then fails with the first failure, and the next runs tell the failed
-cancellations again, once every open pre-order is cancelled. Run the command again, by a scheduled task for instance:
-once it counts no pre-order more than `notice_retry` after the run before, every cancellation is confirmed.
+stops no other pre-order: the command fails at the end, and the next runs tell the failed cancellations again, once
+every open pre-order is cancelled. Run the command again, by a scheduled task for instance: once it counts no pre-order
+more than `notice_retry` after the run before, every cancellation is confirmed.
 
 The same cancellation may therefore be told twice: when the process stops between the refund and its confirmation, or
 when a queue takes longer than `notice_retry`. **Refund once per payment, not once per event**: ask

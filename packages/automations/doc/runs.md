@@ -58,6 +58,34 @@ compensation throws, the others still run, and the run ends as `compensation_fai
 | `failed` | A step failed; what could be undone was |
 | `compensation_failed` | A step failed, and undoing an earlier one failed too |
 
+## Where the runs stop
+
+Given a `StepCounts`, the engine counts how each run leaves each step, by automation and version:
+
+```php
+use Phil\Automations\Engine\AutomationEngine;
+use Phil\Automations\Run\StepCount;
+
+$engine = new AutomationEngine($catalogue, $definitions, $runs, $bus, $clock, counts: $counts);
+
+foreach (StepCount::ofEach($definition, $counts) as $count) {
+    printf("%s: %d passed, %d filtered, %d failed\n", $count->stepId, $count->passed, $count->filtered, $count->failed);
+}
+```
+
+| `StepOutcome` | Counts a run when |
+|---|---|
+| `passed` | The action was done, the delay began, the filter's condition held, or the branch chose a path |
+| `filtered` | The filter's condition did not hold: the run ended there |
+| `failed` | The step failed for good: the run ended there. A retry is not counted |
+
+A step is counted once the run is saved past it, so a step done again after a worker stopped counts once. A worker that
+stops between the save and the count loses that count, and a count that cannot be written is logged and never stops a
+run: these are numbers to look at, not an account. An action undone later by a compensation stays counted as passed.
+
+The counts hold no run, no subject and no payload, and the purge of the runs leaves them. Those of an automation
+that one person alone started still tell what that person did: show them to those who may see the runs.
+
 ## Workers
 
 The engine, the catalogue, the evaluator and the stores keep nothing between calls, so one instance serves every

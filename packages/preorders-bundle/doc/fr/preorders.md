@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f0ffdf9c19ebc822e597b79d8f17b661e262fac799b5c2e35d97a4c101e0a0b7 -->
+<!-- phil-dev source-sha256=d2e1a5e31dc8883cc687df2208b0caa5e5bf955cd3bb8351b37821e4064960d9 -->
 # Précommandes
 
 Une sortie, c'est ce qui paraît plus tard : un livre, un paquet de cartes, la deuxième édition d'un jeu. D'ici là, on
@@ -11,12 +11,13 @@ $preorders->announce('deck-2', new DateTimeImmutable('2027-03-01'), locksAt: new
 ```
 
 La clé compte 1 à 64 lettres minuscules, chiffres, points, traits d'union ou soulignés. La date prévue est une
-estimation montrée aux acheteurs ; `postpone()` la déplace et envoie `ReleasePostponed`, pour que l'application prévienne
-les acheteurs, qui peuvent se retirer. Une heure de verrouillage après la date prévue est refusée ; repousser à une date
-d'avant le verrouillage ramène le verrouillage à cette date.
+estimation montrée aux acheteurs ; `postpone()` la déplace et envoie `ReleasePostponed`, pour que l'application
+prévienne les acheteurs, qui peuvent se retirer. Une heure de verrouillage après la date prévue est refusée ; repousser
+à une date d'avant le verrouillage ramène le verrouillage à cette date.
 
 Une fois verrouillée, à son heure de verrouillage ou par `lock()`, la sortie ne prend plus de nouvelle précommande et
-ses précommandes ne changent plus. Elles peuvent encore être retirées jusqu'à leur facturation, même après l'avis de sortie.
+ses précommandes ne changent plus. Elles peuvent encore être retirées jusqu'à leur facturation, même après l'avis de
+sortie.
 
 ## La fermeture douce
 
@@ -62,8 +63,9 @@ facturée. Au moins une ligne attend la sortie, une commande n'attend qu'une sor
 et une commande compte 100 lignes au plus. `place()` ouvre la vente différée de la commande dans le noyau avec sa
 politique de précommande : l'acompte est dû tout de suite, le solde à la sortie, les biens partent une fois tout payé.
 
-`place()`, `change()` et `withdraw()` changent la vente différée dans le gestionnaire d'entités et écrivent la précommande
-tout de suite. Appelez-les dans une transaction de ce gestionnaire, pour que les deux soient gardées, ou aucune :
+`place()`, `change()` et `withdraw()` changent la vente différée dans le gestionnaire d'entités et écrivent la
+précommande tout de suite. Appelez-les dans une transaction de ce gestionnaire, pour que les deux soient gardées, ou
+aucune :
 
 ```php
 $entityManager->wrapInTransaction(
@@ -91,6 +93,26 @@ bin/console phil:preorders:release deck-2 --batch=200
 ouvertes, les plus anciennes d'abord, et rend leurs numéros de commande ; chaque appel traite les suivantes et rend une
 liste vide quand aucune n'est prête. La commande l'appelle jusque-là, et reprend là où elle s'est arrêtée quand on la
 relance.
+
+**Une précommande qui échoue n'arrête pas les suivantes.** La commande inscrit chaque échec au journal, continue, puis
+énumère ce qui a échoué et sort en erreur ; le passage suivant l'essaie de nouveau. Le code qui appelle lui-même
+`release()` ou `cancel()` en boucle donne le même `PreorderFailures` à chaque appel d'un passage : rien n'est levé pour
+une précommande, et celle qui a échoué n'est pas reprise pendant ce passage.
+
+```php
+use Phil\PreordersBundle\Application\PreorderFailures;
+
+$failures = new PreorderFailures();
+
+while ([] !== $preorders->release('deck-2', failures: $failures)) {
+}
+
+foreach ($failures->all() as $orderNumber => $failure) {
+    // Each one is already in the log.
+}
+```
+
+Sans lui, un appel traite tout son lot, puis lève la première erreur.
 
 D'abord, l'avis de chaque acheteur est demandé : `ReleaseNoticeDue` est envoyé pour chaque précommande ouverte, et
 l'application envoie l'avis de sortie, par phil/notifications-bundle par exemple, puis le confirme :
@@ -127,9 +149,8 @@ relancée par une tâche planifiée une fois le délai passé, les facture. L'ac
 non confirmé après `notice_retry`, une heure par défaut, est demandé de nouveau au passage suivant : l'écouteur envoie
 un seul avis par numéro de commande, comme ci-dessus. Une seconde confirmation ne change rien.
 
-Un écouteur qui lève une exception n'arrête aucun autre avis du lot : la commande échoue ensuite avec la première
-erreur, et son passage suivant redemande les avis qui ont échoué. Aucun solde n'est appelé tant que l'écouteur n'a pas
-pris chacun d'eux.
+Un écouteur qui lève une exception ne retient que le solde de sa précommande : le passage continue, la commande échoue à
+la fin, et son passage suivant redemande les avis qui ont échoué.
 
 Confirmez un avis une fois envoyé, et non une fois mis en file. Avec Messenger, c'est le gestionnaire du message qui
 confirme. Avec phil/outbox-bundle, l'écouteur de `ReleaseNoticeDue` inscrit seulement un événement de l'application, qui
@@ -148,7 +169,12 @@ que le bundle valide lui-même : les deux sont gardées, ou aucune, et l'applica
 Les événements de ce bundle partent après la validation. Ceux du noyau, `BalanceCalled` et `DeferredSaleCancelled`,
 partent pendant la transaction : leurs écouteurs écrivent dans la même base, ou envoient un message par un transport qui
 se joint à la transaction, et laissent à `PreorderBilled` et `PreorderCancelled` ce qui sort de l'application. Celui qui
-lève une exception défait la précommande dont il était averti et arrête la commande.
+lève une exception défait la précommande dont il était averti, qui reste ouverte pour le passage suivant, et la commande
+continue avec la suivante.
+
+Doctrine ferme un gestionnaire d'entités dont la transaction a échoué : le bundle le remet à neuf, pour que les
+précommandes suivantes soient écrites. Les entités que vos écouteurs avaient chargées sont alors détachées, et ce qu'ils
+n'avaient pas écrit est perdu : chargez-les de nouveau à chaque événement.
 
 Débiter le moyen de paiement gardé quand le solde est appelé, comme [plus bas](#le-débit-du-solde), et rembourser
 une précommande retirée ou annulée, reviennent à l'application, par les événements du noyau et de ce bundle. `--cancel`
@@ -184,14 +210,14 @@ final readonly class ChargeTheBalance
 
 **Une précommande facturée ou expirée est annoncée jusqu'à sa confirmation.** Celle qui n'est pas confirmée après
 `notice_retry`, une heure par défaut, est annoncée de nouveau au passage suivant, comme celle dont le processus s'est
-arrêté avant le départ de l'événement. Un écouteur qui lève une exception n'arrête aucune autre précommande du lot : la
-commande échoue ensuite avec la première erreur, et les passages suivants annoncent de nouveau celles qui ont échoué, une
-fois qu'aucune autre n'est prête à être facturée. Confirmez aussi `PreorderLapsed`, même s'il n'y a rien à faire. Gardez
+arrêté avant le départ de l'événement. Un écouteur qui lève une exception n'arrête aucune autre précommande : la
+commande échoue à la fin, et les passages suivants annoncent de nouveau celles qui ont échoué, une fois qu'aucune autre
+n'est prête à être facturée. Confirmez aussi `PreorderLapsed`, même s'il n'y a rien à faire. Gardez
 la commande planifiée : quand elle ne compte aucune précommande plus de `notice_retry` après le passage d'avant, toutes
 sont confirmées.
 
-La même précommande peut donc être annoncée deux fois : quand le processus s'arrête entre le débit et sa confirmation, ou
-quand une file prend plus de temps que `notice_retry`. **Débitez une fois par paiement, et non une fois par
+La même précommande peut donc être annoncée deux fois : quand le processus s'arrête entre le débit et sa confirmation,
+ou quand une file prend plus de temps que `notice_retry`. **Débitez une fois par paiement, et non une fois par
 événement.** Une commande a un seul solde, donc son numéro désigne le paiement : `preorder-billed-` suivi du numéro de
 commande est le même à chaque essai, contrairement à une clé tirée à chaque événement ou faite de l'heure.
 `BalanceCharges`, une classe à vous, la remet au processeur comme clé d'idempotence.
@@ -208,10 +234,10 @@ met en file.
 
 ## Deux passages en même temps
 
-Deux processus qui font sortir la même clé en même temps appellent chaque solde une seule fois : le second échoue sur la
-version de la vente différée, et s'arrête. Les deux peuvent quand même envoyer `PreorderBilled`, si la vente
-était déjà payée en entier ou s'ils l'annoncent de nouveau : lancez la commande une fois par sortie, ou sous un verrou de
-symfony/lock.
+Deux processus qui font sortir la même clé en même temps appellent chaque solde une seule fois : la précommande échoue
+dans le second, sur la version de la vente différée, et ce passage échoue à la fin. Les deux peuvent quand même envoyer
+`PreorderBilled`, si la vente était déjà payée en entier ou s'ils l'annoncent de nouveau : lancez la commande une fois
+par sortie, ou sous un verrou de symfony/lock.
 
 ## Une sortie abandonnée
 
@@ -247,8 +273,8 @@ final readonly class RefundTheCancelled
 
 **Une annulation est annoncée jusqu'à sa confirmation.** Celle qui n'est pas confirmée après `notice_retry`, une heure
 par défaut, est annoncée de nouveau au passage suivant avec `--cancel`, comme celle dont le processus s'est arrêté avant
-le départ de l'événement. Un écouteur qui lève une exception n'arrête aucune autre précommande du lot : la commande
-échoue ensuite avec la première erreur, et les passages suivants annoncent de nouveau les annulations qui ont échoué,
+le départ de l'événement. Un écouteur qui lève une exception n'arrête aucune autre précommande : la commande
+échoue à la fin, et les passages suivants annoncent de nouveau les annulations qui ont échoué,
 une fois toutes les précommandes ouvertes annulées. Relancez la commande, par une tâche planifiée par exemple :
 quand elle ne compte aucune précommande plus de `notice_retry` après le passage d'avant, toutes les annulations sont
 confirmées.
@@ -269,8 +295,8 @@ essaie de nouveau.
 
 Le total de la commande quand elle est passée est le total annoncé, gardé avec la précommande comme prix garanti
 (`announcedTotal()`). **Le plus bas total ne vaut que pour ce qui était déjà commandé** : un changement fait par
-l'acheteur avant le verrouillage baisse le prix garanti quand ce qu'il avait commandé coûte maintenant moins, et ce qu'il
-ajoute, une nouvelle ligne ou plus d'unités d'une ligne, s'y ajoute à son prix d'alors.
+l'acheteur avant le verrouillage baisse le prix garanti quand ce qu'il avait commandé coûte maintenant moins, et ce
+qu'il ajoute, une nouvelle ligne ou plus d'unités d'une ligne, s'y ajoute à son prix d'alors.
 
 Ce qu'un changement ajoute est sa part du nouveau total, taxes et autres ajustements compris : le total de la commande
 multiplié par la part des unités ajoutées dans le total des articles, arrondi vers le bas. Une garantie de 20,00 pour

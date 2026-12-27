@@ -88,8 +88,8 @@ final readonly class SequencingAttempts
         $mode = $activity->sequencing->controlMode;
         $pending = $activity->children;
 
-        while ([] !== $pending) {
-            $child = array_shift($pending);
+        for ($next = 0; isset($pending[$next]); ++$next) {
+            $child = $pending[$next];
             $childRecord = $this->data->record($child->identifier);
 
             if ($mode->useCurrentAttemptObjectiveInfo) {

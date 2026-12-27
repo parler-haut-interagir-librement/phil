@@ -12,7 +12,8 @@ use Phil\VirtualQueue\Exception\JoinRefused;
 /**
  * The virtual line of one booth or one activity, for one session or one day: visitors join it from anywhere, the
  * staff call the next parties, a called visitor has a return window to come, and a visitor who missed it may be put
- * back. Waits are estimated on the pace measured over the last parties served.
+ * back, and one who needs more time may step back. Waits are estimated on the pace measured over the last parties
+ * served.
  *
  * The line is the state the application loads, changes and saves in one transaction, under a lock or by its
  * `version()`: it keeps nothing outside itself, so one worker serves any number of lines. Tickets stay in the line
@@ -20,7 +21,7 @@ use Phil\VirtualQueue\Exception\JoinRefused;
  */
 final class Line
 {
-    /** @var array<string, Ticket> the tickets by identifier, in the order of their numbers */
+    /** @var array<string, Ticket> the tickets by identifier, in calling order: by number, but for the steps back */
     private array $tickets = [];
 
     private bool $open = true;
@@ -37,7 +38,7 @@ final class Line
     /**
      * Builds a line back from its stored state.
      *
-     * @param list<Ticket> $tickets numbered from 1, in order
+     * @param list<Ticket> $tickets numbered from 1, in calling order, as `tickets()` gives them
      *
      * @throws InvalidInput when the tickets do not fit the policy or the state does not hold together
      */
@@ -53,17 +54,27 @@ final class Line
             throw InvalidInput::because(\sprintf('The open group is from 1 to %d and the version is not negative.', $policy->lastGroup()));
         }
 
-        $number = 0;
+        $count = \count($tickets);
+        $numbers = [];
+        $highest = 0;
 
         foreach ($tickets as $ticket) {
-            ++$number;
+            $number = $ticket->number;
 
-            if ($ticket->number !== $number || $ticket->group !== $policy->groupOf($number)) {
-                throw InvalidInput::because(\sprintf('The ticket "%s" is not number %d of its group.', $ticket->id, $number));
+            // Only a ticket that stepped back may come after a higher number.
+            if ($number > $count || isset($numbers[$number]) || (0 === $ticket->stepsBack && $number < $highest)) {
+                throw InvalidInput::because(\sprintf('The ticket "%s" is not at the place of its number %d.', $ticket->id, $number));
             }
 
-            if ($ticket->partySize > $policy->maxPartySize || $ticket->requeues > $policy->maxRequeues) {
-                throw InvalidInput::because(\sprintf('The ticket "%s" has a larger party or more requeues than the policy allows.', $ticket->id));
+            if ($ticket->group !== $policy->groupOf($number)) {
+                throw InvalidInput::because(\sprintf('The ticket "%s" is not in the group of its number %d.', $ticket->id, $number));
+            }
+
+            $numbers[$number] = $number;
+            $highest = max($highest, $number);
+
+            if ($ticket->partySize > $policy->maxPartySize || $ticket->requeues > $policy->maxRequeues || $ticket->stepsBack > $policy->maxStepsBack) {
+                throw InvalidInput::because(\sprintf('The ticket "%s" has a larger party, more requeues or more steps back than the policy allows.', $ticket->id));
             }
 
             if (isset($line->tickets[$ticket->id])) {
@@ -128,7 +139,7 @@ final class Line
                 continue;
             }
 
-            // Numbers rise with groups: the tickets after the first one of a closed group are all in closed groups.
+            // The tickets behind the first one of a closed group are in closed groups too, or chose to wait behind it.
             if (!$ticket->inOpenGroup($this->openGroup)) {
                 return $called;
             }
@@ -208,8 +219,8 @@ final class Line
     }
 
     /**
-     * Puts a missed ticket back in the line, with its number: it is called again before the tickets that joined
-     * after it. The policy bounds how many times a ticket comes back.
+     * Puts a missed ticket back in the line, with its number and at the place it had: it is called again before the
+     * tickets behind it. The policy bounds how many times a ticket comes back.
      *
      * @throws InvalidInput      when the line has no such ticket
      * @throws InvalidTransition when the ticket was not missed, or came back as many times as the policy allows
@@ -226,9 +237,66 @@ final class Line
     }
 
     /**
+     * Gives a visitor more time: their ticket keeps its number and goes behind the next waiting parties, as many as
+     * asked or as there are. A called ticket waits again; with nobody behind it, it keeps its place. The policy bounds
+     * how many times a ticket steps back.
+     *
+     * A ticket that goes behind a party of a boarding group not open yet waits for that group to open.
+     *
+     * @param int $places how many waiting parties to let pass, at least 1
+     *
+     * @throws InvalidInput      when the line has no such ticket, or fewer than one place is asked
+     * @throws InvalidTransition when the ticket is neither waiting nor called, its return window ended, it stepped
+     *                           back as many times as the policy allows, or it waits with nobody behind it
+     */
+    public function stepBack(string $id, int $places, DateTimeImmutable $now): Ticket
+    {
+        if ($places < 1) {
+            throw InvalidInput::because('A ticket steps back by at least one place.');
+        }
+
+        $ticket = $this->expect($id, TicketStatus::Waiting, TicketStatus::Called);
+
+        if ($ticket->returnBy instanceof DateTimeImmutable && $ticket->returnBy->getTimestamp() < $now->getTimestamp()) {
+            throw InvalidTransition::because(\sprintf('The return window of the ticket "%s" ended.', $id), $ticket->status);
+        }
+
+        if ($ticket->stepsBack >= $this->policy->maxStepsBack) {
+            throw InvalidTransition::because(\sprintf('The ticket "%s" stepped back %d times, as many as the policy allows.', $id, $ticket->stepsBack), $ticket->status);
+        }
+
+        $last = $this->waitingBehind($ticket, $places);
+
+        if (!$last instanceof Ticket) {
+            if (TicketStatus::Waiting === $ticket->status) {
+                throw InvalidTransition::because(\sprintf('Nobody waits behind the ticket "%s".', $id), $ticket->status);
+            }
+
+            return $this->put($ticket->stepBack());
+        }
+
+        $tickets = [];
+
+        // Rebuilt one by one: PHP makes an integer key of an identifier of digits, which the array functions renumber.
+        foreach ($this->tickets as $other) {
+            if ($other !== $ticket) {
+                $tickets[$other->id] = $other;
+            }
+
+            if ($other === $last) {
+                $tickets[$ticket->id] = $ticket;
+            }
+        }
+
+        $this->tickets = $tickets;
+
+        return $this->put($ticket->stepBack());
+    }
+
+    /**
      * The waiting tickets whose turn is near and whose visitor was not reminded yet: fewer parties ahead than the
-     * policy's reminder positions, or an estimated wait within its reminder seconds, in an open group. The application
-     * sends each reminder, then calls `markReminded()`.
+     * policy's reminder positions, or an estimated wait within its reminder seconds, ahead of any group not open yet.
+     * The application sends each reminder, then calls `markReminded()`.
      *
      * @return list<Ticket>
      */
@@ -245,8 +313,11 @@ final class Line
                 continue;
             }
 
-            if (!$ticket->reminded && $ticket->inOpenGroup($this->openGroup)
-                && ($ahead < $positions || ($seconds > 0 && $this->wait($ahead, $pace) <= $seconds))) {
+            if (!$ticket->inOpenGroup($this->openGroup)) {
+                break;
+            }
+
+            if (!$ticket->reminded && ($ahead < $positions || ($seconds > 0 && $this->wait($ahead, $pace) <= $seconds))) {
                 $due[] = $ticket;
             }
 
@@ -396,7 +467,7 @@ final class Line
     }
 
     /**
-     * Every ticket, in the order of their numbers.
+     * Every ticket, in calling order: by number, but for the tickets that stepped back.
      *
      * @return list<Ticket>
      */
@@ -406,7 +477,7 @@ final class Line
     }
 
     /**
-     * The tickets of one status, in the order of their numbers.
+     * The tickets of one status, in calling order.
      *
      * @return list<Ticket>
      */
@@ -429,6 +500,29 @@ final class Line
         }
 
         return $people;
+    }
+
+    /**
+     * The last of the next waiting tickets behind this one, up to a count; null when nobody waits behind it.
+     */
+    private function waitingBehind(Ticket $ticket, int $count): ?Ticket
+    {
+        $last = null;
+        $behind = false;
+
+        foreach ($this->tickets as $other) {
+            if ($behind && TicketStatus::Waiting === $other->status) {
+                $last = $other;
+
+                if (0 === --$count) {
+                    break;
+                }
+            }
+
+            $behind = $behind || $other === $ticket;
+        }
+
+        return $last;
     }
 
     private function put(Ticket $ticket): Ticket

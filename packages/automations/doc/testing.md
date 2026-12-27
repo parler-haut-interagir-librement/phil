@@ -5,9 +5,10 @@
 The suite `tests/Unit` tests each part on its own: the bounds of payloads, options and definitions, the reader on every
 refused shape and the writer's canonical JSON, the validator, the conditions without functions, the catalogue, the
 engine on a frozen clock — runs started once per event, delays, filters, branches, retries and their backoff,
-compensation in reverse order, leases held by another worker —, the webhook action on Symfony's `MockHttpClient` with
-its signature verified, the Messenger handlers and the schedule, and one contract per store run against both stores,
-the database ones on SQLite in memory.
+compensation in reverse order, leases held by another worker, the runs counted at each
+step —, the webhook action on Symfony's `MockHttpClient` with
+its signature verified, the Messenger handlers and the schedule, and one contract per store run against each of its
+implementations, the database ones on SQLite in memory.
 
 From the monorepo root:
 
@@ -15,9 +16,9 @@ From the monorepo root:
 vendor/bin/phpunit packages/automations/tests
 ```
 
-The suite `tests/Integration` runs the same store contracts on a real MySQL 8.4 and PostgreSQL 17, with a save that
-only one of two connections wins; each server's test reads its URL from `PHIL_TEST_MYSQL_URL` or
-`PHIL_TEST_POSTGRESQL_URL` and is skipped without it:
+The suite `tests/Integration` runs the same store contracts on a real MySQL 8.4 and PostgreSQL 17, with a save that only
+one of two connections wins and two connections that count the same step; each server's test reads its URL from
+`PHIL_TEST_MYSQL_URL` or `PHIL_TEST_POSTGRESQL_URL` and is skipped without it:
 
 ```sh
 PHIL_TEST_MYSQL_URL='mysql://phil:phil@127.0.0.1:13306/phil_test?serverVersion=8.4' \

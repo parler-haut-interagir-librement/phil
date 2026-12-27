@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=445d6390096cc5f5730e6266a05b176f4b68564b71f5bdad0bb02fbf5b3e41e0 -->
+<!-- phil-dev source-sha256=2c6c1d2e8a0b75aba92e80b7a8b7383c4a767341412e921ac30cdd66ae1cd936 -->
 # Gabarits
 
 Le bundle livre cinq gabarits Twig et leurs messages anglais et français, dans le domaine `phil_bookmarks`. Il n'a ni
@@ -86,3 +86,10 @@ Un formulaire qui envoie au contrôleur de l'application, qui appelle `Bookmarks
 
 L'application remplace un message dans son propre `translations/phil_bookmarks+intl-icu.<locale>.php`, et un gabarit
 dans `templates/bundles/PhilBookmarksBundle/`.
+
+## La feuille de style
+
+La mise en page du bundle n'a aucun style écrit dans la page, qui respecte donc une politique de sécurité du contenu
+stricte. Elle charge `bundles/philbookmarks/bookmarks.css`, que `bin/console assets:install` publie et qu'AssetMapper
+sert aussi, et suit le thème clair ou sombre de la personne. Une mise en page de l'application peut charger la même
+feuille : ses règles s'appliquent dans un élément de la classe `phil-bookmarks`.

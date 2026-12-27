@@ -5,8 +5,9 @@ Every public type of the package, with its role.
 | Type | Role |
 |---|---|
 | `Phil\TimelineBundle\PhilTimelineBundle` | The bundle: its configuration `phil_timeline` and its services. |
-| `Domain\FuzzyDate` | A date to the minute, day, month, year, decade or century, with its qualifier; its text, its minutes, its order. |
+| `Domain\FuzzyDate` | A date to the minute, day, month, season, year, decade or century, with its qualifier; its text, its minutes, its order. |
 | `Domain\Precision` | How much of a date is known, from `Century` to `Minute`. |
+| `Domain\Season` | A season by its EDTF code, in the north or in the south, and the months it covers. |
 | `Domain\Qualifier` | `Exact`, `Circa`, `Before` (on or before) or `After` (on or after). |
 | `Domain\Rules` | The rules of identifiers, texts and addresses. |
 | `Domain\ValueObject\Entry` | A dated entry: identifier, title, date, end, thread, summary, address, place. |

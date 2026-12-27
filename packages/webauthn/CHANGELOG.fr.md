@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c919bb270ca997e2087cdb8414528564255597486405bf691125343c994b9311 -->
+<!-- phil-dev source-sha256=7aba340e4898ea1e8e8813aabdeb9e77a577ac9b5933ed084bb336857a017a3f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `phil/webauthn` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Sécurité
+
+- `Verifier` refuse une clé d'accès qui se dit sauvegardée sans pouvoir l'être, à l'inscription et à la connexion,
+  comme le demande WebAuthn Level 3. Elle était acceptée, et sa `keyMethod()` était `swk`.
+- `Verifier::verifyAssertion()` refuse une clé d'accès dont la possibilité d'être sauvegardée n'est plus celle de son
+  inscription, quand l'appelant la donne : la norme dit qu'elle ne change jamais.
+- Des données client avec un `topOrigin`, quelle que soit sa valeur, comptent comme venant d'un cadre d'une autre
+  origine et sont refusées, même quand `crossOrigin` est absent ou faux.
+
+### Ajouté
+
+- `Verifier::verifyAssertion()` reçoit, en dernier et facultatif, si la clé d'accès a été inscrite comme pouvant être
+  sauvegardée.
 
 ## 0.1.0-alpha - 2026-12-11
 

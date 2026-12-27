@@ -35,6 +35,7 @@ use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
  *     back_channel_logout: array{enabled: bool, path: string, replay_ttl: int, ended_session_ttl: ?int, cache: string, cold_start_floor: array{enabled: bool, not_before: ?int}},
  *     end_session: array{enabled: bool, post_logout_path: string},
  *     elevation: array{max_age: ?int, retry_after: int, required_level: ?string, levels: array<string, Level>},
+ *     delegation: array{enabled: bool},
  *     refresh: array{enabled: bool, leeway: int, wait_timeout: float, lock_ttl: float, outcome_ttl: int, cache: string},
  *     tokens: array{keep_access_token: bool, keep_id_token: bool},
  *     saml: array{enabled: bool, verified_email_from: list<string>},
@@ -163,6 +164,10 @@ final class ClientConfiguration
                             ->defaultValue([])
                         ->end()
                     ->end()
+                ->end()
+                ->arrayNode('delegation')
+                    ->info('Accepts a sign-in whose act claim names someone acting for the user, and logs who; refused by default.')
+                    ->canBeEnabled()
                 ->end()
                 ->arrayNode('refresh')
                     ->info('Renews the access token through the refresh token grant, one request at a time.')

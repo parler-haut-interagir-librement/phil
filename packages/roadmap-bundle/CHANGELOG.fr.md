@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1739d889f5c1985937822de909f4f722dac0e00916bd4b15663035c0b0aa26df -->
+<!-- phil-dev source-sha256=902047a9e4f04ebef9d14fc0d99cb242efd188834b4e174a524d5c17dfd06eb9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,14 @@ La prochaine version est la 0.1.1-alpha.
 
 - Exige `phil/ideas-bundle` 0.4.0-alpha : les versions antérieures, où MySQL prenait l'appui d'un membre pour celui d'un
   autre, ne sont plus acceptées.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/roadmap.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
+- Les sauts de ligne d'un texte sont écrits en `<br>` : ils se voient aussi dans une mise en page de l'application.
 
 ## 0.1.0-alpha - 2026-12-26
 

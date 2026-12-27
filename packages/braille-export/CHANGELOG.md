@@ -10,14 +10,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.3-alpha.
 
+### Changed
+
+- Requires `symfony/polyfill-intl-normalizer`, which composes the accented letters where `ext-intl` is missing.
+
 ### Fixed
 
 - An accent written as its own character after the letter (Unicode form NFD) was lost in the braille, or refused by a
   strict translator. `e` followed by U+0301 now gives the braille of `é`, in French and in English.
-
-### Changed
-
-- Requires `symfony/polyfill-intl-normalizer`, which composes the accented letters where `ext-intl` is missing.
 
 ## 0.1.2-alpha - 2026-12-26
 

@@ -26,6 +26,7 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
+        "ext-filter": "*",
         "ext-mbstring": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
@@ -52,6 +53,7 @@
         "phpunit/phpunit": "^13.4",
         "symfony/asset-mapper": "^8.2",
         "symfony/clock": "^8.2",
+        "symfony/console": "^8.2",
         "symfony/event-dispatcher": "^8.2",
         "symfony/filesystem": "^8.2",
         "symfony/framework-bundle": "^8.2",
@@ -62,6 +64,7 @@
     },
     "suggest": {
         "symfony/asset-mapper": "To serve the Stimulus controllers of the offline queue without a build step",
+        "symfony/console": "For the phil:commerce-pos:untaxed-sales command, which lists the offline sales imported without tax",
         "symfony/password-hasher": "For the cashier switch by PIN, which hashes each PIN",
         "symfony/rate-limiter": "For the cashier switch by PIN, which bounds the attempts",
         "symfony/stimulus-bundle": "To register the Stimulus controllers of the offline queue"

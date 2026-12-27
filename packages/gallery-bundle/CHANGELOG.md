@@ -12,10 +12,10 @@ The next version is 0.2.1-alpha.
 
 ### Security
 
-- Refuses `phil/calendar-bundle` before 0.5.0-alpha when installed, where MySQL let a member read and erase the calendar
-  of another; earlier versions are no longer accepted.
 - Refuses `phil/moderation-bundle` before 0.6.0-alpha when installed, where MySQL let a member out of the sandbox with
   another; earlier versions are no longer accepted.
+- Refuses `phil/calendar-bundle` before 0.5.0-alpha when installed, where MySQL let a member read and erase the calendar
+  of another; earlier versions are no longer accepted.
 
 ## 0.2.0-alpha - 2026-12-26
 

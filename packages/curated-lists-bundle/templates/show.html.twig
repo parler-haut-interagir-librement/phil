@@ -3,11 +3,12 @@
  # through "Add to a list".
  #
  # list: CuratedList. owned, curator: whether the viewer owns it, or curates it. owner: {id, name, url}, or null when the
- # viewer may not see them. collaborators: list of {id, name, url}, for the curators only. entries: list of {id, place,
+ # viewer may not see them. collaborators: list of {id, name, url}, for the curators only. invitations: the same for the
+ # members invited without an answer yet, for the owner only. entries: list of {id, place,
  # label, url, note, by, editable}, without the items the viewer may not see; by is null but for the curators. count: how
  # many entries the list holds. page, pages. form, open: see _fields.html.twig. contributes: whether the viewer may try to
  # add to this open list. finder: whether a collaborator is found by name. invited: the name last sent. saved: whether a
- # change was just made. error: see _error.html.twig.
+ # change was just made. joined: whether the viewer just accepted to curate the list. error: see _error.html.twig.
  #}
 {% extends layout %}
 
@@ -18,8 +19,8 @@
 {% block main %}
 <h1><bdi>{{ list.definition.title }}</bdi></h1>
 {{ include('@PhilCuratedLists/_error.html.twig') }}
-{%- if saved and error is null %}
-<p role="status">{{ 'saved'|trans }}</p>
+{%- if (saved or joined) and error is null %}
+<p role="status">{{ (joined ? 'joined' : 'saved')|trans }}</p>
 {%- endif %}
 
 {%- if list.definition.description is not empty %}
@@ -93,6 +94,22 @@
 </ul>
 {%- endif %}
 {%- if owned %}
+{%- if invitations is not empty %}
+<h3>{{ 'collaborators.invited'|trans }}</h3>
+<ul>
+    {%- for member in invitations %}
+    <li>
+        <p>{{ include('@PhilCuratedLists/_member.html.twig') }}</p>
+        <form method="post" action="{{ path('phil_curated_lists_show', {list: list.id}) }}">
+            <input type="hidden" name="_token" value="{{ token }}">
+            <input type="hidden" name="action" value="dismiss">
+            <input type="hidden" name="member" value="{{ member.id }}">
+            <p><button type="submit" aria-label="{{ 'collaborators.withdraw_member'|trans({'%name%': member.name}) }}">{{ 'collaborators.withdraw'|trans }}</button></p>
+        </form>
+    </li>
+    {%- endfor %}
+</ul>
+{%- endif %}
 <form method="post" action="{{ path('phil_curated_lists_show', {list: list.id}) }}">
     <input type="hidden" name="_token" value="{{ token }}">
     <input type="hidden" name="action" value="invite">

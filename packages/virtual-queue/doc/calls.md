@@ -50,9 +50,26 @@ A called visitor has `returnWindow` seconds to come. `Line::expire($now)` marks 
 window ended before now and returns them; the application runs it before each call, or on a schedule. A ticket called
 at 10:00 with a window of ten minutes is still called at 10:10, and missed from 10:10 and one second.
 
-`Line::requeue($id)` puts a missed ticket back in the line with its number, so it is called again before the tickets
-that joined after it — the visitor who comes back a little late. A ticket comes back at most `maxRequeues` times; after
-that, `InvalidTransition` is thrown.
+`Line::requeue($id)` puts a missed ticket back in the line with its number, at the place it had, so it is called again
+before the tickets behind it — the visitor who comes back a little late. A ticket comes back at most `maxRequeues`
+times; after that, `InvalidTransition` is thrown.
+
+## Asking for more time
+
+`Line::stepBack($id, $places, $now)` lets the next waiting parties pass a visitor who is not ready: their ticket goes
+behind as many of them as asked, or to the end when there are fewer, and keeps its number. A called ticket waits again,
+and its next call opens a new return window; with nobody behind it, it keeps its place.
+
+```php
+$line->stepBack($ticket->id, places: 3, now: $now);   // "Let three parties pass me"
+```
+
+A step back never moves a ticket ahead of anybody. It is refused with `InvalidTransition` once the ticket stepped back
+`maxStepsBack` times — 1 by default, 0 to never allow it —, once its return window ended, even before `expire()` ran,
+and for a waiting ticket nobody waits behind. A missed ticket put back later comes back at the place it stepped to.
+
+With boarding groups, a ticket that goes behind a party of a group not open yet waits for that group: tell the visitor,
+or offer fewer places.
 
 ## Serving and leaving
 
@@ -67,6 +84,7 @@ the staff removed the ticket.
 | Waiting | `callNext()`, `call()` | Called |
 | Waiting, Called | `serve()` | Served |
 | Waiting, Called | `leave()` | Left |
+| Waiting, Called | `stepBack()` | Waiting |
 | Called | `expire()`, after the window | Missed |
 | Missed | `requeue()` | Waiting |
 
@@ -79,7 +97,7 @@ hold throws `InvalidInput`; `has()` tells first.
 |---|---|
 | `ticket($id)` | The ticket. |
 | `position($id)` | Its place among the waiting tickets, from 1, or null when it is not waiting. |
-| `tickets()` | Every ticket, in the order of their numbers. |
+| `tickets()` | Every ticket, in calling order: by number, but for the tickets that stepped back. |
 | `withStatus($status)` | The tickets of one status, in order: the called ones for a call screen. |
 | `waitingPeople()` | The people of the waiting tickets. |
 | `isOpen()`, `openGroup()`, `version()` | The state of the line. |

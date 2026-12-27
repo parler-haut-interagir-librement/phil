@@ -1,10 +1,12 @@
 {#
  # The page every page of the bundle extends unless `phil_podcast.layout` names the application's own, which then
- # defines the blocks `title`, `head` and `content`: that of the kit, with its stylesheet.
+ # defines the blocks `title`, `head` and `content`: that of the kit, with its stylesheet and that of
+ # the bundle, which `assets:install` publishes: no inline style, which a strict content security policy refuses.
  #}
 {% extends '@PhilUxKit/layout.html.twig' %}
 {% block stylesheets %}
     {{ parent() }}
-    {# A long address in the notes breaks instead of widening a page of 320 pixels. #}
-    <style>main { max-inline-size: 48rem; margin-inline: auto; padding: 1rem; overflow-wrap: anywhere; } main :is(img, audio) { max-width: 100%; }</style>
+    {% guard function asset %}
+        <link rel="stylesheet" href="{{ asset('bundles/philpodcast/podcast.css') }}">
+    {% endguard %}
 {% endblock %}

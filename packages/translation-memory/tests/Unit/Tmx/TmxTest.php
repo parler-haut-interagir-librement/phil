@@ -7,6 +7,7 @@ namespace Phil\TranslationMemory\Tests\Unit\Tmx;
 use Phil\TranslationMemory\Exception\InvalidTmx;
 use Phil\TranslationMemory\LanguageTag;
 use Phil\TranslationMemory\Memory\MemoryUnit;
+use Phil\TranslationMemory\Memory\Reliability;
 use Phil\TranslationMemory\Tmx\TmxReader;
 use Phil\TranslationMemory\Tmx\TmxWriter;
 use Phil\TranslationMemory\Xml;
@@ -84,8 +85,8 @@ final class TmxTest extends TestCase
     public function testReadsBackWhatItWrites(): void
     {
         $units = [
-            new MemoryUnit(LanguageTag::of('en'), LanguageTag::of('fr-CA'), 'A <b>bold</b> <br>move &amp; more', 'Un coup <b>audacieux</b>', 'page:1'),
-            new MemoryUnit(LanguageTag::of('en'), LanguageTag::of('fr'), 'Plain', 'Simple'),
+            new MemoryUnit(LanguageTag::of('en'), LanguageTag::of('fr-CA'), 'A <b>bold</b> <br>move &amp; more', 'Un coup <b>audacieux</b>', 'page:1', 'title', Reliability::Imported),
+            new MemoryUnit(LanguageTag::of('en'), LanguageTag::of('fr'), 'Plain', 'Simple', reliability: Reliability::Imported),
         ];
 
         self::assertEquals($units, new TmxReader()->read(new TmxWriter()->write(LanguageTag::of('en'), $units)));
@@ -211,8 +212,8 @@ final class TmxTest extends TestCase
         $units = new TmxReader()->read('<tmx><header srclang="en"/><body><tu><prop type="x-origin">page:1</prop><tuv xml:lang="fr"><seg>Un &amp; <ph>&lt;br&gt;</ph>deux</seg></tuv><tuv xml:lang="en"><seg>One &amp; two</seg></tuv><tuv xml:lang="de"><seg> </seg></tuv><tuv xml:lang="es"><seg>Uno</seg></tuv></tu></body></tmx>');
 
         self::assertEquals([
-            new MemoryUnit(LanguageTag::of('en'), LanguageTag::of('fr'), 'One &amp; two', 'Un &amp; <br>deux', 'page:1'),
-            new MemoryUnit(LanguageTag::of('en'), LanguageTag::of('es'), 'One &amp; two', 'Uno', 'page:1'),
+            new MemoryUnit(LanguageTag::of('en'), LanguageTag::of('fr'), 'One &amp; two', 'Un &amp; <br>deux', 'page:1', reliability: Reliability::Imported),
+            new MemoryUnit(LanguageTag::of('en'), LanguageTag::of('es'), 'One &amp; two', 'Uno', 'page:1', reliability: Reliability::Imported),
         ], $units);
     }
 
@@ -242,5 +243,24 @@ final class TmxTest extends TestCase
         $tus = array_map(static fn (int $count): string => '<tu><tuv xml:lang="en"><seg>a</seg></tuv>'.str_repeat('<tuv xml:lang="fr"><seg>b</seg></tuv>', $count - 1).'</tu>', $counts);
 
         return '<tmx><header srclang="en"/><body>'.implode('', $tus).'</body></tmx>';
+    }
+
+    public function testAFileIsTrustedAsFarAsItsReaderSays(): void
+    {
+        $xml = '<tmx><header srclang="en"/><body><tu><prop type="x-context">title</prop><prop type="x-context"></prop><prop type="x-other">a</prop><tuv xml:lang="en"><seg>Home</seg></tuv><tuv xml:lang="fr"><seg>Accueil</seg></tuv><tuv xml:lang="es"><seg>Inicio</seg></tuv></tu></body></tmx>';
+
+        foreach ([Reliability::Reviewed, null] as $reliability) {
+            $units = new TmxReader()->read($xml, $reliability);
+
+            self::assertSame([$reliability, $reliability], array_column($units, 'reliability'));
+            self::assertSame(['title', 'title'], array_map(static fn (MemoryUnit $unit): ?string => $unit->context, $units));
+        }
+    }
+
+    public function testAnEmptyContextIsNone(): void
+    {
+        $units = new TmxReader()->read('<tmx><header srclang="en"/><body><tu><prop type="x-context"></prop><tuv xml:lang="en"><seg>Home</seg></tuv><tuv xml:lang="fr"><seg>Accueil</seg></tuv></tu></body></tmx>');
+
+        self::assertNull($units[0]->context);
     }
 }

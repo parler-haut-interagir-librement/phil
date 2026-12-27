@@ -12,6 +12,7 @@ use Doctrine\DBAL\Schema\Name\UnqualifiedName;
 use Doctrine\DBAL\Schema\Schema;
 use Phil\HelpdeskBundle\Infrastructure\Doctrine\HelpdeskTables;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -52,17 +53,25 @@ final class HelpdeskSchemaTest extends TestCase
         self::assertSame(['conversation_id'], array_map(static fn (IndexedColumn $column): string => $column->getColumnName()->toString(), $table->getIndex('idx_phil_helpdesk_mail_conversation')->getIndexedColumns()));
     }
 
-    public function testTheAgentsAreNotedByRequestAndCompareByteByByteOnMySql(): void
+    public function testTheAgentsAreNotedByRequest(): void
     {
-        $table = HelpdeskTables::configure(Schema::editor()->create(), new MySQLPlatform())->getTable(HelpdeskTables::AGENT);
+        $table = HelpdeskTables::configure(Schema::editor()->create())->getTable(HelpdeskTables::AGENT);
 
         self::assertSame(['conversation_id', 'agent'], array_map(static fn (UnqualifiedName $column): string => $column->toString(), $table->getPrimaryKeyConstraint()?->getColumnNames() ?? []));
         self::assertSame(['agent'], array_map(static fn (IndexedColumn $column): string => $column->getColumnName()->toString(), $table->getIndex('idx_phil_helpdesk_agent')->getIndexedColumns()));
-        self::assertSame(['utf8mb4', 'utf8mb4_bin'], [$table->getColumn('agent')->getCharset(), $table->getColumn('agent')->getCollation()]);
+    }
+
+    #[TestWith([HelpdeskTables::TICKET, 'requester'])]
+    #[TestWith([HelpdeskTables::TICKET, 'assignee'])]
+    #[TestWith([HelpdeskTables::AGENT, 'agent'])]
+    public function testAPersonIsComparedByteByByteOnMySql(string $table, string $name): void
+    {
+        $column = HelpdeskTables::configure(Schema::editor()->create(), new MySQLPlatform())->getTable($table)->getColumn($name);
+        self::assertSame(['utf8mb4', 'utf8mb4_bin'], [$column->getCharset(), $column->getCollation()]);
 
         foreach ([null, new PostgreSQLPlatform()] as $platform) {
-            $agent = HelpdeskTables::configure(Schema::editor()->create(), $platform)->getTable(HelpdeskTables::AGENT)->getColumn('agent');
-            self::assertSame([null, null], [$agent->getCharset(), $agent->getCollation()]);
+            $column = HelpdeskTables::configure(Schema::editor()->create(), $platform)->getTable($table)->getColumn($name);
+            self::assertSame([null, null], [$column->getCharset(), $column->getCollation()]);
         }
     }
 

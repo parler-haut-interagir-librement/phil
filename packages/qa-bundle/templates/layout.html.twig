@@ -3,14 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title>{% block title %}{% endblock %}</title>
     {% block head %}{% endblock %}
-    <style>
-        .phil-qa { font-family: system-ui, sans-serif; max-width: 48rem; margin: 0 auto; padding: 1rem; }
-        .phil-qa nav ul { display: flex; flex-wrap: wrap; gap: 1rem; list-style: none; padding: 0; }
-        .phil-qa .accepted { border-left: .4rem solid #2e7d32; padding: .5rem 1rem; }
-        .phil-qa .closed { border-left: .4rem solid #ef6c00; padding: .5rem 1rem; }
-    </style>
+    {% block stylesheets %}
+        {% guard function asset %}
+            <link rel="stylesheet" href="{{ asset('bundles/philqa/qa.css') }}">
+        {% else %}
+            <link rel="stylesheet" href="{{ app.request.basePath|default('') }}/bundles/philqa/qa.css">
+        {% endguard %}
+    {% endblock %}
 </head>
 <body>
     <main class="phil-qa">

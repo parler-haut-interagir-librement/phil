@@ -15,19 +15,19 @@ a migration that dropped them ran on MySQL, remove the duplicates written since,
 SQLite, the next diff writes one migration that rebuilds the table with its rows; until it runs, the former constraints
 still refuse the duplicates.
 
-### Fixed
-
-- `doctrine:migrations:diff` no longer writes a migration that drops the unique indexes that keep a slug and a link to
-  one issue, `phil_newsletter_archive_slug` and `phil_newsletter_archive_link`: every diff after the first did, and that
-  migration removed them on MySQL and failed on PostgreSQL. The tables now declare them as unique indexes, which is how
-  Doctrine reads them back.
-
 ### Security
 
 - Requires `phil/newsletter-bundle` 0.10, and no longer accepts the versions before it, where MySQL took two addresses
   that differ by an accent for one. Run its migration on MySQL and MariaDB.
 - Refuses `phil/slug-bundle` before 0.3.0-alpha when installed, where MySQL mixed the histories of two subjects; earlier
   versions are no longer accepted.
+
+### Fixed
+
+- `doctrine:migrations:diff` no longer writes a migration that drops the unique indexes that keep a slug and a link to
+  one issue, `phil_newsletter_archive_slug` and `phil_newsletter_archive_link`: every diff after the first did, and that
+  migration removed them on MySQL and failed on PostgreSQL. The tables now declare them as unique indexes, which is how
+  Doctrine reads them back.
 
 ## 0.1.5-alpha - 2026-12-26
 

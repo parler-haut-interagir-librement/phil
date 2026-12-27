@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a7729a80e3cec1d9303cabf72fcc2a921264d277d95c9be4505c604ea539a9a -->
+<!-- phil-dev source-sha256=2ef1e9ecfa07d7c12c39eda572ad93b5c7aace06003a6e5feda85a29cf9df414 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,13 +19,6 @@ rien à exécuter. Si une migration qui retirait les index uniques a été exéc
 depuis, puis le prochain diff les rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit les tables
 avec leurs lignes ; d'ici là, les anciennes contraintes refusent toujours les doublons.
 
-### Corrigé
-
-- `doctrine:migrations:diff` n'écrit plus de migration qui retire les index uniques qui empêchent d'écrire deux fois une
-  liste, une personne abonnée, un lien ou un envoi, `phil_newsletter_*_u0` : chaque diff après le premier le faisait, et
-  cette migration les enlevait sur MySQL et échouait sur PostgreSQL. Les tables les déclarent maintenant comme des index
-  uniques, ce que Doctrine relit.
-
 ### Sécurité
 
 - Sur MySQL et MariaDB, `muller@example.com` s'abonne après `müller@example.com` : l'écouteur de schéma ne donnait pas
@@ -37,6 +30,18 @@ avec leurs lignes ; d'ici là, les anciennes contraintes refusent toujours les d
 - Avec `approval.four_eyes`, quand deux identifiants ne diffèrent que par la casse ou les accents, la deuxième personne
   à modifier une campagne est gardée et n'approuve plus la campagne qu'elle a modifiée. Deux identifiants qui ne
   diffèrent que par des espaces finales comptent pour un seul.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/automations` 0.2, la version mineure que sa branche principale ouvre,
+  comme la 0.1.
+
+### Corrigé
+
+- `doctrine:migrations:diff` n'écrit plus de migration qui retire les index uniques qui empêchent d'écrire deux fois une
+  liste, une personne abonnée, un lien ou un envoi, `phil_newsletter_*_u0` : chaque diff après le premier le faisait, et
+  cette migration les enlevait sur MySQL et échouait sur PostgreSQL. Les tables les déclarent maintenant comme des index
+  uniques, ce que Doctrine relit.
 
 ## 0.9.0-alpha - 2026-12-26
 

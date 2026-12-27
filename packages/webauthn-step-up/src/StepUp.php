@@ -86,7 +86,7 @@ final readonly class StepUp
             }
 
             $verifier = new Verifier($this->relyingParty->id, $this->relyingParty->origins);
-            $assertion = $verifier->verifyAssertion($response->clientDataJson, $response->authenticatorData, $response->signature, $challenge, $credential->publicKey, $credential->signCount);
+            $assertion = $verifier->verifyAssertion($response->clientDataJson, $response->authenticatorData, $response->signature, $challenge, $credential->publicKey, $credential->signCount, $credential->backupEligible);
         } catch (WebauthnException $webauthnException) {
             throw Refused::refused($webauthnException->getMessage());
         }

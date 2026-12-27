@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d49da874bae34424a495b2cc83eff1bb1048262f1bfbe0bd0ae7ccf645d9a84d -->
+<!-- phil-dev source-sha256=3b6ded7b9444cd27898d9c2791d8477caa54aa2e0dc29f2bd7ceae9849eff9a6 -->
 # Événements
 
 Chaque changement s'exécute dans une seule transaction du magasin, et ses événements sont émis par le répartiteur PSR-14
@@ -20,6 +20,7 @@ le magasin.
 | `MemberJoined` | Un membre adhère | organisation, membre, rôles, comment (`JoinMethod`), acteur quand quelqu'un l'a ajouté |
 | `MemberRolesChanged` | Les rôles d'un membre changent | organisation, membre, rôles précédents, rôles, acteur |
 | `MemberLeft` | Un membre part, est retiré ou effacé | organisation, membre, rôles détenus, pourquoi (`LeaveReason`), acteur quand quelqu'un l'a retiré |
+| `RemovalLifted` | Une personne retirée peut de nouveau revenir d'elle-même | organisation, membre, acteur |
 | `TeamCreated`, `TeamDeleted` | Une équipe est créée, ou supprimée | organisation, équipe, acteur |
 | `TeamMemberAdded` | Un membre rejoint une équipe | organisation, équipe, membre, rôles d'équipe, acteur |
 | `TeamMemberRolesChanged` | Les rôles d'équipe d'un membre changent | organisation, équipe, membre, rôles précédents, rôles, acteur |

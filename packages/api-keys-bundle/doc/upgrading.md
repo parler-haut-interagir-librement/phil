@@ -1,5 +1,11 @@
 # Upgrading
 
+## From 0.4.0 to 0.4.1
+
+**A template of your own** that does not include `@PhilApiKeys/_tokens.html.twig` is given `unavailable`, true when the
+site could not create the token asked for: `api_keys.form.unavailable` is its message. Without it, the page comes back
+with no explanation.
+
 ## From 0.3 to 0.4
 
 **Members named by an e-mail address or by a name they can change.** `ApiTokens::create()` and `rotate()` refuse a

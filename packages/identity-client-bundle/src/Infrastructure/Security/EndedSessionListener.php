@@ -7,6 +7,7 @@ namespace Phil\IdentityClientBundle\Infrastructure\Security;
 use Phil\IdentityClientBundle\Application\Event\LocalSessionEnded;
 use Phil\IdentityClientBundle\Application\Event\LocalSessionEndReason;
 use Phil\IdentityClientBundle\Application\Exception\AssuranceLevelNotReachedException;
+use Phil\IdentityClientBundle\Application\Exception\DelegatedSignInRefusedException;
 use Phil\IdentityClientBundle\Application\Exception\SessionLifetimeExceededException;
 use Phil\IdentityClientBundle\Application\Exception\SessionPredatesReplayFloorException;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -53,6 +54,7 @@ final readonly class EndedSessionListener
             $exception instanceof SessionLifetimeExceededException => LocalSessionEndReason::LifetimeExceeded,
             $exception instanceof AssuranceLevelNotReachedException => LocalSessionEndReason::AssuranceNotReached,
             $exception instanceof SessionPredatesReplayFloorException => LocalSessionEndReason::ReplayFloor,
+            $exception instanceof DelegatedSignInRefusedException => LocalSessionEndReason::DelegationRefused,
             default => null,
         };
     }

@@ -61,6 +61,7 @@ server, and keeps any difference for review.
 | [Extension points](doc/extension-points.md) | What an application implements, configures, replaces or relies on. |
 | [Testing](doc/testing.md) | How the module is tested, and how to run its tests. |
 | [Reference](doc/reference.md) | Every public type of the module. |
+| [Upgrade](UPGRADE.md) | What changes from one version to the next, and the migrations to run. |
 
 ## Quick start
 
@@ -79,7 +80,7 @@ return [
 
 ## Requirements
 
-PHP 8.5 or later with `ext-mbstring`; `phil/commerce-bundle`, `phil/ddd-bundle` and `phil/money` 0.1; Doctrine ORM 3.7; `psr/clock` 1.0;
+PHP 8.5 or later with `ext-filter` and `ext-mbstring`; `phil/commerce-bundle`, `phil/ddd-bundle` and `phil/money` 0.1; Doctrine ORM 3.7; `psr/clock` 1.0;
 `symfony/config`, `symfony/dependency-injection`, `symfony/http-foundation` and `symfony/uid` 8.2 or later;
 `symfony/polyfill-php86` 1.37. The Stimulus controller needs `@hotwired/stimulus` 3, which the application provides,
 served by AssetMapper and StimulusBundle; the cashier switch by PIN needs `symfony/password-hasher` and

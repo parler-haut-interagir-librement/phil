@@ -1,0 +1,73 @@
+{% extends layout %}
+
+{% set address = {kind: space.kind, id: space.id} %}
+
+{% block title %}{{ 'title.modules'|trans({'%space%': space_label}, 'phil_spaces') }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'title.modules'|trans({'%space%': space_label}, 'phil_spaces') }}</h1>
+    {% if space_url %}<p><a href="{{ space_url }}">{{ 'action.back_to_space'|trans({'%space%': space_label}, 'phil_spaces') }}</a></p>{% endif %}
+    {{ include('@PhilSpaces/_notice.html.twig') }}
+
+    {% if modules %}
+        <ul>
+            {% for module in modules %}
+                <li id="phil-spaces-module-{{ module.name }}" tabindex="-1">
+                    <h2>{{ module.label }}</h2>
+                    <p>
+                        {{ (module.enabled ? 'state.enabled' : 'state.disabled')|trans({}, 'phil_spaces') }}
+                        {% if module.missing %}
+                            {{ (module.enabled ? 'state.waiting' : 'state.requires')|trans({'%modules%': module.missing|join(', ')}, 'phil_spaces') }}
+                        {% elseif module.dependents %}
+                            {{ 'state.required_by'|trans({'%modules%': module.dependents|join(', ')}, 'phil_spaces') }}
+                        {% endif %}
+                    </p>
+                    {% if module.enabled and not module.dependents %}
+                        <form method="post" action="{{ path('phil_spaces_module_disable', address|merge({module: module.name})) }}">
+                            {{ include('@PhilSpaces/_token.html.twig') }}
+                            <button type="submit">{{ 'action.disable'|trans({'%module%': module.label}, 'phil_spaces') }}</button>
+                        </form>
+                    {% elseif not module.enabled and not module.missing %}
+                        <form method="post" action="{{ path('phil_spaces_module_enable', address|merge({module: module.name})) }}">
+                            {{ include('@PhilSpaces/_token.html.twig') }}
+                            <button type="submit">{{ 'action.enable'|trans({'%module%': module.label}, 'phil_spaces') }}</button>
+                        </form>
+                    {% endif %}
+                    {% if module.has_settings %}
+                        <p><a href="{{ path('phil_spaces_module_settings', address|merge({module: module.name})) }}">{{ 'title.settings'|trans({'%module%': module.label}, 'phil_spaces') }}</a></p>
+                    {% endif %}
+                    {% if module.has_permissions %}
+                        <p><a href="{{ path('phil_spaces_module_permissions', address|merge({module: module.name})) }}">{{ 'title.permissions'|trans({'%module%': module.label}, 'phil_spaces') }}</a></p>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+        <p>{{ 'help.disable'|trans({}, 'phil_spaces') }}</p>
+    {% else %}
+        <p>{{ 'list.empty'|trans({}, 'phil_spaces') }}</p>
+    {% endif %}
+
+    {% if tabs|length > 1 %}
+        <section id="phil-spaces-tabs" tabindex="-1" aria-labelledby="phil-spaces-tabs-title">
+            <h2 id="phil-spaces-tabs-title">{{ 'title.tabs'|trans({}, 'phil_spaces') }}</h2>
+            <ol>
+                {% for tab in tabs %}
+                    <li id="phil-spaces-tab-{{ tab.module }}" tabindex="-1">
+                        {{ tab.label }}
+                        <form method="post" action="{{ path('phil_spaces_tab_move', address|merge({module: tab.module})) }}">
+                            {{ include('@PhilSpaces/_token.html.twig') }}
+                            {% if not loop.first %}<button type="submit" name="move" value="up">{{ 'action.move_up'|trans({'%tab%': tab.label}, 'phil_spaces') }}</button>{% endif %}
+                            {% if not loop.last %}<button type="submit" name="move" value="down">{{ 'action.move_down'|trans({'%tab%': tab.label}, 'phil_spaces') }}</button>{% endif %}
+                        </form>
+                    </li>
+                {% endfor %}
+            </ol>
+            {% if has_tab_order %}
+                <form method="post" action="{{ path('phil_spaces_tabs_reset', address) }}">
+                    {{ include('@PhilSpaces/_token.html.twig') }}
+                    <button type="submit">{{ 'action.reset_tabs'|trans({}, 'phil_spaces') }}</button>
+                </form>
+            {% endif %}
+        </section>
+    {% endif %}
+{% endblock %}

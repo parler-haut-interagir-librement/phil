@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7a7985ba281c074a04c486874212f9769c912cc7da4d9c2f419158f0d3d0fb4e -->
+<!-- phil-dev source-sha256=fb66e29f58d44e1e299aab9171f492d4ec7697b318fe3eedb9cff2222146b350 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,10 +13,10 @@ La prochaine version est la 0.2.1-alpha.
 
 ### Sécurité
 
-- Exige `phil/calendar-bundle` 0.5.0-alpha : les versions antérieures, où MySQL laissait un membre lire et effacer le
-  calendrier d'un autre, ne sont plus acceptées.
 - Refuse `phil/commerce-bundle` avant la 0.8 : sur MySQL et MariaDB, ces versions prenaient l'une pour l'autre deux
   commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+- Exige `phil/calendar-bundle` 0.5.0-alpha : les versions antérieures, où MySQL laissait un membre lire et effacer le
+  calendrier d'un autre, ne sont plus acceptées.
 
 ## 0.2.0-alpha - 2026-12-26
 

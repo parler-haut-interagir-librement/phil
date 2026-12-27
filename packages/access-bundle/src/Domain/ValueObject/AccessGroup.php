@@ -53,6 +53,28 @@ final readonly class AccessGroup
         return new self($name, array_values($unique), $duration);
     }
 
+    /**
+     * When a membership that starts at `$from` ends, null when it does not end on its own. Its years and months are counted
+     * on the calendar, in the timezone of `$from`: the day is kept, or brought back to the last one of a shorter month, as
+     * a subscription does, where `DateTimeImmutable::add()` runs over into the next month. The days and hours come after.
+     */
+    public function endsAt(DateTimeImmutable $from): ?DateTimeImmutable
+    {
+        if (!$this->duration instanceof DateInterval) {
+            return null;
+        }
+
+        // The month is found in UTC: at midnight on the 1st, the timezone of `$from` may have a change of time.
+        $month = new DateTimeImmutable($from->format('Y-m-01 \U\T\C'))->add(new DateInterval(\sprintf('P%dY%dM', $this->duration->y, $this->duration->m)));
+        $rest = clone $this->duration;
+        $rest->y = 0;
+        $rest->m = 0;
+
+        return $from
+            ->setDate((int) $month->format('Y'), (int) $month->format('n'), min((int) $from->format('j'), (int) $month->format('t')))
+            ->add($rest);
+    }
+
     public function accepts(EntryPoint $entryPoint): bool
     {
         return \in_array($entryPoint, $this->entryPoints, true);

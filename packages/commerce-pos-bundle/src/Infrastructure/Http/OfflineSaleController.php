@@ -81,7 +81,7 @@ final readonly class OfflineSaleController
 
         $this->entityManager->flush();
 
-        return new JsonResponse(['id' => $imported->id, 'discrepancy' => $imported->discrepancy->minorUnits], $now ? Response::HTTP_CREATED : Response::HTTP_OK);
+        return new JsonResponse(['id' => $imported->id, 'discrepancy' => $imported->discrepancy->minorUnits, 'short' => array_keys($imported->shortLines)], $now ? Response::HTTP_CREATED : Response::HTTP_OK);
     }
 
     private function problem(int $status, string $type, string $title, string $detail, ?Throwable $cause = null): ProblemDetailsResponse

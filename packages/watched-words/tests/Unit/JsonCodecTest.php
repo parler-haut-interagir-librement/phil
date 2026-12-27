@@ -53,6 +53,16 @@ final class JsonCodecTest extends TestCase
         self::assertEquals(new WatchList([], [], new Evasion(false, true, false)), $codec->decode('{"entries":[],"allowed":[],"v":1,"evasion":{"repeats":true,"lookalikes":false,"leetspeak":false}}'));
     }
 
+    public function testSpacedLettersAreWrittenOnlyWhenOn(): void
+    {
+        $list = new WatchList([], [], new Evasion(spacedLetters: true));
+        $json = new JsonCodec()->encode($list);
+
+        self::assertSame('{"v":1,"evasion":{"leetspeak":true,"repeats":true,"lookalikes":true,"spacedLetters":true},"allowed":[],"entries":[]}', $json);
+        self::assertEquals($list, new JsonCodec()->decode($json));
+        self::assertFalse(new JsonCodec()->decode(self::EMPTY)->evasion->spacedLetters);
+    }
+
     public function testReadsUpToItsLimit(): void
     {
         $json = self::EMPTY.str_repeat(' ', 128 - \strlen(self::EMPTY));
@@ -115,7 +125,9 @@ final class JsonCodecTest extends TestCase
         yield 'unknown field' => [substr($wrap('[]'), 0, -1).',"x":1}', 'The watch list holds exactly the fields v, evasion, allowed, entries.'];
         yield 'other version' => [str_replace('"v":1', '"v":2', $wrap('[]')), 'The codec reads version 1 of a watch list.'];
         yield 'version as text' => [str_replace('"v":1', '"v":"1"', $wrap('[]')), 'The codec reads version 1 of a watch list.'];
-        yield 'evasion field missing' => [str_replace(',"lookalikes":true', '', $wrap('[]')), 'The evasion settings holds exactly the fields leetspeak, repeats, lookalikes.'];
+        yield 'evasion field missing' => [str_replace(',"lookalikes":true', '', $wrap('[]')), 'The evasion settings holds exactly the fields leetspeak, repeats, lookalikes, spacedLetters.'];
+        yield 'evasion not an object' => [str_replace('{"leetspeak":true,"repeats":true,"lookalikes":true}', '1', $wrap('[]')), 'The evasion settings'];
+        yield 'spaced letters not boolean' => [str_replace('"lookalikes":true', '"lookalikes":true,"spacedLetters":1', $wrap('[]')), 'The field "spacedLetters" is true or false.'];
         yield 'evasion not boolean' => [str_replace('"repeats":true', '"repeats":1', $wrap('[]')), 'The field "repeats" is true or false.'];
         yield 'leetspeak not boolean' => [str_replace('"leetspeak":true', '"leetspeak":null', $wrap('[]')), 'The field "leetspeak" is true or false.'];
         yield 'lookalikes not boolean' => [str_replace('"lookalikes":true', '"lookalikes":"yes"', $wrap('[]')), 'The field "lookalikes" is true or false.'];

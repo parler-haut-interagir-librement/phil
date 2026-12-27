@@ -29,6 +29,12 @@ Every public type of the package, with its role.
 | `Screen\ScreenUpdates` | Tells a screen that its content changed |
 | `Mercure\MercureScreenUpdates` | `ScreenUpdates` through a Mercure hub; the topic and the subscription address of a screen |
 | `Pwa\ScreenPrecache` | The screens' pages in the precache list of phil/pwa-bundle |
+| `Watch\ScreenWatch` | Keeps each screen's last request, and tells the team once of a screen gone silent |
+| `Watch\ScreenContact` | A screen, its last request and its state at the instant of the check |
+| `Watch\ContactState` | `Responding`, `Silent`, `Never` |
+| `Watch\ScreenContacts` | The application's store of the last requests |
+| `Watch\InMemoryScreenContacts` | The last requests in memory, for tests and a single process |
+| `Watch\ScreenAlerts` | The application's channel to the team |
 | `Rendering\ScreenPage` | Writes the `<main>` of a screen's page |
 | `Rendering\ScreenTexts` | The words and the time format of the page |
 | `Exception\DigitalSignageException` | Every exception of the package |

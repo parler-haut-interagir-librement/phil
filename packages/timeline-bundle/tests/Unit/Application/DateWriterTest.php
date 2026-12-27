@@ -31,6 +31,16 @@ final class DateWriterTest extends TestCase
         yield 'a century' => ['18XX', '19th century', '19e siècle'];
         yield 'the first century' => ['00XX', '1st century', '1er siècle'];
         yield 'the last century' => ['99XX', '100th century', '100e siècle'];
+        yield 'a spring' => ['2001-21', 'spring 2001', 'printemps 2001'];
+        yield 'a summer' => ['2001-22', 'summer 2001', 'été 2001'];
+        yield 'an autumn' => ['2001-23', 'autumn 2001', 'automne 2001'];
+        yield 'a winter' => ['2001-24', 'winter 2001', 'hiver 2001'];
+        yield 'a southern winter' => ['2001-32', 'winter 2001', 'hiver 2001'];
+        yield 'about a spring' => ['2001-21~', 'c. spring 2001', 'vers le printemps 2001'];
+        yield 'on or before a summer' => ['..2001-22', 'before summer 2001', 'avant l’été 2001'];
+        yield 'on or after an autumn' => ['2001-23..', 'after autumn 2001', 'après l’automne 2001'];
+        yield 'on or after a winter' => ['2001-24..', 'after winter 2001', 'après l’hiver 2001'];
+        yield 'a season before the common era' => ['-0043-21', 'spring 44 BCE', 'printemps 44 av. J.-C.'];
         yield 'about' => ['1820~', 'c. 1820', 'vers 1820'];
         yield 'on or before' => ['..1820-05', 'before May 1820', 'avant mai 1820'];
         yield 'on or after' => ['182X..', 'after 1820s', 'après années 1820'];
@@ -63,6 +73,19 @@ final class DateWriterTest extends TestCase
         self::assertSame('since 2020', $writer->span(FuzzyDate::parse('2020'), null));
         self::assertSame('1994 au 1999', $writer->span(FuzzyDate::parse('1994'), FuzzyDate::parse('1999'), 'fr'));
         self::assertSame('depuis mai 2020', $this->plain(new DateWriter($this->texts('fr'))->span(FuzzyDate::parse('2020-05'), null)));
+    }
+
+    public function testASpanOfSeasons(): void
+    {
+        $writer = new DateWriter();
+        $spring = FuzzyDate::parse('2001-21');
+        $summer = FuzzyDate::parse('2002-22');
+
+        self::assertSame('spring 2001 to summer 2002', $writer->span($spring, $summer));
+        self::assertSame('printemps 2001 – été 2002', $writer->span($spring, $summer, 'fr'));
+        self::assertSame('printemps 2001 au 2003', $writer->span($spring, FuzzyDate::parse('2003'), 'fr'));
+        self::assertSame('since spring 2001', $writer->span($spring, null));
+        self::assertSame('depuis le printemps 2001', $writer->span($spring, null, 'fr'));
     }
 
     public function testWithoutATranslatorTheLanguageOfTheLocalePicksTheCatalog(): void

@@ -1,0 +1,12 @@
+{#
+ # The page around the share form, for a site that names no layout of its own in `phil_activitypub.share.layout`: that of
+ # the kit, with its stylesheet and that of the bundle, which `assets:install` publishes: no inline style, which a strict
+ # content security policy refuses.
+ #}
+{% extends '@PhilUxKit/layout.html.twig' %}
+{% block stylesheets %}
+    {{ parent() }}
+    {% guard function asset %}
+        <link rel="stylesheet" href="{{ asset('bundles/philactivitypub/share.css') }}">
+    {% endguard %}
+{% endblock %}

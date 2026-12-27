@@ -14,6 +14,7 @@ use Phil\CommercePosBundle\Application\OfflineSale;
 use Phil\CommercePosBundle\Domain\Model\CashSession;
 use Phil\CommercePosBundle\Domain\Register\RegisterRole;
 use Phil\CommercePosBundle\Infrastructure\Http\OfflineSaleController;
+use Phil\CommercePosBundle\Tests\Unit\Support\StockRoom;
 use Phil\CommercePosBundle\Tests\Unit\Support\Till;
 use Phil\Money\Currency;
 use Phil\Money\Money;
@@ -45,8 +46,19 @@ final class OfflineSaleControllerTest extends TestCase
         $created = $controller($this->post($body));
         $again = $controller($this->post($body));
 
-        self::assertSame([201, '{"id":"sale-1","discrepancy":0}'], [$created->getStatusCode(), $created->getContent()]);
-        self::assertSame([200, '{"id":"sale-1","discrepancy":0}'], [$again->getStatusCode(), $again->getContent()]);
+        self::assertSame([201, '{"id":"sale-1","discrepancy":0,"short":[]}'], [$created->getStatusCode(), $created->getContent()]);
+        self::assertSame([200, '{"id":"sale-1","discrepancy":0,"short":[]}'], [$again->getStatusCode(), $again->getContent()]);
+    }
+
+    public function testASaleTheStockNoLongerCoversIsImportedAndNamesWhatIsShort(): void
+    {
+        $till = new Till(stocks: [new StockRoom(['TEA' => 0])]);
+        $session = $till->sessions->open('front', 'ada', Money::of(0, Currency::of('CAD')), new DateTimeImmutable('2026-11-03 08:00:00'));
+        $controller = new OfflineSaleController($till->offline, self::createStub(EntityManagerInterface::class), new MockClock('2026-11-03 12:00:00'));
+
+        $response = $controller($this->post($this->body($session->id)));
+
+        self::assertSame([201, '{"id":"sale-1","discrepancy":0,"short":["product:TEA"]}'], [$response->getStatusCode(), $response->getContent()]);
     }
 
     /**

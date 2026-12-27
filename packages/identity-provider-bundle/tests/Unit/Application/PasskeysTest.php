@@ -176,6 +176,9 @@ final class PasskeysTest extends TestCase
         $this->assertRefused('passkey.refused', static fn () => $signIn(static fn (string $c): string => $authenticator->sign($c), $bob));
         $this->assertRefused('passkey.refused', static fn () => $signIn(static fn (string $c): string => '{"type":"public-key","rawId":"!","response":{}}'));
         $this->assertRefused('passkey.refused', static fn () => $signIn(static fn (string $c): string => '{"type":"public-key","response":{}}'));
+        $authenticator->flags = 0x0D;
+        $this->assertRefused('passkey.refused', static fn () => $signIn(static fn (string $c): string => $authenticator->sign($c)));
+        $authenticator->flags = 0x05;
         $this->assertRefused('passkey.expired', static fn () => $signIn(static fn (string $c): string => $authenticator->sign($c), $account, $bob));
 
         $account->disable($this->services->clock->now());

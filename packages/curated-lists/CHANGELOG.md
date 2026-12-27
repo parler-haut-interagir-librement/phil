@@ -6,6 +6,36 @@ All notable changes to `phil/curated-lists` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- `inviteCollaborator()`, `invitationsOf()`, `acceptInvitation()` and `declineInvitation()`: a member curates a list once
+  they accepted. Until then they have no right on it, and a private list still reads as no list.
+- `CuratedList::$invited`, the members who have not answered, `withInvited()`, and `invited` in `toArray()`, so in the
+  `lists` of `exportOf()`.
+- The events `CollaboratorInvited` and `InvitationRemoved`, an invitation declined or withdrawn.
+
+### Changed
+
+- **Breaking**: `CuratedLists::addCollaborator()` is gone: `inviteCollaborator()` takes its place, and the member answers.
+- **Breaking**: `CuratedListsStoreInterface` loses `addCollaborator()` and gains `invite()`, `acceptInvitation()`,
+  `removeInvitation()` and `listsWithInvitation()`; its `removeCollaborator()` leaves an invitation in place.
+- `CollaboratorAdded` is dispatched when the member accepts, no longer when the owner names them.
+- `removeCollaborator()` also lets the owner withdraw an invitation.
+- `DbalCuratedListsStore` keeps the moment of an invitation in a new column, `invited_at`, of
+  `phil_curated_list_collaborator`; `configureSchema()` adds it to a table that lacks it.
+- The twenty collaborators of a list are counted with the members invited, and come in the order they accepted.
+
+### To do when upgrading
+
+- Make and run a migration for the new column before the new code serves requests: see "Upgrading from 0.2" in
+  [doc/storage.md](doc/storage.md). The collaborators of today stay collaborators.
+- Call `inviteCollaborator()`, and give the member a page that shows `invitationsOf()` and lets them answer.
+- Listen to `CollaboratorInvited` to tell a member they are invited, where you listened to `CollaboratorAdded`.
+
 ## 0.2.0-alpha - 2026-12-26
 
 ### Changed

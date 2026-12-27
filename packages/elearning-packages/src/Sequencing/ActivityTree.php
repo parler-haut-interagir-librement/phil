@@ -36,7 +36,7 @@ final readonly class ActivityTree
         $pending = [$root];
 
         while ([] !== $pending) {
-            $activity = array_shift($pending);
+            $activity = array_pop($pending);
 
             if (isset($activities[$activity->identifier])) {
                 throw PackageRefused::because(\sprintf('The identifier "%s" is used by two activities of the tree.', $activity->identifier));
@@ -48,7 +48,8 @@ final readonly class ActivityTree
                 $parents[$child->identifier] = $activity->identifier;
             }
 
-            array_unshift($pending, ...$activity->children);
+            // Reversed, so that the first child is the next one popped: the activities stay in the order of the tree.
+            array_push($pending, ...array_reverse($activity->children));
         }
 
         $this->activities = $activities;

@@ -8,13 +8,14 @@ use DateTimeInterface;
 use Phil\TimelineBundle\Domain\Exception\InvalidDate;
 
 /**
- * A date known to the century, the decade, the year, the month, the day or the minute, which may be about so, on or
- * before it, or on or after it.
+ * A date known to the century, the decade, the year, the season, the month, the day or the minute, which may be about
+ * so, on or before it, or on or after it.
  *
  * Its text is close to EDTF (ISO 8601-2): `1820`, `1820-05`, `1820-05-14`, `1820-05-14T09:30`, `182X` for the 1820s,
- * `18XX` for the years 1800 to 1899, a `~` after the date for "about", `..` before it for "on or before", `..` after
- * it for "on or after". Years run from -9999 to 9999 and count as astronomers do: year 0 is 1 BCE, year -1 is 2 BCE.
- * The calendar is the proleptic Gregorian one. A date carries no time zone: it is written as it was lived.
+ * `18XX` for the years 1800 to 1899, `1820-21` for the spring of 1820 — see {@see Season} for the codes —, a `~` after
+ * the date for "about", `..` before it for "on or before", `..` after it for "on or after". Years run from -9999 to
+ * 9999 and count as astronomers do: year 0 is 1 BCE, year -1 is 2 BCE. The calendar is the proleptic Gregorian one. A
+ * date carries no time zone: it is written as it was lived.
  */
 final readonly class FuzzyDate
 {
@@ -39,6 +40,7 @@ final readonly class FuzzyDate
         private ?int $time,
         public Precision $precision,
         public Qualifier $qualifier,
+        public ?Season $season = null,
     ) {
     }
 
@@ -50,7 +52,7 @@ final readonly class FuzzyDate
     public static function parse(string $text): self
     {
         if (1 !== preg_match(self::PATTERN, $text, $parts, \PREG_UNMATCHED_AS_NULL)) {
-            throw InvalidDate::because(\sprintf('"%s" is not a date: write 1820, 1820-05, 1820-05-14, 1820-05-14T09:30, 182X or 18XX, with "~" after it or ".." before or after it.', mb_strimwidth($text, 0, 40, '…')));
+            throw InvalidDate::because(\sprintf('"%s" is not a date: write 1820, 1820-21 for the spring, 1820-05, 1820-05-14, 1820-05-14T09:30, 182X or 18XX, with "~" after it or ".." before or after it.', mb_strimwidth($text, 0, 40, '…')));
         }
 
         $qualifier = self::qualifier(null !== $parts['before'], null !== $parts['circa'], null !== $parts['after']);
@@ -67,9 +69,16 @@ final readonly class FuzzyDate
             throw InvalidDate::because('Year 0 is written 0000, without a sign.');
         }
 
+        $month = self::number($parts['month']);
+        $season = null === $month || null !== $parts['day'] ? null : Season::tryFrom($month);
+
+        if ($season instanceof Season) {
+            return self::season((int) $parts['year'], $season, $qualifier);
+        }
+
         return self::of(
             (int) $parts['year'],
-            self::number($parts['month']),
+            $month,
             self::number($parts['day']),
             self::number($parts['hour']),
             self::number($parts['minute']),
@@ -119,6 +128,16 @@ final readonly class FuzzyDate
     }
 
     /**
+     * A season of a year.
+     *
+     * @throws InvalidDate when the year is outside the range of the class
+     */
+    public static function season(int $year, Season $season, Qualifier $qualifier = Qualifier::Exact): self
+    {
+        return new self(self::of($year)->year, null, null, null, Precision::Season, $qualifier, $season);
+    }
+
+    /**
      * The decade that starts with the year given, rounded down to a multiple of ten: 1827 gives the 1820s.
      *
      * @throws InvalidDate when the year is negative or after 9999
@@ -144,7 +163,8 @@ final readonly class FuzzyDate
     }
 
     /**
-     * The date of a moment, read in the moment's own time zone, to the precision asked.
+     * The date of a moment, read in the moment's own time zone, to the precision asked; a season is the northern
+     * hemisphere's.
      *
      * @throws InvalidDate when the moment's year is outside the range of the class
      */
@@ -156,6 +176,7 @@ final readonly class FuzzyDate
             Precision::Century => self::century($year),
             Precision::Decade => self::decade($year),
             Precision::Year => self::of($year),
+            Precision::Season => self::season($year, Season::ofMonth((int) $moment->format('n'))),
             Precision::Month => self::of($year, (int) $moment->format('n')),
             Precision::Day => self::of($year, (int) $moment->format('n'), (int) $moment->format('j')),
             Precision::Minute => self::of($year, (int) $moment->format('n'), (int) $moment->format('j'), (int) $moment->format('G'), (int) $moment->format('i')),
@@ -164,7 +185,7 @@ final readonly class FuzzyDate
 
     public function withQualifier(Qualifier $qualifier): self
     {
-        return new self($this->year, $this->month, $this->day, $this->time, $this->precision, $qualifier);
+        return new self($this->year, $this->month, $this->day, $this->time, $this->precision, $qualifier, $this->season);
     }
 
     /**
@@ -192,6 +213,7 @@ final readonly class FuzzyDate
             Precision::Century => \sprintf('%02dXX', intdiv($this->year, 100)),
             Precision::Decade => \sprintf('%03dX', intdiv($this->year, 10)),
             default => ($this->year < 0 ? '-' : '').\sprintf('%04d', abs($this->year))
+                .($this->season instanceof Season ? \sprintf('-%d', $this->season->value) : '')
                 .(null === $this->month ? '' : \sprintf('-%02d', $this->month))
                 .(null === $this->day ? '' : \sprintf('-%02d', $this->day))
                 .(null === $this->time ? '' : \sprintf('T%02d:%02d', intdiv($this->time, 60), $this->time % 60)),
@@ -206,12 +228,12 @@ final readonly class FuzzyDate
     }
 
     /**
-     * The date as the attribute `datetime` of an HTML `time` reads it, or null when HTML cannot say it: a decade, a
-     * century, or a year before year 1.
+     * The date as the attribute `datetime` of an HTML `time` reads it, or null when HTML cannot say it: a season,
+     * a decade, a century, or a year before year 1.
      */
     public function machineReadable(): ?string
     {
-        if ($this->year < 1 || Precision::Century === $this->precision || Precision::Decade === $this->precision) {
+        if ($this->year < 1 || \in_array($this->precision, [Precision::Century, Precision::Decade, Precision::Season], true)) {
             return null;
         }
 
@@ -223,7 +245,9 @@ final readonly class FuzzyDate
      */
     public function firstMinute(): int
     {
-        return $this->days($this->year, $this->month ?? 1, $this->day ?? 1) * self::MINUTES_PER_DAY + ($this->time ?? 0);
+        $month = $this->season instanceof Season ? $this->season->firstMonth() : $this->month ?? 1;
+
+        return $this->days($this->year, $month, $this->day ?? 1) * self::MINUTES_PER_DAY + ($this->time ?? 0);
     }
 
     /**
@@ -240,7 +264,7 @@ final readonly class FuzzyDate
             Precision::Decade => 9,
             default => 0,
         };
-        $month = $this->month ?? 12;
+        $month = $this->season instanceof Season ? $this->season->firstMonth() + 2 : $this->month ?? 12;
 
         return ($this->days($year, $month, $this->day ?? self::daysIn($year, $month)) + 1) * self::MINUTES_PER_DAY - 1;
     }

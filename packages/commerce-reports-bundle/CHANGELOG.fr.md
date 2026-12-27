@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7024d4b3de7d80f4cee78e429a57cb3dded21e9107b7ea50956ff593186cde28 -->
+<!-- phil-dev source-sha256=04ba1d802ac8f1de682446cbb1d2a348c1bd67c3a921f4f320583cd7731aa091 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,11 @@ La prochaine version est la 0.2.5-alpha.
   Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/commerce-logistics-bundle` avant la 0.7 : sur MySQL et MariaDB, les réservations et les envois de la
   commande `A-1` étaient pris pour ceux de `a-1`. Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/commerce-pos-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, et aucune plus ancienne.
 
 ## 0.2.4-alpha - 2026-12-26
 

@@ -12,6 +12,7 @@ use Doctrine\DBAL\Tools\DsnParser;
 use LogicException;
 use Override;
 use Phil\OrganizationsBundle\Application\Contract\OrganizationStore;
+use Phil\OrganizationsBundle\Application\Exception\InvitationNotUsable;
 use Phil\OrganizationsBundle\Application\Exception\NotAMember;
 use Phil\OrganizationsBundle\Application\Exception\OrganizationExists;
 use Phil\OrganizationsBundle\Application\Exception\UnitArchived;
@@ -175,6 +176,23 @@ abstract class ServerStoreTestCase extends StoreTestCase
             [$south->id->value, $north->id->value],
             array_map(static fn (Unit $unit): string => $unit->id->value, $stage->unitStore->units($acme->id)),
         );
+    }
+
+    public function testAMemberRemovedMeanwhileDoesNotComeBackByAnOldInvitation(): void
+    {
+        [$stage, $other, $lock] = $this->twoStages();
+        $acme = $stage->acme();
+        $token = $stage->invitations->create($acme->id, Stage::member('ann'), ['member'])->token;
+        $lock->then = static fn () => $other->members->remove($acme->id, Stage::member('ann'), Stage::member('cam'));
+
+        try {
+            $stage->invitations->accept($token, Stage::member('cam'));
+            self::fail('A member removed came back by an old invitation.');
+        } catch (InvitationNotUsable $invitationNotUsable) {
+            self::assertSame(InvitationNotUsable::REMOVED, $invitationNotUsable->reason);
+        }
+
+        self::assertNull($stage->store->membership($acme->id, Stage::member('cam')));
     }
 
     public function testAMemberRemovedMeanwhileJoinsNoTeam(): void

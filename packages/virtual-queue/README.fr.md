@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2de715279956dfb13a853bff4e0e5bdb9baae279c29f3cbae737902d93580389 -->
+<!-- phil-dev source-sha256=19cd20db68802b79ccc8782fc8521c6514f8a18e6f0da0de5f0012ca14ef34ba -->
 # phil/virtual-queue
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/virtual-queue/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/virtual-queue)
@@ -21,6 +21,8 @@ envoie les messages.
   groupes de taille fixe que le personnel ouvre l'un après l'autre.
 - **Une fenêtre de retour** : un visiteur appelé a un temps donné pour venir ; passé ce temps, le billet est manqué, et
   le personnel peut le remettre dans la file avec son numéro, autant de fois que la politique le permet.
+- **Plus de temps** : un visiteur qui n'est pas prêt recule derrière les groupes suivants et garde son billet, sans
+  passer par le personnel.
 - **Des attentes estimées** : les groupes devant multipliés par le rythme mesuré sur les groupes servis pendant la
   dernière demi-heure, ou par le temps de service configuré tant que trop peu l'ont été.
 - **Des rappels** : la file liste les visiteurs dont le tour approche — quelques groupes devant, ou quelques minutes —,
@@ -38,7 +40,9 @@ envoie les messages.
 | L'arrivée, l'appel par places, le service, le départ | Implémenté et testé |
 | Les groupes d'embarquement | Implémenté et testé |
 | La fenêtre de retour, les billets manqués et les remises en file | Implémenté et testé |
+| Les reculs | Implémenté et testé |
 | Les estimations d'attente et les rappels | Implémenté et testé |
+| Les chiffres par jour, avec leur export CSV | Implémenté et testé |
 | Les codes de billet | Implémenté et testé |
 | Le codec JSON d'une file | Implémenté, testé et soumis au fuzzing |
 
@@ -49,6 +53,7 @@ envoie les messages.
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation, une première file. |
 | [Appels](doc/fr/calls.md) | L'arrivée, les appels par places, les groupes, la fenêtre de retour, le service et le départ. |
 | [Estimations et rappels](doc/fr/estimates.md) | Comment les attentes sont estimées et quand les visiteurs reçoivent un rappel. |
+| [Chiffres par jour](doc/fr/figures.md) | La part des absents et les attentes réelles, avec un export CSV. |
 | [Stockage](doc/fr/storage.md) | Le codec JSON, les versions, les verrous et les codes de billet. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application peut remplacer ou ajouter, et ce qui est stable. |
 | [Tests](doc/fr/testing.md) | Les tests, la cible de fuzzing et le banc d'essai. |

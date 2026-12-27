@@ -4,7 +4,7 @@
         {% include '@PhilApiKeys/_tokens.html.twig' %}
 
     Variables: tokens (list of ApiToken), partial (whether revoked or expired tokens are left out of it), owner (TokenOwner), typed_owner (whether the page is another owner's rather
-    than the member's own), form, issued (IssuedToken or null), revoked, now, scope_labels (label key by scope name)
+    than the member's own), form, issued (IssuedToken or null), unavailable (whether the site could not create the token asked for), revoked, now, scope_labels (label key by scope name)
     and scope_domain (their translation domain). Classless HTML dressed by phil-ux.
 #}
 {% trans_default_domain 'phil_api_keys' %}
@@ -86,6 +86,9 @@
 
     <section class="isStack" aria-labelledby="phil-api-keys-create">
         <h2 id="phil-api-keys-create">{{ 'api_keys.form.title'|trans }}</h2>
+        {%- if unavailable|default(false) %}
+            <p class="isDanger" role="alert">{{ 'api_keys.form.unavailable'|trans }}</p>
+        {%- endif %}
         {{ form_start(form, {attr: {class: 'isStack', novalidate: 'novalidate'}}) }}
             {{ form_widget(form) }}
             <button type="submit">{{ 'api_keys.form.submit'|trans }}</button>

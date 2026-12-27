@@ -15,6 +15,13 @@ The next version is 0.1.1-alpha.
 - Requires `phil/ideas-bundle` 0.4.0-alpha: earlier versions, where MySQL took the support of a member for another's,
   are no longer accepted.
 
+### Fixed
+
+- The pages have no inline style any more, which a strict content security policy refused: their look comes from
+  `public/roadmap.css`, which `assets:install` publishes.
+- The pages follow the dark theme of the reader, and a long address breaks instead of widening a page of 320 pixels.
+- The line breaks of a text are written as `<br>`, so they show in a layout of the application too.
+
 ## 0.1.0-alpha - 2026-12-26
 
 ### Added

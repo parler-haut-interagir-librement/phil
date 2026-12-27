@@ -1,5 +1,10 @@
-<!-- phil-dev source-sha256=6de6085ba16af3da2d9eca7bbe7bb60df35f8cb4a87f397d29680c9179ecb29a -->
+<!-- phil-dev source-sha256=468070c34a732ac6f461e6a8de40f8dd90d8dd30b7d38433daa411d610d93011 -->
 # Mise à niveau
+
+## De 0.4.0 à 0.4.1
+
+**Un gabarit à vous** qui n'inclut pas `@PhilApiKeys/_tokens.html.twig` reçoit `unavailable`, vrai quand le site n'a pas
+pu créer le jeton demandé : `api_keys.form.unavailable` est son message. Sans lui, la page revient sans explication.
 
 ## De 0.3 à 0.4
 

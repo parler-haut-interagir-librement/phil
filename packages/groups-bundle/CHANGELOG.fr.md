@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a48d7e36635c65837b42865e3f29810aa7411501645b6b84b737e2efd48b53e -->
+<!-- phil-dev source-sha256=f112aec71306208260e729a07456dce4299ecd3236d5a89a1a6c0adaee53bc9a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/groups-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/groups.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 
 ## 0.4.0-alpha - 2026-12-26
 

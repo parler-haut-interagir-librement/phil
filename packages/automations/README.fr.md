@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dbe4a67c2a943a9ebe2810ec064fc38d88a5fcb75ba41ebbcde41ff6a7591ff5 -->
+<!-- phil-dev source-sha256=f6d1febd72072829f75c5a7d41d00a82569d524e2f75e271308039713b48e928 -->
 # phil/automations
 
 **Des automatisations que les éditeurs d'un site construisent sans code : quand un événement survient, exécuter ces étapes, attendre, vérifier, embrancher, et défaire ce qui a été fait si une étape suivante échoue.**
@@ -26,7 +26,7 @@ adresses. Les exécutions ne portent que des identifiants, jamais de renseigneme
 personnel est lu par l'action dans son propre magasin, à partir de son identifiant. Plusieurs *workers* peuvent traiter
 les mêmes exécutions : une exécution est créée une seule fois par clé d'événement, et un *worker* ne sauvegarde une
 exécution que sur la révision qu'il a lue, de sorte qu'un seul *worker* à la fois la détient. Les définitions et les
-exécutions vivent en mémoire ou dans deux tables d'une connexion Doctrine DBAL sur PostgreSQL, MySQL, MariaDB ou SQLite.
+exécutions vivent en mémoire ou dans des tables d'une connexion Doctrine DBAL sur PostgreSQL, MySQL, MariaDB ou SQLite.
 
 ## État
 
@@ -37,6 +37,7 @@ exécutions vivent en mémoire ou dans deux tables d'une connexion Doctrine DBAL
 | Les conditions en ExpressionLanguage de Symfony, sans fonctions, sur les identifiants de l'exécution | Implémenté et testé |
 | Le moteur : exécutions démarrées une fois par événement, baux, nouvelles tentatives avec attente croissante, compensation en ordre inverse | Implémenté et testé |
 | Les messages et les *handlers* de Messenger, la planification de Scheduler qui reprend les exécutions dues | Implémenté et testé |
+| Le nombre d'exécutions qui ont passé chaque étape, y ont été filtrées ou y ont échoué | Implémenté et testé |
 | L'action de webhook, signée selon Standard Webhooks, protégée contre les réseaux privés | Implémenté et testé |
 | Les magasins en mémoire et Doctrine DBAL, testés sur MySQL 8.4 et PostgreSQL 17 | Implémenté et testé |
 | Une cible de fuzzing pour le lecteur de définitions | Implémenté |
@@ -49,7 +50,7 @@ exécutions vivent en mémoire ou dans deux tables d'une connexion Doctrine DBAL
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation, la déclaration des services dans Symfony. |
 | [Définitions](doc/fr/definitions.md) | Le JSON d'une définition, chaque sorte d'étape, les conditions, les limites, les versions, la validation. |
 | [Déclencheurs et actions](doc/fr/components.md) | Écrire un déclencheur et une action, les options, la compensation, l'action de webhook. |
-| [Exécutions](doc/fr/runs.md) | Le déroulement d'une exécution : événements, messages, baux, délais, nouvelles tentatives, compensation, états. |
+| [Exécutions](doc/fr/runs.md) | Le déroulement d'une exécution : événements, messages, baux, délais, nouvelles tentatives, compensation, états, nombres par étape. |
 | [Stockage](doc/fr/storage.md) | Les magasins, les tables de la base de données, la purge. |
 | [Séquences de courriel](doc/fr/email-sequences.md) | Une séquence de courriel comme automatisation, et ce qu'elle ne fait jamais. |
 | [Points d'extension](doc/fr/extension-points.md) | Les ports qu'une application implémente ou remplace. |

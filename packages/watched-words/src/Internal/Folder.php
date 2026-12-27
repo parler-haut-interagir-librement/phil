@@ -24,6 +24,9 @@ final readonly class Folder
 
     private const string PATTERN_WORD = '/(?:[@$]++)?[\p{L}\p{N}\p{M}*]++(?:[@$!]++[\p{L}\p{N}\p{M}*]++)*+/u';
 
+    /** A letter, a digit or a sign of the leetspeak standing alone, neither inside a word nor at the end of one, and the spaces and dots after it. */
+    private const string LONE_LETTER = '/(?<![\p{L}\p{N}\p{M}])(?<![\p{L}\p{N}\p{M}][@$!])([\p{L}\p{N}@$!]\p{M}*+\p{Cf}*+)(?![@$!]*+[\p{L}\p{N}\p{M}])([\h.]*+)/u';
+
     private const array LEETSPEAK = [
         '0' => 'o',
         '1' => 'i',
@@ -89,6 +92,21 @@ final readonly class Folder
     }
 
     /**
+     * The letters of a valid UTF-8 text that stand alone, each with its byte offset and the spaces and dots after it;
+     * null when the expression engine gives up.
+     *
+     * @return list<array{string, int, string}>|null
+     */
+    public static function loneLetters(string $text): ?array
+    {
+        if (false === preg_match_all(self::LONE_LETTER, $text, $matches, \PREG_OFFSET_CAPTURE)) {
+            return null;
+        }
+
+        return array_map(static fn (array $letter, array $separator): array => [$letter[0], $letter[1], $separator[0]], $matches[1], $matches[2]);
+    }
+
+    /**
      * A word as typed, in its composed Unicode form: what a case-sensitive entry compares.
      */
     public static function raw(string $word): string
@@ -142,6 +160,16 @@ final readonly class Folder
         }
 
         return $elements;
+    }
+
+    /**
+     * The letters of a word, without how many times each repeats: what its lookup key is made of.
+     *
+     * @param list<array{string, int}> $elements
+     */
+    public static function key(array $elements): string
+    {
+        return implode('', array_column($elements, 0));
     }
 
     /**

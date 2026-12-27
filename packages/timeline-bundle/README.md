@@ -5,9 +5,10 @@
 **Tell a story in dates: timelines of eras and parallel threads, with dates as loose as "c. 1820" or "18XX".**
 
 phil/timeline-bundle puts dated entries in order and shows them as a timeline: a career, the history of a project, a
-family, a fictional world. An entry may be known to the minute or only to the century: "1820", "May 1820", "c. 1820",
-"before 1820", "the 1820s", "19th century". The bundle sorts such dates together, by rules it writes down, and says
-each as a reader would, in English or in French, with the months and the order of the parts from ICU.
+family, a fictional world. An entry may be known to the minute or only to the century: "1820", "spring 1820",
+"May 1820", "c. 1820", "before 1820", "the 1820s", "19th century". The bundle sorts such dates together, by rules it
+writes down, and says each as a reader would, in English or in French, with the months and the order of the parts from
+ICU.
 
 A timeline gathers its entries from sources: the entries written by hand, kept by the bundle in a table of its own, and
 any service of the application that gives entries — the events of a calendar, the articles of a site. It groups them
@@ -25,7 +26,7 @@ than a timeline shows.
 
 | Part | State |
 |---|---|
-| `FuzzyDate`: dates to the minute, day, month, year, decade or century; about, on or before, on or after; fuzzed | Implemented and tested |
+| `FuzzyDate`: dates to the minute, day, month, season, year, decade or century; about, on or before, on or after; fuzzed | Implemented and tested |
 | `DateWriter`: dates and spans said in English or French, before the common era included | Implemented and tested |
 | `Chronology`, `TimelineView`: entries of every source in order, by era and by thread, cut at the most shown | Implemented and tested |
 | `ChronicleView` and `timeline_chronicle()`: the timeline by place, with coordinates for a map | Implemented and tested |

@@ -38,7 +38,8 @@ Dispatched through the PSR-14 dispatcher, in `Phil\PodcastBundle\Domain\Event`:
 ## The templates
 
 The pages extend the template named by `layout`, which defines the blocks `title`, `head` and `content`. That of the
-bundle has one inline `<style>`, which a strict content security policy refuses: give yours. To change a page, copy its
+bundle has no inline style, so a strict content security policy holds; yours may load the same
+`bundles/philpodcast/podcast.css`, which gives the pages their width and their margins. To change a page, copy its
 template to `templates/bundles/PhilPodcastBundle/`: each begins with the list of its variables. Everything written by a
 person is escaped: never add `|raw` to it.
 

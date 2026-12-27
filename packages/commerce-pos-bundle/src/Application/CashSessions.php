@@ -41,7 +41,10 @@ final readonly class CashSessions
         }
     }
 
-    public function open(string $register, string $by, Money $float, DateTimeImmutable $at, bool $taxIncluded = false): CashSession
+    /**
+     * @param string|null $taxZone the tax zone of the session, for a register away from its own; the register's when null
+     */
+    public function open(string $register, string $by, Money $float, DateTimeImmutable $at, bool $taxIncluded = false, ?string $taxZone = null): CashSession
     {
         $till = $this->registers->get($register);
 
@@ -49,7 +52,7 @@ final readonly class CashSessions
             throw PosRefused::sessionAlreadyOpen($till->code);
         }
 
-        [$session, $movement] = CashSession::open($till, $by, $float, $at, $taxIncluded);
+        [$session, $movement] = CashSession::open($till, $by, $float, $at, $taxIncluded, $taxZone);
         $this->sessions->addSession($session);
         $this->sessions->addCashMovement($movement);
 

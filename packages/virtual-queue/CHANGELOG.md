@@ -6,6 +6,25 @@ All notable changes to `phil/virtual-queue` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Line::stepBack()`: a visitor who needs more time goes behind the next parties, as many as they ask, and keeps their
+  ticket and its number, waiting or already called. `QueuePolicy::$maxStepsBack`, 1 by default, bounds how many times;
+  `Ticket::$stepsBack` counts them.
+- `DailyFigures` and `DayFigures`: for each day, the tickets served, missed and left, the share of no-shows and the
+  waits as they were, with a CSV export. They name no ticket and no visitor.
+
+### Changed
+
+- `LineCodec` writes version 2 of a stored line, with the steps back, and still reads version 1. The versions of the
+  package before this one do not read version 2: update every server before a line is saved.
+- `Line::tickets()`, `withStatus()` and `restore()` follow the calling order, which is the order of the numbers but for
+  the tickets that stepped back.
+
 ## 0.1.1-alpha - 2026-12-22
 
 ### Fixed

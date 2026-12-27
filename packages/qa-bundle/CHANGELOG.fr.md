@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=36baf222c7e7908aecb59cbfc187dcb921058de5e4e263c890dfd622e0c1827a -->
+<!-- phil-dev source-sha256=58738a77b5e8bd8339b0953ba6e50c5c4f4df9538bb7e9ee47f4cef03ba66083 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/qa-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/qa.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 
 ## 0.3.0-alpha - 2026-12-26
 

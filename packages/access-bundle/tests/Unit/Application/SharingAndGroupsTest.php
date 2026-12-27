@@ -205,11 +205,11 @@ final class SharingAndGroupsTest extends TestCase
         }
     }
 
-    public function testAMonthPastTheEndOfAShorterOneEndsInTheNextOne(): void
+    public function testAMembershipOfAMonthEndsAtTheEndOfAShorterOne(): void
     {
         $this->stage->clock->modify('2027-01-31 10:00:00 UTC');
 
-        self::assertSame('2027-03-03 10:00:00', $this->stage->groups->join('supporters', MemberId::of('sam'), EntryPoint::Purchase)?->format('Y-m-d H:i:s'));
+        self::assertSame('2027-02-28 10:00:00', $this->stage->groups->join('supporters', MemberId::of('sam'), EntryPoint::Purchase)?->format('Y-m-d H:i:s'));
     }
 
     public function testLeaveAndDefaults(): void

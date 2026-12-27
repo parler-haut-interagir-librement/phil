@@ -14,20 +14,26 @@ The next version is 0.3.0-alpha.
 brings the keys to `utf8mb4_bin` and keeps every row; it stops if two of them differ by final spaces only. See
 [Upgrading from 0.2](doc/installation.md#upgrading-from-02). On PostgreSQL, there is nothing to run.
 
-### Changed
-
-- `doctrine/dbal` moves from the development requirements to the requirements: the listener of the keys reads its
-  platforms. The ORM already installs it.
-
 ### Security
 
+- Refuses `phil/moderation-bundle` before 0.6.0-alpha when installed, where MySQL let a member out of the sandbox with
+  another; earlier versions are no longer accepted.
 - On MySQL and MariaDB, `ann` votes after `Ann`, has read marks of their own, and no longer removes the votes of `Ann`;
   erasing one no longer erases the other, and the forum `News` is no longer read for `news`: these columns set no
   collation, so that they folded case and accents. `BinaryKeysListener` gives them `utf8mb4_bin`.
 - What is of a member is never read, counted nor removed under an identifier that differs by final spaces only, which
   `utf8mb4_bin` ignores: voting for the second of the two throws the `UniqueConstraintViolationException` of Doctrine.
-- Refuses `phil/moderation-bundle` before 0.6.0-alpha when installed, where MySQL let a member out of the sandbox with
-  another; earlier versions are no longer accepted.
+
+### Changed
+
+- `doctrine/dbal` moves from the development requirements to the requirements: the listener of the keys reads its
+  platforms. The ORM already installs it.
+
+### Fixed
+
+- The pages have no inline style any more, which a strict content security policy refused: their look comes from
+  `public/forum.css`, which `assets:install` publishes.
+- The pages follow the dark theme of the reader, and a long address breaks instead of widening a page of 320 pixels.
 
 ## 0.2.3-alpha - 2026-12-22
 

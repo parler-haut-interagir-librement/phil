@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=10cd96bffdd7e52d6902fd773c92c251de28cf4ecabdafc611f9c07780fce699 -->
+<!-- phil-dev source-sha256=d2cf1d3b3f3f6cae669dad48c4cfa453415cb4042a5d1fd497971d65bb4a9da1 -->
 # Sécurité
 
 ## Ce qui est vérifié
@@ -7,14 +7,17 @@
 
 1. Les données d'authentificateur ne portent aucune donnée de justificatif attesté : une assertion n'en a pas.
 2. Les données client sont de type `webauthn.get`, répondent au défi, comparé en temps constant, et viennent d'une des
-   origines données, pas d'un cadre d'une autre origine. Un membre `crossOrigin` autre que `false` compte comme tel.
+   origines données, pas d'un cadre d'une autre origine. Un membre `crossOrigin` autre que `false` compte comme tel,
+   et un membre `topOrigin` aussi, quelle que soit sa valeur.
 3. Les données d'authentificateur sont pour l'empreinte SHA-256 de l'identifiant de la partie de confiance, comparée
    en temps constant.
 4. L'utilisateur était présent, et vérifié sauf si le `Verifier` a été construit avec
-   `requireUserVerification: false`.
+   `requireUserVerification: false`. Une clé d'accès qui se dit sauvegardée (l'indicateur BS) dit aussi qu'elle peut
+   l'être (BE).
 5. La signature de la clé de la clé d'accès tient sur les données d'authentificateur suivies de l'empreinte SHA-256 des
    données client.
-6. Un compteur qui avance quand l'authentificateur ou la clé d'accès gardée en tient un : un compteur qui reste ou
+6. La possibilité d'être sauvegardée est celle de l'inscription, quand l'appelant la donne : elle ne change jamais.
+7. Un compteur qui avance quand l'authentificateur ou la clé d'accès gardée en tient un : un compteur qui reste ou
    recule trahit un authentificateur cloné.
 
 `Verifier::verifyRegistration()` vérifie les points deux à quatre pour un `webauthn.create`, puis que les données
@@ -39,6 +42,8 @@ lecture de la clé. Une clé gardée de plus de 2048 octets est refusée avant d
 
 ## Les limites
 
+- Un appelant qui ne donne pas la possibilité d'être sauvegardée qu'il a gardée n'a aucune vérification de son
+  changement : `verifyAssertion()` ne peut pas le savoir. Gardez `AuthenticatorData::BACKUP_ELIGIBLE` à l'inscription.
 - Les options, les défis et leur usage unique, la recherche d'une clé d'accès par son identifiant et l'identifiant
   d'utilisateur reviennent à l'appelant : un défi auquel on peut répondre deux fois est un rejeu que la bibliothèque ne
   voit pas.

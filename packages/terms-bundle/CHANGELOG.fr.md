@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97f4ae9d6b3f75e7575be1f83241cd9f2f539d37e422f79397261d21210dadc3 -->
+<!-- phil-dev source-sha256=137b87623194060f097e75786c274cf8c29f000d04f66507af0c3b671802a3ba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,11 +16,6 @@ qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; un membre que l'ac
 voit demander la sienne. Voir [Mise à niveau depuis 0.6](doc/fr/installation.md#mise-à-niveau-depuis-06). Sur
 PostgreSQL, il n'y a rien à exécuter.
 
-### Corrigé
-
-- La réponse de la porte, un problème en JSON ou une redirection vers la page d'acceptation, porte `Vary: Accept`, pour
-  qu'un cache garde les deux formes à part.
-
 ### Sécurité
 
 - Sur MySQL et MariaDB, l'acceptation d'`Ann` ne laisse plus passer `ann` ou `ánn` : l'écouteur de schéma ne donnait pas
@@ -31,6 +26,11 @@ PostgreSQL, il n'y a rien à exécuter.
 - Sur MySQL et MariaDB, l'acceptation d'un membre ne vaut plus pour celui dont l'identifiant ne diffère que par des
   espaces finales, que `utf8mb4_bin` ignore, et l'export ou l'effacement du second ne touche plus les acceptations et
   les rappels du premier.
+
+### Corrigé
+
+- La réponse de la porte, un problème en JSON ou une redirection vers la page d'acceptation, porte `Vary: Accept`, pour
+  qu'un cache garde les deux formes à part.
 
 ## 0.6.1-alpha - 2026-12-26
 

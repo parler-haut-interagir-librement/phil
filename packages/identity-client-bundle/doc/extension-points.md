@@ -21,9 +21,9 @@ names.
 
 | Event | When |
 |---|---|
-| `UserSignedIn` | A sign-in completed |
+| `UserSignedIn` | A sign-in completed, with its `actor` when someone acts for the user |
 | `ProviderSessionEnded` | A logout token was accepted |
-| `LocalSessionEnded` | A local session was invalidated, with its `LocalSessionEndReason`: `ProviderLogout`, `LifetimeExceeded`, `AssuranceNotReached` or `ReplayFloor` |
+| `LocalSessionEnded` | A local session was invalidated, with its `LocalSessionEndReason`: `ProviderLogout`, `LifetimeExceeded`, `AssuranceNotReached`, `ReplayFloor` or `DelegationRefused` |
 | `ElevationRequested` | The browser was sent back for a level |
 | `ElevationRefused` | The provider did not reach it |
 | `TokensRefreshed` | The provider rotated the tokens |
@@ -40,6 +40,7 @@ Symfony's `OidcAuthorizationRequestEvent` remains available to compute other par
 | `authorization_params` | Extra parameters of each authorization request |
 | `elevation.levels` | The assurance scale |
 | `elevation.required_level` | The level every sign-in has to reach, SAML included, and every session of the OpenID Connect provider |
+| `delegation.enabled` | Whether someone may sign in on behalf of a user; see [Acting for someone else](delegation.md) |
 | `session.start_claim` | The claim that dates a session at the provider |
 | `back_channel_logout.ended_session_ttl` | How long an ended session is remembered |
 | `back_channel_logout.cold_start_floor` | The floor of the replay store, and an instant of its own |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d3bcdc47731c7402e46ce276c0ad9f26939fe8fb07055884dd2a2b9d967566e -->
+<!-- phil-dev source-sha256=39ead5c3d8a3a0adeeb56ad47631c424e09d6dc1dcd26a1b6e5a66ed68c83852 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/bookmarks-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/bookmarks.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
+- Un tableau large défile dans son propre cadre, que le clavier atteint, au lieu d'élargir la page.
 
 ## 0.3.0-alpha - 2026-12-26
 

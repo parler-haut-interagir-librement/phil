@@ -17,16 +17,17 @@ final readonly class Ticket
     public const int MAX_ID = 64;
 
     /**
-     * @param string                 $id       the application's identifier of the ticket — a `TicketCode`, an
-     *                                         identifier of its own —: an ASCII letter or digit, then letters,
-     *                                         digits, `_`, `.`, `:` or `-`, 64 characters at most
-     * @param int                    $number   the order in which the ticket joined, from 1, shown to the visitor
-     * @param int|null               $group    the boarding group, or null in a line without groups
-     * @param DateTimeImmutable|null $calledAt when the ticket was last called
-     * @param DateTimeImmutable|null $returnBy until when a called visitor may come
-     * @param DateTimeImmutable|null $endedAt  when the ticket was served, missed or left
-     * @param int                    $requeues how many times the ticket was put back after being missed
-     * @param bool                   $reminded whether the visitor was reminded that their turn is near
+     * @param string                 $id        the application's identifier of the ticket — a `TicketCode`, an
+     *                                          identifier of its own —: an ASCII letter or digit, then letters,
+     *                                          digits, `_`, `.`, `:` or `-`, 64 characters at most
+     * @param int                    $number    the order in which the ticket joined, from 1, shown to the visitor
+     * @param int|null               $group     the boarding group, or null in a line without groups
+     * @param DateTimeImmutable|null $calledAt  when the ticket was last called
+     * @param DateTimeImmutable|null $returnBy  until when a called visitor may come
+     * @param DateTimeImmutable|null $endedAt   when the ticket was served, missed or left
+     * @param int                    $requeues  how many times the ticket was put back after being missed
+     * @param bool                   $reminded  whether the visitor was reminded that their turn is near
+     * @param int                    $stepsBack how many times the visitor stepped back in the line
      *
      * @throws InvalidInput when the identifier, the numbers, the times or the state do not hold together
      */
@@ -42,12 +43,13 @@ final readonly class Ticket
         public ?DateTimeImmutable $endedAt = null,
         public int $requeues = 0,
         public bool $reminded = false,
+        public int $stepsBack = 0,
     ) {
         if (1 !== preg_match('/^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$/D', $id)) {
             throw InvalidInput::because('A ticket identifier is an ASCII letter or digit, then letters, digits, "_", ".", ":" or "-", 64 characters at most.');
         }
 
-        if ($number < 1 || $partySize < 1 || (null !== $group && $group < 1) || $requeues < 0) {
+        if ($number < 1 || $partySize < 1 || (null !== $group && $group < 1) || $requeues < 0 || $stepsBack < 0) {
             throw InvalidInput::because(\sprintf('The ticket "%s" has a number, a party size and a group of at least 1, and no negative count.', $id));
         }
 
@@ -112,7 +114,15 @@ final readonly class Ticket
      */
     public function requeue(): self
     {
-        return new self($this->id, $this->number, $this->partySize, $this->group, TicketStatus::Waiting, $this->joinedAt, requeues: $this->requeues + 1);
+        return new self($this->id, $this->number, $this->partySize, $this->group, TicketStatus::Waiting, $this->joinedAt, requeues: $this->requeues + 1, stepsBack: $this->stepsBack);
+    }
+
+    /**
+     * @internal
+     */
+    public function stepBack(): self
+    {
+        return new self($this->id, $this->number, $this->partySize, $this->group, TicketStatus::Waiting, $this->joinedAt, requeues: $this->requeues, stepsBack: $this->stepsBack + 1);
     }
 
     /**
@@ -120,11 +130,11 @@ final readonly class Ticket
      */
     public function remind(): self
     {
-        return new self($this->id, $this->number, $this->partySize, $this->group, $this->status, $this->joinedAt, $this->calledAt, $this->returnBy, $this->endedAt, $this->requeues, true);
+        return new self($this->id, $this->number, $this->partySize, $this->group, $this->status, $this->joinedAt, $this->calledAt, $this->returnBy, $this->endedAt, $this->requeues, true, $this->stepsBack);
     }
 
     private function copy(TicketStatus $status, ?DateTimeImmutable $calledAt, ?DateTimeImmutable $returnBy, ?DateTimeImmutable $endedAt): self
     {
-        return new self($this->id, $this->number, $this->partySize, $this->group, $status, $this->joinedAt, $calledAt, $returnBy, $endedAt, $this->requeues, $this->reminded);
+        return new self($this->id, $this->number, $this->partySize, $this->group, $status, $this->joinedAt, $calledAt, $returnBy, $endedAt, $this->requeues, $this->reminded, $this->stepsBack);
     }
 }

@@ -8,12 +8,30 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.1-alpha.
+The next version is 0.5.0-alpha.
 
 ### Security
 
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
+
+### Added
+
+- `PreorderFailures`: given to every call of `Preorders::release()` or `cancel()` of a run, it collects what failed
+  instead of throwing it.
+- Each pre-order that fails is logged, on the channel `phil_preorders`.
+
+### Changed
+
+- `phil:preorders:release` lists the pre-orders that failed and exits with an error at the end of the run, instead of
+  letting the first exception through.
+- A release notice that fails holds back the balance of its own pre-order only.
+
+### Fixed
+
+- A pre-order whose balance could not be called, because a listener of `BalanceCalled` threw for instance, stopped the
+  command at the same place at every run: the next ones were never billed, and the pre-orders not confirmed never told
+  again. The run now goes on, and resets the entity manager Doctrine closed. `--cancel` does the same.
 
 ## 0.4.0-alpha - 2026-12-26
 

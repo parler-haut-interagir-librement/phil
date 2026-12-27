@@ -96,9 +96,11 @@ final class PhilPreordersBundleTest extends TestCase
             new Definition(DateInterval::class)->setArguments(['P7D']),
             new Definition(DateInterval::class)->setArguments(['P14D']),
             new Definition(DateInterval::class)->setArguments(['PT1H']),
+            new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ], $container->getDefinition(Preorders::class)->getArguments());
         self::assertSame(DoctrineUnitOfWork::class, (string) $container->getAlias(UnitOfWork::class));
-        self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineUnitOfWork::class)->getArguments());
+        self::assertSame([['channel' => 'phil_preorders']], $container->getDefinition(Preorders::class)->getTag('monolog.logger'));
+        self::assertEquals([new Reference('doctrine.orm.entity_manager'), new Reference('doctrine')], $container->getDefinition(DoctrineUnitOfWork::class)->getArguments());
         self::assertEquals([new Reference(Preorders::class)], $container->getDefinition(ReleaseCommand::class)->getArguments());
         self::assertEquals([new Reference(Preorders::class)], $container->getDefinition(RemindCommand::class)->getArguments());
         self::assertSame([['command' => 'phil:preorders:remind', 'description' => 'Reminds the buyers of a release that it locks soon']], $container->getDefinition(RemindCommand::class)->getTag('console.command'));
@@ -122,7 +124,7 @@ final class PhilPreordersBundleTest extends TestCase
             new Definition(DateInterval::class)->setArguments(['P3D']),
             new Definition(DateInterval::class)->setArguments(['P1M']),
             new Definition(DateInterval::class)->setArguments(['PT2H']),
-        ], \array_slice($arguments, 6));
+        ], \array_slice($arguments, 6, 3));
     }
 
     /**

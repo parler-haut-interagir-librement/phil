@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Phil\CuratedLists\Event;
 
 /**
- * Dispatched after the owner made a member a collaborator of a list, with identifiers only: the application may tell the collaborator.
+ * Dispatched after a member accepted the invitation to curate a list, with identifiers only: the application may tell the owner.
  */
 final readonly class CollaboratorAdded
 {

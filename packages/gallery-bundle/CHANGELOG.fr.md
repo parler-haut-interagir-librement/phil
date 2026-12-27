@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=449e1bbe47cdb357e18b3910b682e32b8e34e3c3f37588a43ad0df76aa57f206 -->
+<!-- phil-dev source-sha256=ed96a56fd4fc98871535fbebda4f45b9b7edd327ac49fd4b4705175fa1cee60d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,10 +13,10 @@ La prochaine version est la 0.2.1-alpha.
 
 ### Sécurité
 
-- Refuse `phil/calendar-bundle` avant la 0.5.0-alpha quand il est installé, où MySQL laissait un membre lire et effacer
-  le calendrier d'un autre ; les versions antérieures ne sont plus acceptées.
 - Refuse `phil/moderation-bundle` avant la 0.6.0-alpha quand il est installé, où MySQL faisait sortir un membre du bac à
   sable avec un autre ; les versions antérieures ne sont plus acceptées.
+- Refuse `phil/calendar-bundle` avant la 0.5.0-alpha quand il est installé, où MySQL laissait un membre lire et effacer
+  le calendrier d'un autre ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.0-alpha - 2026-12-26
 

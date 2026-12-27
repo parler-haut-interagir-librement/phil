@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb6fd7926f3f4e11e4fc0298fefd3592fefa1f61c2447ca13e4677d44774f350 -->
+<!-- phil-dev source-sha256=56772519945487b04e9c4d176e2e1dfe9060e8d8d2a203264193ce921b8cc690 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,31 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.4.1-alpha.
+La prochaine version est la 0.5.0-alpha.
 
 ### Sécurité
 
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+
+### Ajouté
+
+- `PreorderFailures` : donné à chaque appel de `Preorders::release()` ou `cancel()` d'un passage, il recueille ce qui a
+  échoué au lieu de le lever.
+- Chaque précommande qui échoue est inscrite au journal, dans le canal `phil_preorders`.
+
+### Modifié
+
+- `phil:preorders:release` énumère les précommandes qui ont échoué et sort en erreur à la fin du passage, au lieu de
+  laisser passer la première exception.
+- Un avis de sortie qui échoue ne retient que le solde de sa précommande.
+
+### Corrigé
+
+- Une précommande dont le solde ne pouvait pas être appelé, parce qu'un écouteur de `BalanceCalled` levait une exception
+  par exemple, arrêtait la commande au même endroit à chaque passage : les suivantes n'étaient jamais facturées, et les
+  précommandes non confirmées jamais annoncées de nouveau. Le passage continue maintenant, et remet à neuf le
+  gestionnaire d'entités que Doctrine a fermé. `--cancel` fait de même.
 
 ## 0.4.0-alpha - 2026-12-26
 

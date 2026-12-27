@@ -1,0 +1,31 @@
+/* The pages of the questions and their answers without a layout of the application's own: readable from 320 pixels, in light and dark. */
+.phil-qa {
+    --phil-qa-ok: light-dark(#2e7d32, #81c784);
+    --phil-qa-warning: light-dark(#b45309, #ffb74d);
+
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    margin-inline: auto;
+    max-inline-size: 48rem;
+    /* A long address breaks instead of widening the page. */
+    overflow-wrap: anywhere;
+    padding: 1rem;
+}
+
+.phil-qa nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+}
+
+.phil-qa .accepted {
+    border-inline-start: 0.4rem solid var(--phil-qa-ok);
+    padding: 0.5rem 1rem;
+}
+
+.phil-qa .closed {
+    border-inline-start: 0.4rem solid var(--phil-qa-warning);
+    padding: 0.5rem 1rem;
+}

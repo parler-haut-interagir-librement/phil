@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0efb0a49ea261f9743b9e1a143585b210f2a8e46de8f456b63f501f7e91f56f2 -->
+<!-- phil-dev source-sha256=ef7fb46661abe63dc1fc7641212efe1d02c2af3d831d81c673db351f8d8393f0 -->
 # phil/commerce-pos-bundle
 
 **Une caisse pour la vente au comptoir : tiroirs-caisses, quarts, comptages de caisse, terminaux connectés, mises de
@@ -66,6 +66,7 @@ révision.
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application implémente, configure, remplace ou utilise. |
 | [Tests](doc/fr/testing.md) | Comment le module est testé, et comment lancer ses tests. |
 | [Référence](doc/fr/reference.md) | Chaque type public du module. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version à la suivante, et les migrations à passer. |
 
 ## Démarrage rapide
 
@@ -84,7 +85,7 @@ return [
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-mbstring` ; `phil/commerce-bundle`, `phil/ddd-bundle` et `phil/money` 0.1 ; Doctrine
+PHP 8.5 ou plus récent avec `ext-filter` et `ext-mbstring` ; `phil/commerce-bundle`, `phil/ddd-bundle` et `phil/money` 0.1 ; Doctrine
 ORM 3.7 ; `psr/clock` 1.0 ; `symfony/config`, `symfony/dependency-injection`, `symfony/http-foundation` et
 `symfony/uid` 8.2 ou plus récent ; `symfony/polyfill-php86` 1.37. Le contrôleur Stimulus exige `@hotwired/stimulus` 3,
 que fournit l'application, servi par AssetMapper et StimulusBundle ; le changement de caissier par NIP exige

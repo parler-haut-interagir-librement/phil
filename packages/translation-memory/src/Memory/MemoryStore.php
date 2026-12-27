@@ -14,7 +14,7 @@ use Phil\TranslationMemory\LanguageTag;
 interface MemoryStore
 {
     /**
-     * The units of one pair of languages whose source has this fingerprint.
+     * The units of one pair of languages whose source has this fingerprint, those of every context.
      *
      * @return iterable<MemoryUnit>
      */
@@ -28,7 +28,9 @@ interface MemoryStore
     public function candidates(LanguageTag $source, LanguageTag $target, int $minLength, int $maxLength): iterable;
 
     /**
-     * Keeps a unit; a unit of the same languages and source fingerprint is replaced, the latest translation winning.
+     * Keeps a unit; a unit of the same languages, source fingerprint and context is replaced, the latest translation
+     * winning. A store that does not keep contexts replaces the unit of the same languages and fingerprint: the memory
+     * then never finds a match of the same context.
      */
     public function add(MemoryUnit $unit): void;
 }

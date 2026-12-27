@@ -1,0 +1,35 @@
+/* The pages of the roadmap without a layout of the application's own: readable from 320 pixels, in light and dark. */
+.phil-roadmap {
+    --phil-roadmap-warning: light-dark(#b45309, #ffb74d);
+
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    margin-inline: auto;
+    max-inline-size: 64rem;
+    /* A long address breaks instead of widening the page. */
+    overflow-wrap: anywhere;
+    padding: 1rem;
+}
+
+.phil-roadmap nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+}
+
+.phil-roadmap .columns {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+}
+
+.phil-roadmap .columns ol {
+    padding-inline-start: 1.2rem;
+}
+
+.phil-roadmap .notice {
+    border-inline-start: 0.4rem solid var(--phil-roadmap-warning);
+    padding: 0.5rem 1rem;
+}

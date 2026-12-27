@@ -84,6 +84,13 @@ The page also receives `routes`, the route name of each action by `index`, `retr
 dashboard's. A page the application overrides in `templates/bundles/PhilMonitoringBundle/` posts its forms through it,
 so that they stay on the dashboard in a back office.
 
+## The stylesheet
+
+The bundle's layout has no inline style, so a strict content security policy holds. It loads
+`bundles/philmonitoring/monitoring.css`, which `bin/console assets:install` publishes and AssetMapper serves too, and
+follows the light or dark theme of the reader. A layout of the application may load the same sheet: its rules apply
+inside an element of the class `phil-monitoring`.
+
 ## Its language
 
 The page's texts and the label of its menu link are in the `phil_monitoring` domain, in English and French; the

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0b78695ee02a2dc0e7b79c37fcad414de3fdcaa94a7a42e5b343916a73996d02 -->
+<!-- phil-dev source-sha256=40fd15e7a897df160fe9581fefb624275d4f7f2d98d860da43f05f5807afbc50 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,15 +11,15 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.1.1-alpha.
 
-### Modifié
-
-- Les dépendances de développement prennent `phil/waitlist-bundle` 0.3, la version mineure qu'ouvre sa branche
-  principale, et aucune plus ancienne.
-
 ### Sécurité
 
 - Refuse `phil/waitlist-bundle` avant la 0.3.0-alpha quand il est installé, où MySQL donnait à un participant
   l'inscription d'un autre ; les versions antérieures ne sont plus acceptées.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/waitlist-bundle` 0.3, la version mineure qu'ouvre sa branche
+  principale, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-11-27
 

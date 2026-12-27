@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f633c3a73fb165c01a5d7fdb3462393f673b2a8511b62ce311ab0bd37dc5f9a8 -->
+<!-- phil-dev source-sha256=26a270c563c15cd7493f8cd273f8316c01d835d9acf24a64013823d978040738 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -17,7 +17,10 @@ mineure peut les changer, et son CHANGELOG dit comment.
 |---|---|
 | `date.circa`, `date.before`, `date.after` | `c. %date%`, `before %date%`, `after %date%` |
 | `date.decade`, `date.century`, `date.bce` | `%year%s`, `%ordinal% century`, `%date% BCE` |
+| `date.spring`, `date.summer`, `date.autumn`, `date.winter` | `spring %year%`, `summer %year%`, `autumn %year%`, `winter %year%` |
+| `date.spring.within` et les trois autres | La saison après d'autres mots, « avant le printemps 2001 » : `spring %year%`, avec son article en français |
 | `date.span`, `date.since` | `%start% to %end%`, `since %start%` |
+| `date.span.season` | `%start% to %end%`, quand la fin est une saison |
 | `timeline.empty`, `timeline.truncated` | `Nothing on this timeline yet.`, `Only the first %count% entries are shown.` |
 | `timeline.unthreaded`, `timeline.outside_eras` | `Other entries`, `Outside the periods` |
 | `timeline.thread`, `timeline.place`, `chronicle.unplaced` | `Thread: %thread%`, `Place: %place%`, `Without a place` |

@@ -16,7 +16,8 @@ the application plugs one in. Its **curators** are its owner
 and up to twenty collaborators the owner invites. A list may be **ranked**: its order is then a rank, numbered in an
 export; any list keeps the order its curators give it.
 
-- The owner changes a list and invites or takes off collaborators; a collaborator may leave.
+- The owner changes a list and invites or takes off collaborators; the member invited accepts or declines, and a
+  collaborator may leave.
 - A curator adds, annotates, moves and removes any entry; a contributor to an open list changes and removes only the
   entries they added.
 - A private list the member does not curate reads as no list at all.
@@ -33,7 +34,7 @@ the labels of the items belong to the application or to a bundle.
 | Part | State |
 |---|---|
 | Lists of a member: title, description, private, closed or open, ranked or not; two hundred per member | Implemented and tested |
-| Collaborators: twenty per list, invited by the owner, leaving on their own | Implemented and tested |
+| Collaborators: twenty per list, invited by the owner, once they accept, leaving on their own | Implemented and tested |
 | Entries pointing to any item, with a note; once per list, 1 000 per list; moved, annotated, removed | Implemented and tested |
 | Open lists filled under the application's contribution policy, refused to all but curators without one; contributors keep their own entries | Implemented and tested |
 | The lists holding an item, as the viewer may see them | Implemented and tested |

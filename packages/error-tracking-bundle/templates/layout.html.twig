@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <meta name="robots" content="noindex">
     <title>{% block title %}{% endblock %}</title>
-    <style>
-        .phil-errors { font-family: system-ui, sans-serif; max-width: 72rem; margin: 0 auto; padding: 1rem; }
-        .phil-errors table { border-collapse: collapse; width: 100%; }
-        .phil-errors th, .phil-errors td { text-align: left; vertical-align: top; padding: .25rem .5rem; border-bottom: 1px solid #ccc; }
-        .phil-errors form { display: inline; }
-        .phil-errors pre { white-space: pre-wrap; overflow-wrap: anywhere; }
-        .phil-errors .is-vendor { opacity: .6; }
-    </style>
+    {% block stylesheets %}
+        {% guard function asset %}
+            <link rel="stylesheet" href="{{ asset('bundles/philerrortracking/error-tracking.css') }}">
+        {% else %}
+            <link rel="stylesheet" href="{{ app.request.basePath|default('') }}/bundles/philerrortracking/error-tracking.css">
+        {% endguard %}
+    {% endblock %}
 </head>
 <body>
     <main class="phil-errors">

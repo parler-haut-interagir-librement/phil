@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85d8b464de3abf319a5d3422113a59bd8bba79f2f9ffbf74ce5532937b926d70 -->
+<!-- phil-dev source-sha256=26a49d75a696a5e9a3c5ac8bb735e2ffef5293094615d716dc8888c89fafba66 -->
 # Page de vérification
 
 La route `phil_open_badges_verify` de `config/verification_routes.php`, à `/verify` sous son préfixe, est une page où
@@ -60,3 +60,10 @@ Pour modifier la page elle-même, remplacez `@PhilOpenBadges/verify.html.twig` d
 `templates/bundles/PhilOpenBadgesBundle/` ; elle reçoit `layout` et `result`, un `CheckResult`, ou null avant une
 vérification. Un refus de la page a sa clé de traduction dans `result.message` et ses paramètres dans
 `result.parameters`; `result.reason` est toujours le texte anglais.
+
+## La feuille de style
+
+La mise en page du bundle n'a aucun style écrit dans la page, qui respecte donc une politique de sécurité du contenu
+stricte. Elle charge `bundles/philopenbadges/open-badges.css`, que `bin/console assets:install` publie et qu'AssetMapper
+sert aussi, et suit le thème clair ou sombre de la personne. Une mise en page de l'application peut charger la même
+feuille : ses règles s'appliquent dans un élément de la classe `phil-open-badges`.

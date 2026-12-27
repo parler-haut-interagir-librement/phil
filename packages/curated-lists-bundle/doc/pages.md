@@ -27,8 +27,8 @@ application starts with, shows empty pages. The texts are in English and in Fren
 
 | Route | Path | Who | What |
 |---|---|---|---|
-| `phil_curated_lists_index` | `/` | A member | The lists they own, those they curate with others, and the form of a new one |
-| `phil_curated_lists_show` | `/{list}` | Whoever may see the list | The list and its entries; the owner changes it, names its collaborators and deletes it, a collaborator leaves it |
+| `phil_curated_lists_index` | `/` | A member | The lists they own, those they curate with others, the invitations they answer, and the form of a new one |
+| `phil_curated_lists_show` | `/{list}` | Whoever may see the list | The list and its entries; the owner changes it, invites its collaborators and deletes it, a collaborator leaves it |
 | `phil_curated_lists_entry` | `/{list}/entries/{entry}` | A curator, or who added the entry | The note of the entry and its removal; for a curator, its place |
 | `phil_curated_lists_add` | `/add/{type}/{item}` | A member | "Add to a list" |
 | `phil_curated_lists_item` | `/with/{type}/{item}` | Anyone | "In these lists": the lists that hold the item, those the viewer may see |
@@ -86,7 +86,7 @@ curate: keep such a page out of shared caches.
 
 Without a directory, the pages show identifiers. A service implementing `MemberDirectoryInterface` gives the names and
 the profiles. A member it leaves out, gone or hidden from the viewer, is shown by their identifier to the curators of
-the list and to nobody else, and cannot be made a collaborator. Visitors see the owner of a list, never its
+the list and to nobody else, and cannot be invited. Visitors see the owner of a list, never its
 collaborators nor who added an entry.
 
 ```php
@@ -116,7 +116,7 @@ The address of a profile is a path of the site or an http(s) address; anything e
 
 ## The collaborators
 
-The owner of a list types the identifier of a member to share its curation. A service implementing
+The owner of a list types the identifier of a member to invite them to curate it. A service implementing
 `MemberFinderInterface` lets them type a name instead:
 
 ```php
@@ -135,8 +135,16 @@ final readonly class MemberFinder implements MemberFinderInterface
 }
 ```
 
-The member becomes a collaborator at once and may leave the list. Listen to `CollaboratorAdded` to tell them, and answer
-null for whom the owner may not reach, such as a member who blocks them. The form tells whether a name exists: limit how
+The member invited answers from the page of their lists, where the invitation gives the title, the description and the
+owner of the list. They have no right on the list before they accept: a private one still answers 404. Once they accept,
+they may leave at any time. Until they answer, only the owner sees whom they invited, and may withdraw the invitation.
+
+No page tells a member they are invited but that of their lists: listen to `CollaboratorInvited` to send them its address,
+and to `CollaboratorAdded` and `InvitationRemoved` to tell the owner of the answer. The events are those of
+`phil/curated-lists`.
+
+Answer null for whom the owner may not reach, such as a member who blocks them: an owner may invite again a member who
+declined. The form tells whether a name exists: limit how
 often it is sent when names are not public.
 
 ## The signed-in member

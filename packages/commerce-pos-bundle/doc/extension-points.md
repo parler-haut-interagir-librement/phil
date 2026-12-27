@@ -73,4 +73,4 @@ it, nothing is saved. See [The register](register.md#you-save).
 | `TerminalPayments`, `SalePresets`, `CustomerDisplay`, `TillDraws`, `CashDifferences`, `CashierSwitch` | Public — see [terminals.md](terminals.md), [counter.md](counter.md) and [devices.md](devices.md) |
 | `LineNotes`, `QrPayments`, `DiscountLabels`, `ThermalReceipt` | Public — see [receipts.md](receipts.md) |
 | `OfflineSaleController`, `TerminalNotificationController` | Routed by the application ([installation.md](installation.md#routing)) |
-| The offline queue | The register's own script dispatches `pos:sale` with the sale; the controller `offline-queue` keeps it in the IndexedDB database its `database` value names, sends it to its `url` value, and dispatches `flushed` with the counts |
+| The offline queue | The register's own script dispatches `pos:sale` with the sale; the controller `offline-queue` keeps it in the IndexedDB database its `database` value names, sends it to its `url` value, and dispatches `flushed` with the counts; its action `retry` sends the refused sales again |

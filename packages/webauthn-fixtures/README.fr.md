@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7ae6759c1f3b322066a1da0473b293da7cfd9668911008bcac66fc78cdd372d -->
+<!-- phil-dev source-sha256=5ce9bc43cc43d6117caca6c44cbb044932def054680455e32613b79829ebd60a -->
 # phil/webauthn-fixtures
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/webauthn-fixtures/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/webauthn-fixtures)
@@ -19,6 +19,7 @@ production.
 | `Authenticator` : une clé ES256, RS256 ou EdDSA, en COSE et en SPKI, et des connexions dont toute partie peut être changée ou altérée | Implémenté et testé |
 | `Device` : une clé d'accès P-256 avec son justificatif et son compteur, des inscriptions avec ou sans déclaration d'attestation, des connexions | Implémenté et testé |
 | `CborEncoder` et `CborWriter` : du CBOR à partir de valeurs PHP, et élément par élément pour des entrées malformées | Implémenté et testé |
+| `W3cExample` : les quinze exemples de WebAuthn Level 3, écrits par le W3C | Implémenté et testé |
 
 ## Documentation
 
@@ -58,3 +59,5 @@ le [code de conduite](CODE_OF_CONDUCT.md), en anglais. Signalez une vulnérabili
 ## Licence
 
 MIT, © Philippe Gamache, doing business as Le Gnome Archiviste; a Parler Haut Interagir Librement project. Voir [LICENSE](LICENSE).
+
+Les exemples de `resources/w3c` viennent du W3C, sous sa licence [Software and Document License](resources/w3c/LICENSE).

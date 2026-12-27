@@ -1,15 +1,15 @@
-<!-- phil-dev source-sha256=dc2e61ea79f534de247d447d3b2102af12ff3f15508709691f7ee4ab7e87c80e -->
+<!-- phil-dev source-sha256=09c8c48a3c6230b95d5c32400d2776f17d7dd89f4e0b420c25cdd0d9a1a0b82a -->
 # Tests
 
 ## Les tests de la bibliothèque
 
-La suite `tests/Unit` teste chaque partie séparément : les bornes des charges utiles, des options et des définitions,
-le lecteur sur chaque forme refusée et le JSON canonique de l'écrivain, le validateur, les conditions sans fonctions, le
+La suite `tests/Unit` teste chaque partie séparément : les bornes des charges utiles, des options et des définitions, le
+lecteur sur chaque forme refusée et le JSON canonique de l'écrivain, le validateur, les conditions sans fonctions, le
 catalogue, le moteur sur une horloge figée — exécutions démarrées une fois par événement, délais, filtres,
 embranchements, nouvelles tentatives et leur attente croissante, compensation en ordre inverse, baux détenus par un
-autre *worker* —, l'action de webhook sur le `MockHttpClient` de Symfony avec sa signature vérifiée, les *handlers* de
-Messenger et la planification, et un contrat par magasin exécuté contre les deux magasins, ceux de la base de données
-sur SQLite en mémoire.
+autre *worker*, exécutions comptées à chaque étape —, l'action de webhook sur le `MockHttpClient` de Symfony avec sa
+signature vérifiée, les *handlers* de Messenger et la planification, et un contrat par magasin exécuté contre chacune de
+ses implémentations, ceux de la base de données sur SQLite en mémoire.
 
 Depuis la racine du monodépôt :
 
@@ -18,8 +18,8 @@ vendor/bin/phpunit packages/automations/tests
 ```
 
 La suite `tests/Integration` exécute les mêmes contrats de magasin sur un vrai MySQL 8.4 et un vrai PostgreSQL 17, avec
-une sauvegarde que seule une de deux connexions gagne ; le test de chaque serveur lit son URL dans
-`PHIL_TEST_MYSQL_URL` ou `PHIL_TEST_POSTGRESQL_URL` et est ignoré sans elle :
+une sauvegarde que seule une de deux connexions gagne et deux connexions qui comptent la même étape ; le test de chaque
+serveur lit son URL dans `PHIL_TEST_MYSQL_URL` ou `PHIL_TEST_POSTGRESQL_URL` et est ignoré sans elle :
 
 ```sh
 PHIL_TEST_MYSQL_URL='mysql://phil:phil@127.0.0.1:13306/phil_test?serverVersion=8.4' \

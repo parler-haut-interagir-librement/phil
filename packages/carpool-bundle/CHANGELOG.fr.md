@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=934d696277e626e515a3b49ecf185cc524cfa08f5278ab650f712ee783297823 -->
+<!-- phil-dev source-sha256=8ec2a737a18729593f013025285200c726caddd3d72192f34dd113033750263b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,10 @@ La prochaine version est la 0.1.1-alpha.
 
 ### Corrigé
 
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/carpool.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 - L'effacement des données d'un membre supprime aussi une demande que le conducteur refuse pendant l'effacement : elle
   restait, avec l'identifiant du membre, dans un rapport qui la disait supprimée.
 

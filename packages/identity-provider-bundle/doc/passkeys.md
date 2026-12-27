@@ -34,16 +34,18 @@ refused with `passkey.refused`, unread when its `Content-Length` declares more.
 
 `RelyingParty` checks, at registration:
 
-- the client data: the ceremony `webauthn.create`, the challenge issued, an allowed origin, no cross-origin frame;
+- the client data: the ceremony `webauthn.create`, the challenge issued, an allowed origin, no cross-origin frame, which
+  a `topOrigin` betrays too;
 - the attestation object, read by a CBOR reader bounded in depth, items and lengths, and its statement as
   [Attestation](#attestation) says;
 - the authenticator data: the SHA-256 of the relying party identifier, the user's presence, the verification when
-  required, the credential and its COSE key — ES256 on P-256, RS256 of 2048 bits or more, or EdDSA on Ed25519.
+  required, a passkey backed up only when it is eligible for backup, the credential and its COSE key — ES256 on P-256,
+  RS256 of 2048 bits or more, or EdDSA on Ed25519.
 
 At sign-in, the same client data checks with `webauthn.get`, the signature over the authenticator data and the hash of
-the client data, the user handle when given, and the counter: when the authenticator keeps one, a value that does not
-move forward is refused, as a cloned authenticator would show. Every refusal answers `passkey.refused`, so that a page
-tells nothing an attacker could use.
+the client data, the user handle when given, the backup eligibility, which never changes after the registration, and the
+counter: when the authenticator keeps one, a value that does not move forward is refused, as a cloned authenticator
+would show. Every refusal answers `passkey.refused`, so that a page tells nothing an attacker could use.
 
 The proofs are `hwk`, or `swk` for a passkey synced between devices, and `user` (RFC 8176), and `mfa` when the
 authenticator verified the person; phil/webauthn-step-up records the same.

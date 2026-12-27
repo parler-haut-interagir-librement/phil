@@ -6,6 +6,18 @@ All notable changes to `phil/automations` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `StepCounts`: how many runs passed each step of an automation, were filtered there or failed there, to see where it
+  stops without opening the runs one by one. `AutomationEngine` takes one as its last argument, `$counts`, and counts
+  nothing without it; `StepCount::ofEach()` lists every step of a definition with its counts. The counts name no run and
+  no subject, and stay after the purge of the runs.
+- `DbalStepCounts`, whose table `phil_automation_step_count` a migration adds, and `InMemoryStepCounts`.
+
 ## 0.1.5-alpha - 2026-12-22
 
 ### Fixed

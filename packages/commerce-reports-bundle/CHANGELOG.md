@@ -19,6 +19,11 @@ The next version is 0.2.5-alpha.
 - Refuses `phil/commerce-logistics-bundle` before 0.7: on MySQL and MariaDB, the reservations and shipments of the
   order `A-1` were taken for those of `a-1`. Run its migration on MySQL and MariaDB.
 
+### Changed
+
+- The development requirements take `phil/commerce-pos-bundle` 0.6, the minor version its main branch opens, and no
+  earlier one.
+
 ## 0.2.4-alpha - 2026-12-26
 
 ### Changed

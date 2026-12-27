@@ -225,6 +225,7 @@ final class PhilApiKeysBundleTest extends TestCase
             new Reference('security.authorization_checker', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             new Reference(OwnerTypes::class),
             new Reference(CurrentMember::class),
+            new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ], $container->getDefinition(TokenPageController::class)->getArguments());
         self::assertTrue($container->getDefinition(TokenPageController::class)->hasTag('controller.service_arguments'));
         self::assertTrue($container->getDefinition(TokenPageController::class)->isPublic());

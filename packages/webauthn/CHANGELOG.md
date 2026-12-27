@@ -6,6 +6,23 @@ All notable changes to `phil/webauthn` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Security
+
+- `Verifier` refuses a passkey that says it is backed up without being eligible for backup, at registration and at
+  sign-in, as WebAuthn Level 3 asks. It was accepted, and its `keyMethod()` was `swk`.
+- `Verifier::verifyAssertion()` refuses a passkey whose backup eligibility is no longer the one of its registration,
+  when the caller gives it: the standard says that it never changes.
+- Client data with a `topOrigin`, whatever its value, counts as coming from a cross-origin frame and is refused, even
+  when `crossOrigin` is absent or false.
+
+### Added
+
+- `Verifier::verifyAssertion()` takes, last and optional, whether the passkey was registered as eligible for backup.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added

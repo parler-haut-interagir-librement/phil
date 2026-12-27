@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78aed549c76ee0fbc283689583d518caef6ba8931e0bfbdcfc6cc65f7041357f -->
+<!-- phil-dev source-sha256=3c84384cdcc37b8a161ccd918ce2fba10ec9b11bd653a22dfcc802cdcc4e3dae -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,17 +11,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.3.4-alpha.
 
+### Sécurité
+
+- Refuse `phil/slug-bundle` avant la 0.3.0-alpha quand il est installé, où MySQL mêlait les historiques de deux sujets ;
+  les versions antérieures ne sont plus acceptées.
+
 ### Modifié
 
 - Les dépendances de développement prennent `phil/search-bundle` 0.6, la version mineure qui sort avec lui, et aucune
   plus ancienne.
 - Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.6.
-
-### Sécurité
-
-- Refuse `phil/slug-bundle` avant la 0.3.0-alpha quand il est installé, où MySQL mêlait les historiques de deux sujets ;
-  les versions antérieures ne sont plus acceptées.
 
 ## 0.3.3-alpha - 2026-12-18
 

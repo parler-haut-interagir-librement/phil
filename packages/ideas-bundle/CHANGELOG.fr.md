@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f4c0145eaf2ad2976cded92714d5305122e99d9325e19307618622c826946754 -->
+<!-- phil-dev source-sha256=171cc32591d7bb8a3205d531a09b3b1d73ea8260d9e0127d6998c0b1fb23629c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,14 @@ a rien à exécuter.
   qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur donne `utf8mb4_bin`.
 - Ce qui est à un membre n'est jamais lu, compté ni enlevé sous un identifiant qui ne diffère que par des espaces
   finales, que `utf8mb4_bin` ignore : l'appui du second des deux sur une même idée n'est pas compté.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/ideas.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
+- Les sauts de ligne d'un texte sont écrits en `<br>` : ils se voient aussi dans une mise en page de l'application.
 
 ## 0.3.0-alpha - 2026-12-26
 

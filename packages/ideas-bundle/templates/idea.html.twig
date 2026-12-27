@@ -42,12 +42,12 @@
         <p>{{ 'idea.supports'|trans({count: idea.supports}) }}</p>
     {% endif %}
 
-    {% block idea_body %}<p style="white-space: pre-line">{{ idea.body }}</p>{% endblock %}
+    {% block idea_body %}<p>{{ idea.body|nl2br }}</p>{% endblock %}
 
     {% if idea.response is not null %}
         <section class="response" aria-labelledby="response">
             <h2 id="response">{{ 'idea.response'|trans }}</h2>
-            <p style="white-space: pre-line">{{ idea.response }}</p>
+            <p>{{ idea.response|nl2br }}</p>
             <p>{{ names[idea.respondedBy]|default(idea.respondedBy) }}, <time datetime="{{ idea.respondedAt|date('Y-m-d\\TH:i:sP') }}">{{ idea.respondedAt|date('Y-m-d') }}</time></p>
         </section>
     {% elseif idea.isAwaitingResponse %}
@@ -69,7 +69,7 @@
                         {% endif %}
                         · {{ names[update.author]|default(update.author) }},
                         <time datetime="{{ update.createdAt|date('Y-m-d\\TH:i:sP') }}">{{ update.createdAt|date('Y-m-d') }}</time>
-                        {% if update.text is not null %}<p style="white-space: pre-line">{{ update.text }}</p>{% endif %}
+                        {% if update.text is not null %}<p>{{ update.text|nl2br }}</p>{% endif %}
                     </li>
                 {% endfor %}
             </ol>

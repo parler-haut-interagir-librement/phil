@@ -86,7 +86,7 @@ final class RecipeTest extends TestCase
         $fresh = $this->migration($connection);
         self::assertSame('phil/organizations-bundle 0.2: the tables of the units and their members.', $fresh->getDescription());
         $fresh->up($manager->introspectSchema());
-        self::assertCount(8, $this->creates($fresh->getSql()));
+        self::assertCount(9, $this->creates($fresh->getSql()));
 
         foreach (OrganizationTables::for($connection->getDatabasePlatform())->tables() as $table) {
             if (!\in_array($table->getObjectName()->toString(), [OrganizationTables::UNIT, OrganizationTables::UNIT_MEMBER], true)) {

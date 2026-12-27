@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=043a566f5261c3ccc62c2aeadc767cb44214622becc3fa0c94ad9b8253b48821 -->
+<!-- phil-dev source-sha256=fc0efdd98de870d620eff9deabb221e606425aa65350d24cb05cf4608dc8abb3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,21 +16,28 @@ qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si 
 espaces finales. Voir [Mise à niveau depuis 0.2](doc/fr/installation.md#mise-à-niveau-depuis-02). Sur PostgreSQL, il n'y
 a rien à exécuter.
 
-### Modifié
-
-- `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes. L'ORM
-  l'installe déjà.
-
 ### Sécurité
 
+- Refuse `phil/moderation-bundle` avant la 0.6.0-alpha quand il est installé, où MySQL faisait sortir un membre du bac à
+  sable avec un autre ; les versions antérieures ne sont plus acceptées.
 - Sur MySQL et MariaDB, `ann` vote après `Ann`, a ses propres marques de lecture, et n'enlève plus les votes d'`Ann` ;
   effacer l'une n'efface plus l'autre, et le forum `News` n'est plus lu pour `news` : ces colonnes ne fixaient aucune
   collation, si bien qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur donne `utf8mb4_bin`.
 - Ce qui est à un membre n'est jamais lu, compté ni enlevé sous un identifiant qui ne diffère que par des espaces
   finales, que `utf8mb4_bin` ignore : voter pour le second des deux lève la `UniqueConstraintViolationException` de
   Doctrine.
-- Refuse `phil/moderation-bundle` avant la 0.6.0-alpha quand il est installé, où MySQL faisait sortir un membre du bac à
-  sable avec un autre ; les versions antérieures ne sont plus acceptées.
+
+### Modifié
+
+- `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes. L'ORM
+  l'installe déjà.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/forum.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 
 ## 0.2.3-alpha - 2026-12-22
 

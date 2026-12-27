@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc8ff60623c438bc076388253e881ee9c97227d331cffb03875dfb49b6c2368e -->
+<!-- phil-dev source-sha256=1d6a7467abc27bdc4270f63b1672930ec3000618fe0033514f92efcce2820194 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/open-badges-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/open-badges.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 
 ## 0.2.0-alpha - 2026-12-26
 

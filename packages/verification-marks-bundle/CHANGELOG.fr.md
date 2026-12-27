@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=21995bef5f6d0055cf8628a2ed9a242510472b3189bb86b09e5d9fea6d2a96ee -->
+<!-- phil-dev source-sha256=eb3c8d584b392549907acf4712c74dcaf3c57fbc4b0e86da3c3b8335540b9d56 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/verification-marks-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/organizations-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, et aucune plus ancienne.
 
 ## 0.1.2-alpha - 2026-12-26
 

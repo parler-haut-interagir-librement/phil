@@ -12,6 +12,7 @@ enum Precision: string
     case Century = 'century';
     case Decade = 'decade';
     case Year = 'year';
+    case Season = 'season';
     case Month = 'month';
     case Day = 'day';
     case Minute = 'minute';
@@ -25,9 +26,10 @@ enum Precision: string
             self::Century => 0,
             self::Decade => 1,
             self::Year => 2,
-            self::Month => 3,
-            self::Day => 4,
-            self::Minute => 5,
+            self::Season => 3,
+            self::Month => 4,
+            self::Day => 5,
+            self::Minute => 6,
         };
     }
 }

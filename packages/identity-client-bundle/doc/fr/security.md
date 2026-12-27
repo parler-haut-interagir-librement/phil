@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=59adbdab2eae6dd48d04393a0cf78420c2d48a1439b55f930ec8a9804f592260 -->
+<!-- phil-dev source-sha256=6a54d04ef654e6c7b158b38638f3d7d8946d97c41836a3c83e0a4382c4c441b2 -->
 # Sécurité
 
 ## Ce que le bundle garantit
@@ -18,6 +18,7 @@
 | Jeton de déconnexion qui n'arrive jamais | Plafond de session | `SessionCapListener` |
 | Réserve de rejeu ou sessions terminées perdues avec un cache vidé | Jetons de déconnexion et sessions plus anciens que le plancher de démarrage à froid refusés, une fois activé | `CacheReplayFloor`, `SessionRequirementsListener` |
 | Un fournisseur qui répond avec un `acr` plus faible que celui demandé | L'`acr` retourné vérifié contre le niveau exigé, sessions sous ce niveau terminées | `SignInListener`, `SessionRequirementsListener` |
+| Quelqu'un qui agit pour un utilisateur à l'insu de l'application | Une connexion avec une revendication `act` refusée avant de toucher au compte, ou acceptée avec son acteur journalisé et gardé dans la session | `DelegationGuard` |
 | Famille de jetons de renouvellement révoquée par une course | Un renouvellement par jeton, résultat partagé | `SerializedTokenRefreshListener` |
 | Famille de jetons de renouvellement révoquée par le fournisseur | Toute la session locale invalidée | `SerializedTokenRefreshListener` |
 | Jetons divulgués par une session ou un cache | Gardés seulement s'ils sont lus ; résultats partagés chiffrés | `SignInListener`, `EncryptedRefreshOutcomes` |

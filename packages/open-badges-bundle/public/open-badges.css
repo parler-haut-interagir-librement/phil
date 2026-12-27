@@ -1,0 +1,38 @@
+/* The pages of the verification of a badge without a layout of the application's own: readable from 320 pixels, in light and dark. */
+.phil-open-badges {
+    --phil-open-badges-danger: light-dark(#c62828, #ef9a9a);
+    --phil-open-badges-ok: light-dark(#2e7d32, #81c784);
+
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    margin-inline: auto;
+    max-inline-size: 48rem;
+    /* A long address breaks instead of widening the page. */
+    overflow-wrap: anywhere;
+    padding: 1rem;
+}
+
+.phil-open-badges textarea,
+.phil-open-badges input[type="text"] {
+    box-sizing: border-box;
+    inline-size: 100%;
+}
+
+.phil-open-badges textarea {
+    font-family: monospace;
+    min-block-size: 8rem;
+}
+
+.phil-open-badges .holds {
+    border-inline-start: 0.4rem solid var(--phil-open-badges-ok);
+    padding: 0.5rem 1rem;
+}
+
+.phil-open-badges .fails {
+    border-inline-start: 0.4rem solid var(--phil-open-badges-danger);
+    padding: 0.5rem 1rem;
+}
+
+.phil-open-badges dt {
+    font-weight: bold;
+}

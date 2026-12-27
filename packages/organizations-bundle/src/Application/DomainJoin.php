@@ -12,6 +12,7 @@ use Phil\OrganizationsBundle\Domain\Event\MemberJoined;
 use Phil\OrganizationsBundle\Domain\Exception\InvalidOrganization;
 use Phil\OrganizationsBundle\Domain\Model\Membership;
 use Phil\OrganizationsBundle\Domain\Model\Organization;
+use Phil\OrganizationsBundle\Domain\Model\Removal;
 use Phil\OrganizationsBundle\Domain\Status\JoinMethod;
 use Phil\OrganizationsBundle\Domain\ValueObject\EmailDomain;
 use Phil\OrganizationsBundle\Domain\ValueObject\MemberId;
@@ -23,7 +24,7 @@ use SensitiveParameter;
 /**
  * Joining an organization by its verified email domain, off unless the configuration turns it on: a member whose
  * address the application has verified, in the domain an organization verified, joins it with the configured roles,
- * `member` by default and never `owner`.
+ * `member` by default and never `owner`. Someone removed from the organization is refused, until the removal is lifted.
  *
  * The address is read for its domain and never kept, logged or dispatched.
  */
@@ -70,7 +71,8 @@ final readonly class DomainJoin
     /**
      * @param string $verifiedAddress an address of the member that the application has verified
      *
-     * @throws DomainJoinRefused    when joining by the domain is off, or the address is not in the organization's domain
+     * @throws DomainJoinRefused    when joining by the domain is off, the address is not in the organization's domain, or
+     *                              the member was removed from the organization
      * @throws OrganizationArchived when the organization is archived
      * @throws AlreadyMember        when the member is already a member
      */
@@ -95,6 +97,10 @@ final readonly class DomainJoin
 
             if ($this->store->membership($organizationId, $member) instanceof Membership) {
                 throw AlreadyMember::ofOrganization($organizationId->value);
+            }
+
+            if ($this->store->removal($organizationId, $member) instanceof Removal) {
+                throw DomainJoinRefused::removed();
             }
 
             $membership = Membership::join($organizationId, $member, $this->roles, JoinMethod::Domain, $this->clock->now());

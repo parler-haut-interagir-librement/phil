@@ -70,6 +70,12 @@ final readonly class SignInListener
             $token->setAttribute(TokenAttribute::AUTHENTICATED_AT, min((int) $claims['auth_time'], $this->clock->now()->getTimestamp()));
         }
 
+        $actor = $event->getPassport()->getAttribute(TokenAttribute::ACTOR);
+        if (\is_string($actor)) {
+            $token->setAttribute(TokenAttribute::ACTOR, $actor);
+            $token->setAttribute(TokenAttribute::ACTOR_ISSUER, $event->getPassport()->getAttribute(TokenAttribute::ACTOR_ISSUER));
+        }
+
         $token->setAttributes(array_diff_key($token->getAttributes(), array_flip($this->discardedAttributes)));
 
         $request = $this->requests->getCurrentRequest();
@@ -81,6 +87,7 @@ final readonly class SignInListener
             $token->getUserIdentifier(),
             TokenAttribute::string($token, TokenAttribute::PROVIDER_SESSION),
             TokenAttribute::string($token, TokenAttribute::ASSURANCE),
+            TokenAttribute::string($token, TokenAttribute::ACTOR),
         ));
     }
 
