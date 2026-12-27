@@ -57,12 +57,14 @@ final readonly class Recognitions
     /**
      * Corrects the member's reputation by hand, with a reason the member reads. The application checks the moderator's
      * right first, as the page of the bundle does.
+     * @param ?string $once a key of the form that asks for it: the same correction sent twice under it is recorded once
+     *
      *
      * @throws SelfRecognitionRefused when the moderator is the member
      */
-    public function correct(string $member, int $points, string $by, string $reason): ?ReputationChange
+    public function correct(string $member, int $points, string $by, string $reason, ?string $once = null): ?ReputationChange
     {
-        return $this->change($member, static fn (Reputation $reputation): ?ReputationChange => $reputation->correct($member, $points, $by, Reason::read($reason)));
+        return $this->change($member, static fn (Reputation $reputation): ?ReputationChange => $reputation->correct($member, $points, $by, Reason::read($reason), $once));
     }
 
     /**

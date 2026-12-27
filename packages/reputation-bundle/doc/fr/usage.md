@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9b3aa322625a287f9cded384dac150a3bcec8b4c68a9353db7b5dd491f69d096 -->
+<!-- phil-dev source-sha256=907deee67d4824683e8aee1ccadf4d9692f424a6025ea777e0142d36ec01a31b -->
 # Utilisation
 
 ## Reconnaître
@@ -23,7 +23,7 @@ bundle ne sait ni l'un ni l'autre. Se reconnaître soi-même lance `SelfRecognit
 | `recognize()` | Consigne une reconnaissance, une fois par pair, sorte et contribution. |
 | `retract()` | La retire, avec exactement ce qu'elle avait donné. |
 | `markNotHelpful()`, `withdrawNotHelpful()` | Un signal privé à l'auteur, sans aucun point. |
-| `correct()` | Corrige les points à la main, avec une raison d'au plus 500 caractères que le membre lit. Vérifiez le droit avant. |
+| `correct()` | Corrige les points à la main, avec une raison d'au plus 500 caractères que le membre lit. Vérifiez le droit avant. Donnez-lui la clé de votre formulaire, `once`, et un double clic ne corrige qu'une fois. |
 | `forget()` | Oublie un membre, et ce qu'il a donné aux autres. |
 
 Appelez-le hors de votre propre transaction, ou après sa validation : à l'intérieur, le verrou est relâché et les

@@ -1,7 +1,7 @@
 {#
  # A member's reputation, for the moderators. member: their identifier. standing: Standing. history: list of
- # HistoryEntry. may_correct: whether the form is shown. token: the CSRF token. errors: the names of the fields refused,
- # "points" and "reason". points, reason: the form as last sent. max_points, max_reason: their bounds.
+ # HistoryEntry. may_correct: whether the form is shown. token: the CSRF token. once: the key of this form, sent back so
+ # that a double click corrects once. errors: the names of the fields refused, "points" and "reason". points, reason: the form as last sent. max_points, max_reason: their bounds.
  #}
 {% extends layout %}
 
@@ -36,6 +36,7 @@
 {%- endif %}
 <form method="post" action="{{ path('phil_reputation_member', {member: member}) }}" aria-labelledby="phil-reputation-correct">
     <input type="hidden" name="_token" value="{{ token }}">
+    <input type="hidden" name="once" value="{{ once }}">
     <p>
         <label for="phil-reputation-points">{{ 'correct.points'|trans }}</label>
         <input type="text" id="phil-reputation-points" name="points" value="{{ points }}" required maxlength="8" autocomplete="off" aria-describedby="phil-reputation-points-help{% if 'points' in errors %} phil-reputation-points-error{% endif %}"{% if 'points' in errors %} aria-invalid="true"{% endif %}>

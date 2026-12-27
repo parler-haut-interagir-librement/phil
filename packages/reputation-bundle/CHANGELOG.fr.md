@@ -21,10 +21,10 @@ La prochaine version est la 0.1.0-alpha.
 - La page du membre : points, règles, historique et signaux « pas utile » privés.
 - Des pages qui marchent sans script, dessinées avec les recettes `skip-link`, `table` et `timeline` de
   `phil/ux-kit-bundle`.
-- Les pages des modérateurs : la réputation d'un membre avec le formulaire qui la corrige, et les derniers votes en
-  série annulés.
-- `SubjectDirectoryInterface`, par lequel l'application dit quelles contributions un lecteur peut voir ; toutes les autres
-  sont cachées des historiques.
+- Les pages des modérateurs : la réputation d'un membre avec le formulaire qui la corrige, une seule fois même
+  envoyé deux fois, et les derniers votes en série annulés.
+- `SubjectDirectoryInterface`, par lequel l'application dit quelles contributions un lecteur peut voir ; toutes les
+  autres sont cachées des historiques.
 - La réputation comme mesure de `phil/trust-levels-bundle`, et une évaluation quand les points d'un membre changent.
 - Un signalement à `phil/moderation-bundle` pour un pair qui vote en série.
 - Les reconnaissances de `phil/qa-bundle` sous le même verrou.

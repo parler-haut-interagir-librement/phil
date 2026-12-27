@@ -19,7 +19,8 @@ The next version is 0.1.0-alpha.
 - `Standings`, the points of a member in cache, dropped when they change.
 - The member's own page: points, rules, history and private "not helpful" signals.
 - Pages that work without a script, drawn with the recipes `skip-link`, `table` and `timeline` of `phil/ux-kit-bundle`.
-- The moderators' pages: a member's reputation with the form that corrects it, and the serial votes annulled lately.
+- The moderators' pages: a member's reputation with the form that corrects it, once however often it is
+  sent, and the serial votes annulled lately.
 - `SubjectDirectoryInterface`, by which the application says which contributions a reader may see; every other one is
   hidden from the histories.
 - The reputation as a metric of `phil/trust-levels-bundle`, and an evaluation when the points of a member move.

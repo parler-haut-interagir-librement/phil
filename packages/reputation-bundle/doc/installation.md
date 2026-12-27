@@ -4,7 +4,7 @@
 composer require phil/reputation-bundle
 ```
 
-The bundle needs PHP 8.5, Symfony 8.2 and Doctrine DBAL 4.6. The recipe registers it; without the recipe, add
+The bundle needs PHP 8.5 with sodium, Symfony 8.2 and Doctrine DBAL 4.6. The recipe registers it; without the recipe, add
 `Phil\ReputationBundle\PhilReputationBundle::class => ['all' => true]` to `config/bundles.php`.
 
 ## The table

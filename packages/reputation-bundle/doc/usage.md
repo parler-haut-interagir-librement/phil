@@ -22,7 +22,7 @@ knows neither. A recognition of oneself throws `SelfRecognitionRefused`.
 | `recognize()` | Records a recognition, once per peer, kind and contribution. |
 | `retract()` | Withdraws it, with exactly what it gave. |
 | `markNotHelpful()`, `withdrawNotHelpful()` | A private signal to the author, worth no points. |
-| `correct()` | Corrects the points by hand, with a reason of 500 characters at most the member reads. Check the right first. |
+| `correct()` | Corrects the points by hand, with a reason of 500 characters at most the member reads. Check the right first. Give it the key of your form as `once`, and a double click corrects once. |
 | `forget()` | Forgets a member, and what they gave others. |
 
 Call it outside a transaction of your own, or after its commit: inside, the lock is released and the events leave before

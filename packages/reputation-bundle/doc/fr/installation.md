@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=f59ed63035f27b9413f0ed52bcc67fd001cc03fd8e244b6ed9368c05b1cb93ab -->
+<!-- phil-dev source-sha256=7981797c61ae97c3b8b92c6940ea6ff7ad66490891e15e950a3db04a8383b583 -->
 # Installation
 
 ```sh
 composer require phil/reputation-bundle
 ```
 
-Le bundle demande PHP 8.5, Symfony 8.2 et Doctrine DBAL 4.6. La recette l'enregistre ; sans elle, ajoutez
+Le bundle demande PHP 8.5 avec sodium, Symfony 8.2 et Doctrine DBAL 4.6. La recette l'enregistre ; sans elle, ajoutez
 `Phil\ReputationBundle\PhilReputationBundle::class => ['all' => true]` à `config/bundles.php`.
 
 ## La table

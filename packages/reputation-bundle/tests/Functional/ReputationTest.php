@@ -171,6 +171,24 @@ final class ReputationTest extends WebTestCase
         self::assertSame(1 - 20 + 100_000, $this->service(Standings::class)->of('ada')->points);
     }
 
+    public function testACorrectionSentTwiceIsRecordedOnce(): void
+    {
+        $form = ['_token' => $this->token('ada'), 'once' => $this->formKey(), 'points' => '20', 'reason' => 'Merged'];
+        self::assertSame([303, 303], [$this->post('/reputation/members/ada', $form)->getStatusCode(), $this->post('/reputation/members/ada', $form)->getStatusCode()]);
+        self::assertSame(21, $this->service(Standings::class)->of('ada')->points);
+
+        // The page loaded again gives another form: the same correction is then meant.
+        $form = ['_token' => $this->token('ada'), 'once' => $this->formKey()] + $form;
+        $this->post('/reputation/members/ada', $form);
+        self::assertSame(41, $this->service(Standings::class)->of('ada')->points);
+
+        // A template of the application, copied before the field was there, still corrects.
+        unset($form['once']);
+        $this->post('/reputation/members/ada', $form);
+        $this->post('/reputation/members/ada', ['once' => ''] + $form);
+        self::assertSame(81, $this->service(Standings::class)->of('ada')->points);
+    }
+
     /**
      * @param list<string> $errors
      */
@@ -353,6 +371,15 @@ final class ReputationTest extends WebTestCase
         $this->get('/reputation/members/'.$member, 'mod');
 
         return (string) $this->crawler()->filter('input[name=_token]')->attr('value');
+    }
+
+    /** What tells the form of the page just read from any other. */
+    private function formKey(): string
+    {
+        $once = (string) $this->crawler()->filter('input[name=once]')->attr('value');
+        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/D', $once);
+
+        return $once;
     }
 
     private function text(string $path): string

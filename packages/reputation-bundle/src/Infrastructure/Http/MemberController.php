@@ -30,7 +30,7 @@ use Twig\Environment;
  * will read. The "not helpful" signals stay with the member and are not shown here.
  *
  * The form is checked against the CSRF token `phil_reputation` and refused when the browser says it came from another
- * site; the page answers with a redirection to itself (303), or again with the errors (422).
+ * site. It holds a key of its own: sent twice, by a double click, it corrects once. The page answers with a redirection to itself (303), or again with the errors (422).
  */
 final readonly class MemberController
 {
@@ -82,7 +82,8 @@ final readonly class MemberController
             $reason = $this->reason($request->request->getString('reason'));
 
             if (null !== $points && null !== $reason) {
-                $this->recognitions->correct($member, $points, $reader, $reason);
+                $once = $request->request->getString('once');
+                $this->recognitions->correct($member, $points, $reader, $reason, '' === $once ? null : $once);
 
                 return new RedirectResponse($this->urls->generate(self::ROUTE, ['member' => $member]), Response::HTTP_SEE_OTHER);
             }
@@ -97,6 +98,7 @@ final readonly class MemberController
             'history' => $this->histories->of($member, $reader, $this->lines),
             'may_correct' => $mayCorrect,
             'token' => $mayCorrect ? $this->tokens->getToken(self::TOKEN_ID)->getValue() : null,
+            'once' => sodium_bin2hex(random_bytes(16)),
             'errors' => $errors,
             'points' => $request->request->getString('points'),
             'reason' => $request->request->getString('reason'),
