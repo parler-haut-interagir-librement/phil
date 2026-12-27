@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8225274482900cf693b62bdc6b41904c967017de089d9f24c3d25531b34c89e7 -->
+<!-- phil-dev source-sha256=bb30df7400cada428d36244cd0f739f29d8af87c041888889e4d627881f970ad -->
 # Installation
 
 ```sh
@@ -48,4 +48,5 @@ $schema = ArchiveSchema::configure($schema, $connection->getDatabasePlatform());
 ```
 
 Les instants sont des colonnes `datetime_utc_immutable`, écrites et lues en UTC. Sur MySQL et MariaDB, les clés, les
-slugs, les étiquettes et les empreintes prennent la collation `utf8mb4_bin`, afin d'être comparés octet par octet.
+slugs, les étiquettes et les empreintes prennent la collation `utf8mb4_bin`, afin d'être comparés octet par octet. Les
+tables ont été essayées sur MySQL 8.4 et MariaDB 11.8, où le diff suivant est vide.

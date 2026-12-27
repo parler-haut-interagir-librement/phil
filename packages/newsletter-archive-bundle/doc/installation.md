@@ -46,5 +46,6 @@ generates, and `doctrine:migrations:diff` writes the migration that creates them
 $schema = ArchiveSchema::configure($schema, $connection->getDatabasePlatform());
 ```
 
-The instants are `datetime_utc_immutable` columns, written and read in UTC. On MySQL and MariaDB, the keys, slugs,
-tags and hashes take the `utf8mb4_bin` collation, so that they compare byte by byte.
+The instants are `datetime_utc_immutable` columns, written and read in UTC. On MySQL and MariaDB, the keys, slugs, tags
+and hashes take the `utf8mb4_bin` collation, so that they compare byte by byte. The tables were tried on MySQL 8.4 and
+MariaDB 11.8, where the next diff is empty.
