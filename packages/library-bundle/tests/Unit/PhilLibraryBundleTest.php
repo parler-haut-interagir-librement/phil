@@ -17,6 +17,7 @@ use Phil\LibraryBundle\Infrastructure\Console\ForgetHistoryCommand;
 use Phil\LibraryBundle\Infrastructure\Console\SendRemindersCommand;
 use Phil\LibraryBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\LibraryBundle\Infrastructure\DependencyInjection\LibraryPass;
+use Phil\LibraryBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\LibraryBundle\Infrastructure\Doctrine\DbalLoanTransaction;
 use Phil\LibraryBundle\Infrastructure\Doctrine\DbalTitleSearch;
 use Phil\LibraryBundle\Infrastructure\Doctrine\DoctrineCopyRepository;
@@ -162,6 +163,7 @@ final class PhilLibraryBundleTest extends TestCase
             self::assertTrue($container->getAlias(new ReflectionClass($adapter)->getInterfaceNames()[0])->isPublic(), $adapter);
         }
 
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertEquals([new Reference('doctrine.dbal.default_connection'), $clock], $container->getDefinition(DbalTitleSearch::class)->getArguments());
         self::assertSame(DbalTitleSearch::class, (string) $container->getAlias(TitleSearch::class));
         self::assertTrue($container->getAlias(TitleSearch::class)->isPublic());
