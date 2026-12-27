@@ -17,6 +17,7 @@ use Override;
 use Phil\EditorialCalendar\ItemState;
 use Phil\EditorialCalendar\PlannedItem;
 use Phil\EditorialCalendarBundle\Application\CalendarPages;
+use Phil\EditorialCalendarBundle\Application\DispatchedEvents;
 use Phil\EditorialCalendarBundle\Application\EditorialFeeds;
 use Phil\EditorialCalendarBundle\Application\EditorialPlanner;
 use Phil\EditorialCalendarBundle\Application\EditorialRights;
@@ -87,9 +88,10 @@ final class World
         $this->dispatcher = new RecordingDispatcher();
         $this->publisher = new Publisher();
         $this->access = new Access();
-        $this->planner = new EditorialPlanner($this->calendar, $this->time, $this->dispatcher);
+        $events = new DispatchedEvents($this->dispatcher, $this->logger());
+        $this->planner = new EditorialPlanner($this->calendar, $this->time, $events);
         $this->rights = new EditorialRights($this->access);
-        $this->publications = new Publications($this->calendar, $this->clock, $this->publisher, 3, $this->dispatcher, $this->logger());
+        $this->publications = new Publications($this->calendar, $this->clock, $this->publisher, 3, $events, $this->logger());
         $this->feeds = new EditorialFeeds($this->tokens, $this->calendar, $this->access, $this->clock, 'site.example');
     }
 
@@ -186,7 +188,7 @@ final class World
         return array_map(static fn (PlannedItem|EditorialItem $item): string => $item instanceof EditorialItem ? $item->item()->title : $item->title, array_values($items));
     }
 
-    private function logger(): AbstractLogger
+    public function logger(): AbstractLogger
     {
         $note = function (string $message, array $context): void {
             $this->logged[] = [$message, $context];

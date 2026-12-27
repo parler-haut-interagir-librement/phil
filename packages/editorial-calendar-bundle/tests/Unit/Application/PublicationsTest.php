@@ -10,6 +10,8 @@ use Override;
 use Phil\EditorialCalendar\AuthorId;
 use Phil\EditorialCalendar\ItemState;
 use Phil\EditorialCalendar\PlannedItem;
+use Phil\EditorialCalendar\PublicationBatch;
+use Phil\EditorialCalendarBundle\Application\DispatchedEvents;
 use Phil\EditorialCalendarBundle\Application\Publications;
 use Phil\EditorialCalendarBundle\Application\RunReport;
 use Phil\EditorialCalendarBundle\Domain\Enum\Refusal;
@@ -35,6 +37,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\Uid\Uuid;
 
+#[CoversClass(DispatchedEvents::class)]
 #[CoversClass(DoctrineCalendarRepository::class)]
 #[CoversClass(EditorialBatch::class)]
 #[CoversClass(EditorialItem::class)]
@@ -297,31 +300,48 @@ final class PublicationsTest extends TestCase
             }
         };
 
-        $publications = new Publications($this->world->calendar, $this->world->clock, $this->world->publisher, 3, $dispatcher);
+        $publications = new Publications($this->world->calendar, $this->world->clock, $this->world->publisher, 3, new DispatchedEvents($dispatcher));
         self::assertEquals(new RunReport(1), $publications->publishDue());
         self::assertSame(['First'], $this->world->publisher->published);
         self::assertSame([ItemState::Published, 0, 0, 0], [$this->world->read($first->id)->state(), $this->world->read($moved->id)->attempts(), $this->world->read($joined->id)->attempts(), $this->world->read($back->id)->attempts()]);
     }
 
     /**
-     * It is published all the same, and is not tried again.
+     * It is published all the same, is not tried again, and the next ones go out.
      */
-    public function testAListenerThatFailsAfterAPublicationDoesNotMakeItAFailure(): void
+    public function testAListenerThatFailsStopsNeitherTheRunNorTheOtherEvents(): void
     {
-        $item = $this->world->item('One', ItemState::Scheduled, '2026-05-06 10:00');
-        $dispatcher = self::createStub(EventDispatcherInterface::class);
-        $dispatcher->method('dispatch')->willThrowException(new RuntimeException('A listener.'));
-        $publications = new Publications($this->world->calendar, $this->world->clock, $this->world->publisher, 3, $dispatcher);
+        $batch = $this->world->batch('Batch', '2026-05-06 10:00', $this->world->item('One', ItemState::Scheduled, '2026-05-06 09:00'));
+        $item = $this->world->item('Two', ItemState::Scheduled, '2026-05-06 11:00');
+        $this->world->takeLog();
+        $this->world->dispatcher->failure = new RuntimeException('A listener.');
 
-        try {
-            $publications->publishDue();
-            self::fail('The failure of the listener was hidden.');
-        } catch (RuntimeException $runtimeException) {
-            self::assertSame('A listener.', $runtimeException->getMessage());
-        }
+        self::assertEquals(new RunReport(2), $this->world->publications->publishDue());
+        self::assertSame([ItemStateChanged::class, BatchPublished::class, ItemStateChanged::class], array_map(get_class(...), $this->world->dispatcher->take()));
+        self::assertSame(array_map(fn (string $event): array => ['A listener of the event {event} failed.', ['event' => $event, 'exception' => $this->world->dispatcher->failure]], [ItemStateChanged::class, BatchPublished::class, ItemStateChanged::class]), $this->world->takeLog());
 
         $this->world->entityManager->clear();
-        self::assertSame([ItemState::Published, 0], [$this->world->read($item->id)->state(), $this->world->read($item->id)->attempts()]);
+        self::assertSame([ItemState::Published, 0, 0], [$this->world->read($item->id)->state(), $this->world->read($item->id)->attempts(), $this->world->readBatch($batch->id)->attempts()]);
+    }
+
+    public function testAListenerOfAFailureThatFailsDoesNotStopTheRun(): void
+    {
+        $this->world->item('Bad', ItemState::Scheduled, '2026-05-06 10:00');
+        $this->world->item('Good', ItemState::Scheduled, '2026-05-06 11:00');
+        $this->world->publisher->before = static fn (PlannedItem $item): null => 'Bad' === $item->title ? throw new RuntimeException('Not today.') : null;
+        $this->world->dispatcher->failure = new RuntimeException('A listener.');
+
+        self::assertEquals(new RunReport(1, 1), $this->world->publications->publishDue());
+    }
+
+    public function testAnEventNeedsNeitherADispatcherNorALogger(): void
+    {
+        $this->world->dispatcher->failure = new RuntimeException('A listener.');
+        new DispatchedEvents(logger: $this->world->logger())->send(new BatchPublished(new PublicationBatch('one', 'One', ['two'])));
+        self::assertSame([], $this->world->takeLog());
+
+        new DispatchedEvents($this->world->dispatcher)->send(new BatchPublished(new PublicationBatch('one', 'One', ['two'])));
+        self::assertCount(1, $this->world->dispatcher->take());
     }
 
     /**

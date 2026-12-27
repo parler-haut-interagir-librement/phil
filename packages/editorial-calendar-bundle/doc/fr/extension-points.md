@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e3a9440c761a3d1b9bf5374a36f54d28fbcfb1696365f2c24e076eafb8f12f1c -->
+<!-- phil-dev source-sha256=4f45e240e47af532b063198759325f113d6f96dc3fe23f0d9ad5d876402b1807 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -60,6 +60,9 @@ Envoyés par le répartiteur PSR-14 une fois le changement enregistré, dans `Ph
 | `PublicationFailed` | Une publication due a échoué, avec sa `cause`, et si c'était le dernier essai, `last` |
 
 Un lot renommé ou déplacé n'en envoie aucun.
+
+Un écouteur qui échoue ne change rien : son erreur va au journal, les autres événements sont envoyés quand même, et la
+page ou la commande continue.
 
 ## Les gabarits
 

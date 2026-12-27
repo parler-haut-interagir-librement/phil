@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ec21d32b07137a3ef1c9665868f2c8709a20f18bdfea4cfe44f9225235e91191 -->
+<!-- phil-dev source-sha256=48cf6fc6a5db0f37dce1d7acc73f50a0cb4414993a299f7b454c6846840eaf77 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les noms sont sous `Phil\EditorialCalendarBundle`.
@@ -10,6 +10,7 @@ Chaque type public du paquet, avec son rôle. Les noms sont sous `Phil\Editorial
 | `Application\ItemInput` | Ce qu'une personne dit d'un élément. |
 | `Application\Publications` | Publie à la main, ou ce qui est dû. |
 | `Application\RunReport` | Ce qu'un passage a publié. |
+| `Application\DispatchedEvents` | Remet les événements au répartiteur, et écrit au journal les écouteurs qui échouent. Interne. |
 | `Application\EditorialRights` | Ce que les réponses de `CalendarAccess` permettent. |
 | `Application\EditorialFeeds` | Les adresses secrètes et leur flux. |
 | `Application\CalendarPages` | Ce que les pages montrent. |

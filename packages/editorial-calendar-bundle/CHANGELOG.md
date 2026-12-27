@@ -19,6 +19,7 @@ The next version is 0.1.0-alpha.
   them, and puts them in batches. A change made on an older revision is refused.
 - `Publications` and the command `phil:editorial-calendar:publish`: an item, or a whole batch, published with its
   contents in one transaction, by hand or once its moment has come, and tried again after a failure.
+- Events once a change is saved; a listener that fails is logged, and the page or the command goes on.
 - The port `ContentPublisher`, and `TransitionHandlerPublisher`, which publishes through the handlers of
   `phil/scheduled-transitions-bundle`; the transitions of that bundle are shown in the calendar.
 - The rights to see, plan and publish, by voters or through the port `CalendarAccess`: what is scheduled or published is

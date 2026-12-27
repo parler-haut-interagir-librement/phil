@@ -24,7 +24,6 @@ use Phil\EditorialCalendarBundle\Domain\Model\EditorialBatch;
 use Phil\EditorialCalendarBundle\Domain\Model\EditorialItem;
 use Phil\EditorialCalendarBundle\Domain\Text;
 use Psr\Clock\ClockInterface;
-use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -41,7 +40,7 @@ final readonly class Publications
         private ClockInterface $clock,
         private ?ContentPublisher $publisher = null,
         private int $maxAttempts = 3,
-        private ?EventDispatcherInterface $dispatcher = null,
+        private DispatchedEvents $events = new DispatchedEvents(),
         private ?LoggerInterface $logger = null,
     ) {
     }
@@ -70,7 +69,7 @@ final readonly class Publications
      */
     public function publishItem(string $id, int $revision): void
     {
-        $this->announce($this->refusing(fn (): array => $this->applyItem($id, $this->clock->now(), $revision)));
+        $this->events->send(...$this->refusing(fn (): array => $this->applyItem($id, $this->clock->now(), $revision)));
     }
 
     /**
@@ -81,7 +80,7 @@ final readonly class Publications
      */
     public function publishBatch(string $id, int $revision): void
     {
-        $this->announce($this->refusing(fn (): array => $this->applyBatch($id, $this->clock->now(), $revision)));
+        $this->events->send(...$this->refusing(fn (): array => $this->applyBatch($id, $this->clock->now(), $revision)));
     }
 
     /**
@@ -112,7 +111,7 @@ final readonly class Publications
             // Outside of the try: the listener of a publication done does not make it a failure.
             if ([] !== $done) {
                 ++$published;
-                $this->announce($done);
+                $this->events->send(...$done);
             }
 
             if (!$this->calendar->isUsable()) {
@@ -242,16 +241,6 @@ final readonly class Publications
         $this->calendar->recordFailure($entry);
         $last = $this->isSpent($entry->attempts + 1);
         $this->logger?->error($last ? 'A due publication failed for the last time.' : 'A due publication failed.', ['id' => $entry->id, 'batch' => $entry->batch, 'exception' => $cause]);
-        $this->dispatcher?->dispatch(new PublicationFailed($entry->id, $entry->batch, $last, $cause));
-    }
-
-    /**
-     * @param list<object> $events
-     */
-    private function announce(array $events): void
-    {
-        foreach ($events as $event) {
-            $this->dispatcher?->dispatch($event);
-        }
+        $this->events->send(new PublicationFailed($entry->id, $entry->batch, $last, $cause));
     }
 }

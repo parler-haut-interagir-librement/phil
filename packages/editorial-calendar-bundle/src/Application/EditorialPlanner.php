@@ -22,7 +22,6 @@ use Phil\EditorialCalendarBundle\Domain\Model\EditorialBatch;
 use Phil\EditorialCalendarBundle\Domain\Model\EditorialItem;
 use Phil\EditorialCalendarBundle\Domain\Text;
 use Phil\Resource\ResourceReference;
-use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -38,7 +37,7 @@ final readonly class EditorialPlanner
     public function __construct(
         private CalendarRepository $calendar,
         private LocalTime $time,
-        private ?EventDispatcherInterface $dispatcher = null,
+        private DispatchedEvents $events = new DispatchedEvents(),
     ) {
     }
 
@@ -53,7 +52,7 @@ final readonly class EditorialPlanner
         $item = PlannedItem::plan($id, self::content($id, $input->content), Text::title($input->title), Text::language($input->locale), Text::author($input->author), $input->publishAt, Text::section($input->section));
         $entity = new EditorialItem($item);
         $this->calendar->add($entity);
-        $this->dispatcher?->dispatch(new ItemPlanned($entity->item()));
+        $this->events->send(new ItemPlanned($entity->item()));
 
         return $entity->item();
     }
@@ -128,7 +127,7 @@ final readonly class EditorialPlanner
             }
         });
         $item = $changed->item();
-        $this->dispatcher?->dispatch(new ItemStateChanged($item, $from));
+        $this->events->send(new ItemStateChanged($item, $from));
 
         return $item;
     }
@@ -174,7 +173,7 @@ final readonly class EditorialPlanner
 
             $this->calendar->removeItem($entity);
         });
-        $this->dispatcher?->dispatch(new ItemRemoved($removed->item()));
+        $this->events->send(new ItemRemoved($removed->item()));
     }
 
     /**
@@ -357,14 +356,14 @@ final readonly class EditorialPlanner
     {
         foreach ($items as [$entity, $from]) {
             $item = $entity->item();
-            $this->dispatcher?->dispatch($from === $item->state ? new ItemChanged($item) : new ItemStateChanged($item, $from));
+            $this->events->send($from === $item->state ? new ItemChanged($item) : new ItemStateChanged($item, $from));
         }
     }
 
     private function changed(EditorialItem $entity): PlannedItem
     {
         $item = $entity->item();
-        $this->dispatcher?->dispatch(new ItemChanged($item));
+        $this->events->send(new ItemChanged($item));
 
         return $item;
     }

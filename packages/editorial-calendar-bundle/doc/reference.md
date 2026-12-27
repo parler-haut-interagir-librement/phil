@@ -9,6 +9,7 @@ Every public type of the package, with its role. The names are under `Phil\Edito
 | `Application\ItemInput` | What a person says of an item. |
 | `Application\Publications` | Publishes by hand, or what is due. |
 | `Application\RunReport` | What a run published. |
+| `Application\DispatchedEvents` | Hands the events to the dispatcher, and logs the listeners that fail. Internal. |
 | `Application\EditorialRights` | What the answers of `CalendarAccess` allow. |
 | `Application\EditorialFeeds` | The secret addresses and their stream. |
 | `Application\CalendarPages` | What the pages show. |

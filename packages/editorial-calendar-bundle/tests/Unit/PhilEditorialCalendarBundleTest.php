@@ -45,6 +45,7 @@ use Phil\UxKitBundle\Application\RecipeNames;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use stdClass;
 use Symfony\Component\Config\Definition\ConfigurationInterface;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -196,7 +197,7 @@ final class PhilEditorialCalendarBundleTest extends TestCase
 
     public function testEverythingIsThereInAWholeApplication(): void
     {
-        $container = $this->compile(['time_zone' => 'Asia/Tokyo', 'feed' => ['domain' => 'site.example']]);
+        $container = $this->compile(['time_zone' => 'Asia/Tokyo', 'feed' => ['domain' => 'site.example']], services: ['logger' => $this->world->logger()]);
         self::assertTrue($container->getParameter('phil_editorial_calendar.enabled'));
 
         foreach (self::PUBLIC as $id) {
@@ -218,6 +219,9 @@ final class PhilEditorialCalendarBundleTest extends TestCase
 
         $this->service($container, EditorialPlanner::class)->plan(World::input());
         self::assertInstanceOf(ItemPlanned::class, $this->world->dispatcher->take()[0]);
+        $this->world->dispatcher->failure = new RuntimeException('A listener.');
+        $this->service($container, EditorialPlanner::class)->plan(World::input());
+        self::assertCount(1, $this->world->takeLog());
         $page = $this->service($container, CalendarController::class)->calendar(new Request());
         self::assertSame('@PhilEditorialCalendar/calendar.html.twig', $page->getContent());
         self::assertSame('@PhilEditorialCalendar/layout.html.twig', $this->twig($container)->context['layout']);

@@ -10,6 +10,7 @@ use Phil\EditorialCalendar\Review\ReviewRules;
 use Phil\EditorialCalendar\Transition\NoTransitions;
 use Phil\EditorialCalendarBundle\Application\CalendarPages;
 use Phil\EditorialCalendarBundle\Application\Contract\CalendarAccess;
+use Phil\EditorialCalendarBundle\Application\DispatchedEvents;
 use Phil\EditorialCalendarBundle\Application\EditorialFeeds;
 use Phil\EditorialCalendarBundle\Application\EditorialPlanner;
 use Phil\EditorialCalendarBundle\Application\EditorialRights;
@@ -122,13 +123,13 @@ final class EditorialCalendarServices
      */
     private static function application(ContainerBuilder $container, array $config): void
     {
-        $dispatcher = self::optional('event_dispatcher');
         $review = new Definition(Review::class, [new Definition(ReviewRules::class, [$config['review']['minimum_spacing'], $config['review']['maximum_gap']])]);
         $services = [
             LocalTime::class => [$config['time_zone']],
-            EditorialPlanner::class => [...self::references(CalendarRepository::class, LocalTime::class), $dispatcher],
+            DispatchedEvents::class => [self::optional('event_dispatcher'), self::optional('logger')],
+            EditorialPlanner::class => self::references(CalendarRepository::class, LocalTime::class, DispatchedEvents::class),
             EditorialRights::class => self::references(CalendarAccess::class),
-            Publications::class => [...self::references(CalendarRepository::class, 'clock'), self::given($config['publisher']), $config['max_attempts'], $dispatcher, self::optional('logger')],
+            Publications::class => [...self::references(CalendarRepository::class, 'clock'), self::given($config['publisher']), $config['max_attempts'], new Reference(DispatchedEvents::class), self::optional('logger')],
             CalendarPages::class => [
                 ...self::references(CalendarRepository::class, LocalTime::class, 'clock'),
                 $review,

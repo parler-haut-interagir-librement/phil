@@ -60,6 +60,9 @@ Dispatched through the PSR-14 dispatcher once the change is saved, in `Phil\Edit
 
 A batch renamed or moved dispatches none.
 
+A listener that fails changes nothing: its error goes to the log, the other events are still dispatched, and the page or
+the command goes on.
+
 ## The templates
 
 The pages extend the template named by `layout`, which defines the blocks `title` and `content`. To change a page, copy

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f40e0f033b729aab7edc57fe9d6d9969ce65060e85b083b6968c36326370d7ae -->
+<!-- phil-dev source-sha256=21543e917270e03ef278ce19e23b3fdfcabbfd3c43a2dda1a3e9a2ba394a9783 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,8 @@ La prochaine version est 0.1.0-alpha.
   d'un état à l'autre, les déplace et les met dans des lots. Un changement fait sur une ancienne révision est refusé.
 - `Publications` et la commande `phil:editorial-calendar:publish` : un élément, ou un lot entier, publié avec ses
   contenus dans une seule transaction, à la main ou une fois son moment venu, et réessayé après un échec.
+- Des événements une fois un changement enregistré ; l'erreur d'un écouteur va au journal, et la page ou la commande
+  continue.
 - Le port `ContentPublisher`, et `TransitionHandlerPublisher`, qui publie par les gestionnaires de
   `phil/scheduled-transitions-bundle` ; les transitions de ce bundle sont montrées au calendrier.
 - Les droits de voir, de planifier et de publier, par des voters ou par le port `CalendarAccess` : ce qui est planifié
