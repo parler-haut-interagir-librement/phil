@@ -58,11 +58,12 @@ return [
         'mutators' => [
             // A code draws each character uniformly from the 32 of the alphabet: a draw that leaves out the first or the
             // last character, or reads the last one through a negative offset, gives codes no test tells apart.
+            // An UPDATE or a DELETE answers the number of rows as an integer: the fallback only tells PHPStan so.
             'IncrementInteger' => [
-                'ignoreSourceCodeByRegex' => ['\\$code \\.= self::ALPHABET\\[random_int\\(0, 31\\)\\];'],
+                'ignoreSourceCodeByRegex' => ['\\$code \\.= self::ALPHABET\\[random_int\\(0, 31\\)\\];', 'return \\\\is_int\\(\\$affected\\) \\? \\$affected : 0;'],
             ],
             'DecrementInteger' => [
-                'ignoreSourceCodeByRegex' => ['\\$code \\.= self::ALPHABET\\[random_int\\(0, 31\\)\\];'],
+                'ignoreSourceCodeByRegex' => ['\\$code \\.= self::ALPHABET\\[random_int\\(0, 31\\)\\];', 'return \\\\is_int\\(\\$affected\\) \\? \\$affected : 0;'],
             ],
             // The count of the seats assigned before the member's comes back as an integer or as a numeric string,
             // depending on the driver, and either compares to the number of seats alike.

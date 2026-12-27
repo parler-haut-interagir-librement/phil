@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7234cda91169652ce3a3ca34fb3311a79c59725eee9f03b6328f85cf1137d5e9 -->
+<!-- phil-dev source-sha256=00fa5f740bd89be8090bd27f493293ba8d19f212544127f6263a82b10a8a01eb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.1.1-alpha.
 
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/commerce-subscription-bundle` avant la 0.6 : sur MySQL et MariaDB, l'abonnement de `Ann` était trouvé
+  pour `ann`. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.1.0-alpha - 2026-12-26
 

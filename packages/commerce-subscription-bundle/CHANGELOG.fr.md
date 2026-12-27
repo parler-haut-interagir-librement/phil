@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9388eec5b8ffa30235a8fb6c29a6ed08ca19dcd7c559941ef5c0b5841b782802 -->
+<!-- phil-dev source-sha256=7335fbe29aeb4c3bdb2b7957dc96c1762816ce039081d89991ce281a62b8c416 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,23 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.5.1-alpha.
+La prochaine version est la 0.6.0-alpha.
 
 ### Sécurité
 
+- **Migration.** Sur MySQL et MariaDB, `ann` n'a plus l'abonnement de `Ann`, ni sa place, et effacer les adresses de
+  livraison de l'une n'efface plus celles de l'autre : `BinaryKeysListener` donne aux identifiants des personnes la
+  collation `utf8mb4_bin`, et les dépôts distinguent deux abonnés qui ne diffèrent que par une espace finale. Voir
+  [Mise à niveau vers la 0.6](doc/fr/installation.md#mise-à-niveau-vers-la-06).
+- **Migration.** Sur MySQL et MariaDB, l'adresse de livraison de la commande `A-1` n'est plus trouvée pour `a-1` :
+  `order_number` et `awaited_order` prennent la même collation, dans la même migration.
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+
+### Corrigé
+
+- Les tables peuvent être créées sur MySQL, qui refusait la valeur par défaut de la colonne JSON `dunning` (erreur
+  1101) : `OfferJsonDefaultListener` l'y laisse de côté. MariaDB, PostgreSQL et SQLite la gardent.
 
 ## 0.5.0-alpha - 2026-12-26
 

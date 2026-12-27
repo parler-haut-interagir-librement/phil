@@ -6,6 +6,15 @@ All notable changes to `phil/content-access-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Security
+
+- Refuses `phil/commerce-subscription-bundle` before 0.6: on MySQL and MariaDB, the subscription of `Ann` was found
+  for `ann`. Run its migration on MySQL and MariaDB.
+
 ## 0.1.3-alpha - 2026-12-26
 
 ### Security

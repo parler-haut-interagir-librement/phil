@@ -8,12 +8,23 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.5.1-alpha.
+The next version is 0.6.0-alpha.
 
 ### Security
 
+- **Migration.** On MySQL and MariaDB, `ann` no longer holds the subscription of `Ann`, nor her seat, and erasing the
+  delivery addresses of one no longer erases those of the other: `BinaryKeysListener` gives the identifiers of people
+  the `utf8mb4_bin` collation, and the repositories tell apart two subscribers that differ by a trailing space. See
+  [Upgrading to 0.6](doc/installation.md#upgrading-to-06).
+- **Migration.** On MySQL and MariaDB, the delivery address of the order `A-1` is no longer found for `a-1`:
+  `order_number` and `awaited_order` take the same collation, in the same migration.
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
+
+### Fixed
+
+- The tables can be created on MySQL, which refused the default of the JSON column `dunning` (error 1101):
+  `OfferJsonDefaultListener` leaves it out there. MariaDB, PostgreSQL and SQLite keep it.
 
 ## 0.5.0-alpha - 2026-12-26
 
