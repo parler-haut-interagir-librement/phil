@@ -47,6 +47,46 @@ server, a console command and a Messenger worker running in different time zones
 the one of `datetime_immutable`. An instant read back is in UTC; display it in the reader's time zone, as Twig's `date`
 filter does.
 
+### Collation of the keys
+
+**Keys compare byte by byte**, as PHP compares them: the supports and the ideas of `Ann` are never those of `ann`.
+`BinaryKeysListener` gives these fields the binary collation when the ORM loads their metadata on MySQL or MariaDB; the
+mapping itself stays the same on every platform.
+
+| Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
+|---|---|
+| `phil_ideas_consultation` | `board`, `opened_by`, `closed_by` |
+| `phil_ideas_idea` | `board`, `author`, `responded_by` |
+| `phil_ideas_support` | `member`, `board` |
+| `phil_ideas_update` | `author` |
+
+On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation: the default
+collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
+columns keep the default.
+
+### Upgrading from 0.3
+
+Until 0.4, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
+writes the migration that brings them to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. The server rewrites
+the tables and holds the writes meanwhile: choose a quiet moment for large ones. Every row is kept. On PostgreSQL and
+SQLite the diff has nothing to write.
+
+**What the collation had already confused stays to be repaired.** When `ann` supported an idea after `Ann`, nothing was
+written for them, and withdrawing that support removed the support of `Ann`: they support it again. The budget of
+supports counted both. An erasure made for `Ann` before the migration also gave the ideas of `ann` to the stand-in and
+removed their supports, which cannot be undone from the tables.
+
+`utf8mb4_bin` ignores the spaces that end a text. The bundle compares the members with their length, so that `ann`
+followed by a space never reads, counts nor removes the supports of `ann`; the table holds one support of an idea for
+the two, and that of the second is not counted: `Supports::support()` gives the idea back unchanged. If the table
+already holds both, the migration stops on `Duplicate entry` without losing a row; find them before it, delete those
+with the spaces, then run it again:
+
+```sql
+SELECT idea_id, RTRIM(member) FROM phil_ideas_support
+GROUP BY idea_id, BINARY RTRIM(member), RTRIM(member) HAVING COUNT(*) > 1;
+```
+
 ## The maintenance
 
 The Hot key of an idea is stored, so that a board sorts in SQL; it decays with time, and the maintenance computes it

@@ -30,6 +30,7 @@ Every public type of the package, with its role. The services marked public can 
 | `Integration\Poll\PollBundleConsultations` | The polls of phil/poll-bundle. |
 | `Domain\Contract\IdeaRepositoryInterface` | Where ideas, supports, updates and consultations are kept. |
 | `Infrastructure\Doctrine\DoctrineIdeaRepository` | The Doctrine ORM store: bounded queries on indexed columns, bulk updates of the supports, a conditional update to close a consultation. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers of members and of their subjects in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Infrastructure\Memory\InMemoryIdeaRepository` | The memory store, for tests. |
 
 ## Model

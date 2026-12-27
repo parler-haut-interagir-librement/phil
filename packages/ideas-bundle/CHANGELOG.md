@@ -8,7 +8,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.0-alpha.
+The next version is 0.4.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row; it stops if two of them differ by final spaces only. See
+[Upgrading from 0.3](doc/installation.md#upgrading-from-03). On PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, the support of `ann` is counted after that of `Ann`, and no longer removes it; erasing one no
+  longer erases the other, and the board `News` is no longer read for `news`: these columns set no collation, so that
+  they folded case and accents. `BinaryKeysListener` gives them `utf8mb4_bin`.
+- What is of a member is never read, counted nor removed under an identifier that differs by final spaces only, which
+  `utf8mb4_bin` ignores: the support of the second of the two on one idea is not counted.
+
+## 0.3.0-alpha - 2026-12-26
 
 ### Added
 
