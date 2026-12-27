@@ -83,7 +83,13 @@ final class MonitoringTest extends WebTestCase
         $this->client->request('GET', '/');
         self::assertResponseStatusCodeSame(503);
         self::assertResponseHeaderSame('Retry-After', '120');
+        self::assertResponseHeaderSame('Vary', 'Accept');
         self::assertStringContainsString('Please come back in 2 minutes.', (string) $this->client->getResponse()->getContent());
+
+        $this->client->request('GET', '/', server: ['HTTP_ACCEPT' => 'application/json']);
+        self::assertResponseStatusCodeSame(503);
+        self::assertResponseHeaderSame('Vary', 'Accept');
+        self::assertSame('{"status":"maintenance","retry_after":120}', $this->client->getResponse()->getContent());
 
         $this->client->request('GET', '/', server: ['REMOTE_ADDR' => '10.0.0.1']);
         self::assertResponseIsSuccessful();

@@ -73,7 +73,7 @@ final readonly class MaintenanceListener
 
     private function response(Request $request, MaintenanceState $state): Response
     {
-        $headers = ['Retry-After' => \sprintf('%d', $state->retryAfterSeconds), 'Cache-Control' => 'no-store'];
+        $headers = ['Retry-After' => \sprintf('%d', $state->retryAfterSeconds), 'Cache-Control' => 'no-store', 'Vary' => 'Accept'];
 
         if ('json' === $request->getPreferredFormat()) {
             return new JsonResponse(['status' => 'maintenance', 'retry_after' => $state->retryAfterSeconds], Response::HTTP_SERVICE_UNAVAILABLE, $headers);
