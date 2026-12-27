@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.5-alpha.
+
+### Security
+
+- Refuses `phil/terms-bundle` before 0.7.0-alpha when installed, where MySQL let a member through on another's
+  acceptance; earlier versions are no longer accepted.
+
+## Unreleased
+
 The next version is 0.2.4-alpha.
 
 ### Changed

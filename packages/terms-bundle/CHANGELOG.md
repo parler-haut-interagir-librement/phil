@@ -8,6 +8,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.7.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row; a member let through by another's acceptance is asked for their
+own. See [Upgrading from 0.6](doc/installation.md#upgrading-from-06). On PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, the acceptance of `Ann` no longer lets `ann` or `ánn` through: the schema listener did not give
+  its platform to `TermsTables::configure()`, so that the tables created by `doctrine:migrations:diff` folded case and
+  accents. The export and the erasure of a member's data reached the other's too, and only one of the two got the
+  reminder of the day. The keys now take the `utf8mb4_bin` collation that the documentation promised.
+
+## Unreleased
+
 The next version is 0.6.1-alpha.
 
 ### Changed

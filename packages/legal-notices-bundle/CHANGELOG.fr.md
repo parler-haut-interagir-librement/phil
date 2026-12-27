@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c43c8272001fd6d7bb16d7e71a3d8d70b10af93962d01f779571a2380ae1a37e -->
+<!-- phil-dev source-sha256=65a118140601d24f30f19874228edeb707761257c5a9848477609b46d95437ba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/legal-notices-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.5-alpha.
+
+### Sécurité
+
+- Refuse `phil/terms-bundle` avant la 0.7.0-alpha quand il est installé, où MySQL laissait passer un membre avec
+  l'acceptation d'un autre ; les versions antérieures ne sont plus acceptées.
 
 ## Non publié
 

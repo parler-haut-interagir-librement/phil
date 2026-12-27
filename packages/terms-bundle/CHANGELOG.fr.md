@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a46be18f4b0c64c19c0838c8462b7d4376789ee496250185dd80d4209f3bfe5a -->
+<!-- phil-dev source-sha256=0077c8726b204406fe0a771387d1b1a65c83d4979f3bff1a88ac687132dfe6ad -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `phil/terms-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.7.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; un membre que l'acceptation d'un autre laissait passer se
+voit demander la sienne. Voir [Mise à niveau depuis 0.6](doc/fr/installation.md#mise-à-niveau-depuis-06). Sur
+PostgreSQL, il n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, l'acceptation d'`Ann` ne laisse plus passer `ann` ou `ánn` : l'écouteur de schéma ne donnait pas
+  sa plateforme à `TermsTables::configure()`, si bien que les tables créées par `doctrine:migrations:diff` ignoraient la
+  casse et les accents. L'export et l'effacement des données d'un membre touchaient aussi celles de l'autre, et un seul
+  des deux recevait le rappel du jour. Les clés prennent maintenant la collation `utf8mb4_bin` que la documentation
+  promettait.
 
 ## Non publié
 
