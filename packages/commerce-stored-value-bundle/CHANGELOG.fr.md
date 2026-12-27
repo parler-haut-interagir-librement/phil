@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57fb900e0be4267071627afb370d757310c1b6f497ced354c1083e670439e863 -->
+<!-- phil-dev source-sha256=2e6bad5bcc13ba4d1efdb6a68d0cd57c6ca9090cdc04ffc8d927d3e00cdf99e9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/commerce-stored-value-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+### Sécurité
+
+- **Migration.** Sur MySQL et MariaDB, `ann` ne voit ni ne dépense plus le crédit en magasin de `Ann`, et a le sien :
+  `BinaryKeysListener` donne à `holder` la collation `utf8mb4_bin`, et le dépôt distingue deux titulaires qui ne
+  diffèrent que par une espace finale. Voir [Mise à niveau vers la
+  0.4](doc/fr/installation.md#mise-à-niveau-vers-la-04).
+- **Migration.** Sur MySQL et MariaDB, la commande `a-1` reçoit les cartes-cadeaux qu'elle a vendues même si `A-1` a
+  déjà reçu les siennes, et un chargement ou un octroi n'est plus pris pour la reprise d'un autre dont la clé diffère
+  par la casse : `order_number` et `idempotency_key` prennent la même collation, dans la même migration.
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.3.1-alpha - 2026-12-26
 

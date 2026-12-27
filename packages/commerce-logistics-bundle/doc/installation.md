@@ -77,3 +77,67 @@ the core's register — `R-` and `CN-` for its receipts and credit notes —, or
 The services read repositories: with DoctrineBundle, the module registers them with its Doctrine adapter — generate a
 migration for its eighteen tables —; without it, the application declares them with its own adapters. The core's
 deferred sales and its register of document types need the core's own Doctrine adapters as well.
+
+## Upgrading to 0.7
+
+On MySQL and MariaDB, these columns take the `utf8mb4_bin` collation, as the order numbers and the customers of
+`phil/commerce-bundle` 0.8 do:
+
+| Table | Columns |
+|---|---|
+| `phil_commerce_logistics_cost_entry` | `owner`, `reference` |
+| `phil_commerce_logistics_cost_layer` | `owner`, `reference` |
+| `phil_commerce_logistics_document` | `order_number` |
+| `phil_commerce_logistics_line_cancellation` | `order_number` |
+| `phil_commerce_logistics_print_job` | `order_number` |
+| `phil_commerce_logistics_reservation` | `order_number` |
+| `phil_commerce_logistics_serial_number` | `order_number` |
+| `phil_commerce_logistics_shipment` | `forced_by`, `order_number` |
+| `phil_commerce_logistics_shipping_cost` | `order_number` |
+| `phil_commerce_logistics_stock_movement` | `reference` |
+| `phil_commerce_logistics_wave_order` | `order_number` |
+
+`doctrine:migrations:diff` writes one migration for this module and `phil/commerce-bundle`; run it with
+`doctrine:migrations:migrate`. Every row is kept. The server rewrites the tables and holds the writes meanwhile:
+choose a quiet moment for large ones. On PostgreSQL and SQLite the diff is empty.
+
+The old collation took `a-1` for `A-1`: a row written under another case than its order's was found with it, and no
+longer is after the migration. List those rows **before** the migration, and write the order's exact number in them.
+Nothing listed, nothing to do:
+
+```sql
+SELECT 'phil_commerce_logistics_cost_entry.reference' AS source, o.number, x.reference FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_cost_entry x ON x.reference = o.number AND CAST(x.reference AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_cost_layer.reference' AS source, o.number, x.reference FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_cost_layer x ON x.reference = o.number AND CAST(x.reference AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_document.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_document x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_line_cancellation.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_line_cancellation x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_print_job.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_print_job x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_reservation.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_reservation x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_serial_number.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_serial_number x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_shipment.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_shipment x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_shipping_cost.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_shipping_cost x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_stock_movement.reference' AS source, o.number, x.reference FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_stock_movement x ON x.reference = o.number AND CAST(x.reference AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_wave_order.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_wave_order x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY);
+```
+
+It also took `ann` for `Ann`. When the application wrote one person in two ways, what belongs to them is split after
+the migration: list these people **before** it, and write the identifier the application uses today. Nothing to do for
+two different people:
+
+```sql
+SELECT p.person, GROUP_CONCAT(DISTINCT CONVERT(p.person USING utf8mb4) COLLATE utf8mb4_bin) AS spellings FROM (
+    SELECT owner AS person FROM phil_commerce_logistics_cost_entry WHERE owner IS NOT NULL
+    UNION ALL SELECT owner AS person FROM phil_commerce_logistics_cost_layer WHERE owner IS NOT NULL
+    UNION ALL SELECT forced_by AS person FROM phil_commerce_logistics_shipment WHERE forced_by IS NOT NULL
+) p GROUP BY p.person HAVING COUNT(DISTINCT CONVERT(p.person USING utf8mb4) COLLATE utf8mb4_bin) > 1;
+```

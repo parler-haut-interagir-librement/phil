@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a26aba8ec369ebfacea163c778e2a4b9f95b96d59baf8418e5dacc2a58385e07 -->
+<!-- phil-dev source-sha256=df0e24c9d721a296bb40bb65ef5baf7b3a5f4ce4acfb641dd0a5e4d912989d27 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.9.1-alpha.
 migration qui les retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les
 rajoute. Sur SQLite, le prochain diff, ou `CourseTables::upgrade()`, écrit une migration qui reconstruit les tables avec
 leurs lignes ; d'ici là, les anciennes contraintes refusent toujours les doublons.
+
+### Sécurité
+
+- Refuse `phil/commerce-bundle` avant la 0.8 : sur MySQL et MariaDB, ces versions prenaient l'une pour l'autre deux
+  commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ### Corrigé
 

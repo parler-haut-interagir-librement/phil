@@ -36,6 +36,7 @@ Every public type of the module.
 | `Application\Port\MessageTransport` | interface | Carries a signed message |
 | `Application\Port\ForwardedOrderHandler` | interface | Handles a forwarded order; autoconfigured |
 | `Application\Port\PartnerShipmentHandler`, `PartnerReturnHandler` | interfaces | Handle a parcel; a return requested or received; autoconfigured |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | The order numbers, and the numbers of the parcels and returns of partners in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Doctrine\DoctrineSyndicationRepository` | `final readonly class` | Every repository on the entity manager |
 | `Infrastructure\Doctrine\FedSkuIndex` | `final readonly class`, Doctrine `onFlush` listener | Keeps the `FedSku` rows in step with each partner's list of SKUs |
 | `Infrastructure\Http\SyndicationWebhookController` | `final readonly class` | Where partners post |

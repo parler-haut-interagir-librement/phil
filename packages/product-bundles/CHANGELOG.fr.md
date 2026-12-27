@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20c9d2f15ba12cb64e430ddd14e91508dac0a1f72d127d643e86547647b3522a -->
+<!-- phil-dev source-sha256=3b76b7328c670c5d5049148b1263188e06f0d5e24b0aaa5a19c9ca4cac639312 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/product-bundles` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- Refuse `phil/commerce-logistics-bundle` avant la 0.7 : sur MySQL et MariaDB, les réservations et les envois de la
+  commande `A-1` étaient pris pour ceux de `a-1`. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/commerce-catalog-bundle` avant la 0.4 : sur MySQL et MariaDB, l'exemplaire communautaire de `Ann` était
+  pris pour celui de `ann`. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.1.1-alpha - 2026-12-22
 

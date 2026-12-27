@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb1db49c37df09c87785dbd3455441e7a4db1c75fc3f2b0c9a577ad459db6abc -->
+<!-- phil-dev source-sha256=8c83dc04b1a21d1f20baff7a0c0a747c62f614ed2b75d3d31693c8c0502bb88a -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les espaces de noms se trouvent sous `Phil\CommerceStorefrontBundle`.
@@ -33,7 +33,7 @@ Chaque type public du paquet, avec son rôle. Les espaces de noms se trouvent so
 | `Application\ImmediateClaimLinkRequests` | Envoie le lien de revendication pendant la requête, quand `claims.bus` est `null`. |
 | `Application\CustomerOrderList` | Les commandes d'un client, et qui peut en voir une. |
 | `Application\CartSweeper`, `Application\GuestDetailsRetention` | L'entretien quotidien. |
-| `Application\RandomOrderNumbers`, `Application\UserIdentifierAccounts`, `Application\ConfiguredTaxZones`, `Application\NoDeliveryOptions` | Les valeurs par défaut des ports. |
+| `Application\RandomOrderNumbers`, `Application\UserIdentifierAccounts`, `Application\ConfiguredTaxZones`, `Application\NoCustomerGroups`, `Application\NoDeliveryOptions` | Les valeurs par défaut des ports. |
 | `Application\Contract\*` | Les ports, énumérés dans [Points d'extension](extension-points.md). |
 
 ## Infrastructure
@@ -43,12 +43,13 @@ Chaque type public du paquet, avec son rôle. Les espaces de noms se trouvent so
 | `Infrastructure\Http\CatalogueController`, `CartController`, `CheckoutController`, `PaymentRetryController`, `ClaimController`, `AccountController` | Les pages. |
 | `Infrastructure\Http\CartCookie` | Le témoin de connexion du panier. |
 | `Infrastructure\Http\StorefrontGuard` | La vérification CSRF sans état, jeton `phil_commerce_storefront`. |
-| `Infrastructure\Http\StorefrontContext` | Le canal et le client d'une requête. |
+| `Infrastructure\Http\StorefrontContext` | Le canal, le client et l'acheteur d'une requête. |
 | `Infrastructure\Http\Pages` | Affiche les gabarits et les redirections. |
 | `Infrastructure\Http\PrivatePages` | Les en-têtes des pages privées. |
 | `Infrastructure\Twig\Components\CartComponent` | Le Live Component `PhilStorefrontCart`. |
 | `Infrastructure\Security\OrderVoter` | L'attribut `phil_commerce_storefront.view_order`. |
 | `Infrastructure\Doctrine\DoctrineCartRepository`, `DoctrineCheckoutRepository`, `DoctrineCustomerOrders`, `DoctrineUnitOfWork` | Les adaptateurs Doctrine. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | La collation binaire des numéros de commande et des clients sur MySQL et MariaDB. |
 | `Infrastructure\AccessLinks\AccessLinksClaimLinks` | Les liens de revendication sur `phil/access-links`, campagne `phil_storefront_claim`. |
 | `Infrastructure\Mailer\MailerClaimLinkSender` | Le courriel de revendication, par les transports de Symfony Mailer. |
 | `Infrastructure\Messenger\MessengerClaimLinkRequests` | Envoie `SendClaimLink` au bus que nomme `claims.bus`. |

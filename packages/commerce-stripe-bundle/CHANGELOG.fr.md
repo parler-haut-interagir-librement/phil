@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51c02ffbbc66e7781362d983941d67eebcc0e8e3cdaf2f98d7bc41d6969f2257 -->
+<!-- phil-dev source-sha256=981b3a46916e2a3164292cbe9ee3825ea5ea9722f7fc246ea629ef97e8a0cd3d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/commerce-stripe-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.2-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/commerce-pos-bundle` avant la 0.6 : sur MySQL et MariaDB, le NIP de `Ann` ouvrait la caisse à `ann`.
+  Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.4.1-alpha - 2026-12-26
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49f374f08acdf6e9889587b4613b882419a3b08607e382e01015506fe36df5f1 -->
+<!-- phil-dev source-sha256=67d0798491a445855de38c6417edfe0d94990804c4f6d2d2a4aa82cdbd5a6a07 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/membership-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-subscription-bundle` 0.6, et n'accepte plus les versions antérieures, où, sur MySQL et
+  MariaDB, l'abonnement de `Ann` était trouvé pour `ann`. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.1.1-alpha - 2026-12-26
 

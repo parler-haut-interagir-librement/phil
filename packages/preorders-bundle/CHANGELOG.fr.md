@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fd96bac6817d0a56c47af6053ff14af0e65cbcc5e16a7e6842fa0fd63313f978 -->
+<!-- phil-dev source-sha256=bb6fd7926f3f4e11e4fc0298fefd3592fefa1f61c2447ca13e4677d44774f350 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/preorders-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.4.0-alpha - 2026-12-26
 

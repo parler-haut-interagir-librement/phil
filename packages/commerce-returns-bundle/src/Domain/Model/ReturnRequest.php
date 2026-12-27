@@ -40,7 +40,7 @@ final class ReturnRequest
     public const string RECEIPTLESS = 'no-receipt:';
 
     /** @var list<array{line: string, quantity: int, reason: string, line_paid: int, line_quantity: int, returned_before?: int, condition: ?string, shop_reason?: ?string}> */
-    #[ORM\Column(name: 'lines', type: 'json')]
+    #[ORM\Column(name: '`lines`', type: 'json')]
     private array $lines;
 
     #[ORM\Column(name: 'state', length: 16, enumType: ReturnState::class)]

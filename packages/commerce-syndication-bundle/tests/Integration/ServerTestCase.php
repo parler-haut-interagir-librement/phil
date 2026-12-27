@@ -11,6 +11,7 @@ use Doctrine\DBAL\Exception\LockWaitTimeoutException;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\Events;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
@@ -19,6 +20,7 @@ use Phil\CommerceSyndicationBundle\Domain\Model\OutgoingMessage;
 use Phil\CommerceSyndicationBundle\Domain\Model\PartnerReturn;
 use Phil\CommerceSyndicationBundle\Domain\Model\PartnerShipment;
 use Phil\CommerceSyndicationBundle\Domain\Model\PublishedPrice;
+use Phil\CommerceSyndicationBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceSyndicationBundle\Infrastructure\Doctrine\DoctrineSyndicationRepository;
 use Phil\CommerceSyndicationBundle\Tests\Unit\Support\Partners;
 use Phil\Money\Currency;
@@ -181,7 +183,10 @@ abstract class ServerTestCase extends TestCase
 
         $parameters = new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($this->url);
 
-        return new EntityManager(DriverManager::getConnection($parameters), $configuration);
+        $entityManager = new EntityManager(DriverManager::getConnection($parameters), $configuration);
+        $entityManager->getEventManager()->addEventListener(Events::loadClassMetadata, new BinaryKeysListener());
+
+        return $entityManager;
     }
 
     private function shortLockWait(): string

@@ -41,7 +41,10 @@ final readonly class DoctrineWholesaleRepository implements CustomerGroupReposit
     #[Override]
     public function membershipOf(string $buyer): ?Membership
     {
-        return $this->entityManager->find(Membership::class, $buyer);
+        $membership = $this->entityManager->find(Membership::class, $buyer);
+
+        // `utf8mb4_bin` ignores trailing spaces, here and below: `ann ` would be given the group of `ann`.
+        return $membership?->buyer === $buyer ? $membership : null;
     }
 
     #[Override]
@@ -59,7 +62,9 @@ final readonly class DoctrineWholesaleRepository implements CustomerGroupReposit
     #[Override]
     public function findAccount(string $buyer): ?CreditAccount
     {
-        return $this->entityManager->find(CreditAccount::class, $buyer);
+        $account = $this->entityManager->find(CreditAccount::class, $buyer);
+
+        return $account?->buyer === $buyer ? $account : null;
     }
 
     #[Override]
@@ -89,7 +94,16 @@ final readonly class DoctrineWholesaleRepository implements CustomerGroupReposit
     #[Override]
     public function receivablesOf(string $buyer): array
     {
-        return $this->entityManager->getRepository(Receivable::class)->findBy(['buyer' => $buyer], ['issuedAt' => 'ASC', 'id' => 'ASC']);
+        /** @var list<Receivable> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('r')
+            ->from(Receivable::class, 'r')
+            ->where('r.buyer = :buyer AND LENGTH(r.buyer) = LENGTH(:buyer)')
+            ->setParameter('buyer', $buyer)
+            ->orderBy('r.issuedAt', 'ASC')
+            ->addOrderBy('r.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     #[Override]

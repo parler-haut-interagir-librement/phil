@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=046d4a65add818f6a6523e119055dea2b79254b2fc06ecf2bf7ff3bfd81b93e4 -->
+<!-- phil-dev source-sha256=2e6322035f4a3a23bdb545b002706df4c1f3cbfdf08d6cf7375cf016212a4e43 -->
 # Référence
 
 Chaque type public du module.
@@ -32,6 +32,7 @@ Chaque type public du module.
 | `Application\StoredValuePayments` | `final readonly class` | Payer avec une carte ou du crédit |
 | `Application\GiftCardSellables` | `final readonly class`, le `SellableResolver` du noyau | Le type de vendable `gift_card` |
 | `Application\StoredValueGateway` | `final readonly class`, le `PaymentGateway` du noyau | Les méthodes `gift_card` et `store_credit` |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | Les titulaires, les numéros de commande et les clés d'idempotence en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
 | `Infrastructure\Doctrine\DoctrineStoredValueRepository` | `final readonly class` | Le dépôt et le grand livre sur le gestionnaire d'entités |
 | `Infrastructure\Mailer\MailerGiftCardCodeSender` | `final readonly class` | Le code d'une carte par Symfony Mailer, en anglais ou en français, scellé jusqu'à l'envoi |
 | `Infrastructure\Mailer\GiftCardCodeSeal` | `final readonly class` | Scelle un code pour son destinataire, `pcsv.v1.xchacha20poly1305.`, et l'ouvre |

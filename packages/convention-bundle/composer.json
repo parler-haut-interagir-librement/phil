@@ -36,9 +36,12 @@
     },
     "require-dev": {
         "doctrine/orm": "^3.8",
-        "phil/commerce-bundle": "^0.6@dev || ^0.7@dev",
+        "phil/commerce-bundle": "^0.8@dev",
         "phil/money": "^0.2@dev",
         "phpunit/phpunit": "^13.4"
+    },
+    "conflict": {
+        "phil/commerce-bundle": "<0.8"
     },
     "suggest": {
         "doctrine/orm": "To add the tables to the schema the ORM generates, and to its migrations",

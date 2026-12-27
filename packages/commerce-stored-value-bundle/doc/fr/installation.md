@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e821972a39b3524febf5dd8a6bef3905336ead0ddb80a1eab1b9fdba7f37a96 -->
+<!-- phil-dev source-sha256=b97ab3d06e3dcb8db273e3da2b99a48a6a006ca11b8d1f6320bc46402c4308f1 -->
 # Installation
 
 ## Prérequis
@@ -157,3 +157,48 @@ Les lignes existantes gardent les deux colonnes vides. Un index unique laisse un
 vide une colonne qui en fait partie, sur MySQL, MariaDB, PostgreSQL et SQLite, si bien que les cartes émises avant la
 mise à niveau, et les mouvements sans clé, n'entrent jamais en collision ; les cartes qu'une commande émet ensuite
 prennent les rangs qui suivent ceux qu'elle avait déjà.
+
+## Mise à niveau vers la 0.4
+
+Sur MySQL et MariaDB, ces colonnes prennent la collation `utf8mb4_bin`, comme les numéros de commande et les clients
+de `phil/commerce-bundle` 0.8 :
+
+| Table | Colonnes |
+|---|---|
+| `phil_commerce_stored_value_instrument` | `holder` |
+| `phil_commerce_stored_value_movement` | `idempotency_key`, `order_number` |
+
+`doctrine:migrations:diff` écrit une seule migration pour ce module et `phil/commerce-bundle` ; exécutez-la avec
+`doctrine:migrations:migrate`. Chaque ligne est gardée. Le serveur réécrit les tables et retient les écritures pendant
+ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, le diff est vide.
+
+L'ancienne collation prenait `a-1` pour `A-1` : une ligne écrite sous une autre casse que sa commande était trouvée
+avec elle, et ne l'est plus après la migration. Listez ces lignes **avant** la migration, et écrivez-y le numéro exact
+de la commande. Rien de listé, rien à faire :
+
+```sql
+SELECT 'phil_commerce_stored_value_movement.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_stored_value_movement x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY);
+```
+
+Elle prenait aussi `ann` pour `Ann`. Si l'application écrivait la même personne de deux façons, ce qui est à elle se
+sépare après la migration : listez ces personnes **avant**, et écrivez l'identifiant que l'application emploie
+aujourd'hui. Pour deux personnes différentes, rien à faire :
+
+```sql
+SELECT p.person, GROUP_CONCAT(DISTINCT CONVERT(p.person USING utf8mb4) COLLATE utf8mb4_bin) AS spellings FROM (
+    SELECT holder AS person FROM phil_commerce_stored_value_instrument WHERE holder IS NOT NULL
+) p GROUP BY p.person HAVING COUNT(DISTINCT CONVERT(p.person USING utf8mb4) COLLATE utf8mb4_bin) > 1;
+```
+
+Un octroi fait à l'une de deux personnes pendant que l'autre avait un crédit est allé à ce crédit, et y reste : la
+migration ne peut pas savoir à qui il est. Les mouvements qui nomment une commande le disent ; listez-les aussi
+**avant** la migration, puis corrigez ce qui est allé à la mauvaise personne :
+
+```sql
+SELECT i.id, i.holder, o.customer, m.id AS movement, m.order_number, m.amount
+FROM phil_commerce_stored_value_movement m
+    JOIN phil_commerce_stored_value_instrument i ON i.id = m.instrument
+    JOIN phil_commerce_order o ON o.number = m.order_number
+WHERE i.holder = o.customer AND CAST(i.holder AS BINARY) <> CAST(o.customer AS BINARY);
+```

@@ -15,6 +15,11 @@ a migration that dropped them ran on MySQL, remove the duplicates written since,
 SQLite, the next diff, or `CourseTables::upgrade()`, writes one migration that rebuilds the tables with their rows;
 until it runs, the former constraints still refuse the duplicates.
 
+### Security
+
+- Refuses `phil/commerce-bundle` before 0.8: on MySQL and MariaDB, those versions took two orders whose numbers differ by
+  case for one. Run its migration on MySQL and MariaDB.
+
 ### Fixed
 
 - `doctrine:migrations:diff` no longer writes a migration that drops the unique indexes that keep an enrollment, a

@@ -12,7 +12,11 @@ use Phil\CommerceBundle\Domain\Order\OrderState;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
+use Phil\CommerceCatalogBundle\Application\ProductAccess;
 use Phil\CommerceCatalogBundle\Application\ProductSellables;
+use Phil\CommerceCatalogBundle\Domain\Model\Product;
+use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
+use Phil\CommerceCatalogBundle\Domain\ValueObject\Shopper;
 use Phil\CommerceStorefrontBundle\Application\Contract\OrderNumbers;
 use Phil\CommerceStorefrontBundle\Application\Contract\UnitOfWork;
 use Phil\CommerceStorefrontBundle\Domain\Exception\StorefrontRefused;
@@ -39,6 +43,8 @@ final readonly class Carts
         private Channels $channels,
         private OrderModifier $modifier,
         private OrderNumbers $numbers,
+        private ProductRepository $products,
+        private ProductAccess $access,
         private UnitOfWork $work,
         private ClockInterface $clock,
         private int $maxQuantity = 99,
@@ -70,11 +76,13 @@ final readonly class Carts
     /**
      * Adds a product to the browser's cart, opening one when the token names none.
      *
+     * @param Shopper|null $shopper who adds it; a guest of no group when null
+     *
      * @return string|null the token of a cart opened now, for the cookie; `null` when the browser's cart was used
      *
-     * @throws StorefrontRefused when the quantity is out of bounds
+     * @throws StorefrontRefused when the quantity is out of bounds, or the product reserved to others
      */
-    public function add(#[SensitiveParameter] ?string $token, string $channel, string $sku, int $quantity): ?string
+    public function add(#[SensitiveParameter] ?string $token, string $channel, string $sku, int $quantity, ?Shopper $shopper = null): ?string
     {
         $this->checkQuantity($quantity);
         $active = $this->current($token);
@@ -89,6 +97,12 @@ final readonly class Carts
 
         $reference = SellableReference::of(ProductSellables::TYPE, $sku);
         $this->checkQuantity($quantity + ($active->order->line($reference)->quantity ?? 0));
+        $product = $this->products->find($sku);
+
+        if ($product instanceof Product && !$this->access->admits($product, $shopper ?? Shopper::guest())) {
+            throw StorefrontRefused::because('The store has no such product.');
+        }
+
         $this->modifier->add($active->order, $reference, $quantity, $this->context($active->order, $quantity));
 
         if (null !== $issued) {

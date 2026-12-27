@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6cada469fe307fcde7a752a10d65d7d46136b7b00191c908b6047c43c74ded7f -->
+<!-- phil-dev source-sha256=dc14ca236f19b0b4bff5d6515ab766575e82e782811ea1375197b1c4e79ad73f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-payment-plans-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.1.0-alpha - 2026-12-26
 

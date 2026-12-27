@@ -54,7 +54,10 @@ final readonly class DoctrineStoredValueRepository implements InstrumentReposito
     public function findStoreCredit(string $holder, string $currency): ?Instrument
     {
         // Only a store credit has a holder.
-        return $this->entityManager->getRepository(Instrument::class)->findOneBy(['holder' => $holder, 'currencyCode' => $currency]);
+        $credit = $this->entityManager->getRepository(Instrument::class)->findOneBy(['holder' => $holder, 'currencyCode' => $currency]);
+
+        // `utf8mb4_bin` ignores trailing spaces: `ann ` would be given the credit of `ann`.
+        return $credit?->holder === $holder ? $credit : null;
     }
 
     #[Override]

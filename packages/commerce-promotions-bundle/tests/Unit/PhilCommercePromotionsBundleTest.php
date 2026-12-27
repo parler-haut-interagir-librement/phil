@@ -21,6 +21,7 @@ use Phil\CommercePromotionsBundle\Application\Promotions;
 use Phil\CommercePromotionsBundle\Application\PromotionTexts;
 use Phil\CommercePromotionsBundle\Domain\Contract\PromotionRepository;
 use Phil\CommercePromotionsBundle\Domain\Promotion\MarginFloorAction;
+use Phil\CommercePromotionsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommercePromotionsBundle\Infrastructure\Doctrine\DoctrinePromotionRepository;
 use Phil\CommercePromotionsBundle\PhilCommercePromotionsBundle;
 use Phil\DoctrineBehaviours\Translations;
@@ -230,6 +231,11 @@ final class PhilCommercePromotionsBundleTest extends TestCase
         $this->expectException(LogicException::class);
 
         $this->prepending()->prepend($container);
+    }
+
+    public function testTheMappingIsAdaptedToMySqlAsTheOrmLoadsIt(): void
+    {
+        self::assertSame([['event' => 'loadClassMetadata']], $this->load([])->getDefinition(BinaryKeysListener::class)->getTag('doctrine.event_listener'));
     }
 
     /**

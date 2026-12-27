@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1b85832471ea966bab2a1ae52e33f2acf02ecd6808efb6f00e47a7b2eb24c17 -->
+<!-- phil-dev source-sha256=7a8bd5701b47f544ad9c5c1dfbccb47b902c04bca827c7fbb74b3d85f1160556 -->
 # Référence
 
 Chaque type public du module.
@@ -28,4 +28,5 @@ Chaque type public du module.
 | `Application\Promotions` | `final readonly class` | Les lots de codes ; les utilisations comptées une seule fois par commande passée, à partir de ce qu'elle a obtenu |
 | `Application\PromotionTexts` | `final readonly class` | Les libellés dans une locale, à partir des traductions stockées ; écrit une traduction |
 | `Application\PromotionTextSet` | `final readonly class` | Les libellés lus pour une liste de promotions |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | Les clients et les numéros de commande en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
 | `Infrastructure\Doctrine\DoctrinePromotionRepository` | `final readonly class` | Les promotions, les codes, les utilisations comptées et les utilisations par client par le gestionnaire d'entités ; les utilisations réclamées par un `UPDATE` atomique dans une transaction |

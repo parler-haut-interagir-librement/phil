@@ -14,6 +14,9 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * `symfony/messenger`, for the handler of `ProducePrintFiles` and the listener that dispatches it, is used by the
  * production code but only required in development and suggested: the bundle registers them only when Messenger is
  * installed.
+ *
+ * `phil/ddd-bundle` is the shared vocabulary every bundle with a Domain layer requires; its errors come through
+ * `phil/ddd`.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -21,4 +24,5 @@ return new Configuration()
     ->ignoreUnknownFunctions([
         'Symfony\Component\DependencyInjection\Loader\Configurator\service',
     ])
-    ->ignoreErrorsOnPackages(['symfony/messenger'], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ->ignoreErrorsOnPackages(['symfony/messenger'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    ->ignoreErrorsOnPackages(['phil/ddd-bundle'], [ErrorType::UNUSED_DEPENDENCY]);

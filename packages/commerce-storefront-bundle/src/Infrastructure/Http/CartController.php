@@ -52,6 +52,7 @@ final readonly class CartController
                 $this->context->channel($request),
                 $request->request->getString('sku'),
                 $request->request->getInt('quantity', 1),
+                $this->context->shopper(),
             );
         } catch (DomainError) {
             return $this->pages->refused($this->trans('storefront.refused.add'), self::SHOW, Response::HTTP_UNPROCESSABLE_ENTITY);

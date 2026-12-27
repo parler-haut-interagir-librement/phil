@@ -19,6 +19,7 @@ use Phil\CommerceCatalogBundle\Application\Contract\ProductTypes;
 use Phil\CommerceCatalogBundle\Application\Contract\ShopperListing;
 use Phil\CommerceCatalogBundle\Application\Contract\UnitCosts;
 use Phil\CommerceCatalogBundle\Application\PriceBookPrices;
+use Phil\CommerceCatalogBundle\Application\PriceRulePreview;
 use Phil\CommerceCatalogBundle\Application\PriceRuleSellables;
 use Phil\CommerceCatalogBundle\Application\ProductAccess;
 use Phil\CommerceCatalogBundle\Application\ProductAvailability;
@@ -27,10 +28,12 @@ use Phil\CommerceCatalogBundle\Application\ProductTexts;
 use Phil\CommerceCatalogBundle\Application\ProductTypeChecks;
 use Phil\CommerceCatalogBundle\Application\ProductVariants;
 use Phil\CommerceCatalogBundle\Application\ReservedSales;
+use Phil\CommerceCatalogBundle\Application\Rules\SaleConditions;
 use Phil\CommerceCatalogBundle\Application\StruckPrices;
 use Phil\CommerceCatalogBundle\Domain\Repository\PriceBookRepository;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
 use Phil\CommerceCatalogBundle\Infrastructure\CustomFields\CustomFieldsProductTypes;
+use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DbalProductListing;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrineCommunityCopyLedger;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrinePriceBookRepository;
@@ -629,6 +632,25 @@ final class PhilCommerceCatalogBundleTest extends TestCase
         $this->expectExceptionMessageIsOrContains('PhilCommerceCatalogBundle is a module of the core of commerce: register PhilCommerceBundle, from phil/commerce-bundle, too.');
 
         $this->prepending()->prepend(new ContainerBuilder());
+    }
+
+    public function testThePaymentAndDeliveryChoicesFollowTheRulesOfTheSite(): void
+    {
+        $rule = '{"version": 1, "condition": {"type": "fact.equals", "operands": {"fact": "customer_group", "value": "wholesale"}}}';
+        $container = $this->load(['rules' => ['payment_methods' => ['pay-later' => $rule], 'delivery_methods' => ['next-day' => $rule]]]);
+
+        foreach ([PhilCommerceCatalogBundle::PAYMENT_CHOICES => 'pay-later', PhilCommerceCatalogBundle::DELIVERY_CHOICES => 'next-day'] as $service => $code) {
+            self::assertTrue($container->getDefinition($service)->isPublic());
+            self::assertEquals([new Reference(SaleConditions::class), [$code => $rule]], $container->getDefinition($service)->getArguments());
+        }
+
+        self::assertTrue($container->getDefinition(PriceRulePreview::class)->isPublic());
+        self::assertTrue($container->getDefinition(PriceRulePreview::class)->isAutowired());
+    }
+
+    public function testTheMappingIsAdaptedToMySqlAsTheOrmLoadsIt(): void
+    {
+        self::assertSame([['event' => 'loadClassMetadata']], $this->load([])->getDefinition(BinaryKeysListener::class)->getTag('doctrine.event_listener'));
     }
 
     /**

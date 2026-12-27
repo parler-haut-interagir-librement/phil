@@ -6,6 +6,25 @@ All notable changes to `phil/commerce-wholesale-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Security
+
+- **Migration.** On MySQL and MariaDB, `ann` no longer buys on the credit of `Ann`, nor at the prices of her group,
+  nor sees her receivables: `BinaryKeysListener` gives `buyer` and `order_number` the `utf8mb4_bin` collation, and the
+  repository tells apart two buyers that differ by a trailing space. See [Upgrading to
+  0.3](doc/installation.md#upgrading-to-03).
+- Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
+  orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
+- Refuses `phil/commerce-logistics-bundle` before 0.7: on MySQL and MariaDB, the reservations and shipments of the
+  order `A-1` were taken for those of `a-1`. Run its migration on MySQL and MariaDB.
+
+### Changed
+
+- Requires `doctrine/dbal` 4.6 by its name, which came with the ORM until now.
+
 ## 0.2.1-alpha - 2026-12-26
 
 ### Changed

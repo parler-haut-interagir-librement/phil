@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1fa9453edce24286a99389d988afcd457cb98c016f030bca321edf8b50e76bc -->
+<!-- phil-dev source-sha256=f4e445f265840a1901740c27a0856287f515fdb7bcc4ebfe3c5da32f0678d649 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,11 +11,21 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 La prochaine version est la 0.2.2-alpha.
 
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- Le guide d'installation dit de donner la plateforme de la connexion à `InvoicingTables::configure()`, sans laquelle les
+  numéros et les références gardent la collation par défaut de MySQL et MariaDB.
+
 ### Corrigé
 
 - Avec le magasin `doctrine`, la deuxième facture et les suivantes sont émises : chacune recevait le numéro de la
   première, que l'index unique refusait, et restait un brouillon. Le compteur est enregistré par `phil/commerce-bundle`
-  0.7.1-alpha : mettez les deux à jour. Une série dont le compteur était resté en arrière continue après les factures
+  0.8.0-alpha : mettez les deux à jour. Une série dont le compteur était resté en arrière continue après les factures
   déjà émises, sans migration.
 
 ## 0.2.1-alpha - 2026-12-26

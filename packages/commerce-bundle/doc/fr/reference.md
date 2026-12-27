@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce53f4e9622028bc8158158c432a26b1398f7615b57c56858a11100474ce606d -->
+<!-- phil-dev source-sha256=2ed3000098bdcddd31154f7d28d397bd1e67567ea8f7ba52eb70c9e0b7da5fef -->
 # Référence
 
 Chaque type public du bundle, par couche, et les parties de la conception qui ne sont pas encore commencées. Les
@@ -153,7 +153,7 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `Doctrine\Entity\DocumentSequence` | `final class`, entité Doctrine | Le dernier numéro d'une série | Implémenté et testé |
 | `Privacy\WishListPrivacy` | `final readonly class` | Les listes de souhaits d'un membre dans les demandes de phil/privacy-bundle, module `commerce.wish_lists` | Implémenté et testé |
 | `Doctrine\DoctrineWishListRepository`, `DoctrinePaymentLinkRepository`, `DoctrineOrderChangeRepository`, `DoctrineOrderJournal`, `DoctrineRefundRepository` | `final readonly class` | Les nouveaux enregistrements par le gestionnaire d'entités | Implémenté et testé |
-| `Doctrine\BinaryKeysListener` | `final readonly class` | Les références des paiements et les propriétaires des listes de souhaits en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM | Implémenté et testé |
+| `Doctrine\BinaryKeysListener` | `final readonly class` | Les numéros de commande, les références des paiements et les identifiants des personnes en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM | Implémenté et testé |
 | `Workflow\OrderWorkflowPass` | passe de compilation | Ajoute le workflow des commandes à `workflow.registry` | Implémenté et testé |
 | `Http\PaymentWebhookController` | `final readonly class`, contrôleur | Les notifications des processeurs, répondues par 204, 400 ou 404 | Implémenté et testé |
 

@@ -90,7 +90,7 @@ final class IssuedNumbersTest extends TestCase
     }
 
     /**
-     * As phil/commerce-bundle left the table before 0.7.1-alpha: the invoices are stored, and the counter still at 0.
+     * As phil/commerce-bundle left the table before 0.8.0-alpha: the invoices are stored, and the counter still at 0.
      */
     public function testASeriesWhoseCounterWasNotStoredGoesOnAfterItsInvoices(): void
     {

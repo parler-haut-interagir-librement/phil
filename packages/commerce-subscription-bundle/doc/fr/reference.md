@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07cf5cd470542c2ef8361f342eb2327c2ac8b6a03d0f5c24af8841982ab2ba67 -->
+<!-- phil-dev source-sha256=6b8c19076ccd7f1fc5a28cf2e02bacfe9c3a2a5717692af35b6a6d6b8b64b401 -->
 # Référence
 
 Chaque type public du module.
@@ -50,6 +50,8 @@ Chaque type public du module.
 | `Application\PriceNotice` | `final readonly class` | Ce que l'avis d'une hausse annonce à un abonné : les deux prix, le moment où le nouveau s'applique, jusqu'à quand le refuser |
 | `Application\Seats` | `final readonly class` | Attribue et libère les places |
 | `Application\FeatureAccess` | `final class`, étiquetée `kernel.reset` | Les fonctionnalités qu'un abonné ou un membre peut utiliser, lues une seule fois jusqu'à `forget()` ou `reset()` |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | Les identifiants des personnes et les numéros de commande en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
+| `Infrastructure\Doctrine\OfferJsonDefaultListener` | `final readonly class` | Aucune valeur par défaut en base pour les étapes de relance sur MySQL, qui la refuse sur une colonne JSON |
 | `Infrastructure\Doctrine\DoctrineOfferRepository` | `final readonly class` | Les offres par le gestionnaire d'entités |
 | `Infrastructure\Doctrine\DoctrineSubscriptionRepository` | `final readonly class` | Les abonnements par le gestionnaire d'entités |
 | `Infrastructure\Doctrine\DoctrineGiftRepository` | `final readonly class` | Les cadeaux par le gestionnaire d'entités |
