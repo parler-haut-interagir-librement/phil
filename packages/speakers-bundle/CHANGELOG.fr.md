@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=739549c44cd5a7458770050c37ea4162f591f52f838fd1319f10fca7adf8f867 -->
+<!-- phil-dev source-sha256=2ce7069cfd645d19009956d0b8cc44e632302181310aceb6093be08ffe2fdb61 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,7 +17,9 @@ La prochaine version est 0.1.0-alpha.
   ou leur compte ; `copyFromAccount()` par le port `MemberProfiles`, qui lit par défaut le profil public de
   `phil/profiles-bundle`.
 - `SpeakerEvents` : les événements, les personnes invitées à chacun, une biographie pour un seul événement, et les
-  disponibilités de chaque personne ; `remove()` retire un événement avec tout ce qu'il contient.
+  disponibilités de chaque personne ; `remove()` retire un événement avec tout ce qu'il contient. Deux requêtes qui
+  enregistrent le même événement au même instant : l'une est refusée, avec une phrase qui demande de recommencer, et
+  rien n'est perdu.
 - `Talks` : titres, présentateurs dans l'ordre, heure, salle, publication, et une note que seules lisent les personnes
   qui présentent dans une salle.
 - `AvailabilityPlanner` : les moments où toutes les personnes d'une conférence sont disponibles, et les conférences à un
@@ -26,6 +28,10 @@ La prochaine version est 0.1.0-alpha.
   à l'organisation.
 - `SpeakerSpace` et sa page : la personne change son profil, ses disponibilités, ses conférences et ses diapositives,
   lit la rétroaction et les noms des inscrits, et leur écrit.
+- Une page où une personne se fait renvoyer un lien qui ouvre encore, et qui répond la même chose que l'adresse soit
+  connue ou non.
+- `rate_limit` : les limites du formulaire de rétroaction et des demandes de lien, avec `symfony/rate-limiter`,
+  toujours actives. Au-delà, la page répond `429 Too Many Requests` avec `Retry-After`.
 - `TalkSlides` : des diapositives par adresse ou par fichier — PDF, PowerPoint ou OpenDocument, reconnus à leur
   contenu, sans macros —, pour les présentateurs ou pour tous, gardées par le port `SlideStorage`.
 - `Feedbacks` : une note et un commentaire par participant, anonymes sauf s'ils sont signés.

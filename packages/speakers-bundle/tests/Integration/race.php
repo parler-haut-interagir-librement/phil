@@ -38,6 +38,7 @@ while (!file_exists($barrier) && microtime(true) < $deadline) {
 try {
     $done = match ($what) {
         'create' => $world->speakers->create(new SpeakerProfile('Ana'), 'ana@example.org'),
+        'event' => $world->events->save('summer', 'Summer by '.$racer, 'America/Toronto', World::moment('2027-07-10 09:00'), World::moment('2027-07-11 18:00')),
         'invite' => $world->events->invite('spring', $first),
         'link' => $world->links->issue('spring', $first),
         'rewrite' => $world->space->rewriteTalk($first, $second, 'Written by '.$racer, null, 1),

@@ -18,6 +18,25 @@ The mail holds the link in clear. When the Mailer sends through Messenger, as it
 the mail waits in the transport of `SendEmailMessage`, and in the one of the failed messages: keep both private. The
 message of this bundle, `SendSpeakerLink`, holds no link: it is issued when the mail is written.
 
+### A lost link
+
+On the page `phil_speakers_link`, a speaker gives their address and gets a fresh link for each event whose link still
+opens. A link you never sent, revoked, or let expire stays yours to give: the page never opens a space again.
+
+The answer is the same whether the address is a speaker's or not, and the limits count both alike. Send
+`SendRequestedLinks` to an asynchronous transport, or the time the page takes to answer may tell them apart:
+
+```yaml
+# config/packages/messenger.yaml
+framework:
+    messenger:
+        routing:
+            'Phil\SpeakersBundle\Application\Message\*': async
+```
+
+Each request uses one of the sixteen links of the series: whoever knows the address of a speaker may, over several days,
+close their older links, each time with a new one in the speaker's mailbox.
+
 Whoever has the link can act for the speaker. That is why the space never shows or changes the address of the speaker,
 which only `Speakers::contact()` does. The page goes with `Referrer-Policy: no-referrer` and `no-store`. Keep the query
 string of this page out of your access logs.

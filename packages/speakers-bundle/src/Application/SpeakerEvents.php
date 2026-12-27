@@ -47,21 +47,16 @@ final readonly class SpeakerEvents
      * @param DateTimeImmutable|null $editableUntil until when speakers change their talks and their availability, the
      *                                              start of the event by default
      *
-     * @throws InputRefused
+     * @throws InputRefused when a value is refused, or another request saves the event at the same instant: nothing of
+     *                      this one is kept, and saving again is safe
      */
     public function save(string $id, string $name, string $timezone, DateTimeImmutable $startsAt, DateTimeImmutable $endsAt, ?DateTimeImmutable $editableUntil = null): SpeakerEvent
     {
         $event = $this->events->get(Text::identifier($id));
 
-        if ($event instanceof SpeakerEvent) {
-            $event->revise($name, $timezone, $startsAt, $endsAt, $editableUntil);
-        } else {
-            $event = new SpeakerEvent($id, $name, $timezone, $startsAt, $endsAt, $editableUntil);
-        }
-
-        $this->events->save($event);
-
-        return $event;
+        return $event instanceof SpeakerEvent
+            ? $this->events->change($event, static fn (SpeakerEvent $one) => $one->revise($name, $timezone, $startsAt, $endsAt, $editableUntil))
+            : $this->events->add(new SpeakerEvent($id, $name, $timezone, $startsAt, $endsAt, $editableUntil));
     }
 
     /**

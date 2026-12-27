@@ -1,0 +1,28 @@
+{#
+ # The page where a speaker has their personal link sent again. It never says whether the address is a speaker's, and
+ # works without JavaScript.
+ #
+ #   csrf_token  the CSRF token, posted as `_token`; none when null
+ #   refusal     the key of a refusal, or null
+ #   email       the address posted, to fill the form again
+ #   sent        whether a request was just taken
+ #   layout      the template to extend
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_speakers' %}
+{% import '@PhilSpeakers/_kit.html.twig' as kit %}
+
+{% block title %}{{ 'link.title'|trans }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'link.title'|trans }}</h1>
+    {% if sent %}{{ kit.alert('link.sent'|trans, 'success', {role: 'status'}) }}{% endif %}
+    {% if refusal is not null %}{{ kit.alert(refusal|trans, 'danger', {id: 'refusal', role: 'alert'}) }}{% endif %}
+    <p>{{ 'link.help'|trans }}</p>
+    <form method="post"{% if refusal is not null %} aria-describedby="refusal"{% endif %}>
+        {% if csrf_token is not null %}<input type="hidden" name="_token" value="{{ csrf_token }}">{% endif %}
+        {{ kit.input('email', 'link.email'|trans, {type: 'email', name: 'email', maxlength: 254, autocomplete: 'email', required: true, value: email}) }}
+        {{ kit.button('link.send'|trans) }}
+    </form>
+{% endblock %}

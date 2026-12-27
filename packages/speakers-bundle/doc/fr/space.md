@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4c77f9a3a8430991331abb4fd3a2820c6e5eed40c8067e893c020bd3acdc7caa -->
+<!-- phil-dev source-sha256=35745568bb3f3c02846b8cde3df919229984a3e5cd7d1d239f11a95ea842f1ee -->
 # L'espace personnel
 
 ## Le lien personnel
@@ -18,6 +18,26 @@ au-delà de leur expiration, le lien suivant commence une nouvelle série et les
 Le courriel porte le lien en clair. Quand le Mailer envoie par Messenger, ce qu'il fait par défaut si les deux sont là,
 le courriel attend dans le transport de `SendEmailMessage`, et dans celui des messages en échec : gardez-les privés. Le
 message de ce bundle, `SendSpeakerLink`, ne porte aucun lien : il est créé au moment d'écrire le courriel.
+
+### Un lien perdu
+
+Sur la page `phil_speakers_link`, une personne donne son adresse et reçoit un nouveau lien pour chaque événement dont le
+lien ouvre encore. Un lien que vous n'avez jamais envoyé, que vous avez révoqué ou qui a expiré reste à donner par
+vous : la page ne rouvre jamais un espace.
+
+La réponse est la même que l'adresse soit connue ou non, et les limites comptent les deux de la même façon. Envoyez
+`SendRequestedLinks` à un transport asynchrone, sinon le temps de réponse de la page peut les distinguer :
+
+```yaml
+# config/packages/messenger.yaml
+framework:
+    messenger:
+        routing:
+            'Phil\SpeakersBundle\Application\Message\*': async
+```
+
+Chaque demande prend un des seize liens de la série : quelqu'un qui connaît l'adresse d'une personne peut, sur plusieurs
+jours, fermer ses anciens liens, avec chaque fois un nouveau dans sa boîte de courriel.
 
 Quiconque a le lien peut agir pour la personne. C'est pourquoi l'espace ne montre ni ne change jamais son adresse : seul
 `Speakers::contact()` le fait. La page part avec `Referrer-Policy: no-referrer` et `no-store`. Gardez les paramètres de

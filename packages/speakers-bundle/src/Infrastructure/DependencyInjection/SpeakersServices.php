@@ -10,6 +10,7 @@ use Phil\AccessLinks\LinkFormat;
 use Phil\AccessLinks\TokenHasher;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataExporter;
 use Phil\ProfilesBundle\Application\ProfilePages;
+use Phil\RateLimit\StrictCacheStorage;
 use Phil\SpeakersBundle\Application\AttendeeMessages;
 use Phil\SpeakersBundle\Application\AvailabilityPlanner;
 use Phil\SpeakersBundle\Application\Contract\AttendeeDirectory;
@@ -19,6 +20,7 @@ use Phil\SpeakersBundle\Application\Contract\SlideInspector;
 use Phil\SpeakersBundle\Application\Contract\SlideStorage;
 use Phil\SpeakersBundle\Application\Feedbacks;
 use Phil\SpeakersBundle\Application\Message\AnnounceToAttendees;
+use Phil\SpeakersBundle\Application\Message\SendRequestedLinks;
 use Phil\SpeakersBundle\Application\Message\SendSpeakerLink;
 use Phil\SpeakersBundle\Application\Message\SendToAttendee;
 use Phil\SpeakersBundle\Application\SpeakerEvents;
@@ -43,17 +45,21 @@ use Phil\SpeakersBundle\Infrastructure\Doctrine\DoctrineSpeakerRepository;
 use Phil\SpeakersBundle\Infrastructure\Doctrine\DoctrineTalkRepository;
 use Phil\SpeakersBundle\Infrastructure\Doctrine\InvitationSchemaListener;
 use Phil\SpeakersBundle\Infrastructure\Http\FeedbackController;
+use Phil\SpeakersBundle\Infrastructure\Http\LinkRequestController;
 use Phil\SpeakersBundle\Infrastructure\Http\SpeakerPageController;
 use Phil\SpeakersBundle\Infrastructure\Http\SpeakerSpaceController;
 use Phil\SpeakersBundle\Infrastructure\Mailer\SpeakerMail;
 use Phil\SpeakersBundle\Infrastructure\Messenger\AnnounceToAttendeesHandler;
+use Phil\SpeakersBundle\Infrastructure\Messenger\SendRequestedLinksHandler;
 use Phil\SpeakersBundle\Infrastructure\Messenger\SendSpeakerLinkHandler;
 use Phil\SpeakersBundle\Infrastructure\Messenger\SendToAttendeeHandler;
 use Phil\SpeakersBundle\Infrastructure\Privacy\SpeakersPrivacy;
 use Phil\SpeakersBundle\Infrastructure\Profiles\PublicProfiles;
+use Phil\SpeakersBundle\Infrastructure\RateLimiter\PageRateLimiter;
 use Phil\SpeakersBundle\Infrastructure\Security\SignedInAttendee;
 use Phil\SpeakersBundle\Infrastructure\Storage\FilesystemSlideStorage;
 use Phil\Url\Url;
+use SensitiveParameter;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
@@ -61,6 +67,7 @@ use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Mime\Address;
+use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Twig\Environment;
 
@@ -68,10 +75,13 @@ use Twig\Environment;
  * The bundle's services. The space of the speakers and its links are registered with `links.keys`, the feedback with
  * `feedback.key`, the messages and the pages with the components they need.
  *
- * @phpstan-type Config array{enabled: bool, entity_manager: string, connection: string, layout: string, links: array{keys: list<string>, page: ?string, parameter: string, lifetime: string}, slides: array{directory: string, max_bytes: int, per_talk: int, inspector: ?string}, feedback: array{key: ?string, window: string}, messages: array{per_talk: int}, mailer: array{from: ?string}, attendees: ?string, attendee_identity: ?string, member_profiles: ?string, privacy: array{account_kind: string}}
+ * @phpstan-type Config array{enabled: bool, entity_manager: string, connection: string, layout: string, links: array{keys: list<string>, page: ?string, parameter: string, lifetime: string}, slides: array{directory: string, max_bytes: int, per_talk: int, inspector: ?string}, feedback: array{key: ?string, window: string}, rate_limit: array{cache_pool: string, single_server: bool, feedback: array{limit: int, interval: string}, links: array{limit: int, interval: string}, links_per_address: array{limit: int, interval: string}}, messages: array{per_talk: int}, mailer: array{from: ?string}, attendees: ?string, attendee_identity: ?string, member_profiles: ?string, privacy: array{account_kind: string}}
  */
 final class SpeakersServices
 {
+    /** The cache pool of the limits, for `RateLimitGuard` to check when a page counts in it. */
+    public const string LIMITED_POOL = '.phil_speakers.limited_pool';
+
     /**
      * @param Config $config
      */
@@ -264,6 +274,12 @@ final class SpeakersServices
                 ->addTag('messenger.message_handler', ['handles' => SendSpeakerLink::class]);
         }
 
+        if ($container->hasDefinition(SpeakerLinks::class)) {
+            $container->register(SendRequestedLinksHandler::class, SendRequestedLinksHandler::class)
+                ->setArguments(self::references(SpeakerRepository::class, ParticipationRepository::class, SpeakerLinks::class, 'messenger.default_bus'))
+                ->addTag('messenger.message_handler', ['handles' => SendRequestedLinks::class]);
+        }
+
         if (null !== $config['attendees']) {
             $container->register(AnnounceToAttendeesHandler::class, AnnounceToAttendeesHandler::class)
                 ->setArguments(self::references(MessageRepository::class, TalkRepository::class, AttendeeDirectory::class, 'messenger.default_bus'))
@@ -291,12 +307,39 @@ final class SpeakersServices
         }
 
         if ($container->hasDefinition(Feedbacks::class) && $container->hasAlias(AttendeeIdentity::class)) {
-            $controllers[FeedbackController::class] = [...self::references(Feedbacks::class, TalkRepository::class, AttendeeIdentity::class, 'clock', 'twig'), $csrf, $config['layout']];
+            $controllers[FeedbackController::class] = [...self::references(Feedbacks::class, TalkRepository::class, AttendeeIdentity::class, 'clock'), self::limiter($config, 'feedback', (string) $config['feedback']['key']), new Reference('twig'), $csrf, $config['layout']];
+        }
+
+        if ($container->hasDefinition(SendRequestedLinksHandler::class)) {
+            $secret = $config['links']['keys'][0];
+            $controllers[LinkRequestController::class] = [new Reference(SpeakerLinks::class), self::limiter($config, 'links', $secret), self::limiter($config, 'links_per_address', $secret), new Reference('twig'), $csrf, $config['layout'], self::optional('logger')];
+        }
+
+        if (!$config['rate_limit']['single_server']) {
+            $container->setParameter(self::LIMITED_POOL, $config['rate_limit']['cache_pool']);
         }
 
         foreach ($controllers as $controller => $arguments) {
             $container->register($controller, $controller)->setArguments($arguments)->addTag('controller.service_arguments')->setPublic(true);
         }
+    }
+
+    /**
+     * @param Config                                 $config
+     * @param 'feedback'|'links'|'links_per_address' $name
+     */
+    private static function limiter(array $config, string $name, #[SensitiveParameter] string $secret): Definition
+    {
+        ['limit' => $limit, 'interval' => $interval] = $config['rate_limit'][$name];
+
+        return new Definition(PageRateLimiter::class, [
+            new Definition(RateLimiterFactory::class, [
+                ['id' => 'phil_speakers.'.$name, 'policy' => 'sliding_window', 'limit' => $limit, 'interval' => $interval],
+                new Definition(StrictCacheStorage::class, [new Reference($config['rate_limit']['cache_pool'])]),
+                self::optional('lock.factory'),
+            ]),
+            $secret,
+        ]);
     }
 
     /**
