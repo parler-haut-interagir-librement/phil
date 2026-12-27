@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6ec674520f5cc984e59fca76700f2d6e6bb4b46e24f2df13e798b247287c822 -->
+<!-- phil-dev source-sha256=7c3e6d84193cb7d96fe4f0206d92164ee071630bc081934293f5933790b18636 -->
 # Tests
 
 ## Les tests du paquet
@@ -13,6 +13,11 @@ testé sur une base SQLite en mémoire. La suite fonctionnelle, sous `tests/Func
 FrameworkBundle, DoctrineBundle sur SQLite et le bundle, puis suit une note de frais de son brouillon à son paiement et
 au registre public, et lance la commande quotidienne. Dans le monodépôt, Infection tient le paquet à 100 % des mutants
 couverts.
+
+La suite d'intégration, sous `tests/Integration`, exécute les dépôts Doctrine sur MySQL 8.4 et PostgreSQL 17, à
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est sautée sans eux : les tables de la version précédente y sont
+migrées avec leurs lignes, la migration suivante n'a rien à faire, et deux identifiants qui diffèrent par la casse, les
+accents ou une espace finale ne sont jamais mêlés.
 
 La cible de fuzz `expense-distance` lit n'importe quels octets comme une distance : refusée, ou relue comme le même
 décimal à une décimale. La cible de fuzz `expense-receipt-name` donne n'importe quels octets comme nom de reçu : refusé,

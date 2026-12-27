@@ -18,9 +18,11 @@ use Phil\ExpensesBundle\Domain\Model\Receipt;
  * `ExpenseRepository` on the Doctrine ORM, over `phil_expense_claim`, `phil_expense_line`, `phil_expense_receipt` and
  * `phil_expense_journal`.
  *
- * A claim's lines, receipts and journal are read as the unit of work will leave them: with those staged and not
- * flushed yet, which no query sees, and without those removed. A line added then the total counted in one request
- * counts it.
+ * A claim's lines, receipts and journal are read as the unit of work will leave them: with those staged and not flushed
+ * yet, which no query sees, and without those removed. A line added then the total counted in one request counts it.
+ *
+ * A requester is compared with the length of the identifier too: `utf8mb4_bin` ignores final spaces, which PHP does
+ * not.
  */
 final readonly class DoctrineExpenseRepository implements ExpenseRepository
 {
@@ -45,7 +47,15 @@ final readonly class DoctrineExpenseRepository implements ExpenseRepository
     public function ofRequester(string $requester): array
     {
         /** @var list<ExpenseClaim> */
-        return $this->entityManager->getRepository(ExpenseClaim::class)->findBy(['requester' => $requester], ['createdAt' => 'ASC', 'id' => 'ASC']);
+        return $this->entityManager->createQueryBuilder()
+            ->select('claim')
+            ->from(ExpenseClaim::class, 'claim')
+            ->where('claim.requester = :requester AND LENGTH(claim.requester) = LENGTH(:requester)')
+            ->setParameter('requester', $requester)
+            ->orderBy('claim.createdAt', 'ASC')
+            ->addOrderBy('claim.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     #[Override]

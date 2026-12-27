@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=29718de9d4c69177e2b858012698c33f98d8149bca76b498a4279a3d12629923 -->
+<!-- phil-dev source-sha256=be1cf50f48484eadf10ffc477fabbb2c37b93f1706e79c6a250ed9fd4955c4c6 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -24,5 +24,6 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\ExpensesBundle\Domain\Event\ExpenseSubmitted`, `ApprovalRecorded`, `ExpenseApproved`, `ExpenseRejected`, `ExpenseReturned`, `ExpenseWithdrawn`, `ExpensePaid`, `RepeatDrafted` | Les événements de la vie d'une note, sur `ExpenseEvent`. |
 | `Phil\ExpensesBundle\Domain\Exception\ExpenseRefused` | Ce que le Domain lance, avec les manquements d'une note que la politique a refusée. |
 | `Phil\ExpensesBundle\Infrastructure\Doctrine\DoctrineExpenseRepository` | Le stockage sur l'ORM Doctrine. |
+| `Phil\ExpensesBundle\Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Phil\ExpensesBundle\Infrastructure\Console\RepeatCommand` | `phil:expenses:repeat`. |
 | `Phil\ExpensesBundle\Infrastructure\Privacy\ExpensePrivacy` | Les notes de frais d'une personne dans une demande d'accès. |
