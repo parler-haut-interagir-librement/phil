@@ -34,6 +34,7 @@ Every public type of the package, with its role. The services marked public can 
 | `Integration\UserBlocks\UserBlocksInteractions` | The blocks of phil/user-blocks. |
 | `Domain\Contract\ForumRepositoryInterface` | Where forums, threads, replies, votes and read marks are kept. |
 | `Infrastructure\Doctrine\DoctrineForumRepository` | The Doctrine ORM store, bounded queries on indexed columns. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers of members and of their subjects in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Infrastructure\Memory\InMemoryForumRepository` | The memory store, for tests. |
 | `Integration\Moderation\ForumThreadTarget` | The type `forum.thread` of phil/moderation-bundle. |
 | `Integration\Moderation\ForumPostTarget` | The type `forum.post` of phil/moderation-bundle. |
