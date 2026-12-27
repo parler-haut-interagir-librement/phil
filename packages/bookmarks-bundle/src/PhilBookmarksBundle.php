@@ -14,6 +14,7 @@ use Phil\BookmarksBundle\Application\Contract\TargetPolicyInterface;
 use Phil\BookmarksBundle\Application\Reminders;
 use Phil\BookmarksBundle\Domain\Contract\BookmarkRepositoryInterface;
 use Phil\BookmarksBundle\Infrastructure\Console\RemindCommand;
+use Phil\BookmarksBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\BookmarksBundle\Infrastructure\Doctrine\DoctrineBookmarkRepository;
 use Phil\BookmarksBundle\Infrastructure\Links\LinkTargets;
 use Phil\BookmarksBundle\Infrastructure\Memory\InMemoryBookmarkRepository;
@@ -139,6 +140,7 @@ final class PhilBookmarksBundle extends AbstractBundle
         } else {
             $services->set(DoctrineBookmarkRepository::class)->args([new Reference(\sprintf('doctrine.orm.%s_entity_manager', $config['entity_manager']))]);
             $services->alias(BookmarkRepositoryInterface::class, DoctrineBookmarkRepository::class)->public();
+            $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
         }
 
         if (null === $config['policy']) {
