@@ -1,0 +1,98 @@
+{
+    "name": "phil/spaces-bundle",
+    "description": "Pages where each group, organization or course of your Symfony site turns its own modules on, sets them and chooses who may use them.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "spaces",
+        "modules",
+        "groups",
+        "permissions",
+        "settings",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "doctrine/dbal": "^4.6",
+        "doctrine/orm": "^3.8",
+        "phil/spaces": "^0.1@dev",
+        "phil/ux-kit-bundle": "^0.11@dev",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/security-core": "^8.2.2",
+        "symfony/service-contracts": "^3.6",
+        "symfony/translation-contracts": "^3.6",
+        "twig/twig": "^3.32.1"
+    },
+    "require-dev": {
+        "ext-pdo_sqlite": "*",
+        "doctrine/doctrine-bundle": "^3.4",
+        "phil/dev-tools": "^0.9@alpha",
+        "phil/groups-bundle": "^0.4@dev",
+        "php-webdriver/webdriver": "^1.16",
+        "phpunit/phpunit": "^13.4",
+        "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/asset": "^8.2",
+        "symfony/browser-kit": "^8.2.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/event-dispatcher-contracts": "^3.8",
+        "symfony/filesystem": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/panther": "^2.4",
+        "symfony/process": "^8.2",
+        "symfony/security-bundle": "^8.2.2",
+        "symfony/security-csrf": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/uid": "^8.2",
+        "symfony/ux-twig-component": "^3.9.1",
+        "symfony/yaml": "^8.2"
+    },
+    "suggest": {
+        "doctrine/doctrine-bundle": "For the table of the spaces, kept by the \"doctrine\" store",
+        "symfony/asset": "For the stylesheet of the layout of the kit",
+        "symfony/security-bundle": "For the permissions asked with is_granted(), and the pages",
+        "symfony/security-csrf": "For the CSRF tokens of the forms of the pages",
+        "symfony/translation": "For the pages in English and French",
+        "symfony/twig-bundle": "For the pages, the tabs and the Twig functions",
+        "symfony/ux-twig-component": "For the link to the content in the layout of the kit"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\SpacesBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\SpacesBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        },
+        "phil-ux-kit": {
+            "recipes": [
+                "skip-link"
+            ]
+        }
+    }
+}

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=71d7845c94c098209cf72e9657fbb8c69b2ba2ab518aa8e2405905f9422a9667 -->
+<!-- phil-dev source-sha256=3e54e1289600f18db4cf44639536cbd484d788972df027c525946299cb84a8c5 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -280,6 +280,7 @@ règles que suit un changement.
 | [`phil/reputation`](https://github.com/parler-haut-interagir-librement/reputation) | Reconnaissez les membres qui aident les autres sans jeux de karma : des points venus des pairs seulement, un plafond quotidien, un retrait exact, le vote en série annulé et aucun vote contre. |
 | [`phil/reputation-bundle`](https://github.com/parler-haut-interagir-librement/reputation-bundle) | Laissez les membres reconnaître l'aide des autres dans Symfony : grand livre Doctrine, historique privé, corrections avec leur raison et votes en série montrés aux modérateurs. |
 | [`phil/spaces`](https://github.com/parler-haut-interagir-librement/spaces) | Laissez groupes, organisations et cours activer chacun leurs modules : un seul registre de ce qu'apportent les modules, avec réglages, onglets et rôles par espace. |
+| [`phil/spaces-bundle`](https://github.com/parler-haut-interagir-librement/spaces-bundle) | Des pages où chaque groupe, organisation ou cours de votre site Symfony active ses propres modules, les règle et choisit qui peut s'en servir. |
 | [`phil/groups-bundle`](https://github.com/parler-haut-interagir-librement/groups-bundle) | Donnez aux clubs et aux équipes un lieu à eux : groupes avec visibilité et règles d'adhésion, rôles, rencontres récurrentes, présences pour les organisateurs, modules par groupe. |
 | [`phil/ownership-transfer`](https://github.com/parler-haut-interagir-librement/ownership-transfer) | Confier une page, un cours ou un groupe à un autre membre : une offre qu'il accepte ou refuse, un rôle que l'ancien propriétaire garde, des transferts forcés par un administrateur, un historique. |
 | [`phil/ownership-transfer-bundle`](https://github.com/parler-haut-interagir-librement/ownership-transfer-bundle) | Confier des pages, des cours et des groupes à d'autres membres dans Symfony : offres derrière une connexion récente, pages pour accepter ou refuser, transferts dans Doctrine, offres expirées à l'horaire. |

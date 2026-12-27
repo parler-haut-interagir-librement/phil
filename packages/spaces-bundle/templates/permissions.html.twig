@@ -1,0 +1,31 @@
+{% extends layout %}
+
+{% block title %}{{ 'title.permissions'|trans({'%module%': module_label}, 'phil_spaces') }} – {{ space_label }}{% endblock %}
+
+{% block content %}
+    <h1>{{ 'title.permissions'|trans({'%module%': module_label}, 'phil_spaces') }}</h1>
+    <p>{{ space_label }}</p>
+    {{ include('@PhilSpaces/_notice.html.twig') }}
+    <p>{{ 'help.permissions'|trans({}, 'phil_spaces') }}</p>
+
+    <form method="post">
+        {{ include('@PhilSpaces/_token.html.twig') }}
+        {% for permission, permission_label in permissions %}
+            <fieldset>
+                <legend>{{ permission_label }}</legend>
+                {% for role, role_label in roles %}
+                    {% set field_id = 'phil-spaces-role-' ~ permission|replace({'.': '-'}) ~ '-' ~ role %}
+                    <div>
+                        <input type="checkbox" id="{{ field_id }}" name="roles[{{ permission }}][]" value="{{ role }}"{% if role in chosen[permission] %} checked{% endif %}>
+                        <label for="{{ field_id }}">{{ role_label }}</label>
+                    </div>
+                {% endfor %}
+            </fieldset>
+        {% endfor %}
+        {# PHP drops the fields past `max_input_vars` without an error: without this last one, nothing is saved. #}
+        <input type="hidden" name="complete" value="1">
+        <button type="submit">{{ 'action.save'|trans({}, 'phil_spaces') }}</button>
+        <button type="submit" name="reset" value="1">{{ 'action.reset_permissions'|trans({}, 'phil_spaces') }}</button>
+    </form>
+    <p><a href="{{ path('phil_spaces_modules', {kind: space.kind, id: space.id}) }}">{{ 'title.modules'|trans({'%space%': space_label}, 'phil_spaces') }}</a></p>
+{% endblock %}
