@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=973fa34ee5dc1880d3eddbf9ea08631c2592405ff7d31cf27169ce41893714a4 -->
+<!-- phil-dev source-sha256=c39971687c25bb9669fd6dbdf908c0b644bfa19e7c115c94c44dfd143110ba13 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,10 @@ Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une
   pour l'autre deux commandes dont les numéros diffèrent par la casse. Les commandes d'un client sont jointes à leur
   passage à la caisse par le numéro de commande : exécutez les deux migrations ensemble.
+
+### Modifié
+
+- Demande `doctrine/dbal` 4.6 par son nom, qui venait jusqu'ici avec l'ORM.
 
 ## 0.3.0-alpha - 2026-12-26
 

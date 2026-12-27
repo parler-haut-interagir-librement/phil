@@ -25,6 +25,10 @@ The [upgrade notes](UPGRADE.md) give the steps.
   orders whose numbers differ by case for one. The orders of a customer are joined to their checkouts by the order
   number: run both migrations together.
 
+### Changed
+
+- Requires `doctrine/dbal` 4.6 by its name, which came with the ORM until now.
+
 ## 0.3.0-alpha - 2026-12-26
 
 The [upgrade notes](UPGRADE.md) give the steps.
