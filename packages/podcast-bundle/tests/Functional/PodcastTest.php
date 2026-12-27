@@ -157,8 +157,11 @@ final class PodcastTest extends WebTestCase
         $page = $this->page('/podcasts/show/episodes/one');
         self::assertSame('One – The Show', $page->filter('title')->text());
         self::assertSame('#main', $page->filter('body > a')->attr('href'));
-        self::assertSame(['/phil-ux/phil-ux.css'], $page->filter('link[rel=stylesheet]')->extract(['href']));
-        self::assertStringContainsString('overflow-wrap: anywhere', $page->filter('style')->text(), 'a long address does not widen the page');
+        self::assertCount(1, $page->filter('link[rel=stylesheet][href="/phil-ux/phil-ux.css"]'));
+        // AssetMapper, when the application has it, serves the public files of the bundles under a versioned name.
+        self::assertMatchesRegularExpression('{^(/assets)?/bundles/philpodcast/podcast(-[\w-]+)?\.css$}', (string) $page->filter('link[rel=stylesheet]')->last()->attr('href'));
+        self::assertFileExists(\dirname(__DIR__, 2).'/public/podcast.css');
+        self::assertCount(0, $page->filter('style, [style]'), 'a strict content security policy refuses an inline style');
         self::assertSame('http://localhost/podcasts/show/episodes/one', $page->filter('link[rel=canonical]')->attr('href'));
         self::assertSame([['http://localhost/podcasts/show/episodes/one/audio.mp3', 'audio/mpeg']], $page->filter('audio source')->extract(['src', 'type']));
         self::assertSame(['http://localhost/podcasts/show/episodes/one/audio.mp3#t=0', 'http://localhost/podcasts/show/episodes/one/audio.mp3#t=61.5'], $page->filter('.phil-podcast__chapters li > a')->extract(['href']) |> (static fn (array $links): array => array_values(array_filter($links, static fn (mixed $link): bool => \is_string($link) && str_contains($link, '#t=')))));

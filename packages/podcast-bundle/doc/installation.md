@@ -75,7 +75,8 @@ done
 They are found under the components subdirectory of the `ux_toolkit` configuration; where the Toolkit is not enabled, as
 in production often, repeat it in `phil_ux_kit.components.subdirectory`. The kit logs the recipes that are missing.
 
-The pages extend the layout of the kit, which loads its stylesheet with `symfony/asset`, unless `layout` names yours.
+The pages extend the layout of the kit, which loads its stylesheet with `symfony/asset`, then that of the bundle,
+`podcast.css`, which `bin/console assets:install` publishes, unless `layout` names yours.
 
 Without these packages, the feeds and the files work, and the two routes of the pages answer with an error. Without the
 recipes, the two pages fail.

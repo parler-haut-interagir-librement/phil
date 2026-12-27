@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=089de572ad12bc8379defc876e367794e48b05d1dfae29443e8430a1f268af7e -->
+<!-- phil-dev source-sha256=c21e62edb19e93c571d22c5be517d649d3506fbf3d3e9d46ad07c4b1896c7664 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,13 @@ Tous les changements notables de `phil/directory-bundle` sont consignés dans ce
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.4.2-alpha.
+
+### Sécurité
+
+- Exige `phil/content-bundle` 0.5.2-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+  acceptées.
 
 ### Modifié
 
