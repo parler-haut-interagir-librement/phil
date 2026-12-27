@@ -10,13 +10,16 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.2-alpha.
 
+### Added
+
+- `notes.restart`: `chapter` starts the numbers of the printed notes again at each `header` of level 1, `page-marker` at
+  each page marker. `document`, the default, keeps one numbering, as before. The `NoteResolver` service follows it, which
+  autowiring gives to the whole application.
+- One list at the end of the document, `Placement::EndOfDocument`, keeps one numbering whatever `notes.restart` says, or
+  two of its notes would bear the same number.
+
 ### Changed
 
-- The notes of a printed document are numbered by chapter, a `header` of level 1, instead of through the whole document;
-  one list at the end of the document, `Placement::EndOfDocument`, keeps one numbering. Redefine the `NoteResolver`
-  service with `Restart::Document` for the numbering of before.
-- That service is the one autowiring gives to the whole application: a page on the screen that lists its notes at the end
-  of the document calls `$resolver->withRestart(Restart::Document)`, or two of its notes bear the same number.
 - Refuses `phil/footnotes-sidenotes` before 0.2.0-alpha when installed, which has no `withRestart()`; the development
   requirements take the same version.
 

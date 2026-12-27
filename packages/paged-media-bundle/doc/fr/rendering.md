@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=46054ab753ab64a0b09907b1c33512fc764422404b0a6f2fb8292147f206a3d5 -->
+<!-- phil-dev source-sha256=02e9a09117e58c100a5dc777a29958dfd883a43a168b0c277cd6adeeba2b3ee4 -->
 # Rendu
 
 `PagedMedia` réunit le moteur d'écriture natif et Gotenberg derrière un seul service. Chaque méthode répond par un
@@ -94,25 +94,24 @@ $output = $this->pagedMedia->printHtml($printed->page, 'book.pdf');
 Les notes sont résolues par le service `Phil\FootnotesSidenotes\NoteResolver` et placées en bas de page, ou comme le dit
 `$placement`, avec les libellés de la langue de la page et les feuilles de style d'écran et d'impression du paquet.
 
-Les numéros recommencent à chaque chapitre, un `header` de niveau 1. Une application redéfinit le service pour une autre
-numérotation ; celle-ci couvre tout le document :
+Les numéros couvrent tout le document. Un réglage les fait recommencer à chaque chapitre, un `header` de niveau 1, ou à
+chaque marqueur de page ; une application qui veut des lettres ou des symboles redéfinit le service avec ses propres
+`NoteOptions` :
 
 ```yaml
-# config/services.yaml
-services:
-    Phil\FootnotesSidenotes\NoteOptions:
-        arguments: [!php/enum Phil\FootnotesSidenotes\Restart::Document]
-    Phil\FootnotesSidenotes\NoteResolver:
-        arguments: ['@Phil\FootnotesSidenotes\NoteOptions']
+# config/packages/phil_paged_media.yaml
+phil_paged_media:
+    notes:
+        restart: chapter # or page-marker
 ```
 
 Avec `Placement::EndOfDocument`, une seule liste contient toutes les notes : ses numéros couvrent le document quoi que
-dise le service, sinon deux notes porteraient le même. Avec `Placement::EndOfSection`, un `header` de niveau 1 imbriqué
+dise le réglage, sinon deux notes porteraient le même. Avec `Placement::EndOfSection`, un `header` de niveau 1 imbriqué
 dans un autre bloc fait recommencer les numéros sans ouvrir de section, et une liste peut alors contenir deux fois le
 même numéro.
 
-Ce service est aussi celui que l'autowiring donne au reste de l'application. Une page web qui liste ses notes à la fin du
-document lui demande une seule numérotation : `$resolver->withRestart(Restart::Document)`.
+Ce service est aussi celui que l'autowiring donne au reste de l'application. Avec `restart: chapter`, une page web qui
+liste ses notes à la fin du document lui demande une seule numérotation : `$resolver->withRestart(Restart::Document)`.
 
 `countPerPage: true` ajoute la feuille de style qui confie les appels et les marqueurs au compteur de notes du moteur,
 pour les numéros que seul le moteur peut connaître. Un moteur qui suit CSS GCPM le remet à zéro à chaque page.

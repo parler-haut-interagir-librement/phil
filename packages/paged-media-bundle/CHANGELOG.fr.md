@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce379f7d2ef2e70e7e57c2e7c9b0c55933ef4f2915bb533d60541d3d63ff3df7 -->
+<!-- phil-dev source-sha256=8d4db3e65ebe03d07fcfe333c545fcf730f69895d94f7eeb14392cd558eb2d6c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,13 +11,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.3.2-alpha.
 
+### Ajouté
+
+- `notes.restart` : `chapter` fait recommencer les numéros des notes imprimées à chaque `header` de niveau 1,
+  `page-marker` à chaque marqueur de page. `document`, le réglage d'office, garde une seule numérotation, comme avant.
+  Le service `NoteResolver`, que l'autowiring donne à toute l'application, le suit.
+- Une seule liste à la fin du document, `Placement::EndOfDocument`, garde une seule numérotation quoi que dise
+  `notes.restart`, sinon deux de ses notes porteraient le même numéro.
+
 ### Modifié
 
-- Les notes d'un document imprimé sont numérotées par chapitre, un `header` de niveau 1, plutôt que dans tout le
-  document ; une seule liste à la fin du document, `Placement::EndOfDocument`, garde une seule numérotation. Redéfinissez
-  le service `NoteResolver` avec `Restart::Document` pour retrouver la numérotation d'avant.
-- Ce service est celui que l'autowiring donne à toute l'application : une page à l'écran qui liste ses notes à la fin du
-  document appelle `$resolver->withRestart(Restart::Document)`, sinon deux de ses notes portent le même numéro.
 - Refuse `phil/footnotes-sidenotes` avant la 0.2.0-alpha quand il est installé, qui n'a pas `withRestart()` ; les
   exigences de développement prennent la même version.
 

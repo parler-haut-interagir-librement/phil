@@ -62,7 +62,7 @@ final class PagedMediaServices
      * @param array{directory: string, tighten_open_directory: bool, remove_failed: bool, cache_pool: ?string, lifetime: ?int}                                                                                                                                                                                                                        $jobs
      * @param array{enabled: bool, font: ?string, bold_font: ?string}                                                                                                                                                                                                                                                                                 $templates
      */
-    public static function register(ContainerBuilder $container, array $gotenberg, array $signing, array $storage, array $jobs, array $templates = ['enabled' => true, 'font' => null, 'bold_font' => null]): void
+    public static function register(ContainerBuilder $container, array $gotenberg, array $signing, array $storage, array $jobs, array $templates = ['enabled' => true, 'font' => null, 'bold_font' => null], string $notesRestart = 'document'): void
     {
         $container->register(DocumentTemplates::class, DocumentTemplates::class)
             ->setArguments([new TaggedIteratorArgument(self::TEMPLATE_TAG, 'name')]);
@@ -105,7 +105,7 @@ final class PagedMediaServices
 
         if (class_exists(NoteResolver::class)) {
             $container->register(NoteResolver::class, NoteResolver::class)
-                ->setArguments([new Definition(NoteOptions::class, [Restart::Chapter])]);
+                ->setArguments([new Definition(NoteOptions::class, [Restart::from($notesRestart)])]);
             $container->register(PrintedNotes::class, PrintedNotes::class)
                 ->setArguments([new Reference(NoteResolver::class), new Definition(HtmlRenderer::class)->setFactory([HtmlRenderer::class, 'default'])])
                 ->setPublic(true);

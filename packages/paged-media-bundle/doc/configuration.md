@@ -39,6 +39,8 @@ phil_paged_media:
         enabled: true                                            # the library's printed templates
         font: ~                                                  # a TrueType file; Helvetica when null
         bold_font: ~                                             # a TrueType file; the regular font, or Helvetica Bold, when null
+    notes:
+        restart: document                                        # or chapter, or page-marker: where the numbers start again
 ```
 
 A certificate of type `file` needs its `path`, an `inline` one its `certificate`, a `vault` one its address, token and
