@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b31b47e75c72c6b5b1feb109700db32adcdcdd9402a403ba77dd37d3b25e48e8 -->
+<!-- phil-dev source-sha256=ca349fdb2d0addf399d4a5fec621fc238720d2c86e7175dd13886b3699f75c9e -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -40,6 +40,7 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Exception\SchedulingPollException` | Chaque exception du bundle. |
 | `Domain\Exception\InvalidSchedulingPoll` | Une valeur hors limites. |
 | `Infrastructure\Doctrine\DoctrineSchedulingPollRepository`, `DoctrineRespondentRepository` | Les dépôts sur Doctrine. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Infrastructure\Doctrine\InvitationSchemaListener` | Ajoute les tables des liens au schéma généré. |
 | `Infrastructure\Memory\InMemorySchedulingPollRepository`, `InMemoryRespondentRepository` | Les dépôts en mémoire. |
 | `Infrastructure\Messenger\AnnounceChosenDateHandler`, `SendChosenDateHandler`, `CloseDuePollsHandler`, `EraseRespondentsHandler` | Les *handlers* des messages. |

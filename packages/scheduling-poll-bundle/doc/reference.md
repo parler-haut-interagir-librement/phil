@@ -39,6 +39,7 @@ Every public type of the package, with its role.
 | `Domain\Exception\SchedulingPollException` | Every exception of the bundle. |
 | `Domain\Exception\InvalidSchedulingPoll` | A value out of bounds. |
 | `Infrastructure\Doctrine\DoctrineSchedulingPollRepository`, `DoctrineRespondentRepository` | The stores on Doctrine. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Infrastructure\Doctrine\InvitationSchemaListener` | Adds the tables of the links to the generated schema. |
 | `Infrastructure\Memory\InMemorySchedulingPollRepository`, `InMemoryRespondentRepository` | The stores in memory. |
 | `Infrastructure\Messenger\AnnounceChosenDateHandler`, `SendChosenDateHandler`, `CloseDuePollsHandler`, `EraseRespondentsHandler` | The handlers of the messages. |

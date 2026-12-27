@@ -21,7 +21,8 @@ use Phil\SchedulingPollBundle\Domain\Model\SchedulingPoll;
  * The respondents in the table `phil_scheduling_poll_respondent`. A respondent is read again from its table each time;
  * every change is one `UPDATE` whose condition is the state it changes from: an answer only while the respondent is
  * not revoked and its poll is open, a notice only once, an erasure only once. A respondent is added under a lock of the
- * row of its poll, which those joining at the same moment wait for.
+ * row of its poll, which those joining at the same moment wait for. An account is compared with its length too:
+ * `utf8mb4_bin` ignores final spaces, which PHP does not.
  */
 final readonly class DoctrineRespondentRepository implements RespondentRepository
 {
@@ -186,7 +187,7 @@ final readonly class DoctrineRespondentRepository implements RespondentRepositor
         $conditions = [];
 
         if ($account instanceof ResourceReference) {
-            $conditions[] = 'r.account = :account';
+            $conditions[] = '(r.account = :account AND LENGTH(r.account) = LENGTH(:account))';
             $query->setParameter('account', $account->toString());
         }
 

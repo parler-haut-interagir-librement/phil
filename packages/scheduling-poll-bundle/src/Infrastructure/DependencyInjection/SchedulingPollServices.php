@@ -24,6 +24,7 @@ use Phil\SchedulingPollBundle\Application\SchedulingPollViews;
 use Phil\SchedulingPollBundle\Domain\Contract\RespondentRepository;
 use Phil\SchedulingPollBundle\Domain\Contract\SchedulingPollRepository;
 use Phil\SchedulingPollBundle\Domain\Tally\AvailabilityCount;
+use Phil\SchedulingPollBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\SchedulingPollBundle\Infrastructure\Doctrine\DoctrineRespondentRepository;
 use Phil\SchedulingPollBundle\Infrastructure\Doctrine\DoctrineSchedulingPollRepository;
 use Phil\SchedulingPollBundle\Infrastructure\Doctrine\InvitationSchemaListener;
@@ -144,6 +145,7 @@ final class SchedulingPollServices
         $container->register(InvitationSchemaListener::class, InvitationSchemaListener::class)
             ->setArguments([new Reference('phil_scheduling_poll.invitation_store')])
             ->addTag('doctrine.event_listener', ['event' => 'postGenerateSchema']);
+        $container->register(BinaryKeysListener::class, BinaryKeysListener::class)->addTag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
         $container->setAlias(SchedulingPollRepository::class, DoctrineSchedulingPollRepository::class)->setPublic(true);
         $container->setAlias(RespondentRepository::class, DoctrineRespondentRepository::class)->setPublic(true);
     }

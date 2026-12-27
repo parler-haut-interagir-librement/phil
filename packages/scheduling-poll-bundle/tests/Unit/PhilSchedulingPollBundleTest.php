@@ -24,6 +24,7 @@ use Phil\SchedulingPollBundle\Domain\Tally\AvailabilityCount;
 use Phil\SchedulingPollBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\SchedulingPollBundle\Infrastructure\DependencyInjection\OptionalServicesPass;
 use Phil\SchedulingPollBundle\Infrastructure\DependencyInjection\SchedulingPollServices;
+use Phil\SchedulingPollBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\SchedulingPollBundle\Infrastructure\Doctrine\DoctrineRespondentRepository;
 use Phil\SchedulingPollBundle\Infrastructure\Doctrine\DoctrineSchedulingPollRepository;
 use Phil\SchedulingPollBundle\Infrastructure\Doctrine\InvitationSchemaListener;
@@ -81,6 +82,7 @@ final class PhilSchedulingPollBundleTest extends TestCase
         self::assertSame(DbalInvitationStore::class, $container->getDefinition('phil_scheduling_poll.invitation_store')->getClass());
         self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition('phil_scheduling_poll.invitation_store')->getArguments());
         self::assertSame([['event' => 'postGenerateSchema']], $container->getDefinition(InvitationSchemaListener::class)->getTag('doctrine.event_listener'));
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertSame([Fixtures::KEY], $container->getDefinition(TokenHasher::class)->getArguments());
 
         $polls = $container->getDefinition(SchedulingPolls::class);
@@ -121,6 +123,7 @@ final class PhilSchedulingPollBundleTest extends TestCase
         self::assertTrue($container->getDefinition(InMemorySchedulingPollRepository::class)->hasTag('kernel.reset'));
         self::assertSame(InMemoryInvitationStore::class, $container->getDefinition('phil_scheduling_poll.invitation_store')->getClass());
         self::assertFalse($container->hasDefinition(InvitationSchemaListener::class));
+        self::assertFalse($container->hasDefinition(BinaryKeysListener::class));
         self::assertSame(['P1W', 40], \array_slice($container->getDefinition(SchedulingPolls::class)->getArguments(), 7));
         self::assertSame(['1 minute', '1 day'], $container->getDefinition(SchedulingPollSchedule::class)->getArguments());
         self::assertSame('app.addresses', (string) $container->getAlias(RespondentAddresses::class));
