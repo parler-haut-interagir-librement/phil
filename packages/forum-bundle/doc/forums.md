@@ -1,8 +1,8 @@
 # Using the forums
 
 Each part of a forum has its own service, public in the container. The services take member identifiers — stable
-strings of up to 191 characters, never an email address the member may change — and check them. Threads and replies
-are named by ULIDs the bundle draws.
+strings of up to 191 characters, without a final space, never an email address the member may change — and check them.
+Threads and replies are named by ULIDs the bundle draws.
 
 | Service | What it does |
 |---|---|

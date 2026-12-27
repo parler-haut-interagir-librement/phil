@@ -63,7 +63,7 @@ final readonly class Loans
     {
         return $this->transactional(function () use ($barcode, $member, $due): Loan {
             $now = $this->clock->now();
-            $copy = $this->copies->byBarcode($barcode) ?? throw NotFound::copy($barcode);
+            $copy = new CopyLookup($this->copies)->find($barcode) ?? throw NotFound::copy($barcode);
             $this->assertMemberMay(Member::check($member), $now);
             $due ??= $this->policy->dueFrom($now);
 
@@ -135,7 +135,7 @@ final readonly class Loans
     {
         return $this->transactional(function () use ($barcode, $condition, $note): Loan {
             $now = $this->clock->now();
-            $copy = $this->copies->byBarcode($barcode) ?? throw NotFound::copy($barcode);
+            $copy = new CopyLookup($this->copies)->find($barcode) ?? throw NotFound::copy($barcode);
             $loan = $this->loans->activeOf($copy) ?? throw NotFound::notOut($barcode);
 
             if ($condition instanceof CopyCondition) {

@@ -27,12 +27,14 @@ and their loans.
 
 ### Collation of the keys
 
-**Keys compare byte by byte**, as PHP compares them: the loans of `Ann` are never those of `ann`. `BinaryKeysListener`
+**Keys compare byte by byte**, as PHP compares them: the loans of `Ann` are never those of `ann`, and
+`g-1` and `G-1` are two barcodes. `BinaryKeysListener`
 gives these fields the binary collation when the ORM loads their metadata on MySQL or MariaDB; the mapping itself stays
 the same on every platform.
 
 | Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
 |---|---|
+| `phil_library_copy` | `barcode`, `stockroom_item` |
 | `phil_library_loan` | `member` |
 
 On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation: the default

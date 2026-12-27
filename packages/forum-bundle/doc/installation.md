@@ -81,11 +81,11 @@ them, and withdrawing that vote removed the vote of `Ann`: they vote again. A re
 `ann` read stay marked for whoever opened them first. An erasure made for `Ann` before the migration also gave the
 threads and the replies of `ann` to the stand-in, which cannot be undone from the tables.
 
-`utf8mb4_bin` ignores the spaces that end a text. The bundle compares the members with their length, so that `ann`
-followed by a space never reads, counts nor removes what is of `ann`; the tables hold one vote and one read mark for the
-two, and saving the second throws the `UniqueConstraintViolationException` of Doctrine. If the tables already hold both,
-the migration stops on `Duplicate entry` without losing a row; find them before it, delete those with the spaces, then
-run it again:
+`utf8mb4_bin` ignores the spaces that end a text, so the bundle refuses the identifier of a member that ends with one:
+`ann` and `ann` followed by a space are never two members. Rows of an earlier version may hold such an identifier: they
+are never read, counted nor removed for `ann`, and an erasure refuses the identifier. Find them before the migration,
+which stops on `Duplicate entry`, without losing a row, when a table holds both. Delete those with the spaces where both
+are there, and take the spaces off the others, then run it:
 
 ```sql
 SELECT subject_id, RTRIM(voter) FROM phil_forum_vote

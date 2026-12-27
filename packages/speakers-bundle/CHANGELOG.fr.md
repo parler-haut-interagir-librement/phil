@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ce7069cfd645d19009956d0b8cc44e632302181310aceb6093be08ffe2fdb61 -->
+<!-- phil-dev source-sha256=1794b5ee15cf71c87edda221bfcfc4dcae4b326d20cec278df6d326964713f7d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,9 @@ Tous les changements notables de `phil/speakers-bundle` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Unreleased
+## Non publié
 
-La prochaine version est 0.1.0-alpha.
+La prochaine version est la 0.1.0-alpha.
 
 ### Ajouté
 
@@ -31,7 +31,10 @@ La prochaine version est 0.1.0-alpha.
 - Une page où une personne se fait renvoyer un lien qui ouvre encore, et qui répond la même chose que l'adresse soit
   connue ou non.
 - `rate_limit` : les limites du formulaire de rétroaction et des demandes de lien, avec `symfony/rate-limiter`,
-  toujours actives. Au-delà, la page répond `429 Too Many Requests` avec `Retry-After`.
+  toujours actives : 20 formulaires par personne en 10 minutes, 30 liens par réseau en une heure, 3 par adresse en un
+  jour. Au-delà, la page répond `429 Too Many Requests` avec `Retry-After`.
+- La recette Flex `recipe/0.1` : le bundle enregistré, configuré pour un seul serveur, ses routes sous `/speakers`, ses
+  deux clés dans `.env`, et ce qui reste à faire dit à l'installation.
 - `TalkSlides` : des diapositives par adresse ou par fichier — PDF, PowerPoint ou OpenDocument, reconnus à leur
   contenu, sans macros —, pour les présentateurs ou pour tous, gardées par le port `SlideStorage`.
 - `Feedbacks` : une note et un commentaire par participant, anonymes sauf s'ils sont signés.

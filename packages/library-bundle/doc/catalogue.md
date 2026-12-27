@@ -40,9 +40,12 @@ $catalogue->copies($title->id);              // in the order of their barcodes
 $catalogue->copyByBarcode('G-0042');
 ```
 
-A barcode is 1 to 64 letters, digits, dots, underscores or hyphens, unique in the library. A copy is good, worn,
-damaged, incomplete or withdrawn (`CopyCondition`); only a withdrawn copy is not lent. A note is up to 1000 characters.
-A title lists at most 500 copies.
+A barcode is 1 to 64 letters, digits, dots, underscores or hyphens, unique in the library. The desk and
+`copyByBarcode()` find the copy that carries exactly what was typed, then the one that carries it in capitals: `g-0042`
+finds `G-0042`, on every database.
+
+A copy is good, worn, damaged, incomplete or withdrawn (`CopyCondition`); only a withdrawn copy is not lent. A note is
+up to 1000 characters. A title lists at most 500 copies.
 
 ## Search
 

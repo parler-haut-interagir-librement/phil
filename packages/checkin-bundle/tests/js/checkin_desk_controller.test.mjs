@@ -83,6 +83,10 @@ async function desk(config, { targets = {}, ...options } = {}) {
         stateTarget: state,
         hasUnrecordedTarget: undefined !== targets.unrecorded,
         unrecordedTarget: targets.unrecorded,
+        hasToConfirmTarget: undefined !== targets.toConfirm,
+        toConfirmTarget: targets.toConfirm,
+        hasConfirmTarget: undefined !== targets.confirm,
+        confirmTarget: targets.confirm,
     });
     controller.connect();
     await controller.ready;
@@ -129,7 +133,7 @@ test('a code typed is sent, trimmed, and its outcome announced and dispatched', 
     assert.equal(state.textContent, 'Online');
     assert.deepEqual(controller.dispatched.at(-1), [
         'checked',
-        { outcome: 'admitted', offline: false, kept: true, credential: { id: 'T-1', label: 'Élise' } },
+        { outcome: 'admitted', offline: false, kept: true, credential: { id: 'T-1', label: 'Élise' }, toConfirm: false },
     ]);
 });
 
@@ -706,4 +710,82 @@ test('a scanner shows the names and works offline', async (t) => {
 
     assert.equal(result.textContent, 'Admitted — Élise');
     assert.notEqual(controller.manifest, null);
+});
+
+const letIn = (id, label, toConfirm = true) => ({
+    status: 200,
+    body: { outcome: 'admitted', toConfirm, credential: { id, label }, attendance: { entries: 2, inside: true } },
+});
+
+test('a holder let in while their presence was to verify is said until the team confirms them', async (t) => {
+    const targets = { toConfirm: { textContent: '' }, confirm: { hidden: true } };
+    const { controller, element, code, result } = await desk({ checkpoint: 'hall', urls }, { targets });
+    t.after(() => controller.disconnect());
+
+    answers['/_checkin/scan'] = letIn('T-1', 'Élise');
+    await controller.check('CODE-1');
+    assert.equal(result.textContent, 'Admitted — Élise');
+    assert.equal(targets.toConfirm.textContent, 'Presence was to verify, check who came in — Élise');
+    assert.equal(targets.confirm.hidden, false);
+    assert.equal(controller.dispatched.at(-1)[1].toConfirm, true);
+
+    answers['/_checkin/scan'] = letIn('T-3', 'Omar', false);
+    await controller.check('CODE-3');
+    answers['/_checkin/scan'] = letIn('T-2', null);
+    await controller.check('CODE-2');
+    assert.equal(targets.toConfirm.textContent, 'Presence was to verify, check who came in — Élise — (2)');
+    assert.equal(element.dataset.toConfirm, '2');
+
+    controller.confirm();
+    assert.deepEqual(controller.dispatched.at(-1), [
+        'confirmed',
+        { credential: { id: 'T-1', label: 'Élise' }, remaining: 1 },
+    ]);
+    assert.equal(targets.toConfirm.textContent, 'Presence was to verify, check who came in');
+    assert.equal(targets.confirm.hidden, false);
+    assert.equal(code.focused, 1);
+
+    controller.confirm();
+    assert.equal(targets.toConfirm.textContent, '');
+    assert.equal(targets.confirm.hidden, true);
+    assert.equal(element.dataset.toConfirm, '0');
+
+    const count = controller.dispatched.length;
+    controller.confirm();
+    assert.equal(controller.dispatched.length, count);
+});
+
+test('without a target of its own, the warning goes with the result', async (t) => {
+    answers['/_checkin/scan'] = letIn('T-1', 'Élise');
+    const { controller, result } = await desk({ checkpoint: 'hall', urls }, { targets: { code: false }, lang: 'fr' });
+    t.after(() => controller.disconnect());
+
+    await controller.check('CODE-1');
+    controller.confirm();
+
+    assert.equal(result.textContent, 'Admis — Élise — Présence à vérifier, regardez qui est entré');
+});
+
+test('offline, an exit refused leaves the presence to verify, and the return is let in to confirm', async (t) => {
+    const list = manifest();
+    list.credentials = [
+        [print('CODE-1'), 'T-1', 'Élise', null, null, null, 1, true, true],
+        [print('CODE-2'), 'T-2', 'Omar', null, null, null, 1, true, false, true],
+    ];
+    answers['/_checkin/manifest'] = { status: 200, body: list };
+    const targets = { direction: { value: 'out' }, toConfirm: { textContent: '' } };
+    const { controller, element } = await desk(offlineConfig, { targets });
+    t.after(() => controller.disconnect());
+    online = false;
+
+    await controller.check('CODE-1');
+    assert.equal(element.dataset.outcome, 'revoked');
+    assert.equal(controller.manifest.entry(print('CODE-1')).toVerify, true);
+    assert.equal(targets.toConfirm.textContent, '');
+
+    targets.direction.value = 'in';
+    await controller.check('CODE-2');
+    assert.equal(element.dataset.outcome, 'admitted');
+    assert.equal(targets.toConfirm.textContent, 'Presence was to verify, check who came in — Omar');
+    assert.equal(controller.manifest.entry(print('CODE-2')).toVerify, false);
 });

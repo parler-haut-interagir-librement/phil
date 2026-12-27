@@ -76,6 +76,17 @@ final class PhilPagedMediaBundle extends AbstractBundle
                     ->scalarNode('bold_font')->info('A TrueType font file for what they stress; the regular font, or Helvetica Bold, when null.')->defaultNull()->end()
                 ->end()
             ->end()
+            ->arrayNode('notes')
+                ->info('The notes of the printed documents, with phil/footnotes-sidenotes.')
+                ->addDefaultsIfNotSet()
+                ->children()
+                    ->enumNode('restart')
+                        ->info('Where their numbers start again: never in the document, at each chapter, a header of level 1, or at each page marker.')
+                        ->values(['document', 'chapter', 'page-marker'])
+                        ->defaultValue('document')
+                    ->end()
+                ->end()
+            ->end()
         ->end();
     }
 
@@ -85,8 +96,8 @@ final class PhilPagedMediaBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{gotenberg: array{url: ?string, username: ?string, password: ?string, timeout: ?float, http_client: string}, signing: array{certificate: array{type: string, path: ?string, key_path: ?string, password: ?string, certificate: ?string, key: ?string, vault_address: ?string, vault_token: ?string, vault_path: ?string, vault_mount: string}, timestamp_url: ?string, reason: ?string, location: ?string, contact_info: ?string, name: ?string, pades: bool}, storage: array{directory: string, served_by_web_server: bool}, jobs: array{directory: string, tighten_open_directory: bool, remove_failed: bool, cache_pool: ?string, lifetime: ?int}, templates: array{enabled: bool, font: ?string, bold_font: ?string}} $config */
-        PagedMediaServices::register($builder, $config['gotenberg'], $config['signing'], $config['storage'], $config['jobs'], $config['templates']);
+        /** @var array{gotenberg: array{url: ?string, username: ?string, password: ?string, timeout: ?float, http_client: string}, signing: array{certificate: array{type: string, path: ?string, key_path: ?string, password: ?string, certificate: ?string, key: ?string, vault_address: ?string, vault_token: ?string, vault_path: ?string, vault_mount: string}, timestamp_url: ?string, reason: ?string, location: ?string, contact_info: ?string, name: ?string, pades: bool}, storage: array{directory: string, served_by_web_server: bool}, jobs: array{directory: string, tighten_open_directory: bool, remove_failed: bool, cache_pool: ?string, lifetime: ?int}, templates: array{enabled: bool, font: ?string, bold_font: ?string}, notes: array{restart: string}} $config */
+        PagedMediaServices::register($builder, $config['gotenberg'], $config['signing'], $config['storage'], $config['jobs'], $config['templates'], $config['notes']['restart']);
     }
 
     #[Override]

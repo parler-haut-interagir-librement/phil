@@ -1,8 +1,8 @@
 # Using the ideas
 
 Each part of the idea box has its own service, public in the container. The services take member identifiers —
-stable strings of up to 191 bytes, never an email address the member may change — and check them. Ideas, updates and
-consultations are named by ULIDs the bundle draws.
+stable strings of up to 191 bytes, without a final space, never an email address the member may change — and check them.
+Ideas, updates and consultations are named by ULIDs the bundle draws.
 
 | Service | What it does |
 |---|---|

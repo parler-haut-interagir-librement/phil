@@ -1,11 +1,13 @@
-<!-- phil-dev source-sha256=b3bb9a82b71f6d8a83500df26b0bae57930b7bb45faa5da8b4a3a28990826574 -->
+<!-- phil-dev source-sha256=ec261a52ae1a001156290409df47151270d40aed6d49dec00835a602eca1c776 -->
 # Installation
 
 ```sh
 composer require phil/speakers-bundle
 ```
 
-Enregistrez ensuite le bundle dans `config/bundles.php`, avec ceux dont il lit les services :
+La recette Flex enregistre le bundle, écrit `config/packages/phil_speakers.yaml` pour une application sur un seul serveur
+et `config/routes/phil_speakers.yaml`, et ajoute à `.env` les deux clés à remplir. Sans Flex, écrivez-les vous-même, et
+enregistrez le bundle dans `config/bundles.php`, avec ceux dont il lit les services :
 
 ```php
 Phil\ProfilesBundle\PhilProfilesBundle::class => ['all' => true],

@@ -34,6 +34,7 @@ use Phil\PagedMediaBundle\Tests\Functional\App\TestKernel;
 use Phil\PagedMediaBundle\Tests\Unit\Fixture\RecordingBus;
 use Phil\Ujo\Ujo;
 use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Psr\Cache\CacheItemPoolInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
@@ -87,7 +88,14 @@ final class PagedMediaBundleTest extends TestCase
         $media->gotenberg();
     }
 
-    public function testThePrintedNotesAreNumberedByChapter(): void
+    /**
+     * @param array<string, mixed> $config
+     * @param list<string>         $labels
+     */
+    #[TestWith([[], ['1', '2', '3', '4']])]
+    #[TestWith([['notes' => ['restart' => 'document']], ['1', '2', '3', '4']])]
+    #[TestWith([['notes' => ['restart' => 'chapter']], ['1', '1', '2', '1']])]
+    public function testThePrintedNotesAreNumberedThroughTheDocumentUnlessTheChaptersAreAsked(array $config, array $labels): void
     {
         $document = new Ujo()->decode((string) json_encode(['blocks' => [
             ['id' => 'p0', 'type' => 'paragraph', 'data' => ['text' => 'Text<sup data-footnote="n0"></sup>']],
@@ -99,9 +107,9 @@ final class PagedMediaBundleTest extends TestCase
             ['id' => 'p3', 'type' => 'paragraph', 'data' => ['text' => 'Text<sup data-footnote="n3"></sup><sup data-footnote="n1"></sup>']],
             ...array_map(static fn (int $note): array => ['id' => 'f'.$note, 'type' => 'footnote', 'data' => ['id' => 'n'.$note, 'text' => 'Note']], range(0, 3)),
         ]]));
-        $printed = $this->service($this->boot([]), PrintedNotes::class, PrintedNotes::class);
+        $printed = $this->service($this->boot($config), PrintedNotes::class, PrintedNotes::class);
 
-        self::assertSame(['1', '1', '2', '1'], array_map(static fn (Note $note): string => $note->label, $printed->page($document)->resolution->notes));
+        self::assertSame($labels, array_map(static fn (Note $note): string => $note->label, $printed->page($document)->resolution->notes));
     }
 
     public function testGotenbergAndTheSigningPortsComeFromTheConfiguration(): void

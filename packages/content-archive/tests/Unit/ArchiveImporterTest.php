@@ -411,6 +411,66 @@ final class ArchiveImporterTest extends TestCase
         self::assertSame(['page:2' => Outcome::Created, 'page:1' => Outcome::Invalid], $this->outcomes($this->importer()->preview($archive)));
     }
 
+    public function testTheItemsUnderAnItemInErrorAreHeldAtAnyDepth(): void
+    {
+        $page = static fn (string $id, ?string $parent, string ...$links): Item => new Item(Samples::ref('page:'.$id), ['title' => 'P'.$id] + (null === $parent ? [] : ['parent' => $parent]), array_map(Samples::ref(...), array_values($links)));
+        $items = [
+            $page('5', '4'),
+            $page('1', null, 'page:3'),
+            $page('2', '1'),
+            $page('3', '2'),
+            $page('4', '3'),
+            $page('6', '1'),
+            $page('7', null),
+            $page('8', '7'),
+        ];
+        $package = Samples::package($items);
+        $roots = array_map(static fn (Item $item): ItemRef => $item->ref, $items);
+        $archive = new ReadArchive(
+            new TransferPackage($package->origin, $package->exportedAt, $roots, $items),
+            array_map(static fn (string $key): Issue => new Issue(Samples::ref($key), IssueCode::InvalidField, 'Non.'), ['page:2', 'page:4']),
+        );
+
+        $preview = $this->importer()->preview($archive);
+        $outcomes = $this->outcomes($preview);
+        ksort($outcomes);
+
+        self::assertSame([
+            'page:1' => Outcome::Created,
+            'page:2' => Outcome::Invalid,
+            'page:3' => Outcome::Held,
+            'page:4' => Outcome::Invalid,
+            'page:5' => Outcome::Held,
+            'page:6' => Outcome::Created,
+            'page:7' => Outcome::Created,
+            'page:8' => Outcome::Created,
+        ], $outcomes);
+        self::assertEquals(
+            ['page:2', 'page:4', null, null],
+            array_map(static fn (string $key): ?string => $preview->line(Samples::ref($key))?->heldBy?->key(), ['page:3', 'page:5', 'page:4', 'page:1']),
+        );
+        self::assertEquals([Samples::ref('page:1')], $preview->line(Samples::ref('page:3'))->pointedBy ?? []);
+
+        $this->importer()->import($preview);
+        $created = $this->site->calls;
+        sort($created);
+        self::assertCount(4, $created);
+        self::assertSame([], array_filter($created, static fn (string $call): bool => 1 === preg_match('/n[2345]$/', $call)));
+    }
+
+    public function testNothingIsImportedWhenEveryRootIsInErrorOrUnderOne(): void
+    {
+        $parent = new Item(Samples::ref('page:1'), ['title' => 'Un']);
+        $child = new Item(Samples::ref('page:2'), ['title' => 'Deux', 'parent' => '1']);
+        $package = Samples::package([$parent, $child]);
+        $preview = $this->importer()->preview(new ReadArchive(new TransferPackage($package->origin, $package->exportedAt, [$parent->ref, $child->ref], [$parent, $child]), [new Issue($parent->ref, IssueCode::InvalidField, 'Non.')]));
+
+        self::assertNull($preview->plan);
+        self::assertSame(['page:1' => Outcome::Invalid, 'page:2' => Outcome::Held], $this->outcomes($preview));
+        self::assertEquals($parent->ref, $preview->line($child->ref)?->heldBy);
+        self::assertNull($preview->line($parent->ref)?->heldBy);
+    }
+
     public function testNothingIsImportedWhenEveryRootIsInError(): void
     {
         $preview = $this->importer()->preview($this->archive(blocked: ['page:42']));
@@ -418,7 +478,7 @@ final class ArchiveImporterTest extends TestCase
         self::assertNull($preview->plan);
         self::assertSame([], $preview->remainingLinks);
         self::assertCount(1, $preview->lines[0]->issues);
-        self::assertSame(['page:42' => Outcome::Invalid, 'page:43' => Outcome::Unreached, 'media:plan' => Outcome::Unreached, 'author:ana' => Outcome::Unreached], $this->outcomes($preview));
+        self::assertSame(['page:42' => Outcome::Invalid, 'page:43' => Outcome::Held, 'media:plan' => Outcome::Unreached, 'author:ana' => Outcome::Unreached], $this->outcomes($preview));
 
         $report = $this->importer()->import($preview);
 

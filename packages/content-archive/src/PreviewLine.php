@@ -17,6 +17,7 @@ final readonly class PreviewLine
      * @param list<FieldChange> $changes   what an update changes for a reader, when the target site gives its contents
      * @param list<Issue>       $issues
      * @param list<ItemRef>     $pointedBy for an item missing or absent, the imported items whose links will be broken
+     * @param ItemRef|null      $heldBy    for an item held, the nearest item in error above it: the one to correct
      */
     public function __construct(
         public ItemRef $ref,
@@ -26,6 +27,7 @@ final readonly class PreviewLine
         public array $changes = [],
         public array $issues = [],
         public array $pointedBy = [],
+        public ?ItemRef $heldBy = null,
     ) {
     }
 }

@@ -1,0 +1,12 @@
+# The speakers of the events. The personal links are hashed under the first key and point to the space of a speaker, the
+# route phil_speakers_space; the second key hides who gave each feedback, and must never change. See the configuration
+# guide of phil/speakers-bundle for every option.
+phil_speakers:
+    links:
+        keys: ['%env(SPEAKERS_LINK_KEY)%']
+        page: 'https://example.org/speakers/space'
+    feedback:
+        key: '%env(SPEAKERS_FEEDBACK_KEY)%'
+    # The limits of the public forms count in cache.app, on this server only. With several servers, each would count on
+    # its own: remove single_server and name a pool on a store they share, such as cache_pool: cache.shared.
+    rate_limit: { single_server: true }

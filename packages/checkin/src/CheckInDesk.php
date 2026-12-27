@@ -56,7 +56,7 @@ final readonly class CheckInDesk
             $checkIn = CheckIn::decided($id, $credential, $checkpoint, $direction, $outcome, $device, $now, $now, $seen);
 
             if ($this->ledger->append($checkIn)) {
-                return ScanResult::recorded($credential, $seen->after($checkIn), $checkIn);
+                return ScanResult::recorded($credential, $seen->after($checkIn), $checkIn, $seen->toVerify && ScanOutcome::Admitted === $outcome);
             }
 
             $known = $this->ledger->find($id);

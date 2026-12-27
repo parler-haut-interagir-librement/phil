@@ -38,16 +38,19 @@ final class MySqlBinaryKeysTest extends ServerBinaryKeysTestCase
         }
     }
 
-    public function testTheSecondOfTwoMembersThatDifferByAFinalSpaceIsNotCountedAndNeverTakesTheSupportOfTheFirst(): void
+    public function testARowWrittenWithAFinalSpaceIsNeverTakenForTheMemberWithoutIt(): void
     {
         $entityManager = $this->entityManager(new BinaryKeysListener());
         $this->createTables($entityManager);
         $ideas = new DoctrineIdeaRepository($entityManager);
 
         self::assertTrue($ideas->saveSupport(new Support('01JKA00000000000000000000A', 'News', 'ann', $this->at('2026-12-01'))));
-        self::assertFalse($ideas->saveSupport(new Support('01JKA00000000000000000000A', 'News', 'ann ', $this->at('2026-12-01'))));
-        self::assertNull($ideas->support('01JKA00000000000000000000A', 'ann '));
-        self::assertSame('ann', $ideas->support('01JKA00000000000000000000A', 'ann')?->member());
+        // As the version before could write it.
+        $entityManager->getConnection()->executeStatement("UPDATE phil_ideas_support SET member = 'ann '");
+        $entityManager->clear();
+
+        self::assertNull($ideas->support('01JKA00000000000000000000A', 'ann'));
+        self::assertFalse($ideas->saveSupport(new Support('01JKA00000000000000000000A', 'News', 'ann', $this->at('2026-12-01'))));
     }
 
     #[Override]

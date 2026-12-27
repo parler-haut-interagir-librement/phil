@@ -70,9 +70,10 @@ interface CheckInLedger
 
 - `attendance()` folds the admissions and check-outs of a credential: their count is the version, the admissions are
   the entries, the last of them says whether the holder is inside. `Attendance::restore()` rebuilds it from the
-  stored values, and `Attendance::none()` is a credential never scanned. Give it the last three arguments too — the
-  latest exit, the latest entry refused as `AlreadyAdmitted`, whether the last check-in was made offline —: without
-  them, `toVerify` stays false, and a holder whose exit is synchronised after their return leaves the safety list.
+  stored values, and `Attendance::none()` is a credential never scanned. Give it the last four arguments too — the
+  latest exit, the latest entry refused as `AlreadyAdmitted`, whether the last check-in was made offline, the latest exit
+  refused as `Revoked` or `WrongCheckpoint` —: without them, `toVerify` stays false, and a holder whose exit is
+  synchronised after their return leaves the safety list.
 - `attendances()` answers one entry per identifier asked, for the manifests; it is never called with an empty list.
 - `append()` is atomic. It returns false, and records nothing, when the scan identifier is already recorded, or when
   the check-in carries a sequence that is already taken for its credential. A table with a primary key on the scan

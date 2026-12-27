@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=171cc32591d7bb8a3205d531a09b3b1d73ea8260d9e0127d6998c0b1fb23629c -->
+<!-- phil-dev source-sha256=ef801b0e1841768f3fd3ab1665abcaee83ab62dd0e6e4b1fda7cdfef9e040fe2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,8 +21,9 @@ a rien à exécuter.
 - Sur MySQL et MariaDB, l'appui d'`ann` est compté après celui d'`Ann`, et ne l'enlève plus ; effacer l'une n'efface
   plus l'autre, et le tableau `News` n'est plus lu pour `news` : ces colonnes ne fixaient aucune collation, si bien
   qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur donne `utf8mb4_bin`.
-- Ce qui est à un membre n'est jamais lu, compté ni enlevé sous un identifiant qui ne diffère que par des espaces
-  finales, que `utf8mb4_bin` ignore : l'appui du second des deux sur une même idée n'est pas compté.
+- **Rupture** : l'identifiant d'un membre qui finit par une espace est refusé, `InvalidIdea` : `utf8mb4_bin` ignore
+  l'espace, et MySQL et MariaDB prendraient deux membres pour un seul. Ce qu'une version précédente a écrit sous un tel
+  identifiant n'est jamais lu, compté ni enlevé pour le membre sans l'espace ; le guide dit comment le réparer.
 
 ### Corrigé
 

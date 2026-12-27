@@ -17,6 +17,9 @@ element uses it, so that the other pages of the site do not download it.
         <option value="out">Exit</option>
     </select>
     <output data-phil--checkin-bundle--checkin-desk-target="result" role="status"></output>
+    <p data-phil--checkin-bundle--checkin-desk-target="toConfirm" role="status"></p>
+    <button type="button" data-phil--checkin-bundle--checkin-desk-target="confirm"
+            data-action="phil--checkin-bundle--checkin-desk#confirm" hidden>Confirmed</button>
     <p data-phil--checkin-bundle--checkin-desk-target="state"></p>
     <p data-phil--checkin-bundle--checkin-desk-target="unrecorded" role="status"></p>
 </form>
@@ -33,6 +36,8 @@ $desk = $deskConfig->for(CheckpointId::of('main-door'));
 | `direction` | Optional: `out` sends exits; entries otherwise. |
 | `result` | The outcome, the credential's label, and whether it was decided offline. |
 | `state` | Optional: online or offline, how many scans wait to be sent, and whether the manifest is not kept on the device. |
+| `toConfirm` | Optional: warns that a holder came in while their presence was to verify, with their label, until the team confirms. Give it `role="status"`; without this target, the warning goes with `result`, and the next scan replaces it. |
+| `confirm` | Optional: the button of that confirmation, shown only while someone is to confirm. |
 | `unrecorded` | Optional: how many offline scans the server did not record, empty until there is one. Give it `role="status"`, so that a screen reader announces it; without this target, `state` shows the count and nothing announces it. |
 
 The `config` value is what `DeskConfig::for()` gives, plus optional keys:
@@ -47,6 +52,14 @@ The `config` value is what `DeskConfig::for()` gives, plus optional keys:
 | `csrfCookie` | The name of the cookie and header of the double-submitted CSRF token. |
 | `device` | Optional: the device's identifier; otherwise one is drawn once and kept in the device's store. |
 | `locale`, `messages` | The labels' language — the page's `lang` by default — and labels replaced by key. The labels with a `{count}` have a form for one: `pendingOne` beside `pending`, `unrecordedOne` beside `unrecorded`; an application that replaces only `pending` keeps its label for one scan too. |
+
+## A presence to confirm
+
+A holder whose presence is to verify — an exit synchronised after their return, or refused to them — is let in like
+anyone else, and the desk warns the team, in the `toConfirm` target. Someone looks at who came in, then presses the
+`confirm` button, whose action is `#confirm`. The scans go on meanwhile: the warning stays, with the first holder's label
+and how many are waiting, and each press confirms one. The gesture stays on the page, which hears the event `confirmed`;
+the entry itself is already recorded, and has settled the presence.
 
 ## Offline
 
@@ -144,12 +157,14 @@ A journal is sent as soon as the network is back, so that what a clearing can lo
 |---|---|---|---|
 | `phil-checkin:code` | to the controller's element | `{code}` | A reader — a camera scanner, an NFC reader — hands over a code it read. |
 | `phil-checkin:lookup` | from the controller's element, offline | `{code, checkpoint, respond(entry)}` | A package that recognises codes the manifest cannot hold — codes that carry their credential signed inside them — answers with the entry the code stands for. |
-| `phil--checkin-bundle--checkin-desk:checked` | from the controller | `{outcome, offline, kept, credential}` | The page, or a package, reacts to a scan: a sound, a counter, a reward. |
+| `phil--checkin-bundle--checkin-desk:checked` | from the controller | `{outcome, offline, kept, credential, toConfirm}` | The page, or a package, reacts to a scan: a sound, a counter, a reward. |
+| `phil--checkin-bundle--checkin-desk:confirmed` | from the controller | `{credential, remaining}` | The team confirmed a holder let in while their presence was to verify; how many are left to confirm. |
 | `phil--checkin-bundle--checkin-desk:unrecorded` | from the controller | `{rejected, collision, total}` | A synchronisation left scans out of the server's records: how many by status, and in all since the page opened. Numbers only, no scan, credential nor name. |
 
 The element carries the last outcome in `data-outcome`, the number of scans waiting in the journal in `data-pending`,
-the number the server did not record in `data-unrecorded`, its store in `data-store`, and, once it has a manifest,
-whether the device keeps it in `data-list-kept`, `true` or `false`.
+the number the server did not record in `data-unrecorded`, its store in `data-store`, once it has a manifest, whether the
+device keeps it in `data-list-kept`, `true` or `false`, and, once there was one, the number of holders to confirm in
+`data-to-confirm`.
 
 ### Answering `phil-checkin:lookup`
 

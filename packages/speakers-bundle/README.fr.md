@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=42d108de096268fc3c237021963d9599108427a0e63f869b45c04ba04a51d4a3 -->
+<!-- phil-dev source-sha256=5890c61646c5fc21b4680dbd6e6c21bbbdb99e9d43cfe92c497e9027fb3841c5 -->
 # phil/speakers-bundle
 
 **Les présentateurs de vos événements dans Symfony, sans compte : un profil pour tous les événements, disponibilités,
@@ -29,6 +29,7 @@ Twig : aucun gabarit du bundle n'emploie `|raw`.
 | Diapositives par adresse ou par fichier : PDF, PowerPoint, OpenDocument | Fait et testé |
 | Lien perdu redemandé par la personne, sans dire si l'adresse est connue | Fait et testé |
 | Limites de débit des formulaires publics, toujours actives et réglables | Fait et testé |
+| La recette Flex : le bundle, sa configuration pour un seul serveur, ses routes, ses clés | Fait et testé |
 | Rétroaction de 1 à 5 avec commentaire, anonyme sauf si elle est signée | Fait et testé |
 | Messages aux inscrits, un courriel chacun | Fait et testé |
 | Page publique avec les conférences de tous les événements | Fait et testé |

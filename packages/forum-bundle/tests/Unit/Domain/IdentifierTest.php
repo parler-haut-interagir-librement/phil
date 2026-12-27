@@ -28,6 +28,12 @@ final class IdentifierTest extends TestCase
         }
     }
 
+    public function testAMemberNeverEndsWithASpace(): void
+    {
+        self::assertSame(' ann b', Identifier::member(' ann b'));
+        self::assertThrown(InvalidForum::class, 'The identifier of a member never ends with a space.', static fn (): string => Identifier::member('ann '));
+    }
+
     public function testIdentifiers(): void
     {
         self::assertSame('01JKT00000000000000000000A', Identifier::id('01JKT00000000000000000000A', 'thread'));

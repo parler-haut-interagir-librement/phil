@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=033178fd988cfb9101b2e1c213c8f6ac197ea2c1416f25fc0d12d3d096cefca9 -->
+<!-- phil-dev source-sha256=09addbc017188c47e89bef76f3e0abff960e292bcb80eea466d56bc673ee3bff -->
 # Utiliser les forums
 
 Chaque partie d'un forum a son propre service, public dans le conteneur. Les services prennent des identifiants de
-membre — des chaînes stables d'au plus 191 caractères, jamais un courriel que le membre peut changer — et les
-vérifient. Les fils et les réponses sont nommés par des ULID que le bundle tire.
+membre — des chaînes stables d'au plus 191 caractères, sans espace finale, jamais un courriel que le membre peut
+changer — et les vérifient. Les fils et les réponses sont nommés par des ULID que le bundle tire.
 
 | Service | Ce qu'il fait |
 |---|---|

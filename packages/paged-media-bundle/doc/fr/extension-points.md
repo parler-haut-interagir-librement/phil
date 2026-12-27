@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d2b6e0038b916a28a999f8d27cfff35303a324dd6e57916e53c926b18dccf31 -->
+<!-- phil-dev source-sha256=e9a93bd3fec7dde953d9761f15de49a4ad7799c1478de2012c7fed90c95f7c6e -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace, écoute ou configure. Les documents, les étapes et la signature sont ceux
@@ -78,4 +78,4 @@ enregistré sous l'interface, remplace celui qui est configuré.
 | `Phil\PagedMediaBundle\Application\PagedMedia` | Produit le rendu, exécute les étapes et convertit tout de suite ; public |
 | `Phil\PagedMediaBundle\Application\PagedMediaQueue` | La même chose, mise en file d'attente par Messenger ; public |
 | `Phil\PagedMediaBundle\Infrastructure\Notes\PrintedNotes` | Un document UJO (Universal JSON Output) avec ses notes, pour le moteur d'impression ; public, avec `phil/footnotes-sidenotes` |
-| `Phil\FootnotesSidenotes\NoteResolver` | La numérotation des notes, par chapitre ; redéfini par une application avec ses propres `NoteOptions` |
+| `Phil\FootnotesSidenotes\NoteResolver` | La numérotation des notes, comme le dit `notes.restart` ; redéfini par une application avec ses propres `NoteOptions` |

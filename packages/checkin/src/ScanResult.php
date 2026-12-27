@@ -9,6 +9,9 @@ namespace Phil\Checkin;
  * recorded, and the check-in recorded. A scan sent again under the same identifier — same credential, checkpoint,
  * device and direction — is answered with the check-in recorded the first time, marked as replayed; another scan under
  * an identifier already recorded is a collision.
+ *
+ * `toConfirm` says that the holder was let in while their presence was to verify: nothing holds them back, and the team
+ * at the door looks at who comes in. It is said once, never on a replay.
  */
 final readonly class ScanResult
 {
@@ -18,6 +21,7 @@ final readonly class ScanResult
         public Attendance $attendance,
         public ?CheckIn $checkIn,
         public bool $replayed,
+        public bool $toConfirm = false,
     ) {
     }
 
@@ -38,9 +42,9 @@ final readonly class ScanResult
         return new self(ScanOutcome::Collision, null, Attendance::none(), null, false);
     }
 
-    public static function recorded(Credential $credential, Attendance $attendance, CheckIn $checkIn): self
+    public static function recorded(Credential $credential, Attendance $attendance, CheckIn $checkIn, bool $toConfirm = false): self
     {
-        return new self($checkIn->outcome, $credential, $attendance, $checkIn, false);
+        return new self($checkIn->outcome, $credential, $attendance, $checkIn, false, $toConfirm);
     }
 
     /**

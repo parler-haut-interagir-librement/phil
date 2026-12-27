@@ -22,6 +22,8 @@ The next version is 0.1.0-alpha.
   the archive does not hold.
 - `ArchivePreview::losingFormatting()`: the contents an import would write without a part of their formatting, for a page
   to ask for a confirmation.
+- An item in error holds back the items under it, at any depth: `Outcome::Held`, and `PreviewLine::$heldBy` names the item
+  to correct.
 - `Revisions`: identical saves grouped, a text brought back recognized, and the review of one revision by a link.
 - `RevisionPurge`: old drafts removed after a preview, the landmarks kept, and only a text counted in the quota.
 - The documentation in `doc/`, with its French mirror.

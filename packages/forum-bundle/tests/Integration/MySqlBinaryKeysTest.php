@@ -40,15 +40,19 @@ final class MySqlBinaryKeysTest extends ServerBinaryKeysTestCase
         }
     }
 
-    public function testTheSecondOfTwoMembersThatDifferByAFinalSpaceIsRefusedAndNeverTakesTheVoteOfTheFirst(): void
+    public function testARowWrittenWithAFinalSpaceIsNeverTakenForTheMemberWithoutIt(): void
     {
         $entityManager = $this->entityManager(new BinaryKeysListener());
         $this->createTables($entityManager);
         $forum = new DoctrineForumRepository($entityManager);
         $forum->saveVote(new Vote('01JKP00000000000000000000A', '01JKT00000000000000000000A', 'ann', $this->at('2026-12-01')));
+        // As the version before could write it.
+        $entityManager->getConnection()->executeStatement("UPDATE phil_forum_vote SET voter = 'ann '");
+        $entityManager->clear();
 
+        self::assertNull($forum->vote('01JKP00000000000000000000A', 'ann'));
         $this->expectException(UniqueConstraintViolationException::class);
-        $forum->saveVote(new Vote('01JKP00000000000000000000A', '01JKT00000000000000000000A', 'ann ', $this->at('2026-12-01')));
+        $forum->saveVote(new Vote('01JKP00000000000000000000A', '01JKT00000000000000000000A', 'ann', $this->at('2026-12-01')));
     }
 
     #[Override]

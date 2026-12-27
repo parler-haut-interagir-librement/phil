@@ -133,4 +133,12 @@ final class AdmissionPolicyTest extends TestCase
         self::assertSame(ScanOutcome::CheckedOut, $this->decide($unlimited, $toVerify, Direction::Out));
         self::assertSame(ScanOutcome::Admitted, $this->decide($unlimited, $toVerify));
     }
+
+    public function testAntiPassbackDoesNotHoldBackAHolderWhosePresenceIsToVerify(): void
+    {
+        $toVerify = Attendance::restore(1, 1, true, $this->now, exitRefusedAt: $this->now);
+
+        self::assertSame(ScanOutcome::Admitted, $this->decide(Credential::of('T-1', maxEntries: 2), $toVerify));
+        self::assertSame(ScanOutcome::AlreadyAdmitted, $this->decide(Credential::of('T-1', maxEntries: 1), $toVerify));
+    }
 }

@@ -20,6 +20,7 @@ use Phil\LibraryBundle\Infrastructure\Stockroom\StockroomLink;
 use Phil\LibraryBundle\Infrastructure\Twig\KitComponents;
 use Phil\LibraryBundle\Infrastructure\Twig\LibraryExtension;
 use Phil\Stockroom\Exception\InsufficientStock;
+use Phil\Stockroom\Exception\UnknownStock;
 use Phil\Stockroom\Holding;
 use Phil\Stockroom\Memory\InMemoryBalances;
 use Phil\Stockroom\Memory\InMemoryContainers;
@@ -217,5 +218,28 @@ final class AdaptersTest extends TestCase
 
         $this->expectException(AccessDeniedException::class);
         new Pages($twig, 'x')->denyUnlessGranted('ROLE_LIBRARIAN');
+    }
+
+    public function testTheItemIsTheExactOneThenTheOneInCapitals(): void
+    {
+        $stockroom = new Stockroom(new InMemoryContainers(), new InMemoryItems(), new InMemoryBalances(), new InMemoryJournal(), new MockClock());
+        $stockroom->addContainer('Shelf', id: 'shelf');
+
+        foreach (['box-1', 'BOX-1', 'BOX-2', 'box-3'] as $item) {
+            $stockroom->addItem($item, 'Azul', home: 'shelf', id: $item);
+            $stockroom->receive($item, 'shelf');
+        }
+
+        $link = new StockroomLink($stockroom);
+        $link->out('box-1', 'loan-1');
+        self::assertSame([0, 1], [$stockroom->available('box-1'), $stockroom->available('BOX-1')]);
+
+        $link->out('box-2', 'loan-2');
+        self::assertSame(0, $stockroom->available('BOX-2'));
+        $link->back('box-2', 'loan-2');
+        self::assertSame(1, $stockroom->available('BOX-2'));
+
+        $this->expectExceptionObject(UnknownStock::item('Box-3'));
+        $link->out('Box-3', 'loan-3');
     }
 }

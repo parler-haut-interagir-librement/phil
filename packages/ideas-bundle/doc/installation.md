@@ -76,11 +76,11 @@ written for them, and withdrawing that support removed the support of `Ann`: the
 supports counted both. An erasure made for `Ann` before the migration also gave the ideas of `ann` to the stand-in and
 removed their supports, which cannot be undone from the tables.
 
-`utf8mb4_bin` ignores the spaces that end a text. The bundle compares the members with their length, so that `ann`
-followed by a space never reads, counts nor removes the supports of `ann`; the table holds one support of an idea for
-the two, and that of the second is not counted: `Supports::support()` gives the idea back unchanged. If the table
-already holds both, the migration stops on `Duplicate entry` without losing a row; find them before it, delete those
-with the spaces, then run it again:
+`utf8mb4_bin` ignores the spaces that end a text, so the bundle refuses the identifier of a member that ends with one:
+`ann` and `ann` followed by a space are never two members. Rows of an earlier version may hold such an identifier: they
+are never read, counted nor removed for `ann`, and an erasure refuses the identifier. Find them before the migration,
+which stops on `Duplicate entry`, without losing a row, when a table holds both. Delete those with the spaces where both
+are there, and take the spaces off the others, then run it:
 
 ```sql
 SELECT idea_id, RTRIM(member) FROM phil_ideas_support

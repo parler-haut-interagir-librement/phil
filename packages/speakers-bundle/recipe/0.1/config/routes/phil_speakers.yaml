@@ -1,0 +1,4 @@
+# The pages of the speakers, the feedback form of a talk, and the personal space that links.page points to.
+phil_speakers:
+    resource: '@PhilSpeakersBundle/config/routes.php'
+    prefix: /speakers

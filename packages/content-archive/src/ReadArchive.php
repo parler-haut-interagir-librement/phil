@@ -31,7 +31,7 @@ final readonly class ReadArchive
     }
 
     /**
-     * The keys of the items the import leaves out.
+     * The keys of the items in error, which the import leaves out with the items under them.
      *
      * @return array<string, true>
      */

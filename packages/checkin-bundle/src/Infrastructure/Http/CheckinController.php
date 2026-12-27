@@ -40,7 +40,7 @@ use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
  * `CheckpointId`:
  *
  * - `scan`, `POST {"code", "checkpoint", "device", "direction", "id"}`, answers the outcome, the credential, its
- *   attendance and whether the scan was replayed;
+ *   attendance, whether the scan was replayed, and whether the team is to confirm who came in;
  * - `manifest`, `GET ?checkpoint=…&device=…`, answers the offline manifest, never cached;
  * - `sync`, `POST {"checkpoint", "device", "scans"}`, answers the status of each scan of the journal.
  *
@@ -200,13 +200,14 @@ final readonly class CheckinController
     }
 
     /**
-     * @return array{outcome: string, replayed: bool, id: ?string, credential: ?array{id: string, label: ?string}, attendance: array{entries: int, inside: bool, toVerify: bool, lastEntryAt: ?int}}
+     * @return array{outcome: string, replayed: bool, toConfirm: bool, id: ?string, credential: ?array{id: string, label: ?string}, attendance: array{entries: int, inside: bool, toVerify: bool, lastEntryAt: ?int}}
      */
     private function result(ScanResult $result, bool $withLabel): array
     {
         return [
             'outcome' => $result->outcome->value,
             'replayed' => $result->replayed,
+            'toConfirm' => $result->toConfirm,
             'id' => $result->checkIn?->id->value,
             'credential' => $result->credential instanceof Credential ? ['id' => $result->credential->id, 'label' => $withLabel ? $result->credential->label : null] : null,
             'attendance' => [

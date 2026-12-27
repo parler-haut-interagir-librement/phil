@@ -234,4 +234,42 @@ final class CheckInDeskTest extends TestCase
     {
         return new CheckInDesk($this->credentials, $ledger, $this->clock);
     }
+
+    public function testAHolderWhosePresenceIsToVerifyIsLetInForTheTeamToConfirmOnce(): void
+    {
+        $hall = $this->hall;
+        $this->credentials = new FixedCredentials(['CODE-1' => Credential::of('T-1', checkpoints: [$hall], maxEntries: null)]);
+        $ledger = new InMemoryCheckInLedger();
+        $desk = $this->desk($ledger);
+
+        self::assertFalse($desk->scan(CredentialCode::of('CODE-1'), $hall, $this->device)->toConfirm);
+        $this->clock->sleep(60);
+        $refused = $desk->scan(CredentialCode::of('CODE-1'), CheckpointId::of('back-door'), $this->device, Direction::Out);
+        self::assertSame(ScanOutcome::WrongCheckpoint, $refused->outcome);
+        self::assertTrue($refused->attendance->toVerify);
+        self::assertFalse($refused->toConfirm);
+
+        $this->clock->sleep(60);
+        $back = $desk->scan(CredentialCode::of('CODE-1'), $hall, $this->device, id: ScanId::of('back'));
+        self::assertSame(ScanOutcome::Admitted, $back->outcome);
+        self::assertTrue($back->toConfirm);
+        self::assertInstanceOf(CheckIn::class, $back->checkIn);
+        self::assertFalse(ScanResult::recorded(Credential::of('T-1'), $back->attendance, $back->checkIn)->toConfirm);
+        self::assertFalse($back->attendance->toVerify);
+        self::assertFalse($desk->scan(CredentialCode::of('CODE-1'), $hall, $this->device, id: ScanId::of('back'))->toConfirm);
+    }
+
+    public function testAnExitOfAPresenceToVerifyAsksNoConfirmation(): void
+    {
+        $this->credentials = new FixedCredentials(['CODE-1' => Credential::of('T-1', checkpoints: [$this->hall])]);
+        $ledger = new InMemoryCheckInLedger();
+        $desk = $this->desk($ledger);
+        $desk->scan(CredentialCode::of('CODE-1'), $this->hall, $this->device);
+        $desk->scan(CredentialCode::of('CODE-1'), CheckpointId::of('back-door'), $this->device, Direction::Out);
+
+        $left = $desk->scan(CredentialCode::of('CODE-1'), $this->hall, $this->device, Direction::Out);
+        self::assertSame(ScanOutcome::CheckedOut, $left->outcome);
+        self::assertFalse($left->toConfirm);
+        self::assertFalse($left->attendance->toVerify);
+    }
 }

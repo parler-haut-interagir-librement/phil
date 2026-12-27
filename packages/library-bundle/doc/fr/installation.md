@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aaaac6992f77b09874062b666999d0317f56f26b5e22479e4928b0af2a489121 -->
+<!-- phil-dev source-sha256=3c5c6ec1017a59ae09b2901c8c9b28994d946ff1c1fabe365bd3ead7c9a96c57 -->
 # Installation
 
 ```sh
@@ -29,12 +29,14 @@ supprimer un titre supprime ses exemplaires et leurs prêts.
 
 ### Collation des clés
 
-**Les clés se comparent octet par octet**, comme PHP les compare : les prêts d'`Ann` ne sont jamais ceux d'`ann`.
+**Les clés se comparent octet par octet**, comme PHP les compare : les prêts d'`Ann` ne sont jamais ceux d'`ann`, et
+`g-1` et `G-1` sont deux codes à barres.
 `BinaryKeysListener` donne à ces champs la collation binaire quand l'ORM charge leurs métadonnées sur MySQL ou MariaDB ;
 le mappage lui-même reste le même sur toutes les plateformes.
 
 | Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
 |---|---|
+| `phil_library_copy` | `barcode`, `stockroom_item` |
 | `phil_library_loan` | `member` |
 
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation

@@ -37,12 +37,17 @@ final class Identifier
     }
 
     /**
-     * A member: a stable identifier of printable UTF-8, never an email address.
+     * A member: a stable identifier of printable UTF-8, never an email address. A final space is refused: MySQL and
+     * MariaDB ignore it, and would take two members for one.
      */
     public static function member(string $member): string
     {
         if ('' === trim($member) || \strlen($member) > self::MAX_MEMBER_LENGTH || !mb_check_encoding($member, 'UTF-8') || 1 === preg_match('/[\p{C}@]/u', $member)) {
             throw InvalidIdea::because(\sprintf('A member is a stable identifier of 1 to %d bytes of printable UTF-8, never an email address.', self::MAX_MEMBER_LENGTH));
+        }
+
+        if (str_ends_with($member, ' ')) {
+            throw InvalidIdea::because('The identifier of a member never ends with a space.');
         }
 
         return $member;

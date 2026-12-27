@@ -6,6 +6,7 @@ namespace Phil\LibraryBundle\Infrastructure\Doctrine;
 
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\Event\LoadClassMetadataEventArgs;
+use Phil\LibraryBundle\Domain\Model\Copy;
 use Phil\LibraryBundle\Domain\Model\Loan;
 
 /**
@@ -21,6 +22,7 @@ final readonly class BinaryKeysListener
      * The fields compared byte by byte, by entity.
      */
     public const array FIELDS = [
+        Copy::class => ['barcode', 'stockroomItem'],
         Loan::class => ['member'],
     ];
 

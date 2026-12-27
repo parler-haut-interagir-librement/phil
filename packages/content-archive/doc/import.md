@@ -35,6 +35,7 @@ $report = $importer->import($importer->preview($archive, $rules, $matches));
 | `Missing` | It was to be attached, but the target site has no such record. |
 | `Absent` | It is pointed to, but neither in the archive nor on the target site. |
 | `Invalid` | It is in error and stays out; `issues` says why. |
+| `Held` | It is under an item in error, at any depth, and stays out with it; `heldBy` is the item to correct. |
 | `Unreached` | It is in the archive, but no item imported leads to it. |
 
 For an item missing or absent, `pointedBy` names the contents whose links will be broken.
@@ -68,5 +69,11 @@ On a page, ask for a confirmation before `import()`. In a command, a warning is 
 `import()` carries out the preview as it is: make it again if the target site may have changed. An import that stops
 halfway, previewed and done again, carries on from there.
 
-An item in error is only left out: the items under it are imported all the same, and point to a parent that is not
-there. Look at `having(Outcome::Invalid)` before the import.
+An item in error is left out, and the items under it are held with it, at any depth: a page never arrives without its
+parent. Correct the item, then preview the archive again. Name both before the import:
+
+```php
+foreach ($preview->having(Outcome::Held) as $line) {
+    // $line->title waits for $preview->line($line->heldBy)->title, whose issues say what to correct.
+}
+```

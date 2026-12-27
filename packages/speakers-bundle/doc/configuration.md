@@ -38,7 +38,7 @@ phil_speakers:
 | `rate_limit.cache_pool` | `cache.app` | The cache pool that keeps the counts, under `lock.factory` when it is defined. |
 | `rate_limit.single_server` | `false` | Whether the application runs on one server: a pool local to it is then accepted in production. |
 | `rate_limit.feedback.limit`, `.interval` | `20`, `10 minutes` | The feedback forms one person sends, whatever the talk. |
-| `rate_limit.links.limit`, `.interval` | `10`, `1 hour` | The links asked for from one network. |
+| `rate_limit.links.limit`, `.interval` | `30`, `1 hour` | The links asked for from one network. |
 | `rate_limit.links_per_address.limit`, `.interval` | `3`, `1 day` | The links asked for one email address, whoever asks. |
 | `messages.per_talk` | `5` | The most messages to the attendees of a talk; `0` for none. |
 | `mailer.from` | `null` | The sender of the mails, `Name <address>`; the headers of the Mailer when null. |
@@ -65,7 +65,7 @@ shares one count.
 
 In the `prod` environment, the container does not build when `rate_limit.cache_pool` is local to each server, such as
 the files `cache.app` writes by default: each server would count on its own. Name a pool on a shared store, or say that
-there is one server:
+there is one server. The Flex recipe says so, `single_server: true`: with several servers, remove it and name the pool:
 
 ```yaml
 # config/packages/phil_speakers.yaml

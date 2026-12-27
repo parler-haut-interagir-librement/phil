@@ -1,10 +1,10 @@
-<!-- phil-dev source-sha256=6cc4b6a3b8da46039af6d1968c5c4e6307ac8acdb5d05e4f75ad1163c6b19643 -->
+<!-- phil-dev source-sha256=06efc139c4dc132f7e59d2f64d94534644eb1b4ce6d171c7b5cc649a6938fc45 -->
 # Utiliser les idées
 
 Chaque partie de la boîte à idées a son propre service, public dans le conteneur. Les services prennent des
-identifiants de membres — des chaînes stables d'au plus 191 octets, jamais une adresse courriel que le membre peut
-changer — et les vérifient. Les idées, les mises à jour et les consultations sont nommées par des ULID que le bundle
-tire.
+identifiants de membres — des chaînes stables d'au plus 191 octets, sans espace finale, jamais une adresse courriel que
+le membre peut changer — et les vérifient. Les idées, les mises à jour et les consultations sont nommées par des ULID
+que le bundle tire.
 
 | Service | Ce qu'il fait |
 |---|---|

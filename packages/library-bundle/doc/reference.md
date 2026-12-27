@@ -17,6 +17,7 @@ Every type of the bundle, with its role.
 | `Domain\Event\CopyLent`, `CopyReturned` | The events of a copy handed over and back, with identifiers only |
 | `Domain\Exception\InvalidLibraryData` | A value or a change refused |
 | `Application\Catalogue` | Titles, records, copies, conditions, stockroom links |
+| `Application\CopyLookup` | The copy a barcode names, exactly, else in capitals |
 | `Application\Loans` | Lends, reserves, checks out, renews, takes back, cancels, loses; forgets the history |
 | `Application\LoanPolicy` | The rules of the loans, and a copy as `phil/reservation` sees it |
 | `Application\Reminders` | Sends the reminders and notices due |

@@ -29,7 +29,8 @@ use Phil\ContentTransfer\TransferReport;
  * the items are known by their identifier on the source site, so that a second import updates them, and their links are
  * rewritten to the addresses of the target site.
  *
- * An item in error stays out; what points to it is told, as for an item the archive does not hold.
+ * An item in error stays out, and so do the items under it, at any depth: they would have no parent. What points to them
+ * is told, as for an item the archive does not hold.
  */
 final readonly class ArchiveImporter
 {
@@ -63,16 +64,17 @@ final readonly class ArchiveImporter
             $rules = $rules->withItem($ref, Strategy::Attach);
         }
 
-        $package = $this->valid($archive);
+        $held = $this->held($archive);
+        $package = $this->valid($archive, $held);
 
         if (!$package instanceof TransferPackage) {
-            return new ArchivePreview($this->lines($archive, [], []), [], null, $matches);
+            return new ArchivePreview($this->lines($archive, $held, [], []), [], null, $matches);
         }
 
         $plan = new Planner($this->target, new MatchedIdentities($this->identities, $matches))->plan($package, $rules);
         [$plan, $changes] = $this->unchanged($plan);
 
-        return new ArchivePreview($this->lines($archive, $plan->steps, $changes), $plan->remainingLinks, $plan, $matches);
+        return new ArchivePreview($this->lines($archive, $held, $plan->steps, $changes), $plan->remainingLinks, $plan, $matches);
     }
 
     /**
@@ -98,12 +100,43 @@ final readonly class ArchiveImporter
     }
 
     /**
-     * The package without its items in error, or null when no root is left.
+     * The nearest item in error above each item under one, by the key of the item below.
+     *
+     * @return array<string, ItemRef>
      */
-    private function valid(ReadArchive $archive): ?TransferPackage
+    private function held(ReadArchive $archive): array
+    {
+        $blocked = $archive->blocked();
+        $tree = ContentTree::of($archive->package, $this->models);
+        $held = [];
+        $parents = $tree->roots;
+
+        // The list grows as it is read: the items under an item come after it.
+        for ($i = 0; isset($parents[$i]); ++$i) {
+            $parent = $parents[$i];
+            $culprit = isset($blocked[$parent->key()]) ? $parent : $held[$parent->key()] ?? null;
+
+            foreach ($tree->childrenOf($parent) as $child) {
+                $parents[] = $child;
+
+                if ($culprit instanceof ItemRef) {
+                    $held[$child->key()] = $culprit;
+                }
+            }
+        }
+
+        return $held;
+    }
+
+    /**
+     * The package without its items in error nor those under them, or null when no root is left.
+     *
+     * @param array<string, ItemRef> $held
+     */
+    private function valid(ReadArchive $archive, array $held): ?TransferPackage
     {
         $package = $archive->package;
-        $blocked = $archive->blocked();
+        $blocked = $archive->blocked() + $held;
 
         $kept = static fn (Item|ItemRef $item): bool => !isset($blocked[($item instanceof Item ? $item->ref : $item)->key()]);
         $roots = array_values(array_filter($package->roots, $kept));
@@ -248,12 +281,13 @@ final readonly class ArchiveImporter
     }
 
     /**
+     * @param array<string, ItemRef>                $held
      * @param list<Step>                            $steps
      * @param array<string, list<FieldChange>|null> $changes
      *
      * @return list<PreviewLine>
      */
-    private function lines(ReadArchive $archive, array $steps, array $changes): array
+    private function lines(ReadArchive $archive, array $held, array $steps, array $changes): array
     {
         $issues = [];
 
@@ -269,16 +303,22 @@ final readonly class ArchiveImporter
             $key = $step->ref->key();
             $outcome = match (true) {
                 isset($blocked[$key]) => Outcome::Invalid,
+                isset($held[$key]) => Outcome::Held,
                 \array_key_exists($key, $changes) && null === $changes[$key] => Outcome::Unchanged,
                 default => Outcome::of($step->action),
             };
-            $lines[$key] = new PreviewLine($step->ref, $this->title($archive->package, $step->ref), $outcome, $step->targetId, $changes[$key] ?? [], $issues[$key] ?? [], $step->action->arrives() ? [] : $pointing[$key] ?? []);
+            $lines[$key] = new PreviewLine($step->ref, $this->title($archive->package, $step->ref), $outcome, $step->targetId, $changes[$key] ?? [], $issues[$key] ?? [], $step->action->arrives() ? [] : $pointing[$key] ?? [], Outcome::Held === $outcome ? $held[$key] : null);
         }
 
         foreach ($archive->package->items() as $item) {
             $key = $item->ref->key();
 
-            $lines[$key] ??= new PreviewLine($item->ref, $this->title($archive->package, $item->ref), isset($blocked[$key]) ? Outcome::Invalid : Outcome::Unreached, null, [], $issues[$key] ?? []);
+            $outcome = match (true) {
+                isset($blocked[$key]) => Outcome::Invalid,
+                isset($held[$key]) => Outcome::Held,
+                default => Outcome::Unreached,
+            };
+            $lines[$key] ??= new PreviewLine($item->ref, $this->title($archive->package, $item->ref), $outcome, null, [], $issues[$key] ?? [], [], Outcome::Held === $outcome ? $held[$key] : null);
         }
 
         return array_values($lines);

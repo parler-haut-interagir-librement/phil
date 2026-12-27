@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2616187f8099dce9dcef8b0ea138600c12c3c2120a2d183444b3f5b719456126 -->
+<!-- phil-dev source-sha256=d38dafa98aa01094848ac044a6946c76e92771784881ab1ea5f8e5825f1c622d -->
 # Configuration
 
 ```yaml
@@ -40,6 +40,8 @@ phil_paged_media:
         enabled: true                                            # the library's printed templates
         font: ~                                                  # a TrueType file; Helvetica when null
         bold_font: ~                                             # a TrueType file; the regular font, or Helvetica Bold, when null
+    notes:
+        restart: document                                        # or chapter, or page-marker: where the numbers start again
 ```
 
 Un certificat de type `file` a besoin de son `path`, un certificat `inline` de son `certificate`, un certificat

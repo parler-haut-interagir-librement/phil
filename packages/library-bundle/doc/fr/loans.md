@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00c63babaa0a527afa796281810466b7e9d1a810f2439bbd1bdb05e8a259d3ec -->
+<!-- phil-dev source-sha256=614827175b9a8bf8a8547fc02808aed94124540879c1f3c9aabc1870487e6f0d -->
 # Prêts
 
 `Loans` prête les exemplaires sur `phil/reservation` : chaque exemplaire est un `Bookable` d'une unité, toujours ouvert,
@@ -98,6 +98,8 @@ installé, ou l'option `stockroom` réglée sur le service `Stockroom` de l'appl
 | Prêté, ou sortie enregistrée | `Out`, des contenants de l'article vers le détenteur dont l'identifiant est celui du prêt |
 | Retourné | `Return`, de ce détenteur vers le lieu d'origine de l'article |
 | Perdu | `Loss`, depuis ce détenteur |
+
+L'article est celui que l'exemplaire nomme exactement, sinon en majuscules, sur toutes les bases de données.
 
 Chaque mouvement renvoie au prêt ; le membre n'est jamais nommé dans le journal de la réserve. Le stock est déplacé
 avant que le prêt soit conservé, de sorte qu'une réserve qui refuse — l'article retiré, pas en stock — arrête le prêt.

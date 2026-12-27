@@ -25,6 +25,7 @@ A kiosk's exit is `not_allowed`.
 {
     "outcome": "already_admitted",
     "replayed": false,
+    "toConfirm": false,
     "id": "0f8fad5b…",
     "credential": {"id": "ticket-4411", "label": "Élise Tremblay"},
     "attendance": {"entries": 1, "inside": true, "toVerify": false, "lastEntryAt": 1794132061}
@@ -41,7 +42,9 @@ under scans of the same credential, the answer is 503 `{"error": "busy"}`, and t
 the same identifier.
 
 `attendance.toVerify` is true when the order of the scans is in doubt, an exit synchronised after the return of its
-holder: whoever is `inside` or `toVerify` stays on a safety list. See `phil/checkin`'s `doc/checking-in.md`.
+holder, or when a holder inside was refused their exit: whoever is `inside` or `toVerify` stays on a safety list. Such a
+holder who comes in is `admitted`, and `toConfirm` is true: the desk warns the team, without holding anyone back. See
+`phil/checkin`'s `doc/checking-in.md`.
 
 ## `GET /manifest?checkpoint=…&device=…`
 

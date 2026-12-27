@@ -19,7 +19,7 @@
 | `Attendance` | Entries, inside, to verify, last entry, last exit and version; `none()`, `restore()`, `after()`. |
 | `CheckIn` | One scan of a known credential with its decision; `decided()`, `restore()`. |
 | `CheckInDesk` | The online check-in; `scan()`. |
-| `ScanResult` | What the desk answers; `collided()` for a scan identifier recorded for another scan. |
+| `ScanResult` | What the desk answers, `toConfirm` for a holder let in while their presence was to verify; `collided()` for a scan identifier recorded for another scan. |
 | `CredentialResolvers` | Several resolvers asked in their order. |
 | `InMemoryCheckInLedger` | A ledger for tests; `all()`, `admissionsOf()`. |
 

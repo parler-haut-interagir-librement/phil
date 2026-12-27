@@ -291,7 +291,7 @@ final class PhilSpeakersBundleTest extends TestCase
     {
         self::assertSame([
             [['id' => 'phil_speakers.feedback', 'policy' => 'sliding_window', 'limit' => 20, 'interval' => '10 minutes'], 'cache.app'],
-            [['id' => 'phil_speakers.links', 'policy' => 'sliding_window', 'limit' => 10, 'interval' => '1 hour'], 'cache.app'],
+            [['id' => 'phil_speakers.links', 'policy' => 'sliding_window', 'limit' => 30, 'interval' => '1 hour'], 'cache.app'],
             [['id' => 'phil_speakers.links_per_address', 'policy' => 'sliding_window', 'limit' => 3, 'interval' => '1 day'], 'cache.app'],
         ], $this->limits($this->container([self::EVERYTHING], self::SERVICES)));
 

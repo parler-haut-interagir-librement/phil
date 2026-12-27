@@ -99,11 +99,13 @@ final readonly class Catalogue
     }
 
     /**
+     * The copy that carries the barcode exactly, else in capitals.
+     *
      * @throws NotFound when no copy carries the barcode
      */
     public function copyByBarcode(string $barcode): Copy
     {
-        return $this->copies->byBarcode($barcode) ?? throw NotFound::copy($barcode);
+        return new CopyLookup($this->copies)->find($barcode) ?? throw NotFound::copy($barcode);
     }
 
     /**

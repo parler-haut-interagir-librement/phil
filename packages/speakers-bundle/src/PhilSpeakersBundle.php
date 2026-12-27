@@ -126,7 +126,7 @@ final class PhilSpeakersBundle extends AbstractBundle
                         ->scalarNode('cache_pool')->info('A pool on a shared store: one local to each server is refused in the prod environment.')->cannotBeEmpty()->defaultValue('cache.app')->end()
                         ->booleanNode('single_server')->info('Accepts a pool local to the server in the prod environment, for an application on one server.')->defaultFalse()->end()
                         ->append($this->limit('feedback', 'The opinions one person sends.', 20, '10 minutes'))
-                        ->append($this->limit('links', 'The personal links asked for from one network.', 10, '1 hour'))
+                        ->append($this->limit('links', 'The personal links asked for from one network.', 30, '1 hour'))
                         ->append($this->limit('links_per_address', 'The personal links asked for one email address.', 3, '1 day'))
                     ->end()
                 ->end()

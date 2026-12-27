@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d4567a92dff859b6dc2a386d4f14527ff4fe955e78ca2c50d434537e9a7cf45 -->
+<!-- phil-dev source-sha256=3a4976cd0df580af68a3fbabc0e534ecbd12e200a652d4ccc6753775f290dc83 -->
 # Enregistrer les entrées
 
 ## Codes
@@ -38,8 +38,8 @@ l'instant, dans cet ordre :
    [à vérifier](#une-présence-à-vérifier), `NotInside` sinon ;
 4. une entrée avant l'ouverture, moins la fenêtre anticipée, donne `NotYetValid` ;
 5. une entrée après la fermeture donne `Expired` ;
-6. une entrée d'un détenteur déjà à l'intérieur sous anti-retour, ou d'un titre dont les entrées sont épuisées, donne
-   `AlreadyAdmitted` ;
+6. une entrée d'un détenteur déjà à l'intérieur sous anti-retour, sauf si sa présence est à vérifier, ou d'un titre
+   dont les entrées sont épuisées, donne `AlreadyAdmitted` ;
 7. toute autre entrée donne `Admitted`.
 
 `earlySeconds` (de 0 à 86 400, aucune par défaut) fait entrer les gens avant l'ouverture, quand les portes ouvrent tôt.
@@ -64,6 +64,14 @@ retard : une personne entre, sort par une porte hors ligne, revient par une autr
 qu'ensuite. Elle est sur le site, et `inside` est faux. `toVerify` est alors vrai : le dernier passage inscrit a été
 fait hors ligne, et l'heure des lectures le contredit. Il est vrai aussi quand son retour a été refusé `AlreadyAdmitted`
 avant l'arrivée de la sortie, et quand une entrée arrive après une sortie plus récente.
+
+Il est vrai aussi quand une personne à l'intérieur s'est vu refuser sa sortie, en ligne ou hors ligne, parce que son
+titre est révoqué ou n'ouvre pas cette porte : elle est peut-être partie quand même, et `exitRefusedAt` garde l'heure.
+Son entrée ou sa sortie suivante lève le doute ; un titre révoqué n'en a plus, et sa présence reste à vérifier.
+
+Personne n'est retenu pour ce doute : l'anti-retour laisse entrer une personne dont la présence est à vérifier, dans la
+limite de ses entrées, et `ScanResult::$toConfirm` est alors vrai, pour que le poste avertisse l'équipe, qui regarde qui
+est entré. Une lecture rejouée ne le redit pas.
 
 La librairie ne tranche pas en triant les lectures : l'horloge d'un appareil peut être fausse. Une liste tenue pour la
 sécurité des personnes sur un site garde toute personne `inside` **ou** `toVerify`, marquée « à vérifier », et l'équipe

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc0efdd98de870d620eff9deabb221e606425aa65350d24cb05cf4608dc8abb3 -->
+<!-- phil-dev source-sha256=625be57da47485a480af3ae594d0ab50478786871d3cf3db2adba30044a76ff4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,9 +23,9 @@ a rien à exécuter.
 - Sur MySQL et MariaDB, `ann` vote après `Ann`, a ses propres marques de lecture, et n'enlève plus les votes d'`Ann` ;
   effacer l'une n'efface plus l'autre, et le forum `News` n'est plus lu pour `news` : ces colonnes ne fixaient aucune
   collation, si bien qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur donne `utf8mb4_bin`.
-- Ce qui est à un membre n'est jamais lu, compté ni enlevé sous un identifiant qui ne diffère que par des espaces
-  finales, que `utf8mb4_bin` ignore : voter pour le second des deux lève la `UniqueConstraintViolationException` de
-  Doctrine.
+- **Rupture** : l'identifiant d'un membre qui finit par une espace est refusé, `InvalidForum` : `utf8mb4_bin` ignore
+  l'espace, et MySQL et MariaDB prendraient deux membres pour un seul. Ce qu'une version précédente a écrit sous un tel
+  identifiant n'est jamais lu, compté ni enlevé pour le membre sans l'espace ; le guide dit comment le réparer.
 
 ### Modifié
 
