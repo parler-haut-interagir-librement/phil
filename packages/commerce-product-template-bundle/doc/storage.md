@@ -6,9 +6,13 @@ The application creates their tables with its migrations.
 | Table | Entity | Columns |
 |---|---|---|
 | `phil_commerce_product_template` | `ProductTemplate` | `code` (key), `definition` (JSON), `kind`, `tax_category`, `options` (JSON) |
-| `phil_commerce_product_design` | `ProductDesign` | `code` (key), `definition` (JSON), `options` (JSON), `print_layout` (JSON, `[]` by default) |
+| `phil_commerce_product_design` | `ProductDesign` | `code` (key), `definition` (JSON), `options` (JSON), `print_layout` (JSON, `[]` by default except on MySQL) |
 | `phil_commerce_product_group` | `ProductGroup` | `id` (key), `design`, `template` (unique together), `active` |
 | `phil_commerce_product_group_member` | `GroupMember` | `sku` (key), `group_id` (indexed), `axis_values` (JSON), `language`, `active`, `mockups` (JSON) |
+
+The codes, the identifiers of groups and the SKUs compare byte by byte: on MySQL and MariaDB, `BinaryKeysListener` gives
+them the `utf8mb4_bin` collation. MySQL refuses a default on a JSON column: `DesignJsonDefaultListener` leaves that of
+`print_layout` out there, and the entity always writes it.
 
 `definition` holds the arrays of `TemplateArray` and `DesignArray`, with their `version`; reading a definition checks
 every value, so a row edited by hand into something no code wrote is refused with `InvalidDefinition`. `options`

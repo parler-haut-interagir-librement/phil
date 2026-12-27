@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace Phil\CommerceSyndicationBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Exception\DeadlockException;
+use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Override;
+use Phil\CommerceBundle\Domain\Exception\LockLost;
 use Phil\CommerceSyndicationBundle\Domain\Model\FedSku;
 use Phil\CommerceSyndicationBundle\Domain\Model\LedgerEntry;
 use Phil\CommerceSyndicationBundle\Domain\Model\OutgoingMessage;
@@ -294,10 +297,26 @@ final readonly class DoctrineSyndicationRepository implements PartnerRepository,
      * The order's own entry is locked for writing — `SELECT … FOR UPDATE` —, so a second return of the order waits for
      * the first one's transaction. The returns are then read by a locking read, which sees what other transactions
      * committed even under the repeatable reads of MySQL, where a plain `SELECT` keeps the snapshot of the
-     * transaction's first read. Outside a transaction, Doctrine throws `TransactionRequiredException`.
+     * transaction's first read. MariaDB, from 11.6.2 on, refuses that read instead, with its error 1020: a `LockLost`,
+     * which `RetriedTransaction` runs again. Outside a transaction, Doctrine throws `TransactionRequiredException`.
+     *
+     * @throws LockLost        when the lock is lost to another transaction
+     * @throws DriverException when the server gives up waiting for the lock
      */
     #[Override]
     public function lockReturnsOf(string $partner, string $orderNumber): array
+    {
+        try {
+            return $this->lockedReturnsOf($partner, $orderNumber);
+        } catch (DeadlockException $deadlockException) {
+            throw LockLost::on(\sprintf('the order %s', $orderNumber), $deadlockException);
+        }
+    }
+
+    /**
+     * @return list<PartnerReturn>
+     */
+    private function lockedReturnsOf(string $partner, string $orderNumber): array
     {
         $this->entityManager->createQuery(\sprintf('SELECT e.id FROM %s e WHERE e.partner = :partner AND e.orderNumber = :order AND e.returnKey = :order_entry', LedgerEntry::class))
             ->setParameter('partner', $partner)

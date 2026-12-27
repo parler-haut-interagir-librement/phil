@@ -24,6 +24,8 @@ final readonly class Shop
 
     public Codes $codes;
 
+    public ClosedDoor $door;
+
     public OrderModifier $modifier;
 
     public QuickOrder $quickOrder;
@@ -32,8 +34,9 @@ final readonly class Shop
     {
         $this->catalogue = new Catalogue();
         $this->codes = new Codes();
+        $this->door = new ClosedDoor();
         $this->modifier = new OrderModifier([$this->catalogue], [], [], [$this->catalogue], new LineOptions([$this->catalogue]));
-        $this->quickOrder = new QuickOrder($this->codes, $this->modifier, [$this->catalogue], new SellableOffers([$this->catalogue]), $maxLines, $maxBytes, $throttle);
+        $this->quickOrder = new QuickOrder($this->codes, $this->modifier, [$this->catalogue], new SellableOffers([$this->catalogue]), $maxLines, $maxBytes, $throttle, $this->door);
     }
 
     public static function at(): DateTimeImmutable

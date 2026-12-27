@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d5880cb5f391bc48d56f0560593fc431846b2697b9ac41f860878ba55194a6e -->
+<!-- phil-dev source-sha256=0251afb55b8df05ddf48465e1c5762318c967e41f6c812b2275bfeecf4b5933b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,19 @@ La prochaine version est la 0.4.0-alpha.
   [Mise à niveau vers la 0.4](doc/fr/installation.md#mise-à-niveau-vers-la-04).
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+
+### Corrigé
+
+- Sur MariaDB 11.6.2 et plus récent, le second de deux retours de la même commande reçus en même temps est enregistré ou
+  refusé comme sur MySQL et PostgreSQL, au lieu d'échouer avec l'erreur 1020 : le webhook applique de nouveau le
+  message, cinq fois au plus, quand le verrou de la commande a été perdu, avant que rien ne soit enregistré ni remis à
+  un gestionnaire.
+
+### Modifié
+
+- `SyndicationWebhookController` reçoit le `RetriedTransaction` du noyau à la place du gestionnaire d'entités ; le
+  conteneur le lui donne. **Remplacez** `wrapInTransaction()` autour de `PartnerReturns::request()` par
+  `RetriedTransaction::run()` : sur MariaDB, le verrou lance maintenant le `LockLost` du noyau.
 
 ## 0.3.2-alpha - 2026-12-26
 

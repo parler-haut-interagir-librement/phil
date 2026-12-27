@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49b687fc5c2bdc115543b314bcd9774389296727674e38353cb9dbbde26ada9f -->
+<!-- phil-dev source-sha256=cad797b129c16833faa23cc686a4fda8293fa7d1746ab1c3c8602eeec18707bc -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -9,6 +9,7 @@ Chaque type public du paquet, avec son rôle.
 | `Application\QuickOrder` | Fait l'aperçu et l'application d'un collage, d'une lecture, d'une commande passée ou d'une liste d'achat sur un panier. |
 | `Application\ShoppingLists` | Fait, change, copie et retire les listes d'achat d'un propriétaire. |
 | `Application\Port\CodeLookup` | Ce qui répond à un code ; implémenté par `CatalogCodeLookup`. |
+| `Application\Port\BuyerAdmission` | Si l'acheteur d'un panier peut savoir qu'un article existe ; implémenté par `CatalogAdmission`. |
 | `Application\Port\GtinIndex` | Les SKU imprimés avec un GTIN ; implémenté par `InMemoryGtinIndex`, par le `DbalGtinIndex` du catalogue, ou par l'application. |
 | `Application\Port\QuickOrderThrottle` | Tient les collages et les lectures au débit de l'acheteur ; implémenté par `RateLimitThrottle`. |
 | `Domain\PasteMode` | `SetTo` ou `Add` : ce qu'une quantité fait à la ligne du panier. |
@@ -30,6 +31,7 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Exception\QuickOrderRefused` | Un collage, une liste ou une commande refusés en entier. |
 | `Domain\Exception\QuickOrderExceptionInterface` | Chaque exception du paquet. |
 | `Infrastructure\Catalog\CatalogCodeLookup` | Cherche un code dans le catalogue : SKU, puis GTIN ou ISBN. |
+| `Infrastructure\Catalog\CatalogAdmission` | Admet les acheteurs que les ventes réservées du catalogue admettent. |
 | `Infrastructure\Memory\InMemoryGtinIndex` | Les GTIN gardés en mémoire. |
 | `Infrastructure\RateLimit\RateLimitThrottle` | Les collages et les lectures comptés par les limiteurs de `phil/rate-limit-bundle`. |
 | `Infrastructure\DependencyInjection\QuickOrderRateLimitPass` | Arrête la construction quand `rate_limits` nomme un limiteur non déclaré. |

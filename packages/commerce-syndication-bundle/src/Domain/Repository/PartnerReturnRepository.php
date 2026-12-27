@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceSyndicationBundle\Domain\Repository;
 
+use Phil\CommerceBundle\Domain\Exception\LockLost;
 use Phil\CommerceSyndicationBundle\Domain\Model\PartnerReturn;
 
 interface PartnerReturnRepository
@@ -23,6 +24,8 @@ interface PartnerReturnRepository
      * transaction, which also records the return.
      *
      * @return list<PartnerReturn> the returns of the order with the partner, oldest first
+     *
+     * @throws LockLost when the lock is lost to another transaction: the operation is to be run again in a new one
      */
     public function lockReturnsOf(string $partner, string $orderNumber): array;
 }

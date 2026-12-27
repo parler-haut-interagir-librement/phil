@@ -122,8 +122,8 @@ final readonly class TellTheBuyer implements PartnerShipmentHandler
 A buyer sends goods back to the reseller, which sends them on to the supplier of the order:
 
 ```php
-// On the reseller, in the transaction that records the return.
-$entityManager->wrapInTransaction(fn () => $returns->request('tea-house', 'R-2026-0412', 'RET-31', ['OOLONG-100G' => 1], $clock->now(), 'Canada Post', 'CP987654321CA'));
+// On the reseller, in the transaction that records the return. $transaction: the core's RetriedTransaction.
+$transaction->run(fn () => $returns->request('tea-house', 'R-2026-0412', 'RET-31', ['OOLONG-100G' => 1], $clock->now(), 'Canada Post', 'CP987654321CA'));
 
 // On the supplier, once the parcel arrived: every unit announced, or those accepted.
 $returns->receive('corner-shop', 'RET-31', ['OOLONG-100G' => 1], $clock->now());
@@ -134,7 +134,9 @@ $returns->receive('corner-shop', 'RET-31', ['OOLONG-100G' => 1], $clock->now());
    the `PartnerReturnHandler` services (`requested()`), which expect the parcel. On both sides the order is locked
    before its earlier returns are counted, so two returns of the order admitted at once never take more than it
    holds: the second waits for the first's transaction, then counts it. Call `request()` inside a transaction, as
-   above; the webhook controller applies each message in one of its own.
+   above; the webhook controller applies each message in one of its own. MariaDB, from 11.6.2 on, ends the second one's
+   lock with its error 1020: the core's `RetriedTransaction` then runs the operation again, before anything was
+   recorded.
 2. `receive()` takes the units accepted — never more than announced —, **credits them at the unit costs of the
    order's entry in its own ledger**, and queues `return.received` with the credit.
 3. The reseller computes the credit from its own ledger: a credit that differs is refused — `400` —, and nothing is

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=109c4e397db057acc1c0d62a7bf8bfc1b9a41b75a56da914dee2a3375081b56a -->
+<!-- phil-dev source-sha256=c1585df4cfe07dac60a71b56db391a86757f40a299967f897806e08afcc36705 -->
 # Commande rapide
 
 `QuickOrder` remplit un panier à partir de beaucoup de lignes d'un coup. Chaque opération se fait en deux temps : un
@@ -33,7 +33,7 @@ Chaque `QuickOrderLine` garde le numéro de la ligne dans le texte, son code, la
 |---|---|
 | `Resolved` | Un seul article répond, le canal du panier le vend, et le panier peut contenir les unités. |
 | `Ambiguous` | Plusieurs articles répondent : `candidates` les énumère, pour que l'acheteur en choisisse un. |
-| `Unknown` | Rien ne répond au code, ou le catalogue ne le vend plus. |
+| `Unknown` | Rien ne répond au code, le catalogue ne le vend plus, ou sa vente est réservée à d'autres. |
 | `Unavailable` | L'article existe mais le canal du panier ne le vend pas maintenant. |
 | `QuantityRefused` | La quantité n'est pas de 1 à 9 999 unités, ou le panier en contiendrait plus de 9 999. |
 | `Unreadable` | La ligne n'est ni `code` ni `code quantité` ; son texte n'est pas gardé, seulement son numéro. |
@@ -84,6 +84,19 @@ La recherche du catalogue, `CatalogCodeLookup`, essaie dans cet ordre :
 
 Un SKU l'emporte sur un GTIN, pour qu'un SKU fait de chiffres ne soit jamais lu comme un code-barres. Un GTIN imprimé
 sur plusieurs produits est ambigu. Une application qui vend autre chose donne son propre `CodeLookup`.
+
+## Produits réservés
+
+Un produit dont la vente est réservée à d'autres — par sa propre audience, celle de sa famille ou de sa sous-famille —
+reçoit exactement la réponse d'un code inconnu : le même statut, aucun candidat, aucune description. Ni un collage, ni
+une lecture, ni une liste d'achat, ni une commande passée ne disent qu'il existe. La recherche passe aussi par-dessus :
+son SKU ne cache jamais le produit que trouve une autre lecture du code, et de plusieurs produits imprimés avec un même
+GTIN, seuls les autres sont candidats.
+
+L'acheteur est celui du panier : son client et son groupe de clients, comme quand le catalogue revoit le panier. Donnez
+les deux au panier avant le premier aperçu, avec `Order::assignCustomer()` et `OrderModifier::changeAudience()` ; un
+panier sans eux est celui d'un invité. Un produit annoncé à tous mais vendu à quelques-uns est aussi `Unknown` pour les
+autres : sa page en dit plus.
 
 ## Acheter de nouveau une commande passée
 

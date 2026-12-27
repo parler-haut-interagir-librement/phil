@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80ec553b1548b638f4dd29f900e3e3b0d4a6227ab5f14c4004b37309e17e7b2e -->
+<!-- phil-dev source-sha256=9636d65110589538244eebf1bf7b33a7ed105cdb3a36e81b884802af41ba0819 -->
 # Tests
 
 ## Les tests du paquet
@@ -28,7 +28,7 @@ recherche de codes propre au test :
 
 ```php
 $codes = new class implements CodeLookup {
-    public function candidatesFor(string $code): array
+    public function candidatesFor(string $code, Order $cart): array
     {
         return [SellableReference::of('product', $code)];
     }

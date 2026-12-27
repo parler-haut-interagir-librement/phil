@@ -31,7 +31,7 @@ Each `QuickOrderLine` keeps the line's number in the text, its code, the quantit
 |---|---|
 | `Resolved` | One sellable answers, the cart's channel sells it, and the cart can hold the units. |
 | `Ambiguous` | Several items answer: `candidates` lists them, for the buyer to choose one. |
-| `Unknown` | Nothing answers to the code, or the catalogue no longer sells it. |
+| `Unknown` | Nothing answers to the code, the catalogue no longer sells it, or its sale is reserved to others. |
 | `Unavailable` | The sellable exists but the cart's channel does not sell it now. |
 | `QuantityRefused` | The quantity is not 1 to 9 999 units, or the cart would hold more than 9 999. |
 | `Unreadable` | The line is neither `code` nor `code quantity`; its text is not kept, only its number. |
@@ -80,6 +80,17 @@ The catalogue lookup, `CatalogCodeLookup`, tries in this order:
 
 A SKU wins over a GTIN, so that a SKU made of digits is never read as a barcode. A GTIN printed on several products is
 ambiguous. An application that sells other things gives its own `CodeLookup`.
+
+## Reserved products
+
+A product whose sale is reserved to others — its own audience, its family's or its sub-family's — is answered exactly as
+an unknown code: the same status, no candidate, no description. Neither a paste, a scan, a shopping list nor a past
+order tells that it exists. It is passed over in the search too: its SKU never hides the product another reading of the
+code finds, and of several products printed with a GTIN only the others are candidates.
+
+The buyer is the cart's: its customer and its customer group, as when the catalogue reviews the cart. Give the cart both
+before the first preview, with `Order::assignCustomer()` and `OrderModifier::changeAudience()`; a cart without them is a
+guest's. A product announced to everyone but sold to a few is `Unknown` to the others as well: its page says more.
 
 ## Buying a past order again
 

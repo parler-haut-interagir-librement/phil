@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceBundle\Application\Contract;
 
 use LogicException;
+use Phil\CommerceBundle\Domain\Exception\LockLost;
 use Phil\CommerceBundle\Domain\Model\Payment;
 use Phil\CommerceBundle\Domain\Model\Refund;
 
@@ -21,6 +22,7 @@ interface PaymentLock
      *
      * @return list<Refund>
      *
+     * @throws LockLost       when the lock is lost to another transaction: the operation is to be run again in a new one
      * @throws LogicException when no transaction is open, since the lock would end with the statement
      */
     public function lockForRefund(Payment $payment): array;

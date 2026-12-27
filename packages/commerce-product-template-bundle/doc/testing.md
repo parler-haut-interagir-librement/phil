@@ -21,6 +21,10 @@ temporary directory, their page read, and an order line configured with a templa
 paid order of a loot box shirt is produced by the message its purchase dispatches, its files written to a private
 directory.
 
+`tests/Integration` creates the four tables on MySQL 8.4, MariaDB 11.8 and PostgreSQL 17, stores codes that differ by
+case, and migrates the tables of the version before with their rows kept; it reads `PHIL_TEST_MYSQL_URL` and
+`PHIL_TEST_POSTGRESQL_URL`, and is skipped without them.
+
 `tests/js` runs the Stimulus controller under Node's test runner, its peer dependency resolved to a stub:
 
 ```sh

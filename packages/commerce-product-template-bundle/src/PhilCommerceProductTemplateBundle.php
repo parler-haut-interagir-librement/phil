@@ -17,6 +17,8 @@ use Phil\CommerceProductTemplateBundle\Application\Port\ProductionStore;
 use Phil\CommerceProductTemplateBundle\Application\PrintProduction;
 use Phil\CommerceProductTemplateBundle\Application\ProductGroups;
 use Phil\CommerceProductTemplateBundle\Application\TemplateOptions;
+use Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\BinaryKeysListener;
+use Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\DesignJsonDefaultListener;
 use Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\DoctrineProductDesignRepository;
 use Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\DoctrineProductGroupRepository;
 use Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\DoctrineProductTemplateRepository;
@@ -199,6 +201,9 @@ final class PhilCommerceProductTemplateBundle extends AbstractBundle
         }
 
         // The ports by reflection: the bundle class wires adapters, and names no class of the domain.
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
+        $services->set(DesignJsonDefaultListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
+
         foreach ([DoctrineProductTemplateRepository::class, DoctrineProductDesignRepository::class, DoctrineProductGroupRepository::class] as $adapter) {
             $services->set($adapter)->args([service('doctrine.orm.entity_manager')]);
 

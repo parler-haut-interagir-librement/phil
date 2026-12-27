@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceBundle\Tests\Integration;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
@@ -32,31 +33,39 @@ abstract class ServerRefundLockTestCase extends TestCase
     abstract protected function variable(): string;
 
     /**
-     * @return iterable<string, array{int, int, string, int}>
+     * @return iterable<string, array{int, int, string, int, bool}>
      */
     public static function grants(): iterable
     {
-        yield 'together more than the payment' => [3_000, 2_000, 'refused', 3_000];
-        yield 'together at most the payment' => [1_000, 3_000, 'granted', 4_000];
+        yield 'together more than the payment' => [3_000, 2_000, 'refused', 3_000, false];
+        yield 'together at most the payment' => [1_000, 3_000, 'granted', 4_000, false];
+        yield 'executed at once, together more than the payment' => [3_000, 2_000, 'refused', 3_000, true];
+        yield 'executed at once, together at most the payment' => [1_000, 3_000, 'granted', 4_000, true];
     }
 
     #[DataProvider('grants')]
-    public function testTheSecondGrantWaitsForTheFirstAndCountsIt(int $first, int $second, string $outcome, int $granted): void
+    public function testTheSecondGrantWaitsForTheFirstAndCountsIt(int $first, int $second, string $outcome, int $granted, bool $singleStep): void
     {
         $url = $this->url();
         $entityManager = RefundLockStage::entityManager($url);
         $this->entityManager = $entityManager;
+
+        if ($singleStep && !$entityManager->getConnection()->getDatabasePlatform() instanceof MariaDBPlatform) {
+            // The lock is not lost there: it finds the payment the first clerk refunded, which the second one reads again.
+            [$outcome, $granted] = ['stale', $first];
+        }
+
         $paymentId = $this->paidPayment($entityManager);
 
         $entityManager->beginTransaction();
         $payment = $entityManager->find(Payment::class, $paymentId);
         self::assertInstanceOf(Payment::class, $payment);
-        RefundLockStage::refunds($entityManager)->grant($payment, Money::of($first, Currency::of('CAD')), 'First clerk', 'clerk-1', new DateTimeImmutable('2026-11-20 10:00:00'));
+        RefundLockStage::refunds($entityManager, $singleStep)->grant($payment, Money::of($first, Currency::of('CAD')), 'First clerk', 'clerk-1', new DateTimeImmutable('2026-11-20 10:00:00'));
         $entityManager->flush();
 
         $php = new PhpExecutableFinder()->find(false);
         self::assertIsString($php);
-        $clerk = new Process([$php, __DIR__.'/grant-refund.php', $url, $paymentId, (string) $second]);
+        $clerk = new Process([$php, __DIR__.'/grant-refund.php', $url, $paymentId, (string) $second, $singleStep ? '1' : '0']);
         $clerk->start();
         $clerk->waitUntil(static fn (string $type, string $output): bool => str_contains($output, 'ready'));
 
@@ -72,6 +81,7 @@ abstract class ServerRefundLockTestCase extends TestCase
         $sum = $entityManager->getConnection()->fetchOne('SELECT SUM(amount) FROM phil_commerce_refund WHERE payment_id = ?', [$paymentId]);
         self::assertIsNumeric($sum);
         self::assertSame($granted, (int) $sum);
+        self::assertEquals($singleStep ? $granted : 0, $entityManager->getConnection()->fetchOne('SELECT refunded FROM phil_commerce_payment WHERE id = ?', [$paymentId]));
     }
 
     #[Override]

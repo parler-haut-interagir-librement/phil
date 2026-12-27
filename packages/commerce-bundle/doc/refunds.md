@@ -6,11 +6,12 @@ decides is not the only one to move money. A small store where one person holds 
 ```php
 use Phil\CommerceBundle\Application\Refunds;
 use Phil\CommerceBundle\Domain\Model\Refund;
+use Phil\CommerceBundle\Infrastructure\Doctrine\RetriedTransaction;
 
 // $refunds: Refunds, from the container
-// $entityManager: Doctrine\ORM\EntityManagerInterface
-$refund = $entityManager->wrapInTransaction(
-    fn (): Refund => $refunds->grant($payment, $amount, 'Broken die', 'clerk-3', $now),
+// $payments: PaymentRepository, $transaction: RetriedTransaction, from the container too
+$refund = $transaction->run(
+    fn (): Refund => $refunds->grant($payments->find($paymentId), $amount, 'Broken die', 'clerk-3', $now),
 );
 $refunds->execute($refund, 'manager-2', $now);   // asks the processor, or records an offline refund
 $refunds->withdraw($refund, $now);               // or gives it up before it is executed
@@ -44,6 +45,12 @@ transaction is committed or rolled back, then counts the first one's refund.
   `single_step`, the processor is asked inside that transaction, while the payment is locked.
 - **The refunds are read under the lock** by a locking read, which sees what the other transaction committed, even
   under the repeatable reads of MySQL, where a plain `SELECT` keeps the snapshot of the transaction's first read.
+- **MariaDB, from 11.6.2 on, refuses that read** when what it reads changed since the transaction's snapshot, with its
+  error 1020: the lock is lost, and `grant()` throws `LockLost` before anything is decided. `RetriedTransaction` rolls
+  the transaction back and runs the operation again in a new one, five times in all at most, then lets `LockLost`
+  through. Any other exception is never retried, nor is an operation that had already granted something: a refund the
+  processor was asked for is never asked again. Read the payment inside the operation, so that another attempt reads it
+  anew, and grant one refund per operation. Inside a transaction already open, the operation is run once.
 - **A payment changed since it was read** — a processor's notification applied by another request in the meantime —
   throws Doctrine's `OptimisticLockException`, from the payment's version: the application reads the payment again
   and grants on the fresh copy.
@@ -53,7 +60,7 @@ transaction is committed or rolled back, then counts the first one's refund.
 ### Upgrading from 0.3
 
 `grant()` called outside a transaction throws a `LogicException` from 0.4 on: wrap each call in
-`EntityManagerInterface::wrapInTransaction()`, or between `beginTransaction()` and `commit()`, with the flush of the
+`RetriedTransaction::run()`, or between `beginTransaction()` and `commit()`, with the flush of the
 refund. A caller that catches `PaymentRefused` to show the clerk what is left catches `OptimisticLockException` too,
 and reads the payment again.
 

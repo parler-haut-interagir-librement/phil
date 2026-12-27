@@ -9,6 +9,7 @@ use LogicException;
 use Phil\CommerceBundle\Application\Contract\PaymentLock;
 use Phil\CommerceBundle\Domain\Contract\RefundRepository;
 use Phil\CommerceBundle\Domain\Event\OrderRefunded;
+use Phil\CommerceBundle\Domain\Exception\LockLost;
 use Phil\CommerceBundle\Domain\Exception\PaymentRefused;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
@@ -52,6 +53,7 @@ final readonly class Refunds
 
     /**
      * @throws PaymentRefused when the payment is not completed, or the amount is not above zero and at most what is left
+     * @throws LockLost       when the payment's lock is lost, before anything is granted: `RetriedTransaction` runs it again
      * @throws LogicException when the `PaymentLock` requires a transaction and none is open
      */
     public function grant(Payment $payment, Money $amount, string $reason, string $grantedBy, DateTimeImmutable $at): Refund

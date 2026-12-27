@@ -542,4 +542,60 @@ final class QuickOrderTest extends TestCase
         self::assertSame(2, $this->cart->line($game)?->quantity);
         self::assertSame(1, $this->cart->line($dice)?->quantity, 'The cart keeps the lines the list does not name.');
     }
+
+    /**
+     * The lines of a reserved and of an unknown product, asked for by the same code, compared whole.
+     */
+    public function testAReservedProductGetsTheLineOfAnUnknownCode(): void
+    {
+        $shop = new Shop();
+        $shop->catalogue->sell('CLUB');
+        $shop->door->reserve('CLUB');
+        $shop->codes->answer('4006381333931', Catalogue::product('CLUB'));
+
+        $empty = new Shop();
+        $empty->codes->answer('CLUB');
+        $empty->codes->answer('4006381333931');
+
+        $pasted = "CLUB;2\n4006381333931";
+
+        self::assertEquals($empty->quickOrder->preview(Shop::cart(), $pasted, PasteMode::Add), $shop->quickOrder->preview(Shop::cart(), $pasted, PasteMode::Add));
+
+        $cart = Shop::cart();
+        self::assertEquals($empty->quickOrder->apply(Shop::cart(), $pasted, PasteMode::SetTo, Shop::at(), [1 => 'product:CLUB']), $shop->quickOrder->apply($cart, $pasted, PasteMode::SetTo, Shop::at(), [1 => 'product:CLUB']));
+        self::assertEquals($empty->quickOrder->scan(Shop::cart(), 'CLUB', Shop::at()), $shop->quickOrder->scan($cart, 'CLUB', Shop::at()));
+        self::assertTrue($cart->isEmpty());
+
+        $member = Shop::cart();
+        $member->assignCustomer('member');
+        self::assertSame(LineOutcome::Added, $shop->quickOrder->scan($member, 'CLUB', Shop::at())->outcome);
+    }
+
+    public function testAListAndAPastOrderAnswerForAReservedProductAsForAWithdrawnOne(): void
+    {
+        $list = ShoppingList::create('ann', 'Club', Shop::at());
+        $list->set(Catalogue::product('CLUB'), 2, Shop::at());
+
+        $past = $this->shop->pastOrder('ann', ['CLUB' => 2]);
+
+        $this->shop->catalogue->stopSelling('CLUB');
+        $withdrawnList = $this->shop->quickOrder->previewList($list, $this->cart, PasteMode::Add);
+        $withdrawnOrder = $this->shop->quickOrder->previewReorder($past, 'ann', $this->cart, PasteMode::Add);
+
+        $this->shop->catalogue->sell('CLUB');
+        $this->shop->door->reserve('CLUB');
+
+        self::assertSame(LineStatus::Unknown, $withdrawnList->lines[0]->status);
+        self::assertEquals($withdrawnList, $this->shop->quickOrder->previewList($list, $this->cart, PasteMode::Add));
+        self::assertEquals($withdrawnOrder, $this->shop->quickOrder->previewReorder($past, 'ann', $this->cart, PasteMode::Add));
+    }
+
+    public function testWithoutAdmissionNothingIsReserved(): void
+    {
+        $quickOrder = new QuickOrder($this->shop->codes, $this->shop->modifier, [$this->shop->catalogue]);
+        $this->shop->catalogue->sell('CLUB');
+        $this->shop->door->reserve('CLUB');
+
+        self::assertSame(LineStatus::Resolved, $quickOrder->preview($this->cart, 'CLUB', PasteMode::Add)->lines[0]->status);
+    }
 }

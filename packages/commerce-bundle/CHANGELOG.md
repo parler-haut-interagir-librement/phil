@@ -24,8 +24,19 @@ keeps every row. See [Upgrading from 0.7](doc/payments.md#upgrading-from-07). On
   the orders and the quotes, takes `utf8mb4_bin` in the same migration, and so do the employees kept by the refunds,
   the changes and the journal (`granted_by`, `executed_by`, `prepared_by`, `confirmed_by`, `actor`).
 
+### Added
+
+- `RetriedTransaction`, an operation that begins with a lock, committed in a transaction of its own and run again, five
+  times at most, when the lock is lost; and `LockLost`, which says so. See [Two clerks at
+  once](doc/refunds.md#two-clerks-at-once).
+
 ### Fixed
 
+- On MariaDB 11.6.2 and later, the second of two refunds granted at once on the same payment is granted or refused as on
+  MySQL and PostgreSQL, instead of failing with the error 1020, "Record has changed since last read":
+  `DoctrinePaymentLock` throws `LockLost`, and `RetriedTransaction` runs the grant again. Nothing was refunded twice,
+  and nothing is: a grant is run again only when its lock was lost, before anything was decided. **Replace**
+  `wrapInTransaction()` around `Refunds::grant()` by `RetriedTransaction::run()`, and read the payment inside it.
 - `DoctrineDocumentNumbering` stores the counter of a series itself, in SQL, under the same lock. It was only stored when
   the caller flushed the entity manager: a module that keeps its documents with DBAL alone, as `phil/invoicing-bundle`
   does, was given the same number for each document. The table does not change. A series left behind that way goes on

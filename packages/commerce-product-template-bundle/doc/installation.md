@@ -36,3 +36,33 @@ return [
 With DoctrineBundle, the module maps its four entities; create their tables with the application's migrations
 ([Storage](storage.md)). Without DoctrineBundle, only the planner is registered, and the application declares the
 other services with its own repositories ([Extension points](extension-points.md)).
+
+## Upgrading to 0.3
+
+On MySQL and MariaDB, these columns take the `utf8mb4_bin` collation, as the order numbers of `phil/commerce-bundle` 0.8
+do:
+
+| Table | Columns |
+|---|---|
+| `phil_commerce_product_design` | `code` |
+| `phil_commerce_product_group` | `design`, `id`, `template` |
+| `phil_commerce_product_group_member` | `group_id`, `sku` |
+| `phil_commerce_product_template` | `code` |
+
+`doctrine:migrations:diff` writes one migration for this module, `phil/commerce-bundle` and
+`phil/commerce-catalog-bundle`; run it with `doctrine:migrations:migrate`. Every row is kept. On PostgreSQL and SQLite
+the diff is empty.
+
+Until 0.2, MySQL refused the table of the designs, whose JSON column `print_layout` had a default: only installs on
+MariaDB have rows to migrate. The old collation took `naq001` for `NAQ001`: a group or a member written under another
+case than its design, its template or its group was found with it, and no longer is after the migration. List those rows
+**before** the migration, and write the exact code in them. Nothing listed, nothing to do:
+
+```sql
+SELECT 'design' AS source, d.code, g.design AS written FROM phil_commerce_product_design d
+    JOIN phil_commerce_product_group g ON g.design = d.code AND CAST(g.design AS BINARY) <> CAST(d.code AS BINARY)
+UNION ALL SELECT 'template' AS source, t.code, g.template AS written FROM phil_commerce_product_template t
+    JOIN phil_commerce_product_group g ON g.template = t.code AND CAST(g.template AS BINARY) <> CAST(t.code AS BINARY)
+UNION ALL SELECT 'group' AS source, g.id, m.group_id AS written FROM phil_commerce_product_group g
+    JOIN phil_commerce_product_group_member m ON m.group_id = g.id AND CAST(m.group_id AS BINARY) <> CAST(g.id AS BINARY);
+```
