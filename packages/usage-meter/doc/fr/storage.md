@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6dba9ab9baf0009aa2244638ec5e3bb51e0d4618a62815760fb3876775dc8765 -->
+<!-- phil-dev source-sha256=b563cb87732359192bf5cc266ac2f7030515b2dd4e5a3afbb15dcdb502a902d3 -->
 # Stockage
 
 Un `UsageStore` garde les compteurs : un par sujet, compteur et début de compteur (une période, ou un compartiment
@@ -90,9 +90,9 @@ ne diffère d'un autre que par ces espaces n'est jamais compté pour lui ni pris
 
 Avant la 0.2, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB gardaient la collation par défaut de
 la connexion : les clés ignoraient la casse et les accents. `doctrine:migrations:diff` écrit maintenant la migration qui
-amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la avec `doctrine:migrations:migrate`. MySQL réécrit les tables
-et retient les écritures pendant ce temps : choisissez un moment calme pour les grandes. Chaque ligne est gardée. Sur
-PostgreSQL et SQLite, le diff n'a rien à écrire.
+amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la avec `doctrine:migrations:migrate`. Elle a été essayée sur
+MySQL 8.4 et MariaDB 11.8. MySQL réécrit les tables et retient les écritures pendant ce temps : choisissez un moment
+calme pour les grandes. Chaque ligne est gardée. Sur PostgreSQL et SQLite, le diff n'a rien à écrire.
 
 Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
 
