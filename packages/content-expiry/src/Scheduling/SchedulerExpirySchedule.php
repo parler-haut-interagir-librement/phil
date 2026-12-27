@@ -12,6 +12,7 @@ use Phil\ContentExpiry\Contract\ExpirySchedule;
 use Phil\ContentExpiry\Exception\ActionRefused;
 use Phil\ScheduledTransitionsBundle\Application\Scheduler;
 use Phil\ScheduledTransitionsBundle\Domain\Exception\InvalidSchedule;
+use Phil\ScheduledTransitionsBundle\Domain\Model\ScheduledTransition;
 
 /**
  * Plans on phil/scheduled-transitions-bundle, under the names phil/content-bundle gives its publications: the end of an
@@ -34,6 +35,12 @@ final readonly class SchedulerExpirySchedule implements ExpirySchedule
             // Planned in a batch, which moves whole.
             throw ActionRefused::because($invalidSchedule->getMessage());
         }
+    }
+
+    #[Override]
+    public function isPlanned(Publication $publication, string $transition): bool
+    {
+        return array_any($this->scheduler->pendingFor($this->references->referenceOf($publication)), static fn (ScheduledTransition $pending): bool => $transition === $pending->transition());
     }
 
     #[Override]

@@ -1,26 +1,34 @@
-{# Who answers for a content in one language, and how long a verification of it holds. #}
+{#
+ # Who answers for a content in one language, and how long a verification of it holds.
+ #
+ #   state      the ExpiryState
+ #   reviewers  the names of those who may be chosen, by identifier
+ #   path       where the form posts `reviewer` and `days`
+ #   csrf       its token, posted as `_token`
+ #}
 {% set domain = 'phil_content_expiry' %}
 {% set record = state.record %}
+{% set reviewer = record ? record.reviewer : null %}
 {% set id = 'phil-content-reviewer-' ~ state.publication.reference.resourceKey ~ '-' ~ state.publication.reference.resourceId ~ '-' ~ state.publication.locale.value %}
-<form class="phil-content-expiry" method="post" action="{{ path }}">
+<form method="post" action="{{ path }}">
     <input type="hidden" name="_token" value="{{ csrf }}">
-    <p>
-        <label for="{{ id }}">{{ 'reviewer.label'|trans({}, domain) }}</label>
-        <select id="{{ id }}" name="reviewer">
-            <option value="">{{ 'reviewer.nobody'|trans({}, domain) }}</option>
+    {% component (phil_ux_kit('Field')) with {for: id} %}{% block content %}
+        {% component (phil_ux_kit('Field:Label')) %}{% block content %}{{ 'reviewer.label'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Select')) with {name: 'reviewer'} %}{% block content %}
+            {% component (phil_ux_kit('Select:Option')) with {value: ''} %}{% block content %}{{ 'reviewer.nobody'|trans({}, domain) }}{% endblock %}{% endcomponent %}
             {# Someone the application no longer lists: without this, saving the form would silently replace them. #}
-            {% if record and record.reviewer and reviewers[record.reviewer] is not defined %}
-                <option value="{{ record.reviewer }}" selected>{{ record.reviewer }}</option>
+            {% if reviewer is not null and reviewers[reviewer] is not defined %}
+                {% component (phil_ux_kit('Select:Option')) with {value: reviewer, selected: true} %}{% block content %}{{ 'reviewer.unlisted'|trans({}, domain) }}{% endblock %}{% endcomponent %}
             {% endif %}
             {% for value, name in reviewers %}
-                <option value="{{ value }}"{% if record and record.reviewer is same as(value ~ '') %} selected{% endif %}>{{ name }}</option>
+                {% component (phil_ux_kit('Select:Option')) with {value: value, selected: reviewer is same as(value ~ '')} %}{% block content %}{{ name }}{% endblock %}{% endcomponent %}
             {% endfor %}
-        </select>
-    </p>
-    <p>
-        <label for="{{ id }}-days">{{ 'reviewer.days'|trans({}, domain) }}</label>
-        <input id="{{ id }}-days" type="number" name="days" min="1" max="36500" aria-describedby="{{ id }}-help"{% if record and record.reviewEveryDays %} value="{{ record.reviewEveryDays }}"{% endif %}>
-        <small id="{{ id }}-help">{{ 'reviewer.help'|trans({}, domain) }}</small>
-    </p>
-    <button type="submit">{{ 'reviewer.submit'|trans({}, domain) }}</button>
+        {% endblock %}{% endcomponent %}
+    {% endblock %}{% endcomponent %}
+    {% component (phil_ux_kit('Field')) with {for: id ~ '-days', described: true} %}{% block content %}
+        {% component (phil_ux_kit('Field:Label')) %}{% block content %}{{ 'reviewer.days'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+        {{ component(phil_ux_kit('Input'), {type: 'number', name: 'days', min: 1, max: 36500, value: record and record.reviewEveryDays ? record.reviewEveryDays : false}) }}
+        {% component (phil_ux_kit('Field:Description')) %}{% block content %}{{ 'reviewer.help'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+    {% endblock %}{% endcomponent %}
+    {% component (phil_ux_kit('Button')) with {type: 'submit'} %}{% block content %}{{ 'reviewer.submit'|trans({}, domain) }}{% endblock %}{% endcomponent %}
 </form>

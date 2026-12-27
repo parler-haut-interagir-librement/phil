@@ -65,10 +65,10 @@ final readonly class Freshness
         return new ExpiryState(
             $publication,
             match (true) {
-                null !== $record?->visibleFrom && $record->visibleFrom > $now => ExpiryStatus::Embargoed,
-                null !== $record?->expiresAt && $record->expiresAt <= $now => ExpiryStatus::Expired,
-                null !== $record?->nextReviewAt && $record->nextReviewAt <= $now => ExpiryStatus::Unverified,
-                null !== $record?->remindAt && $record->remindAt <= $now => ExpiryStatus::ReviewDue,
+                $record?->visibleFrom instanceof DateTimeImmutable && $record->visibleFrom > $now => ExpiryStatus::Embargoed,
+                $record?->expiresAt instanceof DateTimeImmutable && $record->expiresAt <= $now => ExpiryStatus::Expired,
+                $record?->nextReviewAt instanceof DateTimeImmutable && $record->nextReviewAt <= $now => ExpiryStatus::Unverified,
+                $record?->remindAt instanceof DateTimeImmutable && $record->remindAt <= $now => ExpiryStatus::ReviewDue,
                 $isDated => ExpiryStatus::Dated,
                 default => ExpiryStatus::Current,
             },

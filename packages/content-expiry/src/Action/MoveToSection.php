@@ -17,6 +17,8 @@ use Phil\ContentBundle\Domain\Repository\ContentRootRepository;
 use Phil\ContentExpiry\Contract\ContentInspector;
 use Phil\ContentExpiry\Contract\ExpiryAction;
 use Phil\ContentExpiry\Exception\ActionRefused;
+use Phil\ContentExpiry\Exception\ContentGone;
+use Phil\ContentExpiry\Internal\Text;
 use Phil\LocaleDimensions\Version;
 
 /**
@@ -59,7 +61,7 @@ final readonly class MoveToSection implements ExpiryAction
             throw ActionRefused::because('A move needs the section to move to.');
         }
 
-        $liveVersion = $this->inspector->inspect($publication)?->liveVersion;
+        $liveVersion = ($this->inspector->inspect($publication) ?? throw ContentGone::named(Text::name($publication)))->liveVersion;
 
         if (null !== $liveVersion && $target === ($this->contents->live($publication->reference, $publication->locale)[$this->field] ?? null)) {
             return;
@@ -108,6 +110,6 @@ final readonly class MoveToSection implements ExpiryAction
      */
     private function withoutSection(array $content): array
     {
-        return array_diff_key($content, [$this->field => true, 'workflowPlace' => true, 'workflowPublished' => true]);
+        return array_diff_key($content, array_flip([$this->field, 'workflowPlace', 'workflowPublished']));
     }
 }

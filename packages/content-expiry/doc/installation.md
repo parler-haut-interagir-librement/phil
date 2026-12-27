@@ -4,9 +4,10 @@
 composer require phil/content-expiry
 ```
 
-The package needs PHP 8.5 or later, and `phil/content-bundle` installed in a Symfony application. The dates are applied by
-`phil/scheduled-transitions-bundle`, from 0.3, whose runs must be set up. The templates also need `twig/twig`,
-`symfony/twig-bridge` and `symfony/translation`.
+The package needs PHP 8.5 or later, and `phil/content-bundle` installed in a Symfony application. The dates are applied
+by `phil/scheduled-transitions-bundle`, from 0.3, whose runs must be set up. The templates also need
+`symfony/twig-bundle`, `symfony/ux-twig-component` and `symfony/translation`, and the recipes of `phil/ux-kit-bundle`,
+which this package requires.
 
 ## The services
 
@@ -16,6 +17,7 @@ It is a library, not a bundle: the application declares the services it uses.
 // config/services.php
 use Phil\ContentExpiry\Action\ExpiryActions;
 use Phil\ContentExpiry\Action\MoveToSection;
+use Phil\ContentExpiry\Action\TrashContent;
 use Phil\ContentExpiry\Action\UnpublishContent;
 use Phil\ContentExpiry\Audit\AuditExpiry;
 use Phil\ContentExpiry\Command\RunExpiryCommand;
@@ -32,6 +34,7 @@ use Phil\ContentExpiry\Event\ExpiryPlanned;
 use Phil\ContentExpiry\Expiration;
 use Phil\ContentExpiry\ExpiryPlanner;
 use Phil\ContentExpiry\Freshness;
+use Phil\ContentExpiry\MissedDates;
 use Phil\ContentExpiry\PersonalData;
 use Phil\ContentExpiry\Publishing\TrackPublishedContent;
 use Phil\ContentExpiry\Reminders;
@@ -70,6 +73,8 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(UnpublishContent::class)->tag('app.expiry_action');
     $services->set(MoveToSection::class)->arg('$field', 'section')->tag('app.expiry_action');
+    // With phil/trash-bundle.
+    $services->set(TrashContent::class)->tag('app.expiry_action');
     $services->set(ExpiryActions::class)->args([tagged_iterator('app.expiry_action')]);
 
     $services->set(ExpiryPlanner::class);
@@ -77,6 +82,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(Freshness::class);
     $services->set(Visibility::class);
     $services->set(Expiration::class);
+    $services->set(MissedDates::class);
     $services->set(Reminders::class);
     $services->set(PersonalData::class);
     $services->set(RunExpiryCommand::class)->tag('console.command');
@@ -97,8 +103,10 @@ return static function (ContainerConfigurator $container): void {
 };
 ```
 
-The connection is the one the contents and the scheduler are stored with: a date and its planned transition are then saved
-together, or not at all.
+The connection is the one the contents and the scheduler are stored with: a date and its planned transition are then
+saved together, or not at all.
+
+`phil/audit-bundle` writes facts with the serializer the application names in `phil_audit.serializer`.
 
 ## The table
 
@@ -110,13 +118,28 @@ A Doctrine Migrations migration adds it: see [Storage](storage.md).
 bin/console phil:content-expiry:run
 ```
 
-It closes what was planned for deleted contents, and sends the review reminders, at most `--limit` of them, 100 by default.
-Run it once with `--track` after the installation, and after adding a rule: it follows the contents already online. Their
-delays count from that day, so that a whole site does not lapse at once.
+It closes what was planned for deleted contents, plans again the dates [the schedule gave up
+on](dates.md#a-date-that-was-missed), and sends the review reminders, at most `--limit` of them, 100 by default. It
+fails when a listener did.
+
+Run it once with `--track` after the installation, and after adding a rule: it follows the contents already online.
+Their delays count from that day, so that a whole site does not lapse at once.
 
 The dates themselves are applied by the runs of `phil/scheduled-transitions-bundle`.
 
 ## Templates and translations
+
+The templates are drawn with components of the PHIL UX kit, which the application installs in its own `templates/`:
+
+```sh
+php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install checkbox --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install input --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install select --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+```
 
 ```yaml
 # config/packages/twig.yaml

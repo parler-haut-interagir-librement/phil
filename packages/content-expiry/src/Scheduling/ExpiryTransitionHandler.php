@@ -7,6 +7,7 @@ namespace Phil\ContentExpiry\Scheduling;
 use Override;
 use Phil\ContentBundle\Application\Publication\Publication;
 use Phil\ContentBundle\Infrastructure\Scheduling\PublicationReferences;
+use Phil\ContentExpiry\Contract\ContentFacts;
 use Phil\ContentExpiry\Contract\ContentInspector;
 use Phil\ContentExpiry\Contract\ExpirySchedule;
 use Phil\ContentExpiry\Exception\ContentGone;
@@ -35,7 +36,7 @@ final readonly class ExpiryTransitionHandler implements TransitionHandler
     {
         $publication = $this->references->publicationOf($resource);
 
-        return $publication instanceof Publication && (ExpirySchedule::EXPIRE === $transition || null === $this->inspector->inspect($publication));
+        return $publication instanceof Publication && (ExpirySchedule::EXPIRE === $transition || !$this->inspector->inspect($publication) instanceof ContentFacts);
     }
 
     #[Override]
@@ -49,10 +50,7 @@ final readonly class ExpiryTransitionHandler implements TransitionHandler
 
         try {
             // The transition being applied must stay pending until the scheduler classes it.
-            if ($this->expiration->closeIfGone($publication, cancelPlans: false)) {
-                throw ContentGone::named($resource->toString());
-            }
-
+            $this->expiration->closeIfGone($publication, cancelPlans: false);
             $this->expiration->expire($publication);
         } catch (ContentGone|NothingToExpire $reason) {
             throw new StaleTransition($reason->getMessage(), previous: $reason);

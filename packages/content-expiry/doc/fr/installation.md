@@ -1,13 +1,14 @@
-<!-- phil-dev source-sha256=e32af09c6c06759e1cf275501e106854dca83edf9b75bf30c5312c14184eda9b -->
+<!-- phil-dev source-sha256=4d60f18073b4716c0daa057977005512bd1895de3c1e1eb60c2438454a2ef88b -->
 # Installation
 
 ```sh
 composer require phil/content-expiry
 ```
 
-Le paquet exige PHP 8.5 ou une version plus récente, et `phil/content-bundle` installé dans une application Symfony. Les
-dates sont appliquées par `phil/scheduled-transitions-bundle`, à partir de 0.3, dont les passages doivent être en place. Les
-gabarits demandent aussi `twig/twig`, `symfony/twig-bridge` et `symfony/translation`.
+Le paquet exige PHP 8.5 ou une version plus récente, et `phil/content-bundle` installé dans une application Symfony.
+Les dates sont appliquées par `phil/scheduled-transitions-bundle`, à partir de 0.3, dont les passages doivent être en
+place. Les gabarits demandent aussi `symfony/twig-bundle`, `symfony/ux-twig-component` et `symfony/translation`, ainsi
+que les recettes de `phil/ux-kit-bundle`, que ce paquet exige.
 
 ## Les services
 
@@ -17,6 +18,7 @@ C'est une bibliothèque, pas un bundle : l'application déclare les services qu'
 // config/services.php
 use Phil\ContentExpiry\Action\ExpiryActions;
 use Phil\ContentExpiry\Action\MoveToSection;
+use Phil\ContentExpiry\Action\TrashContent;
 use Phil\ContentExpiry\Action\UnpublishContent;
 use Phil\ContentExpiry\Audit\AuditExpiry;
 use Phil\ContentExpiry\Command\RunExpiryCommand;
@@ -33,6 +35,7 @@ use Phil\ContentExpiry\Event\ExpiryPlanned;
 use Phil\ContentExpiry\Expiration;
 use Phil\ContentExpiry\ExpiryPlanner;
 use Phil\ContentExpiry\Freshness;
+use Phil\ContentExpiry\MissedDates;
 use Phil\ContentExpiry\PersonalData;
 use Phil\ContentExpiry\Publishing\TrackPublishedContent;
 use Phil\ContentExpiry\Reminders;
@@ -71,6 +74,8 @@ return static function (ContainerConfigurator $container): void {
 
     $services->set(UnpublishContent::class)->tag('app.expiry_action');
     $services->set(MoveToSection::class)->arg('$field', 'section')->tag('app.expiry_action');
+    // With phil/trash-bundle.
+    $services->set(TrashContent::class)->tag('app.expiry_action');
     $services->set(ExpiryActions::class)->args([tagged_iterator('app.expiry_action')]);
 
     $services->set(ExpiryPlanner::class);
@@ -78,6 +83,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(Freshness::class);
     $services->set(Visibility::class);
     $services->set(Expiration::class);
+    $services->set(MissedDates::class);
     $services->set(Reminders::class);
     $services->set(PersonalData::class);
     $services->set(RunExpiryCommand::class)->tag('console.command');
@@ -101,6 +107,8 @@ return static function (ContainerConfigurator $container): void {
 La connexion est celle où sont gardés les contenus et l'horaire : une date et sa transition planifiée sont alors
 enregistrées ensemble, ou pas du tout.
 
+`phil/audit-bundle` écrit les faits avec le sérialiseur que l'application nomme dans `phil_audit.serializer`.
+
 ## La table
 
 Une migration de Doctrine Migrations l'ajoute : voir [Stockage](storage.md).
@@ -111,13 +119,29 @@ Une migration de Doctrine Migrations l'ajoute : voir [Stockage](storage.md).
 bin/console phil:content-expiry:run
 ```
 
-Il clôt ce qui était planifié pour des contenus supprimés, et envoie les rappels de vérification, au plus `--limit`, 100 par
-défaut. Lancez-le une fois avec `--track` après l'installation, et après l'ajout d'une règle : il suit alors les contenus déjà
+Il clôt ce qui était planifié pour des contenus supprimés, planifie de nouveau les dates [que l'horaire a
+abandonnées](dates.md#une-date-manquée), et envoie les rappels de vérification, au plus `--limit`, 100 par défaut. Il
+échoue quand un écouteur a échoué.
+
+Lancez-le une fois avec `--track` après l'installation, et après l'ajout d'une règle : il suit alors les contenus déjà
 en ligne. Leurs délais comptent à partir de ce jour, pour que tout un site ne soit pas échu d'un coup.
 
 Les dates elles-mêmes sont appliquées par les passages de `phil/scheduled-transitions-bundle`.
 
 ## Gabarits et traductions
+
+Les gabarits sont dessinés avec des composants du kit UX de PHIL, que l'application installe dans ses propres
+`templates/` :
+
+```sh
+php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install checkbox --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install input --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install select --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+```
 
 ```yaml
 # config/packages/twig.yaml

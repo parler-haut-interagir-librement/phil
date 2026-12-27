@@ -5,8 +5,8 @@ notice:
     dated: 'Publié il y a %age%, ce contenu peut être dépassé.'
     verified: 'Dernière vérification : %date%.'
 age:
-    year: '{1} un an|]1,Inf[ %count% ans'
-    month: '{1} un mois|]1,Inf[ %count% mois'
+    year: '{0} 0 an|{1} un an|]1,Inf[ %count% ans'
+    month: '{0} 0 mois|{1} un mois|]1,Inf[ %count% mois'
     day: '{0} moins d’un jour|{1} un jour|]1,Inf[ %count% jours'
 status:
     embargoed: 'Sous embargo'
@@ -59,9 +59,11 @@ dates:
     no_target: 'Celle par défaut'
     expire_submit: 'Fixer la date d’expiration'
     keep: 'Retirer la date d’expiration'
+    blocked: 'L’action prévue à la date d’expiration n’a pas pu se faire. Un nouvel essai a lieu chaque jour. Raison notée :'
 reviewer:
     label: 'Personne qui vérifie ce contenu'
     nobody: 'Personne'
+    unlisted: 'Quelqu’un qui n’est plus dans cette liste'
     days: 'Jours entre deux vérifications'
     help: 'Laissez vide pour le délai habituel de ce genre de contenu.'
     submit: 'Enregistrer'

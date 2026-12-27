@@ -1,8 +1,8 @@
-<!-- phil-dev source-sha256=408933309fb10bd819fb0053f92fb71063fc885ba8838e761c6b53418ce62dbd -->
+<!-- phil-dev source-sha256=d464cff459ca6ba7d485e392c7f5028bbec10d664b957f2ca9bda5d2bcf1dabe -->
 # Stockage
 
-`Dbal\DbalExpiryStore` garde une ligne par contenu et par langue dans la table `phil_content_expiry` ; ce nom est son deuxième
-argument. Une migration de Doctrine Migrations l'ajoute :
+`Dbal\DbalExpiryStore` garde une ligne par contenu et par langue dans la table `phil_content_expiry` ; ce nom est son
+deuxième argument. Une migration de Doctrine Migrations l'ajoute :
 
 ```php
 use Doctrine\DBAL\Schema\Schema;
@@ -26,6 +26,10 @@ public function up(Schema $schema): void
 | `remind_at`, `next_review_at`, `reminded` | Sa fin, et le dernier rappel envoyé |
 | `visible_from`, `expires_at` | La fin de l'embargo, et la date d'expiration |
 | `expiry_action`, `expiry_target`, `expired_at` | L'action, ce qu'elle demande, et quand elle a été appliquée |
+| `blocked_reason` | Pourquoi le dernier essai de l'action a échoué |
 | `closed_at`, `closure` | Quand et pourquoi plus rien n'est planifié |
+
+Sur MySQL et MariaDB, les textes sont en `utf8mb4_bin` : deux identifiants qui diffèrent par une majuscule ou un accent
+sont deux identifiants.
 
 Les instants sont en UTC. `Store\InMemoryExpiryStore` garde les fiches le temps d'un processus.

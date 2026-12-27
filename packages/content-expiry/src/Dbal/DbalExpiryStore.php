@@ -72,7 +72,7 @@ final readonly class DbalExpiryStore implements ExpiryStore
     #[Override]
     public function find(Publication $publication): ?ExpiryRecord
     {
-        return $this->select('kind = ? AND content_id = ? AND locale = ?', array_values(self::key($publication)))[0] ?? null;
+        return $this->select('kind = ? AND content_id = ? AND locale = ?', array_values($this->key($publication)))[0] ?? null;
     }
 
     #[Override]
@@ -85,7 +85,7 @@ final readonly class DbalExpiryStore implements ExpiryStore
     public function save(ExpiryRecord $record): ExpiryRecord
     {
         $saved = $record->saved();
-        $key = self::key($record->publication);
+        $key = $this->key($record->publication);
         $values = [
             'revision' => $saved->revision,
             'tracked_at' => $saved->trackedAt,
@@ -104,6 +104,7 @@ final readonly class DbalExpiryStore implements ExpiryStore
             'expired_at' => $saved->expiredAt,
             'closed_at' => $saved->closedAt,
             'closure' => $saved->closure?->value,
+            'blocked_reason' => $saved->blockedReason,
         ];
 
         if (0 !== $record->revision) {
@@ -143,7 +144,7 @@ final readonly class DbalExpiryStore implements ExpiryStore
             return $this->select('closed_at IS NULL', limit: $limit);
         }
 
-        [$kind, $id, $locale] = array_values(self::key($after));
+        [$kind, $id, $locale] = array_values($this->key($after));
 
         return $this->select(
             'closed_at IS NULL AND (kind > ? OR (kind = ? AND (content_id > ? OR (content_id = ? AND locale > ?))))',
@@ -155,12 +156,17 @@ final readonly class DbalExpiryStore implements ExpiryStore
     #[Override]
     public function ofPerson(string $actor): array
     {
-        return $this->select('reviewer = ? OR verified_by = ?', [$actor, $actor]);
+        // MySQL pads `utf8mb4_bin` with spaces, and PostgreSQL refuses a null byte: only what may be kept is looked up.
+        return Text::isActor($actor) ? $this->select('reviewer = ? OR verified_by = ?', [$actor, $actor]) : [];
     }
 
     #[Override]
     public function forget(string $actor): void
     {
+        if (!Text::isActor($actor)) {
+            return;
+        }
+
         $this->connection->transactional(function (Connection $connection) use ($actor): void {
             foreach (['reviewer', 'verified_by'] as $column) {
                 // The revision moves too: a request that read the name before must not write it back.
@@ -199,27 +205,28 @@ final readonly class DbalExpiryStore implements ExpiryStore
      */
     private function record(array $row): ExpiryRecord
     {
-        $closure = self::text($row['closure']);
+        $closure = $this->text($row['closure']);
 
         return new ExpiryRecord(
-            Publication::of(ContentReference::of(self::text($row['kind']) ?? '', self::text($row['content_id']) ?? ''), self::text($row['locale']) ?? ''),
+            Publication::of(ContentReference::of($this->text($row['kind']) ?? '', $this->text($row['content_id']) ?? ''), $this->text($row['locale']) ?? ''),
             $this->instant($row['tracked_at']),
-            self::number($row['revision']) ?? 0,
-            self::text($row['reviewer']),
-            self::number($row['review_every_days']),
+            $this->integer($row['revision']),
+            $this->text($row['reviewer']),
+            $this->number($row['review_every_days']),
             $this->instant($row['verified_at']),
-            self::text($row['verified_by']),
-            self::number($row['verified_version']),
+            $this->text($row['verified_by']),
+            $this->number($row['verified_version']),
             $this->instant($row['remind_at']),
             $this->instant($row['next_review_at']),
-            ReminderStage::from(self::number($row['reminded']) ?? 0),
+            ReminderStage::from($this->integer($row['reminded'])),
             $this->instant($row['visible_from']),
             $this->instant($row['expires_at']),
-            self::text($row['expiry_action']),
-            self::text($row['expiry_target']),
+            $this->text($row['expiry_action']),
+            $this->text($row['expiry_target']),
             $this->instant($row['expired_at']),
             $this->instant($row['closed_at']),
             null === $closure ? null : ClosureReason::from($closure),
+            $this->text($row['blocked_reason']),
         );
     }
 
@@ -230,20 +237,25 @@ final readonly class DbalExpiryStore implements ExpiryStore
         return null === $instant || $instant instanceof DateTimeImmutable ? $instant : throw new UnexpectedValueException('An instant of a stored expiry record is not one.');
     }
 
-    private static function text(mixed $value): ?string
+    private function text(mixed $value): ?string
     {
         return null === $value || \is_string($value) ? $value : throw new UnexpectedValueException('A text column of a stored expiry record is not text.');
     }
 
-    private static function number(mixed $value): ?int
+    private function number(mixed $value): ?int
     {
-        return null === $value || is_numeric($value) ? (null === $value ? null : (int) $value) : throw new UnexpectedValueException('A number of a stored expiry record is not one.');
+        return null === $value ? null : $this->integer($value);
+    }
+
+    private function integer(mixed $value): int
+    {
+        return is_numeric($value) ? (int) $value : throw new UnexpectedValueException('A number of a stored expiry record is not one.');
     }
 
     /**
      * @return array{kind: string, content_id: string, locale: string}
      */
-    private static function key(Publication $publication): array
+    private function key(Publication $publication): array
     {
         return [
             'kind' => $publication->reference->resourceKey,
@@ -257,26 +269,27 @@ final readonly class DbalExpiryStore implements ExpiryStore
         return Table::editor()
             ->setUnquotedName($this->table)
             ->setColumns(
-                $this->text64('kind'),
-                $this->text64('content_id'),
-                $this->identifier('locale', 6),
-                self::column('revision', Types::INTEGER),
-                self::column('tracked_at', Types::DATETIME_UTC_IMMUTABLE, true),
-                $this->identifier('reviewer', 128, true),
-                self::column('review_every_days', Types::INTEGER, true),
-                self::column('verified_at', Types::DATETIME_UTC_IMMUTABLE, true),
-                $this->identifier('verified_by', 128, true),
-                self::column('verified_version', Types::INTEGER, true),
-                self::column('remind_at', Types::DATETIME_UTC_IMMUTABLE, true),
-                self::column('next_review_at', Types::DATETIME_UTC_IMMUTABLE, true),
-                self::column('reminded', Types::SMALLINT),
-                self::column('visible_from', Types::DATETIME_UTC_IMMUTABLE, true),
-                self::column('expires_at', Types::DATETIME_UTC_IMMUTABLE, true),
-                $this->identifier('expiry_action', 64, true),
-                Column::editor()->setUnquotedName('expiry_target')->setTypeName(Types::STRING)->setLength(191)->setNotNull(false)->create(),
-                self::column('expired_at', Types::DATETIME_UTC_IMMUTABLE, true),
-                self::column('closed_at', Types::DATETIME_UTC_IMMUTABLE, true),
-                $this->identifier('closure', 32, true),
+                $this->textColumn('kind', 64),
+                $this->textColumn('content_id', 64),
+                $this->textColumn('locale', 6),
+                $this->column('revision', Types::INTEGER),
+                $this->column('tracked_at', Types::DATETIME_UTC_IMMUTABLE, true),
+                $this->textColumn('reviewer', 128, true),
+                $this->column('review_every_days', Types::INTEGER, true),
+                $this->column('verified_at', Types::DATETIME_UTC_IMMUTABLE, true),
+                $this->textColumn('verified_by', 128, true),
+                $this->column('verified_version', Types::INTEGER, true),
+                $this->column('remind_at', Types::DATETIME_UTC_IMMUTABLE, true),
+                $this->column('next_review_at', Types::DATETIME_UTC_IMMUTABLE, true),
+                $this->column('reminded', Types::SMALLINT),
+                $this->column('visible_from', Types::DATETIME_UTC_IMMUTABLE, true),
+                $this->column('expires_at', Types::DATETIME_UTC_IMMUTABLE, true),
+                $this->textColumn('expiry_action', 64, true),
+                $this->textColumn('expiry_target', 191, true),
+                $this->column('expired_at', Types::DATETIME_UTC_IMMUTABLE, true),
+                $this->column('closed_at', Types::DATETIME_UTC_IMMUTABLE, true),
+                $this->textColumn('closure', 32, true),
+                $this->textColumn('blocked_reason', 500, true),
             )
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('kind', 'content_id', 'locale')->create())
             ->setIndexes(
@@ -289,24 +302,17 @@ final readonly class DbalExpiryStore implements ExpiryStore
     }
 
     /**
-     * @param non-empty-string $name
-     */
-    private function text64(string $name): Column
-    {
-        return $this->identifier($name, 64);
-    }
-
-    /**
-     * Compared byte for byte: MySQL's default collation is blind to case.
+     * Compared byte for byte, and wide enough for any UTF-8: MySQL and MariaDB fold case and accents by default, and an old
+     * database refuses an emoji.
      *
      * @param non-empty-string $name
      */
-    private function identifier(string $name, int $length, bool $nullable = false): Column
+    private function textColumn(string $name, int $length, bool $nullable = false): Column
     {
         $column = Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength($length)->setNotNull(!$nullable);
 
         if ($this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
-            $column->setCharset('ascii')->setCollation('ascii_bin');
+            $column->setCharset('utf8mb4')->setCollation('utf8mb4_bin');
         }
 
         return $column->create();
@@ -315,7 +321,7 @@ final readonly class DbalExpiryStore implements ExpiryStore
     /**
      * @param non-empty-string $name
      */
-    private static function column(string $name, string $type, bool $nullable = false): Column
+    private function column(string $name, string $type, bool $nullable = false): Column
     {
         return Column::editor()->setUnquotedName($name)->setTypeName($type)->setNotNull(!$nullable)->create();
     }

@@ -1,8 +1,9 @@
-<!-- phil-dev source-sha256=626bca45b41203d6c7cc5ee0c60ee232faa9714648327fa3cce11da0d1a0e960 -->
+<!-- phil-dev source-sha256=15e521a9e9c74e7696235edf19de2e0df6b7008c37c291b68c67ac83e8253d80 -->
 # Twig
 
-Les gabarits sont sous l'espace de noms `PhilContentExpiry`, et leurs textes dans le domaine `phil_content_expiry`. Ils marchent
-sans JavaScript. Chaque `timezone` est facultatif et vaut UTC par défaut.
+Les gabarits sont sous l'espace de noms `PhilContentExpiry`, et leurs textes dans le domaine `phil_content_expiry`. Ils
+marchent sans JavaScript, et sont dessinés avec [les recettes du kit UX de
+PHIL](installation.md#gabarits-et-traductions). Chaque `timezone` est facultatif et vaut UTC par défaut.
 
 ## L'avis aux lecteurs
 
@@ -45,8 +46,8 @@ sans JavaScript. Chaque `timezone` est facultatif et vaut UTC par défaut.
 }, with_context: false) }}
 ```
 
-`states` vient de `Freshness::ofLanguages()`, `moments` de `Visibility::preview()`, `actions` de `ExpiryActions::names()`, et
-`reviewers` donne un nom à chaque identifiant. Un chemin absent retire son formulaire.
+`states` vient de `Freshness::ofLanguages()`, `moments` de `Visibility::preview()`, `actions` de
+`ExpiryActions::names()`, et `reviewers` donne un nom à chaque identifiant. Un chemin absent retire son formulaire.
 
 | Formulaire | Envoie |
 |---|---|
@@ -55,12 +56,12 @@ sans JavaScript. Chaque `timezone` est facultatif et vaut UTC par défaut.
 | Expiration | `at`, `action`, `target` |
 | Responsable | `reviewer`, `days` ; vide pour aucun |
 
-Chaque formulaire envoie son jeton dans `_token`, par `POST` : l'application le vérifie. `at` n'a pas de fuseau horaire :
-l'application le lit dans celui qu'elle a donné au gabarit. Une `target` vide vaut `null`.
+Chaque formulaire envoie son jeton dans `_token`, par `POST` : l'application le vérifie. `at` n'a pas de fuseau
+horaire : l'application le lit dans celui qu'elle a donné au gabarit. Une `target` vide vaut `null`.
+
+Le jeton vient en premier : PHP laisse tomber les derniers champs d'une requête qui en a plus que `max_input_vars`. Les
+langues perdues restent à vérifier, et ne sont jamais attestées par erreur.
 
 Chaque exception implémente `ContentExpiryException`, dont `translationKey()` nomme une phrase du domaine à montrer.
 
 Une action de l'application est nommée par sa clé `action.<nom>` dans le même domaine.
-
-`assets/expiry.css` contient le minimum dont les panneaux ont besoin : des cibles de 24 pixels, un tableau qui défile seul. Les
-couleurs sont celles de l'application.

@@ -5,8 +5,8 @@ notice:
     dated: 'Published %age% ago, this content may be out of date.'
     verified: 'Last verified on %date%.'
 age:
-    year: '{1} one year|]1,Inf[ %count% years'
-    month: '{1} one month|]1,Inf[ %count% months'
+    year: '{0} 0 years|{1} one year|]1,Inf[ %count% years'
+    month: '{0} 0 months|{1} one month|]1,Inf[ %count% months'
     day: '{0} less than a day|{1} one day|]1,Inf[ %count% days'
 status:
     embargoed: 'Under embargo'
@@ -59,9 +59,11 @@ dates:
     no_target: 'The usual one'
     expire_submit: 'Set the expiry date'
     keep: 'Remove the expiry date'
+    blocked: 'The action planned at the expiry date could not be applied. It is tried again every day. Reason recorded:'
 reviewer:
     label: 'Person who verifies this content'
     nobody: 'Nobody'
+    unlisted: 'Someone who is no longer in this list'
     days: 'Days between two verifications'
     help: 'Leave empty for the usual delay of this kind of content.'
     submit: 'Save'

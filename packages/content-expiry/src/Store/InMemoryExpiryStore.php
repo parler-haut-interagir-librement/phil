@@ -51,8 +51,8 @@ final class InMemoryExpiryStore implements ExpiryStore
     public function dueForReminder(DateTimeImmutable $now, int $limit): array
     {
         $due = $this->where(static fn (ExpiryRecord $record): bool => !$record->isClosed() && match ($record->reminded) {
-            ReminderStage::None => null !== $record->remindAt && $record->remindAt <= $now,
-            ReminderStage::Soon => null !== $record->nextReviewAt && $record->nextReviewAt <= $now,
+            ReminderStage::None => $record->remindAt instanceof DateTimeImmutable && $record->remindAt <= $now,
+            ReminderStage::Soon => $record->nextReviewAt instanceof DateTimeImmutable && $record->nextReviewAt <= $now,
             ReminderStage::Overdue => false,
         });
         usort($due, static fn (ExpiryRecord $a, ExpiryRecord $b): int => $a->nextReviewAt <=> $b->nextReviewAt);
@@ -103,7 +103,7 @@ final class InMemoryExpiryStore implements ExpiryStore
      */
     private function where(callable $condition): array
     {
-        $records = array_values(array_filter($this->records, $condition));
+        $records = array_filter($this->records, $condition);
         usort($records, static fn (ExpiryRecord $a, ExpiryRecord $b): int => strcmp(self::key($a->publication), self::key($b->publication)));
 
         return $records;

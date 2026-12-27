@@ -16,6 +16,7 @@ use Phil\ContentExpiry\Exception\ContentChanged;
 use Phil\ContentExpiry\Exception\ContentExpiryException;
 use Phil\ContentExpiry\Exception\ContentGone;
 use Phil\ContentExpiry\Exception\InvalidExpiry;
+use Phil\ContentExpiry\Internal\Announcer;
 use Phil\ContentExpiry\Internal\Instant;
 use Phil\ContentExpiry\Internal\Records;
 use Phil\ContentExpiry\Internal\Text;
@@ -23,6 +24,7 @@ use Phil\ContentExpiry\Record\ExpiryRecord;
 use Phil\ContentExpiry\Rule\ExpiryRules;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Who answers for a content, and what they attest. Each language is attested on its own: verifying the French text says
@@ -34,15 +36,19 @@ final readonly class Reviews
 
     private Records $records;
 
+    private Announcer $announcer;
+
     public function __construct(
         private ExpiryStore $store,
         private ContentInspector $inspector,
         private ExpiryAccess $access,
         ExpiryRules $rules,
         private ClockInterface $clock,
-        private EventDispatcherInterface $events,
+        EventDispatcherInterface $events,
+        ?LoggerInterface $logger = null,
     ) {
         $this->records = new Records($store, $rules);
+        $this->announcer = new Announcer($events, $logger);
     }
 
     /**
@@ -101,7 +107,7 @@ final readonly class Reviews
         }
 
         $saved = $this->store->save($this->records->dated($record->verified(Instant::of($now), $actor, $version), $now));
-        $this->events->dispatch(new ContentVerified($publication, $actor, $version));
+        $this->announcer->announce(new ContentVerified($publication, $actor, $version));
 
         return $saved;
     }
@@ -142,7 +148,7 @@ final readonly class Reviews
             }
 
             try {
-                $verified[$locale] = $this->verify($actor, $publication, self::version($version));
+                $verified[$locale] = $this->verify($actor, $publication, $this->version($version));
             } catch (ContentExpiryException $contentExpiryException) {
                 $refused[$locale] = $contentExpiryException;
             }
@@ -151,9 +157,9 @@ final readonly class Reviews
         return new VerificationReport($verified, $refused, $pending);
     }
 
-    private static function version(mixed $version): int
+    private function version(mixed $version): int
     {
-        $number = \is_int($version) || \is_string($version) ? filter_var($version, \FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : false;
+        $number = \is_int($version) || \is_string($version) ? filter_var($version, \FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) : null;
 
         return \is_int($number) ? $number : throw InvalidExpiry::because('A version is a whole number from 1.');
     }

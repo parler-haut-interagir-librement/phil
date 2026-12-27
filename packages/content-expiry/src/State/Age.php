@@ -26,11 +26,7 @@ final readonly class Age
         $to = DateTimeImmutable::createFromInterface($to)->setTimezone($utc);
 
         // A clock behind the one that published gives no age below zero.
-        if ($to <= $from) {
-            return new self('day', 0);
-        }
-
-        $elapsed = $from->diff($to);
+        $elapsed = $from->diff(max($from, $to));
 
         return match (true) {
             $elapsed->y > 0 => new self('year', $elapsed->y),

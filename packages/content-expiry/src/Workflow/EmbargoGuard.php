@@ -46,8 +46,12 @@ final readonly class EmbargoGuard
             return $subject;
         }
 
-        $locale = $subject instanceof DimensionContent ? $subject->dimension()->locale : null;
+        if (!$subject instanceof DimensionContent) {
+            return null;
+        }
 
-        return $subject instanceof DimensionContent && $locale instanceof Locale ? Publication::of($this->roots->referenceOf($subject->root()), $locale) : null;
+        $locale = $subject->dimension()->locale;
+
+        return $locale instanceof Locale ? Publication::of($this->roots->referenceOf($subject->root()), $locale) : null;
     }
 }

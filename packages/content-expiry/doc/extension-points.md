@@ -11,6 +11,7 @@ change them, and its CHANGELOG says how.
 | Read contents from elsewhere | Implement `Contract\ContentInspector`, in place of `Content\ContentManagerInspector` |
 | Keep the records elsewhere | Implement `Contract\ExpiryStore` |
 | Write to a reviewer | Listen to `Event\ReviewReminder` |
+| Warn the team of an expiry that is blocked | Listen to `Event\ExpiryBlocked` |
 | React to a change | Listen to the other events of `Event\` |
 | Change the templates | Override them in `templates/`, under the Twig namespace `PhilContentExpiry` |
 | Reword a text | Translate its key in the `phil_content_expiry` domain |

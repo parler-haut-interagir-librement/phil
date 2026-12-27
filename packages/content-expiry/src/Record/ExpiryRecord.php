@@ -23,6 +23,7 @@ final readonly class ExpiryRecord
      * @param DateTimeImmutable|null $visibleFrom     the end of the embargo
      * @param DateTimeImmutable|null $expiresAt       the first instant the content is expired
      * @param DateTimeImmutable|null $expiredAt       when the action was applied
+     * @param string|null            $blockedReason   why the action could not be applied, since its date
      */
     public function __construct(
         public Publication $publication,
@@ -43,12 +44,21 @@ final readonly class ExpiryRecord
         public ?DateTimeImmutable $expiredAt = null,
         public ?DateTimeImmutable $closedAt = null,
         public ?ClosureReason $closure = null,
+        public ?string $blockedReason = null,
     ) {
     }
 
     public function isClosed(): bool
     {
         return $this->closedAt instanceof DateTimeImmutable;
+    }
+
+    /**
+     * Whether its date has come and its action is still to be applied.
+     */
+    public function isExpiryDue(DateTimeImmutable $now): bool
+    {
+        return !$this->isClosed() && null !== $this->action && !$this->expiredAt instanceof DateTimeImmutable && $this->expiresAt instanceof DateTimeImmutable && $this->expiresAt <= $now;
     }
 
     public function saved(): self
@@ -91,12 +101,25 @@ final readonly class ExpiryRecord
 
     public function expiring(?DateTimeImmutable $expiresAt, ?string $action, ?string $target): self
     {
-        return clone($this, ['expiresAt' => $expiresAt, 'action' => $action, 'target' => $target, 'expiredAt' => null]);
+        return clone($this, ['expiresAt' => $expiresAt, 'action' => $action, 'target' => $target, 'expiredAt' => null, 'blockedReason' => null]);
     }
 
     public function expired(DateTimeImmutable $at): self
     {
-        return clone($this, ['expiredAt' => $at]);
+        return clone($this, ['expiredAt' => $at, 'blockedReason' => null]);
+    }
+
+    public function blocked(string $reason): self
+    {
+        return clone($this, ['blockedReason' => $reason]);
+    }
+
+    /**
+     * The record of a content that is back, from the trash: its dates still hold.
+     */
+    public function reopened(): self
+    {
+        return clone($this, ['closedAt' => null, 'closure' => null]);
     }
 
     public function closed(DateTimeImmutable $at, ClosureReason $reason): self

@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\ContentExpiry;
 
-use DateTimeImmutable;
 use Phil\ContentBundle\Application\Publication\Publication;
 use Phil\ContentExpiry\Action\ExpiryActions;
+use Phil\ContentExpiry\Contract\ContentFacts;
 use Phil\ContentExpiry\Contract\ContentInspector;
+use Phil\ContentExpiry\Contract\ExpiryAction;
 use Phil\ContentExpiry\Contract\ExpirySchedule;
 use Phil\ContentExpiry\Contract\ExpiryStore;
 use Phil\ContentExpiry\Event\ContentExpired;
@@ -17,12 +18,15 @@ use Phil\ContentExpiry\Exception\ContentChanged;
 use Phil\ContentExpiry\Exception\ContentGone;
 use Phil\ContentExpiry\Exception\InvalidExpiry;
 use Phil\ContentExpiry\Exception\NothingToExpire;
+use Phil\ContentExpiry\Internal\Announcer;
 use Phil\ContentExpiry\Internal\Instant;
 use Phil\ContentExpiry\Internal\Text;
 use Phil\ContentExpiry\Record\ClosureReason;
 use Phil\ContentExpiry\Record\ExpiryRecord;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Applies the action of a content at its date, and closes what was planned for one that is gone. It checks no right: the
@@ -32,17 +36,23 @@ final readonly class Expiration
 {
     private const int BATCH = 100;
 
+    private Announcer $announcer;
+
     public function __construct(
         private ExpiryStore $store,
         private ContentInspector $inspector,
         private ExpirySchedule $schedule,
         private ExpiryActions $actions,
         private ClockInterface $clock,
-        private EventDispatcherInterface $events,
+        EventDispatcherInterface $events,
+        ?LoggerInterface $logger = null,
     ) {
+        $this->announcer = new Announcer($events, $logger);
     }
 
     /**
+     * A failure is kept on the record, for the warning of the daily run and the panel of the dates, then thrown.
+     *
      * @throws ContentGone     when the content no longer exists
      * @throws NothingToExpire when its date moved, was removed, or was already applied
      * @throws ActionRefused   when the content does not allow the action now
@@ -50,26 +60,26 @@ final readonly class Expiration
      */
     public function expire(Publication $publication): void
     {
-        if (null === $this->inspector->inspect($publication)) {
+        if (!$this->inspector->inspect($publication) instanceof ContentFacts) {
             throw ContentGone::named(Text::name($publication));
         }
 
         $now = Instant::of($this->clock->now());
         $record = $this->store->find($publication);
 
-        if (!$record instanceof ExpiryRecord || $record->isClosed() || null === $record->action || $record->expiredAt instanceof DateTimeImmutable || !$record->expiresAt instanceof DateTimeImmutable || $record->expiresAt > $now) {
+        if (!$record instanceof ExpiryRecord || null === $record->action || !$record->isExpiryDue($now)) {
             throw NothingToExpire::for(Text::name($publication));
         }
 
-        $action = $this->actions->get($record->action);
-        $expired = $record->expired($now);
+        try {
+            $this->apply($this->actions->get($record->action), $record, $record->expired($now));
+        } catch (Throwable $throwable) {
+            $this->keepReason($record, Text::reason($throwable->getMessage()));
 
-        $this->store->atomically(function () use ($action, $record, $expired): void {
-            // Nobody is asked to verify what readers no longer see.
-            $this->store->save($action->hides() ? $expired->dueForReview(null, null) : $expired);
-            $action->apply($record->publication, $record->target);
-        });
-        $this->events->dispatch(new ContentExpired($publication, $record->action, $record->target));
+            throw $throwable;
+        }
+
+        $this->announcer->announce(new ContentExpired($publication, $record->action, $record->target));
     }
 
     /**
@@ -80,7 +90,7 @@ final readonly class Expiration
      */
     public function closeIfGone(Publication $publication, bool $cancelPlans = true): bool
     {
-        if (null !== $this->inspector->inspect($publication)) {
+        if ($this->inspector->inspect($publication) instanceof ContentFacts) {
             return false;
         }
 
@@ -98,7 +108,7 @@ final readonly class Expiration
                 $this->schedule->cancel($publication);
             }
         });
-        $this->events->dispatch(new ExpiryClosed($publication, ClosureReason::ContentDeleted));
+        $this->announcer->announce(new ExpiryClosed($publication, ClosureReason::ContentDeleted));
 
         return true;
     }
@@ -126,5 +136,27 @@ final readonly class Expiration
         } while (self::BATCH === \count($records));
 
         return $closed;
+    }
+
+    private function apply(ExpiryAction $action, ExpiryRecord $record, ExpiryRecord $expired): void
+    {
+        $this->store->atomically(function () use ($action, $record, $expired): void {
+            // Nobody is asked to verify what readers no longer see.
+            $this->store->save($action->hides() ? $expired->dueForReview(null, null) : $expired);
+            $action->apply($record->publication, $record->target);
+        });
+    }
+
+    private function keepReason(ExpiryRecord $record, string $reason): void
+    {
+        if ($reason === $record->blockedReason) {
+            return;
+        }
+
+        try {
+            $this->store->save($record->blocked($reason));
+        } catch (ContentChanged) {
+            // Someone moved or removed its date in the meantime.
+        }
     }
 }

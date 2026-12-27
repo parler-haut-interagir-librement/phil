@@ -24,15 +24,17 @@ final readonly class Records
     }
 
     /**
-     * The record kept, or a new one, not saved yet; a closed one starts over.
+     * The record kept, or a new one, not saved yet; the closed one of a content that is back is open again.
      */
     public function open(Publication $publication): ExpiryRecord
     {
         $record = $this->store->find($publication);
 
-        return $record instanceof ExpiryRecord && !$record->isClosed()
-            ? $record
-            : new ExpiryRecord($publication, revision: $record->revision ?? 0);
+        return match (true) {
+            !$record instanceof ExpiryRecord => new ExpiryRecord($publication),
+            $record->isClosed() => $record->reopened(),
+            default => $record,
+        };
     }
 
     /**

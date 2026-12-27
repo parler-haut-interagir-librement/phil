@@ -19,6 +19,7 @@ use Phil\ContentExpiry\Exception\ActionRefused;
 use Phil\ContentExpiry\Exception\ContentChanged;
 use Phil\ContentExpiry\Exception\ContentGone;
 use Phil\ContentExpiry\Exception\InvalidExpiry;
+use Phil\ContentExpiry\Internal\Announcer;
 use Phil\ContentExpiry\Internal\Instant;
 use Phil\ContentExpiry\Internal\Records;
 use Phil\ContentExpiry\Internal\Text;
@@ -26,6 +27,7 @@ use Phil\ContentExpiry\Record\ExpiryRecord;
 use Phil\ContentExpiry\Rule\ExpiryRules;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Sets the two dates of a content in one language — the end of its embargo and its expiry —, and plans what happens
@@ -37,6 +39,8 @@ final readonly class ExpiryPlanner
 
     private Records $records;
 
+    private Announcer $announcer;
+
     public function __construct(
         private ExpiryStore $store,
         private ContentInspector $inspector,
@@ -45,15 +49,17 @@ final readonly class ExpiryPlanner
         private ExpiryRules $rules,
         private ExpiryActions $actions,
         private ClockInterface $clock,
-        private EventDispatcherInterface $events,
+        EventDispatcherInterface $events,
+        ?LoggerInterface $logger = null,
     ) {
         $this->records = new Records($store, $rules);
+        $this->announcer = new Announcer($events, $logger);
     }
 
     /**
      * Follows a content that is online under the rule of its kind: dates its first verification and, when the kind has a
      * life and the content no expiry of its own, its expiry. A content already followed is left as it is, but for a
-     * verification left out while it was offline, dated again. One that is offline waits for its publication.
+     * verification left out while it was offline, dated again, and for a record closed before it came back, open again. One that is offline waits for its publication.
      *
      * @throws ContentGone
      * @throws InvalidExpiry  when the application does not offer the action of the rule
@@ -62,12 +68,13 @@ final readonly class ExpiryPlanner
      */
     public function track(Publication $publication): ExpiryRecord
     {
+        $isBack = true === $this->store->find($publication)?->isClosed();
         $kept = $this->records->open($publication);
         $isFollowed = $kept->trackedAt instanceof DateTimeImmutable;
         $now = $this->clock->now();
         $record = $this->records->followed($kept, $now);
 
-        if ($isFollowed && ($kept->expiredAt instanceof DateTimeImmutable || $kept->nextReviewAt instanceof DateTimeImmutable || !$record->nextReviewAt instanceof DateTimeImmutable)) {
+        if (!$isBack && $isFollowed && ($kept->expiredAt instanceof DateTimeImmutable || $kept->nextReviewAt instanceof DateTimeImmutable || !$record->nextReviewAt instanceof DateTimeImmutable)) {
             return $kept;
         }
 
@@ -110,7 +117,7 @@ final readonly class ExpiryPlanner
             throw InvalidExpiry::because('A content already online cannot be put under embargo: take it offline first.');
         }
 
-        self::assertWritten($facts);
+        $this->assertWritten($facts);
 
         $until = $this->future($until);
 
@@ -152,7 +159,7 @@ final readonly class ExpiryPlanner
     public function expireAt(string $actor, Publication $publication, DateTimeInterface $at, ?string $action = null, ?string $target = null): ExpiryRecord
     {
         [$record, $facts] = $this->planned($actor, $publication);
-        self::assertWritten($facts);
+        $this->assertWritten($facts);
         $rule = $this->rules->for($publication->reference->resourceKey);
         $target = Text::target($target) ?? (null === $action || $action === $rule->action ? $rule->target : null);
         $action = $this->actions->get($action ?? $rule->action)->name();
@@ -205,7 +212,7 @@ final readonly class ExpiryPlanner
         return $facts->isOnline() ? $this->records->followed($record, $this->clock->now()) : $record;
     }
 
-    private static function assertWritten(ContentFacts $facts): void
+    private function assertWritten(ContentFacts $facts): void
     {
         if (!$facts->isOnline() && !$facts->hasDraft) {
             throw InvalidExpiry::because('The content is not written in this language.');
@@ -238,7 +245,7 @@ final readonly class ExpiryPlanner
 
             return $saved;
         });
-        $this->events->dispatch(new ExpiryPlanned($saved->publication, $actor, $saved->visibleFrom, $saved->expiresAt, $saved->action));
+        $this->announcer->announce(new ExpiryPlanned($saved->publication, $actor, $saved->visibleFrom, $saved->expiresAt, $saved->action));
 
         return $saved;
     }

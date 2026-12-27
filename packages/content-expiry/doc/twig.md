@@ -1,7 +1,8 @@
 # Twig
 
-The templates are under the namespace `PhilContentExpiry`, and their texts in the `phil_content_expiry` domain. They work
-without JavaScript. Every `timezone` is optional and defaults to UTC.
+The templates are under the namespace `PhilContentExpiry`, and their texts in the `phil_content_expiry` domain. They
+work without JavaScript, and are drawn with [the recipes of the PHIL UX
+kit](installation.md#templates-and-translations). Every `timezone` is optional and defaults to UTC.
 
 ## The notice to readers
 
@@ -44,8 +45,8 @@ without JavaScript. Every `timezone` is optional and defaults to UTC.
 }, with_context: false) }}
 ```
 
-`states` comes from `Freshness::ofLanguages()`, `moments` from `Visibility::preview()`, `actions` from `ExpiryActions::names()`, and
-`reviewers` gives a name to each identifier. A path left out leaves its form out.
+`states` comes from `Freshness::ofLanguages()`, `moments` from `Visibility::preview()`, `actions` from
+`ExpiryActions::names()`, and `reviewers` gives a name to each identifier. A path left out leaves its form out.
 
 | Form | Sends |
 |---|---|
@@ -54,12 +55,12 @@ without JavaScript. Every `timezone` is optional and defaults to UTC.
 | Expiry | `at`, `action`, `target` |
 | Reviewer | `reviewer`, `days`; empty for none |
 
-Every form sends its token as `_token`, by `POST`: the application checks it. `at` has no time zone: the application reads it in
-the one it gave to the template. An empty `target` is `null`.
+Every form sends its token as `_token`, by `POST`: the application checks it. `at` has no time zone: the application
+reads it in the one it gave to the template. An empty `target` is `null`.
+
+The token comes first: PHP drops the last fields of a request that has more than `max_input_vars`, so the languages it
+lost stay pending, and are never attested by mistake.
 
 Every exception implements `ContentExpiryException`, whose `translationKey()` names a sentence of the domain to show.
 
 An action of the application is named by its key `action.<name>` in the same domain.
-
-`assets/expiry.css` holds the least the panels need: targets of 24 pixels, a table that scrolls by itself. Colours are the
-application's.

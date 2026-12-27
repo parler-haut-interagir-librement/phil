@@ -12,6 +12,8 @@ Every public type of the package, with its role.
 | `Freshness` | Gives the state of a content |
 | `Visibility` | Says whether the dates let a content be read, and previews them |
 | `Expiration` | Applies an expiry, closes what was planned for a deleted content |
+| `MissedDates` | Plans again, once a day, what the schedule gave up on |
+| `MissedDatesReport` | What it planned again, and how many warnings failed |
 | `Reminders` | Sends the review reminders |
 | `ReminderReport` | How many were sent, and how many failed |
 | `PersonalData` | Exports and erases what is kept of a person |
@@ -40,6 +42,7 @@ Every public type of the package, with its role.
 | `Action\UnpublishContent` | Takes the content offline |
 | `Action\MoveToSection` | Moves the content to another section |
 | `Action\ApplyTransition` | Applies a transition of a workflow of the application |
+| `Action\TrashContent` | Moves the content to the trash of `phil/trash-bundle` |
 
 ## Ports
 
@@ -72,6 +75,7 @@ Every public type of the package, with its role.
 |---|---|
 | `Event\ContentVerified` | A person attested a content |
 | `Event\ContentExpired` | The action of a content was applied |
+| `Event\ExpiryBlocked` | An expiry could not be applied at its date; again each day |
 | `Event\ExpiryPlanned` | A person set, moved or removed a date |
 | `Event\ExpiryClosed` | What was planned for a deleted content was closed |
 | `Event\ReviewReminder` | A verification lapses soon, or has lapsed |

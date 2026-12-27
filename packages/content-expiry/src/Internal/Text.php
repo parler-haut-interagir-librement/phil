@@ -23,9 +23,18 @@ final class Text
      */
     public static function actor(string $actor): string
     {
-        return 1 === preg_match('/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/D', $actor)
+        return self::isActor($actor)
             ? $actor
             : throw InvalidExpiry::because('A person is a stable identifier of 1 to 128 letters, digits, ".", "_", ":" or "-", never an email address.');
+    }
+
+    /**
+     * What the stores look a person up by: no other text is ever kept, and a database may refuse it, or take it for
+     * another one.
+     */
+    public static function isActor(string $actor): bool
+    {
+        return 1 === preg_match('/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/D', $actor);
     }
 
     public static function action(string $action): string
@@ -53,6 +62,14 @@ final class Text
         return $days >= 1 && $days <= 36500
             ? $days
             : throw InvalidExpiry::because(\sprintf('%s is 1 to 36,500 days.', $what));
+    }
+
+    /**
+     * The message of a failure, short enough for its column.
+     */
+    public static function reason(string $message): string
+    {
+        return mb_strcut(mb_scrub(str_replace("\0", '', $message), 'UTF-8'), 0, 500, 'UTF-8');
     }
 
     public static function name(Publication $publication): string

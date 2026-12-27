@@ -1,40 +1,39 @@
-<!-- phil-dev source-sha256=d44929dc090f28f16c1ca39426e6e9237d5cc5513b0701b995b3d10fd79af469 -->
+<!-- phil-dev source-sha256=46ee60570cd9f5aacad7488cde64804bdc5d678ed558cbba871c13f6625386d1 -->
 # phil/content-expiry
 
 **Contenu qui signale son âge ou expire à une date, comme règle éditoriale.**
 
 phil/content-expiry est une bibliothèque PHP pour un site sur `phil/content-bundle`. Une règle par genre de contenu dit
-quand une vieille page en avertit ses lecteurs, à quel rythme quelqu'un doit la vérifier, et ce qu'elle devient à sa date
-d'expiration.
+quand une vieille page en avertit ses lecteurs, à quel rythme quelqu'un doit la vérifier, et ce qu'elle devient à sa
+date d'expiration.
 
 - **Âge.** Passé un délai, les lecteurs apprennent qu'un contenu est ancien et peut être dépassé.
 - **Vérification.** Une personne répond d'un contenu et atteste qu'il est toujours juste. Elle reçoit un rappel avant la
   fin de sa vérification, puis un autre quand elle est échue.
-- **Expiration.** À sa date, un contenu est marqué, retiré du site, changé de rubrique, ou passe par une transition de
-  l'application.
-- **Embargo.** Un contenu reste caché au public jusqu'à sa date, où il est publié. L'éditeur voit d'avance ce que voit le
-  public juste avant chaque date et à cette date.
+- **Expiration.** À sa date, un contenu est marqué, retiré du site, changé de rubrique, mis à la corbeille, ou passe par
+  une transition de l'application. Une action refusée est réessayée chaque jour, et l'équipe est avertie.
+- **Embargo.** Un contenu reste caché au public jusqu'à sa date, où il est publié. L'éditeur voit d'avance ce que voit
+  le public juste avant chaque date et à cette date.
 
 **Chaque langue est vérifiée séparément.** Vérifier le texte français ne dit rien de sa traduction, qui garde sa propre
 date.
 
-**Une publication planifiée dont la page a été supprimée est close, avec son motif**, pour que l'équipe sache pourquoi elle
-n'est jamais venue.
+**Une publication planifiée dont la page a été supprimée est close, avec son motif**, pour que l'équipe sache pourquoi
+elle n'est jamais venue.
 
 ## État
 
-**Écrit, pas encore testé.** Le paquet ne sort pas avant ses tests.
+**Écrit et testé, pas encore publié.**
 
 | Partie | État |
 |---|---|
-| Règles, âge et état d'un contenu | Écrit |
-| Vérification par langue, rappels | Écrit |
-| Embargo, expiration, aperçu daté | Écrit |
-| Horaire sur `phil/scheduled-transitions-bundle`, clôture des contenus supprimés | Écrit |
-| Stockage en mémoire et sur Doctrine DBAL | Écrit |
-| Piste d'audit, commande de console | Écrit |
-| Gabarits Twig, textes anglais et français | Écrit |
-| Tests | À écrire |
+| Règles, âge et état d'un contenu | Écrit et testé |
+| Vérification par langue, rappels | Écrit et testé |
+| Embargo, expiration, aperçu daté | Écrit et testé |
+| Horaire sur `phil/scheduled-transitions-bundle`, clôture des contenus supprimés | Écrit et testé |
+| Stockage en mémoire et sur Doctrine DBAL | Écrit et testé |
+| Piste d'audit, commande de console | Écrit et testé |
+| Gabarits Twig, textes anglais et français | Écrit et testé |
 
 ## Documentation
 
@@ -47,7 +46,7 @@ n'est jamais venue.
 | [Twig](doc/fr/twig.md) | Les gabarits et ce qu'envoient leurs formulaires. |
 | [Stockage](doc/fr/storage.md) | La table et sa migration. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application peut remplacer ou ajouter, et quand c'est stable. |
-| [Tests](doc/fr/testing.md) | L'état des tests. |
+| [Tests](doc/fr/testing.md) | Ce que couvrent les tests, et comment une application écrit les siens. |
 | [Référence](doc/fr/reference.md) | Chaque type public, avec son rôle. |
 
 ## Démarrage rapide
@@ -71,8 +70,8 @@ echo $state->status->value; // "current"
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, et `phil/content-bundle`. `phil/scheduled-transitions-bundle` applique les dates ; Twig
-et le traducteur de Symfony dessinent les gabarits.
+PHP 8.5 ou une version plus récente, et `phil/content-bundle`. `phil/scheduled-transitions-bundle` applique les dates.
+Les gabarits sont dessinés avec le traducteur de Symfony et les composants de `phil/ux-kit-bundle`.
 
 ## Contribuer
 

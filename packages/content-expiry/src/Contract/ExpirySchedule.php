@@ -24,6 +24,11 @@ interface ExpirySchedule
     public function plan(Publication $publication, string $transition, DateTimeImmutable $at): void;
 
     /**
+     * Whether a transition still waits for its moment, or for another attempt.
+     */
+    public function isPlanned(Publication $publication, string $transition): bool;
+
+    /**
      * Cancels one planned transition, or every one of the content in this language.
      */
     public function cancel(Publication $publication, ?string $transition = null): void;

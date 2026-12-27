@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Panels</title>
+    <style>[data-slot=table-container] { overflow-x: auto; } input, select { max-width: 100%; min-height: 1.5rem; } button { min-height: 1.5rem; }</style>
+</head>
+<body>
+<main>
+    <h1>Panels</h1>
+    {{ include('@PhilContentExpiry/notice.html.twig', {state: state}, with_context: false) }}
+    {{ include('@PhilContentExpiry/dates.html.twig', {state: state, moments: moments, actions: actions, targets: {archives: '<script>alert(1)</script>', 7: 'Seven'}, paths: {embargo: '/embargo', lift: '/lift', expire: '/expire', keep: '/keep'}, csrf: 'token-"1"', timezone: 'America/Toronto'}, with_context: false) }}
+    {{ include('@PhilContentExpiry/languages.html.twig', {states: states, names: {en: 'English', fr: '<b>Français</b>'}, path: '/verify', csrf: 'token-"1"'}, with_context: false) }}
+    {{ include('@PhilContentExpiry/reviewer.html.twig', {state: state, reviewers: {7: 'Zoé <script>', ada: 'Ada'}, path: '/reviewer', csrf: 'token-"1"'}, with_context: false) }}
+</main>
+</body>
+</html>

@@ -48,8 +48,8 @@ $reviews->assign($actor, $page, null);                     // nobody any more
 $reviews->verify($actor, $page, version: 7);
 ```
 
-The version is the one online when the person read the page, `ExpiryState::$liveVersion`. When another one has been published
-in the meantime, `ContentChanged` is thrown: nobody attests what they have not read.
+The version is the one online when the person read the page, `ExpiryState::$liveVersion`. When another one has been
+published in the meantime, `ContentChanged` is thrown: nobody attests what they have not read.
 
 ## Attesting several languages
 
@@ -65,18 +65,18 @@ Each language is checked for its own right and its own version; one refused stop
 
 ## Reminders
 
-`Reminders::run()`, which the command calls, dispatches a `ReviewReminder` when a verification lapses soon, then a second one,
-with `isOverdue`, once it has lapsed. The application's listener writes to the reviewer; `$reviewer` is `null` when nobody
-answers for the content.
+`Reminders::run()`, which the command calls, dispatches a `ReviewReminder` when a verification lapses soon, then a
+second one, with `isOverdue`, once it has lapsed. The application's listener writes to the reviewer; `$reviewer` is
+`null` when nobody answers for the content.
 
 A content that is offline is neither verified nor reminded. Its delay is left out, then counted again from its last
 verification once it is online.
 
-Each reminder is marked sent before it is sent: two runs at once send it once. When a listener throws, it is logged and due
-again at the next run.
+Each reminder is marked sent before it is sent: two runs at once send it once. When a listener throws, it is logged and
+due again at the next run, ahead of the others: one that always fails takes a place of `--limit` each day.
 
 ## Personal data
 
-The store keeps the identifier of the reviewer and of the last person who verified each content. `PersonalData::export()`
-gives what concerns a person, `PersonalData::forget()` takes their identifier out: the contents stay verified, without a
-name. An audit trail follows its own rules.
+The store keeps the identifier of the reviewer and of the last person who verified each content.
+`PersonalData::export()` gives what concerns a person, `PersonalData::forget()` takes their identifier out: the
+contents stay verified, without a name. An audit trail follows its own rules.

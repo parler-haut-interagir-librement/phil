@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff7d09dabc479427a7455ff4a1c6b9e7642c6efe849b5c792df3270cac8179b9 -->
+<!-- phil-dev source-sha256=559348a8d607b24b19d4e6a3d53989f78f5aa1f1508469fa76cd2a314b093993 -->
 # Vérification
 
 ## Les droits
@@ -66,18 +66,19 @@ Chaque langue est contrôlée selon son propre droit et sa propre version ; une 
 
 ## Les rappels
 
-`Reminders::run()`, que la commande appelle, émet un `ReviewReminder` quand une vérification arrive bientôt à échéance, puis un
-second, avec `isOverdue`, quand elle est échue. L'écouteur de l'application écrit au responsable ; `$reviewer` vaut `null`
-quand personne ne répond du contenu.
+`Reminders::run()`, que la commande appelle, émet un `ReviewReminder` quand une vérification arrive bientôt à échéance,
+puis un second, avec `isOverdue`, quand elle est échue. L'écouteur de l'application écrit au responsable ; `$reviewer`
+vaut `null` quand personne ne répond du contenu.
 
-Un contenu hors ligne n'est ni vérifié ni rappelé. Son délai est mis de côté, puis compté de nouveau à partir de sa dernière
-vérification quand il est en ligne.
+Un contenu hors ligne n'est ni vérifié ni rappelé. Son délai est mis de côté, puis compté de nouveau à partir de sa
+dernière vérification quand il est en ligne.
 
-Chaque rappel est marqué envoyé avant de partir : deux passages simultanés l'envoient une fois. Quand un écouteur lance une
-exception, elle est journalisée et le rappel est à refaire au passage suivant.
+Chaque rappel est marqué envoyé avant de partir : deux passages simultanés l'envoient une fois. Quand un écouteur lance
+une exception, elle est journalisée et le rappel est à refaire au passage suivant, avant les autres : celui qui échoue
+toujours prend chaque jour une place de `--limit`.
 
 ## Données personnelles
 
 Le stockage garde l'identifiant du responsable et celui de la dernière personne qui a vérifié chaque contenu.
-`PersonalData::export()` donne ce qui concerne une personne, `PersonalData::forget()` retire son identifiant : les contenus
-restent vérifiés, sans nom. Une piste d'audit suit ses propres règles.
+`PersonalData::export()` donne ce qui concerne une personne, `PersonalData::forget()` retire son identifiant : les
+contenus restent vérifiés, sans nom. Une piste d'audit suit ses propres règles.

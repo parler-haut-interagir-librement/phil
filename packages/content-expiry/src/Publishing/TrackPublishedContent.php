@@ -8,13 +8,13 @@ use Phil\ContentBundle\Application\Publication\Publication;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\ContentExpiry\Contract\ExpiryStore;
 use Phil\ContentExpiry\Exception\ContentChanged;
-use Phil\ContentExpiry\Exception\ContentExpiryException;
 use Phil\ContentExpiry\ExpiryPlanner;
 use Phil\ContentExpiry\Record\ExpiryRecord;
 use Phil\ContentExpiry\Rule\ExpiryRules;
 use Phil\Ddd\Exception\DomainError;
 use Phil\Publishing\PagePublished;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Follows a content from its publication, when its kind has a rule or the content a record of its own. The content is
@@ -47,8 +47,8 @@ final readonly class TrackPublishedContent
             $this->planner->track($publication);
         } catch (ContentChanged) {
             // Another request follows it already.
-        } catch (ContentExpiryException $contentExpiryException) {
-            $this->logger?->error('A published content is not followed.', ['content' => $event->ownerId, 'locale' => $event->locale, 'exception' => $contentExpiryException]);
+        } catch (Throwable $throwable) {
+            $this->logger?->error('A published content is not followed.', ['content' => $event->ownerId, 'locale' => $event->locale, 'exception' => $throwable]);
         }
     }
 }

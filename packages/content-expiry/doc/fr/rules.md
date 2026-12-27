@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3680c44006d7274ea289f2aa5bb2b01ab8ef085dce299a8c4b94304880089ae9 -->
+<!-- phil-dev source-sha256=5dbc460b1d76ef6be9dd1c3cbfca5c312a8557d8c55dd94be2aceaa4907cc55e -->
 # Règles et état
 
 ## La règle d'un genre
@@ -22,23 +22,24 @@ $rules = new ExpiryRules(
 | `expiresAfterDays` | La durée de vie d'un contenu sans date d'expiration à lui, à partir du moment où il est suivi | Aucune |
 | `action`, `target` | Ce qui se passe à la date d'expiration, et ce que l'action demande | `mark` |
 
-Un délai va de 1 à 36 500 jours de 24 heures. Un genre sans règle n'a pas de délai ; ses contenus peuvent tout de même avoir
-un responsable, un embargo et une date d'expiration.
+Un délai va de 1 à 36 500 jours de 24 heures. Un genre sans règle n'a pas de délai ; ses contenus peuvent tout de même
+avoir un responsable, un embargo et une date d'expiration.
 
-Un contenu dont le genre a une règle est suivi dès sa première publication, par `TrackPublishedContent`, ou par la commande
-avec `--track`. Un contenu sans adresse n'annonce pas sa publication : quand un genre en a, lancez la commande avec `--track`
-chaque jour. Changer une règle change l'âge aussitôt. Les dates déjà fixées restent jusqu'à la prochaine vérification.
+Un contenu dont le genre a une règle est suivi dès sa première publication, par `TrackPublishedContent`, ou par la
+commande avec `--track`. Un contenu sans adresse n'annonce pas sa publication : quand un genre en a, lancez la commande
+avec `--track` chaque jour. Changer une règle change l'âge aussitôt. Les dates déjà fixées restent jusqu'à la prochaine
+vérification.
 
 ## L'âge
 
-L'âge compte à partir de la dernière publication, ou de la dernière vérification si elle est plus récente : une page que
-quelqu'un vient de vérifier n'est pas dépassée parce qu'elle est vieille. Publier une petite correction rajeunit aussi un
-contenu.
+L'âge compte à partir de la dernière publication, ou de la dernière vérification si elle est plus récente : une page
+que quelqu'un vient de vérifier n'est pas dépassée parce qu'elle est vieille. Publier une petite correction rajeunit
+aussi un contenu.
 
 ## L'état
 
-`Freshness::of()` donne l'état d'un contenu dans une langue, `ofLanguages()` celui de chacune de ses langues. C'est le plus
-pressant qui est retenu :
+`Freshness::of()` donne l'état d'un contenu dans une langue, `ofLanguages()` celui de chacune de ses langues. C'est le
+plus pressant qui est retenu :
 
 | État | Quand |
 |---|---|

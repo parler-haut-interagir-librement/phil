@@ -24,9 +24,9 @@ $rules = new ExpiryRules(
 A delay is 1 to 36,500 days of 24 hours. A kind without a rule has no delay of its own; its contents may still have a
 reviewer, an embargo and an expiry date.
 
-A content of a kind with a rule is followed from its first publication, by `TrackPublishedContent`, or by the command with
-`--track`. A content without an address announces no publication: when a kind has some, run the command with `--track` every
-day. Changing a rule changes the age at once. The dates already set stay until the next verification.
+A content of a kind with a rule is followed from its first publication, by `TrackPublishedContent`, or by the command
+with `--track`. A content without an address announces no publication: when a kind has some, run the command with
+`--track` every day. Changing a rule changes the age at once. The dates already set stay until the next verification.
 
 ## The age
 
@@ -35,8 +35,8 @@ verified is not out of date because it is old. Publishing a small correction als
 
 ## The status
 
-`Freshness::of()` gives the state of a content in one language, `ofLanguages()` that of each of its languages. The status is
-the most pressing one:
+`Freshness::of()` gives the state of a content in one language, `ofLanguages()` that of each of its languages. The
+status is the most pressing one:
 
 | Status | When |
 |---|---|
