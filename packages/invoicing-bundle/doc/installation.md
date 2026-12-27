@@ -12,7 +12,8 @@ Phil\InvoicingBundle\PhilInvoicingBundle::class => ['all' => true],
 ```
 
 The package needs PHP 8.5 or later with `ext-filter`, `ext-json` and `ext-mbstring`, Symfony 8.2 or later, Doctrine
-DBAL 4.6 and phil/commerce-bundle.
+DBAL 4.6 and phil/commerce-bundle, at 0.7.1-alpha or later with the `doctrine` store: before it, only the first
+invoice can be issued.
 
 ## The table
 
