@@ -9,7 +9,7 @@ Every public type of the package, with its role.
 | `WatchedWord` | One entry: identifier, pattern, kind, action, argument and case. |
 | `PatternKind` | Words or a regular expression. |
 | `Action` | Block, hold, flag, censor, replace, link or tag. |
-| `Evasion` | The tricks seen through: leetspeak, repeated letters, lookalike letters. |
+| `Evasion` | The tricks seen through: leetspeak, repeated letters, lookalike letters and, on request, spaced letters. |
 | `ScanResult` | The hits of a scan, the outcome of the text, its tags and its rewritten segments. |
 | `Hit` | One match: its entry, action, argument, bytes and text. |
 | `Outcome` | Publish, hold or block. |

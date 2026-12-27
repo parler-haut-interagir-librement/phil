@@ -14,7 +14,8 @@ use Phil\TranslationMemory\Xml;
 
 /**
  * Writes translation units as TMX 1.4b, the exchange format of translation memories: one `<tu>` per unit, its source
- * and target as `<tuv>` of their languages, the origin of the unit as a `x-origin` property.
+ * and target as `<tuv>` of their languages, the origin of the unit as a `x-origin` property and its
+ * context as a `x-context` one.
  *
  * Tags stay out of the words a tool may edit: an opening tag and the closing tag that matches it become `<bpt>` and
  * `<ept>` sharing a number, any other tag a `<ph>`, each holding the HTML it stands for.
@@ -22,6 +23,8 @@ use Phil\TranslationMemory\Xml;
 final readonly class TmxWriter
 {
     public const string ORIGIN = 'x-origin';
+
+    public const string CONTEXT = 'x-context';
 
     /**
      * @param iterable<MemoryUnit> $units the units of one source language
@@ -52,6 +55,10 @@ final readonly class TmxWriter
 
             if (null !== $unit->origin) {
                 $this->element($tu, 'prop', $unit->origin)->setAttribute('type', self::ORIGIN);
+            }
+
+            if (null !== $unit->context) {
+                $this->element($tu, 'prop', $unit->context)->setAttribute('type', self::CONTEXT);
             }
 
             $this->variant($tu, $unit->sourceLanguage, $unit->source);

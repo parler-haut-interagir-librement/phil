@@ -15,6 +15,10 @@ return [
     ],
     'infection' => [
         'mutators' => [
+            // Without a condition, no field is hidden and nothing is taken out of what is sent: not listening only spares a
+            // validation.
+            'ArrayAny' => ['ignoreSourceCodeByRegex' => ['.*\$field->shownWhen instanceof Condition\)\) \{.*']],
+            'InstanceOf_' => ['ignoreSourceCodeByRegex' => ['.*array_any\(.*\$field->shownWhen instanceof Condition.*']],
             // Kits::fieldSet() only searches the categories and the chosen names, with array_intersect() and in_array(),
             // and the FieldSet it builds files its fields and relations by their own keys: the keys of these lists are
             // never read, array_values() only keeps the list type the library declares.

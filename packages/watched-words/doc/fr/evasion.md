@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d698f9aa3db91e16626642cd8c1917f6554df92173301855645f5dd4a8f3e6a -->
+<!-- phil-dev source-sha256=57936df194ea6821abb43339665bb7a5ca302826992cefa3f5a22eaf091dfb7b -->
 # Évasion
 
 Avant de comparer une entrée de mots, le scanner replie de la même façon chaque mot du texte et du motif, de sorte
@@ -15,13 +15,15 @@ qu'un motif écrit simplement attrape les graphies que les gens emploient pour �
 
 ## Réglages
 
-`Evasion` porte trois réglages, tous activés par défaut ; `Evasion::none()` les désactive.
+`Evasion` porte quatre réglages : les trois premiers sont activés par défaut, `spacedLetters` est éteint.
+`Evasion::none()` les désactive tous.
 
 | Réglage | Lit | Comme |
 |---|---|---|
 | `leetspeak` | `0` `1` `!` `3` `4` `@` `5` `$` `7` | `o` `i` `i` `e` `a` `a` `s` `s` `t` |
 | `repeats` | une lettre répétée de suite | une seule suite de cette lettre |
 | `lookalikes` | les lettres cyrilliques et grecques dessinées comme des lettres latines | la lettre latine |
+| `spacedLetters` | trois lettres ou plus, une à la fois, séparées par des espaces ou des points | le mot qu'elles épellent |
 
 Avec `repeats`, chaque lettre d'un motif exige au moins autant de copies de suite que le motif en compte : `fuck`
 correspond à `fuuuuck`, et `cool` correspond à `cooool` mais pas à `col`. Avec un joker entre deux copies d'une même
@@ -38,10 +40,31 @@ Désactivez `lookalikes` sur un site qui écrit en cyrillique ou en grec et qui 
 motif russe correspond toujours à un texte russe dans les deux cas, mais qu'un motif latin pourrait alors correspondre
 à un mot russe dessiné pareil.
 
+### Les lettres espacées
+
+```php
+new WatchList($entries, $allowed, new Evasion(spacedLetters: true));
+```
+
+`f u c k`, `f.u.c.k` et `f. u. c. k` correspondent alors à une entrée `fuck`, et l'occurrence couvre toute la suite,
+séparateurs compris. Les autres réglages s'appliquent aux lettres : `$ h ! 7` correspond à `shit`.
+
+- Le mot est comparé en entier, comme tout autre : `c l a s s` ne correspond pas à `ass`. Là où le séparateur change,
+  chaque côté est lu aussi comme un mot : `f u c k  y o u` correspond à `fuck`. De même pour ce qui reste sans un `a`, un
+  `i`, un `o` ou un `y` à l'un des bouts : `a f u c k` correspond.
+- Un mot permis reste permis quand il est épelé.
+- Une suite sans aucune lettre, comme `4 5 5`, n'est jamais lue comme du leetspeak, et un saut de ligne termine une
+  suite.
+- Une expression n'est pas cherchée parmi les mots épelés.
+
+Le réglage est éteint par défaut parce que des initiales se lisent de la même façon : avec une entrée `ass`, `A. S. S.`
+correspond. Préférez l'action `hold` ou `flag` pour les entrées d'un site qui l'active. Son coût croît avec la longueur
+du texte, si longues que soient les suites de lettres.
+
 ## Ce qui n'est pas déjoué
 
-- **Les lettres espacées ou pointées** : `f u c k` et `f.u.c.k` sont quatre mots. Surveillez-les avec une expression,
-  `f u c k`, ou une expression régulière.
+- **Les lettres séparées par d'autres signes** : `f-u-c-k` et `f_u_c_k` ne sont pas lus, même avec `spacedLetters` ; sans
+  lui, `f u c k` est quatre mots, que surveille une expression `f u c k`.
 - **Les mots collés à d'autres** : `fuckface` est un seul mot ; surveillez-le avec un joker, `fuck*`.
 - **Le sens** : le scanner compare des lettres, pas des intentions. Il ne connaît pas les synonymes et ne distingue pas
   une insulte de sa discussion ; les entrées de rétention laissent ce jugement à une personne.

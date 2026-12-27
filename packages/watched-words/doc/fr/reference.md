@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb0591f21fc59dde01a10c68a0deeebef34aecfab4c3536e054f020a86e7df28 -->
+<!-- phil-dev source-sha256=8ea9ad5b16c3dd4fa4ee9defe892cc976f07ca9ce8eca62d23da6dd57539e928 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -10,7 +10,7 @@ Chaque type public du paquet, avec son rôle.
 | `WatchedWord` | Une entrée : identifiant, motif, type, action, argument et casse. |
 | `PatternKind` | Des mots ou une expression régulière. |
 | `Action` | Bloquer, retenir, signaler, censurer, remplacer, lier ou étiqueter. |
-| `Evasion` | Les astuces déjouées : leetspeak, lettres répétées, lettres sosies. |
+| `Evasion` | Les astuces déjouées : leetspeak, lettres répétées, lettres sosies et, sur demande, lettres espacées. |
 | `ScanResult` | Les correspondances d'un balayage, le résultat du texte, ses étiquettes et ses segments réécrits. |
 | `Hit` | Une correspondance : son entrée, son action, son argument, ses octets et son texte. |
 | `Outcome` | Publier, retenir ou bloquer. |

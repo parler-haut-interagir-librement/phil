@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8f7471e95b5d28606a3bb4f14f6966ce45cb4572ebd8d4308e18678ff65bb918 -->
+<!-- phil-dev source-sha256=5ebcae9838bd857c6b41c6da4a713834b59974f0bff433543c85258ac0a46397 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.1-alpha.
+
+### Modifié
+
+- Exige `phil/translation-memory` 0.3, dont les correspondances perdent du score quand leur traduction n'a pas été
+  révisée. Avec le stockage `memory`, une suggestion apprise d'un segment non révisé s'affiche 5 points plus bas ; le
+  stockage Doctrine ne garde pas encore la fiabilité d'une unité, et ses scores sont inchangés.
 
 ### Corrigé
 

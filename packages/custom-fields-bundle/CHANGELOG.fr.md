@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb9bee5116dd4f635bf1473c04fbdc4963ba61e29e5c760b9f08b39382362ebd -->
+<!-- phil-dev source-sha256=cd46165ab399ad7bb5e3c936de03e4d849308fbb562e579406878b4dbe1171e3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/custom-fields-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `CustomFieldsType` suit les conditions des champs, `Field::$shownWhen` : un champ caché ne bloque jamais le
+  formulaire, ce qui est envoyé pour lui est ignoré, et il garde la valeur qu'il avait. Sa rangée porte
+  `data-shown-when` et `data-shown-when-values` pour le script de la page.
+- `FieldValues::validate()` prend en quatrième argument les valeurs que l'enregistrement avait, et `read()` et `shown()`
+  omettent les champs cachés.
+
+### Modifié
+
+- Exige `phil/custom-fields` 0.2, qui apporte les conditions.
 
 ## 0.1.2-alpha - 2026-12-22
 

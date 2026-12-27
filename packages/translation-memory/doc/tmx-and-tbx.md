@@ -32,9 +32,9 @@ $units = new TmxReader()->read($xml);                          // list<MemoryUni
 </tmx>
 ```
 
-Each unit is a `<tu>` with its source and its target as `<tuv>`; its origin, when known, a `x-origin` property. Tags
-stay out of the words a tool may edit: an opening tag and the closing tag that matches it become `<bpt>` and `<ept>`
-sharing a number, any other tag a `<ph>`, each holding the HTML it stands for.
+Each unit is a `<tu>` with its source and its target as `<tuv>`; its origin and its context, when known, the properties
+`x-origin` and `x-context`. Tags stay out of the words a tool may edit: an opening tag and the closing tag that matches
+it become `<bpt>` and `<ept>` sharing a number, any other tag a `<ph>`, each holding the HTML it stands for.
 
 `TmxReader` reads TMX 1.4b, and the earlier versions as far as they agree. The source of a `<tu>` is the `<tuv>` of its
 own `srclang`, or of the header's; with `*all*`, its first `<tuv>`. Every other `<tuv>` gives a unit from that source
@@ -49,6 +49,10 @@ foreach (new TmxReader()->read($xml) as $unit) {
     $store->add($unit);
 }
 ```
+
+Each unit is `Reliability::Imported`, and its matches [lose score](memory.md#less-reliable-translations) for it. The
+second argument of `read()` says otherwise for a file you trust: `read($xml, Reliability::Reviewed)`. The file itself
+never says how reliable it is.
 
 `InvalidTmx` is thrown for a text that is not well-formed XML with a `<tmx>` root, a document type, a missing
 `<header>` or `<body>`, a language that is not a tag, or too many units, `<tuv>` or nodes.

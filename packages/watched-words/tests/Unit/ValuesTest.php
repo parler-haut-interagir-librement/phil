@@ -46,10 +46,13 @@ final class ValuesTest extends TestCase
         self::assertEquals(new Evasion(true, true, true), new Evasion());
         self::assertEquals(new Evasion(), Evasion::all());
 
+        self::assertFalse(new Evasion()->spacedLetters);
+
         $none = Evasion::none();
         self::assertFalse($none->leetspeak);
         self::assertFalse($none->repeats);
         self::assertFalse($none->lookalikes);
+        self::assertFalse($none->spacedLetters);
     }
 
     public function testAHitEndsAfterItsBytes(): void

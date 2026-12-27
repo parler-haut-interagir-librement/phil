@@ -15,8 +15,9 @@ use Phil\TranslationMemory\LanguageTag;
 final class InMemoryStore implements MemoryStore, Countable
 {
     /**
-     * @var array<string, array<string, array<string, MemoryUnit>>> the units by source language, target language and
-     *                                                              source fingerprint
+     * @var array<string, array<string, array<string, array<string, MemoryUnit>>>> the units by source language, target
+     *                                                                             language, source fingerprint and
+     *                                                                             context, '' for none
      */
     private array $units = [];
 
@@ -33,19 +34,19 @@ final class InMemoryStore implements MemoryStore, Countable
     #[Override]
     public function exact(LanguageTag $source, LanguageTag $target, Fingerprint $fingerprint): iterable
     {
-        $unit = $this->units[$source->value][$target->value][$fingerprint->value] ?? null;
-
-        return null === $unit ? [] : [$unit];
+        return $this->units[$source->value][$target->value][$fingerprint->value] ?? [];
     }
 
     #[Override]
     public function candidates(LanguageTag $source, LanguageTag $target, int $minLength, int $maxLength): iterable
     {
-        foreach ($this->units[$source->value][$target->value] ?? [] as $unit) {
-            $length = $unit->length();
+        foreach ($this->units[$source->value][$target->value] ?? [] as $contexts) {
+            foreach ($contexts as $unit) {
+                $length = $unit->length();
 
-            if ($length >= $minLength && $length <= $maxLength) {
-                yield $unit;
+                if ($length >= $minLength && $length <= $maxLength) {
+                    yield $unit;
+                }
             }
         }
     }
@@ -53,7 +54,7 @@ final class InMemoryStore implements MemoryStore, Countable
     #[Override]
     public function add(MemoryUnit $unit): void
     {
-        $this->units[$unit->sourceLanguage->value][$unit->targetLanguage->value][$unit->fingerprint->value] = $unit;
+        $this->units[$unit->sourceLanguage->value][$unit->targetLanguage->value][$unit->fingerprint->value][$unit->context ?? ''] = $unit;
     }
 
     #[Override]
@@ -62,8 +63,8 @@ final class InMemoryStore implements MemoryStore, Countable
         $count = 0;
 
         foreach ($this->units as $targets) {
-            foreach ($targets as $units) {
-                $count += \count($units);
+            foreach ($targets as $sources) {
+                $count += array_sum(array_map(count(...), $sources));
             }
         }
 

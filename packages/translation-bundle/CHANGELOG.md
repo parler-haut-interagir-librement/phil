@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.1-alpha.
 
+### Changed
+
+- Requires `phil/translation-memory` 0.3, whose matches lose score when their translation was not reviewed. With the
+  store `memory`, a suggestion learnt from an unreviewed segment is shown 5 points lower; the Doctrine store does not
+  keep the reliability of a unit yet, and its scores are unchanged.
+
 ### Fixed
 
 - The pages have no inline style any more, which a strict content security policy refused: their look comes from

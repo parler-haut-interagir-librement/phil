@@ -17,13 +17,27 @@ final readonly class Record
 {
     /**
      * @param array<string, int|float|string|bool|list<string>|null> $values every field of the set, by key
+     * @param array<string, int|float|string|bool|list<string>|null> $hidden the fields their condition hides, by key, with
+     *                                                                       the value each had before
      *
      * @internal built by the validator
      */
     public function __construct(
         public FieldSet $fieldSet,
         private array $values,
+        private array $hidden = [],
     ) {
+    }
+
+    /**
+     * Whether the values of the record show a field: its condition is met, or it has none. The value of a hidden field
+     * is `null`.
+     *
+     * @throws InvalidInput when the field does not exist
+     */
+    public function isShown(string $key): bool
+    {
+        return !\array_key_exists($this->fieldSet->field($key)->key, $this->hidden);
     }
 
     /**
@@ -59,7 +73,8 @@ final readonly class Record
     }
 
     /**
-     * What to store: the entered values that are neither secret nor empty, by key. Formulas are left out, since the
+     * What to store: the entered values that are neither secret nor empty, by key, and those hidden fields had before.
+     * Formulas are left out, since the
      * validator computes them again when the record is read back.
      *
      * @return array<string, int|float|string|bool|list<string>>
@@ -108,7 +123,7 @@ final readonly class Record
         $picked = [];
 
         foreach ($this->fieldSet->fields as $key => $field) {
-            $value = $this->values[$key];
+            $value = $this->isShown($key) ? $this->values[$key] : $this->hidden[$key];
 
             if (FieldType::Formula === $field->type || null === $value || $secret !== (Visibility::Secret === $field->visibility)) {
                 continue;

@@ -6,6 +6,28 @@ All notable changes to `phil/custom-fields` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Field::$shownWhen`, a `Condition`, shows a field only when another field has one of the values given. A hidden field
+  is not read: what is entered for it is ignored, it is never missing and its value is `null`. `Record::isShown()` and
+  `Validation::$hidden` tell which fields are hidden. A condition that depends on itself, that waits for a value the
+  other field refuses or that would reveal a field to people who may not see it is refused when the field set is built.
+- `Validator::validate()` takes the values the record had as its fourth argument: a hidden field keeps its own in
+  `Record::stored()` and `Record::secrets()`. Without them, the value of a hidden field is left out.
+- `Field::$removedIn` marks a field as deprecated, with the version of the application that removes it;
+  `Field::isDeprecated()` and `FieldSet::deprecated()` find the fields whose values are to be moved.
+- `FieldSet::optional()` gives the same set with no field required, to read back a record whose definition asks for more
+  than it holds; `Field::optional()` does so for one field.
+
+### Changed
+
+- `JsonCodec` writes `removedIn` and `shownWhen` only for the fields that have them: the definitions stored by 0.1 are
+  read, and 0.1 reads those that use neither.
+
 ## 0.1.0-alpha - 2026-11-29
 
 ### Added

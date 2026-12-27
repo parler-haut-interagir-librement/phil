@@ -7,9 +7,11 @@ namespace Phil\CustomFieldsBundle\Application;
 use Phil\CustomFields\Audience;
 use Phil\CustomFields\Exception\InvalidInput;
 use Phil\CustomFields\FieldSet;
+use Phil\CustomFields\FieldType;
 use Phil\CustomFields\Record;
 use Phil\CustomFields\Validation;
 use Phil\CustomFields\Validator;
+use Phil\CustomFields\Violation;
 use Phil\CustomFields\ViolationCode;
 use Phil\CustomFields\Visibility;
 
@@ -31,12 +33,14 @@ final readonly class FieldValues
      *
      * @param array<array-key, mixed>     $input   the entered values, by key
      * @param array<string, list<Record>> $related the records of each relation of the set, for its aggregates
+     * @param array<array-key, mixed>     $stored  the values the record had, by key, of which a field its condition hides
+     *                                             keeps its own
      *
      * @throws InvalidInput when a relation is unknown or has too many records
      */
-    public function validate(FieldSet $fieldSet, array $input, array $related = []): Validation
+    public function validate(FieldSet $fieldSet, array $input, array $related = [], array $stored = []): Validation
     {
-        return $this->validator->validate($fieldSet, $input, $related);
+        return $this->validator->validate($fieldSet, $input, $related, $stored);
     }
 
     /**
@@ -44,7 +48,7 @@ final readonly class FieldValues
      *
      * A definition may have changed since the values were written. A value the definition now refuses, or whose key it
      * no longer has, is left out rather than shown; when a required value is then missing, the formulas are not
-     * computed and are `null`, the other values staying.
+     * computed and are `null`, the other values staying. A field its condition hides is `null`.
      *
      * @param array<array-key, mixed>     $stored  the stored values, by key: a decoded JSON column
      * @param array<string, list<Record>> $related the records of each relation of the set, for its aggregates
@@ -58,11 +62,11 @@ final readonly class FieldValues
         $input = $stored;
         $validation = $this->validator->validate($fieldSet, $input, $related);
 
-        if (!$validation->isValid()) {
-            foreach ($validation->violations as $violation) {
-                if (ViolationCode::Required !== $violation->code) {
-                    unset($input[$violation->field]);
-                }
+        // A refused value left out for the default of its field may show others, refused in their turn: each pass leaves
+        // one value out at least.
+        while ([] !== $refused = array_filter($validation->violations, static fn (Violation $violation): bool => ViolationCode::Required !== $violation->code)) {
+            foreach ($refused as $violation) {
+                unset($input[$violation->field]);
             }
 
             $validation = $this->validator->validate($fieldSet, $input, $related);
@@ -72,17 +76,13 @@ final readonly class FieldValues
             return $this->values($validation->record());
         }
 
-        // A required value is missing: each value left is read on its own, and the formulas stay empty.
-        $values = [];
+        // A required value is missing: the values the record holds are read without it, no default nor formula with them.
+        $values = $this->values($this->validator->validate($fieldSet->optional(), $input, $related)->record());
 
-        foreach ($fieldSet->fields as $key => $field) {
-            if (Visibility::Secret === $field->visibility) {
-                continue;
+        foreach (array_keys($values) as $key) {
+            if (!isset($input[$key]) || FieldType::Formula === $fieldSet->fields[$key]->type) {
+                $values[$key] = null;
             }
-
-            $values[$key] = isset($input[$key])
-                ? $this->validator->validate(new FieldSet([$field]), [$key => $input[$key]])->record()->get($key)
-                : null;
         }
 
         return $values;

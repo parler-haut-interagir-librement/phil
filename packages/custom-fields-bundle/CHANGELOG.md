@@ -6,6 +6,22 @@ All notable changes to `phil/custom-fields-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `CustomFieldsType` follows the conditions of the fields, `Field::$shownWhen`: a hidden field never blocks the form,
+  what is sent for it is ignored, and it keeps the value it had. Its row carries `data-shown-when` and
+  `data-shown-when-values` for the script of the page.
+- `FieldValues::validate()` takes the values the record had as its fourth argument, and `read()` and `shown()` leave the
+  hidden fields out.
+
+### Changed
+
+- Requires `phil/custom-fields` 0.2, which brings the conditions.
+
 ## 0.1.2-alpha - 2026-12-22
 
 ### Security

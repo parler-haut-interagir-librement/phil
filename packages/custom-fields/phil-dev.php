@@ -21,7 +21,7 @@ return [
         // Equivalent mutants: each changes what the code does, never what it returns.
         'mutators' => [
             // A key set to false is as present as one set to true, for isset() and for array_keys(): only the keys are read.
-            'TrueValue' => ['ignoreSourceCodeByRegex' => ['.*\$seen\[\$choice\] = true;.*', '.*\$this->fields\[\$name\] = true;.*']],
+            'TrueValue' => ['ignoreSourceCodeByRegex' => ['.*\$seen\[\$choice\] = true;.*', '.*\$this->fields\[\$name\] = true;.*', '.*\$path\[\$next\] = true;.*']],
             // The constructor sets the fields and the relations by their keys, one by one: whether the lists it is given
             // are lists or arrays with keys, it reads the same.
             'UnwrapArrayValues' => ['ignoreSourceCodeByRegex' => ['.*return new self\(.*array_values.*']],

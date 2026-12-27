@@ -6,6 +6,16 @@ All notable changes to `phil/watched-words` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `Evasion::$spacedLetters`, off by default, reads the words spelled out one letter at a time, with spaces or dots
+  between the letters: `f u c k` and `f.u.c.k` match an entry `fuck`. `Evasion::all()` leaves it off too. The codec
+  writes it only when it is on, and reads the lists stored without it.
+
 ## 0.1.2-alpha - 2026-12-22
 
 ### Changed

@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\CustomFields\Exception\InvalidDefinition;
 use Phil\CustomFields\Exception\InvalidFormula;
 use Phil\CustomFields\Field;
+use Phil\CustomFields\FieldSet;
 use Phil\CustomFields\FieldType;
 use Phil\CustomFields\Formula;
 use Phil\CustomFields\Internal\Normalizer;
@@ -204,5 +205,31 @@ final class FieldTest extends TestCase
     public function testADefinitionKeepsNoCode(): void
     {
         self::assertSame(0, InvalidDefinition::because('x')->getCode());
+    }
+
+    public function testAFieldIsDeprecatedOnceAVersionRemovesIt(): void
+    {
+        $kept = new Field('a', FieldType::Text, 'A');
+        $removed = new Field('b', FieldType::Text, 'B', required: true, removedIn: '3.0');
+
+        self::assertFalse($kept->isDeprecated());
+        self::assertTrue($removed->isDeprecated());
+        self::assertSame([$removed], new FieldSet([$kept, $removed])->deprecated());
+    }
+
+    public function testTheVersionThatRemovesAFieldIsText(): void
+    {
+        $this->expectException(InvalidDefinition::class);
+        $this->expectExceptionMessageIsOrContains('A version is UTF-8 text of 1 to 255 characters.');
+
+        new Field('a', FieldType::Text, 'A', removedIn: ' ');
+    }
+
+    public function testAnOptionalFieldKeepsEverythingElse(): void
+    {
+        $field = new Field('a', FieldType::Text, 'A', required: true, max: 3, removedIn: '3.0');
+
+        self::assertEquals(new Field('a', FieldType::Text, 'A', max: 3, removedIn: '3.0'), $field->optional());
+        self::assertTrue($field->required);
     }
 }

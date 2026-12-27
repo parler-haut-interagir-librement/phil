@@ -13,10 +13,12 @@ final readonly class Validation
 {
     /**
      * @param list<Violation> $violations
+     * @param list<string>    $hidden     the keys of the fields the entered values hide, whose own values were not read
      */
     public function __construct(
         public array $violations,
         private ?Record $record,
+        public array $hidden = [],
     ) {
     }
 

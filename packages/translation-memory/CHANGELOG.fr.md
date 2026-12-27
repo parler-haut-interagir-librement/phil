@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5319032aad6e04754ded8c5c9c06d0778c98307e35ce8624d99f2a0e379a6985 -->
+<!-- phil-dev source-sha256=040e817fee61fc96c9e36bb4ab4e89df08516ece4d77d6ec5eb527d126c2ca70 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,26 @@
 Tous les changements notables de `phil/translation-memory` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `MemoryUnit::$context` nomme l'endroit pour lequel une traduction a été écrite. Donné à `TranslationMemory::lookup()`
+  et à `learn()` en dernier argument, il place d'abord les correspondances exactes de cet endroit, que
+  `MemoryMatch::$sameContext` signale. `TmxWriter` et `TmxReader` le gardent dans la propriété `x-context`.
+- `MemoryUnit::$reliability` distingue une traduction révisée d'une traduction non révisée ou importée, et `Penalties`,
+  le sixième argument de `TranslationMemory`, dit ce que chacune perd. `MemoryMatch::$penalty` contient ce qu'une
+  correspondance a perdu.
+
+### Modifié
+
+- Une correspondance exacte peut obtenir moins de 1 : une traduction que `learn()` a gardée sans révision perd 0,05, et
+  une traduction lue d'un fichier TMX 0,1. `Penalties::none()` les note toutes de la même façon, comme avant.
+- `InMemoryStore` garde une unité pour chaque contexte d'une source, là où la plus récente remplaçait toutes les autres.
+- `TmxReader::read()` donne à ses unités la fiabilité `imported`, ou celle de son deuxième argument.
 
 ## 0.2.0-alpha - 2026-12-26
 

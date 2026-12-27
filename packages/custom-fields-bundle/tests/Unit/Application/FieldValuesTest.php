@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CustomFieldsBundle\Tests\Unit\Application;
 
 use Phil\CustomFields\Audience;
+use Phil\CustomFields\Condition;
 use Phil\CustomFields\Field;
 use Phil\CustomFields\FieldSet;
 use Phil\CustomFields\FieldType;
@@ -110,6 +111,38 @@ final class FieldValuesTest extends TestCase
         $shown = $this->values()->shown(Courses::fieldSet(), ['hours' => '7.5', 'code' => 'A1', 'rate' => '80'], Audience::Staff);
 
         self::assertSame(['hours', 'level', 'code'], array_keys($this->byKey($shown)));
+    }
+
+    public function testAFieldItsConditionHidesIsNotShown(): void
+    {
+        $values = $this->values();
+        $stored = ['diet' => 'none', 'allergy' => 'nuts'];
+
+        self::assertSame(['diet' => 'none', 'allergy' => null, 'name' => null, 'length' => null], $values->read($this->guest(), $stored));
+        self::assertSame(['diet' => 'none'], $this->byKey($values->shown($this->guest(), $stored)));
+        self::assertSame(['diet' => 'allergy', 'allergy' => 'nuts', 'name' => null, 'length' => null], $values->read($this->guest(), ['diet' => 'allergy', 'allergy' => 'nuts', 'length' => 4]));
+        self::assertSame(['diet' => null, 'allergy' => null, 'name' => 'Zoé', 'length' => 1], $values->read($this->guest(), ['diet' => 'other', 'name' => 'Zoé', 'allergy' => 'nuts']));
+        self::assertSame(['diet' => 'none', 'allergy' => 'nuts', 'name' => 'Zoé'], $values->validate($this->guest(), ['diet' => 'none', 'name' => 'Zoé'], [], $stored)->record()->stored());
+    }
+
+    public function testARefusedValueRevealedByADefaultIsLeftOutToo(): void
+    {
+        $set = new FieldSet([
+            new Field('kind', FieldType::Choice, 'Kind', default: 'a', choices: ['a', 'b']),
+            new Field('seats', FieldType::Integer, 'Seats', shownWhen: new Condition('kind', 'a')),
+        ]);
+
+        self::assertSame(['kind' => 'a', 'seats' => null], $this->values()->read($set, ['kind' => 'removed', 'seats' => 'many']));
+    }
+
+    private function guest(): FieldSet
+    {
+        return new FieldSet([
+            new Field('diet', FieldType::Choice, 'Diet', choices: ['none', 'allergy']),
+            new Field('allergy', FieldType::Text, 'Allergy', required: true, shownWhen: new Condition('diet', 'allergy')),
+            new Field('name', FieldType::Text, 'Name', required: true),
+            new Field('length', FieldType::Formula, 'Length', scale: 0, formula: '1'),
+        ]);
     }
 
     /**

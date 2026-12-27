@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e2153318de43583cee819a9f80634f10f7902e587bb88d8f84e21f0311eeeb9a -->
+<!-- phil-dev source-sha256=9cce76fa73411c18065e4c4ec62479cddef71e81ac429561455686619187b6cd -->
 # Référence
 
 | Type | Sorte | Rôle |
@@ -21,9 +21,11 @@
 | `Phil\TranslationMemory\Memory\TranslationMemory` | `final readonly class` | Les correspondances exactes et approximatives d'une source, et l'apprentissage |
 | `Phil\TranslationMemory\Memory\MemoryStore` | interface | L'endroit où les unités de traduction sont conservées |
 | `Phil\TranslationMemory\Memory\InMemoryStore` | `final class` | Un stockage dans un tableau |
-| `Phil\TranslationMemory\Memory\MemoryUnit` | `final readonly class` | Une source, sa cible, leurs langues et leur origine |
-| `Phil\TranslationMemory\Memory\MemoryMatch` | `final readonly class` | Une unité proposée pour une source, son score et sa sorte |
+| `Phil\TranslationMemory\Memory\MemoryUnit` | `final readonly class` | Une source, sa cible, leurs langues, leur origine, leur contexte et leur fiabilité |
+| `Phil\TranslationMemory\Memory\MemoryMatch` | `final readonly class` | Une unité proposée pour une source, son score, sa sorte, son contexte et sa pénalité |
 | `Phil\TranslationMemory\Memory\MatchKind` | enum | Exacte ou approximative |
+| `Phil\TranslationMemory\Memory\Reliability` | enum | Révisée, non révisée ou importée |
+| `Phil\TranslationMemory\Memory\Penalties` | `final readonly class` | Ce que le score perd selon la fiabilité |
 | `Phil\TranslationMemory\Memory\Similarity` | `final class` | Distance de Levenshtein, score, trigrammes, coefficient de Dice |
 | `Phil\TranslationMemory\Glossary\Glossary` | `final readonly class` | Les termes d'une paire de langues, trouvés et vérifiés |
 | `Phil\TranslationMemory\Glossary\Term` | `final readonly class` | Un terme, ses traductions permises et refusées |

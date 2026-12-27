@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90cefed8b0d4ba5e5b8256bb09a7387d6369388e2134242399c18e5e20ab8364 -->
+<!-- phil-dev source-sha256=e990b8f060c037c55ac850a9115e0c38b404bb4ccf11cf99b00192aa6d687926 -->
 # Stockage
 
 ## Valeurs
@@ -8,7 +8,7 @@ l'enregistrement les garde telles quelles. Les formules sont omises, puisque le 
 l'enregistrement est relu ; les secrets sont omis, puisque `Record::secrets()` les donne pour un stockage à part.
 
 ```php
-$record = $validator->validate($fieldSet, $input)->record();
+$record = $validator->validate($fieldSet, $input, stored: $entity->fields + $vault->load($entity->id))->record();
 
 $entity->fields = $record->stored();                     // JSON column
 $vault->store($entity->id, $record->secrets());          // encrypted store
@@ -16,6 +16,9 @@ $vault->store($entity->id, $record->secrets());          // encrypted store
 // Reading back:
 $record = $validator->validate($fieldSet, $entity->fields + $vault->load($entity->id))->record();
 ```
+
+`stored` contient les valeurs que l'enregistrement avait : un champ que [sa condition](fields.md#conditions) cache garde
+la sienne. Donnez-le aussi quand un enregistrement relu est sauvegardé de nouveau.
 
 Pour un champ filtré ou trié souvent, une colonne de base de données générée à partir de la valeur JSON et indexée
 (MySQL, PostgreSQL) garde la requête rapide sans une table par champ.
@@ -36,8 +39,9 @@ $json = $codec->encodeKits($kits);
 $kits = $codec->decodeKits($json);
 ```
 
-L'encodage écrit chaque membre de chaque champ, valeurs par défaut comprises, de sorte qu'une définition stockée se
-lit de la même façon après une mise à niveau :
+L'encodage écrit chaque membre de chaque champ, valeurs par défaut comprises, de sorte qu'une définition stockée se lit
+de la même façon après une mise à niveau ; seuls `removedIn` et `shownWhen`, un objet avec son `field` et ses `values`,
+sont omis des champs qui n'en ont pas :
 
 ```json
 {"v":1,"fields":[{"key":"hours","type":"decimal","label":"Hours","required":true,"default":null,"choices":[],"min":0,"max":null,"scale":1,"formula":null,"visibility":"public","permission":null,"section":null}],"relations":[]}

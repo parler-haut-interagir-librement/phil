@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b485fdc80701e0b85243dd2591a75ae26efe233b0d2fb3c27f5f8af2df41831 -->
+<!-- phil-dev source-sha256=fece7fa929dd82c7c1db4e57f158ca5f12f62265a5580a98377b366a13b1e45c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,29 @@
 Tous les changements notables de `phil/custom-fields` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `Field::$shownWhen`, une `Condition`, ne montre un champ que si un autre champ a l'une des valeurs données. Un champ
+  caché n'est pas lu : ce qui est saisi pour lui est ignoré, il ne manque jamais et sa valeur est `null`.
+  `Record::isShown()` et `Validation::$hidden` disent quels champs sont cachés. Une condition qui dépend d'elle-même,
+  qui attend une valeur que l'autre champ refuse ou qui révélerait un champ à des gens qui ne peuvent pas le voir est
+  refusée à la construction de l'ensemble de champs.
+- `Validator::validate()` prend en quatrième argument les valeurs que l'enregistrement avait : un champ caché garde la
+  sienne dans `Record::stored()` et `Record::secrets()`. Sans elles, la valeur d'un champ caché est omise.
+- `Field::$removedIn` marque un champ comme déprécié, avec la version de l'application qui le retire ;
+  `Field::isDeprecated()` et `FieldSet::deprecated()` trouvent les champs dont les valeurs sont à déplacer.
+- `FieldSet::optional()` donne le même ensemble sans champ obligatoire, pour relire un enregistrement dont la définition
+  demande plus que ce qu'il contient ; `Field::optional()` fait de même pour un champ.
+
+### Modifié
+
+- `JsonCodec` n'écrit `removedIn` et `shownWhen` que pour les champs qui en ont : les définitions stockées par la 0.1
+  sont lues, et la 0.1 lit celles qui n'emploient ni l'un ni l'autre.
 
 ## 0.1.0-alpha - 2026-11-29
 

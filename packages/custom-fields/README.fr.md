@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ae044b539ecfa067aaadcd2011c71c409c67cba109c706045f4a3c6ff7d90e6 -->
+<!-- phil-dev source-sha256=8d9194304a47cb081378303a295dc917eb75a3f72a0132fb126ae516f207acef -->
 # phil/custom-fields
 
 **Laissez les administrateurs ajouter des champs aux enregistrements sans code : valeurs typées, trousses par catégorie, champs internes, protégés par permission ou secrets, et formules sûres.**
@@ -35,6 +35,7 @@ Les valeurs vont dans une colonne JSON ; les définitions vont dans une autre, o
 |---|---|
 | Les champs, leurs types, leurs bornes et leurs valeurs par défaut | Implémenté et testé |
 | Les ensembles de champs, les relations et l'ordre des formules | Implémenté et testé |
+| Les conditions entre champs, les champs dépréciés | Implémenté et testé |
 | Les trousses appliquées par catégorie ou sur demande | Implémenté et testé |
 | La validation, les enregistrements, les valeurs stockées et les secrets | Implémenté et testé |
 | La visibilité et les publics | Implémenté et testé |

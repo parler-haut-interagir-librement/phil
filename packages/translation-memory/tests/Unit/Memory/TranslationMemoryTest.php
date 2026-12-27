@@ -11,6 +11,8 @@ use Phil\TranslationMemory\Memory\InMemoryStore;
 use Phil\TranslationMemory\Memory\MatchKind;
 use Phil\TranslationMemory\Memory\MemoryMatch;
 use Phil\TranslationMemory\Memory\MemoryUnit;
+use Phil\TranslationMemory\Memory\Penalties;
+use Phil\TranslationMemory\Memory\Reliability;
 use Phil\TranslationMemory\Memory\TranslationMemory;
 use Phil\TranslationMemory\Segment;
 use Phil\TranslationMemory\Variants;
@@ -23,6 +25,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(MemoryUnit::class)]
 #[CoversClass(MemoryMatch::class)]
 #[CoversClass(MatchKind::class)]
+#[CoversClass(Penalties::class)]
+#[CoversClass(Reliability::class)]
 #[CoversClass(InvalidConfiguration::class)]
 final class TranslationMemoryTest extends TestCase
 {
@@ -323,5 +327,165 @@ final class TranslationMemoryTest extends TestCase
                 self::assertStringContainsString($message, $invalidSegment->getMessage());
             }
         }
+    }
+
+    public function testAnExactMatchOfTheSameContextComesFirst(): void
+    {
+        $store = new InMemoryStore([
+            new MemoryUnit($this->en(), $this->fr(), 'Home', 'Accueil', context: 'menu', reliability: Reliability::Reviewed),
+            new MemoryUnit($this->en(), $this->fr(), 'Home', 'Domicile', context: 'address', reliability: Reliability::Imported),
+            new MemoryUnit($this->en(), $this->fr(), 'Home', 'Maison'),
+        ]);
+        $memory = new TranslationMemory($store);
+
+        $matches = $memory->lookup('Home', $this->en(), $this->fr(), 'address');
+        self::assertSame([['exact', 0.9, 'Domicile'], ['exact', 1.0, 'Accueil'], ['exact', 1.0, 'Maison']], $this->describe($matches));
+        self::assertSame([true, false, false], array_column($matches, 'sameContext'));
+
+        $matches = $memory->lookup('Home', $this->en(), $this->fr());
+        self::assertSame(['Accueil', 'Maison', 'Domicile'], array_map(static fn (MemoryMatch $match): string => $match->unit->target, $matches));
+        self::assertSame([false, false, false], array_column($matches, 'sameContext'));
+        self::assertCount(3, $store);
+    }
+
+    public function testTheContextOfTheVariantComesBeforeTheUnitsOfItsOwnLanguage(): void
+    {
+        $store = new InMemoryStore([
+            new MemoryUnit($this->en(), LanguageTag::of('fr-CA'), 'Home', 'Accueil', context: 'menu'),
+            new MemoryUnit($this->en(), $this->fr(), 'Home', 'Domicile', context: 'address'),
+        ]);
+
+        self::assertSame(['Domicile', 'Accueil'], array_map(static fn (MemoryMatch $match): string => $match->unit->target, new TranslationMemory($store)->lookup('Home', $this->en(), LanguageTag::of('fr-CA'), 'address')));
+    }
+
+    public function testTheContextOnlySettlesATieBetweenCloseMatches(): void
+    {
+        $store = new InMemoryStore([
+            new MemoryUnit($this->en(), $this->fr(), 'The quick brown fox', 'Un', context: 'title'),
+            new MemoryUnit($this->en(), $this->fr(), 'The quick brown fix', 'Deux', context: 'body'),
+            new MemoryUnit($this->en(), $this->fr(), 'The quick brown f', 'Trois', context: 'body'),
+        ]);
+        $matches = new TranslationMemory($store)->lookup('The quick brown fax', $this->en(), $this->fr(), 'body');
+
+        self::assertSame(['Deux', 'Un', 'Trois'], array_map(static fn (MemoryMatch $match): string => $match->unit->target, $matches));
+        self::assertSame([true, false, true], array_column($matches, 'sameContext'));
+    }
+
+    public function testATranslationSharedByTwoContextsIsProposedForTheOneLookedUp(): void
+    {
+        $store = new InMemoryStore([
+            new MemoryUnit($this->en(), $this->fr(), 'Home', 'Accueil', context: 'menu', reliability: Reliability::Reviewed),
+            new MemoryUnit($this->en(), $this->fr(), 'Home', 'Accueil', context: 'title', reliability: Reliability::Unreviewed),
+        ]);
+        $matches = new TranslationMemory($store)->lookup('Home', $this->en(), $this->fr(), 'title');
+
+        self::assertCount(1, $matches);
+        self::assertTrue($matches[0]->sameContext);
+        self::assertSame(0.05, $matches[0]->penalty);
+    }
+
+    public function testALessReliableTranslationLosesScore(): void
+    {
+        $store = new InMemoryStore([
+            new MemoryUnit($this->en(), $this->fr(), 'Home', 'Un', context: 'a', reliability: Reliability::Imported),
+            new MemoryUnit($this->en(), $this->fr(), 'Home', 'Deux', context: 'b', reliability: Reliability::Unreviewed),
+            new MemoryUnit($this->en(), $this->fr(), 'Home', 'Trois', context: 'c', reliability: Reliability::Reviewed),
+            new MemoryUnit($this->en(), $this->fr(), 'Homes', 'Quatre', reliability: Reliability::Unreviewed),
+        ]);
+
+        $matches = new TranslationMemory($store)->lookup('Home', $this->en(), $this->fr());
+        self::assertSame([['exact', 1.0, 'Trois'], ['exact', 0.95, 'Deux'], ['exact', 0.9, 'Un'], ['fuzzy', 0.75, 'Quatre']], $this->describe($matches));
+        self::assertSame([100, 95, 90, 75], array_map(static fn (MemoryMatch $match): int => $match->percent(), $matches));
+        self::assertSame([0.0, 0.05, 0.1, 0.05], array_column($matches, 'penalty'));
+
+        self::assertSame([1.0, 1.0, 1.0, 0.8], array_column(new TranslationMemory($store, penalties: Penalties::none())->lookup('Home', $this->en(), $this->fr()), 'score'));
+    }
+
+    public function testThePenaltyNeverHidesAMatchNorGoesBelowZero(): void
+    {
+        $store = new InMemoryStore([new MemoryUnit($this->en(), $this->fr(), 'Homes', 'Maisons', reliability: Reliability::Imported)]);
+        $matches = new TranslationMemory($store, 0.8, penalties: new Penalties(imported: 1.0))->lookup('Home', $this->en(), $this->fr());
+
+        self::assertSame([['fuzzy', 0.0, 'Maisons']], $this->describe($matches));
+        self::assertSame(1.0, $matches[0]->penalty);
+    }
+
+    public function testLearnsTheContextAndTheReliabilityOfASegment(): void
+    {
+        $store = new InMemoryStore();
+        $memory = new TranslationMemory($store);
+        $segment = new Segment('block:title', 'Home')->translate('Accueil');
+
+        $memory->learn($segment, $this->en(), $this->fr(), 'page:1', 'title');
+        $memory->learn($segment->review(), $this->en(), $this->fr(), 'page:2');
+
+        $matches = $memory->lookup('Home', $this->en(), $this->fr(), 'title');
+        self::assertCount(2, $store);
+        self::assertSame(['page:1', 'title', Reliability::Unreviewed], [$matches[0]->unit->origin, $matches[0]->unit->context, $matches[0]->unit->reliability]);
+
+        $unit = $memory->lookup('Home', $this->en(), $this->fr())[0]->unit;
+        self::assertSame(['page:2', null, Reliability::Reviewed], [$unit->origin, $unit->context, $unit->reliability]);
+    }
+
+    public function testTheLatestTranslationOfAContextReplacesTheEarlier(): void
+    {
+        $store = new InMemoryStore([
+            new MemoryUnit($this->en(), $this->fr(), 'Home', 'Accueil', context: 'title'),
+            new MemoryUnit($this->en(), $this->fr(), 'Home', 'Maison', context: 'title'),
+        ]);
+
+        self::assertCount(1, $store);
+        self::assertSame('Maison', new TranslationMemory($store)->lookup('Home', $this->en(), $this->fr())[0]->unit->target);
+    }
+
+    public function testAMatchIsOfNoContextAndLosesNothingUnlessTold(): void
+    {
+        $match = new MemoryMatch(new MemoryUnit($this->en(), $this->fr(), 'Home', 'Accueil'), 1.0, MatchKind::Exact);
+
+        self::assertFalse($match->sameContext);
+        self::assertSame(0.0, $match->penalty);
+    }
+
+    public function testRefusesAnEmptyContext(): void
+    {
+        $this->expectException(InvalidSegment::class);
+        $this->expectExceptionMessageIsOrContains('The context of a translation unit is not empty');
+
+        new MemoryUnit($this->en(), $this->fr(), 'Home', 'Accueil', context: '');
+    }
+
+    public function testRefusesAContextThatIsNotUtf8(): void
+    {
+        $this->expectException(InvalidSegment::class);
+        $this->expectExceptionMessageIsOrContains('must be valid UTF-8');
+
+        new MemoryUnit($this->en(), $this->fr(), 'Home', 'Accueil', context: "\xff");
+    }
+
+    public function testAcceptsPenaltiesFromZeroToOne(): void
+    {
+        self::assertSame(0.0, new Penalties(0.0, 1.0)->of(Reliability::Unreviewed));
+        self::assertSame(1.0, new Penalties(1.0, 0.0)->of(Reliability::Unreviewed));
+        self::assertSame(0.0, new Penalties(1.0, 1.0)->of(Reliability::Reviewed));
+        self::assertSame(0.0, new Penalties(1.0, 1.0)->of(null));
+    }
+
+    #[DataProvider('refusedPenalties')]
+    public function testRefusesPenaltiesOutOfRange(float $unreviewed, float $imported, string $message): void
+    {
+        $this->expectException(InvalidConfiguration::class);
+        $this->expectExceptionMessageIsOrContains($message);
+
+        new Penalties($unreviewed, $imported);
+    }
+
+    /**
+     * @return iterable<string, array{float, float, string}>
+     */
+    public static function refusedPenalties(): iterable
+    {
+        yield 'below zero' => [-0.1, 0.0, 'A penalty is from 0 to 1; got -0.1.'];
+        yield 'above one' => [0.0, 1.1, 'A penalty is from 0 to 1; got 1.1.'];
+        yield 'not a number' => [\NAN, 0.0, 'A penalty is from 0 to 1; got '];
     }
 }

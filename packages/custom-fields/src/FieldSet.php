@@ -6,6 +6,7 @@ namespace Phil\CustomFields;
 
 use Phil\CustomFields\Exception\InvalidDefinition;
 use Phil\CustomFields\Exception\InvalidInput;
+use Phil\CustomFields\Internal\Normalizer;
 
 /**
  * The fields of one kind of record, in display order, and the relations its formulas aggregate.
@@ -29,11 +30,18 @@ final readonly class FieldSet
     /** @var list<string> the keys of the formula fields, each after the formulas it reads */
     public array $formulaOrder;
 
+    /** @var list<string> the keys of every field, each after the field its condition reads */
+    public array $conditionOrder;
+
+    /** @var array<string, list<int|string|bool>> the values that show each field with a condition, as its source keeps them */
+    private array $showing;
+
     /**
      * @param list<Field>    $fields
      * @param list<Relation> $relations
      *
-     * @throws InvalidDefinition when a key is given twice, a limit is crossed or a formula does not fit the set
+     * @throws InvalidDefinition when a key is given twice, a limit is crossed, or a formula or a condition does not fit
+     *                           the set
      */
     public function __construct(array $fields = [], array $relations = [])
     {
@@ -75,6 +83,16 @@ final readonly class FieldSet
         }
 
         $this->formulaOrder = $this->order();
+        $showing = [];
+
+        foreach ($byKey as $key => $field) {
+            if ($field->shownWhen instanceof Condition) {
+                $showing[$key] = $this->checkCondition($field, $field->shownWhen);
+            }
+        }
+
+        $this->showing = $showing;
+        $this->conditionOrder = $this->orderConditions();
     }
 
     public function has(string $key): bool
@@ -88,6 +106,49 @@ final readonly class FieldSet
     public function field(string $key): Field
     {
         return $this->fields[$key] ?? throw InvalidInput::because(\sprintf('The field set has no field "%s".', $key));
+    }
+
+    /**
+     * The same set with no field required: to read back what a record holds when a value is missing.
+     */
+    public function optional(): self
+    {
+        return new self(array_values(array_map(static fn (Field $field): Field => $field->optional(), $this->fields)), array_values($this->relations));
+    }
+
+    /**
+     * The fields that a later version of the application removes, in display order.
+     *
+     * @return list<Field>
+     */
+    public function deprecated(): array
+    {
+        return array_values(array_filter($this->fields, static fn (Field $field): bool => $field->isDeprecated()));
+    }
+
+    /**
+     * Whether a field is shown, given the value of the field its condition reads.
+     *
+     * @param array<string, int|string|bool|list<string>|null> $values the values read so far, by key, `null` for a field
+     *                                                                 that is hidden itself
+     *
+     * @internal the validator tells what is shown: Record::isShown() and Validation::$hidden
+     */
+    public function shows(string $key, array $values): bool
+    {
+        $condition = $this->fields[$key]->shownWhen;
+
+        if (!$condition instanceof Condition) {
+            return true;
+        }
+
+        $value = $values[$condition->field] ?? null;
+
+        if (\is_array($value)) {
+            return [] !== array_intersect($value, $this->showing[$key]);
+        }
+
+        return \in_array($value, $this->showing[$key], true);
     }
 
     /**
@@ -178,6 +239,69 @@ final readonly class FieldSet
         if (null !== $audience && $audience !== $formula->visibility->value.':'.$formula->permission) {
             throw InvalidDefinition::because(\sprintf('The formula reads a field that is %s: it must be so too, with the same permission.', strtok($audience, ':')), $formula->key);
         }
+    }
+
+    /**
+     * The values of a condition, read as the type of the field it depends on.
+     *
+     * @return list<int|string|bool>
+     */
+    private function checkCondition(Field $field, Condition $condition): array
+    {
+        $source = $this->fields[$condition->field] ?? throw InvalidDefinition::because(\sprintf('The condition reads "%s", which the field set does not have.', $condition->field), $field->key);
+
+        if (FieldType::Formula === $source->type || Visibility::Secret === $source->visibility) {
+            throw InvalidDefinition::because(\sprintf('The condition reads "%s": a condition never reads a formula nor a secret field.', $condition->field), $field->key);
+        }
+
+        // Showing the field tells the value it depends on.
+        $sameAudience = $source->visibility === $field->visibility && $source->permission === $field->permission;
+        $staffOnly = Visibility::Internal === $source->visibility && Visibility::Secret === $field->visibility;
+
+        if (Visibility::Public !== $source->visibility && !$sameAudience && !$staffOnly) {
+            throw InvalidDefinition::because(\sprintf('The condition reads "%s", which is %s: the field must be so too, with the same permission.', $condition->field, $source->visibility->value), $field->key);
+        }
+
+        return array_map(static fn (int|float|string|bool $value): int|string|bool => self::conditionValue($field, $source, $value), $condition->values);
+    }
+
+    private static function conditionValue(Field $field, Field $source, int|float|string|bool $value): int|string|bool
+    {
+        if (FieldType::MultiChoice === $source->type) {
+            $read = \in_array($value, $source->choices, true) ? $value : null;
+        } else {
+            [$read] = Normalizer::normalize($source, $value);
+        }
+
+        if (\is_int($read) || \is_string($read) || \is_bool($read)) {
+            return $read;
+        }
+
+        throw InvalidDefinition::because(\sprintf('The condition waits for a value that "%s" does not accept.', $source->key), $field->key);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function orderConditions(): array
+    {
+        $ordered = [];
+
+        foreach (array_keys($this->fields) as $key) {
+            $path = [];
+
+            for ($next = $key; null !== $next && !isset($ordered[$next]); $next = $this->fields[$next]->shownWhen?->field) {
+                if (isset($path[$next])) {
+                    throw InvalidDefinition::because(\sprintf('The condition depends on itself: %s.', implode(' → ', [...array_keys($path), $next])), $key);
+                }
+
+                $path[$next] = true;
+            }
+
+            $ordered += array_reverse($path);
+        }
+
+        return array_keys($ordered);
     }
 
     /**
