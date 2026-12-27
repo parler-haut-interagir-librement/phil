@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=71611478f5810999754e13218d88ec16a6cc077a59c61f3021add2bda2f8ad9c -->
+<!-- phil-dev source-sha256=f63aef7729ff0e861e2e8a28edbe8af480964875f392b1c1b9f589c972ba3464 -->
 # Messages
 
 Les messages du site — ses boutons, ses titres et ses erreurs — se traduisent sur les mêmes pages, un document par
@@ -32,8 +32,8 @@ anglais, n'est pas trouvé.
 ## Pluriels
 
 La page d'un message montre ce qu'il donne pour 0, 1, 1,0, 1,5, 2, 3, 5, 11, 21, 100 et un million, avec la forme que
-la langue emploie pour chacun. 1,0 y est exprès : l'anglais dit « 1 star », mais « 1.0 stars ». Un nombre sans forme est
-signalé.
+la langue emploie pour chacun. 1,0 y est exprès : l'anglais dit « 1 star », mais « 1.0 stars ». Un message
+de rangs, comme « 1er », n'est montré que pour des nombres entiers. Un nombre sans forme est signalé.
 
 Les deux formats sont lus : ICU, dans les fichiers nommés `messages+intl-icu`, et celui de Symfony, dont les formes
 sont séparées par `|` autour de `%count%`.

@@ -93,7 +93,7 @@ final readonly class MarkedPageListener
         }
 
         $response->setCallback(static function () use ($write): void {
-            ob_start(TextMarks::strip(...), self::STREAM_CHUNK);
+            ob_start(new StreamedMarks()(...), self::STREAM_CHUNK);
 
             try {
                 $write();

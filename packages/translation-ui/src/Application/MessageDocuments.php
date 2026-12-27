@@ -89,7 +89,7 @@ final readonly class MessageDocuments implements DocumentProvider
             return null;
         }
 
-        $block = $document->source->content->find(explode('/', $key, 2)[0]);
+        $block = $document->source->content->find(explode('/', $key)[0]);
 
         return $block instanceof Block ? self::described($block) : null;
     }
@@ -118,7 +118,7 @@ final readonly class MessageDocuments implements DocumentProvider
             return null;
         }
 
-        return ($this->segmenter->segment(new Document([self::block($id, $catalogue->get($id, $domain), false)]))[0] ?? null)?->key;
+        return ($this->segmenter->segment(new Document([$this->block($id, $catalogue->get($id, $domain), false)]))[0] ?? null)?->key;
     }
 
     private function content(string $domain): Document
@@ -130,14 +130,14 @@ final readonly class MessageDocuments implements DocumentProvider
         foreach ($catalogue->all($domain) as $id => $message) {
             // The identifiers made of digits come back as integers.
             if (\is_string($message)) {
-                $blocks[] = self::block((string) $id, $message, \array_key_exists($id, $icu));
+                $blocks[] = $this->block((string) $id, $message, \array_key_exists($id, $icu));
             }
         }
 
         return new Document($blocks);
     }
 
-    private static function block(string $id, string $message, bool $icu): Block
+    private function block(string $id, string $message, bool $icu): Block
     {
         return new Block('m'.hash('xxh128', $id), 'paragraph', ['text' => $message, self::ID => $id, self::ICU => $icu]);
     }

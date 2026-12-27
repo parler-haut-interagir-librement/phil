@@ -31,8 +31,8 @@ found.
 ## Plurals
 
 The page of a message shows what it gives for 0, 1, 1.0, 1.5, 2, 3, 5, 11, 21, 100 and a million, with the form the
-language uses for each. 1.0 is there on purpose: English says "1 star" but "1.0 stars". A number without a form is
-said so.
+language uses for each. 1.0 is there on purpose: English says "1 star" but "1.0 stars". A message about ranks, such as
+"1st", is shown for whole numbers only. A number without a form is said so.
 
 Both formats are read: ICU, in the files named `messages+intl-icu`, and the one of Symfony, whose forms are separated
 by `|` around `%count%`.

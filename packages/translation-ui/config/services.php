@@ -76,6 +76,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
         service(DocumentReader::class),
         service(TranslationPolicy::class),
         service('event_dispatcher')->nullOnInvalid(),
+        service('logger')->nullOnInvalid(),
     ]);
     $services->set(PluralPreview::class);
     $services->set(MessageFiles::class)->public()->args([

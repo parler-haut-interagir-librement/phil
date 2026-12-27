@@ -18,11 +18,12 @@ The next version is 0.1.0-alpha.
   a text that changed since it was shown is refused.
 - The preview of a content, with the text highlighted and a link beside each text.
 - `ReviewQueue`: the texts waiting for someone in a language, from every content. Texts read in another language than the
-  one asked for have their list, and so do those left the same as their source; a text kept the same on purpose is told apart.
+  one asked for have their list, and so do those left the same as their source; a text kept the same on purpose is told
+  apart.
 - `PublicationReport`: the contents not wholly readable in a language, before they are published. It gives no legal opinion.
 - The messages of the site, translated on the same pages: `phil:translation-ui:import-messages` and
   `phil:translation-ui:export-messages` read and write their catalogue files.
 - `PluralPreview`: what a message gives for chosen numbers, decimals and 1.0 included.
 - The links to the translations on the pages of the site, for whoever asked for them only, and `PageTranslations`.
-- `SegmentChanged`, dispatched after each change.
-- The texts of the pages in English and in French.
+- `SegmentChanged`, dispatched after each change. A listener that fails is logged, and the change stays.
+- The pages drawn with the recipes of `phil/ux-kit-bundle`, with their texts in English and in French.

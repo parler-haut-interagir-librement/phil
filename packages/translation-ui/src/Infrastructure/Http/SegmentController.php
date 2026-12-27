@@ -63,9 +63,9 @@ final readonly class SegmentController
 
         try {
             $this->editor->apply($found, $target, $key, $action, $form->getString('target'), $form->getString('shown'));
-        } catch (SegmentRefused $refused) {
+        } catch (SegmentRefused $segmentRefused) {
             // The text the person wrote stays in its field.
-            return $this->page($request, $found, $target, $key, $return, ['error' => $refused, 'written' => $action->takesText() ? $form->getString('target') : null], $refused->isConflict ? Response::HTTP_CONFLICT : Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->page($request, $found, $target, $key, $return, ['error' => $segmentRefused, 'written' => $action->takesText() ? $form->getString('target') : null], $segmentRefused->isConflict ? Response::HTTP_CONFLICT : Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $filter = QueueFilter::tryFrom($form->getString('queue_filter'));
@@ -103,7 +103,7 @@ final readonly class SegmentController
             'language' => $target,
             'key' => $key,
             'preview' => $html,
-            'is_highlighted' => str_contains($html, ' id="'.MarkedHtml::HIGHLIGHT_ID.'"'),
+            'is_highlighted' => str_contains($html, MarkedHtml::HIGHLIGHT),
         ]);
     }
 

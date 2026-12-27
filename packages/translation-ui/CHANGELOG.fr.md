@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5aa7b27d32540b9f3bebe062b3090660e7e7c2ca1f2f2aedddeaebde9a7e81d0 -->
+<!-- phil-dev source-sha256=028590b6c3ab0782c77f6b5d40469812f0b0e165f1c5f90eb939e48a96a6bd88 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,5 +28,5 @@ La prochaine version est la 0.1.0-alpha.
 - `PluralPreview` : ce qu'un message donne pour des nombres choisis, décimales et 1,0 comprises.
 - Les liens vers les traductions dans les pages du site, seulement pour la personne qui les a demandés, et
   `PageTranslations`.
-- `SegmentChanged`, émis après chaque changement.
-- Les textes des pages en anglais et en français.
+- `SegmentChanged`, émis après chaque changement. Un écouteur en erreur est consigné, et le changement reste.
+- Les pages dessinées avec les recettes de `phil/ux-kit-bundle`, avec leurs textes en anglais et en français.

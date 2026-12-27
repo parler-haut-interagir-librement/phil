@@ -14,7 +14,7 @@
                     <input type="hidden" name="_csrf_token" value="{{ token }}">
                     <input type="hidden" name="on" value="{{ is_page_mode_on ? 0 : 1 }}">
                     <input type="hidden" name="return" value="{{ app.request.baseUrl }}/">
-                    <button type="submit">{{ (is_page_mode_on ? 'mode.turn_off' : 'mode.turn_on')|trans }}</button>
+                    {{ include('@PhilTranslationUi/_button.html.twig', {label: is_page_mode_on ? 'mode.turn_off' : 'mode.turn_on', given: {}}) }}
                 </form>
             </section>
         {% endif %}
@@ -37,33 +37,31 @@
             {% if rows is empty %}
                 <p>{{ 'overview.none'|trans }}</p>
             {% else %}
-                <div class="phil-translation-scroll" role="region" aria-labelledby="phil-translation-contents-title" tabindex="0">
-                    <table class="phil-translation-table">
-                        <thead>
-                            <tr>
-                                <th scope="col">{{ 'overview.content'|trans }}</th>
-                                {% for language in languages %}<th scope="col">{{ names.of(language) }}</th>{% endfor %}
-                            </tr>
-                        </thead>
-                        <tbody>
+                {% component (phil_ux_kit('Table')) with {class: 'phil-translation-table', 'aria-labelledby': 'phil-translation-contents-title'} %}{% block content %}
+                        {% component (phil_ux_kit('Table:Header')) %}{% block content %}
+                            {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+                                {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ 'overview.content'|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                                {% for language in languages %}{% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ names.of(language) }}{% endblock %}{% endcomponent %}{% endfor %}
+                            {% endblock %}{% endcomponent %}
+                        {% endblock %}{% endcomponent %}
+                        {% component (phil_ux_kit('Table:Body')) %}{% block content %}
                             {% for row in rows %}
-                                <tr>
-                                    <th scope="row">
+                                {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+                                    {% component (phil_ux_kit('Table:Head')) with {scope: 'row'} %}{% block content %}
                                         {% if row.readings is empty %}
                                             {{ row.document.title }}
                                         {% else %}
                                             <a href="{{ path('phil_translation_ui_document', {document: row.document.reference}) }}">{{ row.document.title }}</a>
                                         {% endif %}
-                                    </th>
+                                    {% endblock %}{% endcomponent %}
                                     {% for language in languages %}
                                         {% set reading = row.readings[language.value] ?? null %}
-                                        <td>{{ reading ? 'overview.progress'|trans({'%percent%': reading.percent, '%settled%': reading.settled, '%total%': reading.total}) : 'overview.not_translated'|trans }}</td>
+                                        {% component (phil_ux_kit('Table:Cell')) %}{% block content %}{{ reading ? 'overview.progress'|trans({'%percent%': reading.percent, '%settled%': reading.settled, '%total%': reading.total}, 'phil_translation_ui') : 'overview.not_translated'|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
                                     {% endfor %}
-                                </tr>
+                                {% endblock %}{% endcomponent %}
                             {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
+                        {% endblock %}{% endcomponent %}
+                    {% endblock %}{% endcomponent %}
             {% endif %}
             {{ include('@PhilTranslationUi/_pager.html.twig', {
                 previous_url: previous is null ? null : path('phil_translation_ui_overview', {from: previous}),

@@ -19,7 +19,8 @@ use Phil\TranslationUi\Application\TextMarks;
  */
 final class MarkedHtml
 {
-    public const string HIGHLIGHT_ID = 'phil-translated';
+    /** What the text asked for starts with, which no text of the content can hold. */
+    public const string HIGHLIGHT = '<mark id="phil-translated">';
 
     /** The elements whose text is not HTML, or is not shown as such. */
     private const string PLAIN = 'script, style, title, textarea, option, noscript, iframe, xmp, noembed, noframes';
@@ -27,10 +28,10 @@ final class MarkedHtml
     /** The elements that cannot hold a link: it goes after them. */
     private const string CLOSED = 'a, button, summary, label, svg, math, [role="button"], [role="link"], [role="tab"], [role="menuitem"]';
 
-    /** @var array<int, true> the segments with a link in the page */
+    /** @var array<int, int> the segments with a link in the page */
     private array $linked = [];
 
-    /** @var array<int, true> the segments of the texts that hold no link */
+    /** @var array<int, int> the segments of the texts that hold no link */
     private array $hidden = [];
 
     /** @var list<int> the segments whose text is not closed yet */
@@ -67,7 +68,7 @@ final class MarkedHtml
     public static function link(string $html, array $segments, Closure $url, Closure $label, string $hiddenTitle, ?string $highlighted = null): string
     {
         $isPage = 1 === preg_match('/<(?:!doctype|html)\b/i', $html);
-        $document = HTMLDocument::createFromString($isPage ? $html : '<!DOCTYPE html><html><head></head><body>'.$html.'</body></html>', \LIBXML_NOERROR, 'UTF-8');
+        $document = HTMLDocument::createFromString($isPage ? $html : '<!DOCTYPE html><html><head></head><body>'.$html, \LIBXML_NOERROR, 'UTF-8');
         $marked = new self($document, $segments, $url, $label, $hiddenTitle, $highlighted);
         $marked->markTexts();
         $marked->markAttributes();
@@ -82,7 +83,7 @@ final class MarkedHtml
         $nodes = new XPath($this->document)->query(\sprintf('//text()[contains(., "%s") or contains(., "%s")]', TextMarks::OPEN, TextMarks::CLOSE));
 
         // The list is copied first: the page changes under it.
-        foreach (iterator_to_array($nodes, false) as $node) {
+        foreach (iterator_to_array($nodes) as $node) {
             $parent = $node->parentElement;
 
             if (!$node instanceof Text || !$parent instanceof Element) {
@@ -105,7 +106,7 @@ final class MarkedHtml
             if (\is_string($piece)) {
                 $text .= $piece;
             } elseif (\is_int($piece)) {
-                $this->hidden[$piece] = true;
+                $this->hidden[$piece] = $piece;
             }
         }
 
@@ -136,7 +137,7 @@ final class MarkedHtml
             return;
         }
 
-        $this->linked[$number] = true;
+        $this->linked[$number] = $number;
         $closed = $this->outermostClosed($parent);
         $link = $this->newLink($segment, '✎');
 
@@ -148,7 +149,7 @@ final class MarkedHtml
 
         if ($segment->key === $this->highlighted && !$this->highlight instanceof Element) {
             $this->highlight = $this->document->createElement('mark');
-            $this->highlight->id = self::HIGHLIGHT_ID;
+            $this->highlight->id = 'phil-translated';
             $parent->insertBefore($this->highlight, $node);
         }
     }
@@ -181,7 +182,7 @@ final class MarkedHtml
     {
         $contains = \sprintf('contains(., "%s")', TextMarks::OPEN);
 
-        foreach (iterator_to_array(new XPath($this->document)->query('//*[@*['.$contains.']]'), false) as $element) {
+        foreach (iterator_to_array(new XPath($this->document)->query('//*[@*['.$contains.']]')) as $element) {
             if (!$element instanceof Element) {
                 continue;
             }
@@ -189,7 +190,7 @@ final class MarkedHtml
             foreach ($element->attributes as $attribute) {
                 foreach (TextMarks::split($attribute->value) as $piece) {
                     if (\is_int($piece)) {
-                        $this->hidden[$piece] = true;
+                        $this->hidden[$piece] = $piece;
                     }
                 }
             }
@@ -229,6 +230,7 @@ final class MarkedHtml
         $title = $this->document->createElement('h2');
         $title->id = 'phil-translation-hidden-title';
         $title->textContent = $this->hiddenTitle;
+
         $aside = $this->document->createElement('aside');
         $aside->className = 'phil-translation-hidden';
         $aside->setAttribute('aria-labelledby', $title->id);

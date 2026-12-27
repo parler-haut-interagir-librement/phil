@@ -36,21 +36,26 @@ final readonly class PluralPreview
             return [];
         }
 
-        return array_map(function (string $number) use ($message, $language, $arguments): PluralRow {
+        $isOrdinal = $icu && IcuPluralText::isOrdinal($message);
+        // Nothing is ranked "1.5th".
+        $numbers = $isOrdinal ? array_values(array_filter(self::NUMBERS, static fn (string $number): bool => !str_contains($number, '.'))) : self::NUMBERS;
+
+        return array_map(function (string $number) use ($message, $language, $arguments, $isOrdinal): PluralRow {
             $decimals = \strlen(explode('.', $number)[1] ?? '');
 
             return new PluralRow(
                 $this->number($number, $decimals, $language),
-                $this->category($number, $decimals, $language),
+                $this->category($number, $language, $isOrdinal),
                 [] === $arguments ? $this->symfony($message, $number, $language) : $this->icu($message, $number, $decimals, $language, $arguments),
             );
-        }, self::NUMBERS);
+        }, $numbers);
     }
 
     private function number(string $number, int $decimals, LanguageTag $language): string
     {
         $formatter = new NumberFormatter($language->value, NumberFormatter::DECIMAL);
         $formatter->setAttribute(NumberFormatter::FRACTION_DIGITS, $decimals);
+
         $written = $formatter->format((float) $number);
 
         return false === $written ? $number : $written;
@@ -59,12 +64,13 @@ final readonly class PluralPreview
     /**
      * The form the rules of the language give a number, read from a message that names every form.
      */
-    private function category(string $number, int $decimals, LanguageTag $language): ?string
+    private function category(string $number, LanguageTag $language, bool $isOrdinal): ?string
     {
-        $written = 0 === $decimals ? '' : '{0, number, 0.'.str_repeat('0', $decimals).'}';
+        // Written in the message, the number is counted with its decimals.
+        $written = '{0, number,'.strtr($number, '123456789', '000000000').'}';
         $cases = implode(' ', array_map(static fn (string $category): string => $category.' {'.$category.' '.$written.'}', self::CATEGORIES));
-        $formatted = $this->format('{0, plural, '.$cases.'}', [(float) $number], $language);
-        $category = explode(' ', $formatted ?? '', 2)[0];
+        $formatted = $this->format('{0, '.($isOrdinal ? 'selectordinal' : 'plural').', '.$cases.'}', [(float) $number], $language);
+        $category = explode(' ', $formatted ?? '')[0];
 
         return \in_array($category, self::CATEGORIES, true) ? $category : null;
     }

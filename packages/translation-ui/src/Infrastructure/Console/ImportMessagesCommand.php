@@ -43,8 +43,8 @@ final readonly class ImportMessagesCommand
 
         try {
             $imported = $this->files->import($domain, $target);
-        } catch (InvalidDocument $invalid) {
-            $io->error($invalid->getMessage());
+        } catch (InvalidDocument $invalidDocument) {
+            $io->error($invalidDocument->getMessage());
 
             return Command::INVALID;
         }

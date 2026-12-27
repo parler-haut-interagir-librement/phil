@@ -2,21 +2,21 @@
 
 **An interface to translate a site's content and messages, and to review a content item's translations language by language.**
 
-phil/translation-ui is a PHP library that adds pages to an application with
-[phil/translation-bundle](https://github.com/ph-il/translation-bundle), which stores the translations. The contents of the
-site and its messages are translated in the same place, and from the pages of the site itself.
+phil/translation-ui is a PHP library that adds pages to an application with `phil/translation-bundle`, which stores the
+translations. The contents of the site and its messages are translated in the same place, and from the pages of the site
+itself.
 
-**Written, not tested yet.** The package is not released before its tests.
+**Written and tested, not released yet.**
 
 ## Status
 
 | Part | State |
 |---|---|
-| A content with its languages side by side, a page per text, the preview with the text highlighted | Written, not tested |
-| The review queue of each language, with the texts read in another language and those left the same as the source | Written, not tested |
-| The report before publishing, language by language | Written, not tested |
-| The messages of the site, read from and written to their catalogue files, with a preview of the plurals | Written, not tested |
-| The links to the translations on the pages of the site | Written, not tested |
+| A content with its languages side by side, a page per text, the preview with the text highlighted | Written and tested |
+| The review queue of each language, with the texts read in another language and those left the same as the source | Written and tested |
+| The report before publishing, language by language | Written and tested |
+| The messages of the site, read from and written to their catalogue files, with a preview of the plurals | Written and tested |
+| The links to the translations on the pages of the site | Written and tested |
 
 ## Documentation
 
@@ -38,7 +38,7 @@ composer require phil/translation-ui
 
 ## Requirements
 
-PHP 8.5 or later, `phil/translation-bundle` 0.3 and Twig. See [Installation](doc/installation.md).
+PHP 8.5 or later, `phil/translation-bundle` 0.3, Twig and the recipes of `phil/ux-kit-bundle`. See [Installation](doc/installation.md).
 
 ## Contributing
 

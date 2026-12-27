@@ -161,7 +161,7 @@ final readonly class MessageFiles
         $ready = [];
 
         foreach ($this->segmenter->segment($document->source->content) as $piece) {
-            $block = explode('/', $piece->key, 2)[0];
+            $block = explode('/', $piece->key)[0];
             $segment = $usable[$piece->key] ?? null;
             $isReady = $segment instanceof Segment && $segment->fingerprint->equals(Segment::fromSource($piece)->fingerprint);
             $ready[$block] = $isReady && (!\array_key_exists($block, $ready) || true === $ready[$block]) ? true : null;
@@ -180,7 +180,7 @@ final readonly class MessageFiles
         $grouped = [];
 
         foreach ($segments as $segment) {
-            $block = $document->source->content->find(explode('/', $segment->key, 2)[0]);
+            $block = $document->source->content->find(explode('/', $segment->key)[0]);
 
             if ($block instanceof Block) {
                 $grouped[$block->id] ??= ['id' => MessageDocuments::described($block)['id'], 'segments' => []];
@@ -205,9 +205,9 @@ final readonly class MessageFiles
     {
         $current = $this->catalogue($language);
         $catalogue = new MessageCatalogue($current->getLocale());
-        $icu = $current->all($domain.MessageCatalogue::INTL_DOMAIN_SUFFIX);
-        $catalogue->add(array_diff_key($current->all($domain), $icu), $domain);
-        $catalogue->add($icu, $domain.MessageCatalogue::INTL_DOMAIN_SUFFIX);
+        // `all()` gives the messages of both formats: added again as ICU, those that are leave the other domain.
+        $catalogue->add($current->all($domain), $domain);
+        $catalogue->add($current->all($domain.MessageCatalogue::INTL_DOMAIN_SUFFIX), $domain.MessageCatalogue::INTL_DOMAIN_SUFFIX);
 
         return $catalogue;
     }

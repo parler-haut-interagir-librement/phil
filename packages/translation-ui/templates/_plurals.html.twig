@@ -1,26 +1,26 @@
-{% trans_default_domain 'phil_translation_ui' %}
-<table class="phil-translation-table">
-    <caption>{{ 'plural.caption'|trans({'%language%': names.of(language)}) }}</caption>
-    <thead>
-        <tr>
-            <th scope="col">{{ 'plural.number'|trans }}</th>
-            <th scope="col">{{ 'plural.category'|trans }}</th>
-            <th scope="col">{{ 'plural.text'|trans }}</th>
-        </tr>
-    </thead>
-    <tbody>
+{% set domain = 'phil_translation_ui' %}
+{% component (phil_ux_kit('Table')) with {class: 'phil-translation-table'} %}{% block content %}
+    {% component (phil_ux_kit('Table:Caption')) %}{% block content %}{{ 'plural.caption'|trans({'%language%': names.of(language)}, domain) }}{% endblock %}{% endcomponent %}
+    {% component (phil_ux_kit('Table:Header')) %}{% block content %}
+        {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+            {% for column in ['number', 'category', 'text'] %}
+                {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ ('plural.' ~ column)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+            {% endfor %}
+        {% endblock %}{% endcomponent %}
+    {% endblock %}{% endcomponent %}
+    {% component (phil_ux_kit('Table:Body')) %}{% block content %}
         {% for row in rows %}
-            <tr>
-                <th scope="row">{{ row.number }}</th>
-                <td>{{ row.category ? ('category.' ~ row.category)|trans : 'plural.unknown'|trans }}</td>
-                <td>
+            {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+                {% component (phil_ux_kit('Table:Head')) with {scope: 'row'} %}{% block content %}{{ row.number }}{% endblock %}{% endcomponent %}
+                {% component (phil_ux_kit('Table:Cell')) %}{% block content %}{{ (row.category ? 'category.' ~ row.category : 'plural.unknown')|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                {% component (phil_ux_kit('Table:Cell')) %}{% block content %}
                     {% if row.text is null %}
-                        <strong>{{ 'plural.failed'|trans }}</strong>
+                        <strong>{{ 'plural.failed'|trans({}, domain) }}</strong>
                     {% else %}
                         {{ include('@PhilTranslationUi/_text.html.twig', {language: language, text: row.text}) }}
                     {% endif %}
-                </td>
-            </tr>
+                {% endblock %}{% endcomponent %}
+            {% endblock %}{% endcomponent %}
         {% endfor %}
-    </tbody>
-</table>
+    {% endblock %}{% endcomponent %}
+{% endblock %}{% endcomponent %}

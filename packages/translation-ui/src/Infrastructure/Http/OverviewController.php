@@ -6,6 +6,7 @@ namespace Phil\TranslationUi\Infrastructure\Http;
 
 use Phil\TranslationMemory\LanguageTag;
 use Phil\TranslationUi\Application\DocumentReader;
+use Phil\TranslationUi\Application\ListPlace;
 use Phil\TranslationUi\Application\PublicationReport;
 use Phil\TranslationUi\Domain\ValueObject\DocumentReading;
 use Phil\TranslationUi\Domain\ValueObject\LocalPath;
@@ -42,7 +43,7 @@ final readonly class OverviewController
     public function overview(Request $request): Response
     {
         $references = $this->pages->documents->references(...$this->pages->languages->all);
-        $from = max(0, $request->query->getInt('from'));
+        $from = ListPlace::of($request->query->getInt('from'), \count($references), self::DOCUMENTS);
         $rows = [];
 
         foreach (\array_slice($references, $from, self::DOCUMENTS) as $reference) {
@@ -75,12 +76,12 @@ final readonly class OverviewController
 
         $found = $this->pages->document($document, $this->first($document, $allowed));
         $possible = array_values(array_filter($allowed, $found->isTranslatedInto(...)));
-        $asked = array_filter($request->query->all('languages'), is_string(...));
-        $chosen = array_values(array_filter($possible, static fn (LanguageTag $language): bool => \in_array($language->value, $asked, true)));
+        $asked = $request->query->all('languages');
+        $chosen = array_filter($possible, static fn (LanguageTag $language): bool => \in_array($language->value, $asked, true));
         $columns = \array_slice([] === $chosen ? $possible : $chosen, 0, self::COLUMNS);
-        $from = max(0, $request->query->getInt('from'));
         $readings = $this->readings($found, $columns);
         $total = array_first($readings)?->total() ?? 0;
+        $from = ListPlace::of($request->query->getInt('from'), $total, self::ROWS);
 
         return $this->pages->render($request, 'document.html.twig', [
             'document' => $found,
@@ -100,13 +101,13 @@ final readonly class OverviewController
     {
         $target = $this->pages->language($language);
         $onlyWaiting = $request->query->getBoolean('waiting');
-        $from = max(0, $request->query->getInt('from'));
+        $page = $this->report->page($target, $onlyWaiting, $request->query->getInt('from'));
 
         return $this->pages->render($request, 'publication.html.twig', [
             'language' => $target,
-            'page' => $this->report->page($target, $onlyWaiting, $from),
+            'page' => $page,
             'only_waiting' => $onlyWaiting,
-            'previous' => $from > 0 ? max(0, $from - PublicationReport::PER_PAGE) : null,
+            'previous' => $page->from > 0 ? max(0, $page->from - PublicationReport::PER_PAGE) : null,
         ]);
     }
 

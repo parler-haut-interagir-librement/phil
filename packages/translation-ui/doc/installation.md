@@ -5,8 +5,9 @@ composer require phil/translation-ui
 ```
 
 The package needs PHP 8.5 or later with `ext-dom`, `ext-intl`, `ext-libxml` and `ext-mbstring`,
-`phil/translation-bundle` 0.3 with its tables, and Twig. The pages also need `symfony/twig-bridge` and Symfony's
-security. It adds no table of its own.
+`phil/translation-bundle` 0.3 with its tables, and Twig. The pages also need `symfony/twig-bundle`,
+`symfony/ux-twig-component`, Symfony's security, and the recipes of `phil/ux-kit-bundle`, which this package requires. It
+adds no table of its own.
 
 It is a library, not a bundle: the application imports its files.
 
@@ -59,6 +60,19 @@ Put the prefix behind the firewall. Each page then asks the policy for each cont
 
 ## Twig, translations and styles
 
+The pages are drawn with components of the PHIL UX kit, which the application installs in its own `templates/`:
+
+```sh
+php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install checkbox --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install pagination --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+```
+
 ```yaml
 # config/packages/twig.yaml
 twig:
@@ -78,7 +92,8 @@ framework:
             vendor/phil/translation-ui/assets/styles: '@phil/translation-ui-styles'
 ```
 
-The layout of the application loads the style sheet:
+The buttons, fields and tables take the styles of those recipes. The layout of the application loads the style sheet of
+the rest:
 
 ```twig
 <link rel="stylesheet" href="{{ asset('@phil/translation-ui-styles/translation-ui.css') }}">

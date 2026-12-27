@@ -1,0 +1,3 @@
+{#- A button that sends its form: `label` is a key of the texts, `given` the attributes, `variant` a colour of the kit. -#}
+{%- set text = label|trans({}, 'phil_translation_ui') -%}
+{%- component (phil_ux_kit('Button')) with {type: 'submit', variant: variant|default('outline')}|merge(given|default({})) %}{% block content %}{{ text }}{% endblock %}{% endcomponent -%}

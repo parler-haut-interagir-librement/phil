@@ -1,23 +1,23 @@
-<!-- phil-dev source-sha256=2aabf7f8b9e8d9329d106cf34104fd891e5dba32f675158cb014d4a255ad6ad4 -->
+<!-- phil-dev source-sha256=fcb56e1a6c068445b76b8377d763984be278308c1b88f64ef6b7511a45d60348 -->
 # phil/translation-ui
 
 **Une interface pour traduire le contenu et les messages d'un site, et pour relire les traductions d'un contenu langue par langue.**
 
-phil/translation-ui est une bibliothèque PHP qui ajoute des pages à une application avec
-[phil/translation-bundle](https://github.com/ph-il/translation-bundle), qui range les traductions. Les contenus du site et
-ses messages se traduisent au même endroit, et depuis les pages du site lui-même.
+phil/translation-ui est une bibliothèque PHP qui ajoute des pages à une application avec `phil/translation-bundle`, qui
+range les traductions. Les contenus du site et ses messages se traduisent au même endroit, et depuis les pages du site
+lui-même.
 
-**Écrit, pas encore testé.** Le paquet ne sort pas avant ses tests.
+**Écrit et testé, pas encore sorti.**
 
 ## État
 
 | Partie | État |
 |---|---|
-| Un contenu avec ses langues côte à côte, une page par texte, l'aperçu avec le texte surligné | Écrit, pas testé |
-| La file de relecture de chaque langue, avec les textes lus dans une autre langue et ceux restés identiques à la source | Écrit, pas testé |
-| Le rapport avant publication, langue par langue | Écrit, pas testé |
-| Les messages du site, lus et écrits dans leurs fichiers de catalogue, avec un aperçu des pluriels | Écrit, pas testé |
-| Les liens vers les traductions dans les pages du site | Écrit, pas testé |
+| Un contenu avec ses langues côte à côte, une page par texte, l'aperçu avec le texte surligné | Écrit et testé |
+| La file de relecture de chaque langue, avec les textes lus dans une autre langue et ceux restés identiques à la source | Écrit et testé |
+| Le rapport avant publication, langue par langue | Écrit et testé |
+| Les messages du site, lus et écrits dans leurs fichiers de catalogue, avec un aperçu des pluriels | Écrit et testé |
+| Les liens vers les traductions dans les pages du site | Écrit et testé |
 
 ## Documentation
 
@@ -39,8 +39,8 @@ composer require phil/translation-ui
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, `phil/translation-bundle` 0.3 et Twig. Voir
-[Installation](doc/fr/installation.md).
+PHP 8.5 ou une version plus récente, `phil/translation-bundle` 0.3, Twig et les recettes de
+`phil/ux-kit-bundle`. Voir [Installation](doc/fr/installation.md).
 
 ## Contribuer
 

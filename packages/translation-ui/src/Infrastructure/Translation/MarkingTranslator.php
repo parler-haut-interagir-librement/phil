@@ -93,12 +93,12 @@ final readonly class MarkingTranslator implements TranslatorInterface, Translato
     }
 
     /**
-     * @return list<string>
+     * @return string[]
      */
     #[Override]
     public function warmUp(string $cacheDir, ?string $buildDir = null): array
     {
-        return $this->translator instanceof WarmableInterface ? array_values($this->translator->warmUp($cacheDir, $buildDir)) : [];
+        return $this->translator instanceof WarmableInterface ? $this->translator->warmUp($cacheDir, $buildDir) : [];
     }
 
     /**

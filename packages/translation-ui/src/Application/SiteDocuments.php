@@ -70,11 +70,11 @@ final readonly class SiteDocuments implements SourceDocuments
                 SiteDocument::assertReference($reference);
 
                 if (\count($references) >= self::MAX_DOCUMENTS) {
-                    return array_values($references);
+                    break 2;
                 }
 
-                if (!isset($references['#'.$reference]) && array_any($languages, fn (LanguageTag $language): bool => $this->policy->canTranslate($reference, $language))) {
-                    $references['#'.$reference] = $reference;
+                if (!isset($references[$reference]) && array_any($languages, fn (LanguageTag $language): bool => $this->policy->canTranslate($reference, $language))) {
+                    $references[$reference] = $reference;
                 }
             }
         }

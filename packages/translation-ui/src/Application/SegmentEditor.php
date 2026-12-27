@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\TranslationUi\Application;
 
 use Phil\TranslationBundle\Application\Exception\NotFound;
+use Phil\TranslationBundle\Application\Exception\SegmentChanged as AlreadyChanged;
+use Phil\TranslationBundle\Application\ShownSegment;
 use Phil\TranslationBundle\Application\TranslationPolicy;
 use Phil\TranslationBundle\Application\Translations;
 use Phil\TranslationMemory\Check\SameAsSource;
@@ -19,6 +21,8 @@ use Phil\TranslationUi\Domain\Exception\SegmentRefused;
 use Phil\TranslationUi\Domain\ValueObject\SegmentView;
 use Phil\TranslationUi\Domain\ValueObject\SiteDocument;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Changes one segment, as long as it is still the one the person was looking at. The right to translate the content is
@@ -26,7 +30,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  */
 final readonly class SegmentEditor
 {
-    /** The longest translation accepted, in bytes. */
+    /** The longest translation accepted, in characters, as the field of the page counts them. */
     public const int MAX_TARGET = 100_000;
 
     public function __construct(
@@ -34,6 +38,7 @@ final readonly class SegmentEditor
         private DocumentReader $reader,
         private TranslationPolicy $policy,
         private ?EventDispatcherInterface $events = null,
+        private ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -57,15 +62,26 @@ final readonly class SegmentEditor
         try {
             $this->translations->prepare($document->reference, $document->source->content, $document->source->language, $language);
             $segment = $this->change($view, $action, $text);
-        } catch (NotFound) {
-            throw SegmentRefused::gone($document->reference, $key);
-        } catch (InvalidSegment) {
-            throw SegmentRefused::unusableTarget();
+        } catch (AlreadyChanged|NotFound|InvalidSegment) {
+            // The text was read just above: someone else changed it since.
+            throw SegmentRefused::changed();
         }
 
-        $this->events?->dispatch(new SegmentChanged($document->reference, $language, $segment, $action));
+        $this->announce(new SegmentChanged($document->reference, $language, $segment, $action));
 
         return $segment;
+    }
+
+    /**
+     * The change is written: a listener that fails is logged, since an error would tell the person that nothing was saved.
+     */
+    private function announce(SegmentChanged $changed): void
+    {
+        try {
+            $this->events?->dispatch($changed);
+        } catch (Throwable $throwable) {
+            $this->logger?->error('A listener of a changed segment failed; the segment is changed.', ['document' => $changed->document, 'exception' => $throwable]);
+        }
     }
 
     /**
@@ -92,6 +108,7 @@ final readonly class SegmentEditor
     }
 
     /**
+     * @throws AlreadyChanged
      * @throws NotFound
      * @throws InvalidSegment
      */
@@ -103,7 +120,7 @@ final readonly class SegmentEditor
             SegmentAction::Save => $this->write($view, $text),
             SegmentAction::Suggest => $this->suggest($view, $text),
             SegmentAction::Approve => $this->approve($view, $text, $isShown),
-            SegmentAction::Confirm => $isShown ? $this->translations->confirm($view->document->reference, $view->language, $view->segment->key) : $this->write($view, $text),
+            SegmentAction::Confirm => $isShown ? $this->translations->confirm($view->document->reference, $view->language, $view->segment->key, ShownSegment::of($view->segment)) : $this->write($view, $text),
             SegmentAction::Keep => $this->keep($view),
             SegmentAction::Clear => $this->translations->clear($view->document->reference, $view->language, $view->segment->key),
         };
@@ -132,7 +149,7 @@ final readonly class SegmentEditor
             $this->write($view, $text);
         }
 
-        return $this->translations->review($view->document->reference, $view->language, $view->segment->key);
+        return $this->translations->review($view->document->reference, $view->language, $view->segment->key, $isShown ? ShownSegment::of($view->segment) : null);
     }
 
     private function keep(SegmentView $view): Segment
@@ -157,19 +174,22 @@ final readonly class SegmentEditor
 
     private function isShown(SegmentView $view, string $text): bool
     {
-        return null !== $view->segment->target && self::unixLines($view->segment->target) === $text;
+        return null !== $view->segment->target && $this->unixLines($view->segment->target) === $text;
     }
 
     /**
-     * @throws SegmentRefused when the text is empty, too long or not UTF-8
+     * @throws SegmentRefused when the text is empty, too long, not UTF-8, or holds control characters
      */
     private function text(string $target): string
     {
-        if (\strlen($target) > self::MAX_TARGET || !mb_check_encoding($target, 'UTF-8')) {
+        $text = $this->unixLines($target);
+
+        // PostgreSQL stores no null character, and XLIFF no other control character.
+        if (mb_strlen($text) > self::MAX_TARGET || 0 !== preg_match('/[^\P{Cc}\t\n]/u', $text)) {
             throw SegmentRefused::unusableTarget();
         }
 
-        $text = TextMarks::strip(self::unixLines($target));
+        $text = TextMarks::strip($text);
 
         return Text::hasWords($text) ? $text : throw SegmentRefused::emptyTarget();
     }
@@ -177,7 +197,7 @@ final readonly class SegmentEditor
     /**
      * A form sends each line break, whatever it was, as two characters; a stored text keeps one.
      */
-    private static function unixLines(string $text): string
+    private function unixLines(string $text): string
     {
         return str_replace(["\r\n", "\r"], "\n", $text);
     }

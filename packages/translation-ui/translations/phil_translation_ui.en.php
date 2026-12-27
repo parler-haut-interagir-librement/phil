@@ -24,6 +24,7 @@ return [
     'queue.done' => 'Done.',
     'queue.none' => 'This list is empty.',
     'queue.none_here' => 'Nothing in the contents read so far: go on to the next page.',
+    'queue.none_left' => 'Nothing is left here: go back to the start of the list.',
     'queue.text' => 'text %number%',
     'filter.to-review' => 'To review',
     'filter.suggested' => 'Proposed',

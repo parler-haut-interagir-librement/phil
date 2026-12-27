@@ -24,6 +24,7 @@ return [
     'queue.done' => 'C’est fait.',
     'queue.none' => 'Cette liste est vide.',
     'queue.none_here' => 'Rien dans les contenus lus jusqu’ici : passez à la page suivante.',
+    'queue.none_left' => 'Il ne reste rien ici : revenez au début de la liste.',
     'queue.text' => 'texte %number%',
     'filter.to-review' => 'À relire',
     'filter.suggested' => 'Proposés',

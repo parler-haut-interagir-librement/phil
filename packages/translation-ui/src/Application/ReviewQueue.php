@@ -34,10 +34,11 @@ final readonly class ReviewQueue
     public function page(LanguageTag $language, QueueFilter $filter, int $from = 0, int $skip = 0): QueuePage
     {
         $references = $this->documents->references($language);
-        $end = min(\count($references), max(0, $from) + self::MAX_READ);
+        $from = max(0, $from);
+        $end = min(\count($references), $from + self::MAX_READ);
         $views = [];
 
-        for ($place = max(0, $from); $place < $end; ++$place) {
+        for ($place = $from; $place < $end; ++$place) {
             $document = $this->documents->get($references[$place]);
 
             if (!$document instanceof SiteDocument || !$document->isTranslatedInto($language)) {

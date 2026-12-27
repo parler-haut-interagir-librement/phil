@@ -19,7 +19,7 @@ final class IcuPluralText
 
     private string $written = '';
 
-    /** @var array<string, true> */
+    /** @var array<string, bool> whether each argument counts, rather than only ranks */
     private array $arguments = [];
 
     /**
@@ -49,6 +49,17 @@ final class IcuPluralText
     }
 
     /**
+     * Whether the message only ranks, as in "1st" and "2nd", and counts nothing.
+     */
+    public static function isOrdinal(string $message): bool
+    {
+        $text = new self($message, null);
+        $text->read();
+
+        return [] !== $text->arguments && !\in_array(true, $text->arguments, true);
+    }
+
+    /**
      * The message with each `#` written with that many decimals.
      */
     public static function withDecimals(string $message, int $decimals): string
@@ -64,7 +75,7 @@ final class IcuPluralText
         $length = \strlen($this->message);
 
         while ($this->at < $length) {
-            [$kind, $argument] = $this->open[array_key_last($this->open) ?? -1] ?? ['text', null];
+            [$kind, $argument] = array_last($this->open) ?? ['text', null];
 
             if ('cases' === $kind) {
                 $this->readCases($argument);
@@ -76,7 +87,6 @@ final class IcuPluralText
 
     private function readCases(?string $argument): void
     {
-        $this->copy(strcspn($this->message, '{}', $this->at));
         $brace = $this->message[$this->at] ?? '';
 
         if ('{' === $brace) {
@@ -109,13 +119,15 @@ final class IcuPluralText
             return;
         }
 
-        if ('select' !== $match[2]) {
-            $this->arguments[$match[1]] = true;
+        [$header, $argument, $kind] = $match;
+
+        if ('select' !== $kind) {
+            $this->arguments[$argument] = 'plural' === $kind || ($this->arguments[$argument] ?? false);
         }
 
         // With an offset, `#` is not the number given: it is left as it is.
-        $this->open[] = ['cases', 'plural' === $match[2] && !isset($match[3]) ? $match[1] : null];
-        $this->copy(\strlen($match[0]));
+        $this->open[] = ['cases', 'plural' === $kind && !isset($match[3]) ? $argument : null];
+        $this->copy(\strlen($header));
     }
 
     private function readNumber(?string $argument): void
@@ -126,7 +138,8 @@ final class IcuPluralText
             return;
         }
 
-        $this->written .= '{'.$argument.', number, '.$this->decimals.'}';
+        // No space before the pattern: ICU would write it.
+        $this->written .= '{'.$argument.', number,'.$this->decimals.'}';
         ++$this->at;
     }
 
@@ -138,13 +151,12 @@ final class IcuPluralText
         $next = $this->message[$this->at + 1] ?? '';
 
         if (!\in_array($next, $inPlural ? ['{', '}', '#', '|'] : ['{', '}', '|'], true)) {
-            $this->copy("'" === $next ? 2 : 1);
+            $this->copy(2);
 
             return;
         }
 
-        $end = strpos($this->message, "'", $this->at + 1);
-        $this->copy(false === $end ? \strlen($this->message) : $end + 1 - $this->at);
+        $this->copy(strcspn($this->message, "'", $this->at + 1) + 2);
     }
 
     private function close(): void

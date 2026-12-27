@@ -54,8 +54,8 @@ final readonly class ExportMessagesCommand
 
         try {
             $exported = $this->files->export($domain, $target, $onlyReviewed);
-        } catch (InvalidDocument $invalid) {
-            $io->error($invalid->getMessage());
+        } catch (InvalidDocument $invalidDocument) {
+            $io->error($invalidDocument->getMessage());
 
             return Command::INVALID;
         }
@@ -73,8 +73,8 @@ final readonly class ExportMessagesCommand
 
         try {
             $this->writer->write($exported->catalogue, $format, ['path' => $this->directory, 'default_locale' => $this->sourceLocale]);
-        } catch (ExceptionInterface $failed) {
-            $io->error($failed->getMessage());
+        } catch (ExceptionInterface $exception) {
+            $io->error($exception->getMessage());
 
             return Command::FAILURE;
         }

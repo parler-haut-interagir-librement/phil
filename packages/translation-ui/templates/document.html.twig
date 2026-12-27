@@ -11,43 +11,41 @@
                 <fieldset>
                     <legend>{{ 'document.choose'|trans({'%count%': max_columns}) }}</legend>
                     {% for language in possible %}
-                        <label><input type="checkbox" name="languages[]" value="{{ language.value }}"{{ language.value in chosen ? ' checked' }}> {{ names.of(language) }}</label>
+                        <label>{{ component(phil_ux_kit('Checkbox'), {name: 'languages[]', value: language.value, checked: language.value in chosen}) }} {{ names.of(language) }}</label>
                     {% endfor %}
                 </fieldset>
-                <button type="submit">{{ 'document.show'|trans }}</button>
+                {{ include('@PhilTranslationUi/_button.html.twig', {label: 'document.show'}) }}
             </form>
         {% endif %}
 
         {% if positions is empty %}
             <p>{{ 'document.empty'|trans }}</p>
         {% else %}
-            <div class="phil-translation-scroll" role="region" aria-labelledby="phil-translation-document-title" tabindex="0">
-                <table class="phil-translation-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">{{ names.of(document.source.language) }}</th>
-                            {% for reading in columns %}<th scope="col">{{ names.of(reading.language) }}</th>{% endfor %}
-                        </tr>
-                    </thead>
-                    <tbody>
+            {% component (phil_ux_kit('Table')) with {class: 'phil-translation-table', 'aria-labelledby': 'phil-translation-document-title'} %}{% block content %}
+                    {% component (phil_ux_kit('Table:Header')) %}{% block content %}
+                        {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+                            {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ names.of(document.source.language) }}{% endblock %}{% endcomponent %}
+                            {% for reading in columns %}{% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ names.of(reading.language) }}{% endblock %}{% endcomponent %}{% endfor %}
+                        {% endblock %}{% endcomponent %}
+                    {% endblock %}{% endcomponent %}
+                    {% component (phil_ux_kit('Table:Body')) %}{% block content %}
                         {% for position in positions %}
-                            <tr>
-                                <th scope="row">{{ include('@PhilTranslationUi/_text.html.twig', {language: document.source.language, text: columns[0].views[position].segment.source}) }}</th>
+                            {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+                                {% component (phil_ux_kit('Table:Head')) with {scope: 'row'} %}{% block content %}{{ include('@PhilTranslationUi/_text.html.twig', {language: document.source.language, text: columns[0].views[position].segment.source}) }}{% endblock %}{% endcomponent %}
                                 {% for reading in columns %}
                                     {% set view = reading.views[position] %}
-                                    <td>
+                                    {% component (phil_ux_kit('Table:Cell')) %}{% block content %}
                                         {% if view.segment.target is not null %}<p>{{ include('@PhilTranslationUi/_text.html.twig', {language: view.language, text: view.segment.target}) }}</p>{% endif %}
                                         <p>
                                             {{ include('@PhilTranslationUi/_standing.html.twig') }}
-                                            <a href="{{ path('phil_translation_ui_segment', {document: document.reference, language: view.language.value, key: view.segment.key, return: return}) }}" aria-label="{{ 'segment.open_label'|trans({'%language%': names.of(view.language), '%text%': view.segment.source|striptags|slice(0, 60)}) }}">{{ 'segment.open'|trans }}</a>
+                                            <a href="{{ path('phil_translation_ui_segment', {document: document.reference, language: view.language.value, key: view.segment.key, return: return}) }}" aria-label="{{ 'segment.open_label'|trans({'%language%': names.of(view.language), '%text%': view.segment.source|striptags|slice(0, 60)}, 'phil_translation_ui') }}">{{ 'segment.open'|trans({}, 'phil_translation_ui') }}</a>
                                         </p>
-                                    </td>
+                                    {% endblock %}{% endcomponent %}
                                 {% endfor %}
-                            </tr>
+                            {% endblock %}{% endcomponent %}
                         {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+                    {% endblock %}{% endcomponent %}
+                {% endblock %}{% endcomponent %}
             {{ include('@PhilTranslationUi/_pager.html.twig', {
                 previous_url: previous is null ? null : path('phil_translation_ui_document', {document: document.reference, languages: chosen, from: previous}),
                 next_url: next is null ? null : path('phil_translation_ui_document', {document: document.reference, languages: chosen, from: next}),

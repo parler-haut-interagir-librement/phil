@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c478dd6b9e2240a3443444d95e4873333a41fb6bf78e1ee3b8576548e8472fd -->
+<!-- phil-dev source-sha256=a5fe009ffa7c553cbfb1a704d9e67c5e5f4ee141390b0b40836a1ab25200845f -->
 # Installation
 
 ```sh
@@ -6,8 +6,9 @@ composer require phil/translation-ui
 ```
 
 Le paquet exige PHP 8.5 ou une version plus récente avec `ext-dom`, `ext-intl`, `ext-libxml` et `ext-mbstring`,
-`phil/translation-bundle` 0.3 avec ses tables, et Twig. Les pages demandent aussi `symfony/twig-bridge` et la sécurité
-de Symfony. Il n'ajoute aucune table.
+`phil/translation-bundle` 0.3 avec ses tables, et Twig. Les pages demandent aussi `symfony/twig-bundle`,
+`symfony/ux-twig-component`, la sécurité de Symfony, et les recettes de `phil/ux-kit-bundle`, que ce paquet exige. Il
+n'ajoute aucune table.
 
 C'est une bibliothèque, pas un bundle : l'application importe ses fichiers.
 
@@ -60,6 +61,20 @@ Placez le préfixe derrière le pare-feu. Chaque page demande ensuite le droit p
 
 ## Twig, traductions et styles
 
+Les pages sont dessinées avec des composants du kit UX de PHIL, que l'application installe dans ses propres
+`templates/` :
+
+```sh
+php bin/console ux:install alert --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install badge --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install checkbox --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install field --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install pagination --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install table --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+php bin/console ux:install textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+```
+
 ```yaml
 # config/packages/twig.yaml
 twig:
@@ -79,7 +94,8 @@ framework:
             vendor/phil/translation-ui/assets/styles: '@phil/translation-ui-styles'
 ```
 
-Le gabarit de l'application charge la feuille de style :
+Les boutons, les champs et les tableaux prennent les styles de ces recettes. Le gabarit de l'application charge la
+feuille de style du reste :
 
 ```twig
 <link rel="stylesheet" href="{{ asset('@phil/translation-ui-styles/translation-ui.css') }}">

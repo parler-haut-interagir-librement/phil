@@ -15,37 +15,35 @@
         </nav>
         <p>{{ 'publication.read'|trans({'%read%': page.read, '%noted%': page.lines|length}) }}</p>
         {% if page.lines is not empty %}
-            <div class="phil-translation-scroll" role="region" aria-labelledby="phil-translation-publication-title" tabindex="0">
-                <table class="phil-translation-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">{{ 'overview.content'|trans }}</th>
-                            <th scope="col">{{ 'publication.public'|trans }}</th>
-                            <th scope="col">{{ 'publication.state'|trans }}</th>
-                            <th scope="col">{{ 'publication.total'|trans }}</th>
-                            <th scope="col">{{ 'publication.missing'|trans }}</th>
-                            <th scope="col">{{ 'publication.inherited'|trans }}</th>
-                            <th scope="col">{{ 'publication.copied'|trans }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
+            {% component (phil_ux_kit('Table')) with {class: 'phil-translation-table', 'aria-labelledby': 'phil-translation-publication-title'} %}{% block content %}
+                    {% component (phil_ux_kit('Table:Header')) %}{% block content %}
+                        {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+                            {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ 'overview.content'|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                            {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ 'publication.public'|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                            {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ 'publication.state'|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                            {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ 'publication.total'|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                            {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ 'publication.missing'|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                            {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ 'publication.inherited'|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                            {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ 'publication.copied'|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                        {% endblock %}{% endcomponent %}
+                    {% endblock %}{% endcomponent %}
+                    {% component (phil_ux_kit('Table:Body')) %}{% block content %}
                         {% for line in page.lines %}
                             {% set is_planned = line.state.value != 'not-planned' %}
-                            <tr>
-                                <th scope="row">
+                            {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+                                {% component (phil_ux_kit('Table:Head')) with {scope: 'row'} %}{% block content %}
                                     {% if is_planned %}<a href="{{ path('phil_translation_ui_document', {document: line.document.reference, languages: [language.value]}) }}">{{ line.document.title }}</a>{% else %}{{ line.document.title }}{% endif %}
-                                </th>
-                                <td>{{ (line.document.isPublished ? 'publication.yes' : 'publication.no')|trans }}</td>
-                                <td>{{ ('publication_state.' ~ line.state.value)|trans }}</td>
-                                <td>{{ is_planned ? line.total : '–' }}</td>
-                                <td>{{ is_planned ? line.missing : '–' }}</td>
-                                <td>{{ is_planned ? line.inherited : '–' }}</td>
-                                <td>{{ is_planned ? line.copied : '–' }}</td>
-                            </tr>
+                                {% endblock %}{% endcomponent %}
+                                {% component (phil_ux_kit('Table:Cell')) %}{% block content %}{{ (line.document.isPublished ? 'publication.yes' : 'publication.no')|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                                {% component (phil_ux_kit('Table:Cell')) %}{% block content %}{{ ('publication_state.' ~ line.state.value)|trans({}, 'phil_translation_ui') }}{% endblock %}{% endcomponent %}
+                                {% component (phil_ux_kit('Table:Cell')) %}{% block content %}{{ is_planned ? line.total : '–' }}{% endblock %}{% endcomponent %}
+                                {% component (phil_ux_kit('Table:Cell')) %}{% block content %}{{ is_planned ? line.missing : '–' }}{% endblock %}{% endcomponent %}
+                                {% component (phil_ux_kit('Table:Cell')) %}{% block content %}{{ is_planned ? line.inherited : '–' }}{% endblock %}{% endcomponent %}
+                                {% component (phil_ux_kit('Table:Cell')) %}{% block content %}{{ is_planned ? line.copied : '–' }}{% endblock %}{% endcomponent %}
+                            {% endblock %}{% endcomponent %}
                         {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+                    {% endblock %}{% endcomponent %}
+                {% endblock %}{% endcomponent %}
         {% endif %}
         {{ include('@PhilTranslationUi/_pager.html.twig', {
             previous_url: previous is null ? null : path('phil_translation_ui_publication', here|merge({from: previous})),

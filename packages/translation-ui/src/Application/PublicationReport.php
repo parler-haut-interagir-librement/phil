@@ -42,7 +42,7 @@ final readonly class PublicationReport
     public function page(LanguageTag $language, bool $onlyWaiting = false, int $from = 0): PublicationPage
     {
         $references = $this->documents->references($language);
-        $from = max(0, $from);
+        $from = ListPlace::of($from, \count($references), self::PER_PAGE);
         $lines = [];
         $read = 0;
 
@@ -61,6 +61,6 @@ final readonly class PublicationReport
             }
         }
 
-        return new PublicationPage($lines, $read, $from + self::PER_PAGE < \count($references) ? $from + self::PER_PAGE : null);
+        return new PublicationPage($lines, $read, $from, $from + self::PER_PAGE < \count($references) ? $from + self::PER_PAGE : null);
     }
 }

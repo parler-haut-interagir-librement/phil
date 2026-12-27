@@ -91,9 +91,9 @@ final readonly class Pages
     /**
      * @param array<string, int|string> $parameters
      */
-    public function redirect(string $route, array $parameters, string $fragment = ''): RedirectResponse
+    public function redirect(string $route, array $parameters): RedirectResponse
     {
-        return new RedirectResponse($this->urls->generate($route, '' === $fragment ? $parameters : [...$parameters, '_fragment' => $fragment]), Response::HTTP_SEE_OTHER);
+        return new RedirectResponse($this->urls->generate($route, $parameters), Response::HTTP_SEE_OTHER);
     }
 
     /**

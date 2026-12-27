@@ -18,7 +18,7 @@
         <p>{{ ('filter_help.' ~ filter.value)|trans({'%language%': names.of(language)}) }}</p>
 
         {% if page.views is empty %}
-            <p>{{ (page.next ? 'queue.none_here' : 'queue.none')|trans }}</p>
+            <p>{{ (page.next ? 'queue.none_here' : (is_first ? 'queue.none' : 'queue.none_left'))|trans }}</p>
         {% else %}
             <ol class="phil-translation-list">
                 {% for view in page.views %}
@@ -47,13 +47,13 @@
                             <input type="hidden" name="queue_from" value="{{ place.from }}">
                             <input type="hidden" name="queue_skip" value="{{ place.skip }}">
                             {% if can_review[reference] and view.standing.value in ['translated', 'suggested', 'copied'] %}
-                                <button type="submit" name="action" value="approve" aria-describedby="{{ view.anchor }}-title">{{ 'action.approve'|trans }}</button>
+                                {{ include('@PhilTranslationUi/_button.html.twig', {label: 'action.approve', given: {name: 'action', value: 'approve', 'aria-describedby': view.anchor ~ '-title'}, variant: 'primary'}) }}
                             {% endif %}
                             {% if view.standing.value == 'copied' %}
-                                <button type="submit" name="action" value="keep" aria-describedby="{{ view.anchor }}-title">{{ 'action.keep'|trans }}</button>
+                                {{ include('@PhilTranslationUi/_button.html.twig', {label: 'action.keep', given: {name: 'action', value: 'keep', 'aria-describedby': view.anchor ~ '-title'}}) }}
                             {% endif %}
                             {% if view.standing.value == 'stale' %}
-                                <button type="submit" name="action" value="confirm" aria-describedby="{{ view.anchor }}-title">{{ 'action.confirm'|trans }}</button>
+                                {{ include('@PhilTranslationUi/_button.html.twig', {label: 'action.confirm', given: {name: 'action', value: 'confirm', 'aria-describedby': view.anchor ~ '-title'}}) }}
                             {% endif %}
                             <a href="{{ path('phil_translation_ui_segment', {document: reference, language: language.value, key: view.segment.key, return: return}) }}" aria-label="{{ 'segment.open_label'|trans({'%language%': names.of(language), '%text%': view.segment.source|striptags|slice(0, 60)}) }}">{{ 'segment.open'|trans }}</a>
                         </form>
