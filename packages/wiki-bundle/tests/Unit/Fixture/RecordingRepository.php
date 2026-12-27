@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\WikiBundle\Tests\Unit\Fixture;
 
+use Closure;
 use Override;
 use Phil\WikiBundle\Domain\Contract\WikiRepositoryInterface;
 use Phil\WikiBundle\Domain\Model\Category;
@@ -21,6 +22,9 @@ final class RecordingRepository implements WikiRepositoryInterface
 {
     /** @var list<array{string, list<mixed>}> */
     private array $calls = [];
+
+    /** Run once, before the work of the next transaction: another save that comes first. */
+    public ?Closure $overtaking = null;
 
     public function __construct(private readonly WikiRepositoryInterface $inner)
     {
@@ -62,6 +66,13 @@ final class RecordingRepository implements WikiRepositoryInterface
     #[Override]
     public function transactional(callable $work): mixed
     {
+        $overtaking = $this->overtaking;
+        $this->overtaking = null;
+
+        if ($overtaking instanceof Closure) {
+            $overtaking();
+        }
+
         return $this->inner->transactional($work);
     }
 

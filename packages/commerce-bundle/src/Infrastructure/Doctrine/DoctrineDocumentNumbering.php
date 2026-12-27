@@ -6,7 +6,6 @@ namespace Phil\CommerceBundle\Infrastructure\Doctrine;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
-use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use LogicException;
 use Override;
@@ -21,10 +20,11 @@ use Phil\CommerceBundle\Infrastructure\Doctrine\Entity\DocumentSequence;
  * transaction ends: two documents issued at once wait for each other, and a rolled-back document gives its number
  * back. The number is the series' prefix and the sequence padded with zeros: `R-00000001`.
  *
- * The row is always read again once it is locked, so a long-lived entity manager that took a number earlier never
- * reuses its stale copy of the counter. A series' first row is inserted on its own, in a savepoint: when two first
- * issues race, the second one's insert fails on the key, is rolled back to the savepoint, and the issue goes on
- * with the row the first one created, waiting on its lock.
+ * The counter is moved in SQL, never through the unit of work: the number is stored even when the caller keeps its
+ * document with DBAL alone and never flushes the entity manager, and a long-lived entity manager holds no stale copy.
+ * A series' first row is inserted on its own, in a savepoint: when two first issues race, the second one's insert
+ * fails on the key, is rolled back to the savepoint, and the issue goes on with the row the first one created, waiting
+ * on its lock.
  *
  * The register's types go through `nextIn()`, one series per type's code, under the same lock.
  */
@@ -58,31 +58,30 @@ final readonly class DoctrineDocumentNumbering implements DocumentNumbering, Doc
             throw new LogicException('A document number is taken inside a transaction, committed or rolled back with the document: wrap the issue in EntityManagerInterface::wrapInTransaction().');
         }
 
-        $sequence = $this->locked($series);
-
-        if (!$sequence instanceof DocumentSequence) {
+        if (!$this->advance($series)) {
             $this->createRow($series);
-            $sequence = $this->locked($series) ?? throw new LogicException(\sprintf('The document series "%s" has no row once created.', $series));
+
+            if (!$this->advance($series)) {
+                throw new LogicException(\sprintf('The document series "%s" has no row once created.', $series));
+            }
         }
 
-        return $sequence->next();
+        $metadata = $this->entityManager->getClassMetadata(DocumentSequence::class);
+        $last = $this->entityManager->getConnection()->fetchOne(\sprintf('SELECT %s FROM %s WHERE %s = ?', $metadata->getColumnName('last'), $metadata->getTableName(), $metadata->getColumnName('series')), [$series]);
+
+        // A driver may return a BIGINT as a string.
+        return is_numeric($last) ? (int) $last : throw new LogicException(\sprintf('The document series "%s" has no last number.', $series));
     }
 
     /**
-     * The series' row, locked for writing and read from the database, or `null` when it has none yet.
+     * Moves the series to its next number, which locks its row until the transaction ends; false when it has no row yet.
      */
-    private function locked(string $series): ?DocumentSequence
+    private function advance(string $series): bool
     {
-        $known = $this->entityManager->getUnitOfWork()->tryGetById($series, DocumentSequence::class);
+        $metadata = $this->entityManager->getClassMetadata(DocumentSequence::class);
+        $last = $metadata->getColumnName('last');
 
-        if (!$known instanceof DocumentSequence) {
-            return $this->entityManager->find(DocumentSequence::class, $series, LockMode::PESSIMISTIC_WRITE);
-        }
-
-        // `find()` would only lock a row already in the identity map, and keep its stale counter.
-        $this->entityManager->refresh($known, LockMode::PESSIMISTIC_WRITE);
-
-        return $known;
+        return 1 === $this->entityManager->getConnection()->executeStatement(\sprintf('UPDATE %s SET %s = %s + 1 WHERE %s = ?', $metadata->getTableName(), $last, $last, $metadata->getColumnName('series')), [$series]);
     }
 
     private function createRow(string $series): void

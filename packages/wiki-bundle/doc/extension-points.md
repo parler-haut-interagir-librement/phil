@@ -9,7 +9,7 @@ change them, and its CHANGELOG says how.
 | Give the addresses of the pages to the link renderer | Implement `PageUrlsInterface` and name it in `page_urls`, or name two routes in `routes` |
 | Protect pages by level, with a reason and an end | Enable `page_protection` and protect through `phil/page-protection`, see [Page protection](page-protection.md); give the levels of a member with `page_protection.viewers` |
 | Render the pages | Render the templates of `@PhilWiki` from your controllers, see [Templates](templates.md), or write your own |
-| Keep the pages elsewhere | Implement `WikiRepositoryInterface` and alias it to your service |
+| Keep the pages elsewhere | Implement `WikiRepositoryInterface` and alias it to your service; implement `PageLockInterface` too when several processes save the pages |
 | React to a change | Listen to `PageCreated`, `PageRevised`, `PageMoved`, `PageProtected` or `PageDeleted` |
 | Save the blocks of other resources of `phil/edit-lock-bundle` | Name their block store in `edit_lock.next` |
 | Read the text of other block types | Use the keys `text`, `content`, `caption`, `title` or `message` in their data |

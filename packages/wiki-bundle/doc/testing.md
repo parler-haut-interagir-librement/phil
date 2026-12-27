@@ -11,6 +11,9 @@ The unit suite, under `tests/Unit`, runs without a kernel or a network: the serv
 Doctrine store on SQLite in memory, and the container built from the configuration. Both stores pass the same
 contract. In the monorepo, Infection holds the package at 100 % of covered mutants.
 
+`tests/Integration/` saves one page from two connections to MySQL and PostgreSQL, named by `PHIL_TEST_MYSQL_URL` and
+`PHIL_TEST_POSTGRESQL_URL`; without them it is skipped.
+
 ## The fuzz target
 
 `tests/Fuzz/wiki-links.php` feeds any text to the reader of the `[[ ]]` links, the runs of inline HTML and the title

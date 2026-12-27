@@ -6,6 +6,16 @@ All notable changes to `phil/invoicing-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Fixed
+
+- With the `doctrine` store, the second invoice and those after it are issued: each was given the number of the first,
+  refused by the unique index, and stayed a draft. The counter is stored by `phil/commerce-bundle` 0.7.1-alpha: update
+  both. A series whose counter was left behind goes on after the invoices already issued, without a migration.
+
 ## 0.2.1-alpha - 2026-12-26
 
 ### Changed

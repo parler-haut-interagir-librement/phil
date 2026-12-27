@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45b492d50ff0b5fa32bc74843fe1ed8cdddb48df3cc7f6744ae149168cc419b5 -->
+<!-- phil-dev source-sha256=4d2f14488eedffb6714d7b66e7976039aa9749fbf19e8c23c2dee8961d49179a -->
 # Points d'extension
 
 Dix-neuf ports. Les modules et l'application se branchent aux onze que l'autoconfiguration étiquette, que lisent
@@ -410,10 +410,10 @@ final readonly class CachePaymentAttemptStateStore implements PaymentAttemptStat
 
 Invariants : **séquentiel et sans trou** — un numéro donné est utilisé, ou rendu avec la transaction qui l'a pris ;
 deux appels simultanés ne retournent jamais le même numéro ; chaque nature a sa propre série.
-`DoctrineDocumentNumbering` y parvient avec une rangée par série verrouillée en écriture, relue dans la base de
-données une fois verrouillée, et refuse de s'exécuter hors d'une transaction. La première rangée d'une série est
-créée à part, dans un point de sauvegarde, pour que deux premières émissions simultanées n'échouent pas ; une
-migration peut aussi créer les rangées d'avance.
+`DoctrineDocumentNumbering` y parvient avec une rangée par série, avancée en SQL et verrouillée jusqu'à la fin de la
+transaction, sans attendre de `flush()`, et refuse de s'exécuter hors d'une transaction. La première rangée d'une
+série est créée à part, dans un point de sauvegarde, pour que deux premières émissions simultanées n'échouent pas ;
+une migration peut aussi créer les rangées d'avance.
 
 ## `DocumentTypes`
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35ad9a6efa9c49835f42be8ea6962440296649cd28a30407754c890d6758fd41 -->
+<!-- phil-dev source-sha256=a18a7d30bf0ecd04fcdd45a964b79c60b72465305a04ffe43bacc19237b5eae9 -->
 # phil/wiki-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/wiki-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/wiki-bundle)
@@ -74,7 +74,7 @@ phil_wiki:
 
 ```php
 $page = $pages->create('course-12', $memberId, 'Linear algebra', $document);
-$revision = $pages->edit($page->id(), $memberId, $newDocument, baseRevision: 1, summary: 'Added an example');
+$revision = $pages->edit($page->id(), $memberId, $newDocument, baseRevision: 1, summary: 'Added an example', baseFingerprint: $fingerprint);
 $html = $renderer->render($ujo->toHtml($revision->content()), 'course-12');
 ```
 

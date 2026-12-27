@@ -41,6 +41,8 @@ return [
             'AssignCoalesce' => ['ignore' => [Slugs::class.'::of']],
             // The slugs are only kept as keys, then read with isset(): a false value holds for a true one.
             'TrueValue' => ['ignoreSourceCodeByRegex' => [
+                // Doctrine looks for the hint with isset() too, whatever its value.
+                '.*setHint\\(Query::HINT_REFRESH, true\\).*',
                 '.*\\$targets\\[\\$link->targetSlug\\(\\)\\] = true;.*',
                 '.*\\$held\\[\\$(page|redirect)->slug\\(\\)\\] = true;.*',
             ]],

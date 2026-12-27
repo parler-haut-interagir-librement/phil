@@ -402,9 +402,9 @@ final readonly class CachePaymentAttemptStateStore implements PaymentAttemptStat
 
 Invariants: **sequential and without gaps** — a number given is used, or given back with the transaction that took
 it; two calls at once never return the same number; each kind has its own series. `DoctrineDocumentNumbering`
-does this with a row per series locked for writing, read again from the database once locked, and refuses to run
-outside a transaction. A series' first row is created on its own, in a savepoint, so two first issues at once do
-not fail; a migration may also create the rows beforehand.
+does this with a row per series, moved in SQL and locked until the transaction ends, without waiting for a flush, and
+refuses to run outside a transaction. A series' first row is created on its own, in a savepoint, so two first issues
+at once do not fail; a migration may also create the rows beforehand.
 
 ## `DocumentTypes`
 

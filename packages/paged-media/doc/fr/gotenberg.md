@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=387ee06c32cf65164dfdb69000f158da2f99279c6edfaa85375eb559569fad46 -->
+<!-- phil-dev source-sha256=e348d6a2af2491d6b72566823e3ec010cc73d29e48a2ced370e7caab9fe0e4e2 -->
 # Gotenberg
 
 `Gotenberg\Gotenberg` est un client de [Gotenberg](https://gotenberg.dev) 9, bâti sur Symfony HttpClient. Il
@@ -95,7 +95,7 @@ qu'un `split` a été exécuté.
 | Membre | Ce qu'il contient |
 |---|---|
 | `contents()` | Les octets, lus en entier |
-| `saveTo($path)` | Écrit les octets dans un fichier au fur et à mesure qu'ils arrivent, sans les garder en mémoire ; le fichier est créé à neuf, lisible par son propriétaire seul (mode 0600), et remplace celui qui est déjà au chemin |
+| `saveTo($path)` | Écrit les octets dans un fichier au fur et à mesure qu'ils arrivent, sans les garder en mémoire ; le fichier est créé à neuf, lisible par son propriétaire seul (mode 0600), et remplace celui qui est déjà au chemin une fois entier : si le transfert ou le disque échoue, l'ancien fichier reste |
 | `$contentType`, `isZip()` | `application/pdf`, un type d'image, `text/plain` ou `application/zip` |
 | `$filename` | Le nom tiré de `Content-Disposition` : `report.pdf`, `report.docx.pdf`, `report_1.png` |
 | `$residual`, `$rolledBack`, `conforms()` | Après `remediate` : les violations restantes et les correctifs annulés ([Conformité](conformance.md)) |

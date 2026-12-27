@@ -89,45 +89,75 @@ final readonly class Result
     }
 
     /**
-     * Writes the result to a file as it arrives, without holding it whole in memory. The file is created anew,
-     * readable and writable by its owner only, before its first byte: a file already at the path is replaced.
+     * Writes the result to a file as it arrives, without holding it whole in memory. The file takes its place at the
+     * path once its last byte is written, readable and writable by its owner only: a file already at the path is
+     * replaced then, and stays as it was when the transfer or the disk fails.
+     *
+     * @throws ServiceUnavailable when the transfer is cut short
+     * @throws InvalidRequest     when the file cannot be written
      */
     public function saveTo(string $path): void
     {
-        $file = $this->create($path);
+        $temporary = $this->temporary($path);
 
         try {
+            $file = new SplFileObject($temporary, 'w');
+
             foreach ($this->client->stream($this->response) as $chunk) {
-                $file->fwrite($chunk->getContent());
+                $content = $chunk->getContent();
+
+                // A full disk cuts the write short with a notice only.
+                if (\strlen($content) !== @$file->fwrite($content)) {
+                    throw $this->unwritable($path);
+                }
+            }
+
+            if (!$this->isAt($temporary, $file) || !@rename($temporary, $path)) {
+                throw $this->unwritable($path);
             }
         } catch (ExceptionInterface $exception) {
             throw ServiceUnavailable::unreachable($this->url(), $exception);
+        } finally {
+            // Nothing is left there once the file is renamed.
+            @unlink($temporary);
         }
     }
 
     /**
-     * tempnam() creates the file with mode 0600 whatever the umask; it is opened before it is renamed into place, so
-     * the bytes go to that file even if the path is swapped meanwhile.
+     * An empty file beside the path, so that it is renamed on the same disk: tempnam() creates it with mode 0600
+     * whatever the umask.
      */
-    private function create(string $path): SplFileObject
+    private function temporary(string $path): string
     {
         $directory = realpath(\dirname($path));
         $temporary = false === $directory ? false : @tempnam($directory, '.gotenberg-');
 
         // tempnam() falls back on the system's temporary directory when it cannot create the file here.
         if (false !== $temporary && \dirname($temporary) === $directory) {
-            $file = new SplFileObject($temporary, 'w');
-
-            if (@rename($temporary, $path)) {
-                return $file;
-            }
+            return $temporary;
         }
 
         if (\is_string($temporary)) {
             @unlink($temporary);
         }
 
-        throw InvalidRequest::because(\sprintf('The file "%s" cannot be written.', $path));
+        throw $this->unwritable($path);
+    }
+
+    /**
+     * Whether the path still names the file opened, and not another one put there while it was written.
+     */
+    private function isAt(string $path, SplFileObject $file): bool
+    {
+        $named = @lstat($path);
+        $opened = $file->fstat();
+
+        return \is_array($named) && [$named['dev'], $named['ino']] === [$opened['dev'], $opened['ino']];
+    }
+
+    private function unwritable(string $path): InvalidRequest
+    {
+        return InvalidRequest::because(\sprintf('The file "%s" cannot be written.', $path));
     }
 
     private function url(): string

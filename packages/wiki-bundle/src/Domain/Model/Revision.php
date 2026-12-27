@@ -116,6 +116,15 @@ final class Revision
         return $this->content;
     }
 
+    /**
+     * Tells one content of the revision from another: an amendment keeps the number and changes the fingerprint. An
+     * editor sends it back with the edit made on that content.
+     */
+    public function fingerprint(): string
+    {
+        return hash('sha256', $this->content);
+    }
+
     /** The size of the content, in bytes. */
     public function size(): int
     {
