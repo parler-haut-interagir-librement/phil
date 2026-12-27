@@ -27,7 +27,8 @@ It keeps only what serves safety during the event: no diagnosis field, no list o
 | Reading by the responsible people during the access window, journaled first | Implemented and tested |
 | Breaking the glass by the team, with a reason, journaled and announced | Implemented and tested |
 | Sealing by Symfony's KeyManagement, bound to the event and participant | Implemented and tested |
-| The purge once the window has closed | Implemented and tested |
+| The purge once the window has closed, wherever the event was moved | Implemented and tested |
+| The agreement asked again when the event is postponed | Implemented and tested |
 | The store, the journal, the roles and the windows over a database | Ports only; in-memory implementations for tests |
 
 ## Documentation
@@ -40,6 +41,7 @@ It keeps only what serves safety during the event: no diagnosis field, no list o
 | [Extension points](doc/extension-points.md) | The ports an application implements, and when they are stable. |
 | [Testing](doc/testing.md) | The package's tests and its fuzz target. |
 | [Reference](doc/reference.md) | Every public type, with its role. |
+| [Upgrade](UPGRADE.md) | What changes from one minor version to the next, and what to do. |
 
 ## Quick start
 

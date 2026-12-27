@@ -25,6 +25,37 @@ interface SafetyInfoStore
     public function delete(string $event, string $participant): bool;
 
     /**
+     * Changes the date a record is kept until, and nothing else of it: written alone, never over a record read before,
+     * which its participant may have replaced or erased since.
+     *
+     * @return bool whether there was a record
+     */
+    public function keepUntil(string $event, string $participant, DateTimeImmutable $until): bool;
+
+    /**
+     * The participants whose record for the event is kept until before `$before`, sorted by identifier.
+     *
+     * @param string|null $after the last participant of the page before
+     *
+     * @return list<string> at most `$limit`
+     */
+    public function participantsKeptUntilBefore(string $event, DateTimeImmutable $before, int $limit, ?string $after = null): array;
+
+    /**
+     * The events that have at least one record.
+     *
+     * @return list<string>
+     */
+    public function events(): array;
+
+    /**
+     * Deletes up to `$limit` records of an event, whatever the date they are kept until.
+     *
+     * @return int how many were deleted
+     */
+    public function deleteOfEvent(string $event, int $limit): int;
+
+    /**
      * Deletes up to `$limit` records kept until before `$before`.
      *
      * @return int how many were deleted

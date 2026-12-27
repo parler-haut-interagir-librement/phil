@@ -4,7 +4,7 @@ Every public type of the package, with its role.
 
 | Type | Kind | Role |
 |---|---|---|
-| `SafetyInfoVault` | `final readonly class` | Every path to the information: submit, read, break the glass, copy, erase, journal, purge |
+| `SafetyInfoVault` | `final readonly class` | Every path to the information: submit, read, break the glass, copy, ask again, renew, erase, journal, purge |
 | `SafetyInfo` | `final readonly class` | What a participant tells: up to three contacts, allergies, needs, notes |
 | `EmergencyContact` | `final readonly class` | A person to call: a name, a relation, a telephone number |
 | `SafetyInfoCodec` | `final class` | The plaintext form of the information, JSON of version 1, decoded strictly |

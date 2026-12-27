@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ParticipantSafetyInfo\Memory;
 
+use Closure;
 use DateTimeImmutable;
 use Override;
 use Phil\ParticipantSafetyInfo\Contract\SafetyInfoStore;
@@ -41,7 +42,65 @@ final class InMemorySafetyInfoStore implements SafetyInfoStore
     }
 
     #[Override]
+    public function keepUntil(string $event, string $participant, DateTimeImmutable $until): bool
+    {
+        $record = $this->get($event, $participant);
+
+        if (!$record instanceof SealedSafetyInfo) {
+            return false;
+        }
+
+        $this->save(new SealedSafetyInfo($event, $participant, $record->sealed, $record->sealedAt, $until));
+
+        return true;
+    }
+
+    #[Override]
+    public function participantsKeptUntilBefore(string $event, DateTimeImmutable $before, int $limit, ?string $after = null): array
+    {
+        $participants = [];
+
+        foreach ($this->records as $record) {
+            if ($record->event === $event && $record->retainUntil < $before && (null === $after || strcmp($record->participant, $after) > 0)) {
+                $participants[] = $record->participant;
+            }
+        }
+
+        sort($participants, \SORT_STRING);
+
+        return \array_slice($participants, 0, $limit);
+    }
+
+    #[Override]
+    public function events(): array
+    {
+        $events = [];
+
+        foreach ($this->records as $record) {
+            if (!\in_array($record->event, $events, true)) {
+                $events[] = $record->event;
+            }
+        }
+
+        return $events;
+    }
+
+    #[Override]
+    public function deleteOfEvent(string $event, int $limit): int
+    {
+        return $this->deleteWhere(static fn (SealedSafetyInfo $record): bool => $record->event === $event, $limit);
+    }
+
+    #[Override]
     public function deleteRetainedUntilBefore(DateTimeImmutable $before, int $limit): int
+    {
+        return $this->deleteWhere(static fn (SealedSafetyInfo $record): bool => $record->retainUntil < $before, $limit);
+    }
+
+    /**
+     * @param Closure(SealedSafetyInfo): bool $matches
+     */
+    private function deleteWhere(Closure $matches, int $limit): int
     {
         $deleted = 0;
 
@@ -50,7 +109,7 @@ final class InMemorySafetyInfoStore implements SafetyInfoStore
                 break;
             }
 
-            if ($record->retainUntil < $before) {
+            if ($matches($record)) {
                 unset($this->records[$key]);
                 ++$deleted;
             }

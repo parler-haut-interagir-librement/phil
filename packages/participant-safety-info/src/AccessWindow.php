@@ -9,7 +9,8 @@ use Phil\ParticipantSafetyInfo\Exception\InvalidSafetyInfo;
 
 /**
  * When the responsible people of an event may read the safety information of its participants: from a few days
- * before it starts until it ends. The information is kept until the window closes, then purged.
+ * before it starts until it ends. The information is kept until the window closes, then purged; past the closing the
+ * participant knew, only if they agree again.
  */
 final readonly class AccessWindow
 {

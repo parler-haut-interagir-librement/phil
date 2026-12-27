@@ -29,4 +29,5 @@ The KMS is any client of Symfony's KeyManagement component that generates data k
 a single server, a cloud KMS otherwise. The master key never reaches the package.
 
 Schedule `$vault->purge()` — every hour, for instance — so that the information of an event is erased once its window
-has closed.
+has closed. When an event is postponed, ask its participants again: see
+[An event that moves](access-rules.md#an-event-that-moves).

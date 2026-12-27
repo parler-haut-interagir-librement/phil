@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f09f333b7414a201a4c9c339ccec18a4fd6dafa6d300ad76434f13a8966ff13b -->
+<!-- phil-dev source-sha256=e52d250f50df0fa4d75f6d1ce7f944bb982cf301e86b84bf72bf60483c433235 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,35 @@
 Tous les changements notables de `phil/participant-safety-info` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+Voir [Mise à niveau](UPGRADE.fr.md).
+
+### Ajouté
+
+- `SafetyInfoVault::awaitingAgreement()` donne les participants à qui redemander leur accord quand un événement est
+  reporté, et `SafetyInfoVault::renew()` garde l'information jusqu'à la date que le participant a acceptée.
+
+### Modifié
+
+- **Rupture** : `Contract\SafetyInfoStore` a quatre méthodes de plus : `keepUntil()`, `participantsKeptUntilBefore()`,
+  `events()` et `deleteOfEvent()`.
+
+### Corrigé
+
+- L'information d'un événement reporté était purgée à son ancienne date, sans que personne n'en soit avisé. L'accord du
+  participant peut maintenant être redemandé pour la nouvelle date ; sans sa réponse, l'information part toujours à
+  l'ancienne.
+
+### Sécurité
+
+- `purge()` lit la fenêtre actuelle de chaque événement. L'information d'un événement avancé était gardée jusqu'à la date
+  connue à la soumission, après la fin de l'événement.
+- `read()` et `breakGlass()` n'ouvrent plus une information au-delà de la date que son participant a acceptée. Après un
+  report, elle restait lisible tant que la purge n'était pas passée.
 
 ## 0.1.0-alpha - 2026-11-27
 
