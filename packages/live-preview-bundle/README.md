@@ -38,6 +38,7 @@ input of the form, through your own templates, and nothing is saved.
 
 ```php
 // config/bundles.php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\LivePreviewBundle\PhilLivePreviewBundle::class => ['all' => true],
 ```
 
@@ -46,7 +47,8 @@ Phil\LivePreviewBundle\PhilLivePreviewBundle::class => ['all' => true],
 phil_live_preview: ~
 ```
 
-Import the [routes](doc/installation.md#the-routes), write a [`PreviewTarget`](doc/usage.md#describe-what-is-previewed),
+Install the [recipes of the kit](doc/installation.md#the-recipes-of-the-kit), import the
+[routes](doc/installation.md#the-routes), write a [`PreviewTarget`](doc/usage.md#describe-what-is-previewed),
 then place the panel beside the form:
 
 ```twig

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef18b9e9f23276d46965dc4ea2171dee649987bcc0e9c6a0cd2d889edb8d70fa -->
+<!-- phil-dev source-sha256=f00efc47336438c9cab01e6e5b77578409ec25997af52ab555562a2688635087 -->
 # phil/live-preview-bundle
 
 **Aperçu en direct : plusieurs cibles, tailles d'appareil, HTML remplacé sur place par le morphing de Turbo.**
@@ -39,6 +39,7 @@ avec la saisie du formulaire, par vos propres gabarits, et rien n'est enregistr�
 
 ```php
 // config/bundles.php
+Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
 Phil\LivePreviewBundle\PhilLivePreviewBundle::class => ['all' => true],
 ```
 
@@ -47,7 +48,8 @@ Phil\LivePreviewBundle\PhilLivePreviewBundle::class => ['all' => true],
 phil_live_preview: ~
 ```
 
-Importez les [routes](doc/fr/installation.md#les-routes), écrivez un
+Installez les [recettes du kit](doc/fr/installation.md#les-recettes-du-kit), importez les
+[routes](doc/fr/installation.md#les-routes), écrivez un
 [`PreviewTarget`](doc/fr/usage.md#décrire-ce-qui-est-montré), puis placez le panneau à côté du formulaire :
 
 ```twig
