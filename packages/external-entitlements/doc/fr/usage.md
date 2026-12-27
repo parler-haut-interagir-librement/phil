@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b1f38997d8d188630dfb5c43952802693cf189ef1e367ecd4a6a4477df147751 -->
+<!-- phil-dev source-sha256=ff0aa9cb613b07d36f8dcb337d60045a70cf22638c9ddd5d85f670de98e8ca03 -->
 # Utilisation
 
 ## Associer les niveaux aux fonctions
@@ -69,7 +69,9 @@ documents sont lus.
 | `None` | Aucune | Prennent fin maintenant |
 
 Quand une adhésion échue ou annulée ne dit pas quand sa période payée finit, un droit qui a une fin la garde, et un
-droit sans fin prend fin maintenant. Une fonction accordée de nouveau après sa fin recommence, à partir de maintenant.
+droit sans fin prend fin maintenant. Une fin déjà détenue n'est jamais avancée par une adhésion qui en dit une plus
+proche : un paiement livré en retard, ou deux fois, ne retire rien à la période payée depuis. Seul `Revoked`, un
+remboursement, y met fin. Une fonction accordée de nouveau après sa fin recommence, à partir de maintenant.
 Un niveau changé à un paiement, comme sur Ko-fi, prend effet avec ce paiement : les fonctions de l'ancien niveau
 gardent la fin jusqu'à laquelle elles étaient payées, jamais repoussée par la nouvelle période.
 
