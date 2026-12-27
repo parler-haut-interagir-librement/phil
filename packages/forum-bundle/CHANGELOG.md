@@ -21,8 +21,9 @@ brings the keys to `utf8mb4_bin` and keeps every row; it stops if two of them di
 - On MySQL and MariaDB, `ann` votes after `Ann`, has read marks of their own, and no longer removes the votes of `Ann`;
   erasing one no longer erases the other, and the forum `News` is no longer read for `news`: these columns set no
   collation, so that they folded case and accents. `BinaryKeysListener` gives them `utf8mb4_bin`.
-- What is of a member is never read, counted nor removed under an identifier that differs by final spaces only, which
-  `utf8mb4_bin` ignores: voting for the second of the two throws the `UniqueConstraintViolationException` of Doctrine.
+- **Break**: the identifier of a member that ends with a space is refused, `InvalidForum`: `utf8mb4_bin` ignores the
+  space, and MySQL and MariaDB would take two members for one. What an earlier version wrote under such an identifier is
+  never read, counted nor removed for the member without the space; the guide says how to repair it.
 
 ### Changed
 

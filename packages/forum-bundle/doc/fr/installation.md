@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68feed4cb7ca95371b6de34c45f47da0d045a2044b7cc36c9a38bd9e982d6b69 -->
+<!-- phil-dev source-sha256=bb7e4f89bc3a7f3a17cbec22c8176d84a27530614f1464a47a0d4c61b9509923 -->
 # Installation
 
 ```sh
@@ -84,11 +84,11 @@ sujets qu'`ann` a lus restent marqués pour qui les a ouverts en premier. Un eff
 migration a aussi donné les sujets et les réponses d'`ann` au remplaçant, ce que les tables ne permettent pas de
 défaire.
 
-`utf8mb4_bin` ignore les espaces à la fin d'un texte. Le bundle compare les membres avec leur longueur, pour qu'`ann`
-suivi d'une espace ne lise, ne compte ni n'enlève jamais ce qui est à `ann` ; les tables gardent un seul vote et une
-seule marque de lecture pour les deux, et enregistrer le second lève la `UniqueConstraintViolationException` de
-Doctrine. Si les tables contiennent déjà les deux, la migration s'arrête sur `Duplicate entry` sans perdre une ligne ;
-trouvez-les avant, supprimez ceux qui ont les espaces, puis relancez-la :
+`utf8mb4_bin` ignore les espaces à la fin d'un texte ; le bundle refuse donc l'identifiant d'un membre qui finit par une
+espace : `ann` et `ann` suivi d'une espace ne sont jamais deux membres. Des lignes d'une version précédente peuvent en
+contenir un : elles ne sont jamais lues, comptées ni enlevées pour `ann`, et un effacement refuse l'identifiant.
+Trouvez-les avant la migration, qui s'arrête sur `Duplicate entry`, sans perdre une ligne, quand une table contient les
+deux. Supprimez celles qui ont les espaces là où les deux existent, enlevez les espaces des autres, puis exécutez-la :
 
 ```sql
 SELECT subject_id, RTRIM(voter) FROM phil_forum_vote
