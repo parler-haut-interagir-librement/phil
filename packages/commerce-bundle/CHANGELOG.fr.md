@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb26d969e14c19eb3a81e9f190427c91d8c03bc8821b36cd52f14b5aae2984ae -->
+<!-- phil-dev source-sha256=703abc400358bef1f781f2b456c6c160b983ce1b001933d8aa18b969a10d6371 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -32,6 +32,8 @@ clients à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
 - `RetriedTransaction`, une opération qui commence par un verrou, validée dans une transaction à elle et relancée, cinq
   fois au plus, quand le verrou est perdu ; et `LockLost`, qui le dit. Voir [Deux commis à la
   fois](doc/fr/refunds.md#deux-commis-à-la-fois).
+- `Payments::complete()`, par lequel une passerelle qui est son propre processeur complète un paiement et fait annoncer
+  la commande payée en entier. Voir [Une commande payée en entier](doc/fr/payments.md#une-commande-payée-en-entier).
 
 ### Corrigé
 
@@ -46,6 +48,9 @@ clients à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
   seul, comme `phil/invoicing-bundle`, recevait le même numéro pour chaque document. La table ne change pas. Une série
   restée ainsi en arrière repart de sa rangée : mettez son `last_number` au dernier numéro donné avant le prochain
   document, comme le montre [Reçus](doc/fr/receipts.md) ; `phil/invoicing-bundle` 0.2.2-alpha le fait de lui-même.
+- Un paiement ajouté et pas encore validé compte parmi ceux de la commande : deux paiements lancés dans une transaction
+  ne demandent plus deux fois le montant entier, et un paiement hors ligne déclaré puis confirmé dans une transaction
+  annonce la commande. Un `PaymentRepository` écrit par vous les rend aussi par `forOrder()`.
 
 ### Déprécié
 

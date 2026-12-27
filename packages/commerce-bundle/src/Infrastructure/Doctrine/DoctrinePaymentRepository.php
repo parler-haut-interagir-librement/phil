@@ -35,7 +35,16 @@ final readonly class DoctrinePaymentRepository implements PaymentRepository
     #[Override]
     public function forOrder(string $orderNumber): array
     {
-        return $this->entityManager->getRepository(Payment::class)->findBy(['orderNumber' => $orderNumber], ['createdAt' => 'ASC', 'id' => 'ASC']);
+        $stored = $this->entityManager->getRepository(Payment::class)->findBy(['orderNumber' => $orderNumber]);
+        // A query does not see what waits for its flush: a payment started and completed in one transaction.
+        $added = array_filter(
+            $this->entityManager->getUnitOfWork()->getScheduledEntityInsertions(),
+            static fn (object $entity): bool => $entity instanceof Payment && $entity->orderNumber === $orderNumber,
+        );
+        $payments = [...$stored, ...array_values($added)];
+        usort($payments, static fn (Payment $a, Payment $b): int => [$a->createdAt, $a->id] <=> [$b->createdAt, $b->id]);
+
+        return $payments;
     }
 
     #[Override]

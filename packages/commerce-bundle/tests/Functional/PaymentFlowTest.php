@@ -99,6 +99,26 @@ final class PaymentFlowTest extends FunctionalTestCase
     }
 
     /**
+     * Payments added and not committed yet are the order's too: the next start asks only what they leave.
+     */
+    public function testTheOrdersPaymentsIncludeThoseNotCommittedYet(): void
+    {
+        $order = $this->placedOrder('2026-0003');
+        $other = $this->placedOrder('2026-0004');
+        $payments = $this->service(Payments::class, Payments::class);
+        $half = $order->total()->allocate(1, 1)[0];
+        [$stored] = $payments->start($order, 'card', new DateTimeImmutable('2026-11-03T12:20:00Z'), $half);
+        $this->entityManager->flush();
+
+        $payments->start($other, 'card', new DateTimeImmutable('2026-11-03T12:05:00Z'));
+        [$added] = $payments->start($order, 'card', new DateTimeImmutable('2026-11-03T12:10:00Z'));
+
+        self::assertSame([$added, $stored], $this->service(PaymentRepository::class, PaymentRepository::class)->forOrder('2026-0003'));
+        self::assertTrue($added->amount->equals($order->total()->subtract($half)));
+        self::assertTrue($payments->summary($order)->payable()->isZero());
+    }
+
+    /**
      * Another process started a payment of the same order and committed first: the start made over the stale copy
      * of the order is refused at commit, and its payment is not stored beside the first.
      */
