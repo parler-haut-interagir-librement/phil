@@ -156,7 +156,8 @@ On MySQL and MariaDB, these columns take the `utf8mb4_bin` collation, as the ord
 
 `doctrine:migrations:diff` writes one migration for this module and `phil/commerce-bundle`; run it with
 `doctrine:migrations:migrate`. Every row is kept. The server rewrites the tables and holds the writes meanwhile:
-choose a quiet moment for large ones. On PostgreSQL and SQLite the diff is empty.
+choose a quiet moment for large ones. On PostgreSQL and SQLite the collation changes nothing: the diff holds only the
+[three new columns](../UPGRADE.md#three-columns), which it adds on MySQL and MariaDB as well.
 
 The old collation took `a-1` for `A-1`: a row written under another case than its order's was found with it, and no
 longer is after the migration. List those rows **before** the migration, and write the order's exact number in them.

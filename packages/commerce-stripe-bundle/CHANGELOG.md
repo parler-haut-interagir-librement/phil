@@ -17,6 +17,11 @@ The next version is 0.4.2-alpha.
 - Refuses `phil/commerce-pos-bundle` before 0.6: on MySQL and MariaDB, the PIN of `Ann` opened the register for `ann`.
   Run its migration on MySQL and MariaDB.
 
+### Changed
+
+- The development requirements take `phil/commerce-pos-bundle` 0.6, the minor version its main branch opens, and no
+  earlier one.
+
 ## 0.4.1-alpha - 2026-12-26
 
 ### Changed

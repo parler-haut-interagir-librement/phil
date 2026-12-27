@@ -12,7 +12,7 @@ use Phil\Money\Money;
 /**
  * A sale rung up while the register was offline, once imported: the id the register gave it, which makes a second
  * import harmless, and what re-pricing on the server found — the server's total less the register's, zero when
- * they agree, kept for review.
+ * they agree, kept for review —, with the lines the stock no longer covered.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_pos_imported_sale')]
@@ -22,6 +22,14 @@ final class ImportedSale
         get => Money::of($this->discrepancyMinorUnits, Currency::of($this->currencyCode));
     }
 
+    /** @var array<string, int> the value of each reference sold beyond the stock → the units sold */
+    public array $shortLines {
+        get => $this->storedShortLines ?? [];
+    }
+
+    /**
+     * @param array<string, int>|null $storedShortLines
+     */
     private function __construct(
         #[ORM\Id]
         #[ORM\Column(name: 'id', length: 64)]
@@ -36,12 +44,17 @@ final class ImportedSale
         public readonly DateTimeImmutable $rungAt,
         #[ORM\Column(name: 'imported_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $importedAt,
+        #[ORM\Column(name: 'short_lines', type: 'json', nullable: true)]
+        private readonly ?array $storedShortLines,
     ) {
     }
 
-    public static function of(string $id, CashSession $session, Money $discrepancy, DateTimeImmutable $rungAt, DateTimeImmutable $importedAt): self
+    /**
+     * @param array<string, int> $shortLines the value of each reference sold beyond the stock → the units sold
+     */
+    public static function of(string $id, CashSession $session, Money $discrepancy, DateTimeImmutable $rungAt, DateTimeImmutable $importedAt, array $shortLines = []): self
     {
-        return new self($id, $session->id, $discrepancy->minorUnits, $discrepancy->currency->code, $rungAt, $importedAt);
+        return new self($id, $session->id, $discrepancy->minorUnits, $discrepancy->currency->code, $rungAt, $importedAt, [] === $shortLines ? null : $shortLines);
     }
 
     public function agrees(): bool

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d5e40d9807869100fe734a1d016a74eb48a077602ecc894ff3b04cc9770b1b4d -->
+<!-- phil-dev source-sha256=4de9a1955778111b94c12c5e872222c535ebe06d132a16f82866e4175064e654 -->
 # La caisse
 
 ## Caisses
@@ -64,6 +64,23 @@ $checkout->start($order, $session);  // before the first line: the cart is price
 `start()` règle le panier sur la façon de vendre de la session et le recalcule. Enregistrer un panier tarifé autrement
 que sa session lève `PosRefused`, puisque le client aurait vu un total et en aurait payé un autre. Une vente importée
 d'hors ligne prend la façon de vendre de sa session.
+
+### La zone de taxe
+
+Chaque vente d'une caisse, en ligne ou hors ligne, est taxée dans la première zone trouvée :
+
+1. celle de la session : `$cashSessions->open(…, taxZone: 'ON')`, pour une caisse en déplacement ;
+2. celle de la caisse : `$registers->create(…, taxZone: 'QC')`, ou `$register->sellIn('QC')` plus tard ;
+3. celle de son canal.
+
+Toutes sont facultatives, et une zone porte le nom que lui donnent les taux de taxe de l'application. Une caisse qui voyage
+change ainsi de province, sans un canal par province.
+
+Une session garde la zone où elle s'ouvre, la sienne ou celle de sa caisse : déplacer la caisse change les sessions
+ouvertes ensuite. Pour changer de province en cours de journée, fermez la session et ouvrez-en une autre. `start()`
+met le panier dans la zone ; une zone que l'application a donnée elle-même au panier passe avant celle du canal, pas
+avant celle de la session ou de la caisse. **La commande garde la zone où elle a été passée** : aucun changement
+ultérieur ne touche une vente passée.
 
 ## Le panier
 

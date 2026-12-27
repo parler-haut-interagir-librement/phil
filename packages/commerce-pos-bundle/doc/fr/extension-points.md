@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d415666480bbd8b596724e0d80ddcae3e64d6f84dcfb74b056ada74e50e824d -->
+<!-- phil-dev source-sha256=91bafb7e6785dd0aec5ca18335b4b31f84291271b3dd8d3e0e12ce4878313786 -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application implémente, configure ou utilise. Les
@@ -75,4 +75,4 @@ lui, rien n'est économisé. Voir [La caisse](register.md#-vous-économisez-).
 | `TerminalPayments`, `SalePresets`, `CustomerDisplay`, `TillDraws`, `CashDifferences`, `CashierSwitch` | Publics — voir [terminals.md](terminals.md), [counter.md](counter.md) et [devices.md](devices.md) |
 | `LineNotes`, `QrPayments`, `DiscountLabels`, `ThermalReceipt` | Publics — voir [receipts.md](receipts.md) |
 | `OfflineSaleController`, `TerminalNotificationController` | Routés par l'application ([installation.md](installation.md#routage)) |
-| La file d'attente hors ligne | Le script propre à la caisse émet `pos:sale` avec la vente ; le contrôleur `offline-queue` la garde dans la base IndexedDB que nomme sa valeur `database`, l'envoie à sa valeur `url`, et émet `flushed` avec les décomptes |
+| La file d'attente hors ligne | Le script propre à la caisse émet `pos:sale` avec la vente ; le contrôleur `offline-queue` la garde dans la base IndexedDB que nomme sa valeur `database`, l'envoie à sa valeur `url`, et émet `flushed` avec les décomptes ; son action `retry` renvoie les ventes refusées |

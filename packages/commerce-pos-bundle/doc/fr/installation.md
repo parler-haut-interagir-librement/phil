@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=60d43a8a0126795ee71966dc08e99397154f493f65fc511b10a2afaf7e7b3405 -->
+<!-- phil-dev source-sha256=e88cdd0b18eec3e7654d55b511f42d552b5c26aba269456c28571bdce1bb592e -->
 # Installation
 
 ## Prérequis
@@ -160,7 +160,8 @@ de `phil/commerce-bundle` 0.8 :
 
 `doctrine:migrations:diff` écrit une seule migration pour ce module et `phil/commerce-bundle` ; exécutez-la avec
 `doctrine:migrations:migrate`. Chaque ligne est gardée. Le serveur réécrit les tables et retient les écritures pendant
-ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, le diff est vide.
+ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, la collation ne change rien : le diff
+ne contient que les [trois nouvelles colonnes](../../UPGRADE.fr.md#trois-colonnes), qu'il ajoute aussi sur MySQL et MariaDB.
 
 L'ancienne collation prenait `a-1` pour `A-1` : une ligne écrite sous une autre casse que sa commande était trouvée
 avec elle, et ne l'est plus après la migration. Listez ces lignes **avant** la migration, et écrivez-y le numéro exact

@@ -10,6 +10,7 @@ use Override;
 use Phil\CommercePosBundle\Domain\Model\CashierPin;
 use Phil\CommercePosBundle\Domain\Model\CashSession;
 use Phil\CommercePosBundle\Domain\Model\HeldSale;
+use Phil\CommercePosBundle\Domain\Model\ImportedSale;
 use Phil\CommercePosBundle\Domain\Model\Layaway;
 use Phil\CommercePosBundle\Domain\Model\LineNote;
 use Phil\CommercePosBundle\Domain\Model\Register;
@@ -235,6 +236,21 @@ abstract class RepositoryTestCase extends TestCase
         self::assertSame([[self::PAY_1, 'on_hold'], [self::PAY_2, 'pending']], array_map(static fn (TerminalPayment $presented): array => [$presented->payment, $presented->unknownStatus()], $toReview));
         self::assertSame('2026-11-03 15:00:00', $toReview[0]->unknownStatusAt()?->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d H:i:s'));
         self::assertCount(1, $repository->terminalPaymentsToReview($other->id));
+    }
+
+    public function testImportedSalesAreKeptWithTheLinesTheStockDidNotCover(): void
+    {
+        $repository = $this->server->repository();
+        [$session] = CashSession::open(Register::of('front', 'Front', $this->cad()), 'ada', Money::of(0, $this->cad()), $this->at('2026-11-03 09:00:00'));
+        $repository->addSession($session);
+        $repository->addImported(ImportedSale::of('sale-1', $session, Money::of(-180, $this->cad()), $this->at('2026-11-03 09:30:00'), $this->at('2026-11-03 10:00:00'), ['product:TEA' => 2]));
+        $repository->addImported(ImportedSale::of('sale-2', $session, Money::of(0, $this->cad()), $this->at('2026-11-03 09:40:00'), $this->at('2026-11-03 10:00:00')));
+
+        $this->server->reload();
+
+        $short = $repository->findImported('sale-1');
+        self::assertSame([-180, ['product:TEA' => 2]], [$short?->discrepancy->minorUnits, $short?->shortLines]);
+        self::assertSame([], $repository->findImported('sale-2')?->shortLines);
     }
 
     public function testLineNotesAreKeptByOrderAndLine(): void

@@ -13,6 +13,8 @@
  * queue is flushed again when the page connects and whenever the browser comes back online. After each flush, the
  * controller dispatches `flushed` with the counts, and shows how many sales wait in its `count` target.
  *
+ * A button whose action is `retry` sends the sales the server refused again.
+ *
  * A request is never redirected: a session that expired answers with a redirect to the login page, which counts as no
  * answer, and the sale waits. A 2xx counts as done only when its JSON body names the sale's id, as the server's does.
  */
@@ -42,8 +44,15 @@ export default class extends Controller {
     }
 
     async flush() {
-        const result = await this.queue.flush();
+        return this.report(await this.queue.flush());
+    }
 
+    /** An action for a button: sends the sales the server refused again. */
+    async retry() {
+        return this.report(await this.queue.retry());
+    }
+
+    report(result) {
         if (this.hasCountTarget) {
             this.countTarget.textContent = String(result.left);
         }

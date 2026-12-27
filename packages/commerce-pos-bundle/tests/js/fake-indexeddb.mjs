@@ -75,8 +75,8 @@ class FakeDatabase {
         return this.stores[name];
     }
 
-    transaction(name) {
-        return { objectStore: () => this.stores[name] };
+    transaction() {
+        return { objectStore: (name) => this.stores[name] };
     }
 }
 

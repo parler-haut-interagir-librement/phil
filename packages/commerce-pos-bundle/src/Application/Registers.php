@@ -22,9 +22,9 @@ final readonly class Registers
     ) {
     }
 
-    public function create(string $code, string $name, Currency $currency, int $cashIncrement = 1, ?string $location = null, ?string $channel = null, RegisterRole $role = RegisterRole::Mobile): Register
+    public function create(string $code, string $name, Currency $currency, int $cashIncrement = 1, ?string $location = null, ?string $channel = null, RegisterRole $role = RegisterRole::Mobile, ?string $taxZone = null): Register
     {
-        $register = Register::of($code, $name, $currency, $cashIncrement, $location, $channel, $role);
+        $register = Register::of($code, $name, $currency, $cashIncrement, $location, $channel, $role, $taxZone);
         $this->checkSoleMain($register, $role);
         $this->registers->addRegister($register);
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6164dbdd57122cb65730032a65e2493e6eb6a9090e65ed58094e15621ccd229 -->
+<!-- phil-dev source-sha256=61a3e443fda8bfd6f6dd49b2e29473655b4a48b1a4a3e5a2fc9c2fe71c106826 -->
 # Référence
 
 Chaque type public du module.
@@ -20,7 +20,7 @@ Chaque type public du module.
 | `Domain\Model\Layaway` | `final class`, entité Doctrine | De la marchandise mise de côté contre un acompte |
 | `Domain\Model\LineNote` | `final class`, entité Doctrine | Une note libre sur une ligne d'un panier |
 | `Domain\Exception\OfflineSaleForbidden` | `final class`, `DomainError` | Une vente hors ligne que la porte a refusée |
-| `Domain\Model\ImportedSale` | `final class`, entité Doctrine | Une vente hors ligne importée, et son écart |
+| `Domain\Model\ImportedSale` | `final class`, entité Doctrine | Une vente hors ligne importée, son écart, et les lignes que le stock ne couvrait plus |
 | `Domain\Session\SessionState`, `CashMovementKind`, `Domain\Layaway\LayawayState` | énumérations | Les états et les sortes |
 | `Domain\ValueObject\CashRounding` | `final readonly class` | L'arrondi de l'argent comptant à un incrément |
 | `Domain\ValueObject\DrawerCount` | `final readonly class` | Un tiroir compté billet par billet |
@@ -40,6 +40,9 @@ Chaque type public du module.
 | `Application\Layaways` | `final readonly class` | Les acomptes, l'ouverture, l'achèvement, l'annulation |
 | `Application\OfflineSale` | `final readonly class` | Une vente hors ligne, lue |
 | `Application\OfflineSales` | `final readonly class` | L'importation des ventes hors ligne |
+| `Application\SaleTaxZones` | `final readonly class` | La zone de taxe où vend une session |
+| `Application\UntaxedSale` | `final readonly class` | Une vente hors ligne importée sans taxe |
+| `Application\Contract\UntaxedSales` | interface | Les ventes hors ligne importées sans taxe, par page |
 | `Application\Contract\OfflineSaleGate` | interface | Si la personne qui envoie une vente hors ligne peut l'importer |
 | `Application\Contract\PaymentTerminal` | interface | Un adaptateur des terminaux connectés d'un processeur |
 | `Application\Contract\ReferencePrices` | interface | Le prix barré à côté d'une ligne, pour « Vous économisez » |
@@ -57,6 +60,7 @@ Chaque type public du module.
 | `Application\TillDraws`, `PendingDraw` | `final readonly class` | Les tirages saisis au comptoir |
 | `Application\CashDifferences`, `CashDifferenceReport` | `final readonly class` | Le rapport des écarts de caisse |
 | `Application\CashierSwitch` | `final readonly class` | Le changement de caissier par NIP |
+| `Infrastructure\Console\ListUntaxedSalesCommand` | `final class` | `phil:commerce-pos:untaxed-sales` |
 | `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | Les numéros de commande, leurs lignes et les identifiants des personnes en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
 | `Infrastructure\Doctrine\DoctrinePosRepository` | `final readonly class` | Chaque dépôt sur le gestionnaire d'entités |
 | `Infrastructure\Http\OfflineSaleController` | `final readonly class` | L'endroit où les caisses envoient les ventes hors ligne |

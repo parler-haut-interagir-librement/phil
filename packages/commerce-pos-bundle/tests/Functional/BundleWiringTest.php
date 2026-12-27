@@ -38,6 +38,7 @@ use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\Console\CommandLoader\CommandLoaderInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcher;
@@ -117,6 +118,13 @@ final class BundleWiringTest extends TestCase
         $this->expectException(CashierPinRefused::class);
 
         $this->service($container, CashierSwitch::class)->switchTo('front', 'ada', '2580', new DateTimeImmutable());
+    }
+
+    public function testTheCommandThatListsTheUntaxedSalesIsThere(): void
+    {
+        $commands = $this->boot([])->get('console.command_loader');
+        self::assertInstanceOf(CommandLoaderInterface::class, $commands);
+        self::assertTrue($commands->has('phil:commerce-pos:untaxed-sales'));
     }
 
     public function testTheDiscountLabelsDeclaredAreReadByTheScanner(): void

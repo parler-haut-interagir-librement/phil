@@ -33,6 +33,15 @@ sale twice at worst — which the server recognises — and never drop one unsen
 
 After each flush, the controller dispatches `flushed` with `{sent, rejected, left}`.
 
+A refused sale was paid: do not leave it in the tablet. Once what it was refused for is fixed — a product sold again, a
+method the register takes —, a button sends the rejected sales again; one refused again is set aside again:
+
+```html
+<button type="button" data-action="phil--commerce-pos-bundle--offline-queue#retry">Send the refused sales again</button>
+```
+
+The button goes inside the controller's element. In a script, `OfflineQueue.rejected()` lists them and `retry()` sends them.
+
 ## On the server
 
 `OfflineSaleController` reads one sale, sent as `application/json` — any other type is refused with `415`, so that a
@@ -52,6 +61,18 @@ prices, promotions and taxes of now —, and takes its payments up to what the o
 gave the change: the cash taken is the cash due, rounded. **A difference is never charged nor refunded silently**:
 the imported sale keeps it, the server's total less the register's, for someone to review.
 
+**The taxes are those of the zone the register sells in**: its session's, else its own, else its channel's
+([register.md](register.md#the-tax-zone)). They are added to the prices or taken out of them as the session sells
+([register.md](register.md#a-day-at-prices-that-include-the-taxes)). A channel closed since the sale still gives its zone,
+and a register moved since keeps, for the sales of a session opened in a zone, the zone of that session.
+
+A sale with no zone at all is imported **without tax**, since the customer already paid. A warning in the application's
+log names the register, and nothing else of the sale. Give a zone to every register that charges taxes.
+
+**A sale the stock no longer covers is imported all the same**: the customer paid and left with the goods. The imported
+sale names the lines in `shortLines`, `['product:TEA-1' => 2]` — the units sold, not the units missing. The module moves
+no stock: an application that reserves the stock of each order handles the shortage there, and corrects the count.
+
 `rung_at` is an RFC 3339 moment with seconds and an offset or `Z`, a fraction allowed: what `Date.prototype.toISOString()`
 gives, `2026-11-03T19:05:00.000Z`, is read. A date or time that does not exist — the 30th of February — is refused,
 not rolled over. `total`, `tip` and each payment's `amount` are 0 to 10^12 minor units, a line's `quantity` 1 to
@@ -59,7 +80,7 @@ not rolled over. `total`, `tip` and each payment's `amount` are 0 to 10^12 minor
 
 | Answer | Meaning |
 |---|---|
-| `201` | Imported now: `{"id": …, "discrepancy": 0}` |
+| `201` | Imported now: `{"id": …, "discrepancy": 0, "short": []}`; `short` names the lines the stock no longer covered, `["product:TEA-1"]` |
 | `200` | Already imported into the same session: the same answer, nothing done |
 | `403` | The application's `OfflineSaleGate` refused the sale |
 | `409` | The session is unknown or closed — sync before closing the session —, its register is mobile, or the sale's id is an order's number already, or that of a sale imported into another session: the same answer, which tells neither |
@@ -70,6 +91,30 @@ not rolled over. `total`, `tip` and each payment's `amount` are 0 to 10^12 minor
 Every error is an RFC 9457 problem, `application/problem+json`: a stable `type`, `urn:phil:problem:offline-sale:` then
 `forbidden`, `conflict`, `too-large`, `unsupported-type` or `invalid`, and words that never change. The reason — the
 session, the amount or the method refused — is a warning of the application's log, never in the answer.
+
+## The sales imported without tax
+
+Before 0.6.0, every offline sale was imported without tax, and one with no tax zone still is. This command lists them, by
+id, and changes nothing:
+
+```console
+bin/console phil:commerce-pos:untaxed-sales --limit=50
+bin/console phil:commerce-pos:untaxed-sales --limit=50 --after=0192f3c4-…
+```
+
+`--limit` is 1 to 500 sales, 50 by default; `--after` takes the last id of the page before, which the command prints when
+more sales follow. Each line gives the sale, its register, when it was rung up and imported, whether its prices were to
+include the taxes, and its discrepancy in minor units. It names no cashier and no customer.
+
+The command lists the orders without a tax zone, and **cannot tell** why they have none:
+
+- when the prices included the taxes, the total is right and the discrepancy shows nothing: only the tax taken out of
+  it is missing;
+- a sale that really was exempt, or a shop that charges no tax, is listed too, and owes nothing;
+- a sale with a tax zone is never listed, even when that zone gave no tax: an exempt product, or a zone the tax rates do
+  not know.
+
+Correcting a sale is for the application and whoever keeps its books.
 
 ## Who may send a sale
 

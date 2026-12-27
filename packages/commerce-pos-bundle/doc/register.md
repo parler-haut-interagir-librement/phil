@@ -61,6 +61,22 @@ $checkout->start($order, $session);  // before the first line: the cart is price
 throws `PosRefused`, since the customer would have seen one total and paid another. A sale imported from offline
 takes its session's way.
 
+### The tax zone
+
+Every sale of a register, rung up online or offline, is taxed in the first zone found:
+
+1. the session's: `$cashSessions->open(…, taxZone: 'ON')`, for a register away for the day;
+2. the register's: `$registers->create(…, taxZone: 'QC')`, or `$register->sellIn('QC')` later;
+3. its channel's.
+
+All are optional, and a zone is named as the application's tax rates name it. A register that travels changes province
+this way, without a channel per province.
+
+A session keeps the zone it opens in, its own or its register's: moving the register changes the sessions opened after.
+To change province during the day, close the session and open another. `start()` puts the cart in the zone; a zone the
+application gave the cart itself comes before the channel's, not before the session's or the register's. **The order keeps
+the zone it was placed in**: no later change touches a past sale.
+
 ## The cart
 
 The cart is the core's order, built with its `OrderModifier`. The register adds what only a till does:

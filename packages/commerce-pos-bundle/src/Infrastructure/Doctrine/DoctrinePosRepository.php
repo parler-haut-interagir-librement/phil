@@ -7,6 +7,9 @@ namespace Phil\CommercePosBundle\Infrastructure\Doctrine;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
+use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommercePosBundle\Application\Contract\UntaxedSales;
+use Phil\CommercePosBundle\Application\UntaxedSale;
 use Phil\CommercePosBundle\Domain\Layaway\LayawayState;
 use Phil\CommercePosBundle\Domain\Model\CashierPin;
 use Phil\CommercePosBundle\Domain\Model\CashMovement;
@@ -26,13 +29,15 @@ use Phil\CommercePosBundle\Domain\Repository\CashSessionRepository;
 use Phil\CommercePosBundle\Domain\Repository\RegisterRepository;
 use Phil\CommercePosBundle\Domain\Repository\RegisterSaleRepository;
 use Phil\CommercePosBundle\Domain\Session\SessionState;
+use Phil\Money\Currency;
+use Phil\Money\Money;
 use SortDirection;
 
 /**
  * The register's storage through Doctrine: registers, their terminals, sale presets and cashiers' PINs, sessions and
  * their cash, sales, payments, held sales, layaways and imported sales.
  */
-final readonly class DoctrinePosRepository implements RegisterRepository, CashSessionRepository, RegisterSaleRepository
+final readonly class DoctrinePosRepository implements RegisterRepository, CashSessionRepository, RegisterSaleRepository, UntaxedSales
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -269,6 +274,28 @@ final readonly class DoctrinePosRepository implements RegisterRepository, CashSe
     }
 
     #[Override]
+    public function importedWithoutTax(?string $after, int $limit): array
+    {
+        $query = $this->entityManager->createQueryBuilder()
+            ->select('i.id', 's.register', 'i.rungAt', 'i.importedAt', 'o.taxIncluded', 'i.discrepancyMinorUnits AS discrepancy', 'i.currencyCode AS currency')
+            ->from(ImportedSale::class, 'i')
+            ->join(Order::class, 'o', 'WITH', 'o.number = i.id')
+            ->join(CashSession::class, 's', 'WITH', 's.id = i.session')
+            ->where('o.taxZone IS NULL')
+            ->orderBy('i.id', SortDirection::Ascending)
+            ->setMaxResults($limit);
+
+        if (null !== $after) {
+            $query->andWhere('i.id > :after')->setParameter('after', $after);
+        }
+
+        /** @var list<array{id: string, register: string, rungAt: DateTimeImmutable, importedAt: DateTimeImmutable, taxIncluded: bool, discrepancy: int, currency: string}> $rows */
+        $rows = $query->getQuery()->getArrayResult();
+
+        return array_map(static fn (array $row): UntaxedSale => new UntaxedSale($row['id'], $row['register'], $row['rungAt'], $row['importedAt'], $row['taxIncluded'], Money::of($row['discrepancy'], Currency::of($row['currency']))), $rows);
+    }
+
+    #[Override]
     public function findTerminalPayment(string $payment): ?TerminalPayment
     {
         return $this->entityManager->find(TerminalPayment::class, $payment);
@@ -307,6 +334,10 @@ final readonly class DoctrinePosRepository implements RegisterRepository, CashSe
     #[Override]
     public function lineNotesOf(string $orderNumber): array
     {
-        return $this->entityManager->getRepository(LineNote::class)->findBy(['orderNumber' => $orderNumber], ['line' => 'ASC']);
+        $notes = $this->entityManager->getRepository(LineNote::class)->findBy(['orderNumber' => $orderNumber]);
+        // Sorted here: each database's collation places the punctuation of a reference its own way.
+        usort($notes, static fn (LineNote $a, LineNote $b): int => strcmp($a->line, $b->line));
+
+        return $notes;
     }
 }

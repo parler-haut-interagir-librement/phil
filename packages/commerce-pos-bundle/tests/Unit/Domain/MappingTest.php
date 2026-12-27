@@ -56,6 +56,7 @@ final class MappingTest extends TestCase
             'location' => ['location', 'string', 64, true, null],
             'channel' => ['channel', 'string', 64, true, null],
             'role' => ['role', 'string', 8, false, null],
+            'taxZone' => ['tax_zone', 'string', 64, true, null],
         ]], $this->table(Register::class));
         self::assertSame(['phil_commerce_pos_session', ['id'], [
             'expectedMinorUnits' => ['expected', 'bigint', null, false, null],
@@ -74,6 +75,7 @@ final class MappingTest extends TestCase
             'openedBy' => ['opened_by', 'string', 255, false, null],
             'openedAt' => ['opened_at', 'datetime_utc_immutable', null, false, null],
             'taxIncluded' => ['tax_included', 'boolean', null, false, null],
+            'taxZone' => ['tax_zone', 'string', 64, true, null],
         ]], $this->table(CashSession::class));
         self::assertSame(['phil_commerce_pos_cash_movement', ['id'], [
             'id' => ['id', 'string', 36, false, true],
@@ -130,6 +132,7 @@ final class MappingTest extends TestCase
             'currencyCode' => ['currency', 'string', 3, false, true],
             'rungAt' => ['rung_at', 'datetime_utc_immutable', null, false, null],
             'importedAt' => ['imported_at', 'datetime_utc_immutable', null, false, null],
+            'storedShortLines' => ['short_lines', 'json', null, true, null],
         ]], $this->table(ImportedSale::class));
         self::assertSame(['phil_commerce_pos_terminal', ['code'], [
             'active' => ['active', 'boolean', null, false, null],

@@ -61,6 +61,7 @@ server, and keeps any difference for review.
 | [Extension points](doc/extension-points.md) | What an application implements, configures, replaces or relies on. |
 | [Testing](doc/testing.md) | How the module is tested, and how to run its tests. |
 | [Reference](doc/reference.md) | Every public type of the module. |
+| [Upgrade](UPGRADE.md) | What changes from one version to the next, and the migrations to run. |
 
 ## Quick start
 
