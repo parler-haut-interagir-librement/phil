@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cad9ed2cdd16fa916a07282a993a1108c818df2de7644b5e0b6321bec598ee67 -->
+<!-- phil-dev source-sha256=ff7c2762dff13fe718292bee43e36ce1c362a952f171efa960bc9807d3f8b3d9 -->
 # Tests
 
 ## Les tests du paquet
@@ -14,6 +14,11 @@ privée et la configuration. La suite fonctionnelle, sous `tests/Functional`, d�
 SecurityBundle, TwigBundle et DoctrineBundle sur un fichier SQLite, et suit une demande de la page du membre jusqu'à la
 réponse du parent, puis la passation une fois l'horloge avancée. Dans le monodépôt, Infection tient le paquet à 100 %
 des mutants couverts.
+
+La suite d'intégration, sous `tests/Integration`, fait tourner le stockage Doctrine sur MySQL 8.4 et PostgreSQL 17, à
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est sautée sans eux : les tables de la version précédente sont
+migrées avec leurs lignes, la migration suivante n'a rien à faire, et deux identifiants qui diffèrent par la casse ou
+les accents ne sont jamais confondus.
 
 La cible de fuzzing `guardian-identifier`, lancée par `phil-dev fuzz`, donne n'importe quels octets comme adresse de
 parent et vérifie que chacun est nommé par `guardian-` et 64 chiffres hexadécimaux, comme l'adresse en minuscules.

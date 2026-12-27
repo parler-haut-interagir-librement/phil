@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a3edddb5926eec3c688823407449c7448e7bca94ece377223953eec7e7bb653c -->
+<!-- phil-dev source-sha256=c2fb885a01a796ac58720bfdc647a3aed2c3ef3634f37c903b9bdf4eb327cb15 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,26 @@
 Tous les changements notables de `phil/guardian-consent-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.1](doc/fr/installation.md#mise-à-niveau-depuis-01). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Modifié
+
+- `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes.
+  L'ORM l'installe déjà.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, les consentements d'`Ann` ne valent plus pour `ann`, inscrire `ann` ne remplace plus la date où
+  `Ann` atteint l'âge du consentement, et exporter ou effacer un membre ou un tuteur n'en touche plus un autre :
+  `member_id` et `guardian_id` ne fixaient aucune collation, si bien qu'elles ignoraient la casse et les accents.
+  `BinaryKeysListener` leur donne `utf8mb4_bin`.
 
 ## 0.1.2-alpha - 2026-12-26
 

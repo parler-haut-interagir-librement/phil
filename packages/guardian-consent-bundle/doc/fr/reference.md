@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5fb80bac3c9cd35c7b06c57c8a89c560f31b38f0e165795f9b932ebfd1acafa3 -->
+<!-- phil-dev source-sha256=8f72a548b149c9ca25f54a61a6a797395098435f84b5a31fd558d0fcf0ca9c2d -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -17,6 +17,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\GuardianConsentBundle\Domain\Model\RequestRecord` | La ligne d'une demande. |
 | `Phil\GuardianConsentBundle\Domain\Model\ProofRecord` | La ligne d'une preuve, dans l'ordre de son enregistrement. |
 | `Phil\GuardianConsentBundle\Domain\Exception\UnreadableRecord` | Une ligne que la bibliothèque ne lit plus, changée hors du bundle. |
+| `Phil\GuardianConsentBundle\Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Phil\GuardianConsentBundle\Infrastructure\Doctrine\DoctrineMinorStore` | Le `MinorStore` de la bibliothèque sur Doctrine ORM. |
 | `Phil\GuardianConsentBundle\Infrastructure\Doctrine\DoctrineRequestStore` | Le `RequestStore` de la bibliothèque ; consommer une demande la supprime en une seule requête, pour qu'un lien ne réponde qu'une fois. |
 | `Phil\GuardianConsentBundle\Infrastructure\Doctrine\DoctrineProofStore` | Le `ProofStore` de la bibliothèque, auquel on ne fait qu'ajouter. |

@@ -28,6 +28,7 @@ use Phil\GuardianConsentBundle\Application\FeatureCatalog;
 use Phil\GuardianConsentBundle\Application\KeyedGuardianIdentifiers;
 use Phil\GuardianConsentBundle\Application\NoMemberDirectory;
 use Phil\GuardianConsentBundle\Infrastructure\Console\SweepCommand;
+use Phil\GuardianConsentBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\GuardianConsentBundle\Infrastructure\Doctrine\DoctrineMinorStore;
 use Phil\GuardianConsentBundle\Infrastructure\Doctrine\DoctrineProofStore;
 use Phil\GuardianConsentBundle\Infrastructure\Doctrine\DoctrineRequestStore;
@@ -192,6 +193,7 @@ final class PhilGuardianConsentBundle extends AbstractBundle
         $services = $container->services();
         $entities = service('doctrine.orm.entity_manager');
 
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
         $services->set(DoctrineMinorStore::class)->args([$entities]);
         $services->alias(MinorStore::class, DoctrineMinorStore::class);
         $services->set(DoctrineRequestStore::class)->args([$entities]);

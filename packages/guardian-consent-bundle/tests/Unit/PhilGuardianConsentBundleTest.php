@@ -28,6 +28,7 @@ use Phil\GuardianConsentBundle\Application\FeatureCatalog;
 use Phil\GuardianConsentBundle\Application\KeyedGuardianIdentifiers;
 use Phil\GuardianConsentBundle\Application\NoMemberDirectory;
 use Phil\GuardianConsentBundle\Infrastructure\Console\SweepCommand;
+use Phil\GuardianConsentBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\GuardianConsentBundle\Infrastructure\Doctrine\DoctrineMinorStore;
 use Phil\GuardianConsentBundle\Infrastructure\Doctrine\DoctrineProofStore;
 use Phil\GuardianConsentBundle\Infrastructure\Doctrine\DoctrineRequestStore;
@@ -99,6 +100,7 @@ final class PhilGuardianConsentBundleTest extends TestCase
     public function testTheDefaults(): void
     {
         $container = $this->load([self::MINIMAL]);
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         $consent = $container->getDefinition(GuardianConsent::class);
 
         self::assertTrue($consent->isPublic());
