@@ -1,10 +1,14 @@
-<!-- phil-dev source-sha256=eee7440469c5d3ea8a60dbb9f69ff4157ab8f050ce024264ec76e35600ea870e -->
+<!-- phil-dev source-sha256=1312d06a90f0e1320a177c5e2289f1b423f78ca013df5101cff9d42815ff14f0 -->
 # Tests
 
 ## Les tests du paquet
 
-Le bundle n'a pas encore de test : son code est en avance sur ses tests, et rien ici n'a tourné dans une vraie
-application. Sa première version publiée viendra avec eux.
+| Dossier | Ce qu'il exécute |
+|---|---|
+| `tests/Unit` | Les règles, l'écouteur et la table sur SQLite, sans noyau |
+| `tests/Functional` | Une application : pages, erreurs, fragments, comptes, caches, un hôte par langue |
+| `tests/Integration` | La table sur MySQL, MariaDB et PostgreSQL, à `PHIL_TEST_MYSQL_URL`, `PHIL_TEST_MARIADB_URL` et `PHIL_TEST_POSTGRESQL_URL` ; sautés sans elles |
+| `tests/Browser` | Le sélecteur et l'offre dans Chrome, au clavier et avec axe-core ; sautés sans chromedriver |
 
 ## Tester une application
 

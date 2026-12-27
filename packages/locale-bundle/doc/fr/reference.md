@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49aeb41104a588cbd2323e22beafb115955e8602433c2f2fa1685ae4d36a4980 -->
+<!-- phil-dev source-sha256=a728da29765fcd036b220e36de143069c078c749a49ba7730870f9bd078909e7 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. L'espace de noms est `Phil\LocaleBundle`.
@@ -12,9 +12,9 @@ Chaque type public du paquet, avec son rôle. L'espace de noms est `Phil\LocaleB
 | `Application\ServedLocale` | L'une d'elles : ses formats, son hôte, son nom. |
 | `Application\LanguageRange` | Une étiquette de langue, son écriture probable et ses parentes dans CLDR. |
 | `Application\LocaleResolver` | Interroge les sources dans l'ordre. |
-| `Application\ResolvedLocale` | La réponse : langue, formats, source, en-têtes lus. |
+| `Application\ResolvedLocale` | La réponse : langue, formats, source, en-têtes lus, si ce qui a été demandé n'est pas servi. |
 | `Application\LocaleFormats` | Choisit la langue des dates et des nombres selon la région. |
-| `Application\LocaleLinks` | Les adresses d'une page dans chaque langue. |
+| `Application\LocaleLinks` | Les adresses d'une page dans chaque langue, pour un sélecteur et pour les moteurs de recherche. |
 | `Application\LocaleLink` | L'une d'elles, pour un sélecteur. |
 | `Application\AccountPreference` | La langue gardée par le compte de la requête. |
 | `Application\ReturnAddress` | Garde dans le site la page où revient un formulaire. |
@@ -59,3 +59,5 @@ Chaque type public du paquet, avec son rôle. L'espace de noms est `Phil\LocaleB
 | `phil_formatting_locale()` | La langue des dates et des nombres, `fr_CA`. |
 | `phil_locale_links()` | La page dans chaque langue, une liste de `LocaleLink`. |
 | `phil_locale_switcher(remember = false)` | Le sélecteur ; rien quand la page n'a qu'une langue. |
+| `phil_locale_offer()` | Le choix d'une langue, pour un visiteur dont la sienne n'est pas servie ; rien pour les autres. |
+| `phil_locale_alternates(query = [])` | Les `<link rel="alternate" hreflang>` de la page, avec les paramètres nommés. |

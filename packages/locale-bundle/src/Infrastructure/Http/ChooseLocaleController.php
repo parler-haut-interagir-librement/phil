@@ -10,10 +10,12 @@ use Phil\LocaleBundle\Application\ServedLocale;
 use Phil\LocaleBundle\Application\SiteLocales;
 use Phil\LocaleBundle\Domain\Event\LocaleChosen;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
+use Throwable;
 
 /**
  * Keeps the language a visitor chose with the switcher, in their browser and on their account, and sends them back to the
@@ -33,6 +35,7 @@ final readonly class ChooseLocaleController
         private ChoiceCookie $cookie,
         private ReturnAddress $addresses,
         private EventDispatcherInterface $events,
+        private ?LoggerInterface $logger = null,
     ) {
     }
 
@@ -46,11 +49,23 @@ final readonly class ChooseLocaleController
         }
 
         $account = $this->preference->keep($served->locale);
-        $this->events->dispatch(new LocaleChosen($served->locale, $account));
+        $this->announce(new LocaleChosen($served->locale, $account));
 
         $response = new RedirectResponse($this->addresses->of($request->request->getString(self::TARGET), $request), Response::HTTP_SEE_OTHER);
         $response->headers->setCookie($this->cookie->write($served->locale, $request));
 
         return $response;
+    }
+
+    /**
+     * A listener that fails is logged: the choice is kept already, and the visitor goes back to their page.
+     */
+    private function announce(LocaleChosen $event): void
+    {
+        try {
+            $this->events->dispatch($event);
+        } catch (Throwable $throwable) {
+            $this->logger?->error('A listener of the event {event} failed.', ['event' => $event::class, 'exception' => $throwable]);
+        }
     }
 }

@@ -369,6 +369,7 @@ rules a change follows.
 |---|---|
 | [`phil/content-bundle`](https://github.com/parler-haut-interagir-librement/content-bundle) | Content by language, stage and version: drafts published through a workflow, bodies published as UJO, routes that keep old slugs, and an administration. |
 | [`phil/locale-dimensions`](https://github.com/parler-haut-interagir-librement/locale-dimensions) | Languages, versions and the fallback chains between languages, as plain value objects. |
+| [`phil/locale-bundle`](https://github.com/parler-haut-interagir-librement/locale-bundle) | The language of each request: ordered sources, the closest served locale by CLDR, and a switcher that keeps the page. |
 | [`phil/publishing`](https://github.com/parler-haut-interagir-librement/publishing) | The events a page sends when it goes online or offline, for the listeners that follow it. |
 | [`phil/content-transfer`](https://github.com/parler-haut-interagir-librement/content-transfer) | Move content between sites with its media and links: a checked package, a preview before import, links rewritten, updates instead of copies when sent again. |
 | [`phil/content-transfer-bundle`](https://github.com/parler-haut-interagir-librement/content-transfer-bundle) | Move content between Symfony sites: packages pulled safely from another site's API, kept in Doctrine until imported, an identity map that updates, not copies. |

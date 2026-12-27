@@ -37,6 +37,7 @@ final readonly class LocaleResolver
         $tags = [];
         $vary = [];
         $awaits = false;
+        $hasAsked = false;
 
         foreach ($this->sources as $source) {
             if (!$authenticated && $source->needsAuthentication()) {
@@ -49,6 +50,8 @@ final readonly class LocaleResolver
             $asked = $this->asked($source, $request);
             $served = $this->locales->closest($asked);
 
+            $hasAsked = $hasAsked || array_any($asked, static fn (string $tag): bool => LanguageRange::tryFromString($tag) instanceof LanguageRange);
+
             if ($served instanceof ServedLocale) {
                 $origin = $source->name();
                 $tags = $asked;
@@ -57,6 +60,7 @@ final readonly class LocaleResolver
             }
         }
 
+        $isUnserved = $hasAsked && !$served instanceof ServedLocale;
         $served ??= $this->locales->default;
         $formatting = $served->formats[0];
 
@@ -71,7 +75,7 @@ final readonly class LocaleResolver
             $formatting = LocaleFormats::choose($served, $tags);
         }
 
-        return new ResolvedLocale($served->locale, $formatting, $origin, array_values(array_unique($vary)), $awaits);
+        return new ResolvedLocale($served->locale, $formatting, $origin, array_values(array_unique($vary)), $awaits, $isUnserved);
     }
 
     /**

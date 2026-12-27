@@ -25,12 +25,14 @@ final readonly class LanguageRange
     private const array REPLACED = ['in' => 'id', 'iw' => 'he', 'ji' => 'yi', 'mo' => 'ro', 'tl' => 'fil'];
 
     /**
-     * @param string      $value  the canonical form of what the tag says, `zh_TW`
-     * @param string      $key    the same with its script, `zh_Hant_TW`: two tags with one key are one language
-     * @param string|null $script four letters, `null` for a language CLDR does not know
-     * @param string|null $region two letters, or three digits for an area such as Latin America
+     * @param string      $language two or three letters
+     * @param string      $value    the canonical form of what the tag says, `zh_TW`
+     * @param string      $key      the same with its script, `zh_Hant_TW`: two tags with one key are one language
+     * @param string|null $script   four letters, `null` for a language CLDR does not know
+     * @param string|null $region   two letters, or three digits for an area such as Latin America
      */
     private function __construct(
+        public string $language,
         public string $value,
         public string $key,
         public ?string $script,
@@ -49,12 +51,13 @@ final readonly class LanguageRange
 
         $language = strtolower($parts['language']);
         $language = self::REPLACED[$language] ?? $language;
+
         $script = null === $parts['script'] ? null : ucfirst(strtolower($parts['script']));
         $region = null === $parts['region'] ? null : strtoupper($parts['region']);
         $value = self::join($language, $script, $region);
-        $script ??= self::likelyScript($value);
+        $script = self::likelyScript($value);
 
-        return new self($value, self::join($language, $script, $region), $script, $region);
+        return new self($language, $value, self::join($language, $script, $region), $script, $region);
     }
 
     /**
@@ -73,8 +76,8 @@ final readonly class LanguageRange
             foreach ($provider->computeFallbackLocales($locale) as $parent) {
                 $range = self::tryFromString($parent);
 
-                if ($range instanceof self && $range->script === $this->script) {
-                    $parents[$range->key] ??= $range;
+                if ($range instanceof self && $range->script === $this->script && $range->key !== $this->key) {
+                    $parents[$range->key] = $range;
                 }
             }
         }
@@ -83,11 +86,13 @@ final readonly class LanguageRange
     }
 
     /**
-     * Whether the other range is this language in some region: `fr` covers `fr_CA`, and `zh` does not cover `zh_TW`.
+     * Whether the other range is this language in some region: `fr` covers `fr_CA`, and `zh` does not cover `zh_TW`. An
+     * area such as Latin America, `es_419`, names no country to refuse the others for.
      */
     public function covers(self $other): bool
     {
-        return null === $this->region && ($this->key === $other->key || str_starts_with($other->key, $this->key.'_'));
+        return (null === $this->region || ctype_digit($this->region))
+            && self::join($this->language, $this->script, null) === self::join($other->language, $other->script, null);
     }
 
     private static function join(string $language, ?string $script, ?string $region): string

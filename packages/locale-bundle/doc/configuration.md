@@ -16,6 +16,9 @@ phil_locale:
     sources: [route, choice, account, accept_language]
     set_php_locale: true
     account_table: true
+    entity_manager: ~
+    x_default:
+        home: start
     cookie:
         name: phil_locale
         lifetime_days: 365
@@ -34,6 +37,8 @@ phil_locale:
 | `sources` | the six below, in that order | Where to read the language. |
 | `set_php_locale` | `true` | Whether PHP's default locale becomes the one of the dates and numbers. |
 | `account_table` | `true` | Whether the accounts' languages live in the bundle's table. |
+| `entity_manager` | `null` | The Doctrine entity manager of that table; the default one when `null`. |
+| `x_default` | `{}` | The route of an address without a language, by the route of the page that has one. |
 | `cookie.name` | `phil_locale` | The cookie that keeps a choice. |
 | `cookie.lifetime_days` | `365` | How long it is kept, 400 days at most, as browsers do. |
 | `cookie.domain` | `null` | The domain that shares the choice with its subdomains; the host alone when `null`. |
@@ -52,6 +57,16 @@ phil_locale:
 A source left out is never read. Another entry is the id of a service of yours, as
 [Extension points](extension-points.md) shows. When two files set `sources`, the last one replaces the other; so it is for
 `formats`.
+
+## The address without a language
+
+A site whose pages are at `/fr` and `/en` often has a page at `/` too, in the language of the visitor. `x_default: { home:
+start }` says that the route `start` is the address without a language of the route `home`:
+
+- search engines get it as `x-default`, the version for the languages the site does not have;
+- on that page, the switcher links to `/fr` and `/en`, which makes it the page to choose a language on.
+
+Each is a route of its own, for one page. The two take the same parameters.
 
 ## The fallbacks
 

@@ -7,6 +7,7 @@ namespace Phil\LocaleBundle\Infrastructure\Source;
 use Override;
 use Phil\LocaleBundle\Application\Contract\LocaleSource;
 use Phil\LocaleBundle\Application\LocaleResolver;
+use Symfony\Component\HttpFoundation\AcceptHeader;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
@@ -25,7 +26,16 @@ final readonly class AcceptLanguageSource implements LocaleSource
     #[Override]
     public function requested(Request $request): array
     {
-        return array_values($request->getLanguages());
+        $tags = [];
+
+        // Not `getLanguages()`, which cuts the area off `es-419`.
+        foreach (AcceptHeader::fromString($request->headers->get('Accept-Language'))->all() as $item) {
+            if ($item->getQuality() > 0.0) {
+                $tags[] = $item->getValue();
+            }
+        }
+
+        return $tags;
     }
 
     #[Override]

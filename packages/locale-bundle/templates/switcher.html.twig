@@ -1,17 +1,17 @@
 {#- The languages of the page, each written in itself: a link to the page in that language, or a button that posts the
-    choice when every language shares one address. -#}
+    choice when every language shares one address. Links and buttons are those of the kit. -#}
 <nav class="phil-locale-switcher" aria-label="{{ 'switcher.label'|trans({}, 'phil_locale') }}">
-    <ul>
+    <ul role="list">
         {% for link in links %}
             <li>
                 {% if link.isCurrent %}
                     <span lang="{{ link.tag }}" aria-current="true">{{ link.name }}</span>
                 {% elseif link.url is not null and not remember %}
-                    <a href="{{ link.url }}" lang="{{ link.tag }}" hreflang="{{ link.tag }}">{{ link.name }}</a>
+                    {% component (phil_ux_kit('Link')) with {href: link.url, isInline: false, lang: link.tag, hreflang: link.tag} %}{% block content %}{{ link.name }}{% endblock %}{% endcomponent %}
                 {% else %}
                     <form method="post" action="{{ action }}">
                         <input type="hidden" name="{{ fields.target }}" value="{{ link.url ?? current }}">
-                        <button type="submit" name="{{ fields.locale }}" value="{{ link.locale.value }}" lang="{{ link.tag }}">{{ link.name }}</button>
+                        {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'link', name: fields.locale, value: link.locale.value, lang: link.tag} %}{% block content %}{{ link.name }}{% endblock %}{% endcomponent %}
                     </form>
                 {% endif %}
             </li>

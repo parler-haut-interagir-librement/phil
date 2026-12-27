@@ -7,13 +7,37 @@ declare(strict_types=1);
  * configurations, nothing else.
  */
 return [
-    // Written further than its tests: the gates leave it out when asked to (--skip-planned, PHIL_DEV_SKIP_PLANNED=1).
-    'status' => 'planned',
-    'paths' => ['src', 'config', 'translations'],
+    'paths' => ['src', 'tests', 'config', 'translations'],
     'deptrac' => [
         // The directories that use a package the application may not have.
-        'integrations' => ['Infrastructure/Doctrine', 'Infrastructure/Privacy', 'Infrastructure/Security', 'Infrastructure/Twig'],
+        'integrations' => ['Infrastructure/Doctrine', 'Infrastructure/Privacy', 'Infrastructure/Security'],
     ],
     'twig' => ['paths' => ['templates']],
-    'docs' => ['translations' => 'blocking'],
+    'docs' => [
+        'translations' => 'blocking',
+        // The Unicode Common Locale Data Repository, by its initials.
+        'words' => ['CLDR'],
+    ],
+    'infection' => [
+        'mutators' => [
+            // The account is null without a store, which PHPStan cannot follow from one method to the other.
+            'NullSafeMethodCall' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*\\$this->locales\\?->(localeOf|save)\\(.*',
+                ],
+            ],
+            // The router names its parameters with text, and a configuration of anything but text is refused before:
+            // the cast and the filters only serve the types PHPStan reads.
+            'CastString' => [
+                'ignoreSourceCodeByRegex' => [
+                    '\\$parameters\\[\\(string\\) \\$name\\] = \\$value;',
+                ],
+            ],
+            'UnwrapArrayFilter' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*array_filter\\(\\$(enabled|sources|routes|locales), is_string\\(\\.\\.\\.\\)\\).*',
+                ],
+            ],
+        ],
+    ],
 ];

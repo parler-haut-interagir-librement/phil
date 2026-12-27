@@ -2,8 +2,12 @@
 
 ## The package's tests
 
-The bundle has no test yet: its code is written further than its tests, and nothing here was run against a real
-application. Its first published version will come with them.
+| Directory | What it runs |
+|---|---|
+| `tests/Unit` | The rules, the listener and the table on SQLite, without a kernel |
+| `tests/Functional` | An application: pages, errors, fragments, accounts, caches, a host per language |
+| `tests/Integration` | The table on MySQL, MariaDB and PostgreSQL, at `PHIL_TEST_MYSQL_URL`, `PHIL_TEST_MARIADB_URL` and `PHIL_TEST_POSTGRESQL_URL`; skipped without them |
+| `tests/Browser` | The switcher and the offer in Chrome, with the keyboard and axe-core; skipped without a chromedriver |
 
 ## Testing an application
 

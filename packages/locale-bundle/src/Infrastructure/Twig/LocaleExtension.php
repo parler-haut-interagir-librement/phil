@@ -23,6 +23,12 @@ final readonly class LocaleExtension
 {
     public const string TEMPLATE = '@PhilLocale/switcher.html.twig';
 
+    public const string OFFER = '@PhilLocale/offer.html.twig';
+
+    public const string ALTERNATES = '@PhilLocale/alternates.html.twig';
+
+    private const array FIELDS = ['locale' => ChooseLocaleController::LOCALE, 'target' => ChooseLocaleController::TARGET];
+
     public function __construct(
         private SiteLocales $locales,
         private LocaleLinks $links,
@@ -91,7 +97,43 @@ final readonly class LocaleExtension
             'remember' => $remember,
             'action' => $posts ? $this->urls->generate(ChooseLocaleController::ROUTE) : null,
             'current' => $this->links->current($request),
-            'fields' => ['locale' => ChooseLocaleController::LOCALE, 'target' => ChooseLocaleController::TARGET],
+            'fields' => self::FIELDS,
         ]);
+    }
+
+    /**
+     * The choice of a language, for a visitor whose browser, account or address asked for none the site serves; nothing for
+     * the others. The language chosen is kept, and the choice is not offered again.
+     */
+    #[AsTwigFunction('phil_locale_offer', needsEnvironment: true, isSafe: ['html'])]
+    public function offer(Environment $twig): string
+    {
+        $request = $this->requests->getMainRequest();
+        $links = $this->links();
+
+        if (!$request instanceof Request || true !== LocaleListener::resolved($request)?->isUnserved || \count($links) < 2) {
+            return '';
+        }
+
+        return $twig->render(self::OFFER, [
+            'links' => $links,
+            'action' => $this->urls->generate(ChooseLocaleController::ROUTE),
+            'current' => $this->links->current($request),
+            'fields' => self::FIELDS,
+        ]);
+    }
+
+    /**
+     * The `<link rel="alternate" hreflang>` of the page, for its `<head>`.
+     *
+     * @param list<string> $query the parameters of the query that make a page of its own, such as `page`
+     */
+    #[AsTwigFunction('phil_locale_alternates', needsEnvironment: true, isSafe: ['html'])]
+    public function alternates(Environment $twig, array $query = []): string
+    {
+        $request = $this->requests->getMainRequest();
+        $alternates = $request instanceof Request ? $this->links->alternates($request, $query) : [];
+
+        return [] === $alternates ? '' : $twig->render(self::ALTERNATES, ['alternates' => $alternates]);
     }
 }

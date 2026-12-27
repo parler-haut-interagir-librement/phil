@@ -11,9 +11,9 @@ Every public type of the package, with its role. The namespace is `Phil\LocaleBu
 | `Application\ServedLocale` | One of them: its formats, its host, its name. |
 | `Application\LanguageRange` | A language tag, its likely script and its parents in CLDR. |
 | `Application\LocaleResolver` | Asks the sources in order. |
-| `Application\ResolvedLocale` | The answer: language, formats, source, headers read. |
+| `Application\ResolvedLocale` | The answer: language, formats, source, headers read, whether what was asked is not served. |
 | `Application\LocaleFormats` | Chooses the locale of the dates and numbers by region. |
-| `Application\LocaleLinks` | The addresses of a page in each language. |
+| `Application\LocaleLinks` | The addresses of a page in each language, for a switcher and for the search engines. |
 | `Application\LocaleLink` | One of them, for a switcher. |
 | `Application\AccountPreference` | The language kept by the account of the request. |
 | `Application\ReturnAddress` | Keeps the page a form comes back to within the site. |
@@ -58,3 +58,5 @@ Every public type of the package, with its role. The namespace is `Phil\LocaleBu
 | `phil_formatting_locale()` | The locale of the dates and numbers, `fr_CA`. |
 | `phil_locale_links()` | The page in each language, a list of `LocaleLink`. |
 | `phil_locale_switcher(remember = false)` | The switcher; nothing when the page has one language. |
+| `phil_locale_offer()` | The choice of a language, for a visitor whose own is not served; nothing for the others. |
+| `phil_locale_alternates(query = [])` | The `<link rel="alternate" hreflang>` of the page, with the parameters named. |

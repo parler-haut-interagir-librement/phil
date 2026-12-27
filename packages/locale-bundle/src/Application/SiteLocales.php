@@ -46,7 +46,7 @@ final readonly class SiteLocales
         $hosts = [];
 
         foreach ($locales as $value => $config) {
-            $one = self::served(Locale::fromString((string) $value), $config);
+            $one = $this->served(Locale::fromString((string) $value), $config);
             $served[$one->locale->value] = $one;
 
             if (null === $one->host) {
@@ -70,7 +70,7 @@ final readonly class SiteLocales
 
         $this->served = $served;
         $this->hosts = $hosts;
-        $this->ranges = self::ranges($served, $locales);
+        $this->ranges = $this->ranges($served, $locales);
         $this->default = $served[$default ?? array_key_first($served)]
             ?? throw new InvalidArgumentException(\sprintf('The default locale "%s" is not one the site serves.', $default));
     }
@@ -135,7 +135,7 @@ final readonly class SiteLocales
     /**
      * @param LocaleConfig $config
      */
-    private static function served(Locale $locale, array $config): ServedLocale
+    private function served(Locale $locale, array $config): ServedLocale
     {
         $host = $config['host'] ?? null;
 
@@ -151,7 +151,7 @@ final readonly class SiteLocales
             }
         }
 
-        return new ServedLocale($locale, [] === $formats ? [$locale] : $formats, $host, $config['name'] ?? self::nameOf($locale));
+        return new ServedLocale($locale, [] === $formats ? [$locale] : $formats, $host, $config['name'] ?? $this->nameOf($locale));
     }
 
     /**
@@ -160,20 +160,20 @@ final readonly class SiteLocales
      *
      * @return array<string, ServedLocale>
      */
-    private static function ranges(array $served, array $locales): array
+    private function ranges(array $served, array $locales): array
     {
         $ranges = [];
 
         // The locales first: what one accepts never hides another the site serves.
         foreach ($served as $value => $one) {
-            $ranges[self::range($value)->key] = $one;
+            $ranges[$this->range($value)->key] = $one;
         }
 
         $own = $ranges;
 
         foreach ($served as $value => $one) {
             foreach ($locales[$value]['accepts'] ?? [] as $tag) {
-                $key = self::range($tag)->key;
+                $key = $this->range($tag)->key;
 
                 if (isset($own[$key]) || ($ranges[$key] ?? $one) !== $one) {
                     throw new InvalidArgumentException(\sprintf('"%s" accepts "%s", which "%s" already answers.', $value, $tag, $ranges[$key]->locale->value));
@@ -186,13 +186,13 @@ final readonly class SiteLocales
         return $ranges;
     }
 
-    private static function range(string $tag): LanguageRange
+    private function range(string $tag): LanguageRange
     {
         return LanguageRange::tryFromString($tag)
             ?? throw new InvalidArgumentException(\sprintf('"%s" is not a language tag such as "fr" or "pt-BR".', $tag));
     }
 
-    private static function nameOf(Locale $locale): string
+    private function nameOf(Locale $locale): string
     {
         $name = \Locale::getDisplayName($locale->value, $locale->value);
 

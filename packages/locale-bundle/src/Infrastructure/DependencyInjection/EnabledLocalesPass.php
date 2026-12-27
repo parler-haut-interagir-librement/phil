@@ -26,7 +26,7 @@ final readonly class EnabledLocalesPass implements CompilerPassInterface
         }
 
         $locales = $container->getDefinition(SiteLocales::class)->getArgument(0);
-        $missing = array_diff(\is_array($locales) ? array_map(strval(...), array_keys($locales)) : [], array_filter($enabled, is_string(...)));
+        $missing = array_diff(\is_array($locales) ? array_keys($locales) : [], array_filter($enabled, is_string(...)));
 
         if ([] !== $missing) {
             throw new LogicException(\sprintf('phil_locale serves "%s", which "framework.enabled_locales" leaves out: add it there, or empty that list.', implode('", "', $missing)));

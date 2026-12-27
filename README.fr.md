@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b33d5ab92ccddee8dc63cc117fd8083dc34291937e9a97986010c964e1758cf -->
+<!-- phil-dev source-sha256=e6c83294be69cd48261d74b24c878f7fbcd5b6f6e8065dd56ea515c5066dc906 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -371,6 +371,7 @@ règles que suit un changement.
 |---|---|
 | [`phil/content-bundle`](https://github.com/parler-haut-interagir-librement/content-bundle) | Du contenu par langue, étape et version : brouillons publiés par un workflow, corps publiés en UJO, routes qui gardent les anciens slugs, et une administration. |
 | [`phil/locale-dimensions`](https://github.com/parler-haut-interagir-librement/locale-dimensions) | Les langues, les versions et les chaînes de repli entre langues, en objets-valeurs. |
+| [`phil/locale-bundle`](https://github.com/parler-haut-interagir-librement/locale-bundle) | La langue de chaque requête : des sources ordonnées, la langue servie la plus proche selon CLDR, et un sélecteur qui garde la page. |
 | [`phil/publishing`](https://github.com/parler-haut-interagir-librement/publishing) | Les événements qu'envoie une page quand elle est mise en ligne ou retirée, pour ceux qui la suivent. |
 | [`phil/content-transfer`](https://github.com/parler-haut-interagir-librement/content-transfer) | Déplacer du contenu entre des sites avec ses médias et ses liens : un paquet vérifié, un aperçu avant l'import, des liens réécrits, une mise à jour plutôt qu'une copie au second envoi. |
 | [`phil/content-transfer-bundle`](https://github.com/parler-haut-interagir-librement/content-transfer-bundle) | Déplacer du contenu entre sites Symfony : des paquets tirés sans risque de l'API d'un autre site, gardés dans Doctrine jusqu'à leur import, une table des correspondances qui met à jour au lieu de copier. |

@@ -1,0 +1,4 @@
+{#- The page in each language, for the search engines. -#}
+{% for tag, url in alternates %}
+<link rel="alternate" hreflang="{{ tag }}" href="{{ url }}">
+{% endfor %}

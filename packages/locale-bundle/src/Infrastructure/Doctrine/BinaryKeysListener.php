@@ -22,7 +22,6 @@ final readonly class BinaryKeysListener
             return;
         }
 
-        $mapping = $metadata->getFieldMapping('account');
-        $mapping->options = [...$mapping->options ?? [], 'charset' => 'utf8mb4', 'collation' => 'utf8mb4_bin'];
+        $metadata->getFieldMapping('account')->options = ['charset' => 'utf8mb4', 'collation' => 'utf8mb4_bin'];
     }
 }

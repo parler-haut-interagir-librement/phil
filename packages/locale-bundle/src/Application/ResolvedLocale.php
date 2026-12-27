@@ -20,6 +20,8 @@ final readonly class ResolvedLocale
      * @param list<string> $vary                 the request headers the choice depended on
      * @param bool         $awaitsAuthentication whether a source that ranks above this answer is still to be asked, once the
      *                                           firewall has run
+     * @param bool         $isUnserved           whether the visitor asked for a language, and the site serves none of those
+     *                                           they asked for
      */
     public function __construct(
         public Locale $locale,
@@ -27,6 +29,7 @@ final readonly class ResolvedLocale
         public string $source,
         public array $vary = [],
         public bool $awaitsAuthentication = false,
+        public bool $isUnserved = false,
     ) {
     }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35d42ccc3f42d9ff60bfba0c5e319358ea31bb166648b70913b6ab3ba4aafc82 -->
+<!-- phil-dev source-sha256=21666d30cc270c42a1588b4ad1ab3cad3307f9236a3fa277c9dd2ee5c61123f8 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -10,8 +10,8 @@ mineure peut les changer, et son journal des modifications dit comment.
 | Traduire un slug dans les adresses du sélecteur | Implémentez `LocalizedRouteParameters` |
 | Garder la langue sur l'entité d'utilisateur de l'application | Mettez `account_table: false`, implémentez `AccountLocaleRepository` et faites-en un alias de votre service |
 | Nommer le compte autrement que par l'identifiant de l'utilisateur Symfony | Implémentez `CurrentAccount` et faites-en un alias de votre service |
-| Agir quand un visiteur choisit une langue | Écoutez `LocaleChosen` : la langue, et le compte ou `null` |
-| Changer le balisage | Remplacez `@PhilLocale/switcher.html.twig`, ou écrivez-le à partir de `phil_locale_links()` |
+| Agir quand un visiteur choisit une langue | Écoutez `LocaleChosen` : la langue, et le compte ou `null` ; une exception va au journal, et le choix demeure |
+| Changer le balisage | Remplacez `@PhilLocale/switcher.html.twig` ou `@PhilLocale/offer.html.twig`, ou écrivez-le à partir de `phil_locale_links()` |
 
 ## Des slugs traduits
 
@@ -47,8 +47,8 @@ final readonly class ArticleSlugs implements LocalizedRouteParameters
 
 ## Une source
 
-Une source rapporte les langues qui lui ont été demandées, telles qu'écrites ; le bundle trouve la plus proche que sert le
-site.
+Une source rapporte les langues qui lui ont été demandées, telles qu'écrites ; le bundle trouve la plus proche que sert
+le site.
 
 ```php
 use Phil\LocaleBundle\Application\Contract\LocaleSource;

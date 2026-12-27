@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="{{ phil_language_tag() }}">
+    <head>
+        <meta charset="UTF-8">
+        <title>{{ 'switcher.label'|trans({}, 'phil_locale') }}</title>
+        {{ phil_locale_alternates(['page']) }}
+    </head>
+    <body data-request="{{ app.request.locale }}" data-formats="{{ phil_formatting_locale() }}" data-url="{{ path('home') }}">
+        {{ phil_locale_offer() }}
+        <header>{{ phil_locale_switcher(app.request.query.has('remember')) }}</header>
+        {% if app.request.query.has('fragment') %}
+            {{ render(controller('Phil\\LocaleBundle\\Tests\\Functional\\App\\Pages::fragment')) }}
+            {{ render(controller('Phil\\LocaleBundle\\Tests\\Functional\\App\\Pages::fragment', {_locale: 'en'})) }}
+            {{ render(controller('Phil\\LocaleBundle\\Tests\\Functional\\App\\Pages::fragment')) }}
+        {% endif %}
+    </body>
+</html>

@@ -47,6 +47,6 @@ final readonly class AccountPreference
         // Without a store, the token is left alone: reading it would tie a page to the session for nothing.
         $account = $this->locales instanceof AccountLocaleRepository ? $this->current?->identifier() : null;
 
-        return null === $account || '' === $account || \strlen($account) > AccountLocale::MAX_ACCOUNT_LENGTH ? null : $account;
+        return null !== $account && AccountLocale::canName($account) ? $account : null;
     }
 }

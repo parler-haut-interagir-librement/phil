@@ -9,8 +9,8 @@ change them, and its CHANGELOG says how.
 | Translate a slug in the addresses of the switcher | Implement `LocalizedRouteParameters` |
 | Keep the language on the application's own user entity | Set `account_table: false`, implement `AccountLocaleRepository` and alias it to your service |
 | Name the account otherwise than by the Symfony user's identifier | Implement `CurrentAccount` and alias it to your service |
-| Act when a visitor chooses a language | Listen to `LocaleChosen`: the locale, and the account or `null` |
-| Change the markup | Override `@PhilLocale/switcher.html.twig`, or write it from `phil_locale_links()` |
+| Act when a visitor chooses a language | Listen to `LocaleChosen`: the locale, and the account or `null`; an exception is logged, and the choice stands |
+| Change the markup | Override `@PhilLocale/switcher.html.twig` or `@PhilLocale/offer.html.twig`, or write it from `phil_locale_links()` |
 
 ## Translated slugs
 

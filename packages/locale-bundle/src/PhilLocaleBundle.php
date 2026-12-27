@@ -52,7 +52,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
  *
  * @phpstan-import-type LocaleConfig from SiteLocales
  *
- * @phpstan-type Config array{default: ?string, locales: array<array-key, LocaleConfig>, sources: list<string>, set_php_locale: bool, account_table: bool, cookie: array{name: string, lifetime_days: int, domain: ?string}}
+ * @phpstan-type Config array{default: ?string, locales: array<array-key, LocaleConfig>, sources: list<string>, set_php_locale: bool, account_table: bool, entity_manager: ?string, x_default: array<string, string>, cookie: array{name: string, lifetime_days: int, domain: ?string}}
  */
 final class PhilLocaleBundle extends AbstractBundle
 {
@@ -104,6 +104,24 @@ final class PhilLocaleBundle extends AbstractBundle
             ->booleanNode('account_table')
                 ->info("Whether the accounts' languages live in the bundle's table; false for an application that implements AccountLocaleRepository, or keeps none.")
                 ->defaultTrue()
+            ->end()
+            ->scalarNode('entity_manager')
+                ->info("The Doctrine entity manager of the bundle's table; the default one when null.")
+                ->defaultNull()
+            ->end()
+            ->arrayNode('x_default')
+                ->info('The route of the address without a language, such as the page that asks for one, by the route that has one: { home: start }. Search engines get it as "x-default".')
+                ->normalizeKeys(false)
+                ->useAttributeAsKey('route')
+                ->scalarPrototype()->cannotBeEmpty()->end()
+                ->validate()
+                    ->ifTrue(static function (array $routes): bool {
+                        $neutral = array_filter($routes, is_string(...));
+
+                        return \count($routes) !== \count(array_unique($neutral)) || [] !== array_intersect_key($routes, array_flip($neutral));
+                    })
+                    ->thenInvalid('The address without a language is a route of its own, for one page; %s is not.')
+                ->end()
             ->end();
         $children->arrayNode('locales')
             ->info('The locales the site is translated into, "fr" or "fr_CA", the default one first.')
@@ -112,7 +130,7 @@ final class PhilLocaleBundle extends AbstractBundle
             ->normalizeKeys(false)
             ->useAttributeAsKey('locale')
             ->beforeNormalization()
-                ->ifTrue(static fn (mixed $locales): bool => \is_array($locales) && array_is_list($locales) && array_all($locales, is_string(...)))
+                ->ifTrue(static fn (mixed $locales): bool => \is_array($locales) && array_is_list($locales) && array_all($locales, static fn (mixed $locale): bool => \is_string($locale)))
                 ->then(static fn (array $locales): array => array_fill_keys(array_filter($locales, is_string(...)), []))
             ->end()
             ->arrayPrototype()
@@ -126,7 +144,7 @@ final class PhilLocaleBundle extends AbstractBundle
                         ->info('The served locales read in turn when a content is missing in this one; null for those CLDR gives.')
                         ->defaultNull()
                         ->validate()
-                            ->ifTrue(static fn (mixed $fallbacks): bool => null !== $fallbacks && (!\is_array($fallbacks) || !array_is_list($fallbacks) || !array_all($fallbacks, is_string(...))))
+                            ->ifTrue(static fn (mixed $fallbacks): bool => null !== $fallbacks && (!\is_array($fallbacks) || !array_is_list($fallbacks) || !array_all($fallbacks, static fn (mixed $locale): bool => \is_string($locale))))
                             ->thenInvalid('The fallbacks are a list of locales, or null; %s is neither.')
                         ->end()
                     ->end()
@@ -177,12 +195,39 @@ final class PhilLocaleBundle extends AbstractBundle
             return;
         }
 
-        $container->extension('doctrine', ['orm' => ['mappings' => ['PhilLocaleBundle' => [
+        $mappings = ['mappings' => ['PhilLocaleBundle' => [
             'type' => 'attribute',
             'is_bundle' => false,
             'dir' => __DIR__.'/Domain/Model',
             'prefix' => 'Phil\LocaleBundle\Domain\Model',
-        ]]]]);
+        ]]];
+        $manager = $this->entityManager($builder);
+        $container->extension('doctrine', ['orm' => null === $manager ? $mappings : ['entity_managers' => [$manager => $mappings]]]);
+    }
+
+    /**
+     * The name of the entity manager that maps the table; null when the application names none, as DoctrineBundle then takes
+     * the mappings without one and refuses them with one.
+     */
+    private function entityManager(ContainerBuilder $builder): ?string
+    {
+        $manager = null;
+        $managers = [];
+        $default = null;
+
+        foreach ($builder->getExtensionConfig($this->extensionAlias) as $config) {
+            $manager = \is_array($config) ? $config['entity_manager'] ?? $manager : $manager;
+        }
+
+        foreach ($builder->getExtensionConfig('doctrine') as $config) {
+            $orm = \is_array($config) && \is_array($config['orm'] ?? null) ? $config['orm'] : [];
+            $default = $orm['default_entity_manager'] ?? $default;
+            $managers = [...$managers, ...\is_array($orm['entity_managers'] ?? null) ? array_keys($orm['entity_managers']) : []];
+        }
+
+        $manager ??= [] === $managers ? null : $default ?? $managers[0];
+
+        return \is_string($manager) ? $manager : null;
     }
 
     /**
@@ -212,7 +257,7 @@ final class PhilLocaleBundle extends AbstractBundle
             ->args([service(SiteLocales::class), array_map($this->source(...), $config['sources'])])
             ->public();
         $services->set(LocaleLinks::class)
-            ->args([service(SiteLocales::class), service('router'), tagged_iterator(self::ROUTE_PARAMETERS_TAG)])
+            ->args([service(SiteLocales::class), service('router'), tagged_iterator(self::ROUTE_PARAMETERS_TAG), $config['x_default']])
             ->public();
         $services->set(LocaleListener::class)
             ->args([
@@ -225,31 +270,35 @@ final class PhilLocaleBundle extends AbstractBundle
             ])
             ->tag('kernel.event_subscriber');
         $services->set(ChooseLocaleController::class)
-            ->args([service(SiteLocales::class), service(AccountPreference::class), service(ChoiceCookie::class), service(ReturnAddress::class), service('event_dispatcher')])
+            ->args([service(SiteLocales::class), service(AccountPreference::class), service(ChoiceCookie::class), service(ReturnAddress::class), service('event_dispatcher'), service('logger')->nullOnInvalid()])
             ->tag('controller.service_arguments')
             ->public();
 
-        $this->integrations($container, $builder, $config['account_table']);
+        $services->set(LocaleExtension::class)
+            ->args([service(SiteLocales::class), service(LocaleLinks::class), service('request_stack'), service('router')])
+            ->tag('twig.attribute_extension')
+            // Its functions are methods of the service, which Twig reaches as a runtime.
+            ->tag('twig.runtime');
+
+        $this->integrations($container, $builder, $config['account_table'], $config['entity_manager']);
     }
 
     /**
      * The services that lean on a bundle the application may not have. An alias of the application goes before those of
      * the two ports.
      */
-    private function integrations(ContainerConfigurator $container, ContainerBuilder $builder, bool $hasTable): void
+    private function integrations(ContainerConfigurator $container, ContainerBuilder $builder, bool $hasTable, ?string $manager): void
     {
         $services = $container->services();
 
         if ($this->hasBundle($builder, 'SecurityBundle')) {
-            // The storage that does not count as a use of the session: Symfony would make every page private, that of a
-            // visitor without a session included, where `Vary` already says what the page depended on.
-            $services->set(TokenCurrentAccount::class)->args([service('security.untracked_token_storage')]);
+            $services->set(TokenCurrentAccount::class)->args([service('security.untracked_token_storage'), service('security.token_storage')]);
             $services->alias(CurrentAccount::class, TokenCurrentAccount::class);
         }
 
         if ($hasTable && $this->hasOrm($builder)) {
             $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
-            $services->set(DoctrineAccountLocaleRepository::class)->args([service('doctrine.orm.entity_manager')]);
+            $services->set(DoctrineAccountLocaleRepository::class)->args([service(null === $manager ? 'doctrine.orm.entity_manager' : \sprintf('doctrine.orm.%s_entity_manager', $manager))]);
             $services->alias(AccountLocaleRepository::class, DoctrineAccountLocaleRepository::class)->public();
 
             if ($this->hasBundle($builder, 'PhilPrivacyBundle')) {
@@ -259,14 +308,6 @@ final class PhilLocaleBundle extends AbstractBundle
                     ->tag('phil_privacy.exporter')
                     ->tag('phil_privacy.eraser');
             }
-        }
-
-        if ($this->hasBundle($builder, 'TwigBundle')) {
-            $services->set(LocaleExtension::class)
-                ->args([service(SiteLocales::class), service(LocaleLinks::class), service('request_stack'), service('router')])
-                ->tag('twig.attribute_extension')
-                // Its functions are methods of the service, which Twig reaches as a runtime.
-                ->tag('twig.runtime');
         }
     }
 
@@ -280,17 +321,13 @@ final class PhilLocaleBundle extends AbstractBundle
      */
     private function withoutEnvironment(array $locales, ContainerBuilder $builder): array
     {
-        $position = 0;
-
-        foreach ($locales as $locale => $config) {
+        foreach (array_keys($locales) as $position => $locale) {
             $variables = [];
-            $builder->resolveEnvPlaceholders($config['host'] ?? null, null, $variables);
+            $builder->resolveEnvPlaceholders($locales[$locale]['host'] ?? null, null, $variables);
 
             if ([] !== $variables) {
                 $locales[$locale]['host'] = \sprintf('host-%d.invalid', $position);
             }
-
-            ++$position;
         }
 
         return $locales;
