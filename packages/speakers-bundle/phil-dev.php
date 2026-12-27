@@ -111,4 +111,10 @@ return [
         ],
     ],
     'docs' => ['translations' => 'blocking'],
+    'psalm' => [
+        'suppress' => [
+            // request_host: the only address in a message is `links.page`, read from the configuration.
+            'TaintedCustom' => ['src/Infrastructure/Mailer/SpeakerMail.php'],
+        ],
+    ],
 ];
