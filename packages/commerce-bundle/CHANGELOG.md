@@ -6,6 +6,22 @@ All notable changes to `phil/commerce-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.7.1-alpha.
+
+### Fixed
+
+- `DoctrineDocumentNumbering` stores the counter of a series itself, in SQL, under the same lock. It was only stored when
+  the caller flushed the entity manager: a module that keeps its documents with DBAL alone, as `phil/invoicing-bundle`
+  does, was given the same number for each document. The table does not change. A series left behind that way goes on
+  from its row: set its `last_number` to the last number given before the next document, as [Receipts](doc/receipts.md)
+  shows; `phil/invoicing-bundle` 0.2.2-alpha does it on its own.
+
+### Deprecated
+
+- `DocumentSequence::next()`, which moves a counter in memory only: numbers come from `DocumentRegister`.
+
 ## 0.7.0-alpha - 2026-12-26
 
 ### Added

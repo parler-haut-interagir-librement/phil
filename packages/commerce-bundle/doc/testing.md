@@ -73,7 +73,9 @@ PHIL_COMMERCE_TEST_DATABASE_URL="$PHIL_TEST_POSTGRESQL_URL" vendor/bin/phpunit p
 `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them. `MySqlRefundLockTest` and `PostgreSqlRefundLockTest` grant two
 refunds of one payment at once: the second clerk, in a process of its own (`grant-refund.php`, through
 `symfony/process`), reads the payment, waits while the first one's transaction holds its lock, then is refused when the
-two together exceed the payment, and granted when they do not.
+two together exceed the payment, and granted when they do not. `MySqlDocumentNumberingTest` and
+`PostgreSqlDocumentNumberingTest` number two documents of one series at once, without a flush: the second waits for the
+first.
 
 The mapping is kept portable across SQLite, MySQL 8.4 and PostgreSQL 17: the `lines` columns are quoted, since
 `LINES` is reserved in MySQL, and no JSON column declares a default, which MySQL refuses.

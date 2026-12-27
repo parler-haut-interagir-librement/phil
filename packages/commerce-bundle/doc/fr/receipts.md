@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef067bfd6e019d914608bfddcb5f61f4d98b98e7ce8832fe42dfce38cd8534c5 -->
+<!-- phil-dev source-sha256=81588956fb39a0b6ef2c57bf7ae5e110315c79fecef0091f1fca3a6951651f05 -->
 # Reçus et notes de crédit
 
 Une commande passée reçoit **un seul reçu** : une copie de ce qui a été vendu, tel que c'était au moment de
@@ -199,3 +199,11 @@ porte ni coordonnées ni logo dans son `issuer`, et se lit sans eux.
 |---|---|---|
 | `series` | `VARCHAR(16)`, clé primaire | `receipt` ou `credit_note` |
 | `last_number` | `BIGINT` | Le dernier numéro donné |
+
+Le compteur est enregistré avec le numéro, que le gestionnaire d'entités soit vidé (`flush()`) ou non. Avant la
+0.7.1-alpha, la série d'un module qui ne le vidait jamais restait en arrière de ses documents ; mettez-la une fois au
+dernier numéro donné :
+
+```sql
+UPDATE phil_commerce_document_sequence SET last_number = 42 WHERE series = 'packing_slip';
+```

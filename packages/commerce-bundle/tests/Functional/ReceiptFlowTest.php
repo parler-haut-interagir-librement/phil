@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\Persistence\ManagerRegistry;
 use LogicException;
+use Phil\CommerceBundle\Application\Contract\DocumentSeries;
 use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Application\Receipts;
 use Phil\CommerceBundle\Domain\Model\Order;
@@ -15,6 +16,7 @@ use Phil\CommerceBundle\Domain\Model\Receipt;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
 use Phil\CommerceBundle\Domain\Repository\ReceiptRepository;
 use Phil\CommerceBundle\Domain\ValueObject\BillingAddress;
+use Phil\CommerceBundle\Domain\ValueObject\DocumentType;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineDocumentNumbering;
@@ -141,6 +143,26 @@ final class ReceiptFlowTest extends FunctionalTestCase
         $second = $this->entityManager->wrapInTransaction(fn (): string => $receipts->issue($this->placedOrder('2026-0007'), new DateTimeImmutable())->number);
 
         self::assertSame(['R-00000001', 'R-00000003'], [$first, $second]);
+    }
+
+    /**
+     * A module that keeps its documents with DBAL alone never flushes the entity manager: the counter is stored all the
+     * same, and the next document, of the same process or of another, takes the next number.
+     */
+    public function testANumberIsStoredWithoutAFlush(): void
+    {
+        $series = $this->service(DocumentSeries::class, DocumentSeries::class);
+        $type = DocumentType::of('invoice', 'INV-', 8);
+        $connection = $this->entityManager->getConnection();
+        $take = static fn (): string => $connection->transactional(static fn (): string => $series->nextIn($type));
+
+        self::assertSame(['INV-00000001', 'INV-00000002'], [$take(), $take()]);
+
+        $this->entityManager->clear();
+
+        self::assertSame('INV-00000003', $take());
+        self::assertSame(['INV-00000004', 'INV-00000005'], $connection->transactional(static fn (): array => [$series->nextIn($type), $series->nextIn($type)]));
+        self::assertEquals(5, $connection->fetchOne("SELECT last_number FROM phil_commerce_document_sequence WHERE series = 'invoice'"));
     }
 
     /**

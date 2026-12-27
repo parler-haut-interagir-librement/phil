@@ -8,7 +8,8 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 /**
- * The last number given in one series, one row per kind of document, locked while a number is taken.
+ * The last number given in one series, one row per kind of document. It maps the table for the migrations;
+ * `DoctrineDocumentNumbering` moves the counter in SQL.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_document_sequence')]
@@ -24,6 +25,9 @@ final class DocumentSequence
     ) {
     }
 
+    /**
+     * @deprecated since 0.7.1-alpha: it moves the counter in memory only
+     */
     public function next(): int
     {
         return ++$this->last;

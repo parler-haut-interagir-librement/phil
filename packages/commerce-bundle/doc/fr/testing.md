@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f011b74c05350e04b5b97b7c797a4bf99eaf81e5912296648bfb02549dac3223 -->
+<!-- phil-dev source-sha256=3b121e264626b1ebd5870baa88e8ac3f942aa4dca7a1c55b938e71f649b88671 -->
 # Tests
 
 ## Comment le bundle est testé
@@ -77,7 +77,9 @@ PHIL_COMMERCE_TEST_DATABASE_URL="$PHIL_TEST_POSTGRESQL_URL" vendor/bin/phpunit p
 `PHIL_TEST_POSTGRESQL_URL`, et est sauté sans eux. `MySqlRefundLockTest` et `PostgreSqlRefundLockTest` accordent deux
 remboursements d'un même paiement à la fois : le second commis, dans un processus à lui (`grant-refund.php`, par
 `symfony/process`), lit le paiement, attend pendant que la transaction du premier tient son verrou, puis est refusé
-quand les deux ensemble dépassent le paiement, et accordé quand ils ne le dépassent pas.
+quand les deux ensemble dépassent le paiement, et accordé quand ils ne le dépassent pas. `MySqlDocumentNumberingTest` et
+`PostgreSqlDocumentNumberingTest` numérotent deux documents d'une série à la fois, sans `flush()` : le second attend le
+premier.
 
 Le mappage reste portable entre SQLite, MySQL 8.4 et PostgreSQL 17 : les colonnes `lines` sont entre guillemets, car
 `LINES` est réservé dans MySQL, et aucune colonne JSON ne déclare de valeur par défaut, ce que MySQL refuse.
