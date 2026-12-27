@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Phil\AccessibilityInfoBundle\Infrastructure\Doctrine;
 
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Override;
 use Phil\AccessibilityInfoBundle\Domain\Contract\AccessNeedsStore;
+use Phil\AccessibilityInfoBundle\Domain\Exception\InvalidAccessNeeds;
 use Phil\AccessibilityInfoBundle\Domain\ValueObject\InfoKey;
 
 /**
@@ -25,16 +27,20 @@ final readonly class DbalAccessNeedsStore implements AccessNeedsStore
     #[Override]
     public function put(InfoKey $key, string $participant, string $sealed): void
     {
-        $this->connection->transactional(static function (Connection $connection) use ($key, $participant, $sealed): void {
-            $updated = $connection->executeStatement(
-                'UPDATE '.AccessibilityInfoTables::ACCESS_NEEDS.' SET sealed = ? WHERE info_key = ? AND '.self::OF_PARTICIPANT,
-                [$sealed, $key->value, $participant, $participant],
-            );
+        try {
+            $this->connection->transactional(static function (Connection $connection) use ($key, $participant, $sealed): void {
+                $updated = $connection->executeStatement(
+                    'UPDATE '.AccessibilityInfoTables::ACCESS_NEEDS.' SET sealed = ? WHERE info_key = ? AND '.self::OF_PARTICIPANT,
+                    [$sealed, $key->value, $participant, $participant],
+                );
 
-            if (0 === $updated) {
-                $connection->insert(AccessibilityInfoTables::ACCESS_NEEDS, ['info_key' => $key->value, 'participant' => $participant, 'sealed' => $sealed]);
-            }
-        });
+                if (0 === $updated) {
+                    $connection->insert(AccessibilityInfoTables::ACCESS_NEEDS, ['info_key' => $key->value, 'participant' => $participant, 'sealed' => $sealed]);
+                }
+            });
+        } catch (UniqueConstraintViolationException $uniqueConstraintViolationException) {
+            throw InvalidAccessNeeds::alreadyHeld($uniqueConstraintViolationException);
+        }
     }
 
     #[Override]

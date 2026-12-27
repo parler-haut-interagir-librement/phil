@@ -7,11 +7,11 @@ namespace Phil\AccessibilityInfoBundle\Tests\Unit\Infrastructure;
 use Closure;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Schema\Schema;
 use Phil\AccessibilityInfo\Level;
 use Phil\AccessibilityInfoBundle\Domain\Contract\AccessNeedsStore;
 use Phil\AccessibilityInfoBundle\Domain\Contract\InfoStore;
+use Phil\AccessibilityInfoBundle\Domain\Exception\InvalidAccessNeeds;
 use Phil\AccessibilityInfoBundle\Domain\ValueObject\InfoKey;
 use Phil\AccessibilityInfoBundle\Infrastructure\Doctrine\AccessibilityInfoTables;
 use Phil\AccessibilityInfoBundle\Infrastructure\Doctrine\DbalAccessNeedsStore;
@@ -159,7 +159,7 @@ final class StoresTest extends TestCase
         try {
             $needs->put($salon, 'ann ', 'sealed-other');
             self::fail('The needs of another participant are never replaced.');
-        } catch (UniqueConstraintViolationException) {
+        } catch (InvalidAccessNeeds) {
             self::assertSame('sealed-ann', $needs->get($salon, 'ann'));
         }
     }

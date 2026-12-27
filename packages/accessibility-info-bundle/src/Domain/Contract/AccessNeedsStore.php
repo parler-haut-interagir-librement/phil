@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AccessibilityInfoBundle\Domain\Contract;
 
+use Phil\AccessibilityInfoBundle\Domain\Exception\InvalidAccessNeeds;
 use Phil\AccessibilityInfoBundle\Domain\ValueObject\InfoKey;
 
 /**
@@ -13,6 +14,8 @@ interface AccessNeedsStore
 {
     /**
      * Writes the sealed needs of the participant, replacing what they declared before.
+     *
+     * @throws InvalidAccessNeeds when the storage takes the participant for another, whose needs stay as they are
      */
     public function put(InfoKey $key, string $participant, string $sealed): void;
 

@@ -30,7 +30,8 @@ final readonly class AccessNeedsVault
     /**
      * Keeps the needs the participant declares; declaring none withdraws what they declared before.
      *
-     * @throws InvalidAccessNeeds when the participant identifier is empty or longer than 191 characters
+     * @throws InvalidAccessNeeds when the participant identifier is empty or longer than 191 characters, or differs by
+     *                            final spaces only from one MySQL or MariaDB already holds
      */
     public function declare(InfoKey $key, string $participant, AccessNeeds $needs): void
     {

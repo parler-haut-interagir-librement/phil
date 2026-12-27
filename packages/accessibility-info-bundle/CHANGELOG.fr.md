@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea86e24efe35254b9cb6b9a8b7b6a10ac26fae176925c84510f8787177bb3f60 -->
+<!-- phil-dev source-sha256=b315302691ebcebc28872fdbdd3b076f4153e9ad2c1249857e1c733d88c6e531 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,8 +23,8 @@ niveau depuis 0.2](doc/fr/installation.md#mise-à-niveau-depuis-02). Sur Postgre
   la casse et les accents. `AccessibilityInfoTables::configure()` prend la plateforme, que l'écouteur de schéma lui
   donne, et les clés prennent la collation `utf8mb4_bin`.
 - Les besoins d'un participant ne sont jamais lus, remplacés ni retirés sous un identifiant qui ne diffère que par des
-  espaces finales, que `utf8mb4_bin` ignore : déclarer pour le second des deux lève la
-  `UniqueConstraintViolationException` de Doctrine.
+  espaces finales, que `utf8mb4_bin` ignore : déclarer pour le second des deux lève `InvalidAccessNeeds`, et laisse les
+  besoins du premier tels quels.
 
 ## 0.2.0-alpha - 2026-12-26
 

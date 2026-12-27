@@ -40,9 +40,9 @@ columns keep the default.
 
 Until 0.3, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB kept the default collation of the
 connection: the keys folded case and accents. `doctrine:migrations:diff` now writes the migration that brings the
-columns above to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. MySQL rewrites the tables and holds the
-writes meanwhile: choose a quiet moment for large ones. Every row is kept. On PostgreSQL and SQLite the diff has nothing
-to write.
+columns above to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. It was tried on MySQL 8.4 and MariaDB 11.8.
+MySQL rewrites the tables and holds the writes meanwhile: choose a quiet moment for large ones. Every row is kept. On
+PostgreSQL and SQLite the diff has nothing to write.
 
 Without the ORM, bring each table to its new columns in a migration of the application:
 
@@ -70,9 +70,8 @@ other: ask them as well.
 
 `utf8mb4_bin` ignores the spaces that end a text. The bundle compares the participants with their length, so that `ann`
 followed by a space never reads, replaces nor removes the needs of `ann`; the table holds one of the two, and declaring
-for the second throws the `UniqueConstraintViolationException` of Doctrine. If the table already holds both, the
-migration stops on `Duplicate entry` without losing a row; find them before it, withdraw the needs of the one with the
-spaces, then run it again:
+for the second throws `InvalidAccessNeeds`. If the table already holds both, the migration stops on `Duplicate entry`
+without losing a row; find them before it, withdraw the needs of the one with the spaces, then run it again:
 
 ```sql
 SELECT info_key, RTRIM(participant) FROM phil_accessibility_info_access_need

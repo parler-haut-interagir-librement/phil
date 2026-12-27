@@ -22,8 +22,8 @@ Participants whose needs were replaced have to declare them again. See [Upgradin
   accents. `AccessibilityInfoTables::configure()` takes the platform, which the schema listener gives it, and the keys
   take the `utf8mb4_bin` collation.
 - The needs of a participant are never read, replaced nor removed under an identifier that differs by final spaces only,
-  which `utf8mb4_bin` ignores: declaring for the second of the two throws the `UniqueConstraintViolationException` of
-  Doctrine.
+  which `utf8mb4_bin` ignores: declaring for the second of the two throws `InvalidAccessNeeds`, and leaves the needs of
+  the first as they are.
 
 ## 0.2.0-alpha - 2026-12-26
 

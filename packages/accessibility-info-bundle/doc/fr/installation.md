@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=732314dd52786752ae6522d50f99b8f02247e3959c09fdf826da660d3818a7de -->
+<!-- phil-dev source-sha256=a6279c5d25dcd805807bd125f15245d162bb99c1b120c6438ad5990b17b5fc7b -->
 # Installation
 
 ```sh
@@ -42,9 +42,9 @@ octets : leurs colonnes gardent la valeur par défaut.
 
 Avant la 0.3, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB gardaient la collation par défaut de
 la connexion : les clés ignoraient la casse et les accents. `doctrine:migrations:diff` écrit maintenant la migration qui
-amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la avec `doctrine:migrations:migrate`. MySQL réécrit les tables
-et retient les écritures pendant ce temps : choisissez un moment calme pour les grandes. Chaque ligne est gardée. Sur
-PostgreSQL et SQLite, le diff n'a rien à écrire.
+amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la avec `doctrine:migrations:migrate`. Elle a été essayée sur
+MySQL 8.4 et MariaDB 11.8. MySQL réécrit les tables et retient les écritures pendant ce temps : choisissez un moment
+calme pour les grandes. Chaque ligne est gardée. Sur PostgreSQL et SQLite, le diff n'a rien à écrire.
 
 Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
 
@@ -72,9 +72,9 @@ ou un effacement a aussi pu enlever les besoins de l'autre : demandez-les-lui au
 
 `utf8mb4_bin` ignore les espaces à la fin d'un texte. Le bundle compare les participants avec leur longueur, pour
 qu'`ann` suivi d'une espace ne lise, ne remplace ni ne retire jamais les besoins d'`ann` ; la table garde un seul des
-deux, et déclarer pour le second lève la `UniqueConstraintViolationException` de Doctrine. Si la table contient déjà les
-deux, la migration s'arrête sur `Duplicate entry` sans perdre une ligne ; trouvez-les avant, retirez les besoins de
-celui qui a les espaces, puis relancez-la :
+deux, et déclarer pour le second lève `InvalidAccessNeeds`. Si la table contient déjà les deux, la migration s'arrête
+sur `Duplicate entry` sans perdre une ligne ; trouvez-les avant, retirez les besoins de celui qui a les espaces, puis
+relancez-la :
 
 ```sql
 SELECT info_key, RTRIM(participant) FROM phil_accessibility_info_access_need

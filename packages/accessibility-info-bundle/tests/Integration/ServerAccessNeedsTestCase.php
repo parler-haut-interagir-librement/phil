@@ -6,13 +6,13 @@ namespace Phil\AccessibilityInfoBundle\Tests\Integration;
 
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
-use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Override;
+use Phil\AccessibilityInfoBundle\Domain\Exception\InvalidAccessNeeds;
 use Phil\AccessibilityInfoBundle\Domain\ValueObject\InfoKey;
 use Phil\AccessibilityInfoBundle\Infrastructure\Doctrine\AccessibilityInfoSchemaListener;
 use Phil\AccessibilityInfoBundle\Infrastructure\Doctrine\AccessibilityInfoTables;
@@ -74,7 +74,7 @@ abstract class ServerAccessNeedsTestCase extends TestCase
             $needs->put($salon, 'Ann ', 'sealed-other');
             self::assertNotInstanceOf(AbstractMySQLPlatform::class, $connection->getDatabasePlatform());
             self::assertSame('sealed-other', $needs->get($salon, 'Ann '));
-        } catch (UniqueConstraintViolationException) {
+        } catch (InvalidAccessNeeds) {
             // utf8mb4_bin holds one of the two: the second is refused.
             self::assertInstanceOf(AbstractMySQLPlatform::class, $connection->getDatabasePlatform());
         }
