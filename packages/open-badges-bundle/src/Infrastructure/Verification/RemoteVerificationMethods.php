@@ -225,6 +225,7 @@ final readonly class RemoteVerificationMethods implements VerificationMethods
                 return 'RSA' === ($jwk['kty'] ?? null) ? $this->rsa($jwk) : $this->ed25519(Ed25519Key::fromJwk($jwk));
             }
         } catch (InvalidBadge|InvalidCredential) {
+            // One unusable key must not hide the issuer's others: a badge signed with it fails for want of a key.
         }
 
         return null;
