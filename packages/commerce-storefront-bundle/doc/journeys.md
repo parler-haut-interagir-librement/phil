@@ -52,8 +52,8 @@ once its order is placed, the next product opens a new one.
   the component takes over when JavaScript runs. Each action names its line, never its position: when the cart changed
   in another tab and a line shown is gone, nothing is changed and the page says so.
 
-A line holds 1 to `max_quantity` units. A product the channel does not let order or reserved to others, an unknown SKU or a
-quantity out of bounds answers 422 with a page that says so.
+A line holds 1 to `max_quantity` units. A product the channel does not let order or reserved to others, an unknown SKU or
+a quantity out of bounds answers 422 with a page that says so.
 
 ## Checkout — `/checkout`, `/checkout/delivery`, `/checkout/review`, `POST /checkout/place`
 

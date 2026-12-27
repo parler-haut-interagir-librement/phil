@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a4add4453fae4c83ca03cc4ecac7f4874ce652e2e48d7c998d48bdbec50efd60 -->
+<!-- phil-dev source-sha256=79a3aca20e2df4d5cb36a6a06437fc6238916865645174749acc59f0b40c4b4c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -39,8 +39,8 @@ Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 
 ### Ajouté
 
-- Le port `Application\Contract\CustomerGroups` donne les groupes de qui regarde la boutique, pour les ventes réservées à
-  un groupe ; `NoCustomerGroups`, la valeur par défaut, n'en donne aucun. `StorefrontContext::shopper()` donne
+- Le port `Application\Contract\CustomerGroups` donne les groupes de qui regarde la boutique, pour les ventes réservées
+  à un groupe ; `NoCustomerGroups`, la valeur par défaut, n'en donne aucun. `StorefrontContext::shopper()` donne
   l'acheteur.
 
 ### Corrigé

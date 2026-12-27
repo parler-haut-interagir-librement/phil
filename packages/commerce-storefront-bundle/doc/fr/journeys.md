@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b7d9f6223add64b3e83a69af679828ba481297a3cec2452a17403eb25e211a25 -->
+<!-- phil-dev source-sha256=572443be2443b5afccf1dbb54be61569145879354b58b5eef96b2bd222b55c74 -->
 # Parcours
 
 Chaque page de la vitrine, sous le préfixe avec lequel l'application importe les routes. Une page GET ne change rien ;
