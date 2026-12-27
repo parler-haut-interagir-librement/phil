@@ -238,7 +238,7 @@ export class Manifest {
             const print = this.printOf(scan?.credential);
 
             if (undefined !== print) {
-                changed[print] = apply(this.entries.get(print), scan.outcome);
+                changed[print] = apply(this.entries.get(print), scan.outcome, scan.direction);
                 this.entries.set(print, changed[print]);
             }
         }

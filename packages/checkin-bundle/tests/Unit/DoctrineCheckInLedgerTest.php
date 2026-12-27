@@ -222,4 +222,32 @@ final class DoctrineCheckInLedgerTest extends TestCase
             'wrong' => [false, true],
         ], $states);
     }
+
+    public function testAnExitRefusedLeavesThePresenceToVerifyAsInMemory(): void
+    {
+        $memory = new InMemoryCheckInLedger();
+        $states = [];
+
+        foreach ([
+            ['in', Direction::In, ScanOutcome::Admitted, 1000],
+            ['entry', Direction::In, ScanOutcome::WrongCheckpoint, 1100],
+            ['expired', Direction::Out, ScanOutcome::NotInside, 1150],
+            ['door', Direction::Out, ScanOutcome::WrongCheckpoint, 1200],
+            ['back', Direction::In, ScanOutcome::Admitted, 1300],
+            ['revoked', Direction::Out, ScanOutcome::Revoked, 1400],
+            ['out', Direction::Out, ScanOutcome::CheckedOut, 1500],
+        ] as [$id, $direction, $outcome, $at]) {
+            $instant = new DateTimeImmutable('@'.$at);
+            $checkIn = CheckIn::decided(ScanId::of($id), Credential::of('T-1', maxEntries: null), CheckpointId::of('hall'), $direction, $outcome, DeviceId::of('door-1'), $instant, $instant, $this->ledger->attendance('T-1'));
+            self::assertTrue($this->ledger->append($checkIn));
+            self::assertTrue($memory->append($checkIn));
+
+            $attendance = $this->ledger->attendance('T-1');
+            $states[$id] = $attendance->toVerify;
+            self::assertEquals($memory->attendance('T-1')->exitRefusedAt, $attendance->exitRefusedAt, $id);
+            self::assertSame($memory->attendance('T-1')->toVerify, $attendance->toVerify, $id);
+        }
+
+        self::assertSame(['in' => false, 'entry' => false, 'expired' => false, 'door' => true, 'back' => false, 'revoked' => true, 'out' => false], $states);
+    }
 }

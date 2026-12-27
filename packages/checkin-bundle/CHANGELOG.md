@@ -10,6 +10,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.5.1-alpha.
 
+### Added
+
+- The desk warns the team when a holder comes in while their presence was to verify, online or offline, and holds nobody
+  back: the optional targets `toConfirm` and `confirm`, the action `#confirm`, `data-to-confirm`, the event `confirmed`
+  and the label `toConfirm`, in English and French. Without the target, the warning goes with the result. **Add both
+  targets to your page**: see [A presence to confirm](doc/javascript.md#a-presence-to-confirm).
+- `POST /scan` answers `toConfirm`, and the event `checked` carries it.
+
 ### Changed
 
 - Requires `phil/checkin` 0.3.2, which says when a presence is to verify.
@@ -17,7 +25,8 @@ The next version is 0.5.1-alpha.
 ### Fixed
 
 - The ledger says that a presence is to verify when an exit scanned offline is synchronised after the return of its
-  holder, who was counted as out while on the site. The scans already recorded are read the same way: no migration.
+  holder, who was counted as out while on the site, or when a holder inside was refused their exit, their credential
+  revoked or the door not theirs. The scans already recorded are read the same way: no migration.
 - `POST /scan` answers `attendance.toVerify`, and the desk keeps it: offline as online, a holder whose presence is to
   verify may check out.
 

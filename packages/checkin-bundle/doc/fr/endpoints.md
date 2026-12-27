@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=14ed67ed8432c9f260b34935bc445aa361f7101b8ddd0cebad9ccc132dde2bcf -->
+<!-- phil-dev source-sha256=c5a26f3958856077d383c1b49633f0e8399fbd33c37c8e0fa6a9d4ca22558a62 -->
 # Points de terminaison
 
 Chaque point de terminaison répond en JSON avec `Cache-Control: no-store, private`, et seulement :
@@ -27,6 +27,7 @@ tentative soit enregistrée une seule fois. La sortie d'une borne reçoit `not_a
 {
     "outcome": "already_admitted",
     "replayed": false,
+    "toConfirm": false,
     "id": "0f8fad5b…",
     "credential": {"id": "ticket-4411", "label": "Élise Tremblay"},
     "attendance": {"entries": 1, "inside": true, "toVerify": false, "lastEntryAt": 1794132061}
@@ -43,8 +44,9 @@ occupé sous des lectures du même titre d'accès, la réponse est 503 `{"error"
 lecture sous le même identifiant.
 
 `attendance.toVerify` est vrai quand l'ordre des passages est en doute, une sortie synchronisée après le retour de la
-personne : quiconque est `inside` ou `toVerify` reste sur une liste de sécurité. Voyez le `doc/checking-in.md` de
-`phil/checkin`.
+personne, ou quand une personne à l'intérieur s'est vu refuser sa sortie : quiconque est `inside` ou `toVerify` reste sur
+une liste de sécurité. Une telle personne qui entre est `admitted`, et `toConfirm` est vrai : le poste avertit l'équipe,
+sans retenir personne. Voyez le `doc/checking-in.md` de `phil/checkin`.
 
 ## `GET /manifest?checkpoint=…&device=…`
 

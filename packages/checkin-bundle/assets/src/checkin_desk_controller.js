@@ -17,6 +17,9 @@
 //         <input data-phil--checkin-bundle--checkin-desk-target="code" autocomplete="off" autofocus>
 //         <select data-phil--checkin-bundle--checkin-desk-target="direction">…</select>
 //         <output data-phil--checkin-bundle--checkin-desk-target="result" role="status"></output>
+//         <p data-phil--checkin-bundle--checkin-desk-target="toConfirm" role="status"></p>
+//         <button type="button" data-phil--checkin-bundle--checkin-desk-target="confirm"
+//                 data-action="phil--checkin-bundle--checkin-desk#confirm" hidden>…</button>
 //         <p data-phil--checkin-bundle--checkin-desk-target="state"></p>
 //         <p data-phil--checkin-bundle--checkin-desk-target="unrecorded" role="status"></p>
 //     </form>
@@ -59,7 +62,7 @@ function batchLimit(limit) {
 }
 
 export default class extends Controller {
-    static targets = ['code', 'direction', 'result', 'state', 'unrecorded'];
+    static targets = ['code', 'direction', 'result', 'state', 'unrecorded', 'toConfirm', 'confirm'];
 
     static values = { config: Object };
 
@@ -75,6 +78,7 @@ export default class extends Controller {
         this.listKept = null;
         this.pending = 0;
         this.unrecorded = 0;
+        this.toConfirm = [];
         this.batch = batchLimit(config.batchLimit);
         this.onCode = (event) => this.check(String(event.detail?.code ?? ''));
         this.onOnline = () => this.refresh();
@@ -145,7 +149,13 @@ export default class extends Controller {
                 await this.manifest?.remember(answer.credential.id, answer.attendance, this.store);
             }
 
-            this.show(answer.outcome ?? (503 === answer.status ? 'busy' : 'refused'), answer, false);
+            this.show(
+                answer.outcome ?? (503 === answer.status ? 'busy' : 'refused'),
+                answer,
+                false,
+                true,
+                true === answer.toConfirm,
+            );
 
             return;
         }
@@ -174,9 +184,15 @@ export default class extends Controller {
 
         const outcome = decide(entry, this.manifest.policy, direction, now);
         const scan = { id, credential: entry.id, direction, outcome, scannedAt: now };
-        const kept = await this.manifest.record(print, apply(entry, outcome), scan, this.store);
+        const kept = await this.manifest.record(print, apply(entry, outcome, direction), scan, this.store);
         this.pending = (await this.journal.all()).length;
-        this.show(outcome, { credential: { id: entry.id, label: entry.label ?? null }, attendance: entry }, true, kept);
+        this.show(
+            outcome,
+            { credential: { id: entry.id, label: entry.label ?? null }, attendance: entry },
+            true,
+            kept,
+            'admitted' === outcome && true === entry.toVerify,
+        );
         this.state();
     }
 
@@ -306,7 +322,7 @@ export default class extends Controller {
         }
     }
 
-    show(key, answer, offline, kept = true) {
+    show(key, answer, offline, kept = true, toConfirm = false) {
         const lastEntryAt = answer.attendance?.lastEntryAt;
         const time = Number.isInteger(lastEntryAt) ? new Date(lastEntryAt * 1000).toLocaleTimeString() : null;
         const text =
@@ -322,12 +338,52 @@ export default class extends Controller {
                 shown?.label,
                 offline ? `(${this.t('decidedOffline')})` : null,
                 kept ? null : this.t('notKept'),
+                toConfirm && !this.hasToConfirmTarget ? this.t('toConfirm') : null,
             ]
                 .filter(Boolean)
                 .join(' — ');
         }
 
-        this.dispatch('checked', { detail: { outcome: key, offline, kept, credential: shown } });
+        if (toConfirm) {
+            this.toConfirm.push(shown);
+            this.warn();
+        }
+
+        this.dispatch('checked', { detail: { outcome: key, offline, kept, credential: shown, toConfirm } });
+    }
+
+    /** The gesture of the team who looked at the first of the holders let in while their presence was to verify. */
+    confirm() {
+        const credential = this.toConfirm.shift();
+        this.warn();
+
+        if (undefined === credential) {
+            return;
+        }
+
+        if (this.hasCodeTarget) {
+            this.codeTarget.focus();
+        }
+
+        this.dispatch('confirmed', { detail: { credential, remaining: this.toConfirm.length } });
+    }
+
+    /** The warning stays through the scans that follow, until every holder it names is confirmed. */
+    warn() {
+        const waiting = this.toConfirm.length;
+        this.element.dataset.toConfirm = String(waiting);
+
+        if (this.hasToConfirmTarget) {
+            const label = this.toConfirm[0]?.label;
+            this.toConfirmTarget.textContent =
+                0 === waiting
+                    ? ''
+                    : [this.t('toConfirm'), label, waiting > 1 ? `(${waiting})` : null].filter(Boolean).join(' — ');
+        }
+
+        if (this.hasConfirmTarget) {
+            this.confirmTarget.hidden = 0 === waiting;
+        }
     }
 
     /** Whether the device's profile allows an action; without a list of actions, every one. */

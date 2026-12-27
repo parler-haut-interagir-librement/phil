@@ -35,7 +35,7 @@ use Phil\Checkin\ScanOutcome;
  *
  * The attendance of a credential is folded from its admissions and check-outs: the highest sequence is the version,
  * the admissions are the entries, the direction of the last one says whether the holder is inside. The instants of the
- * scans are read beside it, for an exit synchronised after the return of its holder: see `Attendance::$toVerify`.
+ * scans are read beside it, for an exit synchronised after the return of its holder, or refused: see `Attendance::$toVerify`.
  *
  * **Identifiers compare byte by byte.** On MySQL and MariaDB, whose default collations fold case and accents, the scan,
  * the credential, the checkpoint and the device take `utf8mb4` and `utf8mb4_bin`, so that the attendance of the
@@ -63,11 +63,12 @@ final readonly class DoctrineCheckInLedger implements CheckInLedger, AdmissionHi
     public function attendances(array $credentialIds): array
     {
         $attendances = array_fill_keys($credentialIds, Attendance::none());
-        /** @var list<array{credential_id: string, version: int|string, entries: int|string, last_entry_at: int|string|null, last_exit_at: int|string|null, turned_away_at: int|string|null, direction: string, offline: bool|int|string}> $rows */
+        /** @var list<array{credential_id: string, version: int|string, entries: int|string, last_entry_at: int|string|null, last_exit_at: int|string|null, turned_away_at: int|string|null, exit_refused_at: int|string|null, direction: string, offline: bool|int|string}> $rows */
         $rows = $this->connection->fetchAllAssociative(\sprintf(
             <<<'SQL'
                 SELECT s.credential_id, s.direction, s.offline, l.version, l.entries, l.last_entry_at, l.last_exit_at,
-                    (SELECT MAX(r.scanned_at) FROM %1$s r WHERE r.credential_id = s.credential_id AND r.outcome = 'already_admitted' AND (r.recorded_at <= s.recorded_at OR r.conflict = 'admitted')) AS turned_away_at
+                    (SELECT MAX(r.scanned_at) FROM %1$s r WHERE r.credential_id = s.credential_id AND r.outcome = 'already_admitted' AND (r.recorded_at <= s.recorded_at OR r.conflict = 'admitted')) AS turned_away_at,
+                    (SELECT MAX(x.scanned_at) FROM %1$s x WHERE x.credential_id = s.credential_id AND x.direction = 'out' AND x.outcome IN ('revoked', 'wrong_checkpoint')) AS exit_refused_at
                 FROM %1$s s
                 INNER JOIN (
                     SELECT credential_id, MAX(sequence) AS version, SUM(CASE WHEN direction = 'in' THEN 1 ELSE 0 END) AS entries,
@@ -87,6 +88,7 @@ final readonly class DoctrineCheckInLedger implements CheckInLedger, AdmissionHi
                 $this->instant($row['last_exit_at']),
                 $this->instant($row['turned_away_at']),
                 (bool) $row['offline'],
+                $this->instant($row['exit_refused_at']),
             );
         }
 

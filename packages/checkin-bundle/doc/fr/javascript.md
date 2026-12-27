@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=badfc7f2482abadc9a9b4653c7f3b05032982107a1b04357dfec9f29f0734afc -->
+<!-- phil-dev source-sha256=d5d0e6d38eda637043f801e67438b105eace373eed4ffae2b56c3b6e8461024b -->
 # JavaScript
 
 ## Le contrôleur
@@ -18,6 +18,9 @@ une page où un élément s'en sert, pour que les autres pages du site ne le té
         <option value="out">Exit</option>
     </select>
     <output data-phil--checkin-bundle--checkin-desk-target="result" role="status"></output>
+    <p data-phil--checkin-bundle--checkin-desk-target="toConfirm" role="status"></p>
+    <button type="button" data-phil--checkin-bundle--checkin-desk-target="confirm"
+            data-action="phil--checkin-bundle--checkin-desk#confirm" hidden>Confirmed</button>
     <p data-phil--checkin-bundle--checkin-desk-target="state"></p>
     <p data-phil--checkin-bundle--checkin-desk-target="unrecorded" role="status"></p>
 </form>
@@ -34,6 +37,8 @@ $desk = $deskConfig->for(CheckpointId::of('main-door'));
 | `direction` | Facultatif : `out` envoie des sorties ; des entrées sinon. |
 | `result` | L'issue, le libellé du titre d'accès, et s'il a été décidé hors ligne. |
 | `state` | Facultatif : en ligne ou hors ligne, combien de lectures attendent d'être envoyées, et si le manifeste n'est pas gardé sur l'appareil. |
+| `toConfirm` | Facultatif : avertit qu'une personne est entrée alors que sa présence était à vérifier, avec son libellé, jusqu'à ce que l'équipe confirme. Donnez-lui `role="status"` ; sans cette cible, l'avertissement va avec `result`, et la lecture suivante le remplace. |
+| `confirm` | Facultatif : le bouton de cette confirmation, montré seulement quand il y a quelqu'un à confirmer. |
 | `unrecorded` | Facultatif : combien de lectures hors ligne le serveur n'a pas enregistrées, vide tant qu'il n'y en a pas. Donnez-lui `role="status"`, pour qu'un lecteur d'écran l'annonce ; sans cette cible, `state` affiche le nombre et rien ne l'annonce. |
 
 La valeur `config` est ce que donne `DeskConfig::for()`, plus des clés facultatives :
@@ -48,6 +53,14 @@ La valeur `config` est ce que donne `DeskConfig::for()`, plus des clés facultat
 | `csrfCookie` | Le nom du témoin et de l'en-tête du jeton CSRF à double soumission. |
 | `device` | Facultatif : l'identifiant de l'appareil ; sinon, un identifiant est tiré une fois et gardé dans le magasin de l'appareil. |
 | `locale`, `messages` | La langue des libellés — le `lang` de la page par défaut — et des libellés remplacés par clé. Les libellés qui portent `{count}` ont une forme pour un seul : `pendingOne` à côté de `pending`, `unrecordedOne` à côté de `unrecorded` ; une application qui ne remplace que `pending` garde aussi son libellé pour une seule lecture. |
+
+## Une présence à confirmer
+
+Une personne dont la présence est à vérifier — une sortie synchronisée après son retour, ou qui lui a été refusée —
+entre comme les autres, et le poste avertit l'équipe, dans la cible `toConfirm`. Quelqu'un regarde qui est entré, puis
+appuie sur le bouton `confirm`, dont l'action est `#confirm`. Les lectures continuent pendant ce temps : l'avertissement
+reste, avec le libellé de la première personne et le nombre de celles qui attendent, et chaque appui en confirme une. Le
+geste reste dans la page, qui reçoit l'événement `confirmed` ; l'entrée, elle, est déjà inscrite et a levé le doute.
 
 ## Hors ligne
 
@@ -156,12 +169,14 @@ les lectures d'une panne.
 |---|---|---|---|
 | `phil-checkin:code` | vers l'élément du contrôleur | `{code}` | Un lecteur — un lecteur par caméra, un lecteur NFC — transmet un code qu'il a lu. |
 | `phil-checkin:lookup` | depuis l'élément du contrôleur, hors ligne | `{code, checkpoint, respond(entry)}` | Un paquet qui reconnaît les codes que le manifeste ne peut pas contenir — des codes qui portent leur titre d'accès signé — répond avec l'entrée que le code représente. |
-| `phil--checkin-bundle--checkin-desk:checked` | depuis le contrôleur | `{outcome, offline, kept, credential}` | La page, ou un paquet, réagit à une lecture : un son, un compteur, une récompense. |
+| `phil--checkin-bundle--checkin-desk:checked` | depuis le contrôleur | `{outcome, offline, kept, credential, toConfirm}` | La page, ou un paquet, réagit à une lecture : un son, un compteur, une récompense. |
+| `phil--checkin-bundle--checkin-desk:confirmed` | depuis le contrôleur | `{credential, remaining}` | L'équipe a confirmé une personne entrée alors que sa présence était à vérifier ; combien il en reste à confirmer. |
 | `phil--checkin-bundle--checkin-desk:unrecorded` | depuis le contrôleur | `{rejected, collision, total}` | Une synchronisation a laissé des lectures hors du registre du serveur : combien par statut, et en tout depuis l'ouverture de la page. Des nombres seulement, aucune lecture, aucun titre d'accès ni nom. |
 
 L'élément porte la dernière issue dans `data-outcome`, le nombre de lectures en attente dans le journal dans
 `data-pending`, le nombre de celles que le serveur n'a pas enregistrées dans `data-unrecorded`, son magasin dans
-`data-store` et, dès qu'il a un manifeste, si l'appareil le garde dans `data-list-kept`, `true` ou `false`.
+`data-store`, dès qu'il a un manifeste, si l'appareil le garde dans `data-list-kept`, `true` ou `false`, et, dès qu'il y
+en a eu, le nombre de personnes à confirmer dans `data-to-confirm`.
 
 ### Répondre à `phil-checkin:lookup`
 
