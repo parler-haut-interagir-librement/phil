@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d725be101b8b9db02f5cc94c3bae7c6640e68958772e208e32327660877b075 -->
+<!-- phil-dev source-sha256=2863e3267cc5fd9af05bcf990aee0809c1aecc0c155ea47f8e3bb2bbf72d7f6a -->
 # Diagrammes
 
 ## Le service
@@ -53,7 +53,7 @@ La construction de l'image télécharge, et seulement alors :
 | L'image de base `node:24.24.0-bookworm-slim` | Le registre public de Docker, `registry-1.docker.io/library/node` | 75 Mo compressés |
 | `chromium`, `chromium-common` et leurs bibliothèques | Debian bookworm, `deb.debian.org` | 150 à 250 Mo de paquets |
 | `fonts-dejavu-core`, `fonts-noto-core` | Debian bookworm, `deb.debian.org` | 40 Mo |
-| `@mermaid-js/mermaid-cli` 11.17.1, `mermaid` 11.17.2, `puppeteer` 25.16.0 et leurs dépendances, aux versions de `package-lock.json` | npm, `registry.npmjs.org` | 465 Mo décompressés |
+| `@mermaid-js/mermaid-cli` 11.17.1, `mermaid` 11.17.2, `katex` 0.18.10, `puppeteer` 25.16.0 et leurs dépendances, aux versions de `package-lock.json` | npm, `registry.npmjs.org` | 465 Mo décompressés |
 
 Puppeteer ne télécharge aucun navigateur : il pilote celui de Debian. Les tailles dépendent des paquets du jour et sont
 mesurées à la première construction.

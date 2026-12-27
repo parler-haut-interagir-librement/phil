@@ -44,7 +44,7 @@
     },
     "conflict": {
         "phil/svg-blocks": "<0.1.5",
-        "phil/svg-blocks-bundle": "<0.1.5"
+        "phil/svg-blocks-bundle": "<0.1.6"
     },
     "suggest": {
         "phil/paged-media": "For PdfQrCodes, the QR codes drawn in a PDF document",
