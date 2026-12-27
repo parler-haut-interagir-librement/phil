@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=555df2360d155b0a38a26fe6bff953c7786e4c7cf41d59e56021c8f45a379494 -->
+<!-- phil-dev source-sha256=8806052eaa052403a784a0ec6caf6087d8c3863f4b37b232253aba63928a0474 -->
 # Valeur stockée
 
 Deux instruments gardent une valeur dans une devise : une **carte-cadeau**, connue par son code, au bénéfice de qui la
@@ -222,8 +222,12 @@ Chaque appel est un paiement du noyau, de méthode `gift_card` ou `store_credit`
 paiement terminé dans la même transaction. Sans montant, il paie autant de ce qui reste que l'instrument en contient ;
 le reste est payé par une autre méthode, pour un paiement partagé. Un instrument annulé ou expiré, un instrument vide
 et un montant supérieur à ce que contient l'instrument sont tous refusés avant que le paiement existe : un refus ne
-laisse donc aucun paiement derrière lui. Chaque paiement est sa propre transaction : le noyau lit ce qui reste à payer
-à partir des paiements déjà enregistrés.
+laisse donc aucun paiement derrière lui. Plusieurs paiements tiennent dans une transaction : le noyau compte ceux qui
+ne sont pas encore validés.
+
+Le paiement qui complète la commande l'annonce, comme celui d'un processeur : le noyau envoie `OrderPurchased` une fois,
+et ce qui l'écoute — des cours, des téléchargements, une liste de souhaits — suit une commande payée par la seule valeur
+stockée.
 
 ## Remboursements
 
