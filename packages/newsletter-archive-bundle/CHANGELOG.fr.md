@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b7a77dc75df1a5f87190d0d34833c5e8bbf2acb71820334d1ba2bc1c636b7ebd -->
+<!-- phil-dev source-sha256=f36eb6dc898e31bf68b7d1c7a8e733632ec6e150df143ce4d4f14f4e031f184e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,13 @@ anciennes contraintes refusent toujours les doublons.
   un seul numéro, `phil_newsletter_archive_slug` et `phil_newsletter_archive_link` : chaque diff après le premier le
   faisait, et cette migration les enlevait sur MySQL et échouait sur PostgreSQL. Les tables les déclarent maintenant
   comme des index uniques, ce que Doctrine relit.
+
+### Sécurité
+
+- Demande `phil/newsletter-bundle` 0.10, et n'accepte plus les versions antérieures, où MySQL prenait pour une seule
+  deux adresses qui diffèrent par un accent. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/slug-bundle` avant la 0.3.0-alpha quand il est installé, où MySQL mêlait les historiques de deux sujets ;
+  les versions antérieures ne sont plus acceptées.
 
 ## Non publié
 

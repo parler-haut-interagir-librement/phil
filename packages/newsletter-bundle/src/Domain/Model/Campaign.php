@@ -126,11 +126,14 @@ final class Campaign
     }
 
     /**
-     * Whether a user wrote the campaign or edited it since.
+     * Whether a user wrote the campaign or edited it since. The spaces that end an identifier are left out, since
+     * MySQL's `utf8mb4_bin` keeps one of two editors that differ by them only.
      */
     public function wasWrittenBy(string $user): bool
     {
-        return $user === $this->author || \in_array($user, $this->editors, true);
+        $user = rtrim($user, ' ');
+
+        return array_any([$this->author, ...$this->editors], static fn (?string $writer): bool => null !== $writer && $user === rtrim($writer, ' '));
     }
 
     public function withdrawApproval(): void

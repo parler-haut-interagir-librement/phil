@@ -22,6 +22,13 @@ still refuse the duplicates.
   migration removed them on MySQL and failed on PostgreSQL. The tables now declare them as unique indexes, which is how
   Doctrine reads them back.
 
+### Security
+
+- Requires `phil/newsletter-bundle` 0.10, and no longer accepts the versions before it, where MySQL took two addresses
+  that differ by an accent for one. Run its migration on MySQL and MariaDB.
+- Refuses `phil/slug-bundle` before 0.3.0-alpha when installed, where MySQL mixed the histories of two subjects; earlier
+  versions are no longer accepted.
+
 ## Unreleased
 
 The next version is 0.1.5-alpha.
