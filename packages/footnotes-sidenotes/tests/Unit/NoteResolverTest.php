@@ -111,6 +111,25 @@ final class NoteResolverTest extends TestCase
         self::assertSame([0, 1, 1, 1, 2], array_map(static fn (Note $note): int => $note->scope, new NoteResolver(new NoteOptions(restart: Restart::Chapter))->resolve($document)->notes));
     }
 
+    public function testAResolverTakesAnotherRestartAndKeepsItsOtherOptions(): void
+    {
+        $document = F::document([
+            F::heading('h1', 1),
+            F::paragraph('p1', F::reference('a')),
+            F::heading('h2', 2),
+            F::paragraph('p2', F::reference('b')),
+            F::note('na', 'a', 'A'), F::note('nb', 'b', 'B'),
+        ]);
+        $chapters = new NoteResolver(new NoteOptions(Restart::Chapter, 2, numbering: Numbering::lowerRoman(), locales: ['fr' => Numbering::upperRoman()]));
+        $whole = $chapters->withRestart(Restart::Document);
+        $labels = static fn (NoteResolver $resolver, ?string $locale = null): array => array_map(static fn (Note $note): string => $note->label, $resolver->resolve($document, $locale)->notes);
+
+        self::assertSame(['i', 'ii'], $labels($whole));
+        self::assertSame(['I', 'II'], $labels($whole, 'fr'));
+        self::assertSame(['i', 'i'], $labels($chapters));
+        self::assertSame(['i', 'i'], $labels($whole->withRestart(Restart::Chapter)));
+    }
+
     public function testNumberingRestartsAtEachPageMarker(): void
     {
         $document = F::document([
