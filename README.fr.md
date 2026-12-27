@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=60c40d5e979a4851582313b2a3f6fe11b05159e753cac6854c34b50f836179db -->
+<!-- phil-dev source-sha256=3a814b48070c283f9130f91b1ca8f5717273fb53b66c267940019493afc1b215 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -397,6 +397,7 @@ règles que suit un changement.
 | [`phil/transcription`](https://github.com/parler-haut-interagir-librement/transcription) | La transcription des enregistrements derrière un port : un serveur whisper.cpp tenu par le site, des adaptateurs infonuagiques refusés sans le consentement des personnes entendues, et une relecture avant publication. |
 | [`phil/editorial-calendar`](https://github.com/parler-haut-interagir-librement/editorial-calendar) | Planifier les publications : éléments par contenu, langue et auteur dans leur flux de travail, lots tout ou rien, vues de calendrier, conflits et trous, export iCalendar. |
 | [`phil/editorial-calendar-bundle`](https://github.com/parler-haut-interagir-librement/editorial-calendar-bundle) | Un calendrier éditorial pour Symfony : de l'idée à la page publiée, par jour, semaine ou mois, des lots qui sortent en entier ou pas du tout, et des flux iCalendar privés. |
+| [`phil/live-preview-bundle`](https://github.com/parler-haut-interagir-librement/live-preview-bundle) | Aperçu en direct : plusieurs cibles, tailles d'appareil, HTML remplacé sur place par le morphing de Turbo. |
 | [`phil/faq-bundle`](https://github.com/parler-haut-interagir-librement/faq-bundle) | Les questions fréquentes par section, cherchables sans JavaScript, avec des ancres stables, des votes anonymes et les données structurées FAQPage. |
 | [`phil/content-access`](https://github.com/parler-haut-interagir-librement/content-access) | Décidez qui lit un contenu : public, membres, paliers par règles, accès anticipé puis public, accès progressif et glissant, établissements ; parties réservées jamais envoyées. |
 | [`phil/content-access-bundle`](https://github.com/parler-haut-interagir-librement/content-access-bundle) | Montrez à chaque personne seulement les contenus qu'elle peut voir dans Symfony : voteurs, vérifications Twig, droits mis en cache par requête, et un 404 avec les bons en-têtes de cache. |

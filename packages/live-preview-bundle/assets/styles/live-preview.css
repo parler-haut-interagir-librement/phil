@@ -1,0 +1,95 @@
+/*
+ * The panel of a live preview, and the layout that sets it beside its form: `phil-live-preview-layout` on the element
+ * that holds both. Written outside any layer, so that an application's own rules win without !important.
+ */
+.phil-live-preview-layout {
+    display: grid;
+    /* Never as wide as the longest address a check shows. */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+@media (width >= 64rem) {
+    .phil-live-preview-layout {
+        grid-template-columns: minmax(20rem, 1fr) minmax(20rem, 1fr);
+    }
+
+    .phil-live-preview-layout > .phil-live-preview {
+        position: sticky;
+        inset-block-start: 1rem;
+        max-block-size: calc(100vh - 2rem);
+        overflow: auto;
+    }
+}
+
+.phil-live-preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    min-inline-size: 0;
+}
+
+.phil-live-preview [hidden] {
+    display: none;
+}
+
+.phil-live-preview__heading,
+.phil-live-preview__status {
+    margin: 0;
+}
+
+.phil-live-preview__status {
+    min-block-size: 1.5em;
+}
+
+.phil-live-preview__tools,
+.phil-live-preview__sizes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.phil-live-preview button,
+.phil-live-preview select {
+    min-block-size: 2rem;
+    min-inline-size: 2rem;
+}
+
+/* No more specific than the focus below, which would not show on the size chosen. */
+.phil-live-preview :where(button[aria-pressed="true"]) {
+    font-weight: 700;
+    text-decoration: underline;
+    outline: 2px solid currentcolor;
+    outline-offset: -2px;
+}
+
+.phil-live-preview :focus-visible {
+    outline: 3px solid currentcolor;
+    outline-offset: 2px;
+}
+
+.phil-live-preview__stage {
+    overflow: auto;
+    border: 1px solid currentcolor;
+}
+
+.phil-live-preview__frame {
+    display: block;
+    inline-size: 100%;
+    block-size: 70vh;
+    margin-inline: auto;
+    border: 0;
+    background: #fff;
+    color-scheme: light;
+}
+
+.phil-live-preview__checks li,
+.phil-live-preview__fields li {
+    margin-block: 0.375rem;
+}
+
+.phil-live-preview__checks code {
+    overflow-wrap: anywhere;
+}

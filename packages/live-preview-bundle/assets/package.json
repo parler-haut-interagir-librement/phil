@@ -1,0 +1,26 @@
+{
+    "name": "@phil/live-preview-bundle",
+    "description": "The live preview controller: the content of a form rendered by the server while it is edited, written in place in a frame or a window, at the size of a device",
+    "version": "0.1.0",
+    "license": "MIT",
+    "type": "module",
+    "main": "src/live_preview_controller.js",
+    "symfony": {
+        "controllers": {
+            "live-preview": {
+                "main": "src/live_preview_controller.js",
+                "webpackMode": "eager",
+                "fetch": "eager",
+                "enabled": true
+            }
+        },
+        "importmap": {
+            "@hotwired/stimulus": "^3.0",
+            "@hotwired/turbo": "^8.0.13"
+        }
+    },
+    "peerDependencies": {
+        "@hotwired/stimulus": "^3.0",
+        "@hotwired/turbo": "^8.0.13"
+    }
+}
