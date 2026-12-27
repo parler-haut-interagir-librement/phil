@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=37c1837df065bed71dbdade8547a3ecef7276a6a90e0531911436398dcf62269 -->
+<!-- phil-dev source-sha256=8f8969528fe645793297f0a509c864c060ef9957a89042d2d5c24ef24cb8c95b -->
 # Référence
 
 Tous les types se trouvent dans `Phil\LegalNotices` ; les ports dans `Contract`, l'exception dans `Exception`,
