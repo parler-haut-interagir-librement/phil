@@ -458,6 +458,7 @@ final class SafetyInfoVaultTest extends TestCase
     {
         $this->vault->submit('con', 'alex', Info::sample());
         $this->vault->submit('later', 'sam', Info::sample());
+
         $this->clock->modify('2026-12-06 00:00:01');
         $windows = self::createMock(AccessWindows::class);
         $windows->expects($this->never())->method('windowOf');
