@@ -23,6 +23,12 @@ return [
             'PhilContentArchive' => ['DefaultAllowed', 'PhilContentTransfer', 'PhilMarkup', 'PhilMarkupAdapter', 'PhilUjo', 'AllowedDom'],
         ],
     ],
+    'psalm' => [
+        'suppress' => [
+            // The fingerprints of two revisions of one history, both already read by the caller: neither is a secret.
+            'TaintedTimingComparison' => ['src/Revision/Revisions.php'],
+        ],
+    ],
     'infection' => [
         // Nearly every test writes Markdown, and coverage makes them slow enough to pass the 10 seconds of a mutant.
         'timeout' => 60,
