@@ -22,6 +22,7 @@ use Phil\BookingBundle\Infrastructure\Analytics\CountCancellations;
 use Phil\BookingBundle\Infrastructure\Console\PurgeCommand;
 use Phil\BookingBundle\Infrastructure\DependencyInjection\BookingConfiguration;
 use Phil\BookingBundle\Infrastructure\DependencyInjection\BookingPageServices;
+use Phil\BookingBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\BookingBundle\Infrastructure\Doctrine\DoctrineBookingLinkRepository;
 use Phil\BookingBundle\Infrastructure\Doctrine\DoctrineGuestAppointmentRepository;
 use Phil\BookingBundle\Infrastructure\Doctrine\DoctrineSessionPackageRepository;
@@ -86,7 +87,7 @@ final class BookingPageServicesTest extends TestCase
     {
         $container = $this->load($config);
 
-        self::assertSame(['service_container', AppointmentTypes::class, Appointments::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', BinaryKeysListener::class, AppointmentTypes::class, Appointments::class], array_keys($container->getDefinitions()));
         self::assertFalse($container->hasAlias(GuestAppointmentRepository::class));
     }
 

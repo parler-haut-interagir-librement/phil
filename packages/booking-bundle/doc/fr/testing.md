@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6c3af889f0abf92dd137bca0d2a762c4651d091880ea34b207ec506f274c8d7 -->
+<!-- phil-dev source-sha256=a4558b71860b6f122dab70be2ded316a9c1927c693b7b5304b6147cae03ddb82 -->
 # Tests
 
 ## Les tests du paquet
@@ -20,7 +20,9 @@ retenue qui expire, des questions, un forfait, un lien privé et une proposition
 La suite d'intégration, sous `tests/Integration`, exécute le stockage sur MySQL 8.4 et PostgreSQL 17, avec plusieurs
 processus qui veulent la même heure, le même lien, la même proposition ou la même séance à la fois, ou qui paient un
 dépôt pendant que le rendez-vous est annulé. Elle lit ses serveurs dans `PHIL_TEST_MYSQL_URL` et
-`PHIL_TEST_POSTGRESQL_URL`, et est ignorée sans eux.
+`PHIL_TEST_POSTGRESQL_URL`, et est ignorée sans eux. Les tables de la version précédente y sont migrées avec leurs
+lignes, la migration suivante n'a rien à faire, et deux identifiants qui diffèrent par la casse, les accents ou une
+espace finale ne sont jamais mêlés.
 
 La suite de navigateur, sous `tests/Browser`, parcourt les pages au clavier dans un Chrome large de 320 pixels, avec
 axe-core, puis réserve dans le cadre d'un autre site. Elle demande un chromedriver de la version de Chrome, et est

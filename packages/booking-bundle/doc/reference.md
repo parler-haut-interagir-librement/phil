@@ -47,6 +47,7 @@ Every public type of the package, with its role.
 | `Phil\BookingBundle\Domain\Model\BookingLink` | A private link; table `phil_booking_link`. |
 | `Phil\BookingBundle\Domain\Model\TimeProposal` | Times proposed; table `phil_booking_proposal`. |
 | `Phil\BookingBundle\Domain\Model\SessionPackage` | A package; table `phil_booking_package`. |
+| `Phil\BookingBundle\Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 
 | Service | Public | Role |
 |---|---|---|

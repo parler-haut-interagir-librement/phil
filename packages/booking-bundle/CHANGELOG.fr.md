@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2afc4792802a7c50f5df5eda332ba347948ef67a200ce8cf9d044633d8c6a5f3 -->
+<!-- phil-dev source-sha256=c1d3510ea44467db767a4c57373cb555f99a95f8ede871bf7fce9d00cc5cf158 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,12 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des
+espaces finales. Voir [Mise à niveau depuis 0.1](doc/fr/installation.md#mise-à-niveau-depuis-01). Sur PostgreSQL, il n'y
+a rien à exécuter.
 
 ### Modifié
 
@@ -18,6 +23,13 @@ La prochaine version est la 0.1.1-alpha.
 
 ### Sécurité
 
+- Sur MySQL et MariaDB, `ann` ne lit plus les forfaits d'`Ann`, exporter ou effacer l'une ne prend plus les rendez-vous
+  de l'autre, ni ceux de `josé@example.org` pour `jose@example.org`, et un forfait payé sous la référence `pi_A` se vend
+  même après `pi_a` : ces colonnes ne fixaient aucune collation, si bien qu'elles ignoraient la casse et les accents.
+  `BinaryKeysListener` leur donne `utf8mb4_bin`.
+- Ce qui est à un titulaire n'est jamais lu ni enlevé sous un identifiant qui ne diffère que par des espaces finales,
+  que `utf8mb4_bin` ignore ; vendre la seconde de deux références qui diffèrent ainsi lève la
+  `UniqueConstraintViolationException` de Doctrine.
 - Demande `phil/reservation-bundle` 0.2, et n'accepte plus les versions antérieures, où, sur MySQL et MariaDB, les
   réservations d'`Ann` étaient trouvées pour le titulaire `ann`. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/commerce-stored-value-bundle` avant la 0.4 : sur MySQL et MariaDB, `ann` dépensait le crédit en magasin
