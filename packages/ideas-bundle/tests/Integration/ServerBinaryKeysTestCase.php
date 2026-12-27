@@ -86,14 +86,14 @@ abstract class ServerBinaryKeysTestCase extends TestCase
         $this->createTables($entityManager);
         $ideas = new DoctrineIdeaRepository($entityManager);
 
-        foreach (['ann', 'Ann ', 'bob'] as $member) {
+        foreach (['ann', 'ánn', 'bob'] as $member) {
             $ideas->saveSupport(new Support(self::OTHER, 'News', $member, $this->at('2026-12-01')));
         }
 
         $ideas->saveSupport(new Support(self::IDEA, 'News', 'bob', $this->at('2026-12-01')));
 
         self::assertSame(2, $ideas->moveSupports(self::OTHER, self::IDEA, 'Ann', true));
-        self::assertSame(['Ann ', 'ann', 'bob'], array_map(static fn (string $member): ?string => $ideas->support(self::IDEA, $member)?->member(), ['Ann ', 'ann', 'bob']));
+        self::assertSame(['ánn', 'ann', 'bob'], array_map(static fn (string $member): ?string => $ideas->support(self::IDEA, $member)?->member(), ['ánn', 'ann', 'bob']));
         self::assertSame(3, $ideas->countSupports(self::IDEA));
     }
 

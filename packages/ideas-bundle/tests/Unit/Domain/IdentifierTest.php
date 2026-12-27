@@ -46,6 +46,12 @@ final class IdentifierTest extends TestCase
         self::assertThrown(InvalidIdea::class, 'A member is a stable identifier of 1 to 191 bytes of printable UTF-8, never an email address.', static fn (): string => Identifier::member($member));
     }
 
+    public function testAMemberNeverEndsWithASpace(): void
+    {
+        self::assertSame('ann b', Identifier::member('ann b'));
+        self::assertThrown(InvalidIdea::class, 'The identifier of a member never ends with a space.', static fn (): string => Identifier::member('ann '));
+    }
+
     public function testAnIdentifier(): void
     {
         self::assertSame('01JKA00000000000000000000A', Identifier::id('01JKA00000000000000000000A', 'idea'));

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e162f8dc59f9769bd8efea66d3e305f0a22664e9ec765f9e601581d66991b23d -->
+<!-- phil-dev source-sha256=7f9fe96373a870d743799f93cab930731ec6d7223525e96cab54d17882c4dbe9 -->
 # Installation
 
 ```sh
@@ -78,11 +78,11 @@ moment calme pour les grandes. Chaque ligne est gardée. Sur PostgreSQL et SQLit
 les deux. Un effacement fait pour `Ann` avant la migration a aussi donné les idées d'`ann` au remplaçant et enlevé ses
 appuis, ce que les tables ne permettent pas de défaire.
 
-`utf8mb4_bin` ignore les espaces à la fin d'un texte. Le bundle compare les membres avec leur longueur, pour qu'`ann`
-suivi d'une espace ne lise, ne compte ni n'enlève jamais les appuis d'`ann` ; la table garde un seul appui d'une idée
-pour les deux, et celui du second n'est pas compté : `Supports::support()` rend l'idée inchangée. Si la table contient
-déjà les deux, la migration s'arrête sur `Duplicate entry` sans perdre une ligne ; trouvez-les avant, supprimez ceux qui
-ont les espaces, puis relancez-la :
+`utf8mb4_bin` ignore les espaces à la fin d'un texte ; le bundle refuse donc l'identifiant d'un membre qui finit par une
+espace : `ann` et `ann` suivi d'une espace ne sont jamais deux membres. Des lignes d'une version précédente peuvent en
+contenir un : elles ne sont jamais lues, comptées ni enlevées pour `ann`, et un effacement refuse l'identifiant.
+Trouvez-les avant la migration, qui s'arrête sur `Duplicate entry`, sans perdre une ligne, quand une table contient les
+deux. Supprimez celles qui ont les espaces là où les deux existent, enlevez les espaces des autres, puis exécutez-la :
 
 ```sql
 SELECT idea_id, RTRIM(member) FROM phil_ideas_support
