@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e36cac0adf474392dff309ea53bab2181100e92060669cf74903385e470bcdf -->
+<!-- phil-dev source-sha256=0a54f68bacdee66744f8b3492736b27f2902b0d2660f1305d57b7152b6e0fc4b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/terms-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.2-alpha.
+
+### Corrigé
+
+- La réponse de la porte, un problème en JSON ou une redirection vers la page d'acceptation, porte `Vary: Accept`, pour
+  qu'un cache garde les deux formes à part.
 
 ## 0.6.1-alpha - 2026-12-26
 

@@ -6,6 +6,15 @@ All notable changes to `phil/terms-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.2-alpha.
+
+### Fixed
+
+- The answer of the gate, a problem in JSON or a redirect to the acceptance page, carries `Vary: Accept`, so that a
+  cache keeps the two forms apart.
+
 ## 0.6.1-alpha - 2026-12-26
 
 ### Changed
