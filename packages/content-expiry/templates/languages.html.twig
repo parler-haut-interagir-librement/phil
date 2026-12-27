@@ -1,0 +1,66 @@
+{# The languages of a content, each with its own verification, and the form that attests those selected. #}
+{% set domain = 'phil_content_expiry' %}
+{% set zone = timezone|default('UTC') %}
+{% set verifiable = path is defined and path and states|filter(state => state.isOnline) is not empty %}
+{% if verifiable %}
+<form class="phil-content-expiry" method="post" action="{{ path }}">
+    <input type="hidden" name="_token" value="{{ csrf }}">
+{% else %}
+<div class="phil-content-expiry">
+{% endif %}
+    <div class="phil-content-expiry__scroll" role="region" tabindex="0" aria-label="{{ 'languages.caption'|trans({}, domain) }}">
+        <table>
+            <caption>{{ 'languages.caption'|trans({}, domain) }}</caption>
+            <thead>
+                <tr>
+                    {% if verifiable %}<th scope="col">{{ 'languages.select'|trans({}, domain) }}</th>{% endif %}
+                    <th scope="col">{{ 'languages.language'|trans({}, domain) }}</th>
+                    <th scope="col">{{ 'languages.status'|trans({}, domain) }}</th>
+                    <th scope="col">{{ 'languages.verified'|trans({}, domain) }}</th>
+                    <th scope="col">{{ 'languages.next'|trans({}, domain) }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for state in states %}
+                    {% set locale = state.publication.locale.value %}
+                    {% set name = names[locale] ?? locale %}
+                    <tr>
+                        {% if verifiable %}
+                            <td>
+                                {% if state.isOnline %}
+                                    <input type="checkbox" name="versions[{{ locale }}]" value="{{ state.liveVersion }}" aria-label="{{ 'languages.attest'|trans({'%language%': name}, domain) }}">
+                                {% endif %}
+                            </td>
+                        {% endif %}
+                        <th scope="row">{{ name }}</th>
+                        <td>
+                            {{ state.status.translationKey|trans({}, domain) }}
+                            {% if not state.isOnline %}<br>{{ 'languages.offline'|trans({}, domain) }}{% endif %}
+                            {% if state.changedSinceVerification %}<br>{{ 'languages.changed'|trans({}, domain) }}{% endif %}
+                        </td>
+                        <td>
+                            {% if state.record and state.record.verifiedAt %}
+                                <time datetime="{{ state.record.verifiedAt|date('c', 'UTC') }}">{{ state.record.verifiedAt|date('Y-m-d', zone) }}</time>
+                            {% else %}
+                                {{ 'languages.never'|trans({}, domain) }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if state.record and state.record.nextReviewAt %}
+                                <time datetime="{{ state.record.nextReviewAt|date('c', 'UTC') }}">{{ state.record.nextReviewAt|date('Y-m-d', zone) }}</time>
+                            {% else %}
+                                {{ 'languages.none'|trans({}, domain) }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% if verifiable %}
+    <p>{{ 'languages.help'|trans({}, domain) }}</p>
+    <button type="submit">{{ 'languages.submit'|trans({}, domain) }}</button>
+</form>
+{% else %}
+</div>
+{% endif %}

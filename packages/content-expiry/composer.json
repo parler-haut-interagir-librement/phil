@@ -1,0 +1,71 @@
+{
+    "name": "phil/content-expiry",
+    "description": "Content that signals its age or expires on a date, as an editorial rule.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "content",
+        "expiry",
+        "embargo",
+        "review",
+        "freshness",
+        "editorial"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "doctrine/dbal": "^4.6",
+        "phil/content-bundle": "^0.5@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0"
+    },
+    "require-dev": {
+        "phil/audit-bundle": "^0.4@dev",
+        "phil/ddd": "^0.1@dev",
+        "phil/locale-dimensions": "^0.1@dev",
+        "phil/publishing": "^0.1.1@dev",
+        "phil/resource": "^0.1@dev",
+        "phil/scheduled-transitions-bundle": "^0.3@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2",
+        "symfony/workflow": "^8.2.2",
+        "twig/twig": "^3.32.1"
+    },
+    "suggest": {
+        "phil/audit-bundle": "To keep what expired, was verified, planned and closed in an audit trail",
+        "phil/scheduled-transitions-bundle": "To apply the end of an embargo and an expiry at their date, from 0.3",
+        "symfony/console": "For the phil:content-expiry:run command",
+        "symfony/translation": "For the English and French texts of the templates and of the errors",
+        "symfony/twig-bridge": "For the trans filter of the templates, with twig/twig",
+        "twig/twig": "To draw the notice and the panels with the templates, from 3.32.1"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\ContentExpiry\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\ContentExpiry\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

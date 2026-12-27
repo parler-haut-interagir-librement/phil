@@ -1,0 +1,31 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/content-expiry` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## Unreleased
+
+The next version is 0.1.0-alpha.
+
+### Added
+
+- `ExpiryRule` and `ExpiryRules`: per kind of content, the age readers are told, the delay between two verifications, the
+  life of a content and the action at its date.
+- `Freshness`: the status of a content — under embargo, expired, not verified, to verify soon, old or up to date — and its
+  age.
+- `Reviews`: a reviewer per content and language, and verifications that attest the version read, one language at a time.
+- `Reminders`: `ReviewReminder` before a verification lapses, then once it has, each sent once.
+- `ExpiryPlanner`: an embargo, and an expiry date with an action of its own.
+- `Visibility`: whether the dates of a content let the public read it, and a preview just before and at each date.
+- `Expiration`, `MarkExpired`, `UnpublishContent`, `MoveToSection`, `ApplyTransition` and the `ExpiryAction` port.
+- `ExpiryTransitionHandler` and `SchedulerExpirySchedule`, on `phil/scheduled-transitions-bundle`: a transition planned for
+  a deleted content is closed with its reason.
+- `EmbargoGuard`: a content its dates hide cannot be published, by a schedule or by hand.
+- `TrackPublishedContent`, `AuditExpiry` and the `phil:content-expiry:run` command.
+- `PersonalData`: the export and the erasure of what is kept of a person.
+- `DbalExpiryStore` and `InMemoryExpiryStore`.
+- Twig templates that work without JavaScript, and texts in English and French.
+- The documentation in `doc/`, with its French mirror.

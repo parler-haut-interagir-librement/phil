@@ -1,0 +1,26 @@
+{# Who answers for a content in one language, and how long a verification of it holds. #}
+{% set domain = 'phil_content_expiry' %}
+{% set record = state.record %}
+{% set id = 'phil-content-reviewer-' ~ state.publication.reference.resourceKey ~ '-' ~ state.publication.reference.resourceId ~ '-' ~ state.publication.locale.value %}
+<form class="phil-content-expiry" method="post" action="{{ path }}">
+    <input type="hidden" name="_token" value="{{ csrf }}">
+    <p>
+        <label for="{{ id }}">{{ 'reviewer.label'|trans({}, domain) }}</label>
+        <select id="{{ id }}" name="reviewer">
+            <option value="">{{ 'reviewer.nobody'|trans({}, domain) }}</option>
+            {# Someone the application no longer lists: without this, saving the form would silently replace them. #}
+            {% if record and record.reviewer and reviewers[record.reviewer] is not defined %}
+                <option value="{{ record.reviewer }}" selected>{{ record.reviewer }}</option>
+            {% endif %}
+            {% for value, name in reviewers %}
+                <option value="{{ value }}"{% if record and record.reviewer is same as(value ~ '') %} selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+        </select>
+    </p>
+    <p>
+        <label for="{{ id }}-days">{{ 'reviewer.days'|trans({}, domain) }}</label>
+        <input id="{{ id }}-days" type="number" name="days" min="1" max="36500" aria-describedby="{{ id }}-help"{% if record and record.reviewEveryDays %} value="{{ record.reviewEveryDays }}"{% endif %}>
+        <small id="{{ id }}-help">{{ 'reviewer.help'|trans({}, domain) }}</small>
+    </p>
+    <button type="submit">{{ 'reviewer.submit'|trans({}, domain) }}</button>
+</form>

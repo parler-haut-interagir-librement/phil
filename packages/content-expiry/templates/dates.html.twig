@@ -1,0 +1,85 @@
+{# The two dates of a content in one language, what the public sees around each, and the forms that change them. #}
+{% set domain = 'phil_content_expiry' %}
+{% set zone = timezone|default('UTC') %}
+{% set record = state.record %}
+{% set paths = paths|default({}) %}
+{% set id = 'phil-content-expiry-' ~ state.publication.reference.resourceKey ~ '-' ~ state.publication.reference.resourceId ~ '-' ~ state.publication.locale.value %}
+<div class="phil-content-expiry">
+    {% if record and record.closure %}
+        <p>{{ record.closure.translationKey|trans({'%date%': record.closedAt|date('Y-m-d H:i', zone)}, domain) }}</p>
+    {% endif %}
+    {% if moments is not empty %}
+        <table>
+            <caption>{{ 'preview.caption'|trans({'%zone%': zone}, domain) }}</caption>
+            <thead>
+                <tr>
+                    <th scope="col">{{ 'preview.moment'|trans({}, domain) }}</th>
+                    <th scope="col">{{ 'preview.date'|trans({}, domain) }}</th>
+                    <th scope="col">{{ 'preview.public'|trans({}, domain) }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for moment in moments %}
+                    <tr>
+                        <th scope="row">{{ moment.translationKey|trans({}, domain) }}</th>
+                        <td><time datetime="{{ moment.at|date('c', 'UTC') }}">{{ moment.at|date('Y-m-d H:i:s', zone) }}</time></td>
+                        <td>{{ (moment.isVisible ? 'preview.visible' : 'preview.hidden')|trans({}, domain) }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>{{ 'dates.none'|trans({}, domain) }}</p>
+    {% endif %}
+    {% if paths.embargo is defined and not state.isOnline %}
+        <form method="post" action="{{ paths.embargo }}">
+            <input type="hidden" name="_token" value="{{ csrf }}">
+            <p>
+                <label for="{{ id }}-from">{{ 'dates.embargo'|trans({'%zone%': zone}, domain) }}</label>
+                <input id="{{ id }}-from" type="datetime-local" name="at" required{% if state.status.value == 'embargoed' %} value="{{ record.visibleFrom|date('Y-m-d\\TH:i', zone) }}"{% endif %}>
+            </p>
+            <button type="submit">{{ 'dates.embargo_submit'|trans({}, domain) }}</button>
+        </form>
+    {% endif %}
+    {% if paths.lift is defined and state.status.value == 'embargoed' %}
+        <form method="post" action="{{ paths.lift }}">
+            <input type="hidden" name="_token" value="{{ csrf }}">
+            <button type="submit">{{ 'dates.lift'|trans({}, domain) }}</button>
+        </form>
+    {% endif %}
+    {% if paths.expire is defined %}
+        <form method="post" action="{{ paths.expire }}">
+            <input type="hidden" name="_token" value="{{ csrf }}">
+            <p>
+                <label for="{{ id }}-until">{{ 'dates.expire'|trans({'%zone%': zone}, domain) }}</label>
+                <input id="{{ id }}-until" type="datetime-local" name="at" required{% if record and record.expiresAt %} value="{{ record.expiresAt|date('Y-m-d\\TH:i', zone) }}"{% endif %}>
+            </p>
+            <p>
+                <label for="{{ id }}-action">{{ 'dates.action'|trans({}, domain) }}</label>
+                <select id="{{ id }}-action" name="action">
+                    {% for action in actions %}
+                        <option value="{{ action }}"{% if record and record.action is same as(action) %} selected{% endif %}>{{ ('action.' ~ action)|trans({}, domain) }}</option>
+                    {% endfor %}
+                </select>
+            </p>
+            {% if targets is defined and targets is not empty %}
+                <p>
+                    <label for="{{ id }}-target">{{ 'dates.target'|trans({}, domain) }}</label>
+                    <select id="{{ id }}-target" name="target">
+                        <option value="">{{ 'dates.no_target'|trans({}, domain) }}</option>
+                        {% for value, label in targets %}
+                            <option value="{{ value }}"{% if record and record.target is same as(value ~ '') %} selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </p>
+            {% endif %}
+            <button type="submit">{{ 'dates.expire_submit'|trans({}, domain) }}</button>
+        </form>
+    {% endif %}
+    {% if paths.keep is defined and record and record.expiresAt %}
+        <form method="post" action="{{ paths.keep }}">
+            <input type="hidden" name="_token" value="{{ csrf }}">
+            <button type="submit">{{ 'dates.keep'|trans({}, domain) }}</button>
+        </form>
+    {% endif %}
+</div>

@@ -1,0 +1,17 @@
+/* The least the panels need to be laid out; colours, type and spacing are the application's. */
+.phil-content-expiry__scroll {
+    overflow-x: auto;
+}
+
+.phil-content-expiry :is(button, select, input) {
+    min-block-size: 24px;
+}
+
+.phil-content-expiry input[type="checkbox"] {
+    min-inline-size: 24px;
+}
+
+.phil-content-expiry-notice {
+    border-inline-start: 4px solid currentcolor;
+    padding-inline-start: 1rem;
+}

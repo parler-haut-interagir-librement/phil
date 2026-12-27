@@ -1,0 +1,82 @@
+# Verification
+
+## Rights
+
+The library decides no right: the application answers for each content and each language.
+
+```php
+namespace App\Content;
+
+use Override;
+use Phil\ContentBundle\Application\Publication\Publication;
+use Phil\ContentExpiry\Contract\ExpiryAccess;
+use Symfony\Bundle\SecurityBundle\Security;
+
+final readonly class SymfonyExpiryAccess implements ExpiryAccess
+{
+    public function __construct(private Security $security)
+    {
+    }
+
+    #[Override]
+    public function mayVerify(string $actor, Publication $publication, ?string $reviewer): bool
+    {
+        return $actor === $reviewer || $this->security->isGranted('ROLE_EDITOR');
+    }
+
+    #[Override]
+    public function mayPlan(string $actor, Publication $publication): bool
+    {
+        return $this->security->isGranted('ROLE_EDITOR');
+    }
+}
+```
+
+A person is a stable identifier — a UUID —, never an email address.
+
+## A reviewer
+
+```php
+$reviews->assign($actor, $page, $reviewer);
+$reviews->assign($actor, $page, $reviewer, everyDays: 90); // in place of the delay of the kind
+$reviews->assign($actor, $page, null);                     // nobody any more
+```
+
+## Attesting a content
+
+```php
+$reviews->verify($actor, $page, version: 7);
+```
+
+The version is the one online when the person read the page, `ExpiryState::$liveVersion`. When another one has been published
+in the meantime, `ContentChanged` is thrown: nobody attests what they have not read.
+
+## Attesting several languages
+
+```php
+$report = $reviews->verifyLanguages($actor, $reference, ['fr' => 7, 'en' => 5]);
+
+$report->verified; // the records, by language
+$report->refused;  // the exceptions, by language
+$report->pending;  // ['es']: not selected, it keeps its own date
+```
+
+Each language is checked for its own right and its own version; one refused stops no other.
+
+## Reminders
+
+`Reminders::run()`, which the command calls, dispatches a `ReviewReminder` when a verification lapses soon, then a second one,
+with `isOverdue`, once it has lapsed. The application's listener writes to the reviewer; `$reviewer` is `null` when nobody
+answers for the content.
+
+A content that is offline is neither verified nor reminded. Its delay is left out, then counted again from its last
+verification once it is online.
+
+Each reminder is marked sent before it is sent: two runs at once send it once. When a listener throws, it is logged and due
+again at the next run.
+
+## Personal data
+
+The store keeps the identifier of the reviewer and of the last person who verified each content. `PersonalData::export()`
+gives what concerns a person, `PersonalData::forget()` takes their identifier out: the contents stay verified, without a
+name. An audit trail follows its own rules.
