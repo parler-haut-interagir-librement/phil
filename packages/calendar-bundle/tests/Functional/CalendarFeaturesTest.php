@@ -104,6 +104,31 @@ final class CalendarFeaturesTest extends KernelTestCase
         self::assertSame('Soirée jeux', $agenda->groups[0]->items[0]->title ?? null);
     }
 
+    public function testEveryOccurrenceIsFullAsSoonAsOneIs(): void
+    {
+        $draft = $this->draft('Atelier', '2099-11-10 19:00', '2099-11-10 21:00', 'FREQ=WEEKLY;COUNT=2');
+        $draft->capacity = 2;
+
+        $event = $this->service(Calendar::class)->schedule($draft);
+        [$first, $second] = $event->occurrences(new DateTimeImmutable('2099-11-01 UTC'), new DateTimeImmutable('2099-12-01 UTC'));
+        $attendees = $this->service(Attendees::class);
+        [$ana, $ben, $cleo] = [Member::of('member', 'ana'), Member::of('member', 'ben'), Member::of('member', 'cleo')];
+        $attendees->attend($first, $ana);
+        $attendees->attend($first, $ben);
+
+        try {
+            $attendees->attend($event, $cleo);
+            self::fail('A full event admitted a member.');
+        } catch (AttendanceRefused $attendanceRefused) {
+            self::assertSame(AttendanceRefused::FULL, $attendanceRefused->reason);
+        }
+
+        $attendees->attend($event, $ana);
+        self::assertSame([2, 1, 1, 0], [$attendees->count($first), $attendees->count($second), $attendees->count($event), $attendees->placesLeft($event)]);
+        self::assertSame(['member:ana', 'member:ben'], array_map(strval(...), $attendees->attendees($first)));
+        self::assertSame(['member:ben'], array_map(strval(...), $attendees->attendees($first, 1, 1)));
+    }
+
     /**
      * Members attend an occurrence or every one; the capacity counts both; the lists are read a page at a time.
      */

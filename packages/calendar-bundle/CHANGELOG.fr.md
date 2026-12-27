@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=efa0742167ddf98ea88b54ef263cea73e8da42a7626f61ace0bc87e78b5ce969 -->
+<!-- phil-dev source-sha256=7138d361c127dd73ad96c8b1b2e70d42eace40e8fd6483876c31705c5f4155c5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,20 @@ a rien à exécuter.
   `utf8mb4_bin`.
 - Le choix d'une étiquette n'est jamais lu pour une étiquette qui ne diffère que par des espaces finales, que
   `utf8mb4_bin` ignore.
+
+### Modifié
+
+- **Rupture** : `AttendanceRepository` gagne `countByOccurrence()` : un dépôt écrit par vous l'implémente, et ses
+  `count()` et `attendees()` prennent une seule fois un membre inscrit à la fois à une occurrence et à toutes.
+
+### Corrigé
+
+- Un membre ne s'inscrit plus à toutes les occurrences d'un événement quand l'une de celles à venir est complète : la
+  capacité n'était comparée qu'aux inscrits à toutes les occurrences, si bien qu'une date prise par ceux qui s'étaient
+  inscrits à elle seule dépassait sa capacité. `placesLeft()` d'un événement donne les places de son occurrence à venir
+  la plus remplie. Un événement qui ne se répète pas suit la même règle.
+- Un membre inscrit à la fois à une occurrence et à toutes y prend une place, et y est listé une fois : il en prenait
+  deux, et un autre était refusé alors qu'il restait une place.
 
 ## 0.4.1-alpha - 2026-12-26
 

@@ -50,11 +50,33 @@ final readonly class DoctrineAttendanceRepository implements AttendanceRepositor
     public function count(Event $event, string $occurrence): int
     {
         $count = $this->entityManager->getConnection()->fetchOne(
-            \sprintf('SELECT COUNT(*) FROM %s WHERE event = ? AND occurrence IN (?, ?)', Attendance::TABLE),
+            \sprintf('SELECT COUNT(DISTINCT member) FROM %s WHERE event = ? AND occurrence IN (?, ?)', Attendance::TABLE),
             [$event->id, $occurrence, Attendance::EVERY_OCCURRENCE],
         );
 
         return is_numeric($count) ? (int) $count : 0;
+    }
+
+    #[Override]
+    public function countByOccurrence(Event $event, ?Member $except = null): array
+    {
+        $attending = 'SELECT COUNT(*) FROM %1$s WHERE event = ? AND occurrence = ? AND member <> ?';
+        // Those of every occurrence are added below: whoever also signed up for this one is left to that count.
+        $byOccurrence = 'SELECT a.occurrence, COUNT(*) AS attending FROM %1$s a WHERE a.event = ? AND a.occurrence <> ? AND a.member <> ?'
+            .' AND NOT EXISTS (SELECT 1 FROM %1$s e WHERE e.event = a.event AND e.occurrence = ? AND e.member = a.member) GROUP BY a.occurrence';
+        // No member is an empty text.
+        $parameters = [$event->id, Attendance::EVERY_OCCURRENCE, $except?->toString() ?? ''];
+        $connection = $this->entityManager->getConnection();
+        $every = $connection->fetchOne(\sprintf($attending, Attendance::TABLE), $parameters);
+        $every = is_numeric($every) ? (int) $every : 0;
+
+        $counts = [Attendance::EVERY_OCCURRENCE => $every];
+
+        foreach ($connection->fetchAllKeyValue(\sprintf($byOccurrence, Attendance::TABLE), [...$parameters, Attendance::EVERY_OCCURRENCE]) as $occurrence => $count) {
+            $counts[(string) $occurrence] = $every + (is_numeric($count) ? (int) $count : 0);
+        }
+
+        return $counts;
     }
 
     #[Override]
@@ -65,8 +87,9 @@ final readonly class DoctrineAttendanceRepository implements AttendanceRepositor
             ->from(Attendance::TABLE)
             ->where('event = :event')
             ->andWhere('occurrence IN (:occurrence, :every)')
-            ->orderBy('created_at')
-            ->addOrderBy('id')
+            ->groupBy('member')
+            ->orderBy('MIN(created_at)')
+            ->addOrderBy('MIN(id)')
             ->setParameter('event', $event->id)
             ->setParameter('occurrence', $occurrence)
             ->setParameter('every', Attendance::EVERY_OCCURRENCE)

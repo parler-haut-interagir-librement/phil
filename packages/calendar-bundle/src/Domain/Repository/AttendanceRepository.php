@@ -24,12 +24,21 @@ interface AttendanceRepository
     public function of(Event $event, string $occurrence, Member $member): ?Attendance;
 
     /**
-     * How many attend an occurrence: those of that occurrence and those of every occurrence.
+     * How many members attend an occurrence: those of that occurrence and those of every occurrence, each once.
      */
     public function count(Event $event, string $occurrence): int;
 
     /**
-     * Who attends an occurrence — of that occurrence or of every one —, in the order they came, a page at a time.
+     * How many members attend each occurrence someone signed up for on its own, counted as `count()` does, and `''`
+     * for those of every occurrence, always there; a member left out of every count.
+     *
+     * @return array<string, int>
+     */
+    public function countByOccurrence(Event $event, ?Member $except = null): array;
+
+    /**
+     * Who attends an occurrence — of that occurrence or of every one —, each once, in the order they came, a page at a
+     * time.
      *
      * @return list<Member>
      */

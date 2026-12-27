@@ -174,6 +174,94 @@ final class AttendeesTest extends TestCase
         self::assertSame(2, $attendees->count($second));
     }
 
+    /**
+     * A member who attends every occurrence takes a place in each: the fullest one still to come decides.
+     */
+    public function testEveryOccurrenceIsFullAsSoonAsOneIs(): void
+    {
+        $clock = new MockClock('2026-11-01 12:00 UTC');
+        $attendees = new Attendees($this->attendances, $clock);
+        $weekly = $this->event('Club', 'FREQ=WEEKLY;COUNT=3');
+        [$first, $second, $third] = $weekly->occurrences($this->at('2026-11-01 00:00'), $this->at('2026-12-01 00:00'));
+        [$ana, $ben, $cleo] = [Member::of('member', 'ana'), Member::of('member', 'ben'), Member::of('member', 'cleo')];
+
+        self::assertNull($attendees->placesLeft($weekly));
+        $weekly->limitTo(2);
+        self::assertSame(2, $attendees->placesLeft($weekly));
+
+        $attendees->attend($third, $cleo);
+        $attendees->attend($first, $cleo);
+        $attendees->attend($first, $ben);
+        self::assertSame([0, 2, 1, 0], array_map($attendees->placesLeft(...), [$first, $second, $third, $weekly]));
+        $this->assertFull($attendees, $weekly, $ana);
+
+        // The first one goes on, then is over: the third decides.
+        $clock->modify('2026-11-11 01:59:59 UTC');
+        $this->assertFull($attendees, $weekly, $ana);
+        $clock->modify('2026-11-11 02:00:00 UTC');
+        self::assertSame(1, $attendees->placesLeft($weekly));
+        $attendees->attend($weekly, $ana);
+        self::assertSame([1, 0, 0], array_map($attendees->placesLeft(...), [$second, $third, $weekly]));
+    }
+
+    public function testACancelledOccurrenceKeepsItsPlacesAndOneTakenAwayDoesNot(): void
+    {
+        $attendees = new Attendees($this->attendances, new MockClock('2026-11-01 12:00 UTC'));
+        $weekly = $this->event('Club', 'FREQ=WEEKLY;COUNT=3');
+        [$first] = $weekly->occurrences($this->at('2026-11-01 00:00'), $this->at('2026-12-01 00:00'));
+        $weekly->limitTo(1);
+        $attendees->attend($first, Member::of('member', 'ben'));
+
+        $weekly->cancelOccurrence($first->start);
+        $this->assertFull($attendees, $weekly, Member::of('member', 'ana'));
+
+        $weekly->except($first->start);
+        self::assertSame(1, $attendees->placesLeft($weekly));
+        self::assertSame('member:ana', $attendees->attend($weekly, Member::of('member', 'ana'))->member()->toString());
+    }
+
+    public function testAnAllDayOccurrenceIsOverAfterItsLastDay(): void
+    {
+        $clock = new MockClock('2026-11-11 04:59:59 UTC');
+        $attendees = new Attendees($this->attendances, $clock);
+        $draft = $this->draft('Salon', 'FREQ=WEEKLY;COUNT=2');
+        $draft->allDay = true;
+        $draft->start = new DateTimeImmutable('2026-11-10');
+        $draft->end = $draft->start;
+
+        $weekly = $this->calendar->schedule($draft);
+        [$first] = $weekly->occurrences($this->at('2026-11-01 00:00'), $this->at('2026-12-01 00:00'));
+        $weekly->limitTo(1);
+        $attendees->attend($first, Member::of('member', 'ben'));
+
+        self::assertSame(0, $attendees->placesLeft($weekly));
+        $clock->modify('2026-11-11 05:00:00 UTC');
+        self::assertSame(1, $attendees->placesLeft($weekly));
+    }
+
+    /**
+     * Signed up for one occurrence and for every one, a member takes one place, and is listed once.
+     */
+    public function testAMemberTakesOnePlaceInAnOccurrence(): void
+    {
+        $attendees = new Attendees($this->attendances, new MockClock('2026-11-01 12:00 UTC'));
+        $weekly = $this->event('Club', 'FREQ=WEEKLY;COUNT=2');
+        [$first, $second] = $weekly->occurrences($this->at('2026-11-01 00:00'), $this->at('2026-12-01 00:00'));
+        $weekly->limitTo(2);
+
+        [$ana, $ben, $cleo] = [Member::of('member', 'ana'), Member::of('member', 'ben'), Member::of('member', 'cleo')];
+        $attendees->attend($first, $ana);
+        $attendees->attend($first, $ben);
+        // The place she already has in the first one is hers.
+        $attendees->attend($weekly, $ana);
+        $attendees->attend($second, $ben);
+        $attendees->attend($second, $ana);
+
+        self::assertSame([2, 2, 1], [$attendees->count($first), $attendees->count($second), $attendees->count($weekly)]);
+        self::assertSame(['member:ana', 'member:ben'], array_map(strval(...), $attendees->attendees($first)));
+        $this->assertFull($attendees, $second, $cleo);
+    }
+
     public function testAPageOfAttendeesIsAHundredByDefault(): void
     {
         $attendees = new Attendees($this->attendances, new MockClock());
@@ -288,6 +376,16 @@ final class AttendeesTest extends TestCase
         // Attending the event it hosts too: once.
         $attendees->attend($hosted, $ana);
         self::assertSame(['Animé 11-10', 'Club 11-17'], $titles($personal->occurrences($ana, $from, $through)));
+    }
+
+    private function assertFull(Attendees $attendees, Occurrence|Event $what, Member $member): void
+    {
+        try {
+            $attendees->attend($what, $member);
+            self::fail('A full event admitted a member.');
+        } catch (AttendanceRefused $attendanceRefused) {
+            self::assertSame(AttendanceRefused::FULL, $attendanceRefused->reason);
+        }
     }
 
     private function event(string $title, ?string $rule = null): Event
