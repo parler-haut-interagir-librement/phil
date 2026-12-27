@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03c10cabd4206c847b9817f27a240436f06eda9898ef661479dd3c218db91b24 -->
+<!-- phil-dev source-sha256=171cc32591d7bb8a3205d531a09b3b1d73ea8260d9e0127d6998c0b1fb23629c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,20 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des
+espaces finales. Voir [Mise à niveau depuis 0.3](doc/fr/installation.md#mise-à-niveau-depuis-03). Sur PostgreSQL, il n'y
+a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, l'appui d'`ann` est compté après celui d'`Ann`, et ne l'enlève plus ; effacer l'une n'efface
+  plus l'autre, et le tableau `News` n'est plus lu pour `news` : ces colonnes ne fixaient aucune collation, si bien
+  qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur donne `utf8mb4_bin`.
+- Ce qui est à un membre n'est jamais lu, compté ni enlevé sous un identifiant qui ne diffère que par des espaces
+  finales, que `utf8mb4_bin` ignore : l'appui du second des deux sur une même idée n'est pas compté.
 
 ### Corrigé
 

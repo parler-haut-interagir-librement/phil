@@ -15,6 +15,11 @@ The next version is 0.2.5-alpha.
 - Refuses `phil/terms-bundle` before 0.7.0-alpha when installed, where MySQL let a member through on another's
   acceptance; earlier versions are no longer accepted.
 
+### Fixed
+
+- Requires `phil/legal-notices` 0.2.2-alpha: a page asked for in `fr-CA` shows its retention periods, its labels and its
+  consent categories in French, as one asked for in `fr_CA`.
+
 ## 0.2.4-alpha - 2026-12-26
 
 ### Changed

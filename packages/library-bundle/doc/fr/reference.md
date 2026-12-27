@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b5f3b68f6b1b5944346960445bd961dd05576b5b21385d319371ceae42633b14 -->
+<!-- phil-dev source-sha256=a81f78986a90cbf970b47fdcc6bddc8c6efca2fe6d37aa6423b63aa519c7acb0 -->
 # Référence
 
 Chaque type du bundle, avec son rôle.
@@ -33,6 +33,7 @@ Chaque type du bundle, avec son rôle.
 | `Infrastructure\Doctrine\DbalTitleSearch` | La recherche avec DBAL |
 | `Application\Contract\LoanTransaction` | Le port qui exécute un prêt et son mouvement de stock dans une seule transaction |
 | `Infrastructure\Doctrine\DbalLoanTransaction` | Cette transaction sur la connexion DBAL de la bibliothèque, câblée quand `phil/stockroom-bundle` la partage |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants des membres et de leurs sujets en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM |
 | `Infrastructure\Stockroom\StockroomLink` | Les mouvements de stock par `phil/stockroom`, dans les transactions de `phil/stockroom-bundle` quand il est installé |
 | `Infrastructure\Stockroom\NoStockLink` | Aucune réserve : rien ne bouge |
 | `Infrastructure\Messenger\MessengerReminderSender` | Envoie chaque rappel sous forme de message |

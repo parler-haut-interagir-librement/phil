@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ed3fe40438b67825fcc71d327de6850ad48ba3e67f42a2d4bac54e5208e5a84 -->
+<!-- phil-dev source-sha256=8e7cd2cf3e9579c98e81fcea0f1d645bfd75ac038af0c95878f12717a66f69d9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,11 @@ PostgreSQL, il n'y a rien à exécuter.
   casse et les accents. L'export et l'effacement des données d'un membre touchaient aussi celles de l'autre, et un seul
   des deux recevait le rappel du jour. Les clés prennent maintenant la collation `utf8mb4_bin` que la documentation
   promettait.
+
+### Corrigé
+
+- La réponse de la porte, un problème en JSON ou une redirection vers la page d'acceptation, porte `Vary: Accept`, pour
+  qu'un cache garde les deux formes à part.
 
 ## 0.6.1-alpha - 2026-12-26
 

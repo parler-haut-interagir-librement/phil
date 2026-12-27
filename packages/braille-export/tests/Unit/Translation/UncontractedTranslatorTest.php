@@ -85,6 +85,46 @@ final class UncontractedTranslatorTest extends TestCase
         self::assertSame([$braille], Ascii::rows(new UncontractedTranslator()->translate([$text], 'en', Contraction::Uncontracted)));
     }
 
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function decomposed(): iterable
+    {
+        foreach (['fr', 'en'] as $language) {
+            yield 'a sentence, '.$language => ["E\u{301}te\u{301} a\u{300} Que\u{301}bec, cafe\u{301} 12", 'Été à Québec, café 12', $language];
+            yield 'a word in capitals, '.$language => ["E\u{301}TE\u{301}", 'ÉTÉ', $language];
+            yield 'a folded letter, '.$language => ["n\u{303}", 'ñ', $language];
+            yield 'an accent without a letter, '.$language => ["\u{301}a", 'a', $language];
+            yield 'a letter the table does not hold, '.$language => ["e\u{303}", 'e', $language];
+            yield 'two accents, '.$language => ["e\u{302}\u{301}", 'e', $language];
+            yield 'a letter after a number, '.$language => ["3e\u{301}", '3é', $language];
+        }
+    }
+
+    #[DataProvider('decomposed')]
+    public function testADecomposedAccentReadsAsItsComposedLetter(string $decomposed, string $composed, string $language): void
+    {
+        $translator = new UncontractedTranslator();
+
+        self::assertSame(
+            $translator->translate([$composed], $language, Contraction::Uncontracted),
+            $translator->translate([$decomposed], $language, Contraction::Uncontracted),
+        );
+    }
+
+    public function testAStrictTranslatorTakesADecomposedAccent(): void
+    {
+        $translator = new UncontractedTranslator(strict: true);
+
+        self::assertSame(['=.='], Ascii::rows($translator->translate(["e\u{301}E\u{301}"], 'fr', Contraction::Uncontracted)));
+        self::assertSame(['^/E'], Ascii::rows($translator->translate(["e\u{301}"], 'en', Contraction::Uncontracted)));
+    }
+
+    public function testATextThatIsNotUtf8IsStillWritten(): void
+    {
+        self::assertSame(['AB'], Ascii::rows(new UncontractedTranslator()->translate(["a\xFFb"], 'fr', Contraction::Uncontracted)));
+    }
+
     public function testEachTextIsTranslated(): void
     {
         self::assertSame(['A', 'B', ''], Ascii::rows(new UncontractedTranslator()->translate(['a', 'b', ''], 'en', Contraction::Uncontracted)));
@@ -148,8 +188,8 @@ final class UncontractedTranslatorTest extends TestCase
     public function testAStrictEnglishTranslatorStopsOnACombiningAccent(): void
     {
         $this->expectException(UntranslatableCharacter::class);
-        $this->expectExceptionMessageIsOrContains('U+0301');
+        $this->expectExceptionMessageIsOrContains('U+0303');
 
-        new UncontractedTranslator(strict: true)->translate(["e\u{301}"], 'en', Contraction::Uncontracted);
+        new UncontractedTranslator(strict: true)->translate(["e\u{303}"], 'en', Contraction::Uncontracted);
     }
 }

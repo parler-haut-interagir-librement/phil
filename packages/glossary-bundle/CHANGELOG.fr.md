@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed838727d400cdb35b704cabf4dc7c6edd21375b94bbc11221649fef730c9fa9 -->
+<!-- phil-dev source-sha256=bbb62055a241b5ecab7bfff079274e720904bfff52ccafc95f55b4858c650da2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/glossary-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Corrigé
+
+- Un terme accentué n'était pas trouvé dans un texte qui écrit l'accent comme un caractère à part (forme Unicode NFD), ce
+  qui arrive souvent dans un texte copié d'un PDF : il n'était ni lié ni, pour une graphie à corriger, signalé. Il l'est
+  maintenant, et le texte reste tel qu'écrit. Un glossaire compilé avant la mise à jour reste une heure au plus dans la
+  réserve de cache.
 
 ## 0.1.3-alpha - 2026-12-22
 

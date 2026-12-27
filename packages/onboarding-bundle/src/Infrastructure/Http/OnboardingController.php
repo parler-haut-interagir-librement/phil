@@ -96,10 +96,10 @@ final readonly class OnboardingController
                 'current' => $progress->current()?->step->id,
                 'finished' => $progress->isFinished(),
                 'dismissed' => $progress->isDismissed(),
-            ], headers: ['Cache-Control' => 'no-store']);
+            ], headers: ['Cache-Control' => 'no-store', 'Vary' => 'Accept']);
         }
 
-        return new RedirectResponse($this->back($request), Response::HTTP_SEE_OTHER);
+        return new RedirectResponse($this->back($request), Response::HTTP_SEE_OTHER, ['Vary' => 'Accept']);
     }
 
     /**

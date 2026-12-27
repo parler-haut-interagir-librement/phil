@@ -59,6 +59,23 @@ final class AnnouncementsTest extends TestCase
         self::assertSame(['1', '* Un.'], new Release([['fr' => '1'], ['fr' => ' 1 '], ['fr' => '* Un.']])->notesIn('fr'));
     }
 
+    public function testARegionReadsWhatIsWrittenInItsLanguage(): void
+    {
+        $french = new News('Le calendrier');
+        $canadian = new News('L’infolettre');
+        $release = new Release(
+            [['fr' => '* Un.'], ['fr' => '* Courriel.', 'fr_CA' => '* Infolettre.'], ['en' => '* Three.'], ['fr_CA' => ' * Un. '], ['fr_FR' => '* Quatre.']],
+            [['fr' => $french], ['en' => new News('The directory')], ['fr' => new News('La newsletter'), 'fr_CA' => $canadian], ['fr_CA' => new News('Le calendrier')]],
+        );
+
+        self::assertSame(['* Un.', '* Infolettre.'], $release->notesIn('fr_CA'));
+        self::assertSame(['* Un.', '* Courriel.'], $release->notesIn('fr'));
+        self::assertSame([], $release->notesIn('es_MX'));
+        self::assertSame([$french, $canadian], $release->newsIn('fr_CA'));
+        self::assertSame(['Le calendrier', 'La newsletter'], array_map(static fn (News $news): string => $news->title, $release->newsIn('fr')));
+        self::assertSame([], $release->newsIn('es_MX'));
+    }
+
     public function testAPieceOfNewsBroughtTwiceIsToldOnceWhereItFirstComes(): void
     {
         $calendar = new News('Le calendrier', ['Tous les événements.'], 'https://example.com');
@@ -129,5 +146,6 @@ final class AnnouncementsTest extends TestCase
     public function testLocales(): void
     {
         self::assertSame(['fr', 'ast', 'fr_CA'], [Locale::check('fr'), Locale::check('ast'), Locale::check('fr_CA')]);
+        self::assertSame(['fr', 'ast', 'fr'], [Locale::language('fr'), Locale::language('ast'), Locale::language('fr_CA')]);
     }
 }

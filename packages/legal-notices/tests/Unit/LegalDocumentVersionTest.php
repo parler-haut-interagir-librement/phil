@@ -32,6 +32,7 @@ final class LegalDocumentVersionTest extends TestCase
         self::assertSame(['en' => 'Hello', 'fr' => 'Bonjour'], $version->bodies);
         self::assertSame(['en', 'fr'], $version->locales());
         self::assertSame('Bonjour', $version->body('fr_CA', 'en'));
+        self::assertSame('Bonjour', $version->body('fr-CA', 'en'));
         self::assertSame('Hello', $version->body('de', 'en'));
         self::assertSame('Durées ajoutées', $version->summary('en', 'fr'));
         self::assertTrue($version->isPublic());

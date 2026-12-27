@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb524c31ff24e854d63bd4ee2ca53328bd11dd3c28e04101b6dde783016c5161 -->
+<!-- phil-dev source-sha256=902047a9e4f04ebef9d14fc0d99cb242efd188834b4e174a524d5c17dfd06eb9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Exige `phil/ideas-bundle` 0.4.0-alpha : les versions antérieures, où MySQL prenait l'appui d'un membre pour celui d'un
+  autre, ne sont plus acceptées.
 
 ### Corrigé
 

@@ -21,6 +21,11 @@ $reading->notices;  // list<string>: what was read without being kept
 | `EMAIL` | `emails` |
 | `TEL`, a number with its country code, as text or as a `tel:` address | `phones`, the role from the first type that names one, `TYPE=cell,voice` and `TYPE="cell,voice"` alike: `cell`, `fax`, `text`, `pager`, otherwise voice |
 
+A card of `KIND:org`, wherever that line stands, is the card of an organisation: `FN`, else `ORG`, is its `organization`,
+and `name` stays empty, so that it is written back as `KIND:org`. An `ORG` that differs from `FN`, and an `N`, which
+would name a person, are kept as written, with a notice. A card that has neither `FN` nor an `ORG` of one component is
+read as any other.
+
 ## What is kept as written
 
 Every other line — `UID`, `BDAY`, `PHOTO`, `ADR`, `URL`, `IMPP`, `NOTE`, `CATEGORIES`, a property of a vendor — is kept

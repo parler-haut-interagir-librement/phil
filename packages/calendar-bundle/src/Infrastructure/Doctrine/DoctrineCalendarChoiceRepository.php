@@ -13,7 +13,8 @@ use Phil\CalendarBundle\Domain\Repository\CalendarChoiceRepository;
 use Phil\CalendarBundle\Domain\ValueObject\Member;
 
 /**
- * The choices of members' calendars with Doctrine; a member's are counted and forgotten with DBAL.
+ * The choices of members' calendars with Doctrine; a member's are counted and forgotten with DBAL. The value of a choice
+ * is compared again in PHP: a tag may end with a space, which `utf8mb4_bin` ignores.
  */
 final readonly class DoctrineCalendarChoiceRepository implements CalendarChoiceRepository
 {
@@ -39,7 +40,9 @@ final readonly class DoctrineCalendarChoiceRepository implements CalendarChoiceR
     #[Override]
     public function of(Member $member, ChoiceSource $source, string $value): ?CalendarChoice
     {
-        return $this->entityManager->getRepository(CalendarChoice::class)->findOneBy(['member' => $member->toString(), 'source' => $source->value, 'value' => $value]);
+        $choice = $this->entityManager->getRepository(CalendarChoice::class)->findOneBy(['member' => $member->toString(), 'source' => $source->value, 'value' => $value]);
+
+        return $choice?->value() === $value ? $choice : null;
     }
 
     #[Override]

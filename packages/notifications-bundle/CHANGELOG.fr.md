@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6e4e77bcfb7f215efabe2118b35f3d3c57d7522af49f92189c370333b18a61e9 -->
+<!-- phil-dev source-sha256=a94c68d71390bcfa30d2cf8739796154ab3e9c3ef575171131c3e91b3148cc2c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/notifications-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.8.1-alpha.
+
+### Corrigé
+
+- La réponse à une modification, en JSON ou par une redirection selon `Accept`, porte `Vary: Accept`, pour qu'un cache
+  garde les deux formes à part.
 
 ## 0.8.0-alpha - 2026-12-26
 

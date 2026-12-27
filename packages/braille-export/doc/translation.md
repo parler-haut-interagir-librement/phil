@@ -39,6 +39,10 @@ A letter with an accent the code has no sign for is written as its base letter: 
 character without braille is left out; `new UncontractedTranslator(strict: true)` throws `UntranslatableCharacter`
 instead, so that an application finds what its text holds.
 
+An accent may be written as its own character after the letter, as text copied from a PDF or a macOS file name often is:
+`e` followed by U+0301 gives the braille of `é`. When the table has no such letter, the base letter is written and the
+accent is a character without braille.
+
 The translator covers the text of most documents. A text that needs the full rules of a code — mathematics, computer
 notation, foreign languages within the text, emphasis — needs a translator with full tables.
 

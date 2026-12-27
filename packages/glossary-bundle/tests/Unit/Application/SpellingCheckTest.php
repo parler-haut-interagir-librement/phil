@@ -45,6 +45,17 @@ final class SpellingCheckTest extends TestCase
         );
     }
 
+    public function testADecomposedSpellingIsCorrected(): void
+    {
+        $check = new SpellingCheck();
+        $matcher = TermMatcher::correcting([GlossaryEntry::create('montreal', 'Montréal', 'A city.', discouraged: ['Ville-Marié'])]);
+        $draft = "<p>À Ville-Marie\u{301}, l’e\u{301}te\u{301}.</p>";
+        $suggestions = $check->suggest($draft, $matcher);
+
+        self::assertEquals([new SpellingSuggestion(6, "Ville-Marie\u{301}", 'Montréal', 'montreal')], $suggestions);
+        self::assertSame("<p>À Montréal, l’e\u{301}te\u{301}.</p>", $check->apply($draft, $suggestions));
+    }
+
     public function testTheReplacementIsEscaped(): void
     {
         $check = new SpellingCheck();

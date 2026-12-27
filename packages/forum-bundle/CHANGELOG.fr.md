@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e065e916f0f8c6663039ab80284a7b8ac05c2db9c80920f7730d8a0a243f583 -->
+<!-- phil-dev source-sha256=fc0efdd98de870d620eff9deabb221e606425aa65350d24cb05cf4608dc8abb3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,28 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.2.4-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des
+espaces finales. Voir [Mise à niveau depuis 0.2](doc/fr/installation.md#mise-à-niveau-depuis-02). Sur PostgreSQL, il n'y
+a rien à exécuter.
 
 ### Sécurité
 
 - Refuse `phil/moderation-bundle` avant la 0.6.0-alpha quand il est installé, où MySQL faisait sortir un membre du bac à
   sable avec un autre ; les versions antérieures ne sont plus acceptées.
+- Sur MySQL et MariaDB, `ann` vote après `Ann`, a ses propres marques de lecture, et n'enlève plus les votes d'`Ann` ;
+  effacer l'une n'efface plus l'autre, et le forum `News` n'est plus lu pour `news` : ces colonnes ne fixaient aucune
+  collation, si bien qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur donne `utf8mb4_bin`.
+- Ce qui est à un membre n'est jamais lu, compté ni enlevé sous un identifiant qui ne diffère que par des espaces
+  finales, que `utf8mb4_bin` ignore : voter pour le second des deux lève la `UniqueConstraintViolationException` de
+  Doctrine.
+
+### Modifié
+
+- `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes. L'ORM
+  l'installe déjà.
 
 ### Corrigé
 

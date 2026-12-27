@@ -6,6 +6,16 @@ All notable changes to `phil/contact-sync` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Fixed
+
+- A card of an organisation, `KIND:org`, was read as a person named after it, and written back to the server as
+  `KIND:individual`. `FN`, else `ORG`, is now its `organization`; an `ORG` that differs from `FN`, and an `N`, are kept
+  as written, with a notice. A card already imported as a person is not repaired by itself: read it again from the server.
+
 ## 0.1.3-alpha - 2026-12-26
 
 ### Security

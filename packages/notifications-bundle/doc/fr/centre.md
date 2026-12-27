@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=92f5c0ae66122b4f894ce08cb957efad590d10dd6bad8562a48d9c180c1e3e2f -->
+<!-- phil-dev source-sha256=6e1647dd254f51395a1cf9fed73f46993ff433db6001c02c251b127610b9ebbe -->
 # Centre de notifications
 
 ## Les composants
@@ -27,10 +27,10 @@ Sous le préfixe qu'a choisi l'application, pour le seul destinataire de la requ
 | `phil_notifications_archive`, `/{id}/archive` | `POST` | Archive la notification |
 
 Une modification répond `{"unread": n}` à une requête qui accepte le JSON, et redirige un formulaire avec `303` vers la
-page d'où il vient sur ce site, ou vers `/`. Un visiteur, une requête sans le jeton ou envoyée depuis un autre site
-reçoit un `403` ; la notification de quelqu'un d'autre, un `404`. Le jeton est `phil_notifications`, sans état : dans le
-champ de formulaire `_token` ou dans l'en-tête `X-Phil-Notifications-Token`, vérifié avec le `Sec-Fetch-Site`,
-l'`Origin` ou le `Referer` du navigateur.
+page d'où il vient sur ce site, ou vers `/`. La réponse porte `Vary: Accept`, pour qu'un cache garde les deux formes à
+part. Un visiteur, une requête sans le jeton ou envoyée depuis un autre site reçoit un `403` ; la notification de
+quelqu'un d'autre, un `404`. Le jeton est `phil_notifications`, sans état : dans le champ de formulaire `_token` ou dans
+l'en-tête `X-Phil-Notifications-Token`, vérifié avec le `Sec-Fetch-Site`, l'`Origin` ou le `Referer` du navigateur.
 
 ## Messages éphémères
 

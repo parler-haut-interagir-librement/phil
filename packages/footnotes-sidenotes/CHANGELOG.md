@@ -6,6 +6,21 @@ All notable changes to `phil/footnotes-sidenotes` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- `NoteLabels::spanish()`, `german()`, `italian()` and `portuguese()`: the labels in these languages, which
+  `NoteLabels::forLocale()` gives for their locales instead of the English ones.
+- `NoteResolver::withRestart()` and `NoteOptions::withRestart()` give the same numbering with another restart, for one
+  list of notes at the end of a document numbered by chapter.
+
+### Fixed
+
+- `NoteLabels::forLocale()` reads the whole language of the locale: `fry`, Frisian, no longer gets the French labels.
+
 ## 0.1.2-alpha - 2026-12-26
 
 ### Changed

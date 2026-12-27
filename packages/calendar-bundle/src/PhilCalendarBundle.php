@@ -29,6 +29,7 @@ use Phil\CalendarBundle\Domain\ValueObject\Reminder;
 use Phil\CalendarBundle\Infrastructure\Console\ImportAlmanacCommand;
 use Phil\CalendarBundle\Infrastructure\Console\RefreshTagsCommand;
 use Phil\CalendarBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
+use Phil\CalendarBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CalendarBundle\Infrastructure\Doctrine\DoctrineAttendanceRepository;
 use Phil\CalendarBundle\Infrastructure\Doctrine\DoctrineCalendarChoiceRepository;
 use Phil\CalendarBundle\Infrastructure\Doctrine\DoctrineEventRepository;
@@ -296,6 +297,8 @@ final class PhilCalendarBundle extends AbstractBundle
                 $services->alias($port, $adapter)->public();
             }
         }
+
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         if (class_exists(TaxonomyEventTagging::TAXONOMY)) {
             $services->set(TaxonomyEventTagging::class)->args([new Reference(TaxonomyEventTagging::TAXONOMY)]);

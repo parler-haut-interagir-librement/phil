@@ -14,6 +14,8 @@ The next version is 0.2.1-alpha.
 
 - Refuses `phil/commerce-bundle` before 0.8: on MySQL and MariaDB, those versions took two orders whose numbers differ by
   case for one. Run its migration on MySQL and MariaDB.
+- Requires `phil/calendar-bundle` 0.5.0-alpha: earlier versions, where MySQL let a member read and erase the calendar of
+  another, are no longer accepted.
 
 ## 0.2.0-alpha - 2026-12-26
 

@@ -80,6 +80,12 @@ final class NotificationsBundleTest extends WebTestCase
         $this->client->submit($form, [], ['HTTP_X_USER' => '42', 'HTTP_REFERER' => 'http://localhost/page', 'HTTP_ORIGIN' => 'http://localhost']);
 
         self::assertResponseRedirects('http://localhost/page', 303);
+        self::assertResponseHeaderSame('Vary', 'Accept');
+
+        $this->client->request('POST', '/notifications/read-all', server: ['HTTP_X_USER' => '42', 'HTTP_ORIGIN' => 'http://localhost', 'HTTP_ACCEPT' => 'application/json', 'HTTP_X_PHIL_NOTIFICATIONS_TOKEN' => 'csrf-token']);
+        self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Vary', 'Accept');
+        self::assertSame('{"unread":0}', $this->client->getResponse()->getContent());
 
         $this->client->request('GET', '/notifications/unread', server: ['HTTP_X_USER' => '42']);
         self::assertSame('{"unread":0}', $this->client->getResponse()->getContent());

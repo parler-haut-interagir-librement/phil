@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=38b2f9910abd1d71a86f9519afda74cb2eda6e8c8bc3f2ccf7c386c7b377804d -->
+<!-- phil-dev source-sha256=aeb03b842e66d564c72cee34a1a6abd56d8ed919e273db6bcc34305bc876448b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,11 @@ La prochaine version est la 0.5.0-alpha.
   connecté au nom de qui, `UserSignedIn` gagne `actor`, et le jeton de sécurité garde `phil_identity_client_actor` et
   `phil_identity_client_actor_issuer`. Voir [Agir pour quelqu'un d'autre](doc/fr/delegation.md).
 - `LocalSessionEndReason::DelegationRefused`.
+
+### Corrigé
+
+- Le défi de la RFC 9470 qu'un script reçoit à la place d'une redirection porte `Vary: Accept`, pour qu'un cache garde
+  les deux réponses à part.
 
 ## 0.4.0-alpha - 2026-12-26
 

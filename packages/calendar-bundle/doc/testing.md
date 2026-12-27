@@ -43,6 +43,9 @@ PHIL_TEST_POSTGRESQL_URL='postgresql://phil:phil@127.0.0.1:15432/phil_test?serve
     vendor/bin/phpunit packages/calendar-bundle/tests/Integration
 ```
 
+The tables of the version before are migrated there with their rows, the next migration has nothing to do, and members
+who differ by case are never mixed.
+
 ```sh
 vendor/bin/phpunit packages/calendar-bundle/tests
 ```

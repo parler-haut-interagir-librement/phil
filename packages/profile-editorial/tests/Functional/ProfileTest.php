@@ -73,7 +73,7 @@ final class ProfileTest extends KernelTestCase
         self::assertSame(['phil/citations', 'phil/content-warnings-bundle', 'phil/footnotes-sidenotes', 'phil/markup-bundle', 'phil/structured-data-bundle'], $members);
 
         foreach ($this->constraints() as $package => $constraint) {
-            self::assertMatchesRegularExpression('/^\^0\.\d+(\.\d+)?$/', $constraint, $package.' follows its latest published minor, without a stability flag.');
+            self::assertMatchesRegularExpression('/^\^0\.\d+(\.\d+)?( \|\| \^0\.\d+)?$/', $constraint, $package.' follows its latest published minor, or the next one its main branch opens too, without a stability flag.');
         }
     }
 

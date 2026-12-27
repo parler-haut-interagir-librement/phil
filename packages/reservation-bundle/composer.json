@@ -38,7 +38,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
-        "phil/calendar-bundle": "^0.4@dev",
+        "phil/calendar-bundle": "^0.5@dev",
         "phil/recurrence-bundle": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
@@ -50,6 +50,9 @@
         "symfony/messenger": "^8.2",
         "symfony/process": "^8.2",
         "symfony/translation": "^8.2"
+    },
+    "conflict": {
+        "phil/calendar-bundle": "<0.5"
     },
     "suggest": {
         "phil/calendar-bundle": "To show the confirmed reservations in the calendar's views",

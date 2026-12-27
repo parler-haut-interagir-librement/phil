@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=30022c83c8bbc2811a0a1613671021689b4d689c29cd95fae48fcf9480768c30 -->
+<!-- phil-dev source-sha256=8f054bb4520d275a2f61906be5c4c022180be08e05dfd134e0f76da343e1567f -->
 # phil/braille-export
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/braille-export/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/braille-export)
@@ -79,8 +79,9 @@ file_put_contents('book.pef', new PefWriter()->write($book));
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente avec `mbstring` ; `phil/ujo` 0.1. Le braille abrégé exige un traducteur à tables
-complètes, comme `phil/braille-export-liblouis`.
+PHP 8.5 ou une version plus récente avec `mbstring` ; `phil/ujo` 0.3 ou 0.4, et
+`symfony/polyfill-intl-normalizer` là où `ext-intl` manque. Le braille abrégé exige un traducteur à tables complètes,
+comme `phil/braille-export-liblouis`.
 
 ## Contribuer
 

@@ -16,6 +16,10 @@ The next version is 0.1.5-alpha.
 - Requires `phil/structured-data-bundle` 0.2.2-alpha, its latest security release; earlier versions are no longer
   accepted.
 
+### Changed
+
+- Accepts `phil/footnotes-sidenotes` 0.2, the minor version its main branch opens, as well as 0.1.
+
 ## 0.1.4-alpha - 2026-12-22
 
 ### Security

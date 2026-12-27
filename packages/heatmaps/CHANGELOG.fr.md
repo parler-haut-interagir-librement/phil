@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2027a1a1cc3aa40cda630ab8439ca69d7292c5ebdff0887e57cbe1ea35d98a95 -->
+<!-- phil-dev source-sha256=88ba093dc60fee66db7812cb7a527f04823663a4239043e0d28e18a0e746df91 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/heatmaps` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- La documentation ne dit plus qu'un visiteur ne peut pas atteindre le seuil seul : il compte des affichages, et un
+  visiteur qui recharge la page compte de nouveau. Choisissez un seuil plus haut là où quelques visiteurs reviennent
+  souvent.
 
 ## 0.1.2-alpha - 2026-12-26
 

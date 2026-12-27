@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=717d8bfb21dcfaa6720c4a7c4040bf1badf5157e2f3fbe5eeb938c96a9621552 -->
+<!-- phil-dev source-sha256=f284fe1a16a3e535e370ad5192eb4f75307efc94cdcda169032109bd4aea0597 -->
 # Tests
 
 ## Les tests du paquet
@@ -13,6 +13,11 @@ face aux mêmes tests de contrat que le magasin en mémoire. Les services tourne
 si bien qu'un changement non enregistré est perdu comme il le serait dans une base de données. Une consultation va de
 son ouverture à son résultat sur phil/poll-bundle en mémoire, et le conteneur est construit à partir du bundle seul.
 Dans le monodépôt, Infection tient le paquet à 100 % des mutants couverts.
+
+La suite d'intégration, sous `tests/Integration`, exécute le magasin Doctrine sur MySQL 8.4 et PostgreSQL 17, à
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est ignorée sans eux : les tables de la version précédente sont
+migrées avec leurs lignes, la migration suivante n'a rien à faire, et deux membres qui diffèrent par la casse, les
+accents ou une espace finale ne sont jamais mêlés.
 
 ## Tester le code qui utilise les idées
 

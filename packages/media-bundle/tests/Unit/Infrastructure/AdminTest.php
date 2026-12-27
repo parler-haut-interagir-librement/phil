@@ -213,10 +213,12 @@ final class AdminTest extends TestCase
 
         $response = $this->controller->upload($request);
         self::assertSame([Response::HTTP_SEE_OTHER, '/admin/media/?collection=events&view=list&done=uploaded'], [$response->getStatusCode(), $response->headers->get('Location')]);
+        self::assertSame(['Accept'], $response->getVary());
         self::assertSame(['a.png', 'b.txt'], $this->names($this->repository->inCollection($events)));
 
         $json = $this->controller->upload($this->post('/admin/media/upload', [], ['files' => [$this->file('c.png', Images::png(4, 4))]], json: true));
         self::assertInstanceOf(JsonResponse::class, $json);
+        self::assertSame(['Accept'], $json->getVary());
         $id = $this->repository->inCollection(null)[0]->id;
         self::assertSame([Response::HTTP_OK, ['uploaded' => [['id' => $id, 'filename' => 'c.png']], 'errors' => [], 'error' => null]], [$json->getStatusCode(), json_decode((string) $json->getContent(), true)]);
     }
@@ -244,6 +246,7 @@ final class AdminTest extends TestCase
             'errors' => [['filename' => 'big.bin', 'message' => $tooLarge], ['filename' => 'partial.png', 'message' => $tooLarge], ['filename' => str_repeat('n', 300).'.png', 'message' => $badName]],
             'error' => implode(' ', [$tooLarge, $tooLarge, $badName]),
         ]], [$refused->getStatusCode(), json_decode((string) $refused->getContent(), true)]);
+        self::assertSame(['Accept'], $refused->getVary());
 
         $none = $this->controller->upload($this->post('/admin/media/upload', ['view' => 'grid']));
         self::assertSame('/admin/media/?view=grid&error=No%20file%20was%20sent.', $none->headers->get('Location'));
@@ -345,7 +348,9 @@ final class AdminTest extends TestCase
         $listing = (string) $this->controller->index($this->current(Request::create('/admin/media/?collection=events')), new PageQuery())->getContent();
         self::assertStringContainsString('<a class="phil-media-attachments-link" href="/admin/media/'.$pdf->id.'/attachments">Attachments</a>', $listing);
 
-        $page = (string) $this->controller->attachments(Request::create('/'), $pdf->id)->getContent();
+        $response = $this->controller->attachments(Request::create('/'), $pdf->id);
+        self::assertSame(['Accept'], $response->getVary());
+        $page = (string) $response->getContent();
         self::assertStringContainsString('<title>Attachments · programme.pdf</title>', $page);
         self::assertStringContainsString('Several files bear the same name: horaire.csv.', $page);
         self::assertSame(2, substr_count($page, '<tr class="phil-media-duplicate">'));
@@ -357,6 +362,7 @@ final class AdminTest extends TestCase
         self::assertStringNotContainsString('could not be read whole', $page);
 
         $json = $this->controller->attachments(Request::create('/', server: ['HTTP_ACCEPT' => 'application/json']), $pdf->id);
+        self::assertSame(['Accept'], $json->getVary());
         self::assertSame(['complete' => true, 'files' => [
             ['name' => 'horaire.csv', 'description' => 'Samedi', 'size' => 2048, 'duplicate' => true],
             ['name' => 'horaire.csv', 'description' => null, 'size' => null, 'duplicate' => true],

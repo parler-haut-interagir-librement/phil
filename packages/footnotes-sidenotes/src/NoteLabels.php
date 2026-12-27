@@ -30,12 +30,40 @@ final readonly class NoteLabels
         return new self('Notes', 'Note %label%', 'Retour au renvoi %label%', 'Retour au renvoi %label%, occurrence %occurrence%', 'Afficher la note %label%');
     }
 
+    public static function spanish(): self
+    {
+        return new self('Notas', 'Nota %label%', 'Volver a la referencia %label%', 'Volver a la referencia %label%, aparición %occurrence%', 'Mostrar la nota %label%');
+    }
+
+    public static function german(): self
+    {
+        return new self('Anmerkungen', 'Anmerkung %label%', 'Zurück zu Verweis %label%', 'Zurück zu Verweis %label%, Vorkommen %occurrence%', 'Anmerkung %label% zeigen');
+    }
+
+    public static function italian(): self
+    {
+        return new self('Note', 'Nota %label%', 'Torna al richiamo %label%', 'Torna al richiamo %label%, occorrenza %occurrence%', 'Mostra la nota %label%');
+    }
+
+    public static function portuguese(): self
+    {
+        return new self('Notas', 'Nota %label%', 'Voltar à referência %label%', 'Voltar à referência %label%, ocorrência %occurrence%', 'Mostrar a nota %label%');
+    }
+
     /**
-     * The labels of a locale: French for `fr` and its regions, English for any other.
+     * The labels of the language of a locale, whatever its region, `fr-CA` or `fr_CA`: English for a language the
+     * package has no words for.
      */
     public static function forLocale(string $locale): self
     {
-        return 'fr' === strtolower(substr($locale, 0, 2)) ? self::french() : self::english();
+        return match (explode('-', strtolower(strtr($locale, '_', '-')))[0]) {
+            'fr' => self::french(),
+            'es' => self::spanish(),
+            'de' => self::german(),
+            'it' => self::italian(),
+            'pt' => self::portuguese(),
+            default => self::english(),
+        };
     }
 
     /**

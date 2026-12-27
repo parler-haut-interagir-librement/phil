@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2274fdee0fbe887c65362d7fd91fcfd31ad47bd9bb55797dff778780b79fef1f -->
+<!-- phil-dev source-sha256=399b9ca8990153457034c72687fec745cd21666dec14ce492b378a7364880db1 -->
 # phil/profile-editorial
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/profile-editorial/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/profile-editorial)
@@ -24,7 +24,7 @@ exige ce membre seul.
 |---|---|---|---|
 | `phil/markup-bundle` | `^0.1.8` | `phil/markup` 0.2, `phil/ujo`, `phil/svg-sanitizer`, `phil/css-sanitizer` | Les auteurs écrivent en Markdown, en BBCode, en syntaxes wiki, en UJO (Universal JSON Output) ou en HTML ; les lecteurs reçoivent du HTML purifié, au niveau que choisit l'application. |
 | `phil/citations` | `^0.1` | rien de plus | Des références conservées en CSL-JSON, importées depuis BibTeX et RIS, et écrites selon les styles auteur-date, notes ou numérique, en anglais ou en français. |
-| `phil/footnotes-sidenotes` | `^0.1` | `phil/ujo` | Les notes de bas de page et les notes marginales des documents UJO, numérotées et vérifiées, affichées en notes de fin accessibles, en notes latérales ou au bas des pages imprimées. |
+| `phil/footnotes-sidenotes` | `^0.1 \|\| ^0.2` | `phil/ujo` | Les notes de bas de page et les notes marginales des documents UJO, numérotées et vérifiées, affichées en notes de fin accessibles, en notes latérales ou au bas des pages imprimées. |
 | `phil/content-warnings-bundle` | `^0.2.3` | `phil/content-warnings` | Des avertissements tirés d'un catalogue de thèmes traduit, sur n'importe quel contenu, repliés ou masqués selon le choix de chaque lecteur. |
 | `phil/structured-data-bundle` | `^0.2.2` | `phil/structured-data`, `phil/indexing-consent`, `phil/url` | Un graphe schema.org par page, imprimé en JSON-LD de façon sûre, et omis des pages retirées des moteurs de recherche. |
 

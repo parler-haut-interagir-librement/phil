@@ -34,6 +34,7 @@ use Phil\CalendarBundle\Domain\ValueObject\Reminder;
 use Phil\CalendarBundle\Infrastructure\Console\ImportAlmanacCommand;
 use Phil\CalendarBundle\Infrastructure\Console\RefreshTagsCommand;
 use Phil\CalendarBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
+use Phil\CalendarBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CalendarBundle\Infrastructure\Doctrine\DoctrineAttendanceRepository;
 use Phil\CalendarBundle\Infrastructure\Doctrine\DoctrineCalendarChoiceRepository;
 use Phil\CalendarBundle\Infrastructure\Doctrine\DoctrineEventRepository;
@@ -80,7 +81,8 @@ final class PhilCalendarBundleTest extends TestCase
         $container = $this->load([['default_timezone' => 'America/Toronto', 'name' => 'Le Club', 'first_weekday' => 7]]);
 
         self::assertSame('phil_calendar', $this->extension()->getAlias());
-        self::assertSame(['service_container', EventType::class, VenueType::class, CalendarChoiceType::class, ExpansionBudget::class, Calendar::class, Venues::class, CalendarFeedController::class, DoctrineEventRepository::class, DoctrineVenueRepository::class, DoctrineAttendanceRepository::class, DoctrineCalendarChoiceRepository::class, DoctrinePersonalFeedTokenRepository::class, TaxonomyEventTagging::class, RefreshTagsCommand::class, EventTexts::class, Attendees::class, CalendarChoices::class, PersonalFeeds::class, PersonalCalendar::class, PersonalFeedController::class, CalendarPrivacy::class, Proposals::class, Items::class, EventItems::class, AlmanacItems::class, AlmanacImport::class, ImportAlmanacCommand::class, CalendarViews::class, PrintableCalendar::class, CalendarComponent::class, KitComponents::class, CalendarExtension::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', EventType::class, VenueType::class, CalendarChoiceType::class, ExpansionBudget::class, Calendar::class, Venues::class, CalendarFeedController::class, DoctrineEventRepository::class, DoctrineVenueRepository::class, DoctrineAttendanceRepository::class, DoctrineCalendarChoiceRepository::class, DoctrinePersonalFeedTokenRepository::class, BinaryKeysListener::class, TaxonomyEventTagging::class, RefreshTagsCommand::class, EventTexts::class, Attendees::class, CalendarChoices::class, PersonalFeeds::class, PersonalCalendar::class, PersonalFeedController::class, CalendarPrivacy::class, Proposals::class, Items::class, EventItems::class, AlmanacItems::class, AlmanacImport::class, ImportAlmanacCommand::class, CalendarViews::class, PrintableCalendar::class, CalendarComponent::class, KitComponents::class, CalendarExtension::class], array_keys($container->getDefinitions()));
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertSame([null], $container->getDefinition(KitComponents::class)->getArguments(), 'the subdirectory of the Toolkit, read by its pass');
         self::assertSame([], $container->getDefinition(EventTexts::class)->getArguments(), 'no locale declared: every event in its own text');
         self::assertTrue($container->getDefinition(EventTexts::class)->isPublic());

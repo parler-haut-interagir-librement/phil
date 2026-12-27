@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=029855e6acbf160caa91875d9f7724df8d918a4176f153ef5aed6c8c2b8ccf52 -->
+<!-- phil-dev source-sha256=58016d08db9671523697966ff294dc18cf6f0f05ee5344194de83848f26de3e2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,18 @@ Tous les changements notables de `phil/library-bundle` sont consignés dans ce f
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.2](doc/fr/installation.md#mise-à-niveau-depuis-02). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, `ann` ne lit plus les prêts d'`Ann`, leurs limites ne comptent plus les prêts l'une de l'autre,
+  et oublier l'une n'oublie plus l'autre : le membre d'un prêt ne fixait aucune collation, si bien qu'il ignorait la
+  casse. `BinaryKeysListener` lui donne `utf8mb4_bin`.
 
 ### Modifié
 

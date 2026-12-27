@@ -25,6 +25,11 @@ The next version is 0.5.0-alpha.
   `phil_identity_client_actor_issuer`. See [Acting for someone else](doc/delegation.md).
 - `LocalSessionEndReason::DelegationRefused`.
 
+### Fixed
+
+- The challenge of RFC 9470 a script gets in place of a redirect carries `Vary: Accept`, so that a cache keeps the two
+  answers apart.
+
 ## 0.4.0-alpha - 2026-12-26
 
 ### Changed

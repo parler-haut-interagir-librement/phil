@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=841dae811b41c94cb9126359a6f937fce64e1d36f7cfb26dfc776e0d690ad696 -->
+<!-- phil-dev source-sha256=e162f8dc59f9769bd8efea66d3e305f0a22664e9ec765f9e601581d66991b23d -->
 # Installation
 
 ```sh
@@ -48,6 +48,46 @@ Chaque instant est associé au type `datetime_utc_immutable`, et les requêtes q
 type : un serveur web, une commande console et un worker Messenger dans des fuseaux différents lisent le même instant.
 Le type SQL est celui de `datetime_immutable`. Un instant relu est en UTC ; affichez-le dans le fuseau du lecteur, comme
 le fait le filtre `date` de Twig.
+
+### Collation des clés
+
+**Les clés se comparent octet par octet**, comme PHP les compare : les appuis et les idées d'`Ann` ne sont jamais ceux
+d'`ann`. `BinaryKeysListener` donne à ces champs la collation binaire quand l'ORM charge leurs métadonnées sur MySQL ou
+MariaDB ; le mappage lui-même reste le même sur toutes les plateformes.
+
+| Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
+|---|---|
+| `phil_ideas_consultation` | `board`, `opened_by`, `closed_by` |
+| `phil_ideas_idea` | `board`, `author`, `responded_by` |
+| `phil_ideas_support` | `member`, `board` |
+| `phil_ideas_update` | `author` |
+
+Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation
+par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. PostgreSQL et SQLite comparent déjà les
+octets : leurs colonnes gardent la valeur par défaut.
+
+### Mise à niveau depuis 0.3
+
+Avant la 0.4, ces colonnes gardaient la collation par défaut de la connexion sur MySQL et MariaDB.
+`doctrine:migrations:diff` écrit la migration qui les amène à `utf8mb4_bin` ; exécutez-la avec
+`doctrine:migrations:migrate`. Le serveur réécrit les tables et retient les écritures pendant ce temps : choisissez un
+moment calme pour les grandes. Chaque ligne est gardée. Sur PostgreSQL et SQLite, le diff n'a rien à écrire.
+
+**Ce que la collation avait déjà confondu reste à réparer.** Quand `ann` appuyait une idée après `Ann`, rien n'était
+écrit pour elle, et retirer cet appui enlevait celui d'`Ann` : chacune l'appuie de nouveau. Le budget d'appuis comptait
+les deux. Un effacement fait pour `Ann` avant la migration a aussi donné les idées d'`ann` au remplaçant et enlevé ses
+appuis, ce que les tables ne permettent pas de défaire.
+
+`utf8mb4_bin` ignore les espaces à la fin d'un texte. Le bundle compare les membres avec leur longueur, pour qu'`ann`
+suivi d'une espace ne lise, ne compte ni n'enlève jamais les appuis d'`ann` ; la table garde un seul appui d'une idée
+pour les deux, et celui du second n'est pas compté : `Supports::support()` rend l'idée inchangée. Si la table contient
+déjà les deux, la migration s'arrête sur `Duplicate entry` sans perdre une ligne ; trouvez-les avant, supprimez ceux qui
+ont les espaces, puis relancez-la :
+
+```sql
+SELECT idea_id, RTRIM(member) FROM phil_ideas_support
+GROUP BY idea_id, BINARY RTRIM(member), RTRIM(member) HAVING COUNT(*) > 1;
+```
 
 ## La maintenance
 

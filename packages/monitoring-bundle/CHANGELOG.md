@@ -16,6 +16,8 @@ The next version is 0.6.1-alpha.
   `public/monitoring.css`, which `assets:install` publishes.
 - The pages follow the dark theme of the reader, and a long address breaks instead of widening a page of 320 pixels.
 - A wide table scrolls in its own frame, which the keyboard reaches, instead of widening the page.
+- The maintenance answer, in JSON, as a page or in plain text, carries `Vary: Accept`, so that a cache keeps the forms
+  apart.
 
 ## 0.6.0-alpha - 2026-12-26
 

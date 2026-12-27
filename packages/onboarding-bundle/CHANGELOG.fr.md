@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d056f6e11d8cb96335e5876c00526c39907f034c6627af2c5b1a436805040409 -->
+<!-- phil-dev source-sha256=02f83984048086e421aa45eaa95c32bea5bc07bc019bcb9d0a3ce26e86e1f41a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/onboarding-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Corrigé
+
+- La réponse à un changement, en JSON ou par une redirection selon `Accept`, porte `Vary: Accept`, pour qu'un cache
+  garde les deux formes à part.
 
 ## 0.3.0-alpha - 2026-12-26
 

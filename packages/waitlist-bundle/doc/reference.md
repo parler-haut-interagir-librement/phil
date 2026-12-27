@@ -22,6 +22,7 @@
 | `Application\Exception\NotFound` | A list or an entry missing |
 | `Infrastructure\Doctrine\DoctrineWaitlistRepository` | The lists and the lock with Doctrine |
 | `Infrastructure\Doctrine\DoctrineEntryRepository` | The entries with Doctrine |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers of members and of their subjects in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Console\LapseOffersCommand` | `phil:waitlist:lapse` |
 | `Integration\Notifications\WaitlistNotifier` | The notifications of the participants, with phil/notifications-bundle |
 

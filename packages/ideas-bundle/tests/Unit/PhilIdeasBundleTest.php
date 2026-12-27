@@ -19,6 +19,7 @@ use Phil\IdeasBundle\Domain\Contract\IdeaRepositoryInterface;
 use Phil\IdeasBundle\Domain\Enum\IdeaStatus;
 use Phil\IdeasBundle\Infrastructure\Console\MaintainCommand;
 use Phil\IdeasBundle\Infrastructure\Defaults\ConfiguredBoardRules;
+use Phil\IdeasBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\IdeasBundle\Infrastructure\Doctrine\DoctrineIdeaRepository;
 use Phil\IdeasBundle\Infrastructure\Memory\InMemoryIdeaRepository;
 use Phil\IdeasBundle\Infrastructure\Policy\OpenIdeasPolicy;
@@ -67,6 +68,7 @@ final class PhilIdeasBundleTest extends TestCase
         $container = $this->load([]);
 
         self::assertSame(DoctrineIdeaRepository::class, (string) $container->getAlias(IdeaRepositoryInterface::class));
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertSame('doctrine.orm.default_entity_manager', $this->reference($container->getDefinition(DoctrineIdeaRepository::class)->getArgument(0)));
         self::assertSame(OpenIdeasPolicy::class, (string) $container->getAlias(IdeasPolicyInterface::class));
         self::assertSame([[], []], $container->getDefinition(OpenIdeasPolicy::class)->getArguments());
@@ -196,6 +198,7 @@ final class PhilIdeasBundleTest extends TestCase
         $container->register(FakePolls::class, FakePolls::class);
         self::assertSame(InMemoryIdeaRepository::class, (string) $container->getAlias(IdeaRepositoryInterface::class));
         self::assertFalse($container->has(DoctrineIdeaRepository::class));
+        self::assertFalse($container->has(BinaryKeysListener::class));
         $container->compile(true);
 
         $ideas = $container->get(Ideas::class);

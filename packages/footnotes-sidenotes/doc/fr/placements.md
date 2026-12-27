@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6249efbf11efe706ab7073dc3131656bdc1b24eb2700faf2bdddfe43aa9a0451 -->
+<!-- phil-dev source-sha256=8b79b0e14308677f30faf18217cd1c0f1f0ab742f15d663f36b248181b4686ca -->
 # Emplacements
 
 `NotesRenderer::render()` prend le document, sa `Resolution`, un `Placement` et les options de la sortie.
@@ -35,7 +35,7 @@ Une seule région après le dernier bloc, avec les notes dans l'ordre de leur pr
 
 Une note appelée deux fois a deux liens de retour, chacun suivi de son rang. Avec `Restart::Chapter` et une seule région
 à la fin, le même numéro peut se trouver sur deux notes : associez un redémarrage à la fin de section, ou à un
-emplacement dans le flux.
+emplacement dans le flux, ou résolvez le document avec `$resolver->withRestart(Restart::Document)`.
 
 ## Fin de chaque section
 

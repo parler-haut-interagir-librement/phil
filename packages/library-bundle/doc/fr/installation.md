@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fbdf648bc59b9a54b196126641a532a0f78c4a1236e1b5505c419e15892e32d7 -->
+<!-- phil-dev source-sha256=aaaac6992f77b09874062b666999d0317f56f26b5e22479e4928b0af2a489121 -->
 # Installation
 
 ```sh
@@ -26,6 +26,34 @@ php bin/console doctrine:migrations:migrate
 
 Les moments sont conservés dans des colonnes `datetime_utc_immutable`. Le code à barres d'un exemplaire est unique ;
 supprimer un titre supprime ses exemplaires et leurs prêts.
+
+### Collation des clés
+
+**Les clés se comparent octet par octet**, comme PHP les compare : les prêts d'`Ann` ne sont jamais ceux d'`ann`.
+`BinaryKeysListener` donne à ces champs la collation binaire quand l'ORM charge leurs métadonnées sur MySQL ou MariaDB ;
+le mappage lui-même reste le même sur toutes les plateformes.
+
+| Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
+|---|---|
+| `phil_library_loan` | `member` |
+
+Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation
+par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. PostgreSQL et SQLite comparent déjà les
+octets : leurs colonnes gardent la valeur par défaut.
+
+### Mise à niveau depuis 0.2
+
+Avant la 0.3, ces colonnes gardaient la collation par défaut de la connexion sur MySQL et MariaDB.
+`doctrine:migrations:diff` écrit la migration qui les amène à `utf8mb4_bin` ; exécutez-la avec
+`doctrine:migrations:migrate`. Le serveur réécrit les tables et retient les écritures pendant ce temps : choisissez un
+moment calme pour les grandes. Chaque ligne est gardée. Sur PostgreSQL et SQLite, le diff n'a rien à écrire.
+
+**Ce que la collation avait déjà confondu reste à réparer.** Chaque prêt a gardé sa ligne, sous le membre pour qui il a
+été fait : à partir de la migration, chaque membre ne voit que les siens, et les limites ne comptent que les siens.
+Oublier `Ann` avant la migration a aussi enlevé le nom d'`ann` de ses prêts : le comptoir les retrouve par l'exemplaire.
+
+L'identifiant d'un membre ne contient jamais d'espace : les espaces finales que `utf8mb4_bin` ignore ne peuvent pas en
+confondre deux.
 
 ## Les routes
 

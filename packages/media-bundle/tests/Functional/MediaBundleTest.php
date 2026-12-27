@@ -177,7 +177,11 @@ final class MediaBundleTest extends KernelTestCase
 
         $renamed = $kernel->handle(Request::create('/admin/media/'.$media->id.'/rename', 'POST', ['filename' => 'photo-2.png', '_csrf_token' => 'a-token-of-24-characters'], ['csrf-token_a-token-of-24-characters' => 'csrf-token'], server: ['HTTP_SEC_FETCH_SITE' => 'same-origin']));
         self::assertSame([303, '/admin/media/?done=renamed'], [$renamed->getStatusCode(), $renamed->headers->get('Location')]);
+        self::assertSame(['Accept'], $renamed->getVary());
         self::assertStringContainsString('csrf-token_a-token-of-24-characters=deleted', (string) $renamed->headers->get('Set-Cookie'), 'the token cookie is cleared once checked');
+
+        $json = $kernel->handle(Request::create('/admin/media/'.$media->id.'/rename', 'POST', ['filename' => 'photo-2.png', '_csrf_token' => 'a-token-of-24-characters'], ['csrf-token_a-token-of-24-characters' => 'csrf-token'], server: ['HTTP_SEC_FETCH_SITE' => 'same-origin', 'HTTP_ACCEPT' => 'application/json']));
+        self::assertSame([200, ['Accept']], [$json->getStatusCode(), $json->getVary()]);
         self::assertStringContainsString('photo-2.png', (string) $kernel->handle(Request::create('/admin/media/?picker=1'))->getContent());
     }
 

@@ -10,11 +10,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.2-alpha.
 
-Development only.
-
 ### Changed
 
 - The development requirements ask for the latest minor of each dependency (`doctrine/dbal` 4.6).
+
+### Fixed
+
+- `Release::notesIn()` and `Release::newsIn()` give a region what is written in its language: a channel in `fr_CA` told
+  nothing of a note written in `fr` alone. A note written in both keeps its words for the region. A channel silent until
+  now starts telling; beside a channel in `fr` on the same transport, it tells the same note a second time.
 
 ## 0.1.1-alpha - 2026-11-18
 

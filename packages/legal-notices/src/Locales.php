@@ -27,7 +27,7 @@ final class Locales
      */
     public static function check(string $locale): string
     {
-        $normal = str_replace('-', '_', $locale);
+        $normal = self::underscored($locale);
 
         if (1 !== preg_match(self::PATTERN, $normal)) {
             throw InvalidLegalNotice::because('locale', \sprintf('%s is not a locale such as "en" or "fr_CA".', InvalidLegalNotice::quote($locale)));
@@ -37,15 +37,15 @@ final class Locales
     }
 
     /**
-     * The language of a locale: `fr` for `fr_CA`.
+     * The language of a locale: `fr` for `fr_CA` and `fr-CA`.
      */
     public static function language(string $locale): string
     {
-        return explode('_', $locale)[0];
+        return explode('_', self::underscored($locale))[0];
     }
 
     /**
-     * The value of a locale, else of its language, else `null`.
+     * The value of a locale, written with `_` or `-`, else of its language, else `null`.
      *
      * @template T
      *
@@ -55,7 +55,7 @@ final class Locales
      */
     public static function find(array $values, string $locale): mixed
     {
-        return $values[$locale] ?? $values[self::language($locale)] ?? null;
+        return $values[self::underscored($locale)] ?? $values[self::language($locale)] ?? null;
     }
 
     /**
@@ -106,5 +106,10 @@ final class Locales
         }
 
         return $kept;
+    }
+
+    private static function underscored(string $locale): string
+    {
+        return str_replace('-', '_', $locale);
     }
 }

@@ -25,6 +25,33 @@ php bin/console doctrine:migrations:migrate
 Moments are kept in `datetime_utc_immutable` columns. A copy's barcode is unique; removing a title removes its copies
 and their loans.
 
+### Collation of the keys
+
+**Keys compare byte by byte**, as PHP compares them: the loans of `Ann` are never those of `ann`. `BinaryKeysListener`
+gives these fields the binary collation when the ORM loads their metadata on MySQL or MariaDB; the mapping itself stays
+the same on every platform.
+
+| Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
+|---|---|
+| `phil_library_loan` | `member` |
+
+On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation: the default
+collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
+columns keep the default.
+
+### Upgrading from 0.2
+
+Until 0.3, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
+writes the migration that brings them to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. The server rewrites
+the tables and holds the writes meanwhile: choose a quiet moment for large ones. Every row is kept. On PostgreSQL and
+SQLite the diff has nothing to write.
+
+**What the collation had already confused stays to be repaired.** Each loan kept its own row, under the member it was
+made for: from the migration on, each member sees theirs only, and the limits count theirs only. Forgetting `Ann` before
+the migration also took the name of `ann` off their loans: the desk finds them by the copy.
+
+The identifier of a member never holds a space: the final spaces that `utf8mb4_bin` ignores cannot confuse two of them.
+
 ## The routes
 
 ```yaml

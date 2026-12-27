@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=823bf5215274e0b95ed90970f077e0b19aa3920be97f7029c934d7e624caf4cf -->
+<!-- phil-dev source-sha256=a968763ab674c799d98eb6904dd781984e36ac30dbe4de854c59d9f03f876021 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,10 @@ La prochaine version est la 0.1.5-alpha.
   acceptées.
 - Exige `phil/structured-data-bundle` 0.2.2-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont
   plus acceptées.
+
+### Modifié
+
+- Accepte `phil/footnotes-sidenotes` 0.2, la version mineure qu'ouvre sa branche principale, ainsi que 0.1.
 
 ## 0.1.4-alpha - 2026-12-22
 

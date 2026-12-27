@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.1-alpha.
 
+### Security
+
+- Requires `phil/ideas-bundle` 0.4.0-alpha: earlier versions, where MySQL took the support of a member for another's,
+  are no longer accepted.
+
 ### Fixed
 
 - The pages have no inline style any more, which a strict content security policy refused: their look comes from

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cf1e343cf0de431eb634f673dcd5f03dcf2242402bfe2fce6d80fa30ed04a50c -->
+<!-- phil-dev source-sha256=d93df46676b20778833a02ada932b318e83f7f85337adf140b893ffa999ffe91 -->
 # Acceptation
 
 ## Ce qu'un membre doit accepter
@@ -27,9 +27,10 @@ versions.
 ```
 
 Une requête est celle d'une API quand son chemin se trouve sous l'un des `gate.api_paths`, que son format est JSON, ou
-que son premier type acceptable est JSON. Un visiteur, une sous-requête, les routes du bundle lui-même
-(`phil_terms_*`), les `gate.exempt_routes` et les chemins sous `gate.exempt_paths` passent : une route de déconnexion,
-les ressources statiques de la page et une vérification de santé y ont leur place.
+que son premier type acceptable est JSON. La réponse porte `Vary: Accept`, pour qu'un cache garde les deux formes à
+part. Un visiteur, une sous-requête, les routes du bundle lui-même (`phil_terms_*`), les `gate.exempt_routes` et les
+chemins sous `gate.exempt_paths` passent : une route de déconnexion, les ressources statiques de la page et une
+vérification de santé y ont leur place.
 
 Chaque requête lit une fois les versions de chaque politique, puis pose au stockage une question par politique requise,
 sur l'index du membre, de la politique et de la version.

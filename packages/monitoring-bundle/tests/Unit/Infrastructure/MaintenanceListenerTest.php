@@ -52,6 +52,7 @@ final class MaintenanceListenerTest extends TestCase
         self::assertSame(503, $response->getStatusCode());
         self::assertSame('600', $response->headers->get('Retry-After'));
         self::assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+        self::assertSame(['Accept'], $response->getVary());
         self::assertStringContainsString('Please come back in 10 minutes.', (string) $response->getContent());
     }
 
@@ -71,6 +72,7 @@ final class MaintenanceListenerTest extends TestCase
         self::assertSame(503, $response?->getStatusCode());
         self::assertSame('The site is under maintenance. Please come back later.', $response->getContent());
         self::assertSame('text/plain; charset=UTF-8', $response->headers->get('Content-Type'));
+        self::assertSame(['Accept'], $response->getVary());
         self::assertSame('600', $response->headers->get('Retry-After'));
     }
 
@@ -83,6 +85,7 @@ final class MaintenanceListenerTest extends TestCase
 
         self::assertSame(503, $response?->getStatusCode());
         self::assertSame('{"status":"maintenance","retry_after":600}', $response->getContent());
+        self::assertSame(['Accept'], $response->getVary());
         self::assertSame('600', $response->headers->get('Retry-After'));
         self::assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
     }

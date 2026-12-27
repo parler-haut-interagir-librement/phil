@@ -62,6 +62,7 @@ final class RateLimitBundleTest extends WebTestCase
         self::assertResponseStatusCodeSame(429);
         self::assertResponseHasHeader('Retry-After');
         self::assertResponseHeaderSame('RateLimit-Policy', '"search";q=2;w=60');
+        self::assertResponseHeaderSame('Vary', 'Accept');
         self::assertStringContainsString('<title>Trop de requêtes</title>', (string) $this->client->getResponse()->getContent());
         self::assertStringContainsString('<html lang="fr">', (string) $this->client->getResponse()->getContent());
 
@@ -194,6 +195,7 @@ final class RateLimitBundleTest extends WebTestCase
         $this->client->request('GET', '/api');
         self::assertResponseStatusCodeSame(429);
         self::assertResponseHeaderSame('Content-Type', 'application/problem+json');
+        self::assertResponseHeaderSame('Vary', 'Accept');
 
         $problem = json_decode((string) $this->client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
         self::assertIsArray($problem);

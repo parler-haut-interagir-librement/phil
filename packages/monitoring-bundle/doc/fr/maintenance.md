@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=680e6d1b89c73f278a3f6524afb2496246bd8f4553e0467c3f8813feea0bc33c -->
+<!-- phil-dev source-sha256=811d35587bd33413f3022dddb2e43f6484b142a7ba64d3591a74f97c5ae04a09 -->
 # Mode maintenance
 
 ## L'activer et le désactiver
@@ -20,8 +20,8 @@ Le service `Maintenance` — `enable()`, `disable()`, `current()` — fait la m�
 
 ## Ce que voient les visiteurs
 
-Pendant la maintenance, chaque requête principale répond `503 Service Unavailable`, avec `Retry-After` et
-`Cache-Control: no-store` :
+Pendant la maintenance, chaque requête principale répond `503 Service Unavailable`, avec `Retry-After`,
+`Cache-Control: no-store` et `Vary: Accept`, pour qu'un cache garde les formes à part :
 
 - en JSON, `{"status":"maintenance","retry_after":600}`, quand la requête préfère le JSON ;
 - sinon, le gabarit `maintenance.template`, qui reçoit le `MaintenanceState` sous le nom `maintenance` ;

@@ -40,6 +40,7 @@
 | `Application\View\CalendarViews`, `HostLabels` | service, port | The views of a page; the application's names of its hosts |
 | `Application\View\AlmanacImport` | `final readonly class` | The almanac's dates of a year made events, once |
 | `Infrastructure\Doctrine\DoctrineEventRepository`, `DoctrineVenueRepository`, `DoctrineAttendanceRepository`, `DoctrineCalendarChoiceRepository`, `DoctrinePersonalFeedTokenRepository` | repository | The ports on Doctrine ORM; attendees counted and listed, a member's rows counted and forgotten, with DBAL |
+| `Infrastructure\Doctrine\BinaryKeysListener` | listener | The identifiers of members and of their subjects in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Form\EventType`, `VenueType`, `CalendarChoiceType`, `TagsTransformer` | form types, data transformer | The event, venue and choice forms |
 | `Infrastructure\Http\CalendarFeedController` | controller | `calendar.ics` |
 | `Infrastructure\Http\ICalendarResponse` | response | An iCalendar file |

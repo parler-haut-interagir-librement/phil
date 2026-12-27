@@ -20,6 +20,7 @@ use Phil\WaitlistBundle\Domain\Event\OfferLapsed;
 use Phil\WaitlistBundle\Domain\Event\PlaceOffered;
 use Phil\WaitlistBundle\Domain\Model\Waitlist;
 use Phil\WaitlistBundle\Infrastructure\Console\LapseOffersCommand;
+use Phil\WaitlistBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\WaitlistBundle\Infrastructure\Doctrine\DoctrineEntryRepository;
 use Phil\WaitlistBundle\Infrastructure\Doctrine\DoctrineWaitlistRepository;
 use Phil\WaitlistBundle\Integration\Notifications\WaitlistNotifier;
@@ -142,6 +143,8 @@ final class PhilWaitlistBundle extends AbstractBundle implements CompilerPassInt
                 $services->alias($port, $adapter)->public();
             }
         }
+
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         foreach (self::POLICIES as $policy) {
             $services->set($policy);

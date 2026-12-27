@@ -223,7 +223,7 @@ final readonly class MediaAdminController
             return new JsonResponse([
                 'complete' => $attachments->complete,
                 'files' => $attachments->files,
-            ]);
+            ], headers: ['Vary' => 'Accept']);
         }
 
         return new Response($this->twig->render('@PhilMedia/admin/attachments.html.twig', [
@@ -231,7 +231,7 @@ final readonly class MediaAdminController
             'routes' => MediaAdmin::routes($request),
             'medium' => $media,
             'attachments' => $attachments,
-        ]));
+        ]), headers: ['Vary' => 'Accept']);
     }
 
     #[AdminRoute(path: '/{id}/delete', name: 'delete', options: ['requirements' => ['id' => self::ID], 'methods' => ['POST']])]
@@ -259,7 +259,7 @@ final readonly class MediaAdminController
     private function answer(Request $request, ?MediaCollection $collection, string $done, array $data, ?string $error = null): Response
     {
         if (\in_array('application/json', $request->getAcceptableContentTypes(), true)) {
-            return new JsonResponse([...$data, 'error' => $error], null === $error ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY);
+            return new JsonResponse([...$data, 'error' => $error], null === $error ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY, ['Vary' => 'Accept']);
         }
 
         $query = [
@@ -269,7 +269,7 @@ final readonly class MediaAdminController
             'error' => $error,
         ];
 
-        return new RedirectResponse($this->urls->generate(MediaAdmin::routes($request)['index'], $query), Response::HTTP_SEE_OTHER);
+        return new RedirectResponse($this->urls->generate(MediaAdmin::routes($request)['index'], $query), Response::HTTP_SEE_OTHER, ['Vary' => 'Accept']);
     }
 
     private function layout(Request $request): string

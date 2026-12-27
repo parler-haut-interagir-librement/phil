@@ -23,6 +23,9 @@ use Phil\Phone\PhoneNumber;
  * refuses — an email address that is none — is kept too, with a notice. The parameters of a mapped line, `TYPE=work`
  * or `PREF`, are not kept, and a notice says so.
  *
+ * A card of `KIND:org` is named by its organisation, `FN`, else `ORG`: its `N`, and an `ORG` that differs from `FN`, are
+ * kept as written.
+ *
  * A property's name ends at its first colon outside a quoted parameter: `X-LINK;LABEL="a:b":https://example.com`
  * has the value `https://example.com`.
  */
@@ -68,8 +71,10 @@ final class VCardReader
         $phones = [];
         $kept = [];
         $notices = [];
+        $kind = null;
+        $taken = [];
 
-        foreach (\array_slice($lines, 1, -1) as $line) {
+        foreach (\array_slice($lines, 1, -1) as $index => $line) {
             [$name, $parameters, $value] = self::property($line);
 
             if (\in_array($name, ['BEGIN', 'END'], true)) {
@@ -77,20 +82,33 @@ final class VCardReader
             }
 
             if (\in_array($name, ['VERSION', 'KIND'], true)) {
+                $kind = 'KIND' === $name ? $kind ?? strtolower(trim($value)) : $kind;
+
                 continue;
             }
 
             $mapped = \in_array($name, self::MAPPED, true) && self::map($name, $parameters, $value, $texts, $structured, $emails, $phones);
 
             if (!$mapped) {
-                $kept[] = $line;
+                $kept[$index] = $line;
 
                 if (\in_array($name, self::MAPPED, true)) {
-                    $notices[] = $name.': a value the card does not hold is kept as written.';
+                    $notices[$index] = self::refused($name);
                 }
-            } elseif ([] !== array_diff(array_keys($parameters), ['VALUE', ...self::READ[$name] ?? []])) {
-                $notices[] = $name.': the parameters of the line are not kept.';
+
+                continue;
             }
+
+            $taken[$name] = [$index, $line];
+
+            if ([] !== array_diff(array_keys($parameters), ['VALUE', ...self::READ[$name] ?? []])) {
+                $notices[$index] = $name.': the parameters of the line are not kept.';
+            }
+        }
+
+        // Decided once every line is read: KIND may come after the lines it gives their meaning to.
+        if ('org' === $kind) {
+            self::nameOrganization($texts, $structured, $taken, $kept, $notices);
         }
 
         try {
@@ -99,7 +117,42 @@ final class VCardReader
             throw UnreadableVCard::because($invalidContact->getMessage(), $invalidContact);
         }
 
-        return new VCardReading($card, $kept, $notices);
+        return new VCardReading($card, array_values($kept), array_values($notices));
+    }
+
+    /**
+     * Moves the name of an organisation's card from the person's fields to `ORG`; the lines the card then no longer
+     * holds are kept, at their place among the others. Nothing changes when no line names the organisation.
+     *
+     * @param array<string, ?string>            $texts
+     * @param array<string, array{int, string}> $taken   the last line mapped for each property, with its position
+     * @param array<int, string>                $kept    by position
+     * @param array<int, string>                $notices by position
+     */
+    private static function nameOrganization(array &$texts, ?PersonName &$structured, array $taken, array &$kept, array &$notices): void
+    {
+        $organization = $texts['FN'] ?? $texts['ORG'] ?? null;
+
+        if (null === $organization) {
+            return;
+        }
+
+        $given = $organization === ($texts['ORG'] ?? null) ? ['N'] : ['N', 'ORG'];
+
+        foreach (array_intersect_key($taken, array_flip($given)) as $name => [$index, $line]) {
+            $kept[$index] = $line;
+            $notices[$index] = self::refused($name);
+        }
+
+        ksort($kept);
+        ksort($notices);
+        $texts = [...$texts, 'FN' => null, 'ORG' => $organization];
+        $structured = null;
+    }
+
+    private static function refused(string $name): string
+    {
+        return $name.': a value the card does not hold is kept as written.';
     }
 
     /**

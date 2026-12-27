@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=512c949584994f2629287732aaa21cc39055e7fb737110534f4811f02ef56325 -->
+<!-- phil-dev source-sha256=efa0742167ddf98ea88b54ef263cea73e8da42a7626f61ace0bc87e78b5ce969 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `phil/calendar-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des
+espaces finales. Voir [Mise à niveau depuis 0.4](doc/fr/installation.md#mise-à-niveau-depuis-04). Sur PostgreSQL, il n'y
+a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, `ann` ne lit, ne change ni n'efface plus les participations, les choix, les propositions et le
+  flux d'`Ann`, et les hôtes et les fiches de lieux qui diffèrent par la casse sont distingués : ces colonnes ne
+  fixaient aucune collation, si bien qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur donne
+  `utf8mb4_bin`.
+- Le choix d'une étiquette n'est jamais lu pour une étiquette qui ne diffère que par des espaces finales, que
+  `utf8mb4_bin` ignore.
 
 ## 0.4.1-alpha - 2026-12-26
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=410a3e4d4c8a1e2557aed55235d3cc522d1740399c68e904b41772bcb196d16f -->
+<!-- phil-dev source-sha256=fb3fa66c0180bd4e79e2aff7af876127880d568db33ab0356db0ddc68341624b -->
 # Accessibilité
 
 | Point | Ce que fait la sortie |
@@ -16,10 +16,11 @@
 
 ## Libellés
 
-`NoteLabels` contient les mots qu'un lecteur entend ou voit. `NoteLabels::english()`, `french()` et `forLocale()`
-donnent ceux que le paquet fournit. Une application construit les siens pour une autre langue, avec `%label%` et
-`%occurrence%` dedans.
+`NoteLabels` contient les mots qu'un lecteur entend ou voit. Le paquet fournit six langues : `NoteLabels::english()`,
+`french()`, `spanish()`, `german()`, `italian()` et `portuguese()`. `forLocale()` en choisit une d'après la langue d'une
+locale, `es-MX` ou `pt_BR`, et l'anglais pour toute autre. Une application construit les siens pour une autre langue,
+avec `%label%` et `%occurrence%` dedans.
 
 ```php
-new NoteLabels('Anmerkungen', 'Anmerkung %label%', 'Zurück zu Verweis %label%', 'Zurück zu Verweis %label%, Vorkommen %occurrence%', 'Anmerkung %label% zeigen');
+new NoteLabels('Noten', 'Noot %label%', 'Terug naar verwijzing %label%', 'Terug naar verwijzing %label%, vermelding %occurrence%', 'Noot %label% tonen');
 ```

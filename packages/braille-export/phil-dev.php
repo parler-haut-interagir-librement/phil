@@ -41,6 +41,8 @@ return [
             'CastString' => ['ignoreSourceCodeByRegex' => [
                 '.*\\$text = \\(string\\) preg_replace\\(.*',
                 '.*\\$cells\\[\\(string\\) \\$character\\] = .*',
+                // Normalizer::normalize() fails on no valid UTF-8 text, and the expression only matches in one.
+                '.*\\(string\\) Normalizer::normalize.*',
             ]],
             // The dots of a cell are digits: arithmetic on a numeric string gives the same number.
             'CastInt' => ['ignoreSourceCodeByRegex' => ['.*\\(int\\) \\$dot - 1.*']],

@@ -6,6 +6,25 @@ All notable changes to `phil/waitlist-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row. See [Upgrading from 0.2](doc/installation.md#upgrading-from-02).
+On PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, `ann` is no longer given the entry of `Ann`, nor the list of the subject `S-1` for `s-1`: the
+  participants and the subjects set no collation, so that they folded case. `BinaryKeysListener` gives them
+  `utf8mb4_bin`.
+
+### Changed
+
+- `doctrine/dbal` moves from the development requirements to the requirements: the listener of the keys reads its
+  platforms. The ORM already installs it.
+
 ## 0.2.2-alpha - 2026-12-26
 
 ### Changed

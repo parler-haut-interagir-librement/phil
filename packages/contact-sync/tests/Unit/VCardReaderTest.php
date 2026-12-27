@@ -215,6 +215,78 @@ final class VCardReaderTest extends TestCase
     }
 
     /**
+     * @return iterable<string, array{list<string>, string, list<string>, list<string>}>
+     */
+    public static function organisations(): iterable
+    {
+        $kept = ': a value the card does not hold is kept as written.';
+
+        yield 'the same FN and ORG' => [['KIND:org', 'FN:Analytical Engines', 'ORG:Analytical Engines'], 'Analytical Engines', [], []];
+        yield 'KIND after FN, in capitals' => [['FN:Engines', 'kind: ORG '], 'Engines', [], []];
+        yield 'the first KIND' => [['KIND:org', 'KIND:individual', 'FN:Engines'], 'Engines', [], []];
+        yield 'ORG alone' => [['KIND:org', 'ORG:Engines'], 'Engines', [], []];
+        yield 'ORG with units' => [['KIND:org', 'FN:Engines', 'ORG:Engines;R&D'], 'Engines', ['ORG:Engines;R&D'], ['ORG'.$kept]];
+        yield 'another ORG' => [['UID:1', 'ORG:Engines Ltd', 'NOTE:a', 'KIND:org', 'FN:Engines'], 'Engines', ['UID:1', 'ORG:Engines Ltd', 'NOTE:a'], ['ORG'.$kept]];
+        yield 'another ORG with a parameter' => [['KIND:org', 'EMAIL;PREF=1:a@example.com', 'ORG;LANGUAGE=en:Engines Ltd', 'TITLE;LANGUAGE=en:Makers', 'FN:Engines'], 'Engines', ['ORG;LANGUAGE=en:Engines Ltd'], ['EMAIL: the parameters of the line are not kept.', 'ORG'.$kept, 'TITLE: the parameters of the line are not kept.']];
+        yield 'another ORG before a line with a parameter' => [['KIND:org', 'ORG:Engines Ltd', 'TITLE;LANGUAGE=en:Makers', 'FN:Engines'], 'Engines', ['ORG:Engines Ltd'], ['ORG'.$kept, 'TITLE: the parameters of the line are not kept.']];
+        yield 'a structured name' => [['KIND:org', 'N:Club;;;;', 'UID:1', 'FN:Club'], 'Club', ['N:Club;;;;', 'UID:1'], ['N'.$kept]];
+        yield 'a structured name with ORG alone' => [['KIND:org', 'N:Club;;;;', 'ORG:Club'], 'Club', ['N:Club;;;;'], ['N'.$kept]];
+        yield 'two structured names' => [['KIND:org', 'FN:Club', 'N:Club;;;;', 'N:Club;The;;;'], 'Club', ['N:Club;;;;', 'N:Club;The;;;'], ['N'.$kept, 'N'.$kept]];
+    }
+
+    /**
+     * @param list<string> $lines
+     * @param list<string> $kept
+     * @param list<string> $notices
+     */
+    #[DataProvider('organisations')]
+    public function testACardOfAnOrganisationStaysOne(array $lines, string $organization, array $kept, array $notices): void
+    {
+        $reading = VCardReader::read(self::card(...$lines));
+
+        self::assertFalse($reading->card->isPerson());
+        self::assertSame($organization, $reading->card->organization);
+        self::assertNull($reading->card->structuredName);
+        self::assertSame($kept, $reading->kept);
+        self::assertSame($notices, $reading->notices);
+
+        $vcard = $reading->toVCard();
+        $again = VCardReader::read($vcard);
+
+        self::assertStringContainsString("KIND:org\r\n", $vcard);
+        self::assertEquals($reading->card, $again->card);
+        self::assertSame($kept, $again->kept);
+    }
+
+    public function testACardOfAnOrganisationWithoutItsNameIsReadAsBefore(): void
+    {
+        $reading = VCardReader::read(self::card('KIND:org', 'N:Lovelace;Ada', 'ORG:Engines;R&D'));
+
+        self::assertSame('Ada Lovelace', $reading->card->name);
+        self::assertSame(['ORG:Engines;R&D'], $reading->kept);
+    }
+
+    #[DataProvider('persons')]
+    public function testAPersonKeepsItsNameAndItsOrganisation(string ...$kind): void
+    {
+        $reading = VCardReader::read(self::card(...$kind, ...['FN:Ada', 'ORG:Engines', 'N:Lovelace;Ada']));
+
+        self::assertSame(['Ada', 'Engines'], [$reading->card->name, $reading->card->organization]);
+        self::assertNotNull($reading->card->structuredName);
+        self::assertSame([], $reading->kept);
+    }
+
+    /**
+     * @return iterable<string, list<string>>
+     */
+    public static function persons(): iterable
+    {
+        yield 'no KIND' => [];
+        yield 'an individual' => ['KIND:individual'];
+        yield 'an individual first' => ['KIND:individual', 'KIND:org'];
+    }
+
+    /**
      * @return iterable<string, array{string, string}>
      */
     public static function unreadable(): iterable

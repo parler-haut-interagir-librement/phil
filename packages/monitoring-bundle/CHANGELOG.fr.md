@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7309c8164ad3d7c8a25ab08dc83e7bf5ec5740817b8011786dd9b59110507c33 -->
+<!-- phil-dev source-sha256=5eecfcd4712d8d23437bc737d8e3b53229d3d6255336bce0bb0701b16f21b320 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,8 @@ La prochaine version est la 0.6.1-alpha.
 - Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
   pixels.
 - Un tableau large défile dans son propre cadre, que le clavier atteint, au lieu d'élargir la page.
+- La réponse de maintenance, en JSON, en page ou en texte brut, porte `Vary: Accept`, pour qu'un cache garde les formes
+  à part.
 
 ## 0.6.0-alpha - 2026-12-26
 

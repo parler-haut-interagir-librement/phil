@@ -75,6 +75,15 @@ final class ControllerTest extends TestCase
         self::assertFalse($this->kit->repository->find('ada', 'author')->isDismissed());
     }
 
+    public function testTheAnswerToAChangeVariesOnAccept(): void
+    {
+        $redirect = $this->controller->skip($this->form(), 'author', 'profile');
+        $json = $this->controller->dismiss($this->json(), 'author');
+
+        self::assertSame([303, ['Accept']], [$redirect->getStatusCode(), $redirect->getVary()]);
+        self::assertSame([200, ['Accept']], [$json->getStatusCode(), $json->getVary()]);
+    }
+
     public function testAVisitorAndARequestFromAnotherSiteAreForbidden(): void
     {
         $crossSite = $this->json(['HTTP_SEC_FETCH_SITE' => 'cross-site']);

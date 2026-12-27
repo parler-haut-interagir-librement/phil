@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f5fc5ac43e32036dc11b25c9b1d46bdc84914cc6501cc0b815a821873f9740a0 -->
+<!-- phil-dev source-sha256=0a42ad1cef2c6e483603f94528d7b002e395ff1ae7a8c2b1d8452f7fd0ac64b5 -->
 # La liste de contrôle et la visite
 
 ## Dans un gabarit
@@ -65,12 +65,13 @@ le focus revient où il était quand la visite se ferme. Un statut annonce chaqu
 (« Étape 2 sur 4 : … »). Une étape dont la cible n'est pas sur la page s'affiche sans mise en évidence ; un sélecteur
 que le navigateur refuse est ignoré.
 
-La cible défile jusqu'à la vue d'un coup quand le lecteur demande un mouvement réduit, par le
-`prefers-reduced-motion` du système ou par le `data-motion="reduce"` que `phil/settings-bundle` écrit sur l'élément
-racine, et en douceur sinon. La feuille de style retire la transition de la mise en évidence de la même façon. Chaque
-changement est envoyé aux points de terminaison avec le jeton dans l'en-tête `X-Phil-Onboarding-Token`. Un envoi qui
-échoue répartit `phil--onboarding-bundle--tour:failed`, et la visite continue. Le contrôleur répartit aussi `shown`,
-avec le parcours et l'étape, `closed` et `finished`.
+La cible défile jusqu'à la vue d'un coup quand le lecteur demande un mouvement réduit, par le `prefers-reduced-motion`
+du système ou par le `data-motion="reduce"` que `phil/settings-bundle` écrit sur l'élément racine, et en douceur sinon.
+La feuille de style retire la transition de la mise en évidence de la même façon. Chaque changement est envoyé aux
+points de terminaison avec le jeton dans l'en-tête `X-Phil-Onboarding-Token`, et reçoit du JSON là où un formulaire
+reçoit un `303` : la réponse porte `Vary: Accept`, pour qu'un cache garde les deux formes à part. Un envoi qui échoue
+répartit `phil--onboarding-bundle--tour:failed`, et la visite continue. Le contrôleur répartit aussi `shown`, avec le
+parcours et l'étape, `closed` et `finished`.
 
 Sans JavaScript, la visite ne s'affiche pas : la liste de contrôle permet alors de suivre le parcours.
 

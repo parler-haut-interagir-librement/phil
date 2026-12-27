@@ -21,6 +21,11 @@ own. See [Upgrading from 0.6](doc/installation.md#upgrading-from-06). On Postgre
   accents. The export and the erasure of a member's data reached the other's too, and only one of the two got the
   reminder of the day. The keys now take the `utf8mb4_bin` collation that the documentation promised.
 
+### Fixed
+
+- The answer of the gate, a problem in JSON or a redirect to the acceptance page, carries `Vary: Accept`, so that a
+  cache keeps the two forms apart.
+
 ## 0.6.1-alpha - 2026-12-26
 
 ### Changed
