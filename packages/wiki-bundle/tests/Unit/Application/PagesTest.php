@@ -180,6 +180,25 @@ final class PagesTest extends TestCase
         self::assertThrown(PageConflict::class, 'The edit was made on revision 3', fn (): Revision => $this->world->pages->edit($page->id(), 'cy', World::doc('Three'), 3));
     }
 
+    /**
+     * An autosave amends the latest revision under the same number: the fingerprint of the content read tells the edit
+     * made on it from one made on the content amended since.
+     */
+    public function testAnEditMadeBeforeAnAutosaveIsRefused(): void
+    {
+        $page = $this->world->pages->create(World::WIKI, 'alice', 'Page', World::doc('One'));
+        $read = $this->world->repository->revision($page->id(), 1)?->fingerprint();
+        $amended = $this->world->pages->autosave($page->id(), 'alice', static fn (): Document => World::doc('One and more'));
+        self::assertSame(1, $amended->number());
+        $this->world->events->take();
+
+        self::assertThrown(PageConflict::class, 'Revision 1 was amended since the edit was made on it.', fn (): Revision => $this->world->pages->edit($page->id(), 'bob', World::doc('Bob'), 1, '', $read));
+        self::assertSame(1, $page->latestRevision());
+        self::assertSame([], $this->world->events->take());
+        self::assertSame(1, $this->world->pages->edit($page->id(), 'bob', World::doc('One and more'), 1, '', $read)->number(), 'An edit that changes nothing overwrites nothing.');
+        self::assertSame(2, $this->world->pages->edit($page->id(), 'bob', World::doc('Bob'), 1, '', $amended->fingerprint())->number());
+    }
+
     public function testAProtectedPageIsEditedByModeratorsOnly(): void
     {
         $page = $this->world->pages->create(World::WIKI, 'alice', 'Page', World::doc('One'));

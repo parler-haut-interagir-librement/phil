@@ -72,7 +72,7 @@ phil_wiki:
 
 ```php
 $page = $pages->create('course-12', $memberId, 'Linear algebra', $document);
-$revision = $pages->edit($page->id(), $memberId, $newDocument, baseRevision: 1, summary: 'Added an example');
+$revision = $pages->edit($page->id(), $memberId, $newDocument, baseRevision: 1, summary: 'Added an example', baseFingerprint: $fingerprint);
 $html = $renderer->render($ujo->toHtml($revision->content()), 'course-12');
 ```
 

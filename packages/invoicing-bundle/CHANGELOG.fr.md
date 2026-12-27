@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c1138bb1891c5bf9f536dce8ba3fc63d36203b10212d64211843676385989808 -->
+<!-- phil-dev source-sha256=e1fa9453edce24286a99389d988afcd457cb98c016f030bca321edf8b50e76bc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/invoicing-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Corrigé
+
+- Avec le magasin `doctrine`, la deuxième facture et les suivantes sont émises : chacune recevait le numéro de la
+  première, que l'index unique refusait, et restait un brouillon. Le compteur est enregistré par `phil/commerce-bundle`
+  0.7.1-alpha : mettez les deux à jour. Une série dont le compteur était resté en arrière continue après les factures
+  déjà émises, sans migration.
 
 ## 0.2.1-alpha - 2026-12-26
 

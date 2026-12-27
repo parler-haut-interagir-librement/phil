@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=28b1d7680ac5009548dba4b59d0a856ae8c2678c8d92157ea4d590bd1feb4ee2 -->
+<!-- phil-dev source-sha256=356f9ffe23ccca1427be4b22adf45db841a1382c91e0713859d4c381dc711d50 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,12 @@ La prochaine version est la 0.2.2-alpha.
 
 - La documentation demande Gotenberg 9.13.0 au moins : avant, un document piégé pouvait faire appeler au serveur des
   adresses de son choix. Mettez votre serveur à jour.
+
+### Corrigé
+
+- `Gotenberg\Result::saveTo()` ne remplace un fichier qu'une fois le résultat entier. Un transfert coupé laissait un PDF
+  tronqué à la place de l'ancien fichier, et un disque plein le faisait sans erreur : l'ancien fichier reste maintenant
+  tel quel, rien ne traîne à côté, et `ServiceUnavailable` ou `InvalidRequest` est levée.
 
 ## 0.2.1-alpha - 2026-12-18
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8fb00b1bdf33daf1bf2f6cec64871522c9d376bbbeffac7f05e489429cc0fccf -->
+<!-- phil-dev source-sha256=14b8ef791def46c38c1bfa9ee28b67d185004933060d925689bc8c5c3aec23ce -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,22 @@
 Tous les changements notables de `phil/commerce-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.7.1-alpha.
+
+### Corrigé
+
+- `DoctrineDocumentNumbering` enregistre lui-même le compteur d'une série, en SQL, sous le même verrou. Il n'était
+  enregistré que si l'appelant vidait le gestionnaire d'entités (`flush()`) : un module qui garde ses documents avec DBAL
+  seul, comme `phil/invoicing-bundle`, recevait le même numéro pour chaque document. La table ne change pas. Une série
+  restée ainsi en arrière repart de sa rangée : mettez son `last_number` au dernier numéro donné avant le prochain
+  document, comme le montre [Reçus](doc/fr/receipts.md) ; `phil/invoicing-bundle` 0.2.2-alpha le fait de lui-même.
+
+### Déprécié
+
+- `DocumentSequence::next()`, qui n'avance un compteur qu'en mémoire : les numéros viennent de `DocumentRegister`.
 
 ## 0.7.0-alpha - 2026-12-26
 

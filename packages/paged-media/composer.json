@@ -33,6 +33,8 @@
     },
     "require-dev": {
         "ext-openssl": "*",
+        "ext-pcntl": "*",
+        "ext-posix": "*",
         "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/http-client": "^8.2.2",

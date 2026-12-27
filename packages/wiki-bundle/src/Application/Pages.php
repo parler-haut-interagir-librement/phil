@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\WikiBundle\Application;
 
+use Closure;
 use DateTimeImmutable;
 use Phil\Ujo\Block;
 use Phil\Ujo\Document;
+use Phil\WikiBundle\Domain\Contract\PageLockInterface;
 use Phil\WikiBundle\Domain\Enum\WikiAction;
 use Phil\WikiBundle\Domain\Event\PageCreated;
 use Phil\WikiBundle\Domain\Event\PageDeleted;
@@ -35,8 +37,8 @@ use Symfony\Component\Uid\Ulid;
 /**
  * Creating, revising, restoring, renaming, moving, protecting, filing and deleting pages.
  *
- * Every revision holds the whole content of the page. An edit names the revision it was made on: when another revision
- * came in between, the edit is refused rather than lost over the other. The links written in the latest revision are
+ * Every revision holds the whole content of the page. An edit names the revision it was made on, and the fingerprint of
+ * the content read: when another save came in between, the edit is refused rather than written over the other. The links written in the latest revision are
  * indexed at each save. A rename leaves the former slug redirecting to the page. Moving a page carries its subtree, and
  * deleting it hands its children to its parent. One older revision is erased on its own. Each change is dispatched as a PSR-14 event that carries identifiers
  * only. The service holds no state between calls.
@@ -53,6 +55,9 @@ final readonly class Pages
     public const int MAX_COALESCE_SECONDS = 3_600;
 
     public const int DEFAULT_COALESCE_SECONDS = 300;
+
+    /** How many times an autosave applies its change again when another save came first. */
+    private const int AUTOSAVE_ATTEMPTS = 3;
 
     /**
      * @param int $coalesceSeconds the window, after the latest revision of an author, in which that author's autosaves
@@ -141,10 +146,13 @@ final readonly class Pages
      * Saves a new revision of a page, made on the revision named; the latest revision is returned as it is when the
      * content did not change.
      *
+     * @param string|null $baseFingerprint the `Revision::fingerprint()` of the content the edit was made on; without it,
+     *                                     an autosave that amended the revision since it was read goes unseen
+     *
      * @throws ActionNotAllowed when the policy refuses the author an edit of the page
-     * @throws PageConflict     when the page has a newer revision than the one the edit was made on
+     * @throws PageConflict     when the page was saved since the edit's base was read, or while the edit is saved
      */
-    public function edit(string $pageId, string $author, Document $content, int $baseRevision, string $summary = ''): Revision
+    public function edit(string $pageId, string $author, Document $content, int $baseRevision, string $summary = '', ?string $baseFingerprint = null): Revision
     {
         $page = $this->access->page($pageId);
         $author = Identifier::member($author);
@@ -161,7 +169,13 @@ final readonly class Pages
             return $latest;
         }
 
-        return $this->commit($page, $author, $json, $content, $summary);
+        if (null !== $baseFingerprint && $latest->fingerprint() !== $baseFingerprint) {
+            throw PageConflict::because(\sprintf('Revision %d was amended since the edit was made on it.', $baseRevision));
+        }
+
+        [$written, $revision] = $this->commit($page, $latest, $author, $json, $content, $summary);
+
+        return $written ? $revision : throw $this->overtaken();
     }
 
     /**
@@ -169,9 +183,10 @@ final readonly class Pages
      * author's latest revision is amended when it is the page's latest and was saved within the window, otherwise a
      * revision is added.
      *
-     * @param callable(Document): Document $change
+     * @param callable(Document): Document $change applied again to the newer content when another save came first
      *
      * @throws ActionNotAllowed when the policy refuses the author an edit of the page
+     * @throws PageConflict     when other saves kept coming first
      */
     public function autosave(string $pageId, string $author, callable $change): Revision
     {
@@ -179,30 +194,26 @@ final readonly class Pages
         $author = Identifier::member($author);
         $this->access->allowEdit($author, $page);
         $latest = $this->latest($page);
-        $content = $change($this->content->decode($latest->content()));
-        $json = $this->content->encode($content);
 
-        if ($latest->content() === $json) {
-            return $latest;
+        for ($attempt = 1; $attempt <= self::AUTOSAVE_ATTEMPTS; ++$attempt) {
+            $content = $change($this->content->decode($latest->content()));
+            $json = $this->content->encode($content);
+
+            if ($latest->content() === $json) {
+                return $latest;
+            }
+
+            $now = $this->clock->now();
+            [$written, $latest] = $this->amends($latest, $author, $now)
+                ? $this->amend($page, $latest, $author, $json, $content, $now)
+                : $this->commit($page, $latest, $author, $json, $content, '');
+
+            if ($written) {
+                return $latest;
+            }
         }
 
-        $now = $this->clock->now();
-
-        if (!$this->amends($latest, $author, $now)) {
-            return $this->commit($page, $author, $json, $content, '');
-        }
-
-        $this->access->repository->transactional(function () use ($page, $latest, $json, $content, $now): void {
-            $latest->amend($json, $now);
-            $page->revised($latest->number(), $now);
-            $this->access->repository->saveRevision($latest);
-            $this->access->repository->save($page);
-            $this->index($page, $content);
-        });
-
-        $this->events?->dispatch(new PageRevised($page->id(), $latest->number(), $author));
-
-        return $latest;
+        throw $this->overtaken();
     }
 
     /**
@@ -227,6 +238,7 @@ final readonly class Pages
      *
      * @throws RevisionNotFound when the page has no revision of that number
      * @throws RevisionErased   when that revision was erased
+     * @throws PageConflict     when the page is saved while the revision is restored
      */
     public function restore(string $pageId, string $by, int $number, string $summary = ''): Revision
     {
@@ -244,7 +256,9 @@ final readonly class Pages
             return $latest;
         }
 
-        return $this->commit($page, $by, $old->content(), $this->content->decode($old->content()), $summary, $number);
+        [$written, $revision] = $this->commit($page, $latest, $by, $old->content(), $this->content->decode($old->content()), $summary, $number);
+
+        return $written ? $revision : throw $this->overtaken();
     }
 
     /**
@@ -477,23 +491,80 @@ final readonly class Pages
         $this->events?->dispatch(new PageDeleted($page->id(), $page->wiki(), $by));
     }
 
-    private function commit(Page $page, string $author, string $json, Document $content, string $summary, ?int $restoredFrom = null): Revision
+    /**
+     * @return array{bool, Revision}
+     */
+    private function commit(Page $page, Revision $base, string $author, string $json, Document $content, string $summary, ?int $restoredFrom = null): array
     {
         $now = $this->clock->now();
 
-        $revision = $this->access->repository->transactional(function () use ($page, $author, $json, $content, $summary, $restoredFrom, $now): Revision {
-            $revision = new Revision(new Ulid()->toBase32(), $page->id(), $page->latestRevision() + 1, $author, $page->title(), $json, $summary, $now, $restoredFrom);
+        return $this->write($page, $base, $author, $content, $now, static fn (Revision $latest): Revision => new Revision(new Ulid()->toBase32(), $page->id(), $latest->number() + 1, $author, $page->title(), $json, $summary, $now, $restoredFrom));
+    }
+
+    /**
+     * @return array{bool, Revision}
+     */
+    private function amend(Page $page, Revision $base, string $author, string $json, Document $content, DateTimeImmutable $now): array
+    {
+        return $this->write($page, $base, $author, $content, $now, static function (Revision $latest) use ($json, $now): Revision {
+            $latest->amend($json, $now);
+
+            return $latest;
+        });
+    }
+
+    /**
+     * Saves the revision made of the latest one, unless the page was saved since its base was read: nothing is then
+     * written, and the latest revision comes back with false. The refusal is not thrown inside the transaction, which
+     * would close Doctrine's entity manager before the application shows the newer content.
+     *
+     * @param Closure(Revision): Revision $make
+     *
+     * @return array{bool, Revision}
+     */
+    private function write(Page $page, Revision $base, string $author, Document $content, DateTimeImmutable $now, Closure $make): array
+    {
+        // Read before the lock, which reads the page again into the same objects.
+        $number = $base->number();
+        $fingerprint = $base->fingerprint();
+
+        [$written, $revision] = $this->access->repository->transactional(function () use ($page, $number, $fingerprint, $content, $now, $make): array {
+            $latest = $this->locked($page);
+
+            if ($latest->number() !== $number || $latest->fingerprint() !== $fingerprint) {
+                return [false, $latest];
+            }
+
+            $revision = $make($latest);
             $page->revised($revision->number(), $now);
             $this->access->repository->saveRevision($revision);
             $this->access->repository->save($page);
             $this->index($page, $content);
 
-            return $revision;
+            return [true, $revision];
         });
 
-        $this->events?->dispatch(new PageRevised($page->id(), $revision->number(), $author, $restoredFrom));
+        if ($written) {
+            $this->events?->dispatch(new PageRevised($page->id(), $revision->number(), $author, $revision->restoredFrom()));
+        }
 
-        return $revision;
+        return [$written, $revision];
+    }
+
+    private function locked(Page $page): Revision
+    {
+        $repository = $this->access->repository;
+
+        if (!$repository instanceof PageLockInterface) {
+            return $this->latest($page);
+        }
+
+        return $repository->lockLatest($page) ?? throw RevisionNotFound::of($page->id(), $page->latestRevision());
+    }
+
+    private function overtaken(): PageConflict
+    {
+        return PageConflict::because('The page was saved by another edit in the meantime.');
     }
 
     private function amends(Revision $latest, string $author, DateTimeImmutable $now): bool

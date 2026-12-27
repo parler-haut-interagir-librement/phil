@@ -12,7 +12,7 @@ The content of a page is a UJO (Universal JSON Output) document, checked by `phi
 
 ```php
 $page = $pages->create('course-12', 'member-42', 'Linear algebra', $document, parentId: null, summary: 'First draft', categories: ['Algebra']);
-$revision = $pages->edit($page->id(), 'member-7', $document, baseRevision: 1, summary: 'Added an example');
+$revision = $pages->edit($page->id(), 'member-7', $document, baseRevision: 1, summary: 'Added an example', baseFingerprint: $fingerprint);
 ```
 
 Every save adds a revision that holds the whole page, numbered from 1, with its author, the title the page had and
@@ -20,12 +20,21 @@ what the author said of it. An edit names the revision it was made on; when the 
 is thrown and nothing is saved: the editor shows the newer revision, or its comparison, and the member edits again.
 An edit that changes nothing returns the latest revision as it is.
 
+An autosave may amend the latest revision without changing its number. The editor therefore keeps two values of the
+revision it opens, in hidden fields of the form: `Revision::number()` and `Revision::fingerprint()`. When the content was
+amended since, `PageConflict` is thrown as well. Without `baseFingerprint`, the edit is saved over the amendment, whose
+text stays in the earlier revision only.
+
+The page is locked and read again before it is written, so that of two saves at once neither is lost: an edit or a
+restoration that comes second throws `PageConflict`.
+
 ## Autosaves
 
 `autosave()` applies a change to the latest content without naming a revision, as a collaborative editor does at each
 block. When the latest revision is the author's own, was not restored, and was saved within `coalesce_seconds`, it is
 amended in place; otherwise a revision is added. A history thus keeps one revision per writing session rather than
-one per keystroke.
+one per keystroke. When another save comes first, the change is applied again to the newer content: it is a function of
+the content it is given, without other effects.
 
 ```php
 $pages->autosave($pageId, 'member-42', fn (Document $content): Document => $content->withBlocks([...$content->blocks, $block]));

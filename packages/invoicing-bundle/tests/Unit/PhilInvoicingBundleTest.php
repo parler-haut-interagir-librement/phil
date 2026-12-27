@@ -50,7 +50,7 @@ final class PhilInvoicingBundleTest extends TestCase
         self::assertSame([['event' => 'postGenerateSchema', 'connection' => 'default']], $container->getDefinition(InvoicingSchemaListener::class)->getTag('doctrine.event_listener'));
         self::assertSame(['INV-', 8], $container->getDefinition(InvoiceDocumentTypes::class)->getArguments());
         self::assertSame([[]], $container->getDefinition(InvoiceDocumentTypes::class)->getTag(PhilCommerceBundle::DOCUMENT_TYPES_TAG));
-        self::assertEquals([new Reference(DocumentRegister::class)], $container->getDefinition(RegisterInvoiceNumbers::class)->getArguments());
+        self::assertEquals([new Reference(DocumentRegister::class), new Reference(InvoiceRepository::class)], $container->getDefinition(RegisterInvoiceNumbers::class)->getArguments());
         self::assertSame(RegisterInvoiceNumbers::class, (string) $container->getAlias(InvoiceNumbers::class));
         self::assertEquals([$connection], $container->getDefinition(DbalTransactions::class)->getArguments());
         self::assertSame(DbalTransactions::class, (string) $container->getAlias(InvoiceTransactions::class));

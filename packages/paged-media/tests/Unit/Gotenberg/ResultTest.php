@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\PagedMedia\Tests\Unit\Gotenberg;
 
+use Closure;
+use Generator;
 use Override;
 use Phil\PagedMedia\Gotenberg\Exception\InvalidRequest;
 use Phil\PagedMedia\Gotenberg\Exception\ServiceUnavailable;
@@ -20,6 +22,10 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\HttpClient\Response\MockResponse;
+use Symfony\Component\HttpClient\Response\ResponseStream;
+use Symfony\Contracts\HttpClient\ChunkInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Symfony\Contracts\HttpClient\ResponseInterface;
 
 #[CoversClass(Result::class)]
 final class ResultTest extends TestCase
@@ -203,22 +209,98 @@ final class ResultTest extends TestCase
         }
     }
 
-    public function testAResultCutShortWhileSavingIsWorthRetrying(): void
+    public function testAResultCutShortLeavesTheFormerFileAsItWas(): void
     {
-        $path = tempnam(sys_get_temp_dir(), 'phil-paged-media-');
-        self::assertIsString($path);
-        $this->server->answerWith(new MockResponse(['%PDF', new RuntimeException('Reset by peer')], ['response_headers' => ['Content-Type' => 'application/pdf']]));
-        $result = new Gotenberg($this->server->client, 'http://gotenberg:3000')->run(Files::of(InputFile::fromContents('a.pdf', 'A')), new Merge());
+        $directory = $this->directory();
+        file_put_contents($directory.'/out.pdf', 'the former file');
+        chmod($directory.'/out.pdf', 0o644);
+
+        foreach (['/out.pdf', '/new.pdf'] as $name) {
+            try {
+                $this->streamed(['%PDF', new RuntimeException('Reset by peer')])->saveTo($directory.$name);
+                self::fail('A result cut short was saved.');
+            } catch (ServiceUnavailable $serviceUnavailable) {
+                self::assertStringStartsWith('Gotenberg could not be reached at http://gotenberg:3000/forms/pdf/merge: ', $serviceUnavailable->getMessage());
+            }
+        }
+
+        self::assertSame(['out.pdf'], $this->files($directory));
+        self::assertSame('the former file', file_get_contents($directory.'/out.pdf'));
+        self::assertSame(0o644, fileperms($directory.'/out.pdf') & 0o777);
+    }
+
+    public function testTheFormerFileStaysUntilTheLastByte(): void
+    {
+        $directory = $this->directory();
+        file_put_contents($directory.'/out.pdf', 'the former file');
+        $during = [];
+
+        $this->arriving(static function () use ($directory, &$during): iterable {
+            yield '%PDF';
+            $during[] = file_get_contents($directory.'/out.pdf');
+            yield '-1.7';
+            $during[] = file_get_contents($directory.'/out.pdf');
+        })->saveTo($directory.'/out.pdf');
+
+        self::assertSame(['the former file', 'the former file'], $during);
+        self::assertSame('%PDF-1.7', file_get_contents($directory.'/out.pdf'));
+        self::assertSame(['out.pdf'], $this->files($directory));
+    }
+
+    /**
+     * Whoever writes in the directory puts a file of theirs in place of the one being written: it is not taken for the
+     * result.
+     */
+    public function testAFilePutInPlaceOfTheOneBeingWrittenIsRefused(): void
+    {
+        $directory = $this->directory();
+        file_put_contents($directory.'/out.pdf', 'the former file');
 
         try {
-            $result->saveTo($path);
-            self::fail('A result cut short was saved whole.');
-        } catch (ServiceUnavailable $serviceUnavailable) {
-            self::assertStringStartsWith('Gotenberg could not be reached at http://gotenberg:3000/forms/pdf/merge: ', $serviceUnavailable->getMessage());
-            self::assertSame('%PDF', file_get_contents($path));
-        } finally {
-            unlink($path);
+            $this->arriving(function () use ($directory): iterable {
+                yield '%PDF';
+                $temporary = $this->files($directory)[0];
+                self::assertStringStartsWith('.gotenberg-', $temporary);
+                file_put_contents($directory.'/swapped', 'not the result');
+                rename($directory.'/swapped', $directory.'/'.$temporary);
+                yield '-1.7';
+            })->saveTo($directory.'/out.pdf');
+            self::fail('A file put in place of the result was saved.');
+        } catch (InvalidRequest $invalidRequest) {
+            self::assertSame(\sprintf('The file "%s/out.pdf" cannot be written.', $directory), $invalidRequest->getMessage());
         }
+
+        self::assertSame('the former file', file_get_contents($directory.'/out.pdf'));
+        self::assertSame(['out.pdf'], $this->files($directory));
+    }
+
+    /**
+     * A limit on the size of the files stands for a disk that fills up: the write stops short without an exception.
+     */
+    public function testAResultTheDiskCannotHoldLeavesTheFormerFile(): void
+    {
+        $directory = $this->directory();
+        file_put_contents($directory.'/out.pdf', 'the former file');
+        $result = $this->streamed(['%PDF', '-1.7']);
+        $limits = posix_getrlimit(\POSIX_RLIMIT_FSIZE);
+        self::assertIsArray($limits);
+        [$soft, $hard] = array_map(static fn (int|string $limit): int => \is_int($limit) ? $limit : \POSIX_RLIMIT_INFINITY, array_values($limits));
+        pcntl_signal(\SIGXFSZ, \SIG_IGN);
+        posix_setrlimit(\POSIX_RLIMIT_FSIZE, 6, $hard);
+
+        try {
+            $result->saveTo($directory.'/out.pdf');
+            $message = null;
+        } catch (InvalidRequest $invalidRequest) {
+            $message = $invalidRequest->getMessage();
+        } finally {
+            posix_setrlimit(\POSIX_RLIMIT_FSIZE, $soft, $hard);
+            pcntl_signal(\SIGXFSZ, \SIG_DFL);
+        }
+
+        self::assertSame(\sprintf('The file "%s/out.pdf" cannot be written.', $directory), $message);
+        self::assertSame('the former file', file_get_contents($directory.'/out.pdf'));
+        self::assertSame(['out.pdf'], $this->files($directory));
     }
 
     /**
@@ -264,6 +346,37 @@ final class ResultTest extends TestCase
     private function answered(array $headers): Result
     {
         $this->server->answer('%PDF', 200, $headers);
+
+        return new Gotenberg($this->server->client, 'http://gotenberg:3000')->run(Files::of(InputFile::fromContents('a.pdf', 'A')), new Merge());
+    }
+
+    /**
+     * A result whose bytes come while it is saved: a mock response makes its whole body before that.
+     *
+     * @param Closure(): iterable<string> $body
+     */
+    private function arriving(Closure $body): Result
+    {
+        $response = self::createStub(ResponseInterface::class);
+        $client = self::createStub(HttpClientInterface::class);
+        $client->method('stream')->willReturn(new ResponseStream((static function () use ($response, $body): Generator {
+            foreach ($body() as $content) {
+                $chunk = self::createStub(ChunkInterface::class);
+                $chunk->method('getContent')->willReturn($content);
+
+                yield $response => $chunk;
+            }
+        })()));
+
+        return new Result($client, $response, false, 'application/pdf', null, null, null, null, null);
+    }
+
+    /**
+     * @param list<string|RuntimeException> $body
+     */
+    private function streamed(array $body): Result
+    {
+        $this->server->answerWith(new MockResponse($body, ['response_headers' => ['Content-Type' => 'application/pdf']]));
 
         return new Gotenberg($this->server->client, 'http://gotenberg:3000')->run(Files::of(InputFile::fromContents('a.pdf', 'A')), new Merge());
     }

@@ -85,6 +85,15 @@ final class ReceiptMappingTest extends TestCase
 
         $sequence = new DocumentSequence('credit_note');
         self::assertSame($metadata->fieldMappings['series']->length, \strlen(str_pad($sequence->series, 16)));
+    }
+
+    /**
+     * @deprecated removed with DocumentSequence::next()
+     */
+    public function testASequenceStillCountsInMemory(): void
+    {
+        $sequence = new DocumentSequence('credit_note');
+
         self::assertSame(1, $sequence->next());
         self::assertSame(2, $sequence->next());
     }

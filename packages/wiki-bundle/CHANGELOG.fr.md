@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bde60d9daf32e377e82841ab3c528e5924fff92b9cc4208e0942a7648ca59e0e -->
+<!-- phil-dev source-sha256=9f1a37ba34641879a0166923a5923f3411007776390b13bc010afa38b4a52774 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/wiki-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.3-alpha.
+
+### Ajouté
+
+- `Revision::fingerprint()`, et l'argument `baseFingerprint` de `Pages::edit()` : le contenu sur lequel une modification
+  a été faite.
+- `PageLockInterface`, que votre propre magasin implémente pour que deux enregistrements d'une page s'attendent.
+  `DoctrineWikiRepository` le fait.
+
+### Modifié
+
+- Demande `doctrine/dbal` 4.6 ou plus récent, que `doctrine/orm` installait déjà.
+
+### Corrigé
+
+- Une modification n'écrase plus un enregistrement automatique fait depuis que son auteur a ouvert la page. Un
+  enregistrement automatique modifie la dernière révision sous le même numéro : le numéro seul ne le disait pas.
+  **Envoyez l'empreinte avec le formulaire** et donnez-la à `Pages::edit()` : un appel qui ne nomme que le numéro
+  fonctionne encore, et ne voit toujours pas une modification faite avant lui.
+- Deux enregistrements simultanés d'une page n'en perdent plus un : la page est verrouillée et relue avant d'être
+  écrite. Une modification ou une restauration arrivée en second lève `PageConflict` ; un enregistrement automatique
+  applique son changement au contenu plus récent.
 
 ## 0.4.2-alpha - 2026-12-26
 

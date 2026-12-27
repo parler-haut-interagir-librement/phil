@@ -142,7 +142,7 @@ final class PhilInvoicingBundle extends AbstractBundle
             $services->alias(InvoiceRepository::class, DbalInvoiceRepository::class)->public();
             $services->set(InvoicingSchemaListener::class)->args([$connection])->tag('doctrine.event_listener', ['event' => 'postGenerateSchema', 'connection' => $config['connection']]);
             $services->set(InvoiceDocumentTypes::class)->args([$config['number_prefix'], $config['number_digits']])->tag(PhilCommerceBundle::DOCUMENT_TYPES_TAG);
-            $services->set(RegisterInvoiceNumbers::class)->args([new Reference(DocumentRegister::class)]);
+            $services->set(RegisterInvoiceNumbers::class)->args([new Reference(DocumentRegister::class), new Reference(InvoiceRepository::class)]);
             $services->alias(InvoiceNumbers::class, RegisterInvoiceNumbers::class);
             $services->set(DbalTransactions::class)->args([$connection]);
             $services->alias(InvoiceTransactions::class, DbalTransactions::class);

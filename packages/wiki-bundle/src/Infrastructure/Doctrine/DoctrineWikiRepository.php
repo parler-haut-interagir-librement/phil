@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\WikiBundle\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Override;
+use Phil\WikiBundle\Domain\Contract\PageLockInterface;
 use Phil\WikiBundle\Domain\Contract\WikiRepositoryInterface;
 use Phil\WikiBundle\Domain\Model\Category;
 use Phil\WikiBundle\Domain\Model\Link;
@@ -19,7 +22,7 @@ use Phil\WikiBundle\Domain\ValueObject\WantedPage;
  * The wiki in Doctrine: each write is flushed before the method returns, within the transaction of
  * `transactional()` when one runs, and the listings sort and filter in SQL on the indexed columns.
  */
-final readonly class DoctrineWikiRepository implements WikiRepositoryInterface
+final readonly class DoctrineWikiRepository implements WikiRepositoryInterface, PageLockInterface
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -30,6 +33,30 @@ final readonly class DoctrineWikiRepository implements WikiRepositoryInterface
     public function transactional(callable $work): mixed
     {
         return $this->entityManager->wrapInTransaction(static fn (): mixed => $work());
+    }
+
+    /**
+     * Both rows are read for update: a plain read would answer from the snapshot MySQL keeps when the caller's
+     * transaction began before the other save.
+     */
+    #[Override]
+    public function lockLatest(Page $page): ?Revision
+    {
+        $locked = $this->current($this->pages()->where('p.id = :id')->setParameter('id', $page->id()));
+
+        if (!$locked instanceof Page) {
+            return null;
+        }
+
+        $revision = $this->current($this->entityManager->createQueryBuilder()
+            ->select('r')
+            ->from(Revision::class, 'r')
+            ->where('r.pageId = :page')
+            ->andWhere('r.number = :number')
+            ->setParameter('page', $locked->id())
+            ->setParameter('number', $locked->latestRevision()));
+
+        return $revision instanceof Revision ? $revision : null;
     }
 
     #[Override]
@@ -67,7 +94,6 @@ final readonly class DoctrineWikiRepository implements WikiRepositoryInterface
             }
 
             $this->entityManager->remove($page);
-            $this->entityManager->flush();
         });
     }
 
@@ -388,6 +414,14 @@ final readonly class DoctrineWikiRepository implements WikiRepositoryInterface
         );
     }
 
+    /**
+     * The row as the store holds it now, locked for writing, read over the object already loaded.
+     */
+    private function current(QueryBuilder $query): mixed
+    {
+        return $query->getQuery()->setLockMode(LockMode::PESSIMISTIC_WRITE)->setHint(Query::HINT_REFRESH, true)->getOneOrNullResult();
+    }
+
     private function pages(): QueryBuilder
     {
         return $this->entityManager->createQueryBuilder()->select('p')->from(Page::class, 'p');
@@ -412,8 +446,6 @@ final readonly class DoctrineWikiRepository implements WikiRepositoryInterface
             foreach ($rows as $row) {
                 $this->entityManager->persist($row);
             }
-
-            $this->entityManager->flush();
         });
     }
 }

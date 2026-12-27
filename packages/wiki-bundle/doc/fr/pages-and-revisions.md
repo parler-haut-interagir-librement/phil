@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed6197181ff53f9b54cd89b6be89bdf6922a01c6e286db7dfc359530949eb945 -->
+<!-- phil-dev source-sha256=f4b3379045aa76d5fbc59101fc7536107505508a0e23db0bcaf4a26d8690c325 -->
 # Pages et révisions
 
 Un wiki est un nom que l'application donne — `course-12`, `group:7`, `handbook` — de 1 à 191 lettres, chiffres, `.`,
@@ -15,7 +15,7 @@ se lisent pareil.
 
 ```php
 $page = $pages->create('course-12', 'member-42', 'Linear algebra', $document, parentId: null, summary: 'First draft', categories: ['Algebra']);
-$revision = $pages->edit($page->id(), 'member-7', $document, baseRevision: 1, summary: 'Added an example');
+$revision = $pages->edit($page->id(), 'member-7', $document, baseRevision: 1, summary: 'Added an example', baseFingerprint: $fingerprint);
 ```
 
 Chaque enregistrement ajoute une révision qui porte la page entière, numérotée à partir de 1, avec son auteur, le titre
@@ -24,12 +24,21 @@ la page en a une plus récente, `PageConflict` est levée et rien n'est enregist
 récente, ou sa comparaison, et le membre modifie de nouveau. Une modification qui ne change rien rend la dernière
 révision telle quelle.
 
+Un enregistrement automatique peut modifier la dernière révision sans changer son numéro. L'éditeur garde donc deux
+valeurs de la révision qu'il ouvre, dans des champs cachés du formulaire : `Revision::number()` et
+`Revision::fingerprint()`. Quand le contenu a été modifié depuis, `PageConflict` est levée aussi. Sans
+`baseFingerprint`, la modification s'enregistre par-dessus, et le texte écrasé ne reste que dans la révision précédente.
+
+La page est verrouillée et relue avant d'être écrite, si bien que de deux enregistrements simultanés aucun n'est perdu :
+une modification ou une restauration arrivée en second lève `PageConflict`.
+
 ## Enregistrements automatiques
 
 `autosave()` applique un changement au dernier contenu sans nommer de révision, comme le fait un éditeur collaboratif
 à chaque bloc. Quand la dernière révision est celle de l'auteur, n'a pas été restaurée et a été enregistrée depuis
 moins de `coalesce_seconds`, elle est modifiée sur place ; sinon une révision est ajoutée. Un historique garde ainsi
-une révision par séance d'écriture plutôt qu'une par frappe.
+une révision par séance d'écriture plutôt qu'une par frappe. Quand un autre enregistrement passe avant, le changement est
+appliqué de nouveau au contenu plus récent : c'est une fonction du contenu reçu, sans autre effet.
 
 ```php
 $pages->autosave($pageId, 'member-42', fn (Document $content): Document => $content->withBlocks([...$content->blocks, $block]));
