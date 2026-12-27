@@ -34,7 +34,7 @@ final readonly class RevisionPurge
         }
 
         $history = $this->store->history($ref);
-        $saved = array_values(array_filter($history->revisions, static fn (Revision $revision): bool => !$revision->autosave || self::landmark($revision, $history) instanceof PurgeReason));
+        $saved = array_filter($history->revisions, static fn (Revision $revision): bool => !$revision->autosave || self::landmark($revision, $history) instanceof PurgeReason);
         $reasons = [];
         $left = $drafts;
 
@@ -66,7 +66,7 @@ final readonly class RevisionPurge
         return new PurgePlan($ref, $drafts, array_map(
             static fn (Revision $revision): PurgeDecision => new PurgeDecision($revision, $reasons[$revision->id] ?? PurgeReason::Autosave),
             $history->revisions,
-        ), self::signature($history));
+        ), $this->signature($history));
     }
 
     /**
@@ -82,7 +82,7 @@ final readonly class RevisionPurge
             return 0;
         }
 
-        if (!hash_equals($plan->signature, self::signature($this->store->history($plan->ref)))) {
+        if (!hash_equals($plan->signature, $this->signature($this->store->history($plan->ref)))) {
             throw StalePurge::of($plan->ref->key());
         }
 
@@ -101,9 +101,9 @@ final readonly class RevisionPurge
         };
     }
 
-    private static function signature(RevisionHistory $history): string
+    private function signature(RevisionHistory $history): string
     {
-        return hash('sha256', json_encode([$history->ref->key(), $history->current->id, array_map(
+        return hash('sha256', json_encode([$history->current->id, array_map(
             static fn (Revision $revision): array => [$revision->id, $revision->autosave, $revision->published, $revision->label],
             $history->revisions,
         )], \JSON_THROW_ON_ERROR | \JSON_INVALID_UTF8_SUBSTITUTE));

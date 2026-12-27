@@ -33,7 +33,8 @@ final readonly class ZipFile
      */
     public function write(array $files, int $time): string
     {
-        $this->check(\count($files), array_map(\strlen(...), $files));
+        $this->count(\count($files));
+        $this->measure(array_map(\strlen(...), $files));
 
         return $this->temporary(function (string $path) use ($files, $time): string {
             $zip = new ZipArchive();
@@ -48,9 +49,7 @@ final readonly class ZipFile
                 }
             }
 
-            $written = $zip->close() ? file_get_contents($path) : false;
-
-            if (false === $written) {
+            if (!$zip->close() || false === $written = file_get_contents($path)) {
                 throw InvalidArchive::because('The archive cannot be written.');
             }
 
@@ -85,11 +84,7 @@ final readonly class ZipFile
                 throw InvalidArchive::because('The file is not a ZIP archive.');
             }
 
-            try {
-                return $this->entries($zip);
-            } finally {
-                $zip->close();
-            }
+            return $this->entries($zip);
         });
     }
 
@@ -98,11 +93,9 @@ final readonly class ZipFile
      */
     private function entries(ZipArchive $zip): array
     {
+        $this->count($zip->numFiles);
         $sizes = [];
         $entries = [];
-
-        // Counted before any entry is looked at.
-        $this->check($zip->numFiles, []);
 
         for ($position = 0; $position < $zip->numFiles; ++$position) {
             $stat = $zip->statIndex($position);
@@ -125,7 +118,7 @@ final readonly class ZipFile
             $sizes[$name] = $stat['size'];
         }
 
-        $this->check($zip->numFiles, $sizes);
+        $this->measure($sizes);
         $folder = $this->folder(array_column($entries, 0));
         $files = [];
 
@@ -137,17 +130,15 @@ final readonly class ZipFile
     }
 
     /**
-     * An entry whose bytes do not match its declared size or checksum gives a warning, or fewer bytes: both refused.
+     * Never more bytes than the entry declares. One that holds fewer, or that does not match its checksum, is refused; one
+     * that holds more is cut, which its SHA-256 in the manifest tells.
      */
     private function entry(ZipArchive $zip, int $position, int $size): string
     {
+        // A wrong checksum gives a warning beside the false.
         set_error_handler(static fn (): bool => true);
-
-        try {
-            $bytes = $zip->getFromIndex($position);
-        } finally {
-            restore_error_handler();
-        }
+        $bytes = $zip->getFromIndex($position);
+        restore_error_handler();
 
         if (false === $bytes || \strlen($bytes) !== $size) {
             throw InvalidArchive::because(\sprintf('The entry %d of the archive cannot be read.', $position));
@@ -167,26 +158,30 @@ final readonly class ZipFile
             return '';
         }
 
-        $folder = explode('/', $names[0], 2)[0].'/';
+        $folder = explode('/', $names[0])[0].'/';
 
         return array_all($names, static fn (string $name): bool => str_starts_with($name, $folder)) ? $folder : '';
+    }
+
+    private function count(int $files): void
+    {
+        if ($files > $this->limits->entries) {
+            throw InvalidArchive::because(\sprintf('The archive holds more than %d files.', $this->limits->entries));
+        }
     }
 
     /**
      * @param array<array-key, int> $sizes by name
      */
-    private function check(int $count, array $sizes): void
+    private function measure(array $sizes): void
     {
-        if ($count > $this->limits->entries) {
-            throw InvalidArchive::because(\sprintf('The archive holds more than %d files.', $this->limits->entries));
-        }
-
         $total = 0;
 
         foreach ($sizes as $name => $size) {
             $total += $size + \strlen((string) $name);
 
-            if ($size > $this->limits->entryBytes) {
+            // A ZIP64 size past the largest integer of PHP is negative, and would make room for the others.
+            if ($size < 0 || $size > $this->limits->entryBytes) {
                 throw InvalidArchive::because(\sprintf('A file of the archive is larger than %d bytes.', $this->limits->entryBytes));
             }
 

@@ -20,6 +20,9 @@ final readonly class InlineWriter
     /** A line break while the text is assembled: a control character the text itself never keeps. */
     private const string BREAK = "\x02";
 
+    /** What shows nothing at the end of a line. */
+    private const string BLANK = ' '.self::BREAK;
+
     /** What the reader takes for a letter beside a mark: anything but a space or the punctuation of ASCII. */
     private const string LETTER = '[0-9A-Za-z\x80-\x{10FFFF}]';
 
@@ -43,7 +46,7 @@ final readonly class InlineWriter
      */
     public function lines(mixed $html): array
     {
-        $lines = array_map(self::guarded(...), explode(self::BREAK, rtrim($this->html($html, false), ' '.self::BREAK)));
+        $lines = array_map($this->guarded(...), explode(self::BREAK, rtrim($this->html($html, false), self::BLANK)));
         $last = \count($lines) - 1;
 
         foreach ($lines as $position => $line) {
@@ -72,12 +75,13 @@ final readonly class InlineWriter
      */
     public function first(mixed $html): string
     {
-        return self::guarded($this->line($html));
+        return $this->guarded($this->line($html));
     }
 
-    private static function guarded(string $line): string
+    private function guarded(string $line): string
     {
-        return preg_replace(['/^([+:=-])/', '/^(\d{1,9})([.)])/', '/^(\[\^[^\]]*\]):/'], ['\\\\$1', '$1\\\\$2', '$1\\\\:'], trim($line, ' ')) ?? '';
+        // The mark of a highlight, `==`, starts a line as it is: an equals sign of the text is escaped before.
+        return preg_replace(['/^([+:-]|=(?!=))/', '/^(\d{1,9})([.)])/', '/^(\[\^[^\]]*\]):/'], ['\\\\$1', '$1\\\\$2', '$1\\\\:'], trim($line, ' ')) ?? '';
     }
 
     /**
@@ -85,7 +89,7 @@ final readonly class InlineWriter
      */
     public function strong(mixed $html): string
     {
-        return self::wrap('**', $this->line($html));
+        return $this->wrap('**', $this->line($html));
     }
 
     /**
@@ -106,14 +110,15 @@ final readonly class InlineWriter
 
     /**
      * A text that reads as itself: the characters of the syntax are escaped, and an address written in the text does not
-     * become a link. An equals sign at an end may touch the marks of a highlight.
+     * become a link. An equals sign at an end may touch the marks of a highlight, and a colon after a bracket would make a
+     * definition of link.
      */
     public static function escape(string $text): string
     {
         $text = preg_replace('/[\s\x00-\x1F\x7F]+/', ' ', $text) ?? '';
-        $text = preg_replace('/[\\\\`*_\[\]<>&~{}|#]|=(?==|$)|(?<==|^)=/', '\\\\$0', $text) ?? '';
+        $text = preg_replace('/[\\\\`*_\[\]<>&~{}|#]|=(?=\p{Z}*$|=)|(?<==)=|(?<=\]):|^\p{Z}*\K=/u', '\\\\$0', $text) ?? '';
 
-        return preg_replace(['~\b(https?):(?=//)~i', '~\b(www)\.~i'], ['$1\\:', '$1\\.'], $text) ?? '';
+        return preg_replace(['~(?<![a-z0-9])(https?):(?=//)~i', '~(?<![a-z0-9])(www)\.~i'], ['$1\\:', '$1\\.'], $text) ?? '';
     }
 
     /**
@@ -132,57 +137,97 @@ final readonly class InlineWriter
             return '';
         }
 
-        if (!str_contains($html, '<') && !str_contains($html, '&')) {
-            return self::escape($html);
-        }
+        $body = HTMLDocument::createEmpty()->createElement('body');
+        $body->innerHTML = $html;
 
-        $body = HTMLDocument::createFromString('<!DOCTYPE html><html><body>'.$html.'</body></html>', \LIBXML_NOERROR, 'UTF-8')->body;
-
-        return null === $body ? '' : $this->children($body, $cell);
+        return $this->children($body, $cell);
     }
 
     private function children(Node $node, bool $cell): string
     {
         $text = '';
-        $afterElement = false;
+        $previous = null;
+        $code = '';
 
         foreach ($node->childNodes as $child) {
             $isElement = $child instanceof Element;
+
+            // Two codes side by side read the same as one, and their backquotes would join.
+            if ($this->isCode($child) && $this->isCode($child->nextSibling)) {
+                $code .= $child->textContent;
+
+                continue;
+            }
+
             $piece = match (true) {
                 $child instanceof Text => self::escape($child->data),
+                $this->isCode($child) => $this->code($child, $code.$child->textContent, $cell),
                 $isElement => $this->element($child, $cell),
                 default => '',
             };
 
+            $code = '';
+
             if ('' !== $piece) {
-                $text = self::beside($text, $piece, $afterElement, $isElement);
-                $afterElement = $isElement;
+                $text = $this->beside($text, $piece, $previous instanceof Element, $isElement);
+                $previous = $child;
             }
         }
 
         return $text;
     }
 
-    /**
-     * Two pieces side by side. A mark between a punctuation and a letter, `**Note.**Text`, or an underscore beside a
-     * letter, is no mark to CommonMark: the letter is written as an entity, which reads as a punctuation there and as
-     * the letter in the text. An exclamation mark before a link would make it an image.
-     */
-    private static function beside(string $before, string $after, bool $afterElement, bool $isElement): string
+    private function isCode(?Node $node): bool
     {
-        if ($afterElement && 1 === preg_match('/(.)([*_~=])\2*$/Ds', $before, $mark) && ('_' === $mark[2] || ctype_punct($mark[1]))) {
-            $after = preg_replace_callback('/^'.self::LETTER.'/u', self::entity(...), $after) ?? $after;
+        return $node instanceof Element && 'code' === $node->localName;
+    }
+
+    /**
+     * Two pieces side by side. The same mark that ends one and starts the other is left out, `_a__b_` being no two
+     * emphases: they read the same as one. A mark between a punctuation and a letter, `**Note.**Text`, or an underscore beside a
+     * letter, is no mark to CommonMark: the letter is written as an entity, which reads as a punctuation there and as
+     * the letter in the text, and so are the letters that only marks separate from it. The backquotes of two codes take a space between them, and an exclamation mark before a link
+     * would make it an image.
+     */
+    private function beside(string $before, string $after, bool $afterElement, bool $isElement): string
+    {
+        if (1 === preg_match('/(?<!\\\\)(?:\\\\\\\\)*(([*_~=])\2*)$/', $before, $end)
+            && 1 === preg_match('/^([*_~=])\1*/', $after, $start) && $start[0] === $end[1]) {
+            return $this->beside(substr($before, 0, -\strlen($end[1])), substr($after, \strlen($start[0])), true, true);
         }
 
-        if ($isElement && 1 === preg_match('/^([*_~=])\1*(.)/s', $after, $mark) && ('_' === $mark[1] || ctype_punct($mark[2]))) {
-            $before = preg_replace_callback('/'.self::LETTER.'$/Du', self::entity(...), $before) ?? $before;
+        if ($afterElement && 1 === preg_match('/.([*_~=])\1*$/', $before, $mark) && ('_' === $mark[1] || ctype_punct($mark[0]))) {
+            $after = preg_replace_callback('/^'.self::LETTER.'(?:[*_~=]+'.self::LETTER.')*/u', $this->entities(...), $after) ?? $after;
+        }
+
+        if ($isElement && 1 === preg_match('/^([*_~=])\1*./', $after, $mark) && ('_' === $mark[1] || ctype_punct($mark[0]))) {
+            $before = preg_replace_callback('/(?:'.self::LETTER.'[*_~=]+)*'.self::LETTER.'$/Du', $this->entities(...), $before) ?? $before;
+        }
+
+        if (str_starts_with($after, '`') && 1 === preg_match('/(?<!\\\\)(?:\\\\\\\\)*`$/', $before)) {
+            $this->simplified->add('inline.code');
+
+            return $before.' '.$after;
         }
 
         if (str_ends_with($before, '!') && str_starts_with($after, '[')) {
             $before = substr($before, 0, -1).'\\!';
         }
 
+        // escape() sees one text at a time: an address cut by an element is whole again here.
+        if (1 === preg_match('~(?<![a-z0-9])[a-z]{1,5}:?/?$~i', $before, $start) && 1 === preg_match('~^(?:https?://|www\.)~i', $start[0].$after)) {
+            $after = self::entity([$after[0]]).substr($after, 1);
+        }
+
         return $before.$after;
+    }
+
+    /**
+     * @param array<array-key, string> $match
+     */
+    private function entities(array $match): string
+    {
+        return preg_replace_callback('/'.self::LETTER.'/u', self::entity(...), $match[0]) ?? '';
     }
 
     /**
@@ -195,19 +240,18 @@ final readonly class InlineWriter
 
     private function element(Element $element, bool $cell): string
     {
-        $tag = strtolower($element->localName);
+        $tag = $element->localName;
 
         if (!\in_array($tag, self::KNOWN, true)) {
             $this->simplified->add('inline.'.$tag);
         }
 
         return match ($tag) {
-            'strong', 'b' => self::wrap('**', $this->children($element, $cell)),
-            'em' => self::wrap(self::emphasis($element), $this->children($element, $cell)),
-            'i' => $element->hasAttribute('data-icon') ? $this->icon() : self::wrap(self::emphasis($element), $this->children($element, $cell)),
-            's', 'strike', 'del' => self::wrap('~~', $this->children($element, $cell)),
-            'mark' => self::wrap('==', $this->children($element, $cell)),
-            'code' => self::code($element->textContent ?? '', $cell),
+            'strong', 'b' => $this->marked($element, '**', 'strong, b', $cell),
+            'em' => $this->marked($element, $this->emphasis($element), 'em, i', $cell),
+            'i' => $element->hasAttribute('data-icon') ? $this->icon() : $this->marked($element, $this->emphasis($element), 'em, i', $cell),
+            's', 'strike', 'del' => $this->marked($element, '~~', 's, strike, del', $cell),
+            'mark' => $this->marked($element, '==', 'mark', $cell),
             'a' => $this->anchor($element, $cell),
             'br' => self::BREAK,
             'sup' => $this->superscript($element, $cell),
@@ -217,32 +261,54 @@ final readonly class InlineWriter
     }
 
     /**
-     * Spaces and line breaks at the ends go outside the marks, which must touch the text.
+     * An element inside another of the same mark shows nothing more, and its marks would close the first one's.
      */
-    private static function wrap(string $mark, string $text): string
+    private function marked(Element $element, string $mark, string $same, bool $cell): string
     {
-        $inner = trim($text, ' '.self::BREAK);
+        $text = $this->children($element, $cell);
 
-        if ('' === $inner) {
-            return $text;
-        }
-
-        $start = strspn($text, ' '.self::BREAK);
-
-        return substr($text, 0, $start).$mark.$inner.$mark.substr($text, $start + \strlen($inner));
+        return $this->isInside($element, $same) ? $text : $this->wrap($mark, $text);
     }
 
     /**
-     * An underscore beside another element, whose asterisks would join those of the emphasis; an asterisk beside a text,
-     * where an underscore inside a word is only a character.
+     * Spaces and line breaks at the ends go outside the marks, which must touch the text. A no-break space is written as
+     * an entity: the reader takes the character for a letter.
      */
-    private static function emphasis(Element $element): string
+    private function wrap(string $mark, string $text): string
     {
-        return array_any([$element->previousSibling, $element->nextSibling], static fn (?Node $node): bool => $node instanceof Element && 'br' !== strtolower($node->localName)) ? '_' : '*';
+        if (1 !== preg_match('/^([\p{Z}'.self::BREAK.']*)(.*[^\p{Z}'.self::BREAK.'])(.*)$/Dsu', $text, $match)) {
+            return $text;
+        }
+
+        $outside = static fn (string $spaces): string => preg_replace_callback('/[^\x00-\x7F]/u', self::entity(...), $spaces) ?? '';
+
+        return $outside($match[1]).$mark.$match[2].$mark.$outside($match[3]);
     }
 
-    private static function code(string $text, bool $cell): string
+    /**
+     * An underscore where asterisks could join those of the emphasis: beside another element, inside one or around one.
+     * An asterisk elsewhere: beside a letter, an underscore is only a character.
+     */
+    private function emphasis(Element $element): string
     {
+        $alone = 'body' === ($element->parentElement->localName ?? '')
+            && !$element->querySelector('strong, b') instanceof Element
+            && !array_any([$element->previousSibling, $element->nextSibling], static fn (?Node $node): bool => $node instanceof Element && 'br' !== $node->localName);
+
+        return $alone ? '*' : '_';
+    }
+
+    /**
+     * A bracket in a code would end the link that holds it: the code is then a text.
+     */
+    private function code(Node $code, string $text, bool $cell): string
+    {
+        if (1 === preg_match('/[\[\]]/', $text) && $this->isInside($code, 'a')) {
+            $this->simplified->add('inline.code');
+
+            return self::escape($text);
+        }
+
         $text = preg_replace('/[\s\x00-\x1F\x7F]+/', ' ', $text) ?? '';
 
         if ('' === trim($text)) {
@@ -251,7 +317,8 @@ final readonly class InlineWriter
 
         preg_match_all('/`+/', $text, $runs);
         $fence = str_repeat('`', 1 + max([0, ...array_map(\strlen(...), $runs[0])]));
-        $space = str_starts_with($text, '`') || str_ends_with($text, '`') || str_starts_with($text, ' ') || str_ends_with($text, ' ') ? ' ' : '';
+        // A backslash at the end would read as the escape of the backquote after it, to beside().
+        $space = str_starts_with($text, '`') || \in_array(substr($text, -1), ['`', '\\'], true) || (str_starts_with($text, ' ') && str_ends_with($text, ' ')) ? ' ' : '';
 
         return $fence.$space.($cell ? str_replace('|', '\\|', $text) : $text).$space.$fence;
     }
@@ -266,7 +333,7 @@ final readonly class InlineWriter
 
         $text = $this->children($element, $cell);
         $url = $element->getAttribute('href') ?? '';
-        $inner = trim($text, ' '.self::BREAK);
+        $inner = trim($text, self::BLANK);
 
         if ('' === $url || '' === $inner) {
             return $text;
@@ -276,9 +343,16 @@ final readonly class InlineWriter
             $this->simplified->add('inline.br');
         }
 
-        $start = strspn($text, ' '.self::BREAK);
+        $start = strspn($text, self::BLANK);
 
         return substr($text, 0, $start).'['.str_replace(self::BREAK, ' ', $inner).']('.$this->destination($url).')'.substr($text, $start + \strlen($inner));
+    }
+
+    private function isInside(Node $node, string $selector): bool
+    {
+        $parent = $node->parentNode;
+
+        return $parent instanceof Element && $parent->closest($selector) instanceof Element;
     }
 
     private function icon(): string
@@ -311,16 +385,18 @@ final readonly class InlineWriter
         $readings = [];
 
         foreach ($element->childNodes as $child) {
-            $tag = $child instanceof Element ? strtolower($child->localName) : '';
+            $tag = $child instanceof Element ? $child->localName : '';
 
             if ('rt' === $tag) {
-                $readings[] = $child->textContent ?? '';
+                $readings[] = trim($child->textContent ?? '');
             } elseif ('rp' !== $tag) {
                 $base .= $child->textContent ?? '';
             }
         }
 
-        if (!$cell && 1 === \count($readings) && 1 === preg_match('/^(?![A-Za-z.#:])[^{}|\\\\\s]{1,100}$/Du', $base) && 1 === preg_match('/^[^{}|\\\\\s]{1,100}$/Du', $readings[0])) {
+        $base = trim($base);
+
+        if (!$cell && 1 === \count($readings) && 1 === preg_match('/^(?![A-Za-z.#:])[^{}|\\\\\s]{1,100}$/u', $base) && 1 === preg_match('/^[^{}|\\\\\s]{1,100}$/u', $readings[0])) {
             return '{'.$base.'|'.$readings[0].'}';
         }
 

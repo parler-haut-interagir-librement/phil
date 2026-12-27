@@ -22,7 +22,7 @@ final class LinkedItems
     private array $references = [];
 
     /**
-     * @var array<string, true>
+     * @var array<string, string>
      */
     private array $unresolved = [];
 
@@ -38,19 +38,19 @@ final class LinkedItems
     }
 
     /**
-     * @return list<ItemRef>
+     * @return array<string, ItemRef> by key
      */
     public function references(): array
     {
-        return array_values($this->references);
+        return $this->references;
     }
 
     /**
-     * @return list<string>
+     * @return array<string, string>
      */
     public function unresolved(): array
     {
-        return array_map(strval(...), array_keys($this->unresolved));
+        return $this->unresolved;
     }
 
     private function block(Block $block): Block
@@ -97,7 +97,7 @@ final class LinkedItems
         $item = $this->links->itemAt($url, $this->path);
 
         if (!$item instanceof Item || null === $item->url) {
-            $this->unresolved[$url] = true;
+            $this->unresolved[$url] = $url;
 
             return $url;
         }

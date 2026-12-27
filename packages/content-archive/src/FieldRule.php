@@ -52,7 +52,7 @@ final readonly class FieldRule
         }
 
         if (!$this->type->accepts($value)) {
-            return \sprintf('The field "%s" is not of the type "%s"%s.', $this->name, $this->type->value, self::shown($value));
+            return \sprintf('The field "%s" is not of the type "%s"%s.', $this->name, $this->type->value, $this->shown($value));
         }
 
         if (FieldType::Text !== $this->type && FieldType::TextList !== $this->type) {
@@ -65,7 +65,7 @@ final readonly class FieldRule
             }
 
             if (null !== $this->choices && !\in_array($text, $this->choices, true)) {
-                return \sprintf('The field "%s" does not take this value%s.', $this->name, self::shown($text));
+                return \sprintf('The field "%s" does not take this value%s.', $this->name, $this->shown($text));
             }
 
             if (mb_strlen($text, 'UTF-8') > $this->maxLength) {
@@ -76,7 +76,7 @@ final readonly class FieldRule
         return $this->required && ('' === $value || [] === $value) ? \sprintf('The field "%s" is required.', $this->name) : null;
     }
 
-    private static function shown(mixed $value): string
+    private function shown(mixed $value): string
     {
         return \is_scalar($value) ? \sprintf(': "%s"', mb_strimwidth(\is_bool($value) ? ($value ? 'true' : 'false') : (string) $value, 0, 80, '…', 'UTF-8')) : '';
     }

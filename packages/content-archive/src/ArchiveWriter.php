@@ -63,21 +63,8 @@ final readonly class ArchiveWriter
             $name = $names->item($item);
             $text = $this->markdown->has($item) ? $name.'.md' : null;
             $media = null === $item->file ? null : EntryNames::media($item->file);
-            $bytes = $package->bytesOf($item);
-
-            if (isset($files[$name.'.json'])) {
-                throw InvalidArchive::because(\sprintf('Two items have the same file "%s.json".', $name));
-            }
 
             $files[$name.'.json'] = Json::encode(['kind' => $item->ref->kind, 'id' => $item->ref->id, 'fields' => (object) $item->fields]);
-
-            if (null !== $media && null !== $bytes) {
-                if (($files[$media] ?? $bytes) !== $bytes) {
-                    throw InvalidArchive::because(\sprintf('Two media files have the same name "%s".', $media));
-                }
-
-                $files[$media] = $bytes;
-            }
 
             if (null !== $text) {
                 $markdown[$item->ref->key()] = $text;
@@ -86,6 +73,7 @@ final readonly class ArchiveWriter
 
             // After the text, as the reader does: the address of an item with both is that of its media.
             if (null !== $media) {
+                $files[$media] = $package->bytesOf($item) ?? '';
                 $linked[$media] = $item;
             }
 

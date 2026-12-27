@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ContentArchive\Internal;
 
 use Phil\ContentArchive\ContentModel;
+use Phil\Ujo\Document;
 use Phil\Ujo\Exception\UjoException;
 use Phil\Ujo\Ujo;
 
@@ -31,7 +32,7 @@ final readonly class Canonical
         if ($name === $model->body) {
             try {
                 $document = Body::read($value, $this->ujo);
-                $value = null === $document || $document->isEmpty() ? null : array_map(self::withoutIdentifier(...), $document->toArray()['blocks']);
+                $value = !$document instanceof Document || $document->isEmpty() ? null : array_map(self::withoutIdentifier(...), $document->toArray()['blocks']);
             } catch (UjoException) {
                 // Not a document: compared as it is.
             }

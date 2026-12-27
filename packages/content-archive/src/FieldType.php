@@ -41,15 +41,14 @@ enum FieldType: string
             self::Boolean => \is_bool($value),
             self::Date => \is_string($value) && self::isDate($value),
             self::DateTime => \is_string($value) && self::isInstant($value),
-            self::TextList => \is_array($value) && array_is_list($value) && array_all($value, \is_string(...)),
+            self::TextList => \is_array($value) && array_is_list($value) && array_all($value, static fn (mixed $text): bool => \is_string($text)),
             self::Any => true,
         };
     }
 
     private static function isDate(string $value): bool
     {
-        return 1 === preg_match('/^(\d{4})-(\d{2})-(\d{2})$/D', $value, $match)
-            && checkdate((int) $match[2], (int) $match[3], (int) $match[1]);
+        return self::isInstant($value.'T00:00:00Z');
     }
 
     private static function isInstant(string $value): bool
@@ -58,8 +57,9 @@ enum FieldType: string
             return false;
         }
 
-        $time = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $match[1].' '.$match[2]);
+        $written = $match[1].' '.$match[2];
+        $time = DateTimeImmutable::createFromFormat('!Y-m-d H:i:s', $written);
 
-        return false !== $time && $match[1].' '.$match[2] === $time->format('Y-m-d H:i:s');
+        return false !== $time && $written === $time->format('Y-m-d H:i:s');
     }
 }

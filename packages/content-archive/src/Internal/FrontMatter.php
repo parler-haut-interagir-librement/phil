@@ -43,10 +43,10 @@ final class FrontMatter
             return null;
         }
 
-        // The line feed that ends the first bound also starts an empty front matter.
-        $end = strpos($file."\n", "\n---\n", 3);
+        // Read from the line feed that ends the first bound: it also starts the second one, under an empty front matter.
+        $parts = preg_split('/\n---(?:\n+|$)/D', substr($file, 3), 2);
 
-        return false === $end ? null : [substr($file, 4, max(0, $end - 3)), ltrim(substr($file, $end + 5), "\n")];
+        return \is_array($parts) && isset($parts[1]) ? [substr($parts[0]."\n", 1), $parts[1]] : null;
     }
 
     /**
@@ -63,7 +63,7 @@ final class FrontMatter
 
         // An unquoted date is an instant in YAML, and 2026-02-31 the 3rd of March. A key at the start of a line is never
         // inside a longer text.
-        $yaml = preg_replace('/^([A-Za-z_][A-Za-z0-9_.-]*:[ \t]+)(\d{4}-\d{1,2}-\d{1,2}(?:[Tt \t][^\'"#\n]*?)?)([ \t]*(?:#.*)?)$/m', "$1'$2'$3", $yaml) ?? $yaml;
+        $yaml = preg_replace('/^([A-Za-z_][A-Za-z0-9_.-]*:[ \t]+)(\d{4}-\d{1,2}-\d{1,2}(?:[Tt \t]\d[^\'"#\n]*?)?)([ \t]*(?:#.*)?)$/m', "$1'$2'$3", $yaml) ?? $yaml;
 
         try {
             $fields = Yaml::parse($yaml, Yaml::PARSE_DATETIME | Yaml::PARSE_EXCEPTION_ON_ALIAS | Yaml::PARSE_EXCEPTION_ON_INVALID_TYPE);

@@ -54,21 +54,19 @@ final readonly class BlockWriter
     public function blocks(mixed $blocks, int $depth = 0): string
     {
         $texts = [];
-        $other = false;
-        $previous = '';
+        $followsList = false;
 
         foreach (\is_array($blocks) ? $blocks : [] as $block) {
             if (!$block instanceof Block) {
                 continue;
             }
 
-            $second = 'list' === $block->type && 'list' === $previous && !$other;
-            $text = $this->block($block, $second, $depth);
+            $other = 'list' === $block->type && $followsList;
+            $text = $this->block($block, $other, $depth);
 
             if ('' !== $text) {
                 $texts[] = $text;
-                $previous = $block->type;
-                $other = $second;
+                $followsList = 'list' === $block->type && !$other;
             }
         }
 
@@ -98,15 +96,15 @@ final readonly class BlockWriter
             'quote' => $this->quote($data),
             'warning' => $this->fence('warning', $this->inline->line($data['title'] ?? null), implode("\n", $this->inline->lines($data['message'] ?? null))),
             'delimiter' => $this->delimiter($data),
-            'code' => $this->code(self::text($data['code'] ?? null), self::text($data['language'] ?? null)),
+            'code' => $this->code($this->text($data['code'] ?? null), $this->text($data['language'] ?? null)),
             'table' => $this->table($data),
             'image' => $this->image($data),
             'alert' => $this->alert($data),
             'note', 'descriptive' => $this->box($block->type, $data, $depth),
             'wide' => $this->fence('wide', '', $this->blocks($data['blocks'] ?? null, $depth + 1)),
-            'container' => $this->fence('{'.implode(' ', array_map(static fn (string $class): string => '.'.$class, self::texts($data['classes'] ?? null))).'}', '', $this->blocks($data['blocks'] ?? null, $depth + 1)),
-            'definitionList' => $this->definitions(self::rows($data['items'] ?? null)),
-            'footnote' => '[^'.self::text($data['id'] ?? null).']: '.$this->inline->first($data['text'] ?? null),
+            'container' => $this->fence('{'.implode(' ', array_map(static fn (string $class): string => '.'.$class, array_filter($this->map($data['classes'] ?? null), \is_string(...)))).'}', '', $this->blocks($data['blocks'] ?? null, $depth + 1)),
+            'definitionList' => $this->definitions($this->rows($data['items'] ?? null)),
+            'footnote' => '[^'.$this->text($data['id'] ?? null).']: '.$this->inline->first($data['text'] ?? null),
             'toc' => $this->contents($data),
             'pageBreak' => '\\page',
             'columnBreak' => '\\column',
@@ -123,18 +121,18 @@ final readonly class BlockWriter
         $data = $block->data;
 
         return match ($block->type) {
-            'linkTool' => $this->inline->link(self::text(self::map($data['meta'] ?? null)['title'] ?? null), self::text($data['link'] ?? null)),
+            'linkTool' => $this->inline->link($this->text($this->map($data['meta'] ?? null)['title'] ?? null), $this->text($data['link'] ?? null)),
             'attaches' => $this->file($data),
-            'button' => $this->inline->link(self::text($data['text'] ?? null), self::text($data['link'] ?? null)),
-            'embed' => $this->player($data, self::text($data['source'] ?? null)),
-            'video', 'audio' => $this->player($data, self::text(self::rows($data['sources'] ?? null)[0]['url'] ?? null)),
-            'gallery' => implode("\n\n", array_map(fn (array $file): string => $this->inline->image('', self::text($file['url'] ?? null), $this->plain->text($file['caption'] ?? null)), self::rows($data['files'] ?? null))),
-            'mermaid' => $this->code(self::text($data['code'] ?? null), 'mermaid'),
-            'math' => isset($data['latex']) ? $this->code(self::text($data['latex']), 'latex') : $this->escaped($block),
-            'raw' => $this->code(self::text($data['html'] ?? null), 'html'),
-            'toggle' => self::join($this->inline->strong($data['text'] ?? null), $this->blocks($data['blocks'] ?? null, $depth)),
+            'button' => $this->inline->link($this->text($data['text'] ?? null), $this->text($data['link'] ?? null)),
+            'embed' => $this->player($data, $this->text($data['source'] ?? null)),
+            'video', 'audio' => $this->player($data, $this->text($this->rows($data['sources'] ?? null)[0]['url'] ?? null)),
+            'gallery' => implode("\n\n", array_map(fn (array $file): string => $this->inline->image('', $this->text($file['url'] ?? null), $this->plain->text($file['caption'] ?? null)), $this->rows($data['files'] ?? null))),
+            'mermaid' => $this->code($this->text($data['code'] ?? null), 'mermaid'),
+            'math' => isset($data['latex']) ? $this->code($this->text($data['latex']), 'latex') : $this->escaped($block),
+            'raw' => $this->code($this->text($data['html'] ?? null), 'html'),
+            'toggle' => $this->join($this->inline->strong($data['text'] ?? null), $this->blocks($data['blocks'] ?? null, $depth)),
             'columnFlow' => $this->blocks($data['blocks'] ?? null, $depth),
-            'columns' => self::join(...array_map(fn (array $column): string => $this->blocks($column['blocks'] ?? null, $depth), self::rows($data['cols'] ?? null))),
+            'columns' => $this->join(...array_map(fn (array $column): string => $this->blocks($column['blocks'] ?? null, $depth), $this->rows($data['cols'] ?? null))),
             default => $this->escaped($block),
         };
     }
@@ -149,17 +147,17 @@ final readonly class BlockWriter
         $text = preg_replace('/\n{2,}/', "\n\n", trim($this->plain->block($block))) ?? '';
 
         foreach (explode("\n\n", $text) as $paragraph) {
-            $html = implode('<br>', array_map(static fn (string $line): string => htmlspecialchars($line, \ENT_QUOTES | \ENT_SUBSTITUTE, 'UTF-8'), explode("\n", $paragraph)));
+            $html = implode('<br>', array_map(static fn (string $line): string => htmlspecialchars($line, \ENT_QUOTES, 'UTF-8'), explode("\n", $paragraph)));
             $paragraphs[] = implode("\n", $this->inline->lines($html));
         }
 
-        return self::join(...$paragraphs);
+        return $this->join(...$paragraphs);
     }
 
     private function header(Block $block): string
     {
         $level = $block->data['level'] ?? 2;
-        $anchor = self::text(self::map($block->tune('anchor'))['anchor'] ?? null);
+        $anchor = $this->text($this->map($block->tune('anchor'))['anchor'] ?? null);
 
         return str_repeat('#', \is_int($level) ? max(1, min(6, $level)) : 2).' '.$this->inline->line($block->data['text'] ?? null).('' === $anchor ? '' : ' {#'.$anchor.'}');
     }
@@ -174,7 +172,8 @@ final readonly class BlockWriter
 
         if ('' !== $caption) {
             $this->simplified->add('quote.caption');
-            array_push($lines, '', '— '.$caption);
+            $lines[] = '';
+            $lines[] = '— '.$caption;
         }
 
         if ('center' === ($data['alignment'] ?? 'left')) {
@@ -218,8 +217,8 @@ final readonly class BlockWriter
     {
         $rows = [];
 
-        foreach (self::rows($data['content'] ?? null) as $row) {
-            $rows[] = array_map($this->cell(...), array_values($row));
+        foreach ($this->rows($data['content'] ?? null) as $row) {
+            $rows[] = array_map($this->cell(...), $row);
         }
 
         if ([] === $rows) {
@@ -231,7 +230,7 @@ final readonly class BlockWriter
         if (true !== ($data['withHeadings'] ?? false)) {
             // A table of Markdown has a heading row: this one has none, and gets an empty one.
             $this->simplified->add('table.withoutHeadings');
-            array_unshift($rows, array_fill(0, $width, ''));
+            array_unshift($rows, []);
         }
 
         foreach (['stretched', 'caption', 'align'] as $part) {
@@ -243,7 +242,7 @@ final readonly class BlockWriter
         $lines = array_map(static fn (array $row): string => '| '.implode(' | ', array_pad($row, $width, '')).' |', $rows);
         array_splice($lines, 1, 0, ['|'.str_repeat(' --- |', $width)]);
 
-        return self::join($this->inline->first($data['caption'] ?? null), implode("\n", $lines));
+        return $this->join($this->inline->first($data['caption'] ?? null), implode("\n", $lines));
     }
 
     private function cell(mixed $cell): string
@@ -266,8 +265,8 @@ final readonly class BlockWriter
      */
     private function image(array $data): string
     {
-        $file = self::map($data['file'] ?? null);
-        $caption = self::text($data['caption'] ?? null);
+        $file = $this->map($data['file'] ?? null);
+        $caption = $this->text($data['caption'] ?? null);
 
         foreach (['withBorder', 'withBackground', 'stretched', 'unsplash'] as $part) {
             if (false !== ($data[$part] ?? false)) {
@@ -283,7 +282,7 @@ final readonly class BlockWriter
             $this->simplified->add('image.caption');
         }
 
-        return $this->inline->image(self::text($data['alt'] ?? null), self::text($file['url'] ?? null), $this->plain->text($caption));
+        return $this->inline->image($this->text($data['alt'] ?? null), $this->text($file['url'] ?? null), $this->plain->text($caption));
     }
 
     /**
@@ -291,7 +290,7 @@ final readonly class BlockWriter
      */
     private function alert(array $data): string
     {
-        $type = self::text($data['type'] ?? null);
+        $type = $this->text($data['type'] ?? null);
 
         // `::: warning` is the block of a warning.
         if ('warning' === $type || 'left' !== ($data['align'] ?? 'left')) {
@@ -309,7 +308,7 @@ final readonly class BlockWriter
     private function box(string $type, array $data, int $depth): string
     {
         $title = $this->inline->line($data['title'] ?? null);
-        $first = self::map($data['blocks'] ?? null)[0] ?? null;
+        $first = $this->map($data['blocks'] ?? null)[0] ?? null;
 
         if ('' === $title && $first instanceof Block && 'header' === $first->type) {
             $this->simplified->add($type.'.title');
@@ -338,7 +337,7 @@ final readonly class BlockWriter
         if (0 !== $open) {
             $this->simplified->add('code.colons');
 
-            return self::join($title, $content);
+            return $this->join($title, $content);
         }
 
         return '::: '.$name.('' === $title ? '' : ' '.$title)."\n\n".('' === $content ? '' : $content."\n\n").':::';
@@ -381,10 +380,10 @@ final readonly class BlockWriter
      */
     private function file(array $data): string
     {
-        $file = self::map($data['file'] ?? null);
-        $title = self::text($data['title'] ?? null);
+        $file = $this->map($data['file'] ?? null);
+        $title = $this->text($data['title'] ?? null);
 
-        return $this->inline->link('' === $title ? self::text($file['name'] ?? null) : $title, self::text($file['url'] ?? null));
+        return $this->inline->link('' === $title ? $this->text($file['name'] ?? null) : $title, $this->text($file['url'] ?? null));
     }
 
     /**
@@ -392,33 +391,25 @@ final readonly class BlockWriter
      */
     private function player(array $data, string $url): string
     {
-        $title = self::text($data['title'] ?? null);
+        $title = $this->text($data['title'] ?? null);
 
         return $this->inline->link('' === $title ? $this->plain->text($data['caption'] ?? null) : $title, $url);
     }
 
-    private static function join(string ...$parts): string
+    private function join(string ...$parts): string
     {
         return implode("\n\n", array_filter($parts, static fn (string $part): bool => '' !== $part));
     }
 
-    private static function text(mixed $value): string
+    private function text(mixed $value): string
     {
         return \is_string($value) ? $value : '';
     }
 
     /**
-     * @return list<string>
-     */
-    private static function texts(mixed $value): array
-    {
-        return \is_array($value) ? array_values(array_filter($value, \is_string(...))) : [];
-    }
-
-    /**
      * @return array<array-key, mixed>
      */
-    private static function map(mixed $value): array
+    private function map(mixed $value): array
     {
         return \is_array($value) ? $value : [];
     }
@@ -426,7 +417,7 @@ final readonly class BlockWriter
     /**
      * @return list<array<array-key, mixed>>
      */
-    private static function rows(mixed $value): array
+    private function rows(mixed $value): array
     {
         return \is_array($value) ? array_values(array_filter($value, \is_array(...))) : [];
     }

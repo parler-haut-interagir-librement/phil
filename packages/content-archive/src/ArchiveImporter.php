@@ -63,7 +63,7 @@ final readonly class ArchiveImporter
             $rules = $rules->withItem($ref, Strategy::Attach);
         }
 
-        $package = self::valid($archive);
+        $package = $this->valid($archive);
 
         if (!$package instanceof TransferPackage) {
             return new ArchivePreview($this->lines($archive, [], []), [], null, $matches);
@@ -100,14 +100,10 @@ final readonly class ArchiveImporter
     /**
      * The package without its items in error, or null when no root is left.
      */
-    private static function valid(ReadArchive $archive): ?TransferPackage
+    private function valid(ReadArchive $archive): ?TransferPackage
     {
         $package = $archive->package;
         $blocked = $archive->blocked();
-
-        if ([] === $blocked) {
-            return $package;
-        }
 
         $kept = static fn (Item|ItemRef $item): bool => !isset($blocked[($item instanceof Item ? $item->ref : $item)->key()]);
         $roots = array_values(array_filter($package->roots, $kept));
@@ -116,16 +112,18 @@ final readonly class ArchiveImporter
             return null;
         }
 
-        $items = array_values(array_filter($package->items(), $kept));
-        $media = [];
+        $items = [];
+        $files = [];
 
-        foreach ($items as $item) {
+        foreach (array_filter($package->items(), $kept) as $item) {
+            $items[] = $item;
+
             if ($item->file instanceof MediaFile) {
-                $media[$item->file->sha256] = (string) $package->bytesOf($item);
+                $files[$item->file->sha256] = $item->file;
             }
         }
 
-        return new TransferPackage($package->origin, $package->exportedAt, $roots, $items, $media);
+        return new TransferPackage($package->origin, $package->exportedAt, $roots, $items, array_intersect_key($package->media(), $files));
     }
 
     /**
@@ -143,19 +141,19 @@ final readonly class ArchiveImporter
 
         $rewriter = new LinkRewriter($plan->package->origin);
         [$addresses, $targets] = $this->arriving($plan);
-        $created = self::created($plan);
+        $created = $this->created($plan);
         $steps = [];
         $changes = [];
 
         foreach ($plan->steps as $step) {
-            $item = Action::Update === $step->action ? $plan->package->item($step->ref) : null;
-            $current = $item instanceof Item && null !== $step->targetId ? $this->contents->current($step->ref->kind, $step->targetId) : null;
+            $item = $plan->package->item($step->ref);
+            $current = Action::Update === $step->action ? $this->contents->current($step->ref->kind, $step->targetId ?? '') : null;
 
             if ($item instanceof Item && $current instanceof CurrentContent) {
                 /** @var array<string, mixed> $fields the names are the item's */
                 [$fields, $left] = $rewriter->rewriteFields($item->fields, $addresses);
                 $found = $this->changes->between($step->ref->kind, $current->fields, $fields);
-                $same = [] === $found && null === $item->file && self::sameReferences($item, $current, $targets)
+                $same = [] === $found && !$item->file instanceof MediaFile && $this->sameReferences($item, $current, $targets)
                     && !array_any($item->references, static fn (ItemRef $reference): bool => isset($created[$reference->key()]))
                     && !array_any($left, static fn (string $address): bool => isset($created[$plan->package->origin->keyOf($address) ?? '']));
                 $changes[$step->ref->key()] = $same ? null : $found;
@@ -188,10 +186,13 @@ final readonly class ArchiveImporter
 
             $targets[$step->ref->key()] = $step->ref->kind.':'.$step->targetId;
             $key = $plan->package->addressKeyOf($step->ref);
-            $address = null === $key ? null : $this->target->addressOf($step->ref->kind, $step->targetId);
 
-            if (null !== $key && null !== $address) {
-                $addresses[$key] = $address;
+            if (null !== $key) {
+                $address = $this->target->addressOf($step->ref->kind, $step->targetId);
+
+                if (null !== $address) {
+                    $addresses[$key] = $address;
+                }
             }
         }
 
@@ -201,19 +202,19 @@ final readonly class ArchiveImporter
     /**
      * The items the import creates, by their key and by that of their address.
      *
-     * @return array<string, true>
+     * @return array<string, ItemRef>
      */
-    private static function created(TransferPlan $plan): array
+    private function created(TransferPlan $plan): array
     {
         $created = [];
 
         foreach ($plan->steps as $step) {
             if (Action::Create === $step->action) {
-                $created[$step->ref->key()] = true;
+                $created[$step->ref->key()] = $step->ref;
                 $address = $plan->package->addressKeyOf($step->ref);
 
                 if (null !== $address) {
-                    $created[$address] = true;
+                    $created[$address] = $step->ref;
                 }
             }
         }
@@ -226,7 +227,7 @@ final readonly class ArchiveImporter
      *
      * @param array<string, string> $targets
      */
-    private static function sameReferences(Item $item, CurrentContent $current, array $targets): bool
+    private function sameReferences(Item $item, CurrentContent $current, array $targets): bool
     {
         if (null === $current->references) {
             return false;
@@ -262,29 +263,25 @@ final readonly class ArchiveImporter
 
         $blocked = $archive->blocked();
         $pointing = $this->pointing($archive->package, $steps);
-        $seen = [];
         $lines = [];
 
         foreach ($steps as $step) {
             $key = $step->ref->key();
-            $seen[$key] = true;
             $outcome = match (true) {
                 isset($blocked[$key]) => Outcome::Invalid,
                 \array_key_exists($key, $changes) && null === $changes[$key] => Outcome::Unchanged,
                 default => Outcome::of($step->action),
             };
-            $lines[] = new PreviewLine($step->ref, $this->title($archive->package, $step->ref), $outcome, $step->targetId, $changes[$key] ?? [], $issues[$key] ?? [], $step->action->arrives() ? [] : $pointing[$key] ?? []);
+            $lines[$key] = new PreviewLine($step->ref, $this->title($archive->package, $step->ref), $outcome, $step->targetId, $changes[$key] ?? [], $issues[$key] ?? [], $step->action->arrives() ? [] : $pointing[$key] ?? []);
         }
 
         foreach ($archive->package->items() as $item) {
             $key = $item->ref->key();
 
-            if (!isset($seen[$key])) {
-                $lines[] = new PreviewLine($item->ref, $this->title($archive->package, $item->ref), isset($blocked[$key]) ? Outcome::Invalid : Outcome::Unreached, null, [], $issues[$key] ?? []);
-            }
+            $lines[$key] ??= new PreviewLine($item->ref, $this->title($archive->package, $item->ref), isset($blocked[$key]) ? Outcome::Invalid : Outcome::Unreached, null, [], $issues[$key] ?? []);
         }
 
-        return $lines;
+        return array_values($lines);
     }
 
     /**

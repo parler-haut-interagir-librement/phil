@@ -28,7 +28,7 @@ final readonly class ListWriter
     {
         $style = $data['style'] ?? null;
 
-        return implode("\n", $this->items(self::rows($data['items'] ?? null), \is_string($style) ? $style : '', $this->start($data), $other, $depth));
+        return implode("\n", $this->items($this->rows($data['items'] ?? null), \is_string($style) ? $style : '', $this->start($data), $other, $depth));
     }
 
     /**
@@ -59,7 +59,7 @@ final readonly class ListWriter
             $marker = 'ordered' === $style ? ($start + $position).($other ? ')' : '.') : ($other ? '*' : '-');
             $indent = str_repeat(' ', \strlen($marker) + 1);
 
-            array_push($lines, ...$this->content($item, $style, $marker, $indent), ...$this->nested(self::rows($item['items'] ?? null), $style, $indent, $other, $depth));
+            array_push($lines, ...$this->content($item, $style, $marker, $indent), ...$this->nested($this->rows($item['items'] ?? null), $style, $indent, $other, $depth));
         }
 
         return $lines;
@@ -76,7 +76,7 @@ final readonly class ListWriter
     {
         $lines = $this->inline->lines($item['content'] ?? null);
         $first = array_shift($lines);
-        $rest = array_map(static fn (string $line): string => rtrim($indent.$line, ' '), $lines);
+        $rest = array_map(static fn (string $line): string => $indent.$line, $lines);
 
         if ('checklist' !== $style) {
             return [rtrim($marker.' '.$first, ' '), ...$rest];
@@ -112,7 +112,7 @@ final readonly class ListWriter
     /**
      * @return list<array<array-key, mixed>>
      */
-    private static function rows(mixed $value): array
+    private function rows(mixed $value): array
     {
         return \is_array($value) ? array_values(array_filter($value, \is_array(...))) : [];
     }

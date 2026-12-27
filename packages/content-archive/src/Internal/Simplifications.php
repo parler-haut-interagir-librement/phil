@@ -12,13 +12,13 @@ namespace Phil\ContentArchive\Internal;
 final class Simplifications
 {
     /**
-     * @var array<string, true>
+     * @var array<string, string>
      */
     private array $names = [];
 
     public function add(string $name): void
     {
-        $this->names[$name] = true;
+        $this->names[$name] = $name;
     }
 
     /**
@@ -26,7 +26,7 @@ final class Simplifications
      */
     public function names(): array
     {
-        $names = array_keys($this->names);
+        $names = $this->names;
         sort($names, \SORT_STRING);
 
         return $names;

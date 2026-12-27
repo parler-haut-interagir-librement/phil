@@ -46,7 +46,7 @@ final readonly class Manifest
                 'kind' => $item->ref->kind,
                 'id' => $item->ref->id,
                 'url' => $item->url,
-                'references' => array_map(self::ref(...), $item->references),
+                'references' => array_map($this->ref(...), $item->references),
                 'data' => $item->data,
                 'markdown' => $item->markdown,
                 'file' => null === $item->file ? null : [
@@ -70,7 +70,7 @@ final readonly class Manifest
             'version' => self::VERSION,
             'origin' => ['id' => $this->origin->id, 'bases' => $this->origin->bases],
             'exportedAt' => $this->exportedAt->format(\DATE_ATOM),
-            'roots' => array_map(self::ref(...), $this->roots),
+            'roots' => array_map($this->ref(...), $this->roots),
             'items' => $items,
             'files' => $files,
         ]);
@@ -110,7 +110,7 @@ final readonly class Manifest
     /**
      * @return array{kind: string, id: string}
      */
-    private static function ref(ItemRef $ref): array
+    private function ref(ItemRef $ref): array
     {
         return ['kind' => $ref->kind, 'id' => $ref->id];
     }

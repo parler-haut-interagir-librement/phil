@@ -62,21 +62,22 @@ final readonly class ArchiveReader
         $files = new ZipFile($this->limits)->read($bytes);
         $manifest = Manifest::decode($files[EntryNames::MANIFEST] ?? throw InvalidArchive::because('The archive has no manifest.'), $this->allowLocalhost);
         unset($files[EntryNames::MANIFEST]);
-        $edited = self::verify($files, $manifest, $source);
+        $edited = $this->verify($files, $manifest, $source);
         $items = [];
         $media = [];
         $linked = [];
 
         foreach ($manifest->items as $declared) {
-            $item = self::item($declared, $files);
+            $item = $this->item($declared, $files);
             $items[] = $item;
 
             if (null !== $declared->markdown) {
                 $linked[$declared->markdown] = $item;
             }
 
-            if (null !== $declared->media && null !== $declared->file) {
-                $media[$declared->file->sha256] = $files[$declared->media] ?? throw InvalidArchive::because(\sprintf('The archive does not hold the file "%s".', $declared->media));
+            if (null !== $declared->media) {
+                $bytes = $files[$declared->media] ?? throw InvalidArchive::because(\sprintf('The archive does not hold the file "%s".', $declared->media));
+                $media[hash('sha256', $bytes)] = $bytes;
                 $linked[$declared->media] = $item;
             }
         }
@@ -90,7 +91,7 @@ final readonly class ArchiveReader
 
             if (null !== $declared->markdown && isset($edited[$declared->markdown])) {
                 [$item, $told] = $this->markdown->has($item)
-                    ? $this->markdown->read($item, $files[$declared->markdown], $declared->markdown, $links)
+                    ? $this->markdown->read($item, $edited[$declared->markdown], $declared->markdown, $links)
                     : [$item, [new Issue($item->ref, IssueCode::InvalidBody, 'The Markdown file was edited, but the item holds no UJO document it could replace.', $this->models->for($item->ref->kind)->body)]];
                 array_push($issues, ...$told);
             }
@@ -112,9 +113,9 @@ final readonly class ArchiveReader
      *
      * @param array<string, string> $files
      *
-     * @return array<string, true> the names of the edited files
+     * @return array<string, string> the edited files
      */
-    private static function verify(array $files, Manifest $manifest, BodySource $source): array
+    private function verify(array $files, Manifest $manifest, BodySource $source): array
     {
         if ([] !== array_diff_key($files, $manifest->files)) {
             throw InvalidArchive::because('The archive holds a file its manifest does not name.');
@@ -133,7 +134,7 @@ final readonly class ArchiveReader
                 throw InvalidArchive::because(\sprintf('The file "%s" does not match its size and SHA-256.', $path));
             }
 
-            $edited[$path] = true;
+            $edited[$path] = $bytes;
         }
 
         return $edited;
@@ -142,7 +143,7 @@ final readonly class ArchiveReader
     /**
      * @param array<string, string> $files
      */
-    private static function item(ManifestItem $declared, array $files): Item
+    private function item(ManifestItem $declared, array $files): Item
     {
         $data = Json::decode($files[$declared->data] ?? throw InvalidArchive::because(\sprintf('The archive does not hold the file "%s".', $declared->data)), \sprintf('The file "%s"', $declared->data));
 

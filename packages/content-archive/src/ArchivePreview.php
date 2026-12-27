@@ -47,4 +47,18 @@ final readonly class ArchivePreview
     {
         return array_values(array_filter($this->lines, static fn (PreviewLine $line): bool => \in_array($line->outcome, $outcomes, true)));
     }
+
+    /**
+     * The contents written without a part of their formatting, lost with the edited Markdown file they are read from:
+     * their issues `simplified` name it. A page asks for a confirmation before the import; a command only tells it.
+     *
+     * @return list<PreviewLine>
+     */
+    public function losingFormatting(): array
+    {
+        return array_values(array_filter(
+            $this->having(Outcome::Created, Outcome::Updated),
+            static fn (PreviewLine $line): bool => array_any($line->issues, static fn (Issue $issue): bool => IssueCode::Simplified === $issue->code),
+        ));
+    }
 }

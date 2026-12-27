@@ -48,11 +48,10 @@ final readonly class ArchiveLinks
      */
     public function toFile(string $url): string
     {
-        $end = strcspn($url, '?#');
-        $key = $this->origin->keyOf(substr($url, 0, $end));
+        $key = $this->origin->keyOf($url);
         $path = null === $key ? null : $this->paths[$key] ?? null;
 
-        return null === $path ? $url : self::ROOT.$path.substr($url, $end);
+        return null === $path ? $url : self::ROOT.$path.substr($url, strcspn($url, '?#'));
     }
 
     /**
@@ -62,7 +61,7 @@ final readonly class ArchiveLinks
      */
     public function itemAt(string $url, string $from): ?Item
     {
-        return $this->items[self::resolve(\dirname($from), rawurldecode(substr($url, 0, strcspn($url, '?#'))))] ?? null;
+        return $this->items[$this->resolve(\dirname($from), rawurldecode(substr($url, 0, strcspn($url, '?#'))))] ?? null;
     }
 
     /**
@@ -70,10 +69,10 @@ final readonly class ArchiveLinks
      */
     public static function isFile(string $url): bool
     {
-        return 1 === preg_match('~^(?![a-z][a-z0-9+.-]*:|[/?#])[^?#]*(?:\.md|(?:^|/)media/[^?#]+)(?:[?#]|$)~Di', $url);
+        return 1 === preg_match('~^(?![a-z][a-z0-9+.-]*:|[/?#])[^?#]*(?:\.md|(?:^|/)media/[^?#]+)(?:[?#]|$)~i', $url);
     }
 
-    private static function resolve(string $folder, string $path): string
+    private function resolve(string $folder, string $path): string
     {
         $segments = [];
 

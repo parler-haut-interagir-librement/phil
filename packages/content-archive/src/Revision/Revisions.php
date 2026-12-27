@@ -6,7 +6,6 @@ namespace Phil\ContentArchive\Revision;
 
 use Phil\ContentArchive\ContentModels;
 use Phil\ContentArchive\EditorialChanges;
-use Phil\ContentArchive\FieldChange;
 
 /**
  * Reads the history of a content as an editor does, by what changed for a reader.
@@ -26,7 +25,7 @@ final readonly class Revisions
      * The history with each run of identical saves as one group. A text brought back stays apart from its first
      * appearance: A, B, A makes three groups, the last one returning to the first.
      *
-     * @param list<Revision>|null $only these revisions of the history; all of them by default
+     * @param array<array-key, Revision>|null $only these revisions of the history; all of them by default
      *
      * @return list<RevisionGroup> the oldest first
      */
@@ -74,10 +73,7 @@ final readonly class Revisions
 
         foreach ($history->revisions as $revision) {
             if ($revision !== $history->current && $this->changes->fingerprint($kind, $revision->fields, $covered) === $current) {
-                $matches[] = new RevisionMatch($revision, $covered, array_values(array_filter(
-                    $this->changes->between($kind, $revision->fields, $history->current->fields),
-                    static fn (FieldChange $change): bool => !\in_array($change->field, $covered, true),
-                )));
+                $matches[] = new RevisionMatch($revision, $covered, $this->changes->between($kind, $revision->fields, $history->current->fields));
             }
         }
 

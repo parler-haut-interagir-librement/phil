@@ -25,8 +25,8 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
+        "ext-ctype": "*",
         "ext-dom": "*",
-        "ext-libxml": "*",
         "ext-mbstring": "*",
         "ext-zip": "*",
         "phil/content-transfer": "^0.2@dev",
@@ -35,6 +35,8 @@
         "symfony/yaml": "^8.2"
     },
     "require-dev": {
+        "ext-libxml": "*",
+        "phil/share-links": "^0.1@dev",
         "phpunit/phpunit": "^13.4"
     },
     "suggest": {

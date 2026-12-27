@@ -28,10 +28,16 @@ final readonly class ContentTree
 
     public static function of(TransferPackage $package, ContentModels $models): self
     {
+        $refs = [];
+
+        foreach ($package->items() as $item) {
+            $refs[$item->ref->key()] = $item->ref;
+        }
+
         $parents = [];
 
         foreach ($package->items() as $item) {
-            $parent = self::parentOf($item, $package, $models);
+            $parent = self::parentOf($item, $refs, $models);
 
             if ($parent instanceof ItemRef) {
                 $parents[$item->ref->key()] = $parent->key();
@@ -68,7 +74,10 @@ final readonly class ContentTree
         return $this->children[$ref->key()] ?? [];
     }
 
-    private static function parentOf(Item $item, TransferPackage $package, ContentModels $models): ?ItemRef
+    /**
+     * @param array<string, ItemRef> $refs the items of the package, by key
+     */
+    private static function parentOf(Item $item, array $refs, ContentModels $models): ?ItemRef
     {
         $field = $models->for($item->ref->kind)->parent;
         $value = null === $field ? null : $item->fields[$field] ?? null;
@@ -77,48 +86,29 @@ final readonly class ContentTree
             return null;
         }
 
-        foreach ([(string) $value, $item->ref->kind.':'.$value] as $key) {
-            if (1 === preg_match('/^[a-z][a-z0-9_-]{0,31}:\P{C}{1,191}$/Du', $key) && '' !== trim(explode(':', $key, 2)[1]) && \strlen(explode(':', $key, 2)[1]) <= 191) {
-                $found = $package->item(ItemRef::fromKey($key));
-
-                if ($found instanceof Item) {
-                    return $found->ref;
-                }
-            }
-        }
-
-        return null;
+        return $refs[$value] ?? $refs[$item->ref->kind.':'.$value] ?? null;
     }
 
     /**
-     * Each item climbs to its first ancestor already settled; one met again on the same climb closes a cycle.
+     * Takes away the items nobody has for a parent, then their parents left alone, and so on: what stays is in a cycle.
      *
      * @param array<string, string> $parents
      *
-     * @return array<string, true>
+     * @return array<string, string> the parents of the items of the cycles
      */
     private static function cyclic(array $parents): array
     {
-        $settled = [];
-        $cyclic = [];
+        $children = array_count_values($parents);
 
-        foreach (array_keys($parents) as $start) {
-            $climb = [];
-            $key = $start;
-
-            while (isset($parents[$key]) && !isset($settled[$key])) {
-                $settled[$key] = true;
-                $climb[$key] = \count($climb);
-                $key = $parents[$key];
-            }
-
-            if (isset($climb[$key])) {
-                foreach (\array_slice($climb, $climb[$key], null, true) as $member => $position) {
-                    $cyclic[$member] = true;
-                }
+        foreach (array_keys($parents) as $key) {
+            while (isset($parents[$key]) && 0 === ($children[$key] ?? 0)) {
+                $parent = $parents[$key];
+                unset($parents[$key]);
+                --$children[$parent];
+                $key = $parent;
             }
         }
 
-        return $cyclic;
+        return $parents;
     }
 }

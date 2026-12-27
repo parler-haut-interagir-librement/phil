@@ -88,7 +88,7 @@ final readonly class MarkdownFiles
 
         $issues = [new Issue($item->ref, IssueCode::ReadFromMarkdown, 'The item is read from its Markdown file, which was edited.')];
         $references = $item->references;
-        $body = (string) $this->models->for($item->ref->kind)->body;
+        $body = $this->bodyOf($item);
 
         // Many editors add or remove the last line feed of a file they save.
         if (rtrim($text) === rtrim($this->body($item, $links)->text)) {
@@ -99,11 +99,15 @@ final readonly class MarkdownFiles
                 // A blank line first, or a text that starts with a line of "---" would lose it as a front matter.
                 $document = $linked->rewrite($this->reader->read("\n".$text)->document);
                 $fields[$body] = Body::write($document, $item->fields[$body] ?? null);
-            } catch (MarkupException|UjoException $exception) {
+            } catch (MarkupException $exception) {
                 return [$item, [new Issue($item->ref, IssueCode::InvalidBody, $exception->getMessage(), $body)]];
             }
 
-            $references = [...$references, ...$linked->references()];
+            foreach ($linked->references() as $reference) {
+                if (!$reference->equals($item->ref)) {
+                    $references[] = $reference;
+                }
+            }
 
             foreach ($linked->unresolved() as $address) {
                 $issues[] = new Issue($item->ref, IssueCode::UnresolvedLink, \sprintf('The link to "%s" points to no item of the archive with an address.', $address), $address);
@@ -115,7 +119,7 @@ final readonly class MarkdownFiles
         }
 
         try {
-            return [new Item($item->ref, $fields, self::others($references, $item->ref), $item->url, $item->file), $issues];
+            return [new Item($item->ref, $fields, $references, $item->url, $item->file), $issues];
         } catch (InvalidTransfer $invalidTransfer) {
             return [$item, [new Issue($item->ref, IssueCode::InvalidFrontMatter, $invalidTransfer->getMessage())]];
         }
@@ -145,7 +149,7 @@ final readonly class MarkdownFiles
 
     private function body(Item $item, ArchiveLinks $links): MarkdownText
     {
-        $document = Body::read($item->fields[(string) $this->models->for($item->ref->kind)->body] ?? null, $this->ujo);
+        $document = Body::read($item->fields[$this->bodyOf($item)] ?? null, $this->ujo);
 
         return $document instanceof Document ? $this->writer->write($document, $links->toFile(...)) : new MarkdownText('');
     }
@@ -154,7 +158,7 @@ final readonly class MarkdownFiles
     {
         $about = array_filter(['kind' => $item->ref->kind, 'id' => $item->ref->id, 'url' => $item->url], \is_string(...));
         $fields = $item->fields;
-        unset($fields[(string) $this->models->for($item->ref->kind)->body]);
+        unset($fields[$this->bodyOf($item)]);
 
         return FrontMatter::write([...\array_key_exists(self::ABOUT, $fields) ? [] : [self::ABOUT => $about], ...$fields]);
     }
@@ -165,7 +169,7 @@ final readonly class MarkdownFiles
     private function fields(Item $item, string $yaml): array|string
     {
         $fields = FrontMatter::read($yaml);
-        $body = (string) $this->models->for($item->ref->kind)->body;
+        $body = $this->bodyOf($item);
 
         if (\is_array($fields)) {
             if (\array_key_exists($body, $fields)) {
@@ -180,13 +184,8 @@ final readonly class MarkdownFiles
         return $fields;
     }
 
-    /**
-     * @param list<ItemRef> $references
-     *
-     * @return list<ItemRef>
-     */
-    private static function others(array $references, ItemRef $self): array
+    private function bodyOf(Item $item): string
     {
-        return array_values(array_filter($references, static fn (ItemRef $ref): bool => !$ref->equals($self)));
+        return $this->models->for($item->ref->kind)->body ?? '';
     }
 }

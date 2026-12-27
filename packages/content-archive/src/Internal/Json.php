@@ -31,7 +31,7 @@ final class Json
     public static function decode(string $json, string $what): array
     {
         try {
-            return self::map(json_decode($json, true, self::MAX_DEPTH, \JSON_THROW_ON_ERROR), $what);
+            return self::map(json_decode($json, true, self::MAX_DEPTH + 1, \JSON_THROW_ON_ERROR), $what);
         } catch (JsonException $jsonException) {
             throw InvalidArchive::because(\sprintf('%s is not JSON, or nests deeper than %d levels.', $what, self::MAX_DEPTH), $jsonException);
         }

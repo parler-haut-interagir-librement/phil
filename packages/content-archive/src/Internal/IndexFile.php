@@ -33,40 +33,33 @@ final readonly class IndexFile
     public function write(): string
     {
         $tree = ContentTree::of($this->package, $this->models);
+        $lines = [];
+        $this->add($lines, $tree, $tree->roots, 0);
 
         return '# '.InlineWriter::escape($this->package->origin->id).' — '.$this->package->exportedAt->format('Y-m-d')."\n\n"
-            .implode("\n", $this->lines($tree, $tree->roots, 0))."\n";
+            .implode("\n", $lines)."\n";
     }
 
     /**
      * An item without a Markdown file is named only when it holds one that has some.
      *
+     * @param list<string>  $lines
      * @param list<ItemRef> $refs
-     *
-     * @return list<string>
      */
-    private function lines(ContentTree $tree, array $refs, int $depth): array
+    private function add(array &$lines, ContentTree $tree, array $refs, int $depth): void
     {
-        $lines = [];
-
         foreach ($refs as $ref) {
-            $below = $this->lines($tree, $tree->childrenOf($ref), $depth + 1);
             $path = $this->markdown[$ref->key()] ?? null;
-
-            if (null === $path && [] === $below) {
-                continue;
-            }
-
             $item = $this->package->item($ref);
             $title = $item instanceof Item ? $this->models->for($ref->kind)->titleOf($item->fields) : '';
             $label = InlineWriter::escape('' === $title ? $ref->key() : $title);
             $lines[] = str_repeat('  ', min($depth, self::MAX_DEPTH)).'- '.(null === $path ? $label : '['.$label.']('.$path.')');
+            $count = \count($lines);
+            $this->add($lines, $tree, $tree->childrenOf($ref), $depth + 1);
 
-            foreach ($below as $line) {
-                $lines[] = $line;
+            if (null === $path && \count($lines) === $count) {
+                array_pop($lines);
             }
         }
-
-        return $lines;
     }
 }
