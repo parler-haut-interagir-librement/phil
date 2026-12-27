@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc4d79afe07de73cb0deeff5adca683654c727f3f6a6dfa42c2e47bf80804195 -->
+<!-- phil-dev source-sha256=36d99f7958a554f887d62e321df2ffb4e2fcadb73f34e3f7251c394817afc9e4 -->
 # Syndication
 
 Deux applications, chacune avec sa propre base de données, chacune avec ce module : un **fournisseur**, qui détient le
@@ -128,8 +128,8 @@ final readonly class TellTheBuyer implements PartnerShipmentHandler
 Un acheteur renvoie des marchandises au revendeur, qui les renvoie au fournisseur de la commande :
 
 ```php
-// On the reseller, in the transaction that records the return.
-$entityManager->wrapInTransaction(fn () => $returns->request('tea-house', 'R-2026-0412', 'RET-31', ['OOLONG-100G' => 1], $clock->now(), 'Canada Post', 'CP987654321CA'));
+// On the reseller, in the transaction that records the return. $transaction: the core's RetriedTransaction.
+$transaction->run(fn () => $returns->request('tea-house', 'R-2026-0412', 'RET-31', ['OOLONG-100G' => 1], $clock->now(), 'Canada Post', 'CP987654321CA'));
 
 // On the supplier, once the parcel arrived: every unit announced, or those accepted.
 $returns->receive('corner-shop', 'RET-31', ['OOLONG-100G' => 1], $clock->now());
@@ -141,7 +141,8 @@ $returns->receive('corner-shop', 'RET-31', ['OOLONG-100G' => 1], $clock->now());
    côtés, la commande est verrouillée avant que ses retours antérieurs soient comptés : deux retours de la commande
    admis en même temps ne prennent jamais plus qu'elle n'en contient, le second attend la transaction du premier, puis
    le compte. Appelez `request()` dans une transaction, comme ci-dessus ; le contrôleur des webhooks applique chaque
-   message dans une transaction qui lui est propre.
+   message dans une transaction qui lui est propre. MariaDB, à partir de la 11.6.2, met fin au verrou du second avec son
+   erreur 1020 : le `RetriedTransaction` du noyau relance alors l'opération, avant que rien ne soit enregistré.
 2. `receive()` prend les unités acceptées — jamais plus que ce qui a été annoncé —, **les crédite aux coûts unitaires de
    l'écriture de la commande dans son propre registre**, et met `return.received` en file avec le crédit.
 3. Le revendeur calcule le crédit à partir de son propre registre : un crédit qui diffère est refusé — `400` —, et rien

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceSyndicationBundle\Infrastructure\Http;
 
-use Doctrine\ORM\EntityManagerInterface;
+use Phil\CommerceBundle\Infrastructure\Doctrine\RetriedTransaction;
 use Phil\CommerceSyndicationBundle\Application\Inbox;
 use Phil\CommerceSyndicationBundle\Domain\Exception\SyndicationRefused;
 use Phil\CommerceSyndicationBundle\Domain\Exception\UnknownPartner;
@@ -29,7 +29,7 @@ final readonly class SyndicationWebhookController
 
     public function __construct(
         private Inbox $inbox,
-        private EntityManagerInterface $entityManager,
+        private RetriedTransaction $transaction,
         private ClockInterface $clock,
     ) {
     }
@@ -50,8 +50,9 @@ final readonly class SyndicationWebhookController
                 $request->headers->get('webhook-signature'),
             );
             // One transaction per message, flushed and committed, or rolled back: a return locks its order until it is
-            // recorded, so that two returns of the order received at once never take more than it holds.
-            $this->entityManager->wrapInTransaction(fn (): bool => $this->inbox->receive($partner, $headers, $body, $this->clock->now()));
+            // recorded, so that two returns of the order received at once never take more than it holds. A lock lost to the
+            // other return, as MariaDB answers, applies the message again: nothing was done with it yet.
+            $this->transaction->run(fn (): bool => $this->inbox->receive($partner, $headers, $body, $this->clock->now()));
         } catch (UnknownPartner) {
             return new Response(null, Response::HTTP_NOT_FOUND);
         } catch (SyndicationRefused|WebhookException) {

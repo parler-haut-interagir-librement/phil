@@ -33,7 +33,8 @@ use Phil\Money\Money;
  * The messages carry SKUs, quantities and amounts only, never the buyer.
  *
  * A return is admitted with its order locked: call `request()` inside a transaction, as the webhook controller does for
- * the messages it receives, and record the return in it.
+ * the messages it receives, and record the return in it. `RetriedTransaction` of the core runs it again when the lock is
+ * lost to another return, which MariaDB answers.
  */
 final readonly class PartnerReturns
 {

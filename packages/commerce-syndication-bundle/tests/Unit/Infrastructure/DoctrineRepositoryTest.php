@@ -5,8 +5,14 @@ declare(strict_types=1);
 namespace Phil\CommerceSyndicationBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Driver\Exception as DriverException;
+use Doctrine\DBAL\Exception\DeadlockException;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\TransactionRequiredException;
+use Exception;
+use Override;
+use Phil\CommerceBundle\Domain\Exception\LockLost;
 use Phil\CommerceSyndicationBundle\Domain\Model\FedSku;
 use Phil\CommerceSyndicationBundle\Domain\Model\LedgerEntry;
 use Phil\CommerceSyndicationBundle\Domain\Model\OutgoingMessage;
@@ -262,6 +268,30 @@ final class DoctrineRepositoryTest extends TestCase
         $this->expectException(TransactionRequiredException::class);
 
         $this->repository->lockReturnsOf('supplier', 'A-1');
+    }
+
+    /**
+     * What MariaDB 11.8 answers to a locking read of rows changed since the transaction's snapshot.
+     */
+    public function testARecordChangedSinceTheSnapshotIsALockLost(): void
+    {
+        $deadlock = new DeadlockException(new class('Record has changed since last read', 1_020) extends Exception implements DriverException {
+            #[Override]
+            public function getSQLState(): string
+            {
+                return 'HY000';
+            }
+        }, null);
+        $entityManager = self::createStub(EntityManagerInterface::class);
+        $entityManager->method('createQuery')->willThrowException($deadlock);
+
+        try {
+            new DoctrineSyndicationRepository($entityManager)->lockReturnsOf('supplier', 'A-1');
+            self::fail('The lock is lost.');
+        } catch (LockLost $lockLost) {
+            self::assertSame('The lock on the order A-1 was lost to another transaction: run the operation again in a new one.', $lockLost->getMessage());
+            self::assertSame($deadlock, $lockLost->getPrevious());
+        }
     }
 
     /**

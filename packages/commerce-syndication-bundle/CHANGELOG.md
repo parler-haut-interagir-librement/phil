@@ -19,6 +19,18 @@ The next version is 0.4.0-alpha.
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
 
+### Fixed
+
+- On MariaDB 11.6.2 and later, the second of two returns of the same order received at once is recorded or refused as on
+  MySQL and PostgreSQL, instead of failing with the error 1020: the webhook applies the message again, five times at
+  most, when the lock of the order was lost, before anything was recorded or handed to a handler.
+
+### Changed
+
+- `SyndicationWebhookController` receives the core's `RetriedTransaction` in place of the entity manager; the container
+  gives it. **Replace** `wrapInTransaction()` around `PartnerReturns::request()` by `RetriedTransaction::run()`: on
+  MariaDB, the lock now throws the core's `LockLost`.
+
 ## 0.3.2-alpha - 2026-12-26
 
 ### Changed

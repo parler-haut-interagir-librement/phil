@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace Phil\CommerceSyndicationBundle\Tests\Unit\Infrastructure;
 
 use ArrayObject;
+use Closure;
 use DateTimeImmutable;
+use Doctrine\ORM\Decorator\EntityManagerDecorator;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
+use Phil\CommerceBundle\Infrastructure\Doctrine\RetriedTransaction;
 use Phil\CommerceSyndicationBundle\Application\Inbox;
 use Phil\CommerceSyndicationBundle\Infrastructure\Http\HttpClientTransport;
 use Phil\CommerceSyndicationBundle\Infrastructure\Http\SyndicationWebhookController;
+use Phil\CommerceSyndicationBundle\Tests\Unit\Support\Database;
 use Phil\CommerceSyndicationBundle\Tests\Unit\Support\InMemorySyndication;
 use Phil\CommerceSyndicationBundle\Tests\Unit\Support\Partners;
 use Phil\SafeHttp\SafeHttpClient;
@@ -27,7 +31,6 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\Service\ResetInterface;
-use Throwable;
 
 #[CoversClass(SyndicationWebhookController::class)]
 #[CoversClass(HttpClientTransport::class)]
@@ -205,25 +208,36 @@ final class HttpTest extends TestCase
         $store = new InMemorySyndication();
         $store->addPartner(Partners::supplier());
 
-        // A message is applied in a transaction of its own, which Doctrine flushes and commits, or rolls back.
-        $entityManager = $this->createMock(EntityManagerInterface::class);
-        $entityManager->expects(self::never())->method('flush');
-        $entityManager->method('wrapInTransaction')->willReturnCallback(function (callable $apply) use ($entityManager): mixed {
-            try {
-                $applied = $apply($entityManager);
-            } catch (Throwable $throwable) {
-                ++$this->rolledBack;
-
-                throw $throwable;
+        // A message is applied in a transaction of its own, committed or rolled back.
+        $ended = function (bool $committed): void {
+            $committed ? ++$this->committed : ++$this->rolledBack;
+        };
+        $entityManager = new class(Database::entityManager(), $ended) extends EntityManagerDecorator {
+            /**
+             * @param Closure(bool): void $ended
+             */
+            public function __construct(EntityManagerInterface $wrapped, private readonly Closure $ended)
+            {
+                parent::__construct($wrapped);
             }
 
-            ++$this->committed;
+            #[Override]
+            public function commit(): void
+            {
+                parent::commit();
+                ($this->ended)(true);
+            }
 
-            return $applied;
-        });
+            #[Override]
+            public function rollback(): void
+            {
+                parent::rollback();
+                ($this->ended)(false);
+            }
+        };
         $inbox = new Inbox($store, $store, $store, $store, $store, 'shop', 300);
 
-        return [new SyndicationWebhookController($inbox, $entityManager, new MockClock('2026-11-03 10:00:00')), $store];
+        return [new SyndicationWebhookController($inbox, new RetriedTransaction($entityManager), new MockClock('2026-11-03 10:00:00')), $store];
     }
 
     private function request(string $id, string $body): Request

@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\Exception\LockWaitTimeoutException;
+use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\ORM\EntityManager;
@@ -15,6 +16,10 @@ use Doctrine\ORM\Events;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\CommerceBundle\Domain\Exception\LockLost;
+use Phil\CommerceBundle\Infrastructure\Doctrine\RetriedTransaction;
+use Phil\CommerceSyndicationBundle\Application\Inbox;
+use Phil\CommerceSyndicationBundle\Application\PartnerReturns;
 use Phil\CommerceSyndicationBundle\Domain\Model\LedgerEntry;
 use Phil\CommerceSyndicationBundle\Domain\Model\OutgoingMessage;
 use Phil\CommerceSyndicationBundle\Domain\Model\PartnerReturn;
@@ -22,10 +27,20 @@ use Phil\CommerceSyndicationBundle\Domain\Model\PartnerShipment;
 use Phil\CommerceSyndicationBundle\Domain\Model\PublishedPrice;
 use Phil\CommerceSyndicationBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceSyndicationBundle\Infrastructure\Doctrine\DoctrineSyndicationRepository;
+use Phil\CommerceSyndicationBundle\Infrastructure\Http\SyndicationWebhookController;
+use Phil\CommerceSyndicationBundle\Tests\Unit\Support\OvertakenReturns;
 use Phil\CommerceSyndicationBundle\Tests\Unit\Support\Partners;
+use Phil\CommerceSyndicationBundle\Tests\Unit\Support\RecordingTrackingHandler;
 use Phil\Money\Currency;
 use Phil\Money\Money;
+use Phil\StandardWebhooks\Signer;
+use Phil\StandardWebhooks\WebhookId;
+use Phil\StandardWebhooks\WebhookTimestamp;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * The module's mapping and queries on a real server, read from the environment: moments written and compared in UTC
@@ -103,7 +118,13 @@ abstract class ServerTestCase extends TestCase
             $this->repository->addReturn(PartnerReturn::request($reseller, 'RET-1', 'R-77', $cad, ['TEA-1' => 2], $at));
         });
 
-        self::assertSame([['RET-1', ['TEA-1' => 2]]], array_map(static fn (PartnerReturn $return): array => [$return->returnNumber, $return->requested], $otherRepository->lockReturnsOf('reseller', 'R-77')));
+        try {
+            self::assertSame([['RET-1', ['TEA-1' => 2]]], array_map(static fn (PartnerReturn $return): array => [$return->returnNumber, $return->requested], $otherRepository->lockReturnsOf('reseller', 'R-77')));
+            self::assertNotInstanceOf(MariaDBPlatform::class, $other->getConnection()->getDatabasePlatform());
+        } catch (LockLost) {
+            self::assertInstanceOf(MariaDBPlatform::class, $other->getConnection()->getDatabasePlatform());
+        }
+
         $other->getConnection()->rollBack();
         $other->clear();
 
@@ -122,6 +143,59 @@ abstract class ServerTestCase extends TestCase
             }
         });
 
+        $other->getConnection()->close();
+    }
+
+    /**
+     * @return iterable<string, array{int, int, list<string>}>
+     */
+    public static function returnsReceivedAtOnce(): iterable
+    {
+        yield 'together what the order holds' => [1, Response::HTTP_NO_CONTENT, ['RET-1', 'RET-2']];
+        yield 'together more than the order holds' => [2, Response::HTTP_BAD_REQUEST, ['RET-1']];
+    }
+
+    /**
+     * Another connection commits a return of the same order once the message's transaction has read, before it locks.
+     *
+     * @param list<string> $recorded
+     */
+    #[DataProvider('returnsReceivedAtOnce')]
+    public function testAReturnReceivedWhileAnotherIsCommittedCountsItAndIsHandledOnce(int $quantity, int $status, array $recorded): void
+    {
+        $reseller = Partners::reseller();
+        $cad = Currency::of('CAD');
+        $at = new DateTimeImmutable('2026-11-12 22:30:00 UTC');
+        $this->repository->addPartner($reseller);
+        $this->repository->record(LedgerEntry::of($reseller, 'R-77', Money::of(1_400, $cad), $at, [['sku' => 'TEA-1', 'quantity' => 2, 'unit_cost' => 700]]));
+
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $other = $this->entityManager();
+        $returns = new OvertakenReturns($this->repository, static function () use ($other, $reseller, $cad, $at): void {
+            $repository = new DoctrineSyndicationRepository($other);
+            $other->wrapInTransaction(static function () use ($repository, $reseller, $cad, $at): void {
+                $repository->lockReturnsOf('reseller', 'R-77');
+                $repository->addReturn(PartnerReturn::request($reseller, 'RET-1', 'R-77', $cad, ['TEA-1' => 1], $at));
+            });
+        });
+        $handler = new RecordingTrackingHandler();
+        $inbox = new Inbox($this->repository, $this->repository, $this->repository, $this->repository, $this->repository, 'shop', 300, returns: new PartnerReturns($this->repository, $this->repository, $this->repository, $returns, [$handler]));
+        $controller = new SyndicationWebhookController($inbox, new RetriedTransaction($this->entityManager), new MockClock($at));
+
+        $body = \sprintf('{"type":"return.requested","audience":"shop","data":{"order":"R-77","return":"RET-2","currency":"CAD","lines":[{"sku":"TEA-1","quantity":%d}]}}', $quantity);
+        $request = Request::create('/syndication/reseller', 'POST', content: $body);
+
+        foreach (new Signer()->sign(WebhookId::fromString('msg_1'), WebhookTimestamp::fromDateTime($at), $body, Partners::resellerKey())->toArray() as $name => $value) {
+            $request->headers->set($name, $value);
+        }
+
+        self::assertSame($status, $controller($request, 'reseller')->getStatusCode());
+        self::assertSame($other->getConnection()->getDatabasePlatform() instanceof MariaDBPlatform ? 2 : 1, $returns->locks);
+        self::assertSame(1 === $quantity ? ['requested RET-2'] : [], $handler->calls);
+        $other->clear();
+        self::assertSame($recorded, array_map(static fn (PartnerReturn $return): string => $return->returnNumber, new DoctrineSyndicationRepository($other)->returnsOf('reseller', 'R-77')));
         $other->getConnection()->close();
     }
 
