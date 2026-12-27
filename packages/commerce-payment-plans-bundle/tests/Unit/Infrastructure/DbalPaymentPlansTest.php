@@ -13,6 +13,7 @@ use Doctrine\DBAL\Schema\Schema;
 use LogicException;
 use Override;
 use Phil\CommercePaymentPlansBundle\Domain\Contract\PaymentPlanRepository;
+use Phil\CommercePaymentPlansBundle\Domain\Exception\PaymentPlanChanged;
 use Phil\CommercePaymentPlansBundle\Infrastructure\Doctrine\DbalPaymentPlans;
 use Phil\CommercePaymentPlansBundle\Infrastructure\Doctrine\PaymentPlanTables;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -84,6 +85,13 @@ final class DbalPaymentPlansTest extends PaymentPlanRepositoryContract
 
         self::assertSame('A-1', $plans->find('A-1')?->orderNumber);
         self::assertNull($plans->find('A-1 '));
+
+        try {
+            $plans->update($this->plan('A-1 '));
+            self::fail('The plan of another order is never written over.');
+        } catch (PaymentPlanChanged) {
+            self::assertSame(1, $plans->find('A-1')->version());
+        }
     }
 
     public function testABatchReadsTheSchedulesTogether(): void

@@ -42,15 +42,17 @@ The deferred sales the plans open live in the table of `phil/commerce-bundle`, `
 
 On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation: the default
 collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
-columns keep the default.
+columns keep the default. `utf8mb4_bin` ignores the spaces that end a text: the numbers are compared with their length
+too, so that `A-1` followed by a space never finds nor changes the plan of `A-1`, and opening a plan for it is refused
+with `PaymentPlanRefused`.
 
 ### Upgrading from 0.1
 
 Until 0.2, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB kept the default collation of the
 connection: the keys folded case and accents. `doctrine:migrations:diff` now writes the migration that brings the
-columns above to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. MySQL rewrites the tables and holds the
-writes meanwhile: choose a quiet moment for large ones. Every row is kept. On PostgreSQL and SQLite the diff has nothing
-to write.
+columns above to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. It was tried on MySQL 8.4 and MariaDB 11.8.
+MySQL rewrites the tables and holds the writes meanwhile: choose a quiet moment for large ones. Every row is kept. On
+PostgreSQL and SQLite the diff has nothing to write.
 
 Without the ORM, bring each table to its new columns in a migration of the application:
 

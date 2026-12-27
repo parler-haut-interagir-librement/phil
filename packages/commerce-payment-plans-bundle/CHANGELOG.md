@@ -22,6 +22,8 @@ is nothing to run.
   listener gives it, and the order numbers take the `utf8mb4_bin` collation.
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
+- On MySQL and MariaDB, a plan is never read nor changed under an order number that differs by final spaces only, which
+  `utf8mb4_bin` ignores.
 
 ## 0.1.0-alpha - 2026-12-26
 

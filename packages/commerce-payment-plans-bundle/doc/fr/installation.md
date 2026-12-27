@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4882b7c23129397b088694f97bfd4c8b16851f8d5958f2937685210cc5b43bd0 -->
+<!-- phil-dev source-sha256=2e09c238d75cd5d7cf6124e88fc9ff186f502161b96c7668b28e500500ea3024 -->
 # Installation
 
 ```sh
@@ -44,15 +44,17 @@ pour `a-1`.
 
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation
 par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. PostgreSQL et SQLite comparent déjà les
-octets : leurs colonnes gardent la valeur par défaut.
+octets : leurs colonnes gardent la valeur par défaut. `utf8mb4_bin` ignore les espaces à la fin d'un texte : les numéros
+se comparent aussi par leur longueur, pour qu'`A-1` suivi d'une espace ne trouve ni ne change jamais le plan d'`A-1`, et
+lui ouvrir un plan est refusé par `PaymentPlanRefused`.
 
 ### Mise à niveau depuis 0.1
 
 Avant la 0.2, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB gardaient la collation par défaut de
 la connexion : les clés ignoraient la casse et les accents. `doctrine:migrations:diff` écrit maintenant la migration qui
-amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la avec `doctrine:migrations:migrate`. MySQL réécrit les tables
-et retient les écritures pendant ce temps : choisissez un moment calme pour les grandes. Chaque ligne est gardée. Sur
-PostgreSQL et SQLite, le diff n'a rien à écrire.
+amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la avec `doctrine:migrations:migrate`. Elle a été essayée sur
+MySQL 8.4 et MariaDB 11.8. MySQL réécrit les tables et retient les écritures pendant ce temps : choisissez un moment
+calme pour les grandes. Chaque ligne est gardée. Sur PostgreSQL et SQLite, le diff n'a rien à écrire.
 
 Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
 

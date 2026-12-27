@@ -7,11 +7,14 @@ namespace Phil\CommercePaymentPlansBundle\Tests\Integration;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Override;
+use Phil\CommercePaymentPlansBundle\Domain\Exception\PaymentPlanChanged;
+use Phil\CommercePaymentPlansBundle\Domain\Exception\PaymentPlanRefused;
 use Phil\CommercePaymentPlansBundle\Domain\Instalment;
 use Phil\CommercePaymentPlansBundle\Domain\PaymentPlan;
 use Phil\CommercePaymentPlansBundle\Domain\PlanTerms;
@@ -59,6 +62,37 @@ abstract class ServerPaymentPlansTestCase extends TestCase
             self::assertSame($order, $plan?->orderNumber);
             self::assertSame($total, array_sum(array_map(static fn (Instalment $instalment): int => $instalment->amount->minorUnits, $plan->instalments)));
         }
+    }
+
+    public function testAPlanIsNeverWrittenUnderANumberThatDiffersByAFinalSpace(): void
+    {
+        $connection = $this->connectionOfTheVersionBefore();
+        $this->migrate($connection);
+        $plans = new DbalPaymentPlans($connection);
+        $connection->transactional(function () use ($plans): void {
+            $plans->add($this->plan('A-1', 10_000));
+        });
+        $rows = $this->rows($connection);
+
+        try {
+            $connection->transactional(function () use ($plans): void {
+                $plans->update($this->plan('A-1 ', 20_000));
+            });
+            self::fail('The plan of another order is never written over.');
+        } catch (PaymentPlanChanged) {
+            self::assertSame($rows, $this->rows($connection));
+        }
+
+        if ($connection->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
+            // utf8mb4_bin holds one of the two: the second is refused.
+            $this->expectException(PaymentPlanRefused::class);
+        }
+
+        $connection->transactional(function () use ($plans): void {
+            $plans->add($this->plan('A-1 ', 20_000));
+        });
+        self::assertSame('A-1 ', $plans->find('A-1 ')?->orderNumber);
+        self::assertSame('A-1', $plans->find('A-1')?->orderNumber);
     }
 
     /**

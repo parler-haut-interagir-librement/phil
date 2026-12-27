@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1eb48719ff912ef0fbdd457eea960fbbd14965f5bd308ad7dc6a60e0c4161838 -->
+<!-- phil-dev source-sha256=87bca5072374e3e978bd413eb275862099974bb947235d7e5fe9d5da1d2bdb5f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,8 @@ autre que par la casse ou les accents peut ouvrir son plan. Voir [Mise à niveau
   la plateforme, que l'écouteur de schéma lui donne, et les numéros de commande prennent la collation `utf8mb4_bin`.
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+- Sur MySQL et MariaDB, un plan n'est jamais lu ni changé sous un numéro de commande qui ne diffère que par des espaces
+  finales, que `utf8mb4_bin` ignore.
 
 ## 0.1.0-alpha - 2026-12-26
 
