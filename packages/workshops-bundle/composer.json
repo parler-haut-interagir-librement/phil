@@ -36,7 +36,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
-        "phil/waitlist-bundle": "^0.2@dev",
+        "phil/waitlist-bundle": "^0.3@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/event-dispatcher": "^8.2",
@@ -44,6 +44,9 @@
         "symfony/framework-bundle": "^8.2",
         "symfony/http-kernel": "^8.2.2",
         "symfony/translation": "^8.2"
+    },
+    "conflict": {
+        "phil/waitlist-bundle": "<0.3"
     },
     "suggest": {
         "phil/waitlist-bundle": "To give each full session a waiting list that offers freed seats in turn, with a deadline"

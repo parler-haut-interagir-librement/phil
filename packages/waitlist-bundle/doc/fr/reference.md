@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=303946bb44ad9b839adf583ab4e27c3a7ae6fd8cc3183a720abd103223bbe477 -->
+<!-- phil-dev source-sha256=b8db37a9bf4214d489862d2c1cac0c043669eb81e81cd785dd093d2c42dc19a3 -->
 # Référence
 
 | Type | Rôle |
@@ -23,6 +23,7 @@
 | `Application\Exception\NotFound` | Une liste ou une entrée absente |
 | `Infrastructure\Doctrine\DoctrineWaitlistRepository` | Les listes et le verrou avec Doctrine |
 | `Infrastructure\Doctrine\DoctrineEntryRepository` | Les entrées avec Doctrine |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants des membres et de leurs sujets en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM |
 | `Infrastructure\Console\LapseOffersCommand` | `phil:waitlist:lapse` |
 | `Integration\Notifications\WaitlistNotifier` | Les notifications aux participants, avec phil/notifications-bundle |
 
