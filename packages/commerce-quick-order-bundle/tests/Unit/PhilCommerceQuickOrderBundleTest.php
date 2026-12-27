@@ -89,6 +89,7 @@ final class PhilCommerceQuickOrderBundleTest extends TestCase
         self::assertInstanceOf(TaggedIteratorArgument::class, $lists->getArgument(1));
         self::assertSame('phil_commerce.sellable_resolver', $lists->getArgument(1)->getTag());
         self::assertSame(100, $lists->getArgument(2));
+        self::assertEquals(new Reference(BuyerAdmission::class), $lists->getArgument(3));
         self::assertSame(DbalShoppingLists::class, (string) $this->load([['store' => 'doctrine']])->getAlias(ShoppingListRepository::class));
     }
 

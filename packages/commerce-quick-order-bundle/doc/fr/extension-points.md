@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=23643f97ff05cce77c9e9c251110f234b3b401343e3fee796b083f566f3a7469 -->
+<!-- phil-dev source-sha256=2578b2b60e94fc0c96fae894fc6786520a32e4eb6a4e88e468232159b7fb1c75 -->
 # Points d'extension
 
 ## `Application\Port\CodeLookup`
@@ -14,7 +14,7 @@ Dit si l'acheteur d'un panier peut savoir qu'un article existe ; celui qu'il n'a
 inconnu. `Infrastructure\Catalog\CatalogAdmission` interroge les ventes réservées du catalogue, et admet tout le monde
 sans le catalogue. Une application qui a ses propres ventes réservées fait de son service l'alias du port ; il répond
 alors aussi pour les produits du catalogue. `QuickOrder` l'interroge pour tout ce que rend un `CodeLookup`, et pour les
-lignes des listes et des commandes passées.
+lignes des listes et des commandes passées ; `ShoppingLists` l'interroge pour les lignes copiées d'une liste à l'autre.
 
 ## `Application\Port\GtinIndex`
 

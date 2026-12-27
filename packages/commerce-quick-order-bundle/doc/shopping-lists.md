@@ -47,7 +47,7 @@ the second save is refused with `QuickOrderRefused`, and the buyer reads the lis
 ## Copying lines between lists
 
 ```php
-$copied = $lists->copy($clubSuggestions, $decemberPurchases, $owner, [$french, $english, $expansion], $now);
+$copied = $lists->copy($clubSuggestions, $decemberPurchases, $owner, [$french, $english, $expansion], $cart, $now);
 ```
 
 Each `CopiedLine` says what became of a line:
@@ -56,10 +56,14 @@ Each `CopiedLine` says what became of a line:
 |---|---|
 | `Added` | The line was added to the destination, with the source's units. |
 | `AlreadyPresent` | The destination already holds it; its units are left as they are. |
-| `NotFound` | The source does not hold it, or the catalogue no longer sells it. |
+| `NotFound` | The source does not hold it, or the catalogue no longer sells it, or not to this buyer. |
 | `ListFull` | The destination already holds 500 lines. |
 
 The source is left as it was, so that the buyer can replace what the catalogue withdrew.
+
+The cart says who is asking, by its customer and its customer group: a product whose sale is [reserved to
+others](quick-order.md#reserved-products) is `NotFound`, even when the destination holds it, so that nothing tells it
+from one that does not exist. The cart itself is not changed.
 
 ## Loading a list into the cart
 

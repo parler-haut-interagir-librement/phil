@@ -102,5 +102,5 @@ use Phil\CommerceQuickOrderBundle\Infrastructure\Doctrine\DbalShoppingLists;
 
 $admission = new CatalogAdmission($reservedSales);   // Phil\CommerceCatalogBundle\Application\ReservedSales
 $quickOrder = new QuickOrder(new CatalogCodeLookup($products, $admission, $gtins), $orderModifier, $sellableResolvers, new SellableOffers($availabilities), admission: $admission);
-$lists = new ShoppingLists(new DbalShoppingLists($connection), $sellableResolvers);
+$lists = new ShoppingLists(new DbalShoppingLists($connection), $sellableResolvers, admission: $admission);
 ```

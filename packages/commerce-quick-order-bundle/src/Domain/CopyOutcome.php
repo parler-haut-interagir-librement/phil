@@ -15,7 +15,7 @@ enum CopyOutcome: string
     /** The destination already holds it: its units are left as they are. */
     case AlreadyPresent = 'already_present';
 
-    /** The source does not hold it, or the catalogue no longer sells it. */
+    /** The source does not hold it, or the catalogue no longer sells it, or not to this buyer. */
     case NotFound = 'not_found';
 
     /** The destination holds as many lines as a list may. */

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57ce032897f667e0a3112fc5c023361c63e5ffa299d2596732a0d0886ff12d1e -->
+<!-- phil-dev source-sha256=37301d21724f9cd193819c153b7b3c8327dd998ac2269f421f45dcf7713f4c55 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,14 +9,19 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.0-alpha.
+La prochaine version est la 0.2.2-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, listez les lignes que l'ancienne collation avait confondues, puis
+exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui amène les codes, les identifiants des
+groupes et les UGS à `utf8mb4_bin` et garde chaque ligne. Cette version corrective la demande comme le ferait une
+mineure. Voir [Mise à niveau vers la 0.2.2](doc/fr/installation.md#mise-à-niveau-vers-la-022). Sur PostgreSQL et SQLite,
+il n'y a rien à exécuter.
 
 ### Sécurité
 
 - **Migration.** Sur MariaDB, le motif `naq001`, le gabarit `UNISEX` ou le membre `naq001-m` n'est plus trouvé pour
   `NAQ001`, `unisex` ou `NAQ001-M` : `BinaryKeysListener` donne aux codes, aux identifiants des groupes et aux UGS des
-  quatre tables la collation `utf8mb4_bin`, sur MySQL aussi. Voir [Mise à niveau vers la
-  0.3](doc/fr/installation.md#mise-à-niveau-vers-la-03).
+  quatre tables la collation `utf8mb4_bin`, sur MySQL aussi.
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 - Demande `phil/commerce-catalog-bundle` 0.4, et n'accepte plus les versions antérieures, où, sur MySQL et MariaDB,

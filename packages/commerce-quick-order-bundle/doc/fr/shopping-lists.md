@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f8f9a9d9258f9005a2f556478b41b2382ce02ba39a5de0f30b7d61bfb7c1344 -->
+<!-- phil-dev source-sha256=84470ca1399496bef8ab88834a9e519aade48caad7d80293e77dbc9f17dedbf4 -->
 # Listes d'achat
 
 `ShoppingLists` garde des listes nommées de ce qu'il faut acheter, et `QuickOrder` les charge dans le panier.
@@ -50,7 +50,7 @@ relit la liste.
 ## Copier des lignes entre listes
 
 ```php
-$copied = $lists->copy($clubSuggestions, $decemberPurchases, $owner, [$french, $english, $expansion], $now);
+$copied = $lists->copy($clubSuggestions, $decemberPurchases, $owner, [$french, $english, $expansion], $cart, $now);
 ```
 
 Chaque `CopiedLine` dit le sort d'une ligne :
@@ -59,10 +59,14 @@ Chaque `CopiedLine` dit le sort d'une ligne :
 |---|---|
 | `Added` | La ligne a été ajoutée à la destination, avec les unités de la source. |
 | `AlreadyPresent` | La destination la contient déjà ; ses unités sont laissées telles quelles. |
-| `NotFound` | La source ne la contient pas, ou le catalogue ne la vend plus. |
+| `NotFound` | La source ne la contient pas, ou le catalogue ne la vend plus, ou pas à cet acheteur. |
 | `ListFull` | La destination contient déjà 500 lignes. |
 
 La source est laissée telle quelle, pour que l'acheteur puisse remplacer ce que le catalogue a retiré.
+
+Le panier dit qui demande, par son client et son groupe de clients : un produit dont la vente est [réservée à
+d'autres](quick-order.md#produits-réservés) est `NotFound`, même quand la destination le contient, pour que rien ne le
+distingue d'un produit qui n'existe pas. Le panier lui-même n'est pas changé.
 
 ## Charger une liste dans le panier
 

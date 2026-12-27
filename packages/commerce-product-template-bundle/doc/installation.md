@@ -37,7 +37,7 @@ With DoctrineBundle, the module maps its four entities; create their tables with
 ([Storage](storage.md)). Without DoctrineBundle, only the planner is registered, and the application declares the
 other services with its own repositories ([Extension points](extension-points.md)).
 
-## Upgrading to 0.3
+## Upgrading to 0.2.2
 
 On MySQL and MariaDB, these columns take the `utf8mb4_bin` collation, as the order numbers of `phil/commerce-bundle` 0.8
 do:
@@ -53,7 +53,7 @@ do:
 `phil/commerce-catalog-bundle`; run it with `doctrine:migrations:migrate`. Every row is kept. On PostgreSQL and SQLite
 the diff is empty.
 
-Until 0.2, MySQL refused the table of the designs, whose JSON column `print_layout` had a default: only installs on
+Until 0.2.1, MySQL refused the table of the designs, whose JSON column `print_layout` had a default: only installs on
 MariaDB have rows to migrate. The old collation took `naq001` for `NAQ001`: a group or a member written under another
 case than its design, its template or its group was found with it, and no longer is after the migration. List those rows
 **before** the migration, and write the exact code in them. Nothing listed, nothing to do:

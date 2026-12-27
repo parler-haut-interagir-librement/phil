@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc61f8b37b53b1f21f9f84bcabf2695f1b3fd9069480182a93f3bd881ce8451d -->
+<!-- phil-dev source-sha256=59f0031f61b18c24e88d6138d154d80e65c6d0bc71b3fbcff93022a7b669bad1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,9 @@ La prochaine version est la 0.2.0-alpha.
   montraient sa description et le mettaient au panier, et seule la revue du panier le refusait. `BuyerAdmission`
   interroge les ventes réservées du catalogue pour le client et le groupe de clients du panier. Voir [Produits
   réservés](doc/fr/quick-order.md#produits-réservés).
+- `ShoppingLists::copy()` signale un produit dont la vente est réservée à d'autres comme `NotFound`, exactement comme un
+  produit que le catalogue ne vend pas : `Added` et `AlreadyPresent` disaient à un acheteur qu'il existe. Voir [Copier
+  des lignes entre listes](doc/fr/shopping-lists.md#copier-des-lignes-entre-listes).
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 - Demande `phil/commerce-catalog-bundle` 0.4, et n'accepte plus les versions antérieures, où, sur MySQL et MariaDB,
@@ -28,6 +31,9 @@ La prochaine version est la 0.2.0-alpha.
 - `CodeLookup::candidatesFor()` reçoit le panier en second argument, et `CatalogCodeLookup` un `BuyerAdmission` avant
   son `GtinIndex` : une application qui a sa propre recherche ajoute le paramètre, et celle qui construit les services à
   la main leur donne un `CatalogAdmission`.
+- `ShoppingLists::copy()` reçoit le panier de l'acheteur qui demande, avant la date, et `ShoppingLists` un
+  `BuyerAdmission` en dernier argument : chaque appel à `copy()` ajoute le panier, et une application qui construit le
+  service à la main lui donne le même `CatalogAdmission` qu'à `QuickOrder` ; sans lui, rien n'est réservé.
 
 ## 0.1.1-alpha - 2026-12-26
 

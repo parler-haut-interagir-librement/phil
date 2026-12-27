@@ -13,7 +13,7 @@ Tells whether the buyer of a cart may know that a sellable exists; one it does n
 code. `Infrastructure\Catalog\CatalogAdmission` asks the catalogue's reserved sales, and admits everyone without the
 catalogue. An application with reserved sales of its own aliases the port to its service, which answers for the
 catalogue's products too. `QuickOrder` asks it for whatever a `CodeLookup` returns, and for the lines of the lists and
-the past orders.
+the past orders; `ShoppingLists` asks it for the lines it copies from one list to another.
 
 ## `Application\Port\GtinIndex`
 
