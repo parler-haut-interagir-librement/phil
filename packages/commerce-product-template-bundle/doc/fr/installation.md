@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2a08c5a819597d203bafa9f1e6023614a117f44a9737b11f233d8db898eea56f -->
+<!-- phil-dev source-sha256=55568b2c8ac0c8c0650e3e3021403d835b073a5b7923ee093e4e58ab56905298 -->
 # Installation
 
 ## Prérequis
@@ -38,7 +38,7 @@ Avec DoctrineBundle, le module déclare la correspondance de ses quatre entités
 de l'application ([Stockage](storage.md)). Sans DoctrineBundle, seul le planificateur est enregistré, et l'application
 déclare les autres services avec ses propres dépôts ([Points d'extension](extension-points.md)).
 
-## Mise à niveau vers la 0.3
+## Mise à niveau vers la 0.2.2
 
 Sur MySQL et MariaDB, ces colonnes prennent la collation `utf8mb4_bin`, comme les numéros de commande de
 `phil/commerce-bundle` 0.8 :
@@ -54,7 +54,7 @@ Sur MySQL et MariaDB, ces colonnes prennent la collation `utf8mb4_bin`, comme le
 `phil/commerce-catalog-bundle` ; exécutez-la avec `doctrine:migrations:migrate`. Chaque ligne est gardée. Sur PostgreSQL
 et SQLite, le diff est vide.
 
-Jusqu'à la 0.2, MySQL refusait la table des motifs, dont la colonne JSON `print_layout` avait une valeur par défaut :
+Jusqu'à la 0.2.1, MySQL refusait la table des motifs, dont la colonne JSON `print_layout` avait une valeur par défaut :
 seules les installations sur MariaDB ont des lignes à migrer. L'ancienne collation prenait `naq001` pour `NAQ001` : un
 groupe ou un membre écrit sous une autre casse que son motif, son gabarit ou son groupe était trouvé avec lui, et ne
 l'est plus après la migration. Listez ces lignes **avant** la migration, et écrivez-y le code exact. Rien de listé, rien

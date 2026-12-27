@@ -8,14 +8,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.0-alpha.
+The next version is 0.2.2-alpha.
+
+**When upgrading**: on MySQL and MariaDB, list the rows the old collation had confused, then run the migration that
+the next `doctrine:migrations:diff` writes, which brings the codes, the identifiers of groups and the SKUs to
+`utf8mb4_bin` and keeps every row. This patch version needs it as a minor one would. See [Upgrading to
+0.2.2](doc/installation.md#upgrading-to-022). On PostgreSQL and SQLite, there is nothing to run.
 
 ### Security
 
 - **Migration.** On MariaDB, the design `naq001`, the template `UNISEX` or the member `naq001-m` is no longer found for
   `NAQ001`, `unisex` or `NAQ001-M`: `BinaryKeysListener` gives the codes, the identifiers of groups and the SKUs of the
-  four tables the `utf8mb4_bin` collation, on MySQL as well. See [Upgrading to
-  0.3](doc/installation.md#upgrading-to-03).
+  four tables the `utf8mb4_bin` collation, on MySQL as well.
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
 - Requires `phil/commerce-catalog-bundle` 0.4, and no longer accepts the versions before it, where, on MySQL and
