@@ -40,6 +40,7 @@ $line = new Line($policy);
 | `reminderSeconds` | 0 (never) to a day | 600 |
 | `reminderPositions` | 0 (never) to the capacity | 3 |
 | `groupSize` | 1 to the capacity, or null | null |
+| `maxStepsBack` | 0 (never) to 10 | 1 |
 
 ## Times
 

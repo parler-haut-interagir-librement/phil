@@ -10,6 +10,7 @@ use Phil\Automations\Catalogue\Catalogue;
 use Phil\Automations\Contract\CompensableAction;
 use Phil\Automations\Contract\Definitions;
 use Phil\Automations\Contract\RunStore;
+use Phil\Automations\Contract\StepCounts;
 use Phil\Automations\Definition\AutomationDefinition;
 use Phil\Automations\Definition\BranchPath;
 use Phil\Automations\Definition\Condition;
@@ -23,6 +24,7 @@ use Phil\Automations\Run\AutomationRun;
 use Phil\Automations\Run\CompletedStep;
 use Phil\Automations\Run\RunId;
 use Phil\Automations\Run\RunState;
+use Phil\Automations\Run\StepOutcome;
 use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -42,6 +44,9 @@ use Throwable;
  * An action that fails in a way worth retrying waits and is tried again, as many times as its step allows, after 30
  * seconds, then 60, 120… up to an hour. Past that, or on a permanent failure, the action steps already done are
  * undone in reverse order by those that can be, and the run ends as failed.
+ *
+ * With a `StepCounts`, each step a run leaves is counted once the run is saved, so that a step done again after a
+ * worker stopped counts once.
  *
  * The engine keeps nothing between calls: one instance serves every message of a long-running worker.
  */
@@ -63,6 +68,7 @@ final readonly class AutomationEngine
         private ClockInterface $clock,
         ?LoggerInterface $logger = null,
         private int $leaseSeconds = self::DEFAULT_LEASE_SECONDS,
+        private ?StepCounts $counts = null,
     ) {
         $this->logger = $logger ?? new NullLogger();
     }
@@ -166,11 +172,11 @@ final readonly class AutomationEngine
             return match ($step->kind) {
                 StepKind::Action => $this->action($run, $definition, $cursor, $step),
                 StepKind::Delay => $this->delay($run, $definition, $cursor, $step),
-                StepKind::Filter => $this->holds($run, $step) ? $run->movedTo($definition->after($cursor), $now) : $this->end($run, RunState::Filtered),
-                StepKind::Branch => $run->movedTo($definition->enter($cursor, $this->holds($run, $step) ? BranchPath::Then : BranchPath::Else), $now),
+                StepKind::Filter => $this->holds($run, $step) ? $run->left($step->id, StepOutcome::Passed)->movedTo($definition->after($cursor), $now) : $this->end($run->left($step->id, StepOutcome::Filtered), RunState::Filtered),
+                StepKind::Branch => $run->movedTo($definition->enter($cursor, $this->holds($run, $step) ? BranchPath::Then : BranchPath::Else), $now)->left($step->id, StepOutcome::Passed),
             };
         } catch (ActionFailed|UnknownComponent $failure) {
-            $this->fail($run, $definition, \sprintf('Step "%s": %s', $step->id, $failure->getMessage()));
+            $this->fail($run->left($step->id, StepOutcome::Failed), $definition, \sprintf('Step "%s": %s', $step->id, $failure->getMessage()));
 
             return null;
         }
@@ -187,7 +193,7 @@ final readonly class AutomationEngine
             $retryable = !$throwable instanceof ActionFailed || $throwable->retryable;
 
             if (!$retryable || $run->attempt >= $step->retries) {
-                $this->fail($run, $definition, \sprintf('Step "%s": %s', $step->id, $throwable->getMessage()));
+                $this->fail($run->left($step->id, StepOutcome::Failed), $definition, \sprintf('Step "%s": %s', $step->id, $throwable->getMessage()));
 
                 return null;
             }
@@ -201,13 +207,14 @@ final readonly class AutomationEngine
 
         $now = $this->clock->now();
 
-        return $this->persist($run->stepDone(new CompletedStep($step->id, $type, $result), $definition->after($cursor), $now)->claimed($now, $this->leaseEnd($now)));
+        return $this->persist($run->left($step->id, StepOutcome::Passed)->stepDone(new CompletedStep($step->id, $type, $result), $definition->after($cursor), $now)->claimed($now, $this->leaseEnd($now)));
     }
 
     private function delay(AutomationRun $run, AutomationDefinition $definition, StepPath $cursor, Step $step): null
     {
         $now = $this->clock->now();
         $next = $definition->after($cursor);
+        $run = $run->left($step->id, StepOutcome::Passed);
 
         if (!$next instanceof StepPath) {
             return $this->end($run, RunState::Completed);
@@ -293,7 +300,32 @@ final readonly class AutomationEngine
 
     private function persist(AutomationRun $run): ?AutomationRun
     {
-        return $this->runs->save($run) ? $run->saved() : null;
+        if (!$this->runs->save($run)) {
+            return null;
+        }
+
+        $this->count($run);
+
+        return $run->saved();
+    }
+
+    /**
+     * Counts the steps the run left before it was saved. A count that cannot be written is lost and logged: it never
+     * stops a run.
+     */
+    private function count(AutomationRun $run): void
+    {
+        if (!$this->counts instanceof StepCounts) {
+            return;
+        }
+
+        foreach ($run->uncounted as $stepId => $outcome) {
+            try {
+                $this->counts->add($run->automationId, $run->version, $stepId, $outcome);
+            } catch (Throwable $throwable) {
+                $this->logger->warning('A run that left the step {step} of {automation} was not counted.', ['step' => $stepId, 'automation' => $run->automationId->value, 'exception' => $throwable]);
+            }
+        }
     }
 
     private function leaseEnd(DateTimeImmutable $now): DateTimeImmutable

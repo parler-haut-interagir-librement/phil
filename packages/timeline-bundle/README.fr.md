@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a78ba35a6b8b394b90c15a21efbfc8221cbd6ce807ca8a8c52d3cb29f55b041 -->
+<!-- phil-dev source-sha256=a714fa42b1b84e9e0f8e1bac00e5e061f027dbf3b7d087f26060ca887426edd3 -->
 # phil/timeline-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/timeline-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/timeline-bundle)
@@ -7,9 +7,9 @@
 
 phil/timeline-bundle met des entrées datées en ordre et les montre en ligne du temps : une carrière, l'histoire d'un
 projet, une famille, un monde imaginaire. Une entrée peut être connue à la minute ou seulement au siècle : « 1820 »,
-« mai 1820 », « vers 1820 », « avant 1820 », « les années 1820 », « 19e siècle ». Le bundle trie ces dates ensemble,
-selon des règles qu'il écrit noir sur blanc, et dit chacune comme un lecteur la dirait, en anglais ou en français,
-avec les mois et l'ordre des parties venus d'ICU.
+« printemps 1820 », « mai 1820 », « vers 1820 », « avant 1820 », « les années 1820 », « 19e siècle ». Le bundle trie ces
+dates ensemble, selon des règles qu'il écrit noir sur blanc, et dit chacune comme un lecteur la dirait, en anglais ou en
+français, avec les mois et l'ordre des parties venus d'ICU.
 
 Une ligne du temps réunit ses entrées depuis des sources : les entrées saisies à la main, que le bundle garde dans sa
 propre table, et tout service de l'application qui donne des entrées — les événements d'un calendrier, les articles
@@ -27,7 +27,7 @@ entrée de plus que ce qu'une ligne du temps montre.
 
 | Partie | État |
 |---|---|
-| `FuzzyDate` : dates à la minute, au jour, au mois, à l'année, à la décennie ou au siècle ; vers, au plus tard, au plus tôt ; fuzzées | Implémenté et testé |
+| `FuzzyDate` : dates à la minute, au jour, au mois, à la saison, à l'année, à la décennie ou au siècle ; vers, au plus tard, au plus tôt ; fuzzées | Implémenté et testé |
 | `DateWriter` : dates et intervalles dits en anglais ou en français, avant l'ère commune compris | Implémenté et testé |
 | `Chronology`, `TimelineView` : entrées de chaque source en ordre, par ère et par fil, coupées au maximum montré | Implémenté et testé |
 | `ChronicleView` et `timeline_chronicle()` : la ligne du temps par lieu, avec les coordonnées pour une carte | Implémenté et testé |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f7ec03834c371c18f2ab26359e095298b8e8784ff54306a2bedacfdbd9e109d5 -->
+<!-- phil-dev source-sha256=a8f506f1700e53387b5436ea48f1fcdf275e8758444e9d52dadf1bb239e66088 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -30,6 +30,12 @@ Chaque type public du paquet, avec son rôle.
 | `Screen\ScreenUpdates` | Prévient un écran que son contenu a changé |
 | `Mercure\MercureScreenUpdates` | `ScreenUpdates` par un hub Mercure ; le sujet et l'adresse d'abonnement d'un écran |
 | `Pwa\ScreenPrecache` | Les pages des écrans dans la liste de précache de phil/pwa-bundle |
+| `Watch\ScreenWatch` | Garde la dernière demande de chaque écran, et prévient l'équipe une fois d'un écran qui se tait |
+| `Watch\ScreenContact` | Un écran, sa dernière demande et son état à l'instant de la vérification |
+| `Watch\ContactState` | `Responding`, `Silent`, `Never` |
+| `Watch\ScreenContacts` | Le stockage des dernières demandes, par l'application |
+| `Watch\InMemoryScreenContacts` | Les dernières demandes en mémoire, pour les tests et un processus unique |
+| `Watch\ScreenAlerts` | Le canal de l'application vers l'équipe |
 | `Rendering\ScreenPage` | Écrit le `<main>` de la page d'un écran |
 | `Rendering\ScreenTexts` | Les mots et le format d'heure de la page |
 | `Exception\DigitalSignageException` | Toute exception du paquet |

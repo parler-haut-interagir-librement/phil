@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ef480c0cb60e46f578f23811a4b4d32018b76f2d643f106a3374f9c6b234f94 -->
+<!-- phil-dev source-sha256=7d2f02a3c2ce598ef28d7d8017b5de1337cdad88872e1138102f20df7ffcd1bd -->
 # Utilisation
 
 ## Le programme depuis un horaire frab
@@ -143,3 +143,39 @@ $broadcaster->broadcast($screens);   // every minute from the scheduler, and aft
 mise à jour est publique et ne porte que la version et l'heure de rafraîchissement : l'écran recharge sa page par HTTP,
 où s'appliquent les règles d'accès de l'application. `subscribeUrl()` donne l'adresse dans la version du protocole
 réglée pour le hub : `match` pour Mercure 1.0, `topic` pour un hub 0.x.
+
+## Un écran qui ne répond plus
+
+Un écran qui fonctionne demande sa page au moins toutes les cinq minutes. `ScreenWatch` garde l'heure de la dernière
+demande de chacun, et prévient l'équipe quand l'un d'eux se tait depuis plus de `silentAfterSeconds`, quinze minutes par
+défaut : figé, éteint ou coupé du réseau.
+
+```php
+use Phil\DigitalSignage\Watch\ScreenWatch;
+
+$watch = new ScreenWatch($clock, $contacts, $alerts, silentAfterSeconds: 900);
+
+$watch->heard($hall);           // in the controller that serves the page to the screen
+$watch->alert($screensOn);      // every minute from the scheduler
+$watch->contacts($screens);     // for a page of the team: responding, silent or never seen
+```
+
+Appelez `heard()` seulement pour les demandes des écrans eux-mêmes. Un bénévole qui ouvre `/screens/hall` sur un
+téléphone cacherait sinon que l'écran du hall est éteint : donnez aux appareils une adresse à eux, avec un secret ou une
+session ouverte à leur installation, et appelez-le là.
+
+Donnez à `alert()` les écrans censés être allumés : hors des heures d'ouverture, aucun. L'équipe est prévenue une fois
+par silence ; un écran qui redemande sa page, puis s'arrête, est signalé de nouveau. Un écran qui n'a jamais rien
+demandé est `never` dans `contacts()`, et n'est pas signalé.
+
+L'application implémente `ScreenContacts` sur une table d'une rangée par écran, et `claimAlert()` en une seule mise à
+jour, pour que deux workers ne signalent jamais deux fois le même silence :
+
+```sql
+UPDATE signage_contact SET alerted_for = last_at
+WHERE screen = :screen AND last_at = :since AND (alerted_for IS NULL OR alerted_for <> last_at)
+```
+
+L'avis est pris avant l'appel de `ScreenAlerts::silent()` : envoyez le message par une file qui réessaie, car une
+exception levée là le perd. La table garde l'identifiant de l'écran et des instants, rien sur les personnes qui le
+regardent.

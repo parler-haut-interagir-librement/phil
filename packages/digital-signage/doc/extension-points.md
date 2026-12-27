@@ -10,4 +10,6 @@ change them, and its CHANGELOG says how.
 | Say which volunteers' names a screen may show | Implement `VolunteerNames`, from the members' consent |
 | Give the screens the announcements | Implement `AnnouncementSource` |
 | Tell the screens another way than Mercure | Implement `ScreenUpdates`, and send the version and the refresh time only |
+| Keep when each screen last asked | Implement `ScreenContacts`, on a table shared by the web servers and the workers |
+| Tell the team of a silent screen | Implement `ScreenAlerts`, and send the message through a queue |
 | Translate the screens | Pass a `ScreenTexts` with the words of the application's translator |

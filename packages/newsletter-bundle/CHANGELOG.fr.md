@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3ae741156ec0f508f6643db89bd4c133a3d3cc296841df34d9688a082a2bf34 -->
+<!-- phil-dev source-sha256=2ef1e9ecfa07d7c12c39eda572ad93b5c7aace06003a6e5feda85a29cf9df414 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,6 +30,11 @@ avec leurs lignes ; d'ici là, les anciennes contraintes refusent toujours les d
 - Avec `approval.four_eyes`, quand deux identifiants ne diffèrent que par la casse ou les accents, la deuxième personne
   à modifier une campagne est gardée et n'approuve plus la campagne qu'elle a modifiée. Deux identifiants qui ne
   diffèrent que par des espaces finales comptent pour un seul.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/automations` 0.2, la version mineure que sa branche principale ouvre,
+  comme la 0.1.
 
 ### Corrigé
 

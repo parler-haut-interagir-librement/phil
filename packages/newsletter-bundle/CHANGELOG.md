@@ -29,6 +29,10 @@ duplicates.
 - Under `approval.four_eyes`, the second of two editors whose identifiers differ by case or accents only is kept, and no
   longer approves the campaign they edited. Two identifiers that differ by final spaces only count as one.
 
+### Changed
+
+- The development requirements accept `phil/automations` 0.2, the minor version its main branch opens, as well as 0.1.
+
 ### Fixed
 
 - `doctrine:migrations:diff` no longer writes a migration that drops the unique indexes that keep a list, a subscriber,

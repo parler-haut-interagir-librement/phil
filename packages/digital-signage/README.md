@@ -28,6 +28,9 @@ it at once when the application changes a post or an announcement. The update ca
 reloads itself over HTTP, so no volunteer's name travels through the hub. When the network falls, the service worker
 answers with the last page, the clock keeps ticking, and the screen says when it was last updated.
 
+A screen frozen or turned off is noticed without anybody walking past it: the application keeps when each one last
+asked for its page, and the team is told when one stops asking.
+
 ## Status
 
 | Part | State |
@@ -41,6 +44,7 @@ answers with the last page, the clock keeps ticking, and the screen says when it
 | The page of a screen, every text escaped and translated by the application | Implemented and tested |
 | The Stimulus controller: reload when due or told, clock, offline notice | Implemented and tested |
 | Updates through Mercure, sent only when a screen's version changed | Implemented and tested |
+| The last request of each screen, and an alert when one goes silent | Implemented and tested |
 | The screens' pages in the precache list of phil/pwa-bundle | Implemented and tested |
 | Routes, the full-screen layout and the stylesheet | The application's |
 
@@ -49,7 +53,7 @@ answers with the last page, the clock keeps ticking, and the screen says when it
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing, the controller and the service worker's rule. |
-| [Usage](doc/usage.md) | The schedule, the posts, the announcements, a screen, its page and its updates. |
+| [Usage](doc/usage.md) | The schedule, the posts, the announcements, a screen, its page, its updates and its watch. |
 | [Extension points](doc/extension-points.md) | The sources the application implements, and when they are stable. |
 | [Testing](doc/testing.md) | The package's PHP and JavaScript tests and its fuzz target. |
 | [Reference](doc/reference.md) | Every public type, with its role. |

@@ -4,7 +4,7 @@
 
 `Line::estimate($id, $now)` gives an `Estimate` for a waiting ticket:
 
-- `partiesAhead`: the waiting parties with a lower number, whatever their group. Called parties are not counted: their
+- `partiesAhead`: the waiting parties called before it, whatever their group. Called parties are not counted: their
   turn has come.
 - `seconds`: `partiesAhead` times the pace, rounded up to the second; `minutes()` rounds it up to the minute.
 - `basis`: `EstimateBasis::Measured` or `EstimateBasis::Configured`.
@@ -32,8 +32,8 @@ open group:
 - an estimated wait of at most `reminderSeconds`.
 
 Either rule is off at 0. The application notifies each visitor — a push notification, an e-mail, a text message, as it
-likes —, then calls `markReminded($id)`, so the next run does not list the ticket again. A requeued ticket may be
-reminded again.
+likes —, then calls `markReminded($id)`, so the next run does not list the ticket again. A ticket put back or that
+stepped back may be reminded again.
 
 ```php
 foreach ($line->dueReminders($now) as $ticket) {

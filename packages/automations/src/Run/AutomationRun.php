@@ -20,7 +20,9 @@ final readonly class AutomationRun
     public const int MAX_FAILURE_LENGTH = 500;
 
     /**
-     * @param list<CompletedStep> $completed
+     * @param list<CompletedStep>        $completed
+     * @param array<string, StepOutcome> $uncounted how the run left each step since it was last saved, by step id: for
+     *                                              the counts, never stored
      */
     public function __construct(
         public RunId $id,
@@ -37,6 +39,7 @@ final readonly class AutomationRun
         public int $revision,
         public DateTimeImmutable $startedAt,
         public DateTimeImmutable $updatedAt,
+        public array $uncounted = [],
     ) {
     }
 
@@ -72,6 +75,14 @@ final readonly class AutomationRun
     }
 
     /**
+     * How the run left a step, to count once the run is saved.
+     */
+    public function left(string $stepId, StepOutcome $outcome): self
+    {
+        return $this->with(uncounted: [...$this->uncounted, $stepId => $outcome]);
+    }
+
+    /**
      * On to another step, or to the end when there is none.
      */
     public function movedTo(?StepPath $cursor, DateTimeImmutable $now): self
@@ -102,15 +113,15 @@ final readonly class AutomationRun
     {
         $failure = null === $failure ? null : mb_substr($failure, 0, self::MAX_FAILURE_LENGTH);
 
-        return new self($this->id, $this->automationId, $this->version, $this->subject, $this->payload, $state, null, null, $this->attempt, $this->completed, $failure, $this->revision, $this->startedAt, $now);
+        return new self($this->id, $this->automationId, $this->version, $this->subject, $this->payload, $state, null, null, $this->attempt, $this->completed, $failure, $this->revision, $this->startedAt, $now, $this->uncounted);
     }
 
     /**
-     * The run as the store holds it once saved: its revision one higher.
+     * The run as the store holds it once saved: its revision one higher, nothing left to count.
      */
     public function saved(): self
     {
-        return $this->with(revision: $this->revision + 1);
+        return $this->with(revision: $this->revision + 1, uncounted: []);
     }
 
     /**
@@ -138,7 +149,8 @@ final readonly class AutomationRun
     }
 
     /**
-     * @param list<CompletedStep>|null $completed
+     * @param list<CompletedStep>|null        $completed
+     * @param array<string, StepOutcome>|null $uncounted
      */
     private function with(
         ?RunState $state = null,
@@ -149,6 +161,7 @@ final readonly class AutomationRun
         ?int $revision = null,
         ?DateTimeImmutable $updatedAt = null,
         bool $cursorSet = false,
+        ?array $uncounted = null,
     ): self {
         return new self(
             $this->id,
@@ -165,6 +178,7 @@ final readonly class AutomationRun
             $revision ?? $this->revision,
             $this->startedAt,
             $updatedAt ?? $this->updatedAt,
+            $uncounted ?? $this->uncounted,
         );
     }
 }

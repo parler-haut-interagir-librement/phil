@@ -25,7 +25,7 @@ return [
         'public' => true,
         'translations' => 'blocking',
         // The notation of dates the documentation quotes, and the French dates its tables show beside the English.
-        'words' => ['EDTF', 'fuzzés', 'fuzzées', 'années', 'siècle'],
+        'words' => ['EDTF', 'fuzzés', 'fuzzées', 'années', 'printemps', 'siècle'],
     ],
     'phpstan' => [
         // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.

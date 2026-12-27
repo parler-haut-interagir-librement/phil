@@ -20,15 +20,15 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(InvalidEncoding::class)]
 final class LineCodecTest extends TestCase
 {
-    private const string JSON = '{"v":1,"policy":{"capacity":6,"maxPartySize":4,"returnWindow":60,"maxRequeues":2,"serviceSeconds":90,"throughputWindow":900,"minSamples":2,"reminderSeconds":300,"reminderPositions":2,"groupSize":3},"open":false,"openGroup":2,"version":14,"tickets":['
-        .'{"id":"a","number":1,"party":2,"group":1,"status":"served","joined":1000,"called":1010,"returnBy":1070,"ended":1020,"requeues":0,"reminded":true},'
-        .'{"id":"b","number":2,"party":1,"group":1,"status":"waiting","joined":1001,"called":null,"returnBy":null,"ended":null,"requeues":1,"reminded":false},'
-        .'{"id":"c","number":3,"party":4,"group":1,"status":"called","joined":1002,"called":1030,"returnBy":1090,"ended":null,"requeues":0,"reminded":false},'
-        .'{"id":"d","number":4,"party":1,"group":2,"status":"left","joined":1003,"called":null,"returnBy":null,"ended":1040,"requeues":0,"reminded":false}]}';
+    private const string JSON = '{"v":2,"policy":{"capacity":6,"maxPartySize":4,"returnWindow":60,"maxRequeues":2,"serviceSeconds":90,"throughputWindow":900,"minSamples":2,"reminderSeconds":300,"reminderPositions":2,"groupSize":3,"maxStepsBack":2},"open":false,"openGroup":2,"version":14,"tickets":['
+        .'{"id":"a","number":1,"party":2,"group":1,"status":"served","joined":1000,"called":1010,"returnBy":1070,"ended":1020,"requeues":0,"reminded":true,"stepsBack":0},'
+        .'{"id":"b","number":2,"party":1,"group":1,"status":"waiting","joined":1001,"called":null,"returnBy":null,"ended":null,"requeues":1,"reminded":false,"stepsBack":0},'
+        .'{"id":"c","number":3,"party":4,"group":1,"status":"called","joined":1002,"called":1030,"returnBy":1090,"ended":null,"requeues":0,"reminded":false,"stepsBack":0},'
+        .'{"id":"d","number":4,"party":1,"group":2,"status":"left","joined":1003,"called":null,"returnBy":null,"ended":1040,"requeues":0,"reminded":false,"stepsBack":0}]}';
 
     public function testALineEncodesAndDecodesWithEverything(): void
     {
-        $line = new Line(new QueuePolicy(capacity: 6, maxPartySize: 4, returnWindow: 60, maxRequeues: 2, serviceSeconds: 90, throughputWindow: 900, minSamples: 2, reminderSeconds: 300, reminderPositions: 2, groupSize: 3));
+        $line = new Line(new QueuePolicy(capacity: 6, maxPartySize: 4, returnWindow: 60, maxRequeues: 2, serviceSeconds: 90, throughputWindow: 900, minSamples: 2, reminderSeconds: 300, reminderPositions: 2, groupSize: 3, maxStepsBack: 2));
         $line->join('a', 2, $this->moment(1_000));
         $line->join('b', 1, $this->moment(1_001));
         $line->join('c', 4, $this->moment(1_002));
@@ -65,7 +65,7 @@ final class LineCodecTest extends TestCase
         $codec = new LineCodec();
         $json = $codec->encode(new Line());
 
-        self::assertSame('{"v":1,"policy":{"capacity":1000,"maxPartySize":8,"returnWindow":600,"maxRequeues":1,"serviceSeconds":120,"throughputWindow":1800,"minSamples":3,"reminderSeconds":600,"reminderPositions":3,"groupSize":null},"open":true,"openGroup":1,"version":0,"tickets":[]}', $json);
+        self::assertSame('{"v":2,"policy":{"capacity":1000,"maxPartySize":8,"returnWindow":600,"maxRequeues":1,"serviceSeconds":120,"throughputWindow":1800,"minSamples":3,"reminderSeconds":600,"reminderPositions":3,"groupSize":null,"maxStepsBack":1},"open":true,"openGroup":1,"version":0,"tickets":[]}', $json);
         self::assertNull($codec->decode($json)->policy->groupSize);
         self::assertSame([], $codec->decode($json)->tickets());
     }
@@ -82,19 +82,19 @@ final class LineCodecTest extends TestCase
         yield 'not an object' => ['1', 'A stored line has the members v, policy, open, openGroup, version, tickets, in that order.'];
         yield 'a member missing' => [$replace('"version":14,', ''), 'A stored line has the members v, policy, open, openGroup, version, tickets, in that order.'];
         yield 'another order' => [$replace('"open":false,"openGroup":2', '"openGroup":2,"open":false'), 'A stored line has the members v, policy, open, openGroup, version, tickets, in that order.'];
-        yield 'another version' => [$replace('{"v":1', '{"v":2'), 'The codec reads version 1 of a stored line.'];
-        yield 'a version as text' => [$replace('{"v":1', '{"v":"1"'), 'The codec reads version 1 of a stored line.'];
-        yield 'a policy member missing' => [$replace('"minSamples":2,', ''), 'A stored policy has the members capacity, maxPartySize, returnWindow, maxRequeues, serviceSeconds, throughputWindow, minSamples, reminderSeconds, reminderPositions, groupSize, in that order.'];
-        yield 'a policy that is not an object' => [(string) preg_replace('/"policy":\{[^}]*\}/', '"policy":1', self::JSON), 'A stored policy has the members capacity, maxPartySize, returnWindow, maxRequeues, serviceSeconds, throughputWindow, minSamples, reminderSeconds, reminderPositions, groupSize, in that order.'];
-        yield 'tickets as an object' => ['{"v":1,"policy":{"capacity":6,"maxPartySize":4,"returnWindow":60,"maxRequeues":2,"serviceSeconds":90,"throughputWindow":900,"minSamples":2,"reminderSeconds":300,"reminderPositions":2,"groupSize":3},"open":false,"openGroup":2,"version":14,"tickets":{"x":1}}', 'The tickets of a stored line are a list.'];
-        yield 'tickets as a number' => ['{"v":1,"policy":{"capacity":6,"maxPartySize":4,"returnWindow":60,"maxRequeues":2,"serviceSeconds":90,"throughputWindow":900,"minSamples":2,"reminderSeconds":300,"reminderPositions":2,"groupSize":3},"open":false,"openGroup":2,"version":14,"tickets":1}', 'The tickets of a stored line are a list.'];
+        yield 'another version' => [$replace('{"v":2', '{"v":3'), 'The codec reads versions 1 and 2 of a stored line.'];
+        yield 'a version as text' => [$replace('{"v":2', '{"v":"2"'), 'The codec reads versions 1 and 2 of a stored line.'];
+        yield 'a policy member missing' => [$replace('"minSamples":2,', ''), 'A stored policy has the members capacity, maxPartySize, returnWindow, maxRequeues, serviceSeconds, throughputWindow, minSamples, reminderSeconds, reminderPositions, groupSize, maxStepsBack, in that order.'];
+        yield 'a policy that is not an object' => [(string) preg_replace('/"policy":\{[^}]*\}/', '"policy":1', self::JSON), 'A stored policy has the members capacity, maxPartySize, returnWindow, maxRequeues, serviceSeconds, throughputWindow, minSamples, reminderSeconds, reminderPositions, groupSize, maxStepsBack, in that order.'];
+        yield 'tickets as an object' => ['{"v":2,"policy":{"capacity":6,"maxPartySize":4,"returnWindow":60,"maxRequeues":2,"serviceSeconds":90,"throughputWindow":900,"minSamples":2,"reminderSeconds":300,"reminderPositions":2,"groupSize":3,"maxStepsBack":2},"open":false,"openGroup":2,"version":14,"tickets":{"x":1}}', 'The tickets of a stored line are a list.'];
+        yield 'tickets as a number' => ['{"v":2,"policy":{"capacity":6,"maxPartySize":4,"returnWindow":60,"maxRequeues":2,"serviceSeconds":90,"throughputWindow":900,"minSamples":2,"reminderSeconds":300,"reminderPositions":2,"groupSize":3,"maxStepsBack":2},"open":false,"openGroup":2,"version":14,"tickets":1}', 'The tickets of a stored line are a list.'];
         yield 'a policy setting as text' => [$replace('"capacity":6', '"capacity":"6"'), 'The member "capacity" is an integer.'];
         yield 'a group size as a float' => [$replace('"groupSize":3', '"groupSize":3.0'), 'The member "groupSize" is an integer.'];
         yield 'a policy the library refuses' => [$replace('"returnWindow":60', '"returnWindow":5'), 'The setting "returnWindow" is from 30 to 86400, 5 given.'];
         yield 'open as an integer' => [$replace('"open":false', '"open":0'), 'The member "open" is a boolean.'];
         yield 'an open group out of range' => [$replace('"openGroup":2', '"openGroup":3'), 'The open group is from 1 to 2 and the version is not negative.'];
-        yield 'a ticket member missing' => [$replace(',"reminded":true', ''), 'A stored ticket has the members id, number, party, group, status, joined, called, returnBy, ended, requeues, reminded, in that order.'];
-        yield 'a ticket that is not an object' => [$replace('"tickets":[', '"tickets":[1,'), 'A stored ticket has the members id, number, party, group, status, joined, called, returnBy, ended, requeues, reminded, in that order.'];
+        yield 'a ticket member missing' => [$replace(',"reminded":true', ''), 'A stored ticket has the members id, number, party, group, status, joined, called, returnBy, ended, requeues, reminded, stepsBack, in that order.'];
+        yield 'a ticket that is not an object' => [$replace('"tickets":[', '"tickets":[1,'), 'A stored ticket has the members id, number, party, group, status, joined, called, returnBy, ended, requeues, reminded, stepsBack, in that order.'];
         yield 'an identifier as a number' => [$replace('"id":"b"', '"id":2'), 'A stored ticket has a string identifier and a known status.'];
         yield 'an unknown status' => [$replace('"status":"left"', '"status":"gone"'), 'A stored ticket has a string identifier and a known status.'];
         yield 'a status as a number' => [$replace('"status":"left"', '"status":1'), 'A stored ticket has a string identifier and a known status.'];
@@ -103,6 +103,8 @@ final class LineCodecTest extends TestCase
         yield 'a time after 9999' => [$replace('"ended":1040', '"ended":253402300800'), 'A stored time is a Unix timestamp from 1970 to the year 9999.'];
         yield 'a call time as a float' => [$replace('"called":1030', '"called":1030.5'), 'The member "called" is an integer.'];
         yield 'reminded as text' => [$replace('"reminded":true', '"reminded":"yes"'), 'The member "reminded" is a boolean.'];
+        yield 'steps back as text' => [$replace('"reminded":true,"stepsBack":0', '"reminded":true,"stepsBack":"0"'), 'The member "stepsBack" is an integer.'];
+        yield 'a first version with steps back' => [$replace('{"v":2', '{"v":1'), 'A stored policy has the members capacity, maxPartySize, returnWindow, maxRequeues, serviceSeconds, throughputWindow, minSamples, reminderSeconds, reminderPositions, groupSize, in that order.'];
         yield 'requeues as text' => [$replace('"requeues":1', '"requeues":"1"'), 'The member "requeues" is an integer.'];
         yield 'a null number' => [$replace('"number":2', '"number":null'), 'The member "number" is an integer.'];
         yield 'a null party' => [$replace('"party":4', '"party":null'), 'The member "party" is an integer.'];
@@ -111,7 +113,7 @@ final class LineCodecTest extends TestCase
         yield 'a null capacity' => [$replace('"capacity":6', '"capacity":null'), 'The member "capacity" is an integer.'];
         yield 'a null open group' => [$replace('"openGroup":2', '"openGroup":null'), 'The member "openGroup" is an integer.'];
         yield 'a ticket the library refuses' => [$replace('"id":"b"', '"id":" b"'), 'A ticket identifier is an ASCII letter or digit, then letters, digits, "_", ".", ":" or "-", 64 characters at most.'];
-        yield 'a ticket that does not fit' => [$replace('"party":4', '"party":5'), 'The ticket "c" has a larger party or more requeues than the policy allows.'];
+        yield 'a ticket that does not fit' => [$replace('"party":4', '"party":5'), 'The ticket "c" has a larger party, more requeues or more steps back than the policy allows.'];
     }
 
     #[DataProvider('provideRefusals')]
@@ -147,6 +149,35 @@ final class LineCodecTest extends TestCase
         self::assertSame($json, $codec->encode($codec->decode($json)));
         self::assertNull($codec->decode($json)->ticket('a')->group);
         self::assertSame(253_402_300_799, $codec->decode($json)->ticket('b')->endedAt?->getTimestamp());
+    }
+
+    public function testALineStoredBeforeTheStepsBackIsRead(): void
+    {
+        $codec = new LineCodec();
+        $first = str_replace(['{"v":2', ',"maxStepsBack":2', ',"stepsBack":0'], ['{"v":1', '', ''], self::JSON);
+
+        $line = $codec->decode($first);
+
+        self::assertSame(1, $line->policy->maxStepsBack);
+        self::assertSame(0, $line->ticket('a')->stepsBack);
+        self::assertSame(str_replace('"maxStepsBack":2', '"maxStepsBack":1', self::JSON), $codec->encode($line));
+
+        $this->expectExceptionObject(InvalidEncoding::because('A stored ticket has the members id, number, party, group, status, joined, called, returnBy, ended, requeues, reminded, in that order.'));
+        $codec->decode(str_replace('"reminded":true', '"reminded":true,"stepsBack":0', $first));
+    }
+
+    public function testTheCallingOrderIsKept(): void
+    {
+        $codec = new LineCodec();
+        $line = new Line();
+        $line->join('a', 1, $this->moment(0));
+        $line->join('b', 1, $this->moment(0));
+        $line->stepBack('a', 1, $this->moment(1));
+
+        $decoded = $codec->decode($codec->encode($line));
+
+        self::assertSame([2, 1], [$decoded->tickets()[0]->number, $decoded->tickets()[1]->number]);
+        self::assertSame(1, $decoded->ticket('a')->stepsBack);
     }
 
     public function testTheSizeLimit(): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ab8af96d138db9d596318d8dc8b54abe2c1aaf01feb6ab79e24b6df4ea2fc3f -->
+<!-- phil-dev source-sha256=c036d72f933dd02da31c31e0905ec57ccc3efd0fda15e03ad84709a1c8970828 -->
 # Lignes du temps
 
 Une ligne du temps se déclare dans la configuration : son nom, son titre, ses sources, ses fils et ses ères.
@@ -119,8 +119,8 @@ le bundle n'écrit pas, comme une adresse `javascript:`, est refusée avec `Stor
 
 Chaque entrée est un `li` de `data-slot` `timeline-item` avec son identifiant, `timeline-<timeline>-<source>-<entry>`,
 et son fil et son lieu dans `data-thread` et `data-place`. Sa date est un `time` dont HTML lit le `datetime`, ou un
-`span` quand HTML ne sait pas la dire : une décennie, un siècle, une année avant l'an 1, ou un intervalle. Son titre
-mène à sa page quand elle en a une. Chaque valeur est échappée.
+`span` quand HTML ne sait pas la dire : une saison, une décennie, un siècle, une année avant l'an 1, ou un intervalle.
+Son titre mène à sa page quand elle en a une. Chaque valeur est échappée.
 
 Une application qui écrit son propre balisage prend les entrées de `timeline_view()`, et les mots de `timeline_date`,
 `timeline_span()` et `timeline_text()` :

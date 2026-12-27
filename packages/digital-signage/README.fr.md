@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7ca51498c50781e0063aeaff82f5b4bd7795595ad39533a066a2c83a6cbd5e4 -->
+<!-- phil-dev source-sha256=1531082793e6da4d8f10cf5826d64e292d1a9885064a0a788bf7117a4b0ad2f9 -->
 # phil/digital-signage
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/digital-signage/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/digital-signage)
@@ -31,6 +31,9 @@ annonce. La mise à jour ne porte qu'une version : la page se recharge par HTTP,
 passe par le hub. Quand le réseau tombe, le service worker répond avec la dernière page, l'horloge continue d'avancer,
 et l'écran dit à quelle heure il a été mis à jour pour la dernière fois.
 
+Un écran figé ou éteint se remarque sans que personne passe devant : l'application garde l'heure de la dernière demande
+de chacun, et l'équipe est prévenue quand l'un d'eux cesse de demander sa page.
+
 ## État
 
 | Partie | État |
@@ -44,6 +47,7 @@ et l'écran dit à quelle heure il a été mis à jour pour la dernière fois.
 | La page d'un écran, chaque texte échappé et traduit par l'application | Implémenté et testé |
 | Le contrôleur Stimulus : rechargement à l'échéance ou sur avis, horloge, avis hors ligne | Implémenté et testé |
 | Mises à jour par Mercure, envoyées seulement quand la version d'un écran a changé | Implémenté et testé |
+| La dernière demande de chaque écran, et un avis quand l'un d'eux se tait | Implémenté et testé |
 | Les pages des écrans dans la liste de précache de phil/pwa-bundle | Implémenté et testé |
 | Routes, gabarit plein écran et feuille de style | Ceux de l'application |
 
@@ -52,7 +56,7 @@ et l'écran dit à quelle heure il a été mis à jour pour la dernière fois.
 | Document | Ce qu'il couvre |
 |---|---|
 | [Installation](doc/fr/installation.md) | Prérequis, installation, le contrôleur et la règle du service worker. |
-| [Utilisation](doc/fr/usage.md) | L'horaire, les postes, les annonces, un écran, sa page et ses mises à jour. |
+| [Utilisation](doc/fr/usage.md) | L'horaire, les postes, les annonces, un écran, sa page, ses mises à jour et sa surveillance. |
 | [Points d'extension](doc/fr/extension-points.md) | Les sources que l'application implémente, et quand elles sont stables. |
 | [Tests](doc/fr/testing.md) | Les tests PHP et JavaScript du paquet et sa cible de fuzz. |
 | [Référence](doc/fr/reference.md) | Chaque type public, avec son rôle. |

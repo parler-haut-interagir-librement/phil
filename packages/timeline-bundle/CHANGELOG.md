@@ -6,6 +6,20 @@ All notable changes to `phil/timeline-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- Seasons: `2001-21` is spring 2001, as EDTF writes it, `22` the summer, `23` the autumn, `24` the winter, and `29` to
+  `32` those of the southern hemisphere. A season sorts between the year and its first month, and is said in English and
+  in French, "spring 2001", "avant le printemps 2001". `Season` names them, and `FuzzyDate::season()` builds a date.
+
+### Changed
+
+- `Precision` has a case more, `Season`, between `Year` and `Month`: a `match` on its cases needs it.
+
 ## 0.2.0-alpha - 2026-12-26
 
 ### Changed

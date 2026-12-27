@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a63caa2c7b41d8197b42aa9aa8af91f31855326b11a6fe275e90ae222457c26 -->
+<!-- phil-dev source-sha256=e06f728a9f333bb27535107a16cc17534679fe9bc0c7e3983f65f054d0b8ab80 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -15,6 +15,7 @@ implémentation fournie, ou revient à l'application ou à un paquet d'écrire.
 | `ConditionEvaluator` | `language()`, `check(string $source)` qui lève `InvalidDefinition`, `evaluate(string $source, array $variables): bool` | `ExpressionConditions` |
 | `Definitions` | `enabledFor()`, `get()`, `publish()`, `disable()` ; une version une fois conservée ne change jamais | `InMemoryDefinitions`, `DbalDefinitions`, `ValidatedDefinitions` (devant une autre) |
 | `RunStore` | `create()` une fois par identifiant, `save()` seulement sur la révision lue, `due()`, `purge()` | `InMemoryRunStore`, `DbalRunStore` |
+| `StepCounts` | `add()` une exécution à une étape, de façon atomique ; `of()` une version ; des nombres seulement | `InMemoryStepCounts`, `DbalStepCounts` |
 | `WebhookKeys` | `signingKeys(string $name): list<SigningKey>`, la plus récente d'abord, aucune pour un nom inconnu | — |
 
 Les attributs `AsAutomationTrigger` et `AsAutomationAction` nomment les étiquettes `phil.automations.trigger` et
@@ -26,10 +27,11 @@ Les attributs `AsAutomationTrigger` et `AsAutomationAction` nomment les étiquet
 |---|---|---|
 | `AutomationEngine` | `$leaseSeconds`, la durée pendant laquelle un *worker* détient une exécution | 300 |
 | `AutomationEngine` | `$logger`, un journaliseur PSR-3 | aucun |
+| `AutomationEngine` | `$counts`, où sont comptées les exécutions qui quittent chaque étape | aucun |
 | `AutomationsSchedule` | `$frequency`, `$limit` des exécutions reprises | `1 minute`, 500 |
 | `WebhookAction` | `$timeout` en secondes, `$allowPrivateNetworks` | 10, `false` |
 | `ExpressionConditions` | `$language`, un `ExpressionLanguage` de l'application | `SafeExpressionLanguage`, sans fonctions |
-| `DbalDefinitions`, `DbalRunStore` | `$table` | `phil_automation_definition`, `phil_automation_run` |
+| `DbalDefinitions`, `DbalRunStore`, `DbalStepCounts` | `$table` | `phil_automation_definition`, `phil_automation_run`, `phil_automation_step_count` |
 
 Un `ExpressionLanguage` donné à `ExpressionConditions` apporte ses fonctions avec lui : ne donnez que des fonctions qui
 ne lisent rien en dehors de leurs arguments.

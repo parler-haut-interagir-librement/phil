@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=073aabe35cd00589e0281ef7def4ce38f69673337fc3f4c0b548bbfed63823b8 -->
+<!-- phil-dev source-sha256=16875ce1c59f265badc63e02a7acf2d9ae4f1fef36c73359a8fed49612826a28 -->
 # Appels
 
 ## L'arrivée
@@ -55,9 +55,28 @@ la fenêtre a pris fin avant maintenant et les retourne ; l'application l'exécu
 horaire. Un billet appelé à 10 h avec une fenêtre de dix minutes est encore appelé à 10 h 10, et manqué à partir de
 10 h 10 et une seconde.
 
-`Line::requeue($id)` remet un billet manqué dans la file avec son numéro, pour qu'il soit appelé de nouveau avant les
-billets arrivés après lui — le visiteur qui revient un peu en retard. Un billet revient au plus `maxRequeues` fois ;
-ensuite, `InvalidTransition` est levée.
+`Line::requeue($id)` remet un billet manqué dans la file avec son numéro, à la place qu'il avait, pour qu'il soit appelé
+de nouveau avant les billets derrière lui — le visiteur qui revient un peu en retard. Un billet revient au plus
+`maxRequeues` fois ; ensuite, `InvalidTransition` est levée.
+
+## Demander plus de temps
+
+`Line::stepBack($id, $places, $now)` laisse les groupes suivants en attente passer devant un visiteur qui n'est pas
+prêt : son billet va derrière autant d'entre eux que demandé, ou à la fin quand il y en a moins, et garde son numéro. Un
+billet appelé attend de nouveau, et son prochain appel ouvre une nouvelle fenêtre de retour ; sans personne derrière
+lui, il garde sa place.
+
+```php
+$line->stepBack($ticket->id, places: 3, now: $now);   // "Let three parties pass me"
+```
+
+Un recul ne fait jamais passer un billet devant quelqu'un. Il est refusé par `InvalidTransition` quand le billet a déjà
+reculé `maxStepsBack` fois — 1 par défaut, 0 pour ne jamais le permettre —, quand sa fenêtre de retour a pris fin, même
+avant que `expire()` ait tourné, et pour un billet en attente derrière lequel personne n'attend. Un billet manqué remis
+ensuite dans la file revient à la place où il a reculé.
+
+Avec des groupes d'embarquement, un billet qui passe derrière un groupe de visiteurs dont le groupe d'embarquement n'est
+pas encore ouvert attend cette ouverture : dites-le au visiteur, ou offrez moins de places.
 
 ## Le service et le départ
 
@@ -72,6 +91,7 @@ abandonné, ou le personnel a retiré le billet.
 | En attente | `callNext()`, `call()` | Appelé |
 | En attente, Appelé | `serve()` | Servi |
 | En attente, Appelé | `leave()` | Parti |
+| En attente, Appelé | `stepBack()` | En attente |
 | Appelé | `expire()`, après la fenêtre | Manqué |
 | Manqué | `requeue()` | En attente |
 
@@ -84,7 +104,7 @@ ne tient pas lève `InvalidInput` ; `has()` le dit d'abord.
 |---|---|
 | `ticket($id)` | Le billet. |
 | `position($id)` | Sa place parmi les billets en attente, à partir de 1, ou null s'il n'attend pas. |
-| `tickets()` | Chaque billet, dans l'ordre de leurs numéros. |
+| `tickets()` | Chaque billet, dans l'ordre d'appel : par numéro, sauf les billets qui ont reculé. |
 | `withStatus($status)` | Les billets d'un état, dans l'ordre : les appelés pour un écran d'appel. |
 | `waitingPeople()` | Les personnes des billets en attente. |
 | `isOpen()`, `openGroup()`, `version()` | L'état de la file. |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb31703d4480c437e982a091bc67dd4a617a24737b3d5bad8fcf3685c034e246 -->
+<!-- phil-dev source-sha256=60ffac49e22f2ce576b67d0b7b05ffe01df17d0d5ddabca260aeb0a1c1da7108 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/virtual-queue` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `Line::stepBack()` : un visiteur qui a besoin de plus de temps passe derrière les groupes suivants, autant qu'il le
+  demande, et garde son billet et son numéro, qu'il attende ou qu'il soit déjà appelé. `QueuePolicy::$maxStepsBack`, 1
+  par défaut, borne le nombre de fois ; `Ticket::$stepsBack` les compte.
+- `DailyFigures` et `DayFigures` : pour chaque jour, les billets servis, manqués et partis, la part des absents et les
+  attentes réelles, avec un export CSV. Ils ne nomment ni billet ni visiteur.
+
+### Modifié
+
+- `LineCodec` écrit la version 2 d'une file stockée, avec les reculs, et lit encore la version 1. Les versions du paquet
+  d'avant celle-ci ne lisent pas la version 2 : mettez à jour chaque serveur avant qu'une file soit enregistrée.
+- `Line::tickets()`, `withStatus()` et `restore()` suivent l'ordre d'appel, qui est celui des numéros, sauf pour les
+  billets qui ont reculé.
 
 ## 0.1.1-alpha - 2026-12-22
 

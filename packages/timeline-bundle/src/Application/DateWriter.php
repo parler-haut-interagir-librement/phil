@@ -14,9 +14,11 @@ use NumberFormatter;
 use Phil\TimelineBundle\Domain\FuzzyDate;
 use Phil\TimelineBundle\Domain\Precision;
 use Phil\TimelineBundle\Domain\Qualifier;
+use Phil\TimelineBundle\Domain\Season;
 
 /**
- * Writes a date as a reader says it, in a locale: "c. 1820", "1820s", "19th century", "14 May 1820", "44 BCE".
+ * Writes a date as a reader says it, in a locale: "c. 1820", "1820s", "19th century", "spring 1820",
+ * "14 May 1820", "44 BCE".
  *
  * The months and the order of the parts come from ICU; the words around them from the texts of the bundle. A
  * century written `18XX` is said as the century most of its years belong to, "19th century", as people say it.
@@ -29,12 +31,24 @@ final readonly class DateWriter
 
     public function write(FuzzyDate $date, ?string $locale = null): string
     {
-        $locale = $this->texts->locale($locale);
+        return $this->say($date, $this->texts->locale($locale), Qualifier::Exact !== $date->qualifier);
+    }
+
+    /**
+     * @param bool $within whether other words come before the date: French then gives a season its article, "avant le
+     *                     printemps 1820"
+     */
+    private function say(FuzzyDate $date, string $locale, bool $within): string
+    {
         $written = match ($date->precision) {
             Precision::Century => $this->texts->text('date.century', ['%ordinal%' => $this->ordinal(intdiv($date->year, 100) + 1, $locale)], $locale),
             Precision::Decade => $this->texts->text('date.decade', ['%year%' => $date->year], $locale),
             default => $this->calendar($date, $locale),
         };
+
+        if ($date->season instanceof Season) {
+            $written = $this->texts->text('date.'.$date->season->label().($within ? '.within' : ''), ['%year%' => $written], $locale);
+        }
 
         return match ($date->qualifier) {
             Qualifier::Exact => $written,
@@ -52,10 +66,10 @@ final readonly class DateWriter
         $locale = $this->texts->locale($locale);
 
         if (!$end instanceof FuzzyDate) {
-            return $this->texts->text('date.since', ['%start%' => $this->write($start, $locale)], $locale);
+            return $this->texts->text('date.since', ['%start%' => $this->say($start, $locale, true)], $locale);
         }
 
-        return $this->texts->text('date.span', ['%start%' => $this->write($start, $locale), '%end%' => $this->write($end, $locale)], $locale);
+        return $this->texts->text($end->season instanceof Season ? 'date.span.season' : 'date.span', ['%start%' => $this->write($start, $locale), '%end%' => $this->write($end, $locale)], $locale);
     }
 
     private function calendar(FuzzyDate $date, string $locale): string

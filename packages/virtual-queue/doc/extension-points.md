@@ -12,13 +12,17 @@ change them, and its CHANGELOG says how.
 | Show a call screen | Read `withStatus(TicketStatus::Called)` |
 | Follow a ticket without an account | Use `TicketCode::generate()` as the identifier and `TicketCode::normalize()` on what visitors type |
 | Run the return window | Call `expire()` before each call, or on a schedule |
+| Let visitors ask for more time | Call `stepBack()` with the places they choose, or one or two choices of yours |
+| Follow the no-shows and the waits | Give `DailyFigures::of()` the lines you keep, and serve `csv()` to the staff |
 | Change the pace estimate | Set `throughputWindow`, `minSamples` and `serviceSeconds` |
 
 ## What is stable
 
 - The values of `TicketStatus`, `Refusal` and `EstimateBasis`, fit for database columns and translation keys.
-- The JSON shape of version 1 of `LineCodec`: a later shape takes another version.
-- The order of calls: by number, groups first, a larger party never overtaken unless the gaps are filled.
+- The JSON shape of version 2 of `LineCodec`: a later shape takes another version.
+- The columns of `DailyFigures::csv()`: a later one is added at the end.
+- The order of calls: by number but for the steps back, groups first, a larger party never overtaken unless the gaps are
+  filled.
 
 ## Exceptions
 

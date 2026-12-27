@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cab658d64cb4a397b358ccc8612b12424a07a94c740606b44f6be5b6184b9b61 -->
+<!-- phil-dev source-sha256=a16936c16d508c7d8250fde205407da12abe6e1d436a9f3bb18e831c66b882be -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -6,8 +6,9 @@ Chaque type public du paquet, avec son rôle.
 | Type | Rôle |
 |---|---|
 | `Phil\TimelineBundle\PhilTimelineBundle` | Le bundle : sa configuration `phil_timeline` et ses services. |
-| `Domain\FuzzyDate` | Une date à la minute, au jour, au mois, à l'année, à la décennie ou au siècle, avec son qualificatif ; son texte, ses minutes, son ordre. |
+| `Domain\FuzzyDate` | Une date à la minute, au jour, au mois, à la saison, à l'année, à la décennie ou au siècle, avec son qualificatif ; son texte, ses minutes, son ordre. |
 | `Domain\Precision` | Ce qu'on connaît d'une date, de `Century` à `Minute`. |
+| `Domain\Season` | Une saison par son code EDTF, au nord ou au sud, et les mois qu'elle couvre. |
 | `Domain\Qualifier` | `Exact`, `Circa`, `Before` (au plus tard) ou `After` (au plus tôt). |
 | `Domain\Rules` | Les règles des identifiants, des textes et des adresses. |
 | `Domain\ValueObject\Entry` | Une entrée datée : identifiant, titre, date, fin, fil, résumé, adresse, lieu. |
