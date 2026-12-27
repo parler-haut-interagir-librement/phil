@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de2ef36a62b7ff297b543af29f2fc09e132f2fb9d0bffce400c938732847b12f -->
+<!-- phil-dev source-sha256=37c1837df065bed71dbdade8547a3ecef7276a6a90e0531911436398dcf62269 -->
 # Référence
 
 Tous les types se trouvent dans `Phil\LegalNotices` ; les ports dans `Contract`, l'exception dans `Exception`,
@@ -47,8 +47,9 @@ new LegalDocumentVersion(
 ```
 
 Un brouillon n'a pas de date de publication. Une version publiée ou retirée en a une, et entre en vigueur à ce moment ou
-plus tard. Une locale est de la forme `fr` ou `fr_CA` (un `-` est lu comme `_`), 32 caractères au plus ; chaque corps et
-chaque résumé est épuré de ses espaces de début et de fin et ne peut pas être vide.
+plus tard. Une locale est de la forme `fr` ou `fr_CA` (un `-` est lu comme `_`, dans la locale demandée aussi),
+et il y en a 32 au plus ; chaque corps et chaque résumé est épuré de ses espaces de début et de fin et ne peut pas être
+vide.
 
 | Méthode | Retourne |
 |---|---|

@@ -6,6 +6,16 @@ All notable changes to `phil/legal-notices` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.2-alpha.
+
+### Fixed
+
+- A locale written with a hyphen, such as `fr-CA`, was looked for as it was: the durations came out in English, and the
+  bodies, summaries, labels and consent categories in the fallback language. `Locales::find()` and `Locales::language()`
+  now read `-` as `_`, as `Locales::check()` does.
+
 ## 0.2.1-alpha - 2026-12-16
 
 ### Security

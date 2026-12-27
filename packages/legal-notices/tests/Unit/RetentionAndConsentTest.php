@@ -41,6 +41,8 @@ final class RetentionAndConsentTest extends TestCase
         self::assertSame($english, DurationWords::duration($duration, 'en'));
         self::assertSame($english, DurationWords::duration($duration, 'de'));
         self::assertSame($french, DurationWords::duration($duration, 'fr_CA'));
+        self::assertSame($french, DurationWords::duration($duration, 'fr-CA'));
+        self::assertSame($english, DurationWords::duration($duration, 'de-CH'));
     }
 
     public function testTheParts(): void
@@ -97,6 +99,7 @@ final class RetentionAndConsentTest extends TestCase
         self::assertSame('the life of the account', DurationWords::describe($event, 'fr'));
         self::assertSame(['kept with no set end', 'conservées sans échéance fixée'], [DurationWords::describe($indefinite, 'en'), DurationWords::describe($indefinite, 'fr')]);
         self::assertSame(['not set yet', 'pas encore fixée'], [DurationWords::describe($open, 'en_GB'), DurationWords::describe($open, 'fr')]);
+        self::assertSame(['conservées sans échéance fixée', 'pas encore fixée'], [DurationWords::describe($indefinite, 'fr-CA'), DurationWords::describe($open, 'fr-CA')]);
         self::assertSame(['Données du compte', 'Account data', 'Données du compte'], [$fixed->label('fr_CA'), $fixed->label('en'), $fixed->label('fr')]);
         self::assertSame(['legal archive', null, 'P2Y', null], [$indefinite->note, $open->note, $fixed->duration, $open->duration]);
         self::assertSame(str_repeat('a', 300), new RetentionDuration('a', str_repeat('a', 300), RetentionKind::Indefinite)->label);
