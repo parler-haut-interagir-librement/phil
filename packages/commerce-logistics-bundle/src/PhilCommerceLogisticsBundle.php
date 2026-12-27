@@ -39,6 +39,7 @@ use Phil\CommerceLogisticsBundle\Application\Stock;
 use Phil\CommerceLogisticsBundle\Domain\Cost\CostingMethod;
 use Phil\CommerceLogisticsBundle\Infrastructure\CanadaPost\CanadaPostCarrier;
 use Phil\CommerceLogisticsBundle\Infrastructure\CanadaPost\CanadaPostCredentials;
+use Phil\CommerceLogisticsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceLogisticsBundle\Infrastructure\Doctrine\DoctrineLogisticsRepository;
 use Phil\Money\Currency;
 use ReflectionClass;
@@ -256,6 +257,8 @@ final class PhilCommerceLogisticsBundle extends AbstractBundle
         // The stock of a sale paid later, held and freed by the core's deferred sales.
         $services->set(DeferredStock::class)->autowire()->tag(self::STOCK_COMMITMENTS_TAG);
         $services->set(ShippingLabels::class)->autowire()->arg('$carriers', tagged_iterator(self::CARRIER_TAG))->public();
+
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         // The ports by reflection: the bundle class wires adapters, and names no class of the domain.
         foreach ([DoctrineLogisticsRepository::class] as $adapter) {

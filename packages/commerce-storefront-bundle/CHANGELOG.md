@@ -24,6 +24,8 @@ The [upgrade notes](UPGRADE.md) give the steps.
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. The orders of a customer are joined to their checkouts by the order
   number: run both migrations together.
+- Refuses `phil/commerce-logistics-bundle` before 0.7: on MySQL and MariaDB, the reservations and shipments of the
+  order `A-1` were taken for those of `a-1`. Run its migration on MySQL and MariaDB.
 
 ### Changed
 

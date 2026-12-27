@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee63bd2600266b7e8a3de46849b24772d3cce7cbd4417367faf7d5b161f463ff -->
+<!-- phil-dev source-sha256=7024d4b3de7d80f4cee78e429a57cb3dded21e9107b7ea50956ff593186cde28 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ La prochaine version est la 0.2.5-alpha.
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/commerce-pos-bundle` avant la 0.6 : sur MySQL et MariaDB, le NIP de `Ann` ouvrait la caisse à `ann`.
   Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/commerce-logistics-bundle` avant la 0.7 : sur MySQL et MariaDB, les réservations et les envois de la
+  commande `A-1` étaient pris pour ceux de `a-1`. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.2.4-alpha - 2026-12-26
 

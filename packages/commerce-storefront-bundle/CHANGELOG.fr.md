@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c39971687c25bb9669fd6dbdf908c0b644bfa19e7c115c94c44dfd143110ba13 -->
+<!-- phil-dev source-sha256=4013ac0acee5150d8728fecd7fdff3b41caa02803e3b67f226fe102da18aec56 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,8 @@ Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une
   pour l'autre deux commandes dont les numéros diffèrent par la casse. Les commandes d'un client sont jointes à leur
   passage à la caisse par le numéro de commande : exécutez les deux migrations ensemble.
+- Refuse `phil/commerce-logistics-bundle` avant la 0.7 : sur MySQL et MariaDB, les réservations et les envois de la
+  commande `A-1` étaient pris pour ceux de `a-1`. Exécutez sa migration sur MySQL et MariaDB.
 
 ### Modifié
 

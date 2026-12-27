@@ -44,6 +44,7 @@ use Phil\CommerceLogisticsBundle\Domain\Repository\ShippingCostRepository;
 use Phil\CommerceLogisticsBundle\Domain\Repository\StockRepository;
 use Phil\CommerceLogisticsBundle\Infrastructure\CanadaPost\CanadaPostCarrier;
 use Phil\CommerceLogisticsBundle\Infrastructure\CanadaPost\CanadaPostCredentials;
+use Phil\CommerceLogisticsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceLogisticsBundle\Infrastructure\Doctrine\DoctrineLogisticsRepository;
 use Phil\CommerceLogisticsBundle\PhilCommerceLogisticsBundle;
 use Phil\Money\Currency;
@@ -390,6 +391,11 @@ final class PhilCommerceLogisticsBundleTest extends TestCase
         $this->expectExceptionMessageIsOrContains('PhilCommerceLogisticsBundle is a module of the core of commerce: register PhilCommerceBundle, from phil/commerce-bundle, too.');
 
         $this->prepending()->prepend(new ContainerBuilder());
+    }
+
+    public function testTheMappingIsAdaptedToMySqlAsTheOrmLoadsIt(): void
+    {
+        self::assertSame([['event' => 'loadClassMetadata']], $this->load([])->getDefinition(BinaryKeysListener::class)->getTag('doctrine.event_listener'));
     }
 
     /**

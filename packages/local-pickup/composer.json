@@ -30,6 +30,7 @@
         "phpunit/phpunit": "^13.4"
     },
     "conflict": {
+        "phil/commerce-logistics-bundle": "<0.7",
         "phil/commerce-pos-bundle": "<0.6",
         "phil/notifications-bundle": "<0.8"
     },

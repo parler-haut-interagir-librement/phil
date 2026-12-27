@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=386a02b4ec014b147eb13e313cd73767c0caf49d6858d629834fad1d43bff0a4 -->
+<!-- phil-dev source-sha256=b5d9276a03b2759899495a38f111cba3383617ed46ae017f237c2bf53bd41ae2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,8 @@ La prochaine version est la 0.6.0-alpha.
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/commerce-stored-value-bundle` avant la 0.4 : sur MySQL et MariaDB, `ann` dépensait le crédit en magasin
   de `Ann`. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/commerce-logistics-bundle` avant la 0.7 : sur MySQL et MariaDB, les réservations et les envois de la
+  commande `A-1` étaient pris pour ceux de `a-1`. Exécutez sa migration sur MySQL et MariaDB.
 
 ### Corrigé
 

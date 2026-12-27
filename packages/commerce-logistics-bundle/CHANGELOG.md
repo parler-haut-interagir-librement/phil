@@ -8,12 +8,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.6.3-alpha.
+The next version is 0.7.0-alpha.
 
 ### Security
 
+- **Migration.** On MySQL and MariaDB, the reservations, shipments, cancellations, documents, serial numbers, print
+  jobs, wave and costs of the order `A-1` are no longer found for `a-1`, and the margins no longer sum two orders as
+  one: `BinaryKeysListener` gives `order_number`, and the `reference` of the stock and of the costs, the `utf8mb4_bin`
+  collation. The owners of the units and those who force a shipment take it in the same migration. See [Upgrading to
+  0.7](doc/installation.md#upgrading-to-07).
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
+
+### Changed
+
+- Requires `doctrine/dbal` 4.6 by its name, which came with the ORM until now.
 
 ## 0.6.2-alpha - 2026-12-26
 

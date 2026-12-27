@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd977021eab1ccd6687b56d27c333ec34fb0c6eb7456b0586cf46aa36af84942 -->
+<!-- phil-dev source-sha256=006fe5ad3061dee86a3eeed36829f0e43a7c3aadf2dc581294387039f3cdd83b -->
 # Installation
 
 ## Prérequis
@@ -79,3 +79,67 @@ registre les refuse tous les deux.
 Les services lisent des dépôts : avec DoctrineBundle, le module les enregistre avec son adaptateur Doctrine — générez
 une migration pour ses dix-huit tables — ; sans lui, l'application les déclare avec ses propres adaptateurs. Les ventes
 différées du noyau et son registre des types de documents ont aussi besoin des adaptateurs Doctrine du noyau lui-même.
+
+## Mise à niveau vers la 0.7
+
+Sur MySQL et MariaDB, ces colonnes prennent la collation `utf8mb4_bin`, comme les numéros de commande et les clients
+de `phil/commerce-bundle` 0.8 :
+
+| Table | Colonnes |
+|---|---|
+| `phil_commerce_logistics_cost_entry` | `owner`, `reference` |
+| `phil_commerce_logistics_cost_layer` | `owner`, `reference` |
+| `phil_commerce_logistics_document` | `order_number` |
+| `phil_commerce_logistics_line_cancellation` | `order_number` |
+| `phil_commerce_logistics_print_job` | `order_number` |
+| `phil_commerce_logistics_reservation` | `order_number` |
+| `phil_commerce_logistics_serial_number` | `order_number` |
+| `phil_commerce_logistics_shipment` | `forced_by`, `order_number` |
+| `phil_commerce_logistics_shipping_cost` | `order_number` |
+| `phil_commerce_logistics_stock_movement` | `reference` |
+| `phil_commerce_logistics_wave_order` | `order_number` |
+
+`doctrine:migrations:diff` écrit une seule migration pour ce module et `phil/commerce-bundle` ; exécutez-la avec
+`doctrine:migrations:migrate`. Chaque ligne est gardée. Le serveur réécrit les tables et retient les écritures pendant
+ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, le diff est vide.
+
+L'ancienne collation prenait `a-1` pour `A-1` : une ligne écrite sous une autre casse que sa commande était trouvée
+avec elle, et ne l'est plus après la migration. Listez ces lignes **avant** la migration, et écrivez-y le numéro exact
+de la commande. Rien de listé, rien à faire :
+
+```sql
+SELECT 'phil_commerce_logistics_cost_entry.reference' AS source, o.number, x.reference FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_cost_entry x ON x.reference = o.number AND CAST(x.reference AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_cost_layer.reference' AS source, o.number, x.reference FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_cost_layer x ON x.reference = o.number AND CAST(x.reference AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_document.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_document x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_line_cancellation.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_line_cancellation x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_print_job.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_print_job x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_reservation.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_reservation x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_serial_number.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_serial_number x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_shipment.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_shipment x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_shipping_cost.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_shipping_cost x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_stock_movement.reference' AS source, o.number, x.reference FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_stock_movement x ON x.reference = o.number AND CAST(x.reference AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_logistics_wave_order.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_logistics_wave_order x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY);
+```
+
+Elle prenait aussi `ann` pour `Ann`. Si l'application écrivait la même personne de deux façons, ce qui est à elle se
+sépare après la migration : listez ces personnes **avant**, et écrivez l'identifiant que l'application emploie
+aujourd'hui. Pour deux personnes différentes, rien à faire :
+
+```sql
+SELECT p.person, GROUP_CONCAT(DISTINCT CONVERT(p.person USING utf8mb4) COLLATE utf8mb4_bin) AS spellings FROM (
+    SELECT owner AS person FROM phil_commerce_logistics_cost_entry WHERE owner IS NOT NULL
+    UNION ALL SELECT owner AS person FROM phil_commerce_logistics_cost_layer WHERE owner IS NOT NULL
+    UNION ALL SELECT forced_by AS person FROM phil_commerce_logistics_shipment WHERE forced_by IS NOT NULL
+) p GROUP BY p.person HAVING COUNT(DISTINCT CONVERT(p.person USING utf8mb4) COLLATE utf8mb4_bin) > 1;
+```
