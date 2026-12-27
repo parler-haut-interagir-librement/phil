@@ -7,9 +7,9 @@ Tous les changements notables de `phil/activitypub-bundle` seront consignés dan
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Unreleased
+## Non publié
 
-La prochaine version est 0.1.0-alpha.
+La prochaine version est la 0.1.0-alpha.
 
 ### Ajouté
 
