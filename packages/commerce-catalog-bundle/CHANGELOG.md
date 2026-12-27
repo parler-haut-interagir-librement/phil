@@ -22,6 +22,8 @@ The next version is 0.4.0-alpha.
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
 - Refuses `phil/commerce-logistics-bundle` before 0.7: on MySQL and MariaDB, the reservations and shipments of the
   order `A-1` were taken for those of `a-1`. Run its migration on MySQL and MariaDB.
+- Refuses `phil/commerce-quick-order-bundle` before 0.2: its paste and its scan found the products reserved to others
+  and put them in the cart.
 - Refuses `phil/commerce-promotions-bundle` before 0.4: on MySQL and MariaDB, the uses of a promotion by `Ann` counted
   against `ann`. Run its migration on MySQL and MariaDB.
 
