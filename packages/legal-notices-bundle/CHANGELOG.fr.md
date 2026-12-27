@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ecf59e077fbcffa65f79d6f4c99a02645dc825c36eb226cb1abe3f43e641c65d -->
+<!-- phil-dev source-sha256=15e3531bc22c360d0917f362ae1c6f7e9860f074c1d5614b496f9cc8925aaef9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/legal-notices-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.5-alpha.
+
+### Corrigé
+
+- Exige `phil/legal-notices` 0.2.2-alpha : une page demandée en `fr-CA` montre ses durées de conservation, ses libellés
+  et ses catégories de consentement en français, comme une page demandée en `fr_CA`.
 
 ## 0.2.4-alpha - 2026-12-26
 

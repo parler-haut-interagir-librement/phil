@@ -43,6 +43,7 @@ final class DocumentControllerTest extends TestCase
         $response = $this->controller()->current($this->request('fr'), 'privacy_policy');
 
         self::assertSame('privacy_policy|2|<p>Policy</p>||[{"label":"Comptes","period":"2 ans"},{"label":"orders","period":"the end of the warranty"},{"label":"logs","period":"pas encore fix\u00e9e"}]|[{"label":"Mesure","description":"Pages","necessary":false,"cookies":["_pk"]}]|2|-|2026-12-15|layout.html.twig', $response->getContent());
+        self::assertSame($response->getContent(), $this->controller()->current($this->request('fr-CA'), 'privacy_policy')->getContent());
         self::assertSame('privacy_policy|2|<p>Policy</p>||[]|[]|2|-|2026-12-15|layout.html.twig', $this->controller(false, false)->current($this->request('fr'), 'privacy_policy')->getContent());
         self::assertSame('privacy_policy|2|<p>Policy</p>||[]|[{"label":"Audience","description":"Pages","necessary":false,"cookies":["_pk"]}]|2|-|2026-12-15|layout.html.twig', $this->controller(false)->current($this->request('de'), 'privacy_policy')->getContent());
         self::assertStringContainsString('|[{"label":"users","period":"2 years"}', (string) $this->controller(true, false)->current($this->request('en'), 'privacy_policy')->getContent());
