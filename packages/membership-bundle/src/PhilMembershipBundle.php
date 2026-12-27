@@ -187,7 +187,7 @@ final class PhilMembershipBundle extends AbstractBundle
 
         if (class_exists(Command::class)) {
             $services->set(RemindRenewalsCommand::class)
-                ->args([service(RenewalReminders::class), service('clock')])
+                ->args([service(RenewalReminders::class), service('clock'), service('doctrine.orm.entity_manager')])
                 ->tag('console.command');
         }
 

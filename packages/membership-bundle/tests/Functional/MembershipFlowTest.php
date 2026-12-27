@@ -17,10 +17,13 @@ use Phil\MembershipBundle\Application\Memberships;
 use Phil\MembershipBundle\Application\Standing;
 use Phil\MembershipBundle\Domain\Contract\MembershipRepository;
 use Phil\MembershipBundle\Domain\Membership\MembershipStatus;
+use Phil\MembershipBundle\Domain\Membership\Source;
 use Phil\MembershipBundle\PhilMembershipBundle;
 use Phil\MembershipBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
+use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
+use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\HttpKernelInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
@@ -80,5 +83,16 @@ final class MembershipFlowTest extends KernelTestCase
         self::assertInstanceOf(Standing::class, $standing);
         self::assertSame(MembershipStatus::Cancelled, $standing->statusOf('acme', $now->modify('+1 second')));
         self::assertSame(0, $standing->countMembers($now->modify('+1 second')));
+
+        // The command flushes on its own.
+        $memberships->grant('dee', 'family', Source::manual(), $now->modify('-1 year +10 days'));
+        $entityManager->flush();
+        $command = new CommandTester(new Application($kernel)->find('phil:membership:remind-renewals'));
+
+        foreach (['1 renewal reminder dispatched.', '0 renewal reminders dispatched.'] as $said) {
+            self::assertSame(0, $command->execute([]));
+            self::assertStringContainsString($said, $command->getDisplay());
+            $entityManager->clear();
+        }
     }
 }

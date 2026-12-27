@@ -4,20 +4,34 @@ declare(strict_types=1);
 
 namespace Phil\MembershipBundle\Tests\Unit\Infrastructure;
 
+use DateTimeZone;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\ORM\Mapping\FieldMapping;
 use Doctrine\ORM\Tools\SchemaTool;
+use Phil\MembershipBundle\Application\Memberships;
+use Phil\MembershipBundle\Application\RenewalReminders;
+use Phil\MembershipBundle\Domain\Event\MembershipExpiring;
 use Phil\MembershipBundle\Domain\Membership\Source;
 use Phil\MembershipBundle\Domain\Model\AttachedMember;
 use Phil\MembershipBundle\Domain\Model\Membership;
 use Phil\MembershipBundle\Domain\Model\MembershipUse;
+use Phil\MembershipBundle\Infrastructure\Console\RemindRenewalsCommand;
 use Phil\MembershipBundle\Infrastructure\Doctrine\DoctrineMembershipRepository;
 use Phil\MembershipBundle\Tests\Unit\Support\Levels;
+use Phil\MembershipBundle\Tests\Unit\Support\RecordingDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
+use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
 /**
  * The Doctrine adapter on an in-memory SQLite database, each read from a fresh unit of work, and the mapping of the
@@ -26,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(DoctrineMembershipRepository::class)]
 #[CoversClass(Membership::class)]
 #[CoversClass(MembershipUse::class)]
+#[CoversClass(RemindRenewalsCommand::class)]
 final class DoctrineMembershipRepositoryTest extends TestCase
 {
     private EntityManager $entityManager;
@@ -204,6 +219,83 @@ final class DoctrineMembershipRepositoryTest extends TestCase
             'validFrom' => ['valid_from', null, true],
             'validUntil' => ['valid_until', null, true],
         ], $this->columns(MembershipUse::class));
+    }
+
+    /**
+     * The command run every day tells each member once per end, in batches: nothing else flushes around it.
+     */
+    public function testTheCommandKeepsWhoWasReminded(): void
+    {
+        foreach (['ada', 'bob', 'cy'] as $member) {
+            $this->memberships->add($this->membership('m-'.$member, $member, Source::manual(), '2025-07-01', '2026-07-01'));
+        }
+
+        $this->flush();
+        $dispatcher = new RecordingDispatcher();
+        $command = new RemindRenewalsCommand(new RenewalReminders($this->memberships, $dispatcher, 30, 2), new MockClock(Levels::at('2026-06-10')), $this->entityManager);
+        $output = new BufferedOutput();
+
+        for ($run = 0; $run < 3; ++$run) {
+            self::assertSame(Command::SUCCESS, $command(new SymfonyStyle(new ArrayInput([]), $output)));
+            $this->entityManager->clear();
+        }
+
+        self::assertSame(['ada', 'bob', 'cy'], array_map(static fn (object $event): ?string => $event instanceof MembershipExpiring ? $event->member : null, $dispatcher->events));
+        preg_match_all('/\d renewal reminders?(?= dispatched\.)/', $output->fetch(), $said);
+        self::assertSame(['2 renewal reminders', '1 renewal reminder', '0 renewal reminders'], $said[0]);
+    }
+
+    /**
+     * A listener that fails on one member leaves those told before it told; when it closed the entity manager, its own
+     * failure is the one said.
+     */
+    #[TestWith([false, 1])]
+    #[TestWith([true, 0])]
+    public function testAListenerThatFailsDoesNotForgetTheMembersAlreadyTold(bool $closes, int $kept): void
+    {
+        $this->memberships->add($this->membership('m-ada', 'ada', Source::manual(), '2025-07-01', '2026-07-01'));
+        $this->memberships->add($this->membership('m-bob', 'bob', Source::manual(), '2025-07-02', '2026-07-02'));
+        $this->flush();
+        $dispatcher = new EventDispatcher();
+        $dispatcher->addListener(MembershipExpiring::class, function (MembershipExpiring $event) use ($closes): void {
+            if ('bob' === $event->member) {
+                if ($closes) {
+                    $this->entityManager->close();
+                }
+
+                throw new RuntimeException('The mailer is down.');
+            }
+        });
+
+        try {
+            new RemindRenewalsCommand(new RenewalReminders($this->memberships, $dispatcher, 30, 10), new MockClock(Levels::at('2026-06-10')), $this->entityManager)(new SymfonyStyle(new ArrayInput([]), new BufferedOutput()));
+            self::fail('The failure of the listener was hidden.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The mailer is down.', $runtimeException->getMessage());
+        }
+
+        self::assertCount($kept, $this->entityManager->getConnection()->fetchFirstColumn('SELECT id FROM phil_membership WHERE reminded_for IS NOT NULL'));
+    }
+
+    public function testAUseReleasedTwiceBeforeTheFlushIsGivenBackOnce(): void
+    {
+        $service = new Memberships($this->memberships, Levels::catalog(), new DateTimeZone('America/Toronto'));
+        $id = $service->grant('ada', 'family', Source::manual(), Levels::at('2026-01-01'))->id;
+        $this->flush();
+
+        foreach (['ticket-1', 'ticket-2', 'ticket-3'] as $usage) {
+            $service->recordUse($id, $usage, 'ada', Levels::at('2026-02-01'));
+        }
+
+        $this->flush();
+        $service->releaseUse($id, 'ticket-1');
+        $service->releaseUse($id, 'ticket-1');
+        self::assertSame(2, $this->memberships->find($id)?->uses());
+        $this->flush();
+
+        $service->releaseUse($id, 'ticket-1');
+        self::assertSame(2, $this->memberships->find($id)?->uses());
+        self::assertCount(2, $this->memberships->usesOf($id));
     }
 
     private function membership(string $id, string $member, Source $source, string $start, ?string $end): Membership

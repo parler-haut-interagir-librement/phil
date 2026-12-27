@@ -81,7 +81,7 @@ final class PhilMembershipBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(MembershipPrivacy::class));
         self::assertEquals([new Reference(Standing::class), new Reference('clock')], $container->getDefinition(CardController::class)->getArguments());
         self::assertEquals([new Reference(Memberships::class), new Reference(LevelCatalog::class)], $container->getDefinition(SubscriptionMemberships::class)->getArguments());
-        self::assertEquals([new Reference(RenewalReminders::class), new Reference('clock')], $container->getDefinition(RemindRenewalsCommand::class)->getArguments());
+        self::assertEquals([new Reference(RenewalReminders::class), new Reference('clock'), new Reference('doctrine.orm.entity_manager')], $container->getDefinition(RemindRenewalsCommand::class)->getArguments());
     }
 
     public function testALevelsDefaults(): void

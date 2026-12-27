@@ -88,7 +88,7 @@ names it — for a beneficiary, with an optional time span. It refuses:
 - a use whose span overlaps another use's, unless the level allows `parallel_use`;
 - a use already recorded under the same name.
 
-`Memberships::releaseUse()` gives a use back, after a refund or a cancellation.
+`Memberships::releaseUse()` gives a use back, once, after a refund or a cancellation.
 
 ## Quotas
 
@@ -124,6 +124,9 @@ Symfony Scheduler:
 ```sh
 bin/console phil:membership:remind-renewals
 ```
+
+The command writes who was reminded, up to the one a listener fails on, whom the next run tells. An application that calls
+`send()` itself flushes after it, or the same members are told again.
 
 The application's listener sends the message, through phil/notifications-bundle or its own mailer.
 
