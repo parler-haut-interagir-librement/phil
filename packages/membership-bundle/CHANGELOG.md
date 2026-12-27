@@ -8,10 +8,25 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.2-alpha.
+The next version is 0.2.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row. See [Upgrading from 0.1](doc/installation.md#upgrading-from-01).
+On PostgreSQL, there is nothing to run.
+
+### Changed
+
+- `doctrine/dbal` moves from the development requirements to the requirements: the listener of the keys reads its
+  platforms. The ORM already installs it.
 
 ### Security
 
+- On MySQL and MariaDB, `ann` is no longer in good standing with the membership of `Ann`, whose export no longer gives
+  it, and a renewal or a cancellation for the order `a-1` no longer reaches the memberships of the order `A-1`: these
+  columns set no collation, so that they folded case and accents. `BinaryKeysListener` gives them `utf8mb4_bin`.
+- The memberships of a member or of a source are never found under an identifier that differs by final spaces only,
+  which `utf8mb4_bin` ignores: attaching the second of two such members to a membership throws the
+  `UniqueConstraintViolationException` of Doctrine.
 - Requires `phil/commerce-subscription-bundle` 0.6, and no longer accepts the versions before it, where, on MySQL and
   MariaDB, the subscription of `Ann` was found for `ann`. Run its migration on MySQL and MariaDB.
 

@@ -18,6 +18,7 @@ use Phil\MembershipBundle\Domain\Level\LevelCatalog;
 use Phil\MembershipBundle\Infrastructure\Commerce\AttachedOrganizations;
 use Phil\MembershipBundle\Infrastructure\Commerce\SubscriptionMemberships;
 use Phil\MembershipBundle\Infrastructure\Console\RemindRenewalsCommand;
+use Phil\MembershipBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\MembershipBundle\Infrastructure\Doctrine\DoctrineMembershipRepository;
 use Phil\MembershipBundle\Infrastructure\Http\CardController;
 use Phil\MembershipBundle\Infrastructure\Privacy\MembershipPrivacy;
@@ -158,6 +159,7 @@ final class PhilMembershipBundle extends AbstractBundle
 
         $services = $container->services();
         $services->set(LevelCatalog::class)->factory(ConfiguredLevels::catalog(...))->args([$config['levels']])->public();
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
         $services->set(DoctrineMembershipRepository::class)->args([service('doctrine.orm.entity_manager')]);
         $services->alias(MembershipRepository::class, DoctrineMembershipRepository::class)->public();
         $services->set(Memberships::class)

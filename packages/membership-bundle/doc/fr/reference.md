@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c891b703191f3e41a7daf6520b5076301945ae9a3afaf9f7201f412d835098e -->
+<!-- phil-dev source-sha256=22a496965862305b26709bec3518fdcfbacc9798ddf8d817c0b0cc04af94f821 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -23,6 +23,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\MembershipBundle\Domain\Contract\MembershipRepository` | Le port du stockage. |
 | `Phil\MembershipBundle\Domain\Event\MembershipGranted`, `MembershipExtended`, `MembershipCancelled`, `MembershipExpiring` | Les événements de la vie d'une adhésion, sur `MembershipEvent`. |
 | `Phil\MembershipBundle\Domain\Exception\MembershipRefused` | Ce que lève le Domain. |
+| `Phil\MembershipBundle\Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Phil\MembershipBundle\Infrastructure\Doctrine\DoctrineMembershipRepository` | Le stockage sur Doctrine ORM. |
 | `Phil\MembershipBundle\Infrastructure\Commerce\SubscriptionMemberships` | L'écouteur des événements de phil/commerce-subscription-bundle. |
 | `Phil\MembershipBundle\Infrastructure\Commerce\AttachedOrganizations` | Les organisations de phil/commerce-subscription-bundle, lues dans les membres rattachés. |
