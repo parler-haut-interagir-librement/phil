@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31374e2b9c07d0ea8c3d68b43a200366fd365268552cfc4d80141c6683f4e625 -->
+<!-- phil-dev source-sha256=e79b3fac6641fb6eb528516d15fcddb3a80fe0245e6df3e8f893379688b40922 -->
 # Les remboursements en deux temps
 
 Un remboursement est accordé, puis exécuté, chacun par une personne que l'application autorise : deux droits, pour que
@@ -8,11 +8,12 @@ les deux les fusionne.
 ```php
 use Phil\CommerceBundle\Application\Refunds;
 use Phil\CommerceBundle\Domain\Model\Refund;
+use Phil\CommerceBundle\Infrastructure\Doctrine\RetriedTransaction;
 
 // $refunds: Refunds, from the container
-// $entityManager: Doctrine\ORM\EntityManagerInterface
-$refund = $entityManager->wrapInTransaction(
-    fn (): Refund => $refunds->grant($payment, $amount, 'Broken die', 'clerk-3', $now),
+// $payments: PaymentRepository, $transaction: RetriedTransaction, from the container too
+$refund = $transaction->run(
+    fn (): Refund => $refunds->grant($payments->find($paymentId), $amount, 'Broken die', 'clerk-3', $now),
 );
 $refunds->execute($refund, 'manager-2', $now);   // asks the processor, or records an offline refund
 $refunds->withdraw($refund, $now);               // or gives it up before it is executed
@@ -50,6 +51,13 @@ second commis attend que la transaction du premier soit validée ou annulée, pu
 - **Les remboursements sont lus sous le verrou** par une lecture verrouillante, qui voit ce que l'autre transaction a
   validé, même sous les lectures répétables de MySQL, où un `SELECT` simple garde l'instantané de la première lecture
   de la transaction.
+- **MariaDB, à partir de la 11.6.2, refuse cette lecture** quand ce qu'elle lit a changé depuis l'instantané de la
+  transaction, avec son erreur 1020 : le verrou est perdu, et `grant()` lance `LockLost` avant que rien ne soit décidé.
+  `RetriedTransaction` annule la transaction et relance l'opération dans une nouvelle, cinq fois en tout au plus, puis
+  laisse passer `LockLost`. Aucune autre exception n'est relancée, ni une opération qui avait déjà accordé quelque
+  chose : un remboursement demandé au processeur ne l'est jamais de nouveau. Lisez le paiement dans l'opération, pour
+  qu'un autre essai le relise, et accordez un seul remboursement par opération. Dans une transaction déjà ouverte,
+  l'opération s'exécute une seule fois.
 - **Un paiement modifié depuis sa lecture** — la notification d'un processeur appliquée entre-temps par une autre
   requête — lance l'`OptimisticLockException` de Doctrine, à partir de la version du paiement : l'application relit le
   paiement et accorde sur la copie à jour.
@@ -59,7 +67,7 @@ second commis attend que la transaction du premier soit validée ou annulée, pu
 ### Mise à niveau depuis 0.3
 
 `grant()` appelé hors d'une transaction lance une `LogicException` à partir de la 0.4 : enveloppez chaque appel dans
-`EntityManagerInterface::wrapInTransaction()`, ou entre `beginTransaction()` et `commit()`, avec le vidage du
+`RetriedTransaction::run()`, ou entre `beginTransaction()` et `commit()`, avec le vidage du
 remboursement. Un appelant qui attrape `PaymentRefused` pour montrer au commis ce qui reste attrape aussi
 `OptimisticLockException`, et relit le paiement.
 

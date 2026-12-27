@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f343360345312c4b15e3eb7a20e182faddc3d7c49c5dbeaf0488419824469b31 -->
+<!-- phil-dev source-sha256=cb26d969e14c19eb3a81e9f190427c91d8c03bc8821b36cd52f14b5aae2984ae -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,8 +27,20 @@ clients à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
   remboursements, les modifications et le journal (`granted_by`, `executed_by`, `prepared_by`, `confirmed_by`,
   `actor`).
 
+### Ajouté
+
+- `RetriedTransaction`, une opération qui commence par un verrou, validée dans une transaction à elle et relancée, cinq
+  fois au plus, quand le verrou est perdu ; et `LockLost`, qui le dit. Voir [Deux commis à la
+  fois](doc/fr/refunds.md#deux-commis-à-la-fois).
+
 ### Corrigé
 
+- Sur MariaDB 11.6.2 et plus récent, le second de deux remboursements accordés en même temps sur le même paiement est
+  accordé ou refusé comme sur MySQL et PostgreSQL, au lieu d'échouer avec l'erreur 1020, « Record has changed since last
+  read » : `DoctrinePaymentLock` lance `LockLost`, et `RetriedTransaction` relance l'opération. Rien n'était remboursé
+  en double, et rien ne l'est : elle n'est relancée que si son verrou a été perdu, avant que rien ne soit décidé.
+  **Remplacez** `wrapInTransaction()` autour de `Refunds::grant()` par `RetriedTransaction::run()`, et lisez le paiement
+  à l'intérieur.
 - `DoctrineDocumentNumbering` enregistre lui-même le compteur d'une série, en SQL, sous le même verrou. Il n'était
   enregistré que si l'appelant vidait le gestionnaire d'entités (`flush()`) : un module qui garde ses documents avec DBAL
   seul, comme `phil/invoicing-bundle`, recevait le même numéro pour chaque document. La table ne change pas. Une série

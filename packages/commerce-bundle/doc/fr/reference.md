@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ed3000098bdcddd31154f7d28d397bd1e67567ea8f7ba52eb70c9e0b7da5fef -->
+<!-- phil-dev source-sha256=910545ce511d90543d95dc1fec9154a03fafb1606d018f120067ef76d8399727 -->
 # Référence
 
 Chaque type public du bundle, par couche, et les parties de la conception qui ne sont pas encore commencées. Les
@@ -20,6 +20,7 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `Exception\QuoteRefused` | `final class`, `DomainError` | Une soumission inconnue, répondue ou expirée ; une commande dont le reçu est émis | Implémenté et testé |
 | `Repository\QuoteRepository` | interface | Les soumissions | Implémenté par `DoctrineQuoteRepository` |
 | `Repository\OrderRepository` | interface | Trouve et stocke les commandes | Implémenté par `DoctrineOrderRepository` |
+| `Exception\LockLost` | `final class` | Un verrou que le stockage a abandonné parce que ce qu'il couvre a changé depuis le début de la transaction : l'opération est à relancer | Implémenté et testé |
 | `Exception\OrderLocked` | `final class`, `DomainError` | Un changement ou un passage que refuse l'état de la commande ; un panier soumis ou passé avec des problèmes qui restent ; une exonération sans adresse de facturation ; une commande gelée dont on referait un panier | Implémenté et testé |
 | `Model\DeferredSale` | `final class`, entité Doctrine | Une commande passée payée plus tard : dépôt, déclencheur, engagement du stock, livraison, échéance, état | Implémenté et testé |
 | `ValueObject\DeferredSalePolicy`, `ValueObject\Deposit` | `final readonly class` | Comment une vente est payée plus tard ; ce qui est demandé d'abord | Implémenté et testé |
@@ -150,6 +151,7 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `Pdf\ConfiguredDocumentLogos` | `final readonly class` | Les logos de `phil_commerce.receipts.logos`, lus dans leurs fichiers | Implémenté et testé |
 | `Doctrine\DoctrineDocumentNumbering` | `final readonly class`, `DocumentNumbering` | Une rangée par série, verrouillée jusqu'à la fin de la transaction | Implémenté et testé |
 | `Doctrine\DoctrinePaymentLock` | `final readonly class`, `PaymentLock` | La rangée du paiement verrouillée jusqu'à la fin de la transaction, sa version vérifiée, ses remboursements lus par une lecture verrouillante | Implémenté et testé |
+| `Doctrine\RetriedTransaction` | `final readonly class` | Une opération qui commence par un verrou, dans une transaction à elle, relancée quand le verrou est perdu, cinq fois au plus | Implémenté et testé |
 | `Doctrine\Entity\DocumentSequence` | `final class`, entité Doctrine | Le dernier numéro d'une série | Implémenté et testé |
 | `Privacy\WishListPrivacy` | `final readonly class` | Les listes de souhaits d'un membre dans les demandes de phil/privacy-bundle, module `commerce.wish_lists` | Implémenté et testé |
 | `Doctrine\DoctrineWishListRepository`, `DoctrinePaymentLinkRepository`, `DoctrineOrderChangeRepository`, `DoctrineOrderJournal`, `DoctrineRefundRepository` | `final readonly class` | Les nouveaux enregistrements par le gestionnaire d'entités | Implémenté et testé |

@@ -38,6 +38,7 @@ use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrinePaymentLinkRepository;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrinePaymentLock;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineRefundRepository;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineWishListRepository;
+use Phil\CommerceBundle\Infrastructure\Doctrine\RetriedTransaction;
 use Phil\CommerceBundle\Infrastructure\Privacy\WishListPrivacy;
 use Phil\CommerceBundle\Infrastructure\Workflow\FrozenOrderGuard;
 use Phil\CommerceBundle\PhilCommerceBundle;
@@ -258,10 +259,11 @@ final class PhilCommerceBundleLifeTest extends TestCase
         self::assertSame('event_dispatcher', (string) $refundEvents);
         self::assertSame(ContainerInterface::NULL_ON_INVALID_REFERENCE, $refundEvents->getInvalidBehavior());
 
-        foreach ([DoctrineWishListRepository::class, DoctrinePaymentLinkRepository::class, DoctrineOrderChangeRepository::class, DoctrineOrderJournal::class, DoctrineRefundRepository::class, DoctrinePaymentLock::class] as $repository) {
+        foreach ([DoctrineWishListRepository::class, DoctrinePaymentLinkRepository::class, DoctrineOrderChangeRepository::class, DoctrineOrderJournal::class, DoctrineRefundRepository::class, DoctrinePaymentLock::class, RetriedTransaction::class] as $repository) {
             self::assertSame(['doctrine.orm.entity_manager'], $this->references($container->getDefinition($repository)), $repository);
         }
 
+        self::assertTrue($container->getDefinition(RetriedTransaction::class)->isPublic());
         self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
     }
 

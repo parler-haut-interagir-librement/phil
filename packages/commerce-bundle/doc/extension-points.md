@@ -443,7 +443,8 @@ under the same lock.
 
 Invariants: two calls at once on the same payment wait for each other; the second one's refunds include what the first
 one's transaction committed; outside a transaction, a `LogicException`, since the lock would end with its statement.
-`DoctrinePaymentLock` locks the row of `phil_commerce_payment` with `SELECT … FOR UPDATE`, reads the refunds by a
+A lock the store gives up throws `LockLost`, before anything is decided: `RetriedTransaction` then runs the operation
+again. `DoctrinePaymentLock` locks the row of `phil_commerce_payment` with `SELECT … FOR UPDATE`, reads the refunds by a
 locking read, and throws Doctrine's `OptimisticLockException` when the payment's version moved since the entity manager
 read it ([refunds.md](refunds.md#two-clerks-at-once)).
 

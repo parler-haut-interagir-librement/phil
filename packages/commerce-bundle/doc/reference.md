@@ -19,6 +19,7 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `Exception\QuoteRefused` | `final class`, `DomainError` | A quote unknown, answered or expired; an order whose receipt is issued | Implemented and tested |
 | `Repository\QuoteRepository` | interface | Quotes | Implemented by `DoctrineQuoteRepository` |
 | `Repository\OrderRepository` | interface | Finds and stores orders | Implemented by `DoctrineOrderRepository` |
+| `Exception\LockLost` | `final class` | A lock the store gave up because what it covers changed since the transaction began: the operation is to be run again | Implemented and tested |
 | `Exception\OrderLocked` | `final class`, `DomainError` | A change or a move the order's state refuses; a cart quoted or placed with issues left; an exemption without a billing address; a frozen order made a cart again | Implemented and tested |
 | `Model\DeferredSale` | `final class`, Doctrine entity | A placed order paid later: deposit, trigger, stock commitment, fulfilment, due date, state | Implemented and tested |
 | `ValueObject\DeferredSalePolicy`, `ValueObject\Deposit` | `final readonly class` | How a sale is paid later; what is asked first | Implemented and tested |
@@ -149,6 +150,7 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `Pdf\ConfiguredDocumentLogos` | `final readonly class` | The logos of `phil_commerce.receipts.logos`, read from their files | Implemented and tested |
 | `Doctrine\DoctrineDocumentNumbering` | `final readonly class`, `DocumentNumbering` | A row per series, locked until the transaction ends | Implemented and tested |
 | `Doctrine\DoctrinePaymentLock` | `final readonly class`, `PaymentLock` | The payment's row locked until the transaction ends, its version checked, its refunds read by a locking read | Implemented and tested |
+| `Doctrine\RetriedTransaction` | `final readonly class` | An operation that begins with a lock, in a transaction of its own, run again when the lock is lost, five times at most | Implemented and tested |
 | `Doctrine\Entity\DocumentSequence` | `final class`, Doctrine entity | The last number of a series | Implemented and tested |
 | `Privacy\WishListPrivacy` | `final readonly class` | The wish lists of a member in the requests of phil/privacy-bundle, module `commerce.wish_lists` | Implemented and tested |
 | `Doctrine\DoctrineWishListRepository`, `DoctrinePaymentLinkRepository`, `DoctrineOrderChangeRepository`, `DoctrineOrderJournal`, `DoctrineRefundRepository` | `final readonly class` | The new records through the entity manager | Implemented and tested |

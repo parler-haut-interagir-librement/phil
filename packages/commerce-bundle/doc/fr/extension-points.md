@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d2f14488eedffb6714d7b66e7976039aa9749fbf19e8c23c2dee8961d49179a -->
+<!-- phil-dev source-sha256=d1be8128fbf9a854e0906b698f3edf045b2c8c6cc9f59d0e7fa274eef7252aa2 -->
 # Points d'extension
 
 Dix-neuf ports. Les modules et l'application se branchent aux onze que l'autoconfiguration étiquette, que lisent
@@ -452,9 +452,11 @@ sous le même verrou.
 
 Invariants : deux appels simultanés sur le même paiement s'attendent ; les remboursements du second incluent ce que la
 transaction du premier a validé ; hors d'une transaction, une `LogicException`, puisque le verrou finirait avec son
-instruction. `DoctrinePaymentLock` verrouille la rangée de `phil_commerce_payment` avec `SELECT … FOR UPDATE`, lit les
-remboursements par une lecture verrouillante, et lance l'`OptimisticLockException` de Doctrine quand la version du
-paiement a bougé depuis que le gestionnaire d'entités l'a lu ([refunds.md](refunds.md#deux-commis-à-la-fois)).
+instruction. Un verrou que le stockage abandonne lance `LockLost`, avant que rien ne soit décidé : `RetriedTransaction`
+relance alors l'opération. `DoctrinePaymentLock` verrouille la rangée de `phil_commerce_payment` avec `SELECT … FOR
+UPDATE`, lit les remboursements par une lecture verrouillante, et lance l'`OptimisticLockException` de Doctrine quand la
+version du paiement a bougé depuis que le gestionnaire d'entités l'a lu
+([refunds.md](refunds.md#deux-commis-à-la-fois)).
 
 ## `TransitionForcing`
 
