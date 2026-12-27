@@ -4,7 +4,9 @@
 composer require phil/speakers-bundle
 ```
 
-Then register the bundle in `config/bundles.php`, with those whose services it reads:
+The Flex recipe registers the bundle, writes `config/packages/phil_speakers.yaml` for an application on one server and
+`config/routes/phil_speakers.yaml`, and adds the two keys to fill in to `.env`. Without Flex, write them yourself, and
+register the bundle in `config/bundles.php`, with those whose services it reads:
 
 ```php
 Phil\ProfilesBundle\PhilProfilesBundle::class => ['all' => true],

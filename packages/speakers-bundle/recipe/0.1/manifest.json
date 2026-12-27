@@ -1,0 +1,20 @@
+{
+    "bundles": {
+        "Phil\\SpeakersBundle\\PhilSpeakersBundle": ["all"]
+    },
+    "copy-from-recipe": {
+        "config/": "%CONFIG_DIR%/"
+    },
+    "env": {
+        "#1": "Two keys of 32 bytes or more, one for the personal links and one for the feedback: openssl rand -base64 32",
+        "SPEAKERS_LINK_KEY": "",
+        "SPEAKERS_FEEDBACK_KEY": ""
+    },
+    "post-install-output": [
+        "  * Set <comment>SPEAKERS_LINK_KEY</> and <comment>SPEAKERS_FEEDBACK_KEY</> as secrets of Symfony, and <comment>links.page</> in <comment>config/packages/phil_speakers.yaml</>.",
+        "  * On <comment>several servers</>, remove <comment>rate_limit.single_server</> there and name a pool they share in <comment>rate_limit.cache_pool</>: otherwise each server counts on its own.",
+        "  * Create the tables: <comment>php bin/console doctrine:migrations:diff</> then <comment>php bin/console doctrine:migrations:migrate</>.",
+        "  * Install the packages the pages need: see <comment>vendor/phil/speakers-bundle/doc/installation.md</>.",
+        "  * Route <comment>Phil\\SpeakersBundle\\Application\\Message\\*</> to an asynchronous transport, as <comment>vendor/phil/speakers-bundle/doc/space.md</> shows."
+    ]
+}

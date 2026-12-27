@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d18666bebedc5dc9980c11089b0863adca5255a2fb392837b312ed3aa572dfd0 -->
+<!-- phil-dev source-sha256=529ca2b0bbbbc0095e56bdcef13a3774cd8aeadbdacfd8fb442d1c5406ba60c8 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_speakers` :
@@ -39,7 +39,7 @@ phil_speakers:
 | `rate_limit.cache_pool` | `cache.app` | Le pool de cache qui garde les comptes, sous `lock.factory` s'il est défini. |
 | `rate_limit.single_server` | `false` | Si l'application tourne sur un seul serveur : un pool local est alors accepté en production. |
 | `rate_limit.feedback.limit`, `.interval` | `20`, `10 minutes` | Les formulaires de rétroaction qu'une personne envoie, toutes conférences confondues. |
-| `rate_limit.links.limit`, `.interval` | `10`, `1 hour` | Les liens demandés depuis un même réseau. |
+| `rate_limit.links.limit`, `.interval` | `30`, `1 hour` | Les liens demandés depuis un même réseau. |
 | `rate_limit.links_per_address.limit`, `.interval` | `3`, `1 day` | Les liens demandés pour une même adresse courriel, peu importe qui demande. |
 | `messages.per_talk` | `5` | Le plus de messages aux inscrits d'une conférence ; `0` pour aucun. |
 | `mailer.from` | `null` | L'expéditeur des courriels, `Nom <adresse>` ; les en-têtes du Mailer si nul. |
@@ -66,7 +66,8 @@ toutes partagent un seul compte.
 
 Dans l'environnement `prod`, le conteneur ne se construit pas quand `rate_limit.cache_pool` est local à chaque serveur,
 comme les fichiers que `cache.app` écrit par défaut : chaque serveur compterait de son côté. Nommez un pool sur un
-stockage partagé, ou dites qu'il n'y a qu'un serveur :
+stockage partagé, ou dites qu'il n'y a qu'un serveur. La recette Flex le dit, `single_server: true` : avec plusieurs
+serveurs, retirez-le et nommez le pool :
 
 ```yaml
 # config/packages/phil_speakers.yaml

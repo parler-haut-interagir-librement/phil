@@ -26,6 +26,7 @@ Everything a speaker or an attendee writes is plain text, escaped by Twig: no te
 | Slides by address or by file: PDF, PowerPoint, OpenDocument | Implemented and tested |
 | A lost link asked for again by the speaker, without telling whether the address is known | Implemented and tested |
 | Rate limits of the public forms, always on and adjustable | Implemented and tested |
+| The Flex recipe: the bundle, its configuration for one server, its routes, its keys | Implemented and tested |
 | Feedback from 1 to 5 with a comment, anonymous unless signed | Implemented and tested |
 | Messages of a speaker to the attendees, one mail each | Implemented and tested |
 | Public page of a speaker with their talks at every event | Implemented and tested |
