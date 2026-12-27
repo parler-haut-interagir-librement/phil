@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.1-alpha.
+
+### Changed
+
+- `ActivityTree` and a new attempt on a cluster take a time proportional to the number of activities: each one read moved
+  all the activities that waited, which made a large course slow to open.
+
+## Unreleased
+
 The next version is 0.3.0-alpha.
 
 ### Changed
