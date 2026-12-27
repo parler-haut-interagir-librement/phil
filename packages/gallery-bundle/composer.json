@@ -37,7 +37,7 @@
         "ext-exif": "*",
         "ext-gd": "*",
         "phil/calendar-bundle": "^0.4@dev",
-        "phil/moderation-bundle": "^0.5@dev",
+        "phil/moderation-bundle": "^0.6@dev",
         "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phil/resource": "^0.1@dev",
         "phil/slug": "^0.1@dev",
@@ -47,6 +47,7 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "phil/moderation-bundle": "<0.6",
         "phil/privacy-bundle": "<0.6.4",
         "twig/twig": "<3.32.1"
     },

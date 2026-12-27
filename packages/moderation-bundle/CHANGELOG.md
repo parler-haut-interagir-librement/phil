@@ -8,12 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.5.2-alpha.
+The next version is 0.6.0-alpha.
 
-**When upgrading**: nothing to run on MySQL or PostgreSQL, where the indexes are already there under the same names. If
-a migration that dropped them ran on MySQL, remove the duplicates written since, then the next diff adds them back. On
-SQLite, the next diff writes one migration that rebuilds the tables with their rows; until it runs, the former
-constraints still refuse the duplicates.
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row; a member who left the sandbox through another's approval is back
+in it, and what they published in the meantime is to be reviewed. See [Upgrading from
+0.5](doc/installation.md#upgrading-from-05). On PostgreSQL, there is nothing to run. If a migration that dropped the
+unique indexes ran on MySQL, remove the duplicates written since, then the next diff adds them back. On SQLite, the next
+diff writes one migration that rebuilds the tables with their rows; until it runs, the former constraints still refuse
+the duplicates.
 
 ### Fixed
 
@@ -21,6 +24,13 @@ constraints still refuse the duplicates.
   statement of reasons and one appeal, `uniq_phil_moderation_statement_decision` and
   `uniq_phil_moderation_appeal_decision`: every diff after the first did, and that migration removed them on MySQL and
   failed on PostgreSQL. The tables now declare them as unique indexes, which is how Doctrine reads them back.
+
+### Security
+
+- On MySQL and MariaDB, `Ada` no longer leaves the sandbox when `ada` does: the schema listener did not give its
+  platform to `ModerationTables::configure()`, so that the tables created by `doctrine:migrations:diff` folded case and
+  accents, and a new member could publish without review. The notes, statements, appeals and reports of two such members
+  were read together. The keys now take the `utf8mb4_bin` collation that the documentation promised.
 
 ## Unreleased
 

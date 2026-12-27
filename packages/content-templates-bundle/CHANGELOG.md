@@ -8,6 +8,15 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.3-alpha.
+
+### Security
+
+- Refuses `phil/moderation-bundle` before 0.6.0-alpha when installed, where MySQL let a member out of the sandbox with
+  another; earlier versions are no longer accepted.
+
+## Unreleased
+
 The next version is 0.1.2-alpha.
 
 ### Changed

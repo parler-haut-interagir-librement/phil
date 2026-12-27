@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68dc6696e76816253a02c093f73fc04f3f8d32a63258d3ff412d8b4a14eaac39 -->
+<!-- phil-dev source-sha256=35b40ffc7fcd0c2a8c97853d5f36a55c54ee5ac3f37586bb674d091761d2335a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/gallery-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Refuse `phil/moderation-bundle` avant la 0.6.0-alpha quand il est installé, où MySQL faisait sortir un membre du bac à
+  sable avec un autre ; les versions antérieures ne sont plus acceptées.
 
 ## Non publié
 

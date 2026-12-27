@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=12ab07c9e243a9edff6171125e731b71e4ada5be99aff69e3908c51256242f6d -->
+<!-- phil-dev source-sha256=367225557e7d90320cc665bc7c162b657a2e0015a991a587ffe0a2456df9df09 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/forum-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.4-alpha.
+
+### Sécurité
+
+- Refuse `phil/moderation-bundle` avant la 0.6.0-alpha quand il est installé, où MySQL faisait sortir un membre du bac à
+  sable avec un autre ; les versions antérieures ne sont plus acceptées.
 
 ## 0.2.3-alpha - 2026-12-22
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2098a2776ebeefa1cbc9daf2a1fdcc5c7852cda6e1a896f9216c95620fe26027 -->
+<!-- phil-dev source-sha256=de0f7e9482049dbf6570b5a8239f37a71334082dbb811e5a740981922234d8cd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.5.2-alpha.
+La prochaine version est la 0.6.0-alpha.
 
-**À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où les index sont déjà là sous les mêmes noms. Si une
-migration qui les retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; un membre sorti du bac à sable par l'approbation d'un autre y
+revient, et ce qu'il a publié entre-temps est à revoir. Voir [Mise à niveau depuis
+0.5](doc/fr/installation.md#mise-à-niveau-depuis-05). Sur PostgreSQL, il n'y a rien à exécuter. Si une migration qui
+retirait les index uniques a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les
 rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit les tables avec leurs lignes ; d'ici là, les
 anciennes contraintes refusent toujours les doublons.
 
@@ -22,6 +25,14 @@ anciennes contraintes refusent toujours les doublons.
   motifs et un seul appel par décision, `uniq_phil_moderation_statement_decision` et
   `uniq_phil_moderation_appeal_decision` : chaque diff après le premier le faisait, et cette migration les enlevait sur
   MySQL et échouait sur PostgreSQL. Les tables les déclarent maintenant comme des index uniques, ce que Doctrine relit.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, `Ada` ne sort plus du bac à sable quand `ada` en sort : l'écouteur de schéma ne donnait pas sa
+  plateforme à `ModerationTables::configure()`, si bien que les tables créées par `doctrine:migrations:diff` ignoraient
+  la casse et les accents, et un nouveau membre pouvait publier sans examen. Les notes, exposés des motifs, recours et
+  signalements de deux tels membres étaient lus ensemble. Les clés prennent maintenant la collation `utf8mb4_bin` que la
+  documentation promettait.
 
 ## Non publié
 
