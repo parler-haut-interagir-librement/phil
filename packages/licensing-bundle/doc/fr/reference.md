@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2cf0c2ef465ffabe22bfb10037f288a263b0c800a29cbc3d23649d4332e8eb3f -->
+<!-- phil-dev source-sha256=51850b03301975160624df1fa40eed08e945135304461d0577d5d35978790419 -->
 # Référence
 
 | Type | Rôle |
@@ -37,6 +37,7 @@
 | `Application\Exception\PrintSubjectRequired` | Une impression qui ne nomme aucune œuvre, refusée par l'impression stricte. |
 | `Application\ExportGuard` | La vérification avant une exportation. |
 | `Application\LicenseCompliance` | La vérification de conformité. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Infrastructure\Doctrine\DoctrineLicenseDeclarations` | Les déclarations par Doctrine. |
 | `Infrastructure\Http\TdmReservationHeaders` | Les en-têtes TDMRep de l'œuvre que nomme une réponse. |
 | `Infrastructure\Security\ExportVoter` | `PHIL_LICENSING_EXPORT`. |
