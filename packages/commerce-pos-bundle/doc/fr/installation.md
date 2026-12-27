@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e88cdd0b18eec3e7654d55b511f42d552b5c26aba269456c28571bdce1bb592e -->
+<!-- phil-dev source-sha256=668267ba3abb9c510cfee65d4f2c60a3a47d8027b465c0e8f92098b39e0bf381 -->
 # Installation
 
 ## Prérequis
@@ -6,6 +6,7 @@
 | Prérequis | Version | Pourquoi |
 |---|---|---|
 | PHP | 8.5 ou plus récent | Le plancher que le module déclare et sur lequel il est testé |
+| `ext-filter` | toute | Lit les options de `phil:commerce-pos:untaxed-sales` |
 | `ext-mbstring` | toute | Compte les caractères des noms, des libellés et des notes |
 | `phil/commerce-bundle` | ^0.2@dev ou ^0.3@dev | Le noyau : ses commandes, `OrderModifier`, ses paiements et `PaymentGateway`, et l'ajustement `Tip` |
 | `phil/ddd-bundle` | ^0.1@dev | `InvalidValue` et `DomainError` |

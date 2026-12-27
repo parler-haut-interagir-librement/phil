@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=607c044bfc321c8e75d123efc704e0f790211b1a98fafc51ff3a3b5ca5965f3b -->
+<!-- phil-dev source-sha256=ef7fb46661abe63dc1fc7641212efe1d02c2af3d831d81c673db351f8d8393f0 -->
 # phil/commerce-pos-bundle
 
 **Une caisse pour la vente au comptoir : tiroirs-caisses, quarts, comptages de caisse, terminaux connectés, mises de
@@ -85,7 +85,7 @@ return [
 
 ## Prérequis
 
-PHP 8.5 ou plus récent avec `ext-mbstring` ; `phil/commerce-bundle`, `phil/ddd-bundle` et `phil/money` 0.1 ; Doctrine
+PHP 8.5 ou plus récent avec `ext-filter` et `ext-mbstring` ; `phil/commerce-bundle`, `phil/ddd-bundle` et `phil/money` 0.1 ; Doctrine
 ORM 3.7 ; `psr/clock` 1.0 ; `symfony/config`, `symfony/dependency-injection`, `symfony/http-foundation` et
 `symfony/uid` 8.2 ou plus récent ; `symfony/polyfill-php86` 1.37. Le contrôleur Stimulus exige `@hotwired/stimulus` 3,
 que fournit l'application, servi par AssetMapper et StimulusBundle ; le changement de caissier par NIP exige

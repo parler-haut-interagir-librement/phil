@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d0ddd1fac8905ae179d9dc7e40090e4dd2b8da240e1d80fcaf39288b895245bc -->
+<!-- phil-dev source-sha256=75570d9f2b3ea963b03bca7eb4f204af03416ae3f1b569d7d3ee2ae30aa34441 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -46,6 +46,7 @@ Elle ajoute trois colonnes : les [notes de mise à niveau](UPGRADE.fr.md) donnen
 ### Modifié
 
 - Demande `doctrine/dbal` 4.6 par son nom, qui venait jusqu'ici avec l'ORM.
+- Demande `ext-filter`, que PHP active par défaut, pour les options de `phil:commerce-pos:untaxed-sales`.
 - **Rupture.** `OfflineSales` reçoit un `SaleTaxZones` avant sa porte facultative et un journal facultatif après elle, et
   `RegisterCheckout` un `SaleTaxZones` avant son libellé de pourboire et un `OrderLifecycle` facultatif, en dernier. Le
   conteneur les injecte ; seule une application qui construit ces services elle-même change son appel.

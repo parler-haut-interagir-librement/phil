@@ -5,6 +5,7 @@
 | Requirement | Version | Why |
 |---|---|---|
 | PHP | 8.5 or later | The floor the module declares and is tested on |
+| `ext-filter` | any | Reads the options of `phil:commerce-pos:untaxed-sales` |
 | `ext-mbstring` | any | Counts the characters of names, labels and notes |
 | `phil/commerce-bundle` | ^0.2@dev or ^0.3@dev | The core: its orders, `OrderModifier`, payments and `PaymentGateway`, and the `Tip` adjustment |
 | `phil/ddd-bundle` | ^0.1@dev | `InvalidValue` and `DomainError` |

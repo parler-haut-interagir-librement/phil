@@ -44,6 +44,7 @@ It adds three columns: the [upgrade notes](UPGRADE.md) give the migration.
 ### Changed
 
 - Requires `doctrine/dbal` 4.6 by its name, which came with the ORM until now.
+- Requires `ext-filter`, which PHP enables by default, for the options of `phil:commerce-pos:untaxed-sales`.
 - **Break.** `OfflineSales` takes a `SaleTaxZones` before its optional gate and an optional logger after it, and
   `RegisterCheckout` a `SaleTaxZones` before its tip label and an optional `OrderLifecycle`, last. The container injects
   them; only an application that builds these services itself changes its call.
