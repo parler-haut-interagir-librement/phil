@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6cada469fe307fcde7a752a10d65d7d46136b7b00191c908b6047c43c74ded7f -->
+<!-- phil-dev source-sha256=1fa1760bbcac14c0d2a7395d7556469b4081152ec5470f6286acd14e881fcaf9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/commerce-payment-plans-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; une commande refusée parce que son numéro ne diffère d'un
+autre que par la casse ou les accents peut ouvrir son plan. Voir [Mise à niveau depuis
+0.1](doc/fr/installation.md#mise-à-niveau-depuis-01). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, la commande `a-1` ouvre son plan après `A-1`, et n'est plus cherchée à sa place : les tables ne
+  fixaient aucune collation, si bien qu'elles ignoraient la casse et les accents. `PaymentPlanTables::configure()` prend
+  la plateforme, que l'écouteur de schéma lui donne, et les numéros de commande prennent la collation `utf8mb4_bin`.
 
 ## 0.1.0-alpha - 2026-12-26
 

@@ -67,6 +67,25 @@ final class DbalPaymentPlansTest extends PaymentPlanRepositoryContract
         self::assertNull($plans->find('A-1'));
     }
 
+    /**
+     * SQLite's `RTRIM` collation ignores the spaces that end a text, as MySQL's `utf8mb4_bin` does.
+     */
+    public function testAFinalSpaceNeverFindsThePlanOfAnotherNumber(): void
+    {
+        $plans = $this->repository();
+        $plans->add($this->plan('A-1'));
+
+        $connection = $this->connection;
+        self::assertNotNull($connection);
+        $connection->executeStatement('CREATE TABLE copy AS SELECT * FROM '.PaymentPlanTables::PLAN);
+        $connection->executeStatement('DROP TABLE '.PaymentPlanTables::PLAN);
+        $connection->executeStatement('CREATE TABLE '.PaymentPlanTables::PLAN.' (order_number TEXT COLLATE RTRIM, terms, currency, paid, grace_days, status, opened_at, time_zone, closed_at, next_due_at, correct_by, due_again_at, version)');
+        $connection->executeStatement('INSERT INTO '.PaymentPlanTables::PLAN.' SELECT * FROM copy');
+
+        self::assertSame('A-1', $plans->find('A-1')?->orderNumber);
+        self::assertNull($plans->find('A-1 '));
+    }
+
     public function testABatchReadsTheSchedulesTogether(): void
     {
         $queries = new class extends AbstractLogger {

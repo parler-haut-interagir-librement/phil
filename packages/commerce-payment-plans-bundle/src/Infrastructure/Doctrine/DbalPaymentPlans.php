@@ -46,7 +46,8 @@ final readonly class DbalPaymentPlans implements PaymentPlanRepository
     #[Override]
     public function find(string $orderNumber): ?PaymentPlan
     {
-        $row = $this->connection->fetchAssociative('SELECT * FROM '.PaymentPlanTables::PLAN.' WHERE order_number = ?', [$orderNumber]);
+        // MySQL's `utf8mb4_bin` ignores the spaces that end a text: without the lengths, `A-1 ` would find `A-1`.
+        $row = $this->connection->fetchAssociative('SELECT * FROM '.PaymentPlanTables::PLAN.' WHERE order_number = ? AND LENGTH(order_number) = LENGTH(?)', [$orderNumber, $orderNumber]);
 
         return false === $row ? null : $this->plan($row, $this->instalments([$orderNumber])[$orderNumber] ?? []);
     }
