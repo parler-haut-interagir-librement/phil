@@ -8,11 +8,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.1-alpha.
+The next version is 0.5.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row. See [From 0.4 to 0.5](doc/upgrading.md#from-04-to-05). On
+PostgreSQL, there is nothing to run.
 
 ### Changed
 
 - The development requirements take `phil/rate-limit-bundle` from 0.3.3, its latest security release, and no earlier one.
+
+### Security
+
+- On MySQL and MariaDB, the tokens of `Ann` are no longer listed for `ann`, with their names, their scopes and their
+  last use: `owner` set no collation, so that it folded case and accents. `BinaryKeysListener` gives it `utf8mb4_bin`.
+  The store compares the length of the owner too, since this collation ignores final spaces.
 
 ### Fixed
 

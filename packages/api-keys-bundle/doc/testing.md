@@ -14,6 +14,11 @@ an application with FrameworkBundle, SecurityBundle, TwigBundle, DoctrineBundle 
 scopes, its quota, its revocation —, through a report of GitHub's secret scanning, and through the commands; it also
 signs the test client into the API with the attributes of a token, and without them.
 
+The integration suite, under `tests/Integration`, runs the Doctrine storage on MySQL 8.4 and PostgreSQL 17, at
+`PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them: the tables of the version before are
+migrated with their rows, the next migration has nothing to do, and two identifiers that differ by case or accents are
+never mixed.
+
 From the monorepo root:
 
 ```sh

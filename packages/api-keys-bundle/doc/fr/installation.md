@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f6c4f3ac0a32f73abe24eac73f430b1598ef12247c263b27f1f9242f446679ff -->
+<!-- phil-dev source-sha256=887b82fc363029cbcf47ac6c0b6cf899ebe4d533707c8429575f014a4e39c65b -->
 # Installation
 
 ## Prérequis
@@ -70,6 +70,13 @@ expiration. Générez la migration comme pour n'importe quelle entité :
 bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
 ```
+
+### Collation des clés
+
+Sur MySQL et MariaDB, dont les collations par défaut ignorent la casse et les accents, `owner` prend `utf8mb4_bin`, que
+`BinaryKeysListener` pose sur le mappage : les jetons d'`Ann` ne sont jamais listés pour `ann`. PostgreSQL et SQLite
+comparent déjà les propriétaires octet par octet. `utf8mb4_bin` ignore les espaces qui terminent un texte : le stockage
+compare aussi la longueur du propriétaire.
 
 ### Les instants en UTC
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d9f8365e845dfd1e1e6f305c45225c67f5fa4597f67e55342080240b4a1e5d9 -->
+<!-- phil-dev source-sha256=fb4250827323525be8186ff3c6c2bee53fc2acfec68d37534ecdf8417f8e7ad8 -->
 # Référence
 
 Chaque type du bundle, par couche.
@@ -46,6 +46,7 @@ Chaque type du bundle, par couche.
 | `Infrastructure\SecretScanning\GitHub\GitHubPublicKeys` | Les clés de GitHub, cherchées et gardées dans un bassin de cache |
 | `Infrastructure\SecretScanning\GitHub\LeakReport` | Le corps qu'envoie GitHub, lu dans des bornes |
 | `Infrastructure\SecretScanning\Exception\UnreadableReport` | Un rapport ou un document de clés qu'on ne peut pas lire |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM |
 | `Infrastructure\Doctrine\DoctrineApiTokenRepository` | Le stockage dans la table, par le gestionnaire d'entités |
 | `Infrastructure\Memory\InMemoryApiTokenRepository` | Le stockage en mémoire, vidé entre les requêtes |
 | `Infrastructure\RateLimit\TokenKey` | La stratégie de clé d'un limiteur de débit, par jeton |

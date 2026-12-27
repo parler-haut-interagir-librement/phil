@@ -33,18 +33,28 @@ final readonly class DoctrineApiTokenRepository implements ApiTokenRepository
     #[Override]
     public function find(?TokenOwner $owner, int $limit): array
     {
-        return $this->entityManager->getRepository(ApiToken::class)->findBy(
-            $owner instanceof TokenOwner ? ['ownerType' => $owner->type, 'owner' => $owner->id] : [],
-            ['createdAt' => 'DESC', 'id' => 'ASC'],
-            $limit,
-        );
+        $query = $this->entityManager->createQueryBuilder()
+            ->select('t')
+            ->from(ApiToken::class, 't')
+            ->orderBy('t.createdAt', 'DESC')
+            ->addOrderBy('t.id', 'ASC')
+            ->setMaxResults($limit);
+
+        if ($owner instanceof TokenOwner) {
+            $query->where('t.ownerType = :type AND t.owner = :owner AND LENGTH(t.owner) = LENGTH(:owner)')
+                ->setParameter('type', $owner->type)
+                ->setParameter('owner', $owner->id);
+        }
+
+        /** @var list<ApiToken> */
+        return $query->getQuery()->getResult();
     }
 
     #[Override]
     public function active(TokenOwner $owner, DateTimeImmutable $now, int $limit): array
     {
         /** @var list<ApiToken> $tokens */
-        $tokens = $this->entityManager->createQuery(\sprintf('SELECT t FROM %s t WHERE t.ownerType = :type AND t.owner = :owner AND t.revokedAt IS NULL AND t.expiresAt > :now ORDER BY t.createdAt DESC, t.id ASC', ApiToken::class))
+        $tokens = $this->entityManager->createQuery(\sprintf('SELECT t FROM %s t WHERE t.ownerType = :type AND t.owner = :owner AND LENGTH(t.owner) = LENGTH(:owner) AND t.revokedAt IS NULL AND t.expiresAt > :now ORDER BY t.createdAt DESC, t.id ASC', ApiToken::class))
             ->setParameter('type', $owner->type)
             ->setParameter('owner', $owner->id)
             ->setParameter('now', $now, Types::DATETIME_UTC_IMMUTABLE)
