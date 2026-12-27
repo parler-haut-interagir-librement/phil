@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57fb900e0be4267071627afb370d757310c1b6f497ced354c1083e670439e863 -->
+<!-- phil-dev source-sha256=e2449330b0e226434e4e0c0c9d256307ed79d6b8ae3bbdcbd77bda9c5c814689 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-stored-value-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.3.1-alpha - 2026-12-26
 

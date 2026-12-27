@@ -290,13 +290,21 @@ With DoctrineBundle, a payment is one row of `phil_commerce_payment`, aliased th
 
 **Keys compare byte by byte**, as PHP compares them. A notification of a provider finds its payment by the method and
 the provider's reference, which mixes cases: a notification about `pi_3AbC` never applies to the payment `pi_3abc`.
-The wish lists of an owner are listed by the owner's identifier: those of `Ann` are never listed for `ann`.
+The order `A-1` is never found for `a-1`, nor its payments, its receipt or its quote. The wish lists of an owner are listed by the owner's identifier: those of `Ann` are never listed for `ann`.
 `BinaryKeysListener` gives these fields the binary collation when the ORM loads their metadata on MySQL or MariaDB;
 the mapping itself stays the same on every platform.
 
 | Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
 |---|---|
-| `phil_commerce_payment` | `method`, `external_reference` |
+| `phil_commerce_order` | `number` |
+| `phil_commerce_deferred_sale` | `order_number` |
+| `phil_commerce_order_change` | `order_number` |
+| `phil_commerce_order_state_change` | `order_number` |
+| `phil_commerce_payment_link` | `order_number` |
+| `phil_commerce_quote` | `order_number` |
+| `phil_commerce_receipt` | `order_number` |
+| `phil_commerce_refund` | `order_number` |
+| `phil_commerce_payment` | `method`, `external_reference`, `order_number` |
 | `phil_commerce_wish_list` | `id`, `owner` |
 
 On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation, given the
@@ -310,6 +318,48 @@ The tables of a 0.2 install on MySQL or MariaDB kept the connection's collation.
 migration that brings the columns above to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. The change only
 makes values more distinct, so no existing row breaks a key. Rows that a case-insensitive collation had already merged
 stay merged; values written from the migration on are kept apart. On PostgreSQL and SQLite the diff is empty.
+
+#### Upgrading from 0.7
+
+Until 0.8, the order numbers kept the default collation of the connection on MySQL and MariaDB: `a-1` found the order
+`A-1`, and an order numbered `a-1` was refused as a duplicate. `doctrine:migrations:diff` writes the migration that
+brings the columns above to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. The server rewrites the tables and
+holds the writes meanwhile: choose a quiet moment for large ones. Every row is kept. On PostgreSQL and SQLite the diff is
+empty.
+
+The migration covers `phil/commerce-storefront-bundle` 0.4 too, whose checkouts are joined to the orders: run both
+together, since a comparison between two collations gives up the index. Several other modules keep the default collation
+in their own tables, and still take `A-1` and `a-1` for one: until their changelogs say otherwise, do not number two
+orders that differ by case only.
+
+**What the collation had already confused.** Two orders never shared a row: the second number was refused, and nothing
+was written for it. A payment, a receipt or a quote written under another case than its order's was found with it, and no
+longer is after the migration. List those rows **before** the migration, while the two numbers are still equal:
+
+```sql
+SELECT 'deferred_sale' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_deferred_sale x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'order_change' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_order_change x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'order_state_change' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_order_state_change x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'payment' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_payment x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'payment_link' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_payment_link x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'quote' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_quote x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'receipt' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_receipt x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'refund' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_refund x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY);
+```
+
+Nothing listed, nothing to do. For each row listed, read the payment or the document, decide whose it is, and write the
+order's exact number in `order_number`. A receipt already sent keeps its number and its content.
+
+An order number holds visible ASCII characters only, never a space: the trailing spaces that `utf8mb4_bin` ignores cannot
+confuse two orders.
 
 ## The payment attempt limiter
 

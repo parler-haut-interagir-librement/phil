@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d06e7d19a51b78c7c1b1aba4b36bc54a411d67469314979dd8af7d741bf92bb -->
+<!-- phil-dev source-sha256=a96772158b860145254a6fa85df48c8472973e4e560992230fb338caed709e1b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-pos-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.1-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.5.0-alpha - 2026-12-26
 

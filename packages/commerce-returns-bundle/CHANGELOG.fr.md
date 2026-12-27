@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab88d7953e97ac8553d66357bcad26de6f6c9a6ad2431d51c8fcdbac062f7bd0 -->
+<!-- phil-dev source-sha256=1b7eaf8b524c8b0b770960a74de08eb29b625deb6877f72bb3dbd32794cdde9f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-returns-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.1-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.5.0-alpha - 2026-12-26
 

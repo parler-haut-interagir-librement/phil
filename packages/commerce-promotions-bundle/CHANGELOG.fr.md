@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6af7c0daa56269c1236754254dfc468cffd2391c987bf2aec0d3512e116933df -->
+<!-- phil-dev source-sha256=99cad22354ca92199961bc8c299d4570b5bfbcdeab77cc1a1e1a2c7dddd5373e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-promotions-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.3.1-alpha - 2026-12-26
 

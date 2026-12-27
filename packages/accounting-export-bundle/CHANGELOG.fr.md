@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f4649ca2d6c5803a20cfdb1b2e0a5eca0d18a7e9b22265330ae0eea04f654ec -->
+<!-- phil-dev source-sha256=6202f03f5ca7579c388bebb4be69a17cf0ca82cd2cd9f7e9d32df2462d531639 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/accounting-export-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.1.3-alpha - 2026-12-26
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8bbacde455bc9cbcf9a0f51870ae4f789b17f6f65d596735f5d18e95ae6efe76 -->
+<!-- phil-dev source-sha256=3793145d03ecdc8fb4a510eecfc731a9555a53d31b9b68845881adc7fd1d43f2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/receipt-email` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Sécurité
+
+- Refuse `phil/commerce-bundle` avant la 0.8 : sur MySQL et MariaDB, ces versions prenaient l'une pour l'autre deux
+  commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.3.1-alpha - 2026-12-26
 

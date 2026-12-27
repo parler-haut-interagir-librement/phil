@@ -4,19 +4,34 @@ declare(strict_types=1);
 
 namespace Phil\CommerceBundle\Tests\Integration;
 
+use DateInterval;
+use DateTimeImmutable;
+use Doctrine\DBAL\Configuration as DbalConfiguration;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Tools\DsnParser;
+use Doctrine\DBAL\Types\TypeRegistry;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\Events;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommerceBundle\Domain\Model\PaymentLink;
+use Phil\CommerceBundle\Domain\Model\Quote;
 use Phil\CommerceBundle\Infrastructure\Doctrine\BinaryKeysListener;
+use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineOrderRepository;
+use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrinePaymentLinkRepository;
+use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineQuoteRepository;
+use Phil\CommerceBundle\Infrastructure\Doctrine\Type\AdjustmentsType;
+use Phil\CommerceBundle\Infrastructure\Doctrine\Type\OrderLinesType;
+use Phil\Money\Currency;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The tables the ORM generates on a real server read from the environment: the wish lists of `Ann`, `ann`, `ANN` and `ánn` are listed apart.
+ * The tables the ORM generates on a real server read from the environment: the wish lists of `Ann`, `ann`, `ANN` and
+ * `ánn` are listed apart, and so are the orders `A-1` and `a-1`.
  */
 abstract class ServerBinaryKeysTestCase extends TestCase
 {
@@ -45,6 +60,59 @@ abstract class ServerBinaryKeysTestCase extends TestCase
         }
     }
 
+    public function testAnInstallOfTheVersionBeforeIsMigratedWithItsRowsKept(): void
+    {
+        $entityManager = $this->entityManager(new BinaryKeysListener());
+        $connection = $entityManager->getConnection();
+        $this->createTables($this->schema($this->entityManager()));
+
+        foreach (['A-1', 'B-1'] as $number) {
+            $this->placeOrder($entityManager, $number);
+        }
+
+        $read = static fn (): array => array_map(
+            static fn (string $table): array => $connection->fetchAllAssociative('SELECT * FROM '.$table.' ORDER BY 1'),
+            ['order' => 'phil_commerce_order', 'link' => 'phil_commerce_payment_link', 'quote' => 'phil_commerce_quote'],
+        );
+        $rows = $read();
+        self::assertSame([2, 2, 2], array_values(array_map(count(...), $rows)));
+
+        $manager = $connection->createSchemaManager();
+
+        foreach ($this->schema($entityManager)->getTables() as $table) {
+            $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+            $manager->alterTable($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName($name), $table));
+            self::assertTrue($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName($name), $table)->isEmpty(), $name);
+        }
+
+        self::assertSame($rows, $read());
+
+        $entityManager->clear();
+        $orders = new DoctrineOrderRepository($entityManager);
+        $links = new DoctrinePaymentLinkRepository($entityManager);
+        self::assertNull($orders->find('a-1'));
+        self::assertSame([], $links->paymentLinksOf('a-1'));
+        self::assertNull(new DoctrineQuoteRepository($entityManager)->findQuote('a-1'));
+
+        $this->placeOrder($entityManager, 'a-1');
+        $entityManager->clear();
+
+        foreach (['A-1', 'B-1', 'a-1'] as $number) {
+            self::assertSame($number, $orders->find($number)?->number);
+            self::assertSame([$number], array_map(static fn (PaymentLink $link): string => $link->orderNumber, $links->paymentLinksOf($number)));
+        }
+    }
+
+    private function placeOrder(EntityManager $entityManager, string $number): void
+    {
+        $at = new DateTimeImmutable('2026-12-01 10:00:00 UTC');
+        $order = Order::open($number, Currency::of('CAD'));
+        $entityManager->persist($order);
+        $entityManager->persist(PaymentLink::create($number, hash('sha256', $number), $at, $at->add(new DateInterval('P1D'))));
+        $entityManager->persist(Quote::of($order, 'Ada', $at, $at->add(new DateInterval('P1D'))));
+        $entityManager->flush();
+    }
+
     #[Override]
     protected function tearDown(): void
     {
@@ -62,30 +130,58 @@ abstract class ServerBinaryKeysTestCase extends TestCase
             return $this->connection;
         }
 
+        $entityManager = $this->entityManager(new BinaryKeysListener());
+        $this->createTables($this->schema($entityManager));
+
+        return $entityManager->getConnection();
+    }
+
+    /**
+     * Without the listener, the mapping is that of a version whose keys kept the default collation.
+     */
+    private function entityManager(?BinaryKeysListener $listener = null): EntityManager
+    {
         $url = getenv($this->variable());
 
         if (!\is_string($url) || '' === $url) {
             self::markTestSkipped(\sprintf('Set %s to run this test against a real server.', $this->variable()));
         }
 
-        $connection = DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url));
-        $this->connection = $connection;
-        $config = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 3).'/src/Domain/Model'], true);
+        $types = new DbalConfiguration()->getTypeProvider();
+        self::assertInstanceOf(TypeRegistry::class, $types);
+
+        foreach ([OrderLinesType::NAME => OrderLinesType::class, AdjustmentsType::NAME => AdjustmentsType::class] as $name => $type) {
+            if (!$types->has($name)) {
+                $types->register($name, $type);
+            }
+        }
+
+        $this->connection ??= DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url));
+        $config = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 2).'/src/Domain/Model'], true);
         $config->enableNativeLazyObjects(true);
 
-        $entityManager = new EntityManager($connection, $config);
-        $entityManager->getEventManager()->addEventListener(Events::loadClassMetadata, new BinaryKeysListener());
-        $schema = new SchemaTool($entityManager)->getSchemaFromMetadata(array_map($entityManager->getClassMetadata(...), array_keys(BinaryKeysListener::FIELDS)));
-        $manager = $connection->createSchemaManager();
+        $entityManager = new EntityManager($this->connection, $config);
 
-        foreach ($schema->getTables() as $table) {
-            $connection->executeStatement('DROP TABLE IF EXISTS '.$table->getObjectName()->toString());
+        if ($listener instanceof BinaryKeysListener) {
+            $entityManager->getEventManager()->addEventListener(Events::loadClassMetadata, $listener);
         }
 
+        return $entityManager;
+    }
+
+    private function schema(EntityManager $entityManager): Schema
+    {
+        return new SchemaTool($entityManager)->getSchemaFromMetadata($entityManager->getMetadataFactory()->getAllMetadata());
+    }
+
+    private function createTables(Schema $schema): void
+    {
+        self::assertInstanceOf(Connection::class, $this->connection);
+        $manager = $this->connection->createSchemaManager();
+
         foreach ($schema->getTables() as $table) {
+            $this->connection->executeStatement('DROP TABLE IF EXISTS '.$table->getObjectName()->toString());
             $manager->createTable($table);
         }
-
-        return $connection;
     }
 }

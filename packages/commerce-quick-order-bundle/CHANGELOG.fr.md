@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=135c7b7fe450ec18bdd7a382e8e2bb39ef3f855357aef194bd538bb3003b4781 -->
+<!-- phil-dev source-sha256=e9b6ddd7353490aab279172a18491bbbab61d737743a9f87adb59329bd4bc4ba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-quick-order-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.1.1-alpha - 2026-12-26
 

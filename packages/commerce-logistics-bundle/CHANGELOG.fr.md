@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4093284a4cc7bc402f0c26ebdf1a5450160ebee1c02cc45188dac1d6c3705fa8 -->
+<!-- phil-dev source-sha256=4a9feb08f933e7a0aa344c08225e354dc471fe560b4414515b1c5abfbbcc700e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-logistics-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.3-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.6.2-alpha - 2026-12-26
 

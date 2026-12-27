@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a11105254a4077e2edb13ce1bc5f794707717dcc0b7ffa47786a3ad08b263906 -->
+<!-- phil-dev source-sha256=2f298820ec47adb7f3d703e9d0cbf15c17f9085bd96153118c78905eccbc00ef -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/booking-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement demandent `phil/commerce-bundle` 0.8, qui distingue sur MySQL et MariaDB deux commandes
+  dont les numéros diffèrent par la casse.
 
 ## 0.1.0-alpha - 2026-12-26
 

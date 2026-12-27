@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4817e975fb6119db31c3a242cb12d052f363d0a66107dc1906818b38f77386b -->
+<!-- phil-dev source-sha256=73fe25dca55858c523b33b714c98555a645028be756a9b970f51d9fd36bdaf3e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-catalog-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.3-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.3.2-alpha - 2026-12-26
 

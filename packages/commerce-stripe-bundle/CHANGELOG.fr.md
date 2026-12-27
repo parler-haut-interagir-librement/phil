@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51c02ffbbc66e7781362d983941d67eebcc0e8e3cdaf2f98d7bc41d6969f2257 -->
+<!-- phil-dev source-sha256=e86af9d7fd44033e071ec9de181c2444cf6fea717260b945c40a052d70376eec -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-stripe-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.2-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.4.1-alpha - 2026-12-26
 

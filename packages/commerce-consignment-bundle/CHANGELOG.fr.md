@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be12ede3a8c7b6b5021699915802156694b94609fe23eb334555ebd6c6522e34 -->
+<!-- phil-dev source-sha256=8979e5643731352c851e3915ad6eda4814eaf9b7ce06c8b3cf8fe9d1adcf4090 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-consignment-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.4.0-alpha - 2026-12-26
 

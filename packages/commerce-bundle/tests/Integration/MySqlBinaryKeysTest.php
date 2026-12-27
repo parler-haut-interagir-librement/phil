@@ -20,7 +20,15 @@ final class MySqlBinaryKeysTest extends ServerBinaryKeysTestCase
         $connection = $this->connection();
 
         foreach ([
-            'phil_commerce_payment' => ['external_reference', 'method'],
+            'phil_commerce_deferred_sale' => ['order_number'],
+            'phil_commerce_order' => ['number'],
+            'phil_commerce_order_change' => ['order_number'],
+            'phil_commerce_order_state_change' => ['order_number'],
+            'phil_commerce_payment' => ['external_reference', 'method', 'order_number'],
+            'phil_commerce_payment_link' => ['order_number'],
+            'phil_commerce_quote' => ['order_number'],
+            'phil_commerce_receipt' => ['order_number'],
+            'phil_commerce_refund' => ['order_number'],
             'phil_commerce_wish_list' => ['id', 'owner'],
         ] as $table => $columns) {
             self::assertSame($columns, $connection->fetchFirstColumn(

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=223c1f2ea9657ffcb1df48445b2c21804498894d1ce931ce67f76abd8683da91 -->
+<!-- phil-dev source-sha256=e1620bac5b911a031037eb0791c9ddca7ab4093f7954f8143a7233a08d787902 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-wholesale-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.2.1-alpha - 2026-12-26
 

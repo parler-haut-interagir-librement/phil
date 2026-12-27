@@ -6,6 +6,20 @@ All notable changes to `phil/commerce-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.8.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, list the rows the old collation had confused, then run the migration that the
+next `doctrine:migrations:diff` writes, which brings the order numbers to `utf8mb4_bin` and keeps every row. See
+[Upgrading from 0.7](doc/payments.md#upgrading-from-07). On PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, the order `A-1` is no longer found for `a-1`, nor its payments, payment links, receipt, quote,
+  refunds, changes and journal, and an order numbered `a-1` is no longer refused as a duplicate: the order numbers set no
+  collation, so that they folded case. `BinaryKeysListener` gives them `utf8mb4_bin` in the nine tables that hold them.
+
 ## 0.7.0-alpha - 2026-12-26
 
 ### Added

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aa2efce7b639c5d1659829e188ef63fb5c509e4e34e93cf99184a3cc5627f1db -->
+<!-- phil-dev source-sha256=e655f0528da1be3eab57a1af5c5b3c5506785efb56fd0786207bee644ff8a1d6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-syndication-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.3-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.3.2-alpha - 2026-12-26
 
