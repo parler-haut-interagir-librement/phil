@@ -29,6 +29,7 @@ use Phil\CommercePosBundle\Application\TerminalPayments;
 use Phil\CommercePosBundle\Application\ThermalReceipt;
 use Phil\CommercePosBundle\Application\TillDraws;
 use Phil\CommercePosBundle\Domain\ValueObject\DiscountLabel;
+use Phil\CommercePosBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommercePosBundle\Infrastructure\Doctrine\DoctrinePosRepository;
 use Phil\CommercePosBundle\Infrastructure\Http\OfflineSaleController;
 use Phil\CommercePosBundle\Infrastructure\Http\TerminalNotificationController;
@@ -284,6 +285,8 @@ final class PhilCommercePosBundle extends AbstractBundle
         foreach ([OfflineSaleController::class, TerminalNotificationController::class] as $controller) {
             $services->set($controller)->autowire()->public()->tag('controller.service_arguments');
         }
+
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         // The ports by reflection: the bundle class wires adapters, and names no class of the domain.
         foreach ([DoctrinePosRepository::class] as $adapter) {

@@ -10,10 +10,20 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.2-alpha.
 
+### Security
+
+- Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
+  orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
+
+### Changed
+
+- The installation guide says to give the platform of the connection to `InvoicingTables::configure()`, without which
+  the numbers and the references keep the default collation of MySQL and MariaDB.
+
 ### Fixed
 
 - With the `doctrine` store, the second invoice and those after it are issued: each was given the number of the first,
-  refused by the unique index, and stayed a draft. The counter is stored by `phil/commerce-bundle` 0.7.1-alpha: update
+  refused by the unique index, and stayed a draft. The counter is stored by `phil/commerce-bundle` 0.8.0-alpha: update
   both. A series whose counter was left behind goes on after the invoices already issued, without a migration.
 
 ## 0.2.1-alpha - 2026-12-26

@@ -27,6 +27,7 @@ use Phil\CommerceSyndicationBundle\Domain\Repository\PublishedPriceRepository;
 use Phil\CommerceSyndicationBundle\Domain\Repository\SyndicatedProductRepository;
 use Phil\CommerceSyndicationBundle\Infrastructure\Console\DeliverMessagesCommand;
 use Phil\CommerceSyndicationBundle\Infrastructure\Console\PurgeMessagesCommand;
+use Phil\CommerceSyndicationBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceSyndicationBundle\Infrastructure\Doctrine\DoctrineSyndicationRepository;
 use Phil\CommerceSyndicationBundle\Infrastructure\Doctrine\FedSkuIndex;
 use Phil\CommerceSyndicationBundle\Infrastructure\Http\HttpClientTransport;
@@ -234,6 +235,11 @@ final class PhilCommerceSyndicationBundleTest extends TestCase
         $this->expectExceptionMessageIsOrContains('PhilCommerceSyndicationBundle is a module of the core of commerce: register PhilCommerceBundle, from phil/commerce-bundle, too.');
 
         $this->prepending()->prepend(new ContainerBuilder());
+    }
+
+    public function testTheMappingIsAdaptedToMySqlAsTheOrmLoadsIt(): void
+    {
+        self::assertSame([['event' => 'loadClassMetadata']], $this->load(self::CONFIG)->getDefinition(BinaryKeysListener::class)->getTag('doctrine.event_listener'));
     }
 
     /**

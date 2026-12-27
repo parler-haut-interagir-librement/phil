@@ -29,6 +29,7 @@ use Phil\CommercePosBundle\Domain\Repository\CashSessionRepository;
 use Phil\CommercePosBundle\Domain\Repository\RegisterRepository;
 use Phil\CommercePosBundle\Domain\Repository\RegisterSaleRepository;
 use Phil\CommercePosBundle\Domain\ValueObject\DiscountLabel;
+use Phil\CommercePosBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommercePosBundle\Infrastructure\Doctrine\DoctrinePosRepository;
 use Phil\CommercePosBundle\Infrastructure\Http\OfflineSaleController;
 use Phil\CommercePosBundle\Infrastructure\Terminal\FakePaymentTerminal;
@@ -312,6 +313,11 @@ final class PhilCommercePosBundleTest extends TestCase
         $this->expectExceptionMessageIsOrContains('PhilCommercePosBundle is a module of the core of commerce: register PhilCommerceBundle, from phil/commerce-bundle, too.');
 
         $this->prepending()->prepend(new ContainerBuilder());
+    }
+
+    public function testTheMappingIsAdaptedToMySqlAsTheOrmLoadsIt(): void
+    {
+        self::assertSame([['event' => 'loadClassMetadata']], $this->load([])->getDefinition(BinaryKeysListener::class)->getTag('doctrine.event_listener'));
     }
 
     /**

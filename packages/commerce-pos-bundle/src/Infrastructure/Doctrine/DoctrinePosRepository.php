@@ -96,7 +96,10 @@ final readonly class DoctrinePosRepository implements RegisterRepository, CashSe
     #[Override]
     public function findCashierPin(string $user): ?CashierPin
     {
-        return $this->entityManager->find(CashierPin::class, $user);
+        $pin = $this->entityManager->find(CashierPin::class, $user);
+
+        // `utf8mb4_bin` ignores trailing spaces: `ann ` would be given the PIN of `ann`.
+        return $pin?->user === $user ? $pin : null;
     }
 
     #[Override]

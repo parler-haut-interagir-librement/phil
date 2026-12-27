@@ -6,6 +6,17 @@ All notable changes to `phil/product-bundles` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- Refuses `phil/commerce-logistics-bundle` before 0.7: on MySQL and MariaDB, the reservations and shipments of the
+  order `A-1` were taken for those of `a-1`. Run its migration on MySQL and MariaDB.
+- Refuses `phil/commerce-catalog-bundle` before 0.4: on MySQL and MariaDB, the community copy of `Ann` was taken for
+  one of `ann`. Run its migration on MySQL and MariaDB.
+
 ## 0.1.1-alpha - 2026-12-22
 
 ### Changed

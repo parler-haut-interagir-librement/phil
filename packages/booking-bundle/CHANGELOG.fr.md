@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a11105254a4077e2edb13ce1bc5f794707717dcc0b7ffa47786a3ad08b263906 -->
+<!-- phil-dev source-sha256=9fc6d13a751fb08746d5786701df110a929c1313be73c57a400d9b8f505cff2f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/booking-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement demandent `phil/commerce-bundle` 0.8, qui distingue sur MySQL et MariaDB deux commandes
+  dont les numéros diffèrent par la casse.
+
+### Sécurité
+
+- Refuse `phil/commerce-stored-value-bundle` avant la 0.4 : sur MySQL et MariaDB, `ann` dépensait le crédit en magasin
+  de `Ann`. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.1.0-alpha - 2026-12-26
 

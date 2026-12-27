@@ -32,7 +32,7 @@ Every public type of the package, with its role. The namespaces are under `Phil\
 | `Application\ImmediateClaimLinkRequests` | Sends the claim link during the request, when `claims.bus` is null. |
 | `Application\CustomerOrderList` | A customer's orders, and who may see one. |
 | `Application\CartSweeper`, `Application\GuestDetailsRetention` | The daily housekeeping. |
-| `Application\RandomOrderNumbers`, `Application\UserIdentifierAccounts`, `Application\ConfiguredTaxZones`, `Application\NoDeliveryOptions` | The defaults of the ports. |
+| `Application\RandomOrderNumbers`, `Application\UserIdentifierAccounts`, `Application\ConfiguredTaxZones`, `Application\NoCustomerGroups`, `Application\NoDeliveryOptions` | The defaults of the ports. |
 | `Application\Contract\*` | The ports, listed in [Extension points](extension-points.md). |
 
 ## Infrastructure
@@ -42,12 +42,13 @@ Every public type of the package, with its role. The namespaces are under `Phil\
 | `Infrastructure\Http\CatalogueController`, `CartController`, `CheckoutController`, `PaymentRetryController`, `ClaimController`, `AccountController` | The pages. |
 | `Infrastructure\Http\CartCookie` | The cart's cookie. |
 | `Infrastructure\Http\StorefrontGuard` | The stateless CSRF check, token `phil_commerce_storefront`. |
-| `Infrastructure\Http\StorefrontContext` | The channel and the customer of a request. |
+| `Infrastructure\Http\StorefrontContext` | The channel, the customer and the shopper of a request. |
 | `Infrastructure\Http\Pages` | Renders the templates and the redirects. |
 | `Infrastructure\Http\PrivatePages` | The headers of the private pages. |
 | `Infrastructure\Twig\Components\CartComponent` | The Live Component `PhilStorefrontCart`. |
 | `Infrastructure\Security\OrderVoter` | The attribute `phil_commerce_storefront.view_order`. |
 | `Infrastructure\Doctrine\DoctrineCartRepository`, `DoctrineCheckoutRepository`, `DoctrineCustomerOrders`, `DoctrineUnitOfWork` | The Doctrine adapters. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The binary collation of the order numbers and the customers on MySQL and MariaDB. |
 | `Infrastructure\AccessLinks\AccessLinksClaimLinks` | The claim links on `phil/access-links`, campaign `phil_storefront_claim`. |
 | `Infrastructure\Mailer\MailerClaimLinkSender` | The claim email, through Symfony Mailer's transports. |
 | `Infrastructure\Messenger\MessengerClaimLinkRequests` | Dispatches `SendClaimLink` to the bus `claims.bus` names. |

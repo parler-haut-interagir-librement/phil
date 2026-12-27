@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25d303ecc274de1add2e9c3ffccfe1b23afea829346f219f525b434bf87c0fd8 -->
+<!-- phil-dev source-sha256=5389116d271476c2ecdb2b93b00fe19c21c3c075b4e03eec80ef039713635338 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/usage-meter` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- Refuse `phil/commerce-subscription-bundle` avant la 0.6 : sur MySQL et MariaDB, l'abonnement de `Ann` était trouvé
+  pour `ann`. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.1.1-alpha - 2026-12-26
 

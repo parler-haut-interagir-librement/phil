@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be12ede3a8c7b6b5021699915802156694b94609fe23eb334555ebd6c6522e34 -->
+<!-- phil-dev source-sha256=ba24d921acd05c7425ceb4463c1350e9cc606966cbef6d07a35d037afd17d077 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/commerce-consignment-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/commerce-returns-bundle` avant la 0.6 : sur MySQL et MariaDB, les retours de la commande `A-1`
+  comptaient contre la commande `a-1`. Exécutez sa migration sur MySQL et MariaDB.
+- Demande `phil/commerce-logistics-bundle` 0.7, et n'accepte plus les versions antérieures, où, sur MySQL et MariaDB,
+  les réservations et les envois de la commande `A-1` étaient pris pour ceux de `a-1`. Exécutez sa migration sur MySQL
+  et MariaDB.
 
 ## 0.4.0-alpha - 2026-12-26
 

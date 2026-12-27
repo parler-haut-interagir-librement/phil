@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\Events;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Phil\CommerceBundle\Application\Payments;
@@ -17,6 +18,7 @@ use Phil\CommerceStoredValueBundle\Application\GiftCardBatches;
 use Phil\CommerceStoredValueBundle\Application\GiftCards;
 use Phil\CommerceStoredValueBundle\Application\GiftCardSellables;
 use Phil\CommerceStoredValueBundle\Domain\Repository\InstrumentRepository;
+use Phil\CommerceStoredValueBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceStoredValueBundle\Infrastructure\Doctrine\DoctrineStoredValueRepository;
 use Phil\CommerceStoredValueBundle\Tests\Unit\Support\InMemoryPayments;
 use Phil\Money\Currency;
@@ -42,7 +44,10 @@ final readonly class Server
             ? ['driver' => 'pdo_sqlite', 'path' => substr($url, 7)]
             : new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url);
 
-        return new self(new EntityManager(DriverManager::getConnection($parameters), $configuration));
+        $entityManager = new EntityManager(DriverManager::getConnection($parameters), $configuration);
+        $entityManager->getEventManager()->addEventListener(Events::loadClassMetadata, new BinaryKeysListener());
+
+        return new self($entityManager);
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81588956fb39a0b6ef2c57bf7ae5e110315c79fecef0091f1fca3a6951651f05 -->
+<!-- phil-dev source-sha256=5cf47fc24f652ad0c307a707d08cb62006bbd4cec1f59c9af4299b35cf5afed7 -->
 # Reçus et notes de crédit
 
 Une commande passée reçoit **un seul reçu** : une copie de ce qui a été vendu, tel que c'était au moment de
@@ -201,7 +201,7 @@ porte ni coordonnées ni logo dans son `issuer`, et se lit sans eux.
 | `last_number` | `BIGINT` | Le dernier numéro donné |
 
 Le compteur est enregistré avec le numéro, que le gestionnaire d'entités soit vidé (`flush()`) ou non. Avant la
-0.7.1-alpha, la série d'un module qui ne le vidait jamais restait en arrière de ses documents ; mettez-la une fois au
+0.8.0-alpha, la série d'un module qui ne le vidait jamais restait en arrière de ses documents ; mettez-la une fois au
 dernier numéro donné :
 
 ```sql

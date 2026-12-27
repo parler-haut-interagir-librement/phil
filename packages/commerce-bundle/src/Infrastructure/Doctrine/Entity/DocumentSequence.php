@@ -26,7 +26,7 @@ final class DocumentSequence
     }
 
     /**
-     * @deprecated since 0.7.1-alpha: it moves the counter in memory only
+     * @deprecated since 0.8.0-alpha: it moves the counter in memory only
      */
     public function next(): int
     {

@@ -24,7 +24,7 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "phil/commerce-bundle": "^0.6@dev || ^0.7@dev",
+        "phil/commerce-bundle": "^0.8@dev",
         "phil/ddd": "^0.1@dev",
         "phil/ddd-bundle": "^0.5@dev",
         "phil/money": "^0.1.1@dev || ^0.2@dev",
@@ -36,10 +36,13 @@
         "symfony/dependency-injection": "^8.2"
     },
     "require-dev": {
-        "phil/commerce-pos-bundle": "^0.5@dev",
+        "phil/commerce-pos-bundle": "^0.6@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
         "symfony/http-client": "^8.2.2"
+    },
+    "conflict": {
+        "phil/commerce-pos-bundle": "<0.6"
     },
     "suggest": {
         "phil/commerce-pos-bundle": "To take payments on Stripe Terminal readers driven from the server."

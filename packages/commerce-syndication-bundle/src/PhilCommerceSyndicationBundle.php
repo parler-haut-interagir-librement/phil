@@ -22,6 +22,7 @@ use Phil\CommerceSyndicationBundle\Application\ShipmentTracking;
 use Phil\CommerceSyndicationBundle\Application\SyndicatedSellables;
 use Phil\CommerceSyndicationBundle\Infrastructure\Console\DeliverMessagesCommand;
 use Phil\CommerceSyndicationBundle\Infrastructure\Console\PurgeMessagesCommand;
+use Phil\CommerceSyndicationBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceSyndicationBundle\Infrastructure\Doctrine\DoctrineSyndicationRepository;
 use Phil\CommerceSyndicationBundle\Infrastructure\Doctrine\FedSkuIndex;
 use Phil\CommerceSyndicationBundle\Infrastructure\Http\HttpClientTransport;
@@ -175,6 +176,8 @@ final class PhilCommerceSyndicationBundle extends AbstractBundle
 
         // The index of the SKUs each reseller is fed, kept in step with the partners at each flush.
         $services->set(FedSkuIndex::class)->tag('doctrine.event_listener', ['event' => 'onFlush']);
+
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         // The ports by reflection: the bundle class wires adapters, and names no class of the domain.
         foreach ([DoctrineSyndicationRepository::class] as $adapter) {

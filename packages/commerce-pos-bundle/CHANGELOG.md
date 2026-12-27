@@ -6,6 +6,26 @@ All notable changes to `phil/commerce-pos-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.0-alpha.
+
+### Security
+
+- **Migration.** On MySQL and MariaDB, the PIN of `Ann` no longer unlocks the register for `ann`, who has a PIN of
+  their own: `BinaryKeysListener` gives the identifiers of people the `utf8mb4_bin` collation, and the repository
+  tells apart two cashiers that differ by a trailing space. See [Upgrading to
+  0.6](doc/installation.md#upgrading-to-06).
+- **Migration.** On MySQL and MariaDB, the held sale, the layaway and the line notes of the order `A-1` are no longer
+  found for `a-1`: `order_number` takes the same collation in the five tables that hold it, and so does the `line` of
+  a note, in the same migration.
+- Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
+  orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
+
+### Changed
+
+- Requires `doctrine/dbal` 4.6 by its name, which came with the ORM until now.
+
 ## 0.5.0-alpha - 2026-12-26
 
 ### Changed

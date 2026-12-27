@@ -56,6 +56,7 @@ Every public type of the module.
 | `Application\TillDraws`, `PendingDraw` | `final readonly class` | Draws entered at the counter |
 | `Application\CashDifferences`, `CashDifferenceReport` | `final readonly class` | The cash-difference report |
 | `Application\CashierSwitch` | `final readonly class` | The cashier switch by PIN |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | The order numbers, their lines and the identifiers of people in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Doctrine\DoctrinePosRepository` | `final readonly class` | Every repository on the entity manager |
 | `Infrastructure\Http\OfflineSaleController` | `final readonly class` | Where registers send offline sales |
 | `Infrastructure\Http\TerminalNotificationController` | `final readonly class` | Where processors send their notifications |

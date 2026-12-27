@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6c87dd1295dcdddf998725588e26c9b7bb4568c1824b40cd6ec52ca6ea7c6d0 -->
+<!-- phil-dev source-sha256=ece038fa6aa004d137b84a4b80caed2250b2662c6859327edc12a2d62cc0797d -->
 # Installation
 
 ## Prérequis
@@ -151,3 +151,22 @@ du processus.
 - `phil_commerce_syndication_published_price` est nouvelle. **Un fournisseur republie son flux tout de suite après la
   migration** — `Publisher::publish()` pour chaque UGS qu'il fournit — : tant qu'un prix n'est pas enregistré, chaque
   commande transmise est refusée.
+
+## Mise à niveau vers la 0.4
+
+Sur MySQL et MariaDB, ces colonnes prennent la collation `utf8mb4_bin`, comme les numéros de commande et les clients
+de `phil/commerce-bundle` 0.8 :
+
+| Table | Colonnes |
+|---|---|
+| `phil_commerce_syndication_ledger` | `order_number`, `return_number` |
+| `phil_commerce_syndication_return` | `order_number`, `return_number` |
+| `phil_commerce_syndication_shipment` | `order_number`, `shipment` |
+
+`doctrine:migrations:diff` écrit une seule migration pour ce module et `phil/commerce-bundle` ; exécutez-la avec
+`doctrine:migrations:migrate`. Chaque ligne est gardée. Le serveur réécrit les tables et retient les écritures pendant
+ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, le diff est vide.
+
+L'ancienne collation prenait `a-1` pour `A-1` : le montant dû pour une commande reçue pendant que l'autre était au
+grand livre n'a peut-être jamais été écrit. Si un de vos partenaires numérote deux commandes, deux colis ou deux
+retours qui ne diffèrent que par la casse, comparez son relevé avec `phil_commerce_syndication_ledger`.

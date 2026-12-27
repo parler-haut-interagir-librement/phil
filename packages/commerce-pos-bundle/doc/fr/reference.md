@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd668f38955701405f19bba5d0f87e513c425aee5dac773ba570a677df3e60d9 -->
+<!-- phil-dev source-sha256=a6164dbdd57122cb65730032a65e2493e6eb6a9090e65ed58094e15621ccd229 -->
 # Référence
 
 Chaque type public du module.
@@ -57,6 +57,7 @@ Chaque type public du module.
 | `Application\TillDraws`, `PendingDraw` | `final readonly class` | Les tirages saisis au comptoir |
 | `Application\CashDifferences`, `CashDifferenceReport` | `final readonly class` | Le rapport des écarts de caisse |
 | `Application\CashierSwitch` | `final readonly class` | Le changement de caissier par NIP |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | Les numéros de commande, leurs lignes et les identifiants des personnes en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
 | `Infrastructure\Doctrine\DoctrinePosRepository` | `final readonly class` | Chaque dépôt sur le gestionnaire d'entités |
 | `Infrastructure\Http\OfflineSaleController` | `final readonly class` | L'endroit où les caisses envoient les ventes hors ligne |
 | `Infrastructure\Http\TerminalNotificationController` | `final readonly class` | L'endroit où les processeurs envoient leurs notifications |

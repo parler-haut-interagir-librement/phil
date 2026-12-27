@@ -30,12 +30,14 @@ use Phil\CommerceSubscriptionBundle\Domain\Repository\SeatRepository;
 use Phil\CommerceSubscriptionBundle\Domain\Repository\SubscriptionRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\BenefitDeliverables\SubscriberAddresses;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Console\PurgeDeliveryAddressesCommand;
+use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineDeliveryAddressRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineGiftRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineOfferRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrinePriceIncreaseRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineSeatRepository;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\DoctrineSubscriptionRepository;
+use Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine\OfferJsonDefaultListener;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Privacy\DeliveryAddressPrivacy;
 use Phil\CommerceSubscriptionBundle\Infrastructure\Scheduler\DeliveryAddressSchedule;
 use Phil\CommerceSubscriptionBundle\PhilCommerceSubscriptionBundle;
@@ -325,6 +327,13 @@ final class PhilCommerceSubscriptionBundleTest extends TestCase
         $this->expectExceptionMessageIsOrContains('PhilCommerceSubscriptionBundle is a module of the core of commerce: register PhilCommerceBundle, from phil/commerce-bundle, too.');
 
         $this->prepending()->prepend(new ContainerBuilder());
+    }
+
+    public function testTheMappingIsAdaptedToMySqlAsTheOrmLoadsIt(): void
+    {
+        foreach ([BinaryKeysListener::class, OfferJsonDefaultListener::class] as $listener) {
+            self::assertSame([['event' => 'loadClassMetadata']], $this->load([])->getDefinition($listener)->getTag('doctrine.event_listener'), $listener);
+        }
     }
 
     private function assertOptional(string $id, mixed $argument): void

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ab88d7953e97ac8553d66357bcad26de6f6c9a6ad2431d51c8fcdbac062f7bd0 -->
+<!-- phil-dev source-sha256=838ee678c3a0d3ca4f68c7d60298f478b71b4a4ac9f1f4df49b81e5dea41811a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,31 @@
 Tous les changements notables de `phil/commerce-returns-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.0-alpha.
+
+### Sécurité
+
+- **Migration.** Sur MySQL et MariaDB, les retours, les notes de crédit et le verrou de la commande `A-1` ne sont plus
+  trouvés pour `a-1`, dont les retours étaient refusés ou réduits par ceux de l'autre : `BinaryKeysListener` donne à
+  `order_number` la collation `utf8mb4_bin` dans les trois tables. Voir les [notes de mise à niveau](UPGRADE.fr.md).
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/commerce-stored-value-bundle` avant la 0.4 : sur MySQL et MariaDB, `ann` dépensait le crédit en magasin
+  de `Ann`. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/commerce-logistics-bundle` avant la 0.7 : sur MySQL et MariaDB, les réservations et les envois de la
+  commande `A-1` étaient pris pour ceux de `a-1`. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/commerce-promotions-bundle` avant la 0.4 : sur MySQL et MariaDB, les utilisations d'une promotion par
+  `Ann` comptaient contre `ann`. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/commerce-catalog-bundle` avant la 0.4 : sur MySQL et MariaDB, l'exemplaire communautaire de `Ann` était
+  pris pour celui de `ann`. Exécutez sa migration sur MySQL et MariaDB.
+
+### Corrigé
+
+- Un retour et sa note de crédit s'enregistrent sur MySQL et MariaDB : la colonne `lines`, un mot réservé là-bas, est
+  mise entre guillemets, et ne casse plus chaque `INSERT` et chaque `UPDATE`.
 
 ## 0.5.0-alpha - 2026-12-26
 

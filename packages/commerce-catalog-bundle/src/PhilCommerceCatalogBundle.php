@@ -33,6 +33,7 @@ use Phil\CommerceCatalogBundle\Application\Rules\SaleConditions;
 use Phil\CommerceCatalogBundle\Application\StruckPrices;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
 use Phil\CommerceCatalogBundle\Infrastructure\CustomFields\CustomFieldsProductTypes;
+use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DbalProductListing;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrineCommunityCopyLedger;
 use Phil\CommerceCatalogBundle\Infrastructure\Doctrine\DoctrinePriceBookRepository;
@@ -367,6 +368,8 @@ final class PhilCommerceCatalogBundle extends AbstractBundle
             // A digital product or a service never ships: the logistics module neither ships nor counts its lines.
             $services->set(LogisticsLineShipping::class)->args([new Reference(ProductRepository::class)])->tag(self::LINE_SHIPPING_TAG);
         }
+
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         // The ports by reflection: the bundle class wires adapters, and names no class of the domain.
         foreach ([DoctrineProductRepository::class, DoctrinePriceBookRepository::class, DoctrineCommunityCopyLedger::class] as $adapter) {

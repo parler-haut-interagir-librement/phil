@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c30a31a46b4fbb5833abfa4395c7a3b43f13dbe3a44f8dcaa33acabbe28ffc3b -->
+<!-- phil-dev source-sha256=de13fccc3d69f85f87fe89cf9770318f23fbfc617ad2df32f494dde67eb85e75 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/coupons-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- Refuse `phil/commerce-bundle` avant la 0.8 : sur MySQL et MariaDB, ces versions prenaient l'une pour l'autre deux
+  commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.1.1-alpha - 2026-12-26
 

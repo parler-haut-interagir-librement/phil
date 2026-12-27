@@ -6,6 +6,21 @@ All notable changes to `phil/commerce-stored-value-bundle` will be documented in
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Security
+
+- **Migration.** On MySQL and MariaDB, `ann` no longer sees nor spends the store credit of `Ann`, and has a credit of
+  her own: `BinaryKeysListener` gives `holder` the `utf8mb4_bin` collation, and the repository tells apart two holders
+  that differ by a trailing space. See [Upgrading to 0.4](doc/installation.md#upgrading-to-04).
+- **Migration.** On MySQL and MariaDB, the order `a-1` gets the gift cards it sold when `A-1` already got its own, and
+  a load or a grant is no longer taken for the replay of another whose key differs by case: `order_number` and
+  `idempotency_key` take the same collation, in the same migration.
+- Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
+  orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
+
 ## 0.3.1-alpha - 2026-12-26
 
 ### Changed

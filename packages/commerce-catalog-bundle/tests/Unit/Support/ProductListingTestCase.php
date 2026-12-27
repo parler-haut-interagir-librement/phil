@@ -439,6 +439,36 @@ abstract class ProductListingTestCase extends TestCase
         self::assertFalse($this->listing->page('web', 'B', 1)->products[0]->reserved);
     }
 
+    public function testAReservedSubFamilyReservesItsVariants(): void
+    {
+        $tee = $this->product('X-TEE', [], 'T-shirt');
+        $tee->defineAxes(['colour', 'size'], ['colour']);
+
+        $black = Product::subFamily($tee, 'X-TEE-BLACK', ['colour' => 'black']);
+        $medium = Product::variant($tee, 'X-TEE-BLACK-M', ['colour' => 'black', 'size' => 'M'], subFamily: $black);
+        $black->reserveFor(Audience::of(['club']));
+
+        foreach ([$tee, $black, $medium] as $product) {
+            $this->entityManager->persist($product);
+        }
+
+        $this->entityManager->flush();
+
+        self::assertSame(['X-TEE'], $this->skus($this->listing->page(null, 'SHIRT-S', 20)));
+
+        $member = $this->listing->pageFor(Shopper::of(null, ['club']), null, 'SHIRT-S', 20);
+        self::assertSame(['X-TEE', 'X-TEE-BLACK-M'], $this->skus($member));
+        self::assertSame([false, true], array_map(static fn (ListedProduct $product): bool => $product->reserved, $member->products));
+
+        $black->reserveFor(Audience::of(['club'], announced: true));
+        $this->entityManager->flush();
+        self::assertEquals([Offer::full(), Offer::of(Visibility::Listed, false)], $this->offers($this->listing->page(null, 'SHIRT-S', 20)));
+
+        // The table holds an audience this version no longer reads.
+        $this->store('X-TEE-BLACK', 'audience', '{"groups":"club"}');
+        self::assertSame(['X-TEE'], $this->skus($this->listing->pageFor(Shopper::of(null, ['club']), null, 'SHIRT-S', 20)));
+    }
+
     public function testAReservedProductWhoseAudienceIsUnreadableIsListedToNobody(): void
     {
         $this->store('A-DICE', 'audience', '{"groups":"club"}');

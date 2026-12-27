@@ -47,7 +47,8 @@ final readonly class DoctrineDeliveryAddressRepository implements DeliveryAddres
         return $this->entityManager->createQueryBuilder()
             ->select('copy')
             ->from(OrderAddress::class, 'copy')
-            ->where('copy.subscriber = :subscriber')
+            // `utf8mb4_bin` ignores trailing spaces, here and below: the lengths tell `ann ` from `ann`.
+            ->where('copy.subscriber = :subscriber AND LENGTH(copy.subscriber) = LENGTH(:subscriber)')
             ->setParameter('subscriber', $subscriber)
             ->orderBy('copy.frozenAt', 'ASC')
             ->addOrderBy('copy.orderNumber', 'ASC')
@@ -60,11 +61,11 @@ final readonly class DoctrineDeliveryAddressRepository implements DeliveryAddres
     public function erase(string $subscriber): int
     {
         $addresses = $this->entityManager->createQuery(\sprintf(
-            'UPDATE %s s SET s.deliveryAddress = NULL, s.lastShippedAt = NULL, s.version = s.version + 1 WHERE s.subscriber = :subscriber AND (s.deliveryAddress IS NOT NULL OR s.lastShippedAt IS NOT NULL)',
+            'UPDATE %s s SET s.deliveryAddress = NULL, s.lastShippedAt = NULL, s.version = s.version + 1 WHERE s.subscriber = :subscriber AND LENGTH(s.subscriber) = LENGTH(:subscriber) AND (s.deliveryAddress IS NOT NULL OR s.lastShippedAt IS NOT NULL)',
             Subscription::class,
         ))->setParameter('subscriber', $subscriber)->execute();
 
-        $copies = $this->entityManager->createQuery(\sprintf('DELETE FROM %s copy WHERE copy.subscriber = :subscriber', OrderAddress::class))
+        $copies = $this->entityManager->createQuery(\sprintf('DELETE FROM %s copy WHERE copy.subscriber = :subscriber AND LENGTH(copy.subscriber) = LENGTH(:subscriber)', OrderAddress::class))
             ->setParameter('subscriber', $subscriber)
             ->execute();
 

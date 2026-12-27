@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=223c1f2ea9657ffcb1df48445b2c21804498894d1ce931ce67f76abd8683da91 -->
+<!-- phil-dev source-sha256=7cd83738a287fc03a20d8c517d516babd88b497f48372e26928e083358fda8f4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/commerce-wholesale-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Sécurité
+
+- **Migration.** Sur MySQL et MariaDB, `ann` n'achète plus sur le crédit de `Ann`, ni aux prix de son groupe, et ne
+  voit plus ses créances : `BinaryKeysListener` donne à `buyer` et à `order_number` la collation `utf8mb4_bin`, et le
+  dépôt distingue deux acheteurs qui ne diffèrent que par une espace finale. Voir [Mise à niveau vers la
+  0.3](doc/fr/installation.md#mise-à-niveau-vers-la-03).
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/commerce-logistics-bundle` avant la 0.7 : sur MySQL et MariaDB, les réservations et les envois de la
+  commande `A-1` étaient pris pour ceux de `a-1`. Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- Demande `doctrine/dbal` 4.6 par son nom, qui venait jusqu'ici avec l'ORM.
 
 ## 0.2.1-alpha - 2026-12-26
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4093284a4cc7bc402f0c26ebdf1a5450160ebee1c02cc45188dac1d6c3705fa8 -->
+<!-- phil-dev source-sha256=e52f2e69eb31cba3415601854f3ed90555f9c4c938fa59104790728040f6c679 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `phil/commerce-logistics-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.7.0-alpha.
+
+### Sécurité
+
+- **Migration.** Sur MySQL et MariaDB, les réservations, envois, annulations, documents, numéros de série,
+  impressions, vague et coûts de la commande `A-1` ne sont plus trouvés pour `a-1`, et les marges n'additionnent plus
+  deux commandes en une : `BinaryKeysListener` donne à `order_number`, et à la `reference` du stock et des coûts, la
+  collation `utf8mb4_bin`. Les propriétaires des unités et les personnes qui forcent un envoi la prennent dans la même
+  migration. Voir [Mise à niveau vers la 0.7](doc/fr/installation.md#mise-à-niveau-vers-la-07).
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- Demande `doctrine/dbal` 4.6 par son nom, qui venait jusqu'ici avec l'ORM.
 
 ## 0.6.2-alpha - 2026-12-26
 

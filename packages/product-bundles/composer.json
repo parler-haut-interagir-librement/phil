@@ -28,6 +28,10 @@
     "require-dev": {
         "phpunit/phpunit": "^13.4"
     },
+    "conflict": {
+        "phil/commerce-catalog-bundle": "<0.4",
+        "phil/commerce-logistics-bundle": "<0.7"
+    },
     "suggest": {
         "phil/commerce-catalog-bundle": "To read the prices of the components from the catalogue, through the ComponentPrices port",
         "phil/commerce-logistics-bundle": "To read the stock and the unit cost of the components, through the ComponentStock and ComponentCosts ports"

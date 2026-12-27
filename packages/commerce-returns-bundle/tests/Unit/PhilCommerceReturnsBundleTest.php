@@ -34,6 +34,7 @@ use Phil\CommerceReturnsBundle\Domain\ValueObject\ReceiptlessPolicy;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnPolicy;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ShopReason;
 use Phil\CommerceReturnsBundle\Infrastructure\Catalog\CatalogSetParts;
+use Phil\CommerceReturnsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceReturnsBundle\Infrastructure\Doctrine\DoctrineReturnRepository;
 use Phil\CommerceReturnsBundle\Infrastructure\Logistics\LogisticsRestocking;
 use Phil\CommerceReturnsBundle\Infrastructure\Logistics\LogisticsShipmentDates;
@@ -396,6 +397,11 @@ final class PhilCommerceReturnsBundleTest extends TestCase
         $this->expectExceptionMessageIsOrContains('PhilCommerceReturnsBundle is a module of the core of commerce: register PhilCommerceBundle, from phil/commerce-bundle, too.');
 
         $this->prepending()->prepend(new ContainerBuilder());
+    }
+
+    public function testTheMappingIsAdaptedToMySqlAsTheOrmLoadsIt(): void
+    {
+        self::assertSame([['event' => 'loadClassMetadata']], $this->load([])->getDefinition(BinaryKeysListener::class)->getTag('doctrine.event_listener'));
     }
 
     /**

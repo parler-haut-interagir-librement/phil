@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1194c931b71cd74bf9bde5860d923196d943b433a0e86b900cb61e5baf28b4e8 -->
+<!-- phil-dev source-sha256=8d03059068eb002154e6f0dc18ef7de6c7f5cc0e93c732ee59e80b280ddb1810 -->
 # Référence
 
 Chaque type public du module.
@@ -23,6 +23,7 @@ Chaque type public du module.
 | `Application\CustomerGroups` | `final readonly class` | Adhérer, quitter, le groupe d'un acheteur, le manque d'une commande |
 | `Application\GroupPrices` | `final readonly class`, `UnitPriceResolver` du noyau | Le prix du groupe, interrogé après les carnets de prix du catalogue |
 | `Application\QuantityRules` | `final readonly class` | Fixer et retirer les règles ; la règle que suit une ligne d'un *SKU* pour un groupe |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | Les acheteurs et les numéros de commande en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
 | `Infrastructure\Doctrine\DoctrineWholesaleRepository` | `final readonly class` | Les trois dépôts sur le gestionnaire d'entités |
 | `Infrastructure\Validator\AllowedQuantity` | `final class`, `Constraint` du Validator | Une quantité que la règle de son *SKU* permet |
 | `Infrastructure\Validator\AllowedQuantityValidator` | `final class`, `ConstraintValidator` | La vérifie contre `QuantityRules` |

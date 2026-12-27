@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=409c76cba79afa4e42517238008714f6c1038a5da3778f0b2f1a9ab75ec83f36 -->
+<!-- phil-dev source-sha256=db8afebef945d16ab5087026c360138a2895c013cd889363b646e6e7599fa908 -->
 # Ventes réservées et produits retirés
 
 Une vente réservée à certaines personnes — une prévente pour les abonnés d'une infolettre, un prix pour un club, un
@@ -24,7 +24,7 @@ $dice->reserveFor(null);                                                       /
 | 50 groupes et 500 clients au plus | Au-delà, un groupe le dit mieux |
 | Un groupe tient en 1 à 64 caractères ASCII visibles, comme le groupe de clients du noyau | Le groupe de la commande est comparé tel quel |
 | Un client est un identifiant stable, jamais une adresse courriel | La règle d'`Identifier` du noyau |
-| Une variante est réservée par sa propre audience et par celle de sa famille | Un acheteur ne l'achète que si les deux l'admettent |
+| Une variante est réservée par sa propre audience, par celle de sa famille et par celle de sa sous-famille | Un acheteur ne l'achète que si toutes l'admettent |
 
 Une audience gardée qu'on ne sait plus lire garde la vente réservée à personne plutôt que de l'ouvrir.
 

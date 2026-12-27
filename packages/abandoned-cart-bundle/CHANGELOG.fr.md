@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5cb2080228363be1bca006b8e1b8e5e7e83bd9e2aeae92271023a007e5fb62c1 -->
+<!-- phil-dev source-sha256=9dacdb80a46db1acb5bd0cd78cfcb3cf3ec23e7ed38b5bb17cb354287cb29f0c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/abandoned-cart-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.5-alpha.
+
+### Sécurité
+
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
+  l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.1.4-alpha - 2026-12-26
 

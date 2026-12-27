@@ -49,6 +49,8 @@ Every public type of the module.
 | `Application\PriceIncreases` | `final readonly class` | Announces a price increase or spares current subscribers, draws up and records the notices, takes the refusals |
 | `Application\PriceNotice` | `final readonly class` | What the notice of an increase tells one subscriber: both prices, when the new one applies, until when to refuse it |
 | `Application\FeatureAccess` | `final class`, tagged `kernel.reset` | The features a subscriber or a member may use, read once until `forget()` or `reset()` |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | The identifiers of people and the order numbers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
+| `Infrastructure\Doctrine\OfferJsonDefaultListener` | `final readonly class` | No database default for the dunning stages on MySQL, which refuses one on a JSON column |
 | `Infrastructure\Doctrine\DoctrineOfferRepository` | `final readonly class` | Offers through the entity manager |
 | `Infrastructure\Doctrine\DoctrineSubscriptionRepository` | `final readonly class` | Subscriptions through the entity manager |
 | `Infrastructure\Doctrine\DoctrineGiftRepository` | `final readonly class` | Gifts through the entity manager |

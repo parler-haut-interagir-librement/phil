@@ -26,7 +26,7 @@ final readonly class ListedProduct
      * @param list<string>           $axes           the axes of a family's variants
      * @param DateTimeImmutable|null $pricedSince    since when the base price is charged; `null` when unknown
      * @param ReferencePrice|null    $referencePrice the last price the shop actually charged before the base price
-     * @param bool                   $reserved       whether its sale, or its family's, is reserved to an audience
+     * @param bool                   $reserved       whether its sale, its family's or its sub-family's, is reserved to an audience
      */
     public function __construct(
         public string $sku,

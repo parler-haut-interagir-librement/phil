@@ -46,3 +46,50 @@ for its four tables.
 
 Every service of the module reads a repository: with DoctrineBundle, the module registers them with its Doctrine
 adapters; without it, it registers nothing, and the application declares the services with its own adapters.
+
+## Upgrading to 0.6
+
+On MySQL and MariaDB, these columns take the `utf8mb4_bin` collation, as the order numbers and the customers of
+`phil/commerce-bundle` 0.8 do:
+
+| Table | Columns |
+|---|---|
+| `phil_commerce_subscription` | `awaited_order`, `payer`, `subscriber` |
+| `phil_commerce_subscription_gift` | `awaited_order`, `beneficiary`, `buyer` |
+| `phil_commerce_subscription_order_address` | `order_number`, `subscriber` |
+| `phil_commerce_subscription_seat` | `member` |
+
+`doctrine:migrations:diff` writes one migration for this module and `phil/commerce-bundle`; run it with
+`doctrine:migrations:migrate`. Every row is kept. The server rewrites the tables and holds the writes meanwhile:
+choose a quiet moment for large ones. On PostgreSQL and SQLite the diff is empty.
+
+The old collation took `a-1` for `A-1`: a row written under another case than its order's was found with it, and no
+longer is after the migration. List those rows **before** the migration, and write the order's exact number in them.
+Nothing listed, nothing to do:
+
+```sql
+SELECT 'phil_commerce_subscription.awaited_order' AS source, o.number, x.awaited_order FROM phil_commerce_order o
+    JOIN phil_commerce_subscription x ON x.awaited_order = o.number AND CAST(x.awaited_order AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_subscription_gift.awaited_order' AS source, o.number, x.awaited_order FROM phil_commerce_order o
+    JOIN phil_commerce_subscription_gift x ON x.awaited_order = o.number AND CAST(x.awaited_order AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_subscription_order_address.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_subscription_order_address x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY);
+```
+
+It also took `ann` for `Ann`. When the application wrote one person in two ways, what belongs to them is split after
+the migration: list these people **before** it, and write the identifier the application uses today. Nothing to do for
+two different people:
+
+```sql
+SELECT p.person, GROUP_CONCAT(DISTINCT CONVERT(p.person USING utf8mb4) COLLATE utf8mb4_bin) AS spellings FROM (
+    SELECT payer AS person FROM phil_commerce_subscription WHERE payer IS NOT NULL
+    UNION ALL SELECT subscriber AS person FROM phil_commerce_subscription WHERE subscriber IS NOT NULL
+    UNION ALL SELECT beneficiary AS person FROM phil_commerce_subscription_gift WHERE beneficiary IS NOT NULL
+    UNION ALL SELECT buyer AS person FROM phil_commerce_subscription_gift WHERE buyer IS NOT NULL
+    UNION ALL SELECT subscriber AS person FROM phil_commerce_subscription_order_address WHERE subscriber IS NOT NULL
+    UNION ALL SELECT member AS person FROM phil_commerce_subscription_seat WHERE member IS NOT NULL
+) p GROUP BY p.person HAVING COUNT(DISTINCT CONVERT(p.person USING utf8mb4) COLLATE utf8mb4_bin) > 1;
+```
+
+Until 0.5, MySQL refused the table of the offers, whose JSON column `dunning` had a default: only installs on MariaDB
+have rows to migrate.

@@ -153,3 +153,48 @@ CREATE UNIQUE INDEX phil_commerce_stored_value_movement_idempotency_key
 The existing rows keep both columns empty. A unique index lets any number of rows leave a column of it empty, on MySQL,
 MariaDB, PostgreSQL and SQLite alike, so cards issued before the upgrade, and movements without a key, never collide;
 the cards an order issues after it take the ranks that follow those it already had.
+
+## Upgrading to 0.4
+
+On MySQL and MariaDB, these columns take the `utf8mb4_bin` collation, as the order numbers and the customers of
+`phil/commerce-bundle` 0.8 do:
+
+| Table | Columns |
+|---|---|
+| `phil_commerce_stored_value_instrument` | `holder` |
+| `phil_commerce_stored_value_movement` | `idempotency_key`, `order_number` |
+
+`doctrine:migrations:diff` writes one migration for this module and `phil/commerce-bundle`; run it with
+`doctrine:migrations:migrate`. Every row is kept. The server rewrites the tables and holds the writes meanwhile:
+choose a quiet moment for large ones. On PostgreSQL and SQLite the diff is empty.
+
+The old collation took `a-1` for `A-1`: a row written under another case than its order's was found with it, and no
+longer is after the migration. List those rows **before** the migration, and write the order's exact number in them.
+Nothing listed, nothing to do:
+
+```sql
+SELECT 'phil_commerce_stored_value_movement.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_stored_value_movement x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY);
+```
+
+It also took `ann` for `Ann`. When the application wrote one person in two ways, what belongs to them is split after
+the migration: list these people **before** it, and write the identifier the application uses today. Nothing to do for
+two different people:
+
+```sql
+SELECT p.person, GROUP_CONCAT(DISTINCT CONVERT(p.person USING utf8mb4) COLLATE utf8mb4_bin) AS spellings FROM (
+    SELECT holder AS person FROM phil_commerce_stored_value_instrument WHERE holder IS NOT NULL
+) p GROUP BY p.person HAVING COUNT(DISTINCT CONVERT(p.person USING utf8mb4) COLLATE utf8mb4_bin) > 1;
+```
+
+A grant made to one of two people while the other had a credit went to that credit, and stays there: the migration
+cannot tell whose it is. The movements that name an order tell; list them **before** the migration too, then correct
+what went to the wrong person:
+
+```sql
+SELECT i.id, i.holder, o.customer, m.id AS movement, m.order_number, m.amount
+FROM phil_commerce_stored_value_movement m
+    JOIN phil_commerce_stored_value_instrument i ON i.id = m.instrument
+    JOIN phil_commerce_order o ON o.number = m.order_number
+WHERE i.holder = o.customer AND CAST(i.holder AS BINARY) <> CAST(o.customer AS BINARY);
+```

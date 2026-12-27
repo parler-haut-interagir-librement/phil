@@ -34,6 +34,7 @@ Every public type of the module.
 | `Application\Contract\ReturnLabels`, `ReturnSlipRenderer` | interfaces | A carrier's label, a slip as a PDF |
 | `Application\Contract\GuestContacts` | interface | The email address a guest gave for an order |
 | `Application\Contract\RecentPrices` | interface | The lowest price a sellable sold at over a period |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | The order numbers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Doctrine\DoctrineReturnRepository` | `final readonly class` | The repository on the entity manager |
 | `Infrastructure\StoredValue\StoredValueStoreCredit` | `final readonly class` | Store credit through `phil/commerce-stored-value-bundle` |
 | `Infrastructure\Catalog\CatalogSetParts` | `final readonly class` | Sets through `phil/commerce-catalog-bundle` |

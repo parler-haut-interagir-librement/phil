@@ -11,6 +11,7 @@ use Doctrine\DBAL\Schema\Column;
 use Doctrine\DBAL\Schema\TableDiff;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\Events;
 use Doctrine\ORM\OptimisticLockException;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
@@ -56,6 +57,7 @@ use Phil\CommerceLogisticsBundle\Domain\Stock\MovementKind;
 use Phil\CommerceLogisticsBundle\Domain\Stock\ReservationState;
 use Phil\CommerceLogisticsBundle\Domain\ValueObject\SaleCost;
 use Phil\CommerceLogisticsBundle\Domain\ValueObject\ValuedStock;
+use Phil\CommerceLogisticsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceLogisticsBundle\Infrastructure\Doctrine\DoctrineLogisticsRepository;
 use Phil\Money\Currency;
 use Phil\Money\Money;
@@ -118,7 +120,10 @@ abstract class ServerTestCase extends TestCase
         $configuration->enableNativeLazyObjects(true);
 
         /** @phpstan-ignore argument.type (the parameters come from DBAL's own parser, or name a SQLite file) */
-        return new EntityManager(DriverManager::getConnection($this->parameters() ?? []), $configuration);
+        $entityManager = new EntityManager(DriverManager::getConnection($this->parameters() ?? []), $configuration);
+        $entityManager->getEventManager()->addEventListener(Events::loadClassMetadata, new BinaryKeysListener());
+
+        return $entityManager;
     }
 
     #[Override]
