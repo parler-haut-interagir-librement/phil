@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e601f64ef8dab0475f2d803645fdd36fc769fc2b19777e27431e003eb25caae -->
+<!-- phil-dev source-sha256=0f61dcd74cba59be3806e7c584df852768745032657d1320ba4dde7050e0be0f -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -379,6 +379,7 @@ règles que suit un changement.
 | [`phil/doctrine-behaviours-bundle`](https://github.com/parler-haut-interagir-librement/doctrine-behaviours-bundle) | Les comportements Doctrine dans Symfony : écouteurs activés par la configuration, auteur et propriétaire tirés de la personne connectée, arbres, positions, traductions, versions et leur restauration protégée. |
 | [`phil/search-bundle`](https://github.com/parler-haut-interagir-librement/search-bundle) | La recherche avec facettes sur la base de données, Meilisearch ou Loupe, des synonymes par langue, et des filtres qui marchent sans JavaScript. |
 | [`phil/search-loupe`](https://github.com/parler-haut-interagir-librement/search-loupe) | L'adaptateur Loupe de `phil/search-bundle` : des index de recherche dans des fichiers SQLite, sans serveur à faire tourner. |
+| [`phil/search-query`](https://github.com/parler-haut-interagir-librement/search-query) | Lire ce que les gens tapent dans une boîte de recherche : mots, phrases, exclusions et filtres que vous déclarez, avec la place de chaque erreur. |
 | [`phil/search-synonyms`](https://github.com/parler-haut-interagir-librement/search-synonyms) | Des règles de synonymes par langue, vérifiées pour leurs chevauchements, lues et écrites aux formats Solr et JSON. |
 | [`phil/translation-memory`](https://github.com/parler-haut-interagir-librement/translation-memory) | La traduction par segments : une mémoire de traduction, un glossaire, des contrôles de qualité, et les échanges XLIFF, TMX et TBX. |
 | [`phil/translation-bundle`](https://github.com/parler-haut-interagir-librement/translation-bundle) | La traduction par segments dans Symfony : un écran de traduction, une mémoire et des glossaires dans Doctrine, des révisions et les échanges XLIFF. |
