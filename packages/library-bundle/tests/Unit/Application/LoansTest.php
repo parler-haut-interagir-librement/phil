@@ -552,4 +552,17 @@ final class LoansTest extends TestCase
     {
         return $moment->setTimezone(new DateTimeZone('America/Toronto'))->format('Y-m-d H:i:s');
     }
+
+    public function testACopyIsFoundByItsExactBarcodeThenInCapitals(): void
+    {
+        $this->library->shelve('Hive', ['a-1', 'A-1', 'b-2']);
+
+        self::assertSame('a-1', $this->loans->lend('a-1', 'card-7')->copy()->barcode());
+        self::assertSame('A-1', $this->loans->lend('A-1', 'card-7')->copy()->barcode());
+        self::assertSame('G-1', $this->loans->lend('g-1', 'card-8')->copy()->barcode());
+        self::assertSame('G-1', $this->loans->giveBack('g-1')->copy()->barcode());
+
+        $this->expectExceptionObject(NotFound::copy('B-2'));
+        $this->loans->lend('B-2', 'card-9');
+    }
 }

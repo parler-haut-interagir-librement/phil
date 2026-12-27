@@ -14,6 +14,7 @@ use Doctrine\ORM\Events;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\LibraryBundle\Application\CopyLookup;
 use Phil\LibraryBundle\Domain\Model\Copy;
 use Phil\LibraryBundle\Domain\Model\Loan;
 use Phil\LibraryBundle\Domain\Model\Title;
@@ -65,8 +66,14 @@ abstract class ServerBinaryKeysTestCase extends TestCase
         self::assertSame([[], 0, false, 0], [$loans->ofMember('ann', 10), $loans->countOpen('ann'), $loans->hasOverdue('ann', $late), $loans->forgetMember('ann')]);
         self::assertSame([1, true], [$loans->countOpen('Ann'), $loans->hasOverdue('Ann', $late)]);
 
-        $copy = new DoctrineCopyRepository($entityManager)->byBarcode('G-3');
+        $copies = new DoctrineCopyRepository($entityManager);
+        $copy = $copies->byBarcode('G-3');
         self::assertInstanceOf(Copy::class, $copy);
+        self::assertNull($copies->byBarcode('g-3'));
+        self::assertSame($copy, new CopyLookup($copies)->find('g-3'));
+
+        $copies->save(Copy::of($copy->title(), 'g-3', $this->at('2026-12-01')));
+        self::assertSame(['g-3', 'G-3'], [$copies->byBarcode('g-3')?->barcode(), $copies->byBarcode('G-3')?->barcode()]);
         $loans->save(Loan::lend($copy, 'ann', $this->at('2026-12-08'), $this->at('2026-12-01')));
 
         self::assertSame([1, 1, 0, 1], [$loans->countOpen('ann'), $loans->forgetMember('ann'), $loans->countOpen('ann'), $loans->countOpen('Ann')]);

@@ -94,6 +94,8 @@ or the option `stockroom` set to the application's `Stockroom` service, its loan
 | Returned | `Return`, from that holder to the item's home |
 | Lost | `Loss`, from that holder |
 
+The item is the one the copy names exactly, else in capitals, on every database.
+
 Each movement refers to the loan; the member is never named in the stockroom's journal. The stock is moved before the
 loan is kept, so a stockroom that refuses — the item retired, not in stock — stops the loan. Without a stockroom, a
 linked copy moves nothing.

@@ -14,6 +14,9 @@ interface CopyRepository
 {
     public function get(string $id): ?Copy;
 
+    /**
+     * The copy that carries exactly this barcode.
+     */
     public function byBarcode(string $barcode): ?Copy;
 
     /**

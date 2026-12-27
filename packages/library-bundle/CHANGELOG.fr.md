@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=58016d08db9671523697966ff294dc18cf6f0f05ee5344194de83848f26de3e2 -->
+<!-- phil-dev source-sha256=ce7c1002f86d3a6d94ecb9331e0811b3c3e0217901dfabfa867947f9ef65f866 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,12 @@ qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à nivea
 
 ### Modifié
 
+- Le comptoir et `Catalogue::copyByBarcode()` trouvent l'exemplaire qui porte exactement le code à barres, puis celui qui
+  le porte en majuscules, pareil sur toutes les bases de données : MySQL et MariaDB ignoraient la casse et les accents,
+  PostgreSQL et SQLite non. `BinaryKeysListener` donne `utf8mb4_bin` au code à barres et à l'article de stock d'un
+  exemplaire, et deux codes à barres peuvent maintenant ne différer que par la casse.
+- Un prêt déplace l'article de stock que l'exemplaire nomme exactement, sinon en majuscules, et lève `UnknownStock`
+  autrement.
 - Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.6.
 

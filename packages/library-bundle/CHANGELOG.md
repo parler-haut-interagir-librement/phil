@@ -22,6 +22,11 @@ On PostgreSQL, there is nothing to run.
 
 ### Changed
 
+- The desk and `Catalogue::copyByBarcode()` find the copy that carries exactly the barcode, then the one that carries it
+  in capitals, the same on every database: MySQL and MariaDB folded the case and the accents, PostgreSQL and SQLite did
+  not. `BinaryKeysListener` gives the barcode and the stockroom item of a copy `utf8mb4_bin`, and two barcodes may now
+  differ by their case.
+- A loan moves the stockroom item named exactly by the copy, else in capitals, and throws `UnknownStock` otherwise.
 - The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
   0.6.
 

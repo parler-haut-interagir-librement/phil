@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85648e07b1914d423700bb6fef9dc24d00d7ce6d5a18c1bd16094954f341d9d7 -->
+<!-- phil-dev source-sha256=7da0803a4c1ef7b06c8b1c3282975e4c2d58733f0003e5693a3c6f0faac2282a -->
 # Catalogue et recherche
 
 ## Titres et fiches
@@ -43,7 +43,10 @@ $catalogue->copyByBarcode('G-0042');
 ```
 
 Un code à barres compte de 1 à 64 lettres, chiffres, points, tirets bas ou traits d'union, et est unique dans la
-bibliothèque. Un exemplaire est bon, usé, endommagé, incomplet ou retiré (`CopyCondition`) ; seul un exemplaire retiré
+bibliothèque. Le comptoir et `copyByBarcode()` trouvent l'exemplaire qui porte exactement ce qui est tapé, puis celui qui
+le porte en majuscules : `g-0042` trouve `G-0042`, sur toutes les bases de données.
+
+Un exemplaire est bon, usé, endommagé, incomplet ou retiré (`CopyCondition`) ; seul un exemplaire retiré
 n'est pas prêté. Une note compte jusqu'à 1000 caractères. Un titre liste 500 exemplaires au plus.
 
 ## Recherche

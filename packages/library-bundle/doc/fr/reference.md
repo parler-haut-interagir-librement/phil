@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a81f78986a90cbf970b47fdcc6bddc8c6efca2fe6d37aa6423b63aa519c7acb0 -->
+<!-- phil-dev source-sha256=8af5f83219ac61fd6753dded2db544c628dbc9a2f28e86bd276a150502805fdb -->
 # Référence
 
 Chaque type du bundle, avec son rôle.
@@ -18,6 +18,7 @@ Chaque type du bundle, avec son rôle.
 | `Domain\Event\CopyLent`, `CopyReturned` | Les événements d'un exemplaire remis et rendu, avec des identifiants seulement |
 | `Domain\Exception\InvalidLibraryData` | Une valeur ou un changement refusé |
 | `Application\Catalogue` | Les titres, les fiches, les exemplaires, les états, les liens avec stockroom |
+| `Application\CopyLookup` | L'exemplaire que nomme un code à barres, exactement, sinon en majuscules |
 | `Application\Loans` | Prête, réserve, enregistre la sortie, renouvelle, reprend, annule, perd ; oublie l'historique |
 | `Application\LoanPolicy` | Les règles des prêts, et un exemplaire tel que `phil/reservation` le voit |
 | `Application\Reminders` | Envoie les rappels et les avis dus |
