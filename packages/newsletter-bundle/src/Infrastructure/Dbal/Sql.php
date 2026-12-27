@@ -19,6 +19,17 @@ use UnexpectedValueException;
 final class Sql
 {
     /**
+     * The condition that a text column holds a value exactly, which takes the value twice: `utf8mb4_bin` ignores the
+     * spaces that end a text, so that `42 ` equals `42`.
+     *
+     * @param non-empty-string $column
+     */
+    public static function same(string $column): string
+    {
+        return \sprintf('%1$s = ? AND LENGTH(%1$s) = LENGTH(?)', $column);
+    }
+
+    /**
      * Inserts a row unless one of the same key is there, without aborting a transaction.
      *
      * @param array<string, int|string|null> $row

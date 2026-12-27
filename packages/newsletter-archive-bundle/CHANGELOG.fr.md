@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=38f0f8ecb3b4fd0896e2c2b5320d3767811d2726f9d2b5c59bfb7757774a794f -->
+<!-- phil-dev source-sha256=127e5f02dbafeb233a675d1adf15017cc3a6e0ff3f6585331fa425d2e8b00228 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,13 @@ La prochaine version est la 0.1.6-alpha.
 migration qui les retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les
 rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit la table avec ses lignes ; d'ici là, les
 anciennes contraintes refusent toujours les doublons.
+
+### Sécurité
+
+- Demande `phil/newsletter-bundle` 0.10, et n'accepte plus les versions antérieures, où MySQL prenait pour une seule
+  deux adresses qui diffèrent par un accent. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/slug-bundle` avant la 0.3.0-alpha quand il est installé, où MySQL mêlait les historiques de deux sujets ;
+  les versions antérieures ne sont plus acceptées.
 
 ### Corrigé
 

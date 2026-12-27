@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.4-alpha.
 
+### Security
+
+- Refuses `phil/slug-bundle` before 0.3.0-alpha when installed, where MySQL mixed the histories of two subjects; earlier
+  versions are no longer accepted.
+
 ### Changed
 
 - The development requirements take `phil/search-bundle` 0.6, the minor version released with it, and no earlier one.

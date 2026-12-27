@@ -24,6 +24,9 @@ use Psr\Clock\ClockInterface;
  */
 final readonly class DoctrineSlugHistory implements SlugHistory
 {
+    /** MySQL's `utf8mb4_bin` ignores the spaces that end a text: without the lengths, `42 ` would equal `42`. */
+    private const string OF_SUBJECT = 'scope = ? AND subject = ? AND LENGTH(subject) = LENGTH(?)';
+
     public function __construct(
         private Connection $connection,
         private ClockInterface $clock,
@@ -44,7 +47,7 @@ final readonly class DoctrineSlugHistory implements SlugHistory
 
         $this->connection->transactional(static function (Connection $connection) use ($scope, $subject, $former, $current, $now): void {
             $connection->delete(SlugHistoryTable::NAME, ['scope' => $scope, 'former_slug' => $current->value]);
-            $connection->update(SlugHistoryTable::NAME, ['current_slug' => $current->value], ['scope' => $scope, 'subject' => $subject]);
+            $connection->executeStatement('UPDATE '.SlugHistoryTable::NAME.' SET current_slug = ? WHERE '.self::OF_SUBJECT, [$current->value, $scope, $subject, $subject]);
             $connection->delete(SlugHistoryTable::NAME, ['scope' => $scope, 'former_slug' => $former->value]);
             $connection->insert(
                 SlugHistoryTable::NAME,
@@ -85,7 +88,9 @@ final readonly class DoctrineSlugHistory implements SlugHistory
     #[Override]
     public function forget(string $scope, string $subject): void
     {
-        $this->connection->delete(SlugHistoryTable::NAME, ['scope' => SlugHistoryKeys::scope($scope), 'subject' => SlugHistoryKeys::subject($subject)]);
+        $subject = SlugHistoryKeys::subject($subject);
+
+        $this->connection->executeStatement('DELETE FROM '.SlugHistoryTable::NAME.' WHERE '.self::OF_SUBJECT, [SlugHistoryKeys::scope($scope), $subject, $subject]);
     }
 
     private function slug(string $value): ?Slug

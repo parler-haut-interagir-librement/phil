@@ -24,6 +24,6 @@ final readonly class NewsletterSchemaListener
             return;
         }
 
-        $event->setSchema(NewsletterSchema::configure($event->getSchema()));
+        $event->setSchema(NewsletterSchema::configure($event->getSchema(), $this->connection->getDatabasePlatform()));
     }
 }

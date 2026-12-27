@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef7a5d87cd79ea744e3158d427d7a57db3c4881206859a4cc6f47bfb86a47e8e -->
+<!-- phil-dev source-sha256=7df7183bc503ea9ad70d233c494549ca4160f8ee13d68b358e4deaa2c59f3499 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/trust-levels-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Sécurité
+
+- Refuse `phil/moderation-bundle` avant la 0.6.0-alpha quand il est installé, où MySQL faisait sortir un membre du bac à
+  sable avec un autre ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.2-alpha - 2026-12-26
 

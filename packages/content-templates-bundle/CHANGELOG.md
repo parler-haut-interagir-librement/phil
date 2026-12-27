@@ -6,6 +6,15 @@ All notable changes to `phil/content-templates-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Security
+
+- Refuses `phil/moderation-bundle` before 0.6.0-alpha when installed, where MySQL let a member out of the sandbox with
+  another; earlier versions are no longer accepted.
+
 ## 0.1.2-alpha - 2026-12-26
 
 ### Changed

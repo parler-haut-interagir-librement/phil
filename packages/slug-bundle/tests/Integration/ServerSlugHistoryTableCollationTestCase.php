@@ -8,9 +8,15 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Tools\DsnParser;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Override;
+use Phil\Slug\Slug;
+use Phil\SlugBundle\Infrastructure\Doctrine\DoctrineSlugHistory;
+use Phil\SlugBundle\Infrastructure\Doctrine\SlugHistorySchemaListener;
 use Phil\SlugBundle\Infrastructure\Doctrine\SlugHistoryTable;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 /**
  * The tables on a real server read from the environment: the same former slug in the scopes `Blog`, `blog`, `BLOG` and `blög` is four rows.
@@ -40,6 +46,51 @@ abstract class ServerSlugHistoryTableCollationTestCase extends TestCase
         foreach (['Blog', 'blog', 'BLOG', 'blög'] as $value) {
             self::assertSame([$value], $connection->fetchFirstColumn('SELECT scope FROM '.SlugHistoryTable::NAME.' WHERE scope = ?', [$value]), $value);
         }
+    }
+
+    /**
+     * The listener of the version before gave no platform, so that its tables folded case and accents on MySQL.
+     */
+    public function testAnInstallOfTheVersionBeforeIsMigratedWithItsRowsKept(): void
+    {
+        $connection = $this->connection();
+        $manager = $connection->createSchemaManager();
+
+        foreach (SlugHistoryTable::configure(Schema::editor()->create())->getTables() as $table) {
+            $manager->dropTable($table->getObjectName()->toString());
+            $manager->createTable($table);
+        }
+
+        $history = new DoctrineSlugHistory($connection, new MockClock('2026-12-01 10:00:00 UTC'));
+        $history->record('post', 'ada', Slug::fromString('first'), Slug::fromString('second'));
+        $history->record('post', '42', Slug::fromString('third'), Slug::fromString('fourth'));
+
+        $rows = $connection->fetchAllAssociative('SELECT * FROM '.SlugHistoryTable::NAME);
+        self::assertCount(2, $rows);
+
+        $entityManager = self::createStub(EntityManagerInterface::class);
+        $entityManager->method('getConnection')->willReturn($connection);
+        $event = new GenerateSchemaEventArgs($entityManager, Schema::editor()->create());
+        new SlugHistorySchemaListener($connection)->postGenerateSchema($event);
+
+        foreach ($event->getSchema()->getTables() as $table) {
+            $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+            $manager->alterTable($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName($name), $table));
+            self::assertTrue($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName($name), $table)->isEmpty(), $name);
+        }
+
+        self::assertEqualsCanonicalizing($rows, $connection->fetchAllAssociative('SELECT * FROM '.SlugHistoryTable::NAME));
+
+        foreach (['Ada', 'adà', 'ada ', '42 '] as $i => $subject) {
+            $history->record('post', $subject, Slug::fromString('former-'.$i), Slug::fromString('current-'.$i));
+        }
+
+        $history->forget('post', '42 ');
+
+        self::assertEquals(
+            ['first' => 'second', 'third' => 'fourth', 'former-0' => 'current-0', 'former-1' => 'current-1', 'former-2' => 'current-2'],
+            array_map(static fn (Slug $slug): string => $slug->value, iterator_to_array($history->formerSlugs('post'))),
+        );
     }
 
     #[Override]

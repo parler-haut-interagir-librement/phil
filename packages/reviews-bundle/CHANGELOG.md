@@ -8,12 +8,24 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.1-alpha.
+The next version is 0.3.0-alpha.
 
-**When upgrading**: nothing to run on MySQL or PostgreSQL, where the index is already there under the same name. If a
-migration that dropped it ran on MySQL, remove the duplicates written since, then the next diff adds it back. On SQLite,
-the next diff writes one migration that rebuilds the table with its rows; until it runs, the former constraint still
-refuses the duplicates.
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row; a member refused as a duplicate can write their review, and
+`phil:reviews:recompute` computes again the ratings of subjects taken for one. See [Upgrading from
+0.2](doc/installation.md#upgrading-from-02). On PostgreSQL, there is nothing to run. If a migration that dropped the
+unique index ran on MySQL, remove the duplicates written since, then the next diff adds it back. On SQLite, the next
+diff writes one migration that rebuilds the table with its rows; until it runs, the former constraint still refuses the
+duplicates.
+
+### Security
+
+- On MySQL and MariaDB, `Ada` writes a review after `ada`: the tables set no collation, so that they folded case and
+  accents, the second review was refused as a duplicate, the vote of one member replaced the other's, and an export or
+  an erasure reached both. `ReviewTables::configure()` takes the platform, which the schema listener gives it, and the
+  keys take the `utf8mb4_bin` collation.
+- Refuses `phil/moderation-bundle` before 0.6.0-alpha when installed, where MySQL let a member out of the sandbox with
+  another; earlier versions are no longer accepted.
 
 ### Fixed
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b76f373cdfb0345231f4b55297687ce9889dede6a96d77d368b3b46a06d52bc -->
+<!-- phil-dev source-sha256=c3ae741156ec0f508f6643db89bd4c133a3d3cc296841df34d9688a082a2bf34 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,27 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.9.1-alpha.
+La prochaine version est la 0.10.0-alpha.
 
-**À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où les index sont déjà là sous les mêmes noms. Si une
-migration qui les retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les
-rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit les tables avec leurs lignes ; d'ici là, les
-anciennes contraintes refusent toujours les doublons.
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; une personne dont l'adresse a été prise pour une autre doit
+s'abonner de nouveau, et la migration s'arrête si deux personnes ayant modifié une campagne ne diffèrent que par des
+espaces finales. Voir [Mise à niveau depuis 0.9](doc/fr/storage.md#mise-à-niveau-depuis-09). Sur PostgreSQL, il n'y a
+rien à exécuter. Si une migration qui retirait les index uniques a été exécutée sur MySQL, supprimez les doublons écrits
+depuis, puis le prochain diff les rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit les tables
+avec leurs lignes ; d'ici là, les anciennes contraintes refusent toujours les doublons.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, `muller@example.com` s'abonne après `müller@example.com` : l'écouteur de schéma ne donnait pas
+  sa plateforme à `NewsletterSchema::configure()`, si bien que les tables créées par `doctrine:migrations:diff`
+  ignoraient la casse et les accents. La deuxième adresse était prise pour la première, rien n'était écrit pour elle et
+  aucune erreur n'était levée. Les clés prennent maintenant la collation `utf8mb4_bin` que la documentation promettait.
+- Un compte ne lit, ne lie et n'efface que les abonnements de son propre identifiant externe, et non plus ceux d'un
+  identifiant qui en diffère par la casse, les accents ou une espace finale.
+- Avec `approval.four_eyes`, quand deux identifiants ne diffèrent que par la casse ou les accents, la deuxième personne
+  à modifier une campagne est gardée et n'approuve plus la campagne qu'elle a modifiée. Deux identifiants qui ne
+  diffèrent que par des espaces finales comptent pour un seul.
 
 ### Corrigé
 

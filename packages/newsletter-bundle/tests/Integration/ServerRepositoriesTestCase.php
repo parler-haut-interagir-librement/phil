@@ -121,7 +121,7 @@ abstract class ServerRepositoriesTestCase extends RepositoriesTestCase
 
         $this->newsletter->list(profile: 'promo');
         $this->newsletter->campaigns->save(new Campaign('c1', Site::default(), 'list-news-default', 'Hello', 'Hi'));
-        self::assertSame(1, preg_match('/```sql\n(.+?);\n```/s', (string) file_get_contents(\dirname(__DIR__, 2).'/doc/storage.md'), $documented));
+        self::assertSame(1, preg_match('/```sql\n(UPDATE .+?);\n```/s', (string) file_get_contents(\dirname(__DIR__, 2).'/doc/storage.md'), $documented));
         $connection->executeStatement($documented[1]);
         self::assertSame('promo', $this->newsletter->runs->get('r1')?->senderProfile);
         self::assertNull($this->newsletter->subscribers->countSoftBounce('nobody', 'delivery:d1'));

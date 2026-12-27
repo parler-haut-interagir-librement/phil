@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=483b0321bb713b67cc443ede14ea81df0309d09c1d1f59a567ee854c18e62138 -->
+<!-- phil-dev source-sha256=79a2147d1a97c85eb2b2d8f6ca099b1641890beac574e35911ae047af16eda05 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,24 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.1-alpha.
+La prochaine version est la 0.3.0-alpha.
 
-**À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où l'index est déjà là sous le même nom. Si une
-migration qui le retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff le
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; un membre refusé comme doublon peut écrire son avis, et
+`phil:reviews:recompute` recalcule les notes des sujets pris pour un seul. Voir [Mise à niveau depuis
+0.2](doc/fr/installation.md#mise-à-niveau-depuis-02). Sur PostgreSQL, il n'y a rien à exécuter. Si une migration qui
+retirait l'index unique a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff le
 rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit la table avec ses lignes ; d'ici là,
 l'ancienne contrainte refuse toujours les doublons.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, `Ada` écrit un avis après `ada` : les tables ne fixaient aucune collation, si bien qu'elles
+  ignoraient la casse et les accents, que le deuxième avis était refusé comme un doublon, que le vote d'un membre
+  remplaçait celui de l'autre, et qu'un export ou un effacement touchait les deux. `ReviewTables::configure()` prend la
+  plateforme, que l'écouteur de schéma lui donne, et les clés prennent la collation `utf8mb4_bin`.
+- Refuse `phil/moderation-bundle` avant la 0.6.0-alpha quand il est installé, où MySQL faisait sortir un membre du bac à
+  sable avec un autre ; les versions antérieures ne sont plus acceptées.
 
 ### Corrigé
 

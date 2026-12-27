@@ -8,7 +8,11 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Tools\DsnParser;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Tools\Event\GenerateSchemaEventArgs;
 use Override;
+use Phil\TermsBundle\Infrastructure\Doctrine\DbalReminderLog;
+use Phil\TermsBundle\Infrastructure\Doctrine\TermsSchemaListener;
 use Phil\TermsBundle\Infrastructure\Doctrine\TermsTables;
 use PHPUnit\Framework\TestCase;
 
@@ -40,6 +44,42 @@ abstract class ServerTermsTablesCollationTestCase extends TestCase
         foreach (['Ann', 'ann', 'ANN', 'ánn'] as $value) {
             self::assertSame([$value], $connection->fetchFirstColumn('SELECT member FROM '.TermsTables::ACCEPTANCES.' WHERE member = ?', [$value]), $value);
         }
+    }
+
+    /**
+     * The listener of the version before gave no platform, so that its tables folded case and accents on MySQL.
+     */
+    public function testAnInstallOfTheVersionBeforeIsMigratedWithItsRowsKept(): void
+    {
+        $connection = $this->connection();
+        $manager = $connection->createSchemaManager();
+
+        foreach (TermsTables::configure(Schema::editor()->create())->getTables() as $table) {
+            $manager->dropTable($table->getObjectName()->toString());
+            $manager->createTable($table);
+        }
+
+        $reminders = new DbalReminderLog($connection);
+        self::assertSame(['ada', 'müller'], $reminders->claim('terms', 1, ['ada', 'müller'], '2026-12-01'));
+
+        $rows = $connection->fetchAllAssociative('SELECT * FROM '.TermsTables::REMINDERS);
+        self::assertCount(2, $rows);
+
+        $entityManager = self::createStub(EntityManagerInterface::class);
+        $entityManager->method('getConnection')->willReturn($connection);
+        $event = new GenerateSchemaEventArgs($entityManager, Schema::editor()->create());
+        new TermsSchemaListener($connection)->postGenerateSchema($event);
+
+        foreach ($event->getSchema()->getTables() as $table) {
+            $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+            $manager->alterTable($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName($name), $table));
+            self::assertTrue($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName($name), $table)->isEmpty(), $name);
+        }
+
+        self::assertEqualsCanonicalizing($rows, $connection->fetchAllAssociative('SELECT * FROM '.TermsTables::REMINDERS));
+
+        self::assertSame(['Ada', 'adà', 'muller'], $reminders->claim('terms', 1, ['ada', 'Ada', 'adà', 'muller', 'müller'], '2026-12-01'));
+        self::assertSame(1, $reminders->erase('Ada'));
     }
 
     #[Override]

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=40a3a8ad4f5b48bf9628afc1990330d0ed2687cd2666f1a96fe940cf691e533e -->
+<!-- phil-dev source-sha256=d7d84a9378de9cd879149b8b08526f686f63b50778916a909841517531495cc9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,23 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.5.2-alpha.
+La prochaine version est la 0.6.0-alpha.
 
-**À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où les index sont déjà là sous les mêmes noms. Si une
-migration qui les retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; un membre sorti du bac à sable par l'approbation d'un autre y
+revient, et ce qu'il a publié entre-temps est à revoir. Voir [Mise à niveau depuis
+0.5](doc/fr/installation.md#mise-à-niveau-depuis-05). Sur PostgreSQL, il n'y a rien à exécuter. Si une migration qui
+retirait les index uniques a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les
 rajoute. Sur SQLite, le prochain diff écrit une migration qui reconstruit les tables avec leurs lignes ; d'ici là, les
 anciennes contraintes refusent toujours les doublons.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, `Ada` ne sort plus du bac à sable quand `ada` en sort : l'écouteur de schéma ne donnait pas sa
+  plateforme à `ModerationTables::configure()`, si bien que les tables créées par `doctrine:migrations:diff` ignoraient
+  la casse et les accents, et un nouveau membre pouvait publier sans examen. Les notes, exposés des motifs, recours et
+  signalements de deux tels membres étaient lus ensemble. Les clés prennent maintenant la collation `utf8mb4_bin` que la
+  documentation promettait.
 
 ### Corrigé
 
