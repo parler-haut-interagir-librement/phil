@@ -103,6 +103,7 @@ final readonly class NotifyIdeaAuthors
             try {
                 $this->notifications->send($type, [$author], new SubjectReference(self::SUBJECT, $itemId), $data);
             } catch (InvalidNotification) {
+                // The roadmap has changed already, and the other authors are still to be told.
             }
         }
     }

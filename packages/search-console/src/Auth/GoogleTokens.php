@@ -87,6 +87,7 @@ final class GoogleTokens implements AccessTokenProviderInterface
             try {
                 $error = Answer::decode(self::ENDPOINT, $response->body)->fields['error'] ?? null;
             } catch (UnreadableAnswer) {
+                // The refusal below is thrown with its status alone.
             }
 
             throw TokenRefused::answered($response->status, \is_string($error) ? $error : null);

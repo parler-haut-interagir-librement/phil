@@ -185,6 +185,7 @@ final readonly class DbalGtinIndex implements GtinIndex
         try {
             return Gtin::fromString(str_replace(['-', ' '], '', $value));
         } catch (InvalidBarcode) {
+            // It may still be an ISBN-10, which is not a GTIN as written.
         }
 
         try {
