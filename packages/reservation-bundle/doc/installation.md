@@ -35,3 +35,21 @@ php bin/console doctrine:migrations:migrate
 ```
 
 The services read the time from the `clock` service, which FrameworkBundle registers with `symfony/clock`.
+
+## Collation of the keys
+
+On MySQL and MariaDB, whose default collations fold case and accents, `holder` takes `utf8mb4_bin`, set on the mapping
+by `BinaryKeysListener`: a query of the application for the holder `ann` never finds the reservations of `Ann`.
+PostgreSQL and SQLite compare these identifiers byte by byte already. `utf8mb4_bin` ignores the spaces that end a text:
+an application whose identifiers may end with one compares `LENGTH()` too.
+
+## Upgrading from 0.1
+
+Until 0.2, the column kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
+writes the migration that brings it to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. It was tried on MySQL
+8.4 and MariaDB 11.8. The server rewrites the table and holds the writes meanwhile: choose a quiet moment for a large
+one. Every row is kept. On PostgreSQL and SQLite the diff has nothing to write.
+
+**What the collation had already confused stays to be repaired.** The bundle never searches by holder itself. An
+application that did, to show, export or erase the reservations of a person, took those of `Ann` for `ann` too: check
+what it erased.

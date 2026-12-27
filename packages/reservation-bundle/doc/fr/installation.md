@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7fe48f9117b2815834c053df998fbfcade0c95a23fcd362e61eb5880ac4f33dc -->
+<!-- phil-dev source-sha256=6fad13df24971771af4bcdae5ce6ef8d142a00d7ac6410e6d6c6273731cc992c -->
 # Installation
 
 | Prérequis | Version | Raison |
@@ -36,3 +36,23 @@ php bin/console doctrine:migrations:migrate
 ```
 
 Les services lisent l'heure dans le service `clock`, qu'enregistre FrameworkBundle avec `symfony/clock`.
+
+## Collation des clés
+
+Sur MySQL et MariaDB, dont les collations par défaut ignorent la casse et les accents, `holder` prend `utf8mb4_bin`, que
+`BinaryKeysListener` pose sur le mappage : une requête de l'application pour le titulaire `ann` ne trouve jamais les
+réservations d'`Ann`. PostgreSQL et SQLite comparent déjà ces identifiants octet par octet. `utf8mb4_bin` ignore les
+espaces qui terminent un texte : une application dont les identifiants peuvent finir par une espace compare aussi
+`LENGTH()`.
+
+## Mise à niveau depuis 0.1
+
+Jusqu'à la 0.2, la colonne gardait sur MySQL et MariaDB la collation par défaut de la connexion.
+`doctrine:migrations:diff` écrit la migration qui l'amène à `utf8mb4_bin` ; exécutez-la avec
+`doctrine:migrations:migrate`. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit la table et retient
+les écritures pendant ce temps : choisissez un moment calme si elle est grande. Chaque ligne est gardée. Sur PostgreSQL
+et SQLite, le diff n'a rien à écrire.
+
+**Ce que la collation avait déjà confondu reste à réparer.** Le bundle ne cherche jamais lui-même par titulaire. Une
+application qui le faisait, pour montrer, exporter ou effacer les réservations d'une personne, prenait aussi celles
+d'`Ann` pour `ann` : vérifiez ce qu'elle a effacé.
