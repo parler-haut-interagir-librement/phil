@@ -65,6 +65,7 @@ final class OnboardingBundleTest extends WebTestCase
         $form = $crawler->filter('form[action="/onboarding/author/profile/done"]')->form();
         $this->client->submit($form, [], ['HTTP_X_USER' => 'ada', 'HTTP_REFERER' => 'http://localhost/page', 'HTTP_ORIGIN' => 'http://localhost']);
         self::assertResponseRedirects('http://localhost/page', 303);
+        self::assertResponseHeaderSame('Vary', 'Accept');
 
         $events = self::getContainer()->get('event_dispatcher');
         self::assertInstanceOf(EventDispatcherInterface::class, $events);
@@ -149,6 +150,7 @@ final class OnboardingBundleTest extends WebTestCase
         ]);
 
         self::assertResponseIsSuccessful();
+        self::assertResponseHeaderSame('Vary', 'Accept');
         self::assertSame('{"flow":"author","done":1,"total":3,"current":"avatar","finished":false,"dismissed":false}', $this->client->getResponse()->getContent());
 
         $this->client->request('POST', '/onboarding/author/dismiss', server: ['HTTP_X_USER' => 'ada', 'HTTP_ORIGIN' => 'https://evil.test', 'HTTP_SEC_FETCH_SITE' => 'cross-site', 'HTTP_X_PHIL_ONBOARDING_TOKEN' => 'csrf-token']);
