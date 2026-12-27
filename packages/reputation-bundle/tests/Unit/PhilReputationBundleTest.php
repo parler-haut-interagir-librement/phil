@@ -92,7 +92,7 @@ final class PhilReputationBundleTest extends TestCase
         $container->getAlias(MemberLocksInterface::class)->setPublic(true);
         $container->compile(true);
         $heard = [];
-        $this->service($container, EventDispatcher::class, 'event_dispatcher')->addListener(ReputationChanged::class, static function (ReputationChanged $event) use (&$heard): void {
+        $this->service($container, EventDispatcher::class, 'event_dispatcher')->addListener(ReputationChanged::class, static function (ReputationChanged $event) use (&$heard): never {
             $heard[] = $event->change->member;
 
             throw new LogicException('A listener.');
