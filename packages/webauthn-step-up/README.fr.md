@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e1e5c5eecd8e3afae43b5d8d8051acda018c4e241358161e0a47e18d5bbc48d -->
+<!-- phil-dev source-sha256=179892a73351bb41b5f5f9ba7c3f37cff857ca67a7192d6c77c47edb32263003 -->
 # phil/webauthn-step-up
 
 **Redemander la clé d'accès avant une action sensible, sur le mode sudo de Symfony 8.2.**
@@ -46,6 +46,7 @@ pour tout le site, comme un mode sudo. Hors de la sécurité de Symfony, la bibl
 | [Confirmer une action](doc/fr/confirmation.md) | Les deux requêtes d'une confirmation, le côté navigateur, la fraîcheur et la consommation. |
 | [Le mode sudo de Symfony](doc/fr/symfony.md) | Le voteur, le point d'entrée de nouvelle authentification, les preuves du jeton, le magasin de session, le magasin en cache, le magasin verrouillé. |
 | [Sécurité](doc/fr/security.md) | Ce qui est vérifié, dans quel ordre, ce qu'un refus dit, et les limites. |
+| [Mise à niveau](doc/fr/upgrading.md) | Ce qu'il faut changer d'une version à la suivante. |
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application peut remplacer ou ajouter, et quand c'est stable. |
 | [Tests](doc/fr/testing.md) | Les tests du paquet et ses cibles de fuzz. |
 | [Référence](doc/fr/reference.md) | Chaque type public, avec son rôle. |

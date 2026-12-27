@@ -18,7 +18,7 @@ site that wants to ask a passkey again before a sensitive action uses `phil/weba
 
 | Part | State |
 |---|---|
-| `Verifier`: client data, relying party, user present and verified, signature and counter, for both ceremonies | Implemented and tested |
+| `Verifier`: client data, relying party, user present and verified, backup flags, signature and counter, for both ceremonies | Implemented and tested |
 | `PublicKey`: ES256, RS256 and EdDSA keys read from COSE or SPKI, signatures verified | Implemented and tested |
 | `VerifiedAssertion`: what a sign-in proved, and its RFC 8176 method, `hwk` or `swk` | Implemented and tested |
 | `Cbor`, `AuthenticatorData`, `ClientData`, `Base64Url`: bounded readers | Implemented and tested |
@@ -55,6 +55,7 @@ try {
         $challenge,                // the challenge issued, as base64url
         PublicKey::fromCose($passkey->coseKey),
         $passkey->signCount,
+        $passkey->backupEligible,  // the flag BE of the registration, null when it was not kept
     );
 } catch (WebauthnException) {
     // Refuse, with one message whatever failed.

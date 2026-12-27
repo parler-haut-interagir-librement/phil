@@ -11,8 +11,9 @@ use Phil\Webauthn\Exception\VerificationFailed;
 /**
  * The checks of WebAuthn Level 3 (§7.1 and §7.2) shared by every ceremony of a relying party: the client data of the
  * expected type answers the challenge from an allowed origin and not from a cross-origin frame, the authenticator data
- * is for this relying party identifier with the user present — and verified when required —, and for an assertion the
- * signature holds and a counter kept by the authenticator moves forward, since one that does not betrays a clone.
+ * is for this relying party identifier with the user present — and verified when required — and backup flags that agree,
+ * and for an assertion the signature holds, the passkey is as eligible for backup as it was registered, and a counter
+ * kept by the authenticator moves forward, since one that does not betrays a clone.
  *
  * Options, challenges, credential lookup and attestation stay with the caller.
  */
@@ -39,8 +40,8 @@ final readonly class Verifier
      * @return AuthenticatorData with the credential, whose COSE key reads as a `PublicKey`
      *
      * @throws MalformedInput     when the client data, the authenticator data or the public key cannot be read
-     * @throws VerificationFailed when the response does not answer the challenge of this relying party, or carries no
-     *                            credential
+     * @throws VerificationFailed when the response does not answer the challenge of this relying party, its backup flags
+     *                            contradict each other, or it carries no credential
      */
     public function verifyRegistration(string $clientDataJson, string $authenticatorData, string $challenge): AuthenticatorData
     {
@@ -60,14 +61,17 @@ final readonly class Verifier
     /**
      * Verifies the response of `navigator.credentials.get()` against the passkey the caller found by its identifier.
      *
-     * @param int $storedSignCount the counter stored at the last use, 0 for an authenticator that keeps none
+     * @param int   $storedSignCount      the counter stored at the last use, 0 for an authenticator that keeps none
+     * @param ?bool $storedBackupEligible whether the passkey was registered as eligible for backup, which never changes;
+     *                                    null when the caller did not keep it, and then it is not checked
      *
      * @throws MalformedInput     when the client data or the authenticator data cannot be read, or the latter carries
      *                            a credential
      * @throws VerificationFailed when the response does not answer the challenge of this relying party, its signature
-     *                            does not verify, or its counter went back
+     *                            does not verify, its backup flags contradict each other or its registration, or its
+     *                            counter went back
      */
-    public function verifyAssertion(string $clientDataJson, string $authenticatorData, string $signature, string $challenge, PublicKey $publicKey, int $storedSignCount): VerifiedAssertion
+    public function verifyAssertion(string $clientDataJson, string $authenticatorData, string $signature, string $challenge, PublicKey $publicKey, int $storedSignCount, ?bool $storedBackupEligible = null): VerifiedAssertion
     {
         $clientData = ClientData::parse($clientDataJson);
         $data = AuthenticatorData::parse($authenticatorData);
@@ -81,6 +85,10 @@ final readonly class Verifier
 
         if (!$publicKey->verify($authenticatorData.hash('sha256', $clientDataJson, true), $signature)) {
             throw VerificationFailed::because('The signature of the passkey does not verify.');
+        }
+
+        if (null !== $storedBackupEligible && $storedBackupEligible !== $data->has(AuthenticatorData::BACKUP_ELIGIBLE)) {
+            throw VerificationFailed::because('The passkey changed its backup eligibility since its registration.');
         }
 
         if (($data->signCount > 0 || $storedSignCount > 0) && $data->signCount <= $storedSignCount) {
@@ -107,6 +115,10 @@ final readonly class Verifier
 
         if ($this->requireUserVerification && !$data->has(AuthenticatorData::USER_VERIFIED)) {
             throw VerificationFailed::because('The user was not verified.');
+        }
+
+        if ($data->has(AuthenticatorData::BACKED_UP) && !$data->has(AuthenticatorData::BACKUP_ELIGIBLE)) {
+            throw VerificationFailed::because('The passkey is backed up without being eligible for backup.');
         }
     }
 }

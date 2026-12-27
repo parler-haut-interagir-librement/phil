@@ -6,6 +6,28 @@ All notable changes to `phil/webauthn-step-up` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Security
+
+- Requires `phil/webauthn` 0.2: a passkey that says it is backed up without being eligible for backup is refused, and so
+  is an answer with a `topOrigin`, the sign of a cross-origin frame.
+- A passkey whose backup eligibility is no longer the one of its registration is refused, unless the application says
+  with null that it does not know it.
+
+### Added
+
+- `StoredCredential::$backupEligible`: whether the passkey was registered as eligible for backup. See
+  [the passkeys](doc/installation.md#the-passkeys).
+
+### Changed
+
+- **Break.** `StoredCredential` takes all its arguments: `$signCount` and `$userHandle` lose their defaults, and
+  `$backupEligible` has none. One left out turned its check off without a word; null says that the application does not
+  know it. See [Upgrading](doc/upgrading.md#from-03-to-04).
+
 ## 0.3.0-alpha - 2026-12-26
 
 ### Added

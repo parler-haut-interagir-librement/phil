@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c1f517036067ea19bb225a8217280ba5bff1b977e38c0f79ab1f2f2c0088cfdf -->
+<!-- phil-dev source-sha256=d9cd81db7e33436ae6f2676c158e1cc9a35a226b160bac260b51fea67d6cff63 -->
 # Clés d'accès
 
 Le module `passkeys` permet à un compte d'enregistrer des clés d'accès — des identifiants WebAuthn détectables — et de
@@ -37,18 +37,19 @@ avec `passkey.refused`, sans être lue quand son `Content-Length` annonce plus.
 
 `RelyingParty` vérifie, à l'enregistrement :
 
-- les données du client : la cérémonie `webauthn.create`, le défi émis, une origine permise, aucun cadre inter-origines ;
+- les données du client : la cérémonie `webauthn.create`, le défi émis, une origine permise, aucun cadre inter-origines,
+  ce qu'un `topOrigin` trahit aussi ;
 - l'objet d'attestation, lu par un lecteur CBOR borné en profondeur, en éléments et en longueurs, et sa déclaration comme
   l'explique [Attestation](#attestation) ;
 - les données de l'authentificateur : le SHA-256 de l'identifiant de la partie de confiance, la présence de
-  l'utilisateur, la vérification quand elle est exigée, l'identifiant et sa clé COSE — ES256 sur P-256, RS256 de 2048
-  bits ou plus, ou EdDSA sur Ed25519.
+  l'utilisateur, la vérification quand elle est exigée, une clé sauvegardée seulement si elle peut l'être, l'identifiant
+  et sa clé COSE — ES256 sur P-256, RS256 de 2048 bits ou plus, ou EdDSA sur Ed25519.
 
 À la connexion, les mêmes vérifications des données du client avec `webauthn.get`, la signature sur les données de
-l'authentificateur et l'empreinte des données du client, le descripteur d'utilisateur quand il est donné, et le
-compteur : quand l'authentificateur en tient un, une valeur qui n'avance pas est refusée, comme le montrerait un
-authentificateur cloné. Chaque refus répond `passkey.refused`, de sorte qu'une page ne révèle rien dont un attaquant
-pourrait se servir.
+l'authentificateur et l'empreinte des données du client, le descripteur d'utilisateur quand il est donné, la possibilité
+d'être sauvegardée, qui ne change jamais après l'enregistrement, et le compteur : quand l'authentificateur en tient un,
+une valeur qui n'avance pas est refusée, comme le montrerait un authentificateur cloné. Chaque refus répond
+`passkey.refused`, de sorte qu'une page ne révèle rien dont un attaquant pourrait se servir.
 
 Les preuves sont `hwk`, ou `swk` pour une clé d'accès synchronisée entre appareils, et `user` (RFC 8176), et `mfa`
 quand l'authentificateur a vérifié la personne ; phil/webauthn-step-up inscrit les mêmes.

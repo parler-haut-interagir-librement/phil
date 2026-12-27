@@ -10,7 +10,8 @@ use Phil\Webauthn\Exception\VerificationFailed;
 
 /**
  * The client data the browser signs over: the ceremony, the challenge and the origin. A `crossOrigin` member other
- * than `false` counts as a cross-origin frame.
+ * than `false`, or a `topOrigin` member whatever its value, counts as a cross-origin frame: browsers write `topOrigin`
+ * only there.
  */
 final readonly class ClientData
 {
@@ -50,7 +51,7 @@ final readonly class ClientData
             throw MalformedInput::because('The client data has a type, a challenge and an origin.');
         }
 
-        return new self($data['type'], $data['challenge'], $data['origin'], false !== ($data['crossOrigin'] ?? false));
+        return new self($data['type'], $data['challenge'], $data['origin'], false !== ($data['crossOrigin'] ?? false) || \array_key_exists('topOrigin', $data));
     }
 
     /**

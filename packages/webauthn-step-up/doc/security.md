@@ -12,10 +12,12 @@ In order, stopping at the first failure:
 4. When the answer and the stored passkey both have a user handle, they are the same.
 5. The client data is JSON of at most 4 KiB and the authenticator data holds 37 to 4096 bytes, carries no attested
    credential, and its extensions, when the flag says so, are one CBOR item that fills the rest.
-6. The client data is of type `webauthn.get`, signs the challenge issued, comes from one of the relying party's
-   origins, compared character by character, and not from a cross-origin frame.
+6. The client data is of type `webauthn.get`, signs the challenge issued, comes from one of the relying party's origins,
+   compared character by character, and not from a cross-origin frame, which a `topOrigin` betrays too.
 7. The first 32 bytes of the authenticator data are the SHA-256 of the relying party identifier.
-8. The user was present and verified: a touch without a PIN, a fingerprint or a face is refused.
+8. The user was present and verified: a touch without a PIN, a fingerprint or a face is refused. A passkey that says it
+   is backed up says too that it is eligible for backup, and its eligibility is the one the application kept,
+   unless it says with null that it does not know it.
 9. The signature holds over the authenticator data and the SHA-256 of the client data.
 10. When the authenticator keeps a counter, it moved forward since the last use: a counter that stays or goes back may
     be a cloned authenticator.

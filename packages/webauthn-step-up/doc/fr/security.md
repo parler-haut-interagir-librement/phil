@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85b97df45ec91b8ce1091de0de67e0a9f465a92e388bf02a517eb467a3011927 -->
+<!-- phil-dev source-sha256=bed99060b5f2274f460558aa44cdd896f559c64d9462ee34a5b7ca31410ac4a8 -->
 # Sécurité
 
 ## Ce que `confirm()` vérifie
@@ -16,9 +16,12 @@ Dans l'ordre, en s'arrêtant au premier échec :
    portent aucun justificatif attesté, et leurs extensions, quand l'indicateur le dit, sont un seul élément CBOR qui
    remplit le reste.
 6. Les données client sont de type `webauthn.get`, signent le défi émis, viennent d'une des origines de la partie de
-   confiance, comparées caractère par caractère, et pas d'un cadre d'une autre origine.
+   confiance, comparées caractère par caractère, et pas d'un cadre d'une autre origine, ce qu'un `topOrigin` trahit
+   aussi.
 7. Les 32 premiers octets des données d'authentificateur sont le SHA-256 de l'identifiant de partie de confiance.
-8. L'utilisateur était présent et vérifié : un toucher sans NIP, empreinte ou visage est refusé.
+8. L'utilisateur était présent et vérifié : un toucher sans NIP, empreinte ou visage est refusé. Une clé d'accès qui se
+   dit sauvegardée dit aussi qu'elle peut l'être, et cette possibilité est celle que l'application a gardée, sauf si
+   elle dit par null ne pas la connaître.
 9. La signature tient sur les données d'authentificateur et le SHA-256 des données client.
 10. Quand l'authentificateur tient un compteur, il a avancé depuis le dernier usage : un compteur qui reste ou recule
     peut être un authentificateur cloné.

@@ -13,6 +13,7 @@ use Phil\WebauthnStepUp\StoredCredential;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 use stdClass;
 
 #[CoversClass(RelyingParty::class)]
@@ -150,20 +151,29 @@ final class ValuesTest extends TestCase
         self::assertSame('0_a-b.c', new SensitiveAction('0_a-b.c')->name);
     }
 
+    public function testAStoredCredentialLeavesNoValueOutInSilence(): void
+    {
+        $constructor = new ReflectionClass(StoredCredential::class)->getConstructor();
+
+        self::assertNotNull($constructor);
+        self::assertSame(['id', 'publicKey', 'signCount', 'userHandle', 'backupEligible'], array_column($constructor->getParameters(), 'name'));
+        self::assertSame(5, $constructor->getNumberOfRequiredParameters());
+    }
+
     public function testAStoredCredentialIsCheckedWhenItIsBuilt(): void
     {
         $key = PublicKey::fromCose(new Authenticator()->cose());
-        $credential = new StoredCredential(str_repeat('i', StoredCredential::MAX_ID), $key, 0xFFFFFFFF, 'handle');
+        $credential = new StoredCredential(str_repeat('i', StoredCredential::MAX_ID), $key, 0xFFFFFFFF, 'handle', true);
 
         self::assertSame(0xFFFFFFFF, $credential->signCount);
         self::assertSame('handle', $credential->userHandle);
         self::assertSame($key, $credential->publicKey);
-        self::assertSame(0, new StoredCredential('i', $key)->signCount);
-        self::assertNull(new StoredCredential('i', $key)->userHandle);
+        self::assertTrue($credential->backupEligible);
+        self::assertSame(0, new StoredCredential('i', $key, 0, null, null)->signCount);
 
         foreach ([['', 0], [str_repeat('i', 1024), 0], ['i', -1], ['i', 0x100000000]] as [$id, $count]) {
             try {
-                new StoredCredential($id, $key, $count);
+                new StoredCredential($id, $key, $count, null, null);
                 self::fail('The credential was accepted.');
             } catch (InvalidArgumentException) {
                 self::addToAssertionCount(1);
