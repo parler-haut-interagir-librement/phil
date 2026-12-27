@@ -33,7 +33,7 @@ final class WorstTimesTest extends TestCase
                 $query = $box->read(mb_substr($before.str_repeat($repeated, ParserLimits::MAX_CHARACTERS), 0, ParserLimits::MAX_CHARACTERS - 1).$after);
 
                 self::assertLessThanOrEqual(ParserLimits::MAX_CLAUSES, \count($query->clauses));
-                self::assertLessThanOrEqual(ParserLimits::MAX_CHARACTERS, \count($query->problems));
+                self::assertLessThanOrEqual(ParserLimits::PROBLEMS, \count($query->problems));
             }
         }
 
@@ -50,7 +50,7 @@ final class WorstTimesTest extends TestCase
         }
     }
 
-    /** As many names as a syntax may have, each compared with each misspelled name. */
+    /** As many names as a syntax may have, and a text made of unknown ones. */
     public function testSuggestionsAreBounded(): void
     {
         $fields = [];

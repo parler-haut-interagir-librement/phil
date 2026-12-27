@@ -65,7 +65,7 @@ $config->setTarget(static function (string $input) use ($parsers, $limits, $now,
     foreach ($parsers as [$parser, $again]) {
         $query = $parser->parse($input, $now);
 
-        if (count($query->clauses) > $limits->clauses || count($query->problems) > $limits->characters + 1) {
+        if (count($query->clauses) > $limits->clauses || count($query->problems) > ParserLimits::PROBLEMS) {
             throw new LogicException('A query is past the limits.');
         }
 

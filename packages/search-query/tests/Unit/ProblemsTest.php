@@ -99,4 +99,36 @@ final class ProblemsTest extends TestCase
 
         self::assertSame([ProblemKind::UnclosedQuote, ProblemKind::UnclosedBracket, ProblemKind::MisspelledField], array_values($remarks));
     }
+
+    public function testASearchHasTwentyProblemsAtMost(): void
+    {
+        $box = new SearchBox();
+
+        self::assertCount(20, $box->problems(str_repeat('«', 20)));
+        self::assertCount(20, $box->problems(str_repeat('«', 21)));
+        self::assertTrue($box->read(str_repeat('«', 21))->isComplete());
+    }
+
+    /** Otherwise the search would claim to have read everything. */
+    public function testWhatIsLeftOutTakesThePlaceOfTheLastRemark(): void
+    {
+        $box = new SearchBox();
+        $query = $box->read('type:x '.str_repeat('«', 20).' type:y');
+
+        self::assertFalse($query->isComplete());
+        self::assertSame(['not-a-choice(x)', ...array_fill(0, 18, 'unclosed-quote(«)'), 'not-a-choice(y)'], $box->problems('type:x '.str_repeat('«', 20).' type:y'));
+        self::assertSame([...array_fill(0, 19, 'unclosed-quote(«)'), 'not-a-choice(y)'], $box->problems(str_repeat('«', 19).' tyqe:page type:y'));
+        self::assertSame(['unclosed-quote(«)', ...array_map(static fn (int $value): string => 'not-a-choice('.$value.')', range(1, 19))], $box->problems('«« type:'.implode(',', range(1, 19))));
+        self::assertSame(array_map(static fn (int $value): string => 'not-a-choice('.$value.')', range(1, 20)), $box->problems('type:'.implode(',', range(1, 20)).' type:x'));
+    }
+
+    public function testFiveUnknownNamesAreComparedAtMost(): void
+    {
+        $box = new SearchBox();
+
+        self::assertSame(array_fill(0, 5, 'misspelled-field(tyqe)'), $box->problems(str_repeat('tyqe:page ', 6)));
+        self::assertSame(['misspelled-field(tyqe)'], $box->problems(str_repeat('inconnu:a ', 4).'tyqe:page'));
+        self::assertSame([], $box->problems(str_repeat('inconnu:a ', 5).'tyqe:page'));
+        self::assertSame(['misspelled-field(tyqe)'], $box->problems(str_repeat('inconnu: a ', 5).'tyqe:page'));
+    }
 }

@@ -34,6 +34,8 @@ final class ClauseReader
     /** @var list<string> the options already given */
     private array $options = [];
 
+    private int $namesCompared = 0;
+
     /** Whether the last clause is excluded and what follows touches it. */
     private bool $excludesNext = false;
 
@@ -216,7 +218,7 @@ final class ClauseReader
      */
     private function suggest(string $name, bool $hasValue): void
     {
-        $suggestion = $hasValue ? $this->syntax->nearest($name) : null;
+        $suggestion = $hasValue && ++$this->namesCompared <= ParserLimits::SUGGESTIONS ? $this->syntax->nearest($name) : null;
 
         if (null !== $suggestion) {
             $this->cursor->remark(ProblemKind::MisspelledField, $name, ['suggestion' => $suggestion]);

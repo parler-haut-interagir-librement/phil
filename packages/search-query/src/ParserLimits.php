@@ -20,6 +20,12 @@ final readonly class ParserLimits
 
     public const int MAX_VALUE_CHARACTERS = 500;
 
+    /** The problems of a query, whatever its other limits. */
+    public const int PROBLEMS = 20;
+
+    /** The unknown names of a text compared with those of the fields, to suggest one. */
+    public const int SUGGESTIONS = 5;
+
     /**
      * @param int $characters      the characters read of a text
      * @param int $clauses         the words, phrases, filters and labels of a query, together

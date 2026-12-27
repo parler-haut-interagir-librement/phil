@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\SearchQuery\Reading;
 
+use Phil\SearchQuery\ParserLimits;
 use Phil\SearchQuery\Problem;
 use Phil\SearchQuery\ProblemKind;
 use Phil\SearchQuery\Span;
@@ -77,10 +78,23 @@ final class Cursor
     }
 
     /**
+     * Past the limit, a remark is dropped, and a problem that leaves something out takes the place of the last remark:
+     * the query still says that it is not complete.
+     *
      * @param array<string, string> $parameters
      */
     public function report(ProblemKind $kind, int $start, array $parameters = []): void
     {
+        if (\count($this->problems) >= ParserLimits::PROBLEMS) {
+            $last = $kind->leavesOut() ? array_find_key(array_reverse($this->problems, true), static fn (Problem $problem): bool => !$problem->kind->leavesOut()) : null;
+
+            if (null === $last) {
+                return;
+            }
+
+            array_splice($this->problems, $last, 1);
+        }
+
         $this->problems[] = new Problem($kind, $this->spanFrom($start), $this->textFrom($start), $parameters);
     }
 
