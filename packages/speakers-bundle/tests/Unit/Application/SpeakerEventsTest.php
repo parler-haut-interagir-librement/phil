@@ -16,10 +16,12 @@ use Phil\SpeakersBundle\Domain\Model\MessageDelivery;
 use Phil\SpeakersBundle\Domain\Model\Participation;
 use Phil\SpeakersBundle\Domain\Model\RoomNote;
 use Phil\SpeakersBundle\Domain\Model\Slides;
+use Phil\SpeakersBundle\Domain\Model\Speaker;
 use Phil\SpeakersBundle\Domain\Model\SpeakerEvent;
 use Phil\SpeakersBundle\Domain\Model\Talk;
 use Phil\SpeakersBundle\Domain\Model\TalkSpeaker;
 use Phil\SpeakersBundle\Domain\ValueObject\EventRemains;
+use Phil\SpeakersBundle\Domain\ValueObject\SpeakerProfile;
 use Phil\SpeakersBundle\Infrastructure\Doctrine\DoctrineParticipationRepository;
 use Phil\SpeakersBundle\Infrastructure\Doctrine\DoctrineSpeakerEventRepository;
 use Phil\SpeakersBundle\Infrastructure\Doctrine\HeldRows;
@@ -206,5 +208,40 @@ final class SpeakerEventsTest extends TestCase
 
         self::assertTrue($events->remove('spring'));
         self::assertNull($world->eventRows->get('spring'));
+    }
+
+    /**
+     * Added or changed by another request between the read and the write: nothing of this one is kept, and nothing the
+     * caller has yet to flush is lost.
+     */
+    public function testAnEventAnotherRequestSavedMeanwhileIsRefused(): void
+    {
+        $rows = $this->world->eventRows;
+        $connection = $this->world->connection;
+        $pending = new Speaker('0195d5a0-0000-7000-8000-000000000001', new SpeakerProfile('Ana'), $this->world->clock->now());
+        $this->world->entityManager->persist($pending);
+
+        $late = new SpeakerEvent('spring', 'Late', 'UTC', World::moment('2027-07-10 09:00'), World::moment('2027-07-11 18:00'));
+        self::assertRefused(Refusal::EventBusy, static fn (): SpeakerEvent => $rows->add($late));
+        self::assertSame([true, 'Spring Days', 0], [$this->world->entityManager->isOpen(), $rows->get('spring')?->name(), $this->world->count('phil_speakers_speaker')]);
+
+        foreach (["name = 'Theirs'", "timezone = 'UTC'", "starts_at = '2027-04-10 08:00:00'", "ends_at = '2027-04-12 08:00:00'", "editable_until = '2027-04-01 08:00:00'"] as $theirs) {
+            $read = $rows->get('spring');
+            self::assertNotNull($read);
+            $connection->executeStatement('UPDATE phil_speakers_event SET '.$theirs);
+            self::assertRefused(Refusal::EventBusy, static fn (): SpeakerEvent => $rows->change($read, static fn (SpeakerEvent $one) => $one->revise('Mine', 'UTC', $one->span()->start, $one->span()->end)));
+            self::assertSame(1, $this->world->count('phil_speakers_event WHERE '.$theirs));
+        }
+
+        $read = $rows->get('spring');
+        self::assertNotNull($read);
+        $connection->executeStatement('DELETE FROM phil_speakers_event');
+        self::assertRefused(Refusal::EventBusy, static fn (): SpeakerEvent => $rows->change($read, static fn (SpeakerEvent $one) => $one->revise('Mine', 'UTC', $one->span()->start, $one->span()->end)));
+        self::assertSame(0, $this->world->count('phil_speakers_event'));
+
+        $this->world->event();
+        self::assertSame('Spring Days', $rows->get('spring')?->name());
+        $this->world->entityManager->flush();
+        self::assertSame(1, $this->world->count('phil_speakers_speaker'));
     }
 }

@@ -114,6 +114,7 @@ Gardez-le pour vous : toute personne qui l’a peut changer ce qui s’y trouve.
     'refusal.too_many_links' => 'Un profil a %max% liens au plus.',
     'refusal.timezone' => 'Ce fuseau horaire n’existe pas.',
     'refusal.period' => 'Un événement finit après son début, en moins d’un an.',
+    'refusal.event_busy' => 'Quelqu’un d’autre enregistrait cet événement au même moment. Rien de votre saisie n’est enregistré : recommencez.',
     'refusal.window' => 'Chaque plage a un début et une fin plus tardive, pendant l’événement.',
     'refusal.too_many_windows' => 'Donnez %max% plages au plus.',
     'refusal.too_many_speakers' => 'Une conférence a %max% personnes au plus pour la présenter.',

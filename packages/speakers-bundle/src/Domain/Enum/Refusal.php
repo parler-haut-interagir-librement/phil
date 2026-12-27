@@ -21,6 +21,7 @@ enum Refusal: string
     case TooManyLinks = 'too_many_links';
     case Timezone = 'timezone';
     case Period = 'period';
+    case EventBusy = 'event_busy';
     case Window = 'window';
     case TooManyWindows = 'too_many_windows';
     case TooManySpeakers = 'too_many_speakers';

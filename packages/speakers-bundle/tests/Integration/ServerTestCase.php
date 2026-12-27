@@ -12,8 +12,11 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\Resource\ResourceReference;
 use Phil\SpeakersBundle\Application\Attendee;
+use Phil\SpeakersBundle\Domain\Enum\Refusal;
 use Phil\SpeakersBundle\Domain\Model\Speaker;
+use Phil\SpeakersBundle\Domain\Model\SpeakerEvent;
 use Phil\SpeakersBundle\Domain\ValueObject\SpeakerProfile;
+use Phil\SpeakersBundle\Tests\Unit\Fixture\Refused;
 use Phil\SpeakersBundle\Tests\Unit\Fixture\RepositoryContract;
 use Phil\SpeakersBundle\Tests\Unit\Fixture\World;
 use Symfony\Component\Process\PhpExecutableFinder;
@@ -25,6 +28,8 @@ use Symfony\Component\Process\Process;
  */
 abstract class ServerTestCase extends RepositoryContract
 {
+    use Refused;
+
     /**
      * The variable of the server's URL.
      */
@@ -132,6 +137,64 @@ abstract class ServerTestCase extends RepositoryContract
     {
         self::assertSame(['done', 'email_taken', 'email_taken', 'email_taken'], $this->race('create'));
         self::assertCount(1, $this->world->speakerRows->search('', 9));
+    }
+
+    /**
+     * Two connections, each having read the event before the other saves it: the second is refused, keeps its entity
+     * manager with what it has yet to flush, and saves when it starts again.
+     */
+    public function testAnEventSavedAtTheSameInstantIsRefusedAndNothingIsLost(): void
+    {
+        $other = new World(self::connect($this->url()), files: $this->world->directory);
+        $other->clock->modify('2027-03-02');
+
+        $pending = new Speaker('0195d5a0-0000-7000-8000-000000000001', new SpeakerProfile('Ana'), $other->clock->now());
+        $other->entityManager->persist($pending);
+
+        self::assertNull($other->eventRows->get('summer'));
+        $this->world->event('summer');
+        $late = new SpeakerEvent('summer', 'Late', 'UTC', World::moment('2027-07-10 09:00'), World::moment('2027-07-11 18:00'));
+        self::assertRefused(Refusal::EventBusy, static fn (): SpeakerEvent => $other->eventRows->add($late));
+        self::assertSame('Spring Days', $this->world->events->get('summer')->name());
+
+        $read = $other->events->get('summer');
+        $this->world->events->save('summer', 'Summer', 'UTC', World::moment('2027-07-10 09:00'), World::moment('2027-07-11 18:00'));
+        self::assertRefused(Refusal::EventBusy, static fn (): SpeakerEvent => $other->eventRows->change($read, static fn (SpeakerEvent $one) => $one->revise('Late', 'UTC', $one->span()->start, $one->span()->end)));
+        self::assertSame('Summer', $this->world->events->get('summer')->name());
+
+        self::assertTrue($other->entityManager->isOpen());
+        $other->entityManager->flush();
+        self::assertNotNull($this->world->speakerRows->get($pending->id));
+        $other->events->save('summer', 'Late', 'UTC', World::moment('2027-07-10 09:00'), World::moment('2027-07-11 18:00'));
+        self::assertSame('Late', $this->world->events->get('summer')->name());
+        $other->connection->close();
+    }
+
+    /**
+     * An event refused inside the caller's transaction leaves that transaction usable.
+     */
+    public function testAnEventRefusedInsideATransaction(): void
+    {
+        $connection = $this->world->connection;
+        $connection->beginTransaction();
+
+        $again = new SpeakerEvent('spring', 'Again', 'UTC', World::moment('2027-07-10 09:00'), World::moment('2027-07-11 18:00'));
+        self::assertRefused(Refusal::EventBusy, fn (): SpeakerEvent => $this->world->eventRows->add($again));
+        $this->world->event('summer');
+        $connection->commit();
+        self::assertSame(2, $this->rows('phil_speakers_event'));
+    }
+
+    /**
+     * One that reads after another has saved changes the event; those at the same instant are refused, never an error
+     * of the database.
+     */
+    public function testAnEventSavedBySeveralAtOnce(): void
+    {
+        $outcomes = $this->race('event');
+        self::assertContains('done', $outcomes);
+        self::assertSame([], array_diff($outcomes, ['done', 'event_busy']));
+        self::assertSame(1, $this->rows("phil_speakers_event WHERE id = 'summer'"));
     }
 
     public function testAnInvitationRepeatedIsOne(): void
