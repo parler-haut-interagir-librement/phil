@@ -57,6 +57,8 @@ abstract class ServerTestCase extends RepositoryContract
 
     public function testTheSchemaHasNothingLeftToChange(): void
     {
+        // The tests of other packages may keep their tables in the same database at the same time.
+        $this->world->connection->getConfiguration()->setSchemaAssetsFilter(static fn (string $name): bool => 1 === preg_match('/^(public\.)?phil_(speakers|access_link)/', $name));
         self::assertSame([], new SchemaTool($this->world->entityManager)->getUpdateSchemaSql($this->world->entityManager->getMetadataFactory()->getAllMetadata()));
     }
 
