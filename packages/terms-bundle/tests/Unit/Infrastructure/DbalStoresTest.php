@@ -211,6 +211,8 @@ final class DbalStoresTest extends TestCase
 
         self::assertSame([], $acceptances->compliant('terms', ['ann '], 1));
         self::assertSame(['ann'], $acceptances->compliant('terms', ['ann ', 'ann'], 1));
+        $acceptances->append(new Acceptance('bob', 'terms', 1, new DateTimeImmutable('2026-12-01 10:00 UTC'), AcceptanceChannel::Form));
+        self::assertSame(['bob'], $acceptances->compliant('terms', ['ann ', 'bob'], 1));
         self::assertSame([], $acceptances->ofMember('ann '));
         self::assertSame(0, $acceptances->erase('ann '));
         $reminders->release('terms', 1, ['ann '], '2026-12-01');
