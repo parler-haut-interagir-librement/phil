@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c593e1927ba61cc9d590d507196d263c176bfe762531c646adec5cf2548b0ec9 -->
+<!-- phil-dev source-sha256=218e82effd8908a4b71a1658c66748fce47f697f8c5454c0d3dcf44824fb6117 -->
 # Stockage
 
 Avec DoctrineBundle, le module déclare par attributs la correspondance de quatre entités, sous
@@ -7,9 +7,13 @@ Avec DoctrineBundle, le module déclare par attributs la correspondance de quatr
 | Table | Entité | Colonnes |
 |---|---|---|
 | `phil_commerce_product_template` | `ProductTemplate` | `code` (clé), `definition` (JSON), `kind`, `tax_category`, `options` (JSON) |
-| `phil_commerce_product_design` | `ProductDesign` | `code` (clé), `definition` (JSON), `options` (JSON), `print_layout` (JSON, `[]` par défaut) |
+| `phil_commerce_product_design` | `ProductDesign` | `code` (clé), `definition` (JSON), `options` (JSON), `print_layout` (JSON, `[]` par défaut, sauf sur MySQL) |
 | `phil_commerce_product_group` | `ProductGroup` | `id` (clé), `design`, `template` (uniques ensemble), `active` |
 | `phil_commerce_product_group_member` | `GroupMember` | `sku` (clé), `group_id` (indexée), `axis_values` (JSON), `language`, `active`, `mockups` (JSON) |
+
+Les codes, les identifiants des groupes et les UGS se comparent octet par octet : sur MySQL et MariaDB,
+`BinaryKeysListener` leur donne la collation `utf8mb4_bin`. MySQL refuse une valeur par défaut sur une colonne JSON :
+`DesignJsonDefaultListener` y laisse de côté celle de `print_layout`, que l'entité écrit toujours.
 
 `definition` contient les tableaux de `TemplateArray` et de `DesignArray`, avec leur `version` ; la lecture d'une
 définition vérifie chaque valeur : une rangée modifiée à la main en quelque chose qu'aucun code n'a écrit est donc

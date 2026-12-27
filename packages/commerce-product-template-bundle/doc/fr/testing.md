@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b34c855cfb4daf395039323daf70af8d9fd87263b8ada4b8d8528abc53dfb170 -->
+<!-- phil-dev source-sha256=f247495c712d4c9a9992a2eee1e4cf393f1e56d63eec408db18a0e9313a6ea35 -->
 # Tests
 
 ## Les tests du module
@@ -22,6 +22,10 @@ mémoire : un gabarit et un motif sont enregistrés, générés, vidés par `flu
 leurs maquettes écrites dans un répertoire temporaire, leur page lue, et une ligne de commande configurée avec une
 option du gabarit facturée par le noyau ; une commande payée d'un t-shirt à coffre à butin est produite par le message
 que son achat envoie, ses fichiers écrits dans un répertoire privé.
+
+`tests/Integration` crée les quatre tables sur MySQL 8.4, MariaDB 11.8 et PostgreSQL 17, enregistre des codes qui
+diffèrent par la casse, et migre les tables de la version précédente en gardant leurs lignes ; il lit
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est sauté sans elles.
 
 `tests/js` exécute le contrôleur Stimulus avec l'exécuteur de tests de Node, sa dépendance de pair résolue vers un
 *stub* :

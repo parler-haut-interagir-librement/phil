@@ -20,6 +20,8 @@ use Phil\CommerceProductTemplateBundle\Application\TemplateOptions;
 use Phil\CommerceProductTemplateBundle\Domain\Repository\ProductDesignRepository;
 use Phil\CommerceProductTemplateBundle\Domain\Repository\ProductGroupRepository;
 use Phil\CommerceProductTemplateBundle\Domain\Repository\ProductTemplateRepository;
+use Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\BinaryKeysListener;
+use Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\DesignJsonDefaultListener;
 use Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\DoctrineProductDesignRepository;
 use Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\DoctrineProductGroupRepository;
 use Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\DoctrineProductTemplateRepository;
@@ -205,6 +207,10 @@ final class PhilCommerceProductTemplateBundleTest extends TestCase
     public function testWithDoctrineTemplatesDesignsAndGroupsAreStored(): void
     {
         $container = $this->load([]);
+
+        foreach ([BinaryKeysListener::class, DesignJsonDefaultListener::class] as $listener) {
+            self::assertSame([['event' => 'loadClassMetadata']], $container->getDefinition($listener)->getTag('doctrine.event_listener'), $listener);
+        }
 
         foreach ([ProductTemplateRepository::class => DoctrineProductTemplateRepository::class, ProductDesignRepository::class => DoctrineProductDesignRepository::class, ProductGroupRepository::class => DoctrineProductGroupRepository::class] as $port => $adapter) {
             self::assertSame($adapter, (string) $container->getAlias($port));

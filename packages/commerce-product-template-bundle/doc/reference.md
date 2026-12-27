@@ -31,6 +31,8 @@
 | `Phil\CommerceProductTemplateBundle\Domain\Repository\ProductTemplateRepository` | interface | Finds and stores templates |
 | `Phil\CommerceProductTemplateBundle\Domain\Repository\ProductDesignRepository` | interface | Finds and stores designs |
 | `Phil\CommerceProductTemplateBundle\Domain\Repository\ProductGroupRepository` | interface | Finds and stores groups and members |
+| `Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | The codes, the identifiers of groups and the SKUs in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
+| `Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\DesignJsonDefaultListener` | `final readonly class` | No database default for the print layout on MySQL, which refuses one on a JSON column |
 | `Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\DoctrineProductTemplateRepository` | `final readonly class` | Templates on Doctrine |
 | `Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\DoctrineProductDesignRepository` | `final readonly class` | Designs on Doctrine |
 | `Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\DoctrineProductGroupRepository` | `final readonly class` | Groups and members on Doctrine |

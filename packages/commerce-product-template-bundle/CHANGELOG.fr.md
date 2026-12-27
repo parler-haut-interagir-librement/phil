@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca342d2e45e8ca8a0fd9522a5f791781b865f15dc1713feefdd3667ee923adea -->
+<!-- phil-dev source-sha256=57ce032897f667e0a3112fc5c023361c63e5ffa299d2596732a0d0886ff12d1e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,14 +9,27 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.2-alpha.
+La prochaine version est la 0.3.0-alpha.
 
 ### Sécurité
 
+- **Migration.** Sur MariaDB, le motif `naq001`, le gabarit `UNISEX` ou le membre `naq001-m` n'est plus trouvé pour
+  `NAQ001`, `unisex` ou `NAQ001-M` : `BinaryKeysListener` donne aux codes, aux identifiants des groupes et aux UGS des
+  quatre tables la collation `utf8mb4_bin`, sur MySQL aussi. Voir [Mise à niveau vers la
+  0.3](doc/fr/installation.md#mise-à-niveau-vers-la-03).
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 - Demande `phil/commerce-catalog-bundle` 0.4, et n'accepte plus les versions antérieures, où, sur MySQL et MariaDB,
   l'exemplaire communautaire de `Ann` était pris pour celui de `ann`. Exécutez sa migration sur MySQL et MariaDB.
+
+### Corrigé
+
+- Les tables peuvent être créées sur MySQL, qui refusait la valeur par défaut de la colonne JSON `print_layout` (erreur
+  1101) : `DesignJsonDefaultListener` l'y laisse de côté. MariaDB, PostgreSQL et SQLite la gardent.
+
+### Modifié
+
+- `doctrine/dbal` est demandé par son nom : les écouteurs lisent la plateforme de la connexion.
 
 ## 0.2.1-alpha - 2026-12-26
 

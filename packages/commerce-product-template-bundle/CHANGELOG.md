@@ -8,14 +8,27 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.2-alpha.
+The next version is 0.3.0-alpha.
 
 ### Security
 
+- **Migration.** On MariaDB, the design `naq001`, the template `UNISEX` or the member `naq001-m` is no longer found for
+  `NAQ001`, `unisex` or `NAQ001-M`: `BinaryKeysListener` gives the codes, the identifiers of groups and the SKUs of the
+  four tables the `utf8mb4_bin` collation, on MySQL as well. See [Upgrading to
+  0.3](doc/installation.md#upgrading-to-03).
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
 - Requires `phil/commerce-catalog-bundle` 0.4, and no longer accepts the versions before it, where, on MySQL and
   MariaDB, the community copy of `Ann` was taken for one of `ann`. Run its migration on MySQL and MariaDB.
+
+### Fixed
+
+- The tables can be created on MySQL, which refused the default of the JSON column `print_layout` (error 1101):
+  `DesignJsonDefaultListener` leaves it out there. MariaDB, PostgreSQL and SQLite keep it.
+
+### Changed
+
+- `doctrine/dbal` is required by name: the listeners read the platform of the connection.
 
 ## 0.2.1-alpha - 2026-12-26
 

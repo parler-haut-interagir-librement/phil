@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=88885e32186b89886396ae1d037c11c58170172f699943ec818d54b4605fd076 -->
+<!-- phil-dev source-sha256=38d0d4005f1078abc375f8aa0fd6ac5eebc7e500f525f2c9536779a589bc396d -->
 # Référence
 
 | Type | Sorte | Rôle |
@@ -32,6 +32,8 @@
 | `Phil\CommerceProductTemplateBundle\Domain\Repository\ProductTemplateRepository` | interface | Trouve et enregistre les gabarits |
 | `Phil\CommerceProductTemplateBundle\Domain\Repository\ProductDesignRepository` | interface | Trouve et enregistre les motifs |
 | `Phil\CommerceProductTemplateBundle\Domain\Repository\ProductGroupRepository` | interface | Trouve et enregistre les groupes et les membres |
+| `Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | Les codes, les identifiants des groupes et les UGS en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
+| `Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\DesignJsonDefaultListener` | `final readonly class` | Aucune valeur par défaut en base pour la mise en page d'impression sur MySQL, qui la refuse sur une colonne JSON |
 | `Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\DoctrineProductTemplateRepository` | `final readonly class` | Les gabarits sur Doctrine |
 | `Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\DoctrineProductDesignRepository` | `final readonly class` | Les motifs sur Doctrine |
 | `Phil\CommerceProductTemplateBundle\Infrastructure\Doctrine\DoctrineProductGroupRepository` | `final readonly class` | Les groupes et les membres sur Doctrine |
