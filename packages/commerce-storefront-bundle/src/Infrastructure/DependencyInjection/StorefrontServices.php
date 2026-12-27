@@ -17,7 +17,7 @@ use Phil\CommerceBundle\Domain\Repository\OrderRepository;
 use Phil\CommerceBundle\PhilCommerceBundle;
 use Phil\CommerceCatalogBundle\Application\Contract\ProductClassification;
 use Phil\CommerceCatalogBundle\Application\Contract\ProductListing;
-use Phil\CommerceCatalogBundle\Application\ProductAvailability;
+use Phil\CommerceCatalogBundle\Application\ProductAccess;
 use Phil\CommerceCatalogBundle\Application\ProductTexts;
 use Phil\CommerceCatalogBundle\Application\ProductVariants;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
@@ -31,6 +31,7 @@ use Phil\CommerceStorefrontBundle\Application\Contract\ClaimLinkRequests;
 use Phil\CommerceStorefrontBundle\Application\Contract\ClaimLinks;
 use Phil\CommerceStorefrontBundle\Application\Contract\ClaimLinkSender;
 use Phil\CommerceStorefrontBundle\Application\Contract\CustomerAccounts;
+use Phil\CommerceStorefrontBundle\Application\Contract\CustomerGroups;
 use Phil\CommerceStorefrontBundle\Application\Contract\CustomerOrders;
 use Phil\CommerceStorefrontBundle\Application\Contract\DeliveryOptionSource;
 use Phil\CommerceStorefrontBundle\Application\Contract\OrderNumbers;
@@ -43,6 +44,7 @@ use Phil\CommerceStorefrontBundle\Application\GuestDetailsRetention;
 use Phil\CommerceStorefrontBundle\Application\Handler\SendClaimLinkHandler;
 use Phil\CommerceStorefrontBundle\Application\ImmediateClaimLinkRequests;
 use Phil\CommerceStorefrontBundle\Application\Message\SendClaimLink;
+use Phil\CommerceStorefrontBundle\Application\NoCustomerGroups;
 use Phil\CommerceStorefrontBundle\Application\NoDeliveryOptions;
 use Phil\CommerceStorefrontBundle\Application\PaymentRetries;
 use Phil\CommerceStorefrontBundle\Application\ProductDetails;
@@ -119,6 +121,8 @@ final class StorefrontServices
         $services->alias(TaxZones::class, ConfiguredTaxZones::class);
         $services->set(UserIdentifierAccounts::class);
         $services->alias(CustomerAccounts::class, $config['customer_accounts'] ?? UserIdentifierAccounts::class);
+        $services->set(NoCustomerGroups::class);
+        $services->alias(CustomerGroups::class, NoCustomerGroups::class);
         $services->set(NoDeliveryOptions::class);
 
         if (null !== $config['delivery_options']) {
@@ -137,7 +141,7 @@ final class StorefrontServices
         $services->set(Catalogue::class)->args([service(ProductListing::class), service(ProductClassification::class)->nullOnInvalid()]);
         $services->set(ProductDetails::class)->args([
             service(ProductRepository::class),
-            service(ProductAvailability::class),
+            service(ProductAccess::class),
             service(ProductVariants::class),
             service(ProductTexts::class),
             service(DisplayPrices::class),
@@ -149,6 +153,8 @@ final class StorefrontServices
             service(Channels::class),
             service(OrderModifier::class),
             service(OrderNumbers::class),
+            service(ProductRepository::class),
+            service(ProductAccess::class),
             service(UnitOfWork::class),
             $clock,
             $config['max_quantity'],
@@ -191,6 +197,7 @@ final class StorefrontServices
             service(CustomerAccounts::class),
             service('security.token_storage')->nullOnInvalid(),
             $config['channel'],
+            service(CustomerGroups::class),
         ]);
         $services->set(Pages::class)->args([service('twig'), service('router'), service(StorefrontGuard::class), $config['layout']]);
         // After the session listener (-1000), which would make a page cacheable again for a while.

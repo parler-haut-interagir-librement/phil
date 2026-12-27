@@ -231,6 +231,8 @@ final readonly class CheckoutFlow
         $now = $this->clock->now();
         // Before the review, which would otherwise refuse the order for a method the buyer just replaced.
         $active->order->choosePaymentMethod($paymentMethod);
+        // Before the review too, which refuses a reserved sale unless the order names a customer it admits.
+        $active->order->assignCustomer($customer);
         $this->checkReviewed($active->order, $checkout, $reviewed, $now);
 
         $email = $checkout->email();

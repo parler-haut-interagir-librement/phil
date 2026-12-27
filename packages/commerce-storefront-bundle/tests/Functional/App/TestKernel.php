@@ -9,6 +9,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\AccessLinks\Dbal\DbalInvitationStore;
+use Phil\CommerceStorefrontBundle\Application\Contract\CustomerGroups;
 use Phil\CommerceStorefrontBundle\Application\Message\SendClaimLink;
 use Phil\DevTools\Testing\Query\QueryCountingMiddleware;
 use Psr\Log\NullLogger;
@@ -162,6 +163,8 @@ final class TestKernel extends Kernel
         $services->set(TestGateway::class)->autoconfigure()->public();
         $services->set(TestDelivery::class)->public();
         $services->set(TestAccounts::class)->public();
+        $services->set(TestGroups::class);
+        $services->alias(CustomerGroups::class, TestGroups::class);
         $services->alias('test.entity_manager', 'doctrine.orm.entity_manager')->public();
     }
 

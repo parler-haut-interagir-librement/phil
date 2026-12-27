@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=59a0dfbc7b4ef2b65760031c02d308f37e736812127331d2c64303e742a9d1a4 -->
+<!-- phil-dev source-sha256=2b55fad371575f4f2981a308d044caf699f38aafb5ebe8a4acac457c9f08ea12 -->
 <!-- phil-dev source-sha256=0 -->
 # Mise à niveau
 
@@ -8,6 +8,37 @@ Ce qui change d'une version mineure de `phil/commerce-storefront-bundle` à la s
 fait. Le [journal des modifications](CHANGELOG.fr.md) liste chaque changement.
 
 ## De la 0.3 à la 0.4
+
+### Un produit réservé ne s'ouvre qu'à son audience
+
+La page d'un produit réservé par `Product::reserveFor()` répond maintenant 404 à un acheteur que son audience n'admet pas,
+et le panier le lui refuse. Un client nommé par l'audience ne demande rien : c'est le client que donne
+`CustomerAccounts`. Pour une audience qui nomme un **groupe**, dites à la vitrine les groupes de qui regarde, sans quoi
+aucune page de ces produits ne s'ouvre :
+
+```php
+use Phil\CommerceStorefrontBundle\Application\Contract\CustomerGroups;
+
+final readonly class ShopGroups implements CustomerGroups
+{
+    public function __construct(private Members $members)
+    {
+    }
+
+    public function groupsOf(?string $customer): array
+    {
+        return null === $customer ? [] : $this->members->groupsOf($customer);
+    }
+}
+```
+
+```yaml
+services:
+    Phil\CommerceStorefrontBundle\Application\Contract\CustomerGroups: '@App\Shop\ShopGroups'
+```
+
+La commande est toujours passée pour le groupe qu'elle porte : continuez d'appeler `OrderModifier::changeAudience()` sur
+le panier, comme avant.
 
 ### Les numéros de commande et les clients se comparent octet par octet
 

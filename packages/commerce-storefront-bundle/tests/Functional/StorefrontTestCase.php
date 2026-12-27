@@ -10,6 +10,7 @@ use Phil\CommerceStorefrontBundle\Tests\Fixtures\Shop;
 use Phil\CommerceStorefrontBundle\Tests\Functional\App\TestAccounts;
 use Phil\CommerceStorefrontBundle\Tests\Functional\App\TestDelivery;
 use Phil\CommerceStorefrontBundle\Tests\Functional\App\TestGateway;
+use Phil\CommerceStorefrontBundle\Tests\Functional\App\TestGroups;
 use Phil\CommerceStorefrontBundle\Tests\Functional\App\TestKernel;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -35,7 +36,9 @@ abstract class StorefrontTestCase extends WebTestCase
         TestDelivery::$enabled = true;
         TestDelivery::$withdrawn = [];
         TestAccounts::$registered = [];
+        TestAccounts::$byEmail = false;
         TestGateway::$started = 0;
+        TestGroups::$groups = [];
         $this->client = static::createClient(static::kernelOptions());
         // The stateless CSRF check reads the browser's own word that the form comes from the same site.
         $this->client->setServerParameter('HTTP_SEC_FETCH_SITE', 'same-origin');

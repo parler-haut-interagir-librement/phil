@@ -32,7 +32,7 @@ Every public type of the package, with its role. The namespaces are under `Phil\
 | `Application\ImmediateClaimLinkRequests` | Sends the claim link during the request, when `claims.bus` is null. |
 | `Application\CustomerOrderList` | A customer's orders, and who may see one. |
 | `Application\CartSweeper`, `Application\GuestDetailsRetention` | The daily housekeeping. |
-| `Application\RandomOrderNumbers`, `Application\UserIdentifierAccounts`, `Application\ConfiguredTaxZones`, `Application\NoDeliveryOptions` | The defaults of the ports. |
+| `Application\RandomOrderNumbers`, `Application\UserIdentifierAccounts`, `Application\ConfiguredTaxZones`, `Application\NoCustomerGroups`, `Application\NoDeliveryOptions` | The defaults of the ports. |
 | `Application\Contract\*` | The ports, listed in [Extension points](extension-points.md). |
 
 ## Infrastructure
@@ -42,7 +42,7 @@ Every public type of the package, with its role. The namespaces are under `Phil\
 | `Infrastructure\Http\CatalogueController`, `CartController`, `CheckoutController`, `PaymentRetryController`, `ClaimController`, `AccountController` | The pages. |
 | `Infrastructure\Http\CartCookie` | The cart's cookie. |
 | `Infrastructure\Http\StorefrontGuard` | The stateless CSRF check, token `phil_commerce_storefront`. |
-| `Infrastructure\Http\StorefrontContext` | The channel and the customer of a request. |
+| `Infrastructure\Http\StorefrontContext` | The channel, the customer and the shopper of a request. |
 | `Infrastructure\Http\Pages` | Renders the templates and the redirects. |
 | `Infrastructure\Http\PrivatePages` | The headers of the private pages. |
 | `Infrastructure\Twig\Components\CartComponent` | The Live Component `PhilStorefrontCart`. |

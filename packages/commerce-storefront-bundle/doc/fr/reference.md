@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68f98059fa92f6d8590f99222cab34140016969535d41e12008a53280c7d16bc -->
+<!-- phil-dev source-sha256=8c83dc04b1a21d1f20baff7a0c0a747c62f614ed2b75d3d31693c8c0502bb88a -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les espaces de noms se trouvent sous `Phil\CommerceStorefrontBundle`.
@@ -33,7 +33,7 @@ Chaque type public du paquet, avec son rôle. Les espaces de noms se trouvent so
 | `Application\ImmediateClaimLinkRequests` | Envoie le lien de revendication pendant la requête, quand `claims.bus` est `null`. |
 | `Application\CustomerOrderList` | Les commandes d'un client, et qui peut en voir une. |
 | `Application\CartSweeper`, `Application\GuestDetailsRetention` | L'entretien quotidien. |
-| `Application\RandomOrderNumbers`, `Application\UserIdentifierAccounts`, `Application\ConfiguredTaxZones`, `Application\NoDeliveryOptions` | Les valeurs par défaut des ports. |
+| `Application\RandomOrderNumbers`, `Application\UserIdentifierAccounts`, `Application\ConfiguredTaxZones`, `Application\NoCustomerGroups`, `Application\NoDeliveryOptions` | Les valeurs par défaut des ports. |
 | `Application\Contract\*` | Les ports, énumérés dans [Points d'extension](extension-points.md). |
 
 ## Infrastructure
@@ -43,7 +43,7 @@ Chaque type public du paquet, avec son rôle. Les espaces de noms se trouvent so
 | `Infrastructure\Http\CatalogueController`, `CartController`, `CheckoutController`, `PaymentRetryController`, `ClaimController`, `AccountController` | Les pages. |
 | `Infrastructure\Http\CartCookie` | Le témoin de connexion du panier. |
 | `Infrastructure\Http\StorefrontGuard` | La vérification CSRF sans état, jeton `phil_commerce_storefront`. |
-| `Infrastructure\Http\StorefrontContext` | Le canal et le client d'une requête. |
+| `Infrastructure\Http\StorefrontContext` | Le canal, le client et l'acheteur d'une requête. |
 | `Infrastructure\Http\Pages` | Affiche les gabarits et les redirections. |
 | `Infrastructure\Http\PrivatePages` | Les en-têtes des pages privées. |
 | `Infrastructure\Twig\Components\CartComponent` | Le Live Component `PhilStorefrontCart`. |

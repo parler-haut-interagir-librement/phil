@@ -19,6 +19,8 @@ final readonly class ProductView
      * @param array<string, list<string>> $choices    axis → values, for a family
      * @param list<VariantView>           $variants   the variants still sold, for a family
      * @param array<string, mixed>        $schema
+     * @param bool                        $reserved   whether the page varies by shopper, the sale of the product or of a
+     *                                                variant being reserved: no shared cache may keep it
      */
     public function __construct(
         public Product $product,
@@ -29,6 +31,7 @@ final readonly class ProductView
         public array $choices,
         public array $variants,
         public array $schema,
+        public bool $reserved = false,
     ) {
     }
 

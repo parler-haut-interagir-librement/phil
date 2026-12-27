@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c39971687c25bb9669fd6dbdf908c0b644bfa19e7c115c94c44dfd143110ba13 -->
+<!-- phil-dev source-sha256=7d3f4cb72a96447972f8cdd8146e5a5da1c6c201ac3fa070537efaa3e16c8cd4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,14 @@ Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 
 ### Sécurité
 
+- La page d'un produit dont la vente est réservée ne s'ouvre qu'à son audience : elle s'ouvrait à tout le monde, avec son
+  prix et ses données schema.org. Les autres reçoivent la réponse d'un produit qui n'existe pas, sur la page comme de
+  `POST /cart/add`, qui prenait le produit et montrait son nom et son prix dans le panier. La page d'une famille ne
+  montre plus ses variantes réservées, ni leurs valeurs parmi `ProductView::$choices`. La page d'un produit réservé part
+  avec `Cache-Control: private, no-store`. Une vente réservée à un groupe demande le nouveau port `CustomerGroups` :
+  voyez les notes de mise à niveau.
+- Demande `phil/commerce-catalog-bundle` 0.3.3, qui réserve les variantes d'une sous-famille réservée ; les versions
+  antérieures ne sont plus acceptées.
 - **Migration.** Sur MySQL et MariaDB, le passage à la caisse et le panier de la commande `A-1` ne sont plus trouvés
   pour `a-1`, et la commande `a-1` a son propre passage à la caisse : `BinaryKeysListener` donne à `order_number` la
   collation `utf8mb4_bin` dans les deux tables.
@@ -26,8 +34,22 @@ Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
   pour l'autre deux commandes dont les numéros diffèrent par la casse. Les commandes d'un client sont jointes à leur
   passage à la caisse par le numéro de commande : exécutez les deux migrations ensemble.
 
+### Ajouté
+
+- Le port `Application\Contract\CustomerGroups` donne les groupes de qui regarde la boutique, pour les ventes réservées à
+  un groupe ; `NoCustomerGroups`, la valeur par défaut, n'en donne aucun. `StorefrontContext::shopper()` donne
+  l'acheteur.
+
+### Corrigé
+
+- Un client connecté qu'une audience nomme peut passer sa commande : la revue avait lieu avant que la commande ait son
+  client, et refusait toujours la ligne réservée.
+
 ### Modifié
 
+- **Rupture.** `ProductDetails` prend `ProductAccess` à la place de `ProductAvailability`, et `Carts` prend le
+  `ProductRepository` et `ProductAccess` après `OrderNumbers`. `ProductDetails::of()` et `Carts::add()` prennent
+  l'acheteur en dernier, un invité s'il est omis. Une application qui ne construit ni l'un ni l'autre ne change rien.
 - Demande `doctrine/dbal` 4.6 par son nom, qui venait jusqu'ici avec l'ORM.
 
 ## 0.3.0-alpha - 2026-12-26
