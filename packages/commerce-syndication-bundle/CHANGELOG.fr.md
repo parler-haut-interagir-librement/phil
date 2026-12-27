@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e655f0528da1be3eab57a1af5c5b3c5506785efb56fd0786207bee644ff8a1d6 -->
+<!-- phil-dev source-sha256=2d5880cb5f391bc48d56f0560593fc431846b2697b9ac41f860878ba55194a6e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.3-alpha.
+La prochaine version est la 0.4.0-alpha.
 
 ### Sécurité
 
+- **Migration.** Sur MySQL et MariaDB, l'écriture, les colis et les retours de la commande `A-1` ne sont plus trouvés
+  pour `a-1` du même partenaire, et deux colis ou deux retours dont les numéros diffèrent par la casse sont gardés
+  tous les deux : `BinaryKeysListener` donne à ces numéros la collation `utf8mb4_bin` dans les trois tables. Voir
+  [Mise à niveau vers la 0.4](doc/fr/installation.md#mise-à-niveau-vers-la-04).
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=226c93cc67664d390f41558e9228ac291d89e452f2f349d328fe8aae5583159e -->
+<!-- phil-dev source-sha256=47cc48f90febf2e38ca16bf06ece8237003aa173945557fd76ccfd443cda53a5 -->
 # Référence
 
 Chaque type public du module.
@@ -37,6 +37,7 @@ Chaque type public du module.
 | `Application\Port\MessageTransport` | interface | Transporte un message signé |
 | `Application\Port\ForwardedOrderHandler` | interface | Traite une commande transmise ; autoconfigurée |
 | `Application\Port\PartnerShipmentHandler`, `PartnerReturnHandler` | interfaces | Traitent un colis ; un retour demandé ou reçu ; autoconfigurées |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | Les numéros de commande, et ceux des colis et des retours des partenaires en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
 | `Infrastructure\Doctrine\DoctrineSyndicationRepository` | `final readonly class` | Chaque dépôt sur le gestionnaire d'entités |
 | `Infrastructure\Doctrine\FedSkuIndex` | `final readonly class`, écouteur Doctrine `onFlush` | Garde les rangées `FedSku` au diapason de la liste d'UGS de chaque partenaire |
 | `Infrastructure\Http\SyndicationWebhookController` | `final readonly class` | L'endroit où publient les partenaires |

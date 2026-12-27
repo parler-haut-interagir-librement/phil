@@ -146,3 +146,22 @@ process.
 - Moments already stored are UTC when the database ran in UTC; convert them otherwise.
 - `phil_commerce_syndication_published_price` is new. **A supplier republishes its feed right after migrating** —
   `Publisher::publish()` for every SKU it feeds —: until a price is recorded, every forwarded order is refused.
+
+## Upgrading to 0.4
+
+On MySQL and MariaDB, these columns take the `utf8mb4_bin` collation, as the order numbers and the customers of
+`phil/commerce-bundle` 0.8 do:
+
+| Table | Columns |
+|---|---|
+| `phil_commerce_syndication_ledger` | `order_number`, `return_number` |
+| `phil_commerce_syndication_return` | `order_number`, `return_number` |
+| `phil_commerce_syndication_shipment` | `order_number`, `shipment` |
+
+`doctrine:migrations:diff` writes one migration for this module and `phil/commerce-bundle`; run it with
+`doctrine:migrations:migrate`. Every row is kept. The server rewrites the tables and holds the writes meanwhile:
+choose a quiet moment for large ones. On PostgreSQL and SQLite the diff is empty.
+
+The old collation took `a-1` for `A-1`: the amount owed for an order received while the other was in the ledger may
+never have been written. If one of your partners numbers two orders, two parcels or two returns that differ by case
+only, compare its statement with `phil_commerce_syndication_ledger`.
