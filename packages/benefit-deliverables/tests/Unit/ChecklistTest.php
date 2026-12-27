@@ -115,6 +115,22 @@ final class ChecklistTest extends TestCase
         self::assertSame([], $this->deliveries->deliveries);
     }
 
+    /**
+     * PHP makes an integer of the key `7` of an array: the codes and the members written as numbers are read as any
+     * other.
+     */
+    public function testBenefitsAndMembersNamedByANumberAreServed(): void
+    {
+        $entitlements = new InMemoryEntitlements()->owe($this->period, new Entitlement('42', [Benefit::of('7', 'Postcard', true), Benefit::of('credits', 'Credits')]));
+        $checklist = new Checklist($entitlements, $this->deliveries);
+
+        self::assertSame([['42', '7'], ['42', 'credits']], $this->lines($checklist->page($this->period)));
+        self::assertSame([['42', '7']], $this->lines($checklist->page($this->period, '7')));
+        self::assertSame(1, $checklist->markDone($this->period, '7', ['42'], new DateTimeImmutable('2026-11-05'), 'staff-1'));
+        self::assertSame([['42', 'credits']], $this->lines($checklist->remaining($this->period)));
+        self::assertTrue($checklist->unmark($this->period, '7', '42'));
+    }
+
     public function testAMarkIsUndone(): void
     {
         $this->checklist->markDone($this->period, 'postcard', ['m-1'], new DateTimeImmutable(), 'staff-1');
