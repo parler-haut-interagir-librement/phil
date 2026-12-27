@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc945190c0b728864b88af16f861d1bc850589db7b440e9acf6c4062cf4a125f -->
+<!-- phil-dev source-sha256=3cd83733c1a401696887360123ede33fd3a868fca47bd3fdbbab02de42fc5dd7 -->
 # Installation
 
 ## Prérequis
@@ -53,6 +53,10 @@ bin/console doctrine:migrations:migrate
 
 `doctrine:schema:validate` les garde ensuite à jour. Sans l'ORM, une migration les construit à partir de
 `DbalUsageStore::configureSchema()`, comme le montre la documentation du stockage de `phil/usage-meter`.
+
+Sur MySQL et MariaDB, les tables créées avant `phil/usage-meter` 0.2 prenaient pour un seul deux sujets qui diffèrent
+par la casse ou les accents : exécutez la migration que le prochain `doctrine:migrations:diff` écrit. La documentation
+du stockage de `phil/usage-meter`, sous « Mise à niveau depuis 0.1 », dit quoi vérifier.
 
 Le stockage DBAL fonctionne sur PostgreSQL, MySQL, MariaDB et SQLite. `store: memory` n'a besoin d'aucune table : les
 compteurs durent autant que le processus, ce qui convient aux tests et aux commandes.

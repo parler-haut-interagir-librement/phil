@@ -38,6 +38,9 @@ final readonly class DbalPaymentPlans implements PaymentPlanRepository
         'due_again_at' => Types::DATETIME_UTC_IMMUTABLE,
     ];
 
+    /** MySQL's `utf8mb4_bin` ignores the spaces that end a text: without the lengths, `A-1 ` would equal `A-1`. */
+    private const string OF_ORDER = 'order_number = ? AND LENGTH(order_number) = LENGTH(?)';
+
     public function __construct(
         private Connection $connection,
     ) {
@@ -46,7 +49,7 @@ final readonly class DbalPaymentPlans implements PaymentPlanRepository
     #[Override]
     public function find(string $orderNumber): ?PaymentPlan
     {
-        $row = $this->connection->fetchAssociative('SELECT * FROM '.PaymentPlanTables::PLAN.' WHERE order_number = ?', [$orderNumber]);
+        $row = $this->connection->fetchAssociative('SELECT * FROM '.PaymentPlanTables::PLAN.' WHERE '.self::OF_ORDER, [$orderNumber, $orderNumber]);
 
         return false === $row ? null : $this->plan($row, $this->instalments([$orderNumber])[$orderNumber] ?? []);
     }
@@ -86,11 +89,11 @@ final readonly class DbalPaymentPlans implements PaymentPlanRepository
         $this->requireTransaction();
 
         $version = $plan->version() + 1;
-        $updated = $this->connection->update(
-            PaymentPlanTables::PLAN,
-            ['version' => $version] + $this->changing($plan),
-            ['order_number' => $plan->orderNumber, 'version' => $plan->version()],
-            self::MOMENTS,
+        $changes = ['version' => $version] + $this->changing($plan);
+        $updated = $this->connection->executeStatement(
+            'UPDATE '.PaymentPlanTables::PLAN.' SET '.implode(' = ?, ', array_keys($changes)).' = ? WHERE '.self::OF_ORDER.' AND version = ?',
+            [...array_values($changes), $plan->orderNumber, $plan->orderNumber, $plan->version()],
+            array_map(static fn (string $column): string => self::MOMENTS[$column] ?? Types::STRING, array_keys($changes)),
         );
 
         if (0 === (int) $updated) {

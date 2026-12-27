@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc14ca236f19b0b4bff5d6515ab766575e82e782811ea1375197b1c4e79ad73f -->
+<!-- phil-dev source-sha256=87bca5072374e3e978bd413eb275862099974bb947235d7e5fe9d5da1d2bdb5f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,22 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; une commande refusée parce que son numéro ne diffère d'un
+autre que par la casse ou les accents peut ouvrir son plan. Voir [Mise à niveau depuis
+0.1](doc/fr/installation.md#mise-à-niveau-depuis-01). Sur PostgreSQL, il n'y a rien à exécuter.
 
 ### Sécurité
 
+- Sur MySQL et MariaDB, la commande `a-1` ouvre son plan après `A-1`, et n'est plus cherchée à sa place : les tables ne
+  fixaient aucune collation, si bien qu'elles ignoraient la casse et les accents. `PaymentPlanTables::configure()` prend
+  la plateforme, que l'écouteur de schéma lui donne, et les numéros de commande prennent la collation `utf8mb4_bin`.
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+- Sur MySQL et MariaDB, un plan n'est jamais lu ni changé sous un numéro de commande qui ne diffère que par des espaces
+  finales, que `utf8mb4_bin` ignore.
 
 ## 0.1.0-alpha - 2026-12-26
 

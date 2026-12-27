@@ -64,6 +64,8 @@ abstract class RepositoryTestCase extends TestCase
 
     public function testTheTableIsTheOneOfTheMapping(): void
     {
+        // The server is shared with the tests of other packages, whose tables no mapping here declares.
+        $this->entityManager->getConnection()->getConfiguration()->setSchemaAssetsFilter(static fn (string $name): bool => 1 === preg_match('/^(public\.)?phil_menu_outline$/', $name));
         $validator = new SchemaValidator($this->entityManager);
 
         self::assertSame([], $validator->validateMapping());

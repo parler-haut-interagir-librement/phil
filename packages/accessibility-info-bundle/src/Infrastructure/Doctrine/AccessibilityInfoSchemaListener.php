@@ -23,6 +23,6 @@ final readonly class AccessibilityInfoSchemaListener
             return;
         }
 
-        $event->setSchema(AccessibilityInfoTables::configure($event->getSchema()));
+        $event->setSchema(AccessibilityInfoTables::configure($event->getSchema(), $this->connection->getDatabasePlatform()));
     }
 }

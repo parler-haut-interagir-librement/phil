@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc6be76b4a07af6a96b03991b58deb4e339d16909a49bc1af06e7881fda1b7e1 -->
+<!-- phil-dev source-sha256=48d2cb00f895bc6ca45c76caee62b7638d86b012213eab6ebfbe4d42cf77ea57 -->
 # Stockage
 
 Le bundle conserve ses données dans des tables d'une connexion Doctrine DBAL, sur PostgreSQL, MySQL, MariaDB ou SQLite.
@@ -77,9 +77,9 @@ les octets : leurs colonnes gardent la valeur par défaut.
 Avant la 0.10, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB gardaient la collation par défaut
 de la connexion, car l'écouteur de schéma ne donnait pas la plateforme : les clés ignoraient la casse et les accents.
 `doctrine:migrations:diff` écrit maintenant la migration qui amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la
-avec `doctrine:migrations:migrate`. MySQL réécrit les tables et retient les écritures pendant ce temps : choisissez un
-moment calme pour les grandes. Les valeurs ne font que se distinguer davantage : chaque ligne est gardée. Sur PostgreSQL
-et SQLite, le diff n'a rien à écrire pour la collation.
+avec `doctrine:migrations:migrate`. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. MySQL réécrit les tables et
+retient les écritures pendant ce temps : choisissez un moment calme pour les grandes. Les valeurs ne font que se
+distinguer davantage : chaque ligne est gardée. Sur PostgreSQL et SQLite, le diff n'a rien à écrire pour la collation.
 
 Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
 

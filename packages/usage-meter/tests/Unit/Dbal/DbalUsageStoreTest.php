@@ -72,9 +72,83 @@ final class DbalUsageStoreTest extends UsageStoreTestCase
         $integer = ParameterType::INTEGER;
         self::assertSame([
             [$string, $string, $string],
-            [$integer, $string, $string, $integer, $integer],
+            [$integer, $string, $string, $string, $integer, $integer],
             [$integer, $string, $string, $string],
         ], $connection->recorded);
+    }
+
+    public function testTheKeysCompareByteByByte(): void
+    {
+        foreach ([['pdo_mysql', '8.4.0', 'utf8mb4_bin', 'utf8mb4'], ['pdo_mysql', '11.8.0-MariaDB', 'utf8mb4_bin', 'utf8mb4'], ['pdo_pgsql', '17.0', null, null]] as [$driver, $version, $collation, $charset]) {
+            $schema = new DbalUsageStore(DriverManager::getConnection(['driver' => $driver, 'serverVersion' => $version]))->configureSchema(Schema::editor()->create());
+
+            foreach ([DbalUsageStore::COUNTER_TABLE => ['subject', 'meter'], DbalUsageStore::KEY_TABLE => ['subject', 'meter', 'idempotency_key']] as $table => $keys) {
+                foreach ($schema->getTable($table)->getColumns() as $column) {
+                    $isKey = \in_array($column->getObjectName()->toString(), $keys, true);
+                    self::assertSame($isKey ? $collation : null, $column->getCollation(), $version);
+                    self::assertSame($isKey ? $charset : null, $column->getCharset(), $version);
+                }
+            }
+        }
+    }
+
+    public function testASubjectThatDiffersByAFinalSpaceIsNeverCountedOnAnother(): void
+    {
+        $store = $this->storeThatIgnoresFinalSpaces();
+        $store->add(new Counter('ann', 'm', self::at(0), self::at(10)), 3, null, 'k');
+
+        $other = new Counter('ann ', 'm', self::at(0), self::at(10));
+
+        foreach ([null, 100] as $ceiling) {
+            foreach ([null, 'k', 'other'] as $key) {
+                try {
+                    $store->add($other, 1, $ceiling, $key);
+                    self::fail('An increment is never counted on another subject.');
+                } catch (InvalidUsage $invalidUsage) {
+                    self::assertStringContainsString('differ by final spaces only', $invalidUsage->getMessage());
+                    self::assertFalse($this->connection()->isTransactionActive());
+                }
+            }
+        }
+
+        self::assertSame(0, $store->total('ann ', 'm', self::at(0), self::at(10)));
+        self::assertSame(0, $store->refund('ann ', 'm', 'k'));
+        self::assertSame(3, $store->total('ann', 'm', self::at(0), self::at(10)));
+        self::assertSame(Increment::Refused, $store->add(new Counter('ann', 'm', self::at(0), self::at(10)), 1, 3));
+    }
+
+    public function testAKeyThatDiffersByAFinalSpaceIsNeverTakenForADuplicate(): void
+    {
+        $store = $this->storeThatIgnoresFinalSpaces();
+        $counter = new Counter('ann', 'm', self::at(0), self::at(10));
+        $store->add($counter, 3, null, 'k');
+
+        self::assertSame(Increment::Duplicate, $store->add($counter, 3, null, 'k'));
+        self::assertSame(0, $store->refund('ann', 'm', 'k '));
+
+        $this->expectException(InvalidUsage::class);
+        $store->add($counter, 3, null, 'k ');
+    }
+
+    public function testARefundNeverReachesTheCounterOfAnotherSubject(): void
+    {
+        $store = $this->storeThatIgnoresFinalSpaces();
+        $store->add(new Counter('ann', 'm', self::at(0), self::at(10)), 3, null, 'k');
+        $this->connection()->executeStatement("UPDATE phil_usage_counter SET subject = 'ann '");
+
+        self::assertSame(0, $store->refund('ann', 'm', 'k'));
+        self::assertSame(3, $store->total('ann ', 'm', self::at(0), self::at(10)));
+    }
+
+    /**
+     * SQLite's `RTRIM` collation ignores the spaces that end a text, as MySQL's `utf8mb4_bin` does.
+     */
+    private function storeThatIgnoresFinalSpaces(): DbalUsageStore
+    {
+        $this->connection()->executeStatement('CREATE TABLE phil_usage_counter (subject TEXT COLLATE RTRIM, meter TEXT, starts_at INTEGER, used INTEGER, expires_at INTEGER, PRIMARY KEY (subject, meter, starts_at))');
+        $this->connection()->executeStatement('CREATE TABLE phil_usage_key (subject TEXT COLLATE RTRIM, meter TEXT, idempotency_key TEXT COLLATE RTRIM, starts_at INTEGER, amount INTEGER, refunded INTEGER, expires_at INTEGER, PRIMARY KEY (subject, meter, idempotency_key))');
+
+        return new DbalUsageStore($this->connection());
     }
 
     public function testTheTablesCanBeNamed(): void
@@ -146,7 +220,7 @@ final class DbalUsageStoreTest extends UsageStoreTestCase
 
     public function testTheReadOfAKeyLocksItsRowExceptOnSqlite(): void
     {
-        $select = 'SELECT starts_at, amount, refunded FROM t WHERE subject = ? AND meter = ? AND idempotency_key = ?';
+        $select = 'SELECT subject, idempotency_key, starts_at, amount, refunded FROM t WHERE subject = ? AND meter = ? AND idempotency_key = ?';
 
         self::assertSame($select.' FOR UPDATE', DbalUsageStore::selectKeyForUpdate(new PostgreSQLPlatform(), 't'));
         self::assertSame($select.' FOR UPDATE', DbalUsageStore::selectKeyForUpdate(new MySQLPlatform(), 't'));

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5389116d271476c2ecdb2b93b00fe19c21c3c075b4e03eec80ef039713635338 -->
+<!-- phil-dev source-sha256=b6c4a5234b3974d0cf3da4a606083b6ec0bbf46b3dc8088799b5cf26cef253f1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,22 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux sujets ou deux clés ne diffèrent que
+par des espaces finales. Les sujets qui partageaient un compteur sont séparés à partir de là. Voir [Mise à niveau depuis
+0.1](doc/fr/storage.md#mise-à-niveau-depuis-01). Sur PostgreSQL, il n'y a rien à exécuter.
 
 ### Sécurité
 
+- Sur MySQL et MariaDB, ce qu'`ann` utilise n'est plus compté pour `Ann` : les tables ne fixaient aucune collation, si
+  bien qu'elles ignoraient la casse et les accents, que deux comptes partageaient un compteur et un quota, et qu'une
+  utilisation sous une clé d'idempotence que l'autre avait employée n'était pas comptée. Les sujets, les compteurs et
+  les clés prennent la collation `utf8mb4_bin`.
+- Un sujet ou une clé qui ne diffère d'un autre que par des espaces finales, que `utf8mb4_bin` ignore, n'est jamais
+  compté, lu ni remboursé pour lui : `consume()` et `record()` lèvent `InvalidUsage` pour le second des deux sur MySQL
+  et MariaDB.
 - Refuse `phil/commerce-subscription-bundle` avant la 0.6 : sur MySQL et MariaDB, l'abonnement de `Ann` était trouvé
   pour `ann`. Exécutez sa migration sur MySQL et MariaDB.
 

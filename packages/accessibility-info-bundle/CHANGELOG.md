@@ -6,6 +6,25 @@ All notable changes to `phil/accessibility-info-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row; it stops if two participants differ by final spaces only.
+Participants whose needs were replaced have to declare them again. See [Upgrading from
+0.2](doc/installation.md#upgrading-from-02). On PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, the access needs that `ann` declares no longer replace those of `Ann`, and withdrawing or
+  erasing the needs of one no longer removes the other's: the tables set no collation, so that they folded case and
+  accents. `AccessibilityInfoTables::configure()` takes the platform, which the schema listener gives it, and the keys
+  take the `utf8mb4_bin` collation.
+- The needs of a participant are never read, replaced nor removed under an identifier that differs by final spaces only,
+  which `utf8mb4_bin` ignores: declaring for the second of the two throws `InvalidAccessNeeds`, and leaves the needs of
+  the first as they are.
+
 ## 0.2.0-alpha - 2026-12-26
 
 ### Added

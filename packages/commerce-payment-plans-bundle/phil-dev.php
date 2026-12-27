@@ -24,7 +24,7 @@ return [
         'mutators' => [
             // DBAL makes the columns of a primary key NOT NULL whatever their own flag says: a key column made
             // nullable is the same table.
-            'TrueValue' => ['ignoreSourceCodeByRegex' => ['.*self::column\\(\'(order_number|position)\', Types::(STRING|SMALLINT), true.*']],
+            'TrueValue' => ['ignoreSourceCodeByRegex' => ['.*self::column\\(\'position\', Types::SMALLINT, true.*']],
             // DBAL counts the rows of an UPDATE as a numeric string only past PHP_INT_MAX, and this one changes one row.
             'CastInt' => ['ignoreSourceCodeByRegex' => ['.*0 === \\(int\\) \$updated.*']],
             // The stores ask the next instalment of active plans only, and an active plan always has one: it completes

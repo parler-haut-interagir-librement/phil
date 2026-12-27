@@ -40,7 +40,8 @@ require $root.'/vendor/autoload.php';
  * The database is created empty when it is missing; a server whose account may not create one keeps its URL unchanged.
  * A process started by another that loaded this file, a ParaTest worker or a PHP process a test starts, inherits the URL
  * already given: the suffix of this checkout is then replaced, never added a second time, and a process with the same
- * TEST_TOKEN works in the same database.
+ * TEST_TOKEN works in the same database, without connecting to the server here: that would load Doctrine in the tests
+ * of an application without it (phil/url-bundle, WithoutDoctrineTest).
  */
 $checkout = hash('crc32b', $root);
 
@@ -52,6 +53,10 @@ foreach (['PHIL_TEST_MYSQL_URL', 'PHIL_TEST_POSTGRESQL_URL'] as $variable) {
     }
 
     $database = preg_replace('~_'.$checkout.'(?:_\d+)?$~D', '', $parts[2]).'_'.$checkout.(is_string($token) && 1 === preg_match('~^\d+$~D', $token) ? '_'.$token : '');
+
+    if ($database === $parts[2]) {
+        continue;
+    }
 
     try {
         $server = DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url));
