@@ -12,6 +12,7 @@ use Phil\OrganizationsBundle\Application\MemberErasure;
 use Phil\OrganizationsBundle\Domain\Exception\InvalidOrganization;
 use Phil\OrganizationsBundle\Domain\Model\Invitation;
 use Phil\OrganizationsBundle\Domain\Model\Membership;
+use Phil\OrganizationsBundle\Domain\Model\Removal;
 use Phil\OrganizationsBundle\Domain\Model\TeamMembership;
 use Phil\OrganizationsBundle\Domain\Model\UnitMembership;
 use Phil\OrganizationsBundle\Domain\ValueObject\MemberId;
@@ -25,8 +26,8 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
 
 /**
  * The organizations' part of an access or erasure request of `phil/privacy-bundle`, the data subject being the member:
- * the export lists their memberships, team memberships, unit memberships and the invitations they created; the erasure
- * removes their memberships, team memberships and unit memberships, revokes the invitations they created that could
+ * the export lists their memberships, removals, team memberships, unit memberships and the invitations they created; the
+ * erasure deletes the first four, revokes the invitations they created that could
  * still be used, and forgets them as the creator of the others. A subject that is not a member identifier holds nothing
  * here.
  */
@@ -64,6 +65,11 @@ final readonly class OrganizationsPrivacy implements PersonalDataExporter, Perso
                 'joined_by' => $membership->method->value,
                 'joined_at' => $membership->joinedAt->format(DateTimeInterface::ATOM),
             ], $this->store->membershipsOf($member)),
+            'removals' => array_map(fn (Removal $removal): array => [
+                'organization' => $removal->organizationId->value,
+                'name' => $this->store->organization($removal->organizationId)?->name->value,
+                'removed_at' => $removal->removedAt->format(DateTimeInterface::ATOM),
+            ], $this->store->removalsOf($member)),
             'teams' => array_map(fn (TeamMembership $membership): array => [
                 'team' => $membership->teamId->value,
                 'name' => $this->store->team($membership->teamId)?->name->value,
@@ -101,6 +107,7 @@ final readonly class OrganizationsPrivacy implements PersonalDataExporter, Perso
         return ErasureReport::of(self::MODULE, [
             OrganizationTables::MEMBER => ErasureEffect::Deleted,
             OrganizationTables::MEMBER_ROLE => ErasureEffect::Deleted,
+            OrganizationTables::REMOVAL => ErasureEffect::Deleted,
             OrganizationTables::TEAM_MEMBER => ErasureEffect::Deleted,
             OrganizationTables::UNIT_MEMBER => ErasureEffect::Deleted,
             OrganizationTables::INVITATION => ErasureEffect::Pseudonymised,

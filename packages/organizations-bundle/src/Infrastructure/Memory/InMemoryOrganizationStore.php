@@ -13,6 +13,7 @@ use Phil\OrganizationsBundle\Application\Exception\SlugTaken;
 use Phil\OrganizationsBundle\Domain\Model\Invitation;
 use Phil\OrganizationsBundle\Domain\Model\Membership;
 use Phil\OrganizationsBundle\Domain\Model\Organization;
+use Phil\OrganizationsBundle\Domain\Model\Removal;
 use Phil\OrganizationsBundle\Domain\Model\Team;
 use Phil\OrganizationsBundle\Domain\Model\TeamMembership;
 use Phil\OrganizationsBundle\Domain\Model\Unit;
@@ -44,6 +45,9 @@ final class InMemoryOrganizationStore implements OrganizationStore, UnitStore, R
     /** @var array<string, array<string, Membership>> by organization, then member */
     private array $memberships = [];
 
+    /** @var array<string, array<string, Removal>> by organization, then member */
+    private array $removals = [];
+
     /** @var array<string, Team> */
     private array $teams = [];
 
@@ -70,7 +74,7 @@ final class InMemoryOrganizationStore implements OrganizationStore, UnitStore, R
         try {
             return $work();
         } catch (Throwable $throwable) {
-            [$this->organizations, $this->memberships, $this->teams, $this->teamMemberships, $this->invitations, $this->hashes, $this->units, $this->unitMemberships] = $before;
+            [$this->organizations, $this->memberships, $this->teams, $this->teamMemberships, $this->invitations, $this->hashes, $this->units, $this->unitMemberships, $this->removals] = $before;
 
             throw $throwable;
         }
@@ -187,6 +191,45 @@ final class InMemoryOrganizationStore implements OrganizationStore, UnitStore, R
 
         $found = isset($this->memberships[$organizationId->value][$memberId->value]);
         unset($this->memberships[$organizationId->value][$memberId->value]);
+
+        return $found;
+    }
+
+    #[Override]
+    public function removal(OrganizationId $organizationId, MemberId $memberId): ?Removal
+    {
+        return $this->removals[$organizationId->value][$memberId->value] ?? null;
+    }
+
+    #[Override]
+    public function removals(OrganizationId $organizationId, int $limit, ?string $afterMember = null): array
+    {
+        $found = array_filter($this->removals[$organizationId->value] ?? [], static fn (Removal $removal): bool => null === $afterMember || strcmp($removal->memberId->value, $afterMember) > 0);
+        usort($found, static fn (Removal $a, Removal $b): int => strcmp($a->memberId->value, $b->memberId->value));
+
+        return \array_slice($found, 0, $limit);
+    }
+
+    #[Override]
+    public function removalsOf(MemberId $memberId): array
+    {
+        $found = array_filter(array_map(static fn (array $removals): ?Removal => $removals[$memberId->value] ?? null, $this->removals));
+        usort($found, static fn (Removal $a, Removal $b): int => strcmp($a->organizationId->value, $b->organizationId->value));
+
+        return $found;
+    }
+
+    #[Override]
+    public function saveRemoval(Removal $removal): void
+    {
+        $this->removals[$removal->organizationId->value][$removal->memberId->value] = $removal;
+    }
+
+    #[Override]
+    public function deleteRemoval(OrganizationId $organizationId, MemberId $memberId): bool
+    {
+        $found = isset($this->removals[$organizationId->value][$memberId->value]);
+        unset($this->removals[$organizationId->value][$memberId->value]);
 
         return $found;
     }
@@ -594,7 +637,7 @@ final class InMemoryOrganizationStore implements OrganizationStore, UnitStore, R
     #[Override]
     public function reset(): void
     {
-        [$this->organizations, $this->memberships, $this->teams, $this->teamMemberships, $this->invitations, $this->hashes, $this->units, $this->unitMemberships] = [[], [], [], [], [], [], [], []];
+        [$this->organizations, $this->memberships, $this->teams, $this->teamMemberships, $this->invitations, $this->hashes, $this->units, $this->unitMemberships, $this->removals] = [[], [], [], [], [], [], [], [], []];
     }
 
     /**
@@ -635,7 +678,7 @@ final class InMemoryOrganizationStore implements OrganizationStore, UnitStore, R
     }
 
     /**
-     * @return array{array<string, Organization>, array<string, array<string, Membership>>, array<string, Team>, array<string, array<string, TeamMembership>>, array<string, Invitation>, array<string, string>, array<string, Unit>, array<string, array<string, UnitMembership>>}
+     * @return array{array<string, Organization>, array<string, array<string, Membership>>, array<string, Team>, array<string, array<string, TeamMembership>>, array<string, Invitation>, array<string, string>, array<string, Unit>, array<string, array<string, UnitMembership>>, array<string, array<string, Removal>>}
      */
     private function snapshot(): array
     {
@@ -650,6 +693,7 @@ final class InMemoryOrganizationStore implements OrganizationStore, UnitStore, R
             $this->hashes,
             $copy($this->units),
             array_map($copy, $this->unitMemberships),
+            $this->removals,
         ];
     }
 }

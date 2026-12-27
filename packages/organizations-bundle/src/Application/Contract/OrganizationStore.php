@@ -10,6 +10,7 @@ use Phil\OrganizationsBundle\Application\Exception\SlugTaken;
 use Phil\OrganizationsBundle\Domain\Model\Invitation;
 use Phil\OrganizationsBundle\Domain\Model\Membership;
 use Phil\OrganizationsBundle\Domain\Model\Organization;
+use Phil\OrganizationsBundle\Domain\Model\Removal;
 use Phil\OrganizationsBundle\Domain\Model\Team;
 use Phil\OrganizationsBundle\Domain\Model\TeamMembership;
 use Phil\OrganizationsBundle\Domain\Status\OrganizationStatus;
@@ -99,6 +100,30 @@ interface OrganizationStore
      * keeps units too.
      */
     public function deleteMembership(OrganizationId $organizationId, MemberId $memberId): bool;
+
+    public function removal(OrganizationId $organizationId, MemberId $memberId): ?Removal;
+
+    /**
+     * @param int<1, 1000> $limit
+     *
+     * @return list<Removal> sorted by member, after `$afterMember` when it is given
+     */
+    public function removals(OrganizationId $organizationId, int $limit, ?string $afterMember = null): array;
+
+    /**
+     * @return list<Removal> every removal of the member, sorted by organization
+     */
+    public function removalsOf(MemberId $memberId): array;
+
+    /**
+     * Keeps the removal, in place of an earlier one of the same member.
+     */
+    public function saveRemoval(Removal $removal): void;
+
+    /**
+     * @return bool whether there was one
+     */
+    public function deleteRemoval(OrganizationId $organizationId, MemberId $memberId): bool;
 
     public function countMembers(OrganizationId $organizationId): int;
 

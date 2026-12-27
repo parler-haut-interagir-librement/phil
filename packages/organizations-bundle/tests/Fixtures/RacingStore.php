@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\OrganizationsBundle\Tests\Fixtures;
 
+use Phil\OrganizationsBundle\Domain\Model\Removal;
 use DateTimeImmutable;
 use Override;
 use Phil\OrganizationsBundle\Application\Contract\OrganizationStore;
@@ -115,6 +116,36 @@ final class RacingStore implements OrganizationStore
     public function deleteMembership(OrganizationId $organizationId, MemberId $memberId): bool
     {
         return $this->inner->deleteMembership($organizationId, $memberId);
+    }
+
+    #[Override]
+    public function removal(OrganizationId $organizationId, MemberId $memberId): ?Removal
+    {
+        return $this->inner->removal($organizationId, $memberId);
+    }
+
+    #[Override]
+    public function removals(OrganizationId $organizationId, int $limit, ?string $afterMember = null): array
+    {
+        return $this->inner->removals($organizationId, $limit, $afterMember);
+    }
+
+    #[Override]
+    public function removalsOf(MemberId $memberId): array
+    {
+        return $this->inner->removalsOf($memberId);
+    }
+
+    #[Override]
+    public function saveRemoval(Removal $removal): void
+    {
+        $this->inner->saveRemoval($removal);
+    }
+
+    #[Override]
+    public function deleteRemoval(OrganizationId $organizationId, MemberId $memberId): bool
+    {
+        return $this->inner->deleteRemoval($organizationId, $memberId);
     }
 
     #[Override]

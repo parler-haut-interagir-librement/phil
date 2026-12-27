@@ -17,6 +17,7 @@ log, an audit trail or a message bus as they are. A listener reads the rest from
 | `MemberJoined` | A member joins | organization, member, roles, how (`JoinMethod`), actor when one added them |
 | `MemberRolesChanged` | A member's roles change | organization, member, previous roles, roles, actor |
 | `MemberLeft` | A member leaves, is removed or erased | organization, member, roles held, why (`LeaveReason`), actor when one removed them |
+| `RemovalLifted` | Someone removed may come back on their own again | organization, member, actor |
 | `TeamCreated`, `TeamDeleted` | A team is created, or deleted | organization, team, actor |
 | `TeamMemberAdded` | A member joins a team | organization, team, member, team roles, actor |
 | `TeamMemberRolesChanged` | A member's team roles change | organization, team, member, previous roles, roles, actor |

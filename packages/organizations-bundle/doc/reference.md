@@ -8,6 +8,7 @@ Every public type of the package, with its role.
 |---|---|
 | `Domain\Model\Organization` | An organization: identifier, name, slug, status, creation, archiving, verified domain. |
 | `Domain\Model\Membership` | One member of one organization, with roles, how and when they joined. |
+| `Domain\Model\Removal` | A member removed from an organization, and when. |
 | `Domain\Model\Team` | A team of an organization: identifier, name, slug, creation. |
 | `Domain\Model\TeamMembership` | One member of one team, with team roles. |
 | `Domain\Model\Unit` | A unit of an organization: identifier, name, path, status, creation, archiving; `moveUnder()`. |
@@ -34,7 +35,7 @@ Every public type of the package, with its role.
 | Type | Role |
 |---|---|
 | `Application\Organizations` | Creates, finds, lists, renames, archives and restores organizations; records their verified domain. |
-| `Application\Members` | Adds members, changes their roles, removes them; a member leaves; the last owner kept. |
+| `Application\Members` | Adds members, changes their roles, removes them, lists and lifts removals; a member leaves; the last owner kept. |
 | `Application\Teams` | Creates, renames and deletes teams; adds members, changes their team roles, removes them. |
 | `Application\Units` | Creates, finds or creates by name, renames, moves, archives and restores units; adds members, changes their unit roles, removes them. |
 | `Application\UnitTree` | The questions of other modules: a unit, its ancestors, children, descendants and members, the units of a member. |
@@ -90,6 +91,7 @@ Every public type of the package, with its role.
 | `phil_organization` | organization | `id`; `slug` unique; `email_domain` |
 | `phil_organization_member` | member of an organization, with their roles | `organization_id, member_id`; `member_id` |
 | `phil_organization_member_role` | role of a member, what owners are counted from | `organization_id, role, member_id`; `member_id` |
+| `phil_organization_removal` | member removed from an organization who may not come back on their own | `organization_id, member_id`; `member_id, organization_id` |
 | `phil_organization_team` | team | `id`; `organization_id, slug` unique |
 | `phil_organization_team_member` | member of a team, with their team roles | `team_id, member_id`; `member_id, organization_id` |
 | `phil_organization_unit` | unit, with its parent, path and depth | `id`; `organization_id, path`; `organization_id, parent_id` |

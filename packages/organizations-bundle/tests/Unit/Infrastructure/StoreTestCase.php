@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\OrganizationsBundle\Tests\Unit\Infrastructure;
 
+use DateInterval;
 use DateTimeImmutable;
 use Phil\OrganizationsBundle\Application\Contract\OrganizationStore;
 use Phil\OrganizationsBundle\Application\Contract\UnitStore;
@@ -12,6 +13,7 @@ use Phil\OrganizationsBundle\Application\Exception\SlugTaken;
 use Phil\OrganizationsBundle\Domain\Model\Invitation;
 use Phil\OrganizationsBundle\Domain\Model\Membership;
 use Phil\OrganizationsBundle\Domain\Model\Organization;
+use Phil\OrganizationsBundle\Domain\Model\Removal;
 use Phil\OrganizationsBundle\Domain\Model\Team;
 use Phil\OrganizationsBundle\Domain\Model\TeamMembership;
 use Phil\OrganizationsBundle\Domain\Model\Unit;
@@ -36,6 +38,45 @@ use RuntimeException;
 abstract class StoreTestCase extends TestCase
 {
     abstract protected function store(): OrganizationStore;
+
+    public function testRemovals(): void
+    {
+        $store = $this->store();
+        $at = new DateTimeImmutable('2026-11-17 10:00:00 UTC');
+
+        foreach ([['o2', 'ann'], ['o1', 'cam'], ['o1', 'ann'], ['o1', 'bob']] as [$organization, $member]) {
+            $store->saveRemoval(Removal::of(self::id($organization), self::member($member), $at));
+        }
+
+        $store->saveRemoval(Removal::of(self::id('o1'), self::member('ann'), $at->add(new DateInterval('PT1H'))));
+        $members = static fn (Removal $removal): string => $removal->memberId->value;
+
+        self::assertSame($at->getTimestamp() + 3600, $store->removal(self::id('o1'), self::member('ann'))?->removedAt->getTimestamp());
+        self::assertSame($at->getTimestamp(), $store->removal(self::id('o2'), self::member('ann'))?->removedAt->getTimestamp());
+        self::assertNull($store->removal(self::id('o2'), self::member('bob')));
+        self::assertNull($store->removal(self::id('o3'), self::member('ann')));
+        self::assertSame(['ann', 'bob', 'cam'], array_map($members, $store->removals(self::id('o1'), 10)));
+        self::assertSame(['ann', 'bob'], array_map($members, $store->removals(self::id('o1'), 2)));
+        self::assertSame(['bob'], array_map($members, $store->removals(self::id('o1'), 1, 'ann')));
+        self::assertSame([], $store->removals(self::id('o3'), 10));
+        self::assertSame(['o1', 'o2'], array_map(static fn (Removal $removal): string => $removal->organizationId->value, $store->removalsOf(self::member('ann'))));
+        self::assertSame([], $store->removalsOf(self::member('zed')));
+
+        self::assertTrue($store->deleteRemoval(self::id('o1'), self::member('ann')));
+        self::assertFalse($store->deleteRemoval(self::id('o1'), self::member('ann')));
+        self::assertNotNull($store->removal(self::id('o2'), self::member('ann')));
+
+        try {
+            $store->transactional(static function () use ($store, $at): never {
+                $store->saveRemoval(Removal::of(self::id('o3'), self::member('ann'), $at));
+
+                throw new RuntimeException('Rolled back.');
+            });
+        } catch (RuntimeException) {
+        }
+
+        self::assertNull($store->removal(self::id('o3'), self::member('ann')));
+    }
 
     public function testOrganizationsAreAddedAndChanged(): void
     {

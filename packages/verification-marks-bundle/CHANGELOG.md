@@ -6,6 +6,15 @@ All notable changes to `phil/verification-marks-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Changed
+
+- The development requirements take `phil/organizations-bundle` 0.6, the minor version its main branch opens, and no
+  earlier one.
+
 ## 0.1.2-alpha - 2026-12-26
 
 ### Changed

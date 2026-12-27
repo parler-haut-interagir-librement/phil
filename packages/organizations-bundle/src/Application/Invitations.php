@@ -22,6 +22,7 @@ use Phil\OrganizationsBundle\Domain\Exception\InvalidOrganization;
 use Phil\OrganizationsBundle\Domain\Model\Invitation;
 use Phil\OrganizationsBundle\Domain\Model\Membership;
 use Phil\OrganizationsBundle\Domain\Model\Organization;
+use Phil\OrganizationsBundle\Domain\Model\Removal;
 use Phil\OrganizationsBundle\Domain\Status\InvitationState;
 use Phil\OrganizationsBundle\Domain\Status\JoinMethod;
 use Phil\OrganizationsBundle\Domain\ValueObject\InvitationId;
@@ -40,7 +41,7 @@ use SensitiveParameter;
  * many uses as it allows; each use is counted by one conditional write whose row count is checked, so that two members
  * accepting the last use at once never both join. A member who invites holds `members.invite` and grants only roles
  * whose permissions they hold; when the invitation is accepted, its creator must still be a member who may grant its
- * roles, or it is refused.
+ * roles, or it is refused. It is refused too to someone removed from the organization since it was made.
  */
 final readonly class Invitations
 {
@@ -114,7 +115,8 @@ final readonly class Invitations
      * The member joins the organization with the invitation's roles, using it once.
      *
      * @throws InvitationNotUsable when the token is malformed or unknown, the invitation is expired, revoked or used
-     *                             up, the organization is archived, or its creator may no longer grant its roles
+     *                             up, the organization is archived, its creator may no longer grant its roles, or the
+     *                             member was removed and the removal is not lifted
      * @throws AlreadyMember       when the member is already a member; the invitation is not used
      */
     public function accept(#[SensitiveParameter] string $token, MemberId $member): Membership
@@ -131,12 +133,17 @@ final readonly class Invitations
                 throw AlreadyMember::ofOrganization($organization->id->value);
             }
 
+            if ($this->store->removal($organization->id, $member) instanceof Removal) {
+                throw InvitationNotUsable::because(InvitationNotUsable::REMOVED);
+            }
+
             if (!$this->store->useInvitation($invitation->id, $now)) {
                 throw InvitationNotUsable::because(InvitationNotUsable::USED_UP);
             }
 
             $membership = Membership::join($organization->id, $member, $invitation->roles, JoinMethod::Invitation, $now);
             $this->store->saveMembership($membership);
+
             $events->record(
                 new InvitationAccepted($organization->id->value, $invitation->id->value, $member->value),
                 new MemberJoined($organization->id->value, $member->value, $invitation->roles->names, JoinMethod::Invitation),

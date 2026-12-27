@@ -17,6 +17,7 @@
 | Logout token that never arrives | Session cap | `SessionCapListener` |
 | Replay store or ended sessions lost with an emptied pool | Logout tokens and sessions older than the cold-start floor refused, when turned on | `CacheReplayFloor`, `SessionRequirementsListener` |
 | A provider answering with a weaker `acr` than asked for | The returned `acr` checked against the required level, sessions below it ended | `SignInListener`, `SessionRequirementsListener` |
+| Someone acting for a user without the application knowing | A sign-in with an `act` claim refused before the account is touched, or accepted with its actor logged and kept in the session | `DelegationGuard` |
 | Refresh token family revoked by a race | One refresh per token, shared outcome | `SerializedTokenRefreshListener` |
 | Refresh token family revoked by the provider | The whole local session invalidated | `SerializedTokenRefreshListener` |
 | Tokens leaked from a session or a cache | Kept only when read; shared results encrypted | `SignInListener`, `EncryptedRefreshOutcomes` |

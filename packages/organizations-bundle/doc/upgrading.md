@@ -1,5 +1,26 @@
 # Upgrading
 
+## From 0.5 to 0.6
+
+Someone a member removes no longer comes back on their own, by any invitation or by the verified domain: see
+[Someone who comes back](members-and-roles.md#someone-who-comes-back).
+
+- **A table.** `phil_organization_removal` keeps the removals. Create it before the new version runs: without it,
+  removing a member, accepting an invitation, joining by the domain and erasing a member fail.
+  `doctrine:migrations:diff` writes the migration with the ORM; without it, a migration calls
+  `OrganizationTables::upgrade()`, which adds that table alone on a database of 0.5: see
+  [Installation](installation.md#the-tables). The way back is `DROP TABLE phil_organization_removal`.
+- **The removals of before.** They left no trace: those people can still come back, unless the open invitations are
+  revoked.
+- **A reason and a refusal more.** `InvitationNotUsable::$reason` may be `removed`, and `DomainJoinRefused` is thrown to
+  someone removed.
+- **Inviting someone removed.** A new invitation no longer lets them back in: someone who holds `members.manage` first
+  calls `Members::liftRemoval()`, or adds them with `Members::add()`. Offer it where the application removes members.
+- **Erasing personal data** deletes the trace of the removal too: close the account, or keep the refusal in the
+  application.
+- **A store of the application** adds `removal()`, `removals()`, `removalsOf()`, `saveRemoval()` and `deleteRemoval()`
+  to its `OrganizationStore`.
+
 ## From 0.4 to 0.5
 
 A store of the application adds two methods:

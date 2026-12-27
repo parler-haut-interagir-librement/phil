@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\IdentityClientBundle\Application\Event\LocalSessionEnded;
 use Phil\IdentityClientBundle\Application\Event\LocalSessionEndReason;
 use Phil\IdentityClientBundle\Application\Exception\AssuranceLevelNotReachedException;
+use Phil\IdentityClientBundle\Application\Exception\DelegatedSignInRefusedException;
 use Phil\IdentityClientBundle\Application\Exception\SessionLifetimeExceededException;
 use Phil\IdentityClientBundle\Application\Exception\SessionPredatesReplayFloorException;
 use Phil\IdentityClientBundle\Infrastructure\Security\EndedSessionListener;
@@ -70,6 +71,11 @@ final class SessionListenersTest extends TestCase
     public function testAnUnreachedRequiredLevelInvalidatesTheLocalOne(): void
     {
         $this->assertSessionEnded(new AssuranceLevelNotReachedException(), LocalSessionEndReason::AssuranceNotReached);
+    }
+
+    public function testADelegationNoLongerAcceptedInvalidatesTheLocalOne(): void
+    {
+        $this->assertSessionEnded(new DelegatedSignInRefusedException(), LocalSessionEndReason::DelegationRefused);
     }
 
     public function testTheReplayFloorInvalidatesTheLocalOne(): void

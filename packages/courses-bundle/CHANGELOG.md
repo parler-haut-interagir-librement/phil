@@ -20,6 +20,11 @@ until it runs, the former constraints still refuse the duplicates.
 - Refuses `phil/commerce-bundle` before 0.8: on MySQL and MariaDB, those versions took two orders whose numbers differ by
   case for one. Run its migration on MySQL and MariaDB.
 
+### Changed
+
+- The development requirements take `phil/organizations-bundle` 0.6, the minor version its main branch opens, and no
+  earlier one.
+
 ### Fixed
 
 - `doctrine:migrations:diff` no longer writes a migration that drops the unique indexes that keep an enrollment, a

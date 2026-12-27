@@ -13,6 +13,8 @@ final readonly class UserSignedIn
         public string $subject,
         public ?string $providerSessionId,
         public ?string $authenticationContextClass,
+        /** The subject of who acts for the user, when the application accepts it. */
+        public ?string $actor = null,
     ) {
     }
 }

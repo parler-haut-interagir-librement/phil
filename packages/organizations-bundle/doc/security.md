@@ -15,6 +15,8 @@
   a membership of the organization all the same.
 - **Rights left behind.** With `phil/access-bundle`, a member's tuples go in the transaction that removes them, or the
   removal is refused; an erasure takes them away in every tenant.
+- **Coming back after a removal.** Every invitation, even one made since, and the verified domain are refused to
+  someone removed, until a member who manages members lifts the removal or adds them.
 - **Stolen tables.** An invitation's token is kept only as its HMAC-SHA-256 under the application's key, under keys
   that rotate; the token appears in no event, log or table. Hashes are looked up by a unique index, and a keyed hash
   says nothing of a token by its timing.
@@ -42,7 +44,8 @@
 ## What the application does
 
 - On MySQL and MariaDB, call the bundle outside a transaction of its own: see [Units](units.md#transactions).
-- Revoke the open invitations when someone is removed for cause: see
+- Close the account of someone removed whose personal data it erases, or keep the refusal itself: the erasure deletes
+  the trace of the removal. See
   [Members and roles](members-and-roles.md#someone-who-comes-back).
 - Authenticate members and give the bundle their stable subject identifier, never an email address.
 - Verify an email domain before recording it, and a member's address before joining by the domain.

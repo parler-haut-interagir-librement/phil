@@ -1,5 +1,27 @@
-<!-- phil-dev source-sha256=42aba725c7b84f615dab7a33217c44cfded800524a7f9bbdecbc89a35573b804 -->
+<!-- phil-dev source-sha256=cb461aacb4df149c139245d2c892fa078a08104cae99c212a9104552cc52775d -->
 # Mise à niveau
+
+## De la 0.5 à la 0.6
+
+Une personne qu'un membre retire ne revient plus d'elle-même, par aucune invitation ni par le domaine vérifié : voir
+[Une personne qui revient](members-and-roles.md#une-personne-qui-revient).
+
+- **Une table.** `phil_organization_removal` garde les retraits. Créez-la avant que la nouvelle version tourne : sans
+  elle, retirer un membre, accepter une invitation, adhérer par le domaine et effacer un membre échouent.
+  `doctrine:migrations:diff` écrit la migration avec l'ORM ; sans lui, une migration appelle
+  `OrganizationTables::upgrade()`, qui n'ajoute que cette table à une base de données de la 0.5 : voir
+  [Installation](installation.md#les-tables). Le retour en arrière est `DROP TABLE phil_organization_removal`.
+- **Les retraits d'avant.** Ils n'ont pas laissé de trace : ces personnes peuvent encore revenir, sauf si les
+  invitations ouvertes sont révoquées.
+- **Une raison et un refus de plus.** `InvitationNotUsable::$reason` peut valoir `removed`, et `DomainJoinRefused` est
+  levée pour une personne retirée.
+- **Inviter une personne retirée.** Une nouvelle invitation ne la laisse plus revenir : quelqu'un qui détient
+  `members.manage` appelle d'abord `Members::liftRemoval()`, ou l'ajoute par `Members::add()`. Offrez-le là où
+  l'application retire des membres.
+- **Effacer des données personnelles** supprime aussi la trace du retrait : fermez le compte, ou tenez le refus dans
+  l'application.
+- **Un stockage de l'application** ajoute `removal()`, `removals()`, `removalsOf()`, `saveRemoval()` et
+  `deleteRemoval()` à son `OrganizationStore`.
 
 ## De la 0.4 à la 0.5
 

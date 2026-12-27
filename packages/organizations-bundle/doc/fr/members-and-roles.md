@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e72e5cfeffb282e261f40cc254bd7ac1aec983730bc94280a2a1964d670c3ad5 -->
+<!-- phil-dev source-sha256=7df2ed50c5812f1ace0d71357717e3b5797ec81f11cd03ceee54e035a18553a4 -->
 # Membres et rôles
 
 ## Les membres
@@ -90,11 +90,27 @@ permissions de l'acteur lève `PermissionDenied` ; un membre ajouté deux fois l
 
 ### Une personne qui revient
 
-**Un retrait n'est pas un bannissement.** Une personne retirée adhère de nouveau avec une invitation qu'elle détient
-encore, si celle-ci permet plusieurs utilisations et qu'il en reste, ou par le domaine vérifié de son adresse quand
-`domain_join` est activé. Pour retirer quelqu'un pour faute, révoquez aussi les invitations ouvertes de l'organisation —
-`Invitations::invitations()` les liste, `revoke()` en ferme une — et gardez le refus dans l'application, avant qu'elle
-appelle `accept()` ou `join()`.
+Une personne retirée ne revient pas d'elle-même. Le bundle garde une trace du retrait — l'organisation, le membre et le
+moment, rien de plus — et lui refuse :
+
+- toute invitation, faite avant le retrait ou depuis, même à plusieurs utilisations, avec la raison `removed` ;
+- le domaine vérifié de son adresse, quand `domain_join` est activé.
+
+Une personne partie d'elle-même n'est pas refusée.
+
+```php
+$members->removals($acme->id);                       // those kept out, sorted by member
+$members->liftRemoval($acme->id, $actor, $member);   // members.manage
+```
+
+Lever un retrait n'ajoute personne : la personne peut de nouveau utiliser une invitation qui tient encore, ou le
+domaine. L'ajouter par `add()` le lève aussi. Les deux demandent `members.manage` : qui ne détient que `members.invite`
+ne peut pas laisser revenir une personne retirée. Pour l'inviter de nouveau, levez d'abord le retrait.
+
+La trace n'expire pas, mais c'est une donnée personnelle : **un effacement des données personnelles du membre la supprime
+aussi**. Si son compte reste ouvert avec le même identifiant, il peut alors revenir par le domaine vérifié ou par une
+invitation. Une application qui efface les données d'une personne ferme son compte, ou tient elle-même le refus : elle
+n'appelle plus `Invitations::accept()` ni `DomainJoin::join()` pour elle.
 
 ## Le dernier propriétaire
 

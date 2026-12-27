@@ -11,6 +11,7 @@ use Phil\OrganizationsBundle\Application\Contract\UnitStore;
 use Phil\OrganizationsBundle\Application\MemberErasure;
 use Phil\OrganizationsBundle\Application\UnitOfWork;
 use Phil\OrganizationsBundle\Domain\Model\Membership;
+use Phil\OrganizationsBundle\Domain\Model\Removal;
 use Phil\OrganizationsBundle\Domain\Model\TeamMembership;
 use Phil\OrganizationsBundle\Domain\Model\UnitMembership;
 use Phil\OrganizationsBundle\Domain\Status\JoinMethod;
@@ -65,6 +66,7 @@ final class PrivacyTest extends TestCase
         self::assertSame([
             'phil_organization_member' => ErasureEffect::Deleted,
             'phil_organization_member_role' => ErasureEffect::Deleted,
+            'phil_organization_removal' => ErasureEffect::Deleted,
             'phil_organization_team_member' => ErasureEffect::Deleted,
             'phil_organization_unit_member' => ErasureEffect::Deleted,
             'phil_organization_invitation' => ErasureEffect::Pseudonymised,
@@ -75,6 +77,24 @@ final class PrivacyTest extends TestCase
         self::assertEquals($report, $privacy->erase(DataSubject::fromString('bob')));
         self::assertEquals($report, $privacy->erase(DataSubject::fromString('bob@example.org')));
         self::assertNotNull($stage->members->membership($acme->id, Stage::member('cam')));
+    }
+
+    public function testTheExportListsTheRemovals(): void
+    {
+        $stage = new Stage();
+        $acme = $stage->acme();
+        $stage->members->remove($acme->id, Stage::member('ann'), Stage::member('cam'));
+        $at = $stage->clock->now()->format(\DATE_ATOM);
+
+        self::assertSame(['removals' => [['organization' => $acme->id->value, 'name' => 'Acme Guild', 'removed_at' => $at]]], new OrganizationsPrivacy($stage->store, $stage->erasure)->export(DataSubject::fromString('cam')));
+    }
+
+    public function testARemovalWhoseOrganizationIsGoneIsExportedWithoutAName(): void
+    {
+        $stage = new Stage();
+        $stage->store->saveRemoval(Removal::of(OrganizationId::fromString('gone'), Stage::member('cam'), $stage->clock->now()));
+
+        self::assertSame(['removals' => [['organization' => 'gone', 'name' => null, 'removed_at' => $stage->clock->now()->format(\DATE_ATOM)]]], new OrganizationsPrivacy($stage->store, $stage->erasure)->export(DataSubject::fromString('cam')));
     }
 
     public function testTheExportTellsInvitationsApart(): void
@@ -109,6 +129,10 @@ final class PrivacyTest extends TestCase
 
         $sales = $stage->units->create($acme->id, Stage::member('ann'), 'Sales');
         $stage->units->addMember($sales->id, Stage::member('ann'), Stage::member('bob'), ['manager']);
+        $other = $stage->organizations->create('Other', Stage::member('ann'));
+        $stage->members->add($other->id, Stage::member('ann'), Stage::member('bob'), ['member']);
+        $stage->members->remove($other->id, Stage::member('ann'), Stage::member('bob'));
+
         $member = ['member_id' => 'bob'];
 
         self::assertErasureLeavesNoPersonalValue(
@@ -117,6 +141,7 @@ final class PrivacyTest extends TestCase
             DataSubject::fromString('bob'),
             PersonalColumns::named(OrganizationTables::MEMBER, OrganizationTables::MEMBER, ['member_id'], $member),
             PersonalColumns::named(OrganizationTables::MEMBER_ROLE, OrganizationTables::MEMBER_ROLE, ['member_id'], $member),
+            PersonalColumns::named(OrganizationTables::REMOVAL, OrganizationTables::REMOVAL, ['member_id'], $member),
             PersonalColumns::named(OrganizationTables::TEAM_MEMBER, OrganizationTables::TEAM_MEMBER, ['member_id'], $member),
             PersonalColumns::named(OrganizationTables::UNIT_MEMBER, OrganizationTables::UNIT_MEMBER, ['member_id'], $member),
             PersonalColumns::named(OrganizationTables::INVITATION, OrganizationTables::INVITATION, ['created_by'], ['created_by' => 'bob']),

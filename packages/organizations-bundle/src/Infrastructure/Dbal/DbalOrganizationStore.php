@@ -19,6 +19,7 @@ use Phil\OrganizationsBundle\Application\Exception\SlugTaken;
 use Phil\OrganizationsBundle\Domain\Model\Invitation;
 use Phil\OrganizationsBundle\Domain\Model\Membership;
 use Phil\OrganizationsBundle\Domain\Model\Organization;
+use Phil\OrganizationsBundle\Domain\Model\Removal;
 use Phil\OrganizationsBundle\Domain\Model\Team;
 use Phil\OrganizationsBundle\Domain\Model\TeamMembership;
 use Phil\OrganizationsBundle\Domain\Model\Unit;
@@ -211,6 +212,39 @@ final readonly class DbalOrganizationStore implements OrganizationStore, UnitSto
         $this->connection->delete(OrganizationTables::MEMBER_ROLE, $key);
 
         return (int) $this->connection->delete(OrganizationTables::MEMBER, $key) > 0;
+    }
+
+    #[Override]
+    public function removal(OrganizationId $organizationId, MemberId $memberId): ?Removal
+    {
+        return $this->selectRemovals('WHERE organization_id = ? AND member_id = ?', [$organizationId->value, $memberId->value])[0] ?? null;
+    }
+
+    #[Override]
+    public function removals(OrganizationId $organizationId, int $limit, ?string $afterMember = null): array
+    {
+        return null === $afterMember
+            ? $this->selectRemovals('WHERE organization_id = ? ORDER BY member_id', [$organizationId->value], $limit)
+            : $this->selectRemovals('WHERE organization_id = ? AND member_id > ? ORDER BY member_id', [$organizationId->value, $afterMember], $limit);
+    }
+
+    #[Override]
+    public function removalsOf(MemberId $memberId): array
+    {
+        return $this->selectRemovals('WHERE member_id = ? ORDER BY organization_id', [$memberId->value]);
+    }
+
+    #[Override]
+    public function saveRemoval(Removal $removal): void
+    {
+        $this->deleteRemoval($removal->organizationId, $removal->memberId);
+        $this->connection->insert(OrganizationTables::REMOVAL, ['organization_id' => $removal->organizationId->value, 'member_id' => $removal->memberId->value, 'removed_at' => $removal->removedAt->getTimestamp()]);
+    }
+
+    #[Override]
+    public function deleteRemoval(OrganizationId $organizationId, MemberId $memberId): bool
+    {
+        return (int) $this->connection->delete(OrganizationTables::REMOVAL, ['organization_id' => $organizationId->value, 'member_id' => $memberId->value]) > 0;
     }
 
     #[Override]
@@ -671,6 +705,16 @@ final readonly class DbalOrganizationStore implements OrganizationStore, UnitSto
     private function selectOrganizations(string $condition, array $parameters, ?int $limit = null): array
     {
         return array_map(DbalRows::organization(...), $this->rows(self::ORGANIZATION_COLUMNS, OrganizationTables::ORGANIZATION, $condition, $parameters, $limit));
+    }
+
+    /**
+     * @param list<string> $parameters
+     *
+     * @return list<Removal>
+     */
+    private function selectRemovals(string $condition, array $parameters, ?int $limit = null): array
+    {
+        return array_map(DbalRows::removal(...), $this->rows('organization_id, member_id, removed_at', OrganizationTables::REMOVAL, $condition, $parameters, $limit));
     }
 
     /**

@@ -10,4 +10,5 @@ enum LocalSessionEndReason: string
     case LifetimeExceeded = 'lifetime_exceeded';
     case AssuranceNotReached = 'assurance_not_reached';
     case ReplayFloor = 'replay_floor';
+    case DelegationRefused = 'delegation_refused';
 }

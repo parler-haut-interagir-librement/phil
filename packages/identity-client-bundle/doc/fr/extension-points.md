@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e145baa368d3221eba9f20bab81e99913aeecea3beb6b00c5caa61a6695d9b4f -->
+<!-- phil-dev source-sha256=f2e5869e7b4d53f369c1e6c884f35b1cb4e56e283c1856ed96cc41ec0572f697 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise.
@@ -22,9 +22,9 @@ identifiant de session du fournisseur, noms de niveaux.
 
 | Événement | Quand |
 |---|---|
-| `UserSignedIn` | Une connexion a abouti |
+| `UserSignedIn` | Une connexion a abouti, avec son `actor` quand quelqu'un agit pour l'utilisateur |
 | `ProviderSessionEnded` | Un jeton de déconnexion a été accepté |
-| `LocalSessionEnded` | Une session locale a été invalidée, avec sa `LocalSessionEndReason` : `ProviderLogout`, `LifetimeExceeded`, `AssuranceNotReached` ou `ReplayFloor` |
+| `LocalSessionEnded` | Une session locale a été invalidée, avec sa `LocalSessionEndReason` : `ProviderLogout`, `LifetimeExceeded`, `AssuranceNotReached`, `ReplayFloor` ou `DelegationRefused` |
 | `ElevationRequested` | Le navigateur a été renvoyé chercher un niveau |
 | `ElevationRefused` | Le fournisseur ne l'a pas atteint |
 | `TokensRefreshed` | Le fournisseur a remplacé les jetons |
@@ -42,6 +42,7 @@ requête.
 | `authorization_params` | Les paramètres supplémentaires de chaque requête d'autorisation |
 | `elevation.levels` | L'échelle d'assurance |
 | `elevation.required_level` | Le niveau que doivent atteindre toute connexion, SAML comprise, et toute session du fournisseur OpenID Connect |
+| `delegation.enabled` | Si quelqu'un peut se connecter au nom d'un utilisateur ; voir [Agir pour quelqu'un d'autre](delegation.md) |
 | `session.start_claim` | La revendication qui date une session chez le fournisseur |
 | `back_channel_logout.ended_session_ttl` | Combien de temps une session terminée est retenue |
 | `back_channel_logout.cold_start_floor` | Le plancher de la réserve de rejeu, et un instant à lui |

@@ -34,7 +34,7 @@ The configuration is refused without it. To rotate the key, see [Invitations](in
 
 ## The tables
 
-The default store keeps the organizations and their units in eight tables of the `default` DBAL connection, named in
+The default store keeps the organizations and their units in nine tables of the `default` DBAL connection, named in
 [the reference](reference.md#the-tables). With the ORM, the bundle adds them to the schema the ORM generates, so that
 `doctrine:migrations:diff` writes the migration that creates them:
 
@@ -71,8 +71,9 @@ public function up(Schema $schema): void
 }
 ```
 
-On a database of 0.1 it creates `phil_organization_unit` and `phil_organization_unit_member`; on an empty one, every
-table. It only adds tables. `OrganizationTables::downgrade()` drops the two tables of the units, for the way back.
+On a database of 0.1 it creates `phil_organization_unit`, `phil_organization_unit_member` and
+`phil_organization_removal`; on one of 0.2 to 0.5, the last one only; on an empty one, every table. It only adds
+tables. `OrganizationTables::downgrade()` drops the two tables of the units, for the way back.
 
 ## The administration pages
 

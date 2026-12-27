@@ -16,6 +16,7 @@ use Phil\IdentityClientBundle\Application\Event\ReturnToDiscarded;
 use Phil\IdentityClientBundle\Application\Event\TokensRefreshed;
 use Phil\IdentityClientBundle\Application\Event\UserSignedIn;
 use Phil\IdentityClientBundle\Infrastructure\DependencyInjection\SamlAccountsComposer;
+use Phil\IdentityClientBundle\Tests\Unit\Infrastructure\RecordingLogger;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\Clock\MockClock;
@@ -105,6 +106,7 @@ final class TestKernel extends Kernel
         $services->set('test.cache', ArrayAdapter::class);
         $services->set(FakeOidcProvider::class)->args([service('clock')])->public();
         $services->set('test.oidc_http_client', MockHttpClient::class)->args([service(FakeOidcProvider::class)]);
+        $services->set('logger', RecordingLogger::class)->public();
         $services->set(RecordingProvisioner::class)->public();
         $services->alias(UserProvisioner::class, RecordingProvisioner::class);
         $log = $services->set(EventLog::class)->public();

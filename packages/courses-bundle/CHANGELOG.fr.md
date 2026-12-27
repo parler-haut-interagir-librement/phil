@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df0e24c9d721a296bb40bb65ef5baf7b3a5f4ce4acfb641dd0a5e4d912989d27 -->
+<!-- phil-dev source-sha256=f49ab229653dbaea86da760fe58624b9e18aea2fca6c5875324a2e2ce360d93a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,11 @@ leurs lignes ; d'ici là, les anciennes contraintes refusent toujours les doublo
 
 - Refuse `phil/commerce-bundle` avant la 0.8 : sur MySQL et MariaDB, ces versions prenaient l'une pour l'autre deux
   commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/organizations-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, et aucune plus ancienne.
 
 ### Corrigé
 
