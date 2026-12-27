@@ -7,6 +7,7 @@ namespace Phil\SpeakersBundle\Tests\Unit\Fixture;
 use Override;
 use RuntimeException;
 use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Exception\TransportException;
 use Symfony\Component\Messenger\MessageBusInterface;
 
 /**
@@ -19,11 +20,18 @@ final class Bus implements MessageBusInterface
 
     public bool $down = false;
 
+    /** What the transport, or a handler of the same process, throws. */
+    public ?TransportException $failure = null;
+
     #[Override]
     public function dispatch(object $message, array $stamps = []): Envelope
     {
         if ($this->down) {
             throw new RuntimeException('The transport does not answer.');
+        }
+
+        if ($this->failure instanceof TransportException) {
+            throw $this->failure;
         }
 
         $this->messages[] = $message;

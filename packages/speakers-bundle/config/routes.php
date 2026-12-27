@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Phil\SpeakersBundle\Infrastructure\Http\FeedbackController;
+use Phil\SpeakersBundle\Infrastructure\Http\LinkRequestController;
 use Phil\SpeakersBundle\Infrastructure\Http\SpeakerPageController;
 use Phil\SpeakersBundle\Infrastructure\Http\SpeakerSpaceController;
 use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
@@ -25,6 +26,9 @@ return static function (RoutingConfigurator $routes): void {
         ->controller([SpeakerSpaceController::class, 'slides'])
         ->requirements(['slides' => Requirement::UUID])
         ->methods(['GET']);
+    $routes->add('phil_speakers_link', '/link')
+        ->controller([LinkRequestController::class, 'request'])
+        ->methods(['GET', 'POST']);
     $routes->add('phil_speakers_slides', '/slides/{slides}')
         ->controller([SpeakerPageController::class, 'slides'])
         ->requirements(['slides' => Requirement::UUID])

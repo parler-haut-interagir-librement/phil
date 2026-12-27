@@ -540,6 +540,52 @@ final class SpaceTest extends ApplicationTestCase
     }
 
     /**
+     * The page says the same thing to a speaker and to anyone else, and only the speaker gets a mail.
+     */
+    public function testALinkLostIsAskedForAgain(): void
+    {
+        $this->token($this->speaker());
+        $answers = [];
+        $mails = [];
+
+        foreach (['nobody@example.org', 'ana@example.org'] as $address) {
+            $page = $this->browser->request('GET', '/speakers/link', server: ['HTTP_ACCEPT_LANGUAGE' => 'en']);
+            self::assertSame('Get your personal link again', $page->filter('h1')->text());
+            $this->browser->submitForm('Send me my link', ['email' => $address]);
+            self::assertSame(303, $this->answered());
+            // Handled now: the next request empties the transport and the mails.
+            $this->work();
+            $mails = [...$mails, ...$this->mails()];
+            $answers[] = $this->browser->followRedirect()->filter('main')->text();
+        }
+
+        self::assertSame($answers[0], $answers[1]);
+        self::assertStringContainsString('a message is on its way', $answers[0]);
+        self::assertCount(1, $mails);
+        self::assertSame('ana@example.org', $mails[0]->getTo()[0]->getAddress());
+        self::assertSame(1, preg_match('/^http:\/\/localhost(\S+)$/m', (string) $mails[0]->getTextBody(), $link));
+        $this->browser->request('GET', $link[1]);
+        self::assertSame(200, $this->answered());
+
+        $ask = function (): Crawler {
+            $this->browser->request('GET', '/speakers/link');
+
+            return $this->browser->submitForm('Send me my link', ['email' => 'ana@example.org']);
+        };
+        $statuses = [];
+
+        for ($sent = 0; $sent < 2; ++$sent) {
+            $ask();
+            $statuses[] = $this->answered();
+        }
+
+        $page = $ask();
+        self::assertSame([303, 303, 429], [...$statuses, $this->answered()]);
+        self::assertSame(['Too many forms were sent in a short time, and this one was not taken. Wait a while, then send it again.', 'ana@example.org'], [$page->filter('[role=alert]')->text(), $page->filter('#email')->attr('value')]);
+        self::assertTrue($this->response()->headers->has('Retry-After'));
+    }
+
+    /**
      * A space never answered « no times » from « not said » the same way.
      */
     public function testNeverAndNotYetAreShownApart(): void

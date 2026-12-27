@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\SpeakersBundle\Infrastructure\Doctrine;
 
+use Closure;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
 use Override;
 use Phil\SpeakersBundle\Domain\Contract\SpeakerEventRepository;
+use Phil\SpeakersBundle\Domain\Enum\Refusal;
+use Phil\SpeakersBundle\Domain\Exception\InputRefused;
 use Phil\SpeakersBundle\Domain\Exception\NotFound;
 use Phil\SpeakersBundle\Domain\Model\Participation;
 use Phil\SpeakersBundle\Domain\Model\RoomNote;
@@ -52,10 +56,50 @@ final readonly class DoctrineSpeakerEventRepository implements SpeakerEventRepos
     }
 
     #[Override]
-    public function save(SpeakerEvent $event): void
+    public function add(SpeakerEvent $event): SpeakerEvent
     {
-        $this->entityManager->persist($event);
-        $this->entityManager->flush();
+        $metadata = $this->entityManager->getClassMetadata(SpeakerEvent::class);
+        $row = [];
+        $types = [];
+
+        foreach ($metadata->fieldMappings as $field => $mapping) {
+            $row[$mapping->columnName] = $metadata->getFieldValue($event, $field);
+            $types[$mapping->columnName] = $mapping->type;
+        }
+
+        $connection = $this->entityManager->getConnection();
+
+        try {
+            // Not persist(): a key already taken closes the entity manager, and loses what the caller has yet to flush.
+            // The transaction, a savepoint inside the caller's, is what PostgreSQL needs to go on after the failure.
+            $connection->transactional(static fn (): int|string => $connection->insert($metadata->getTableName(), $row, $types));
+        } catch (UniqueConstraintViolationException) {
+            // The key is the only unique constraint: another request added the event since it was looked for.
+            throw InputRefused::because(Refusal::EventBusy);
+        }
+
+        return $this->get($event->id) ?? throw InputRefused::because(Refusal::EventBusy);
+    }
+
+    #[Override]
+    public function change(SpeakerEvent $read, Closure $change): SpeakerEvent
+    {
+        // The row read under the lock goes into the same object.
+        $before = clone $read;
+
+        try {
+            return $this->rows->with(SpeakerEvent::class, $read->id, 'event', static function (SpeakerEvent $event) use ($before, $change): SpeakerEvent {
+                if (!$event->isSameAs($before)) {
+                    throw InputRefused::because(Refusal::EventBusy);
+                }
+
+                $change($event);
+
+                return $event;
+            });
+        } catch (NotFound) {
+            throw InputRefused::because(Refusal::EventBusy);
+        }
     }
 
     #[Override]

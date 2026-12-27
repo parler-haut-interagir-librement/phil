@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f5eb0750a01a8a51218d20243df34a151de7c39a51ae5043d8e9053e94dbd58b -->
+<!-- phil-dev source-sha256=b5099a98ac4fd24061f2c05f449f7d9b1da9deea686cda8c9a301dea7d590cdd -->
 # Présentateurs
 
 Les services de cette page appartiennent à l'organisation : aucun ne vérifie qui demande. Appelez-les depuis des pages
@@ -42,6 +42,10 @@ $events->writeBiography('spring-2027', $ana->id, 'Ana draws the map of this year
 L'identifiant est celui de l'application : de 1 à 64 lettres, chiffres, points, traits d'union et traits de soulignement.
 Les conférences et les disponibilités se changent jusqu'à `editableUntil`, le début de l'événement par défaut. La
 biographie écrite pour un événement remplace celle du profil à cet endroit, et nulle part ailleurs.
+
+Quand deux requêtes enregistrent le même événement au même instant, l'une est refusée avec `Refusal::EventBusy`, dont la
+phrase demande de recommencer. Rien d'elle n'est enregistré, les valeurs de l'autre restent, et le gestionnaire d'entités
+reste ouvert.
 
 ```php
 $events->withdraw('spring-2027', $ana->id); // their name leaves the talks of this event, and their links close

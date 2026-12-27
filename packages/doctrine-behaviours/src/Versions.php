@@ -299,6 +299,7 @@ final readonly class Versions
             try {
                 return $opener->open($sealed, $context);
             } catch (RuntimeException) {
+                // Sealed by another cipher, or altered: when no cipher opens it, the last one's failure is thrown.
             }
         }
 

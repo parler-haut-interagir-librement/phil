@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b33d5ab92ccddee8dc63cc117fd8083dc34291937e9a97986010c964e1758cf -->
+<!-- phil-dev source-sha256=f2c9013368c08ffa47151e39e50c07e9a5e2cc2063950ac40da8f96bbc54441c -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -270,7 +270,7 @@ règles que suit un changement.
 | [`phil/code-of-conduct`](https://github.com/parler-haut-interagir-librement/code-of-conduct) | Publiez un code de conduite versionné, consignez qui a accepté quelle version, et acheminez les signalements chiffrés aux responsables qui n'y sont pas nommés. |
 | [`phil/participant-safety-info`](https://github.com/parler-haut-interagir-librement/participant-safety-info) | Gardez chiffrés les contacts d'urgence, les allergies et les besoins d'un participant pour un événement, lisibles par ses seuls responsables, chaque lecture journalisée. |
 | [`phil/shifts-bundle`](https://github.com/parler-haut-interagir-librement/shifts-bundle) | Les quarts de bénévoles dans Symfony : horaires et tableau d'échanges enregistrés par Doctrine, pages des bénévoles et des coordonnateurs, un formulaire de quart, des composants Twig, Messenger. |
-| [`phil/speakers-bundle`](https://github.com/parler-haut-interagir-librement/speakers-bundle) | Les présentateurs sur le bundle de profils : aucun compte requis, profil réutilisé d'un événement à l'autre, disponibilités, diapositives et rétroaction. |
+| [`phil/speakers-bundle`](https://github.com/parler-haut-interagir-librement/speakers-bundle) | Les présentateurs de vos événements dans Symfony, sans compte : un profil pour tous les événements, disponibilités, espace personnel, diapositives, rétroaction et messages. |
 | [`phil/waitlist-bundle`](https://github.com/parler-haut-interagir-librement/waitlist-bundle) | Les séances, ateliers et événements complets perdent les places libérées par les annulations : une liste d'attente les offre à tour de rôle, avec un délai, et passe les offres échues au suivant. |
 | [`phil/virtual-queue`](https://github.com/parler-haut-interagir-librement/virtual-queue) | Laissez les visiteurs faire la file d'un kiosque ou d'une activité depuis leur téléphone : appels à tour de rôle ou par groupe d'embarquement, fenêtre de retour, et attente estimée sur le rythme réel. |
 | [`phil/workshops-bundle`](https://github.com/parler-haut-interagir-librement/workshops-bundle) | Les séances d'atelier dans Symfony : places prises sans surréservation, inscriptions en double ignorées, listes d'attente qui offrent à tour de rôle les places libérées. |
@@ -372,6 +372,7 @@ règles que suit un changement.
 | [`phil/content-bundle`](https://github.com/parler-haut-interagir-librement/content-bundle) | Du contenu par langue, étape et version : brouillons publiés par un workflow, corps publiés en UJO, routes qui gardent les anciens slugs, et une administration. |
 | [`phil/locale-dimensions`](https://github.com/parler-haut-interagir-librement/locale-dimensions) | Les langues, les versions et les chaînes de repli entre langues, en objets-valeurs. |
 | [`phil/publishing`](https://github.com/parler-haut-interagir-librement/publishing) | Les événements qu'envoie une page quand elle est mise en ligne ou retirée, pour ceux qui la suivent. |
+| [`phil/content-archive`](https://github.com/parler-haut-interagir-librement/content-archive) | Une archive portable de contenus : leurs documents exacts, du Markdown qu'une personne peut retoucher, les médias, et un aperçu avant l'import. |
 | [`phil/content-transfer`](https://github.com/parler-haut-interagir-librement/content-transfer) | Déplacer du contenu entre des sites avec ses médias et ses liens : un paquet vérifié, un aperçu avant l'import, des liens réécrits, une mise à jour plutôt qu'une copie au second envoi. |
 | [`phil/content-transfer-bundle`](https://github.com/parler-haut-interagir-librement/content-transfer-bundle) | Déplacer du contenu entre sites Symfony : des paquets tirés sans risque de l'API d'un autre site, gardés dans Doctrine jusqu'à leur import, une table des correspondances qui met à jour au lieu de copier. |
 | [`phil/content-templates`](https://github.com/parler-haut-interagir-librement/content-templates) | Commencer un contenu à partir d'un gabarit, ou répondre par une réponse type : champs avec consignes, variables sûres de date et d'auteur, paragraphes facultatifs, rangées répétées, jamais de code. |

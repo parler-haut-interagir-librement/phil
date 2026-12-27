@@ -74,6 +74,14 @@ final class SpeakerEvent
         $this->editableUntil = Text::utc($editableUntil ?? $startsAt);
     }
 
+    /**
+     * Whether both hold the same values, to the second.
+     */
+    public function isSameAs(self $other): bool
+    {
+        return $this->values() === $other->values();
+    }
+
     public function name(): string
     {
         return $this->name;
@@ -100,5 +108,13 @@ final class SpeakerEvent
     public function isEditableAt(DateTimeImmutable $now): bool
     {
         return $now < $this->editableUntil;
+    }
+
+    /**
+     * @return list<int|string>
+     */
+    private function values(): array
+    {
+        return [$this->id, $this->name, $this->timezone, $this->startsAt->getTimestamp(), $this->endsAt->getTimestamp(), $this->editableUntil->getTimestamp()];
     }
 }

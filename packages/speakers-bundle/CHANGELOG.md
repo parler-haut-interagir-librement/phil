@@ -16,13 +16,18 @@ The next version is 0.1.0-alpha.
   account; `copyFromAccount()` through the `MemberProfiles` port, which reads the public profile of
   `phil/profiles-bundle` by default.
 - `SpeakerEvents`: events, the speakers invited to each, a biography for one event, and when each speaker is available;
-  `remove()` removes an event with everything it holds.
+  `remove()` removes an event with everything it holds. Two requests that save the same event at the same instant: one is
+  refused with a sentence that asks to start again, and nothing is lost.
 - `Talks`: titles, speakers in order, time, room, publication, and a note only the speakers of a room read.
 - `AvailabilityPlanner`: the times every speaker of a talk is available, and the talks at a time that does not suit
   one of them.
 - `SpeakerLinks`: a personal link per speaker and event on `phil/access-links`, sent by mail or given to the organiser.
 - `SpeakerSpace` and its page: a speaker changes their profile, their availability, their talks and their slides,
   reads the feedback and the names of the attendees, and writes to them.
+- A page where a speaker has a link that still opens sent again, and which answers the same whether the address is a
+  speaker's or not.
+- `rate_limit`: the limits of the feedback form and of the link requests, with `symfony/rate-limiter`, always on. Past
+  them, the page answers `429 Too Many Requests` with `Retry-After`.
 - `TalkSlides`: slides by address or by file — PDF, PowerPoint or OpenDocument, read from their content, without
   macros —, for the speakers or for everyone, kept through the `SlideStorage` port.
 - `Feedbacks`: one rating and comment per attendee, anonymous unless signed.
