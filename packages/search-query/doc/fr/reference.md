@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b03de88cdd668a9b8575213bd9f113f60a069de55faf5e0f3c264fe21800aac3 -->
+<!-- phil-dev source-sha256=4cb249511a124c074c75d1d3746d963d5acb045359ed733598894c65a3bede42 -->
 # Référence
 
 Chaque type public, relatif à `Phil\SearchQuery`. Ceux de `Reading`, que le code marque `@internal`, ne font pas
@@ -12,7 +12,7 @@ partie de l'API.
 | `Syntax` | Les champs, et si les étiquettes sont lues ; `field()`, `nearest()`. |
 | `Field` | Un champ : `text()`, `choice()`, `flag()`, `number()`, `date()`, `path()` ; `named()`, `spelled()`, `single()` ; `choices()`, `choiceSpelled()`, `maxValues()`, `accepts()`. |
 | `FieldKind` | `Text`, `Choice`, `Flag`, `Number`, `Date`, `Path`. |
-| `ParserLimits` | Les bornes d'un texte, avec leurs constantes `MAX_*`. |
+| `ParserLimits` | Les bornes d'un texte, avec leurs constantes `MAX_*` ; `PROBLEMS`, `SUGGESTIONS`. |
 
 ## La requête
 

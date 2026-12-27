@@ -89,8 +89,8 @@ value counts the characters kept, and the bound on the whole text those typed.
 ```
 
 Keep the typed text in the box, and show the results found anyway. `isComplete()` tells whether something was left
-out; a remark, such as a quotation mark never closed, leaves out nothing. Show the first problems only, five here: a text
-made of quotation marks never closed has as many problems as characters.
+out; a remark, such as a quotation mark never closed, leaves out nothing. A query has 20 problems at most, and past
+them `isComplete()` stays right. Show the first ones only, five here.
 
 To put the caret on a mistake, give the browser `utf16Offset` and `utf16Length`:
 
@@ -128,6 +128,9 @@ $parser = new QueryParser($syntax, new ParserLimits(characters: 1000, clauses: 4
 | Words, phrases, filters and labels | 20 | 100 |
 | Values of a filter | 20 | 100 |
 | Characters of a word, a phrase or a value | 100 | 500 |
+
+Two bounds never change: a query has 20 problems at most (`ParserLimits::PROBLEMS`), and the first five unknown names of
+a text are compared with your fields to suggest one (`ParserLimits::SUGGESTIONS`).
 
 Give signed-in members larger bounds than visitors if you wish: each clause is work for your search engine. A bound on
 one search does not limit how often people search; a rate limiter does.

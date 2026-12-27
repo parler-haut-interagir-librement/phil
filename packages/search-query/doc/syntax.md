@@ -17,6 +17,8 @@ What a person may type. A document is found when it answers everything asked, an
 - Within quotation marks, `\"` is a quotation mark and `\\` a backslash.
 - A hyphen excludes only when it starts a word: `role-playing` is one word.
 - What touches something excluded, without a space, is excluded too: `-"solo"game` asks for neither part.
+- After an excluded filter, a comma and a space go on excluding: `-tag:dice, solo` also excludes the word `solo`. A
+  filter or a label after the comma is asked for, and `tag:dice, solo` asks for the word.
 - Commas, semicolons, question marks, exclamation marks and ellipses at the end of a word are left out, and so is
   punctuation on its own. `C++` and `#dnd` are kept whole.
 
@@ -33,7 +35,7 @@ A filter is the name of a field, a colon and a value, without a space.
 | `tag:"board games"` | a value with a space, a comma or a colon goes between quotation marks |
 
 Only the fields an application declares are filters. Any other name is a word, colon included. When it is one or two
-letters away from a field, a remark suggests it.
+letters away from a field, a remark suggests it, for the first five unknown names.
 
 ### Values by kind of field
 
@@ -72,8 +74,10 @@ When an application turns them on, labels go between brackets. Their names are f
 | Typed | Read |
 |---|---|
 | `"solo type:page` | the mark never closed is ignored: the word `solo` and the filter `type:page` |
+| `tag:« solo` | the mark never closed is ignored, and the space after it: the filter `tag:solo` |
 | `type:pge dice` | the filter is left out: the word `dice` |
 | `type:page,pge` | the value is left out: `type:page` |
 | `type: page` | the filter has no value: the word `page` |
 
-Each of them is reported with its place. A text past a limit is read up to it.
+Each of them is reported with its place. A text past a limit is read up to it; punctuation alone past the last
+word counts for nothing.

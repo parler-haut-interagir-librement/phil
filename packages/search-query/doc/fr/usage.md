@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1faa4f885277331bebdcf1b6c2869fb2444a1e5095d95077d335d9d5d3bfae61 -->
+<!-- phil-dev source-sha256=ce59fd01338b7e0f1dfcbc4510011d4576f9be8feab21580c7faf09706e51ba1 -->
 # Utilisation
 
 ## Déclarer les champs
@@ -92,8 +92,8 @@ valeur compte les caractères gardés, et celle du texte entier, les caractères
 ```
 
 Gardez le texte tapé dans la boîte, et montrez quand même les résultats trouvés. `isComplete()` dit si quelque chose a
-été laissé de côté ; une remarque, comme un guillemet jamais fermé, ne laisse rien de côté. Ne montrez que les premiers
-problèmes, cinq ici : un texte fait de guillemets jamais fermés a autant de problèmes que de caractères.
+été laissé de côté ; une remarque, comme un guillemet jamais fermé, ne laisse rien de côté. Une requête a au plus
+20 problèmes, et au-delà `isComplete()` reste juste. Ne montrez que les premiers, cinq ici.
 
 Pour mettre le curseur sur une erreur, donnez au navigateur `utf16Offset` et `utf16Length` :
 
@@ -131,6 +131,9 @@ $parser = new QueryParser($syntax, new ParserLimits(characters: 1000, clauses: 4
 | Mots, phrases, filtres et étiquettes | 20 | 100 |
 | Valeurs d'un filtre | 20 | 100 |
 | Caractères d'un mot, d'une phrase ou d'une valeur | 100 | 500 |
+
+Deux bornes ne changent jamais : une requête a au plus 20 problèmes (`ParserLimits::PROBLEMS`), et les cinq premiers
+noms inconnus d'un texte sont comparés à vos champs pour en suggérer un (`ParserLimits::SUGGESTIONS`).
 
 Donnez aux membres connectés des bornes plus larges qu'aux personnes de passage si vous le voulez : chaque clause est
 du travail pour votre moteur de recherche. Une borne sur une recherche ne limite pas le nombre de recherches ; un

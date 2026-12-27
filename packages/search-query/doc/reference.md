@@ -11,7 +11,7 @@ the API.
 | `Syntax` | The fields and whether labels are read; `field()`, `nearest()`. |
 | `Field` | A field: `text()`, `choice()`, `flag()`, `number()`, `date()`, `path()`; `named()`, `spelled()`, `single()`; `choices()`, `choiceSpelled()`, `maxValues()`, `accepts()`. |
 | `FieldKind` | `Text`, `Choice`, `Flag`, `Number`, `Date`, `Path`. |
-| `ParserLimits` | The bounds of a text, with their `MAX_*` constants. |
+| `ParserLimits` | The bounds of a text, with their `MAX_*` constants; `PROBLEMS`, `SUGGESTIONS`. |
 
 ## The query
 

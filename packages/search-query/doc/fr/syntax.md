@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ddcc546c200da941d69e6cde34662196944e4e7be87b0cd2e62c1f7cec4c69ac -->
+<!-- phil-dev source-sha256=7ccc42e4044883712f187ad2bd61d5a3ce2acf90082f0e171ba5325dc17618b9 -->
 # Syntaxe
 
 Ce qu'une personne peut taper. Un document est trouvé quand il répond à tout ce qui est demandé, et à rien de ce qui est
@@ -20,6 +20,8 @@ exclu.
 - Entre guillemets, `\"` est un guillemet et `\\` une barre oblique inverse.
 - Un trait d'union n'exclut qu'au début d'un mot : `role-playing` est un seul mot.
 - Ce qui touche une partie exclue, sans espace, est exclu aussi : `-"solo"game` ne demande ni l'une ni l'autre partie.
+- Après un filtre exclu, une virgule et une espace continuent d'exclure : `-tag:dice, solo` exclut aussi le mot `solo`.
+  Un filtre ou une étiquette après la virgule est demandé, et `tag:dice, solo` demande le mot.
 - Les virgules, les points-virgules, les points d'interrogation, les points d'exclamation et les points de suspension
   à la fin d'un mot sont laissés de côté, comme la ponctuation seule. `C++` et `#dnd` sont gardés entiers.
 
@@ -36,7 +38,8 @@ Un filtre est le nom d'un champ, un deux-points et une valeur, sans espace.
 | `tag:"board games"` | une valeur avec une espace, une virgule ou un deux-points se met entre guillemets |
 
 Seuls les champs qu'une application déclare sont des filtres. Tout autre nom est un mot, deux-points compris. Quand il
-est à une ou deux lettres d'un champ, une remarque suggère ce champ.
+est à une ou deux lettres d'un champ, une remarque suggère ce champ, pour les cinq
+premiers noms inconnus.
 
 ### Valeurs selon la sorte de champ
 
@@ -76,8 +79,10 @@ Quand une application les allume, les étiquettes vont entre crochets. Leurs nom
 | Tapé | Lu |
 |---|---|
 | `"solo type:page` | le guillemet jamais fermé est ignoré : le mot `solo` et le filtre `type:page` |
+| `tag:« solo` | le guillemet jamais fermé est ignoré, avec l'espace qui le suit : le filtre `tag:solo` |
 | `type:pge dice` | le filtre est laissé de côté : le mot `dice` |
 | `type:page,pge` | la valeur est laissée de côté : `type:page` |
 | `type: page` | le filtre n'a pas de valeur : le mot `page` |
 
-Chacune est signalée avec sa place. Un texte au-delà d'une limite est lu jusqu'à elle.
+Chacune est signalée avec sa place. Un texte au-delà d'une limite est lu jusqu'à elle ; la ponctuation
+seule après le dernier mot ne compte pas.
