@@ -1,0 +1,52 @@
+{#
+ # The public page of a speaker, `SpeakerPage`: their profile and their published talks at every event. Everything they
+ # wrote is text, escaped by Twig.
+ #
+ #   page    the SpeakerPage
+ #   layout  the template to extend
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_speakers' %}
+
+{% block title %}{{ page.profile.name }}{% endblock %}
+
+{% block content %}
+    <article>
+        <h1>{{ page.profile.name }}</h1>
+        {% if page.profile.pronouns is not null %}<p>{{ page.profile.pronouns }}</p>{% endif %}
+        {% if page.profile.headline is not null %}<p>{{ page.profile.headline }}</p>{% endif %}
+        {% if page.profile.biography is not null %}<p>{{ page.profile.biography|nl2br }}</p>{% endif %}
+        {% if page.profile.links is not empty %}
+            <ul>
+                {% for link in page.profile.links %}
+                    <li><a href="{{ link.url }}" rel="nofollow noopener ugc">{{ link.label }}</a></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        <section aria-labelledby="phil-speakers-talks">
+            <h2 id="phil-speakers-talks">{{ 'page.talks'|trans }}</h2>
+            {% for talk in page.talks %}
+                <article aria-labelledby="talk-{{ talk.id }}">
+                    <h3 id="talk-{{ talk.id }}">{{ talk.title }}</h3>
+                    <p>
+                        {{ talk.event }}
+                        {% if talk.interval is not null %}
+                            <time datetime="{{ talk.interval.start|date('c', false) }}">{{ talk.interval.start|format_datetime('long', 'short', timezone: talk.interval.start.getTimezone().getName()) }}</time>
+                        {% endif %}
+                    </p>
+                    {% if talk.description is not null %}<p>{{ talk.description|nl2br }}</p>{% endif %}
+                    {% if talk.slides is not empty %}
+                        <ul aria-label="{{ 'page.slides'|trans({'%talk%': talk.title}) }}">
+                            {% for slides in talk.slides %}
+                                <li><a href="{{ slides.url ?? path('phil_speakers_slides', {slides: slides.id}) }}" rel="nofollow noopener ugc">{{ slides.label }}</a></li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </article>
+            {% else %}
+                <p>{{ 'page.no_talk'|trans }}</p>
+            {% endfor %}
+        </section>
+    </article>
+{% endblock %}

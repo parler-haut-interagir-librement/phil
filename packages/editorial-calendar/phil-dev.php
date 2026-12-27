@@ -19,5 +19,5 @@ return [
             ],
         ],
     ],
-    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['iCalendar']],
+    'docs' => ['public' => true, 'translations' => 'blocking', 'words' => ['dépubliée', 'iCalendar', 'replanifié', 'replanifier']],
 ];

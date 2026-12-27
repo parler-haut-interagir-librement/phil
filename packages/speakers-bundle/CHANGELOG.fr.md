@@ -1,0 +1,39 @@
+<!-- phil-dev source-sha256=739549c44cd5a7458770050c37ea4162f591f52f838fd1319f10fca7adf8f867 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/speakers-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Unreleased
+
+La prochaine version est 0.1.0-alpha.
+
+### Ajouté
+
+- `Speakers` : des présentateurs avec ou sans compte, un profil pour tous les événements, retrouvés par leur adresse
+  ou leur compte ; `copyFromAccount()` par le port `MemberProfiles`, qui lit par défaut le profil public de
+  `phil/profiles-bundle`.
+- `SpeakerEvents` : les événements, les personnes invitées à chacun, une biographie pour un seul événement, et les
+  disponibilités de chaque personne ; `remove()` retire un événement avec tout ce qu'il contient.
+- `Talks` : titres, présentateurs dans l'ordre, heure, salle, publication, et une note que seules lisent les personnes
+  qui présentent dans une salle.
+- `AvailabilityPlanner` : les moments où toutes les personnes d'une conférence sont disponibles, et les conférences à un
+  moment qui ne convient pas à l'une d'elles.
+- `SpeakerLinks` : un lien personnel par personne et par événement sur `phil/access-links`, envoyé par courriel ou remis
+  à l'organisation.
+- `SpeakerSpace` et sa page : la personne change son profil, ses disponibilités, ses conférences et ses diapositives,
+  lit la rétroaction et les noms des inscrits, et leur écrit.
+- `TalkSlides` : des diapositives par adresse ou par fichier — PDF, PowerPoint ou OpenDocument, reconnus à leur
+  contenu, sans macros —, pour les présentateurs ou pour tous, gardées par le port `SlideStorage`.
+- `Feedbacks` : une note et un commentaire par participant, anonymes sauf s'ils sont signés.
+- `AttendeeMessages` : un message aux inscrits par Messenger, un courriel chacun, en nombre borné par conférence.
+- `SpeakerPages` : la page publique d'une personne avec ses conférences de tous les événements, et les présentateurs
+  d'un programme.
+- `SpeakersPrivacy` : export et effacement avec `phil/privacy-bundle`.
+- Des pages qui marchent sans JavaScript, en anglais et en français, dessinées avec les recettes de
+  `phil/ux-kit-bundle`, et leurs routes dans `config/routes.php`.
+- La documentation dans `doc/`, un fichier par sujet, indexée par le README.
+- `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

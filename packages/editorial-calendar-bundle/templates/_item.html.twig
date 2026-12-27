@@ -1,0 +1,11 @@
+{#
+ # An item in a list.
+ #
+ #   item   the PlannedItem
+ #   names  the CalendarPages, for the name of the author
+ #}
+{% trans_default_domain 'phil_editorial_calendar' %}
+
+<a href="{{ path('phil_editorial_item', {id: item.id}) }}" draggable="false" lang="{{ item.locale }}">{{ item.title }}</a>
+<span class="phil-editorial__state phil-editorial__state--{{ item.state.value }}">{{ ('state.' ~ item.state.value)|trans }}</span>
+<span class="phil-editorial__about">{{ item.locale }} – {{ names.author(item.author) }}{% if item.section is not null %} – {{ item.section }}{% endif %}</span>

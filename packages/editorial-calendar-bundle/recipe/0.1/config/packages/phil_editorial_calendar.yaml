@@ -1,0 +1,10 @@
+# The editorial calendar: see vendor/phil/editorial-calendar-bundle/doc/configuration.md for every option.
+phil_editorial_calendar:
+    # The time zone people plan in, the one of PHP unless set.
+    # time_zone: America/Toronto
+    # The service, a ContentPublisher, that publishes the contents. Without it, the calendar only records what people
+    # publish, and nothing goes out alone.
+    # publisher: App\Editorial\ArticlePublisher
+    # The host name in the identifiers of the events, which must never change. Without it, no secret iCalendar address
+    # is given.
+    # feed: { domain: example.org }

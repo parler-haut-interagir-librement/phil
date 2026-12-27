@@ -1,0 +1,144 @@
+{#
+ # The calendar, by day, week or month. It works without JavaScript; the controller only adds the move of an item by
+ # dragging it, which the page of the item does too.
+ #
+ #   calendar    the CalendarPage
+ #   names       the CalendarPages, for the names of the authors and the contents
+ #   rights      the EditorialRights
+ #   states      every ItemState
+ #   may_plan    whether a new item may be planned
+ #   feed        whether there are secret iCalendar addresses
+ #   done        `move` or `remove` when an item was just moved or deleted, or null
+ #   csrf_token  the CSRF token, posted as `_token`
+ #   refusal     why the move was refused, or null
+ #   layout      the template to extend
+ #}
+{% extends layout %}
+{% trans_default_domain 'phil_editorial_calendar' %}
+
+{% set query = calendar.query %}
+{% set here = path('phil_editorial_calendar', query.parameters) %}
+{% set period -%}
+    {% if query.view == 'day' %}{{ query.date|format_date('full', timezone: calendar.zone) }}
+    {%- elseif query.view == 'week' %}{{ 'calendar.week_of'|trans({'%date%': calendar.period.from|format_date('long', timezone: calendar.zone)}) }}
+    {%- else %}{{ query.date|format_date(pattern: 'LLLL y', timezone: calendar.zone) }}
+    {%- endif %}
+{%- endset %}
+
+{% block title %}{{ 'calendar.title'|trans }} – {{ period }}{% endblock %}
+
+{% block content %}
+    <div class="phil-editorial" data-controller="phil--editorial-calendar-bundle--editorial-calendar">
+        <h1>{{ 'calendar.title'|trans }}</h1>
+        {% if done is not null %}<p role="status">{{ (done == 'move' ? 'calendar.moved' : 'calendar.removed')|trans }}</p>{% endif %}
+        {{ include('@PhilEditorialCalendar/_refusal.html.twig', {refusal: refusal, here: here}, with_context: false) }}
+        <nav aria-label="{{ 'calendar.pages'|trans }}">
+            <ul>
+                {% if may_plan %}<li><a href="{{ path('phil_editorial_item_new', {date: query.date|date('Y-m-d', false)}) }}">{{ 'calendar.new'|trans }}</a></li>{% endif %}
+                <li><a href="{{ path('phil_editorial_unplaced') }}">{{ 'calendar.unplaced'|trans({'%total%': calendar.unplaced}) }}</a></li>
+                <li><a href="{{ path('phil_editorial_batches') }}">{{ 'calendar.batches'|trans({'%total%': calendar.batches}) }}</a></li>
+                {% if feed %}<li><a href="{{ path('phil_editorial_feed') }}">{{ 'calendar.feed'|trans }}</a></li>{% endif %}
+            </ul>
+        </nav>
+        <nav aria-label="{{ 'calendar.view'|trans }}">
+            <ul>
+                {% for view in ['month', 'week', 'day'] %}
+                    <li><a href="{{ path('phil_editorial_calendar', query.with(view).parameters) }}"{% if view == query.view %} aria-current="page"{% endif %}>{{ ('calendar.' ~ view)|trans }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
+        <nav aria-label="{{ 'calendar.period'|trans }}">
+            <ul>
+                <li><a href="{{ path('phil_editorial_calendar', calendar.previous.parameters) }}" rel="prev">{{ 'calendar.previous'|trans }}</a></li>
+                <li><a href="{{ path('phil_editorial_calendar', calendar.today.parameters) }}">{{ 'calendar.today'|trans }}</a></li>
+                <li><a href="{{ path('phil_editorial_calendar', calendar.next.parameters) }}" rel="next">{{ 'calendar.next'|trans }}</a></li>
+            </ul>
+        </nav>
+        {% block filter %}
+            {% set authors = names.authorChoices %}
+            <form method="get" action="{{ path('phil_editorial_calendar') }}" class="phil-editorial__filter">
+                <input type="hidden" name="view" value="{{ query.view }}">
+                <p>
+                    <label for="filter-date">{{ 'filter.date'|trans }}</label>
+                    <input type="date" id="filter-date" name="date" value="{{ query.date|date('Y-m-d', false) }}">
+                </p>
+                <p>
+                    <label for="filter-author">{{ 'field.author'|trans }}</label>
+                    {% if authors is empty %}
+                        <input type="text" id="filter-author" name="author" value="{{ query.author.value ?? '' }}" maxlength="128" autocomplete="off">
+                    {% else %}
+                        <select id="filter-author" name="author">
+                            <option value="">{{ 'filter.all'|trans }}</option>
+                            {% for id, name in authors %}<option value="{{ id }}"{% if id ~ '' == (query.author.value ?? '') %} selected{% endif %}>{{ name }}</option>{% endfor %}
+                        </select>
+                    {% endif %}
+                </p>
+                <p>
+                    <label for="filter-section">{{ 'field.section'|trans }}</label>
+                    <input type="text" id="filter-section" name="section" value="{{ query.section ?? '' }}" maxlength="128" autocomplete="off">
+                </p>
+                <p>
+                    <label for="filter-state">{{ 'filter.state'|trans }}</label>
+                    <select id="filter-state" name="state">
+                        <option value="">{{ 'filter.all'|trans }}</option>
+                        {% for state in states|filter(state => state.value != 'withdrawn') %}<option value="{{ state.value }}"{% if state is same as(query.state) %} selected{% endif %}>{{ ('state.' ~ state.value)|trans }}</option>{% endfor %}
+                    </select>
+                </p>
+                <p><button type="submit">{{ 'filter.apply'|trans }}</button></p>
+            </form>
+        {% endblock %}
+        <h2>{{ period }}</h2>
+        <p>{{ 'calendar.zone'|trans({'%zone%': calendar.zone}) }}</p>
+        {% if calendar.truncated %}<p role="note">{{ 'calendar.truncated'|trans }}</p>{% endif %}
+        {% block days %}
+            <ol class="phil-editorial__days phil-editorial__days--{{ query.view }}">
+                {% for day in calendar.period.days %}
+                    <li class="phil-editorial__day{% if loop.first and query.view == 'month' %} phil-editorial__day--from-{{ calendar.firstColumn }}{% endif %}{% if day.entries is empty %} phil-editorial__day--empty{% endif %}" data-day="{{ day.date }}" data-phil--editorial-calendar-bundle--editorial-calendar-target="day">
+                        <h3{% if calendar.isToday(day) %} aria-current="date"{% endif %}><time datetime="{{ day.date }}">{{ day.from|format_date(pattern: 'EEEE d MMMM', timezone: calendar.zone) }}</time></h3>
+                        {% if day.entries is empty %}
+                            <p>{{ 'calendar.nothing'|trans }}</p>
+                        {% else %}
+                            <ul>
+                                {% for entry in day.entries %}
+                                    {% set only = entry.kind.value == 'item' ? entry.items|first : null %}
+                                    {{ include('@PhilEditorialCalendar/_entry.html.twig', {
+                                        entry: entry,
+                                        late: calendar.isLate(entry),
+                                        zone: calendar.zone,
+                                        names: names,
+                                        revisions: calendar.revisions,
+                                        movable: only is not null and only.state.isPending and rights.mayChange(only),
+                                    }, with_context: false) }}
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ol>
+        {% endblock %}
+        <form method="post" action="{{ path('phil_editorial_move') }}" hidden data-phil--editorial-calendar-bundle--editorial-calendar-target="form">
+            <input type="hidden" name="_token" value="{{ csrf_token }}">
+            {% for name, value in query.parameters %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+            <input type="hidden" name="item" value="">
+            <input type="hidden" name="revision" value="">
+            <input type="hidden" name="day" value="">
+        </form>
+        {% block review %}
+            {% if calendar.issues is not empty %}
+                <h2>{{ 'review.title'|trans }}</h2>
+                <ul>
+                    {% for issue in calendar.issues %}
+                        <li>
+                            {{ ('review.' ~ issue.kind.value)|trans({'%from%': issue.from|format_datetime('medium', 'short', timezone: calendar.zone), '%to%': issue.to|format_datetime('medium', 'short', timezone: calendar.zone)}) }}
+                            {% if issue.items is not empty %}
+                                <ul>
+                                    {% for id in issue.items %}{% set item = calendar.calendar.item(id) %}<li><a href="{{ path('phil_editorial_item', {id: id}) }}" lang="{{ item.locale }}">{{ item.title }}</a></li>{% endfor %}
+                                </ul>
+                            {% endif %}
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        {% endblock %}
+    </div>
+{% endblock %}

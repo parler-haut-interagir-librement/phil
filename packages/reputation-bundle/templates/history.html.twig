@@ -1,0 +1,50 @@
+{#
+ # The member's own page. standing: Standing. history: list of HistoryEntry. not_helpful: list of {subject:
+ # SubjectView, count: int}. rules: ReputationRules.
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_reputation' %}
+
+{% block title %}{{ 'mine.title'|trans }}{% endblock %}
+
+{% block content %}
+<h1>{{ 'mine.title'|trans }}</h1>
+<p>{{ 'mine.private'|trans }}</p>
+<dl>
+    <dt>{{ 'standing.points'|trans }}</dt>
+    <dd>{{ standing.points }}</dd>
+    <dt>{{ 'standing.today'|trans }}</dt>
+    <dd>{{ standing.earnedToday }}</dd>
+    <dt>{{ 'standing.left'|trans }}</dt>
+    <dd>{{ standing.leftToday }}</dd>
+</dl>
+
+<h2>{{ 'mine.rules'|trans }}</h2>
+<ul>
+    {%- for kind in rules.kinds %}
+    {%- set key = 'kind.' ~ kind.name %}
+    {%- set label = key|trans %}
+    <li>{{ (kind.capped ? 'rules.capped' : 'rules.uncapped')|trans({'%kind%': label == key ? kind.name : label, '%points%': kind.points}) }}</li>
+    {%- endfor %}
+</ul>
+<p>{{ 'rules.cap'|trans({'%cap%': rules.dailyCap}) }}</p>
+<p>{{ 'rules.serial'|trans({'%threshold%': rules.serialThreshold}) }}</p>
+
+<h2>{{ 'history.title'|trans }}</h2>
+{{ include('@PhilReputation/_history.html.twig', {history: history}, with_context: false) }}
+
+{%- if not_helpful is not empty %}
+
+<h2>{{ 'not_helpful.title'|trans }}</h2>
+<p>{{ 'not_helpful.help'|trans }}</p>
+<ul>
+    {%- for line in not_helpful %}
+    <li>
+        {% if line.subject.url is not null %}<a href="{{ line.subject.url }}">{{ line.subject.title }}</a>{% else %}<bdi>{{ line.subject.title }}</bdi>{% endif %} ·
+        {{ 'not_helpful.count'|trans({'%number%': line.count}) }}
+    </li>
+    {%- endfor %}
+</ul>
+{%- endif %}
+{% endblock %}

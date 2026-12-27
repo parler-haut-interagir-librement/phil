@@ -13,7 +13,7 @@ use DateTimeImmutable;
 final readonly class Entry
 {
     /**
-     * @param string      $id       At most 64 characters; stable for a recognition or a "not helpful", so that a peer gives it once
+     * @param string      $id       At most 64 characters; stable for a recognition, a "not helpful" or a correction with a key, so that each is given once
      * @param int         $points   The points asked: those of the kind, those of the correction, zero for a "not helpful"
      * @param bool        $capped   Whether the points count toward the daily cap
      * @param string      $by       The peer who recognized, or the moderator who corrected

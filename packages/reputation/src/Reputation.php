@@ -104,8 +104,13 @@ final readonly class Reputation
     /**
      * Corrects the member's reputation by hand, up or down, outside the daily cap and never under the floor; the reason
      * is shown in the member's history.
+     *
+     * @param ?string $once a key of the form or the message that asks for it: the same correction sent again under the same
+     *                      key is recorded once
+     *
+     * @return ?ReputationChange null when the points did not move, or when it was recorded already
      */
-    public function correct(string $member, int $points, string $by, string $reason): ?ReputationChange
+    public function correct(string $member, int $points, string $by, string $reason, ?string $once = null): ?ReputationChange
     {
         $member = Identifier::member($member);
         $by = Identifier::member($by);
@@ -119,9 +124,15 @@ final readonly class Reputation
             throw InvalidReputation::because(\sprintf('A correction is from 1 to %d points, up or down.', ReputationRules::MAX_CORRECTION));
         }
 
+        $id = null === $once ? new Ulid()->toBase32() : $this->id('c', $by, $member, (string) $points, $reason, $once);
+
+        if (null !== $once && $this->store->find($id) instanceof Entry) {
+            return null;
+        }
+
         $now = $this->clock->now();
         $before = $this->pointsFrom($member);
-        $this->store->add(new Entry(new Ulid()->toBase32(), EntryType::Correction, $member, $points, false, $by, $now, $this->dayOf($now), reason: $reason));
+        $this->store->add(new Entry($id, EntryType::Correction, $member, $points, false, $by, $now, $this->dayOf($now), reason: $reason));
 
         return $this->changed($member, $before, EntryType::Correction, $now);
     }

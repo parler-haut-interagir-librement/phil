@@ -1,0 +1,44 @@
+{
+    "name": "phil/search-query",
+    "description": "Read what people type in a search box: words, phrases, exclusions and the filters you declare, with every mistake located.",
+    "license": "MIT",
+    "type": "library",
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "symfony/polyfill-intl-normalizer": "^1.43"
+    },
+    "require-dev": {
+        "ext-intl": "*",
+        "phpunit/phpunit": "^13.4"
+    },
+    "suggest": {
+        "symfony/translation": "To show the messages of the problems in English or in French"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\SearchQuery\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\SearchQuery\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}

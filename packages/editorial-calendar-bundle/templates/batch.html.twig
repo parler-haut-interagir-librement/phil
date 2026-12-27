@@ -1,0 +1,84 @@
+{#
+ # A batch. Every form posts to the page, says what it does in `action`, and works without JavaScript.
+ #
+ #   batch           the EditorialBatch
+ #   items           its PlannedItem, in its order
+ #   revision        its revision
+ #   fields          the values of the fields, or what was typed when they were refused
+ #   typed_revision  the revision those were typed on
+ #   may_change      whether who is there may change it
+ #   may_publish     whether who is there may publish it
+ #   spent           whether its publication failed as often as allowed
+ #   automatic       whether the bundle publishes the contents itself
+ #   names           the CalendarPages
+ #   zone            the time zone of the calendar
+ #   csrf_token      the CSRF token, posted as `_token`
+ #   done            the action just done, or null
+ #   refusal         the action refused, or null
+ #   layout          the template to extend
+ #}
+{% extends layout %}
+{% trans_default_domain 'phil_editorial_calendar' %}
+
+{% set here = path('phil_editorial_batch', {id: batch.id}) %}
+{% block title %}{% if refusal is not null %}{{ 'refusal.title'|trans }} {% endif %}{{ batch.title }}{% endblock %}
+
+{% block content %}
+    <div class="phil-editorial">
+        <p><a href="{{ path('phil_editorial_batches') }}">{{ 'batch.back'|trans }}</a></p>
+        <h1>{{ batch.title }}</h1>
+        {% if done is not null %}<p role="status">{{ ('batch.done.' ~ done)|trans }}</p>{% endif %}
+        {{ include('@PhilEditorialCalendar/_refusal.html.twig', {refusal: refusal, here: here}, with_context: false) }}
+        {% if spent %}<p role="note">{{ 'item.spent'|trans }}</p>{% endif %}
+        <p>{% if batch.publishAt is null %}{{ 'batch.by_hand'|trans }}{% else %}<time datetime="{{ batch.publishAt|date('c', false) }}">{{ batch.publishAt|format_datetime('full', 'short', timezone: zone) }}</time> ({{ zone }}){% endif %}</p>
+        <h2>{{ 'batch.items'|trans }}</h2>
+        <p>{{ 'batch.items_help'|trans }}</p>
+        <ul>
+            {% for item in items %}<li>{{ include('@PhilEditorialCalendar/_item.html.twig', {item: item, names: names}, with_context: false) }}</li>{% endfor %}
+        </ul>
+
+        {% if may_publish %}
+            {% block publication %}
+                <h2>{{ 'batch.publish_title'|trans }}</h2>
+                <p id="publish-help">{{ (automatic ? 'batch.publish_help' : 'item.recorded_only')|trans }}</p>
+                <form method="post" action="{{ here }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="revision" value="{{ revision }}">
+                    <p><button type="submit" name="action" value="publish" aria-describedby="publish-help">{{ 'batch.publish'|trans }}</button></p>
+                </form>
+            {% endblock %}
+        {% endif %}
+
+        {% if may_change %}
+            {% block fields %}
+                <h2>{{ 'item.edit'|trans }}</h2>
+                <form method="post" action="{{ here }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="revision" value="{{ typed_revision }}">
+                    <p>
+                        <label for="batch-title">{{ 'batch.name'|trans }}</label>
+                        <input type="text" id="batch-title" name="title" value="{{ fields.title }}" maxlength="500" required autocomplete="off">
+                    </p>
+                    <p>
+                        <label for="batch-moment">{{ 'field.moment'|trans }}</label>
+                        <input type="datetime-local" id="batch-moment" name="publish_at" value="{{ fields.publish_at }}" aria-describedby="batch-moment-help">
+                        <span id="batch-moment-help">{{ 'batch.moment_help'|trans({'%zone%': zone}) }}</span>
+                    </p>
+                    <p><button type="submit" name="action" value="save">{{ 'item.save'|trans }}</button></p>
+                </form>
+            {% endblock %}
+            {% block removal %}
+                <h2>{{ 'batch.remove_title'|trans }}</h2>
+                <form method="post" action="{{ here }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="revision" value="{{ revision }}">
+                    <p>
+                        <input type="checkbox" id="batch-confirm" name="confirm" value="1" required>
+                        <label for="batch-confirm">{{ 'batch.remove_confirm'|trans }}</label>
+                    </p>
+                    <p><button type="submit" name="action" value="remove">{{ 'batch.remove'|trans }}</button></p>
+                </form>
+            {% endblock %}
+        {% endif %}
+    </div>
+{% endblock %}

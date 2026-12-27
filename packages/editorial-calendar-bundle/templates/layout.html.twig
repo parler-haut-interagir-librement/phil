@@ -1,0 +1,11 @@
+{#
+ # The page every page of the bundle extends unless `phil_editorial_calendar.layout` names the application's own, which then
+ # defines the blocks `title` and `content`: that of the kit, with the stylesheet of the calendar.
+ #}
+{% extends '@PhilUxKit/layout.html.twig' %}
+{% block stylesheets %}
+    {{ parent() }}
+    {% guard function asset %}
+        <link rel="stylesheet" href="{{ asset('phil-editorial-calendar/editorial-calendar.css') }}">
+    {% endguard %}
+{% endblock %}

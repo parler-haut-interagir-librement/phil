@@ -1,0 +1,17 @@
+{#
+ # The links between the pages of a list.
+ #
+ #   route, parameters  the page, without its number
+ #   page, pages        the current one, and how many there are
+ #   label              the name of the navigation
+ #}
+{% trans_default_domain 'phil_editorial_calendar' %}
+{% if pages > 1 %}
+    <nav class="phil-editorial__pages" aria-label="{{ label }}">
+        <ul>
+            {% if page > 1 %}<li><a href="{{ path(route, parameters|merge({page: page - 1})) }}" rel="prev">{{ 'pages.previous'|trans }}</a></li>{% endif %}
+            <li><span aria-current="page">{{ 'pages.current'|trans({'%page%': page, '%pages%': pages}) }}</span></li>
+            {% if page < pages %}<li><a href="{{ path(route, parameters|merge({page: page + 1})) }}" rel="next">{{ 'pages.next'|trans }}</a></li>{% endif %}
+        </ul>
+    </nav>
+{% endif %}

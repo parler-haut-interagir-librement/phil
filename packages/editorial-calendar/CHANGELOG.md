@@ -6,6 +6,15 @@ All notable changes to `phil/editorial-calendar` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Fixed
+
+- `CalendarView`: where the clocks skip midnight, as in Santiago or Havana, the day of the change no longer takes the
+  first hour of the next day, whose publications were shown twice.
+
 ## 0.1.0-alpha - 2026-11-20
 
 ### Added

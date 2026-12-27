@@ -1,0 +1,113 @@
+/* The days in a grid of seven where there is room, in a column elsewhere. The colours are custom properties a theme can
+   replace; every state is also written in words. */
+.phil-editorial {
+    --phil-editorial-line: #6b7280;
+    --phil-editorial-over: #1d4ed8;
+    overflow-wrap: anywhere;
+}
+
+.phil-editorial :is(input, select) {
+    max-inline-size: 100%;
+}
+
+.phil-editorial nav ul,
+.phil-editorial__days,
+.phil-editorial__day > ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.phil-editorial nav ul,
+.phil-editorial__filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em 1em;
+    margin-block: 0.5em;
+}
+
+.phil-editorial nav a {
+    display: inline-block;
+    padding-block: 0.25em;
+}
+
+.phil-editorial nav a[aria-current] {
+    font-weight: 700;
+}
+
+.phil-editorial__days {
+    display: grid;
+    gap: 0.5em;
+}
+
+.phil-editorial__day {
+    min-inline-size: 0;
+    padding: 0.5em;
+    border: 1px solid var(--phil-editorial-line);
+}
+
+.phil-editorial__day h3 {
+    margin: 0 0 0.5em;
+    font-size: 1em;
+}
+
+.phil-editorial__day h3[aria-current] {
+    text-decoration: underline;
+}
+
+.phil-editorial__day--empty {
+    border-style: dashed;
+}
+
+.phil-editorial__day--over {
+    outline: 3px solid var(--phil-editorial-over);
+}
+
+.phil-editorial__entry {
+    padding-block: 0.25em;
+}
+
+.phil-editorial__entry[draggable="true"] {
+    cursor: grab;
+}
+
+.phil-editorial__state {
+    padding-inline: 0.4em;
+    border: 1px solid currentcolor;
+    border-radius: 0.25em;
+}
+
+.phil-editorial__about {
+    display: block;
+}
+
+@media (min-width: 64em) {
+    .phil-editorial__days--month,
+    .phil-editorial__days--week {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .phil-editorial__days--month .phil-editorial__day--from-2 {
+        grid-column-start: 2;
+    }
+
+    .phil-editorial__days--month .phil-editorial__day--from-3 {
+        grid-column-start: 3;
+    }
+
+    .phil-editorial__days--month .phil-editorial__day--from-4 {
+        grid-column-start: 4;
+    }
+
+    .phil-editorial__days--month .phil-editorial__day--from-5 {
+        grid-column-start: 5;
+    }
+
+    .phil-editorial__days--month .phil-editorial__day--from-6 {
+        grid-column-start: 6;
+    }
+
+    .phil-editorial__days--month .phil-editorial__day--from-7 {
+        grid-column-start: 7;
+    }
+}

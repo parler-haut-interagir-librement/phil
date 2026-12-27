@@ -1,0 +1,34 @@
+<!-- phil-dev source-sha256=21543e917270e03ef278ce19e23b3fdfcabbfd3c43a2dda1a3e9a2ba394a9783 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/editorial-calendar-bundle` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Unreleased
+
+La prochaine version est 0.1.0-alpha.
+
+### Ajouté
+
+- Le calendrier de `phil/editorial-calendar` avec Doctrine, et sa page par jour, semaine ou mois, avec des filtres par
+  auteur ou autrice, rubrique et état, les jours vides, les publications en retard, et les conflits et les trous à
+  vérifier. Elle fonctionne sans JavaScript, en anglais et en français, sur la mise en page de `phil/ux-kit-bundle` ; un
+  contrôleur Stimulus déplace un élément en le glissant.
+- `EditorialPlanner` : prévoit des éléments, y compris une idée dont le contenu n'existe pas encore, les fait passer
+  d'un état à l'autre, les déplace et les met dans des lots. Un changement fait sur une ancienne révision est refusé.
+- `Publications` et la commande `phil:editorial-calendar:publish` : un élément, ou un lot entier, publié avec ses
+  contenus dans une seule transaction, à la main ou une fois son moment venu, et réessayé après un échec.
+- Des événements une fois un changement enregistré ; l'erreur d'un écouteur va au journal, et la page ou la commande
+  continue.
+- Le port `ContentPublisher`, et `TransitionHandlerPublisher`, qui publie par les gestionnaires de
+  `phil/scheduled-transitions-bundle` ; les transitions de ce bundle sont montrées au calendrier.
+- Les droits de voir, de planifier et de publier, par des voters ou par le port `CalendarAccess` : ce qui est planifié
+  ou publié n'est changé que par qui peut publier.
+- Des adresses iCalendar secrètes, une par compte, qui cessent de répondre quand le compte perd le droit de voir le
+  calendrier.
+- Les ports `ContentLibrary` et `AuthorDirectory`, pour les titres, les liens et les noms sur les pages.
+- L'export et l'effacement avec `phil/privacy-bundle`.
+- La recette Flex, dans `recipe/0.1`.

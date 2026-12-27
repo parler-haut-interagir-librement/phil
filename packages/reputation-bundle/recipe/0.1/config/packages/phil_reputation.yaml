@@ -1,0 +1,4 @@
+# The reputation of phil/reputation-bundle: see vendor/phil/reputation-bundle/doc/installation.md for the table and the
+# pages, and vendor/phil/reputation-bundle/doc/configuration.md for every option.
+phil_reputation:
+    rules: ~

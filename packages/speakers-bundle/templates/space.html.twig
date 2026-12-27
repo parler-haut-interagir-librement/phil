@@ -1,0 +1,53 @@
+{#
+ # The space of a speaker, opened by their personal link: their profile, when they are available, and each of their
+ # talks. Every form posts to the link, names what it does in `action`, and works without JavaScript.
+ #
+ #   space            the SpaceView, or null when the link opens nothing
+ #   link             the address of the page with its token, which the forms post to
+ #   token            the token, and `token_parameter` its name, for the download of slides
+ #   csrf_token       the CSRF token, posted as `_token`; none when null
+ #   max_megabytes    the largest file of slides
+ #   max_slides       the most slides a talk has
+ #   saved            the action just done, or null
+ #   refusal, posted  the action refused, its sentence, and what was posted, to fill its form again
+ #   layout           the template to extend
+ #}
+{% extends layout %}
+
+{% trans_default_domain 'phil_speakers' %}
+{% import '@PhilSpeakers/_kit.html.twig' as kit %}
+
+{% block title %}{{ space is null ? 'space.unusable_title'|trans : 'space.title'|trans({'%event%': space.event}) }}{% endblock %}
+
+{% block content %}
+    {% if space is null %}
+        <h1>{{ 'space.unusable_title'|trans }}</h1>
+        <p>{{ 'space.unusable'|trans }}</p>
+    {% else %}
+        {% set refusal = refusal ?? null %}
+        <h1>{{ 'space.title'|trans({'%event%': space.event}) }}</h1>
+        {% if saved is not null %}{{ kit.alert(('space.saved.' ~ saved)|trans, 'success', {role: 'status'}) }}{% endif %}
+        {% if refusal is not null %}
+            {# A refusal no form shows beside itself is said here: a file too large leaves no field, not even the action. #}
+            {% set beside = refusal.action in ['profile', 'availability', 'talk', 'slides', 'message'] %}
+            {{ kit.alert(beside ? 'space.refused'|trans : refusal.key|trans(refusal.parameters), 'danger', {role: beside ? 'status' : 'alert'}) }}
+        {% endif %}
+        <p>{{ (space.editable ? 'space.editable' : 'space.closed')|trans({'%until%': space.editableUntil|format_datetime('long', 'short', timezone: space.timezone), '%timezone%': space.timezone|replace({_: ' '})}) }}</p>
+        <p>{{ 'space.keep_link'|trans }}</p>
+
+        {% block profile %}
+            {{ include('@PhilSpeakers/_profile.html.twig') }}
+        {% endblock %}
+        {% block availability %}
+            {{ include('@PhilSpeakers/_availability.html.twig') }}
+        {% endblock %}
+        {% block talks %}
+            <h2>{{ 'talk.heading'|trans }}</h2>
+            {% for one in space.talks %}
+                {{ include('@PhilSpeakers/_talk.html.twig', {one: one}) }}
+            {% else %}
+                <p>{{ 'talk.none'|trans }}</p>
+            {% endfor %}
+        {% endblock %}
+    {% endif %}
+{% endblock %}

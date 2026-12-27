@@ -1,0 +1,5 @@
+{# The sentence of a refusal, beside the form it is about: `refusal`, `action`, and `talk` for a form of one talk. #}
+{% import '@PhilSpeakers/_kit.html.twig' as kit %}
+{% if refusal is not null and refusal.action is same as(action) and refusal.talk is same as(talk|default('')) %}
+    {{ kit.alert(refusal.key|trans(refusal.parameters, 'phil_speakers'), 'danger', {role: 'alert'}) }}
+{% endif %}

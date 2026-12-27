@@ -1,0 +1,31 @@
+{# The form of the profile, in the space of a speaker; the variables are those of `space.html.twig`. #}
+{% trans_default_domain 'phil_speakers' %}
+{% import '@PhilSpeakers/_kit.html.twig' as kit %}
+{% set again = refusal is not null and refusal.action is same as('profile') ? posted : null %}
+{% set profile = space.profile %}
+{% set labels = again is null ? profile.links|map(link => link.label) : again.link_label ?? [] %}
+{% set urls = again is null ? profile.links|map(link => link.url) : again.link_url ?? [] %}
+{% set rows = min(10, max(labels|length, urls|length) + 2) %}
+<section aria-labelledby="profile-title">
+    <h2 id="profile-title">{{ 'profile.heading'|trans }}</h2>
+    <p>{{ 'profile.help'|trans }}</p>
+    {{ include('@PhilSpeakers/_refusal.html.twig', {refusal: refusal, action: 'profile'}, with_context: false) }}
+    <form method="post" action="{{ link }}">
+        {{ include('@PhilSpeakers/_token.html.twig', {csrf_token: csrf_token, action: 'profile'}, with_context: false) }}
+        {{ kit.input('name', 'profile.name'|trans, {name: 'name', required: true, maxlength: 120, autocomplete: 'name', value: again.name ?? profile.name}) }}
+        {{ kit.input('pronouns', 'profile.pronouns'|trans, {name: 'pronouns', maxlength: 40, value: again.pronouns ?? profile.pronouns ?? ''}) }}
+        {{ kit.input('headline', 'profile.headline'|trans, {name: 'headline', maxlength: 160, value: again.headline ?? profile.headline ?? ''}, 'profile.headline_help'|trans) }}
+        {{ kit.textarea('biography', 'profile.biography'|trans, again.biography ?? profile.biography, {name: 'biography', rows: 8, maxlength: 5000}) }}
+        {{ kit.textarea('event-biography', 'profile.event_biography'|trans({'%event%': space.event}), again.event_biography ?? space.biography, {name: 'event_biography', rows: 6, maxlength: 5000}, 'profile.event_biography_help'|trans) }}
+        <fieldset>
+            <legend>{{ 'profile.links'|trans }}</legend>
+            {% for row in 0..(rows - 1) %}
+                {{ kit.input('link-label-' ~ row, 'profile.link_label'|trans({'%number%': row + 1}), {name: 'link_label[]', maxlength: 80, value: labels[row] ?? ''}) }}
+                {{ kit.input('link-url-' ~ row, 'profile.link_url'|trans({'%number%': row + 1}), {type: 'url', name: 'link_url[]', maxlength: 2048, placeholder: 'https://', value: urls[row] ?? ''}) }}
+            {% endfor %}
+        </fieldset>
+        {{ kit.checkbox('published', 'profile.published'|trans, {name: 'published', checked: again is null ? space.published : again.published is defined}, 'profile.published_help'|trans) }}
+        {{ include('@PhilSpeakers/_complete.html.twig', with_context: false) }}
+        {{ kit.button('profile.save'|trans) }}
+    </form>
+</section>
