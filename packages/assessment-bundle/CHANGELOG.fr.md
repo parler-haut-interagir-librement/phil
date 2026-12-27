@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f004bc1628ab5074aee7614b5e7509a3072d504e8294189ae39f831e1a635df6 -->
+<!-- phil-dev source-sha256=8d22de24f7d9259402da2e395d4f4e5c806ce1edf6827b9eaa0e9bec6339f255 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/assessment-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Corrigé
+
+- Une réponse vidée avant l'enregistrement ou l'envoi est retirée. L'ancienne restait enregistrée, était remise et notée,
+  et revenait dans l'export de la personne, sans rien dire. Des cases toutes décochées, pour lesquelles un navigateur
+  n'envoie rien, se distinguent d'une question que la page n'avait pas par le champ caché `shown[]` : un gabarit à vous
+  qui remplace `_question.html.twig` l'ajoute. En mode interactif, un essai déjà fait reste.
 
 ## 0.1.2-alpha - 2026-12-26
 

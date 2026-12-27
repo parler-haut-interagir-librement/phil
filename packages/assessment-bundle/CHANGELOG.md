@@ -6,6 +6,17 @@ All notable changes to `phil/assessment-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Fixed
+
+- An answer cleared before saving or sending is taken away. The former one stayed recorded, was sent and marked, and came
+  back in the export of the person, without a word. Checkboxes all unchecked, for which a browser sends nothing, are told
+  from a question the page did not have by the hidden field `shown[]`: a template of yours that replaces
+  `_question.html.twig` adds it. In interactive mode, a try already made stays.
+
 ## 0.1.2-alpha - 2026-12-26
 
 ### Changed

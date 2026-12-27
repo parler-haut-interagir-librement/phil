@@ -21,6 +21,7 @@ use Phil\AssessmentBundle\Domain\Repository\AttemptRepository;
 use Phil\AssessmentBundle\Tests\Fixtures\RefusingAttemptRepository;
 use Phil\AssessmentBundle\Tests\Fixtures\Stage;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Attempts::class)]
@@ -107,6 +108,37 @@ final class AttemptsTest extends TestCase
         self::assertFalse($outcome->attempt->isEnded());
         self::assertSame(2, $this->stage->attempts->find($attempt->id)?->revision);
         self::assertSame(['a', 'c'], $this->stage->service->answer($attempt->id, [7 => ['c', 'a']], [], null, false)->attempt->items[7]->lastTry()?->answer->value);
+    }
+
+    /**
+     * An answer cleared before sending is not the one sent; an answer not sent, as from a page without the question,
+     * stays.
+     */
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testAnAnswerClearedIsTakenAway(bool $submit): void
+    {
+        $attempt = $this->stage->service->start($this->assessment('quiz'), 'ada');
+        $this->stage->service->answer($attempt->id, [0 => 'paris', 1 => '3.14', 7 => ['a', 'c'], 8 => 'Text'], [], null, false);
+        $outcome = $this->stage->service->answer($attempt->id, [0 => null, 7 => [], 8 => ' '], [], null, $submit);
+        $kept = $this->stage->attempts->find($attempt->id)?->attempt;
+
+        self::assertSame([], $outcome->refused);
+        self::assertSame($submit ? EndReason::Submitted : null, $kept?->endReason);
+        self::assertSame(['paris'], $kept?->items[0]->lastTry()?->answer->value);
+        self::assertNotNull($kept->items[1]->lastTry());
+        self::assertSame([[], []], [$kept->items[7]->tries, $kept->items[8]->tries]);
+        self::assertEquals([$attempt->items[7], $attempt->items[8]], [$kept->items[7], $kept->items[8]], 'the question, its points and its stimulus stay');
+        self::assertEquals([$attempt->person, $attempt->deadline, $attempt->passMark], [$kept->person, $kept->deadline, $kept->passMark]);
+    }
+
+    public function testATryIsNotTakenBack(): void
+    {
+        $attempt = $this->stage->service->start($this->assessment('drill'), 'ada');
+        $this->stage->service->answer($attempt->id, ['lyon'], [], 0, false);
+        $this->stage->service->answer($attempt->id, [''], [], 0, false);
+
+        self::assertCount(1, $this->stage->service->answer($attempt->id, [''], [], null, true)->attempt->items[0]->tries);
     }
 
     public function testNothingToRecordWritesNothing(): void

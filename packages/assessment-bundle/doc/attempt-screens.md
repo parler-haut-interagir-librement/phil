@@ -23,7 +23,9 @@ The attempt page is one form, which works without JavaScript. Its buttons say wh
 - **Send the attempt** records the answers given — in interactive mode, those that changed since their last try — and
   ends the attempt.
 
-An answer left empty is skipped. An answer the question cannot read is said beside it, in a `role="alert"` paragraph,
+An answer cleared before saving or sending takes away the one recorded: an emptied field, choices all unchecked. A try
+already made in interactive mode stays, and an empty answer is never checked. A question the page did not send — its
+position is neither in `answers` nor in the hidden fields `shown[]` — keeps its answer. An answer the question cannot read is said beside it, in a `role="alert"` paragraph,
 the question marked `aria-invalid`, and the other answers are kept; the page answers 422. A single choice that draws
 its choices shows the attempt its draw, and refuses a choice the attempt was not shown as it refuses an unknown one. A form whose CSRF token is not
 the bundle's is refused with 403. In certainty-based marking, each question asks how sure the person is.
