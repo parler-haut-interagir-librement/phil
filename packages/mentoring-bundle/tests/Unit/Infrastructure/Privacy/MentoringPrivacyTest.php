@@ -26,6 +26,8 @@ use Symfony\Component\Clock\MockClock;
 #[CoversClass(Mentoring::class)]
 final class MentoringPrivacyTest extends TestCase
 {
+    private InMemoryMentorships $mentorships;
+
     private InMemoryNotes $notes;
 
     private MockClock $clock;
@@ -34,9 +36,10 @@ final class MentoringPrivacyTest extends TestCase
 
     protected function setUp(): void
     {
+        $this->mentorships = new InMemoryMentorships();
         $this->notes = new InMemoryNotes();
         $this->clock = new MockClock('2026-11-01 12:00:00 UTC');
-        $this->mentoring = new Mentoring(new InMemoryPrograms(), new InMemoryProfiles(), new InMemoryMentorships(), new InMemoryMeetings(), $this->notes, $this->clock);
+        $this->mentoring = new Mentoring(new InMemoryPrograms(), new InMemoryProfiles(), $this->mentorships, new InMemoryMeetings(), $this->notes, $this->clock);
     }
 
     private function active(): Mentorship
@@ -130,11 +133,10 @@ final class MentoringPrivacyTest extends TestCase
     {
         $active = $this->active();
         $program = $this->mentoring->createProgram('Speed mentoring');
-        $this->mentoring->declare($program->id, 'ada', Role::Mentor, [], [], 1);
-        $this->mentoring->declare($program->id, 'linus', Role::Mentee, [], []);
-
         for ($i = 0; $i <= Mentoring::CANDIDATES; ++$i) {
-            $this->mentoring->withdraw($this->mentoring->propose($program->id, 'ada', 'linus', 'ada')->id, 'ada');
+            $closed = Mentorship::propose($program, 'ada', 'linus', $this->clock->now());
+            $closed->withdraw($this->clock->now());
+            $this->mentorships->save($closed);
         }
 
         $exported = $this->mentoring->export('ada')['mentorships'];

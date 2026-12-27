@@ -19,8 +19,9 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
 
 /**
  * The mentoring's part of an access or erasure request, the data subject being the participant: the export gives their
- * profiles, their mentorships, the meetings of these and the notes they wrote; the erasure deletes the profiles and the notes and withdraws
- * the live mentorships. The closed ones and the meetings survive, being the other person's record too. Run twice, it reports the same.
+ * profiles, their mentorships, the meetings of these and the notes they wrote; the erasure deletes the profiles and
+ * the notes and withdraws the live mentorships. The closed ones and the meetings survive, being the other person's
+ * record too. Run twice, it reports the same.
  */
 final readonly class MentoringPrivacy implements PersonalDataExporter, PersonalDataEraser
 {

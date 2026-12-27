@@ -84,22 +84,27 @@ final readonly class DbalConsentStore implements ConsentStoreInterface
         $evidence = $row['evidence'] ?? null;
         $digest = $row['message_digest'] ?? null;
 
-        try {
-            $at = $this->connection->convertToPHPValue($row['recorded_at'] ?? null, Types::DATETIME_UTC_IMMUTABLE);
-            $messageAt = $this->connection->convertToPHPValue($row['message_at'] ?? null, Types::DATETIME_UTC_IMMUTABLE);
-        } catch (ConversionException) {
-            $at = null;
-            $messageAt = null;
-        }
+        $at = $this->instant($row['recorded_at'] ?? null);
 
-        if (!$status instanceof ConsentStatus || !$source instanceof ConsentSource || !\is_string($evidence) || !$at instanceof DateTimeImmutable || (null !== $digest && !\is_string($digest)) || (null !== $messageAt && !$messageAt instanceof DateTimeImmutable)) {
+        if (!$status instanceof ConsentStatus || !$source instanceof ConsentSource || !\is_string($evidence) || !$at instanceof DateTimeImmutable || (null !== $digest && !\is_string($digest))) {
             throw UnreadableConsentRecord::because(self::UNREADABLE);
         }
 
         try {
-            return new ConsentRecord($phone, $status, $at, $source, $evidence, $digest, $messageAt);
+            return new ConsentRecord($phone, $status, $at, $source, $evidence, $digest, $this->instant($row['message_at'] ?? null));
         } catch (InvalidSms $invalidSms) {
             throw UnreadableConsentRecord::because(self::UNREADABLE, $invalidSms);
         }
+    }
+
+    private function instant(mixed $value): ?DateTimeImmutable
+    {
+        try {
+            $instant = $this->connection->convertToPHPValue($value, Types::DATETIME_UTC_IMMUTABLE);
+        } catch (ConversionException) {
+            throw UnreadableConsentRecord::because(self::UNREADABLE);
+        }
+
+        return $instant instanceof DateTimeImmutable ? $instant : null;
     }
 }

@@ -41,7 +41,7 @@ final readonly class DoctrinePaymentRepository implements PaymentRepository
             $this->entityManager->getUnitOfWork()->getScheduledEntityInsertions(),
             static fn (object $entity): bool => $entity instanceof Payment && $entity->orderNumber === $orderNumber,
         );
-        $payments = [...$stored, ...array_values($added)];
+        $payments = [...$stored, ...$added];
         usort($payments, static fn (Payment $a, Payment $b): int => [$a->createdAt, $a->id] <=> [$b->createdAt, $b->id]);
 
         return $payments;

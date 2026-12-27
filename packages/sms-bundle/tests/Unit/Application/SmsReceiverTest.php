@@ -207,7 +207,7 @@ final class SmsReceiverTest extends TestCase
         $receiver = new SmsReceiver($this->consents, $this->texter, $this->events, ['stop' => null, 'start' => ' ']);
 
         self::assertSame(Keyword::Stop, $receiver->receive($this->sms('STOP')));
-        self::assertSame(Keyword::Start, $receiver->receive($this->sms('START')));
+        self::assertSame(Keyword::Start, $receiver->receive($this->sms('START', at: '2026-12-04 10:00:01')));
         self::assertSame(Keyword::Help, $receiver->receive($this->sms('HELP')));
         self::assertSame([], $this->texter->sent);
     }

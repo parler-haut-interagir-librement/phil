@@ -214,10 +214,10 @@ final readonly class Attempts
             return $attempt;
         }
 
-        $items = $attempt->items;
-        $items[$position] = new AttemptItem($item->question, $item->version, $item->points, $item->stimulus, $item->stimulusVersion);
+        $unanswered = new AttemptItem($item->question, $item->version, $item->points, $item->stimulus, $item->stimulusVersion);
+        $items = array_map(static fn (AttemptItem $kept): AttemptItem => $kept === $item ? $unanswered : $kept, $attempt->items);
 
-        return new Attempt($attempt->id, $attempt->assessment, $attempt->person, $attempt->startedAt, $attempt->deadline, $attempt->behaviour, $attempt->triesAllowed, array_values($items), $attempt->passMark);
+        return new Attempt($attempt->id, $attempt->assessment, $attempt->person, $attempt->startedAt, $attempt->deadline, $attempt->behaviour, $attempt->triesAllowed, $items, $attempt->passMark);
     }
 
     private function certainty(mixed $value): ?Certainty
