@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31f03ae1afff2b20cdc109a0d341d20d1999ec5a56527e07d281e727a927daaf -->
+<!-- phil-dev source-sha256=dce1f374564fe3c992c0ec9983cc4db4a732660ac2fd5569ef963d73cc8af22b -->
 # Configuration
 
 ```yaml
@@ -32,7 +32,8 @@ phil_migration:
 | `max_length` | `2000` | Le message le plus long qu'accepte le transport, au moins 100 : 2000 caractères sur Discord |
 
 `{counter}` devient ` (2/3)` quand une version prend plus d'un message, et rien quand elle en prend un seul. Un titre
-occupe au plus la moitié d'un message. Une note ou une nouvelle qui n'est pas écrite dans la locale d'un canal en est
-omise, de sorte qu'un canal par locale annonce une version dans chaque langue.
+occupe au plus la moitié d'un message. Une note ou une nouvelle qui n'est écrite ni dans la locale d'un canal ni dans sa
+langue en est omise, de sorte qu'un canal par locale annonce une version dans chaque langue. Un canal en `fr_CA` annonce
+une note écrite en `fr` seulement : à côté d'un canal en `fr` sur le même transport, il l'annonce une deuxième fois.
 
 La façon dont une version est coupée en messages est décrite dans la référence de `phil/migration`.
