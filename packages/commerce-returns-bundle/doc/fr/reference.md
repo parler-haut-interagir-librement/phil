@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=927d96540455a599af5aa6a9d2435ee649d119496eea174fa9eba44288edef45 -->
+<!-- phil-dev source-sha256=47be5537392abfb1b4dd01b4f9c2ee2135b3a492746fe42044d0a49a2773bd71 -->
 # Référence
 
 Chaque type public du module.
@@ -35,6 +35,7 @@ Chaque type public du module.
 | `Application\Contract\ReturnLabels`, `ReturnSlipRenderer` | interfaces | L'étiquette d'un transporteur, un bordereau en PDF |
 | `Application\Contract\GuestContacts` | interface | Le courriel qu'une cliente sans compte a donné pour une commande |
 | `Application\Contract\RecentPrices` | interface | Le plus bas prix auquel un article s'est vendu sur une période |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | Les numéros de commande en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
 | `Infrastructure\Doctrine\DoctrineReturnRepository` | `final readonly class` | Le dépôt sur le gestionnaire d'entités |
 | `Infrastructure\StoredValue\StoredValueStoreCredit` | `final readonly class` | Le crédit en magasin par `phil/commerce-stored-value-bundle` |
 | `Infrastructure\Catalog\CatalogSetParts` | `final readonly class` | Les ensembles par `phil/commerce-catalog-bundle` |

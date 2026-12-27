@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b7eaf8b524c8b0b770960a74de08eb29b625deb6877f72bb3dbd32794cdde9f -->
+<!-- phil-dev source-sha256=2b6c4f7ca3626d1d999a22a2c258c276402a86b573e2a0c281dbbe53ba387563 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,20 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.5.1-alpha.
+La prochaine version est la 0.6.0-alpha.
 
 ### Sécurité
 
+- **Migration.** Sur MySQL et MariaDB, les retours, les notes de crédit et le verrou de la commande `A-1` ne sont plus
+  trouvés pour `a-1`, dont les retours étaient refusés ou réduits par ceux de l'autre : `BinaryKeysListener` donne à
+  `order_number` la collation `utf8mb4_bin` dans les trois tables. Voir les [notes de mise à niveau](UPGRADE.fr.md).
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+
+### Corrigé
+
+- Un retour et sa note de crédit s'enregistrent sur MySQL et MariaDB : la colonne `lines`, un mot réservé là-bas, est
+  mise entre guillemets, et ne casse plus chaque `INSERT` et chaque `UPDATE`.
 
 ## 0.5.0-alpha - 2026-12-26
 
