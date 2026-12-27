@@ -1,8 +1,8 @@
-<!-- phil-dev source-sha256=928c07df8bcf4e4b1e4090cf6a1983e6bdabf883554fd3b340eb1f4f40e8974e -->
+<!-- phil-dev source-sha256=42d108de096268fc3c237021963d9599108427a0e63f869b45c04ba04a51d4a3 -->
 # phil/speakers-bundle
 
-**Les présentateurs sur le bundle de profils : aucun compte requis, profil réutilisé d'un événement à l'autre,
-disponibilités, diapositives et rétroaction.**
+**Les présentateurs de vos événements dans Symfony, sans compte : un profil pour tous les événements, disponibilités,
+espace personnel, diapositives, rétroaction et messages.**
 
 phil/speakers-bundle est un bundle Symfony pour les personnes qui présentent à un événement. L'organisation les gère,
 avec ou sans compte : une personne est un seul profil, gardé d'un événement à l'autre, avec une biographie qui peut
@@ -27,6 +27,8 @@ Twig : aucun gabarit du bundle n'emploie `|raw`.
 | Liens personnels sur `phil/access-links`, envoyés par courriel | Fait et testé |
 | L'espace : profil, disponibilités, conférences, diapositives, rétroaction, inscrits, note de la salle | Fait et testé |
 | Diapositives par adresse ou par fichier : PDF, PowerPoint, OpenDocument | Fait et testé |
+| Lien perdu redemandé par la personne, sans dire si l'adresse est connue | Fait et testé |
+| Limites de débit des formulaires publics, toujours actives et réglables | Fait et testé |
 | Rétroaction de 1 à 5 avec commentaire, anonyme sauf si elle est signée | Fait et testé |
 | Messages aux inscrits, un courriel chacun | Fait et testé |
 | Page publique avec les conférences de tous les événements | Fait et testé |

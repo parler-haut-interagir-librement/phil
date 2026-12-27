@@ -41,6 +41,9 @@ The identifier is the application's own: 1 to 64 letters, digits, dots, hyphens 
 talks and their availability until `editableUntil`, the start of the event by default. The biography written for an
 event replaces the one of the profile there, and nowhere else.
 
+When two requests save the same event at the same instant, one is refused with `Refusal::EventBusy`, whose sentence asks
+to start again. Nothing of it is saved, the other one's values stay, and the entity manager stays open.
+
 ```php
 $events->withdraw('spring-2027', $ana->id); // their name leaves the talks of this event, and their links close
 $events->remove('spring-2027');             // the event goes, with everything it holds

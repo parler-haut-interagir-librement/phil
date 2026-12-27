@@ -1,6 +1,7 @@
 # phil/speakers-bundle
 
-**Speakers on the profiles bundle: no account needed, profile reused across events, availability, slides and feedback.**
+**Speakers of your events in Symfony, without an account: one profile for every event, availability,
+a personal space, slides, feedback and messages.**
 
 phil/speakers-bundle is a Symfony bundle for the people who speak at an event. The organisers manage them, with or
 without an account: a speaker is one profile, kept from one event to the next, with a biography that may differ at one
@@ -23,6 +24,8 @@ Everything a speaker or an attendee writes is plain text, escaped by Twig: no te
 | Personal links on `phil/access-links`, sent by mail | Implemented and tested |
 | The speaker's space: profile, availability, talks, slides, feedback, attendees, note of the room | Implemented and tested |
 | Slides by address or by file: PDF, PowerPoint, OpenDocument | Implemented and tested |
+| A lost link asked for again by the speaker, without telling whether the address is known | Implemented and tested |
+| Rate limits of the public forms, always on and adjustable | Implemented and tested |
 | Feedback from 1 to 5 with a comment, anonymous unless signed | Implemented and tested |
 | Messages of a speaker to the attendees, one mail each | Implemented and tested |
 | Public page of a speaker with their talks at every event | Implemented and tested |

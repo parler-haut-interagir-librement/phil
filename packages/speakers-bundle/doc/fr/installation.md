@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a24f606c89f4ede28b68de07f1cda67b829fcc9841914c40096b74a8cc8968c0 -->
+<!-- phil-dev source-sha256=b3bb9a82b71f6d8a83500df26b0bae57930b7bb45faa5da8b4a3a28990826574 -->
 # Installation
 
 ```sh
@@ -41,6 +41,7 @@ phil_speakers:
 | Route | Page |
 |---|---|
 | `phil_speakers_space` | L'espace personnel, `/speakers/space` : la valeur de `links.page`. |
+| `phil_speakers_link` | Où une personne se fait renvoyer un lien perdu, `/speakers/link`. |
 | `phil_speakers_space_slides` | Un fichier de diapositives, pour une personne de la conférence. |
 | `phil_speakers_slides` | Un fichier de diapositives visible par tous. |
 | `phil_speakers_feedback` | Le formulaire de rétroaction d'une conférence. |
@@ -66,4 +67,8 @@ jeton.
 PHP laisse tomber, sans erreur, les champs d'un formulaire au-delà de `max_input_vars`, 1 000 par défaut. Chaque
 formulaire finit par un champ qui dit qu'il est complet : un formulaire coupé est refusé, et rien n'en est enregistré.
 
-Les liens et les messages partent par courriel avec `symfony/mailer` et `symfony/messenger`.
+Les liens et les messages partent par courriel avec `symfony/mailer` et `symfony/messenger` ; la page des liens perdus a
+besoin des deux.
+
+Les formulaires publics sont limités, avec un pool de cache que tous les serveurs partagent : en production, lisez
+[les limites](configuration.md#les-limites-des-formulaires-publics) avant le premier déploiement.

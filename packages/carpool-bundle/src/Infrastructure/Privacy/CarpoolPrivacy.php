@@ -10,7 +10,6 @@ use Phil\CarpoolBundle\Application\Rides;
 use Phil\CarpoolBundle\Application\Seats;
 use Phil\CarpoolBundle\Application\WaitingList;
 use Phil\CarpoolBundle\Domain\Contract\CarpoolRepository;
-use Phil\CarpoolBundle\Domain\Enum\RequestStatus;
 use Phil\CarpoolBundle\Domain\Enum\RideFeature;
 use Phil\CarpoolBundle\Domain\Exception\NotFound;
 use Phil\CarpoolBundle\Domain\Model\Ride;
@@ -81,7 +80,9 @@ final readonly class CarpoolPrivacy implements PersonalDataExporter, PersonalDat
         }
 
         foreach ($this->repository->requestsOf($subject->value) as $request) {
-            $this->unlessGone(fn () => $request->is(RequestStatus::Declined) ? $this->seats->forget($request->id) : $this->seats->withdraw($request->id, $subject->value));
+            $this->unlessGone(fn () => $this->seats->withdraw($request->id, $subject->value));
+            // withdraw() does not find a request declined, be it since it was listed: it would stay under their name.
+            $this->unlessGone(fn () => $this->seats->forget($request->id));
         }
 
         foreach ($this->repository->ridesOf($subject->value) as $ride) {
@@ -116,8 +117,6 @@ final readonly class CarpoolPrivacy implements PersonalDataExporter, PersonalDat
     }
 
     /**
-     * Someone else may have removed it since it was listed: it is what was asked.
-     *
      * @param callable(): mixed $work
      */
     private function unlessGone(callable $work): void
@@ -125,6 +124,7 @@ final readonly class CarpoolPrivacy implements PersonalDataExporter, PersonalDat
         try {
             $work();
         } catch (NotFound) {
+            // Removed already, by the step before or by someone else since it was listed: it is what was asked.
         }
     }
 }

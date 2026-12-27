@@ -94,6 +94,11 @@ return [
     'feedback.signature_help' => 'Sans nom, les personnes qui ont présenté ne savent pas qui a écrit.',
     'feedback.send' => 'Envoyer',
     'feedback.change' => 'Changer mon avis',
+    'link.title' => 'Recevoir de nouveau votre lien personnel',
+    'link.help' => 'Donnez l’adresse courriel que les organisateurs ont pour vous. Votre lien ouvre votre espace, sans compte.',
+    'link.email' => 'Adresse courriel',
+    'link.send' => 'Envoyez-moi mon lien',
+    'link.sent' => 'Si cette adresse est celle d’une personne dont le lien ouvre encore, un message est en route. Sinon, écrivez aux organisateurs.',
     'mail.link.subject' => 'Votre espace de présentation : %event%',
     'mail.link.body' => 'Bonjour %name%,
 
@@ -114,6 +119,7 @@ Gardez-le pour vous : toute personne qui l’a peut changer ce qui s’y trouve.
     'refusal.too_many_links' => 'Un profil a %max% liens au plus.',
     'refusal.timezone' => 'Ce fuseau horaire n’existe pas.',
     'refusal.period' => 'Un événement finit après son début, en moins d’un an.',
+    'refusal.event_busy' => 'Quelqu’un d’autre enregistrait cet événement au même moment. Rien de votre saisie n’est enregistré : recommencez.',
     'refusal.window' => 'Chaque plage a un début et une fin plus tardive, pendant l’événement.',
     'refusal.too_many_windows' => 'Donnez %max% plages au plus.',
     'refusal.too_many_speakers' => 'Une conférence a %max% personnes au plus pour la présenter.',
@@ -130,6 +136,7 @@ Gardez-le pour vous : toute personne qui l’a peut changer ce qui s’y trouve.
     'refusal.not_attendee' => 'Seules les personnes inscrites à cette conférence donnent leur avis.',
     'refusal.messages_off' => 'Les messages aux personnes inscrites ne sont pas offerts.',
     'refusal.too_many_messages' => 'Cette conférence a déjà envoyé ses %max% messages.',
+    'refusal.too_many_requests' => 'Trop de formulaires ont été envoyés en peu de temps, et celui-ci n’est pas pris. Attendez un peu, puis envoyez-le de nouveau.',
     'refusal.csrf' => 'La page est restée ouverte trop longtemps. Envoyez de nouveau le formulaire.',
     'refusal.cut_short' => 'Le formulaire est arrivé coupé et rien n’a été enregistré : le site accepte moins de champs que ce formulaire n’en a. Écrivez à l’organisation.',
 ];

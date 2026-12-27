@@ -1,0 +1,30 @@
+<!-- phil-dev source-sha256=bce7c7428f13228500be41cee2a4b5a81c76df8d0721709901d0580243faf265 -->
+# Journal des modifications
+
+[English](CHANGELOG.md)
+
+Tous les changements notables de `phil/content-archive` seront consignés dans ce fichier.
+
+Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Unreleased
+
+La prochaine version est 0.1.0-alpha.
+
+### Ajouté
+
+- `ArchiveWriter` et `ArchiveReader` : une archive ZIP avec un manifeste, les champs et le document UJO de chaque élément,
+  le même contenu en Markdown avec un en-tête YAML, les fichiers médias et un index, lue dans des limites et vérifiée
+  fichier par fichier.
+- `BodySource::EditedMarkdown` : les contenus dont une personne a retouché le fichier Markdown en sont lus, les autres de
+  leur document UJO.
+- `MarkdownWriter` : un document UJO en Markdown, ses caractères littéraux échappés, avec la liste de ce qui est simplifié.
+- `ContentModels` : le titre, le corps, le parent, les métadonnées et les champs de service de chaque type.
+- `ArchiveImporter` : un aperçu élément par élément, avec les changements qu'un lecteur voit, et `Matches` pour les auteurs
+  et les éléments que l'archive ne contient pas.
+- `ArchivePreview::losingFormatting()` : les contenus qu'un import écrirait sans une partie de leur mise en forme, pour
+  qu'une page demande une confirmation.
+- `Revisions` : les sauvegardes identiques regroupées, un texte remis en place reconnu, et la relecture d'une révision par
+  un lien.
+- `RevisionPurge` : les vieux brouillons retirés après un aperçu, les repères gardés, et seul un texte compté dans le quota.
+- La documentation dans `doc/`, avec son miroir français.

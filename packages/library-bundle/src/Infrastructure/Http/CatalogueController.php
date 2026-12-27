@@ -57,6 +57,7 @@ final readonly class CatalogueController
             try {
                 $criteria = $form->isValid() ? $this->criteria($form->getData()) : $criteria;
             } catch (InvalidLibraryData) {
+                // Never for a valid form: its constraints are the bounds of SearchCriteria.
             }
 
             $status = $form->isValid() ? Response::HTTP_OK : Response::HTTP_UNPROCESSABLE_ENTITY;

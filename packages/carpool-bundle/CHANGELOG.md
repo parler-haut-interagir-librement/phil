@@ -15,6 +15,8 @@ The next version is 0.1.1-alpha.
 - The pages have no inline style any more, which a strict content security policy refused: their look comes from
   `public/carpool.css`, which `assets:install` publishes.
 - The pages follow the dark theme of the reader, and a long address breaks instead of widening a page of 320 pixels.
+- The erasure of a member's data also deletes a request that its driver declines while the erasure runs: it stayed, with
+  the member's identifier, in a report that said it was deleted.
 
 ## 0.1.0-alpha - 2026-12-26
 
