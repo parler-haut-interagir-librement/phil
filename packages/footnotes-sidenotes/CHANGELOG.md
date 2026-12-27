@@ -8,12 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.3-alpha.
+The next version is 0.2.0-alpha.
 
-### Changed
+### Added
 
-- `NoteLabels::forLocale()` gives Spanish, German, Italian and Portuguese labels for their locales, which had the English
-  ones; `spanish()`, `german()`, `italian()` and `portuguese()` give them directly.
+- `NoteLabels::spanish()`, `german()`, `italian()` and `portuguese()`: the labels in these languages, which
+  `NoteLabels::forLocale()` gives for their locales instead of the English ones.
 - `NoteResolver::withRestart()` and `NoteOptions::withRestart()` give the same numbering with another restart, for one
   list of notes at the end of a document numbered by chapter.
 

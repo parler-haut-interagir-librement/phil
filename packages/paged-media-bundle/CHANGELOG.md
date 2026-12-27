@@ -17,7 +17,7 @@ The next version is 0.3.2-alpha.
   service with `Restart::Document` for the numbering of before.
 - That service is the one autowiring gives to the whole application: a page on the screen that lists its notes at the end
   of the document calls `$resolver->withRestart(Restart::Document)`, or two of its notes bear the same number.
-- Refuses `phil/footnotes-sidenotes` before 0.1.3-alpha when installed, which has no `withRestart()`; the development
+- Refuses `phil/footnotes-sidenotes` before 0.2.0-alpha when installed, which has no `withRestart()`; the development
   requirements take the same version.
 
 ## 0.3.1-alpha - 2026-12-26

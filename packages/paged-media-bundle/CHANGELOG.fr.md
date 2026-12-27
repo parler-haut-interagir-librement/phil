@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3369d24951edc5965ef8b1c95b124b1994110f482fd7f3814acb15ceadad5a3e -->
+<!-- phil-dev source-sha256=ce379f7d2ef2e70e7e57c2e7c9b0c55933ef4f2915bb533d60541d3d63ff3df7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,7 +18,7 @@ La prochaine version est la 0.3.2-alpha.
   le service `NoteResolver` avec `Restart::Document` pour retrouver la numérotation d'avant.
 - Ce service est celui que l'autowiring donne à toute l'application : une page à l'écran qui liste ses notes à la fin du
   document appelle `$resolver->withRestart(Restart::Document)`, sinon deux de ses notes portent le même numéro.
-- Refuse `phil/footnotes-sidenotes` avant la 0.1.3-alpha quand il est installé, qui n'a pas `withRestart()` ; les
+- Refuse `phil/footnotes-sidenotes` avant la 0.2.0-alpha quand il est installé, qui n'a pas `withRestart()` ; les
   exigences de développement prennent la même version.
 
 ## 0.3.1-alpha - 2026-12-26

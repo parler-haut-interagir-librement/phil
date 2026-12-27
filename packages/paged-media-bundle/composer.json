@@ -28,7 +28,7 @@
     },
     "require-dev": {
         "ext-zlib": "*",
-        "phil/footnotes-sidenotes": "^0.1.3@dev",
+        "phil/footnotes-sidenotes": "^0.2@dev",
         "phil/ujo": "^0.3@dev || ^0.4@dev",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",
@@ -44,7 +44,7 @@
         "symfony/messenger": "^8.2"
     },
     "conflict": {
-        "phil/footnotes-sidenotes": "<0.1.3"
+        "phil/footnotes-sidenotes": "<0.2"
     },
     "suggest": {
         "phil/footnotes-sidenotes": "For the notes of a UJO (Universal JSON Output) document at the foot of the printed page",

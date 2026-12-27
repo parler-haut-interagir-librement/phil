@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=679b3d6064cd13e87c3eaf4a10a093c532db17ac0072c492954e0275a7c474fb -->
+<!-- phil-dev source-sha256=cc764c6f5fdb480e6e448ca6907e19565b673f2bd9876bc1f53f53bb9707e29d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.3-alpha.
+La prochaine version est la 0.2.0-alpha.
 
-### Modifié
+### Ajouté
 
-- `NoteLabels::forLocale()` donne des libellés espagnols, allemands, italiens et portugais pour leurs locales, qui avaient
-  ceux de l'anglais ; `spanish()`, `german()`, `italian()` et `portuguese()` les donnent directement.
+- `NoteLabels::spanish()`, `german()`, `italian()` et `portuguese()` : les libellés dans ces langues, que
+  `NoteLabels::forLocale()` donne pour leurs locales au lieu de ceux de l'anglais.
 - `NoteResolver::withRestart()` et `NoteOptions::withRestart()` donnent la même numérotation avec un autre redémarrage,
   pour une seule liste de notes à la fin d'un document numéroté par chapitre.
 
