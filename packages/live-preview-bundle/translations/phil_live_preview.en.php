@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'phil_live_preview.panel' => 'Preview',
+    'phil_live_preview.frame' => 'Preview of the content',
+    'phil_live_preview.mode' => 'Show as',
+    'phil_live_preview.size' => 'Size of the preview',
+    'phil_live_preview.detach' => 'Open in a window',
+    'phil_live_preview.attach' => 'Bring back here',
+    'phil_live_preview.checks' => 'Checks',
+    'phil_live_preview.fields' => 'Go to a field of the preview',
+    'phil_live_preview.device.full' => 'Full width',
+    'phil_live_preview.device.phone' => 'Phone',
+    'phil_live_preview.device.tablet' => 'Tablet',
+    'phil_live_preview.device.desktop' => 'Desktop',
+    'phil_live_preview.level.error' => 'Error',
+    'phil_live_preview.level.warning' => 'Warning',
+    'phil_live_preview.level.notice' => 'Notice',
+    'phil_live_preview.message.blocked' => 'The browser blocked the window. Allow this site to open windows, then try again.',
+    'phil_live_preview.message.cookies' => 'The browser holds back the cookies of this site, so your session is not recognized. Allow them, or open this page outside the site that frames it.',
+    'phil_live_preview.message.detached' => 'The preview is open in its own window.',
+    'phil_live_preview.message.failed' => 'The preview could not be updated: it does not show your last changes.',
+    'phil_live_preview.message.framing' => 'The browser refuses to show the preview here: a security setting of this site blocks it. Tell the person who looks after the site.',
+    'phil_live_preview.message.gone' => 'You cannot preview this content, or it no longer exists.',
+    'phil_live_preview.message.noProblem' => 'The checks found nothing.',
+    'phil_live_preview.message.otherHost' => 'The preview is on another address than this page, where your session does not follow. Open this page at the usual address of the site, or tell the person who looks after it.',
+    'phil_live_preview.message.problems' => 'Found by the checks: %count%.',
+    'phil_live_preview.message.session' => 'Your session seems to have ended. Sign in again in another tab, then come back here and change a field: what you typed is still in the form.',
+    'phil_live_preview.message.tooLarge' => 'This content is too long to be previewed.',
+    'phil_live_preview.message.unavailable' => 'The preview cannot be shown in this page.',
+    'phil_live_preview.check.accessibilityFailed' => 'The accessibility of this page could not be checked: it is too long, or its text is not valid.',
+    'phil_live_preview.check.title.missing' => 'The page has no title.',
+    'phil_live_preview.check.title.short' => 'The title of the page has %length% characters; %min% or more tell it better from the others.',
+    'phil_live_preview.check.title.long' => 'The title of the page has %length% characters; search results may cut it after %max%.',
+];

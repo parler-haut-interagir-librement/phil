@@ -1,0 +1,47 @@
+{#-
+ # The panel of a preview: the choice of mode and size, the frame, the checks and the fields the preview shows. Written
+ # by `live_preview_panel()`; an application replaces it in `templates/bundles/PhilLivePreviewBundle/`.
+ #}
+{%- set _c = 'phil--live-preview-bundle--live-preview' -%}
+{%- set _t = 'phil_live_preview' -%}
+{%- set _id = 'phil-live-preview-' ~ form -%}
+<section class="phil-live-preview" aria-labelledby="{{ _id }}-heading"
+    data-controller="{{ _c }}"
+    data-{{ _c }}-form-value="{{ form }}"
+    data-{{ _c }}-frame-value="{{ frame }}"
+    data-{{ _c }}-debounce-value="{{ debounce }}"
+    data-{{ _c }}-messages-value="{{ messages|json_encode }}">
+    <h2 id="{{ _id }}-heading" class="phil-live-preview__heading">{{ 'phil_live_preview.panel'|trans({}, _t) }}</h2>
+    <div class="phil-live-preview__tools">
+        <label class="phil-live-preview__mode"{% if modes|length < 2 %} hidden{% endif %}>
+            {{ 'phil_live_preview.mode'|trans({}, _t) }}
+            <select autocomplete="off" data-{{ _c }}-target="mode" data-action="{{ _c }}#refresh">
+                {%- for mode in modes %}
+                <option value="{{ mode.url }}">{{ mode.label }}</option>
+                {%- endfor %}
+            </select>
+        </label>
+        <div class="phil-live-preview__sizes" role="group" aria-label="{{ 'phil_live_preview.size'|trans({}, _t) }}">
+            <button type="button" aria-pressed="true" data-{{ _c }}-target="size" data-action="{{ _c }}#resize">{{ 'phil_live_preview.device.full'|trans({}, _t) }}</button>
+            {%- for device in devices %}
+            <button type="button" aria-pressed="false" data-{{ _c }}-target="size" data-action="{{ _c }}#resize" data-{{ _c }}-width-param="{{ device.width }}" data-{{ _c }}-height-param="{{ device.height }}">{{ device.label }}</button>
+            {%- endfor %}
+        </div>
+        <button type="button" data-{{ _c }}-target="detach" data-action="{{ _c }}#detach">{{ 'phil_live_preview.detach'|trans({}, _t) }}</button>
+        <button type="button" hidden data-{{ _c }}-target="attach" data-action="{{ _c }}#attach">{{ 'phil_live_preview.attach'|trans({}, _t) }}</button>
+    </div>
+    <p class="phil-live-preview__status" role="status" data-{{ _c }}-target="status"></p>
+    <div class="phil-live-preview__stage" role="group" tabindex="0" aria-label="{{ 'phil_live_preview.panel'|trans({}, _t) }}" data-{{ _c }}-target="stage">
+        {#- Scripts are let through here for Safari, which otherwise drops the clicks the panel listens to in the frame;
+            the policy of the framed document runs none. #}
+        <iframe class="phil-live-preview__frame" src="{{ frame }}" title="{{ 'phil_live_preview.frame'|trans({}, _t) }}" sandbox="allow-same-origin allow-scripts" data-{{ _c }}-target="frame" data-action="load->{{ _c }}#loaded"></iframe>
+    </div>
+    <details class="phil-live-preview__checks" hidden data-{{ _c }}-target="checks">
+        <summary>{{ 'phil_live_preview.checks'|trans({}, _t) }}</summary>
+        <ul data-{{ _c }}-target="results"></ul>
+    </details>
+    <details class="phil-live-preview__fields" hidden data-{{ _c }}-target="places">
+        <summary>{{ 'phil_live_preview.fields'|trans({}, _t) }}</summary>
+        <ul data-{{ _c }}-target="fields"></ul>
+    </details>
+</section>

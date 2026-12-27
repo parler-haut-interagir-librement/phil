@@ -1,0 +1,37 @@
+<?php
+
+declare(strict_types=1);
+
+return [
+    'phil_live_preview.panel' => 'Aperçu',
+    'phil_live_preview.frame' => 'Aperçu du contenu',
+    'phil_live_preview.mode' => 'Montrer comme',
+    'phil_live_preview.size' => 'Taille de l’aperçu',
+    'phil_live_preview.detach' => 'Ouvrir dans une fenêtre',
+    'phil_live_preview.attach' => 'Ramener ici',
+    'phil_live_preview.checks' => 'Vérifications',
+    'phil_live_preview.fields' => 'Aller à un champ de l’aperçu',
+    'phil_live_preview.device.full' => 'Pleine largeur',
+    'phil_live_preview.device.phone' => 'Téléphone',
+    'phil_live_preview.device.tablet' => 'Tablette',
+    'phil_live_preview.device.desktop' => 'Ordinateur',
+    'phil_live_preview.level.error' => 'Erreur',
+    'phil_live_preview.level.warning' => 'Avertissement',
+    'phil_live_preview.level.notice' => 'Remarque',
+    'phil_live_preview.message.blocked' => 'Le navigateur a bloqué la fenêtre. Permettez à ce site d’ouvrir des fenêtres, puis réessayez.',
+    'phil_live_preview.message.cookies' => 'Le navigateur retient les témoins de ce site : votre session n’est donc pas reconnue. Permettez-les, ou ouvrez cette page hors du site qui l’encadre.',
+    'phil_live_preview.message.detached' => 'L’aperçu est ouvert dans sa propre fenêtre.',
+    'phil_live_preview.message.failed' => 'L’aperçu n’a pas pu être mis à jour : il ne montre pas vos derniers changements.',
+    'phil_live_preview.message.framing' => 'Le navigateur refuse d’afficher l’aperçu ici : un réglage de sécurité de ce site le bloque. Avertissez la personne qui s’occupe du site.',
+    'phil_live_preview.message.gone' => 'Vous ne pouvez pas voir l’aperçu de ce contenu, ou il n’existe plus.',
+    'phil_live_preview.message.noProblem' => 'Les vérifications n’ont rien trouvé.',
+    'phil_live_preview.message.otherHost' => 'L’aperçu est à une autre adresse que cette page, où votre session ne suit pas. Ouvrez cette page à l’adresse habituelle du site, ou avertissez la personne qui s’en occupe.',
+    'phil_live_preview.message.problems' => 'Points trouvés par les vérifications : %count%.',
+    'phil_live_preview.message.session' => 'Votre session semble terminée. Reconnectez-vous dans un autre onglet, puis revenez ici et modifiez un champ : votre saisie est toujours dans le formulaire.',
+    'phil_live_preview.message.tooLarge' => 'Ce contenu est trop long pour un aperçu.',
+    'phil_live_preview.message.unavailable' => 'L’aperçu ne peut pas s’afficher dans cette page.',
+    'phil_live_preview.check.accessibilityFailed' => 'L’accessibilité de cette page n’a pas pu être vérifiée : elle est trop longue, ou son texte n’est pas valide.',
+    'phil_live_preview.check.title.missing' => 'La page n’a pas de titre.',
+    'phil_live_preview.check.title.short' => 'Le titre de la page a %length% caractères ; avec %min% ou plus, on la distingue mieux des autres.',
+    'phil_live_preview.check.title.long' => 'Le titre de la page a %length% caractères ; les résultats de recherche peuvent le couper après %max%.',
+];

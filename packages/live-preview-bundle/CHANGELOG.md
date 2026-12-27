@@ -1,0 +1,29 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/live-preview-bundle` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles. Until the package is launched
+publicly, split to its public repository, this file keeps one "Added" section that describes the current state.
+
+## Unreleased
+
+The next version is 0.1.0-alpha.
+
+### Added
+
+- `PreviewTarget`: a kind of content rendered with the input of its form, in several modes, without saving anything.
+- The panel, `live_preview_panel()`: the preview beside the form, replaced in place with Turbo morphing, at the size of
+  a device or in a window of its own, in English and in French.
+- The right to preview: the right to edit by default, or to read with `attribute: VIEW`, asked of the voters of the
+  application; `PreviewAccess` replaces it.
+- The panel says why a preview is empty: a security header that blocks the frame, cookies held back, another host or a
+  session that ended.
+- `preview_field()` and `preview_block()`: a click in the preview leads to the field; written in previews only.
+- Checks of the page in the panel: `phil/accessibility-check` when it is installed, the length of the title, and those
+  of the application through `PreviewCheck`.
+- A frame whose policy runs no script, and bounds on the input and the page.
+- The package skeleton: `composer.json`, `phil-dev.php` and `composer-dependency-analyser.php`.
+- The documentation in `doc/`, one file per topic, indexed by the README.
+- `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.
