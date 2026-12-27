@@ -308,8 +308,8 @@ final readonly class DoctrineSyndicationRepository implements PartnerRepository,
     {
         try {
             return $this->lockedReturnsOf($partner, $orderNumber);
-        } catch (DeadlockException $deadlock) {
-            throw LockLost::on(\sprintf('the order %s', $orderNumber), $deadlock);
+        } catch (DeadlockException $deadlockException) {
+            throw LockLost::on(\sprintf('the order %s', $orderNumber), $deadlockException);
         }
     }
 

@@ -575,6 +575,7 @@ final class QuickOrderTest extends TestCase
     {
         $list = ShoppingList::create('ann', 'Club', Shop::at());
         $list->set(Catalogue::product('CLUB'), 2, Shop::at());
+
         $past = $this->shop->pastOrder('ann', ['CLUB' => 2]);
 
         $this->shop->catalogue->stopSelling('CLUB');

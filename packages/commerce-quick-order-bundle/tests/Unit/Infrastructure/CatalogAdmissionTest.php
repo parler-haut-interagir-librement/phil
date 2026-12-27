@@ -26,6 +26,7 @@ final class CatalogAdmissionTest extends TestCase
         $products = new Products();
         $product = Product::create('CLUB', ProductKind::Physical, 'Club', Catalogue::price(), 'goods');
         $product->reserveFor(Audience::of(['club'], ['ann']));
+
         $products->add($product);
         $products->add(Product::create('OPEN', ProductKind::Physical, 'Open', Catalogue::price(), 'goods'));
 

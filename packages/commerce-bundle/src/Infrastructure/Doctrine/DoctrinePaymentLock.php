@@ -50,8 +50,8 @@ final readonly class DoctrinePaymentLock implements PaymentLock
 
         try {
             return $this->lockedRefunds($payment);
-        } catch (DeadlockException $deadlock) {
-            throw LockLost::on(\sprintf('the payment %s', $payment->id), $deadlock);
+        } catch (DeadlockException $deadlockException) {
+            throw LockLost::on(\sprintf('the payment %s', $payment->id), $deadlockException);
         }
     }
 

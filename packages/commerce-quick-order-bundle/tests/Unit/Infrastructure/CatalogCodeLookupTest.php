@@ -131,6 +131,7 @@ final class CatalogCodeLookupTest extends TestCase
     {
         $this->gtins->index(Gtin::fromString('9780306406157'), 'BOOK');
         $this->gtins->index(Gtin::fromString('9780306406157'), 'BOOK-POCKET');
+
         $this->door->reserve('BOOK');
 
         self::assertEquals([SellableReference::of('product', 'BOOK-POCKET')], $this->lookup->candidatesFor('9780306406157', Shop::cart()));
