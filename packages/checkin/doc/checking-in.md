@@ -37,7 +37,8 @@ this order:
    `NotInside` otherwise;
 4. an entry before the opening, less the early window, is `NotYetValid`;
 5. an entry after the closing is `Expired`;
-6. an entry of a holder inside under anti-passback, or of a credential whose entries are used, is `AlreadyAdmitted`;
+6. an entry of a holder inside under anti-passback, unless their presence is to verify, or of a credential whose
+   entries are used, is `AlreadyAdmitted`;
 7. any other entry is `Admitted`.
 
 `earlySeconds` (0 to 86 400, none by default) lets people in before the opening, when the doors open early.
@@ -60,6 +61,14 @@ in, leaves by a door that is offline, comes back by another, and only then is th
 site, and `inside` is false. `toVerify` is then true: the last check-in recorded was made offline, and the instants of
 the scans contradict it. It is true as well when their return was refused as `AlreadyAdmitted` before the exit arrived,
 and when an entry arrives after a later exit.
+
+It is true too when a holder inside was refused their exit, online or offline, because their credential is revoked or
+does not open that door: they may have left all the same, and `exitRefusedAt` keeps the instant. Their next entry or
+exit settles it; a revoked credential has neither any more, and its presence stays to verify.
+
+Nobody is held back for that doubt: anti-passback lets in a holder whose presence is to verify, within their entries,
+and `ScanResult::$toConfirm` is then true, for the desk to warn the team, who looks at who came in. A replayed scan does
+not say it again.
 
 The library does not settle the doubt by sorting the scans: the clock of a device may be wrong. A list kept for the
 safety of the people on a site holds whoever is `inside` **or** `toVerify`, marked “to verify”, and the team goes and

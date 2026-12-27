@@ -192,4 +192,46 @@ final class AttendanceTest extends TestCase
 
         return CheckIn::decided(ScanId::of('s'.$minute), Credential::of('T-1'), CheckpointId::of('hall'), $direction, $outcome, DeviceId::of('d1'), $this->at($minute), $this->at(59), $seen, true, $conflict);
     }
+
+    /**
+     * @return iterable<string, array{ScanOutcome, Direction, bool, int, bool}>
+     */
+    public static function refusedExits(): iterable
+    {
+        yield 'a revoked credential' => [ScanOutcome::Revoked, Direction::Out, true, 20, true];
+        yield 'the wrong door' => [ScanOutcome::WrongCheckpoint, Direction::Out, true, 20, true];
+        yield 'at the instant of the entry' => [ScanOutcome::Revoked, Direction::Out, true, 10, true];
+        yield 'before the last entry, synchronised late' => [ScanOutcome::WrongCheckpoint, Direction::Out, true, 5, false];
+        yield 'an entry refused' => [ScanOutcome::Revoked, Direction::In, true, 20, false];
+        yield 'an entry refused at the wrong door' => [ScanOutcome::WrongCheckpoint, Direction::In, true, 20, false];
+        yield 'nobody inside' => [ScanOutcome::Revoked, Direction::Out, false, 20, false];
+    }
+
+    #[DataProvider('refusedExits')]
+    public function testAnExitRefusedToAHolderInsideLeavesTheirPresenceToVerify(ScanOutcome $outcome, Direction $direction, bool $inside, int $minute, bool $toVerify): void
+    {
+        $seen = Attendance::restore($inside ? 1 : 2, 1, $inside, $this->at(10), $inside ? null : $this->at(15));
+        $after = $seen->after($this->refusal($outcome, $direction, $minute, $seen));
+
+        self::assertSame($toVerify, $after->toVerify);
+        self::assertSame([$inside, 1, $seen->version], [$after->inside, $after->entries, $after->version]);
+        self::assertEquals(Direction::Out === $direction ? $this->at($minute) : null, $after->exitRefusedAt);
+    }
+
+    public function testTheLatestRefusedExitIsKeptUntilTheHolderComesInOrLeaves(): void
+    {
+        $inside = Attendance::restore(1, 1, true, $this->at(10));
+        $refused = $inside->after($this->refusal(ScanOutcome::WrongCheckpoint, Direction::Out, 20, $inside));
+        $refused = $refused->after($this->refusal(ScanOutcome::Revoked, Direction::Out, 12, $refused));
+
+        self::assertEquals(Attendance::restore(1, 1, true, $this->at(10), exitRefusedAt: $this->at(20)), $refused);
+        self::assertTrue($refused->after($this->offline(ScanOutcome::AlreadyAdmitted, 25, $refused))->toVerify);
+        self::assertFalse($refused->after($this->offline(ScanOutcome::Admitted, 30, $refused))->toVerify);
+        self::assertFalse($refused->after($this->offline(ScanOutcome::CheckedOut, 30, $refused))->toVerify);
+    }
+
+    private function refusal(ScanOutcome $outcome, Direction $direction, int $minute, Attendance $seen): CheckIn
+    {
+        return CheckIn::decided(ScanId::of('refused'), Credential::of('T-1'), CheckpointId::of('hall'), $direction, $outcome, DeviceId::of('d1'), $this->at($minute), $this->at(59), $seen);
+    }
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ec06e8d2321a0e6e73fd210835395790d20b671c5c685594cc02541b1345963 -->
+<!-- phil-dev source-sha256=6392b341edc7b97e9042a2b8ecc8532eee3a0818d33e5c90697959c48ceeb6da -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,16 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.3.2-alpha.
 
+### Ajouté
+
+- `ScanResult::$toConfirm` : la personne est entrée alors que sa présence était à vérifier. Personne n'est retenu : le
+  poste avertit l'équipe, qui regarde qui est entré.
+
+### Modifié
+
+- L'anti-retour ne refuse plus l'entrée d'une personne dont la présence est à vérifier. Des entrées épuisées sont
+  toujours refusées.
+
 ### Corrigé
 
 - Une personne revenue n'est plus simplement sortie quand sa sortie, lue hors ligne à une autre porte, est synchronisée
@@ -21,8 +31,11 @@ La prochaine version est la 0.3.2-alpha.
 - La sortie d'une personne dont la présence est à vérifier donne `CheckedOut` ; elle n'est plus refusée `NotInside`.
 - `Attendance::$lastEntryAt` est l'entrée la plus récente, et non plus la dernière synchronisée, dans
   `InMemoryCheckInLedger` aussi.
-- `Attendance::restore()` prend trois arguments facultatifs de plus, `lastExitAt`, `turnedAwayAt` et `lastOffline` : un
-  registre à vous qui les omet n'a jamais de présence à vérifier. Une entrée du manifeste hors ligne finit par `toVerify`.
+- Une personne à l'intérieur dont la sortie est refusée, son titre révoqué ou la porte n'étant pas la sienne, est
+  `toVerify` elle aussi : elle est peut-être partie quand même.
+- `Attendance::restore()` prend quatre arguments facultatifs de plus, `lastExitAt`, `turnedAwayAt`, `lastOffline` et
+  `exitRefusedAt` : un registre à vous qui les omet n'a jamais de présence à vérifier. Une entrée du manifeste hors ligne
+  finit par `toVerify`.
 
 ## 0.3.1-alpha - 2026-12-22
 

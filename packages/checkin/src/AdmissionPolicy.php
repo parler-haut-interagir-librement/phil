@@ -30,8 +30,9 @@ final readonly class AdmissionPolicy
 
     /**
      * The outcome of a scan, in this order: a revoked credential, a checkpoint it does not open, then a check-out of
-     * a holder inside, or whose presence is to verify, or not; for an entry, a credential not yet open or closed, a holder already inside under
-     * anti-passback, entries used up, and otherwise an admission.
+     * a holder inside, or whose presence is to verify, or not; for an entry, a credential not yet open or closed, a
+     * holder already inside under anti-passback, unless their presence is to verify, entries used up, and otherwise an
+     * admission.
      */
     public function decide(Credential $credential, Attendance $attendance, CheckpointId $checkpoint, Direction $direction, DateTimeImmutable $at): ScanOutcome
     {
@@ -57,7 +58,7 @@ final readonly class AdmissionPolicy
             return ScanOutcome::Expired;
         }
 
-        if (($this->antiPassback && $attendance->inside) || (null !== $credential->maxEntries && $attendance->entries >= $credential->maxEntries)) {
+        if (($this->antiPassback && $attendance->inside && !$attendance->toVerify) || (null !== $credential->maxEntries && $attendance->entries >= $credential->maxEntries)) {
             return ScanOutcome::AlreadyAdmitted;
         }
 
