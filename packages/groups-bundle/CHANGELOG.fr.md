@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e7c01994c97ebbb3d5e3a327cda1acfc505907826a8742d11fe617dc37891026 -->
+<!-- phil-dev source-sha256=b71d347af8579f91fc686d5b1715d277e64d7b8a8010258d51c7fbb242543d46 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,13 @@ a rien à exécuter.
 - Ce qui est à un membre n'est jamais lu, remplacé ni enlevé sous un identifiant qui ne diffère que par des espaces
   finales, que `utf8mb4_bin` ignore : ajouter le second des deux à un groupe lève la
   `UniqueConstraintViolationException` de Doctrine.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/groups.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 
 ## 0.4.0-alpha - 2026-12-26
 

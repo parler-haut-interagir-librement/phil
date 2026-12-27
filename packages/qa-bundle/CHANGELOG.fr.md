@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d78f951afff4e4d4666b96f776bfcfd3d82e40bf30442cfbc264c0b71117011 -->
+<!-- phil-dev source-sha256=32f59cf224c43e0f3f2421b07f9fe58e75d99ffafd7808732c7fa270cf28d83f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,13 @@ a rien à exécuter.
 - Ce qui est à un membre n'est jamais lu, compté ni enlevé sous un identifiant qui ne diffère que par des espaces
   finales, que `utf8mb4_bin` ignore : voter pour le second des deux lève la `UniqueConstraintViolationException` de
   Doctrine.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/qa.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 
 ## 0.3.0-alpha - 2026-12-26
 

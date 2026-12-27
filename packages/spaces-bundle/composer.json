@@ -40,7 +40,7 @@
         "ext-pdo_sqlite": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "phil/dev-tools": "^0.9@alpha",
-        "phil/groups-bundle": "^0.4@dev",
+        "phil/groups-bundle": "^0.5@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
         "psr/event-dispatcher": "^1.0",

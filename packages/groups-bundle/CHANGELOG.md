@@ -28,6 +28,12 @@ brings the keys to `utf8mb4_bin` and keeps every row; it stops if two of them di
   `utf8mb4_bin` ignores: adding the second of the two to a group throws the `UniqueConstraintViolationException` of
   Doctrine.
 
+### Fixed
+
+- The pages have no inline style any more, which a strict content security policy refused: their look comes from
+  `public/groups.css`, which `assets:install` publishes.
+- The pages follow the dark theme of the reader, and a long address breaks instead of widening a page of 320 pixels.
+
 ## 0.4.0-alpha - 2026-12-26
 
 ### Added

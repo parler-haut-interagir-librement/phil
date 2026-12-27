@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=82f56a51946cb919595987820bfc192fee5b765b27eaa32db14f0be6ae721c48 -->
+<!-- phil-dev source-sha256=68a50eebcc4d1928f1fcd36d0a7eb3ceef7ccd608f397b0879cd688bf5b74b40 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,13 @@ a rien à exécuter.
   `BinaryKeysListener` leur donne `utf8mb4_bin`.
 - Ce qui est à un membre n'est jamais lu ni enlevé sous un identifiant qui ne diffère que par des espaces finales, que
   `utf8mb4_bin` ignore : créer le profil du second des deux lève la `UniqueConstraintViolationException` de Doctrine.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/profiles.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 
 ## 0.3.0-alpha - 2026-12-26
 
