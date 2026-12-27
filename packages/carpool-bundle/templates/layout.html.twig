@@ -7,14 +7,18 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title>{% block title %}{% endblock %}</title>
     {% block stylesheets %}
-        {# Room around the links of the menus, for a finger: WCAG 2.2 asks for 24 pixels. #}
-        <style>nav li { margin-block: .5rem }</style>
+        {% guard function asset %}
+            <link rel="stylesheet" href="{{ asset('bundles/philcarpool/carpool.css') }}">
+        {% else %}
+            <link rel="stylesheet" href="{{ app.request.basePath|default('') }}/bundles/philcarpool/carpool.css">
+        {% endguard %}
     {% endblock %}
 </head>
 <body>
-<main>
+<main class="phil-carpool">
     {% block content %}{% endblock %}
 </main>
 </body>

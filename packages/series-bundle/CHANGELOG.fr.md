@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6e387433ab99d0c4710d7e2a0b1e47c11417fab4db9b6b242fc483e32fb618f -->
+<!-- phil-dev source-sha256=45f6a88dc5ba72e0ad196f5489d45a0cfd4c0cff0cdd81d11c8cc225cf0eb560 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,13 @@ La prochaine version est la 0.2.2-alpha.
   aucune plus ancienne.
 - Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.6.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/series.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 
 ## 0.2.1-alpha - 2026-12-22
 

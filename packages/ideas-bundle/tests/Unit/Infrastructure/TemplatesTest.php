@@ -107,11 +107,11 @@ final class TemplatesTest extends TestCase
         self::assertStringContainsString('<p class="notice" role="status">“Night &lt;mode&gt;” was merged into this idea; its supports count here.</p>', $html);
         self::assertMatchesRegularExpression('/<span class="status">Under review<\/span>\s+· ana,\s+<time datetime="2026-12-03T10:00:00\+00:00">2026-12-03<\/time>\s+<\/p>/', $html);
         self::assertStringContainsString('aria-pressed="true"', $html);
-        self::assertStringContainsString('<p style="white-space: pre-line">Easier on the eyes at night.</p>', $html);
+        self::assertStringContainsString('<p>Easier on the eyes at night.</p>', $html);
         self::assertStringContainsString('<h2 id="response">Official response</h2>', $html);
-        self::assertStringContainsString('<p style="white-space: pre-line">We &lt;will&gt; do it.</p>', $html);
+        self::assertStringContainsString('<p>We &lt;will&gt; do it.</p>', $html);
         self::assertStringContainsString('<p>The team, <time datetime="2026-12-04T10:02:00+00:00">2026-12-04</time></p>', $html);
-        self::assertMatchesRegularExpression('/<li>\s+From Open to Under review\s+· The team,\s+<time datetime="2026-12-03T10:02:00\+00:00">2026-12-03<\/time>\s+<p style="white-space: pre-line">Looking.\nSoon.<\/p>/', $html);
+        self::assertMatchesRegularExpression('/<li>\s+From Open to Under review\s+· The team,\s+<time datetime="2026-12-03T10:02:00\+00:00">2026-12-03<\/time>\s+<p>Looking.<br \/>\nSoon.<\/p>/', $html);
         self::assertMatchesRegularExpression('/<li>\s+Response\s+· The team,/', $html);
         self::assertStringNotContainsString('edited', $html);
         self::assertStringNotContainsString('threshold', $html);

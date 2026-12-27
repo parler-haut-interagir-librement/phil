@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=77e28c27b99d1157b2e99d5213f1e9da474e19c682d4840bca1b99a49715e1a9 -->
+<!-- phil-dev source-sha256=7f28e7fea27977f3e8c0bfbffb23512d2613e52d20aae7af2229729959ab9146 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/profiles-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/profiles.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 
 ## 0.3.0-alpha - 2026-12-26
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d31677a745bf4aea3e336b1b7a82369b922d0c95e04a7f87db0639bacf1a4de5 -->
+<!-- phil-dev source-sha256=4fbe32263db5add55a5e65671528de0e9067276d327feac1c63754e474b6dcc0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/error-tracking-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/error-tracking.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
+- Un tableau large défile dans son propre cadre, que le clavier atteint, au lieu d'élargir la page.
 
 ## 0.3.0-alpha - 2026-12-26
 

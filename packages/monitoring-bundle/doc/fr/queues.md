@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d5b9b33ec82390d4d6f2e56e1c72bf75ac9d5bd0809da396cabbb133e61fa270 -->
+<!-- phil-dev source-sha256=c848685be7da88b086489e4422a14f7b56a59d964285662d03c00a297aa1a024 -->
 # Files d'attente Messenger
 
 ## La page
@@ -92,6 +92,13 @@ bord EasyAdmin, `queues.layout` ne sert pas : voir plus bas.
 La page reçoit aussi `routes`, le nom de route de chaque action par `index`, `retry` et `remove` : celui du bundle, ou
 celui du tableau de bord. Une page que l'application remplace dans `templates/bundles/PhilMonitoringBundle/` envoie ses
 formulaires par elle, pour qu'ils restent sur le tableau de bord dans une interface d'administration.
+
+## La feuille de style
+
+La mise en page du bundle n'a aucun style écrit dans la page, qui respecte donc une politique de sécurité du contenu
+stricte. Elle charge `bundles/philmonitoring/monitoring.css`, que `bin/console assets:install` publie et qu'AssetMapper
+sert aussi, et suit le thème clair ou sombre de la personne. Une mise en page de l'application peut charger la même
+feuille : ses règles s'appliquent dans un élément de la classe `phil-monitoring`.
 
 ## Sa langue
 

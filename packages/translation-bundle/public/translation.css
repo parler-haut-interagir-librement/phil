@@ -1,0 +1,100 @@
+/* The pages of the translation screen and the glossary without a layout of the application's own: readable from 320 pixels, in light and dark. */
+.phil-translation {
+    --phil-translation-added: light-dark(#c8e6c9, #1b5e20);
+    --phil-translation-line: light-dark(#b0bec5, #546e7a);
+    --phil-translation-machine: light-dark(#e2e8fd, #283593);
+    --phil-translation-muted: light-dark(#595959, #b8b8b8);
+    --phil-translation-removed: light-dark(#ffcdd2, #7f1d1d);
+    --phil-translation-tint: light-dark(#eeeeee, #37474f);
+    --phil-translation-warning: light-dark(#b45309, #ffb74d);
+
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    margin-inline: auto;
+    max-inline-size: 72rem;
+    /* A long address breaks instead of widening the page. */
+    overflow-wrap: anywhere;
+    padding: 1rem;
+}
+
+.phil-translation table {
+    border-collapse: collapse;
+    inline-size: 100%;
+}
+
+.phil-translation th,
+.phil-translation td {
+    border-block-end: 1px solid var(--phil-translation-line);
+    padding: 0.4rem;
+    text-align: start;
+    vertical-align: top;
+}
+
+.phil-translation textarea {
+    box-sizing: border-box;
+    inline-size: 100%;
+}
+
+.phil-translation textarea {
+    min-block-size: 4rem;
+}
+
+.phil-translation .state,
+.phil-translation .machine {
+    background: var(--phil-translation-tint);
+    border-radius: 0.3em;
+    font-size: 0.85em;
+    padding-inline: 0.4em;
+}
+
+.phil-translation .machine {
+    background: var(--phil-translation-machine);
+}
+
+.phil-translation .state-reviewed,
+.phil-translation ins {
+    background: var(--phil-translation-added);
+}
+
+.phil-translation .state-stale,
+.phil-translation .issue,
+.phil-translation del {
+    background: var(--phil-translation-removed);
+}
+
+.phil-translation code {
+    white-space: pre-wrap;
+}
+
+.phil-translation .inherited,
+.phil-translation .flags,
+.phil-translation .comment small {
+    color: var(--phil-translation-muted);
+}
+
+.phil-translation .conflict,
+.phil-translation .kept,
+.phil-translation .comment {
+    border-inline-start: 3px solid var(--phil-translation-warning);
+    margin-block: 0.5rem;
+    padding-inline-start: 0.5rem;
+}
+
+.phil-translation .comment {
+    border-color: var(--phil-translation-line);
+}
+
+/* A wide table scrolls in its own frame, which takes the keyboard: its columns stay readable on a phone. */
+.phil-translation-table {
+    overflow-x: auto;
+}
+
+.phil-translation-table th,
+.phil-translation-table td {
+    min-inline-size: 5rem;
+}
+
+.phil-translation-table th,
+.phil-translation-table button {
+    overflow-wrap: normal;
+}

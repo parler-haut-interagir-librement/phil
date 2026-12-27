@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=54226b8072e074ede6135d832da6c21e46513aebf2de09d9a674713f2195e851 -->
+<!-- phil-dev source-sha256=1b9d4efb08b483439e24fb947c10984b923f33eb678bdb30d61ceecfccc257e2 -->
 # Gabarits
 
 Le bundle fournit trois gabarits Twig et leurs messages en anglais et en français, dans le domaine `phil_ideas`. Il n'a
@@ -83,5 +83,12 @@ considérée — faite, refusée, fusionnée — ne prend plus d'appui, donc son
 
 ## Changer les pages
 
-Remplacez un gabarit dans `templates/bundles/PhilIdeasBundle/`, ou étendez-le et remplissez ses blocs. La mise en page
-du bundle porte quelques styles à elle ; passez `layout` pour mettre la page dans celle de l'application.
+Remplacez un gabarit dans `templates/bundles/PhilIdeasBundle/`, ou étendez-le et remplissez ses blocs. Passez `layout`
+pour mettre la page dans celle de l'application.
+
+## La feuille de style
+
+La mise en page du bundle n'a aucun style écrit dans la page, qui respecte donc une politique de sécurité du contenu
+stricte. Elle charge `bundles/philideas/ideas.css`, que `bin/console assets:install` publie et qu'AssetMapper sert
+aussi, et suit le thème clair ou sombre de la personne. Une mise en page de l'application peut charger la même feuille :
+ses règles s'appliquent dans un élément de la classe `phil-ideas`.

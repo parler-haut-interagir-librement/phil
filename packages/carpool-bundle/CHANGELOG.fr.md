@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=188450f226c70ff007ab9732d5fddfa33b572ef5e9012842968004ab843f294c -->
+<!-- phil-dev source-sha256=b9998ccfcec9fbf196d60f80e63f9ebe01f1ec54e9cd448a446b12aafad468d6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/carpool-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/carpool.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 
 ## 0.1.0-alpha - 2026-12-26
 

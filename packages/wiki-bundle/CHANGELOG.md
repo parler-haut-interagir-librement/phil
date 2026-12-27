@@ -27,6 +27,9 @@ The next version is 0.4.3-alpha.
   to `Pages::edit()`: a call that names the number only still works, and still does not see an amendment made before it.
 - Two saves of one page at once no longer lose one of them: the page is locked and read again before it is written. An
   edit or a restoration that comes second throws `PageConflict`; an autosave applies its change to the newer content.
+- The pages have no inline style any more, which a strict content security policy refused: their look comes from
+  `public/wiki.css`, which `assets:install` publishes.
+- The pages follow the dark theme of the reader, and a long address breaks instead of widening a page of 320 pixels.
 
 ## 0.4.2-alpha - 2026-12-26
 

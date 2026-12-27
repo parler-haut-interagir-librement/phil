@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b3bf766cc2c4e45b1e30d50444a73dcc16abf996630f56f1207b460eee1f3f41 -->
+<!-- phil-dev source-sha256=000bd9cb3ca01bfe54d65a30ed00070fd4614866a6bdc36f1d272ce175decd3c -->
 # Gabarits
 
 Le bundle fournit deux gabarits Twig et leurs messages anglais et français, dans le domaine `phil_profiles`. Il n'a ni
@@ -62,3 +62,10 @@ Le bloc `filters`, sous le titre, reçoit le formulaire de l'application sur les
 
 L'application remplace un message dans son propre `translations/phil_profiles+intl-icu.<locale>.php`, et un gabarit
 dans `templates/bundles/PhilProfilesBundle/`.
+
+## La feuille de style
+
+La mise en page du bundle n'a aucun style écrit dans la page, qui respecte donc une politique de sécurité du contenu
+stricte. Elle charge `bundles/philprofiles/profiles.css`, que `bin/console assets:install` publie et qu'AssetMapper sert
+aussi, et suit le thème clair ou sombre de la personne. Une mise en page de l'application peut charger la même feuille :
+ses règles s'appliquent dans un élément de la classe `phil-profiles`.

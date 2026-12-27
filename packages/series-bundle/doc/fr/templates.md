@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fad1dfea239225370c5a0902522425f963fd15454800bd2bcc2d15dbcc1c2180 -->
+<!-- phil-dev source-sha256=633633ba3e300b591c4ac432123f25a5c5256c5b22d94070f8086d35ae9d1599 -->
 # Gabarits
 
 Le bundle fournit deux gabarits Twig et leurs messages en anglais et en français, dans le domaine `phil_series`. Il
@@ -55,5 +55,12 @@ et l'entrée d'après, avec `rel="next"` ; rien à l'un ou l'autre bout.
 
 ## Changer les pages
 
-Remplacez un gabarit dans `templates/bundles/PhilSeriesBundle/`, ou étendez-le et remplissez son bloc. La mise en page
-du bundle porte quelques styles à elle ; passez `layout` pour mettre la page dans celle de l'application.
+Remplacez un gabarit dans `templates/bundles/PhilSeriesBundle/`, ou étendez-le et remplissez son bloc. Passez `layout`
+pour mettre la page dans celle de l'application.
+
+## La feuille de style
+
+La mise en page du bundle n'a aucun style écrit dans la page, qui respecte donc une politique de sécurité du contenu
+stricte. Elle charge `bundles/philseries/series.css`, que `bin/console assets:install` publie et qu'AssetMapper sert
+aussi, et suit le thème clair ou sombre de la personne. Une mise en page de l'application peut charger la même feuille :
+ses règles s'appliquent dans un élément de la classe `phil-series`.

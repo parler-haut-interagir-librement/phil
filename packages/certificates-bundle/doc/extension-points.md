@@ -80,6 +80,13 @@ elsewhere — another host, its own pages — aliases the interface to a service
 `register.layout` names the Twig template the pages extend, with the blocks `title` and `content`. The pages
 themselves are overridden like any bundle template, under `templates/bundles/PhilCertificatesBundle/`.
 
+## The stylesheet
+
+The bundle's layout has no inline style, so a strict content security policy holds. It loads
+`bundles/philcertificates/certificates.css`, which `bin/console assets:install` publishes and AssetMapper serves too,
+and follows the light or dark theme of the reader. A layout of the application may load the same sheet: its rules apply
+inside an element of the class `phil-certificates`.
+
 ## The translations
 
 The pages and the PDF read the translation domain `phil_certificates`. An application adds a language, or changes a

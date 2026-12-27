@@ -1,0 +1,20 @@
+/* The pages of the carpool without a layout of the application's own: readable from 320 pixels, in light and dark. */
+.phil-carpool {
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    margin-inline: auto;
+    max-inline-size: 48rem;
+    /* A long address breaks instead of widening the page. */
+    overflow-wrap: anywhere;
+    padding: 1rem;
+}
+
+/* Room around the links of the menus, for a finger: WCAG 2.2 asks for 24 pixels. */
+.phil-carpool nav li {
+    margin-block: 0.5rem;
+}
+
+.phil-carpool :is(input, select, textarea) {
+    box-sizing: border-box;
+    max-inline-size: 100%;
+}

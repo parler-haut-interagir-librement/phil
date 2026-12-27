@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=87bebef38ea5eb6869db1cfbc1dddb8a6cd79211a14c9f76026e12ec6e2d3e94 -->
+<!-- phil-dev source-sha256=51fb0833576efcce6e73c36546f7ff5dc956f946702cb65fa0e20b205524429d -->
 # Gabarits
 
 Le bundle livre deux gabarits Twig et leurs messages anglais et français, dans le domaine `phil_forum`. Il n'a ni route
@@ -96,3 +96,10 @@ L'application remplace quatre blocs, qui lisent le message dans la variable `pos
 
 L'application remplace un message dans son propre `translations/phil_forum+intl-icu.<locale>.php`, et un gabarit dans
 `templates/bundles/PhilForumBundle/`.
+
+## La feuille de style
+
+La mise en page du bundle n'a aucun style écrit dans la page, qui respecte donc une politique de sécurité du contenu
+stricte. Elle charge `bundles/philforum/forum.css`, que `bin/console assets:install` publie et qu'AssetMapper sert
+aussi, et suit le thème clair ou sombre de la personne. Une mise en page de l'application peut charger la même feuille :
+ses règles s'appliquent dans un élément de la classe `phil-forum`.

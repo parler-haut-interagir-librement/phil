@@ -20,33 +20,35 @@
 
     <p>{{ total }} group(s).</p>
 
-    <table>
-        <thead>
-            <tr>
-                <th scope="col">Error</th>
-                <th scope="col">Status</th>
-                <th scope="col">Events</th>
-                <th scope="col">Last seen</th>
-                <th scope="col">Release</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for group in groups %}
+    <div class="phil-errors-table" role="region" aria-label="Errors" tabindex="0">
+        <table>
+            <thead>
                 <tr>
-                    <td>
-                        <a href="{{ path(routes.group, {fingerprint: group.fingerprint}) }}">{{ group.title|slice(0, 160) }}</a>
-                        {% if group.culprit %}<br><small>{{ group.culprit }}</small>{% endif %}
-                    </td>
-                    <td>{{ group.status.value }}</td>
-                    <td>{{ group.timesSeen }}</td>
-                    <td><time datetime="{{ group.lastSeen|date('c') }}">{{ group.lastSeen|date('Y-m-d H:i') }}</time></td>
-                    <td>{{ group.lastRelease ?? '' }}</td>
+                    <th scope="col">Error</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Events</th>
+                    <th scope="col">Last seen</th>
+                    <th scope="col">Release</th>
                 </tr>
-            {% else %}
-                <tr><td colspan="5">No error.</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                {% for group in groups %}
+                    <tr>
+                        <td>
+                            <a href="{{ path(routes.group, {fingerprint: group.fingerprint}) }}">{{ group.title|slice(0, 160) }}</a>
+                            {% if group.culprit %}<br><small>{{ group.culprit }}</small>{% endif %}
+                        </td>
+                        <td>{{ group.status.value }}</td>
+                        <td>{{ group.timesSeen }}</td>
+                        <td><time datetime="{{ group.lastSeen|date('c') }}">{{ group.lastSeen|date('Y-m-d H:i') }}</time></td>
+                        <td>{{ group.lastRelease ?? '' }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5">No error.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 
     {% if pages > 1 %}
         <nav aria-label="Pages">

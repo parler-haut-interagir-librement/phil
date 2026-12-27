@@ -37,7 +37,7 @@
                         · {% if item.releaseUrl is not null %}<a href="{{ item.releaseUrl }}">{{ item.release }}</a>{% else %}{{ item.release }}{% endif %}
                     {% endif %}
                     {% if item.closedAt is not null %}· <time datetime="{{ item.closedAt|date('Y-m-d\\TH:i:sP') }}">{{ item.closedAt|date('Y-m-d') }}</time>{% endif %}
-                    {% if item.reason is not null %}<p style="white-space: pre-line">{{ item.reason }}</p>{% endif %}
+                    {% if item.reason is not null %}<p>{{ item.reason|nl2br }}</p>{% endif %}
                 </li>
             {% endfor %}
         </ol>

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a348457b963813d3bfc5a19c9165884c8ce319b20d28fc345fe0942c6d2c59be -->
+<!-- phil-dev source-sha256=8f7471e95b5d28606a3bb4f14f6966ce45cb4572ebd8d4308e18678ff65bb918 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/translation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/translation.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
+- Un tableau large défile dans son propre cadre, que le clavier atteint, au lieu d'élargir la page.
 
 ## 0.3.0-alpha - 2026-12-26
 

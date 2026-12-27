@@ -1,0 +1,38 @@
+/* The pages of the forum without a layout of the application's own: readable from 320 pixels, in light and dark. */
+.phil-forum {
+    --phil-forum-info: light-dark(#1565c0, #90caf9);
+    --phil-forum-muted: light-dark(#595959, #b8b8b8);
+    --phil-forum-warning: light-dark(#b45309, #ffb74d);
+
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+    margin-inline: auto;
+    max-inline-size: 48rem;
+    /* A long address breaks instead of widening the page. */
+    overflow-wrap: anywhere;
+    padding: 1rem;
+}
+
+.phil-forum nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    list-style: none;
+    padding: 0;
+}
+
+.phil-forum .pinned,
+.phil-forum .hidden {
+    border-inline-start: 0.4rem solid var(--phil-forum-info);
+    padding-inline-start: 0.6rem;
+}
+
+.phil-forum .hidden {
+    border-color: var(--phil-forum-warning);
+    color: var(--phil-forum-muted);
+}
+
+.phil-forum .notice {
+    border-inline-start: 0.4rem solid var(--phil-forum-warning);
+    padding: 0.5rem 1rem;
+}

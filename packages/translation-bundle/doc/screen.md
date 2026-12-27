@@ -105,8 +105,14 @@ With `csrf_protection: false`, the container stops with a `LogicException` that 
 ## The layout
 
 The screen extends the template named by `layout`, which defines the blocks `title` and `content`. The bundle's own,
-`@PhilTranslation/layout.html.twig`, is a bare page with a few styles and no script; point `layout` at the
+`@PhilTranslation/layout.html.twig`, is a bare page without a script; point `layout` at the
 application's base template, with its Stimulus application, to show the screen in its back office with the `csrf`
 controller. The page's markup sits in `<main class="phil-translation">`, with the classes `progress`, `variant`, `done`,
 `error`, `report`, `conflicts`, `conflict`, `kept`, `state state-<state>`, `machine`, `change`, `inherited`, `terms`, `issues`, `checks`, `flags`,
 `suggestions`, `comments` and `comment`.
+
+## The stylesheet
+
+The bundle's layout has no inline style, so a strict content security policy holds. It loads
+`bundles/philtranslation/translation.css`, which `bin/console assets:install` publishes and AssetMapper serves too, and
+follows the light or dark theme of the reader. A layout of the application may load the same sheet.

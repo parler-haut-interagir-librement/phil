@@ -57,3 +57,10 @@ credential is refused come from `phil/open-badges`, in English.
 To change the page itself, override `@PhilOpenBadges/verify.html.twig` in `templates/bundles/PhilOpenBadgesBundle/`; it
 receives `layout` and `result`, a `CheckResult` or null before a check. A refusal of the page has its translation key in
 `result.message` and its parameters in `result.parameters`; `result.reason` is always the English text.
+
+## The stylesheet
+
+The bundle's layout has no inline style, so a strict content security policy holds. It loads
+`bundles/philopenbadges/open-badges.css`, which `bin/console assets:install` publishes and AssetMapper serves too, and
+follows the light or dark theme of the reader. A layout of the application may load the same sheet: its rules apply
+inside an element of the class `phil-open-badges`.

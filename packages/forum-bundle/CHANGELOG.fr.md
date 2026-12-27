@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=367225557e7d90320cc665bc7c162b657a2e0015a991a587ffe0a2456df9df09 -->
+<!-- phil-dev source-sha256=1e065e916f0f8c6663039ab80284a7b8ac05c2db9c80920f7730d8a0a243f583 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,13 @@ La prochaine version est la 0.2.4-alpha.
 
 - Refuse `phil/moderation-bundle` avant la 0.6.0-alpha quand il est installé, où MySQL faisait sortir un membre du bac à
   sable avec un autre ; les versions antérieures ne sont plus acceptées.
+
+### Corrigé
+
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/forum.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 
 ## 0.2.3-alpha - 2026-12-22
 

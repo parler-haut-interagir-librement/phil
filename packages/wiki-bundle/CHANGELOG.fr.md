@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f1a37ba34641879a0166923a5923f3411007776390b13bc010afa38b4a52774 -->
+<!-- phil-dev source-sha256=82c72a614be2fe2a0a96b3c54d17f53d87caece0a4943255faa5e39d788e8f77 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,10 @@ La prochaine version est la 0.4.3-alpha.
 - Deux enregistrements simultanés d'une page n'en perdent plus un : la page est verrouillée et relue avant d'être
   écrite. Une modification ou une restauration arrivée en second lève `PageConflict` ; un enregistrement automatique
   applique son changement au contenu plus récent.
+- Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
+  apparence vient de `public/wiki.css`, que `assets:install` publie.
+- Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
+  pixels.
 
 ## 0.4.2-alpha - 2026-12-26
 

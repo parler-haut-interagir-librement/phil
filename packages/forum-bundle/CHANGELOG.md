@@ -15,6 +15,12 @@ The next version is 0.2.4-alpha.
 - Refuses `phil/moderation-bundle` before 0.6.0-alpha when installed, where MySQL let a member out of the sandbox with
   another; earlier versions are no longer accepted.
 
+### Fixed
+
+- The pages have no inline style any more, which a strict content security policy refused: their look comes from
+  `public/forum.css`, which `assets:install` publishes.
+- The pages follow the dark theme of the reader, and a long address breaks instead of widening a page of 320 pixels.
+
 ## 0.2.3-alpha - 2026-12-22
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae8779a31921118c27964da4b6cb09f970d7d1c89debfdde95ff9c3be8c6fbd9 -->
+<!-- phil-dev source-sha256=ca2caec55a32cadf57c60c9003957ea4868b014cabc0606f68c2dbf86f1f1187 -->
 # Gabarits
 
 Le bundle fournit trois gabarits Twig et leurs messages en anglais et en français, dans le domaine `phil_roadmap`. Il
@@ -81,5 +81,12 @@ et, pour un élément abandonné, sa raison.
 
 ## Changer les pages
 
-Remplacez un gabarit dans `templates/bundles/PhilRoadmapBundle/`, ou étendez-le et remplissez ses blocs. La mise en
-page du bundle porte quelques styles à elle ; passez `layout` pour mettre la page dans celle de l'application.
+Remplacez un gabarit dans `templates/bundles/PhilRoadmapBundle/`, ou étendez-le et remplissez ses blocs. Passez `layout`
+pour mettre la page dans celle de l'application.
+
+## La feuille de style
+
+La mise en page du bundle n'a aucun style écrit dans la page, qui respecte donc une politique de sécurité du contenu
+stricte. Elle charge `bundles/philroadmap/roadmap.css`, que `bin/console assets:install` publie et qu'AssetMapper sert
+aussi, et suit le thème clair ou sombre de la personne. Une mise en page de l'application peut charger la même feuille :
+ses règles s'appliquent dans un élément de la classe `phil-roadmap`.

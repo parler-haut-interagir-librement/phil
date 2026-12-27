@@ -18,30 +18,32 @@
         </form>
     </section>
 
-    <table>
-        <thead>
-        <tr><th scope="col">Term</th><th scope="col">Translations</th><th scope="col">Refused</th><th scope="col">Note</th><th scope="col"></th></tr>
-        </thead>
-        <tbody>
-        {% for term in terms %}
-            <tr>
-                <td><b>{{ term.source }}</b>{% if term.forms is not empty %} <small>({{ term.forms|join(', ') }})</small>{% endif %}{% if term.caseSensitive %} <small>case-sensitive</small>{% endif %}</td>
-                <td>{{ term.kept ? 'kept as it is' : term.translations|join(', ') }}{% if term.translationForms is not empty %} <small>({{ term.translationForms|join(', ') }})</small>{% endif %}</td>
-                <td>{{ term.forbidden|join(', ') }}</td>
-                <td>{{ term.note }}</td>
-                <td>
-                    <form method="post" action="{{ urls.save }}">
-                        <input type="hidden" name="term" value="{{ term.source }}">
-                        <input type="hidden" name="_csrf_token" value="{{ csrf_cookie }}">
-                        <button type="submit" name="action" value="remove">Remove</button>
-                    </form>
-                </td>
-            </tr>
-        {% else %}
-            <tr><td colspan="5">This glossary has no terms yet.</td></tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    <div class="phil-translation-table" role="region" aria-label="Glossary" tabindex="0">
+        <table>
+            <thead>
+            <tr><th scope="col">Term</th><th scope="col">Translations</th><th scope="col">Refused</th><th scope="col">Note</th><th scope="col"></th></tr>
+            </thead>
+            <tbody>
+            {% for term in terms %}
+                <tr>
+                    <td><b>{{ term.source }}</b>{% if term.forms is not empty %} <small>({{ term.forms|join(', ') }})</small>{% endif %}{% if term.caseSensitive %} <small>case-sensitive</small>{% endif %}</td>
+                    <td>{{ term.kept ? 'kept as it is' : term.translations|join(', ') }}{% if term.translationForms is not empty %} <small>({{ term.translationForms|join(', ') }})</small>{% endif %}</td>
+                    <td>{{ term.forbidden|join(', ') }}</td>
+                    <td>{{ term.note }}</td>
+                    <td>
+                        <form method="post" action="{{ urls.save }}">
+                            <input type="hidden" name="term" value="{{ term.source }}">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_cookie }}">
+                            <button type="submit" name="action" value="remove">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+            {% else %}
+                <tr><td colspan="5">This glossary has no terms yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
 
     <form method="post" action="{{ urls.save }}" class="term">
         <h2>Add or change a term</h2>

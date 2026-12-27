@@ -30,7 +30,7 @@ keeps counting without alerts. Reopening clears the resolution.
 
 ## The layout
 
-The pages extend `admin.layout`, `@PhilErrorTracking/layout.html.twig` by default, a plain page without assets. An
+The pages extend `admin.layout`, `@PhilErrorTracking/layout.html.twig` by default, a plain page without a script. An
 application gives its own layout, which defines the `title` and `main` blocks — the names EasyAdmin's content page
 uses, so that the same pages fill a back office:
 
@@ -44,6 +44,13 @@ In a back office, see below: the layout is EasyAdmin's, whatever `admin.layout` 
 
 The templates themselves, `@PhilErrorTracking/groups.html.twig`, `@PhilErrorTracking/group.html.twig` and
 `@PhilErrorTracking/_alerts.html.twig`, can be overridden under `templates/bundles/PhilErrorTrackingBundle/`.
+
+## The stylesheet
+
+The bundle's layout has no inline style, so a strict content security policy holds. It loads
+`bundles/philerrortracking/error-tracking.css`, which `bin/console assets:install` publishes and AssetMapper serves too,
+and follows the light or dark theme of the reader. A layout of the application may load the same sheet: its rules apply
+inside an element of the class `phil-errors`.
 
 ## In an EasyAdmin back office
 
