@@ -53,6 +53,7 @@ test('a manifest finds its credentials by the fingerprint of their codes', async
             entries: 0,
             inside: false,
             revoked: false,
+            toVerify: false,
         },
     });
     assert.equal((await manifest.find('CODE-2')).entry, null);
@@ -278,6 +279,19 @@ for (const [name, open] of [
         assert.deepEqual(await journal.all(), [{ id: 'c' }, { id: 'd' }]);
     });
 }
+
+test('a presence to verify is read from the manifest and from the answer of the server', async () => {
+    const [credential] = data.credentials;
+    const manifest = Manifest.parse({ ...data, credentials: [[...credential, true]] });
+
+    assert.equal(manifest.entry(print).toVerify, true);
+    await manifest.remember('T-1', { entries: 1, inside: true, toVerify: false });
+    assert.equal(manifest.entry(print).toVerify, false);
+    await manifest.remember('T-1', { entries: 1, inside: false, toVerify: true });
+    assert.equal(manifest.entry(print).toVerify, true);
+    await manifest.remember('T-1', { entries: 1, inside: false });
+    assert.equal(manifest.entry(print).toVerify, false);
+});
 
 test('the attendance answered online is remembered for a credential the manifest holds', async () => {
     const store = new MemoryStore();

@@ -43,7 +43,7 @@ final readonly class OfflineManifest
     /**
      * The manifest as the device reads it, the key in URL-safe base64 without padding.
      *
-     * @return array{format: int, checkpoint: string, device: string, issuedAt: int, expiresAt: int, key: string, policy: array{earlySeconds: int, antiPassback: bool}, credentials: list<array{string, string, ?string, ?int, ?int, ?int, int, bool, bool}>}
+     * @return array{format: int, checkpoint: string, device: string, issuedAt: int, expiresAt: int, key: string, policy: array{earlySeconds: int, antiPassback: bool}, credentials: list<array{string, string, ?string, ?int, ?int, ?int, int, bool, bool, bool}>}
      */
     public function toArray(): array
     {

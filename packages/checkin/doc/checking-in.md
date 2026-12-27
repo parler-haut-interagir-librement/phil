@@ -33,7 +33,8 @@ this order:
 
 1. a revoked credential is `Revoked`;
 2. a checkpoint it does not open is `WrongCheckpoint`;
-3. an exit is `CheckedOut` when the holder is inside, `NotInside` otherwise;
+3. an exit is `CheckedOut` when the holder is inside or their presence is [to verify](#a-presence-to-verify),
+   `NotInside` otherwise;
 4. an entry before the opening, less the early window, is `NotYetValid`;
 5. an entry after the closing is `Expired`;
 6. an entry of a holder inside under anti-passback, or of a credential whose entries are used, is `AlreadyAdmitted`;
@@ -50,7 +51,22 @@ follows the same order.
 
 `Attendance` is where a credential stands: its `entries`, whether its holder is `inside`, `lastEntryAt`, and a
 `version` that counts the admissions and check-outs recorded. An `Admitted` check-in adds an entry and puts the
-holder inside; a `CheckedOut` one lets them out; a refusal changes nothing.
+holder inside; a `CheckedOut` one lets them out; a refusal changes neither the entries nor whether they are inside.
+
+### A presence to verify
+
+`inside` follows the order the check-ins were **recorded**, and a journal made offline may arrive late: a holder comes
+in, leaves by a door that is offline, comes back by another, and only then is their exit synchronised. They are on the
+site, and `inside` is false. `toVerify` is then true: the last check-in recorded was made offline, and the instants of
+the scans contradict it. It is true as well when their return was refused as `AlreadyAdmitted` before the exit arrived,
+and when an entry arrives after a later exit.
+
+The library does not settle the doubt by sorting the scans: the clock of a device may be wrong. A list kept for the
+safety of the people on a site holds whoever is `inside` **or** `toVerify`, marked “to verify”, and the team goes and
+looks. The next scan made online settles it, in either direction.
+
+Two clocks that disagree can hide the contradiction: with an exit dated after the return, nothing says that there is
+something to verify. Keep the devices on the time of the network.
 
 ## The passes of several days
 

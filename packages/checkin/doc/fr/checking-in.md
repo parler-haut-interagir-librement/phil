@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a0beba7a551ba2ce14c7c3b0edf19995a2184205fe55e605d3bf76da9dcd6d0d -->
+<!-- phil-dev source-sha256=9d4567a92dff859b6dc2a386d4f14527ff4fe955e78ca2c50d434537e9a7cf45 -->
 # Enregistrer les entrées
 
 ## Codes
@@ -34,7 +34,8 @@ l'instant, dans cet ordre :
 
 1. un titre révoqué donne `Revoked` ;
 2. un point de contrôle qu'il n'ouvre pas donne `WrongCheckpoint` ;
-3. une sortie donne `CheckedOut` quand le détenteur est à l'intérieur, `NotInside` sinon ;
+3. une sortie donne `CheckedOut` quand le détenteur est à l'intérieur ou que sa présence est
+   [à vérifier](#une-présence-à-vérifier), `NotInside` sinon ;
 4. une entrée avant l'ouverture, moins la fenêtre anticipée, donne `NotYetValid` ;
 5. une entrée après la fermeture donne `Expired` ;
 6. une entrée d'un détenteur déjà à l'intérieur sous anti-retour, ou d'un titre dont les entrées sont épuisées, donne
@@ -53,7 +54,23 @@ script suit le même ordre.
 
 `Attendance` est la situation d'un titre d'accès : ses `entries`, si son détenteur est `inside`, `lastEntryAt`, et une
 `version` qui compte les admissions et les sorties inscrites. Un enregistrement `Admitted` ajoute une entrée et place le
-détenteur à l'intérieur ; un enregistrement `CheckedOut` le fait sortir ; un refus ne change rien.
+détenteur à l'intérieur ; un enregistrement `CheckedOut` le fait sortir ; un refus ne change ni les
+entrées ni sa présence à l'intérieur.
+
+### Une présence à vérifier
+
+`inside` suit l'ordre dans lequel les passages ont été **inscrits**, et un journal tenu hors ligne peut arriver en
+retard : une personne entre, sort par une porte hors ligne, revient par une autre, et sa sortie n'est synchronisée
+qu'ensuite. Elle est sur le site, et `inside` est faux. `toVerify` est alors vrai : le dernier passage inscrit a été
+fait hors ligne, et l'heure des lectures le contredit. Il est vrai aussi quand son retour a été refusé `AlreadyAdmitted`
+avant l'arrivée de la sortie, et quand une entrée arrive après une sortie plus récente.
+
+La librairie ne tranche pas en triant les lectures : l'horloge d'un appareil peut être fausse. Une liste tenue pour la
+sécurité des personnes sur un site garde toute personne `inside` **ou** `toVerify`, marquée « à vérifier », et l'équipe
+va voir. La lecture suivante faite en ligne lève le doute, dans un sens ou dans l'autre.
+
+Deux horloges qui ne s'accordent pas peuvent cacher la contradiction : quand la sortie est datée d'après le retour, rien
+ne dit qu'il y a quelque chose à vérifier. Gardez les appareils à l'heure du réseau.
 
 ## Les passes de plusieurs jours
 

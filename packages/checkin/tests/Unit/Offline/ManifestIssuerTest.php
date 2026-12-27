@@ -65,8 +65,8 @@ final class ManifestIssuerTest extends TestCase
         self::assertSame(sodium_bin2base64($manifest->key, \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING), $array['key']);
         self::assertSame(['earlySeconds' => 600, 'antiPassback' => false], $array['policy']);
         self::assertSame([
-            [CredentialCode::of('CODE-1')->fingerprint($manifest->key), 'T-1', null, $from->getTimestamp(), $until->getTimestamp(), 1, 1, true, false],
-            [CredentialCode::of('CODE-3')->fingerprint($manifest->key), 'T-3', null, null, null, null, 0, false, true],
+            [CredentialCode::of('CODE-1')->fingerprint($manifest->key), 'T-1', null, $from->getTimestamp(), $until->getTimestamp(), 1, 1, true, false, false],
+            [CredentialCode::of('CODE-3')->fingerprint($manifest->key), 'T-3', null, null, null, null, 0, false, true, false],
         ], $array['credentials']);
     }
 

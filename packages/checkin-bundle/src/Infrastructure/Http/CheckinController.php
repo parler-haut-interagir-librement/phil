@@ -200,7 +200,7 @@ final readonly class CheckinController
     }
 
     /**
-     * @return array{outcome: string, replayed: bool, id: ?string, credential: ?array{id: string, label: ?string}, attendance: array{entries: int, inside: bool, lastEntryAt: ?int}}
+     * @return array{outcome: string, replayed: bool, id: ?string, credential: ?array{id: string, label: ?string}, attendance: array{entries: int, inside: bool, toVerify: bool, lastEntryAt: ?int}}
      */
     private function result(ScanResult $result, bool $withLabel): array
     {
@@ -212,6 +212,7 @@ final readonly class CheckinController
             'attendance' => [
                 'entries' => $result->attendance->entries,
                 'inside' => $result->attendance->inside,
+                'toVerify' => $result->attendance->toVerify,
                 'lastEntryAt' => $result->attendance->lastEntryAt?->getTimestamp(),
             ],
         ];
