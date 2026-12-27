@@ -9,9 +9,9 @@ return [
     'paths' => ['src', 'tests'],
     'infection' => [
         'mutators' => [
-            // preg_replace() gives null only when PCRE fails, which these patterns on a string never do: the cast only
-            // gives the type a string.
-            'CastString' => ['ignoreSourceCodeByRegex' => ['.*\\$text = \\(string\\) preg_replace\\(\\[']],
+            // preg_replace() gives null only when PCRE fails, which these patterns on a string never do, the one that
+            // needs valid UTF-8 aside, and it has its own fallback: the cast only gives the type a string.
+            'CastString' => ['ignoreSourceCodeByRegex' => ['.*\\(string\\) preg_replace\\(.*']],
         ],
     ],
     'docs' => ['public' => true],

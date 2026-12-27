@@ -42,13 +42,26 @@ final class FrameTest extends TestCase
         self::assertSame('Throwable@anonymous', new ExceptionRecord("Throwable@anonymous\0/app/x.php:3\$1f", '')->type);
     }
 
+    public function testTheSubstituteOfTheApplicationIsLeftAsItWas(): void
+    {
+        $substitute = mb_substitute_character();
+        mb_substitute_character(0x21);
+
+        try {
+            new Frame("a\xFFb", 1, 'f', true);
+            self::assertSame(0x21, mb_substitute_character());
+        } finally {
+            mb_substitute_character($substitute);
+        }
+    }
+
     public function testTextsAreBoundedAndMadeValid(): void
     {
         $frame = new Frame(str_repeat('é', Frame::MAX_FILE_LENGTH + 5), 1, str_repeat('f', Frame::MAX_FUNCTION_LENGTH + 5));
 
         self::assertSame(str_repeat('é', Frame::MAX_FILE_LENGTH), $frame->file);
         self::assertSame(str_repeat('f', Frame::MAX_FUNCTION_LENGTH), $frame->function);
-        self::assertSame('a?b', new Frame("a\xFFb", 1)->file);
+        self::assertSame("a\u{FFFD}b", new Frame("a\xFFb", 1)->file);
         self::assertSame(1024, Frame::MAX_FILE_LENGTH);
         self::assertSame(255, Frame::MAX_FUNCTION_LENGTH);
     }

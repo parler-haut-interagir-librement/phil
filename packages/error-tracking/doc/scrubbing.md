@@ -13,7 +13,7 @@
 | `Referer`, `Origin` | every value of the query, and the fragment | as for the request's address |
 | Any other header whose value is an address or a path | as for the request's address | as for the request's address |
 | The file of a frame that is an `http` or `https` address | as for the request's address | as for the request's address |
-| Every text | an e-mail address, written with `@` or `%40` | `[email]` |
+| Every text | an e-mail address, in any alphabet, written with `@` or `%40`, its accents as they are, escaped by JSON or encoded | `[email]` |
 | Every text | the credentials of an address, with or without a password, up to the last `@` of its authority: `scheme://user:password@`, `scheme://token@` | `scheme://[Filtered]@` |
 | Every text | a `Bearer`, `Basic` or `Token` credential | `Bearer [Filtered]` |
 | Every text | the value of a pair with a sensitive name: `name=value`, `name: value`, `'name' => 'value'`, JSON, escaped or not; a quoted value whole | `name=[Filtered]` |
@@ -22,6 +22,9 @@ The texts are the messages, the values of the other headers and tags, and the pa
 files are left as they are: they hold paths and function names, never arguments. A script written in a page has that
 page for its file, so the frame of a browser's error may hold the address of the page: it is filtered as one, before
 the fingerprint, and two visitors with two tokens fall in one group.
+
+An e-mail address starts where the letters that touch it start: in a language written without spaces, the words before
+it are filtered with it.
 
 A name is sensitive when it contains, case-insensitively, one of `pass`, `secret`, `token`, `jwt`, `api-key`, `api_key`,
 `apikey`, `access-key`, `access_key`, `auth`, `oidc`, `assertion`, `credential`, `session`, `cookie`, `csrf`, `xsrf`,

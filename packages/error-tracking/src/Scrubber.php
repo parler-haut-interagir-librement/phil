@@ -16,8 +16,8 @@ use Phil\ErrorTracking\Exception\InvalidOption;
  * - the path segment that follows a declared token path prefix — `/reset-password/reset/` for
  *   `/reset-password/reset/{token}` — is filtered in the request's address, in `Referer` and in `Origin`: a token in the
  *   path survives the filtering of the query, so the routes that carry one are declared rather than guessed;
- * - in every text — messages, other headers, other tags, the path of the address — e-mail addresses, written with `@` or
- *   `%40`, credentials of an address, `Bearer` and `Basic` tokens and the value of a pair with a sensitive name —
+ * - in every text — messages, other headers, other tags, the path of the address — e-mail addresses, accented or not,
+ *   written with `@` or `%40`, credentials of an address, `Bearer` and `Basic` tokens and the value of a pair with a sensitive name —
  *   `name=value`, `name: value`, PHP's `'name' => 'value'`, JSON, escaped or not — are filtered, a quoted value whole;
  * - a header whose value is an address or a path is filtered as an address, and so is the file of a frame that is one:
  *   the frame of a script written in a page holds the address of that page.
@@ -31,6 +31,13 @@ final readonly class Scrubber
     public const string FILTERED = '[Filtered]';
 
     public const string EMAIL = '[email]';
+
+    /**
+     * An e-mail address, `%s` being the letters, marks and digits it may hold. An accent is also read where JSON escapes
+     * it (`\u00e9`) or, in the domain, where an address of the web encodes it (`%%C3%%A9`).
+     */
+    private const string EMAIL_PATTERN = '(?:[%1$s._%%+-]|\\\\+u[0-9a-f]{4})[%1$s._%%+-]*(?:\\\\+u[0-9a-f]{4}[%1$s._%%+-]*)*'
+        .'(?:@|%%40)(?:[%1$s-]|\\\\+u[0-9a-f]{4}|%%[89a-f][0-9a-f])+(?:\.(?:[%1$s-]|\\\\+u[0-9a-f]{4}|%%[89a-f][0-9a-f])+)+';
 
     /**
      * The parts of a name that make it sensitive.
@@ -109,13 +116,19 @@ final readonly class Scrubber
         // The credentials of an address go first, whole up to the last `@` of the authority, with or without a password:
         // a token alone in the user name (`https://ghp_x@host`) would otherwise survive, or be only half taken by the
         // e-mail pattern.
-        $text = (string) preg_replace([
-            '~(://)[^/\s?#]*@~',
-            '/[a-z0-9._%+-]+(?:@|%40)[a-z0-9-]+(?:\.[a-z0-9-]+)+/i',
-            '/\b(bearer|basic|token)(\s+)(?!=)[a-z0-9._~+\/=-]+/i',
-        ], ['$1'.self::FILTERED.'@', self::EMAIL, '$1$2'.self::FILTERED], $text);
+        $text = $this->withoutEmails((string) preg_replace('~(://)[^/\s?#]*@~', '$1'.self::FILTERED.'@', $text));
+        $text = (string) preg_replace('/\b(bearer|basic|token)(\s+)(?!=)[a-z0-9._~+\/=-]+/i', '$1$2'.self::FILTERED, $text);
 
         return (string) preg_replace($this->pair, '$1$2'.self::FILTERED, $text);
+    }
+
+    /**
+     * `preg_replace()` refuses a text that is not valid UTF-8: each of its bytes past ASCII is then taken for a letter.
+     */
+    private function withoutEmails(string $text): string
+    {
+        return preg_replace('/'.\sprintf(self::EMAIL_PATTERN, '\p{L}\p{M}\p{N}\x{FFFD}').'/iu', self::EMAIL, $text)
+            ?? (string) preg_replace('/'.\sprintf(self::EMAIL_PATTERN, 'a-z0-9\x80-\xFF').'/i', self::EMAIL, $text);
     }
 
     /**

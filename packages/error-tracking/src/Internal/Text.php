@@ -16,9 +16,20 @@ final class Text
     {
     }
 
+    /**
+     * An invalid byte becomes U+FFFD, never PHP's `?`: the scrubber takes U+FFFD for a letter, and so still knows the
+     * e-mail address of a message written in another encoding.
+     */
     public static function clip(string $text, int $length): string
     {
-        return mb_substr(mb_scrub($text, 'UTF-8'), 0, $length, 'UTF-8');
+        $substitute = mb_substitute_character();
+        mb_substitute_character(0xFFFD);
+
+        try {
+            return mb_substr(mb_scrub($text, 'UTF-8'), 0, $length, 'UTF-8');
+        } finally {
+            mb_substitute_character($substitute);
+        }
     }
 
     /**
