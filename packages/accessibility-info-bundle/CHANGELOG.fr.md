@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c319eb6255367cf07330b3f9ecc54e5ef55447b7d6e0eccfb66b9ac52c648f97 -->
+<!-- phil-dev source-sha256=0baffb1a145be009a067fff52fe8ba0df0071e83636e6e23647cb5690c403913 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/accessibility-info-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux participants ne diffèrent que par des
+espaces finales. Les participants dont les besoins ont été remplacés doivent les déclarer de nouveau. Voir [Mise à
+niveau depuis 0.2](doc/fr/installation.md#mise-à-niveau-depuis-02). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, les besoins d'accès que déclare `ann` ne remplacent plus ceux d'`Ann`, et retirer ou effacer les
+  besoins de l'un n'enlève plus ceux de l'autre : les tables ne fixaient aucune collation, si bien qu'elles ignoraient
+  la casse et les accents. `AccessibilityInfoTables::configure()` prend la plateforme, que l'écouteur de schéma lui
+  donne, et les clés prennent la collation `utf8mb4_bin`.
+- Les besoins d'un participant ne sont jamais lus, remplacés ni retirés sous un identifiant qui ne diffère que par des
+  espaces finales, que `utf8mb4_bin` ignore : déclarer pour le second des deux lève la
+  `UniqueConstraintViolationException` de Doctrine.
 
 ## Non publié
 
