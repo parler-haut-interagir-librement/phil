@@ -36,6 +36,9 @@ enum Outcome: string
     /** In error, and left out: its issues say why. */
     case Invalid = 'invalid';
 
+    /** Under an item in error, at any depth, and left out with it: `PreviewLine::$heldBy` is the item to correct. */
+    case Held = 'held';
+
     /** In the archive, but no item imported leads to it. */
     case Unreached = 'unreached';
 

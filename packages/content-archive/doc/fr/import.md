@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f882ca807b402306d5f4681070a792cdcd40f12e739c15317e1adf3f61d530dd -->
+<!-- phil-dev source-sha256=034cc7d911f3e6158cfaa8ede09606a16553eeb5f866148f4acb956eca965f3d -->
 # Import
 
 ```php
@@ -36,6 +36,7 @@ $report = $importer->import($importer->preview($archive, $rules, $matches));
 | `Missing` | Il devait être rattaché, mais le site cible n'a pas cet enregistrement. |
 | `Absent` | Un contenu pointe vers lui, mais il n'est ni dans l'archive ni sur le site cible. |
 | `Invalid` | Il est en erreur et reste dehors ; `issues` dit pourquoi. |
+| `Held` | Il est sous un élément en erreur, à toute profondeur, et reste dehors avec lui ; `heldBy` est l'élément à corriger. |
 | `Unreached` | Il est dans l'archive, mais aucun élément importé n'y mène. |
 
 Pour un élément manquant ou absent, `pointedBy` nomme les contenus dont les liens seront brisés.
@@ -72,5 +73,12 @@ demande rien.
 `import()` exécute l'aperçu tel quel : refaites-le si le site cible a pu changer. Un import arrêté à mi-chemin, dont on
 refait l'aperçu et l'exécution, reprend où il en était.
 
-Un élément en erreur est seulement laissé de côté : les éléments placés sous lui sont importés quand même, et pointent vers
-un parent qui n'est pas là. Regardez `having(Outcome::Invalid)` avant l'import.
+Un élément en erreur est laissé de côté, et les éléments placés sous lui sont retenus avec lui, à toute profondeur : une
+page n'arrive jamais sans son parent. Corrigez l'élément, puis refaites l'aperçu de l'archive. Nommez les deux avant
+l'import :
+
+```php
+foreach ($preview->having(Outcome::Held) as $line) {
+    // $line->title waits for $preview->line($line->heldBy)->title, whose issues say what to correct.
+}
+```

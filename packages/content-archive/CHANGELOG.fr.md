@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bce7c7428f13228500be41cee2a4b5a81c76df8d0721709901d0580243faf265 -->
+<!-- phil-dev source-sha256=326b174c5a771fc81c3cfc6e2f0484eb801ea3a5b1d15623c3d273d7f56347e9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/content-archive` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Unreleased
+## Non publié
 
 La prochaine version est 0.1.0-alpha.
 
@@ -24,6 +24,8 @@ La prochaine version est 0.1.0-alpha.
   et les éléments que l'archive ne contient pas.
 - `ArchivePreview::losingFormatting()` : les contenus qu'un import écrirait sans une partie de leur mise en forme, pour
   qu'une page demande une confirmation.
+- Un élément en erreur retient les éléments placés sous lui, à toute profondeur : `Outcome::Held`, et
+  `PreviewLine::$heldBy` nomme l'élément à corriger.
 - `Revisions` : les sauvegardes identiques regroupées, un texte remis en place reconnu, et la relecture d'une révision par
   un lien.
 - `RevisionPurge` : les vieux brouillons retirés après un aperçu, les repères gardés, et seul un texte compté dans le quota.
