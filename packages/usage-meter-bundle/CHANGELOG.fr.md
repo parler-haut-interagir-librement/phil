@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9e250fcc022d1c1daa92e5f6b80eb83dab3344e3fada9b03c43c159c12eb0b9 -->
+<!-- phil-dev source-sha256=5c33f90fa900e9c2ab63397c9dd82a1cdd8927662c77fed07bc914ec6c5a346e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.1.6-alpha.
 
 ### Sécurité
 
+- Demande `phil/usage-meter` 0.2, et n'accepte plus les versions antérieures, où MySQL comptait sur un seul compteur
+  deux comptes dont les identifiants diffèrent par la casse ou les accents. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/commerce-subscription-bundle` avant la 0.6 : sur MySQL et MariaDB, l'abonnement de `Ann` était trouvé
   pour `ann`. Exécutez sa migration sur MySQL et MariaDB.
 

@@ -31,7 +31,7 @@ on SQLite, so that a conflict never aborts the transaction —, then one stateme
 
 ```sql
 UPDATE phil_usage_counter SET used = used + ?
- WHERE subject = ? AND meter = ? AND starts_at = ? AND used + ? <= ?
+ WHERE subject = ? AND LENGTH(subject) = LENGTH(?) AND meter = ? AND starts_at = ? AND used + ? <= ?
 ```
 
 That statement is the atomic step: the database locks the row while it checks and writes it, so a second request
@@ -62,6 +62,66 @@ $eventManager->addEventListener('postGenerateSchema', new UsageSchemaListener($c
 ```
 
 Without the ORM, a migration calls `$store->configureSchema($schema)` on the schema it builds.
+
+### Collation of the keys
+
+**Subjects, meters and keys compare byte by byte**, as PHP compares them: what `ann` uses is never counted on `Ann`.
+
+| Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
+|---|---|
+| `phil_usage_counter` | `subject`, `meter` |
+| `phil_usage_key` | `subject`, `meter`, `idempotency_key` |
+
+On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation: the default
+collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
+columns keep the default.
+
+`utf8mb4_bin` ignores the spaces that end a text. The store compares the lengths too: a subject or a key that differs
+from another by these spaces only is never counted on it nor taken for its duplicate, and `consume()` and `record()`
+throw `InvalidUsage` for the second of the two.
+
+### Upgrading from 0.1
+
+Until 0.2, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB kept the default collation of the
+connection: the keys folded case and accents. `doctrine:migrations:diff` now writes the migration that brings the
+columns above to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. It was tried on MySQL 8.4 and MariaDB 11.8.
+MySQL rewrites the tables and holds the writes meanwhile: choose a quiet moment for large ones. Every row is kept. On
+PostgreSQL and SQLite the diff has nothing to write.
+
+Without the ORM, bring each table to its new columns in a migration of the application:
+
+```php
+use Doctrine\DBAL\Schema\Schema;
+use Phil\UsageMeter\Dbal\DbalUsageStore;
+
+$manager = $connection->createSchemaManager();
+$tables = new DbalUsageStore($connection)->configureSchema(Schema::editor()->create())->getTables();
+
+foreach ($tables as $table) {
+    $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+    $current = $manager->introspectTableByUnquotedName($name);
+    $manager->alterTable($manager->createComparator()->compareTables($current, $table));
+}
+```
+
+**What the collation had already confused stays to be repaired.** The uses of `ann` went to the counter of `Ann`, the
+first of the two that was counted, and one quota served both; a use of `ann` under an idempotency key that `Ann` had
+used was taken for a duplicate, and not counted. The tables keep nothing of the second subject: look among the subjects
+of the application, such as its accounts, for those that differ by case or accents only. After the migration, the second
+starts the current window at zero, and the first keeps the uses of both until the window ends: give back with `refund()`
+what was counted under a key, or let the window end.
+
+If the tables already hold two subjects or keys that differ by final spaces only, the migration stops on `Duplicate
+entry` without losing a row of the table; find them before it, delete the ones with the spaces, then run it again:
+
+```sql
+SELECT RTRIM(subject), meter, starts_at FROM phil_usage_counter
+GROUP BY BINARY RTRIM(subject), RTRIM(subject), meter, starts_at HAVING COUNT(*) > 1;
+
+SELECT RTRIM(subject), meter, RTRIM(idempotency_key) FROM phil_usage_key
+GROUP BY BINARY RTRIM(subject), RTRIM(subject), meter, BINARY RTRIM(idempotency_key), RTRIM(idempotency_key)
+HAVING COUNT(*) > 1;
+```
 
 ## The purge
 

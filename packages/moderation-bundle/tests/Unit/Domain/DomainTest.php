@@ -70,6 +70,7 @@ final class DomainTest extends TestCase
         yield 'empty' => ['', 'visible characters'];
         yield 'too long' => [str_repeat('x', 191), 'visible characters'];
         yield 'a space' => ['a b', 'visible characters'];
+        yield 'a final space' => ['ann ', 'visible characters'];
         yield 'a delete' => ["a\x7F", 'visible characters'];
         yield 'an address' => ['someone@example.org', 'never an e-mail address'];
     }
@@ -104,6 +105,7 @@ final class DomainTest extends TestCase
         yield 'an empty identifier' => ['post', '', 'visible characters'];
         yield 'an identifier too long' => ['post', str_repeat('9', 191), 'visible characters'];
         yield 'an identifier with a space' => ['post', '4 2', 'visible characters'];
+        yield 'an identifier with a final space' => ['post', '42 ', 'visible characters'];
     }
 
     #[DataProvider('badTargets')]

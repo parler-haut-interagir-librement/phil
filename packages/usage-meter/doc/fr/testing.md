@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dbdf9a5b0e2695ae8dcab8d15e95425b571038ccb4448167132f7ed23914dfbc -->
+<!-- phil-dev source-sha256=28147514d9b3bdb9cbb8da3b405590ccb62d8214fa2e5fe410c2f3586547d2ce -->
 # Tests
 
 ## Les tests de la bibliothèque
@@ -18,9 +18,10 @@ Depuis la racine du monodépôt :
 vendor/bin/phpunit packages/usage-meter/tests
 ```
 
-La suite `tests/Integration` exécute le même contrat sur un vrai MySQL 8.4 et un vrai PostgreSQL 17, avec un remboursement
-et une incrémentation depuis deux connexions ; le test de chaque serveur lit son URL dans `PHIL_TEST_MYSQL_URL` ou
-`PHIL_TEST_POSTGRESQL_URL` et est ignoré sans elle :
+La suite `tests/Integration` exécute le même contrat sur un vrai MySQL 8.4 et un vrai PostgreSQL 17, avec un
+remboursement et une incrémentation depuis deux connexions, la migration des tables de la 0.1 avec leurs lignes, et des
+sujets qui diffèrent par la casse, les accents ou une espace finale ; le test de chaque serveur lit son URL dans
+`PHIL_TEST_MYSQL_URL` ou `PHIL_TEST_POSTGRESQL_URL` et est ignoré sans elle :
 
 ```sh
 PHIL_TEST_MYSQL_URL='mysql://phil:phil@127.0.0.1:13306/phil_test?serverVersion=8.4' \

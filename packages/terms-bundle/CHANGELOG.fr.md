@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e7cd2cf3e9579c98e81fcea0f1d645bfd75ac038af0c95878f12717a66f69d9 -->
+<!-- phil-dev source-sha256=137b87623194060f097e75786c274cf8c29f000d04f66507af0c3b671802a3ba -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,9 @@ PostgreSQL, il n'y a rien à exécuter.
   casse et les accents. L'export et l'effacement des données d'un membre touchaient aussi celles de l'autre, et un seul
   des deux recevait le rappel du jour. Les clés prennent maintenant la collation `utf8mb4_bin` que la documentation
   promettait.
+- Sur MySQL et MariaDB, l'acceptation d'un membre ne vaut plus pour celui dont l'identifiant ne diffère que par des
+  espaces finales, que `utf8mb4_bin` ignore, et l'export ou l'effacement du second ne touche plus les acceptations et
+  les rappels du premier.
 
 ### Corrigé
 

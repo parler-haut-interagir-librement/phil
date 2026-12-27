@@ -191,6 +191,38 @@ final class DbalStoresTest extends TestCase
         }
     }
 
+    /**
+     * SQLite's `RTRIM` collation ignores the spaces that end a text, as MySQL's `utf8mb4_bin` does.
+     */
+    public function testAFinalSpaceNeverTakesAMemberForAnother(): void
+    {
+        foreach ([TermsTables::ACCEPTANCES, TermsTables::REMINDERS] as $table) {
+            $sql = $this->connection->fetchOne("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = ?", [$table]);
+            self::assertIsString($sql);
+            $this->connection->executeStatement('DROP TABLE '.$table);
+            $this->connection->executeStatement(str_replace('member VARCHAR(190) NOT NULL', 'member VARCHAR(190) COLLATE RTRIM NOT NULL', $sql, $replaced));
+            self::assertSame(1, $replaced);
+        }
+
+        $acceptances = new DbalAcceptances($this->connection);
+        $reminders = new DbalReminderLog($this->connection);
+        $acceptances->append(new Acceptance('ann', 'terms', 1, new DateTimeImmutable('2026-12-01 10:00 UTC'), AcceptanceChannel::Form));
+        $reminders->claim('terms', 1, ['ann'], '2026-12-01');
+
+        self::assertSame([], $acceptances->compliant('terms', ['ann '], 1));
+        self::assertSame(['ann'], $acceptances->compliant('terms', ['ann ', 'ann'], 1));
+        $acceptances->append(new Acceptance('bob', 'terms', 1, new DateTimeImmutable('2026-12-01 10:00 UTC'), AcceptanceChannel::Form));
+        self::assertSame(['bob'], $acceptances->compliant('terms', ['ann ', 'bob'], 1));
+        self::assertSame([], $acceptances->ofMember('ann '));
+        self::assertSame(0, $acceptances->erase('ann '));
+        $reminders->release('terms', 1, ['ann '], '2026-12-01');
+        self::assertSame(0, $reminders->erase('ann '));
+
+        self::assertSame([], $reminders->claim('terms', 1, ['ann'], '2026-12-01'));
+        self::assertSame(1, $reminders->erase('ann'));
+        self::assertSame(1, $acceptances->erase('ann'));
+    }
+
     public function testTheErasureRemovesTheAcceptancesOfOneMember(): void
     {
         $acceptances = new DbalAcceptances($this->connection);

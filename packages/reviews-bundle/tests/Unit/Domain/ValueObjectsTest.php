@@ -102,7 +102,7 @@ final class ValueObjectsTest extends TestCase
         self::assertSame(str_repeat('x', 10), Texts::identifier(str_repeat('x', 10), 10, 'An id'));
         self::assertSame('é', Texts::identifier('é', 2, 'An id'));
 
-        foreach (['', str_repeat('x', 11), 'a b', "a\x7F", "\xC3", 'éé'.str_repeat('x', 7)] as $refused) {
+        foreach (['', str_repeat('x', 11), 'a b', 'ann ', "a\x7F", "\xC3", 'éé'.str_repeat('x', 7)] as $refused) {
             try {
                 Texts::identifier($refused, 10, 'An id');
                 self::fail(\sprintf('"%s" was taken as an identifier.', $refused));

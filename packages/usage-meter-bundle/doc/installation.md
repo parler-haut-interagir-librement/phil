@@ -53,5 +53,9 @@ bin/console doctrine:migrations:migrate
 `doctrine:schema:validate` then keeps them in step. Without the ORM, a migration builds them from
 `DbalUsageStore::configureSchema()`, as the storage documentation of `phil/usage-meter` shows.
 
+On MySQL and MariaDB, the tables created before `phil/usage-meter` 0.2 took two subjects that differ by case or accents
+for one: run the migration that the next `doctrine:migrations:diff` writes. The storage documentation of
+`phil/usage-meter`, under “Upgrading from 0.1”, tells what to check.
+
 The DBAL store runs on PostgreSQL, MySQL, MariaDB and SQLite. `store: memory` needs no table: the counters last as
 long as the process, which suits tests and commands.

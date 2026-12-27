@@ -11,6 +11,7 @@ use Doctrine\DBAL\Schema\Schema;
 use Phil\AccessibilityInfo\Level;
 use Phil\AccessibilityInfoBundle\Domain\Contract\AccessNeedsStore;
 use Phil\AccessibilityInfoBundle\Domain\Contract\InfoStore;
+use Phil\AccessibilityInfoBundle\Domain\Exception\InvalidAccessNeeds;
 use Phil\AccessibilityInfoBundle\Domain\ValueObject\InfoKey;
 use Phil\AccessibilityInfoBundle\Infrastructure\Doctrine\AccessibilityInfoTables;
 use Phil\AccessibilityInfoBundle\Infrastructure\Doctrine\DbalAccessNeedsStore;
@@ -138,5 +139,28 @@ final class StoresTest extends TestCase
         $needs->put(InfoKey::of('gala'), 'ann', 'sealed-ann');
 
         self::assertSame(['gala' => 'sealed-ann'], $needs->ofParticipant('ann'));
+    }
+
+    /**
+     * SQLite's `RTRIM` collation ignores the spaces that end a text, as MySQL's `utf8mb4_bin` does.
+     */
+    public function testAFinalSpaceNeverMixesTwoParticipants(): void
+    {
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
+        $connection->executeStatement('CREATE TABLE '.AccessibilityInfoTables::ACCESS_NEEDS.' (info_key TEXT, participant TEXT COLLATE RTRIM, sealed TEXT, PRIMARY KEY (info_key, participant))');
+
+        $needs = new DbalAccessNeedsStore($connection);
+        $salon = InfoKey::of('salon');
+        $needs->put($salon, 'ann', 'sealed-ann');
+
+        self::assertNull($needs->get($salon, 'ann '));
+        $needs->remove($salon, 'ann ');
+
+        try {
+            $needs->put($salon, 'ann ', 'sealed-other');
+            self::fail('The needs of another participant are never replaced.');
+        } catch (InvalidAccessNeeds) {
+            self::assertSame('sealed-ann', $needs->get($salon, 'ann'));
+        }
     }
 }

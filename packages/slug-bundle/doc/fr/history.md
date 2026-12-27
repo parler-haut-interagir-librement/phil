@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d6f16ee0820698b5fe9d3d5f51513ccb94eeee84ad1cba29133af94695ccc39 -->
+<!-- phil-dev source-sha256=3791931c81ad68122510f46679de909433e5f37a60d6c06c98a8609346d3299b -->
 # Historique des anciens slugs
 
 Quand un titre change, son slug change souvent avec lui, et chaque lien vers l'ancienne adresse se brise. L'historique
@@ -50,9 +50,9 @@ les octets : leurs colonnes gardent la valeur par défaut.
 Avant la 0.3, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB gardaient la collation par défaut de
 la connexion, car l'écouteur de schéma ne donnait pas la plateforme : les clés ignoraient la casse et les accents.
 `doctrine:migrations:diff` écrit maintenant la migration qui amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la
-avec `doctrine:migrations:migrate`. MySQL réécrit les tables et retient les écritures pendant ce temps : choisissez un
-moment calme pour les grandes. Les valeurs ne font que se distinguer davantage : chaque ligne est gardée. Sur PostgreSQL
-et SQLite, le diff n'a rien à écrire pour la collation.
+avec `doctrine:migrations:migrate`. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. MySQL réécrit les tables et
+retient les écritures pendant ce temps : choisissez un moment calme pour les grandes. Les valeurs ne font que se
+distinguer davantage : chaque ligne est gardée. Sur PostgreSQL et SQLite, le diff n'a rien à écrire pour la collation.
 
 Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
 
