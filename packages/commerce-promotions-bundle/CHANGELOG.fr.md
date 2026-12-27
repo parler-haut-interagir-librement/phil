@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8533437f9ee476e419d95a2f1c92704216ff176271bb52069dfdc8452a95a892 -->
+<!-- phil-dev source-sha256=deea0861ebfbdc79f80a8cdc19219fd1d2a695359e4db56c8d6202ffdcf79508 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,14 +9,22 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.2-alpha.
+La prochaine version est la 0.4.0-alpha.
 
 ### Sécurité
 
+- **Migration.** Sur MySQL et MariaDB, les utilisations d'une promotion par `Ann` ne comptent plus contre `ann`, et la
+  commande `a-1` utilise une promotion que `A-1` a utilisée : `BinaryKeysListener` donne à `customer` et à
+  `order_number` la collation `utf8mb4_bin` dans les deux tables. Voir [Mise à niveau vers la
+  0.4](doc/fr/installation.md#mise-à-niveau-vers-la-04).
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/commerce-logistics-bundle` avant la 0.7 : sur MySQL et MariaDB, les réservations et les envois de la
   commande `A-1` étaient pris pour ceux de `a-1`. Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- Demande `doctrine/dbal` 4.6 par son nom, qui venait jusqu'ici avec l'ORM.
 
 ## 0.3.1-alpha - 2026-12-26
 

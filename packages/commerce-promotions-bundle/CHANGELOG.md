@@ -8,14 +8,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.2-alpha.
+The next version is 0.4.0-alpha.
 
 ### Security
 
+- **Migration.** On MySQL and MariaDB, the uses of a promotion by `Ann` no longer count against `ann`, and the order
+  `a-1` redeems a promotion that `A-1` redeemed: `BinaryKeysListener` gives `customer` and `order_number` the
+  `utf8mb4_bin` collation in both tables. See [Upgrading to 0.4](doc/installation.md#upgrading-to-04).
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
 - Refuses `phil/commerce-logistics-bundle` before 0.7: on MySQL and MariaDB, the reservations and shipments of the
   order `A-1` were taken for those of `a-1`. Run its migration on MySQL and MariaDB.
+
+### Changed
+
+- Requires `doctrine/dbal` 4.6 by its name, which came with the ORM until now.
 
 ## 0.3.1-alpha - 2026-12-26
 

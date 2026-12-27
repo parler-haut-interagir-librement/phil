@@ -27,4 +27,5 @@ Every public type of the module.
 | `Application\Promotions` | `final readonly class` | Batches of codes; uses counted once per placed order, from what it got |
 | `Application\PromotionTexts` | `final readonly class` | Labels in a locale, from stored translations; writes a translation |
 | `Application\PromotionTextSet` | `final readonly class` | The labels read for a list of promotions |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | The customers and the order numbers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Doctrine\DoctrinePromotionRepository` | `final readonly class` | Promotions, codes, redemptions and uses per customer through the entity manager; uses claimed by an atomic `UPDATE` inside a transaction |
