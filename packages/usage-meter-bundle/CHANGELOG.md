@@ -12,6 +12,8 @@ The next version is 0.1.6-alpha.
 
 ### Security
 
+- Requires `phil/usage-meter` 0.2, and no longer accepts the versions before it, where MySQL counted two accounts whose
+  identifiers differ by case or accents on one counter. Run its migration on MySQL and MariaDB.
 - Refuses `phil/commerce-subscription-bundle` before 0.6: on MySQL and MariaDB, the subscription of `Ann` was found
   for `ann`. Run its migration on MySQL and MariaDB.
 

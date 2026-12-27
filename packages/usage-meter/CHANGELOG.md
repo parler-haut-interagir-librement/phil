@@ -8,10 +8,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.2-alpha.
+The next version is 0.2.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row; it stops if two subjects or two keys differ by final spaces only.
+Subjects that shared a counter are apart from then on. See [Upgrading from 0.1](doc/storage.md#upgrading-from-01). On
+PostgreSQL, there is nothing to run.
 
 ### Security
 
+- On MySQL and MariaDB, what `ann` uses is no longer counted on `Ann`: the tables set no collation, so that they folded
+  case and accents, two accounts shared one counter and one quota, and a use under an idempotency key the other had used
+  was not counted. The subjects, the meters and the keys take the `utf8mb4_bin` collation.
+- A subject or a key that differs from another by final spaces only, which `utf8mb4_bin` ignores, is never counted on
+  it, read nor given back for it: `consume()` and `record()` throw `InvalidUsage` for the second of the two on MySQL and
+  MariaDB.
 - Refuses `phil/commerce-subscription-bundle` before 0.6: on MySQL and MariaDB, the subscription of `Ann` was found
   for `ann`. Run its migration on MySQL and MariaDB.
 

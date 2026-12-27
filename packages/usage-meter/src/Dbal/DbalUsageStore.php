@@ -36,6 +36,11 @@ use UnexpectedValueException;
  * the same moment are both counted or one is refused. A duplicate key or a refused amount rolls the transaction back,
  * leaving nothing behind. Other platforms are refused at the first increment.
  *
+ * The subjects, meters and keys compare byte by byte: `utf8mb4_bin` on MySQL and MariaDB, whose default collations take
+ * the subject `Ann` for `ann`; the default collation elsewhere, which already does. `utf8mb4_bin` still ignores the
+ * spaces that end a text: the lengths are compared too, and an increment is refused with `InvalidUsage` when another
+ * subject or key that differs by them only holds its row, rather than counted on it.
+ *
  * The key's row keeps the counter it went to, the amount it counted and what was given back of it. A refund is one
  * transaction too: the key's row is read and locked (`SELECT … FOR UPDATE`; SQLite, which has a single writer, needs no
  * lock), then the key's refunded amount and the counter are written, or nothing when there is nothing left to give.
@@ -94,6 +99,7 @@ final readonly class DbalUsageStore implements UsageStore
                 [$counter->subject, $counter->meter, $key, $start, $amount, 0, $expires],
                 [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::INTEGER],
             )) {
+                $this->refuseTakenForAnother($this->keyTable, $counter, 'idempotency_key', $key);
                 $this->connection->rollBack();
 
                 return Increment::Duplicate;
@@ -105,9 +111,9 @@ final readonly class DbalUsageStore implements UsageStore
                 [ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, ParameterType::INTEGER, ParameterType::INTEGER],
             );
 
-            $sql = \sprintf('UPDATE %s SET used = used + ? WHERE subject = ? AND meter = ? AND starts_at = ?', $this->counterTable);
-            $parameters = [$amount, $counter->subject, $counter->meter, $start];
-            $types = [ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER];
+            $sql = \sprintf('UPDATE %s SET used = used + ? WHERE subject = ? AND LENGTH(subject) = LENGTH(?) AND meter = ? AND starts_at = ?', $this->counterTable);
+            $parameters = [$amount, $counter->subject, $counter->subject, $counter->meter, $start];
+            $types = [ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER];
 
             if (null !== $ceiling) {
                 $sql .= ' AND used + ? <= ?';
@@ -118,6 +124,7 @@ final readonly class DbalUsageStore implements UsageStore
             }
 
             if (1 > $this->connection->executeStatement($sql, $parameters, $types)) {
+                $this->refuseTakenForAnother($this->counterTable, $counter, 'starts_at', (string) $start);
                 $this->connection->rollBack();
 
                 return Increment::Refused;
@@ -146,12 +153,17 @@ final readonly class DbalUsageStore implements UsageStore
                 [$subject, $meter, $key],
                 [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING],
             );
+
+            if (false !== $increment && [$subject, $key] !== [$increment['subject'], $increment['idempotency_key']]) {
+                $increment = false;
+            }
+
             $given = false === $increment ? 0 : min($amount ?? $this->integer($increment['amount']), $this->integer($increment['amount'])) - $this->integer($increment['refunded']);
 
             if (false === $increment || $given < 1 || 1 > $this->connection->executeStatement(
-                \sprintf('UPDATE %s SET used = used - ? WHERE subject = ? AND meter = ? AND starts_at = ? AND used >= ?', $this->counterTable),
-                [$given, $subject, $meter, $this->integer($increment['starts_at']), $given],
-                [ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, ParameterType::INTEGER],
+                \sprintf('UPDATE %s SET used = used - ? WHERE subject = ? AND LENGTH(subject) = LENGTH(?) AND meter = ? AND starts_at = ? AND used >= ?', $this->counterTable),
+                [$given, $subject, $subject, $meter, $this->integer($increment['starts_at']), $given],
+                [ParameterType::INTEGER, ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, ParameterType::INTEGER],
             )) {
                 $this->connection->rollBack();
 
@@ -179,9 +191,9 @@ final readonly class DbalUsageStore implements UsageStore
     public function total(string $subject, string $meter, DateTimeImmutable $from, DateTimeImmutable $before): int
     {
         $total = $this->connection->fetchOne(
-            \sprintf('SELECT COALESCE(SUM(used), 0) FROM %s WHERE subject = ? AND meter = ? AND starts_at >= ? AND starts_at < ?', $this->counterTable),
-            [$subject, $meter, $from->getTimestamp(), $before->getTimestamp()],
-            [ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, ParameterType::INTEGER],
+            \sprintf('SELECT COALESCE(SUM(used), 0) FROM %s WHERE subject = ? AND LENGTH(subject) = LENGTH(?) AND meter = ? AND starts_at >= ? AND starts_at < ?', $this->counterTable),
+            [$subject, $subject, $meter, $from->getTimestamp(), $before->getTimestamp()],
+            [ParameterType::STRING, ParameterType::STRING, ParameterType::STRING, ParameterType::INTEGER, ParameterType::INTEGER],
         );
 
         if (!is_numeric($total)) {
@@ -229,7 +241,22 @@ final readonly class DbalUsageStore implements UsageStore
      */
     public static function selectKeyForUpdate(AbstractPlatform $platform, string $table): string
     {
-        return \sprintf('SELECT starts_at, amount, refunded FROM %s WHERE subject = ? AND meter = ? AND idempotency_key = ?%s', $table, $platform instanceof SQLitePlatform ? '' : ' FOR UPDATE');
+        return \sprintf('SELECT subject, idempotency_key, starts_at, amount, refunded FROM %s WHERE subject = ? AND meter = ? AND idempotency_key = ?%s', $table, $platform instanceof SQLitePlatform ? '' : ' FOR UPDATE');
+    }
+
+    /**
+     * @throws InvalidUsage when the row that stood in the way is of another subject or key
+     */
+    private function refuseTakenForAnother(string $table, Counter $counter, string $column, string $value): void
+    {
+        $kept = $this->connection->fetchNumeric(
+            \sprintf('SELECT subject, %1$s FROM %2$s WHERE subject = ? AND meter = ? AND %1$s = ?', $column, $table),
+            [$counter->subject, $counter->meter, $value],
+        );
+
+        if (false !== $kept && [$counter->subject, $value] !== array_map(static fn (mixed $text): string => \is_scalar($text) ? (string) $text : '', $kept)) {
+            throw InvalidUsage::because('The database takes this subject or idempotency key for another one counted already: they differ by final spaces only, or the tables are not migrated to utf8mb4_bin.');
+        }
     }
 
     private function integer(mixed $value): int
@@ -254,6 +281,21 @@ final readonly class DbalUsageStore implements UsageStore
     }
 
     /**
+     * @param non-empty-string $name
+     * @param positive-int     $length
+     */
+    private function text(string $name, int $length): Column
+    {
+        $column = Column::editor()->setUnquotedName($name)->setTypeName(Types::STRING)->setLength($length);
+
+        if ($this->connection->getDatabasePlatform() instanceof AbstractMySQLPlatform) {
+            $column->setCharset('utf8mb4')->setCollation('utf8mb4_bin');
+        }
+
+        return $column->create();
+    }
+
+    /**
      * One row per counter: its subject, meter and start, its count, and its expiry indexed for the purge.
      */
     private function counterTableDefinition(): Table
@@ -261,8 +303,8 @@ final readonly class DbalUsageStore implements UsageStore
         return Table::editor()
             ->setUnquotedName($this->counterTable)
             ->setColumns(
-                Column::editor()->setUnquotedName('subject')->setTypeName(Types::STRING)->setLength(255)->create(),
-                Column::editor()->setUnquotedName('meter')->setTypeName(Types::STRING)->setLength(64)->create(),
+                $this->text('subject', 255),
+                $this->text('meter', 64),
                 Column::editor()->setUnquotedName('starts_at')->setTypeName(Types::BIGINT)->create(),
                 Column::editor()->setUnquotedName('used')->setTypeName(Types::BIGINT)->create(),
                 Column::editor()->setUnquotedName('expires_at')->setTypeName(Types::BIGINT)->create(),
@@ -281,9 +323,9 @@ final readonly class DbalUsageStore implements UsageStore
         return Table::editor()
             ->setUnquotedName($this->keyTable)
             ->setColumns(
-                Column::editor()->setUnquotedName('subject')->setTypeName(Types::STRING)->setLength(255)->create(),
-                Column::editor()->setUnquotedName('meter')->setTypeName(Types::STRING)->setLength(64)->create(),
-                Column::editor()->setUnquotedName('idempotency_key')->setTypeName(Types::STRING)->setLength(255)->create(),
+                $this->text('subject', 255),
+                $this->text('meter', 64),
+                $this->text('idempotency_key', 255),
                 Column::editor()->setUnquotedName('starts_at')->setTypeName(Types::BIGINT)->create(),
                 Column::editor()->setUnquotedName('amount')->setTypeName(Types::BIGINT)->create(),
                 Column::editor()->setUnquotedName('refunded')->setTypeName(Types::BIGINT)->setDefaultValue(0)->create(),

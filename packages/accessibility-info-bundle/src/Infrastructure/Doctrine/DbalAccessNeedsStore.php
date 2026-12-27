@@ -14,6 +14,9 @@ use Phil\AccessibilityInfoBundle\Domain\ValueObject\InfoKey;
  */
 final readonly class DbalAccessNeedsStore implements AccessNeedsStore
 {
+    /** MySQL's `utf8mb4_bin` ignores the spaces that end a text: without the lengths, `ann ` would equal `ann`. */
+    private const string OF_PARTICIPANT = 'participant = ? AND LENGTH(participant) = LENGTH(?)';
+
     public function __construct(
         private Connection $connection,
     ) {
@@ -23,10 +26,13 @@ final readonly class DbalAccessNeedsStore implements AccessNeedsStore
     public function put(InfoKey $key, string $participant, string $sealed): void
     {
         $this->connection->transactional(static function (Connection $connection) use ($key, $participant, $sealed): void {
-            $row = ['info_key' => $key->value, 'participant' => $participant];
+            $updated = $connection->executeStatement(
+                'UPDATE '.AccessibilityInfoTables::ACCESS_NEEDS.' SET sealed = ? WHERE info_key = ? AND '.self::OF_PARTICIPANT,
+                [$sealed, $key->value, $participant, $participant],
+            );
 
-            if (0 === $connection->update(AccessibilityInfoTables::ACCESS_NEEDS, ['sealed' => $sealed], $row)) {
-                $connection->insert(AccessibilityInfoTables::ACCESS_NEEDS, [...$row, 'sealed' => $sealed]);
+            if (0 === $updated) {
+                $connection->insert(AccessibilityInfoTables::ACCESS_NEEDS, ['info_key' => $key->value, 'participant' => $participant, 'sealed' => $sealed]);
             }
         });
     }
@@ -35,8 +41,8 @@ final readonly class DbalAccessNeedsStore implements AccessNeedsStore
     public function get(InfoKey $key, string $participant): ?string
     {
         $sealed = $this->connection->fetchOne(
-            'SELECT sealed FROM '.AccessibilityInfoTables::ACCESS_NEEDS.' WHERE info_key = ? AND participant = ?',
-            [$key->value, $participant],
+            'SELECT sealed FROM '.AccessibilityInfoTables::ACCESS_NEEDS.' WHERE info_key = ? AND '.self::OF_PARTICIPANT,
+            [$key->value, $participant, $participant],
         );
 
         return \is_string($sealed) ? $sealed : null;
@@ -45,7 +51,10 @@ final readonly class DbalAccessNeedsStore implements AccessNeedsStore
     #[Override]
     public function remove(InfoKey $key, string $participant): void
     {
-        $this->connection->delete(AccessibilityInfoTables::ACCESS_NEEDS, ['info_key' => $key->value, 'participant' => $participant]);
+        $this->connection->executeStatement(
+            'DELETE FROM '.AccessibilityInfoTables::ACCESS_NEEDS.' WHERE info_key = ? AND '.self::OF_PARTICIPANT,
+            [$key->value, $participant, $participant],
+        );
     }
 
     #[Override]
@@ -74,7 +83,7 @@ final readonly class DbalAccessNeedsStore implements AccessNeedsStore
             [$participant],
         ) as $row) {
             /** @var array{info_key: string, participant: string, sealed: string} $row */
-            // MySQL's default collations take "Ann" for "ann": two people, whose needs are never mixed.
+            // Compared here too: a table not migrated to `utf8mb4_bin` takes "Ann" for "ann", two people.
             if ($participant === $row['participant']) {
                 $sealed[$row['info_key']] = $row['sealed'];
             }

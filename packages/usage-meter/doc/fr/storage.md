@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4d0f79c84562624f481cf1088f81b3d31d5c11033023eaea6601cb67a99cf23a -->
+<!-- phil-dev source-sha256=6dba9ab9baf0009aa2244638ec5e3bb51e0d4618a62815760fb3876775dc8765 -->
 # Stockage
 
 Un `UsageStore` garde les compteurs : un par sujet, compteur et début de compteur (une période, ou un compartiment
@@ -34,7 +34,7 @@ ajoute la quantité :
 
 ```sql
 UPDATE phil_usage_counter SET used = used + ?
- WHERE subject = ? AND meter = ? AND starts_at = ? AND used + ? <= ?
+ WHERE subject = ? AND LENGTH(subject) = LENGTH(?) AND meter = ? AND starts_at = ? AND used + ? <= ?
 ```
 
 Cette instruction est l'étape atomique : la base de données verrouille la ligne pendant qu'elle la vérifie et l'écrit,
@@ -67,6 +67,69 @@ $eventManager->addEventListener('postGenerateSchema', new UsageSchemaListener($c
 ```
 
 Sans l'ORM, une migration appelle `$store->configureSchema($schema)` sur le schéma qu'elle construit.
+
+### Collation des clés
+
+**Les sujets, les compteurs et les clés se comparent octet par octet**, comme PHP les compare : ce qu'`ann` utilise
+n'est jamais compté pour `Ann`.
+
+| Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
+|---|---|
+| `phil_usage_counter` | `subject`, `meter` |
+| `phil_usage_key` | `subject`, `meter`, `idempotency_key` |
+
+Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation
+par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. PostgreSQL et SQLite comparent déjà les
+octets : leurs colonnes gardent la valeur par défaut.
+
+`utf8mb4_bin` ignore les espaces à la fin d'un texte. Le stockage compare aussi les longueurs : un sujet ou une clé qui
+ne diffère d'un autre que par ces espaces n'est jamais compté pour lui ni pris pour son doublon, et `consume()` et
+`record()` lèvent `InvalidUsage` pour le second des deux.
+
+### Mise à niveau depuis 0.1
+
+Avant la 0.2, les tables que `doctrine:migrations:diff` créait sur MySQL et MariaDB gardaient la collation par défaut de
+la connexion : les clés ignoraient la casse et les accents. `doctrine:migrations:diff` écrit maintenant la migration qui
+amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la avec `doctrine:migrations:migrate`. MySQL réécrit les tables
+et retient les écritures pendant ce temps : choisissez un moment calme pour les grandes. Chaque ligne est gardée. Sur
+PostgreSQL et SQLite, le diff n'a rien à écrire.
+
+Sans l'ORM, amenez chaque table à ses nouvelles colonnes dans une migration de l'application :
+
+```php
+use Doctrine\DBAL\Schema\Schema;
+use Phil\UsageMeter\Dbal\DbalUsageStore;
+
+$manager = $connection->createSchemaManager();
+$tables = new DbalUsageStore($connection)->configureSchema(Schema::editor()->create())->getTables();
+
+foreach ($tables as $table) {
+    $name = $table->getObjectName()->getUnqualifiedName()->getValue();
+    $current = $manager->introspectTableByUnquotedName($name);
+    $manager->alterTable($manager->createComparator()->compareTables($current, $table));
+}
+```
+
+**Ce que la collation avait déjà confondu reste à réparer.** Les utilisations d'`ann` allaient au compteur d'`Ann`, le
+premier des deux à avoir été compté, et un seul quota servait aux deux ; une utilisation d'`ann` sous une clé
+d'idempotence qu'`Ann` avait employée était prise pour un doublon, et non comptée. Les tables ne gardent rien du second
+sujet : cherchez parmi les sujets de l'application, comme ses comptes, ceux qui ne diffèrent que par la casse ou les
+accents. Après la migration, le second commence la fenêtre courante à zéro, et le premier garde les utilisations des
+deux jusqu'à la fin de la fenêtre : rendez avec `refund()` ce qui a été compté sous une clé, ou laissez la fenêtre se
+terminer.
+
+Si les tables contiennent déjà deux sujets ou deux clés qui ne diffèrent que par des espaces finales, la migration
+s'arrête sur `Duplicate entry` sans perdre une ligne de la table ; trouvez-les avant, supprimez celles qui ont les
+espaces, puis relancez-la :
+
+```sql
+SELECT RTRIM(subject), meter, starts_at FROM phil_usage_counter
+GROUP BY BINARY RTRIM(subject), RTRIM(subject), meter, starts_at HAVING COUNT(*) > 1;
+
+SELECT RTRIM(subject), meter, RTRIM(idempotency_key) FROM phil_usage_key
+GROUP BY BINARY RTRIM(subject), RTRIM(subject), meter, BINARY RTRIM(idempotency_key), RTRIM(idempotency_key)
+HAVING COUNT(*) > 1;
+```
 
 ## La purge
 
