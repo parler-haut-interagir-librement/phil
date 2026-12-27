@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=64bf495a77cdaf984bcdb2678a345b911c5eeb9d690a982f87c50cf0d7992197 -->
+<!-- phil-dev source-sha256=15a8e95179b44acb1269ef042435b063924e5b5b3f99913225f62d5aba688d8a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `phil/reactions-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des
+espaces finales. Voir [Mise à niveau depuis 0.3](doc/fr/installation.md#mise-à-niveau-depuis-03). Sur PostgreSQL, il n'y
+a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, `ann` réagit après `Ann`, et ne lit, n'exporte ni n'efface plus les réactions d'`Ann` ; les
+  compteurs du contenu `page:A` ne se mêlent plus à ceux de `page:a` : ces colonnes ne fixaient aucune collation, si
+  bien qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur donne `utf8mb4_bin`.
+- Ce qui est à un membre ou sur un contenu n'est jamais lu ni enlevé sous un identifiant qui ne diffère que par des
+  espaces finales, que `utf8mb4_bin` ignore : la réaction du second des deux est refusée par `AlreadyReacted`.
 
 ## 0.3.0-alpha - 2026-12-26
 

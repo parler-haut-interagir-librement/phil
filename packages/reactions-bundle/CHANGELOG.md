@@ -6,6 +6,22 @@ All notable changes to `phil/reactions-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row; it stops if two of them differ by final spaces only. See
+[Upgrading from 0.3](doc/installation.md#upgrading-from-03). On PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, `ann` reacts after `Ann`, and no longer reads, exports nor erases the reactions of `Ann`; the
+  counters of the content `page:A` are no longer mixed with those of `page:a`: these columns set no collation, so that
+  they folded case and accents. `BinaryKeysListener` gives them `utf8mb4_bin`.
+- What is of a member or on a content is never read nor removed under an identifier that differs by final spaces only,
+  which `utf8mb4_bin` ignores: the reaction of the second of the two is refused by `AlreadyReacted`.
+
 ## 0.3.0-alpha - 2026-12-26
 
 ### Changed

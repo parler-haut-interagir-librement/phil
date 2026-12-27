@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90114af64df7a0fa5806f99ca4459ae76459c760b73a88b8d6a1302b22d0f621 -->
+<!-- phil-dev source-sha256=0294d994cd1052ce3442d988f38eae2cbc8c758a0946c0cee859eefad9e93aa7 -->
 # Installation
 
 ## Prérequis
@@ -34,6 +34,45 @@ le fuseau horaire du serveur ou de la connexion.
 
 ```sh
 php bin/console doctrine:migrations:diff
+```
+
+### Collation des clés
+
+**Les clés se comparent octet par octet**, comme PHP les compare : les réactions d'`Ann` ne sont jamais celles d'`ann`,
+ni les compteurs du contenu `page:A` ceux de `page:a`. `BinaryKeysListener` donne à ces champs la collation binaire
+quand l'ORM charge leurs métadonnées sur MySQL ou MariaDB ; le mappage lui-même reste le même sur toutes les
+plateformes.
+
+| Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
+|---|---|
+| `phil_reaction` | `content`, `member_id` |
+
+Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation
+par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. PostgreSQL et SQLite comparent déjà les
+octets : leurs colonnes gardent la valeur par défaut.
+
+### Mise à niveau depuis 0.3
+
+Avant la 0.4, ces colonnes gardaient la collation par défaut de la connexion sur MySQL et MariaDB.
+`doctrine:migrations:diff` écrit la migration qui les amène à `utf8mb4_bin` ; exécutez-la avec
+`doctrine:migrations:migrate`. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit la table et retient
+les écritures pendant ce temps : choisissez un moment calme pour une grande. Chaque ligne est gardée. Sur PostgreSQL et
+SQLite, le diff n'a rien à écrire.
+
+**Ce que la collation avait déjà confondu reste à réparer.** Quand `ann` réagissait après `Ann`, rien n'était écrit pour
+elle, et retirer cette réaction enlevait celle d'`Ann` : elle réagit de nouveau. Les compteurs se lisent des lignes, et
+sont justes après la migration. Un effacement fait pour l'un des deux membres avant elle a aussi supprimé les réactions
+de l'autre, qui ne reviennent pas de la table.
+
+`utf8mb4_bin` ignore les espaces à la fin d'un texte. Le bundle compare les membres avec leur longueur, pour qu'`ann`
+suivi d'une espace ne lise, n'exporte ni n'efface jamais ce qui est à `ann` ; la table garde une seule réaction pour les
+deux, avec chaque code sur chaque contenu, et enregistrer le second lève `AlreadyReacted`. Si la table contient déjà les
+deux, la migration s'arrête sur `Duplicate entry` sans perdre une ligne ; trouvez-les avant, supprimez ceux qui ont les
+espaces, puis relancez-la :
+
+```sql
+SELECT RTRIM(content), RTRIM(member_id), code FROM phil_reaction
+GROUP BY BINARY RTRIM(content), RTRIM(content), BINARY RTRIM(member_id), RTRIM(member_id), code HAVING COUNT(*) > 1;
 ```
 
 ## Les routes

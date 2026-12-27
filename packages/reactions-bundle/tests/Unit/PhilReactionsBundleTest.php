@@ -29,6 +29,7 @@ use Phil\ReactionsBundle\Application\ReactionsPerMember;
 use Phil\ReactionsBundle\Domain\Repository\ReactionRepository;
 use Phil\ReactionsBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
 use Phil\ReactionsBundle\Infrastructure\DependencyInjection\ReactionsServices;
+use Phil\ReactionsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ReactionsBundle\Infrastructure\Doctrine\DoctrineReactionRepository;
 use Phil\ReactionsBundle\Infrastructure\Http\ReactionController;
 use Phil\ReactionsBundle\Infrastructure\Http\ReactionGuard;
@@ -78,6 +79,7 @@ final class PhilReactionsBundleTest extends TestCase
         self::assertTrue($container->getAlias(ReactionRepository::class)->isPublic());
         self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition(DoctrineReactionRepository::class)->getArguments());
         self::assertFalse($container->hasDefinition(InMemoryReactionRepository::class));
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertSame(DenyingReactionAccess::class, (string) $container->getAlias(ReactionAccess::class));
         self::assertSame(NoCurrentMember::class, (string) $container->getAlias(CurrentMember::class));
         self::assertTrue($container->hasDefinition(NoCurrentMember::class));
@@ -151,6 +153,7 @@ final class PhilReactionsBundleTest extends TestCase
         self::assertSame([3], $container->getDefinition(ReactionsPerMember::class)->getArguments());
         self::assertSame([['method' => 'reset']], $container->getDefinition(InMemoryReactionRepository::class)->getTag('kernel.reset'));
         self::assertSame(InMemoryReactionRepository::class, (string) $container->getAlias(ReactionRepository::class));
+        self::assertFalse($container->hasDefinition(BinaryKeysListener::class));
         self::assertTrue($container->getAlias(ReactionRepository::class)->isPublic());
         self::assertFalse($container->hasDefinition(DoctrineReactionRepository::class));
         self::assertSame([
