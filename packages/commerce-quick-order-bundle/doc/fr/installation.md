@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a8204dde20b3b3652f51a95d71ba65af4ff135e140eeaa2df5a6b0651dbf8ea6 -->
+<!-- phil-dev source-sha256=391c8c5b8da1c21d59252dbf873297d31381dead6cb17ee0286532685db802f4 -->
 # Installation
 
 ```sh
@@ -98,9 +98,11 @@ s'arrête, à moins que les deux soient `~`.
 use Phil\CommerceBundle\Application\SellableOffers;
 use Phil\CommerceQuickOrderBundle\Application\QuickOrder;
 use Phil\CommerceQuickOrderBundle\Application\ShoppingLists;
+use Phil\CommerceQuickOrderBundle\Infrastructure\Catalog\CatalogAdmission;
 use Phil\CommerceQuickOrderBundle\Infrastructure\Catalog\CatalogCodeLookup;
 use Phil\CommerceQuickOrderBundle\Infrastructure\Doctrine\DbalShoppingLists;
 
-$quickOrder = new QuickOrder(new CatalogCodeLookup($products, $gtins), $orderModifier, $sellableResolvers, new SellableOffers($availabilities));
+$admission = new CatalogAdmission($reservedSales);   // Phil\CommerceCatalogBundle\Application\ReservedSales
+$quickOrder = new QuickOrder(new CatalogCodeLookup($products, $admission, $gtins), $orderModifier, $sellableResolvers, new SellableOffers($availabilities), admission: $admission);
 $lists = new ShoppingLists(new DbalShoppingLists($connection), $sellableResolvers);
 ```

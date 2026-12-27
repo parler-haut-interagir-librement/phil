@@ -47,7 +47,7 @@ $resolver = new class implements SellableResolver {
     }
 };
 $codes = new class implements CodeLookup {
-    public function candidatesFor(string $code): array
+    public function candidatesFor(string $code, Order $cart): array
     {
         return str_starts_with($code, 'Z')
             ? [SellableReference::of('product', 'A'.substr($code, 0, 127)), SellableReference::of('product', 'B'.substr($code, 0, 127))]

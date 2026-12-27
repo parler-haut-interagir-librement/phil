@@ -26,7 +26,7 @@ test's own:
 
 ```php
 $codes = new class implements CodeLookup {
-    public function candidatesFor(string $code): array
+    public function candidatesFor(string $code, Order $cart): array
     {
         return [SellableReference::of('product', $code)];
     }

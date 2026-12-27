@@ -16,6 +16,7 @@ use Phil\CommerceBundle\Domain\Order\OrderState;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
+use Phil\CommerceQuickOrderBundle\Application\Port\BuyerAdmission;
 use Phil\CommerceQuickOrderBundle\Application\Port\CodeLookup;
 use Phil\CommerceQuickOrderBundle\Application\Port\QuickOrderThrottle;
 use Phil\CommerceQuickOrderBundle\Domain\AppliedLine;
@@ -38,6 +39,7 @@ use Phil\CommerceQuickOrderBundle\Domain\WantedLine;
  *
  * - **Nothing the buyer sends is trusted**: a code is looked up, a choice among ambiguous candidates must be one of
  *   them, and the price is the one `OrderModifier` asks the resolvers for.
+ * - **A sale reserved to others is never told**: its line is the one an unknown code gets.
  * - **One bad line never sinks the others**: each comes back with its status, by the number the buyer sees.
  * - **"Set to" or "add"** (`PasteMode`): pasting the same list twice in "set to" leaves the cart as the first paste did.
  * - **Lines of the same sellable count together**, so the preview shows the quantity the cart will hold.
@@ -57,6 +59,7 @@ final readonly class QuickOrder
      * @param int                        $maxLines  the most lines one paste holds, 1 to 500
      * @param int                        $maxBytes  the longest paste, 1 KiB to 1 MiB
      * @param QuickOrderThrottle|null    $throttle  what holds pastes and scans to the buyer's rate; none counts nothing
+     * @param BuyerAdmission|null        $admission who may order what is reserved; none reserves nothing
      */
     public function __construct(
         private CodeLookup $codes,
@@ -66,6 +69,7 @@ final readonly class QuickOrder
         private int $maxLines = self::MAX_LINES,
         private int $maxBytes = self::MAX_BYTES,
         private ?QuickOrderThrottle $throttle = null,
+        private ?BuyerAdmission $admission = null,
     ) {
         if ($maxLines < 1 || $maxLines > self::MAX_LINES) {
             throw QuickOrderRefused::because(\sprintf('A paste holds 1 to %d lines; %d is not.', self::MAX_LINES, $maxLines));
@@ -80,7 +84,7 @@ final readonly class QuickOrder
     {
         $this->checkCart($cart);
 
-        return $this->previewOf($cart, $this->lookUp($this->heldPaste($pasted)), $mode);
+        return $this->previewOf($cart, $this->lookUp($cart, $this->heldPaste($pasted)), $mode);
     }
 
     /**
@@ -92,7 +96,7 @@ final readonly class QuickOrder
     {
         $this->checkCart($cart);
 
-        return $this->applyPreview($cart, $this->previewOf($cart, $this->lookUp($this->heldPaste($pasted), $choices), $mode), $at);
+        return $this->applyPreview($cart, $this->previewOf($cart, $this->lookUp($cart, $this->heldPaste($pasted), $choices), $mode), $at);
     }
 
     /**
@@ -107,7 +111,7 @@ final readonly class QuickOrder
             ? PastedLine::read(1, $code, 1)
             : PastedLine::unreadable(1);
 
-        return $this->applyPreview($cart, $this->previewOf($cart, $this->lookUp([WantedLine::pasted($line)]), PasteMode::Add), $at)[0];
+        return $this->applyPreview($cart, $this->previewOf($cart, $this->lookUp($cart, [WantedLine::pasted($line)]), PasteMode::Add), $at)[0];
     }
 
     /**
@@ -215,7 +219,7 @@ final readonly class QuickOrder
      *
      * @return list<WantedLine>
      */
-    private function lookUp(array $wanted, array $choices = []): array
+    private function lookUp(Order $cart, array $wanted, array $choices = []): array
     {
         $looked = [];
 
@@ -228,8 +232,10 @@ final readonly class QuickOrder
 
             $candidates = [];
 
-            foreach ($this->codes->candidatesFor($line->code) as $candidate) {
-                $candidates[$candidate->unconfigured()->value()] = $candidate->unconfigured();
+            foreach ($this->codes->candidatesFor($line->code, $cart) as $candidate) {
+                if ($this->admits($candidate, $cart)) {
+                    $candidates[$candidate->unconfigured()->value()] = $candidate->unconfigured();
+                }
             }
 
             $chosen = $candidates[$choices[$line->number] ?? ''] ?? null;
@@ -257,7 +263,7 @@ final readonly class QuickOrder
             };
 
             if (null === $status) {
-                $sellable = $this->sellable($candidates[0]);
+                $sellable = $this->admits($candidates[0], $cart) ? $this->sellable($candidates[0]) : null;
                 $status = $this->statusOf($sellable, $cart);
 
                 if (LineStatus::Resolved === $status && $sellable instanceof Sellable) {
@@ -366,6 +372,11 @@ final readonly class QuickOrder
         }
 
         return null;
+    }
+
+    private function admits(SellableReference $reference, Order $cart): bool
+    {
+        return $this->admission?->admits($reference, $cart) ?? true;
     }
 
     private function statusOf(?Sellable $sellable, Order $cart): LineStatus

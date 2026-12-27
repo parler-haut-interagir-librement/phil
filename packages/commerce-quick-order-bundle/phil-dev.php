@@ -28,10 +28,16 @@ return [
     'infection' => [
         'mutators' => [
             // A resolved line always has a quantity: the `?? 0` only gives the type an int.
-            'DecrementInteger' => ['ignoreSourceCodeByRegex' => ['.*\\$wanted\\[\\$index\\]->quantity \\?\\? 0.*']],
-            // The same `?? 0`; and the modifier sets the line's quantity whatever the pricing context says.
+            // The catalogue's reserved sales answer for a buyer, never for a quantity, which their port asks for.
+            'DecrementInteger' => ['ignoreSourceCodeByRegex' => [
+                '.*\\$wanted\\[\\$index\\]->quantity \\?\\? 0.*',
+                '.*->covers\\(\\$reference, 1, \\$cart\\).*',
+            ]],
+            // The same `?? 0` and the same quantity; and the modifier sets the line's quantity whatever the pricing context
+            // says.
             'IncrementInteger' => ['ignoreSourceCodeByRegex' => [
                 '.*\\$wanted\\[\\$index\\]->quantity \\?\\? 0.*',
+                '.*->covers\\(\\$reference, 1, \\$cart\\).*',
                 '.*PricingContext::of\\(1, \\$at\\).*',
             ]],
             // Every wanted line gets a line of the preview: once sorted, the keys already run from 0.

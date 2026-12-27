@@ -6,12 +6,15 @@ namespace Phil\CommerceQuickOrderBundle\Tests\Unit;
 
 use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Application\SellableOffers;
+use Phil\CommerceCatalogBundle\Application\ReservedSales;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
+use Phil\CommerceQuickOrderBundle\Application\Port\BuyerAdmission;
 use Phil\CommerceQuickOrderBundle\Application\Port\CodeLookup;
 use Phil\CommerceQuickOrderBundle\Application\Port\GtinIndex;
 use Phil\CommerceQuickOrderBundle\Application\QuickOrder;
 use Phil\CommerceQuickOrderBundle\Application\ShoppingLists;
 use Phil\CommerceQuickOrderBundle\Domain\Contract\ShoppingListRepository;
+use Phil\CommerceQuickOrderBundle\Infrastructure\Catalog\CatalogAdmission;
 use Phil\CommerceQuickOrderBundle\Infrastructure\Catalog\CatalogCodeLookup;
 use Phil\CommerceQuickOrderBundle\Infrastructure\DependencyInjection\QuickOrderRateLimitPass;
 use Phil\CommerceQuickOrderBundle\Infrastructure\Doctrine\DbalShoppingLists;
@@ -63,7 +66,7 @@ final class PhilCommerceQuickOrderBundleTest extends TestCase
         self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition(QuickOrderSchemaListener::class)->getArguments());
         self::assertSame(CatalogCodeLookup::class, (string) $container->getAlias(CodeLookup::class));
         self::assertTrue($container->getAlias(CodeLookup::class)->isPublic());
-        self::assertEquals([new Reference(ProductRepository::class), new Reference(GtinIndex::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(CatalogCodeLookup::class)->getArguments());
+        self::assertEquals([new Reference(ProductRepository::class), new Reference(BuyerAdmission::class), new Reference(GtinIndex::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(CatalogCodeLookup::class)->getArguments());
 
         $quickOrder = $container->getDefinition(QuickOrder::class);
         self::assertTrue($quickOrder->isPublic());
@@ -75,6 +78,10 @@ final class PhilCommerceQuickOrderBundleTest extends TestCase
         self::assertSame([500, 65_536], [$quickOrder->getArgument(4), $quickOrder->getArgument(5)]);
         self::assertEquals(new Reference(RateLimitThrottle::class), $quickOrder->getArgument(6));
         self::assertSame(['paste' => 'phil_commerce_quick_order.paste', 'scan' => 'phil_commerce_quick_order.scan'], $container->getDefinition(RateLimitThrottle::class)->getArgument(2));
+
+        self::assertEquals(new Reference(BuyerAdmission::class), $quickOrder->getArgument(7));
+        self::assertSame(CatalogAdmission::class, (string) $container->getAlias(BuyerAdmission::class));
+        self::assertEquals([new Reference(ReservedSales::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(CatalogAdmission::class)->getArguments());
 
         $lists = $container->getDefinition(ShoppingLists::class);
         self::assertTrue($lists->isPublic());
@@ -91,8 +98,8 @@ final class PhilCommerceQuickOrderBundleTest extends TestCase
 
         self::assertEquals([new Reference('doctrine.dbal.shop_connection')], $container->getDefinition(DbalShoppingLists::class)->getArguments());
         self::assertSame([['event' => 'postGenerateSchema', 'connection' => 'shop']], $container->getDefinition(QuickOrderSchemaListener::class)->getTag('doctrine.event_listener'));
-        self::assertEquals(new Reference('app.gtins'), $container->getDefinition(CatalogCodeLookup::class)->getArgument(1));
-        $gtins = $container->getDefinition(CatalogCodeLookup::class)->getArgument(1);
+        self::assertEquals(new Reference('app.gtins'), $container->getDefinition(CatalogCodeLookup::class)->getArgument(2));
+        $gtins = $container->getDefinition(CatalogCodeLookup::class)->getArgument(2);
         self::assertInstanceOf(Reference::class, $gtins);
         self::assertSame(ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE, $gtins->getInvalidBehavior());
         self::assertSame([200, 4_096], [$container->getDefinition(QuickOrder::class)->getArgument(4), $container->getDefinition(QuickOrder::class)->getArgument(5)]);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=43e83917d541c2bdd7f6b5703ceb534f1649a319903c90627dfa77565be21dd0 -->
+<!-- phil-dev source-sha256=bc61f8b37b53b1f21f9f84bcabf2695f1b3fd9069480182a93f3bd881ce8451d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,14 +9,25 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.2.0-alpha.
 
 ### Sécurité
 
+- Un produit dont la vente est réservée à d'autres est refusé dès la recherche de son SKU ou de son code-barres, avec
+  exactement la réponse d'un code inconnu : un collage, une lecture, une liste et une commande passée le trouvaient,
+  montraient sa description et le mettaient au panier, et seule la revue du panier le refusait. `BuyerAdmission`
+  interroge les ventes réservées du catalogue pour le client et le groupe de clients du panier. Voir [Produits
+  réservés](doc/fr/quick-order.md#produits-réservés).
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 - Demande `phil/commerce-catalog-bundle` 0.4, et n'accepte plus les versions antérieures, où, sur MySQL et MariaDB,
   l'exemplaire communautaire de `Ann` était pris pour celui de `ann`. Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- `CodeLookup::candidatesFor()` reçoit le panier en second argument, et `CatalogCodeLookup` un `BuyerAdmission` avant
+  son `GtinIndex` : une application qui a sa propre recherche ajoute le paramètre, et celle qui construit les services à
+  la main leur donne un `CatalogAdmission`.
 
 ## 0.1.1-alpha - 2026-12-26
 

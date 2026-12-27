@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CommerceQuickOrderBundle\Application\Port;
 
+use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 
 /**
@@ -14,8 +15,9 @@ interface CodeLookup
 {
     /**
      * @param string $code 1 to 128 visible ASCII characters
+     * @param Order  $cart the cart asked for, whose buyer is never told of a sellable reserved to others
      *
      * @return list<SellableReference> none when nothing answers, several when the buyer must choose
      */
-    public function candidatesFor(string $code): array;
+    public function candidatesFor(string $code, Order $cart): array;
 }

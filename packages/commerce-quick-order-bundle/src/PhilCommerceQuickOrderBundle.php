@@ -8,12 +8,15 @@ use Override;
 use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Application\SellableOffers;
 use Phil\CommerceBundle\PhilCommerceBundle;
+use Phil\CommerceCatalogBundle\Application\ReservedSales;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
+use Phil\CommerceQuickOrderBundle\Application\Port\BuyerAdmission;
 use Phil\CommerceQuickOrderBundle\Application\Port\CodeLookup;
 use Phil\CommerceQuickOrderBundle\Application\Port\GtinIndex;
 use Phil\CommerceQuickOrderBundle\Application\QuickOrder;
 use Phil\CommerceQuickOrderBundle\Application\ShoppingLists;
 use Phil\CommerceQuickOrderBundle\Domain\Contract\ShoppingListRepository;
+use Phil\CommerceQuickOrderBundle\Infrastructure\Catalog\CatalogAdmission;
 use Phil\CommerceQuickOrderBundle\Infrastructure\Catalog\CatalogCodeLookup;
 use Phil\CommerceQuickOrderBundle\Infrastructure\DependencyInjection\QuickOrderRateLimitPass;
 use Phil\CommerceQuickOrderBundle\Infrastructure\Doctrine\DbalShoppingLists;
@@ -175,9 +178,12 @@ final class PhilCommerceQuickOrderBundle extends AbstractBundle
                 ->tag('doctrine.event_listener', ['event' => 'postGenerateSchema', 'connection' => $config['connection']]);
         }
 
+        $services->set(CatalogAdmission::class)->args([new Reference(ReservedSales::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
+        $services->alias(BuyerAdmission::class, CatalogAdmission::class);
+
         if (null === $config['code_lookup']) {
             $services->set(CatalogCodeLookup::class)
-                ->args([new Reference(ProductRepository::class), new Reference($config['gtin_index'] ?? GtinIndex::class, null === $config['gtin_index'] ? ContainerInterface::NULL_ON_INVALID_REFERENCE : ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE)]);
+                ->args([new Reference(ProductRepository::class), new Reference(BuyerAdmission::class), new Reference($config['gtin_index'] ?? GtinIndex::class, null === $config['gtin_index'] ? ContainerInterface::NULL_ON_INVALID_REFERENCE : ContainerInterface::EXCEPTION_ON_INVALID_REFERENCE)]);
             $services->alias(CodeLookup::class, CatalogCodeLookup::class)->public();
         } else {
             $services->alias(CodeLookup::class, $config['code_lookup'])->public();
@@ -203,6 +209,7 @@ final class PhilCommerceQuickOrderBundle extends AbstractBundle
                 $config['max_lines'],
                 $config['max_bytes'],
                 $throttle,
+                new Reference(BuyerAdmission::class),
             ])
             ->public();
         $services->set(ShoppingLists::class)

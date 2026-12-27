@@ -4,7 +4,16 @@
 
 Tells what answers to a code typed, pasted or scanned. `Infrastructure\Catalog\CatalogCodeLookup` answers for the
 catalogue's products; an application that sells other things — tickets, gift cards — gives its own and names it in
-`code_lookup`. It returns no reference when nothing answers, several when the buyer must choose.
+`code_lookup`. It returns no reference when nothing answers, several when the buyer must choose. It receives the cart as
+well, so that a sellable reserved to others is passed over before another reading of the code is tried.
+
+## `Application\Port\BuyerAdmission`
+
+Tells whether the buyer of a cart may know that a sellable exists; one it does not admit gets the answer of an unknown
+code. `Infrastructure\Catalog\CatalogAdmission` asks the catalogue's reserved sales, and admits everyone without the
+catalogue. An application with reserved sales of its own aliases the port to its service, which answers for the
+catalogue's products too. `QuickOrder` asks it for whatever a `CodeLookup` returns, and for the lines of the lists and
+the past orders.
 
 ## `Application\Port\GtinIndex`
 

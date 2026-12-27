@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceQuickOrderBundle\Tests\Unit\Fixture;
 
 use Override;
+use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceQuickOrderBundle\Application\Port\CodeLookup;
 
@@ -22,7 +23,7 @@ final class Codes implements CodeLookup
     }
 
     #[Override]
-    public function candidatesFor(string $code): array
+    public function candidatesFor(string $code, Order $cart): array
     {
         return $this->codes[$code] ?? [Catalogue::product($code)];
     }

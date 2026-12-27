@@ -1,11 +1,20 @@
-<!-- phil-dev source-sha256=eeecdbb93c592ebf7c1ac139a3a0af89b1475007e78602d4bc37a69708e040fa -->
+<!-- phil-dev source-sha256=23643f97ff05cce77c9e9c251110f234b3b401343e3fee796b083f566f3a7469 -->
 # Points d'extension
 
 ## `Application\Port\CodeLookup`
 
 Dit ce qui répond à un code tapé, collé ou lu. `Infrastructure\Catalog\CatalogCodeLookup` répond pour les produits du
 catalogue ; une application qui vend autre chose — des billets, des cartes-cadeaux — donne le sien et le nomme dans
-`code_lookup`. Il ne rend aucune référence quand rien ne répond, plusieurs quand l'acheteur doit choisir.
+`code_lookup`. Il ne rend aucune référence quand rien ne répond, plusieurs quand l'acheteur doit choisir. Il reçoit
+aussi le panier, pour passer par-dessus un article réservé à d'autres avant d'essayer une autre lecture du code.
+
+## `Application\Port\BuyerAdmission`
+
+Dit si l'acheteur d'un panier peut savoir qu'un article existe ; celui qu'il n'admet pas reçoit la réponse d'un code
+inconnu. `Infrastructure\Catalog\CatalogAdmission` interroge les ventes réservées du catalogue, et admet tout le monde
+sans le catalogue. Une application qui a ses propres ventes réservées fait de son service l'alias du port ; il répond
+alors aussi pour les produits du catalogue. `QuickOrder` l'interroge pour tout ce que rend un `CodeLookup`, et pour les
+lignes des listes et des commandes passées.
 
 ## `Application\Port\GtinIndex`
 
