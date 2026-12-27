@@ -14,7 +14,7 @@ use Phil\InvoicingBundle\Domain\Repository\InvoiceRepository;
  * The invoice numbers from the register of phil/commerce-bundle, under the lock its series takes until the transaction
  * ends.
  *
- * Before phil/commerce-bundle 0.7.1-alpha the counter was not stored: the first invoice was, and its number would be
+ * Before phil/commerce-bundle 0.8.0-alpha the counter was not stored: the first invoice was, and its number would be
  * given again. A number the invoices hold already is passed over, so that such a series goes on after them.
  */
 final readonly class RegisterInvoiceNumbers implements InvoiceNumbers

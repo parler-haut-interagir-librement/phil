@@ -194,7 +194,7 @@ no logo in its `issuer`, and is read without them.
 | `series` | `VARCHAR(16)`, primary key | `receipt` or `credit_note` |
 | `last_number` | `BIGINT` | The last number given |
 
-The counter is stored with the number, whether or not the entity manager is flushed. Before 0.7.1-alpha, a series of a
+The counter is stored with the number, whether or not the entity manager is flushed. Before 0.8.0-alpha, a series of a
 module that never flushed stayed behind its documents; set it once to the last number given:
 
 ```sql

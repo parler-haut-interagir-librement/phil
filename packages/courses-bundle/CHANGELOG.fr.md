@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dba4f4383dbe7845f4c62c883f5bf99894c165ca731acd3ba73a1d283fd9950a -->
+<!-- phil-dev source-sha256=1dddc5c4b132b2fdec80c338936da41f6e4aa08b31e568ecb09d8846e675f74a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/courses-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.9.1-alpha.
+
+### Sécurité
+
+- Refuse `phil/commerce-bundle` avant la 0.8 : sur MySQL et MariaDB, ces versions prenaient l'une pour l'autre deux
+  commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.9.0-alpha - 2026-12-26
 

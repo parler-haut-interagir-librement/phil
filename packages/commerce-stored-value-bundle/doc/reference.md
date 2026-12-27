@@ -31,6 +31,7 @@ Every public type of the module.
 | `Application\StoredValuePayments` | `final readonly class` | Paying with a card or credit |
 | `Application\GiftCardSellables` | `final readonly class`, the core's `SellableResolver` | The sellable type `gift_card` |
 | `Application\StoredValueGateway` | `final readonly class`, the core's `PaymentGateway` | The methods `gift_card` and `store_credit` |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | The holders, the order numbers and the idempotency keys in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Doctrine\DoctrineStoredValueRepository` | `final readonly class` | The repository and the ledger on the entity manager |
 | `Infrastructure\Mailer\MailerGiftCardCodeSender` | `final readonly class` | The code of a card by Symfony Mailer, in English or in French, sealed until sent |
 | `Infrastructure\Mailer\GiftCardCodeSeal` | `final readonly class` | Seals a code for its recipient, `pcsv.v1.xchacha20poly1305.`, and opens it |

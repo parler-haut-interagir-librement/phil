@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bbc6078b1bac16283b72d3159320e3a51ecdf03f5cbf58c3ec077b831563d2c5 -->
+<!-- phil-dev source-sha256=1b121972f1a2843e3a7f9713257db26f79a8beea3a3059d939c23092fb365b39 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/convention-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Refuse `phil/commerce-bundle` avant la 0.8 : sur MySQL et MariaDB, ces versions prenaient l'une pour l'autre deux
+  commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.2.0-alpha - 2026-12-26
 

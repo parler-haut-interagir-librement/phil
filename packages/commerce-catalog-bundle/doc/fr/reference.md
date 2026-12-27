@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1c0e20a11d4d5a182f643181746a8074f060b3f7f19ffb7f485e74bbd54c3e67 -->
+<!-- phil-dev source-sha256=b702695f0114aa8fa21e8ed78bcf3ffc159b8b0b11c97f8e5ec6cfb345b8657b -->
 # Référence
 
 Chaque type public du module.
@@ -57,6 +57,7 @@ Chaque type public du module.
 | `Application\ProductSchema` | `final class` | Un produit comme un `Product` de schema.org avec son `Offer`, une variante avec sa famille, les attributs donnés, le prix barré |
 | `Application\StruckPrices` | `final readonly class` | Le prix qu'une page barre à côté du prix qu'elle montre : un prix de référence demandé assez longtemps et assez récemment, ou aucun |
 | `Infrastructure\Taxonomy\TaxonomyProductClassification` | `final readonly class` | `ProductClassification` sur `phil/taxonomy-bundle`, un produit étant la ressource `phil_commerce_product` |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | Les demandeurs d'exemplaires communautaires et les commandes qui les financent en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
 | `Infrastructure\Doctrine\DoctrineProductRepository` | `final readonly class` | Les produits et les variantes d'une famille par le gestionnaire d'entités |
 | `Infrastructure\Doctrine\DoctrinePriceBookRepository` | `final readonly class` | Les grilles de prix par le gestionnaire d'entités |
 | `Infrastructure\Doctrine\DoctrineCommunityCopyLedger` | `final readonly class` | Les copies communautaires par le gestionnaire d'entités, additionnées et comptées en SQL |

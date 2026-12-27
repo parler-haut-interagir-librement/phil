@@ -14,6 +14,7 @@ use Phil\CommerceWholesaleBundle\Application\QuantityRules;
 use Phil\CommerceWholesaleBundle\Domain\Repository\CreditRepository;
 use Phil\CommerceWholesaleBundle\Domain\Repository\CustomerGroupRepository;
 use Phil\CommerceWholesaleBundle\Domain\Repository\QuantityRuleRepository;
+use Phil\CommerceWholesaleBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceWholesaleBundle\Infrastructure\Doctrine\DoctrineWholesaleRepository;
 use Phil\CommerceWholesaleBundle\Infrastructure\Logistics\CreditShipmentAuthorization;
 use Phil\CommerceWholesaleBundle\Infrastructure\Validator\AllowedQuantityValidator;
@@ -127,6 +128,11 @@ final class PhilCommerceWholesaleBundleTest extends TestCase
         $this->expectExceptionMessageIsOrContains('PhilCommerceWholesaleBundle is a module of the core of commerce: register PhilCommerceBundle, from phil/commerce-bundle, too.');
 
         $this->prepending()->prepend(new ContainerBuilder());
+    }
+
+    public function testTheMappingIsAdaptedToMySqlAsTheOrmLoadsIt(): void
+    {
+        self::assertSame([['event' => 'loadClassMetadata']], $this->load([])->getDefinition(BinaryKeysListener::class)->getTag('doctrine.event_listener'));
     }
 
     /**

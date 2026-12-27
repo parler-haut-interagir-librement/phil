@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d4750d58b94ea35240007ace2a06f6258994751423c0d6db0a62f8a6fc7d5393 -->
+<!-- phil-dev source-sha256=459adaadfcd394c0557551139d9a03e69d0895b901b0fec2de33933749928686 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/digital-downloads-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Refuse `phil/commerce-bundle` avant la 0.8 : sur MySQL et MariaDB, ces versions prenaient l'une pour l'autre deux
+  commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.2.0-alpha - 2026-12-26
 

@@ -56,6 +56,7 @@ Every public type of the module.
 | `Application\ProductSchema` | `final class` | A product as a schema.org `Product` with its `Offer`, a variant with its family, the attributes given, the price struck through |
 | `Application\StruckPrices` | `final readonly class` | The price a page strikes through beside the price it shows: a reference price charged long enough and recently enough, or none |
 | `Infrastructure\Taxonomy\TaxonomyProductClassification` | `final readonly class` | `ProductClassification` on `phil/taxonomy-bundle`, a product being the resource `phil_commerce_product` |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | The claimants of community copies and the orders that fund them in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Doctrine\DoctrineProductRepository` | `final readonly class` | Products and the variants of a family through the entity manager |
 | `Infrastructure\Doctrine\DoctrinePriceBookRepository` | `final readonly class` | Price books through the entity manager |
 | `Infrastructure\Doctrine\DoctrineCommunityCopyLedger` | `final readonly class` | Community copies through the entity manager, summed and counted in SQL |

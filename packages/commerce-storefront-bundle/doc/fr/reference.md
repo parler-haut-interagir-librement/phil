@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb1db49c37df09c87785dbd3455441e7a4db1c75fc3f2b0c9a577ad459db6abc -->
+<!-- phil-dev source-sha256=68f98059fa92f6d8590f99222cab34140016969535d41e12008a53280c7d16bc -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les espaces de noms se trouvent sous `Phil\CommerceStorefrontBundle`.
@@ -49,6 +49,7 @@ Chaque type public du paquet, avec son rôle. Les espaces de noms se trouvent so
 | `Infrastructure\Twig\Components\CartComponent` | Le Live Component `PhilStorefrontCart`. |
 | `Infrastructure\Security\OrderVoter` | L'attribut `phil_commerce_storefront.view_order`. |
 | `Infrastructure\Doctrine\DoctrineCartRepository`, `DoctrineCheckoutRepository`, `DoctrineCustomerOrders`, `DoctrineUnitOfWork` | Les adaptateurs Doctrine. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | La collation binaire des numéros de commande et des clients sur MySQL et MariaDB. |
 | `Infrastructure\AccessLinks\AccessLinksClaimLinks` | Les liens de revendication sur `phil/access-links`, campagne `phil_storefront_claim`. |
 | `Infrastructure\Mailer\MailerClaimLinkSender` | Le courriel de revendication, par les transports de Symfony Mailer. |
 | `Infrastructure\Messenger\MessengerClaimLinkRequests` | Envoie `SendClaimLink` au bus que nomme `claims.bus`. |

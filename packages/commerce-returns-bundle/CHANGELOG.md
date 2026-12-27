@@ -6,6 +6,31 @@ All notable changes to `phil/commerce-returns-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.0-alpha.
+
+### Security
+
+- **Migration.** On MySQL and MariaDB, the returns, the credit notes and the lock of the order `A-1` are no longer
+  found for `a-1`, whose returns were refused or cut short by those of the other: `BinaryKeysListener` gives
+  `order_number` the `utf8mb4_bin` collation in the three tables. See the [upgrade notes](UPGRADE.md).
+- Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
+  orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
+- Refuses `phil/commerce-stored-value-bundle` before 0.4: on MySQL and MariaDB, the store credit of `Ann` was spent by
+  `ann`. Run its migration on MySQL and MariaDB.
+- Refuses `phil/commerce-logistics-bundle` before 0.7: on MySQL and MariaDB, the reservations and shipments of the
+  order `A-1` were taken for those of `a-1`. Run its migration on MySQL and MariaDB.
+- Refuses `phil/commerce-promotions-bundle` before 0.4: on MySQL and MariaDB, the uses of a promotion by `Ann` counted
+  against `ann`. Run its migration on MySQL and MariaDB.
+- Refuses `phil/commerce-catalog-bundle` before 0.4: on MySQL and MariaDB, the community copy of `Ann` was taken for
+  one of `ann`. Run its migration on MySQL and MariaDB.
+
+### Fixed
+
+- A return and its credit note are stored on MySQL and MariaDB: the column `lines`, a reserved word there, is quoted,
+  and no longer breaks every `INSERT` and `UPDATE`.
+
 ## 0.5.0-alpha - 2026-12-26
 
 It adds two columns: the [upgrade notes](UPGRADE.md) give the migration.

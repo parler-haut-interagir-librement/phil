@@ -6,6 +6,19 @@ All notable changes to `phil/commerce-syndication-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+### Security
+
+- **Migration.** On MySQL and MariaDB, the ledger entry, the parcels and the returns of the order `A-1` are no longer
+  found for `a-1` of the same partner, and two parcels or two returns whose numbers differ by case are both kept:
+  `BinaryKeysListener` gives these numbers the `utf8mb4_bin` collation in the three tables. See [Upgrading to
+  0.4](doc/installation.md#upgrading-to-04).
+- Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
+  orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
+
 ## 0.3.2-alpha - 2026-12-26
 
 ### Changed

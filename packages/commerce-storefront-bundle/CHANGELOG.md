@@ -6,6 +6,33 @@ All notable changes to `phil/commerce-storefront-bundle` will be documented in t
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.0-alpha.
+
+The [upgrade notes](UPGRADE.md) give the steps.
+
+### Security
+
+- **Migration.** On MySQL and MariaDB, the checkout and the cart of the order `A-1` are no longer found for `a-1`, and
+  the order `a-1` has its own checkout: `BinaryKeysListener` gives `order_number` the `utf8mb4_bin` collation in both
+  tables.
+- **Migration.** On MySQL and MariaDB, the orders on the account page of `ann` are no longer mixed with those of
+  `Ann`, nor with those a customer named `ánn` claimed: `claimed_by` takes the `utf8mb4_bin` collation in the same
+  migration, as the customers of `phil/commerce-bundle` 0.8 do, and `DoctrineCustomerOrders` compares the lengths too,
+  which tell apart two identifiers that differ by a trailing space.
+- Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
+  orders whose numbers differ by case for one. The orders of a customer are joined to their checkouts by the order
+  number: run both migrations together.
+- Refuses `phil/commerce-logistics-bundle` before 0.7: on MySQL and MariaDB, the reservations and shipments of the
+  order `A-1` were taken for those of `a-1`. Run its migration on MySQL and MariaDB.
+- Requires `phil/commerce-catalog-bundle` 0.4, and no longer accepts the versions before it, where, on MySQL and
+  MariaDB, the community copy of `Ann` was taken for one of `ann`. Run its migration on MySQL and MariaDB.
+
+### Changed
+
+- Requires `doctrine/dbal` 4.6 by its name, which came with the ORM until now.
+
 ## 0.3.0-alpha - 2026-12-26
 
 The [upgrade notes](UPGRADE.md) give the steps.

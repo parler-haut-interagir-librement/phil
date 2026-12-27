@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c62541f75d0b536351112064f77600f0614ad712a0a186be60af165f30e4e0b9 -->
+<!-- phil-dev source-sha256=59a0dfbc7b4ef2b65760031c02d308f37e736812127331d2c64303e742a9d1a4 -->
 <!-- phil-dev source-sha256=0 -->
 # Mise à niveau
 
@@ -6,6 +6,45 @@
 
 Ce qui change d'une version mineure de `phil/commerce-storefront-bundle` à la suivante, et ce qu'une application en
 fait. Le [journal des modifications](CHANGELOG.fr.md) liste chaque changement.
+
+## De la 0.3 à la 0.4
+
+### Les numéros de commande et les clients se comparent octet par octet
+
+Sur MySQL et MariaDB, `order_number` prend la collation `utf8mb4_bin` dans `phil_storefront_checkout` et
+`phil_storefront_cart`, et `claimed_by` la prend aussi dans `phil_storefront_checkout`, comme les numéros de commande
+et les clients de `phil/commerce-bundle` 0.8. `doctrine:migrations:diff` écrit une seule migration pour les deux
+paquets ; exécutez-la avec `doctrine:migrations:migrate`. Chaque ligne est gardée. Sur PostgreSQL et SQLite, le diff
+est vide.
+
+L'ancienne collation prenait `a-1` pour `A-1` : un passage à la caisse ou un panier écrit sous une autre casse que sa
+commande était trouvé avec elle, et ne l'est plus après la migration. Listez-les **avant** la migration, et écrivez le
+numéro exact de la commande dans ceux qui sont les siens :
+
+```sql
+SELECT 'checkout' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_storefront_checkout x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'cart' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_storefront_cart x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY);
+```
+
+Une commande dont le passage à la caisse était refusé parce que son numéro ne diffère d'un autre que par la casse n'en a
+aucun : son acheteur le recommence.
+
+L'ancienne collation prenait aussi `ann` pour `Ann` : la page de compte de l'un listait les commandes de l'autre.
+Chaque client ne voit maintenant que les siennes. Si l'application écrivait la même personne de deux façons, ses
+commandes se séparent : listez ces clients **avant** la migration, et écrivez l'identifiant que l'application emploie
+aujourd'hui dans `customer` et `claimed_by` de ceux qui ne sont qu'une personne. Deux personnes ne demandent rien.
+
+```sql
+SELECT p.customer, GROUP_CONCAT(DISTINCT CONVERT(p.customer USING utf8mb4) COLLATE utf8mb4_bin) AS spellings FROM (
+    SELECT customer FROM phil_commerce_order WHERE customer IS NOT NULL
+    UNION ALL SELECT claimed_by FROM phil_storefront_checkout WHERE claimed_by IS NOT NULL
+) p GROUP BY p.customer HAVING COUNT(DISTINCT CONVERT(p.customer USING utf8mb4) COLLATE utf8mb4_bin) > 1;
+```
+
+`utf8mb4_bin` ignore les espaces finales : la liste des commandes d'un client compare donc aussi les longueurs. Une
+requête de l'application sur `claimed_by` fait de même si ses identifiants peuvent finir par une espace.
 
 ## De la 0.2 à la 0.3
 

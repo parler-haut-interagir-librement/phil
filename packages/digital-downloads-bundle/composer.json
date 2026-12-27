@@ -43,7 +43,7 @@
         "twig/twig": "^3.32.1"
     },
     "require-dev": {
-        "phil/commerce-bundle": "^0.6@dev || ^0.7@dev",
+        "phil/commerce-bundle": "^0.8@dev",
         "phil/money": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/cache": "^8.2.2",
@@ -51,6 +51,9 @@
         "symfony/framework-bundle": "^8.2",
         "symfony/translation": "^8.2",
         "symfony/twig-bridge": "^8.2"
+    },
+    "conflict": {
+        "phil/commerce-bundle": "<0.8"
     },
     "suggest": {
         "phil/commerce-bundle": "To grant the downloads of an order when it is paid, and revoke them when it is refunded or cancelled"

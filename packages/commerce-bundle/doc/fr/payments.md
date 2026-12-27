@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b9bbe79ef4d4af17494ba8f34bc4d0500b7a614878cbad738b20d892beabba8 -->
+<!-- phil-dev source-sha256=3e96c4b9f1a3ff9569b9a1f7ef11de4e603968c4b222f5ece4256ccaabfe74ae -->
 # Paiements
 
 Une commande passée est payée par un ou plusieurs paiements, chacun par un mode dont la passerelle parle à un
@@ -302,14 +302,23 @@ Avec DoctrineBundle, un paiement est une rangée de `phil_commerce_payment`, ave
 
 **Les clés se comparent octet par octet**, comme PHP les compare. Une notification d'un fournisseur retrouve son
 paiement par la méthode et la référence du fournisseur, qui mêle les casses : une notification à propos de `pi_3AbC` ne
-s'applique jamais au paiement `pi_3abc`. Les listes de souhaits d'un propriétaire sont listées par l'identifiant du
-propriétaire : celles de `Ann` ne sont jamais listées pour `ann`. `BinaryKeysListener` donne à ces champs la collation
+s'applique jamais au paiement `pi_3abc`. La commande `A-1` n'est jamais trouvée pour `a-1`, ni ses paiements, son reçu
+ou son devis. Les commandes d'un client et les listes de souhaits d'un propriétaire sont listées par l'identifiant de la
+personne : celles de `Ann` ne sont jamais listées pour `ann`. `BinaryKeysListener` donne à ces champs la collation
 binaire quand l'ORM charge leurs métadonnées sur MySQL ou MariaDB ; le mappage lui-même reste le même sur toutes les
 plateformes.
 
 | Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
 |---|---|
-| `phil_commerce_payment` | `method`, `external_reference` |
+| `phil_commerce_order` | `number`, `customer` |
+| `phil_commerce_deferred_sale` | `order_number` |
+| `phil_commerce_order_change` | `order_number`, `prepared_by`, `confirmed_by` |
+| `phil_commerce_order_state_change` | `order_number`, `actor` |
+| `phil_commerce_payment_link` | `order_number` |
+| `phil_commerce_quote` | `order_number`, `customer` |
+| `phil_commerce_receipt` | `order_number` |
+| `phil_commerce_refund` | `order_number`, `granted_by`, `executed_by` |
+| `phil_commerce_payment` | `method`, `external_reference`, `order_number` |
 | `phil_commerce_wish_list` | `id`, `owner` |
 
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin`, selon la
@@ -324,6 +333,70 @@ Les tables d'une installation 0.2 sur MySQL ou MariaDB gardaient la collation de
 `doctrine:migrations:migrate`. Le changement ne fait que distinguer davantage les valeurs : aucune ligne existante ne
 brise une clé. Les lignes qu'une collation insensible à la casse avait déjà fusionnées restent fusionnées ; les valeurs
 écrites à partir de la migration sont gardées distinctes. Sur PostgreSQL et SQLite, le diff est vide.
+
+#### Mise à niveau depuis 0.7
+
+Avant la 0.8, les numéros de commande et les clients gardaient la collation par défaut de la connexion sur MySQL et
+MariaDB : `a-1` trouvait la commande `A-1`, une commande numérotée `a-1` était refusée comme un doublon, et une requête
+sur les commandes de `ann` rendait aussi celles de `Ann`. `doctrine:migrations:diff`
+écrit la migration qui amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la avec `doctrine:migrations:migrate`. Le
+serveur réécrit les tables et retient les écritures pendant ce temps : choisissez un moment calme pour les grandes.
+Chaque ligne est gardée. Sur PostgreSQL et SQLite, le diff est vide.
+
+La migration couvre aussi `phil/commerce-storefront-bundle` 0.4, dont les passages à la caisse sont joints aux commandes
+: exécutez les deux ensemble, puisqu'une comparaison entre deux collations renonce à l'index. Les modules qui gardent
+des numéros de commande ou des clients dans leurs propres tables font de même dans `phil/commerce-returns-bundle` 0.6,
+`phil/commerce-stored-value-bundle` 0.4, `phil/commerce-pos-bundle` 0.6, `phil/commerce-wholesale-bundle` 0.3,
+`phil/commerce-logistics-bundle` 0.7, `phil/commerce-subscription-bundle` 0.6, `phil/commerce-syndication-bundle` 0.4,
+`phil/commerce-promotions-bundle` 0.4 et `phil/commerce-catalog-bundle` 0.4, dans la même migration ; leurs notes de
+mise à niveau disent quoi lister avant.
+
+**Ce que la collation avait déjà confondu.** Deux commandes n'ont jamais partagé une ligne : le deuxième numéro était
+refusé, et rien n'était écrit pour lui. Un paiement, un reçu ou un devis écrit sous une autre casse que sa commande
+était trouvé avec elle, et ne l'est plus après la migration. Listez ces lignes **avant** la migration, pendant que les
+deux numéros sont encore égaux :
+
+```sql
+SELECT 'deferred_sale' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_deferred_sale x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'order_change' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_order_change x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'order_state_change' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_order_state_change x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'payment' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_payment x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'payment_link' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_payment_link x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'quote' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_quote x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'receipt' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_receipt x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'refund' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_refund x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY);
+```
+
+Rien de listé, rien à faire. Pour chaque ligne listée, lisez le paiement ou le document, décidez à qui il appartient, et
+écrivez le numéro exact de la commande dans `order_number`. Un reçu déjà envoyé garde son numéro et son contenu.
+
+Un numéro de commande ne contient que des caractères ASCII visibles, jamais d'espace : les espaces finales que
+`utf8mb4_bin` ignore ne peuvent pas confondre deux commandes.
+
+**Les clients écrits de deux façons.** Une application qui écrivait la même personne `Ann` et `ann` lisait toutes ses
+commandes ensemble ; à partir de la 0.8, chaque graphie a les siennes. Listez-les **avant** la migration :
+
+```sql
+SELECT customer, COUNT(*) AS orders, GROUP_CONCAT(DISTINCT CONVERT(customer USING utf8mb4) COLLATE utf8mb4_bin) AS spellings
+FROM phil_commerce_order WHERE customer IS NOT NULL
+GROUP BY customer HAVING COUNT(DISTINCT CONVERT(customer USING utf8mb4) COLLATE utf8mb4_bin) > 1;
+```
+
+Rien de listé, rien à faire. Si les graphies sont deux personnes, il n'y a rien à faire non plus : chacune voit
+maintenant ses propres commandes. Si elles n'en sont qu'une, écrivez dans `customer` l'identifiant que l'application
+emploie aujourd'hui. Le client d'une commande ne contient pas d'espace : les espaces finales que `utf8mb4_bin` ignore
+ne peuvent pas confondre deux clients.
+
+Une requête de l'application qui joint `customer` à sa table de membres ne garde l'index de cette table que si
+l'identifiant du membre prend lui aussi `utf8mb4_bin`.
 
 ## Le limiteur des tentatives de paiement
 

@@ -30,6 +30,7 @@ use Phil\CommerceReturnsBundle\Domain\ValueObject\ReceiptlessPolicy;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnPolicy;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ShopReason;
 use Phil\CommerceReturnsBundle\Infrastructure\Catalog\CatalogSetParts;
+use Phil\CommerceReturnsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceReturnsBundle\Infrastructure\Doctrine\DoctrineReturnRepository;
 use Phil\CommerceReturnsBundle\Infrastructure\Logistics\LogisticsRestocking;
 use Phil\CommerceReturnsBundle\Infrastructure\Logistics\LogisticsShipmentDates;
@@ -328,6 +329,8 @@ final class PhilCommerceReturnsBundle extends AbstractBundle
                 ->arg('$location', $config['logistics_restocking']['location'])
                 ->tag('phil_commerce_returns.restocking');
         }
+
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         // The ports by reflection: the bundle class wires adapters, and names no class of the domain.
         foreach ([DoctrineReturnRepository::class] as $adapter) {

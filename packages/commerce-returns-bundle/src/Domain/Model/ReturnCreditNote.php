@@ -45,7 +45,7 @@ final class ReturnCreditNote
         public readonly DateTimeImmutable $issuedAt,
         #[ORM\Column(name: 'currency', length: 3, options: ['fixed' => true])]
         private readonly string $currencyCode,
-        #[ORM\Column(name: 'lines', type: 'json')]
+        #[ORM\Column(name: '`lines`', type: 'json')]
         private readonly array $lines,
         #[ORM\Column(name: 'special_discount', type: 'bigint')]
         private readonly int $specialDiscount,

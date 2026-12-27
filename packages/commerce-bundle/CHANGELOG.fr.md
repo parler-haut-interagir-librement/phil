@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=14b8ef791def46c38c1bfa9ee28b67d185004933060d925689bc8c5c3aec23ce -->
+<!-- phil-dev source-sha256=f343360345312c4b15e3eb7a20e182faddc3d7c49c5dbeaf0488419824469b31 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,23 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.7.1-alpha.
+La prochaine version est la 0.8.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, listez les lignes que l'ancienne collation avait confondues, puis
+exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui amène les numéros de commande et les
+clients à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.7](doc/fr/payments.md#mise-à-niveau-depuis-07). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, la commande `A-1` n'est plus trouvée pour `a-1`, ni ses paiements, liens de paiement, reçu,
+  devis, remboursements, modifications et journal, et une commande numérotée `a-1` n'est plus refusée comme un
+  doublon : les numéros de commande ne fixaient aucune collation, si bien qu'ils ignoraient la casse.
+  `BinaryKeysListener` leur donne `utf8mb4_bin` dans les neuf tables qui les portent.
+- Sur MySQL et MariaDB, une requête sur les commandes du client `ann` ne rend plus celles de `Ann` : `customer`, dans
+  les commandes et les devis, prend `utf8mb4_bin` dans la même migration, comme les employés que gardent les
+  remboursements, les modifications et le journal (`granted_by`, `executed_by`, `prepared_by`, `confirmed_by`,
+  `actor`).
 
 ### Corrigé
 

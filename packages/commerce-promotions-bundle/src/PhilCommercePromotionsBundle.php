@@ -21,6 +21,7 @@ use Phil\CommercePromotionsBundle\Application\Promotions;
 use Phil\CommercePromotionsBundle\Application\PromotionTexts;
 use Phil\CommercePromotionsBundle\Domain\Contract\PromotionRepository;
 use Phil\CommercePromotionsBundle\Domain\Promotion\MarginFloorAction;
+use Phil\CommercePromotionsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommercePromotionsBundle\Infrastructure\Doctrine\DoctrinePromotionRepository;
 use Phil\DoctrineBehaviours\Translations;
 use Phil\LocaleDimensions\DeclaredLocales;
@@ -157,6 +158,7 @@ final class PhilCommercePromotionsBundle extends AbstractBundle
                 ->public();
         }
 
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
         $services->set(DoctrinePromotionRepository::class)->args([new Reference('doctrine.orm.entity_manager')]);
         $services->alias(PromotionRepository::class, DoctrinePromotionRepository::class)->public();
 

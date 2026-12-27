@@ -137,3 +137,60 @@ AssetMapper and StimulusBundle, the module adds `assets/src/` to AssetMapper's p
 ```
 
 It is then named `phil--commerce-pos-bundle--offline-queue`. See [offline.md](offline.md).
+
+## Upgrading to 0.6
+
+On MySQL and MariaDB, these columns take the `utf8mb4_bin` collation, as the order numbers and the customers of
+`phil/commerce-bundle` 0.8 do:
+
+| Table | Columns |
+|---|---|
+| `phil_commerce_pos_cash_movement` | `by_whom` |
+| `phil_commerce_pos_cashier_pin` | `user_identifier` |
+| `phil_commerce_pos_held_sale` | `held_by`, `order_number` |
+| `phil_commerce_pos_layaway` | `customer`, `order_number` |
+| `phil_commerce_pos_line_note` | `line`, `order_number` |
+| `phil_commerce_pos_payment` | `order_number` |
+| `phil_commerce_pos_sale` | `by_whom`, `order_number` |
+| `phil_commerce_pos_session` | `approved_by`, `closed_by`, `opened_by` |
+
+`doctrine:migrations:diff` writes one migration for this module and `phil/commerce-bundle`; run it with
+`doctrine:migrations:migrate`. Every row is kept. The server rewrites the tables and holds the writes meanwhile:
+choose a quiet moment for large ones. On PostgreSQL and SQLite the diff is empty.
+
+The old collation took `a-1` for `A-1`: a row written under another case than its order's was found with it, and no
+longer is after the migration. List those rows **before** the migration, and write the order's exact number in them.
+Nothing listed, nothing to do:
+
+```sql
+SELECT 'phil_commerce_pos_held_sale.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_pos_held_sale x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_pos_layaway.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_pos_layaway x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_pos_line_note.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_pos_line_note x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_pos_payment.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_pos_payment x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_pos_sale.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_pos_sale x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY);
+```
+
+It also took `ann` for `Ann`. When the application wrote one person in two ways, what belongs to them is split after
+the migration: list these people **before** it, and write the identifier the application uses today. Nothing to do for
+two different people:
+
+```sql
+SELECT p.person, GROUP_CONCAT(DISTINCT CONVERT(p.person USING utf8mb4) COLLATE utf8mb4_bin) AS spellings FROM (
+    SELECT by_whom AS person FROM phil_commerce_pos_cash_movement WHERE by_whom IS NOT NULL
+    UNION ALL SELECT user_identifier AS person FROM phil_commerce_pos_cashier_pin WHERE user_identifier IS NOT NULL
+    UNION ALL SELECT held_by AS person FROM phil_commerce_pos_held_sale WHERE held_by IS NOT NULL
+    UNION ALL SELECT customer AS person FROM phil_commerce_pos_layaway WHERE customer IS NOT NULL
+    UNION ALL SELECT by_whom AS person FROM phil_commerce_pos_sale WHERE by_whom IS NOT NULL
+    UNION ALL SELECT approved_by AS person FROM phil_commerce_pos_session WHERE approved_by IS NOT NULL
+    UNION ALL SELECT closed_by AS person FROM phil_commerce_pos_session WHERE closed_by IS NOT NULL
+    UNION ALL SELECT opened_by AS person FROM phil_commerce_pos_session WHERE opened_by IS NOT NULL
+) p GROUP BY p.person HAVING COUNT(DISTINCT CONVERT(p.person USING utf8mb4) COLLATE utf8mb4_bin) > 1;
+```
+
+A cashier whose PIN was refused because another's identifier differs by case only has none: they choose one after the
+migration.

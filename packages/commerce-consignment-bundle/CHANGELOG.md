@@ -6,6 +6,20 @@ All notable changes to `phil/commerce-consignment-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.1-alpha.
+
+### Security
+
+- Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
+  orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
+- Refuses `phil/commerce-returns-bundle` before 0.6: on MySQL and MariaDB, the returns of the order `A-1` were counted
+  against the order `a-1`. Run its migration on MySQL and MariaDB.
+- Requires `phil/commerce-logistics-bundle` 0.7, and no longer accepts the versions before it, where, on MySQL and
+  MariaDB, the reservations and shipments of the order `A-1` were taken for those of `a-1`. Run its migration on MySQL
+  and MariaDB.
+
 ## 0.4.0-alpha - 2026-12-26
 
 ### Changed

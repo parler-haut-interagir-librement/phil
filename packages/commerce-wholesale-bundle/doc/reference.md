@@ -22,6 +22,7 @@ Every public type of the module.
 | `Application\CustomerGroups` | `final readonly class` | Joining, leaving, a buyer's group, an order's shortfall |
 | `Application\GroupPrices` | `final readonly class`, the core's `UnitPriceResolver` | The group's price, asked after the catalogue's price books |
 | `Application\QuantityRules` | `final readonly class` | Setting and removing rules; the rule a line of a SKU follows for a group |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | The buyers and the order numbers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Doctrine\DoctrineWholesaleRepository` | `final readonly class` | The three repositories on the entity manager |
 | `Infrastructure\Validator\AllowedQuantity` | `final class`, Validator `Constraint` | A quantity its SKU's rule allows |
 | `Infrastructure\Validator\AllowedQuantityValidator` | `final class`, `ConstraintValidator` | Checks it against `QuantityRules` |

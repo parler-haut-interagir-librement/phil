@@ -52,6 +52,7 @@ use Phil\CommerceStorefrontBundle\Domain\Repository\CartRepository;
 use Phil\CommerceStorefrontBundle\Domain\Repository\CheckoutRepository;
 use Phil\CommerceStorefrontBundle\Infrastructure\AccessLinks\AccessLinksClaimLinks;
 use Phil\CommerceStorefrontBundle\Infrastructure\Console\SweepCartsCommand;
+use Phil\CommerceStorefrontBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceStorefrontBundle\Infrastructure\Doctrine\DoctrineCartRepository;
 use Phil\CommerceStorefrontBundle\Infrastructure\Doctrine\DoctrineCheckoutRepository;
 use Phil\CommerceStorefrontBundle\Infrastructure\Doctrine\DoctrineCustomerOrders;
@@ -109,6 +110,7 @@ final class StorefrontServices
         $services->set(DoctrineCheckoutRepository::class)->args([$entityManager]);
         $services->alias(CheckoutRepository::class, DoctrineCheckoutRepository::class)->public();
         $services->set(DoctrineCustomerOrders::class)->args([$entityManager]);
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
         $services->alias(CustomerOrders::class, DoctrineCustomerOrders::class);
 
         $services->set(RandomOrderNumbers::class)->args([$config['order_number_prefix']]);

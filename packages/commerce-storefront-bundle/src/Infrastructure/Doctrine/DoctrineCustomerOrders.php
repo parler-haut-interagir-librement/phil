@@ -31,7 +31,8 @@ final readonly class DoctrineCustomerOrders implements CustomerOrders
             ->select('o')
             ->from(Order::class, 'o')
             ->leftJoin(Checkout::class, 'c', 'WITH', 'c.orderNumber = o.number')
-            ->where('o.customer = :customer OR c.claimedBy = :customer')
+            // `utf8mb4_bin` ignores trailing spaces, which the lengths tell apart.
+            ->where('(o.customer = :customer AND LENGTH(o.customer) = LENGTH(:customer)) OR (c.claimedBy = :customer AND LENGTH(c.claimedBy) = LENGTH(:customer))')
             ->andWhere('o.state IN (:states)')
             ->setParameter('customer', $customer)
             ->setParameter('states', [OrderState::Placed->value, OrderState::Cancelled->value])

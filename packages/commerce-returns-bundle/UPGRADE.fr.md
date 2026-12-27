@@ -1,10 +1,41 @@
-<!-- phil-dev source-sha256=bec88e9bc138e44caf3df2ec51232b43a629b3c2fc10fbea53c53be0b1e9ae6a -->
+<!-- phil-dev source-sha256=3b823ca3716edc88f64492164486e94cd013468d78b3fb8eb7525dea24ef8a80 -->
 # Mise à niveau
 
 [English](UPGRADE.md)
 
 Ce qui change d'une version de `phil/commerce-returns-bundle` à la suivante, et ce qu'une application doit faire. Le
 [journal des modifications](CHANGELOG.fr.md) liste tous les changements.
+
+## De la 0.5.0 à la 0.6.0
+
+Sur MySQL et MariaDB, ces colonnes prennent la collation `utf8mb4_bin`, comme les numéros de commande et les clients
+de `phil/commerce-bundle` 0.8 :
+
+| Table | Colonnes |
+|---|---|
+| `phil_commerce_return` | `order_number` |
+| `phil_commerce_return_credit_note` | `order_number` |
+| `phil_commerce_return_order_lock` | `order_number` |
+
+`doctrine:migrations:diff` écrit une seule migration pour ce module et `phil/commerce-bundle` ; exécutez-la avec
+`doctrine:migrations:migrate`. Chaque ligne est gardée. Le serveur réécrit les tables et retient les écritures pendant
+ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, le diff est vide.
+
+L'ancienne collation prenait `a-1` pour `A-1` : une ligne écrite sous une autre casse que sa commande était trouvée
+avec elle, et ne l'est plus après la migration. Listez ces lignes **avant** la migration, et écrivez-y le numéro exact
+de la commande. Rien de listé, rien à faire :
+
+```sql
+SELECT 'phil_commerce_return.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_return x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_return_credit_note.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_return_credit_note x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY)
+UNION ALL SELECT 'phil_commerce_return_order_lock.order_number' AS source, o.number, x.order_number FROM phil_commerce_order o
+    JOIN phil_commerce_return_order_lock x ON x.order_number = o.number AND CAST(x.order_number AS BINARY) <> CAST(o.number AS BINARY);
+```
+
+Jusqu'à la 0.5, un retour ne pouvait pas être écrit du tout sur MySQL et MariaDB : la colonne `lines`, un mot réservé
+là-bas, n'était pas entre guillemets. Les tables sont les mêmes, et cette correction ne demande aucune migration.
 
 ## De la 0.4.0 à la 0.5.0
 

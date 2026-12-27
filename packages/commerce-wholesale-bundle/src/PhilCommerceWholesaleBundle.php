@@ -11,6 +11,7 @@ use Phil\CommerceWholesaleBundle\Application\CreditSales;
 use Phil\CommerceWholesaleBundle\Application\CustomerGroups;
 use Phil\CommerceWholesaleBundle\Application\GroupPrices;
 use Phil\CommerceWholesaleBundle\Application\QuantityRules;
+use Phil\CommerceWholesaleBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceWholesaleBundle\Infrastructure\Doctrine\DoctrineWholesaleRepository;
 use Phil\CommerceWholesaleBundle\Infrastructure\Logistics\CreditShipmentAuthorization;
 use Phil\CommerceWholesaleBundle\Infrastructure\Validator\AllowedQuantityValidator;
@@ -97,6 +98,8 @@ final class PhilCommerceWholesaleBundle extends AbstractBundle
         if (interface_exists(self::SHIPMENT_AUTHORIZATION)) {
             $services->set(CreditShipmentAuthorization::class)->autowire()->tag(self::SHIPMENT_AUTHORIZATION_TAG);
         }
+
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         // The ports by reflection: the bundle class wires adapters, and names no class of the domain.
         foreach ([DoctrineWholesaleRepository::class] as $adapter) {

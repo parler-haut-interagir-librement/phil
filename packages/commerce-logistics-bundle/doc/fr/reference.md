@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b25bdb96a46208c421f7207c5673cd3d69a66b6b2bfec6ef2a7dca7be0dfe06e -->
+<!-- phil-dev source-sha256=b533c20c8c5b9367c139db0f6fc6cb6d8041443c47443cbf0d12f6e78a816a65 -->
 # Référence
 
 Chaque type public du module.
@@ -77,6 +77,7 @@ Chaque type public du module.
 | `Application\LogisticsDocumentTypes` | `final readonly class`, les `DocumentTypes` du noyau | Les séries des deux documents |
 | `Application\ShippingWaves` | `final readonly class` | Les vagues d'expédition : planifiées, assignées, reportées, libérées |
 | `Application\DeferredStock` | `final readonly class`, les `StockCommitments` du noyau | Le stock d'une vente payée plus tard, réservé et libéré |
+| `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | Les numéros de commande, les références du stock, les propriétaires et les acteurs en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
 | `Infrastructure\Doctrine\DoctrineLogisticsRepository` | `final readonly class` | Les treize dépôts sur le gestionnaire d'entités |
 | `Infrastructure\CanadaPost\CanadaPostCarrier` | `final class`, `CarrierGateway`, `ResetInterface` | L'API REST de Postes Canada en JSON |
 | `Infrastructure\CanadaPost\CanadaPostCredentials` | `final readonly class` | La clé, le secret, le numéro de client, le contrat et les adresses de la boutique |

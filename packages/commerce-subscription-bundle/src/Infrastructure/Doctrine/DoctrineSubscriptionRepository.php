@@ -32,14 +32,26 @@ final readonly class DoctrineSubscriptionRepository implements SubscriptionRepos
     #[Override]
     public function forSubscriber(string $subscriber): array
     {
-        return $this->entityManager->getRepository(Subscription::class)->findBy(['subscriber' => $subscriber], ['createdAt' => 'ASC', 'id' => 'ASC']);
+        return $this->forSubscribers([$subscriber]);
     }
 
     #[Override]
     public function forSubscribers(array $subscribers): array
     {
         // An empty list reads nothing: Doctrine matches no row against an empty `IN`.
-        return $this->entityManager->getRepository(Subscription::class)->findBy(['subscriber' => $subscribers], ['createdAt' => 'ASC', 'id' => 'ASC']);
+        /** @var list<Subscription> $subscriptions */
+        $subscriptions = $this->entityManager->createQueryBuilder()
+            ->select('s')
+            ->from(Subscription::class, 's')
+            ->where('s.subscriber IN (:subscribers)')
+            ->setParameter('subscribers', $subscribers)
+            ->orderBy('s.createdAt', 'ASC')
+            ->addOrderBy('s.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+
+        // `utf8mb4_bin` ignores trailing spaces: `ann ` would be given the subscriptions of `ann`.
+        return array_values(array_filter($subscriptions, static fn (Subscription $subscription): bool => \in_array($subscription->subscriber, $subscribers, true)));
     }
 
     #[Override]

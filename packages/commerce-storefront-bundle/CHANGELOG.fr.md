@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa7d5b64703121d456945125c77628af878c23a89e9a6b1d471fc9109ab6c12a -->
+<!-- phil-dev source-sha256=7ee9c9ae9fab9fb42d96a601b60b6460bb1f942e01b36e96f622cfc109a4f003 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,33 @@
 Tous les changements notables de `phil/commerce-storefront-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
+
+### Sécurité
+
+- **Migration.** Sur MySQL et MariaDB, le passage à la caisse et le panier de la commande `A-1` ne sont plus trouvés
+  pour `a-1`, et la commande `a-1` a son propre passage à la caisse : `BinaryKeysListener` donne à `order_number` la
+  collation `utf8mb4_bin` dans les deux tables.
+- **Migration.** Sur MySQL et MariaDB, les commandes de la page de compte de `ann` ne sont plus mêlées à celles de
+  `Ann`, ni à celles qu'un client nommé `ánn` a revendiquées : `claimed_by` prend la collation `utf8mb4_bin` dans la
+  même migration, comme les clients de `phil/commerce-bundle` 0.8, et `DoctrineCustomerOrders` compare aussi les
+  longueurs, qui distinguent deux identifiants qui ne diffèrent que par une espace finale.
+- Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une
+  pour l'autre deux commandes dont les numéros diffèrent par la casse. Les commandes d'un client sont jointes à leur
+  passage à la caisse par le numéro de commande : exécutez les deux migrations ensemble.
+- Refuse `phil/commerce-logistics-bundle` avant la 0.7 : sur MySQL et MariaDB, les réservations et les envois de la
+  commande `A-1` étaient pris pour ceux de `a-1`. Exécutez sa migration sur MySQL et MariaDB.
+- Demande `phil/commerce-catalog-bundle` 0.4, et n'accepte plus les versions antérieures, où, sur MySQL et MariaDB,
+  l'exemplaire communautaire de `Ann` était pris pour celui de `ann`. Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- Demande `doctrine/dbal` 4.6 par son nom, qui venait jusqu'ici avec l'ORM.
 
 ## 0.3.0-alpha - 2026-12-26
 
