@@ -8,7 +8,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.2.0-alpha.
+The next version is 0.2.1-alpha.
+
+### Security
+
+- Requires `phil/calendar-bundle` 0.5.0-alpha: earlier versions, where MySQL let a member read and erase the calendar of
+  another, are no longer accepted.
+
+## 0.2.0-alpha - 2026-12-26
 
 ### Changed
 

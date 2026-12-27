@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6c0a41938ab3dffa2797333900eac5acfe6af8b19712d5b23b3712f5ea4968b -->
+<!-- phil-dev source-sha256=ae048e07a9e190b2158b9a55a04253291d509f7ba64a7b938eca84870a5514d8 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -87,6 +87,49 @@ Avec DoctrineBundle, le bundle mappe lui-même ses entités ; les migrations de 
 
 ```sh
 bin/console doctrine:migrations:diff
+```
+
+### Collation des clés
+
+**Les clés se comparent octet par octet**, comme PHP les compare : les participations, les choix et le flux d'`Ann` ne
+sont jamais ceux d'`ann`. `BinaryKeysListener` donne à ces champs la collation binaire quand l'ORM charge leurs
+métadonnées sur MySQL ou MariaDB ; le mappage lui-même reste le même sur toutes les plateformes.
+
+| Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
+|---|---|
+| `phil_calendar_attendance` | `member` |
+| `phil_calendar_choice` | `member`, `value` |
+| `phil_calendar_event` | `proposed_by` |
+| `phil_calendar_event_host` | `kind`, `reference` |
+| `phil_calendar_feed_token` | `member` |
+| `phil_calendar_venue` | `listing` |
+
+Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation
+par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. PostgreSQL et SQLite comparent déjà les
+octets : leurs colonnes gardent la valeur par défaut.
+
+### Mise à niveau depuis 0.4
+
+Avant la 0.5, ces colonnes gardaient la collation par défaut de la connexion sur MySQL et MariaDB.
+`doctrine:migrations:diff` écrit la migration qui les amène à `utf8mb4_bin` ; exécutez-la avec
+`doctrine:migrations:migrate`. Le serveur réécrit les tables et retient les écritures pendant ce temps : choisissez un
+moment calme pour les grandes. Chaque ligne est gardée. Sur PostgreSQL et SQLite, le diff n'a rien à écrire.
+
+**Ce que la collation avait déjà confondu reste à réparer.** Quand `ann` s'inscrivait à un événement où `Ann`
+participait, rien n'était écrit pour elle : demandez-lui de s'inscrire de nouveau. Une source qu'`ann` suivait ou
+masquait après `Ann` changeait le choix d'`Ann`, et le flux émis pour `ann` remplaçait celui d'`Ann`, dont l'adresse ne
+répond plus : chacune choisit de nouveau, et émet de nouveau son flux. Un effacement fait pour `Ann` a aussi effacé les
+lignes d'`ann`.
+
+`utf8mb4_bin` ignore les espaces à la fin d'un texte. L'identifiant d'un membre n'en contient pas ; une étiquette peut
+en contenir. Le bundle la compare de nouveau en PHP, pour que le choix de l'étiquette `Jeux` ne soit jamais lu pour
+`Jeux` suivi d'une espace ; la table garde un seul des deux pour un membre, et choisir le second lève la
+`UniqueConstraintViolationException` de Doctrine. Si la table contient déjà les deux, la migration s'arrête sur
+`Duplicate entry` sans perdre une ligne ; trouvez-les avant, supprimez celui qui a les espaces, puis relancez-la :
+
+```sql
+SELECT member, RTRIM(value) FROM phil_calendar_choice WHERE source = 'tag'
+GROUP BY BINARY member, member, BINARY RTRIM(value), RTRIM(value) HAVING COUNT(*) > 1;
 ```
 
 ## Les routes

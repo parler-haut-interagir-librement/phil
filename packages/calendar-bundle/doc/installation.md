@@ -88,6 +88,48 @@ With DoctrineBundle, the bundle maps its entities itself; the application's migr
 bin/console doctrine:migrations:diff
 ```
 
+### Collation of the keys
+
+**Keys compare byte by byte**, as PHP compares them: the attendances, the choices and the feed of `Ann` are never those
+of `ann`. `BinaryKeysListener` gives these fields the binary collation when the ORM loads their metadata on MySQL or
+MariaDB; the mapping itself stays the same on every platform.
+
+| Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
+|---|---|
+| `phil_calendar_attendance` | `member` |
+| `phil_calendar_choice` | `member`, `value` |
+| `phil_calendar_event` | `proposed_by` |
+| `phil_calendar_event_host` | `kind`, `reference` |
+| `phil_calendar_feed_token` | `member` |
+| `phil_calendar_venue` | `listing` |
+
+On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation: the default
+collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
+columns keep the default.
+
+### Upgrading from 0.4
+
+Until 0.5, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
+writes the migration that brings them to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. The server rewrites
+the tables and holds the writes meanwhile: choose a quiet moment for large ones. Every row is kept. On PostgreSQL and
+SQLite the diff has nothing to write.
+
+**What the collation had already confused stays to be repaired.** When `ann` signed up for an event that `Ann` attended,
+nothing was written for them: ask them to sign up again. A source that `ann` followed or hid after `Ann` changed the
+choice of `Ann`, and the feed issued to `ann` replaced that of `Ann`, whose address no longer answers: they choose
+again, and issue their feed again. An erasure made for `Ann` also erased the rows of `ann`.
+
+`utf8mb4_bin` ignores the spaces that end a text. The identifier of a member holds none; a tag may. The bundle compares
+it again in PHP, so that the choice of the tag `Games` is never read for `Games` followed by a space; the table holds
+one of the two for a member, and choosing the second throws the `UniqueConstraintViolationException` of Doctrine. If the
+table already holds both, the migration stops on `Duplicate entry` without losing a row; find them before it, delete the
+one with the spaces, then run it again:
+
+```sql
+SELECT member, RTRIM(value) FROM phil_calendar_choice WHERE source = 'tag'
+GROUP BY BINARY member, member, BINARY RTRIM(value), RTRIM(value) HAVING COUNT(*) > 1;
+```
+
 ## The routes
 
 ```yaml

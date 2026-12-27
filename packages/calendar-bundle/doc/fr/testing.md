@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c92203be4331cab446eb7f7298a514201281eadd51483ca92efc1d1c6d00d3d -->
+<!-- phil-dev source-sha256=673473fc0778939dbadee78be22673540d28803ed6be9686b805e11c71b114c6 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -44,6 +44,9 @@ PHIL_TEST_MYSQL_URL='mysql://phil:phil@127.0.0.1:13306/phil_test?serverVersion=8
 PHIL_TEST_POSTGRESQL_URL='postgresql://phil:phil@127.0.0.1:15432/phil_test?serverVersion=17' \
     vendor/bin/phpunit packages/calendar-bundle/tests/Integration
 ```
+
+Les tables de la version précédente y sont migrées avec leurs lignes, la migration suivante n'a rien à faire, et les
+membres qui diffèrent par la casse ne sont jamais mêlés.
 
 ```sh
 vendor/bin/phpunit packages/calendar-bundle/tests
