@@ -57,7 +57,7 @@ final readonly class PublicProfiles implements MemberProfiles
     private function links(ProfileView $view): array
     {
         return array_map(
-            static fn (ShownLink $link): ProfileLink => new ProfileLink(mb_substr(Url::fromString($link->url)->host, 0, ProfileLink::MAX_LABEL), $link->url),
+            static fn (ShownLink $link): ProfileLink => new ProfileLink(substr(Url::fromString($link->url)->host, 0, ProfileLink::MAX_LABEL), $link->url),
             $view->links,
         );
     }

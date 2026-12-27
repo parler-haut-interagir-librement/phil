@@ -156,7 +156,6 @@ final class PhilSpeakersBundle extends AbstractBundle
     #[Override]
     public function build(ContainerBuilder $container): void
     {
-        parent::build($container);
         // Priority 1: before the MessengerPass of symfony/messenger, which wires the handlers this pass may remove.
         $container->addCompilerPass(new OptionalServicesPass(), priority: 1);
     }

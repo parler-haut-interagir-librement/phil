@@ -9,6 +9,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Tools\SchemaTool;
 use Phil\AccessLinks\Dbal\DbalInvitationStore;
+use Phil\SpeakersBundle\Domain\Model\SpeakerEvent;
 use Phil\SpeakersBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\SpeakersBundle\Infrastructure\Doctrine\InvitationSchemaListener;
 use Phil\SpeakersBundle\Tests\Unit\Fixture\World;
@@ -30,6 +31,8 @@ final class SchemaTest extends TestCase
             foreach ($metadata->fieldMappings as $name => $mapping) {
                 if (isset($mapping->options['collation'])) {
                     self::assertSame(['utf8mb4', 'utf8mb4_bin'], [$mapping->options['charset'] ?? null, $mapping->options['collation']]);
+                    // The options the column has stay beside.
+                    self::assertSame('id' === $name && SpeakerEvent::class !== $metadata->getName(), 'id' === $name && true === ($mapping->options['fixed'] ?? null));
                     $fields[] = $name;
                 }
             }
@@ -46,7 +49,6 @@ final class SchemaTest extends TestCase
         ksort($expected);
         ksort($kept);
         self::assertSame($expected, $kept);
-        // The options an application gave a column stay.
         self::assertStringNotContainsString('COLLATE', implode(' ', $this->schema(World::inMemory()->entityManager)));
     }
 

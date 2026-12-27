@@ -84,8 +84,8 @@ final readonly class DoctrineSpeakerRepository implements SpeakerRepository
 
         /** @var list<Speaker> */
         return $this->select()
-            ->where("LOWER(s.name) LIKE :name ESCAPE '!'")
-            ->setParameter('name', '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($name)).'%')
+            ->where("LOWER(s.name) LIKE LOWER(:name) ESCAPE '!'")
+            ->setParameter('name', '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $name).'%')
             ->orderBy('s.name', 'ASC')
             ->addOrderBy('s.id', 'ASC')
             ->setMaxResults($limit)
@@ -129,7 +129,7 @@ final readonly class DoctrineSpeakerRepository implements SpeakerRepository
      */
     private function taken(UniqueConstraintViolationException $violation): InputRefused
     {
-        return InputRefused::because(1 === preg_match('/phil_speakers_speaker[._]account/i', $violation->getMessage()) ? Refusal::AccountTaken : Refusal::EmailTaken);
+        return InputRefused::because(1 === preg_match('/phil_speakers_speaker[._]account/', $violation->getMessage()) ? Refusal::AccountTaken : Refusal::EmailTaken);
     }
 
     /**

@@ -57,6 +57,26 @@ final class FilesystemSlideStorageTest extends TestCase
         self::assertNull($storage->read(self::KEY));
     }
 
+    /**
+     * The file kept stays whole until the new one is there, written beside it.
+     */
+    public function testAFailureLeavesTheFileKept(): void
+    {
+        $storage = new FilesystemSlideStorage($this->directory);
+        $storage->write(self::KEY, $this->directory.'/upload');
+        new Filesystem()->mkdir($this->directory.'/'.self::KEY.'.part');
+
+        foreach (['missing', 'upload'] as $file) {
+            try {
+                $storage->write(self::KEY, $this->directory.'/'.$file);
+                self::fail('The file was replaced.');
+            } catch (RuntimeException $runtimeException) {
+                self::assertSame('The file of the slides cannot be written.', $runtimeException->getMessage());
+                self::assertStringEqualsFile($this->directory.'/'.self::KEY, 'Maps');
+            }
+        }
+    }
+
     public function testAFileThatCannotBeWritten(): void
     {
         $storage = new FilesystemSlideStorage($this->directory);
@@ -74,7 +94,8 @@ final class FilesystemSlideStorageTest extends TestCase
         try {
             $storage->write(self::KEY, $this->directory.'/upload');
             self::fail('A directory was replaced.');
-        } catch (RuntimeException) {
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The file of the slides cannot be written.', $runtimeException->getMessage());
             self::assertSame([$this->directory.'/'.self::KEY], glob($this->directory.'/'.self::FOLDER.'/*'));
         }
 

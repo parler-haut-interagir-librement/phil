@@ -78,6 +78,8 @@ final class SpeakerLinksTest extends TestCase
         $again = $this->world->token($this->ana);
         self::assertNotNull($this->world->links->open($again));
         self::assertNull($this->world->links->open($token));
+        self::assertTrue($this->world->links->close($this->world->events->participations('spring')[0]));
+        self::assertNull($this->world->links->open($again));
     }
 
     /**

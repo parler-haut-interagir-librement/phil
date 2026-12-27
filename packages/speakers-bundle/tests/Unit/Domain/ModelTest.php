@@ -10,12 +10,14 @@ use Phil\SpeakersBundle\Domain\Enum\Refusal;
 use Phil\SpeakersBundle\Domain\Enum\SlidesAudience;
 use Phil\SpeakersBundle\Domain\Model\AttendeeMessage;
 use Phil\SpeakersBundle\Domain\Model\Feedback;
+use Phil\SpeakersBundle\Domain\Model\MessageDelivery;
 use Phil\SpeakersBundle\Domain\Model\Participation;
 use Phil\SpeakersBundle\Domain\Model\RoomNote;
 use Phil\SpeakersBundle\Domain\Model\Slides;
 use Phil\SpeakersBundle\Domain\Model\Speaker;
 use Phil\SpeakersBundle\Domain\Model\SpeakerEvent;
 use Phil\SpeakersBundle\Domain\Model\Talk;
+use Phil\SpeakersBundle\Domain\Model\TalkSpeaker;
 use Phil\SpeakersBundle\Domain\ValueObject\AvailabilityWindows;
 use Phil\SpeakersBundle\Domain\ValueObject\ProfileLink;
 use Phil\SpeakersBundle\Domain\ValueObject\SpeakerProfile;
@@ -27,6 +29,8 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(AttendeeMessage::class)]
 #[CoversClass(Feedback::class)]
+#[CoversClass(MessageDelivery::class)]
+#[CoversClass(TalkSpeaker::class)]
 #[CoversClass(Participation::class)]
 #[CoversClass(ProfileLink::class)]
 #[CoversClass(RoomNote::class)]
@@ -106,7 +110,12 @@ final class ModelTest extends TestCase
     {
         self::assertNull(Speaker::address(null));
         self::assertNull(Speaker::address('  '));
-        self::assertSame('zoe@xn--exemple--i1a.org', Speaker::address('Zoe@Exemple-É.org'));
+        self::assertSame('zoe@xn--exemple--i1a.org', Speaker::address(' Zoe@Exemple-É.org '));
+        $longest = str_repeat('a', 61).'@'.implode('.', array_fill(0, 3, str_repeat('b', 62))).'.org';
+        self::assertSame([254, $longest], [\strlen($longest), Speaker::address($longest)]);
+        // Once in ASCII, longer than an address may be.
+        $wide = str_repeat('a', 60).'@'.implode('.', array_fill(0, 7, 'exemple-é-'.str_repeat('é', 10).'a')).'.org';
+        self::assertRefused(Refusal::Email, static fn (): ?string => Speaker::address($wide));
 
         foreach (['ana', 'ana@', "ana\0@example.org", 'ana@example.org, ben@example.org', str_repeat('a', 64).'@'.implode('.', array_fill(0, 4, str_repeat('b', 60))).'.org'] as $wrong) {
             self::assertRefused(Refusal::Email, static fn (): ?string => Speaker::address($wrong));
@@ -283,6 +292,63 @@ final class ModelTest extends TestCase
         self::assertSame('', $note->note());
         self::assertRefused(Refusal::Line, static fn (): RoomNote => new RoomNote('spring', '', 'x'), ['%max%' => 100]);
         self::assertRefused(Refusal::Identifier, static fn (): RoomNote => new RoomNote('', 'Room B', 'x'));
+    }
+
+    /**
+     * The columns of what is written once, as the migrations create them.
+     */
+    public function testTheColumns(): void
+    {
+        $now = World::moment('2027-04-10 12:00');
+        $id = '01a2b4cf-0000-7000-8000-000000000001';
+        $entityManager = World::inMemory()->entityManager;
+        $columns = [];
+
+        foreach ([
+            new MessageDelivery($id, str_repeat('a', 64), $now),
+            new Feedback($id, $id, str_repeat('a', 64), 3, null, null, $now),
+            new AttendeeMessage($id, $id, $id, 'Hello', 'Text', $now),
+            Slides::at($id, $id, 'Deck', 'https://example.org/deck', SlidesAudience::Everyone, $now),
+            new TalkSpeaker($id, $id, 0),
+        ] as $row) {
+            $metadata = $entityManager->getClassMetadata($row::class);
+
+            foreach ($metadata->fieldMappings as $mapping) {
+                $columns[] = substr($metadata->getTableName(), 14).'.'.$mapping->columnName.': '.trim($mapping->type.' '.$mapping->length.(true === ($mapping->options['fixed'] ?? null) ? ' fixed' : '').(true === $mapping->nullable ? ' null' : ''));
+            }
+        }
+
+        sort($columns);
+        self::assertSame([
+            'delivery.attendee: string 64 fixed',
+            'delivery.claimed_at: datetime_utc_immutable',
+            'delivery.message_id: string 36 fixed',
+            'feedback.author: string 64 fixed',
+            'feedback.comment: text  null',
+            'feedback.given_at: datetime_utc_immutable',
+            'feedback.id: string 36 fixed',
+            'feedback.rating: smallint',
+            'feedback.signature: string 120 null',
+            'feedback.talk_id: string 36 fixed',
+            'message.body: text',
+            'message.id: string 36 fixed',
+            'message.sent_at: datetime_utc_immutable',
+            'message.speaker_id: string 36 fixed',
+            'message.subject: string 150',
+            'message.talk_id: string 36 fixed',
+            'slides.added_at: datetime_utc_immutable',
+            'slides.audience: string 16',
+            'slides.file: string 100 null',
+            'slides.id: string 36 fixed',
+            'slides.label: string 120',
+            'slides.mime_type: string 100 null',
+            'slides.size: integer  null',
+            'slides.talk_id: string 36 fixed',
+            'slides.url: string 2048 null',
+            'talk_speaker.place: smallint',
+            'talk_speaker.speaker_id: string 36 fixed',
+            'talk_speaker.talk_id: string 36 fixed',
+        ], $columns);
     }
 
     private function event(): SpeakerEvent

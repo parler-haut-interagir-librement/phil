@@ -96,6 +96,7 @@ final class SpeakerEventsTest extends TestCase
 
         self::assertRefused(Refusal::Window, static fn () => $events->giveAvailability('spring', $ana->id, World::windows('2027-05-10 10:00', '2027-05-10 12:00')));
         self::assertNotFound('event', static fn () => $events->giveAvailability('unknown', $ana->id, null));
+        self::assertNotFound('event', static fn (): Participation => $events->invite('unknown', 'unknown'));
         self::assertNotFound('participation', static fn () => $events->giveAvailability('spring', 'unknown', null));
         self::assertNotFound('participation', static fn () => $events->writeBiography('spring', 'unknown', null));
         self::assertCount(1, $this->world->listeners->heard());

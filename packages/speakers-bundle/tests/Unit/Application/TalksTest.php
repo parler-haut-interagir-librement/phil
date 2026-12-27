@@ -84,6 +84,24 @@ final class TalksTest extends TestCase
         self::assertRefused(Refusal::NotInvited, static fn () => $talks->assign($talk->id, array_map(strval(...), range(1, 20))));
     }
 
+    public function testATalkOfNoEvent(): void
+    {
+        $talks = $this->world->talks;
+        $talk = $this->world->talk()->id;
+        self::assertNotFound('event', static fn (): Talk => $talks->create('unknown', 'Maps', null, ['unknown']));
+        self::assertNotFound('event', static fn () => $talks->noteRoom('unknown', 'Room B', ''));
+        $this->world->connection->executeStatement('DELETE FROM phil_speakers_event');
+        self::assertNotFound('event', static fn (): Talk => $talks->schedule($talk, World::span('2027-04-10 10:00', '2027-04-10 11:00')));
+    }
+
+    public function testThePlacesOfTheSpeakers(): void
+    {
+        $ana = $this->world->speaker('Ana', 'spring')->id;
+        $ben = $this->world->speaker('Ben', 'spring')->id;
+        $this->world->talks->create('spring', 'Maps', null, [$ana, strtoupper($ana), $ben]);
+        self::assertSame([$ana => 0, $ben => 1], $this->world->connection->fetchAllKeyValue('SELECT speaker_id, place FROM phil_speakers_talk_speaker ORDER BY place'));
+    }
+
     public function testTheTalksOfAnEventByTimeThoseWithoutOneLast(): void
     {
         $talks = $this->world->talks;

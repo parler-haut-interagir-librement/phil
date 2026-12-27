@@ -146,6 +146,22 @@ final class SpeakerSpaceTest extends TestCase
         self::assertSame(['Pseudonym', false], [$speaker->name(), $speaker->isPublished()]);
     }
 
+    /**
+     * The application allows fewer messages than were sent.
+     */
+    public function testNoMessageIsLeft(): void
+    {
+        $talk = $this->world->talk($this->ana)->id;
+        $this->world->messages->send($talk, $this->ana, 'Hello', 'Come early.');
+        $this->world->messages->send($talk, $this->ana, 'Hello', 'Come early.');
+
+        foreach ([1 => 0, 2 => 0, 3 => 1] as $perTalk => $left) {
+            $messages = new AttendeeMessages($this->world->messageRows, $this->world->clock, $this->world->registrations, $this->world->bus, perTalk: $perTalk);
+            $space = new SpeakerSpace($this->world->links, $this->world->speakers, $this->world->events, $this->world->speakerRows, $this->world->talkRows, $this->world->slides, $this->world->feedbackRows, $this->world->messageRows, $messages, $this->world->clock);
+            self::assertSame($left, $space->view($this->token)?->talks[0]->messagesLeft);
+        }
+    }
+
     public function testTheTalkAndTheAvailabilityCloseWithTheEvent(): void
     {
         $talk = $this->world->talk($this->ana)->id;

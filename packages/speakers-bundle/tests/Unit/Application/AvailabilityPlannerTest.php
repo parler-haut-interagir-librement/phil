@@ -89,6 +89,28 @@ final class AvailabilityPlannerTest extends TestCase
         self::assertNotFound('event', fn (): array => $this->world->planner->conflicts('spring'));
     }
 
+    /**
+     * A span of less than a minute holds no talk; one of a minute may.
+     */
+    public function testTheShortestSpans(): void
+    {
+        $talk = $this->world->talks->create('spring', 'Maps', null, [$this->ana])->id;
+        $this->world->events->giveAvailability('spring', $this->ana, World::windows('2027-04-10 09:00:00', '2027-04-10 09:00:59', '2027-04-10 10:00', '2027-04-10 10:01', '2027-04-10 11:00', '2027-04-10 11:02'));
+        $all = ['10 10:00-10:01', '10 11:00-11:02'];
+
+        self::assertSame([$all, $all, $all, ['10 11:00-11:02']], [World::shown($this->world->planner->common($talk)->windows), ...array_map(fn (int $minutes): array => World::shown($this->world->planner->common($talk, $minutes)->windows), [0, 1, 2])]);
+    }
+
+    /**
+     * A participation whose row went by another way has given no answer.
+     */
+    public function testASpeakerWhoIsNoLongerInvited(): void
+    {
+        $talk = $this->world->talk($this->ana)->id;
+        $this->world->connection->executeStatement('DELETE FROM phil_speakers_participation');
+        self::assertSame([$this->ana], $this->world->planner->common($talk)->unanswered);
+    }
+
     public function testTheConflictsOfAnEvent(): void
     {
         $this->world->talks->create('spring', 'Without a time', null, [$this->ana]);

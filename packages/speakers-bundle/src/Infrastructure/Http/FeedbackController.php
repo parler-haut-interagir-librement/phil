@@ -50,8 +50,8 @@ final readonly class FeedbackController
 
         if ($request->isMethod('POST')) {
             try {
-                $this->check($request, $person);
-                $this->feedback->give($about->id, (string) $person, $request->request->getInt('rating'), $request->request->getString('comment'), $request->request->getString('signature'));
+                $this->check($request);
+                $this->feedback->give($about->id, $person ?? throw InputRefused::because(Refusal::NotAttendee), $request->request->getInt('rating'), $request->request->getString('comment'), $request->request->getString('signature'));
 
                 return $this->secure(new RedirectResponse($request->getBaseUrl().$request->getPathInfo().'?saved=1', Response::HTTP_SEE_OTHER));
             } catch (InputRefused $refusal) {
@@ -81,22 +81,17 @@ final readonly class FeedbackController
     /**
      * @throws InputRefused
      */
-    private function check(Request $request, ?string $person): void
+    private function check(Request $request): void
     {
         if ($this->csrf instanceof CsrfTokenManagerInterface && !$this->csrf->isTokenValid(new CsrfToken(self::CSRF, $request->request->getString('_token')))) {
             throw InputRefused::because(Refusal::Csrf);
         }
 
         SpaceForm::checkComplete($request->request);
-
-        if (null === $person) {
-            throw InputRefused::because(Refusal::NotAttendee);
-        }
     }
 
     private function secure(Response $response): Response
     {
-        $response->setPrivate();
         $response->headers->addCacheControlDirective('no-store');
         $response->headers->set('X-Robots-Tag', 'noindex');
 

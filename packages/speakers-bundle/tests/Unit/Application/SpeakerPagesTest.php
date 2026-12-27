@@ -92,6 +92,10 @@ final class SpeakerPagesTest extends TestCase
         ], $this->world->pages->programme([$talk, $alone, $draft, $elsewhere, 'unknown']));
         self::assertSame([], $this->world->pages->programme([]));
 
+        // A participation whose row went by another way: the biography is the one of the profile.
+        $this->world->connection->executeStatement('DELETE FROM phil_speakers_participation');
+        self::assertSame(['His own', 'Everywhere'], array_map(static fn (ProgrammeSpeaker $one): ?string => $one->biography, $this->world->pages->programme([$talk])[$talk]));
+
         // A speaker whose row went by another way is not named.
         $this->world->connection->executeStatement('DELETE FROM phil_speakers_speaker WHERE id = ?', [$ben]);
         self::assertSame(['Ana Lopes'], array_map(static fn (ProgrammeSpeaker $one): string => $one->name, $this->world->pages->programme([$talk])[$talk]));

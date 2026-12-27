@@ -94,12 +94,10 @@ final class Speaker
         }
 
         try {
-            $address = strtolower(EmailAddress::parse(trim((string) $email))->toAscii());
+            return strtolower(EmailAddress::parse((string) $email)->toAscii());
         } catch (InvalidEmailAddress) {
             throw InputRefused::because(Refusal::Email);
         }
-
-        return \strlen($address) <= 254 ? $address : throw InputRefused::because(Refusal::Email);
     }
 
     public function revise(SpeakerProfile $profile, DateTimeImmutable $now): void

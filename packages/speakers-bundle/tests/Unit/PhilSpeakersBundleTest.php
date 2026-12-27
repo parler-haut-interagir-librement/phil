@@ -201,6 +201,26 @@ final class PhilSpeakersBundleTest extends TestCase
         self::assertSame('%kernel.default_locale%', $container->getDefinition(SpeakerMail::class)->getArgument(2));
     }
 
+    public function testTheApplicationNamesWhoIsAsked(): void
+    {
+        $container = $this->container([['attendee_identity' => 'app.identity'] + self::EVERYTHING], self::SERVICES);
+        self::assertSame('app.identity', (string) $container->getAlias(AttendeeIdentity::class));
+    }
+
+    /**
+     * An application in development names its page on localhost.
+     */
+    public function testAPageOnLocalhost(): void
+    {
+        $container = $this->container([['links' => ['keys' => [World::KEY], 'page' => 'http://localhost:8000/speakers/space']] + self::EVERYTHING], self::SERVICES);
+        $container->compile(true);
+
+        $world = new World($this->service($container, Connection::class, 'doctrine.dbal.default_connection'));
+        $world->createSchema();
+        $world->event();
+        self::assertStringStartsWith('http://localhost:8000/speakers/space?token=', $this->service($container, SpeakerLinks::class)->issue('spring', $world->speaker('Ana', 'spring')->id)->url->toString());
+    }
+
     public function testTheDefaults(): void
     {
         $container = $this->container([self::EVERYTHING], self::SERVICES);

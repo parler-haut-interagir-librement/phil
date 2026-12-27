@@ -36,7 +36,7 @@ final readonly class ProfileLink
     public static function address(string $url): string
     {
         try {
-            return Url::fromString(trim($url))->toString();
+            return Url::fromString($url)->toString();
         } catch (UrlException) {
             throw InputRefused::because(Refusal::Link);
         }

@@ -6,9 +6,11 @@ namespace Phil\SpeakersBundle\Tests\Unit\Infrastructure\Http;
 
 use Override;
 use Phil\SpeakersBundle\Application\Attendee;
+use Phil\SpeakersBundle\Application\TalkSlides;
 use Phil\SpeakersBundle\Domain\Enum\SlidesAudience;
 use Phil\SpeakersBundle\Domain\Model\Feedback;
 use Phil\SpeakersBundle\Domain\Model\Slides;
+use Phil\SpeakersBundle\Domain\ValueObject\SpeakerProfile;
 use Phil\SpeakersBundle\Infrastructure\Http\FeedbackController;
 use Phil\SpeakersBundle\Infrastructure\Http\SpeakerPageController;
 use Phil\SpeakersBundle\Infrastructure\Http\SpeakerSpaceController;
@@ -25,9 +27,12 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Authentication\Token\NullToken;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorage;
 use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 use Symfony\Component\Security\Core\User\InMemoryUser;
+use Symfony\Component\Security\Csrf\CsrfToken;
+use Symfony\Component\Security\Csrf\CsrfTokenManagerInterface;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 
@@ -148,7 +153,7 @@ final class ControllersTest extends TestCase
         [$response, $given] = $this->space($this->post(['talk' => $this->talk] + $fields, server: $server));
         self::assertSame([422, self::HEADERS], [$response->getStatusCode(), $this->headers($response)]);
         self::assertSame([$key, $fields['action'] ?? '', $posted, $this->ana, null], [$given['refusal'], $given['refusal_action'], $given['posted'], $given['space'], $given['saved']]);
-        self::assertSame('' === $key ? '' : $this->talk, $given['refusal_talk']);
+        self::assertSame([$this->talk, 'refusal.line' === $key ? ['%max%' => 120] : []], [$given['refusal_talk'], $given['refusal_parameters']]);
     }
 
     /**
@@ -161,6 +166,24 @@ final class ControllersTest extends TestCase
         yield 'the token against forgery first' => [['action' => 'unknown', 'name' => 'X', '_token' => 'other', 'complete' => null], 'refusal.csrf', 'X'];
         yield 'cut short' => [['action' => 'profile', 'name' => 'X', 'complete' => null], 'refusal.cut_short', null];
         yield 'a body with its length' => [['action' => 'profile', 'name' => ''], 'refusal.line', '', ['HTTP_CONTENT_LENGTH' => '20']];
+    }
+
+    /**
+     * The page of a refusal shows what another request changed meanwhile.
+     */
+    public function testTheSpaceIsReadAgainAfterARefusal(): void
+    {
+        $tokens = self::createStub(CsrfTokenManagerInterface::class);
+        $tokens->method('getToken')->willReturn(new CsrfToken('phil_speakers_space', 'x'));
+        $tokens->method('isTokenValid')->willReturnCallback(function (): bool {
+            $this->world->speakers->revise($this->ana, new SpeakerProfile('Ana Lopes'));
+
+            return false;
+        });
+        $twig = $this->twig(['space' => '{{ space.profile.name }}, {{ max_megabytes }}']);
+        $slides = new TalkSlides($this->world->talkRows, $this->world->storage, $this->world->clock, maxBytes: 2097151);
+        $controller = new SpeakerSpaceController($this->world->space, $slides, $this->world->format, $twig, $tokens);
+        self::assertSame('Ana Lopes, 1', $controller->space($this->post(['action' => 'profile', 'name' => 'X']))->getContent());
     }
 
     /**
@@ -269,7 +292,12 @@ final class ControllersTest extends TestCase
         $feedback = new FeedbackController($this->world->feedback, $this->world->talkRows, $this->identity('zoe'), $this->world->clock, $twig);
         self::assertSame('none', $feedback->feedback(Request::create('/feedback'), $this->talk)->getContent());
         self::assertSame(303, $feedback->feedback(Request::create('/feedback', 'POST', ['rating' => '4', 'complete' => '1']), $this->talk)->getStatusCode());
+        $address = Request::create('/app.php/feedback', 'POST', ['rating' => '4', 'complete' => '1'], server: ['SCRIPT_FILENAME' => 'app.php', 'SCRIPT_NAME' => '/app.php']);
+        self::assertSame('/app.php/feedback?saved=1', $feedback->feedback($address, $this->talk)->headers->get('Location'));
         self::assertNull(new SignedInAttendee()->current());
+        $tokens = new TokenStorage();
+        $tokens->setToken(new NullToken());
+        self::assertNull(new SignedInAttendee($tokens)->current());
     }
 
     /**
@@ -286,7 +314,7 @@ final class ControllersTest extends TestCase
     private function spaceController(): SpeakerSpaceController
     {
         $twig = $this->twig(['space' => <<<'TWIG'
-            {{ {layout: layout, space: space.speaker|default(null)}|merge(link is defined ? {link: link, token_parameter: token_parameter, token: token, csrf_token: csrf_token, max_megabytes: max_megabytes, max_slides: max_slides, saved: saved} : {})|merge(refusal is defined ? {refusal: refusal.key, refusal_action: refusal.action, refusal_talk: refusal.talk, posted: posted is null ? null : (posted.name ?? '')} : {})|json_encode|raw }}
+            {{ {layout: layout, space: space is null ? null : space.speaker}|merge(link is defined ? {link: link, token_parameter: token_parameter, token: token, csrf_token: csrf_token, max_megabytes: max_megabytes, max_slides: max_slides, saved: saved} : {})|merge(refusal is defined ? {refusal: refusal.key, refusal_action: refusal.action, refusal_talk: refusal.talk, refusal_parameters: refusal.parameters, posted: posted is null ? null : (posted.name ?? '')} : {})|json_encode|raw }}
             TWIG]);
 
         return new SpeakerSpaceController($this->world->space, $this->world->slides, $this->world->format, $twig, new Tokens(), 'the layout');

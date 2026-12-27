@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace Phil\SpeakersBundle\Tests\Unit\Fixture;
 
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\ORM\Events;
 use Override;
 use Phil\Resource\ResourceReference;
 use Phil\SpeakersBundle\Application\Attendee;
 use Phil\SpeakersBundle\Domain\Enum\Refusal;
+use Phil\SpeakersBundle\Domain\Enum\SlidesAudience;
+use Phil\SpeakersBundle\Domain\Model\AttendeeMessage;
+use Phil\SpeakersBundle\Domain\Model\Feedback;
+use Phil\SpeakersBundle\Domain\Model\RoomNote;
+use Phil\SpeakersBundle\Domain\Model\Slides;
 use Phil\SpeakersBundle\Domain\Model\Speaker;
 use Phil\SpeakersBundle\Domain\Model\Talk;
+use Phil\SpeakersBundle\Domain\Model\TalkSpeaker;
 use Phil\SpeakersBundle\Domain\ValueObject\SpeakerProfile;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
@@ -89,6 +96,7 @@ abstract class RepositoryContract extends TestCase
         self::assertNull($this->world->messageRows->get($message));
         self::assertSame([], $this->world->talkRows->remove(strtoupper($talk)));
         self::assertNull($this->world->talkRows->remove($talk));
+        self::assertSame('Ana Lopes', $this->world->speakerRows->change(strtoupper($ana), fn (Speaker $speaker) => $speaker->revise(new SpeakerProfile('Ana Lopes'), $this->world->clock->now()))->name());
         self::assertTrue($this->world->speakerRows->remove(strtoupper($ana)));
     }
 
@@ -118,6 +126,103 @@ abstract class RepositoryContract extends TestCase
         self::assertSame(['Ana', 'Bo!', 'Zoé 100%', 'Zoé_'], $names($this->world->speakerRows->search('', 9)));
         self::assertSame(['Ana', 'Bo!'], $names($this->world->speakerRows->search('', 2)));
         self::assertSame([['Zoé 100%'], ['Zoé_'], ['Bo!'], ['Zoé 100%', 'Zoé_'], [], []], array_map(fn (string $name): array => $names($this->world->speakerRows->search($name, 9)), ['%', '_', '!', 'ZO', "A\0", "\xff"]));
+    }
+
+    /**
+     * A name is found whatever its case, and as it is written on SQLite, whose LOWER() knows the letters of ASCII only.
+     */
+    public function testANameWithAccentsIsFound(): void
+    {
+        $this->world->speakers->create(new SpeakerProfile('Émile Zola'));
+        self::assertCount(1, $this->world->speakerRows->search('Émile z', 9));
+        self::assertCount($this->world->connection->getDatabasePlatform() instanceof SQLitePlatform ? 0 : 1, $this->world->speakerRows->search('émile', 9));
+    }
+
+    /**
+     * What belongs to one talk, event or person is not read, nor removed, with that of another.
+     */
+    public function testNothingIsMixed(): void
+    {
+        $this->world->event('autumn');
+        $ana = $this->world->speaker('Ana', 'spring', 'autumn')->id;
+        $ben = $this->world->speaker('Ben', 'spring')->id;
+        [$first, $second, $third] = [$this->world->talk($ana)->id, $this->world->talk($ben)->id, $this->world->talk($ana, $ben)->id];
+        $now = $this->world->clock->now();
+        $this->world->clock->modify('2027-04-10 15:00');
+
+        // The later one first, so that the order is that of the time.
+        $later = Slides::at('01a2b4cf-0000-7000-8000-000000000001', $first, 'Later', 'https://example.org/2', SlidesAudience::Speakers, $this->world->clock->now());
+        $sooner = Slides::at('01a2b4cf-0000-7000-8000-000000000002', $first, 'Sooner', 'https://example.org/1', SlidesAudience::Speakers, $now);
+        $other = Slides::at('01a2b4cf-0000-7000-8000-000000000003', $second, 'Other', 'https://example.org/3', SlidesAudience::Speakers, $now);
+        $last = Slides::at('01a2b4cf-0000-7000-8000-000000000004', $third, 'Third', 'https://example.org/4', SlidesAudience::Speakers, $now);
+
+        foreach ([$later, $sooner, $other, $last] as $slides) {
+            self::assertTrue($this->world->talkRows->addSlides($slides, 2));
+        }
+
+        self::assertSame([$first => ['Sooner', 'Later'], $second => ['Other']], array_map(static fn (array $all): array => array_column($all, 'label'), $this->sortedAs([$first, $second], $this->world->talkRows->slidesOf([$first, $second]))));
+        self::assertSame([$first => [$ana], $second => [$ben]], $this->sortedAs([$first, $second], $this->world->talkRows->speakers([$first, $second])));
+
+        // The same author, as no key of the bundle gives, but the table allows.
+        $author = str_repeat('a', 64);
+
+        foreach ([[$first, 'b'], [$first, 'a'], [$second, 'a'], [$third, 'a']] as $given => [$talk, $by]) {
+            $this->world->feedbackRows->give(new Feedback('01a2b4cf-0000-7000-8000-00000000001'.$given, $talk, str_repeat($by, 64), $given + 1, null, null, $now));
+        }
+
+        $ratings = static fn (array $all): array => array_map(static fn (Feedback $one): int => $one->rating(), $all);
+        self::assertSame([$first => [2, 1], $second => [3]], array_map($ratings, $this->sortedAs([$first, $second], $this->world->feedbackRows->ofTalks([$first, $second]))));
+        self::assertCount(3, $this->world->feedbackRows->ofAuthors([$author]));
+
+        $this->world->talkRows->saveRoomNote(new RoomNote('spring', 'Room B', 'Spring'));
+        $this->world->talkRows->saveRoomNote(new RoomNote('autumn', 'Room C', 'Autumn'));
+        self::assertSame(['Room B'], array_keys($this->world->talkRows->roomNotes('spring')));
+
+        self::assertCount(2, $this->world->talkRows->remove($first) ?? []);
+        self::assertSame([$second], array_keys($this->world->talkRows->slidesOf([$first, $second])));
+    }
+
+    public function testTheMessagesAndTheirDeliveries(): void
+    {
+        $ana = $this->world->speaker('Ana', 'spring')->id;
+        $talk = $this->world->talk($ana)->id;
+        $rows = $this->world->messageRows;
+        $now = $this->world->clock->now();
+        $later = new AttendeeMessage('01a2b4cf-0000-7000-8000-000000000001', $talk, $ana, 'Later', 'Text', $now->modify('+1 hour'));
+        $sooner = new AttendeeMessage('01a2b4cf-0000-7000-8000-000000000002', $talk, $ana, 'Sooner', 'Text', $now);
+
+        self::assertSame([false, true, false, true], [$rows->add($later, 0), $rows->add($later, 1), $rows->add($sooner, 1), $rows->add($sooner, 2)]);
+        self::assertSame(['Sooner', 'Later'], array_column($rows->ofSpeaker($ana), 'subject'));
+
+        foreach ([$sooner, $later] as $message) {
+            self::assertSame([true, true, false], [$rows->claim($message->id, 'zoe', $now), $rows->claim($message->id, 'ben', $now), $rows->claim($message->id, 'zoe', $now)]);
+        }
+
+        $rows->release($sooner->id, 'zoe');
+        self::assertSame([false, true], [$rows->claim($later->id, 'zoe', $now), $rows->claim($sooner->id, 'zoe', $now)]);
+        self::assertSame(2, $rows->forgetAttendee('zoe'));
+        self::assertSame([false, true], [$rows->claim($sooner->id, 'ben', $now), $rows->claim($sooner->id, 'zoe', $now)]);
+
+        // What the statements removed is no longer held in memory.
+        self::assertTrue($rows->remove($later->id));
+        self::assertFalse($this->world->entityManager->contains($later));
+        $kept = $this->world->entityManager->getRepository(TalkSpeaker::class)->findOneBy(['talk' => $talk]);
+        self::assertInstanceOf(TalkSpeaker::class, $kept);
+        $this->world->talkRows->withdraw($ana);
+        self::assertFalse($this->world->entityManager->contains($kept));
+    }
+
+    /**
+     * An event gives back the invitations its speakers had, those never sent a link left out.
+     */
+    public function testWhatRemainsOfAnEvent(): void
+    {
+        $this->world->speaker('Ana', 'spring');
+        $ben = $this->world->speaker('Ben', 'spring')->id;
+        $this->world->token($ben);
+        $invitation = $this->world->participationRows->of('spring', $ben)?->invitation();
+        self::assertNotNull($invitation);
+        self::assertSame([$invitation], $this->world->eventRows->remove('spring')?->invitations);
     }
 
     /**
@@ -177,6 +282,29 @@ abstract class RepositoryContract extends TestCase
         self::assertRefused($refusal, 'add' === $way
             ? fn (): Speaker => $this->world->speakers->create(new SpeakerProfile('Ana'), $email, $account)
             : fn (): Speaker => $this->world->speakers->contact($ben, $email, $account));
+    }
+
+    /**
+     * @template T
+     *
+     * @param list<string>     $keys
+     * @param array<string, T> $rows
+     *
+     * @return array<string, T> the rows of the keys, in their order; any other row fails
+     */
+    private function sortedAs(array $keys, array $rows): array
+    {
+        $sorted = [];
+
+        foreach ($keys as $key) {
+            if (isset($rows[$key])) {
+                $sorted[$key] = $rows[$key];
+            }
+        }
+
+        self::assertCount(\count($rows), $sorted);
+
+        return $sorted;
     }
 
     public function testTheTalksThatHaveFeedbackPageByPage(): void

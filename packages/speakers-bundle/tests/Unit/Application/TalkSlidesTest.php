@@ -132,8 +132,16 @@ final class TalkSlidesTest extends TestCase
         self::assertRefused(Refusal::SlidesSize, fn (): Slides => $slides->addFile($this->talk, 'Deck', $this->world->file('')), ['%max%' => 1]);
         self::assertRefused(Refusal::SlidesSize, fn (): Slides => $slides->addFile($this->talk, 'Deck', '/nowhere'), ['%max%' => 1]);
         self::assertRefused(Refusal::SlidesType, fn (): Slides => $slides->addFile($this->talk, 'Deck', $this->world->file('%')));
+        $almostTwo = new TalkSlides($this->world->talkRows, $this->world->storage, $this->world->clock, maxBytes: 2097151);
+        self::assertRefused(Refusal::SlidesSize, fn (): Slides => $almostTwo->addFile($this->talk, 'Deck', '/nowhere'), ['%max%' => 1]);
         self::assertSame(52428800, new TalkSlides($this->world->talkRows, $this->world->storage, $this->world->clock)->maxBytes);
         self::assertSame(10, $slides->perTalk);
+    }
+
+    public function testTheFileOfSlidesIsDeleted(): void
+    {
+        $this->world->slides->deleteFile($this->world->slides->addFile($this->talk, 'Deck', $this->world->file()));
+        self::assertSame([], $this->world->files());
     }
 
     public function testAnInspectorThatRefuses(): void
@@ -156,6 +164,8 @@ final class TalkSlidesTest extends TestCase
         self::assertNull($this->world->slides->published($kept->id));
         self::assertNull($this->world->slides->published('unknown'));
         $this->world->talks->publish($this->talk, false);
+        self::assertNull($this->world->slides->published($open->id));
+        $this->world->connection->executeStatement('DELETE FROM phil_speakers_talk');
         self::assertNull($this->world->slides->published($open->id));
     }
 
@@ -193,10 +203,24 @@ final class TalkSlidesTest extends TestCase
         self::assertNull(SlidesType::of($this->world->file(substr((string) file_get_contents($archive), 0, 60))));
         // A file that is a PDF by its head is sent as a PDF, whatever follows.
         self::assertSame(SlidesType::Pdf, SlidesType::of($this->world->file('%PDF-1.7'.file_get_contents($archive))));
+        self::assertNull(@SlidesType::of($archive.'-gone'));
 
         foreach (['%PDF', '<html>', "PK\x03\x04", "PK\x05\x06".str_repeat("\0", 18), ' '.file_get_contents($archive)] as $other) {
             self::assertNull(SlidesType::of($this->world->file($other)), bin2hex(substr($other, 0, 8)));
         }
+    }
+
+    public function testAPresentationBehindAnotherContentIsNone(): void
+    {
+        $bytes = (string) file_get_contents($this->archive(['ppt/presentation.xml' => 'x']));
+        $directory = (int) strpos($bytes, "PK\x01\x02");
+        $end = (int) strrpos($bytes, "PK\x05\x06");
+        // Both offsets count what comes first, or the archive would not open.
+        $bytes = substr_replace($bytes, pack('V', 8), $directory + 42, 4);
+        $path = $this->world->file('<script>'.substr_replace($bytes, pack('V', $directory + 8), $end + 16, 4));
+
+        self::assertTrue(new ZipArchive()->open($path, ZipArchive::RDONLY));
+        self::assertNull(SlidesType::of($path));
     }
 
     public function testAnArchiveOfTooManyEntriesIsNotRead(): void

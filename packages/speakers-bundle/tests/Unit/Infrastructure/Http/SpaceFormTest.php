@@ -43,8 +43,8 @@ final class SpaceFormTest extends TestCase
     }
 
     /**
-     * @param array<string, list<string>|string> $posted
-     * @param list<string>|null                  $expected
+     * @param array<string, array<int, string>|string> $posted
+     * @param list<string>|null                        $expected
      */
     #[DataProvider('answers')]
     public function testTheAnswerOfASpeaker(array $posted, ?AvailabilityWindows $before, ?array $expected): void
@@ -54,7 +54,7 @@ final class SpaceFormTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{array<string, list<string>|string>, AvailabilityWindows|null, list<string>|null}>
+     * @return iterable<string, array{array<string, array<int, string>|string>, AvailabilityWindows|null, list<string>|null}>
      */
     public static function answers(): iterable
     {
@@ -73,6 +73,8 @@ final class SpaceFormTest extends TestCase
         yield 'times shown again, now no answer' => [['answer' => 'unknown'] + $typed, $times, null];
         yield 'times typed, now never' => [['answer' => 'never'] + $typed, null, []];
         yield 'times typed, back to no answer' => [['answer' => 'unknown'] + $typed, $never, null];
+        yield 'a row with an end of spaces' => [['answer' => 'windows', 'from' => ['', '2027-04-10T09:00'], 'until' => ['  ', '2027-04-10T12:00 ']], null, ['10 09:00-12:00']];
+        yield 'rows with gaps' => [['answer' => 'windows', 'from' => [4 => '2027-04-10T09:00'], 'until' => [7 => '2027-04-10T12:00']], null, ['10 09:00-12:00']];
         yield 'the hour before the clocks go back' => [['answer' => 'windows', 'from' => ['2027-11-07T00:30'], 'until' => ['2027-11-07T01:30']], null, ['07 00:30-01:30']];
     }
 
@@ -96,6 +98,7 @@ final class SpaceFormTest extends TestCase
         yield 'a start alone' => [['2027-04-10T09:00'], []];
         yield 'an end alone' => [[''], ['2027-04-10T09:00']];
         yield 'backwards' => [['2027-04-10T12:00'], ['2027-04-10T09:00']];
+        yield 'one of two backwards' => [['2027-04-10T09:00', '2027-04-10T15:00'], ['2027-04-10T12:00', '2027-04-10T14:00']];
         yield 'no such day' => [['2027-02-30T09:00'], ['2027-04-10T09:00']];
         yield 'an hour the clocks skip' => [['2027-03-14T02:30'], ['2027-03-14T12:00']];
         yield 'seconds' => [['2027-04-10T09:00:00'], ['2027-04-10T12:00']];

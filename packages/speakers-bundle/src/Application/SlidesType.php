@@ -24,7 +24,7 @@ enum SlidesType: string
      */
     public static function of(string $path): ?self
     {
-        $head = file_get_contents($path, length: 5);
+        $head = (string) file_get_contents($path, length: 5);
 
         if ('%PDF-' === $head) {
             return self::Pdf;
@@ -32,20 +32,17 @@ enum SlidesType: string
 
         $archive = new ZipArchive();
 
-        if (!\is_string($head) || !str_starts_with($head, "PK\x03\x04") || true !== $archive->open($path, ZipArchive::RDONLY)) {
+        // An archive opens after any other content too: a page with a presentation behind it is no presentation.
+        if (!str_starts_with($head, "PK\x03\x04") || true !== $archive->open($path, ZipArchive::RDONLY)) {
             return null;
         }
 
-        try {
-            return match (true) {
-                self::hasMacros($archive) => null,
-                false !== $archive->locateName('ppt/presentation.xml') => self::PowerPoint,
-                self::OPEN_DOCUMENT === $archive->getFromName('mimetype', 100) => self::OpenDocument,
-                default => null,
-            };
-        } finally {
-            $archive->close();
-        }
+        return match (true) {
+            self::hasMacros($archive) => null,
+            false !== $archive->locateName('ppt/presentation.xml') => self::PowerPoint,
+            self::OPEN_DOCUMENT === $archive->getFromName('mimetype', 100) => self::OpenDocument,
+            default => null,
+        };
     }
 
     /**

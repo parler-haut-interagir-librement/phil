@@ -77,6 +77,16 @@ final class SpeakersPrivacyTest extends TestCase
         self::assertSame(['feedback' => $expected['feedback']], $this->privacy(accountKind: 'member')->export(DataSubject::fromString('ana')));
         self::assertSame(['speaker'], array_keys($this->privacy(withFeedback: false)->export(DataSubject::fromString('ana'))));
 
+        // The account comes before the address, which may be the one of somebody else.
+        $this->world->speakers->create(new SpeakerProfile('Zoé'), 'zoe@example.org');
+        $this->world->speakers->create(new SpeakerProfile('Member'), null, ResourceReference::of('user', 'zoe@example.org'));
+        self::assertSame([['Member', 'user:zoe@example.org'], ['Zoé', null]], array_map(function (string $kind): array {
+            $speaker = $this->privacy(accountKind: $kind)->export(DataSubject::fromString('zoe@example.org'))['speaker'] ?? [];
+            self::assertIsArray($speaker);
+
+            return [$speaker['name'] ?? null, $speaker['account'] ?? null];
+        }, ['user', 'member']));
+
         foreach (['ANA', 'nobody', 'nobody@example.org', '@'] as $other) {
             self::assertSame([], $this->privacy->export(DataSubject::fromString($other)));
         }

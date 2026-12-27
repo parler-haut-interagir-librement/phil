@@ -121,15 +121,18 @@ final class SpeakersServices
         $container->register(FilesystemSlideStorage::class, FilesystemSlideStorage::class)->setArguments([$config['slides']['directory']]);
         $container->setAlias(SlideStorage::class, FilesystemSlideStorage::class);
 
-        if (null === $config['attendee_identity'] && interface_exists(TokenStorageInterface::class)) {
+        $identity = $config['attendee_identity'];
+
+        if (null === $identity && interface_exists(TokenStorageInterface::class)) {
             $container->register(SignedInAttendee::class, SignedInAttendee::class)->setArguments([self::optional('security.token_storage')]);
+            $identity = SignedInAttendee::class;
         }
 
         $container->register(PublicProfiles::class, PublicProfiles::class)->setArguments([new Reference(ProfilePages::class), $config['privacy']['account_kind']]);
 
         $chosen = [
             AttendeeDirectory::class => $config['attendees'],
-            AttendeeIdentity::class => $config['attendee_identity'] ?? ($container->hasDefinition(SignedInAttendee::class) ? SignedInAttendee::class : null),
+            AttendeeIdentity::class => $identity,
             MemberProfiles::class => $config['member_profiles'] ?? PublicProfiles::class,
             SlideInspector::class => $config['slides']['inspector'],
         ];

@@ -54,10 +54,6 @@ final class Text
      */
     public static function optionalText(?string $value, int $max): ?string
     {
-        if ('' === trim((string) $value)) {
-            return null;
-        }
-
         if (!mb_check_encoding((string) $value, 'UTF-8')) {
             throw InputRefused::because(Refusal::Text, ['%max%' => $max]);
         }

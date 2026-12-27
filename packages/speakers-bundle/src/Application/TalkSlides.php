@@ -13,7 +13,6 @@ use Phil\SpeakersBundle\Domain\Event\SlidesChanged;
 use Phil\SpeakersBundle\Domain\Exception\InputRefused;
 use Phil\SpeakersBundle\Domain\Exception\NotFound;
 use Phil\SpeakersBundle\Domain\Model\Slides;
-use Phil\SpeakersBundle\Domain\Model\Talk;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\Uid\Uuid;
@@ -138,10 +137,6 @@ final readonly class TalkSlides
      */
     private function add(Slides $slides): void
     {
-        if (!$this->talks->get($slides->talk) instanceof Talk) {
-            throw NotFound::of('talk');
-        }
-
         if (!$this->talks->addSlides($slides, $this->perTalk)) {
             throw InputRefused::because(Refusal::TooManySlides, ['%max%' => $this->perTalk]);
         }

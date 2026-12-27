@@ -270,6 +270,8 @@ final class AttendeeMessagesTest extends TestCase
         foreach ([$english, $french] as $mail) {
             self::assertSame(1, preg_match('/^https:\/\/example\.org\/speakers\/space\?token=(\S+)$/m', (string) $mail->getTextBody(), $found));
             self::assertSame($this->ana, $this->world->links->open($found[1])?->speaker);
+            self::assertStringContainsString('Ana', (string) $mail->getTextBody());
+            self::assertStringNotContainsString('%', (string) $mail->getTextBody());
         }
     }
 
@@ -280,6 +282,8 @@ final class AttendeeMessagesTest extends TestCase
         $this->sendLink($participation);
         $this->world->speakers->contact($this->ana, 'ana@example.org');
         $this->world->connection->executeStatement('DELETE FROM phil_speakers_event');
+        $this->sendLink($participation);
+        $this->world->connection->executeStatement('DELETE FROM phil_speakers_speaker');
         $this->sendLink($participation);
         $this->world->events->withdraw('spring', $this->ana);
         $this->sendLink($participation);

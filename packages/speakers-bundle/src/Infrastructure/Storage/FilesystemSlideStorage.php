@@ -64,6 +64,6 @@ final readonly class FilesystemSlideStorage implements SlideStorage
             throw new InvalidArgumentException('The key of the slides is not one of the bundle.');
         }
 
-        return rtrim($this->directory, '/').'/'.$key;
+        return $this->directory.'/'.$key;
     }
 }

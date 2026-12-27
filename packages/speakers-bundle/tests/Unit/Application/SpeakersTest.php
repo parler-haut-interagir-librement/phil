@@ -108,6 +108,18 @@ final class SpeakersTest extends TestCase
         self::assertSame([], $names(str_repeat('a', 121)));
     }
 
+    /**
+     * The text searched is cut at the length of a name, in characters.
+     */
+    public function testASearchAsLongAsAName(): void
+    {
+        foreach (['a', 'b'] as $last) {
+            $this->world->speakers->create(new SpeakerProfile(str_repeat('é', 119).$last));
+        }
+
+        self::assertSame([str_repeat('é', 119).'b'], array_map(static fn (Speaker $one): string => $one->name(), $this->world->speakers->search(str_repeat('é', 119).'b and more')));
+    }
+
     public function testAHundredSpeakersAreFoundAtMost(): void
     {
         foreach (range(1, 101) as $number) {
