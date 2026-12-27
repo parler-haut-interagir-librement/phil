@@ -45,7 +45,8 @@ declares unless the application declares a format of that name; another file sho
 
 Every form works without JavaScript: it posts, and the browser is sent back with a `303` to the listing, which says
 what was done or what was refused — a file too large, a name refused, a collection that exists, a medium in use.
-Asked for JSON, the same routes answer JSON, `422` on a refusal.
+Asked for JSON, the same routes answer JSON, `422` on a refusal. The answer carries `Vary: Accept`, so that a cache keeps
+the two forms apart.
 
 A form posted from another site is refused with a `403`. `ExplorerAccess` asks for two things:
 
@@ -83,7 +84,8 @@ A PDF document can carry files inside it — a spreadsheet of names behind a pos
 leave with every copy of it. Each PDF of the listing links to `phil_media_admin_attachments`, which lists them before
 the document is published: their names, descriptions and declared sizes, and the names more than one bears, each
 duplicate marked. Asked for JSON, it answers `{"complete": bool, "files": [{"name", "description", "size",
-"duplicate"}]}`. A medium that is not a PDF is a `404`; the attribute is asked on the medium.
+"duplicate"}]}`, and carries `Vary: Accept` in both forms. A medium that is not a PDF is a `404`; the attribute is asked
+on the medium.
 
 `MediaLibrary::pdfAttachments()` gives the same list, `PdfAttachments`, or `null` for another file. It reads every file
 specification that embeds a file (`/EF`) — the `EmbeddedFiles` tree, `FileAttachment` annotations, a portfolio — in the
