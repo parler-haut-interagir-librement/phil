@@ -75,6 +75,11 @@ final class ClauseReader
         $this->cursor->report(ProblemKind::TooManyClauses, $start, ['limit' => (string) $this->limits->clauses]);
     }
 
+        // A question mark typed at the end is nothing to look for.
+        if (null !== $this->cursor->take('['.Plain::SPACE.'\p{P}]*+$')) {
+            return;
+        }
+
     private function readClause(): void
     {
         $start = $this->cursor->position;

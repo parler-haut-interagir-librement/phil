@@ -83,9 +83,11 @@ final class WordsTest extends TestCase
     }
 
     /** A known shortcoming: the mark asks nothing, and is reported all the same. */
-    public function testPunctuationPastTheLimitIsReported(): void
+    public function testPunctuationAlonePastTheLimitIsNotReported(): void
     {
-        self::assertSame(['too-many-clauses(?)'], new SearchBox(limits: new ParserLimits(clauses: 1))->problems('un ?'));
+        self::assertSame([], new SearchBox(limits: new ParserLimits(clauses: 1))->problems('un ? … !'));
+        self::assertSame(['too-many-clauses(? deux)'], new SearchBox(limits: new ParserLimits(clauses: 1))->problems('un  ? deux'));
+        self::assertSame(['too-many-clauses(C++)'], new SearchBox(limits: new ParserLimits(clauses: 1))->problems('un C++'));
     }
 
     public function testTwentyClausesByDefault(): void
