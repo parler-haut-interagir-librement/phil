@@ -41,11 +41,10 @@ final readonly class ValueReader
      *
      * @param string $typedName the name the person typed, for the messages
      * @param int    $start     the byte the clause starts at
-     * @param bool   $excluded  whether the filter is excluded
      *
      * @return list<FilterValue>
      */
-    public function read(Field $field, string $typedName, int $start, bool $excluded): array
+    public function read(Field $field, string $typedName, int $start): array
     {
         $max = $field->maxValues($this->limits->values);
         $values = [];
@@ -54,7 +53,7 @@ final readonly class ValueReader
 
         do {
             $from = $this->cursor->position;
-            $typed = $this->next($excluded);
+            $typed = $this->next();
 
             if ('' === $typed) {
                 continue;
@@ -86,9 +85,10 @@ final readonly class ValueReader
         return $values;
     }
 
-    private function next(bool $excluded): string
+    private function next(): string
     {
-        while (Quotes::skipUnclosed($this->cursor, $excluded)) {
+        // Past the space too: in `tag:« solo`, the word is the value.
+        while (Quotes::skipUnclosed($this->cursor, true)) {
         }
 
         return Quotes::read($this->cursor) ?? Plain::composed($this->cursor->take(self::BARE)[0] ?? '');

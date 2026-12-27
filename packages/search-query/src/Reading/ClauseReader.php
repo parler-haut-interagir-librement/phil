@@ -171,7 +171,7 @@ final class ClauseReader
         }
 
         $this->cursor->take('[^:]++:');
-        $values = $this->values->read($field, $name, $start, $excluded);
+        $values = $this->values->read($field, $name, $start);
 
         if ([] !== $values && $this->allows($field, $name, $start, $excluded)) {
             $this->clauses[] = new Filter($field, $values, $excluded, $this->cursor->spanFrom($start));

@@ -43,10 +43,10 @@ final readonly class Quotes
      * Passes a quotation mark that is never closed, and reports it: a forgotten mark costs only itself, and the filters
      * after it are still read.
      *
-     * @param bool $excluded whether what follows is excluded: `-« solo` excludes the word past the space too, asking for it
-     *                       would be the opposite of what was typed
+     * @param bool $spaces whether to pass the spaces after it too: `-« solo` excludes the word, asking for it would be the
+     *                     opposite of what was typed
      */
-    public static function skipUnclosed(Cursor $cursor, bool $excluded): bool
+    public static function skipUnclosed(Cursor $cursor, bool $spaces): bool
     {
         $closing = self::closing($cursor);
 
@@ -58,7 +58,7 @@ final readonly class Quotes
         $cursor->take('.');
         $cursor->report(ProblemKind::UnclosedQuote, $start);
 
-        if ($excluded) {
+        if ($spaces) {
             $cursor->take(self::BETWEEN.'+');
         }
 

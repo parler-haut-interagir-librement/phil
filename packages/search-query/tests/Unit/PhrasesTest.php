@@ -95,13 +95,9 @@ final class PhrasesTest extends TestCase
         yield 'after a field' => ['tag:"solo type:page', ['tag:solo', 'type:page'], ['unclosed-quote(")']];
         yield 'twice after a field' => ['tag:««solo', ['tag:solo'], ['unclosed-quote(«)', 'unclosed-quote(«)']];
         yield 'after an excluded field, before a space' => ['-tag:« solo jeu', ['-tag:solo', 'jeu'], ['unclosed-quote(«)']];
+        yield 'after a field, before a space' => ['tag:« solo jeu', ['tag:solo', 'jeu'], ['unclosed-quote(«)']];
+        yield 'after a comma, before a space' => ['tag:dés,« solo jeu', ['tag:dés,solo', 'jeu'], ['unclosed-quote(«)']];
+        yield 'after a field, at the end' => ['tag:« ', [], ['unclosed-quote(«)', 'missing-value(tag:« )']];
         yield 'closed only by an escaped mark' => ['"C:\"', ['"C:\\\\"'], ['unclosed-quote(")', 'unclosed-quote(")']];
-    }
-
-    /** A known shortcoming: the filter is lost, and the word is looked for. */
-    public function testAFieldBeforeAFrenchMarkNeverClosedLosesItsValue(): void
-    {
-        self::assertSame(['jeu'], new SearchBox()->clauses('tag:« jeu'));
-        self::assertSame(['unclosed-quote(«)', 'missing-value(tag:«)'], new SearchBox()->problems('tag:« jeu'));
     }
 }
