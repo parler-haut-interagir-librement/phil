@@ -116,7 +116,7 @@ final class PhilPreordersBundle extends AbstractBundle
             ->args([new Reference(DeferredSales::class), StockCommitment::from($config['stock_commitment'])]);
         $services->alias(DeferredBilling::class, CommerceDeferredBilling::class);
         // The entity manager the deferred sales of phil/commerce-bundle are kept in, whatever the store.
-        $services->set(DoctrineUnitOfWork::class)->args([new Reference('doctrine.orm.entity_manager')]);
+        $services->set(DoctrineUnitOfWork::class)->args([new Reference('doctrine.orm.entity_manager'), new Reference('doctrine')]);
         $services->alias(UnitOfWork::class, DoctrineUnitOfWork::class);
         $services->set(Preorders::class)
             ->args([
@@ -129,7 +129,9 @@ final class PhilPreordersBundle extends AbstractBundle
                 new Definition(DateInterval::class, [$config['reminder_interval']]),
                 new Definition(DateInterval::class, [$config['reminder_lead']]),
                 new Definition(DateInterval::class, [$config['notice_retry']]),
+                new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ])
+            ->tag('monolog.logger', ['channel' => 'phil_preorders'])
             ->public();
         $services->set(ReleaseCommand::class)
             ->args([new Reference(Preorders::class)])

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d0d799b7f9197e87163bc0a6eae11e6e7e2cd2c45eac7f7dcd687752af9481d9 -->
+<!-- phil-dev source-sha256=eff198ee4b164a20fbdb1dad82917b24b95939e225117e12860d3ce8b07bae3f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,8 @@ La prochaine version est la 0.6.0-alpha.
   tourne : voir [Mise à niveau](doc/fr/upgrading.md#de-la-05-à-la-06).
 - **Rupture.** `OrganizationStore` gagne `removal()`, `removals()`, `removalsOf()`, `saveRemoval()` et
   `deleteRemoval()`, qu'un stockage de l'application implémente.
+- Les dépendances de développement prennent `phil/access-bundle` 0.5, dont les adhésions au mois finissent autrement, et
+  aucune version antérieure.
 
 ## 0.5.0-alpha - 2026-12-26
 

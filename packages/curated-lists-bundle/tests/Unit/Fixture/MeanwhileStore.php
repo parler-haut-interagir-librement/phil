@@ -55,9 +55,21 @@ final class MeanwhileStore implements CuratedListsStoreInterface
     }
 
     #[Override]
-    public function addCollaborator(string $list, string $member, int $maxCollaborators, DateTimeImmutable $at): bool
+    public function invite(string $list, string $member, int $maxCollaborators, DateTimeImmutable $at): bool
     {
-        return $this->after(__FUNCTION__)->addCollaborator($list, $member, $maxCollaborators, $at);
+        return $this->after(__FUNCTION__)->invite($list, $member, $maxCollaborators, $at);
+    }
+
+    #[Override]
+    public function acceptInvitation(string $list, string $member, DateTimeImmutable $at): bool
+    {
+        return $this->after(__FUNCTION__)->acceptInvitation($list, $member, $at);
+    }
+
+    #[Override]
+    public function removeInvitation(string $list, string $member): bool
+    {
+        return $this->after(__FUNCTION__)->removeInvitation($list, $member);
     }
 
     #[Override]
@@ -82,6 +94,12 @@ final class MeanwhileStore implements CuratedListsStoreInterface
     public function listsWithCollaborator(string $member): array
     {
         return $this->after(__FUNCTION__)->listsWithCollaborator($member);
+    }
+
+    #[Override]
+    public function listsWithInvitation(string $member): array
+    {
+        return $this->after(__FUNCTION__)->listsWithInvitation($member);
     }
 
     #[Override]

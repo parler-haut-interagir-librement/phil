@@ -80,7 +80,7 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
     }
 
     /**
-     * Adds the tables to a schema that lacks them, and the column a later version adds to one of them: a schema a
+     * Adds the tables to a schema that lacks them, and the columns later versions add to two of them: a schema a
      * migration builds, or the one the ORM generates.
      */
     public function configureSchema(Schema $schema): Schema
@@ -100,11 +100,13 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
             }
         }
 
-        if ($schema->hasTable($this->entries) && !$schema->getTable($this->entries)->hasColumn('note_by')) {
-            $editor->modifyTableByUnquotedName($this->entries, function (TableEditor $table): void {
-                $table->addColumn($this->noteByColumn());
-            });
-            $changed = true;
+        foreach ([[$this->entries, $this->noteByColumn()], [$this->collaborators, $this->invitedAtColumn()]] as [$name, $column]) {
+            if ($schema->hasTable($name) && !$schema->getTable($name)->hasColumn($column->getObjectName()->toString())) {
+                $editor->modifyTableByUnquotedName($name, static function (TableEditor $table) use ($column): void {
+                    $table->addColumn($column);
+                });
+                $changed = true;
+            }
         }
 
         return $changed ? $editor->create() : $schema;
@@ -152,7 +154,7 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
     }
 
     #[Override]
-    public function addCollaborator(string $list, string $member, int $maxCollaborators, DateTimeImmutable $at): bool
+    public function invite(string $list, string $member, int $maxCollaborators, DateTimeImmutable $at): bool
     {
         return $this->connection->transactional(function (Connection $connection) use ($list, $member, $maxCollaborators, $at): bool {
             if (!$this->lockList($connection, $list)) {
@@ -167,7 +169,25 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
                 throw ListLimitReached::collaborators($list, $maxCollaborators);
             }
 
-            $connection->insert($this->collaborators, ['list_id' => $list, 'member_id' => $member, 'position' => $this->lastPosition($connection, $this->collaborators, $list) + 1]);
+            $connection->insert($this->collaborators, ['list_id' => $list, 'member_id' => $member, 'position' => $this->lastPosition($connection, $this->collaborators, $list) + 1, 'invited_at' => $at], ['invited_at' => Types::DATETIME_UTC_IMMUTABLE]);
+
+            return true;
+        });
+    }
+
+    #[Override]
+    public function acceptInvitation(string $list, string $member, DateTimeImmutable $at): bool
+    {
+        return $this->connection->transactional(function (Connection $connection) use ($list, $member, $at): bool {
+            $this->lockList($connection, $list);
+
+            if ($connection->executeStatement(
+                \sprintf('UPDATE %s SET invited_at = NULL, position = ? WHERE list_id = ? AND member_id = ? AND invited_at IS NOT NULL', $this->collaborators),
+                [$this->lastPosition($connection, $this->collaborators, $list) + 1, $list, $member],
+            ) < 1) {
+                return false;
+            }
+
             $this->touch($connection, $list, $at);
 
             return true;
@@ -175,10 +195,16 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
     }
 
     #[Override]
+    public function removeInvitation(string $list, string $member): bool
+    {
+        return $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE list_id = ? AND member_id = ? AND invited_at IS NOT NULL', $this->collaborators), [$list, $member]) > 0;
+    }
+
+    #[Override]
     public function removeCollaborator(string $list, string $member, DateTimeImmutable $at): bool
     {
         return $this->connection->transactional(function (Connection $connection) use ($list, $member, $at): bool {
-            if ($connection->executeStatement(\sprintf('DELETE FROM %s WHERE list_id = ? AND member_id = ?', $this->collaborators), [$list, $member]) < 1) {
+            if ($connection->executeStatement(\sprintf('DELETE FROM %s WHERE list_id = ? AND member_id = ? AND invited_at IS NULL', $this->collaborators), [$list, $member]) < 1) {
                 return false;
             }
 
@@ -209,7 +235,13 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
     #[Override]
     public function listsWithCollaborator(string $member): array
     {
-        return $this->listsWhere(\sprintf('l.id IN (SELECT w.list_id FROM %s w WHERE w.member_id = ?)', $this->collaborators), [$member]);
+        return $this->listsWhere(\sprintf('l.id IN (SELECT w.list_id FROM %s w WHERE w.member_id = ? AND w.invited_at IS NULL)', $this->collaborators), [$member]);
+    }
+
+    #[Override]
+    public function listsWithInvitation(string $member): array
+    {
+        return $this->listsWhere(\sprintf('l.id IN (SELECT w.list_id FROM %s w WHERE w.member_id = ? AND w.invited_at IS NOT NULL)', $this->collaborators), [$member]);
     }
 
     #[Override]
@@ -334,7 +366,8 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
     }
 
     /**
-     * The lists a condition on `l` selects, in the order they were made, each with its collaborators, in two reads.
+     * The lists a condition on `l` selects, in the order they were made, each with its collaborators and its invited members, in
+     * two reads.
      *
      * @param list<string> $parameters
      *
@@ -343,16 +376,21 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
     private function listsWhere(string $condition, array $parameters): array
     {
         $collaborators = [];
+        $invited = [];
 
         foreach ($this->connection->fetchAllNumeric(
-            \sprintf('SELECT c.list_id, c.member_id FROM %s c WHERE c.list_id IN (SELECT l.id FROM %s l WHERE %s) ORDER BY c.position', $this->collaborators, $this->lists, $condition),
+            \sprintf('SELECT c.list_id, c.member_id, c.invited_at FROM %s c WHERE c.list_id IN (SELECT l.id FROM %s l WHERE %s) ORDER BY c.position', $this->collaborators, $this->lists, $condition),
             $parameters,
-        ) as [$list, $member]) {
-            $collaborators[$this->string($list)][] = $this->string($member);
+        ) as [$list, $member, $invitedAt]) {
+            if (null === $invitedAt) {
+                $collaborators[$this->string($list)][] = $this->string($member);
+            } else {
+                $invited[$this->string($list)][] = $this->string($member);
+            }
         }
 
         return array_map(
-            fn (array $row): CuratedList => $this->list($row, $collaborators),
+            fn (array $row): CuratedList => $this->list($row, $collaborators, $invited),
             $this->connection->fetchAllAssociative(\sprintf('SELECT %s FROM %s l WHERE %s ORDER BY l.created_at, l.id', self::LIST_COLUMNS, $this->lists, $condition), $parameters),
         );
     }
@@ -444,8 +482,9 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
     /**
      * @param array<string, mixed>        $row
      * @param array<string, list<string>> $collaborators by list
+     * @param array<string, list<string>> $invited       by list
      */
-    private function list(array $row, array $collaborators): CuratedList
+    private function list(array $row, array $collaborators, array $invited): CuratedList
     {
         $id = $this->string($row['id']);
         $access = Access::tryFrom($this->string($row['access'])) ?? throw new UnexpectedValueException('The access of a stored list is unknown.');
@@ -458,6 +497,7 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
             $collaborators[$id] ?? [],
             $this->instant($row['created_at']),
             $this->instant($row['updated_at']),
+            $invited[$id] ?? [],
         );
     }
 
@@ -515,6 +555,7 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
                 $this->ulidColumn('list_id'),
                 $this->memberColumn('member_id'),
                 Column::editor()->setUnquotedName('position')->setTypeName(Types::INTEGER)->create(),
+                $this->invitedAtColumn(),
             )
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('list_id', 'member_id')->create())
             ->setIndexes(Index::editor()->setUnquotedName($this->collaborators.'_by_member')->setUnquotedColumnNames('member_id')->create())
@@ -553,6 +594,14 @@ final readonly class DbalCuratedListsStore implements CuratedListsStoreInterface
     private function noteByColumn(): Column
     {
         return $this->memberColumn('note_by')->edit()->setNotNull(false)->create();
+    }
+
+    /**
+     * When a member who has not answered was invited; null for a collaborator, as in the rows written before version 0.3.
+     */
+    private function invitedAtColumn(): Column
+    {
+        return $this->instantColumn('invited_at')->edit()->setNotNull(false)->create();
     }
 
     private function ownersTable(): Table

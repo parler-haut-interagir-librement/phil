@@ -98,6 +98,36 @@ abstract class DbalStoreTestCase extends StoreTestCase
         );
     }
 
+    public function testTheCollaboratorsOfVersion02KeepTheirPlaces(): void
+    {
+        $platform = $this->connection()->getDatabasePlatform();
+        $store = new DbalCuratedListsStore($this->connection());
+        $this->list('L1', 'ada');
+        $this->connection()->executeStatement('DROP TABLE phil_curated_list_collaborator');
+        $old = $store->configureSchema(Schema::editor()->create())->getTable('phil_curated_list_collaborator')->edit()->dropColumnByUnquotedName('invited_at')->create();
+
+        foreach (Schema::editor()->addTable($old)->create()->toSql($platform) as $statement) {
+            $this->connection()->executeStatement($statement);
+        }
+
+        foreach (['cy', 'bob'] as $position => $member) {
+            $this->connection()->insert('phil_curated_list_collaborator', ['list_id' => 'L1', 'member_id' => $member, 'position' => $position]);
+        }
+
+        $schemaManager = $this->connection()->createSchemaManager();
+        $current = $schemaManager->introspectSchema();
+
+        foreach ($platform->getAlterSchemaSQL($schemaManager->createComparator()->compareSchemas($current, $store->configureSchema($current))) as $statement) {
+            $this->connection()->executeStatement($statement);
+        }
+
+        $store->invite('L1', 'dee', 20, $this->at());
+
+        self::assertSame([['cy', 'bob'], ['dee']], [$store->find('L1')?->collaborators, $store->find('L1')?->invited]);
+        $migrated = $schemaManager->introspectSchema();
+        self::assertSame($migrated, $store->configureSchema($migrated));
+    }
+
     protected function connection(): Connection
     {
         $this->assertInstanceOf(Connection::class, $this->connection);

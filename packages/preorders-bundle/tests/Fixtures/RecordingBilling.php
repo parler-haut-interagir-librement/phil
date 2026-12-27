@@ -11,6 +11,7 @@ use Phil\CommerceBundle\Domain\ValueObject\Deposit;
 use Phil\Money\Money;
 use Phil\PreordersBundle\Application\Port\BillingOutcome;
 use Phil\PreordersBundle\Application\Port\DeferredBilling;
+use Throwable;
 
 /**
  * A billing that records what it was asked, and answers each bill as told (called by default).
@@ -29,6 +30,9 @@ final class RecordingBilling implements DeferredBilling
     /** @var array<array-key, Money> what the core asks, by order number; the order's total by default */
     public array $due = [];
 
+    /** @var array<array-key, Throwable> what billing, or cancelling, the order throws */
+    public array $failures = [];
+
     #[Override]
     public function open(Order $order, Deposit $deposit, DateTimeImmutable $at): void
     {
@@ -46,6 +50,8 @@ final class RecordingBilling implements DeferredBilling
     {
         $this->calls[] = 'bill '.$orderNumber.' '.$at->format('H:i');
 
+        $this->fail($orderNumber);
+
         return $this->outcomes[$orderNumber] ?? BillingOutcome::Called;
     }
 
@@ -53,11 +59,19 @@ final class RecordingBilling implements DeferredBilling
     public function cancel(string $orderNumber, DateTimeImmutable $at): void
     {
         $this->calls[] = 'cancel '.$orderNumber.' '.$at->format('H:i');
+        $this->fail($orderNumber);
     }
 
     #[Override]
     public function amountDue(Order $order): Money
     {
         return $this->due[$order->number] ?? $order->total();
+    }
+
+    private function fail(string $orderNumber): void
+    {
+        if (isset($this->failures[$orderNumber])) {
+            throw $this->failures[$orderNumber];
+        }
     }
 }

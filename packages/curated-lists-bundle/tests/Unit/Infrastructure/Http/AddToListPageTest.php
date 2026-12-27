@@ -48,7 +48,8 @@ final class AddToListPageTest extends TestCase
         $holds = $stage->list('ada', 'Holds it', 'chess');
         $lacks = $stage->list('ada', new ListDefinition('Lacks it', '', Access::Closed), 'go');
         $shared = $stage->list('bob', 'Ours');
-        $stage->lists->addCollaborator('bob', $shared->id, 'ada');
+        $stage->lists->inviteCollaborator('bob', $shared->id, 'ada');
+        $stage->lists->acceptInvitation('ada', $shared->id);
 
         $response = $stage->get('/lists/add/game/chess');
         $page = $this->page($response);
@@ -127,7 +128,9 @@ final class AddToListPageTest extends TestCase
         $stage = new Stage(policy: new AnyMemberPolicy());
         $own = $stage->list();
         $shared = $stage->list('bob', 'Ours');
-        $stage->lists->addCollaborator('bob', $shared->id, 'ada');
+        $stage->lists->inviteCollaborator('bob', $shared->id, 'ada');
+        $stage->lists->acceptInvitation('ada', $shared->id);
+
         $open = $stage->list('cleo', new ListDefinition('Open', '', Access::Open));
         $response = $stage->post('/lists/add/game/chess', ['lists' => [$own->id, $shared->id], 'open_list' => 'https://example.com/lists/'.$open->id, 'new_title' => ' New ', 'note' => ' Short ']);
 
@@ -306,7 +309,9 @@ final class AddToListPageTest extends TestCase
 
         for ($made = 0; $made < CuratedLists::MAX_LISTS; ++$made) {
             $stage->list();
-            $stage->lists->addCollaborator('bob', $stage->list('bob')->id, 'ada');
+            $theirs = $stage->list('bob');
+            $stage->lists->inviteCollaborator('bob', $theirs->id, 'ada');
+            $stage->lists->acceptInvitation('ada', $theirs->id);
         }
 
         $page = $this->page($stage->get('/lists/add/game/chess'));
@@ -316,7 +321,9 @@ final class AddToListPageTest extends TestCase
         self::assertSame(303, $stage->post('/lists/add/game/chess', ['lists' => $sent])->getStatusCode());
         self::assertCount(400, $stage->lists->listsContaining('ada', new ItemRef('game', 'chess')));
 
-        $stage->lists->addCollaborator('cleo', $stage->list('cleo')->id, 'ada');
+        $theirs = $stage->list('cleo');
+        $stage->lists->inviteCollaborator('cleo', $theirs->id, 'ada');
+        $stage->lists->acceptInvitation('ada', $theirs->id);
         self::assertCount(0, $this->page($stage->get('/lists/add/game/chess'))->filter('input[name="lists[]"]'), 'The list past the bound is not offered.');
     }
 

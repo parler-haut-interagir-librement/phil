@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a50e0aacf849b72a6861d5671d39a16bb452e0613ab9a090174c25ceb2a84446 -->
+<!-- phil-dev source-sha256=96d3abcb72ad30b67e35eaf2238dbdd53aa7a5ac17126b74f3c8938307708c37 -->
 # Tests
 
 ## Les tests du paquet
@@ -19,7 +19,7 @@ mémoire et sur SQLite, avec les lignes que verrouille le magasin DBAL. Dans le 
 La suite d'intégration, sous `tests/Integration`, passe le même contrat sur MySQL et PostgreSQL, depuis les URL de
 `PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et elle est sautée sans elles. Deux connexions y montrent qu'une
 seconde requête attend la première, puis trouve la borne atteinte ou l'élément sur la liste : des listes créées en même
-temps, dès la première d'un propriétaire, des entrées et des collaborateurs ajoutés en même temps, et le même élément
+temps, dès la première d'un propriétaire, des entrées ajoutées et des membres invités en même temps, et le même élément
 ajouté deux fois en même temps.
 
 La cible de fuzz `curated-list-definition`, sous `tests/Fuzz`, donne au lecteur de listes n'importe quel JSON : une

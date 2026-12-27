@@ -34,6 +34,7 @@ use Phil\PreordersBundle\Domain\Release;
 use Phil\PreordersBundle\Domain\ReleaseState;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -75,6 +76,7 @@ final readonly class Preorders
         private DateInterval $reminderInterval = new DateInterval(self::DEFAULT_REMINDER_INTERVAL),
         private DateInterval $reminderLead = new DateInterval(self::DEFAULT_REMINDER_LEAD),
         private DateInterval $noticeRetry = new DateInterval(self::DEFAULT_NOTICE_RETRY),
+        private ?LoggerInterface $logger = null,
     ) {
         if (1 === $noticePeriod->invert) {
             throw InvalidPreorder::because('The notice period before the balance is called cannot be negative.');
@@ -364,17 +366,19 @@ final readonly class Preorders
      * billed or lapsed that the application did not confirm after the retry time. Called again, it handles the next ones;
      * it returns an empty list once none is left.
      *
-     * A listener that throws stops no other pre-order of the batch: the first failure is thrown last, and what failed is
-     * asked for, or told, again by the next calls.
+     * A pre-order that fails, whether its balance cannot be called or a listener throws, stops no other one of the batch.
+     * Each failure is logged. Without `$failures`, the first one is thrown last. With it, the failures are added to it
+     * and nothing is thrown for them: given to every call of a run, it keeps a pre-order that fails from being taken
+     * again and again in place of the next ones. What failed is tried again by the calls that do not hold it.
      *
      * @phpstan-impure
      *
-     * @return list<string> the order numbers whose notice was asked for, or billed, or lapsed for want of a deposit, or told again
+     * @return list<string> the order numbers whose notice was asked for, or billed, or lapsed for want of a deposit, or told again, those added to `$failures` included
      *
      * @throws InvalidPreorder
      * @throws PreorderRefused
      */
-    public function release(string $key, int $limit = self::DEFAULT_BATCH): array
+    public function release(string $key, int $limit = self::DEFAULT_BATCH, ?PreorderFailures $failures = null): array
     {
         $this->checkLimit($limit);
         $now = $this->clock->now();
@@ -388,9 +392,21 @@ final readonly class Preorders
             throw PreorderRefused::release($key, $release->state(), 'come out');
         }
 
-        $noticed = $this->notice($key, $now, $limit);
+        $failed = $failures ?? new PreorderFailures();
+        $handled = $this->notice($key, $now, $limit, $failed);
 
-        return [] !== $noticed ? $noticed : $this->bill($key, $now, $limit);
+        if ([] === $handled) {
+            $handled = $this->bill($key, $now, $limit, $failed);
+        }
+
+        if (!$failures instanceof PreorderFailures && $failed->first() instanceof Throwable) {
+            // What keeps failing must not hold the charge of the balances already called.
+            $this->tellBillings($key, $now, $limit, $failed);
+
+            throw $failed->first();
+        }
+
+        return $handled;
     }
 
     /**
@@ -398,17 +414,16 @@ final readonly class Preorders
      * once written. When none is open, it tells again up to `$limit` cancellations the application did not confirm after
      * the retry time. It returns an empty list once neither is left.
      *
-     * A listener that throws stops no other pre-order of the batch: the first failure is thrown last, and the
-     * cancellations that failed are told again by the next calls.
+     * A pre-order that fails stops no other one of the batch, and `$failures` works as in {@see release()}.
      *
      * @phpstan-impure
      *
-     * @return list<string> the order numbers cancelled, or told again
+     * @return list<string> the order numbers cancelled, or told again, those added to `$failures` included
      *
      * @throws InvalidPreorder
      * @throws PreorderRefused
      */
-    public function cancel(string $key, int $limit = self::DEFAULT_BATCH): array
+    public function cancel(string $key, int $limit = self::DEFAULT_BATCH, ?PreorderFailures $failures = null): array
     {
         $this->checkLimit($limit);
         $now = $this->clock->now();
@@ -421,15 +436,25 @@ final readonly class Preorders
             throw PreorderRefused::release($key, $release->state(), 'be given up');
         }
 
-        $open = $this->store->openPreorders($key, $limit);
+        $failed = $failures ?? new PreorderFailures();
+        $handled = $this->take(fn (int $limit): array => $this->store->openPreorders($key, $limit), $limit, $failed);
 
-        if ([] === $open) {
-            return $this->tell($this->store->unconfirmedCancellations($key, $now, $limit), $now);
+        if ([] === $handled) {
+            $handled = $this->tellCancellations($key, $now, $limit, $failed);
+        } else {
+            $this->tell($handled, $now, $failed, function (string $orderNumber) use ($now): void {
+                $this->cancelPreorder($orderNumber, $now);
+            });
         }
 
-        return $this->tell($open, $now, function (string $orderNumber) use ($now): void {
-            $this->cancelPreorder($orderNumber, $now);
-        });
+        if (!$failures instanceof PreorderFailures && $failed->first() instanceof Throwable) {
+            // What keeps failing must not hold the refund of the pre-orders already cancelled.
+            $this->tellCancellations($key, $now, $limit, $failed);
+
+            throw $failed->first();
+        }
+
+        return $handled;
     }
 
     public function find(string $orderNumber): ?Preorder
@@ -470,47 +495,86 @@ final readonly class Preorders
     }
 
     /**
+     * The next pre-orders of a list of the store, without those that failed in this run. As many more are read as failed:
+     * left at the head of the list, they would hide the next ones.
+     *
+     * @param callable(positive-int): list<string> $read
+     * @param int<1, 1000>                         $limit
+     *
+     * @return list<string>
+     */
+    private function take(callable $read, int $limit, PreorderFailures $failures): array
+    {
+        $kept = array_filter($read($limit + \count($failures)), static fn (string $orderNumber): bool => !$failures->contains($orderNumber));
+
+        return \array_slice($kept, 0, $limit);
+    }
+
+    private function failed(string $orderNumber, Throwable $throwable, PreorderFailures $failures): void
+    {
+        $failures->add($orderNumber, $throwable);
+        $this->logger?->error('The pre-order "{order}" failed; the next run tries it again.', ['order' => $orderNumber, 'exception' => $throwable]);
+    }
+
+    /**
      * Tells the application of each pre-order, closed first by `$close` when given.
      *
      * @param list<string>                  $orderNumbers
      * @param (callable(string): void)|null $close
-     *
-     * @return list<string> the order numbers told
-     *
-     * @throws Throwable the first a listener threw, once every pre-order is told
      */
-    private function tell(array $orderNumbers, DateTimeImmutable $now, ?callable $close = null): array
+    private function tell(array $orderNumbers, DateTimeImmutable $now, PreorderFailures $failures, ?callable $close = null): void
     {
-        $failure = null;
-
         foreach ($orderNumbers as $orderNumber) {
-            if (null !== $close) {
-                $close($orderNumber);
+            try {
+                if (null !== $close) {
+                    $close($orderNumber);
+                }
+
+                $this->tellOne($orderNumber, $now);
+            } catch (Throwable $throwable) {
+                $this->failed($orderNumber, $throwable, $failures);
             }
-
-            $thrown = $this->tellOne($orderNumber, $now);
-            $failure ??= $thrown;
         }
+    }
 
-        if ($failure instanceof Throwable) {
-            throw $failure;
-        }
+    /**
+     * @param int<1, 1000> $limit
+     *
+     * @return list<string>
+     */
+    private function tellBillings(string $key, DateTimeImmutable $now, int $limit, PreorderFailures $failures): array
+    {
+        $billed = $this->take(fn (int $limit): array => $this->store->unconfirmedBillings($key, $now, $limit), $limit, $failures);
+        $this->tell($billed, $now, $failures);
 
-        return $orderNumbers;
+        return $billed;
+    }
+
+    /**
+     * @param int<1, 1000> $limit
+     *
+     * @return list<string>
+     */
+    private function tellCancellations(string $key, DateTimeImmutable $now, int $limit, PreorderFailures $failures): array
+    {
+        $cancelled = $this->take(fn (int $limit): array => $this->store->unconfirmedCancellations($key, $now, $limit), $limit, $failures);
+        $this->tell($cancelled, $now, $failures);
+
+        return $cancelled;
     }
 
     /**
      * The retry is written before the event leaves, for a process stopped meanwhile. The event keeps the time the
      * pre-order was closed, however often it is told.
      *
-     * @return Throwable|null what a listener threw
+     * @throws Throwable what a listener threw
      */
-    private function tellOne(string $orderNumber, DateTimeImmutable $now): ?Throwable
+    private function tellOne(string $orderNumber, DateTimeImmutable $now): void
     {
         $preorder = $this->retry($orderNumber, $now->add($this->noticeRetry));
 
         if (!$preorder instanceof Preorder) {
-            return null;
+            return;
         }
 
         $event = match ($preorder->state()) {
@@ -524,10 +588,8 @@ final readonly class Preorders
         } catch (Throwable $throwable) {
             $this->retry($orderNumber, $now);
 
-            return $throwable;
+            throw $throwable;
         }
-
-        return null;
     }
 
     /**
@@ -557,10 +619,10 @@ final readonly class Preorders
      *
      * @return list<string>
      */
-    private function notice(string $key, DateTimeImmutable $now, int $limit): array
+    private function notice(string $key, DateTimeImmutable $now, int $limit, PreorderFailures $failures): array
     {
-        $asked = $this->store->unnoticedPreorders($key, $now->sub($this->noticeRetry), $limit);
-        $failure = null;
+        $requestedBy = $now->sub($this->noticeRetry);
+        $asked = $this->take(fn (int $limit): array => $this->store->unnoticedPreorders($key, $requestedBy, $limit), $limit, $failures);
 
         foreach ($asked as $orderNumber) {
             $this->noticeRequested($orderNumber, $now);
@@ -568,17 +630,8 @@ final readonly class Preorders
             try {
                 $this->dispatcher?->dispatch(new ReleaseNoticeDue($orderNumber, $key, $now));
             } catch (Throwable $throwable) {
-                $failure ??= $throwable;
+                $this->failed($orderNumber, $throwable, $failures);
                 $this->noticeRequested($orderNumber, null);
-            }
-        }
-
-        if ($failure instanceof Throwable) {
-            try {
-                // A notice that keeps failing must not hold the charge of the balances already called.
-                $this->tell($this->store->unconfirmedBillings($key, $now, $limit), $now);
-            } finally {
-                throw $failure;
             }
         }
 
@@ -603,17 +656,20 @@ final readonly class Preorders
      *
      * @return list<string>
      */
-    private function bill(string $key, DateTimeImmutable $now, int $limit): array
+    private function bill(string $key, DateTimeImmutable $now, int $limit, PreorderFailures $failures): array
     {
-        $noticed = $this->store->noticedPreorders($key, $now->sub($this->noticePeriod), $limit);
+        $noticedBy = $now->sub($this->noticePeriod);
+        $noticed = $this->take(fn (int $limit): array => $this->store->noticedPreorders($key, $noticedBy, $limit), $limit, $failures);
 
         if ([] === $noticed) {
-            return $this->tell($this->store->unconfirmedBillings($key, $now, $limit), $now);
+            return $this->tellBillings($key, $now, $limit, $failures);
         }
 
-        return $this->tell($noticed, $now, function (string $orderNumber) use ($now): void {
+        $this->tell($noticed, $now, $failures, function (string $orderNumber) use ($now): void {
             $this->billPreorder($orderNumber, $now);
         });
+
+        return $noticed;
     }
 
     private function billPreorder(string $orderNumber, DateTimeImmutable $now): void

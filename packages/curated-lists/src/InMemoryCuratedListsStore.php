@@ -32,7 +32,7 @@ final class InMemoryCuratedListsStore implements CuratedListsStoreInterface
             throw ListLimitReached::lists($list->owner, $maxLists);
         }
 
-        $this->lists[$list->id] = [] === $list->collaborators ? $list : $list->withCollaborators([], $list->updatedAt);
+        $this->lists[$list->id] = [] === $list->collaborators && [] === $list->invited ? $list : $list->withCollaborators([], $list->updatedAt)->withInvited([]);
     }
 
     public function update(CuratedList $list): void
@@ -42,19 +42,44 @@ final class InMemoryCuratedListsStore implements CuratedListsStoreInterface
         }
     }
 
-    public function addCollaborator(string $list, string $member, int $maxCollaborators, DateTimeImmutable $at): bool
+    public function invite(string $list, string $member, int $maxCollaborators, DateTimeImmutable $at): bool
     {
         $found = $this->lists[$list] ?? throw ListNotFound::for($list);
 
-        if (\in_array($member, $found->collaborators, true)) {
+        if (\in_array($member, [...$found->collaborators, ...$found->invited], true)) {
             return false;
         }
 
-        if (\count($found->collaborators) >= $maxCollaborators) {
+        if (\count($found->collaborators) + \count($found->invited) >= $maxCollaborators) {
             throw ListLimitReached::collaborators($list, $maxCollaborators);
         }
 
+        $this->lists[$list] = $found->withInvited([...$found->invited, $member]);
+
+        return true;
+    }
+
+    public function acceptInvitation(string $list, string $member, DateTimeImmutable $at): bool
+    {
+        if (!$this->removeInvitation($list, $member)) {
+            return false;
+        }
+
+        $found = $this->lists[$list];
         $this->lists[$list] = $found->withCollaborators([...$found->collaborators, $member], $at);
+
+        return true;
+    }
+
+    public function removeInvitation(string $list, string $member): bool
+    {
+        $found = $this->lists[$list] ?? null;
+
+        if (null === $found || !\in_array($member, $found->invited, true)) {
+            return false;
+        }
+
+        $this->lists[$list] = $found->withInvited(array_values(array_diff($found->invited, [$member])));
 
         return true;
     }
@@ -85,6 +110,11 @@ final class InMemoryCuratedListsStore implements CuratedListsStoreInterface
     public function listsWithCollaborator(string $member): array
     {
         return array_values(array_filter($this->lists, static fn (CuratedList $list): bool => \in_array($member, $list->collaborators, true)));
+    }
+
+    public function listsWithInvitation(string $member): array
+    {
+        return array_values(array_filter($this->lists, static fn (CuratedList $list): bool => \in_array($member, $list->invited, true)));
     }
 
     public function listsContaining(ItemRef $item): array
@@ -184,6 +214,10 @@ final class InMemoryCuratedListsStore implements CuratedListsStoreInterface
 
         foreach ($this->listsWithCollaborator($member) as $list) {
             $this->lists[$list->id] = $list->withCollaborators(array_values(array_diff($list->collaborators, [$member])), $list->updatedAt);
+        }
+
+        foreach ($this->listsWithInvitation($member) as $list) {
+            $this->removeInvitation($list->id, $member);
         }
 
         foreach ($this->entriesAddedBy($member) as $entry) {

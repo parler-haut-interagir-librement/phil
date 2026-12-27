@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f691255bf0a28b320209edc99c0207df133d52a90236800d2de768a8fd0dedc5 -->
+<!-- phil-dev source-sha256=b6b35aa5b2f028e3741d15e39dfcf5e5f8b17e1bb00021cedca33d4d4d9dcf06 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -8,7 +8,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\AccessBundle\PhilAccessBundle` | Le bundle : sa configuration `phil_access` et ses services. |
 | `Phil\AccessBundle\Domain\ValueObject\MemberId` | Un membre par un identifiant stable, jamais une adresse courriel. |
 | `Phil\AccessBundle\Domain\ValueObject\SharingLevels` | Les niveaux de partage, du plus large au plus étroit. |
-| `Phil\AccessBundle\Domain\ValueObject\AccessGroup` | Un groupe d'accès déclaré : points d'entrée et durée. |
+| `Phil\AccessBundle\Domain\ValueObject\AccessGroup` | Un groupe d'accès déclaré : points d'entrée et durée ; `endsAt()` dit quand finit une adhésion. |
 | `Phil\AccessBundle\Domain\Status\Visibility` | Tout le monde, membres, administrateurs, propriétaire ; la plus étroite de deux. |
 | `Phil\AccessBundle\Domain\Status\EntryPoint` | Achat, invitation, lot, automatisation, défaut. |
 | `Phil\AccessBundle\Domain\Status\ViewAsEnd` | Pourquoi une vue a pris fin : arrêtée, droit d'administrateur perdu, membre sorti de l'espace. |

@@ -241,6 +241,22 @@ final class ApiKeysBundleTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function testAMemberNamedByAnAddressIsToldTheSiteCreatesNoToken(): void
+    {
+        $this->client->loginUser(new InMemoryUser('alice@example.com', 'secret', ['ROLE_MEMBER']));
+        $crawler = $this->client->request('GET', '/account/tokens/');
+        self::assertSelectorNotExists('[role=alert]');
+
+        $form = $crawler->selectButton('Créer le jeton')->form();
+        $form['create_token[name]'] = 'Script de déploiement';
+        $this->client->submit($form);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('[role=alert]', 'Le jeton n’a pas été créé');
+        self::assertInputValueSame('create_token[name]', 'Script de déploiement');
+        self::assertSelectorNotExists('code');
+    }
+
     public function testTheMembersPageNeedsASignedInMember(): void
     {
         $this->client->request('GET', '/account/tokens/');

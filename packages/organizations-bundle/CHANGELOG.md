@@ -27,6 +27,8 @@ The next version is 0.6.0-alpha.
   [Upgrading](doc/upgrading.md#from-05-to-06).
 - **Break.** `OrganizationStore` gains `removal()`, `removals()`, `removalsOf()`, `saveRemoval()` and `deleteRemoval()`,
   which a store of the application implements.
+- The development requirements take `phil/access-bundle` 0.5, whose memberships by the month end differently, and no
+  earlier version.
 
 ## 0.5.0-alpha - 2026-12-26
 

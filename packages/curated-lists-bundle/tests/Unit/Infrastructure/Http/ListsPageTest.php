@@ -12,6 +12,7 @@ use Phil\CuratedListsBundle\Infrastructure\Http\Exception\ChangeRefused;
 use Phil\CuratedListsBundle\Infrastructure\Http\ListForm;
 use Phil\CuratedListsBundle\Infrastructure\Http\ListsController;
 use Phil\CuratedListsBundle\Infrastructure\Http\Pages;
+use Phil\CuratedListsBundle\Tests\Unit\Fixture\Members;
 use Phil\CuratedListsBundle\Tests\Unit\Fixture\Stage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -40,7 +41,8 @@ final class ListsPageTest extends TestCase
         $public = $stage->list('ada', new ListDefinition('Board <b>games</b>', '', Access::Closed));
         $shared = $stage->list('bob', new ListDefinition('Ours', '', Access::Open));
         $stage->list('bob', new ListDefinition('His', '', Access::Open));
-        $stage->lists->addCollaborator('bob', $shared->id, 'ada');
+        $stage->lists->inviteCollaborator('bob', $shared->id, 'ada');
+        $stage->lists->acceptInvitation('ada', $shared->id);
 
         $response = $stage->get('/lists/');
         $page = new Crawler((string) $response->getContent());
@@ -61,6 +63,7 @@ final class ListsPageTest extends TestCase
 
     #[TestWith(['deleted', 'The list is deleted.'])]
     #[TestWith(['left', 'You no longer curate the list.'])]
+    #[TestWith(['declined', 'You declined the invitation.'])]
     public function testWhatWasJustDone(string $done, string $message): void
     {
         $page = new Crawler((string) new Stage()->get('/lists/?'.$done.'=1')->getContent());
@@ -68,6 +71,75 @@ final class ListsPageTest extends TestCase
         self::assertSame($message, $page->filter('[role=status]')->text());
         self::assertCount(0, new Crawler((string) new Stage()->get('/lists/?'.$done.'=2')->getContent())->filter('[role=status]'));
         self::assertCount(0, new Crawler((string) new Stage()->post('/lists/?'.$done.'=1', ['title' => ''] + self::FORM)->getContent())->filter('[role=status]'));
+    }
+
+    public function testAnInvitationIsShownBeforeItIsAnswered(): void
+    {
+        $stage = new Stage('bob', new Members(['ghost']));
+        $private = $stage->list('ada', new ListDefinition('Board <b>games</b>', "To\nplay"), 'chess');
+        $hidden = $stage->list('ghost', new ListDefinition('Haunted', '', Access::Closed));
+        $stage->lists->inviteCollaborator('ada', $private->id, 'bob');
+        $stage->lists->inviteCollaborator('ghost', $hidden->id, 'bob');
+
+        $response = $stage->get('/lists/');
+        $page = new Crawler((string) $response->getContent());
+
+        self::assertStringStartsWith('My lists My lists Invitations If you accept, you see the list, even a private one, and add, annotate, move and remove any of its entries. The people who curate it see your name. You may leave it at any time. Board <b>games</b> · private · A list by ADA To play Accept Decline Haunted · closed Accept Decline Lists I own You have no list yet. New list', Stage::text($response));
+        self::assertSame(['Accept to curate “Board <b>games</b>”', 'Decline to curate “Board <b>games</b>”', 'Accept to curate “Haunted”', 'Decline to curate “Haunted”'], $page->filter('button[aria-label]')->extract(['aria-label']));
+        self::assertSame([$private->id, $hidden->id], $page->filter('input[name=list]')->extract(['value']));
+    }
+
+    public function testAMemberAccepts(): void
+    {
+        $stage = new Stage('bob');
+        $list = $stage->list('ada');
+        $stage->lists->inviteCollaborator('ada', $list->id, 'bob');
+
+        foreach (['once', 'sent twice'] as $time) {
+            $response = $stage->post('/lists/', ['action' => 'accept', 'list' => $list->id]);
+
+            self::assertSame([303, '/lists/'.$list->id.'?joined=1'], [$response->getStatusCode(), $response->headers->get('Location')], $time);
+        }
+
+        self::assertSame(['bob'], $stage->lists->get('ada', $list->id)->collaborators);
+        self::assertSame([], $stage->lists->listsOf('bob'));
+    }
+
+    public function testAMemberDeclines(): void
+    {
+        $stage = new Stage('bob');
+        $list = $stage->list('ada');
+        $stage->lists->inviteCollaborator('ada', $list->id, 'bob');
+
+        foreach (['once', 'sent twice'] as $time) {
+            $response = $stage->post('/lists/', ['action' => 'decline', 'list' => $list->id]);
+
+            self::assertSame([303, '/lists/?declined=1'], [$response->getStatusCode(), $response->headers->get('Location')], $time);
+        }
+
+        self::assertSame([[], []], [$stage->lists->get('ada', $list->id)->collaborators, $stage->lists->get('ada', $list->id)->invited]);
+    }
+
+    #[TestWith(['accept', '01KBQ8Z0000000000000000000'])]
+    #[TestWith(['accept', 'no list'])]
+    #[TestWith(['decline', 'no list'])]
+    public function testAnInvitationThatIsGone(string $action, string $list): void
+    {
+        $response = new Stage()->post('/lists/', ['action' => $action, 'list' => $list, 'title' => 'Not shown']);
+        $page = new Crawler((string) $response->getContent());
+
+        self::assertSame(422, $response->getStatusCode());
+        self::assertSame('This invitation no longer exists.', $page->filter('[role=alert]')->text());
+        self::assertSame('', $page->filter('input[name=title]')->attr('value'));
+        self::assertSame(['private'], $page->filter('input[name=access][checked]')->extract(['value']));
+    }
+
+    public function testAnAnswerIsYesOrNo(): void
+    {
+        $this->expectException(BadRequestHttpException::class);
+        $this->expectExceptionMessageIsOrContains('No such change.');
+
+        new Stage()->post('/lists/', ['action' => 'later'] + self::FORM);
     }
 
     public function testAVisitorSignsInFirst(): void
@@ -189,6 +261,7 @@ final class ListsPageTest extends TestCase
     #[TestWith(['description'])]
     #[TestWith(['access'])]
     #[TestWith(['ranked'])]
+    #[TestWith(['action'])]
     #[TestWith(['_token'])]
     public function testAFieldIsOneText(string $field): void
     {

@@ -20,7 +20,7 @@ The member's lists and contributions answer the export and the erasure of phil/p
 | Contribution policies `curators_only`, `any_member`, `trust_privilege` | Implemented and tested |
 | `MarkdownExport` and `OpmlExport` on the application's presenter | Implemented and tested |
 | Export and erasure of phil/privacy-bundle | Implemented and tested |
-| Pages: lists, entries, collaborators, "Add to a list", "In these lists", exports as attachments | Implemented and tested |
+| Pages: lists, entries, collaborators who accept an invitation, "Add to a list", "In these lists", exports as attachments | Implemented and tested |
 | Twig functions `curated_lists_containing()` and `curated_lists_public_of()` | Implemented and tested |
 
 ## Documentation
@@ -32,6 +32,7 @@ The member's lists and contributions answer the export and the erasure of phil/p
 | [The pages](doc/pages.md) | The routes, "Add to a list", the names of the items and of the members. |
 | [Extension points](doc/extension-points.md) | The services to replace, and when they are stable. |
 | [Testing](doc/testing.md) | The bundle's tests. |
+| [Upgrade](UPGRADE.md) | What changes from one version to the next, and what an application does about it. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |
 
 ## Quick start

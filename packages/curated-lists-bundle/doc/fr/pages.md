@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a4fd84471550afc50923a91d22ed7503d8221bc71c33385c3bcdad67f626c376 -->
+<!-- phil-dev source-sha256=ee8b1251db13b45a5b9632784eefe0050d085ff8272e608a3b7a229c5f3321f4 -->
 # Les pages
 
 Les pages sont éteintes tant que l'application ne les allume pas. Elles montrent les éléments d'une liste par
@@ -29,8 +29,8 @@ domaine `phil_curated_lists`.
 
 | Route | Chemin | Qui | Quoi |
 |---|---|---|---|
-| `phil_curated_lists_index` | `/` | Un membre | Les listes qu'il possède, celles qu'il tient avec d'autres, et le formulaire d'une nouvelle |
-| `phil_curated_lists_show` | `/{list}` | Quiconque peut voir la liste | La liste et ses entrées ; le propriétaire la modifie, nomme ses collaborateurs et la supprime, un collaborateur la quitte |
+| `phil_curated_lists_index` | `/` | Un membre | Les listes qu'il possède, celles qu'il tient avec d'autres, les invitations auxquelles il répond, et le formulaire d'une nouvelle |
+| `phil_curated_lists_show` | `/{list}` | Quiconque peut voir la liste | La liste et ses entrées ; le propriétaire la modifie, invite ses collaborateurs et la supprime, un collaborateur la quitte |
 | `phil_curated_lists_entry` | `/{list}/entries/{entry}` | Un curateur, ou qui a ajouté l'entrée | La note de l'entrée et son retrait ; pour un curateur, sa place |
 | `phil_curated_lists_add` | `/add/{type}/{item}` | Un membre | « Ajouter à une liste » |
 | `phil_curated_lists_item` | `/with/{type}/{item}` | Tout le monde | « Dans ces listes » : les listes qui contiennent l'élément, celles que le lecteur peut voir |
@@ -89,7 +89,7 @@ privées qu'il tient : gardez une telle page hors des caches partagés.
 
 Sans annuaire, les pages montrent des identifiants. Un service qui implémente `MemberDirectoryInterface` donne les noms
 et les profils. Un membre qu'il laisse de côté, parti ou caché au lecteur, paraît sous son identifiant aux curateurs de
-la liste et à personne d'autre, et ne peut pas devenir collaborateur. Les visiteurs voient le propriétaire d'une liste,
+la liste et à personne d'autre, et ne peut pas être invité. Les visiteurs voient le propriétaire d'une liste,
 jamais ses collaborateurs ni qui a ajouté une entrée.
 
 ```php
@@ -119,7 +119,7 @@ L'adresse d'un profil est un chemin du site ou une adresse http(s) ; toute autre
 
 ## Les collaborateurs
 
-Le propriétaire d'une liste tape l'identifiant d'un membre pour la tenir avec lui. Un service qui implémente
+Le propriétaire d'une liste tape l'identifiant d'un membre pour l'inviter à la tenir avec lui. Un service qui implémente
 `MemberFinderInterface` lui permet de taper plutôt un nom :
 
 ```php
@@ -138,8 +138,17 @@ final readonly class MemberFinder implements MemberFinderInterface
 }
 ```
 
-Le membre devient collaborateur aussitôt et peut quitter la liste. Écoutez `CollaboratorAdded` pour l'avertir, et
-répondez null pour qui le propriétaire ne peut pas joindre, comme un membre qui le bloque. Le formulaire dit si un nom
+Le membre invité répond depuis la page de ses listes, où l'invitation donne le titre, la description et le propriétaire
+de la liste. Il n'a aucun droit sur elle avant d'accepter : une liste privée répond encore 404. Une fois qu'il a accepté,
+il peut la quitter à tout moment. Tant qu'il n'a pas répondu, seul le propriétaire voit qui il a invité, et peut annuler
+l'invitation.
+
+Aucune page ne dit à un membre qu'il est invité, sauf celle de ses listes : écoutez `CollaboratorInvited` pour lui en
+envoyer l'adresse, et `CollaboratorAdded` et `InvitationRemoved` pour prévenir le propriétaire de la réponse. Ces
+événements sont ceux de `phil/curated-lists`.
+
+Répondez null pour qui le propriétaire ne peut pas joindre, comme un membre qui le bloque : un propriétaire peut inviter
+de nouveau un membre qui a décliné. Le formulaire dit si un nom
 existe : limitez la fréquence de ses envois quand les noms ne sont pas publics.
 
 ## Le membre connecté

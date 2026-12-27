@@ -15,7 +15,8 @@ foreach ($lists->listsOf($viewer) as $list) {
 }
 ```
 
-`listsCuratedBy()` gives the lists the viewer curates as a collaborator, to offer them too. `publicListsOf()` gives the
+`listsCuratedBy()` gives the lists the viewer curates as a collaborator, to offer them too, and
+`invitationsOf()` those the member is invited to and answers. `publicListsOf()` gives the
 closed and open lists of a member, for their profile.
 
 ## Adding, annotating, ordering
@@ -112,7 +113,7 @@ an attachment named after the list.
 - `exportOf($member)` gives the lists the member owns with their entries, and the entries they added to other lists,
   for the export of their data. The note of such an entry is left out when another member wrote it, or when its author
   is not known.
-- `forgetMember($member)` deletes the lists they own with their entries, takes them off the collaborators of every
-  list, removes every entry they added, and empties the notes they wrote on the entries of others. Nothing is
-  dispatched: the erasure of an account is not a change to report.
+- `forgetMember($member)` deletes the lists they own with their entries, takes them off the collaborators and the
+  invitations of every list, removes every entry they added, and empties the notes they wrote on the entries of others.
+  Nothing is dispatched: the erasure of an account is not a change to report.
 - `forgetItem($item)` takes a content off every list when the application deletes it; nothing is dispatched.

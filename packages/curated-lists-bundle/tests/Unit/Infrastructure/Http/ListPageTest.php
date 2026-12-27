@@ -39,7 +39,8 @@ final class ListPageTest extends TestCase
     {
         $stage = new Stage(directory: new Members(names: ['cleo' => 'كليو']), items: new Items(labels: ['go' => 'لعبة'], unlinked: ['go']));
         $list = $stage->list('ada', new ListDefinition('Games', "To\nplay"), 'chess');
-        $stage->lists->addCollaborator('ada', $list->id, 'cleo');
+        $stage->lists->inviteCollaborator('ada', $list->id, 'cleo');
+        $stage->lists->acceptInvitation('cleo', $list->id);
         $stage->lists->add('cleo', $list->id, new ItemRef('game', 'go'), "Long\nbut good");
 
         $response = $stage->get('/lists/'.$list->id);
@@ -66,7 +67,8 @@ final class ListPageTest extends TestCase
         $directory = new Members();
         $stage = new Stage(null, $directory);
         $list = $stage->list('ada', new ListDefinition('Games', '', Access::Open), 'chess');
-        $stage->lists->addCollaborator('ada', $list->id, 'cleo');
+        $stage->lists->inviteCollaborator('ada', $list->id, 'cleo');
+        $stage->lists->acceptInvitation('cleo', $list->id);
         $stage->lists->add('cleo', $list->id, new ItemRef('game', 'go'));
 
         $response = $stage->get('/lists/'.$list->id.'?saved=1');
@@ -89,8 +91,10 @@ final class ListPageTest extends TestCase
     {
         $stage = new Stage('bob', new Members(['ada', 'cleo']));
         $list = $stage->list('ada', 'Games', 'chess');
-        $stage->lists->addCollaborator('ada', $list->id, 'bob');
-        $stage->lists->addCollaborator('ada', $list->id, 'cleo');
+        $stage->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $stage->lists->acceptInvitation('bob', $list->id);
+        $stage->lists->inviteCollaborator('ada', $list->id, 'cleo');
+        $stage->lists->acceptInvitation('cleo', $list->id);
 
         $response = $stage->get('/lists/'.$list->id);
         $page = $this->page($response);
@@ -104,7 +108,8 @@ final class ListPageTest extends TestCase
     {
         $stage = new Stage('42', new Members());
         $list = $stage->list('42', 'Games', '7');
-        $stage->lists->addCollaborator('42', $list->id, '43');
+        $stage->lists->inviteCollaborator('42', $list->id, '43');
+        $stage->lists->acceptInvitation('43', $list->id);
 
         self::assertStringContainsString('1 entry 7 · added by 42 Edit', Stage::text($stage->get('/lists/'.$list->id)));
         self::assertSame(['43'], $this->page($stage->get('/lists/'.$list->id))->filter('input[name=member][type=hidden]')->extract(['value']));
@@ -302,8 +307,8 @@ final class ListPageTest extends TestCase
         $response = $stage->post('/lists/'.$list->id, ['action' => 'invite', 'member' => ' bob ']);
 
         self::assertSame([303, '/lists/'.$list->id.'?saved=1'], [$response->getStatusCode(), $response->headers->get('Location')]);
-        self::assertSame(303, $stage->post('/lists/'.$list->id, ['action' => 'invite', 'member' => 'bob'])->getStatusCode(), 'A collaborator already.');
-        self::assertSame(['bob'], $stage->lists->get('ada', $list->id)->collaborators);
+        self::assertSame(303, $stage->post('/lists/'.$list->id, ['action' => 'invite', 'member' => 'bob'])->getStatusCode(), 'Invited already.');
+        self::assertSame(['bob'], $stage->lists->get('ada', $list->id)->invited);
     }
 
     public function testAFinderTakesAName(): void
@@ -314,7 +319,7 @@ final class ListPageTest extends TestCase
         $stage->post('/lists/'.$list->id, ['action' => 'invite', 'member' => ' Bob B. ']);
 
         self::assertSame([['Bob B.', 'ada']], $finder->asked);
-        self::assertSame(['bob'], $stage->lists->get('ada', $list->id)->collaborators);
+        self::assertSame(['bob'], $stage->lists->get('ada', $list->id)->invited);
         self::assertSame('Name of the member', $this->page($stage->get('/lists/'.$list->id))->filter('label[for=phil-curated-lists-member]')->text());
     }
 
@@ -331,7 +336,7 @@ final class ListPageTest extends TestCase
         self::assertSame('phil-curated-lists-member-help phil-curated-lists-error', $page->filter('#phil-curated-lists-member[aria-invalid=true]')->attr('aria-describedby'));
         self::assertSame('Games', $page->filter('input[name=title]')->attr('value'));
         self::assertCount(1, $page->filter('[aria-invalid]'));
-        self::assertSame([], $stage->lists->get('ada', $list->id)->collaborators);
+        self::assertSame([], $stage->lists->get('ada', $list->id)->invited);
 
         if (mb_check_encoding($name, 'UTF-8')) {
             self::assertSame($name, $page->filter('#phil-curated-lists-member')->attr('value'));
@@ -364,7 +369,59 @@ final class ListPageTest extends TestCase
         $list = $stage->list();
         $stage->post('/lists/'.$list->id, ['action' => 'invite', 'member' => str_repeat('é', 191)]);
 
-        self::assertSame(['bob'], $stage->lists->get('ada', $list->id)->collaborators);
+        self::assertSame(['bob'], $stage->lists->get('ada', $list->id)->invited);
+    }
+
+    public function testTheOwnerSeesWhomTheyInvitedAndWithdraws(): void
+    {
+        $stage = new Stage(directory: new Members(['ghost']));
+        $list = $stage->list('ada', new ListDefinition('Games', '', Access::Closed));
+        $stage->lists->inviteCollaborator('ada', $list->id, 'cleo');
+        $stage->lists->acceptInvitation('cleo', $list->id);
+        $stage->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $stage->lists->inviteCollaborator('ada', $list->id, 'ghost');
+
+        $response = $stage->get('/lists/'.$list->id);
+        self::assertStringContainsString('Collaborators CLEO Remove Invited, without an answer yet BOB Withdraw ghost Withdraw Identifier of the member', Stage::text($response));
+        self::assertCount(1, $this->page($response)->filter('button[aria-label="Withdraw the invitation of BOB"]'));
+
+        foreach (['cleo', 'bob', null] as $viewer) {
+            $stage->member = $viewer;
+            self::assertStringNotContainsStringIgnoringCase('bob', Stage::text($stage->get('/lists/'.$list->id)), 'The invited member has not agreed to be seen.');
+        }
+
+        $stage->member = 'ada';
+
+        foreach (['bob', 'ghost'] as $member) {
+            self::assertSame(303, $stage->post('/lists/'.$list->id, ['action' => 'dismiss', 'member' => $member])->getStatusCode());
+        }
+
+        self::assertSame([['cleo'], []], [$stage->lists->get('ada', $list->id)->collaborators, $stage->lists->get('ada', $list->id)->invited]);
+        self::assertStringNotContainsString('Invited, without', Stage::text($stage->get('/lists/'.$list->id)));
+    }
+
+    public function testAnInvitedMemberDoesNotSeeAPrivateList(): void
+    {
+        $stage = new Stage('bob');
+        $list = $stage->list('ada');
+        $stage->lists->inviteCollaborator('ada', $list->id, 'bob');
+
+        $this->expectException(NotFoundHttpException::class);
+
+        $stage->get('/lists/'.$list->id);
+    }
+
+    public function testWhoeverJustAcceptedIsTold(): void
+    {
+        $stage = new Stage('bob');
+        $list = $stage->list('ada', new ListDefinition('Games', '', Access::Closed));
+        self::assertCount(0, $this->page($stage->get('/lists/'.$list->id.'?joined=1'))->filter('[role=status]'));
+
+        $stage->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $stage->lists->acceptInvitation('bob', $list->id);
+
+        self::assertSame('You now curate this list.', $this->page($stage->get('/lists/'.$list->id.'?joined=1'))->filter('[role=status]')->text());
+        self::assertCount(0, $this->page($stage->get('/lists/'.$list->id.'?joined=2'))->filter('[role=status]'));
     }
 
     public function testTheCollaboratorTooMany(): void
@@ -373,12 +430,13 @@ final class ListPageTest extends TestCase
         $list = $stage->list();
 
         foreach (range(1, CuratedLists::MAX_COLLABORATORS) as $number) {
-            $stage->lists->addCollaborator('ada', $list->id, 'member-'.$number);
+            $stage->lists->inviteCollaborator('ada', $list->id, 'member-'.$number);
+            $stage->lists->acceptInvitation('member-'.$number, $list->id);
         }
 
         $page = $this->page($stage->post('/lists/'.$list->id, ['action' => 'invite', 'member' => 'bob']));
 
-        self::assertSame('This list already has 20 collaborators, the most allowed.', $page->filter('[role=alert]')->text());
+        self::assertSame('This list already has 20 collaborators and invited members, the most allowed.', $page->filter('[role=alert]')->text());
         self::assertSame('bob', $page->filter('#phil-curated-lists-member[aria-invalid=true]')->attr('value'));
     }
 
@@ -386,7 +444,9 @@ final class ListPageTest extends TestCase
     {
         $stage = new Stage();
         $list = $stage->list();
-        $stage->lists->addCollaborator('ada', $list->id, 'bob');
+        $stage->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $stage->lists->acceptInvitation('bob', $list->id);
+
         $response = $stage->post('/lists/'.$list->id, ['action' => 'dismiss', 'member' => 'bob']);
 
         self::assertSame([303, '/lists/'.$list->id.'?saved=1'], [$response->getStatusCode(), $response->headers->get('Location')]);
@@ -402,7 +462,9 @@ final class ListPageTest extends TestCase
     {
         $stage = new Stage('bob');
         $list = $stage->list('ada');
-        $stage->lists->addCollaborator('ada', $list->id, 'bob');
+        $stage->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $stage->lists->acceptInvitation('bob', $list->id);
+
         $response = $stage->post('/lists/'.$list->id, ['action' => 'leave']);
 
         self::assertSame([303, '/lists/?left=1'], [$response->getStatusCode(), $response->headers->get('Location')]);
@@ -424,7 +486,9 @@ final class ListPageTest extends TestCase
     {
         $stage = new Stage($member);
         $list = $stage->list('ada', new ListDefinition('Games', '', Access::Closed));
-        $stage->lists->addCollaborator('ada', $list->id, 'cleo');
+        $stage->lists->inviteCollaborator('ada', $list->id, 'cleo');
+        $stage->lists->acceptInvitation('cleo', $list->id);
+
         $before = $stage->lists->get('ada', $list->id);
 
         try {

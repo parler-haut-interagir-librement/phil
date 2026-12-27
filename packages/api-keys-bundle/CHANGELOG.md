@@ -6,6 +6,21 @@ All notable changes to `phil/api-keys-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.1-alpha.
+
+### Changed
+
+- The development requirements take `phil/rate-limit-bundle` from 0.3.3, its latest security release, and no earlier one.
+
+### Fixed
+
+- On a site that signs its members in by e-mail address and names no `current_member`, creating a token on the members'
+  page answered with an error 500. The page now says that the site cannot create it, with the status `422`, and the
+  reason is logged as an error. A template of your own reads `unavailable`: see [Upgrading](doc/upgrading.md).
+  The bundle now requires `psr/log`.
+
 ## 0.4.0-alpha - 2026-12-26
 
 ### Security

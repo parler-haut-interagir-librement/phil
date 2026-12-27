@@ -11,10 +11,12 @@ use Phil\CuratedLists\CuratedLists;
 use Phil\CuratedLists\CuratorsOnlyPolicy;
 use Phil\CuratedLists\Entry;
 use Phil\CuratedLists\Event\CollaboratorAdded;
+use Phil\CuratedLists\Event\CollaboratorInvited;
 use Phil\CuratedLists\Event\CollaboratorRemoved;
 use Phil\CuratedLists\Event\EntryAdded;
 use Phil\CuratedLists\Event\EntryRemoved;
 use Phil\CuratedLists\Event\EntryUpdated;
+use Phil\CuratedLists\Event\InvitationRemoved;
 use Phil\CuratedLists\Event\ListCreated;
 use Phil\CuratedLists\Event\ListDeleted;
 use Phil\CuratedLists\Event\ListUpdated;
@@ -29,6 +31,7 @@ use Phil\CuratedLists\ListDefinition;
 use Phil\CuratedLists\Tests\Unit\Fixture\RecordingDispatcher;
 use Phil\CuratedLists\Tests\Unit\Fixture\RefusingPolicy;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Uid\Ulid;
@@ -135,7 +138,8 @@ final class CuratedListsTest extends TestCase
     public function testTheOwnerChangesAList(): void
     {
         $list = $this->make();
-        $this->lists->addCollaborator('ada', $list->id, 'bob');
+        $this->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $this->lists->acceptInvitation('bob', $list->id);
         $this->lists->add('ada', $list->id, $this->game('1'));
 
         $this->events->events = [];
@@ -155,7 +159,8 @@ final class CuratedListsTest extends TestCase
     public function testACollaboratorDoesNotChangeTheList(): void
     {
         $list = $this->make(Access::Closed);
-        $this->lists->addCollaborator('ada', $list->id, 'bob');
+        $this->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $this->lists->acceptInvitation('bob', $list->id);
 
         $this->expectException(ListNotFound::class);
         $this->expectExceptionMessageIs(\sprintf('There is no list "%s" here.', $list->id));
@@ -181,7 +186,8 @@ final class CuratedListsTest extends TestCase
     public function testAPrivateListIsSeenByItsCuratorsAndReadsAsNoListToOthers(): void
     {
         $list = $this->make();
-        $this->lists->addCollaborator('ada', $list->id, 'bob');
+        $this->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $this->lists->acceptInvitation('bob', $list->id);
 
         self::assertSame($list->id, $this->lists->get('ada', $list->id)->id);
         self::assertSame($list->id, $this->lists->get('bob', $list->id)->id);
@@ -225,7 +231,8 @@ final class CuratedListsTest extends TestCase
         $closed = $this->make(Access::Closed);
         $open = $this->make(Access::Open);
         $theirs = $this->make(Access::Private, owner: 'bob');
-        $this->lists->addCollaborator('bob', $theirs->id, 'ada');
+        $this->lists->inviteCollaborator('bob', $theirs->id, 'ada');
+        $this->lists->acceptInvitation('ada', $theirs->id);
 
         self::assertSame([$private->id, $closed->id, $open->id], array_map(static fn (CuratedList $list): string => $list->id, $this->lists->listsOf('ada')));
         self::assertSame([$closed->id, $open->id], array_map(static fn (CuratedList $list): string => $list->id, $this->lists->publicListsOf('ada')));
@@ -247,19 +254,146 @@ final class CuratedListsTest extends TestCase
         self::assertSame([], $this->lists->listsContaining('ada', $this->game('2')));
     }
 
-    public function testTheOwnerInvitesCollaborators(): void
+    public function testAMemberInvitedCuratesTheListOnceTheyAccept(): void
     {
         $list = $this->make();
+        $this->lists->add('ada', $list->id, $this->game('1'));
+        $this->events->events = [];
         $this->clock->modify('+1 hour');
 
-        self::assertTrue($this->lists->addCollaborator('ada', $list->id, 'bob'));
-        self::assertTrue($this->lists->addCollaborator('ada', $list->id, 'cy'));
-        self::assertFalse($this->lists->addCollaborator('ada', $list->id, 'bob'));
+        self::assertTrue($this->lists->inviteCollaborator('ada', $list->id, 'bob'));
+        self::assertTrue($this->lists->inviteCollaborator('ada', $list->id, 'cy'));
+        self::assertFalse($this->lists->inviteCollaborator('ada', $list->id, 'bob'));
 
-        $saved = $this->store->find($list->id);
-        self::assertSame(['bob', 'cy'], $saved?->collaborators);
-        self::assertEquals($this->clock->now(), $saved->updatedAt);
-        self::assertEquals([new CollaboratorAdded('ada', $list->id, 'bob'), new CollaboratorAdded('ada', $list->id, 'cy')], $this->events->events);
+        $invited = $this->store->find($list->id);
+        self::assertSame([[], ['bob', 'cy']], [$invited?->collaborators, $invited?->invited]);
+        self::assertEquals($list->updatedAt, $invited?->updatedAt);
+        self::assertEquals([$invited], $this->lists->invitationsOf('bob'));
+        self::assertSame([], $this->lists->listsCuratedBy('bob'));
+
+        foreach ([$this->lists->get(...), $this->lists->entries(...)] as $read) {
+            try {
+                $read('bob', $list->id);
+                self::fail('An invited member does not see a private list.');
+            } catch (ListNotFound) {
+            }
+        }
+
+        $accepted = $this->lists->acceptInvitation('bob', $list->id);
+
+        self::assertEquals($accepted, $this->store->find($list->id));
+        self::assertSame([['bob'], ['cy']], [$accepted->collaborators, $accepted->invited]);
+        self::assertEquals($this->clock->now(), $accepted->updatedAt);
+        self::assertEquals([$accepted], $this->lists->listsCuratedBy('bob'));
+        self::assertSame([], $this->lists->invitationsOf('bob'));
+        self::assertFalse($this->lists->inviteCollaborator('ada', $list->id, 'bob'));
+        self::assertEquals([new CollaboratorInvited('ada', $list->id, 'bob'), new CollaboratorInvited('ada', $list->id, 'cy'), new CollaboratorAdded('ada', $list->id, 'bob')], $this->events->events);
+    }
+
+    public function testAcceptingAgainChangesNothing(): void
+    {
+        $list = $this->make();
+        $this->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $this->lists->acceptInvitation('bob', $list->id);
+
+        $this->events->events = [];
+        $this->clock->modify('+1 hour');
+
+        self::assertEquals($this->store->find($list->id), $this->lists->acceptInvitation('bob', $list->id));
+        self::assertEquals($list->updatedAt, $this->store->find($list->id)?->updatedAt);
+        self::assertSame([], $this->events->events);
+    }
+
+    public function testNobodyAcceptsAnInvitationThatIsNotTheirs(): void
+    {
+        $list = $this->make(Access::Open);
+        $this->lists->inviteCollaborator('ada', $list->id, 'bob');
+
+        foreach ([['cy', $list->id], ['bob', new Ulid()->toBase32()]] as [$member, $id]) {
+            try {
+                $this->lists->acceptInvitation($member, $id);
+                self::fail('There is no such invitation.');
+            } catch (ListNotFound) {
+            }
+        }
+
+        $this->lists->removeCollaborator('ada', $list->id, 'bob');
+        $this->expectException(ListNotFound::class);
+
+        $this->lists->acceptInvitation('bob', $list->id);
+    }
+
+    public function testAMemberDeclines(): void
+    {
+        $list = $this->make();
+        $this->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $this->lists->inviteCollaborator('ada', $list->id, 'cy');
+
+        $this->events->events = [];
+        $this->clock->modify('+1 hour');
+
+        self::assertTrue($this->lists->declineInvitation('bob', $list->id));
+        self::assertFalse($this->lists->declineInvitation('bob', $list->id));
+        self::assertFalse($this->lists->declineInvitation('bob', new Ulid()->toBase32()));
+        self::assertEquals($list->withInvited(['cy']), $this->store->find($list->id));
+        self::assertEquals([new InvitationRemoved('ada', $list->id, 'bob', 'bob')], $this->events->events);
+        self::assertTrue($this->lists->inviteCollaborator('ada', $list->id, 'bob'));
+    }
+
+    public function testACollaboratorDoesNotDeclineAnyMore(): void
+    {
+        $list = $this->make();
+        $this->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $this->lists->acceptInvitation('bob', $list->id);
+
+        self::assertFalse($this->lists->declineInvitation('bob', $list->id));
+        self::assertSame(['bob'], $this->store->find($list->id)?->collaborators);
+    }
+
+    public function testTheOwnerWithdrawsAnInvitation(): void
+    {
+        $list = $this->make();
+        $this->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $this->events->events = [];
+
+        self::assertTrue($this->lists->removeCollaborator('ada', $list->id, 'bob'));
+        self::assertFalse($this->lists->removeCollaborator('ada', $list->id, 'bob'));
+        self::assertSame([], $this->lists->invitationsOf('bob'));
+        self::assertEquals([new InvitationRemoved('ada', $list->id, 'bob', 'ada')], $this->events->events);
+    }
+
+    public function testAnInvitedMemberHasNoPlaceToLeave(): void
+    {
+        $list = $this->make(Access::Open);
+        $this->lists->inviteCollaborator('ada', $list->id, 'bob');
+
+        $this->expectException(ListNotFound::class);
+
+        $this->lists->removeCollaborator('bob', $list->id, 'bob');
+    }
+
+    #[DataProvider('invitationCalls')]
+    public function testTheInvitedMemberIsChecked(string $method): void
+    {
+        $this->expectException(InvalidCuratedList::class);
+
+        match ($method) {
+            'invitationsOf' => $this->lists->invitationsOf('bob@example.com'),
+            'accept' => $this->lists->acceptInvitation('bob@example.com', new Ulid()->toBase32()),
+            'accept, the list' => $this->lists->acceptInvitation('bob', 'no list'),
+            'decline' => $this->lists->declineInvitation('bob@example.com', new Ulid()->toBase32()),
+            default => $this->lists->declineInvitation('bob', 'no list'),
+        };
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function invitationCalls(): iterable
+    {
+        foreach (['invitationsOf', 'accept', 'accept, the list', 'decline', 'decline, the list'] as $call) {
+            yield $call => [$call];
+        }
     }
 
     public function testTheOwnerIsNotACollaborator(): void
@@ -269,17 +403,20 @@ final class CuratedListsTest extends TestCase
         $this->expectException(InvalidCuratedList::class);
         $this->expectExceptionMessageIs('The owner of a list is not one of its collaborators.');
 
-        $this->lists->addCollaborator('ada', $list->id, 'ada');
+        $this->lists->inviteCollaborator('ada', $list->id, 'ada');
+        $this->lists->acceptInvitation('ada', $list->id);
     }
 
     public function testOnlyTheOwnerInvites(): void
     {
         $list = $this->make();
-        $this->lists->addCollaborator('ada', $list->id, 'bob');
+        $this->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $this->lists->acceptInvitation('bob', $list->id);
 
         $this->expectException(ListNotFound::class);
 
-        $this->lists->addCollaborator('bob', $list->id, 'cy');
+        $this->lists->inviteCollaborator('bob', $list->id, 'cy');
+        $this->lists->acceptInvitation('cy', $list->id);
     }
 
     public function testAListHasTwentyCollaboratorsAtMost(): void
@@ -287,16 +424,18 @@ final class CuratedListsTest extends TestCase
         $list = $this->make();
 
         for ($i = 0; $i < CuratedLists::MAX_COLLABORATORS; ++$i) {
-            $this->lists->addCollaborator('ada', $list->id, 'member-'.$i);
+            $this->lists->inviteCollaborator('ada', $list->id, 'member-'.$i);
+            $this->lists->acceptInvitation('member-'.$i, $list->id);
         }
 
-        self::assertFalse($this->lists->addCollaborator('ada', $list->id, 'member-0'));
+        self::assertFalse($this->lists->inviteCollaborator('ada', $list->id, 'member-0'));
 
         try {
-            $this->lists->addCollaborator('ada', $list->id, 'one-more');
+            $this->lists->inviteCollaborator('ada', $list->id, 'one-more');
+            $this->lists->acceptInvitation('one-more', $list->id);
             self::fail('The twenty-first collaborator is refused.');
         } catch (ListLimitReached $listLimitReached) {
-            self::assertSame(\sprintf('The list "%s" has 20 collaborators, the most one list has.', $list->id), $listLimitReached->getMessage());
+            self::assertSame(\sprintf('The list "%s" has 20 collaborators and invited members, the most one list has.', $list->id), $listLimitReached->getMessage());
         }
 
         self::assertCount(20, $this->store->find($list->id)->collaborators ?? []);
@@ -305,9 +444,12 @@ final class CuratedListsTest extends TestCase
     public function testTheOwnerTakesACollaboratorOffAndACollaboratorLeaves(): void
     {
         $list = $this->make();
-        $this->lists->addCollaborator('ada', $list->id, 'bob');
-        $this->lists->addCollaborator('ada', $list->id, 'cy');
-        $this->lists->addCollaborator('ada', $list->id, 'dee');
+        $this->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $this->lists->acceptInvitation('bob', $list->id);
+        $this->lists->inviteCollaborator('ada', $list->id, 'cy');
+        $this->lists->acceptInvitation('cy', $list->id);
+        $this->lists->inviteCollaborator('ada', $list->id, 'dee');
+        $this->lists->acceptInvitation('dee', $list->id);
 
         $entry = $this->lists->add('bob', $list->id, $this->game('1'));
         $this->events->events = [];
@@ -327,8 +469,10 @@ final class CuratedListsTest extends TestCase
     public function testACollaboratorTakesNobodyElseOff(): void
     {
         $list = $this->make(Access::Open);
-        $this->lists->addCollaborator('ada', $list->id, 'bob');
-        $this->lists->addCollaborator('ada', $list->id, 'cy');
+        $this->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $this->lists->acceptInvitation('bob', $list->id);
+        $this->lists->inviteCollaborator('ada', $list->id, 'cy');
+        $this->lists->acceptInvitation('cy', $list->id);
 
         $this->expectException(ListNotFound::class);
 
@@ -353,7 +497,9 @@ final class CuratedListsTest extends TestCase
     public function testACuratorPutsItemsOnTheirListInOrderWithANote(): void
     {
         $list = $this->make();
-        $this->lists->addCollaborator('ada', $list->id, 'bob');
+        $this->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $this->lists->acceptInvitation('bob', $list->id);
+
         $this->events->events = [];
 
         $first = $this->lists->add('ada', $list->id, $this->game('1'), " Long.\r\nWorth it. ");
@@ -457,7 +603,9 @@ final class CuratedListsTest extends TestCase
     public function testACuratorChangesAnyNoteAndAContributorTheirOwn(): void
     {
         $list = $this->make(Access::Open);
-        $this->lists->addCollaborator('ada', $list->id, 'bob');
+        $this->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $this->lists->acceptInvitation('bob', $list->id);
+
         $mine = $this->lists->add('cy', $list->id, $this->game('1'), 'Mine.');
         $theirs = $this->lists->add('dee', $list->id, $this->game('2'));
         $this->events->events = [];
@@ -539,7 +687,9 @@ final class CuratedListsTest extends TestCase
     public function testACuratorMovesAnEntry(): void
     {
         $list = $this->make(ranked: true);
-        $this->lists->addCollaborator('ada', $list->id, 'bob');
+        $this->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $this->lists->acceptInvitation('bob', $list->id);
+
         $entries = [];
 
         foreach (['1', '2', '3', '4'] as $id) {
@@ -640,7 +790,9 @@ final class CuratedListsTest extends TestCase
     public function testTheExportOfAFormerCollaboratorLeavesOutTheNotesAnotherMemberWrote(): void
     {
         $list = $this->make();
-        $this->lists->addCollaborator('ada', $list->id, 'bob');
+        $this->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $this->lists->acceptInvitation('bob', $list->id);
+
         $mine = $this->lists->add('bob', $list->id, $this->game('1'), 'By bob.');
         $rewritten = $this->lists->add('bob', $list->id, $this->game('2'), 'By bob too.');
         $bare = $this->lists->add('bob', $list->id, $this->game('3'));
@@ -663,7 +815,8 @@ final class CuratedListsTest extends TestCase
     {
         $own = $this->make(owner: 'bob');
         $list = $this->make(Access::Open);
-        $this->lists->addCollaborator('ada', $list->id, 'bob');
+        $this->lists->inviteCollaborator('ada', $list->id, 'bob');
+        $this->lists->acceptInvitation('bob', $list->id);
         $this->lists->add('bob', $list->id, $this->game('1'));
 
         $kept = $this->lists->add('ada', $list->id, $this->game('2'));
@@ -699,7 +852,12 @@ final class CuratedListsTest extends TestCase
         $lists = new CuratedLists($this->store, $this->clock);
         $list = $lists->create('ada', new ListDefinition('Picks', access: Access::Open));
         $lists->update('ada', $list->id, new ListDefinition('Picks', access: Access::Open, ranked: true));
-        $lists->addCollaborator('ada', $list->id, 'bob');
+        $lists->inviteCollaborator('ada', $list->id, 'bob');
+        $lists->acceptInvitation('bob', $list->id);
+        $lists->inviteCollaborator('ada', $list->id, 'dee');
+        self::assertTrue($lists->declineInvitation('dee', $list->id));
+        $lists->inviteCollaborator('ada', $list->id, 'dee');
+        self::assertTrue($lists->removeCollaborator('ada', $list->id, 'dee'));
 
         try {
             $lists->add('cy', $list->id, $this->game('1'));

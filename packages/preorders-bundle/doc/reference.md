@@ -23,12 +23,13 @@ Every public type of the package, with its role.
 | `Domain\Exception\InvalidPreorder` | A value no release or pre-order may hold. |
 | `Domain\Exception\PreorderRefused` | A step the release or the pre-order does not allow where it stands. |
 | `Application\Preorders` | `announce()`, `postpone()`, `lock()`, `scheduleLock()`, `reopen()`, `remind()`, `stopReminders()`, `place()`, `change()`, `withdraw()`, `confirmNotice()`, `release()`, `confirmBilling()`, `cancel()`, `confirmCancellation()`, `find()`, `findRelease()`, `mayDeliver()`, `amountDue()`. |
+| `Application\PreorderFailures` | What failed during one run of `release()` or `cancel()`: `all()`, `first()`, `contains()`, `add()`, `count()`. |
 | `Application\Port\DeferredBilling` | How a pre-order is paid later: `open()`, `guaranteePrice()`, `bill()`, `cancel()`, `amountDue()`. |
 | `Application\Port\BillingOutcome` | `Called`, `Paid` or `Unpaid`. |
 | `Application\Port\UnitOfWork` | Writes a pre-order and its deferred sale together: `transactional()`. |
 | `Infrastructure\Commerce\CommerceDeferredBilling` | The billing by the deferred sales of phil/commerce-bundle. |
 | `Infrastructure\Doctrine\DbalPreorderStore` | The store in two tables, through Doctrine DBAL. |
-| `Infrastructure\Doctrine\DoctrineUnitOfWork` | The unit of work in a transaction of the entity manager. |
+| `Infrastructure\Doctrine\DoctrineUnitOfWork` | The unit of work in a transaction of the entity manager, reset after a failure. |
 | `Infrastructure\Doctrine\PreorderTables` | The tables `phil_preorders_releases` and `phil_preorders_preorders`. |
 | `Infrastructure\Doctrine\PreorderSchemaListener` | Adds the tables to the schema the ORM generates. |
 | `Infrastructure\Memory\InMemoryPreorderStore` | The store in memory, for tests. |

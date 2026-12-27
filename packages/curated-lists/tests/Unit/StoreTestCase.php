@@ -14,6 +14,7 @@ use Phil\CuratedLists\Exception\ListLimitReached;
 use Phil\CuratedLists\Exception\ListNotFound;
 use Phil\CuratedLists\ItemRef;
 use Phil\CuratedLists\ListDefinition;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -29,7 +30,8 @@ abstract class StoreTestCase extends TestCase
     {
         $list = $this->list('L1', 'ada');
         $this->entry('E1', 'L1', '1');
-        $this->store()->addCollaborator('L1', 'bob', 20, $this->at());
+        $this->store()->invite('L1', 'bob', 20, $this->at());
+        $this->store()->acceptInvitation('L1', 'bob', $this->at());
 
         self::assertEquals($list->withCollaborators(['bob'], $this->at()), $this->store()->find('L1'));
         self::assertNull($this->store()->find('L2'));
@@ -37,7 +39,9 @@ abstract class StoreTestCase extends TestCase
         $renamed = $list->withDefinition(new ListDefinition('Renamed', "Line one\nline two", Access::Open, true), $this->at('11:00'));
         $this->store()->update($renamed);
 
-        self::assertEquals($renamed->withCollaborators(['bob'], $this->at('11:00')), $this->store()->find('L1'));
+        $this->store()->invite('L1', 'cy', 20, $this->at());
+
+        self::assertEquals($renamed->withCollaborators(['bob'], $this->at('11:00'))->withInvited(['cy']), $this->store()->find('L1'));
         self::assertSame(1, $this->store()->countEntries('L1'));
 
         $this->store()->delete('L1');
@@ -46,13 +50,22 @@ abstract class StoreTestCase extends TestCase
         self::assertSame([], $this->store()->entriesOf('L1'));
         self::assertSame(0, $this->store()->countEntries('L1'));
         self::assertSame([], $this->store()->listsWithCollaborator('bob'));
+        self::assertSame([], $this->store()->listsWithInvitation('cy'));
     }
 
-    public function testANewListComesWithoutCollaborators(): void
+    /**
+     * @param list<string> $collaborators
+     * @param list<string> $invited
+     */
+    #[TestWith([['bob'], ['cy']])]
+    #[TestWith([['bob'], []])]
+    #[TestWith([[], ['cy']])]
+    public function testANewListComesWithoutCollaborators(array $collaborators, array $invited): void
     {
-        $this->store()->add(new CuratedList('L1', 'ada', new ListDefinition('Picks'), ['bob'], $this->at(), $this->at()), 200);
+        $this->store()->add(new CuratedList('L1', 'ada', new ListDefinition('Picks'), $collaborators, $this->at(), $this->at(), $invited), 200);
 
         self::assertSame([], $this->store()->find('L1')?->collaborators);
+        self::assertSame([], $this->store()->find('L1')->invited);
     }
 
     public function testAListDeletedStaysDeletedWhenItIsUpdated(): void
@@ -68,7 +81,8 @@ abstract class StoreTestCase extends TestCase
     public function testAnUpdateKeepsTheCollaboratorsAddedMeanwhile(): void
     {
         $list = $this->list('L1', 'ada');
-        $this->store()->addCollaborator('L1', 'bob', 20, $this->at());
+        $this->store()->invite('L1', 'bob', 20, $this->at());
+        $this->store()->acceptInvitation('L1', 'bob', $this->at());
 
         $this->store()->update($list->withDefinition(new ListDefinition('Renamed'), $this->at('11:00')));
 
@@ -103,9 +117,12 @@ abstract class StoreTestCase extends TestCase
         $this->list('L2', 'bob');
         $this->list('L3', 'ada');
         $this->list('L4', 'ada');
-        $this->store()->addCollaborator('L4', 'cy', 20, $this->at());
-        $this->store()->addCollaborator('L4', 'bob', 20, $this->at());
-        $this->store()->addCollaborator('L9', 'bob', 20, $this->at());
+        $this->store()->invite('L4', 'cy', 20, $this->at());
+        $this->store()->acceptInvitation('L4', 'cy', $this->at());
+        $this->store()->invite('L4', 'bob', 20, $this->at());
+        $this->store()->acceptInvitation('L4', 'bob', $this->at());
+        $this->store()->invite('L9', 'bob', 20, $this->at());
+        $this->store()->acceptInvitation('L9', 'bob', $this->at());
 
         self::assertSame(['L9', 'L3', 'L4'], $this->ids($this->store()->listsOf('ada')));
         self::assertSame(['L2'], $this->ids($this->store()->listsOf('bob')));
@@ -114,38 +131,93 @@ abstract class StoreTestCase extends TestCase
         self::assertSame([['bob'], ['cy', 'bob']], array_map(static fn (CuratedList $list): array => $list->collaborators, $this->store()->listsWithCollaborator('bob')));
     }
 
-    public function testCollaboratorsAreAddedOnceAndTakenOff(): void
+    public function testMembersAreInvitedOnceAndAcceptOnce(): void
     {
         $this->list('L1', 'ada');
+        $this->list('L2', 'ada');
 
-        self::assertTrue($this->store()->addCollaborator('L1', 'bob', 2, $this->at('11:00')));
-        self::assertFalse($this->store()->addCollaborator('L1', 'bob', 2, $this->at('12:00')));
-        self::assertTrue($this->store()->addCollaborator('L1', 'Bob', 2, $this->at('12:00')));
-        self::assertEquals($this->at('12:00'), $this->store()->find('L1')?->updatedAt);
+        self::assertTrue($this->store()->invite('L1', 'bob', 3, $this->at('11:00')));
+        self::assertFalse($this->store()->invite('L1', 'bob', 3, $this->at('12:00')));
+        self::assertTrue($this->store()->invite('L1', 'Bob', 3, $this->at('12:00')));
+        self::assertTrue($this->store()->invite('L1', 'cy', 3, $this->at('12:00')));
+        self::assertTrue($this->store()->invite('L2', 'cy', 3, $this->at('12:00')));
+
+        $list = $this->store()->find('L1');
+        self::assertSame([[], ['bob', 'Bob', 'cy']], [$list?->collaborators, $list?->invited]);
+        self::assertEquals($this->at(), $list?->updatedAt);
+        self::assertSame(['L1', 'L2'], $this->ids($this->store()->listsWithInvitation('cy')));
+        self::assertSame([], $this->store()->listsWithCollaborator('cy'));
+
+        // The collaborators come in the order they accepted.
+        self::assertTrue($this->store()->acceptInvitation('L1', 'cy', $this->at('13:00')));
+        self::assertTrue($this->store()->acceptInvitation('L1', 'bob', $this->at('14:00')));
+        self::assertFalse($this->store()->acceptInvitation('L1', 'bob', $this->at('15:00')));
+        self::assertFalse($this->store()->acceptInvitation('L1', 'dee', $this->at('15:00')));
+        self::assertFalse($this->store()->acceptInvitation('L9', 'cy', $this->at('15:00')));
+
+        $list = $this->store()->find('L1');
+        self::assertSame([['cy', 'bob'], ['Bob']], [$list?->collaborators, $list?->invited]);
+        self::assertEquals($this->at('14:00'), $list?->updatedAt);
+        self::assertSame(['L2'], $this->ids($this->store()->listsWithInvitation('cy')));
+        self::assertSame(['L1'], $this->ids($this->store()->listsWithCollaborator('cy')));
+        self::assertFalse($this->store()->invite('L1', 'cy', 9, $this->at('16:00')));
+    }
+
+    public function testInvitationsCountTowardsTheBound(): void
+    {
+        $this->list('L1', 'ada');
+        $this->store()->invite('L1', 'bob', 2, $this->at());
+        $this->store()->acceptInvitation('L1', 'bob', $this->at());
+        $this->store()->invite('L1', 'Bob', 2, $this->at());
 
         try {
-            $this->store()->addCollaborator('L1', 'cy', 2, $this->at('13:00'));
-            self::fail('A third collaborator is past the bound.');
+            $this->store()->invite('L1', 'cy', 2, $this->at());
+            self::fail('A third member is past the bound.');
         } catch (ListLimitReached $listLimitReached) {
-            self::assertSame('The list "L1" has 2 collaborators, the most one list has.', $listLimitReached->getMessage());
+            self::assertSame('The list "L1" has 2 collaborators and invited members, the most one list has.', $listLimitReached->getMessage());
         }
 
         self::assertTrue($this->store()->removeCollaborator('L1', 'bob', $this->at('14:00')));
         self::assertFalse($this->store()->removeCollaborator('L1', 'bob', $this->at('15:00')));
         self::assertFalse($this->store()->removeCollaborator('L9', 'bob', $this->at('15:00')));
-
-        $list = $this->store()->find('L1');
-        self::assertSame(['Bob'], $list?->collaborators);
-        self::assertEquals($this->at('14:00'), $list->updatedAt);
-        self::assertTrue($this->store()->addCollaborator('L1', 'cy', 2, $this->at('16:00')));
-        self::assertSame(['Bob', 'cy'], $this->store()->find('L1')?->collaborators);
+        self::assertEquals($this->at('14:00'), $this->store()->find('L1')?->updatedAt);
+        self::assertTrue($this->store()->invite('L1', 'cy', 2, $this->at('16:00')));
+        self::assertSame(['Bob', 'cy'], $this->store()->find('L1')?->invited);
     }
 
-    public function testACollaboratorIsAddedToAListThatIsThereOnly(): void
+    public function testAnInvitationAndAPlaceAreRemovedApart(): void
+    {
+        $this->list('L1', 'ada');
+        $this->list('L2', 'ada');
+
+        foreach (['bob', 'cy', 'dee'] as $member) {
+            $this->store()->invite('L1', $member, 20, $this->at());
+            $this->store()->invite('L2', $member, 20, $this->at());
+        }
+
+        $this->store()->acceptInvitation('L1', 'bob', $this->at('11:00'));
+
+        self::assertFalse($this->store()->removeInvitation('L1', 'bob'));
+        self::assertFalse($this->store()->removeCollaborator('L1', 'cy', $this->at('12:00')));
+        self::assertTrue($this->store()->removeInvitation('L1', 'cy'));
+        self::assertFalse($this->store()->removeInvitation('L1', 'cy'));
+        self::assertFalse($this->store()->removeInvitation('L9', 'cy'));
+
+        $list = $this->store()->find('L1');
+        self::assertSame([['bob'], ['dee']], [$list?->collaborators, $list?->invited]);
+        self::assertEquals($this->at('11:00'), $list?->updatedAt);
+        self::assertSame(['bob', 'cy', 'dee'], $this->store()->find('L2')?->invited);
+
+        $this->store()->acceptInvitation('L1', 'dee', $this->at('13:00'));
+        $this->store()->removeCollaborator('L1', 'bob', $this->at('14:00'));
+        self::assertSame(['dee'], $this->store()->find('L1')?->collaborators);
+    }
+
+    public function testAMemberIsInvitedToAListThatIsThereOnly(): void
     {
         $this->expectExceptionObject(ListNotFound::for('L9'));
 
-        $this->store()->addCollaborator('L9', 'bob', 20, $this->at());
+        $this->store()->invite('L9', 'bob', 20, $this->at());
     }
 
     public function testEntriesKeepTheirOrderAndAreFoundByIdentifierOrItem(): void
@@ -286,16 +358,26 @@ abstract class StoreTestCase extends TestCase
     {
         $this->list('L1', 'bob', 1);
         $this->list('L2', 'ada');
-        $this->store()->addCollaborator('L2', 'cy', 20, $this->at());
-        $this->store()->addCollaborator('L2', 'bob', 20, $this->at());
-        $this->store()->addCollaborator('L2', 'dee', 20, $this->at());
-        $this->store()->addCollaborator('L1', 'ada', 20, $this->at());
+        $this->store()->invite('L2', 'cy', 20, $this->at());
+        $this->store()->acceptInvitation('L2', 'cy', $this->at());
+        $this->store()->invite('L2', 'bob', 20, $this->at());
+        $this->store()->acceptInvitation('L2', 'bob', $this->at());
+        $this->store()->invite('L2', 'dee', 20, $this->at());
+        $this->store()->acceptInvitation('L2', 'dee', $this->at());
+        $this->store()->invite('L1', 'ada', 20, $this->at());
+        $this->store()->acceptInvitation('L1', 'ada', $this->at());
         $this->entry('E1', 'L1', '1', 'ada');
         $kept = $this->entry('E2', 'L2', '1', 'ada');
         $this->entry('E3', 'L2', '2', 'bob');
 
+        $this->list('L3', 'ada');
+        $this->store()->invite('L3', 'cy', 20, $this->at());
+        $this->store()->invite('L3', 'bob', 20, $this->at());
+        $this->store()->invite('L3', 'dee', 20, $this->at());
+
         $this->store()->forget('bob');
 
+        self::assertSame(['cy', 'dee'], $this->store()->find('L3')?->invited);
         self::assertNull($this->store()->find('L1'));
         self::assertSame([], $this->store()->entriesOf('L1'));
         self::assertSame([], $this->store()->listsWithCollaborator('ada'));

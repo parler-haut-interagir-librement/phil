@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4b03c1db2a2f8135a53feca48dfa300a5bad013b2f86da68962b3fd3c2508511 -->
+<!-- phil-dev source-sha256=3418adbf466f814d0c5d6695e7278ed4cd30eaf8c3e8371038cebfb29bdc56d2 -->
 # Stockage
 
 ## Le port
@@ -6,9 +6,9 @@
 `Contract\CuratedListsStoreInterface` garde les listes, leurs collaborateurs et leurs entrées. Il tient lui-même les
 bornes : il compte et écrit d'un seul geste, pour que deux requêtes simultanées ne fassent jamais dépasser `MAX_LISTS` à
 un propriétaire, `MAX_ENTRIES` ou `MAX_COLLABORATORS` à une liste, et ne mettent jamais deux fois un élément sur une
-liste. `add()`, `addEntry()` et `addCollaborator()` refusent ce qui dépasserait une borne par
+liste. `add()`, `addEntry()` et `invite()` refusent ce qui dépasserait une borne par
 `Exception\ListLimitReached` ; `addEntry()` refuse un élément déjà sur la liste par `Exception\InvalidCuratedList` ;
-`update()` n'écrit que la définition et le moment de sa modification, pour qu'un collaborateur ajouté entre-temps
+`update()` n'écrit que la définition et le moment de sa modification, pour qu'un membre invité entre-temps
 reste.
 
 Un magasin ne garde aucun état entre les requêtes hors de ce qu'il stocke, pour que `CuratedLists` reste sûr dans un
@@ -28,9 +28,11 @@ exigé : une application qui garde ses listes en base l'installe.
 | Table | Colonnes | Clé et index |
 |---|---|---|
 | `phil_curated_list` | `id`, `owner_id`, `title`, `description`, `access`, `ranked`, `created_at`, `updated_at` (en UTC) | Clé primaire sur `id` ; index sur `owner_id` et `created_at` |
-| `phil_curated_list_collaborator` | `list_id`, `member_id`, `position` | Clé primaire sur `list_id` et `member_id` ; index sur `member_id` |
+| `phil_curated_list_collaborator` | `list_id`, `member_id`, `position`, `invited_at` | Clé primaire sur `list_id` et `member_id` ; index sur `member_id` |
 | `phil_curated_list_entry` | `id`, `list_id`, `item_type`, `item_id`, `note`, `added_by`, `added_at`, `updated_at`, `position`, `note_by` | Clé primaire sur `id` ; clé unique sur `list_id`, `item_type` et `item_id` ; index sur `list_id` et `position`, sur `item_type` et `item_id`, et sur `added_by` |
 | `phil_curated_list_owner` | `owner_id` | Clé primaire sur `owner_id` |
+
+`invited_at` dit quand un membre qui n'a pas répondu a été invité ; elle est nulle pour un collaborateur.
 
 Les identifiants se comparent octet par octet : sur MySQL, dont la collation par défaut ignore la casse, les
 identifiants de liste et d'entrée et les types d'élément prennent la collation `ascii_bin`, les membres et les
@@ -52,6 +54,15 @@ depuis un écouteur de `postGenerateSchema`, pour que `doctrine:schema:update` e
 nom de table est vérifié avant d'atteindre le SQL : jusqu'à 40 lettres minuscules, chiffres ou `_`, sans chiffre en
 tête, ce qui laisse la place des suffixes dans les 63 octets de PostgreSQL.
 
+### Monter depuis la 0.2
+
+La version 0.3 ajoute une colonne qui peut être nulle, `invited_at`, à la table des collaborateurs : un membre tient une
+liste une fois qu'il a accepté l'invitation. `configureSchema()` l'ajoute à une table qui ne l'a pas ; une migration
+écrite comme ci-dessus, ou générée par `make:migration` avec l'ORM, l'apporte donc. Lancez la migration avant que le
+nouveau code ne serve des requêtes : il lit la colonne à chaque page.
+
+Les lignes écrites avant gardent une `invited_at` nulle : les collaborateurs d'aujourd'hui le restent, et peuvent partir.
+
 ### Monter depuis la 0.1
 
 La version 0.2 ajoute une colonne qui peut être nulle, `note_by`, à la table des entrées : qui a écrit la note.
@@ -64,13 +75,13 @@ note des contributions jusqu'à ce que quelqu'un l'écrive de nouveau.
 
 ### Les bornes sous des requêtes simultanées
 
-Les entrées et les collaborateurs sont ajoutés sous un verrou de la ligne de la liste (`SELECT … FOR UPDATE`), puis
-comptés, et l'élément cherché, par des requêtes à part : une seconde requête qui ajoute à la même liste attend la fin de
-la première, et voit ce qu'elle a écrit. Les listes d'un propriétaire sont créées sous un verrou de sa ligne dans
-`phil_curated_list_owner`, écrite la première fois qu'il crée une liste, pour que ses premières listes s'attendent
-aussi. Supprimer et réordonner une liste prennent d'abord le même verrou ; réordonner garde en dernier une
-entrée ajoutée entre-temps. SQLite n'a pas de verrou de ligne : la première écriture d'une transaction verrouille toute
-la base, et un second écrivain attend ou échoue avec une erreur d'occupation.
+Les entrées et les invitations sont ajoutées, et une invitation acceptée, sous un verrou de la ligne de la liste
+(`SELECT … FOR UPDATE`), puis comptées, et l'élément cherché, par des requêtes à part : une seconde requête qui ajoute à
+la même liste attend la fin de la première, et voit ce qu'elle a écrit. Les listes d'un propriétaire sont créées sous un
+verrou de sa ligne dans `phil_curated_list_owner`, écrite la première fois qu'il crée une liste, pour que ses premières
+listes s'attendent aussi. Supprimer et réordonner une liste prennent d'abord le même verrou ; réordonner garde en
+dernier une entrée ajoutée entre-temps. SQLite n'a pas de verrou de ligne : la première écriture d'une transaction
+verrouille toute la base, et un second écrivain attend ou échoue avec une erreur d'occupation.
 
 Les comptes sont lus par des requêtes à part parce que la requête de PostgreSQL qui attend un verrou lit les lignes du
 moment où elle a commencé, et que MySQL lit l'instantané d'une transaction à partir de sa première lecture simple.

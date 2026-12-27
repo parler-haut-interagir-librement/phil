@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\AccessBundle\Tests\Unit\Domain;
 
 use DateInterval;
+use DateTimeImmutable;
+use DateTimeZone;
 use Phil\AccessBundle\Domain\Exception\InvalidAccess;
 use Phil\AccessBundle\Domain\Status\EntryPoint;
 use Phil\AccessBundle\Domain\Status\Visibility;
@@ -136,6 +138,43 @@ final class DomainTest extends TestCase
         self::assertTrue($group->accepts(EntryPoint::Invitation));
         self::assertFalse($group->accepts(EntryPoint::Default));
         self::assertNull(AccessGroup::of('a', [EntryPoint::Bulk])->duration);
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string, string}>
+     */
+    public static function endsOfMemberships(): iterable
+    {
+        yield 'an ordinary day' => ['P1M', '2027-04-15 10:00:00', 'UTC', '2027-05-15T10:00:00+00:00'];
+        yield 'the 31st, then February' => ['P1M', '2027-01-31 10:00:00', 'UTC', '2027-02-28T10:00:00+00:00'];
+        yield 'the 30th, then February' => ['P1M', '2027-01-30 10:00:00', 'UTC', '2027-02-28T10:00:00+00:00'];
+        yield 'the 31st, then February of a leap year' => ['P1M', '2028-01-31 10:00:00', 'UTC', '2028-02-29T10:00:00+00:00'];
+        yield 'the 31st, then a month of 30 days' => ['P1M', '2027-03-31 10:00:00', 'UTC', '2027-04-30T10:00:00+00:00'];
+        yield 'the 31st, then the 31st' => ['P2M', '2027-01-31 10:00:00', 'UTC', '2027-03-31T10:00:00+00:00'];
+        yield 'over a year' => ['P14M', '2026-12-31 10:00:00', 'UTC', '2028-02-29T10:00:00+00:00'];
+        yield 'a year from a leap day' => ['P1Y', '2028-02-29 10:00:00', 'UTC', '2029-02-28T10:00:00+00:00'];
+        yield 'four years from a leap day' => ['P4Y', '2028-02-29 10:00:00', 'UTC', '2032-02-29T10:00:00+00:00'];
+        yield 'a year and a month' => ['P1Y1M', '2027-01-31 10:00:00', 'UTC', '2028-02-29T10:00:00+00:00'];
+        yield 'the days after the month' => ['P1M1DT2H', '2027-01-31 10:00:00', 'UTC', '2027-03-01T12:00:00+00:00'];
+        yield 'days alone' => ['P30D', '2027-01-31 10:00:00', 'UTC', '2027-03-02T10:00:00+00:00'];
+        yield 'the last day in Toronto, the first in UTC' => ['P1M', '2027-01-31 23:30:00', 'America/Toronto', '2027-02-28T23:30:00-05:00'];
+        yield 'the first day in Auckland, the last in UTC' => ['P1M', '2027-02-01 00:30:00', 'Pacific/Auckland', '2027-03-01T00:30:00+13:00'];
+        yield 'over a change of time' => ['P1M', '2027-02-28 10:00:00', 'America/Toronto', '2027-03-28T10:00:00-04:00'];
+        yield 'into the hour a change of time skips' => ['P1M', '2027-02-14 02:30:00', 'America/Toronto', '2027-03-14T03:30:00-04:00'];
+    }
+
+    #[DataProvider('endsOfMemberships')]
+    public function testAMonthEndsAtTheEndOfAShorterOne(string $duration, string $from, string $timezone, string $end): void
+    {
+        $group = AccessGroup::of('supporters', [EntryPoint::Purchase], new DateInterval($duration));
+
+        self::assertSame($end, $group->endsAt(new DateTimeImmutable($from, new DateTimeZone($timezone)))?->format(DateTimeImmutable::ATOM));
+        self::assertEquals(new DateInterval($duration), $group->duration, 'the duration serves again');
+    }
+
+    public function testAGroupWithoutADurationEndsNoMembership(): void
+    {
+        self::assertNull(AccessGroup::of('a', [EntryPoint::Bulk])->endsAt(new DateTimeImmutable('2027-01-31')));
     }
 
     public function testAnAccessGroupWithoutEntryPointIsRefused(): void

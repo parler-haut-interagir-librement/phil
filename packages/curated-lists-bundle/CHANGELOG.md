@@ -6,6 +6,23 @@ All notable changes to `phil/curated-lists-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+### Added
+
+- The page of a member's lists shows the invitations made to them, with the title, the description and the owner of each
+  list, and takes their answer.
+- The page of a list shows its owner the members who have not answered, and lets them withdraw an invitation.
+- The export of personal data gives the lists the member is invited to, `invitations`.
+
+### Changed
+
+- **Break.** The member an owner names becomes a collaborator once they accept, no longer at once. The bundle requires
+  `phil/curated-lists` 0.3, whose table of collaborators gains a column: a migration goes with the upgrade, which
+  [UPGRADE.md](UPGRADE.md) describes.
+
 ## 0.1.0-alpha - 2026-12-26
 
 ### Added

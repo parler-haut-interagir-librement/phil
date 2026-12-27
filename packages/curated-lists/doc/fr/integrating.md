@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a7af612dcdf09baede0d5c1f4eb5a585803672247c09ab319d859d42cca743b -->
+<!-- phil-dev source-sha256=f35cc3a5b90aa62da84b58096e7959515034712fe6f4baf4cfc2166e86e279df -->
 # Intégrer une fonctionnalité
 
 ## La page d'un élément
@@ -16,7 +16,8 @@ foreach ($lists->listsOf($viewer) as $list) {
 }
 ```
 
-`listsCuratedBy()` donne les listes dont le lecteur est curateur comme collaborateur, pour les offrir aussi.
+`listsCuratedBy()` donne les listes dont le lecteur est curateur comme collaborateur, pour les offrir aussi, et
+`invitationsOf()` celles où le membre est invité et répond.
 `publicListsOf()` donne les listes fermées et ouvertes d'un membre, pour son profil.
 
 ## Ajouter, annoter, ordonner
@@ -115,6 +116,6 @@ en pièce jointe au nom de la liste.
   ajoutées à d'autres listes, pour l'export de ses données. La note d'une telle entrée est omise quand un autre membre
   l'a écrite, ou quand son auteur n'est pas connu.
 - `forgetMember($member)` supprime les listes dont il est propriétaire avec leurs entrées, le retire des collaborateurs
-  de toutes les listes, retire toutes les entrées qu'il a ajoutées, et vide les notes qu'il a écrites sur les entrées
-  des autres. Rien n'est déclenché : l'effacement d'un compte n'est pas un changement à annoncer.
+  et des invitations de toutes les listes, retire toutes les entrées qu'il a ajoutées, et vide les notes qu'il a écrites
+  sur les entrées des autres. Rien n'est déclenché : l'effacement d'un compte n'est pas un changement à annoncer.
 - `forgetItem($item)` retire un contenu de toutes les listes quand l'application le supprime ; rien n'est déclenché.

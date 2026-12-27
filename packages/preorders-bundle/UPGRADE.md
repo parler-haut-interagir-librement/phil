@@ -5,6 +5,28 @@
 What changes from one version of `phil/preorders-bundle` to the next, and what an application does about it. The
 [changelog](CHANGELOG.md) lists every change.
 
+## From 0.4 to 0.5
+
+### Watch the exit code of the release
+
+`phil:preorders:release` goes on past a pre-order that fails, then lists the failures and exits with 1. The exception of
+a listener no longer goes through the command: an alert that waited for it reads the exit code, or the log, where each
+failure is an error of the channel `phil_preorders`.
+
+### Reload your entities in the listeners
+
+After a balance that could not be written, the bundle resets the default entity manager. A listener called for the next
+pre-orders loads its entities again rather than keep them from one event to the next.
+
+### Code that builds the services
+
+- `DoctrineUnitOfWork` takes the `ManagerRegistry` as its second argument: without it, one failed transaction leaves the
+  entity manager closed, and the next pre-orders of the run fail too. The third names the entity manager, when it is not
+  the default one.
+- `Preorders` takes a logger last.
+- Code that loops over `release()` or `cancel()` gives them a `PreorderFailures`: see
+  [The release](doc/preorders.md#the-release).
+
 ## From 0.3 to 0.4
 
 ### Confirm each release notice

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=733f703c38a8082bb483c3b51b52670bf647074b6dd605bdefab866bf4492e19 -->
+<!-- phil-dev source-sha256=2aaeb9cd419f2374d2fc05666626ebeffa12e3170615ff3949b66e23130b87d8 -->
 # Curated lists bundle
 
 **phil/curated-lists dans Symfony : les listes thématiques et leurs entrées gardées dans votre base par Doctrine DBAL,
@@ -22,7 +22,7 @@ répondent à l'export et à l'effacement de phil/privacy-bundle.
 | Règles de contribution `curators_only`, `any_member`, `trust_privilege` | Implémenté et testé |
 | `MarkdownExport` et `OpmlExport` sur le présentateur de l'application | Implémenté et testé |
 | Export et effacement de phil/privacy-bundle | Implémenté et testé |
-| Pages : listes, entrées, collaborateurs, « Ajouter à une liste », « Dans ces listes », exports en pièce jointe | Implémenté et testé |
+| Pages : listes, entrées, collaborateurs qui acceptent une invitation, « Ajouter à une liste », « Dans ces listes », exports en pièce jointe | Implémenté et testé |
 | Fonctions Twig `curated_lists_containing()` et `curated_lists_public_of()` | Implémenté et testé |
 
 ## Documentation
@@ -34,6 +34,7 @@ répondent à l'export et à l'effacement de phil/privacy-bundle.
 | [Les pages](doc/fr/pages.md) | Les routes, « Ajouter à une liste », le nom des éléments et des membres. |
 | [Points d'extension](doc/fr/extension-points.md) | Les services à remplacer, et quand ils sont stables. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version à l'autre, et ce qu'une application en fait. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque service du bundle. |
 
 ## Démarrage rapide

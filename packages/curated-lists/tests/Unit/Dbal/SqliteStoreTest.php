@@ -57,7 +57,8 @@ final class SqliteStoreTest extends DbalStoreTestCase
 
         self::assertSame(['list_id', 'member_id'], $this->primaryKey($schema, 'phil_curated_list_collaborator'));
         self::assertSame(['member_id'], $this->index($schema, 'phil_curated_list_collaborator', 'phil_curated_list_collaborator_by_member'));
-        self::assertSame(['list_id', 'member_id', 'position'], $this->columns($schema, 'phil_curated_list_collaborator'));
+        self::assertSame(['list_id', 'member_id', 'position', 'invited_at'], $this->columns($schema, 'phil_curated_list_collaborator'));
+        self::assertFalse($schema->getTable('phil_curated_list_collaborator')->getColumn('invited_at')->getNotnull());
 
         $entries = $schema->getTable('phil_curated_list_entry');
         self::assertSame(['id'], $this->primaryKey($schema, 'phil_curated_list_entry'));
@@ -108,7 +109,8 @@ final class SqliteStoreTest extends DbalStoreTestCase
         }
 
         $store->add($this->list('L1', 'ada')->withCollaborators([], $this->at()), 200);
-        $store->addCollaborator('L1', 'bob', 20, $this->at());
+        $store->invite('L1', 'bob', 20, $this->at());
+        $store->acceptInvitation('L1', 'bob', $this->at());
         $store->addEntry(new Entry('E1', 'L1', new ItemRef('game', '1'), '', 'ada', $this->at(), $this->at()), 1000);
 
         self::assertSame(['bob'], $store->find('L1')?->collaborators);
@@ -189,14 +191,21 @@ final class SqliteStoreTest extends DbalStoreTestCase
 
         $log->take();
 
-        $store->addCollaborator('L1', 'cy', 20, $this->at());
-
+        $store->invite('L1', 'cy', 20, $this->at());
         self::assertSame([
             'SELECT id FROM phil_curated_list WHERE id = ? -- FOR UPDATE',
             'SELECT member_id FROM phil_curated_list_collaborator WHERE list_id = ? AND member_id = ?',
             'SELECT COUNT(*) FROM phil_curated_list_collaborator WHERE list_id = ?',
             'SELECT COALESCE(MAX(position), 0) FROM phil_curated_list_collaborator WHERE list_id = ?',
             'INSERT INTO phil_curated_list_collaborator',
+        ], $this->heads($log->take()));
+
+        $store->acceptInvitation('L1', 'cy', $this->at());
+
+        self::assertSame([
+            'SELECT id FROM phil_curated_list WHERE id = ? -- FOR UPDATE',
+            'SELECT COALESCE(MAX(position), 0) FROM phil_curated_list_collaborator WHERE list_id = ?',
+            'UPDATE phil_curated_list_collaborator SET invited_at = NULL, position = ? WHERE list_id = ? AND member_id = ? AND invited_at IS NOT NULL',
             'UPDATE phil_curated_list SET updated_at = ? WHERE id = ?',
         ], $this->heads($log->take()));
 
@@ -250,10 +259,15 @@ final class SqliteStoreTest extends DbalStoreTestCase
     public function testCollaboratorsTakeTheNextPlaceAndLeaveWithTheirList(): void
     {
         $this->list('L1', 'ada');
-        $this->store()->addCollaborator('L1', 'bob', 20, $this->at());
-        $this->store()->addCollaborator('L1', 'cy', 20, $this->at());
+        $this->store()->invite('L1', 'bob', 20, $this->at());
+        $this->store()->acceptInvitation('L1', 'bob', $this->at());
+        $this->store()->invite('L1', 'cy', 20, $this->at());
+        $this->store()->acceptInvitation('L1', 'cy', $this->at());
 
-        self::assertEquals([1, 2], $this->connection()->fetchFirstColumn('SELECT position FROM phil_curated_list_collaborator ORDER BY position'));
+        $this->store()->invite('L1', 'dee', 20, $this->at('11:00'));
+
+        self::assertEquals([['bob', null], ['cy', null], ['dee', '2026-12-04 11:00:00']], $this->connection()->fetchAllNumeric('SELECT member_id, invited_at FROM phil_curated_list_collaborator ORDER BY position'));
+        self::assertEquals([2, 4, 5], $this->connection()->fetchFirstColumn('SELECT position FROM phil_curated_list_collaborator ORDER BY position'));
 
         $this->store()->delete('L1');
 
@@ -356,7 +370,7 @@ final class SqliteStoreTest extends DbalStoreTestCase
     {
         $this->list('L1', 'ada');
         $this->connection()->executeStatement('DROP TABLE phil_curated_list_collaborator');
-        $this->connection()->executeStatement('CREATE TABLE phil_curated_list_collaborator (list_id TEXT, member_id NUMERIC, position INTEGER)');
+        $this->connection()->executeStatement('CREATE TABLE phil_curated_list_collaborator (list_id TEXT, member_id NUMERIC, position INTEGER, invited_at TEXT)');
         $this->connection()->insert('phil_curated_list_collaborator', ['list_id' => 'L1', 'member_id' => 5, 'position' => 1]);
 
         $this->expectExceptionObject(new UnexpectedValueException('A text column of a stored list is not text.'));
