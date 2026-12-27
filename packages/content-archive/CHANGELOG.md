@@ -1,0 +1,27 @@
+# Changelog
+
+[Français](CHANGELOG.fr.md)
+
+All notable changes to `phil/content-archive` will be documented in this file.
+
+Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## Unreleased
+
+The next version is 0.1.0-alpha.
+
+### Added
+
+- `ArchiveWriter` and `ArchiveReader`: a ZIP archive with a manifest, the fields and UJO document of each item, the same
+  content as Markdown with a YAML front matter, media files and an index, read within limits and checked file by file.
+- `BodySource::EditedMarkdown`: the contents whose Markdown file a person edited are read from it, the others from their
+  UJO document.
+- `MarkdownWriter`: a UJO document as Markdown, its literal characters escaped, with the list of what is simplified.
+- `ContentModels`: the title, body, parent, metadata and bookkeeping fields of each kind.
+- `ArchiveImporter`: a preview item by item, with the changes a reader sees, and `Matches` for the authors and the items
+  the archive does not hold.
+- `ArchivePreview::losingFormatting()`: the contents an import would write without a part of their formatting, for a page
+  to ask for a confirmation.
+- `Revisions`: identical saves grouped, a text brought back recognized, and the review of one revision by a link.
+- `RevisionPurge`: old drafts removed after a preview, the landmarks kept, and only a text counted in the quota.
+- The documentation in `doc/`, with its French mirror.
