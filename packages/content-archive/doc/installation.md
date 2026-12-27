@@ -4,7 +4,7 @@
 composer require phil/content-archive
 ```
 
-The package needs PHP 8.5 or later with `ext-dom`, `ext-libxml`, `ext-mbstring` and `ext-zip`. It installs
+The package needs PHP 8.5 or later with `ext-ctype`, `ext-dom`, `ext-mbstring` and `ext-zip`. It installs
 `phil/content-transfer`, `phil/markup`, `phil/ujo` and `symfony/yaml`.
 
 The services hold no state and can be shared. In a Symfony application:

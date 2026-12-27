@@ -1,7 +1,8 @@
-<!-- phil-dev source-sha256=fbfa7c589a2fb4f974f58818a1a9b96c15920f31bce4be7854fe294ae329e47d -->
+<!-- phil-dev source-sha256=4ae0b6255eb393118df8356569c61b150b75312a3d03d21517fd93c15432bdb3 -->
 # phil/content-archive
 
-**Archive de contenu portable : le document UJO fidèle, du Markdown lisible avec en-tête YAML, les médias et un aperçu avant l'import.**
+**Archive de contenu portable : le document UJO fidèle, du Markdown lisible avec en-tête YAML, les médias et un
+aperçu avant l'import.**
 
 phil/content-archive écrit les contenus d'un site dans un seul fichier ZIP, qu'une personne peut ouvrir et qu'un autre
 site peut importer : chaque contenu avec son document UJO tel quel, le même texte en Markdown avec un en-tête YAML, ses
@@ -26,15 +27,13 @@ entier.
 
 ## État
 
-Le code est écrit ; ses tests ne le sont pas. Ne l'utilisez pas pour des contenus dont vous n'avez pas d'autre copie.
-
 | Partie | État |
 |---|---|
-| Les archives écrites et lues, avec leur manifeste, leurs sommes et leurs limites | Implémenté, pas testé |
-| Les documents UJO écrits en Markdown, et les fichiers retouchés relus | Implémenté, pas testé |
-| Les modèles de métadonnées, l'aperçu, les associations et l'import | Implémenté, pas testé |
-| Les révisions : groupes, retours, relecture d'une révision, purge | Implémenté, pas testé |
-| Les révisions dans l'archive ; des pages d'export et d'import | Non écrit |
+| Les archives écrites et lues, avec leur manifeste, leurs sommes et leurs limites | Fait |
+| Les documents UJO écrits en Markdown, et les fichiers retouchés relus | Fait |
+| Les modèles de métadonnées, l'aperçu, les associations et l'import | Fait |
+| Les révisions : groupes, retours, relecture d'une révision, purge | Fait |
+| Les révisions dans l'archive ; des pages d'export et d'import | Non pris en charge |
 
 ## Documentation
 
@@ -92,7 +91,7 @@ $report = $importer->import($preview);
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, avec `ext-dom`, `ext-libxml`, `ext-mbstring` et `ext-zip`.
+PHP 8.5 ou une version plus récente, avec `ext-ctype`, `ext-dom`, `ext-mbstring` et `ext-zip`.
 
 ## Contribuer
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b014c92314192e0d0f43dc4f7442981aa1af9755a9f9ebdb7c62e29b5935b35 -->
+<!-- phil-dev source-sha256=f882ca807b402306d5f4681070a792cdcd40f12e739c15317e1adf3f61d530dd -->
 # Import
 
 ```php
@@ -52,7 +52,25 @@ l'archive ne contient pas. Les liens pointent vers l'enregistrement, qui n'est p
 pour la prochaine archive. Pour une racine de l'archive, l'enregistrement est plutôt mis à jour. Une association avec un
 enregistrement qui n'existe pas lance `InvalidConfiguration`.
 
+## Mise en forme perdue
+
+Un contenu lu de son [fichier Markdown retouché](markdown.md#lire-un-fichier-retouché) entre sans ce que Markdown ne sait
+pas écrire. `losingFormatting()` donne les contenus que l'import écrirait ainsi, et leurs constats nomment ce qui est
+perdu :
+
+```php
+foreach ($preview->losingFormatting() as $line) {
+    // Nommer le contenu et ses constats : $line->title, $line->issues.
+}
+```
+
+Dans une page, demandez une confirmation avant `import()`. Dans une commande, un avertissement suffit : `import()` ne
+demande rien.
+
 ## Après l'aperçu
 
 `import()` exécute l'aperçu tel quel : refaites-le si le site cible a pu changer. Un import arrêté à mi-chemin, dont on
 refait l'aperçu et l'exécution, reprend où il en était.
+
+Un élément en erreur est seulement laissé de côté : les éléments placés sous lui sont importés quand même, et pointent vers
+un parent qui n'est pas là. Regardez `having(Outcome::Invalid)` avant l'import.

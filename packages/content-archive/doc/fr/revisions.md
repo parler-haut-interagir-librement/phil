@@ -2,8 +2,8 @@
 # Révisions
 
 L'application garde les révisions de ses contenus ; la bibliothèque les lit. Un `RevisionHistory` les contient, la plus
-ancienne d'abord, avec celle qui est courante. Deux révisions sont le même texte quand aucun champ éditorial ne diffère :
-les champs `bookkeeping` du [modèle](archives.md#modèles), comme un compteur de vues, ne comptent jamais.
+ancienne d'abord, avec celle qui est courante. Deux révisions sont le même texte quand aucun champ éditorial ne
+diffère : les champs `bookkeeping` du [modèle](archives.md#modèles), comme un compteur de vues, ne comptent jamais.
 
 ```php
 use Phil\ContentArchive\Revision\RevisionHistory;
@@ -36,10 +36,10 @@ $resource = new SharedResource(RevisionRef::RESOURCE_TYPE, $ref->resourceId());
 $review = $revisions->review($history, RevisionRef::fromResourceId($resource->id));
 ```
 
-`Review` contient la révision que vise le lien, jamais une plus récente à sa place, les révisions enregistrées depuis, et
-ce qu'elles changent : `isOutdated()` dit à la personne qui révise que le texte a bougé. Gardez `resourceId()` avec chaque
-commentaire, pour qu'il reste sur le texte que son auteur avait sous les yeux. `review()` donne `null` quand la révision a
-été purgée.
+`Review` contient la révision que vise le lien, jamais une plus récente à sa place, les révisions enregistrées depuis,
+et ce qu'elles changent : `isOutdated()` dit à la personne qui révise que le texte a bougé. Gardez `resourceId()` avec
+chaque commentaire, pour qu'il reste sur le texte que son auteur avait sous les yeux. `review()` donne `null` quand la
+révision a été purgée.
 
 ## Purger les brouillons
 

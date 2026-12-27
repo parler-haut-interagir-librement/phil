@@ -10,8 +10,9 @@
 | `content/<kind>/<title>-<hash>.md` | The same content as [Markdown](markdown.md), for an item whose body is a UJO document. |
 | `media/<name>-<hash>.<extension>` | A media file, once, whatever the number of items that hold it. |
 
-The hash is made from the kind and identifier of the item, or from the bytes of the media file. The same package gives
-the same archive.
+The hash is made from the kind and identifier of the item, or from the bytes of the media file. On one
+server, the same package gives the same archive; elsewhere, the time zone and the version of zlib may change its bytes,
+not its files.
 
 `ArchiveWriter::write()` gives the bytes and a list of issues: the items their model refuses, which are written all the
 same, and what each Markdown file simplifies.

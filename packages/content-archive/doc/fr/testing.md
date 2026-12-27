@@ -1,14 +1,16 @@
-<!-- phil-dev source-sha256=378d7e0f7a502b586a4b6859468f3000d341b8f7eb4d8893fc264caadf7827ab -->
+<!-- phil-dev source-sha256=4c3ea4735fcdba2849db49d55d98efb9c2cdaf0129485630da58d1597a43dd89 -->
 # Tests
 
 ## Les tests du paquet
-
-Les tests du paquet ne sont pas encore écrits : un seul test vérifie son chargement automatique.
 
 ```sh
 composer install
 vendor/bin/phpunit --no-configuration tests
 ```
+
+Ils écrivent des archives et les relisent, falsifient des manifestes et des fichiers ZIP, et relisent avec `phil/markup`
+chaque texte Markdown qu'ils écrivent. Deux cibles de fuzzing, lancées par `phil-dev fuzz` dans le monorepo, donnent à la
+lecture des archives que personne n'a écrites, et à l'écriture du Markdown des textes que personne n'a écrits.
 
 ## Tester du code qui utilise des archives
 

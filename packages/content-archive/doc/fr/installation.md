@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=ef6194dc59361ebf100ae9cad029dbdf51adda01a81ab45cffd7711134de0508 -->
+<!-- phil-dev source-sha256=668137734a3123385ceed01ae5076b3bd214390524a3b4fa6f5be5fb0122ddc7 -->
 # Installation
 
 ```sh
 composer require phil/content-archive
 ```
 
-Le paquet demande PHP 8.5 ou une version plus récente, avec `ext-dom`, `ext-libxml`, `ext-mbstring` et `ext-zip`. Il
+Le paquet demande PHP 8.5 ou une version plus récente, avec `ext-ctype`, `ext-dom`, `ext-mbstring` et `ext-zip`. Il
 installe `phil/content-transfer`, `phil/markup`, `phil/ujo` et `symfony/yaml`.
 
 Les services ne gardent aucun état et se partagent. Dans une application Symfony :

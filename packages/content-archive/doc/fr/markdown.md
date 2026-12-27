@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3c69adb831c05d54f987cee6d4235203e3da0a1ee34a220acf1fe22e77366b43 -->
+<!-- phil-dev source-sha256=6ec2cff56fdf0d4ae3afcaae688fee5dd7a03c57c26447a24df6c6a1524928d2 -->
 # Markdown
 
 Un fichier Markdown commence par les champs de l'élément en YAML, sans le corps, après une clé `archive` qui dit de quel
@@ -14,7 +14,7 @@ title: 'The rules'
 publishedAt: '2026-12-23T09:30:00-05:00'
 ---
 
-Read the [edition \[revised\]](../../content/page/edition-3f0c1f5b8a7d2e64.md) first.
+Read the [edition \[revised\]](../../content/page/edition-3f0c1f5b8a7d2e64c1b09a7f5e3d2846.md) first.
 ```
 
 Chaque caractère que Markdown prendrait pour de la syntaxe est échappé, pour que le texte se relise comme il a été écrit,
@@ -28,9 +28,9 @@ fusionnée, un mot souligné. Le fichier Markdown contient alors le texte, un li
 nomme ce qu'il laisse de côté. Le document UJO de l'archive ne perd rien.
 
 Il en va de même de ce que `phil/markup` ne relirait pas : une liste ou un bloc imbriqué sur plus de cinq niveaux, les
-tabulations qui indentent les lignes d'un bloc de code, une note sans titre qui commence par un intertitre. Une lettre qui
-touche la marque d'une emphase peut s'écrire en entité, `**Note.**&#84;ext`, sinon la marque serait lue comme un
-astérisque.
+tabulations qui indentent les lignes d'un bloc de code, une note sans titre qui commence par un intertitre, un code qui
+contient un crochet dans un lien. Une lettre qui touche la marque d'une emphase peut s'écrire en entité,
+`**Note.**&#84;ext`, sinon la marque serait lue comme un astérisque.
 
 `MarkdownWriter` s'utilise aussi seul :
 
@@ -57,7 +57,7 @@ Un fichier Markdown qui ne correspond plus à son SHA-256 a été retouché, et 
 
 - Les champs et le texte sont comparés séparément : quand seul l'en-tête a été retouché, le document UJO reste tel quel.
 - Quand le texte a été retouché, `phil/markup` le lit, et ce que le fichier avait simplifié est perdu : le constat
-  `simplified` le nomme, pour qu'une personne décide avant l'import.
+  `simplified` le nomme, pour qu'une personne [décide avant l'import](import.md#mise-en-forme-perdue).
 - Seules les deux premières lignes de `---` bornent l'en-tête. Une autre, plus bas, est un séparateur du texte.
 - Un champ retiré de l'en-tête est retiré de l'élément. Une date peut s'écrire sans guillemets ; le modèle du type la
   juge.

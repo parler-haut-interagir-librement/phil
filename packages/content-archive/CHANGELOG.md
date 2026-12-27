@@ -20,6 +20,8 @@ The next version is 0.1.0-alpha.
 - `ContentModels`: the title, body, parent, metadata and bookkeeping fields of each kind.
 - `ArchiveImporter`: a preview item by item, with the changes a reader sees, and `Matches` for the authors and the items
   the archive does not hold.
+- `ArchivePreview::losingFormatting()`: the contents an import would write without a part of their formatting, for a page
+  to ask for a confirmation.
 - `Revisions`: identical saves grouped, a text brought back recognized, and the review of one revision by a link.
 - `RevisionPurge`: old drafts removed after a preview, the landmarks kept, and only a text counted in the quota.
 - The documentation in `doc/`, with its French mirror.

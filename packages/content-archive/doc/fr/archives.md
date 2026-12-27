@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e4f10de8f088c5417a4180dcdb30b8bbb6f6917214442251fe7b3d60acd8e222 -->
+<!-- phil-dev source-sha256=05bbfa081a8da64daf789a5ec18c516730097e0a574024d8cb7ee39be7c22614 -->
 # Archives
 
 ## Les fichiers
@@ -11,8 +11,9 @@
 | `content/<type>/<titre>-<empreinte>.md` | Le même contenu en [Markdown](markdown.md), pour un élément dont le corps est un document UJO. |
 | `media/<nom>-<empreinte>.<extension>` | Un fichier média, une seule fois, quel que soit le nombre d'éléments qui le portent. |
 
-L'empreinte vient du type et de l'identifiant de l'élément, ou des octets du fichier média. Le même paquet donne la même
-archive.
+L'empreinte vient du type et de l'identifiant de l'élément, ou des octets du fichier média. Sur un même
+serveur, le même paquet donne la même archive ; ailleurs, le fuseau horaire et la version de zlib peuvent en changer les
+octets, pas les fichiers.
 
 `ArchiveWriter::write()` donne les octets et une liste de constats : les éléments que leur modèle refuse, écrits quand
 même, et ce que chaque fichier Markdown simplifie.

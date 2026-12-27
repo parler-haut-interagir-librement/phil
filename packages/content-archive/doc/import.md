@@ -50,7 +50,23 @@ archive does not hold. The links point to the record, which is not written, and 
 archive. For a root of the archive, the record is updated instead. A match with a record that does not exist throws
 `InvalidConfiguration`.
 
+## Formatting lost
+
+A content read from its [edited Markdown file](markdown.md#reading-an-edited-file) comes in without what Markdown has no
+form for. `losingFormatting()` gives the contents the import would write so, and their issues name what is lost:
+
+```php
+foreach ($preview->losingFormatting() as $line) {
+    // Name the content and its issues: $line->title, $line->issues.
+}
+```
+
+On a page, ask for a confirmation before `import()`. In a command, a warning is enough: `import()` asks nothing.
+
 ## After the preview
 
 `import()` carries out the preview as it is: make it again if the target site may have changed. An import that stops
 halfway, previewed and done again, carries on from there.
+
+An item in error is only left out: the items under it are imported all the same, and point to a parent that is not
+there. Look at `having(Outcome::Invalid)` before the import.

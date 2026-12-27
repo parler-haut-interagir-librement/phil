@@ -2,12 +2,14 @@
 
 ## The package's tests
 
-The tests of the package are not written yet: only a smoke test checks its autoloading.
-
 ```sh
 composer install
 vendor/bin/phpunit --no-configuration tests
 ```
+
+They write archives and read them back, forge manifests and ZIP files, and read every Markdown text they write with
+`phil/markup`. Two fuzz targets, run by `phil-dev fuzz` in the monorepo, give the reader archives nobody wrote and the
+Markdown writer texts nobody wrote.
 
 ## Testing code that uses archives
 

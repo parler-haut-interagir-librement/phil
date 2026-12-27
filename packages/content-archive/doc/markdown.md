@@ -13,7 +13,7 @@ title: 'The rules'
 publishedAt: '2026-12-23T09:30:00-05:00'
 ---
 
-Read the [edition \[revised\]](../../content/page/edition-3f0c1f5b8a7d2e64.md) first.
+Read the [edition \[revised\]](../../content/page/edition-3f0c1f5b8a7d2e64c1b09a7f5e3d2846.md) first.
 ```
 
 Every character that Markdown would take for syntax is escaped, so that the text reads back as it was written, the
@@ -26,9 +26,10 @@ Markdown has no form for some of what a UJO document holds: columns, a gallery, 
 Markdown file then holds the text, a link or an image, and an issue `simplified` names what it left out. The UJO document
 of the archive loses nothing.
 
-So is what `phil/markup` would not read back: a list or a block nested more than five deep, the tabs that indent the lines
-of a code block, a note without a title that starts with a heading. A letter that touches the mark of an emphasis may be
-written as an entity, `**Note.**&#84;ext`, or the mark would be read as an asterisk.
+So is what `phil/markup` would not read back: a list or a block nested more than five deep, the tabs that indent the
+lines of a code block, a note without a title that starts with a heading, a code with a bracket inside a link. A letter
+that touches the mark of an emphasis may be written as an entity, `**Note.**&#84;ext`, or the mark would be read as an
+asterisk.
 
 `MarkdownWriter` can be used alone:
 
@@ -55,7 +56,7 @@ A Markdown file that no longer matches its SHA-256 was edited, and its item is r
 
 - The fields and the text are compared apart: when only the front matter was edited, the UJO document stays as it was.
 - When the text was edited, it is read by `phil/markup`, and what the file had simplified is lost: the issue `simplified`
-  names it, for a person to decide before the import.
+  names it, for a person to [decide before the import](import.md#formatting-lost).
 - Only the first two lines of `---` bound the front matter. One further down is a separator of the text.
 - A field removed from the front matter is removed from the item. A date may be written without quotes; the model of the
   kind judges it.

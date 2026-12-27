@@ -1,6 +1,7 @@
 # phil/content-archive
 
-**A portable content archive: the faithful UJO document, readable Markdown with YAML front matter, media, and a preview before import.**
+**A portable content archive: the faithful UJO document, readable Markdown with YAML front matter, media, and a preview
+before import.**
 
 phil/content-archive writes the contents of a site as one ZIP file that a person can open and another site can import:
 each content with its UJO document exactly as it was, the same text as Markdown with a YAML front matter, its media
@@ -24,15 +25,13 @@ It is a plain PHP library, without a database or a page. It is not a backup: `ph
 
 ## Status
 
-The code is written; its tests are not. Do not use it for contents you have no other copy of.
-
 | Part | State |
 |---|---|
-| Archives written and read, with their manifest, sums and limits | Implemented, not tested |
-| UJO documents written as Markdown, and edited files read back | Implemented, not tested |
-| Models of metadata, preview, matches and import | Implemented, not tested |
-| Revisions: groups, returns, review of one revision, purge | Implemented, not tested |
-| Revisions inside the archive; pages to export and import | Not written |
+| Archives written and read, with their manifest, sums and limits | Done |
+| UJO documents written as Markdown, and edited files read back | Done |
+| Models of metadata, preview, matches and import | Done |
+| Revisions: groups, returns, review of one revision, purge | Done |
+| Revisions inside the archive; pages to export and import | Not supported |
 
 ## Documentation
 
@@ -90,7 +89,7 @@ $report = $importer->import($preview);
 
 ## Requirements
 
-PHP 8.5 or later with `ext-dom`, `ext-libxml`, `ext-mbstring` and `ext-zip`.
+PHP 8.5 or later with `ext-ctype`, `ext-dom`, `ext-mbstring` and `ext-zip`.
 
 ## Contributing
 
