@@ -75,4 +75,4 @@ registered under the interface, replaces the configured one.
 | `Phil\PagedMediaBundle\Application\PagedMedia` | Renders, runs stages and converts now; public |
 | `Phil\PagedMediaBundle\Application\PagedMediaQueue` | The same, queued through Messenger; public |
 | `Phil\PagedMediaBundle\Infrastructure\Notes\PrintedNotes` | A UJO (Universal JSON Output) document with its notes, for the print engine; public, with `phil/footnotes-sidenotes` |
-| `Phil\FootnotesSidenotes\NoteResolver` | The numbering of the notes; redefined by an application with its own `NoteOptions` |
+| `Phil\FootnotesSidenotes\NoteResolver` | The numbering of the notes, by chapter; redefined by an application with its own `NoteOptions` |

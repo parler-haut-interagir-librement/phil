@@ -6,6 +6,20 @@ All notable changes to `phil/paged-media-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.2-alpha.
+
+### Changed
+
+- The notes of a printed document are numbered by chapter, a `header` of level 1, instead of through the whole document;
+  one list at the end of the document, `Placement::EndOfDocument`, keeps one numbering. Redefine the `NoteResolver`
+  service with `Restart::Document` for the numbering of before.
+- That service is the one autowiring gives to the whole application: a page on the screen that lists its notes at the end
+  of the document calls `$resolver->withRestart(Restart::Document)`, or two of its notes bear the same number.
+- Refuses `phil/footnotes-sidenotes` before 0.1.3-alpha when installed, which has no `withRestart()`; the development
+  requirements take the same version.
+
 ## 0.3.1-alpha - 2026-12-26
 
 ### Changed
