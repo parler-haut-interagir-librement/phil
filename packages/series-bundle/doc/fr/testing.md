@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=918cbf0e6459d9dd85c3a9314263d8d195607bb0b7fd8ad6c1c761e4d9ed7897 -->
+<!-- phil-dev source-sha256=8aafd5f5b70bd171e2de391ecfd235ae514a1fa3420f5cd715f6b622bb70029e -->
 # Tests
 
 ## Les tests du paquet
@@ -12,6 +12,11 @@ La suite unitaire, sous `tests/Unit`, s'exécute sans noyau et sans réseau : l'
 rejouées sur le magasin en mémoire, sur un magasin qui garde des copies, et sur le magasin Doctrine sur SQLite en
 mémoire, chaque vérification relisant les tables ; les magasins passent un même contrat ; le conteneur est construit
 depuis la configuration et compilé. Dans le monodépôt, Infection maintient le paquet à 100 % des mutants couverts.
+
+La suite d'intégration, sous `tests/Integration`, exécute les dépôts Doctrine sur MySQL 8.4 et PostgreSQL 17, à
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est sautée sans eux : les tables de la version précédente y sont
+migrées avec leurs lignes, la migration suivante n'a rien à faire, et deux identifiants qui diffèrent par la casse, les
+accents ou une espace finale ne sont jamais mêlés.
 
 Dans les tests d'une application, `store: memory` garde les séries en mémoire, sans tables.
 

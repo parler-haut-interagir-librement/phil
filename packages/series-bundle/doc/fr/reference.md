@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=60c6cec6c53cffd8bce95b31e1341112f72bf5a50d9d91cb162f24bed58a9d8f -->
+<!-- phil-dev source-sha256=7eac3506fdcfeba6b76a9eedbe2211b43fa50cd4b9a4e8ac2fe764ee3b4859ac -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -38,6 +38,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\SeriesBundle\Domain\Exception\SeriesRuleBroken` | Trop d'entrées ou de saisons, ou une saison retirée alors qu'elle tient des entrées. |
 | `Phil\SeriesBundle\Domain\Exception\TargetNotAllowed` | Un type non accepté, une cible déjà dans la série, ou la lecture d'une cible d'aucune série. |
 | `Phil\SeriesBundle\Infrastructure\Doctrine\DoctrineSeriesRepository` | Le magasin dans Doctrine. |
+| `Phil\SeriesBundle\Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Phil\SeriesBundle\Infrastructure\Memory\InMemorySeriesRepository` | Le magasin en mémoire, pour les tests. |
 | `Phil\SeriesBundle\Infrastructure\Privacy\SeriesPrivacy` | Le module `series` de phil/privacy-bundle : les débuts et les lectures d'un membre exportés et effacés. Enregistré quand ce bundle est installé. |
 | `Phil\SeriesBundle\Infrastructure\Follow\NotifySeriesFollowers` | Publie une activité sur la série pour phil/follow-bundle à chaque nouvelle entrée. Enregistré quand ce bundle l'est. |

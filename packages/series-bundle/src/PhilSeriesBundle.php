@@ -16,6 +16,7 @@ use Phil\SeriesBundle\Application\SeriesNavigation;
 use Phil\SeriesBundle\Application\SeriesSeasons;
 use Phil\SeriesBundle\Domain\Contract\SeriesRepositoryInterface;
 use Phil\SeriesBundle\Domain\Event\EntryAdded;
+use Phil\SeriesBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\SeriesBundle\Infrastructure\Doctrine\DoctrineSeriesRepository;
 use Phil\SeriesBundle\Infrastructure\Follow\NotifySeriesFollowers;
 use Phil\SeriesBundle\Infrastructure\Memory\InMemorySeriesRepository;
@@ -132,6 +133,7 @@ final class PhilSeriesBundle extends AbstractBundle
         } else {
             $services->set(DoctrineSeriesRepository::class)->args([new Reference(\sprintf('doctrine.orm.%s_entity_manager', $config['entity_manager']))]);
             $services->alias(SeriesRepositoryInterface::class, DoctrineSeriesRepository::class)->public();
+            $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
         }
 
         $repository = new Reference(SeriesRepositoryInterface::class);

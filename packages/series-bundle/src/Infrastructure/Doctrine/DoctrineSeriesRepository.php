@@ -20,6 +20,8 @@ use Throwable;
  * when one runs, and the listings sort and filter in SQL on the indexed columns. A transaction is undone by the
  * connection, so that a refusal leaves the entity manager open: `wrapInTransaction()` would close it at each refusal,
  * and the next request on it would fail.
+ *
+ * A member is compared with the length of the identifier too: `utf8mb4_bin` ignores final spaces, which PHP does not.
  */
 final readonly class DoctrineSeriesRepository implements SeriesRepositoryInterface
 {
@@ -166,7 +168,9 @@ final readonly class DoctrineSeriesRepository implements SeriesRepositoryInterfa
     #[Override]
     public function findStart(string $member, string $seriesId): ?SeriesStart
     {
-        return $this->entityManager->getRepository(SeriesStart::class)->findOneBy(['member' => $member, 'seriesId' => $seriesId]);
+        $start = $this->entityManager->getRepository(SeriesStart::class)->findOneBy(['member' => $member, 'seriesId' => $seriesId]);
+
+        return $start?->member() === $member ? $start : null;
     }
 
     #[Override]
@@ -179,7 +183,9 @@ final readonly class DoctrineSeriesRepository implements SeriesRepositoryInterfa
     #[Override]
     public function findReading(string $member, Target $target): ?Reading
     {
-        return $this->entityManager->getRepository(Reading::class)->findOneBy(['member' => $member, 'targetType' => $target->type, 'targetId' => $target->id]);
+        $reading = $this->entityManager->getRepository(Reading::class)->findOneBy(['member' => $member, 'targetType' => $target->type, 'targetId' => $target->id]);
+
+        return $reading?->member() === $member ? $reading : null;
     }
 
     #[Override]
@@ -202,7 +208,7 @@ final readonly class DoctrineSeriesRepository implements SeriesRepositoryInterfa
             ->from(Reading::class, 'r')
             ->from(Entry::class, 'e')
             ->where('e.seriesId = :series')
-            ->andWhere('r.member = :member')
+            ->andWhere('r.member = :member AND LENGTH(r.member) = LENGTH(:member)')
             ->andWhere('r.targetType = e.targetType')
             ->andWhere('r.targetId = e.targetId')
             ->setParameter('series', $seriesId)
@@ -217,14 +223,30 @@ final readonly class DoctrineSeriesRepository implements SeriesRepositoryInterfa
     public function startsOf(string $member): array
     {
         /** @var list<SeriesStart> */
-        return $this->entityManager->getRepository(SeriesStart::class)->findBy(['member' => $member], ['startedAt' => 'ASC', 'id' => 'ASC']);
+        return $this->entityManager->createQueryBuilder()
+            ->select('s')
+            ->from(SeriesStart::class, 's')
+            ->where('s.member = :member AND LENGTH(s.member) = LENGTH(:member)')
+            ->setParameter('member', $member)
+            ->orderBy('s.startedAt', 'ASC')
+            ->addOrderBy('s.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     #[Override]
     public function readingsOf(string $member): array
     {
         /** @var list<Reading> */
-        return $this->entityManager->getRepository(Reading::class)->findBy(['member' => $member], ['readAt' => 'ASC', 'id' => 'ASC']);
+        return $this->entityManager->createQueryBuilder()
+            ->select('r')
+            ->from(Reading::class, 'r')
+            ->where('r.member = :member AND LENGTH(r.member) = LENGTH(:member)')
+            ->setParameter('member', $member)
+            ->orderBy('r.readAt', 'ASC')
+            ->addOrderBy('r.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     #[Override]
@@ -235,7 +257,7 @@ final readonly class DoctrineSeriesRepository implements SeriesRepositoryInterfa
             $removed = 0;
 
             foreach ([SeriesStart::class, Reading::class] as $class) {
-                $count = $this->entityManager->createQueryBuilder()->delete($class, 'o')->where('o.member = :member')->setParameter('member', $member)->getQuery()->execute();
+                $count = $this->entityManager->createQueryBuilder()->delete($class, 'o')->where('o.member = :member AND LENGTH(o.member) = LENGTH(:member)')->setParameter('member', $member)->getQuery()->execute();
                 $removed += \is_int($count) ? $count : 0;
             }
 
