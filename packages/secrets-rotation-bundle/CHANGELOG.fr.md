@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f4afc45540761c9244d52681ace7419f9c9f97ab12ed4784ab237b749368559d -->
+<!-- phil-dev source-sha256=717273ef213eaa4323a507e66854356c743bb9664e21dd7c04e5cd3ea22b0723 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,10 @@ La prochaine version est la 0.3.0-alpha.
 - `phil:secrets-rotation:status` avertit d'un secret gardé pour toujours (`forever`) avec un `max_age` : son anneau se
   remplit, et ses rotations s'arrêtent après 23. La commande dit combien il en reste, `rotations_left` en JSON, puis
   qu'elles se sont arrêtées.
+
+### Modifié
+
+- Les dépendances de développement nomment `psr/event-dispatcher` 1.0, qu'emploient les essais.
 
 ## 0.2.0-alpha - 2026-12-26
 

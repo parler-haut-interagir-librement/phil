@@ -15,6 +15,10 @@ The next version is 0.3.0-alpha.
 - `phil:secrets-rotation:status` warns of a secret kept `forever` with a `max_age`: its ring fills, and its rotations stop
   after 23. It says how many are left, `rotations_left` in JSON, then that they have stopped.
 
+### Changed
+
+- The development requirements name `psr/event-dispatcher` 1.0, which the tests use.
+
 ## 0.2.0-alpha - 2026-12-26
 
 ### Security
