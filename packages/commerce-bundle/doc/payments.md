@@ -290,20 +290,21 @@ With DoctrineBundle, a payment is one row of `phil_commerce_payment`, aliased th
 
 **Keys compare byte by byte**, as PHP compares them. A notification of a provider finds its payment by the method and
 the provider's reference, which mixes cases: a notification about `pi_3AbC` never applies to the payment `pi_3abc`.
-The order `A-1` is never found for `a-1`, nor its payments, its receipt or its quote. The wish lists of an owner are listed by the owner's identifier: those of `Ann` are never listed for `ann`.
+The order `A-1` is never found for `a-1`, nor its payments, its receipt or its quote. The orders of a customer and the
+wish lists of an owner are listed by the person's identifier: those of `Ann` are never listed for `ann`.
 `BinaryKeysListener` gives these fields the binary collation when the ORM loads their metadata on MySQL or MariaDB;
 the mapping itself stays the same on every platform.
 
 | Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
 |---|---|
-| `phil_commerce_order` | `number` |
+| `phil_commerce_order` | `number`, `customer` |
 | `phil_commerce_deferred_sale` | `order_number` |
-| `phil_commerce_order_change` | `order_number` |
-| `phil_commerce_order_state_change` | `order_number` |
+| `phil_commerce_order_change` | `order_number`, `prepared_by`, `confirmed_by` |
+| `phil_commerce_order_state_change` | `order_number`, `actor` |
 | `phil_commerce_payment_link` | `order_number` |
-| `phil_commerce_quote` | `order_number` |
+| `phil_commerce_quote` | `order_number`, `customer` |
 | `phil_commerce_receipt` | `order_number` |
-| `phil_commerce_refund` | `order_number` |
+| `phil_commerce_refund` | `order_number`, `granted_by`, `executed_by` |
 | `phil_commerce_payment` | `method`, `external_reference`, `order_number` |
 | `phil_commerce_wish_list` | `id`, `owner` |
 
@@ -321,11 +322,11 @@ stay merged; values written from the migration on are kept apart. On PostgreSQL 
 
 #### Upgrading from 0.7
 
-Until 0.8, the order numbers kept the default collation of the connection on MySQL and MariaDB: `a-1` found the order
-`A-1`, and an order numbered `a-1` was refused as a duplicate. `doctrine:migrations:diff` writes the migration that
-brings the columns above to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. The server rewrites the tables and
-holds the writes meanwhile: choose a quiet moment for large ones. Every row is kept. On PostgreSQL and SQLite the diff is
-empty.
+Until 0.8, the order numbers and the customers kept the default collation of the connection on MySQL and MariaDB:
+`a-1` found the order `A-1`, an order numbered `a-1` was refused as a duplicate, and a query for the orders of `ann`
+also returned those of `Ann`. `doctrine:migrations:diff` writes the migration that brings the columns above to
+`utf8mb4_bin`; run it with `doctrine:migrations:migrate`. The server rewrites the tables and holds the writes
+meanwhile: choose a quiet moment for large ones. Every row is kept. On PostgreSQL and SQLite the diff is empty.
 
 The migration covers `phil/commerce-storefront-bundle` 0.4 too, whose checkouts are joined to the orders: run both
 together, since a comparison between two collations gives up the index. Several other modules keep the default collation
@@ -333,8 +334,8 @@ in their own tables, and still take `A-1` and `a-1` for one: until their changel
 orders that differ by case only.
 
 **What the collation had already confused.** Two orders never shared a row: the second number was refused, and nothing
-was written for it. A payment, a receipt or a quote written under another case than its order's was found with it, and no
-longer is after the migration. List those rows **before** the migration, while the two numbers are still equal:
+was written for it. A payment, a receipt or a quote written under another case than its order's was found with it, and
+no longer is after the migration. List those rows **before** the migration, while the two numbers are still equal:
 
 ```sql
 SELECT 'deferred_sale' AS source, o.number, x.order_number FROM phil_commerce_order o
@@ -358,8 +359,24 @@ UNION ALL SELECT 'refund' AS source, o.number, x.order_number FROM phil_commerce
 Nothing listed, nothing to do. For each row listed, read the payment or the document, decide whose it is, and write the
 order's exact number in `order_number`. A receipt already sent keeps its number and its content.
 
-An order number holds visible ASCII characters only, never a space: the trailing spaces that `utf8mb4_bin` ignores cannot
-confuse two orders.
+An order number holds visible ASCII characters only, never a space: the trailing spaces that `utf8mb4_bin` ignores
+cannot confuse two orders.
+
+**Customers written in two ways.** An application that wrote one person as `Ann` and as `ann` read all their orders
+together; from 0.8 on, each spelling has its own. List them **before** the migration:
+
+```sql
+SELECT customer, COUNT(*) AS orders, GROUP_CONCAT(DISTINCT CONVERT(customer USING utf8mb4) COLLATE utf8mb4_bin) AS spellings
+FROM phil_commerce_order WHERE customer IS NOT NULL
+GROUP BY customer HAVING COUNT(DISTINCT CONVERT(customer USING utf8mb4) COLLATE utf8mb4_bin) > 1;
+```
+
+Nothing listed, nothing to do. When the spellings are two people, there is nothing to do either: each now sees their own
+orders. When they are one, write the identifier the application uses today in `customer`. The customer of an order holds
+no space, so that the trailing spaces `utf8mb4_bin` ignores cannot confuse two customers.
+
+An application's own query that joins `customer` to its table of members keeps that table's index only when the
+member's identifier takes `utf8mb4_bin` too.
 
 ## The payment attempt limiter
 

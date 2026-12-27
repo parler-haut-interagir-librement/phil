@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The tables the ORM generates on a real server read from the environment: the wish lists of `Ann`, `ann`, `ANN` and
- * `ánn` are listed apart, and so are the orders `A-1` and `a-1`.
+ * `ánn` are listed apart, and so are the orders `A-1` and `a-1`, and those of the customers `Ann` and `ann`.
  */
 abstract class ServerBinaryKeysTestCase extends TestCase
 {
@@ -66,8 +66,8 @@ abstract class ServerBinaryKeysTestCase extends TestCase
         $connection = $entityManager->getConnection();
         $this->createTables($this->schema($this->entityManager()));
 
-        foreach (['A-1', 'B-1'] as $number) {
-            $this->placeOrder($entityManager, $number);
+        foreach (['A-1' => 'Ann', 'B-1' => 'ann'] as $number => $customer) {
+            $this->placeOrder($entityManager, $number, $customer);
         }
 
         $read = static fn (): array => array_map(
@@ -94,7 +94,12 @@ abstract class ServerBinaryKeysTestCase extends TestCase
         self::assertSame([], $links->paymentLinksOf('a-1'));
         self::assertNull(new DoctrineQuoteRepository($entityManager)->findQuote('a-1'));
 
-        $this->placeOrder($entityManager, 'a-1');
+        foreach (['Ann' => ['A-1'], 'ann' => ['B-1'], 'ANN' => []] as $customer => $numbers) {
+            self::assertSame($numbers, $connection->fetchFirstColumn('SELECT number FROM phil_commerce_order WHERE customer = ?', [$customer]), $customer);
+            self::assertSame($numbers, $connection->fetchFirstColumn('SELECT order_number FROM phil_commerce_quote WHERE customer = ?', [$customer]), $customer);
+        }
+
+        $this->placeOrder($entityManager, 'a-1', 'ann');
         $entityManager->clear();
 
         foreach (['A-1', 'B-1', 'a-1'] as $number) {
@@ -103,13 +108,15 @@ abstract class ServerBinaryKeysTestCase extends TestCase
         }
     }
 
-    private function placeOrder(EntityManager $entityManager, string $number): void
+    private function placeOrder(EntityManager $entityManager, string $number, string $customer): void
     {
         $at = new DateTimeImmutable('2026-12-01 10:00:00 UTC');
         $order = Order::open($number, Currency::of('CAD'));
+        $order->assignCustomer($customer);
+
         $entityManager->persist($order);
         $entityManager->persist(PaymentLink::create($number, hash('sha256', $number), $at, $at->add(new DateInterval('P1D'))));
-        $entityManager->persist(Quote::of($order, 'Ada', $at, $at->add(new DateInterval('P1D'))));
+        $entityManager->persist(Quote::of($order, $customer, $at, $at->add(new DateInterval('P1D'))));
         $entityManager->flush();
     }
 

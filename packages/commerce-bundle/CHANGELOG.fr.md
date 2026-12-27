@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=597fa2f3238141006ffe55fc2a4243796b8b4afa8d5526d31c69d9de72f20669 -->
+<!-- phil-dev source-sha256=94b62d3edec557c47882eed31753a4dda540ea2a0f123be090f7de8098a5d7cc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,17 +11,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.8.0-alpha.
 
-**À la mise à niveau** : sur MySQL et MariaDB, listez les lignes que l'ancienne collation avait confondues, puis exécutez
-la migration que le prochain `doctrine:migrations:diff` écrit, qui amène les numéros de commande à `utf8mb4_bin` et garde
-chaque ligne. Voir [Mise à niveau depuis 0.7](doc/fr/payments.md#mise-à-niveau-depuis-07). Sur PostgreSQL, il n'y a rien à
-exécuter.
+**À la mise à niveau** : sur MySQL et MariaDB, listez les lignes que l'ancienne collation avait confondues, puis
+exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui amène les numéros de commande et les
+clients à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.7](doc/fr/payments.md#mise-à-niveau-depuis-07). Sur PostgreSQL, il n'y a rien à exécuter.
 
 ### Sécurité
 
-- Sur MySQL et MariaDB, la commande `A-1` n'est plus trouvée pour `a-1`, ni ses paiements, liens de paiement, reçu, devis,
-  remboursements, modifications et journal, et une commande numérotée `a-1` n'est plus refusée comme un doublon : les
-  numéros de commande ne fixaient aucune collation, si bien qu'ils ignoraient la casse. `BinaryKeysListener` leur donne
-  `utf8mb4_bin` dans les neuf tables qui les portent.
+- Sur MySQL et MariaDB, la commande `A-1` n'est plus trouvée pour `a-1`, ni ses paiements, liens de paiement, reçu,
+  devis, remboursements, modifications et journal, et une commande numérotée `a-1` n'est plus refusée comme un
+  doublon : les numéros de commande ne fixaient aucune collation, si bien qu'ils ignoraient la casse.
+  `BinaryKeysListener` leur donne `utf8mb4_bin` dans les neuf tables qui les portent.
+- Sur MySQL et MariaDB, une requête sur les commandes du client `ann` ne rend plus celles de `Ann` : `customer`, dans
+  les commandes et les devis, prend `utf8mb4_bin` dans la même migration, comme les employés que gardent les
+  remboursements, les modifications et le journal (`granted_by`, `executed_by`, `prepared_by`, `confirmed_by`,
+  `actor`).
 
 ## 0.7.0-alpha - 2026-12-26
 
