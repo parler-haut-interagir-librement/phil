@@ -9,6 +9,7 @@ use Phil\CommerceBundle\Application\Port\SellableResolver;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Order\OrderState;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
+use Phil\CommerceQuickOrderBundle\Application\Port\BuyerAdmission;
 use Phil\CommerceQuickOrderBundle\Domain\Contract\ShoppingListRepository;
 use Phil\CommerceQuickOrderBundle\Domain\CopiedLine;
 use Phil\CommerceQuickOrderBundle\Domain\CopyOutcome;
@@ -35,11 +36,13 @@ final readonly class ShoppingLists
     /**
      * @param iterable<SellableResolver> $sellables the core's resolvers, which say whether the catalogue still sells a line
      * @param int                        $maxLists  the most lists one owner keeps, 1 to 1 000
+     * @param BuyerAdmission|null        $admission who may know of what is reserved; none reserves nothing
      */
     public function __construct(
         private ShoppingListRepository $lists,
         private iterable $sellables = [],
         private int $maxLists = self::MAX_LISTS,
+        private ?BuyerAdmission $admission = null,
     ) {
         if ($maxLists < 1 || $maxLists > 1_000) {
             throw QuickOrderRefused::because(\sprintf('An owner keeps 1 to 1 000 shopping lists; %d is not.', $maxLists));
@@ -171,13 +174,15 @@ final readonly class ShoppingLists
 
     /**
      * Copies lines of one of the owner's lists to another, each with what became of it; the source is left as it
-     * was, so that the buyer can replace what the catalogue withdrew.
+     * was, so that the buyer can replace what the catalogue withdrew. A sellable reserved to others answers as one the
+     * catalogue no longer sells.
      *
      * @param list<SellableReference> $references the source's lines to copy, in the order to report them
+     * @param Order                   $cart       the cart of the buyer asking, which says what is reserved to others
      *
      * @return list<CopiedLine>
      */
-    public function copy(string $sourceId, string $targetId, string $owner, array $references, DateTimeImmutable $at): array
+    public function copy(string $sourceId, string $targetId, string $owner, array $references, Order $cart, DateTimeImmutable $at): array
     {
         $source = $this->find($sourceId, $owner);
         $target = $this->find($targetId, $owner);
@@ -185,7 +190,7 @@ final readonly class ShoppingLists
 
         foreach ($references as $reference) {
             $outcome = match (true) {
-                !$source->has($reference) || !$this->isSold($reference) => CopyOutcome::NotFound,
+                !$source->has($reference) || !$this->admits($reference, $cart) || !$this->isSold($reference) => CopyOutcome::NotFound,
                 $target->has($reference) => CopyOutcome::AlreadyPresent,
                 $target->isFull() => CopyOutcome::ListFull,
                 default => CopyOutcome::Added,
@@ -220,6 +225,11 @@ final readonly class ShoppingLists
         $this->lists->save($list);
 
         return new CreatedList($list, $skipped);
+    }
+
+    private function admits(SellableReference $reference, Order $cart): bool
+    {
+        return $this->admission?->admits($reference, $cart) ?? true;
     }
 
     private function isSold(SellableReference $reference): bool

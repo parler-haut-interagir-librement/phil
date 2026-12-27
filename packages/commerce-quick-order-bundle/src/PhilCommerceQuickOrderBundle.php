@@ -213,7 +213,7 @@ final class PhilCommerceQuickOrderBundle extends AbstractBundle
             ])
             ->public();
         $services->set(ShoppingLists::class)
-            ->args([new Reference(ShoppingListRepository::class), new TaggedIteratorArgument(PhilCommerceBundle::SELLABLE_RESOLVER_TAG), $config['max_lists']])
+            ->args([new Reference(ShoppingListRepository::class), new TaggedIteratorArgument(PhilCommerceBundle::SELLABLE_RESOLVER_TAG), $config['max_lists'], new Reference(BuyerAdmission::class)])
             ->public();
     }
 

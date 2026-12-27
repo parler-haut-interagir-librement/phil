@@ -16,6 +16,9 @@ The next version is 0.2.0-alpha.
   answer of an unknown code: a paste, a scan, a list and a past order found it, showed its description and put it in the
   cart, and only the review of the cart refused it. `BuyerAdmission` asks the catalogue's reserved sales for the
   customer and the customer group of the cart. See [Reserved products](doc/quick-order.md#reserved-products).
+- `ShoppingLists::copy()` reports a product whose sale is reserved to others as `NotFound`, exactly as one the catalogue
+  does not sell: `Added` and `AlreadyPresent` told a buyer that it exists. See [Copying lines between
+  lists](doc/shopping-lists.md#copying-lines-between-lists).
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
 - Requires `phil/commerce-catalog-bundle` 0.4, and no longer accepts the versions before it, where, on MySQL and
@@ -26,6 +29,9 @@ The next version is 0.2.0-alpha.
 - `CodeLookup::candidatesFor()` receives the cart as its second argument, and `CatalogCodeLookup` a `BuyerAdmission`
   before its `GtinIndex`: an application with its own lookup adds the parameter, and one that builds the services by
   hand gives them a `CatalogAdmission`.
+- `ShoppingLists::copy()` receives the cart of the buyer asking before the date, and `ShoppingLists` a `BuyerAdmission`
+  as its last argument: every call to `copy()` adds the cart, and an application that builds the service by hand gives it
+  the same `CatalogAdmission` as `QuickOrder`; without one, nothing is reserved.
 
 ## 0.1.1-alpha - 2026-12-26
 

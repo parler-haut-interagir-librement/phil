@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=391c8c5b8da1c21d59252dbf873297d31381dead6cb17ee0286532685db802f4 -->
+<!-- phil-dev source-sha256=b7d350ebbb1c5a238fe1d0961f9bdc3e7b86141389d7655e55ada152faeb4e1e -->
 # Installation
 
 ```sh
@@ -104,5 +104,5 @@ use Phil\CommerceQuickOrderBundle\Infrastructure\Doctrine\DbalShoppingLists;
 
 $admission = new CatalogAdmission($reservedSales);   // Phil\CommerceCatalogBundle\Application\ReservedSales
 $quickOrder = new QuickOrder(new CatalogCodeLookup($products, $admission, $gtins), $orderModifier, $sellableResolvers, new SellableOffers($availabilities), admission: $admission);
-$lists = new ShoppingLists(new DbalShoppingLists($connection), $sellableResolvers);
+$lists = new ShoppingLists(new DbalShoppingLists($connection), $sellableResolvers, admission: $admission);
 ```

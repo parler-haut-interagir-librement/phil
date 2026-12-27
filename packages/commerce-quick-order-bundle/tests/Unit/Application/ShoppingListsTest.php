@@ -42,7 +42,7 @@ final class ShoppingListsTest extends TestCase
     {
         $this->shop = new Shop();
         $this->store = new InMemoryShoppingLists();
-        $this->lists = new ShoppingLists($this->store, [$this->shop->catalogue]);
+        $this->lists = new ShoppingLists($this->store, [$this->shop->catalogue], admission: $this->shop->door);
     }
 
     /**
@@ -271,7 +271,7 @@ final class ShoppingListsTest extends TestCase
 
         $this->shop->catalogue->stopSelling('EXPANSION');
 
-        $copied = $this->lists->copy($club->id, $december->id, 'account-1', [$french, $english, $expansion, $ticket, Catalogue::product('ABSENT')], Shop::at());
+        $copied = $this->lists->copy($club->id, $december->id, 'account-1', [$french, $english, $expansion, $ticket, Catalogue::product('ABSENT')], Shop::cart(), Shop::at());
 
         self::assertEquals([
             new CopiedLine($french, CopyOutcome::AlreadyPresent),
@@ -282,6 +282,52 @@ final class ShoppingListsTest extends TestCase
         ], $copied);
         self::assertEquals([new ShoppingListLine($french, 1), new ShoppingListLine($english, 3)], $this->lists->find($december->id, 'account-1')->lines());
         self::assertCount(4, $this->lists->find($club->id, 'account-1')->lines());
+    }
+
+    public function testCopyingAnswersForAReservedProductAsForAMissingOne(): void
+    {
+        $reserved = $this->shop->catalogue->sell('SECRET');
+        $held = $this->shop->catalogue->sell('SECRET-HELD');
+        $missing = Catalogue::product('MISSING');
+        $this->shop->door->reserve('SECRET');
+        $this->shop->door->reserve('SECRET-HELD');
+
+        $source = $this->lists->create('account-1', 'Source', Shop::at());
+        $target = $this->lists->create('account-1', 'Target', Shop::at());
+
+        foreach ([$reserved, $held, $missing] as $reference) {
+            $this->lists->set($source->id, 'account-1', $reference, 2, Shop::at());
+        }
+
+        $this->lists->set($target->id, 'account-1', $held, 1, Shop::at());
+
+        self::assertEquals([
+            new CopiedLine($reserved, CopyOutcome::NotFound),
+            new CopiedLine($held, CopyOutcome::NotFound),
+            new CopiedLine($missing, CopyOutcome::NotFound),
+        ], $this->lists->copy($source->id, $target->id, 'account-1', [$reserved, $held, $missing], Shop::cart(), Shop::at()));
+        self::assertEquals([new ShoppingListLine($held, 1)], $this->lists->find($target->id, 'account-1')->lines());
+
+        $cart = Shop::cart();
+        $cart->assignCustomer('member');
+
+        self::assertEquals([
+            new CopiedLine($reserved, CopyOutcome::Added),
+            new CopiedLine($held, CopyOutcome::AlreadyPresent),
+            new CopiedLine($missing, CopyOutcome::NotFound),
+        ], $this->lists->copy($source->id, $target->id, 'account-1', [$reserved, $held, $missing], $cart, Shop::at()));
+        self::assertEquals([new ShoppingListLine($held, 1), new ShoppingListLine($reserved, 2)], $this->lists->find($target->id, 'account-1')->lines());
+    }
+
+    public function testWithoutAnAdmissionNothingIsReserved(): void
+    {
+        $lists = new ShoppingLists($this->store, [$this->shop->catalogue]);
+        $dice = $this->shop->catalogue->sell('DICE');
+        $source = $lists->create('account-1', 'Source', Shop::at());
+        $target = $lists->create('account-1', 'Target', Shop::at());
+        $lists->set($source->id, 'account-1', $dice, 1, Shop::at());
+
+        self::assertEquals([new CopiedLine($dice, CopyOutcome::Added)], $lists->copy($source->id, $target->id, 'account-1', [$dice], Shop::cart(), Shop::at()));
     }
 
     public function testCopyingIntoAFullListReportsIt(): void
@@ -297,7 +343,7 @@ final class ShoppingListsTest extends TestCase
 
         $this->store->save($full);
 
-        self::assertEquals([new CopiedLine($dice, CopyOutcome::ListFull)], $this->lists->copy($source->id, $full->id, 'account-1', [$dice], Shop::at()));
+        self::assertEquals([new CopiedLine($dice, CopyOutcome::ListFull)], $this->lists->copy($source->id, $full->id, 'account-1', [$dice], Shop::cart(), Shop::at()));
     }
 
     public function testCopyingBetweenListsOfAnotherOwnerIsRefused(): void
@@ -307,7 +353,7 @@ final class ShoppingListsTest extends TestCase
 
         $this->expectException(QuickOrderRefused::class);
 
-        $this->lists->copy($mine->id, $theirs->id, 'account-1', [], Shop::at());
+        $this->lists->copy($mine->id, $theirs->id, 'account-1', [], Shop::cart(), Shop::at());
     }
 
     public function testWithoutAResolverNothingCopies(): void
@@ -317,7 +363,7 @@ final class ShoppingListsTest extends TestCase
         $target = $lists->create('account-1', 'Target', Shop::at());
         $lists->set($source->id, 'account-1', Catalogue::product('DICE'), 1, Shop::at());
 
-        self::assertSame(CopyOutcome::NotFound, $lists->copy($source->id, $target->id, 'account-1', [Catalogue::product('DICE')], Shop::at())[0]->outcome);
+        self::assertSame(CopyOutcome::NotFound, $lists->copy($source->id, $target->id, 'account-1', [Catalogue::product('DICE')], Shop::cart(), Shop::at())[0]->outcome);
     }
 
     private function shirt(): Sellable
