@@ -202,6 +202,16 @@ test('locks every copy of Mermaid past its security fixes, and the Puppeteer ask
     assert.deepEqual(versions('puppeteer'), [dependencies.puppeteer]);
 });
 
+test('locks every copy of KaTeX past its security fix, which Mermaid 11 does not ask for itself', () => {
+    const { packages } = JSON.parse(image('package-lock.json'));
+    const { overrides } = JSON.parse(image('package.json'));
+    const katex = Object.entries(packages).filter(([path]) => path.endsWith('node_modules/katex')).map(([, { version }]) => version);
+
+    assert.ok(katex.length > 0);
+    assert.deepEqual(katex.filter((version) => !atLeast(version, '0.18.2')), []);
+    assert.ok(atLeast(overrides.katex.replace('^', ''), '0.18.2'));
+});
+
 test('builds from the lock file, on a Node.js release with its security fixes', () => {
     const dockerfile = image('Dockerfile');
     const node = /^FROM node:([\d.]+)-/m.exec(dockerfile)?.[1] ?? '0.0.0';

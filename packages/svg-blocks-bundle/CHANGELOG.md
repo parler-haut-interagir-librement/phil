@@ -6,6 +6,15 @@ All notable changes to `phil/svg-blocks-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.6-alpha.
+
+### Security
+
+- **Rebuild the image of the Mermaid service**: it now takes KaTeX 0.18.2 at least, which fixes CVE-2026-103923
+  (GHSA-238p-pmpm-9mq7); Mermaid 11 asked for an earlier one. An image built before keeps the vulnerable version.
+
 ## 0.1.5-alpha - 2026-12-26
 
 ### Changed
