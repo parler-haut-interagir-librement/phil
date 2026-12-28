@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5cc2ac55be0150c0f9abef764cb2f71b535a6264e74f1c9ded34d4532116b88a -->
+<!-- phil-dev source-sha256=48ff3006aa8321c0fa1d5998cbf34501c1251b28999de88bf96ad3c335fed3bd -->
 # Installation
 
 ```sh
@@ -31,3 +31,7 @@ framework:
 
 Pour lire les rapports qu'envoie un fournisseur, installez `symfony/webhook`, routez le webhook du fournisseur sous un
 nom, et donnez ce nom à `phil_sms.remote_event_consumers` (voir [Configuration](configuration.md)).
+
+Avec `phil/privacy-bundle` installé, les consentements des numéros d'une personne font partie de ses demandes d'accès et
+d'effacement : dites-lui quels numéros a un membre (voir
+[Points d'extension](extension-points.md#demandes-daccès-et-deffacement)).

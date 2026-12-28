@@ -39,13 +39,16 @@ A **keyword** is the whole message, in any case, accents and surrounding spaces 
 
 | Keyword | Words |
 |---|---|
-| `Keyword::Stop` | STOP, STOPALL, UNSUBSCRIBE, CANCEL, END, QUIT, REVOKE, OPT OUT, OPT-OUT, OPTOUT, ARRÊT, ARRET, DÉSABONNER |
+| `Keyword::Stop` | STOP, STOPALL, STOP ALL, UNSUBSCRIBE, CANCEL, END, QUIT, REVOKE, OPT OUT, OPT-OUT, OPTOUT, ARRÊT, ARRÊT TOUT, FIN, ANNULER, QUITTER, DÉSABONNER |
 | `Keyword::Start` | START, UNSTOP, ABONNER |
 | `Keyword::Help` | HELP, INFO, AIDE |
 
 These words are at least those the FCC, in the United States, takes for a withdrawal whatever the sender asks for
-([47 CFR 64.1200(a)(10)](https://www.ecfr.gov/current/title-47/section-64.1200)). An accent counts for nothing, whether
-the phone sends it with its letter or as a mark after it, and the words of OPT OUT may stand apart by any spaces.
+([47 CFR 64.1200(a)(10)](https://www.ecfr.gov/current/title-47/section-64.1200)), and those the
+Canadian Common Short Code policies recommend, in English and French. An accent counts for nothing, whether the phone
+sends it with its letter or as a mark after it, and the words of OPT OUT may stand apart by any spaces.
+
+Do not ask people to answer ANNULER or CANCEL to cancel a booking: the word stops every text.
 
 "please stop" is a message, not a keyword: a person who means to stop and writes a sentence is read by the
 application, which may withdraw the consent through `Consents::optOut()`.
@@ -59,7 +62,7 @@ A provider delivers a text again when it got no answer, sometimes after the pers
 `InboundSms` the provider's identifier of the text as `id`, and the time it was **sent** as `receivedAt` when the provider
 tells it:
 
-- a text whose `id` was already read changes no consent;
+- a text whose `id` was already read changes no consent, and a STOP still in force is told to the listeners again;
 - a START sent before the last withdrawal, or in the same second, does not give the consent back;
 - a STOP withdraws the consent however late it comes.
 
@@ -74,9 +77,13 @@ application asks for consent before the first text, as the law asks, and may rec
 `ConsentSource::Application`.
 
 Every change is recorded, an unchanged one too — a second STOP keeps its own proof — with the instant, the source
-(`Keyword`, `ProviderReport` or `Application`) and the evidence: the message texted, `remote-event:` and the
+(`Keyword`, `ProviderReport`, `Application` or `Erasure`) and the evidence: the message texted, `remote-event:` and the
 identifier of the provider's report, or what the application wrote, up to 2 000 characters. `history()` gives them
-back, the oldest first. `RecipientOptedOut` and `RecipientOptedIn` leave only when the consent changes.
+back, the oldest first.
+
+`RecipientOptedIn` leaves only when the consent changes. `RecipientOptedOut` may come more than once for a number, with
+`repeated` set after the first: the withdrawal is recorded before the listeners are called, and a second STOP calls again
+one that failed. A listener that sends a message or counts reads `repeated` first.
 
 ## Provider reports
 

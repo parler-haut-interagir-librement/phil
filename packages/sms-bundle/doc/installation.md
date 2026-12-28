@@ -30,3 +30,6 @@ framework:
 
 To read the reports a provider posts, install `symfony/webhook`, route the provider's webhook under a name, and give
 that name to `phil_sms.remote_event_consumers` (see [Configuration](configuration.md)).
+
+With `phil/privacy-bundle` installed, the consents of a person's numbers are part of their access and erasure requests:
+tell it which numbers a member has (see [Extension points](extension-points.md#access-and-erasure-requests)).

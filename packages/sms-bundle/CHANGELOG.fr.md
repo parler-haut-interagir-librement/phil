@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1018e8c38edd707aaf68b2c8ad2aa104bad82623df9f2a5527118ab7bbcc293c -->
+<!-- phil-dev source-sha256=1faa6b4a988c75e422bab9e14efd598c68dd002cf2ef9fffbcfcf504bab29f15 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,16 +22,30 @@ code réponde. Elle ajoute deux colonnes à `phil_sms_consent` et garde chaque l
   identifiant, et un START envoyé avant le dernier retrait ne change rien ; ni l'un ni l'autre n'a pour réponse un mot de
   bienvenue. Donnez à `InboundSms` son `id`, et l'heure d'envoi du texto. Voir
   [Recevoir](doc/fr/sending-and-receiving.md#recevoir).
+- FIN, ANNULER, QUITTER, ARRET TOUT et STOP ALL retirent le consentement, comme le recommandent les politiques
+  canadiennes des numéros courts : le texto était lu comme un message, et la personne continuait de recevoir des textos.
+  Si vos textos demandent de répondre ANNULER pour autre chose, changez de mot.
+- `SmsPrivacy` : avec `phil/privacy-bundle` 0.6.4 ou plus, les consentements des numéros d'une personne font partie de
+  ses demandes d'accès. Un effacement retire un consentement encore valable et garde l'historique comme preuve. Sauf si
+  vos membres sont nommés par leur numéro, implémentez `SubjectPhones`. Voir
+  [Demandes d'accès et d'effacement](doc/fr/extension-points.md#demandes-daccès-et-deffacement).
 
 ### Ajouté
 
 - `Consents::text()` enregistre ce qu'une personne a envoyé par texto, et `InboundSms::digest()` distingue un texto d'un
   autre. Un `ConsentRecord` garde l'empreinte de son message et l'heure de son envoi.
+- Le paramètre de conteneur `phil_sms.default_region`, pour les paquets qui envoient des textos par `symfony/notifier`.
 
 ### Modifié
 
 - **Rupture** : `ConsentStoreInterface` gagne `holds()` : un dépôt écrit par vous l'implémente, et garde `messageDigest`
   et `messageAt`.
+- `ConsentSource` gagne `Erasure` : un `match` à vous sur ses cas en prend un de plus.
+
+### Corrigé
+
+- Un second STOP, ou le même livré de nouveau, envoie encore `RecipientOptedOut`, avec `repeated` à vrai : un écouteur
+  tombé la première fois n'était jamais rappelé. Un écouteur qui écrit à quelqu'un ou qui compte lit d'abord `repeated`.
 
 ## 0.2.0-alpha - 2026-12-26
 

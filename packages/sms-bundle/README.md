@@ -30,6 +30,7 @@ to the application or to other packages.
 | STOP, START and HELP read on reception, in English and French; consent withdrawn at once; a reply per keyword | Implemented and tested |
 | Consent records kept as proof, in a table through DBAL, in the application's store, or in memory outside production | Implemented and tested |
 | Provider reports read through symfony/webhook: `SmsEvent::UNSUBSCRIBED`, delivered, failed, clicked | Implemented and tested |
+| The consents in the access and erasure requests of `phil/privacy-bundle` | Implemented and tested |
 | A fuzz target for the segment counter and the keyword reader | Implemented and tested |
 | Quiet hours in the recipient's time zone; a template of the reply texts | Not written |
 

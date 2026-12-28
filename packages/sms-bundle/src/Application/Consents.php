@@ -20,7 +20,8 @@ use Psr\EventDispatcher\EventDispatcherInterface;
 /**
  * The consent of each number to receive texts. A number nobody withdrew is opted in: the application asks for the
  * consent before it sends the first text. Every change is recorded with its evidence, an unchanged one too, so that
- * the proof of a withdrawal survives a second STOP; the event leaves only when the consent changes.
+ * the proof of a withdrawal survives a second STOP. The event of a consent given leaves only when the consent changes;
+ * that of a withdrawal leaves each time, `repeated` when nothing changed, for a listener that failed the first time.
  */
 final readonly class Consents
 {
@@ -48,7 +49,8 @@ final readonly class Consents
     }
 
     /**
-     * Records what a person texted, STOP or START. A text already read, by its identifier, changes nothing. Neither does
+     * Records what a person texted, STOP or START. A text already read, by its identifier, changes nothing, though a
+     * STOP still in force is told again. Neither does
      * a START sent before a withdrawal, or in the same second: it was delivered late, or again under another
      * identifier. A STOP always withdraws the consent, however late.
      *
@@ -60,7 +62,15 @@ final readonly class Consents
         $digest = $sms->digest();
 
         if (null !== $digest && $this->store->holds($key, $digest)) {
-            return $this->current($key) === $status;
+            if ($this->current($key) !== $status) {
+                return false;
+            }
+
+            if (ConsentStatus::OptedOut === $status) {
+                $this->events?->dispatch(new RecipientOptedOut($key, ConsentSource::Keyword, $this->clock->now(), repeated: true));
+            }
+
+            return true;
         }
 
         if (ConsentStatus::OptedIn === $status && $this->isWithdrawnSince($key, $sms->receivedAt)) {
@@ -114,18 +124,16 @@ final readonly class Consents
     private function change(PhoneNumber $phone, ConsentStatus $status, ConsentSource $source, string $evidence, ?string $messageDigest = null, ?DateTimeImmutable $messageAt = null): bool
     {
         $key = self::key($phone);
-        $before = $this->current($key);
+        $repeated = $this->current($key) === $status;
         $record = new ConsentRecord($key, $status, $this->clock->now(), $source, $evidence, $messageDigest, $messageAt);
         $this->store->add($record);
 
-        if ($before === $status) {
-            return false;
+        if (ConsentStatus::OptedOut === $status) {
+            $this->events?->dispatch(new RecipientOptedOut($key, $source, $record->at, $repeated));
+        } elseif (!$repeated) {
+            $this->events?->dispatch(new RecipientOptedIn($key, $source, $record->at));
         }
 
-        $this->events?->dispatch(ConsentStatus::OptedOut === $status
-            ? new RecipientOptedOut($key, $source, $record->at)
-            : new RecipientOptedIn($key, $source, $record->at));
-
-        return true;
+        return !$repeated;
     }
 }

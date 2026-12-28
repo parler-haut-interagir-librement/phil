@@ -36,11 +36,16 @@
         "ext-pdo_sqlite": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phpunit/phpunit": "^13.4"
+    },
+    "conflict": {
+        "phil/privacy-bundle": "<0.6.4"
     },
     "suggest": {
         "doctrine/dbal": "To keep the proof of consent in a table, with consent_connection",
-        "doctrine/orm": "To add the table of the consents to the schema the ORM generates, for doctrine:migrations:diff"
+        "doctrine/orm": "To add the table of the consents to the schema the ORM generates, for doctrine:migrations:diff",
+        "phil/privacy-bundle": "For the consents of a person's numbers in the export and the erasure of their data"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

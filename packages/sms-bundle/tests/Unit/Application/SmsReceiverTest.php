@@ -17,11 +17,13 @@ use Phil\SmsBundle\Domain\Event\SmsReceived;
 use Phil\SmsBundle\Domain\InboundSms;
 use Phil\SmsBundle\Domain\Keyword;
 use Phil\SmsBundle\Infrastructure\Memory\InMemoryConsentStore;
+use Phil\SmsBundle\Tests\Unit\Fixture\FailingOnceDispatcher;
 use Phil\SmsBundle\Tests\Unit\Fixture\RecordingDispatcher;
 use Phil\SmsBundle\Tests\Unit\Fixture\RecordingTexter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(SmsReceiver::class)]
@@ -183,6 +185,42 @@ final class SmsReceiverTest extends TestCase
 
         $record = $this->consents->history($phone)[3];
         self::assertSame([hash('sha256', 'SM4'), '09:15:00', '10:00:00'], [$record->messageDigest, $record->messageAt?->format('H:i:s'), $record->at->format('H:i:s')]);
+    }
+
+    #[TestWith(['SM1', 1])]
+    #[TestWith(['SM2', 2])]
+    public function testAStopAfterAFailedListenerCallsItAgain(string $second, int $records): void
+    {
+        $events = new FailingOnceDispatcher();
+        $consents = new Consents(new InMemoryConsentStore(), $this->clock, $events);
+        $receiver = new SmsReceiver($consents, $this->texter, $events, self::REPLIES);
+
+        try {
+            $receiver->receive($this->sms('STOP', id: 'SM1'));
+            self::fail('The listener failed.');
+        } catch (RuntimeException) {
+            self::assertSame([], $this->texter->sent);
+        }
+
+        $sms = $this->sms('STOP', id: $second);
+        self::assertTrue($consents->isOptedOut($sms->from), 'recorded before the listener is called');
+        self::assertSame(Keyword::Stop, $receiver->receive($sms));
+        self::assertEquals([new RecipientOptedOut('+33612345678', ConsentSource::Keyword, $this->clock->now(), repeated: true)], $events->handled);
+        self::assertCount($records, $consents->history($sms->from));
+        self::assertSame(1, $this->answers());
+    }
+
+    public function testAStartRepeatedOrAStopKnownBeforeItTellsNothing(): void
+    {
+        $this->receiver()->receive($this->sms('STOP', id: 'SM1'));
+        $this->receiver()->receive($this->sms('START', at: '2026-12-04 10:01:00', id: 'SM2'));
+        $told = \count($this->events->events);
+
+        $this->receiver()->receive($this->sms('START', at: '2026-12-04 10:01:00', id: 'SM2'));
+        $this->receiver()->receive($this->sms('START', at: '2026-12-04 10:02:00', id: 'SM3'));
+        $this->receiver()->receive($this->sms('STOP', id: 'SM1'));
+
+        self::assertSame([SmsReceived::class, SmsReceived::class, SmsReceived::class], array_map(get_class(...), \array_slice($this->events->events, $told)));
     }
 
     public function testHelpIsAnsweredAndChangesNothing(): void
