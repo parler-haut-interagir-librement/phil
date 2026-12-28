@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Schema\Schema;
+use Doctrine\DBAL\Schema\TableDiff;
 use Doctrine\DBAL\Tools\DsnParser;
 use Override;
 use Phil\SmsBundle\Domain\ConsentRecord;
@@ -44,6 +45,39 @@ abstract class ServerConsentStoreTestCase extends TestCase
         self::assertEquals($in, $store->latest('+15145550100'));
         self::assertEquals($other, $store->latest('+15145550101'));
         self::assertNull($store->latest('+15145550102'));
+    }
+
+    /**
+     * The table of 0.2 with its rows, brought to this version by what `doctrine:migrations:diff` compares.
+     */
+    public function testATableOfTheVersionBeforeIsMigratedWithItsRowsKept(): void
+    {
+        $connection = $this->connection();
+        $connection->executeStatement(\sprintf('ALTER TABLE %s DROP COLUMN message_digest', ConsentTable::NAME));
+        $connection->executeStatement(\sprintf('ALTER TABLE %s DROP COLUMN message_at', ConsentTable::NAME));
+
+        foreach (['STOP', 'ARRÊT 🙏'] as $evidence) {
+            $connection->insert(ConsentTable::NAME, ['phone' => '+15145550100', 'status' => 'opted_out', 'recorded_at' => '2026-12-10 09:00:00', 'source' => 'keyword', 'evidence' => $evidence]);
+        }
+
+        $manager = $connection->createSchemaManager();
+        $target = ConsentTable::configure(Schema::editor()->create())->getTable(ConsentTable::NAME);
+        $diff = static fn (): TableDiff => $manager->createComparator()->compareTables($manager->introspectTableByUnquotedName(ConsentTable::NAME), $target);
+        self::assertCount(2, $diff()->getAddedColumns());
+        $manager->alterTable($diff());
+        self::assertTrue($diff()->isEmpty());
+
+        $store = new DbalConsentStore($connection);
+        $at = new DateTimeImmutable('2026-12-10 09:00:00 UTC');
+        self::assertEquals([
+            new ConsentRecord('+15145550100', ConsentStatus::OptedOut, $at, ConsentSource::Keyword, 'STOP'),
+            new ConsentRecord('+15145550100', ConsentStatus::OptedOut, $at, ConsentSource::Keyword, 'ARRÊT 🙏'),
+        ], $store->history('+15145550100'));
+
+        $start = new ConsentRecord('+15145550100', ConsentStatus::OptedIn, $at, ConsentSource::Keyword, 'START', hash('sha256', 'SM1'), $at);
+        $store->add($start);
+        self::assertEquals($start, $store->latest('+15145550100'));
+        self::assertTrue($store->holds('+15145550100', hash('sha256', 'SM1')));
     }
 
     #[Override]

@@ -15,6 +15,9 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'phil_membership_use')]
 final class MembershipUse
 {
+    /** Not stored: a use released is removed from the store when the application flushes. */
+    private bool $released = false;
+
     public function __construct(
         #[ORM\Id]
         #[ORM\Column(name: 'membership_id', length: 36)]
@@ -31,6 +34,18 @@ final class MembershipUse
         #[ORM\Column(name: 'valid_until', type: 'datetime_utc_immutable', nullable: true)]
         public readonly ?DateTimeImmutable $validUntil = null,
     ) {
+    }
+
+    /**
+     * Gives the use back; false when it already was, in the time before its removal is written.
+     */
+    public function release(): bool
+    {
+        if ($this->released) {
+            return false;
+        }
+
+        return $this->released = true;
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=33bdace43c325d57e6e4d2d1541fbbd48ec83a0ce1c1084980cfe1f0e44947c1 -->
+<!-- phil-dev source-sha256=ddc13168f207024f1207ae99b05522794b0f5f90aa17870980049a479b1e59f3 -->
 # Écrans de tentative
 
 ## Les pages
@@ -25,7 +25,9 @@ réponses :
 - **Envoyer la tentative** enregistre les réponses données — en mode interactif, celles qui ont changé depuis leur
   dernier essai — et met fin à la tentative.
 
-Une réponse laissée vide est ignorée. Une réponse que la question ne peut pas lire est signalée à côté d'elle, dans un
+Une réponse vidée avant l'enregistrement ou l'envoi retire celle qui était enregistrée : un champ vidé, des choix tous
+décochés. Un essai déjà fait en mode interactif reste, et une réponse vide n'est jamais vérifiée. Une question que la page
+n'a pas envoyée, dont la position n'est ni dans `answers` ni dans les champs cachés `shown[]`, garde sa réponse. Une réponse que la question ne peut pas lire est signalée à côté d'elle, dans un
 paragraphe `role="alert"`, la question marquée `aria-invalid`, et les autres réponses sont gardées ; la page répond 422.
 Un choix unique qui tire ses choix montre à la tentative son tirage, et refuse un choix que la tentative n'a pas vu comme
 il refuse un choix inconnu.

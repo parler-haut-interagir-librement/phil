@@ -21,6 +21,13 @@ The next version is 0.4.0-alpha.
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
 
+### Fixed
+
+- An order paid in full with a gift card or store credit is announced by `OrderPurchased`, once: it never was, so that
+  its courses, downloads and seats were not granted, nor its wish list counted. An order already paid that way is not
+  announced afterwards: grant by hand what it bought. See
+  [Paying with stored value](doc/stored-value.md#paying-with-stored-value).
+
 ## 0.3.1-alpha - 2026-12-26
 
 ### Changed

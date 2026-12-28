@@ -55,6 +55,18 @@ reply, if one is configured, from the number the text was sent to, or else from 
 text a number that withdrew may still receive. `SmsReceived` then leaves with the text and its keyword, a keyword or
 not.
 
+A provider delivers a text again when it got no answer, sometimes after the person has written something else. Give
+`InboundSms` the provider's identifier of the text as `id`, and the time it was **sent** as `receivedAt` when the provider
+tells it:
+
+- a text whose `id` was already read changes no consent;
+- a START sent before the last withdrawal, or in the same second, does not give the consent back;
+- a STOP withdraws the consent however late it comes.
+
+A STOP or a START that came too late is not answered, since its answer would be wrong. `SmsReceived` leaves all the same:
+a listener that acts on a START asks `Consents::isOptedOut()` first. Without `id`, and with the time of delivery as
+`receivedAt`, an old START delivered again cannot be told from a new one.
+
 ## Consent
 
 `Consents` keeps the consent of each number, keyed by its E.164 form. A number nobody withdrew is opted in: the

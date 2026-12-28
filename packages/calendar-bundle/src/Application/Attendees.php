@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CalendarBundle\Application;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Phil\CalendarBundle\Domain\Exception\AttendanceRefused;
 use Phil\CalendarBundle\Domain\Model\Attendance;
 use Phil\CalendarBundle\Domain\Model\Event;
@@ -18,8 +19,10 @@ use Psr\Clock\ClockInterface;
  *
  * A cancelled event or occurrence, one not published, an occurrence the event does not have, or a full one — its
  * capacity reached by those of that occurrence and those of every occurrence — is refused with `AttendanceRefused`,
- * then the application's `AttendancePolicy`, if any, is asked. A member signs up once: signing up again gives the
- * attendance kept. An occurrence is known by the start its rule gives it: its attendees follow it when it moves.
+ * then the application's `AttendancePolicy`, if any, is asked. Every occurrence is full as soon as one still to come
+ * is. A member signs up once, signing up again gives the attendance kept, and takes one place in an occurrence they
+ * attend both on its own and with every other. An occurrence is known by the start its rule gives it: its attendees
+ * follow it when it moves.
  */
 final readonly class Attendees
 {
@@ -50,7 +53,7 @@ final readonly class Attendees
             $event->isCancelled() || true === $current?->isCancelled() => AttendanceRefused::CANCELLED,
             !$event->isPublished() => AttendanceRefused::NOT_PUBLISHED,
             $what instanceof Occurrence && !$current instanceof Occurrence => AttendanceRefused::NOT_AN_OCCURRENCE,
-            null !== $event->capacity() && $this->attendances->count($event, Attendance::key($start)) >= $event->capacity() => AttendanceRefused::FULL,
+            $this->isFull($event, $start, $member) => AttendanceRefused::FULL,
             $this->policy instanceof AttendancePolicy && !$this->policy->admits($event, $start, $member) => AttendanceRefused::POLICY,
             default => null,
         };
@@ -91,7 +94,7 @@ final readonly class Attendees
     }
 
     /**
-     * How many attend: an occurrence, with those of every occurrence; or the event as a whole.
+     * How many attend: an occurrence, with those of every occurrence; or, for the event, those of every occurrence.
      */
     public function count(Occurrence|Event $what): int
     {
@@ -101,14 +104,21 @@ final readonly class Attendees
     }
 
     /**
-     * The places left, or null for an event without a capacity.
+     * The places left, or null for an event without a capacity. An event has those of its fullest occurrence still to
+     * come, where a member who attends every occurrence needs one.
      */
     public function placesLeft(Occurrence|Event $what): ?int
     {
-        [$event] = $this->of($what);
+        [$event, $start] = $this->of($what);
         $capacity = $event->capacity();
 
-        return null === $capacity ? null : max(0, $capacity - $this->count($what));
+        if (null === $capacity) {
+            return null;
+        }
+
+        $taken = $start instanceof DateTimeImmutable ? $this->attendances->count($event, Attendance::key($start)) : $this->fullest($event);
+
+        return max(0, $capacity - $taken);
     }
 
     /**
@@ -121,6 +131,48 @@ final readonly class Attendees
         [$event, $start] = $this->of($what);
 
         return $this->attendances->attendees($event, Attendance::key($start), max(1, min(self::PAGE, $limit)), max(0, $offset));
+    }
+
+    private function isFull(Event $event, ?DateTimeImmutable $start, Member $member): bool
+    {
+        $capacity = $event->capacity();
+
+        if (null === $capacity) {
+            return false;
+        }
+
+        if (!$start instanceof DateTimeImmutable) {
+            return $this->fullest($event, $member) >= $capacity;
+        }
+
+        // Attending every occurrence, the member already has their place in this one.
+        return !$this->attendances->of($event, Attendance::EVERY_OCCURRENCE, $member) instanceof Attendance
+            && $this->attendances->count($event, Attendance::key($start)) >= $capacity;
+    }
+
+    /**
+     * How many attend the fullest occurrence still to come, a member left out. One that is over, or that the event no
+     * longer has, does not count; a cancelled one does, since it can be reinstated with its attendees.
+     */
+    private function fullest(Event $event, ?Member $except = null): int
+    {
+        $counts = $this->attendances->countByOccurrence($event, $except);
+        arsort($counts);
+
+        foreach ($counts as $key => $count) {
+            if (Attendance::EVERY_OCCURRENCE === $key) {
+                return $count;
+            }
+
+            $occurrence = $event->occurrenceAt(new DateTimeImmutable($key, new DateTimeZone('UTC')));
+
+            // An all-day occurrence ends on the last day it covers, included.
+            if ($occurrence instanceof Occurrence && ($event->isAllDay() ? $occurrence->end->modify('+1 day') : $occurrence->end) > $this->clock->now()) {
+                return $count;
+            }
+        }
+
+        return 0;
     }
 
     /**

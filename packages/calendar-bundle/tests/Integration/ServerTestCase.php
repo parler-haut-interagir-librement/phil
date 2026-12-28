@@ -23,6 +23,7 @@ use Phil\CalendarBundle\Application\ExpansionBudget;
 use Phil\CalendarBundle\Application\PersonalCalendar;
 use Phil\CalendarBundle\Application\PersonalFeeds;
 use Phil\CalendarBundle\Domain\Choice\ChoiceSource;
+use Phil\CalendarBundle\Domain\Model\Attendance;
 use Phil\CalendarBundle\Domain\Model\Event;
 use Phil\CalendarBundle\Domain\ValueObject\Member;
 use Phil\CalendarBundle\Domain\ValueObject\Occurrence;
@@ -135,6 +136,27 @@ abstract class ServerTestCase extends TestCase
 
         self::assertSame([0, null, []], [$choiceRepository->count($ana), $feeds->memberOf($secret), $attendances->attendedBy($ana)]);
         self::assertNull($events->get($proposal->id)?->proposedBy());
+    }
+
+    public function testAMemberIsCountedOncePerOccurrence(): void
+    {
+        $attendances = new DoctrineAttendanceRepository($this->entityManager);
+        $event = Event::schedule('Club', new DateTimeImmutable('2026-11-10 19:00 UTC'), new DateTimeImmutable('2026-11-10 21:00 UTC'), timezone: 'UTC');
+        $this->entityManager->persist($event);
+        $at = new DateTimeImmutable('2026-11-01 UTC');
+        $first = $event->start();
+        $second = $first->modify('+1 week');
+
+        foreach ([[$first, 'ben'], [$first, 'ana'], [null, 'ana'], [$second, 'ben']] as $minute => [$occurrence, $member]) {
+            $attendances->save(new Attendance($event, $occurrence, Member::of('member', $member), $at->modify(\sprintf('+%d minutes', $minute))));
+        }
+
+        $keys = [Attendance::key($first), Attendance::key($second)];
+        self::assertEquals(['' => 1, $keys[0] => 2, $keys[1] => 2], $attendances->countByOccurrence($event));
+        self::assertEquals(['' => 0, $keys[0] => 1, $keys[1] => 1], $attendances->countByOccurrence($event, Member::of('member', 'ana')));
+        self::assertSame(2, $attendances->count($event, $keys[0]));
+        self::assertSame(['member:ben', 'member:ana'], array_map(strval(...), $attendances->attendees($event, $keys[0], 10)));
+        self::assertSame(['member:ana'], array_map(strval(...), $attendances->attendees($event, $keys[0], 10, 1)));
     }
 
     public function testAReportIsStored(): void

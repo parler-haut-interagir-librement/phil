@@ -19,7 +19,7 @@ interface PaymentRepository
     public function findByExternalReference(string $method, string $externalReference): ?Payment;
 
     /**
-     * @return list<Payment> every payment of the order, oldest first
+     * @return list<Payment> every payment of the order, oldest first, those added and not committed yet included
      */
     public function forOrder(string $orderNumber): array;
 

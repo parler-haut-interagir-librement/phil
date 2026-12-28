@@ -177,16 +177,12 @@ final readonly class Ledger
     }
 
     /**
-     * When a lapsed or cancelled membership stops: at the end of the paid period if the platform says it, otherwise at
-     * the end already held, otherwise now.
+     * When a lapsed or cancelled membership stops: at the end of the paid period if the platform says it, or at the end
+     * already held when it is later, since an older payment may come after a newer one; now when neither is known.
      */
     private function paidPeriodEnd(?DateTimeImmutable $paidThrough, ?Entitlement $held, DateTimeImmutable $now): DateTimeImmutable
     {
-        if ($paidThrough instanceof DateTimeImmutable) {
-            return max($paidThrough, $now);
-        }
-
-        return $held?->end instanceof DateTimeImmutable && $held->isActiveAt($now) ? $held->end : $now;
+        return max($paidThrough ?? $now, $held->end ?? $now, $now);
     }
 
     /**

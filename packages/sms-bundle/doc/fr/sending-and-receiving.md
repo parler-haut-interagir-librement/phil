@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18765d0fe56ad97916789327e9dc71804572b19e1500e0d8c02967411f255abd -->
+<!-- phil-dev source-sha256=07e5eb358b89db4954fce5ca82de4f46c4a28f600e47a4d611986b8cc7d4b1f6 -->
 # Envoyer et recevoir
 
 ## Segments
@@ -57,6 +57,18 @@ STOP retire le consentement aussitôt ; START le redonne ; HELP ne change rien. 
 elle est configurée, depuis le numéro auquel le texto a été envoyé, sinon depuis `from` : la réponse à STOP est le seul
 texto qu'un numéro qui a retiré son consentement peut encore recevoir. `SmsReceived` part ensuite avec le texto et son
 mot-clé, mot-clé ou non.
+
+Un fournisseur livre un texto de nouveau quand il n'a pas eu de réponse, parfois après que la personne a écrit autre chose.
+Donnez à `InboundSms` l'identifiant du texto chez le fournisseur comme `id`, et l'heure de son **envoi** comme
+`receivedAt` quand le fournisseur la dit :
+
+- un texto dont l'`id` a déjà été lu ne change aucun consentement ;
+- un START envoyé avant le dernier retrait, ou dans la même seconde, ne redonne pas le consentement ;
+- un STOP retire le consentement, même très en retard.
+
+Un STOP ou un START arrivé trop tard n'a pas de réponse, puisqu'elle serait fausse. `SmsReceived` part quand même : un
+écouteur qui agit sur un START demande d'abord `Consents::isOptedOut()`. Sans `id`, et avec l'heure de livraison comme
+`receivedAt`, un ancien START livré de nouveau ne se distingue pas d'un nouveau.
 
 ## Consentement
 

@@ -25,4 +25,13 @@ interface MeetingRepositoryInterface
      * @return list<Meeting> the most recent first
      */
     public function ofMentorship(Mentorship $mentorship, int $limit): array;
+
+    /**
+     * Every meeting of the mentorships of a participant, a page at a time, for their export.
+     *
+     * @param string|null $after the identifier of the last meeting read, null for the first page
+     *
+     * @return list<Meeting> by identifier
+     */
+    public function involving(string $participant, int $limit, ?string $after = null): array;
 }

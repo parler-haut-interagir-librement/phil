@@ -6,6 +6,31 @@ All notable changes to `phil/sms-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+**When upgrading**: run the migration that the next `doctrine:migrations:diff` writes **before** the new code answers. It
+adds two columns to `phil_sms_consent` and keeps every row. See
+[Upgrading from 0.2](doc/configuration.md#upgrading-from-02).
+
+### Security
+
+- **Migration.** A START the provider delivers again, or late, after a STOP no longer gives the consent back: the person
+  received texts again without having asked. A text already read is known by its identifier, and a START sent before the
+  last withdrawal changes nothing; neither is answered with "welcome back". Give `InboundSms` its `id`, and the time the
+  text was sent. See [Receiving](doc/sending-and-receiving.md#receiving).
+
+### Added
+
+- `Consents::text()` records what a person texted, and `InboundSms::digest()` tells one text from another. A
+  `ConsentRecord` keeps the digest of its message and when it was sent.
+
+### Changed
+
+- **Break**: `ConsentStoreInterface` gains `holds()`: a store of your own implements it, and keeps `messageDigest` and
+  `messageAt`.
+
 ## 0.2.0-alpha - 2026-12-26
 
 ### Added

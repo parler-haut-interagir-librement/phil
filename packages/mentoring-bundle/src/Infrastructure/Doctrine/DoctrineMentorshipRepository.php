@@ -105,6 +105,27 @@ final readonly class DoctrineMentorshipRepository implements MentorshipRepositor
             ->getResult();
     }
 
+    #[Override]
+    public function involving(string $participant, int $limit, ?string $after = null, bool $live = false): array
+    {
+        $query = $this->entityManager->createQueryBuilder()
+            ->select('m')
+            ->from(Mentorship::class, 'm')
+            ->where('m.mentor = :participant OR m.mentee = :participant')
+            ->andWhere('m.id > :after')
+            ->setParameter('participant', $participant)
+            ->setParameter('after', $after ?? '')
+            ->orderBy('m.id')
+            ->setMaxResults($limit);
+
+        if ($live) {
+            $query->andWhere('m.status IN (:live)')->setParameter('live', self::LIVE);
+        }
+
+        /** @var list<Mentorship> */
+        return $query->getQuery()->getResult();
+    }
+
     private function liveIn(Program $program): QueryBuilder
     {
         return $this->entityManager->createQueryBuilder()

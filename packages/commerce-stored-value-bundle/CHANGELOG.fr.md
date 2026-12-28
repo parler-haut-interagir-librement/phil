@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e6bad5bcc13ba4d1efdb6a68d0cd57c6ca9090cdc04ffc8d927d3e00cdf99e9 -->
+<!-- phil-dev source-sha256=37b93a644c30e5783383e80dad531bc19489e0beee0b6c93f9705e60762444c4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,13 @@ La prochaine version est la 0.4.0-alpha.
   par la casse : `order_number` et `idempotency_key` prennent la même collation, dans la même migration.
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+
+### Corrigé
+
+- Une commande payée en entier par carte-cadeau ou crédit en magasin est annoncée par `OrderPurchased`, une fois : elle
+  ne l'était jamais, si bien que ses cours, téléchargements et places n'étaient pas accordés, ni sa liste de souhaits
+  comptée. Une commande déjà payée ainsi n'est pas annoncée après coup : accordez à la main ce qu'elle a acheté. Voir
+  [Payer avec une valeur stockée](doc/fr/stored-value.md#payer-avec-la-valeur-stockée).
 
 ## 0.3.1-alpha - 2026-12-26
 

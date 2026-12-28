@@ -6,6 +6,29 @@ All notable changes to `phil/mentoring-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- The export of a participant gives their meetings, the time an agreement sets between two, and the day it ends.
+- The mentorships of the export have an identifier, by which its meetings and its notes name theirs: a note did not say
+  which mentorship it was about.
+
+### Changed
+
+- **Break**: `MentorshipRepositoryInterface` and `MeetingRepositoryInterface` gain `involving()`: a store of your own
+  implements them.
+- The mentorships of the export come in the order they were proposed, the oldest first.
+- The erasure report says that the meetings survive, with the closed mentorships they belong to.
+
+### Fixed
+
+- The erasure of a participant withdraws every live mentorship, and their export gives every mentorship. Both read the
+  1,000 proposed last, closed ones included: an older one still active was missing from the export and stayed active
+  after the erasure, however often it was asked again.
+
 ## 0.2.0-alpha - 2026-12-26
 
 ### Added

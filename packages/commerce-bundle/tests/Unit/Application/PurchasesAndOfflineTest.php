@@ -11,7 +11,9 @@ use Phil\CommerceBundle\Application\Payments;
 use Phil\CommerceBundle\Domain\Event\OrderPurchased;
 use Phil\CommerceBundle\Domain\Exception\PaymentRefused;
 use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommerceBundle\Domain\Payment\PaymentEvent;
 use Phil\CommerceBundle\Domain\Payment\PaymentState;
+use Phil\CommerceBundle\Domain\ValueObject\PaymentNotification;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceBundle\Tests\Unit\Support\FakeGateway;
@@ -72,6 +74,31 @@ final class PurchasesAndOfflineTest extends TestCase
         $this->payments->notify('card', 'evt_2|ref-2|captured', ['x-signature' => ['ok']]);
         $this->payments->notify('card', 'evt_3|ref-2|refunded|100', ['x-signature' => ['ok']]);
         self::assertCount(1, $this->dispatcher->heard());
+    }
+
+    public function testAGatewayThatIsItsOwnProcessorAnnouncesTheOrderItCompletes(): void
+    {
+        $order = $this->order();
+        $at = new DateTimeImmutable('2026-11-12T09:00:00Z');
+        [$first] = $this->payments->start($order, 'card', $at, $this->cad(400));
+        [$second] = $this->payments->start($order, 'card', $at);
+
+        self::assertTrue($this->payments->complete($order, $first, PaymentNotification::of('spent-1', $first->id, PaymentEvent::Captured), $at));
+        self::assertSame([], $this->dispatcher->heard());
+
+        $captured = PaymentNotification::of('spent-2', $second->id, PaymentEvent::Captured);
+        self::assertTrue($this->payments->complete($order, $second, $captured, $at));
+        self::assertFalse($this->payments->complete($order, $second, $captured, $at));
+        self::assertEquals([new OrderPurchased('2026-0001', 'store', 'customer-1', $this->cad(1_000), $at)], $this->dispatcher->heard());
+    }
+
+    public function testAPaymentIsCompletedForItsOwnOrder(): void
+    {
+        [$payment] = $this->payments->start($this->order(), 'card', new DateTimeImmutable());
+
+        $this->expectException(PaymentRefused::class);
+
+        $this->payments->complete(Order::open('2026-0002', Currency::of('CAD')), $payment, PaymentNotification::of('spent-1', $payment->id, PaymentEvent::Captured), new DateTimeImmutable());
     }
 
     public function testARefusedNotificationAnnouncesNothing(): void

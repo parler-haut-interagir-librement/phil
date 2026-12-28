@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a42ab7551882c08b6240c5ef781822a996a71878f3d496cb18f1311e16bd6e06 -->
+<!-- phil-dev source-sha256=433e990c47c0be9a2d2d5178cd1b02846a54e3ddd66d6f1f1e44738e8e3cdd0a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,29 @@
 Tous les changements notables de `phil/mentoring-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- L'export d'un participant donne ses rencontres, le temps qu'une entente fixe entre deux, et le jour où elle finit.
+- Les mentorats de l'export ont un identifiant, par lequel ses rencontres et ses notes nomment le leur : une note ne
+  disait pas de quel mentorat elle parlait.
+
+### Modifié
+
+- **Rupture** : `MentorshipRepositoryInterface` et `MeetingRepositoryInterface` gagnent `involving()` : un dépôt écrit
+  par vous les implémente.
+- Les mentorats de l'export viennent dans l'ordre où ils ont été proposés, le plus ancien d'abord.
+- Le rapport d'effacement dit que les rencontres survivent, avec les mentorats clos auxquels elles appartiennent.
+
+### Corrigé
+
+- L'effacement d'un participant retire tous ses mentorats en cours, et son export donne tous ses mentorats. Les deux
+  lisaient les 1 000 proposés en dernier, clos compris : un plus ancien encore actif manquait à l'export et restait actif
+  après l'effacement, même redemandé.
 
 ## 0.2.0-alpha - 2026-12-26
 

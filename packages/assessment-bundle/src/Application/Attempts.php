@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\AssessmentBundle\Application;
 
 use Phil\Assessment\Attempt\Attempt;
+use Phil\Assessment\Attempt\AttemptItem;
 use Phil\Assessment\Attempt\EndReason;
 use Phil\Assessment\Bank\QuestionRepository;
 use Phil\Assessment\Definition\Assessment;
@@ -115,10 +116,11 @@ final readonly class Attempts
 
     /**
      * Records the answers sent: every one in deferred mode, the one checked in interactive mode, or every one that
-     * changed when the attempt is sent; then ends it when it is sent. An answer left empty is skipped; an answer refused
-     * is said by its position, the others are kept.
+     * changed when the attempt is sent; then ends it when it is sent. An answer sent empty takes away the one recorded
+     * in deferred mode, and leaves the tries made in interactive mode; an answer not sent changes nothing; an answer
+     * refused is said by its position, the others are kept.
      *
-     * @param array<array-key, mixed> $answers     the answers by position
+     * @param array<array-key, mixed> $answers     the answers by position; one not sent is absent or null
      * @param array<array-key, mixed> $certainties the certainty of each answer by position, 1 to 3
      *
      * @throws AssessmentRefused when other requests kept changing the attempt
@@ -168,7 +170,13 @@ final readonly class Attempts
         foreach ($attempt->items as $position => $item) {
             $input = $answers[$position] ?? null;
 
-            if ($this->isEmpty($input) || (null !== $check && $check !== $position) || (null === $check && !$submit && $attempt->behaviour->isInteractive())) {
+            if (null === $input || (null !== $check && $check !== $position) || (null === $check && !$submit && $attempt->behaviour->isInteractive())) {
+                continue;
+            }
+
+            if ($this->isEmpty($input)) {
+                $attempt = $this->withoutAnswer($attempt, $position);
+
                 continue;
             }
 
@@ -195,6 +203,23 @@ final readonly class Attempts
         return [$attempt, $refused];
     }
 
+    /**
+     * The attempt without the answer recorded at a position; a try made in interactive mode is not taken back.
+     */
+    private function withoutAnswer(Attempt $attempt, int $position): Attempt
+    {
+        $item = $attempt->item($position);
+
+        if ($attempt->behaviour->isInteractive() || [] === $item->tries) {
+            return $attempt;
+        }
+
+        $unanswered = new AttemptItem($item->question, $item->version, $item->points, $item->stimulus, $item->stimulusVersion);
+        $items = array_map(static fn (AttemptItem $kept): AttemptItem => $kept === $item ? $unanswered : $kept, $attempt->items);
+
+        return new Attempt($attempt->id, $attempt->assessment, $attempt->person, $attempt->startedAt, $attempt->deadline, $attempt->behaviour, $attempt->triesAllowed, $items, $attempt->passMark);
+    }
+
     private function certainty(mixed $value): ?Certainty
     {
         return \is_string($value) && 1 === preg_match('/^[1-3]$/D', $value) ? Certainty::from((int) $value) : null;
@@ -210,6 +235,6 @@ final readonly class Attempts
             return [] === array_filter($input, static fn (mixed $value): bool => !\is_string($value) || '' !== trim($value));
         }
 
-        return null === $input;
+        return false;
     }
 }

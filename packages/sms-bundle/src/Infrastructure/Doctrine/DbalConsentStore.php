@@ -39,7 +39,9 @@ final readonly class DbalConsentStore implements ConsentStoreInterface
             'recorded_at' => $record->at,
             'source' => $record->source->value,
             'evidence' => $record->evidence,
-        ], ['recorded_at' => Types::DATETIME_UTC_IMMUTABLE]);
+            'message_digest' => $record->messageDigest,
+            'message_at' => $record->messageAt,
+        ], ['recorded_at' => Types::DATETIME_UTC_IMMUTABLE, 'message_at' => Types::DATETIME_UTC_IMMUTABLE]);
     }
 
     #[Override]
@@ -51,6 +53,12 @@ final readonly class DbalConsentStore implements ConsentStoreInterface
     }
 
     #[Override]
+    public function holds(string $phone, string $messageDigest): bool
+    {
+        return false !== $this->connection->fetchOne(\sprintf('SELECT 1 FROM %s WHERE phone = ? AND message_digest = ?', ConsentTable::NAME), [$phone, $messageDigest]);
+    }
+
+    #[Override]
     public function history(string $phone): array
     {
         return array_map(fn (array $row): ConsentRecord => $this->hydrate($phone, $row), $this->ofNumber($phone)->orderBy('id')->executeQuery()->fetchAllAssociative());
@@ -59,7 +67,7 @@ final readonly class DbalConsentStore implements ConsentStoreInterface
     private function ofNumber(string $phone): QueryBuilder
     {
         return $this->connection->createQueryBuilder()
-            ->select('status', 'recorded_at', 'source', 'evidence')
+            ->select('status', 'recorded_at', 'source', 'evidence', 'message_digest', 'message_at')
             ->from(ConsentTable::NAME)
             ->where('phone = :phone')
             ->setParameter('phone', $phone);
@@ -74,21 +82,29 @@ final readonly class DbalConsentStore implements ConsentStoreInterface
         $status = ConsentStatus::tryFrom(\is_string($row['status'] ?? null) ? $row['status'] : '');
         $source = ConsentSource::tryFrom(\is_string($row['source'] ?? null) ? $row['source'] : '');
         $evidence = $row['evidence'] ?? null;
+        $digest = $row['message_digest'] ?? null;
 
-        try {
-            $at = $this->connection->convertToPHPValue($row['recorded_at'] ?? null, Types::DATETIME_UTC_IMMUTABLE);
-        } catch (ConversionException) {
-            $at = null;
-        }
+        $at = $this->instant($row['recorded_at'] ?? null);
 
-        if (!$status instanceof ConsentStatus || !$source instanceof ConsentSource || !\is_string($evidence) || !$at instanceof DateTimeImmutable) {
+        if (!$status instanceof ConsentStatus || !$source instanceof ConsentSource || !\is_string($evidence) || !$at instanceof DateTimeImmutable || (null !== $digest && !\is_string($digest))) {
             throw UnreadableConsentRecord::because(self::UNREADABLE);
         }
 
         try {
-            return new ConsentRecord($phone, $status, $at, $source, $evidence);
+            return new ConsentRecord($phone, $status, $at, $source, $evidence, $digest, $this->instant($row['message_at'] ?? null));
         } catch (InvalidSms $invalidSms) {
             throw UnreadableConsentRecord::because(self::UNREADABLE, $invalidSms);
         }
+    }
+
+    private function instant(mixed $value): ?DateTimeImmutable
+    {
+        try {
+            $instant = $this->connection->convertToPHPValue($value, Types::DATETIME_UTC_IMMUTABLE);
+        } catch (ConversionException) {
+            throw UnreadableConsentRecord::because(self::UNREADABLE);
+        }
+
+        return $instant instanceof DateTimeImmutable ? $instant : null;
     }
 }

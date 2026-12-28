@@ -6,6 +6,16 @@ All notable changes to `phil/external-entitlements` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Fixed
+
+- A payment delivered late, or twice, no longer shortens a period already paid: a Ko-fi payment of December read after
+  the one of January cut the supporter's month. The latest end is kept, for a lapsed or cancelled membership of any
+  platform. See [How a membership becomes entitlements](doc/usage.md#how-a-membership-becomes-entitlements).
+
 ## 0.2.0-alpha - 2026-12-26
 
 ### Added

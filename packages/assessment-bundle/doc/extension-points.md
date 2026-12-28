@@ -23,7 +23,7 @@ give a person more attempts than allowed.
 
 The templates receive an `AttemptView` and its `ItemView`s, which hold the expected answers and the feedback of a
 question only once its answer is final. An overriding template keeps the CSRF field `_token`, the controls named
-`answers[position]` and `certainty[position]`, the button values `save`, `submit` and `check:position`, and the targets
+`answers[position]` and `certainty[position]`, the hidden `shown[]` with the position of each question, the button values `save`, `submit` and `check:position`, and the targets
 of the timer controller.
 
 ## The attributes of the voter

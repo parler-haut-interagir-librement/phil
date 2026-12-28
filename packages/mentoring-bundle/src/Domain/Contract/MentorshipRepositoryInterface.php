@@ -41,4 +41,14 @@ interface MentorshipRepositoryInterface
      * @return list<Mentorship> the most recently proposed first
      */
     public function ofParticipant(string $participant, int $limit): array;
+
+    /**
+     * Every mentorship of a participant, whatever their role, a page at a time, for their export and their erasure.
+     *
+     * @param string|null $after the identifier of the last mentorship read, null for the first page
+     * @param bool        $live  only those proposed or active
+     *
+     * @return list<Mentorship> by identifier
+     */
+    public function involving(string $participant, int $limit, ?string $after = null, bool $live = false): array;
 }

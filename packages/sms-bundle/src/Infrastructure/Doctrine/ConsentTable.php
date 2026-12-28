@@ -45,6 +45,8 @@ final class ConsentTable
                 Column::editor()->setUnquotedName('recorded_at')->setTypeName(Types::DATETIME_UTC_IMMUTABLE)->create(),
                 Column::editor()->setUnquotedName('source')->setTypeName(Types::STRING)->setLength(16)->create(),
                 Column::editor()->setUnquotedName('evidence')->setTypeName(Types::STRING)->setLength(ConsentRecord::MAX_EVIDENCE)->create(),
+                Column::editor()->setUnquotedName('message_digest')->setTypeName(Types::STRING)->setLength(64)->setNotNull(false)->create(),
+                Column::editor()->setUnquotedName('message_at')->setTypeName(Types::DATETIME_UTC_IMMUTABLE)->setNotNull(false)->create(),
             )
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('id')->create())
             ->setIndexes(Index::editor()->setUnquotedName(self::NAME.'_phone')->setUnquotedColumnNames('phone', 'id')->create())

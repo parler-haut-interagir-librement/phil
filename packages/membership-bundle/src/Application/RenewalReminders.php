@@ -14,7 +14,7 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  * is told again. Memberships paid by a subscription are left out, since the subscription renews itself.
  *
  * It dispatches `MembershipExpiring`; the application's listener sends the message, through phil/notifications-bundle
- * or its own mailer.
+ * or its own mailer. Whoever calls it flushes, or the same members are told again: the command does.
  */
 final readonly class RenewalReminders
 {
@@ -34,8 +34,9 @@ final readonly class RenewalReminders
         $sent = 0;
 
         foreach ($this->memberships->awaitingReminder($at, $at->modify(\sprintf('+%d days', $this->daysBefore)), $this->batch) as $membership) {
-            $membership->markReminded();
+            // Marked once told: a listener that fails leaves the member to be told by the next run.
             $this->dispatcher->dispatch(new MembershipExpiring($membership->id, $membership->member, $membership->level(), $membership->endsAt(), $at));
+            $membership->markReminded();
             ++$sent;
         }
 

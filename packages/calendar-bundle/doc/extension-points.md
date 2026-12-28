@@ -43,7 +43,8 @@ event's row. See [Events](events.md#tags-in-the-taxonomy).
 under the same contracts — `overlapping()` keeps the events that start by the end of a period and whose series has not
 ended at its start, of a host when one is given. See [Events](events.md#the-repository).
 `EventRepository::proposalsOf()` and `forgetProposer()`, and `AttendanceRepository::forgetMember()`, serve a member's
-export and erasure; `CalendarChoiceRepository` keeps one row per member, source and value;
+export and erasure; `AttendanceRepository::countByOccurrence()` tells how full each occurrence is, a member counted once;
+`CalendarChoiceRepository` keeps one row per member, source and value;
 `PersonalFeedTokenRepository::replace()` keeps one token per member and finds it by its digest, never by the secret.
 
 ### `AttendancePolicy`

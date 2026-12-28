@@ -37,6 +37,15 @@ final class InMemoryMeetings implements MeetingRepositoryInterface
         return \array_slice($this->sorted($mentorship), 0, $limit);
     }
 
+    #[Override]
+    public function involving(string $participant, int $limit, ?string $after = null): array
+    {
+        $meetings = array_filter($this->meetings, static fn (Meeting $meeting): bool => $meeting->mentorship()->involves($participant) && $meeting->id > ($after ?? ''));
+        usort($meetings, static fn (Meeting $one, Meeting $other): int => $one->id <=> $other->id);
+
+        return \array_slice($meetings, 0, $limit);
+    }
+
     /**
      * @return list<Meeting>
      */

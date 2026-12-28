@@ -167,6 +167,33 @@ final class AssessmentPagesTest extends WebTestCase
         self::assertStringContainsString('Sent', $crawler->filter('.isBadge')->text());
     }
 
+    /**
+     * A field emptied and checkboxes all unchecked, for which a browser sends nothing, take their answers away; a page
+     * that did not have a question leaves its answer.
+     */
+    public function testAnAnswerClearedOnThePageIsNotTheOneSent(): void
+    {
+        $this->importDocument();
+        $crawler = $this->start('ada', 'quiz');
+        $form = $crawler->selectButton('Save my answers')->form();
+        $values = $form->getPhpValues();
+        $values['action'] = 'save';
+        $values['answers'] = [1 => 'victor hugo', 2 => '3.14', 7 => ['a', 'c']];
+        $this->client->request('POST', $form->getUri(), $values);
+        $crawler = $this->client->followRedirect();
+        self::assertCount(2, $crawler->filter('#phil-assessment-q7 input[checked]'));
+
+        $values['answers'] = [1 => ''];
+        $values['shown'] = ['1', '7', 'x', ['2']];
+        $this->client->request('POST', $form->getUri(), $values);
+        $crawler = $this->client->followRedirect();
+
+        self::assertSame('', $crawler->filter('#phil-assessment-q1-control')->attr('value'));
+        self::assertCount(0, $crawler->filter('#phil-assessment-q7 input[checked]'));
+        self::assertSame('3.14', $crawler->filter('#phil-assessment-q2-control')->attr('value'));
+        self::assertSame(array_map(strval(...), range(0, 8)), $crawler->filter('fieldset input[name="shown[]"]')->each(static fn (Crawler $input): string => (string) $input->attr('value')));
+    }
+
     public function testAnAnswerTheQuestionCannotReadIsSaidBesideIt(): void
     {
         $this->importDocument();

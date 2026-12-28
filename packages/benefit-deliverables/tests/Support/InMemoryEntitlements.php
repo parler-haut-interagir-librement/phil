@@ -17,6 +17,9 @@ final class InMemoryEntitlements implements EntitlementSource
     /** @var list<array{?string, int}> the cursor and limit of each page read */
     public array $pages = [];
 
+    /** @var list<array<array-key, string>> the members of each `entitlementsOf()` */
+    public array $asked = [];
+
     public function owe(Period $period, Entitlement ...$entitlements): self
     {
         foreach ($entitlements as $entitlement) {
@@ -40,6 +43,8 @@ final class InMemoryEntitlements implements EntitlementSource
     #[Override]
     public function entitlementsOf(Period $period, array $members): array
     {
+        $this->asked[] = $members;
+
         return array_intersect_key($this->entitlements[$period->name] ?? [], array_flip($members));
     }
 }

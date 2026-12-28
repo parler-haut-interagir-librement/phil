@@ -80,6 +80,15 @@ final class InMemoryMentorships implements MentorshipRepositoryInterface
         return \array_slice(array_reverse(array_values($mentorships)), 0, $limit);
     }
 
+    #[Override]
+    public function involving(string $participant, int $limit, ?string $after = null, bool $live = false): array
+    {
+        $mentorships = array_filter($this->mentorships, static fn (Mentorship $mentorship): bool => $mentorship->involves($participant) && $mentorship->id > ($after ?? '') && (!$live || $mentorship->status()->isLive()));
+        ksort($mentorships, \SORT_STRING);
+
+        return \array_slice(array_values($mentorships), 0, $limit);
+    }
+
     /**
      * @return list<Mentorship>
      */
