@@ -37,7 +37,8 @@ final readonly class ShareController
         }
 
         $title = mb_substr(trim($this->text($request->query->all(), 'title')), 0, ShareLink::MAX_TITLE_LENGTH);
-        $server = mb_substr(trim($this->text($request->request->all(), 'server')), 0, 255);
+        $foreign = $request->isMethod('POST') && !$this->isOwnForm($request);
+        $server = $foreign ? '' : mb_substr(trim($this->text($request->request->all(), 'server')), 0, 255);
         $link = '' === $server ? null : $this->links->to($server, $page, $title);
         $refused = '' !== $server && null === $link;
 
@@ -47,12 +48,31 @@ final readonly class ShareController
             'title' => $title,
             'server' => $server,
             'link' => $link,
+            // The host the link leads to, not what was typed: `https://mastodon.social@evil.example` leads to the second.
+            'host' => null === $link ? null : Address::of($link)->host,
             'refused' => $refused,
-        ]), $refused ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK, [
+        ]), match (true) {
+            $foreign => Response::HTTP_FORBIDDEN,
+            $refused => Response::HTTP_UNPROCESSABLE_ENTITY,
+            default => Response::HTTP_OK,
+        }, [
             'Cache-Control' => 'private, no-store',
             'Referrer-Policy' => 'no-referrer',
             'X-Robots-Tag' => 'noindex',
         ]);
+    }
+
+    /**
+     * Whether the form was sent from this page, not by another site that chose the server. The page has no referrer, so
+     * browsers write its `Origin` as `null`, and `Sec-Fetch-Site` answers first.
+     */
+    private function isOwnForm(Request $request): bool
+    {
+        $site = $request->headers->get('Sec-Fetch-Site');
+
+        return null === $site
+            ? \in_array($request->headers->get('Origin'), [null, 'null', $request->getSchemeAndHttpHost()], true)
+            : \in_array($site, ['same-origin', 'none'], true);
     }
 
     /**

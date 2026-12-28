@@ -20,7 +20,9 @@ post to, on behalf of anyone: everything that arrives is a stranger's until its 
    the instance policy, before any request leaves. Only then is a key read, on the server of the actor alone, and the
    signature checked. The parsers are [fuzzed](testing.md#fuzzing).
 2. **Another server to the site.** A server is trusted for its own actors and no other: a document must name the
-   address it was read at, a key its owner on the same server, a text an author on its server.
+   address it was read at, a key its owner on the same server, a text an author on its server. It must be served as
+   ActivityStreams, by the origin asked: a file a stranger uploaded there, or an open redirect, does not speak for the
+   server.
 3. **The site to the readers of its texts.** What leaves cannot be taken back: a `Delete` asks, and a server may not
    listen.
 4. **The bundle to the database.** Trusted for integrity, not for the secrecy of the private keys.
@@ -31,6 +33,7 @@ post to, on behalf of anyone: everything that arrives is a stranger's until its 
 | Threat | Defence |
 |---|---|
 | Speaking for someone else | The signature must be made by the key of the actor of the activity. A key of another server is refused before it is read. |
+| Passing an uploaded file for an actor | An actor or a key is read only as `application/activity+json`, or `application/ld+json` with the ActivityStreams profile, and never after a redirect to another origin. |
 | Changing a signed request | The method, the whole address and the digest of the body must be signed; the digest is computed again from the body. |
 | Sending a captured request again | Its date must hold, and a signature is received once: its hash is kept for twice `signature_max_skew`. |
 | Bringing a request back to the older signature | A `Signature-Input` header leaves only RFC 9421. Taking the header off leaves an RFC 9421 signature that the older version does not read. |
@@ -40,7 +43,9 @@ post to, on behalf of anyone: everything that arrives is a stranger's until its 
 | Making others believe an actor is gone | A `Delete` whose signature cannot be checked counts only when the server of the actor answers `410` at its address. |
 | Reaching the private network by an address in a document | `phil/safe-http` resolves and pins each host, and refuses private addresses; `http://localhost` is reached in debug only. |
 | Filling memory or time | Bodies, documents, nesting, durations and pages are bounded. |
-| Going around a block | Subdomains, capitals, ports and a trailing dot are read alike, on what arrives and on what leaves. |
+| Going around a block | Subdomains, capitals, ports and a trailing dot are read alike, on what arrives and on what leaves. A blocked or allowed value that is no domain is refused at the build. |
+| Receiving through another server once blocked | An actor whose inbox is on another host than its own is refused, and a shared inbox on another host is not used. The server of the actor and that of the inbox are both checked, when a delivery is queued and again when a worker sends it. |
+| Sharing to a server the reader did not choose | The button names the host the link leads to, not what was typed, and a form sent from another site is refused with `403`. |
 | A script in an address | The addresses of a text and its mentions must be https. |
 
 ## What is left to the application

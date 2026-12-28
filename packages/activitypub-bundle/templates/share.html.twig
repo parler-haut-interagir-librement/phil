@@ -2,7 +2,7 @@
  # Asks for the reader's server, then shows the link that shares the page from it, with the recipes Alert, Button, Field
  # and Input of the kit.
  #
- # Variables: activitypub_layout, page, title, server, link, refused.
+ # Variables: activitypub_layout, page, title, server, link, host, refused.
  #}
 {% extends activitypub_layout %}
 {%- set domain = 'phil_activitypub' -%}
@@ -14,7 +14,7 @@
     {% if link %}
         {% component (phil_ux_kit('Alert')) with {variant: 'success', role: 'status'} %}{% block content %}
             {% component (phil_ux_kit('Alert:Description')) %}{% block content %}{{ 'share.ready'|trans({}, domain) }}{% endblock %}{% endcomponent %}
-            {% component (phil_ux_kit('Alert:Action')) %}{% block content %}{% component (phil_ux_kit('Button')) with {as: 'a', variant: 'outline', href: link, rel: 'noopener noreferrer'} %}{% block content %}{{ 'share.open'|trans({'%server%': server}, domain) }}{% endblock %}{% endcomponent %}{% endblock %}{% endcomponent %}
+            {% component (phil_ux_kit('Alert:Action')) %}{% block content %}{% component (phil_ux_kit('Button')) with {as: 'a', variant: 'outline', href: link, rel: 'noopener noreferrer'} %}{% block content %}{{ 'share.open'|trans({'%server%': host}, domain) }}{% endblock %}{% endcomponent %}{% endblock %}{% endcomponent %}
         {% endblock %}{% endcomponent %}
     {% endif %}
     {# Turbo refuses an answer to a POST that is no redirect. #}

@@ -28,6 +28,11 @@ final class RemoteUnreachable extends RuntimeException implements ActivitypubExc
         return new self(\sprintf('The server at "%s" did not answer as expected.', $address), previous: $previous);
     }
 
+    public static function redirected(string $address, string $host): self
+    {
+        return new self(\sprintf('The server at "%s" leaves the answer to "%s", which cannot speak for it.', $address, $host));
+    }
+
     public static function status(string $address, int $status): self
     {
         return new self(\sprintf('The server at "%s" answered %d.', $address, $status), $status);

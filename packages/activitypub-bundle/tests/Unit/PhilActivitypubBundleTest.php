@@ -159,7 +159,7 @@ final class PhilActivitypubBundleTest extends TestCase
             'hosts' => ['example.com', 'example.com', 'www.example.com'],
             'follower_store' => 'app.followers',
             'delivery' => 'memory',
-            'blocked_instances' => ['spam.example', 'spam.example', 'bad.example'],
+            'blocked_instances' => ['Spam.example.', 'spam.example', 'bad.example'],
             'allowed_instances' => ['friend.example', 'friend.example', 'pal.example'],
             'signature_max_skew' => 60,
             'user_agent' => 'Site/1.0',
@@ -397,6 +397,8 @@ final class PhilActivitypubBundleTest extends TestCase
         yield 'empty follower store' => [['follower_store' => '']];
         yield 'empty host' => [['hosts' => ['']]];
         yield 'empty blocked server' => [['blocked_instances' => ['']]];
+        yield 'blocked address' => [['blocked_instances' => ['https://spam.example']]];
+        yield 'allowed address' => [['allowed_instances' => ['https://friend.example']]];
         yield 'empty allowed server' => [['allowed_instances' => ['']]];
         yield 'empty user agent' => [['user_agent' => '']];
         yield 'timeout too short' => [['timeout' => 0.09]];

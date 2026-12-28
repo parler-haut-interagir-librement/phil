@@ -122,6 +122,6 @@ final readonly class Followers
         $local = $followed->actor->id;
         $follow = Activity::of($request->follow, ActivityType::Follow, $request->follower->actor, $local->value);
         $id = Address::of($local->value.'#'.strtolower($answer->value).'s/'.hash('sha256', $request->follow->value));
-        $this->outbox->sendTo($followed, Activity::of($id, $answer, $local, $follow->toJsonLd(), [$request->follower->actor->value]), $request->follower->inbox);
+        $this->outbox->sendTo($followed, Activity::of($id, $answer, $local, $follow->toJsonLd(), [$request->follower->actor->value]), $request->follower->actor, $request->follower->inbox);
     }
 }

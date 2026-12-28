@@ -47,8 +47,8 @@ phil_activitypub:
 | `pages.notes` | `null` | The `PageNotes` service that writes the announcement; none announces the address alone. |
 | `share.enabled` | `false` | Registers the share page, which needs Twig, the translator, Twig Component and the bundle of the PHIL UX kit. |
 | `share.layout` | `@PhilActivitypub/layout.html.twig` | The Twig template the share page extends, with the blocks `title` and `content`. |
-| `blocked_instances` | `[]` | The servers whose activities are refused, subdomains included. |
-| `allowed_instances` | `[]` | When set, the only servers federated with, subdomains included. |
+| `blocked_instances` | `[]` | The servers whose activities are refused and that receive nothing, subdomains included: domains, such as `spam.example`, accents allowed. An address, a port or a wildcard is refused. |
+| `allowed_instances` | `[]` | When set, the only servers federated with, subdomains included, written the same way. |
 | `signature_max_skew` | `300` | How many seconds, from 30 to 3600, the date of a signed request may stray from the clock. A request seen already is refused for twice as long. |
 | `user_agent` | `PhilActivitypub/0.1` | The `User-Agent` of the requests to other servers. |
 | `timeout` | `5.0` | How many seconds another server may stay silent; a whole request lasts twice that at most. |

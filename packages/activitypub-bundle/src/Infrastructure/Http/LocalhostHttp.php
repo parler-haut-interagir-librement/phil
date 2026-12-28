@@ -25,7 +25,7 @@ final readonly class LocalhostHttp
     /**
      * @param array<string, string> $headers
      *
-     * @return array{status: int, body: string}
+     * @return array{status: int, body: string, type: ?string}
      *
      * @throws RemoteUnreachable when nothing answers, or with too much, or the address is not of localhost
      */
@@ -55,7 +55,7 @@ final readonly class LocalhostHttp
                 }
             }
 
-            return ['status' => $status, 'body' => $read];
+            return ['status' => $status, 'body' => $read, 'type' => $response->getHeaders(false)['content-type'][0] ?? null];
         } catch (ExceptionInterface $exception) {
             throw RemoteUnreachable::at($address->value, $exception);
         }

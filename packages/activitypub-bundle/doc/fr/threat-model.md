@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ff76738fd7805db85f4262449b5b33f030393d8d0103046a2f91d5f9486142a -->
+<!-- phil-dev source-sha256=75428b9daaf0a51d2dfa6afd97b523459a4dce0c6ee630a7627d9c193faf8aef -->
 # Modèle de menaces
 
 Ce que le bundle protège, de qui, comment, et ce qu'il laisse à l'application. Une boîte de réception est une adresse
@@ -23,6 +23,8 @@ dit pas de qui.
    serveur de l'acteur et nul autre, et la signature vérifiée. Les analyseurs sont [fuzzés](testing.md#fuzzing).
 2. **D'un autre serveur au site.** Un serveur est cru pour ses propres acteurs et aucun autre : un document doit nommer
    l'adresse où il a été lu, une clé son détenteur sur le même serveur, un texte un auteur de son serveur.
+   Il doit être servi en ActivityStreams, par l'origine demandée : un fichier qu'un inconnu y a téléversé, ou une
+   redirection ouverte, ne parle pas pour le serveur.
 3. **Du site aux lecteurs de ses textes.** Ce qui part ne se reprend pas : un `Delete` demande, et un serveur peut ne
    pas écouter.
 4. **Du bundle à la base de données.** Crue pour l'intégrité, pas pour le secret des clés privées.
@@ -33,6 +35,7 @@ dit pas de qui.
 | Menace | Défense |
 |---|---|
 | Parler pour quelqu'un d'autre | La signature doit être faite par la clé de l'acteur de l'activité. La clé d'un autre serveur est refusée avant d'être lue. |
+| Faire passer un fichier téléversé pour un acteur | Un acteur ou une clé ne se lit qu'en `application/activity+json`, ou en `application/ld+json` avec le profil ActivityStreams, et jamais après une redirection vers une autre origine. |
 | Changer une requête signée | La méthode, l'adresse entière et l'empreinte du corps doivent être signées ; l'empreinte est recalculée depuis le corps. |
 | Renvoyer une requête interceptée | Sa date doit être valable, et une signature n'est reçue qu'une fois : son empreinte est gardée pendant le double de `signature_max_skew`. |
 | Ramener une requête à l'ancienne signature | Un en-tête `Signature-Input` ne laisse que la RFC 9421. L'enlever laisse une signature RFC 9421 que l'ancienne version ne lit pas. |
@@ -42,7 +45,9 @@ dit pas de qui.
 | Faire croire qu'un acteur est parti | Un `Delete` dont la signature ne peut pas être vérifiée ne compte que si le serveur de l'acteur répond `410` à son adresse. |
 | Atteindre le réseau privé par une adresse d'un document | `phil/safe-http` résout et fixe chaque hôte, et refuse les adresses privées ; `http://localhost` n'est joint qu'en débogage. |
 | Remplir la mémoire ou le temps | Les corps, les documents, leur profondeur, les durées et les pages sont bornés. |
-| Contourner un blocage | Les sous-domaines, les majuscules, les ports et un point final se lisent de la même façon, à l'arrivée comme au départ. |
+| Contourner un blocage | Les sous-domaines, les majuscules, les ports et un point final se lisent de la même façon, à l'arrivée comme au départ. Une valeur bloquée ou permise qui n'est pas un domaine est refusée à la construction. |
+| Recevoir par un autre serveur une fois bloqué | Un acteur dont la boîte de réception est sur un autre hôte que le sien est refusé, et une boîte partagée sur un autre hôte n'est pas employée. Le serveur de l'acteur et celui de la boîte sont tous deux vérifiés, à la mise en file et de nouveau quand un worker envoie. |
+| Partager vers un serveur que le lecteur n'a pas choisi | Le bouton nomme l'hôte où mène le lien, pas ce qui a été écrit, et un formulaire envoyé depuis un autre site est refusé par `403`. |
 | Un script dans une adresse | Les adresses d'un texte et ses mentions doivent être en https. |
 
 ## Ce qui est laissé à l'application

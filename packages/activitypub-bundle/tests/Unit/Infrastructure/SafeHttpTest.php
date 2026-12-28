@@ -47,7 +47,71 @@ final class SafeHttpTest extends TestCase
     {
         yield 'ActivityStreams' => ['application/activity+json'];
         yield 'JSON-LD' => ['application/ld+json; profile="https://www.w3.org/ns/activitystreams"'];
+        yield 'ActivityStreams with a charset' => ['Application/Activity+JSON; charset=utf-8'];
+        yield 'JSON-LD with several profiles' => ['application/ld+json;charset=utf-8;Profile="https://www.w3.org/ns/json-ld#compacted https://www.w3.org/ns/activitystreams"'];
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function uploads(): iterable
+    {
         yield 'JSON' => ['application/json'];
+        yield 'JSON-LD without a profile' => ['application/ld+json'];
+        yield 'JSON-LD with a profile without a value' => ['application/ld+json; profile'];
+        yield 'JSON-LD of another profile' => ['application/ld+json; profile="https://www.w3.org/ns/activitystreams-not"'];
+        yield 'HTML' => ['text/html'];
+        yield 'HTML that names the profile' => ['text/html; profile="https://www.w3.org/ns/activitystreams"'];
+    }
+
+    #[DataProvider('uploads')]
+    public function testAFileUploadedToAServerIsNotOneOfItsActors(string $type): void
+    {
+        $this->expectException(RemoteUnreachable::class);
+        $this->expectExceptionMessageIsOrContains('answered 200');
+
+        new SafeHttpRemoteActors(Federation::client([Federation::json(Federation::remoteDocument(), type: $type)]))->fetch(Address::of(Federation::REMOTE));
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function redirects(): iterable
+    {
+        yield 'to another server' => ['https://other.example/upload', 200];
+        yield 'to another port' => ['https://remote.example:8443/upload', 200];
+        yield 'to a server that says the actor is gone' => ['https://other.example/gone', 410];
+    }
+
+    #[DataProvider('redirects')]
+    public function testARedirectElsewhereDoesNotSpeakForTheServer(string $to, int $status): void
+    {
+        $client = Federation::client([$this->redirect($to), Federation::json(Federation::remoteDocument(), $status)]);
+
+        try {
+            new SafeHttpRemoteActors($client)->fetch(Address::of(Federation::REMOTE));
+            self::fail('The document of another server was believed.');
+        } catch (RemoteUnreachable $remoteUnreachable) {
+            self::assertSame(\sprintf('The server at "%s" leaves the answer to "%s", which cannot speak for it.', Federation::REMOTE, (string) parse_url($to, \PHP_URL_HOST)), $remoteUnreachable->getMessage());
+            self::assertNull($remoteUnreachable->status);
+        }
+    }
+
+    public function testARedirectWithinTheServerIsFollowed(): void
+    {
+        $client = Federation::client([$this->redirect('https://remote.example/ap/bob'), Federation::json(Federation::remoteDocument())]);
+
+        self::assertSame(Federation::REMOTE, new SafeHttpRemoteActors($client)->fetch(Address::of(Federation::REMOTE))->id->value);
+    }
+
+    public function testTheOwnerOfAKeyIsReadUnderTheSameRules(): void
+    {
+        $key = ['id' => Federation::REMOTE.'/key', 'owner' => Federation::REMOTE];
+
+        $this->expectException(RemoteUnreachable::class);
+        $this->expectExceptionMessageIsOrContains('The server at "'.Federation::REMOTE.'" answered 200.');
+
+        new SafeHttpRemoteActors(Federation::client([Federation::json($key), Federation::json(Federation::remoteDocument(), type: 'application/json')]))->fetch(Address::of(Federation::REMOTE.'/key'));
     }
 
     #[DataProvider('mediaTypes')]
@@ -56,14 +120,6 @@ final class SafeHttpTest extends TestCase
         $actor = new SafeHttpRemoteActors(Federation::client([Federation::json(Federation::remoteDocument(), type: $type)]))->fetch(Address::of(Federation::REMOTE));
 
         self::assertSame(Federation::REMOTE, $actor->id->value);
-    }
-
-    public function testAnHtmlPageIsNotRead(): void
-    {
-        $this->expectException(RemoteUnreachable::class);
-        $this->expectExceptionMessageIsOrContains('answered 200');
-
-        new SafeHttpRemoteActors(Federation::client([Federation::json(Federation::remoteDocument(), type: 'text/html')]))->fetch(Address::of(Federation::REMOTE));
     }
 
     public function testADocumentOfAnotherActorIsRefused(): void
@@ -121,5 +177,10 @@ final class SafeHttpTest extends TestCase
         $this->expectExceptionMessageIsOrContains('The server at "https://private.example/inbox" did not answer as expected.');
 
         new SafeHttpTransport(Federation::client([]))->post(Address::of('https://private.example/inbox'), [], '{}');
+    }
+
+    private function redirect(string $to): MockResponse
+    {
+        return new MockResponse('', ['http_code' => 302, 'response_headers' => ['Location' => $to]]);
     }
 }

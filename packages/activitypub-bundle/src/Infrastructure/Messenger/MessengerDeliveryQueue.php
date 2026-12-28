@@ -24,7 +24,7 @@ final readonly class MessengerDeliveryQueue implements DeliveryQueue
 
     public function enqueue(Delivery $delivery): void
     {
-        $this->dispatch(new DeliverActivity($delivery->inbox->value, $delivery->actor->value, $delivery->body));
+        $this->dispatch(new DeliverActivity($delivery->inbox->value, $delivery->actor->value, $delivery->body, $delivery->servers));
     }
 
     /**

@@ -12,10 +12,14 @@ use Phil\ActivitypubBundle\Domain\ValueObject\Address;
  */
 final readonly class Delivery
 {
+    /**
+     * @param non-empty-list<string> $servers the hosts of the actors it is for, any of which may be blocked before it leaves
+     */
     public function __construct(
         public Address $inbox,
         public Address $actor,
         public string $body,
+        public array $servers,
     ) {
     }
 }

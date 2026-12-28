@@ -33,11 +33,11 @@ final readonly class DeliverActivityHandler
 
     public function __invoke(DeliverActivity $message): void
     {
-        $delivery = new Delivery(Address::of($message->inbox, 'inbox'), Address::of($message->actor, 'actor'), $message->body);
+        $delivery = new Delivery(Address::of($message->inbox, 'inbox'), Address::of($message->actor, 'actor'), $message->body, $message->servers);
         $host = $delivery->inbox->host;
 
         // The server may have been blocked, or found dead, since the message was queued.
-        if (!$this->policy->allows($host) || $this->servers->isDead($host)) {
+        if (!$this->policy->allows($host) || !array_any($delivery->servers, $this->policy->allows(...)) || $this->servers->isDead($host)) {
             return;
         }
 
@@ -68,6 +68,6 @@ final readonly class DeliverActivityHandler
 
         // Up to a tenth more, so that the deliveries of one moment do not all come back together.
         $wait += random_int(0, intdiv($wait, 10));
-        $this->queue->dispatch(new DeliverActivity($message->inbox, $message->actor, $message->body, $message->tries + 1), $wait);
+        $this->queue->dispatch(new DeliverActivity($message->inbox, $message->actor, $message->body, $message->servers, $message->tries + 1), $wait);
     }
 }

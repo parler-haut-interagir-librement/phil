@@ -68,7 +68,7 @@ final class DelivererTest extends TestCase
 
     public function testADeliveryOfAGoneActorIsAbandoned(): void
     {
-        $delivery = new Delivery(Address::of('https://remote.example/inbox'), Address::of('https://example.com/actors/gone'), '{}');
+        $delivery = new Delivery(Address::of('https://remote.example/inbox'), Address::of('https://example.com/actors/gone'), '{}', ['remote.example']);
 
         self::assertSame(DeliveryOutcome::SignerGone, $this->deliverer(202)->deliver($delivery));
         self::assertSame([], $this->transport->posts);
@@ -76,7 +76,7 @@ final class DelivererTest extends TestCase
 
     private function delivery(): Delivery
     {
-        return new Delivery(Address::of('https://remote.example/inbox'), Address::of(Federation::LOCAL), '{"type":"Create"}');
+        return new Delivery(Address::of('https://remote.example/inbox'), Address::of(Federation::LOCAL), '{"type":"Create"}', ['remote.example']);
     }
 
     private function deliverer(?int $status): Deliverer

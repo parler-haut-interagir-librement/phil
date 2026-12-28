@@ -21,10 +21,6 @@ use Phil\SafeHttp\SafeHttpClient;
  */
 final readonly class SafeHttpRemoteActors implements RemoteActors
 {
-    public const string ACCEPT = 'application/activity+json, application/ld+json; profile="https://www.w3.org/ns/activitystreams"';
-
-    public const array TYPES = ['application/activity+json', 'application/ld+json', 'application/json'];
-
     private SafeHttpDocuments $documents;
 
     public function __construct(
@@ -37,11 +33,11 @@ final readonly class SafeHttpRemoteActors implements RemoteActors
 
     public function fetch(Address $address): RemoteActor
     {
-        $document = $this->documents->read($address, self::ACCEPT, self::TYPES);
+        $document = $this->documents->readActivity($address);
         $owner = $this->ownerOfKey($document, $address);
 
         return $owner instanceof Address
-            ? RemoteActor::fromDocument($this->documents->read($owner, self::ACCEPT, self::TYPES), $owner->value)
+            ? RemoteActor::fromDocument($this->documents->readActivity($owner), $owner->value)
             : RemoteActor::fromDocument($document, $address->document());
     }
 

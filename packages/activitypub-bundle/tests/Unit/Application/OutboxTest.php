@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace Phil\ActivitypubBundle\Tests\Unit\Application;
 
 use Phil\ActivitypubBundle\Application\Delivery\Delivery;
+use Phil\ActivitypubBundle\Application\InstancePolicy;
 use Phil\ActivitypubBundle\Application\Outbox;
 use Phil\ActivitypubBundle\Domain\ActivityType;
+use Phil\ActivitypubBundle\Domain\ActorType;
 use Phil\ActivitypubBundle\Domain\ValueObject\Activity;
 use Phil\ActivitypubBundle\Domain\ValueObject\Address;
 use Phil\ActivitypubBundle\Domain\ValueObject\Follower;
+use Phil\ActivitypubBundle\Domain\ValueObject\RemoteActor;
 use Phil\ActivitypubBundle\Infrastructure\Memory\InMemoryDeliveryQueue;
 use Phil\ActivitypubBundle\Infrastructure\Memory\InMemoryFollowerStore;
 use Phil\ActivitypubBundle\Tests\Fixtures\Federation;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Outbox::class)]
@@ -82,8 +86,57 @@ final class OutboxTest extends TestCase
         self::assertSame([Federation::REMOTE.'/inbox'], array_map(static fn (Delivery $delivery): string => $delivery->inbox->value, $this->queue->deliveries));
     }
 
-    private function outbox(): Outbox
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function blocked(): iterable
     {
-        return new Outbox($this->followers, $this->queue);
+        yield 'the server of the actor' => ['remote.example'];
+        yield 'the server of its inbox' => ['relay.example'];
+    }
+
+    #[DataProvider('blocked')]
+    public function testABlockedServerReceivesNothingWhereverItsInboxIs(string $blocked): void
+    {
+        $alice = Federation::local();
+        $bob = new RemoteActor(Address::of(Federation::REMOTE), ActorType::Person, Address::of('https://relay.example/bob'), Address::of('https://relay.example/inbox'));
+        $activity = $this->publication();
+        $outbox = $this->outbox(new InstancePolicy([$blocked]));
+
+        self::assertFalse($outbox->send($alice, $activity, $bob));
+        self::assertSame(0, $outbox->publish($alice, $activity, [$bob]));
+
+        $this->followers->add($alice->actor->id, Follower::of($bob));
+
+        self::assertSame(0, $outbox->publish($alice, $activity));
+        self::assertSame([], $this->queue->deliveries);
+    }
+
+    public function testADeliveryNamesTheServersOfTheActorsItIsForOnce(): void
+    {
+        $alice = Federation::local();
+        $inbox = Address::of('https://relay.example/inbox');
+
+        foreach ([Federation::REMOTE, 'https://remote.example/users/carol', 'https://other.example/users/dan', 'https://spam.example/users/eve'] as $actor) {
+            $this->followers->add($alice->actor->id, new Follower(Address::of($actor), $inbox));
+        }
+
+        $outbox = $this->outbox(new InstancePolicy(['spam.example']));
+
+        self::assertSame(1, $outbox->publish($alice, $this->publication()));
+        self::assertSame(['remote.example', 'other.example'], $this->queue->deliveries[0]->servers);
+
+        self::assertTrue($outbox->send($alice, $this->publication(), Federation::remote()));
+        self::assertSame(['remote.example'], $this->queue->deliveries[1]->servers);
+    }
+
+    private function publication(): Activity
+    {
+        return Activity::of(Address::of('https://example.com/a/1'), ActivityType::Create, Address::of(Federation::LOCAL), 'https://example.com/posts/1');
+    }
+
+    private function outbox(InstancePolicy $policy = new InstancePolicy()): Outbox
+    {
+        return new Outbox($this->followers, $this->queue, $policy);
     }
 }
