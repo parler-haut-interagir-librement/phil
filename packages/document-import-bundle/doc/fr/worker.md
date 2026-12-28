@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c79e7b91089ef3edd8239d05d50b91e618cf54e47068a0fa97f91948685b239f -->
+<!-- phil-dev source-sha256=0a41a875ebda7ba01ed0e03cf1b5a84e98519ebf8463d77ca8a71b63c3315364 -->
 # Importations sur un worker
 
 Une grande archive ou un grand PDF est lu en mémoire et ses images sont stockées une par une : importer un livre est une
@@ -157,14 +157,18 @@ Donc :
 ## Le mode *worker* de FrankenPHP
 
 Une application qui reçoit les fichiers dans des requêtes servies par FrankenPHP en mode *worker*, qui garde le noyau
-d'une requête à l'autre, emploie FrankenPHP 1.14.2 ou plus récent, une version de sécurité. Des treize failles qu'elle
-corrige, trois sont dans le mode *worker* : l'identifiant de session d'une requête dans la constante `SID`, le corps lu
-par `php://input` ou le code exécuté après le gestionnaire pouvaient survivre à la requête. Deux failles dépendent de la
-configuration. Une règle `match` qui envoie des requêtes à un *worker*, dans une application qui route sur `PATH_INFO`,
-est exposée à GHSA-hg2f-3j3f-v3r3 : déclarez le *worker* par son `file`, sans règle `match`. Un `root` de `php_server`
-bâti d'une valeur du client, comme `{query.tenant}`, est exposé à GHSA-h69m-723r-5w86 et à GHSA-629j-9g2w-m748 : donnez
-à `root` un répertoire fixe. Une troisième, dans `getenv()`, demande le JIT d'OPcache, coupé par défaut
-(GHSA-2v8j-j26h-cpx5).
+d'une requête à l'autre, emploie FrankenPHP 1.14.3 ou plus récent, une version de sécurité. Ses notes énumèrent six
+failles de FrankenPHP, trois moyennes et trois basses. Une est dans le mode *worker* : sur un système de fichiers qui
+ignore la casse, une requête vers `/Index.php` exécutait le script du *worker* hors du mode *worker*, sans l'`env` de
+son bloc `worker`. Deux n'ont pas de correctif dans le code et s'évitent à l'installation : une racine de documents sur
+un système de fichiers FAT (GHSA-qvv6-x7vg-cj95), et le répertoire où s'extrait une application embarquée, sur une
+machine partagée (GHSA-232x-8crf-5xq4). La version 1.14.2 en a corrigé trois autres dans le mode *worker* :
+l'identifiant de session d'une requête dans la constante `SID`, le corps lu par `php://input` ou le code exécuté après
+le gestionnaire pouvaient survivre à la requête. Deux failles plus anciennes dépendent de la configuration. Une règle
+`match` qui envoie des requêtes à un *worker*, dans une application qui route sur `PATH_INFO`, est exposée à
+GHSA-hg2f-3j3f-v3r3 : déclarez le *worker* par son `file`, sans règle `match`. Un `root` de `php_server` bâti d'une
+valeur du client, comme `{query.tenant}`, est exposé à GHSA-h69m-723r-5w86 et à GHSA-629j-9g2w-m748 : donnez à `root` un
+répertoire fixe. Une troisième, dans `getenv()`, demande le JIT d'OPcache, coupé par défaut (GHSA-2v8j-j26h-cpx5).
 
 Un *worker* ne réensemence jamais `mt_rand()`, `rand()` ni `shuffle()` entre deux requêtes : une valeur qu'un tiers ne
 doit pas deviner se tire avec `random_int()` ou `Random\Randomizer`. Le bundle ne tire aucune de ses valeurs avec ces

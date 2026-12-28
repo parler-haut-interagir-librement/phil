@@ -15,6 +15,12 @@ The next version is 0.8.1-alpha.
 - The answer to a change, JSON or a redirect according to `Accept`, carries `Vary: Accept`, so that a cache keeps the
   two forms apart.
 
+### Security
+
+- [Mercure](doc/installation.md#mercure) asks for a Mercure hub 1.1.10 or later, or FrankenPHP 1.14.3 or later for its
+  built-in hub: on Mercure 1.1.7 to 1.1.9, one subscriber can stall publishing for the whole hub (GHSA-rfxm-m5vr-5j49,
+  high), which no release of the bundle or of its dependencies closes.
+
 ## 0.8.0-alpha - 2026-12-26
 
 ### Added

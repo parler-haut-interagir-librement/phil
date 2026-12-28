@@ -6,6 +6,16 @@ All notable changes to `phil/document-import-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.3-alpha.
+
+### Security
+
+- [FrankenPHP's worker mode](doc/worker.md#frankenphps-worker-mode) asks for FrankenPHP 1.14.3 or later in worker mode:
+  its notes list six flaws, three medium and three low, one of them in worker mode, on file systems that ignore case.
+  The page names the two that the installation avoids, which have no fix in the code.
+
 ## 0.2.2-alpha - 2026-12-26
 
 ### Changed

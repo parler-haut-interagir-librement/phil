@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f4e544dced95cc560cac524c13761f17989e09ad4786619c1956d6811e24dcc -->
+<!-- phil-dev source-sha256=1188298ba52b54422c8ca356c5ffa6e5cf0b0a895cf55172fe2d89bf81985c0c -->
 # Installation
 
 ```sh
@@ -24,6 +24,11 @@ whisper.cpp (MIT) exécute les modèles Whisper sur le processeur ou le GPU d'un
 `WhisperCppTranscriber` envoie sa requête à son point de terminaison `/inference`. L'adresse est à l'opérateur de la
 fixer — un nom interne comme `http://whisper:8080`, ou une adresse du réseau privé — ; ce n'est jamais une adresse que
 donne un visiteur.
+
+Employez whisper.cpp 1.9.4 ou plus récent. La 1.9.3, une préversion, a corrigé deux fautes de mémoire : une lecture
+au-delà du tampon sur un enregistrement très court, qu'un visiteur peut envoyer, et une écriture au-delà du tampon sur
+un fichier de modèle mal formé. C'est le serveur qu'il faut mettre à jour, pas cette bibliothèque ; prenez les modèles
+d'une source de confiance.
 
 ## Services infonuagiques
 

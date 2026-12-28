@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cb1f5b5bc99da075c10923ab511e4ea2fb654d3b5891a1a747283f878a54113a -->
+<!-- phil-dev source-sha256=ad6465c02ea95723b47ee6c9fb6e4259ff801ce3803b2b94e7c11cafa888a2e2 -->
 # Notifications, temps réel et vie privée
 
 ## Notifications
@@ -47,11 +47,12 @@ FrankenPHP hors d'une requête qu'il sert, dans une commande ou un consommateur 
 avertissement et ne fait pas échouer le message : il est conservé, et la page le montre quand elle est rechargée. Un
 *worker* qui écrit des messages publie par un hub qui a sa propre URL.
 
-Le hub est un hub Mercure 1.1.7 ou plus récent, la version qui corrige treize failles du hub, dont cinq hautes, ou
-FrankenPHP 1.14.2 ou plus récent pour son hub intégré, la directive `mercure` de son Caddyfile : cette version embarque
-Mercure 1.1.9 et corrige treize failles de FrankenPHP, dont une haute. Les failles sont dans le hub et dans FrankenPHP,
-donc aucune version de symfony/mercure ni de MercureBundle ne les ferme ; une image construite sur une étiquette
-flottante comme `dunglas/frankenphp:1` prend les correctifs lorsqu'elle est reconstruite avec `--pull`.
+Le hub est un hub Mercure 1.1.10 ou plus récent, ou FrankenPHP 1.14.3 ou plus récent pour son hub intégré, la directive
+`mercure` de son Caddyfile : cette version embarque Mercure 1.1.10. Sur Mercure 1.1.7 à 1.1.9, un seul abonné peut
+ralentir toute la publication du hub par un *URL Pattern* forgé (GHSA-rfxm-m5vr-5j49, haute), sans jeton quand le hub
+accepte les abonnés anonymes ; les versions antérieures ont leurs propres failles. Les failles sont dans le hub et dans
+FrankenPHP, donc aucune version de symfony/mercure ni de MercureBundle ne les ferme ; une image construite sur une
+étiquette flottante comme `dunglas/frankenphp:1` prend les correctifs lorsqu'elle est reconstruite avec `--pull`.
 
 ## Vie privée
 
