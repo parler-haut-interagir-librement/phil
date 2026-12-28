@@ -32,7 +32,7 @@
     "conflict": {
         "phil/commerce-logistics-bundle": "<0.7",
         "phil/commerce-pos-bundle": "<0.6",
-        "phil/notifications-bundle": "<0.8"
+        "phil/notifications-bundle": "<0.9"
     },
     "suggest": {
         "phil/commerce-logistics-bundle": "To put the goods of an expired pickup back in stock, at the stock location of its pickup point",

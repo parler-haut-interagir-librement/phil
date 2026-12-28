@@ -5,13 +5,17 @@ declare(strict_types=1);
 namespace Phil\SmsBundle;
 
 use Override;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\SmsBundle\Application\Consents;
+use Phil\SmsBundle\Application\Contract\SubjectPhones;
 use Phil\SmsBundle\Application\SmsReceiver;
 use Phil\SmsBundle\Application\SmsSender;
 use Phil\SmsBundle\Domain\Contract\ConsentStoreInterface;
 use Phil\SmsBundle\Infrastructure\Doctrine\ConsentSchemaListener;
 use Phil\SmsBundle\Infrastructure\Doctrine\DbalConsentStore;
 use Phil\SmsBundle\Infrastructure\Memory\InMemoryConsentStore;
+use Phil\SmsBundle\Infrastructure\Privacy\SmsPrivacy;
+use Phil\SmsBundle\Infrastructure\Privacy\SubjectIsPhone;
 use Phil\SmsBundle\Infrastructure\RemoteEvent\SmsEventConsumer;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -24,7 +28,8 @@ use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Notifier\TexterInterface;
 
 /**
- * Sending and receiving SMS on symfony/notifier.
+ * Sending and receiving SMS on symfony/notifier. With phil/privacy-bundle installed, the consents are part of a person's
+ * access and erasure requests.
  *
  * ```yaml
  * phil_sms:
@@ -115,6 +120,9 @@ final class PhilSmsBundle extends AbstractBundle
             return;
         }
 
+        // Read by the packages that text through symfony/notifier, such as phil/notifications-bundle.
+        $builder->setParameter('phil_sms.default_region', $config['default_region']);
+
         $services = $container->services();
 
         if (null !== $config['consent_store']) {
@@ -148,6 +156,15 @@ final class PhilSmsBundle extends AbstractBundle
             $services->set('phil_sms.remote_event_consumer.'.$name, SmsEventConsumer::class)
                 ->args([$consents, $events, $config['default_region']])
                 ->tag('remote_event.consumer', ['consumer' => $name]);
+        }
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $services->set(SubjectIsPhone::class);
+            $services->alias(SubjectPhones::class, SubjectIsPhone::class);
+            $services->set(SmsPrivacy::class)
+                ->args([new Reference(SubjectPhones::class), $consents])
+                ->tag('phil_privacy.exporter')
+                ->tag('phil_privacy.eraser');
         }
     }
 }

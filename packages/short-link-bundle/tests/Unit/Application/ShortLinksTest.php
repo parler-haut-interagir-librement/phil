@@ -26,6 +26,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Random\Engine;
 use Random\Randomizer;
+use ReflectionProperty;
 
 #[CoversClass(ShortLinks::class)]
 #[CoversClass(ShortLinkDraft::class)]
@@ -290,6 +291,41 @@ final class ShortLinksTest extends TestCase
         $links->update(9, $this->draft());
     }
 
+    public function testADraftReadBeforeAnotherChangeIsAConflict(): void
+    {
+        $links = $this->fixture->links();
+        $link = $links->create($this->draft(), 'author');
+        $draft = ShortLinkDraft::of($link);
+        $draft->label = 'Affiche';
+
+        $links->enable(1, false);
+        $draft->target = 'not a target';
+
+        try {
+            $links->update(1, $draft);
+            self::fail('A draft older than the link was saved.');
+        } catch (ShortLinkRefused $shortLinkRefused) {
+            self::assertSame(['conflict', 'The short link changed since the form was opened.'], [$shortLinkRefused->reason, $shortLinkRefused->getMessage()]);
+        }
+
+        self::assertSame([false, null], [$links->get(1)->isEnabled(), $links->get(1)->label()]);
+    }
+
+    public function testAVisitIsNoConflictAndADraftWithoutARevisionIsNotCompared(): void
+    {
+        $links = $this->fixture->links();
+        $link = $links->create($this->draft(), 'author');
+        $draft = ShortLinkDraft::of($link);
+        $draft->label = 'Affiche';
+        new ReflectionProperty(ShortLink::class, 'visits')->setValue($link, 1);
+
+        self::assertSame('Affiche', $links->update(1, $draft)->label());
+
+        $links->enable(1, false);
+        self::assertNull($this->draft()->revision);
+        self::assertTrue($links->update(1, $this->draft())->isEnabled());
+    }
+
     public function testALinkIsEnabledDisabledAndRemoved(): void
     {
         $links = $this->fixture->links();
@@ -322,6 +358,7 @@ final class ShortLinksTest extends TestCase
 
         self::assertSame(['https://example.com/', 'abc', 'Libellé', 'fr', RedirectStatus::PermanentRedirect, true, false, 4], [$draft->target, $draft->code, $draft->label, $draft->locale, $draft->status, $draft->keepQuery, $draft->enabled, $draft->maxVisits]);
         self::assertEquals($link->terms(), $draft->terms());
+        self::assertSame($link->revision(), $draft->revision);
 
         $empty = new ShortLinkDraft();
         $empty->label = '  ';

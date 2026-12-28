@@ -15,12 +15,16 @@ The next version is 0.5.0-alpha.
 - On MySQL and MariaDB, whose default collation folds case and accents, `alice`, `Alice` and `álice` were one person to
   the requests: each saw the requests of the others in their list, the export of their data held them, and the erasure of
   one took the requester and the assignee of the others. The identifiers compare byte by byte once the migration has run.
+- Refuses `phil/notifications-bundle` before 0.9.0-alpha, its latest security release, when installed; earlier
+  versions are no longer accepted.
 
 ### Changed
 
 - **Migration, on MySQL and MariaDB.** `requester` and `assignee` of `phil_helpdesk_ticket` take the `utf8mb4` character
   set and the `utf8mb4_bin` collation, given the connection's platform. Run `doctrine:migrations:diff`, or the statement
   of [Upgrading from 0.4](doc/installation.md#upgrading-from-04). PostgreSQL and SQLite compare bytes already.
+- The development requirements take `phil/notifications-bundle` 0.9, the minor version released with it, and no
+  earlier one.
 
 ## 0.4.0-alpha - 2026-12-26
 

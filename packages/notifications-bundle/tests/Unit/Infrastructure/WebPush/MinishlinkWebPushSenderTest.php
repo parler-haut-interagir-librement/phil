@@ -20,6 +20,7 @@ use Phil\NotificationsBundle\Infrastructure\WebPush\VapidKeys;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\Browser;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\Logs;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
@@ -122,6 +123,65 @@ final class MinishlinkWebPushSenderTest extends TestCase
         self::assertStringNotContainsString('token', implode("\n", $logs->records));
     }
 
+    /**
+     * Trying again changes nothing: the request itself, its size or its signature is wrong.
+     */
+    #[TestWith([400])]
+    #[TestWith([401])]
+    #[TestWith([403])]
+    #[TestWith([413])]
+    #[TestWith([499])]
+    public function testARefusalForGoodIsRejectedAndTheSubscriptionKept(int $status): void
+    {
+        $this->subscriptions->subscribe('42', Browser::subscription('https://fcm.googleapis.com/fcm/send/secret-token'));
+
+        self::assertSame(ChannelOutcome::Rejected, $this->sender([new MockResponse('', ['http_code' => $status])])->send('42', $this->rendered()));
+        self::assertCount(1, $this->subscriptions->of('42'), 'the fault may be in the keys of the application');
+    }
+
+    #[TestWith([302])]
+    #[TestWith([399])]
+    #[TestWith([408])]
+    #[TestWith([425])]
+    #[TestWith([429])]
+    #[TestWith([500])]
+    #[TestWith([503])]
+    public function testARefusalThatMayPassIsRefused(int $status): void
+    {
+        $this->subscriptions->subscribe('42', Browser::subscription('https://fcm.googleapis.com/a'));
+
+        self::assertSame(ChannelOutcome::Refused, $this->sender([new MockResponse('', ['http_code' => $status])])->send('42', $this->rendered()));
+    }
+
+    #[TestWith([400, 503, ChannelOutcome::Refused])]
+    #[TestWith([503, 400, ChannelOutcome::Refused])]
+    #[TestWith([400, 201, ChannelOutcome::Accepted])]
+    #[TestWith([201, 400, ChannelOutcome::Accepted])]
+    #[TestWith([401, 201, ChannelOutcome::Accepted])]
+    #[TestWith([400, 410, ChannelOutcome::Rejected])]
+    #[TestWith([410, 400, ChannelOutcome::Rejected])]
+    public function testTheBestAnswerOfTheBrowsersWins(int $first, int $second, ChannelOutcome $outcome): void
+    {
+        $this->subscriptions->subscribe('42', Browser::subscription('https://fcm.googleapis.com/a'));
+        $this->subscriptions->subscribe('42', Browser::subscription('https://fcm.googleapis.com/b'));
+
+        self::assertSame($outcome, $this->sender([new MockResponse('', ['http_code' => $first]), new MockResponse('', ['http_code' => $second])])->send('42', $this->rendered()));
+    }
+
+    public function testASignatureThatIsRefusedIsAnErrorThatNamesTheKeys(): void
+    {
+        foreach ([401, 403] as $status) {
+            $this->subscriptions->subscribe('42', Browser::subscription('https://fcm.googleapis.com/fcm/send/secret-token'));
+            $logs = new Logs();
+            $this->sender([new MockResponse('', ['http_code' => $status])], $logs)->send('42', $this->rendered());
+
+            $records = array_values(array_filter($logs->records, static fn (string $record): bool => !str_starts_with($record, 'notice: ')));
+            self::assertSame([\sprintf('error: The push service fcm.googleapis.com refused the VAPID signature of a notification of type comment.replied: %d. Check the VAPID keys and subject.', $status)], $records);
+        }
+
+        $this->sender([new MockResponse('', ['http_code' => 401])])->send('42', $this->rendered());
+    }
+
     public function testAPushServiceThatDoesNotAnswerIsLogged(): void
     {
         $this->subscriptions->subscribe('42', Browser::subscription('https://fcm.googleapis.com/a'));
@@ -168,10 +228,10 @@ final class MinishlinkWebPushSenderTest extends TestCase
         self::assertMatchesRegularExpression('/^error: A notification of type comment\.replied could not be written for a browser of the push service web\.push\.apple\.com: [\\\\\w]+\.$/D', $errors[0]);
     }
 
-    public function testABrowserNothingCanBeEncryptedForIsARefusalUnlessAnotherTookTheMessage(): void
+    public function testABrowserNothingCanBeEncryptedForIsRejectedUnlessAnotherTookTheMessage(): void
     {
         $this->subscriptions->subscribe('42', Browser::unusable('https://web.push.apple.com/a'));
-        self::assertSame(ChannelOutcome::Refused, $this->sender([])->send('42', $this->rendered()));
+        self::assertSame(ChannelOutcome::Rejected, $this->sender([])->send('42', $this->rendered()));
 
         $this->subscriptions->subscribe('42', Browser::subscription('https://fcm.googleapis.com/fcm/send/good'));
         self::assertSame(ChannelOutcome::Accepted, $this->sender([new MockResponse('', ['http_code' => 201])])->send('42', $this->rendered()));

@@ -5,13 +5,15 @@ declare(strict_types=1);
 namespace Phil\NotificationsBundle\Application\Delivery;
 
 use Phil\NotificationsBundle\Application\Contract\ChannelCircuits;
+use Phil\NotificationsBundle\Application\Contract\ChannelConsent;
 use Phil\NotificationsBundle\Application\Contract\ChannelSender;
 use Phil\NotificationsBundle\Application\Contract\DeliveryDedupe;
 
 /**
  * What a delivery checks and sends through beyond the channels of Symfony Notifier: the senders `first_success` tries
- * a channel with, the window of duplicates, the rate limit of each recipient and the circuit breakers of the channels.
- * Each is optional: without a window, a limit or breakers, nothing is held back.
+ * a channel with, the window of duplicates, the rate limit of each recipient, the circuit breakers of the channels and
+ * the consent of the recipients to the texts. Each is optional: without a window, a limit, breakers or consents, nothing
+ * is held back.
  */
 final readonly class DeliveryPolicy
 {
@@ -23,6 +25,7 @@ final readonly class DeliveryPolicy
         public ?DeliveryDedupe $dedupe = null,
         public ?RecipientRateLimit $rateLimit = null,
         public ?ChannelCircuits $circuits = null,
+        public ?ChannelConsent $consent = null,
     ) {
     }
 

@@ -35,7 +35,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
-        "phil/notifications-bundle": "^0.8@dev",
+        "phil/notifications-bundle": "^0.9@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/clock": "^8.2",
@@ -46,7 +46,7 @@
         "symfony/messenger": "^8.2"
     },
     "conflict": {
-        "phil/notifications-bundle": "<0.8"
+        "phil/notifications-bundle": "<0.9"
     },
     "suggest": {
         "phil/notifications-bundle": "To tell each participant that a place is offered to them, or that their offer lapsed"

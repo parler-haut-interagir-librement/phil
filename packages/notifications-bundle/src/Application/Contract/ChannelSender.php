@@ -27,6 +27,8 @@ interface ChannelSender
 
     /**
      * @param RecipientInterface|null $contact what the recipient directory gives, null when it has nothing
+     *
+     * @return ChannelOutcome `Refused` when a later attempt may succeed, `Rejected` when it would end the same
      */
     public function send(string $channel, RenderedNotification $notification, NotificationType $type, ?RecipientInterface $contact): ChannelOutcome;
 }

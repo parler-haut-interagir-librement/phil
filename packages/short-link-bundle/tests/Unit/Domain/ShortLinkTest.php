@@ -181,6 +181,44 @@ final class ShortLinkTest extends TestCase
         self::assertTrue($link->isEnabled());
     }
 
+    public function testTheRevisionFollowsTheTargetAndEveryTermOnly(): void
+    {
+        $link = new ShortLink('abc', 'https://example.com/', $this->at('11:00'));
+        $revisions = [$link->revision()];
+        self::assertMatchesRegularExpression('/^[0-9a-f]{64}$/D', $revisions[0]);
+
+        new ReflectionProperty(ShortLink::class, 'visits')->setValue($link, 4);
+        $link->change('https://example.com/', new LinkTerms(), $this->at('12:00'));
+        self::assertSame($revisions[0], $link->revision(), 'a visit or a save that changes nothing');
+
+        $changes = [
+            ['https://example.fr/', new LinkTerms()],
+            ['https://example.com/', new LinkTerms(status: RedirectStatus::MovedPermanently)],
+            ['https://example.com/', new LinkTerms(query: QueryPolicy::Keep)],
+            ['https://example.com/', new LinkTerms(label: 'fr')],
+            ['https://example.com/', new LinkTerms(locale: 'fr')],
+            ['https://example.com/', new LinkTerms(enabled: false)],
+            ['https://example.com/', new LinkTerms(validFrom: $this->at('12:00'))],
+            ['https://example.com/', new LinkTerms(validUntil: $this->at('12:00'))],
+            ['https://example.com/', new LinkTerms(maxVisits: 1)],
+        ];
+
+        foreach ($changes as [$target, $terms]) {
+            $link->change($target, $terms, $this->at('12:00'));
+            $revisions[] = $link->revision();
+        }
+
+        self::assertCount(10, array_unique($revisions));
+    }
+
+    public function testTheRevisionReadsAMomentToTheSecondInAnyTimezone(): void
+    {
+        $before = new ShortLink('abc', 'https://example.com/', $this->at('11:00'), new LinkTerms(validFrom: new DateTimeImmutable('2026-11-12 12:00:00.5 UTC'), validUntil: new DateTimeImmutable('2026-11-13 12:00:00.5 UTC')));
+        $read = new ShortLink('abc', 'https://example.com/', $this->at('11:00'), new LinkTerms(validFrom: new DateTimeImmutable('2026-11-12 07:00:00 -05:00'), validUntil: new DateTimeImmutable('2026-11-13 07:00:00 -05:00')));
+
+        self::assertSame($before->revision(), $read->revision());
+    }
+
     public function testARefusedChangeLeavesTheLinkAsItWas(): void
     {
         $link = new ShortLink('abc', 'https://example.com/', $this->at('11:00'), new LinkTerms(label: 'Avant'));

@@ -8,15 +8,33 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.8.1-alpha.
+The next version is 0.9.0-alpha. See [Upgrading from 0.8](doc/installation.md#upgrading-from-08).
+
+### Added
+
+- `ChannelConsent`, asked before each text whether the recipient still accepts them, and `delivery.consent`, which names
+  the application's own.
 
 ### Fixed
 
 - The answer to a change, JSON or a redirect according to `Accept`, carries `Vary: Accept`, so that a cache keeps the
   two forms apart.
+- A push service that refuses a message for good — `400`, `401`, `403`, `413` — is reported as `rejected`, and Messenger no
+  longer tries it again. A refused VAPID signature is logged as an error.
+- A digest that cannot leave for want of an email address no longer marks its notifications as sent.
+- A notification whose body is "0" shows it, in the centre, the toast and the digest.
+
+### Changed
+
+- **Break**: `DigestSender::send()` returns whether the digest left.
+- **Break**: `ChannelOutcome` and `SkipReason` gain `Rejected`.
 
 ### Security
 
+- A person who answered STOP to `phil/sms-bundle` no longer gets the texts of the `sms` channel, in both delivery modes:
+  the notifications went on being texted to them. The channel is skipped as `opted_out`. A number that does not read, such
+  as one without its country code when `phil_sms.default_region` is not set, gets no text, and the log says so without the
+  number. See [Consent to the texts](doc/channels.md#consent-to-the-texts).
 - [Mercure](doc/installation.md#mercure) asks for a Mercure hub 1.1.10 or later, or FrankenPHP 1.14.3 or later for its
   built-in hub: on Mercure 1.1.7 to 1.1.9, one subscriber can stall publishing for the whole hub (GHSA-rfxm-m5vr-5j49,
   high), which no release of the bundle or of its dependencies closes.

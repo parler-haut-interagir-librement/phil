@@ -265,6 +265,16 @@ final class DispatcherTest extends TestCase
         $this->dispatcher(new NotificationType('comment.replied', ['web_push']))->deliver($this->message(), '42');
     }
 
+    public function testAPushRejectedForGoodIsNotTriedAgain(): void
+    {
+        $this->webPush->outcome = ChannelOutcome::Rejected;
+        $result = $this->dispatcher(new NotificationType('comment.replied', ['web_push']))->deliver($this->message(), '42');
+
+        self::assertSame(DeliveryStatus::Failed, $result->status);
+        self::assertSame(['web_push' => SkipReason::Rejected], $result->skipped);
+        self::assertFalse($result->isRetryable());
+    }
+
     public function testWithoutNotifierTheChannelsAreUnavailable(): void
     {
         $result = $this->dispatcher(new NotificationType('comment.replied', ['email', 'sms']), notifier: false, directory: new Directory(phones: ['42' => '+15550000042']))->deliver($this->message(), '42');

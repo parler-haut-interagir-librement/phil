@@ -102,8 +102,11 @@ is a secret of its browser. A browser no message can be encrypted for is logged 
 Quiet hours and opt-outs (`*:web_push`) apply as to any channel.
 
 `send()` says how the push services answered: `Accepted` when one of them took the message, `Unreachable` when the
-recipient has no subscription or only subscriptions just forgotten, `Refused` otherwise — a refusal, a redirection or
-no answer. The `first_success` mode moves on to the next channel after `Unreachable` or `Refused`.
+recipient has no subscription or only subscriptions just forgotten, `Refused` when one may take it later — `408`, `425`,
+`429`, a `5xx`, a redirection or no answer —, and `Rejected` when none ever will: any other `4xx`, or a message that
+cannot be encrypted. A `401` or a `403` says that the push service does not accept the VAPID keys: it is logged as an
+error, and the subscription is kept. The `first_success` mode moves on to the next channel after any answer but
+`Accepted`.
 
 `WebPushMessage::of()` gives what is sent for a notification of a type:
 
@@ -138,7 +141,8 @@ final readonly class BrowserPush implements WebPushSender
 
         foreach ($this->subscriptions->of($recipient) as $subscription) {
             // Encrypt $message->payload for $subscription and post it with its urgency, topic and time to live;
-            // a 2xx makes it Accepted, a 404 or 410 forgets the subscription, any other answer makes it Refused.
+            // a 2xx makes it Accepted, a 404 or 410 forgets the subscription, any other 4xx but 408, 425 and 429
+            // makes it Rejected, any other answer Refused.
         }
 
         return $outcome;
@@ -151,3 +155,18 @@ final readonly class BrowserPush implements WebPushSender
 Channels that need an address ask the `RecipientDirectory` when the notification is sent, never before: an
 `EmailRecipientInterface` for email, an `SmsRecipientInterface` for SMS. A channel the directory gives nothing for is
 skipped as `no_contact`, and the result of the delivery says so.
+
+## Consent to the texts
+
+A person withdraws their consent by answering STOP to a text, outside the site and its preferences. With
+`phil/sms-bundle` 0.3 or later installed, a number that withdrew its consent is never texted, in either delivery mode: the
+channel `sms`, whatever its transport, is skipped as `opted_out`, and the others are served. Nothing is to be configured,
+and START opens the channel again.
+
+A number is compared in its international form. When the directory gives numbers without their country code, set
+`phil_sms.default_region`: without it, such a number cannot be compared with the withdrawals. It gets no text, and the
+log says so with a warning, without the number.
+
+Without `phil/sms-bundle`, name a `ChannelConsent` service in `phil_notifications.delivery.consent`, or your provider's
+own opt-out is the only one; see [Extension points](extension-points.md#channelconsent). What the application texts itself
+through Symfony Notifier, such as a sign-in code, does not go through here.

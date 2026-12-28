@@ -15,7 +15,8 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * minishlink/web-push with Symfony HttpClient and Asset for Web Push, phil/idempotency, phil/circuit-breaker and
  * symfony/rate-limiter for the window of duplicates, the circuits and the rate limit of a delivery,
  * phil/standard-webhooks-bundle for the endpoint of a network, the bridges of Slack and Discord for the options that
- * keep a chat message from calling anyone, and phil/privacy-bundle for the export and the erasure.
+ * keep a chat message from calling anyone, phil/privacy-bundle for the export and the erasure, and phil/sms-bundle
+ * with phil/phone for the withdrawn consents to the texts.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -25,7 +26,9 @@ return new Configuration()
         'minishlink/web-push',
         'phil/circuit-breaker',
         'phil/idempotency',
+        'phil/phone',
         'phil/privacy-bundle',
+        'phil/sms-bundle',
         'phil/standard-webhooks-bundle',
         'symfony/asset',
         'symfony/console',

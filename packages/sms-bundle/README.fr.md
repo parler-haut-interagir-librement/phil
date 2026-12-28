@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ce89715c42f7c6d41e91ff120e4a7a0bc37f2580c70492e226ec5834c9dc56a6 -->
+<!-- phil-dev source-sha256=31f8fbcb5f5c3848de53be0c5df1b988644bcf7a589279c3deda43bdd4977a6a -->
 # phil/sms-bundle
 
 **Envoi et réception de SMS sur symfony/notifier : segments comptés avant l'envoi, STOP, START et HELP lus à la
@@ -32,6 +32,7 @@ entrants propres à chaque fournisseur appartiennent à l'application ou à d'au
 | STOP, START et HELP lus à la réception, en anglais et en français ; consentement retiré aussitôt ; une réponse par mot-clé | Implémenté et testé |
 | Changements de consentement gardés en preuve, dans une table par DBAL, dans le magasin de l'application, ou en mémoire hors production | Implémenté et testé |
 | Rapports des fournisseurs lus par symfony/webhook : `SmsEvent::UNSUBSCRIBED`, livré, échoué, cliqué | Implémenté et testé |
+| Les consentements dans les demandes d'accès et d'effacement de `phil/privacy-bundle` | Implémenté et testé |
 | Une cible de fuzz pour le compteur de segments et le lecteur de mots-clés | Implémenté et testé |
 | Les heures calmes dans le fuseau du destinataire ; un gabarit des réponses | Pas écrit |
 

@@ -27,6 +27,13 @@ constraints still refuse the duplicates.
 - [Real time](doc/integrations.md#real-time) asks for a Mercure hub 1.1.10 or later, or FrankenPHP 1.14.3 or later for
   its built-in hub: on Mercure 1.1.7 to 1.1.9, one subscriber can stall publishing for the whole hub
   (GHSA-rfxm-m5vr-5j49, high), which no release of the bundle or of its dependencies closes.
+- Refuses `phil/notifications-bundle` before 0.9.0-alpha, its latest security release, when installed; earlier
+  versions are no longer accepted.
+
+### Changed
+
+- The development requirements take `phil/notifications-bundle` 0.9, the minor version released with it, and no
+  earlier one.
 
 ## 0.3.0-alpha - 2026-12-26
 

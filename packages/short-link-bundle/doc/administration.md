@@ -31,6 +31,14 @@ the query string of the visit is kept, whether the link is enabled, its start an
 its maximum number of visits. `ShortLinks` checks the draft when it is saved; its refusals are shown on the field they
 concern. The form type is registered for the application's own forms too.
 
+The form carries the revision of the link. When someone else changed the link since the form was opened, the save is
+refused with a message: reload the page to see the link as it is now. A visit is not a change. A template of your own
+that draws the fields one by one skips the hidden ones and ends with `form_end()`, which writes the revision; a form
+without it is refused.
+
+From code, `ShortLinkDraft::of()` keeps the revision it read, and `ShortLinks::update()` refuses with the reason
+`conflict` a draft older than the link. A draft whose `revision` is null is saved without this check.
+
 ## The pages
 
 The pages extend `admin.layout`, whose `content` block holds them. They use the class names of the PHIL UX kit —

@@ -66,5 +66,6 @@ return [
     'refused.max_visits' => 'Un nombre maximal de visites vaut 1 ou plus.',
     'refused.label' => 'Un libellé a au plus %max% caractères.',
     'refused.status' => 'Un lien court redirige : 410 Gone n’est pas un statut qu’on lui donne.',
+    'refused.conflict' => 'Ce lien a changé depuis l’ouverture du formulaire. Rechargez la page pour voir son état actuel, puis refaites votre changement.',
     'refused.rate_limited' => 'Trop de liens courts ont été créés ; réessayer plus tard.',
 ];

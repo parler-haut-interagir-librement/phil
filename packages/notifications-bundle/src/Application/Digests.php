@@ -31,7 +31,8 @@ use Throwable;
  * It leaves out the notifications the recipient gets no email for — their type sends none, or they turned it off —, and
  * those of a type with `digest: false`, which are emailed at once.
  *
- * The notifications are marked before the email goes, and given back when it fails: of two digests built at once — two
+ * The notifications are marked before the email goes, and given back when it fails or cannot leave, as for a
+ * recipient without an email address: of two digests built at once — two
  * workers, a `SendDigest` delivered again —, each notification goes in the one whose mark lands, never in both.
  *
  * The messages carry how far back they look: one tried again hours later still holds the notifications its first try
@@ -138,14 +139,18 @@ final readonly class Digests
 
         try {
             $left = $full ? $this->repository->undigestedCount($recipient, $since, $types) : 0;
-            $this->sender->send($contact, $frequency, array_map(fn (Notification $n): RenderedNotification => $this->renderer->render($n, $settings->locale), $notifications), $settings->locale, $left);
+            $sent = $this->sender->send($contact, $frequency, array_map(fn (Notification $n): RenderedNotification => $this->renderer->render($n, $settings->locale), $notifications), $settings->locale, $left);
         } catch (Throwable $throwable) {
             $this->repository->unmarkDigested($recipient, $marked);
 
             throw $throwable;
         }
 
-        return true;
+        if (!$sent) {
+            $this->repository->unmarkDigested($recipient, $marked);
+        }
+
+        return $sent;
     }
 
     /**

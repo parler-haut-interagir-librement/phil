@@ -37,7 +37,7 @@
     "require-dev": {
         "phil/bench": "^0.1@dev",
         "phil/money": "^0.2@dev",
-        "phil/notifications-bundle": "^0.8@dev",
+        "phil/notifications-bundle": "^0.9@dev",
         "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
@@ -48,7 +48,7 @@
         "symfony/uid": "^8.2"
     },
     "conflict": {
-        "phil/notifications-bundle": "<0.8",
+        "phil/notifications-bundle": "<0.9",
         "symfony/routing": "<8.2.2"
     },
     "suggest": {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d7d84a9378de9cd879149b8b08526f686f63b50778916a909841517531495cc9 -->
+<!-- phil-dev source-sha256=9895d5b524a96d0a2d5fa140d41452310ee3b303acf8eecf748d2ba30cfe35c1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,8 @@ anciennes contraintes refusent toujours les doublons.
   la casse et les accents, et un nouveau membre pouvait publier sans examen. Les notes, exposés des motifs, recours et
   signalements de deux tels membres étaient lus ensemble. Les clés prennent maintenant la collation `utf8mb4_bin` que la
   documentation promettait.
+- Refuse `phil/notifications-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
+  les versions antérieures ne sont plus acceptées.
 
 ### Corrigé
 
@@ -33,6 +35,11 @@ anciennes contraintes refusent toujours les doublons.
   motifs et un seul appel par décision, `uniq_phil_moderation_statement_decision` et
   `uniq_phil_moderation_appeal_decision` : chaque diff après le premier le faisait, et cette migration les enlevait sur
   MySQL et échouait sur PostgreSQL. Les tables les déclarent maintenant comme des index uniques, ce que Doctrine relit.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.9, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ## 0.5.1-alpha - 2026-12-26
 

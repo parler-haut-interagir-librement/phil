@@ -27,6 +27,13 @@ On PostgreSQL, there is nothing to run.
 - On MySQL and MariaDB, the events `Fall` and `fall` are two: saving the second failed, and its rides, requests and
   waiting list were read from the first; these columns set no collation, so that they folded case and accents.
   `BinaryKeysListener` gives them `utf8mb4_bin`.
+- Refuses `phil/notifications-bundle` before 0.9.0-alpha, its latest security release, when installed; earlier
+  versions are no longer accepted.
+
+### Changed
+
+- The development requirements take `phil/notifications-bundle` 0.9, the minor version released with it, and no
+  earlier one.
 
 ## 0.1.0-alpha - 2026-12-26
 

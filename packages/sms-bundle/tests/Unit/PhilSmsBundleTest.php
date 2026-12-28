@@ -6,15 +6,20 @@ namespace Phil\SmsBundle\Tests\Unit;
 
 use DateTimeImmutable;
 use Phil\Phone\PhoneNumber;
+use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use Phil\SmsBundle\Application\Consents;
+use Phil\SmsBundle\Application\Contract\SubjectPhones;
 use Phil\SmsBundle\Application\SmsReceiver;
 use Phil\SmsBundle\Application\SmsSender;
+use Phil\SmsBundle\Domain\ConsentSource;
 use Phil\SmsBundle\Domain\Contract\ConsentStoreInterface;
 use Phil\SmsBundle\Domain\InboundSms;
 use Phil\SmsBundle\Domain\Keyword;
 use Phil\SmsBundle\Infrastructure\Doctrine\ConsentSchemaListener;
 use Phil\SmsBundle\Infrastructure\Doctrine\DbalConsentStore;
 use Phil\SmsBundle\Infrastructure\Memory\InMemoryConsentStore;
+use Phil\SmsBundle\Infrastructure\Privacy\SmsPrivacy;
+use Phil\SmsBundle\Infrastructure\Privacy\SubjectIsPhone;
 use Phil\SmsBundle\Infrastructure\RemoteEvent\SmsEventConsumer;
 use Phil\SmsBundle\PhilSmsBundle;
 use Phil\SmsBundle\Tests\Unit\Fixture\RecordingDispatcher;
@@ -96,6 +101,41 @@ final class PhilSmsBundleTest extends TestCase
 
         $consents = $container->get(Consents::class);
         self::assertInstanceOf(Consents::class, $consents);
+        self::assertTrue($consents->isOptedOut(PhoneNumber::parse('+33612345678')));
+    }
+
+    /**
+     * @param array<string, string> $config
+     */
+    #[TestWith([[], null])]
+    #[TestWith([['default_region' => 'CA'], 'CA'])]
+    public function testTheDefaultRegionIsAParameterOtherPackagesRead(array $config, ?string $region): void
+    {
+        $container = $this->load([$config]);
+
+        self::assertTrue($container->hasParameter('phil_sms.default_region'));
+        self::assertSame($region, $container->getParameter('phil_sms.default_region'));
+    }
+
+    public function testTheConsentsArePartOfTheAccessAndErasureRequests(): void
+    {
+        $container = $this->load([]);
+        $container->set(TexterInterface::class, new RecordingTexter());
+
+        self::assertSame([SmsPrivacy::class => [[]]], $container->findTaggedServiceIds('phil_privacy.exporter'));
+        self::assertSame([SmsPrivacy::class => [[]]], $container->findTaggedServiceIds('phil_privacy.eraser'));
+        self::assertSame(SubjectIsPhone::class, (string) $container->getAlias(SubjectPhones::class));
+
+        $container->getDefinition(SmsPrivacy::class)->setPublic(true);
+        $container->compile(true);
+
+        $consents = $container->get(Consents::class);
+        self::assertInstanceOf(Consents::class, $consents);
+        $consents->optIn(PhoneNumber::parse('+33612345678'), ConsentSource::Application, 'Form');
+
+        $privacy = $container->get(SmsPrivacy::class);
+        self::assertInstanceOf(SmsPrivacy::class, $privacy);
+        $privacy->erase(DataSubject::fromString('+33612345678'));
         self::assertTrue($consents->isOptedOut(PhoneNumber::parse('+33612345678')));
     }
 

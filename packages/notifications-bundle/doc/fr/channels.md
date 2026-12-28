@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=85402e7ae249ac0d35a764adb49aa13f8be4b5fc758c6799a6fe8f508897c39f -->
+<!-- phil-dev source-sha256=9729d0365199f6d231d76edbba5e2622c7e9d0ba6951fec8ef7e6ecd5c8d0037 -->
 # Canaux
 
 Un type nomme les canaux de chaque destinataire ; le destinataire peut désactiver n'importe lequel d'entre eux. Dans le
@@ -110,9 +110,11 @@ jamais le point de terminaison, qui est un secret de son navigateur. Un navigate
 (`*:web_push`) s'appliquent comme à n'importe quel canal.
 
 `send()` dit comment les services de poussée ont répondu : `Accepted` quand l'un d'eux a pris le message, `Unreachable`
-quand le destinataire n'a aucun abonnement ou seulement des abonnements tout juste oubliés, `Refused` autrement — un
-refus, une redirection ou l'absence de réponse. Le mode `first_success` passe au canal suivant après `Unreachable` ou
-`Refused`.
+quand le destinataire n'a aucun abonnement ou seulement des abonnements tout juste oubliés, `Refused` quand l'un d'eux
+peut le prendre plus tard — `408`, `425`, `429`, un `5xx`, une redirection ou l'absence de réponse —, et `Rejected` quand
+aucun ne le prendra : tout autre `4xx`, ou un message qui ne peut pas être chiffré. Un `401` ou un `403` dit que le
+service de poussée n'accepte pas les clés VAPID : il est journalisé comme une erreur, et l'abonnement est gardé. Le mode
+`first_success` passe au canal suivant après toute réponse autre qu'`Accepted`.
 
 `WebPushMessage::of()` donne ce qui est envoyé pour une notification d'un type :
 
@@ -147,7 +149,8 @@ final readonly class BrowserPush implements WebPushSender
 
         foreach ($this->subscriptions->of($recipient) as $subscription) {
             // Encrypt $message->payload for $subscription and post it with its urgency, topic and time to live;
-            // a 2xx makes it Accepted, a 404 or 410 forgets the subscription, any other answer makes it Refused.
+            // a 2xx makes it Accepted, a 404 or 410 forgets the subscription, any other 4xx but 408, 425 and 429
+            // makes it Rejected, any other answer Refused.
         }
 
         return $outcome;
@@ -160,3 +163,18 @@ final readonly class BrowserPush implements WebPushSender
 Les canaux qui ont besoin d'une adresse la demandent au `RecipientDirectory` au moment de l'envoi de la notification,
 jamais avant : un `EmailRecipientInterface` pour le courriel, un `SmsRecipientInterface` pour le SMS. Un canal pour lequel
 l'annuaire ne donne rien est sauté comme `no_contact`, et le résultat de la livraison le dit.
+
+## Le consentement aux textos
+
+Une personne retire son consentement en répondant ARRÊT à un texto, hors du site et de ses préférences. Avec
+`phil/sms-bundle` 0.3 ou plus récent, un numéro qui a retiré son consentement ne reçoit aucun texto, dans les deux modes
+de livraison : le canal `sms`, quel que soit son transport, est sauté comme `opted_out`, et les autres sont servis. Rien
+n'est à configurer, et START rouvre le canal.
+
+Un numéro est comparé sous sa forme internationale. Quand l'annuaire donne des numéros sans leur indicatif de pays, réglez
+`phil_sms.default_region` : sans lui, un tel numéro ne peut pas être comparé aux retraits. Il ne reçoit pas de texto, et
+le journal le dit par un avertissement, sans le numéro.
+
+Sans `phil/sms-bundle`, nommez un service `ChannelConsent` dans `phil_notifications.delivery.consent` ; sinon, seul le
+retrait de votre fournisseur compte ; voir [Points d'extension](extension-points.md#channelconsent). Ce que l'application
+envoie elle-même par Symfony Notifier, comme un code de connexion, ne passe pas par ici.

@@ -18,12 +18,12 @@ brings the keys to `utf8mb4_bin` and keeps every row; it stops if two of them di
 
 - The development requirements accept `phil/follow-bundle` 0.3, the minor version its main branch opens, as well as
   0.2.5.
-- The development requirements take `phil/notifications-bundle` 0.8, the minor version released with it, and no earlier
-  one.
 - The development requirements accept `phil/privacy-bundle` 0.7, the minor version its main branch opens, as well as
   0.6.
 - `doctrine/dbal` moves from the development requirements to the requirements: the listener of the keys reads its
   platforms. The ORM already installs it.
+- The development requirements take `phil/notifications-bundle` 0.9, the minor version released with it, and no
+  earlier one.
 
 ### Fixed
 

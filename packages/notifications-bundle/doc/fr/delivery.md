@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cfbb9fcbc73036e0100a40465e2e428f9fe2cb01e1fa256a5e7708d13ffa1e22 -->
+<!-- phil-dev source-sha256=00a2317e5287603414de137561b435808db1291a8fa9416f056f371b24bc513b -->
 # Livraison
 
 Ce qui arrive à une notification pour un destinataire une fois son message traité : la fenêtre des doublons, la limite
@@ -73,7 +73,8 @@ Seulement un refus du fournisseur :
 - un transport de Mailer qui a dépassé la limite de son propre limiteur de débit, le `rate_limiter` d'un transport de
   Mailer, que `MailerChannelSender` signale lui aussi comme `Refused` : le courriel n'est pas mis en file pour plus tard,
   et le canal suivant est tenté ;
-- un refus des services de poussée, que le `WebPushSender` signale comme `Refused`.
+- un refus des services de poussée, que le `WebPushSender` signale comme `Refused` quand un essai suivant peut réussir, et
+  comme `Rejected` quand la réponse est définitive.
 
 Toute autre exception est une faute de l'application, non du fournisseur : elle remonte telle quelle, et Messenger s'en
 charge.
@@ -101,12 +102,13 @@ Un canal est sauté, sans être appelé, avec sa raison :
 
 | Raison | Quand |
 |---|---|
-| `opted_out` | Le destinataire l'a désactivé, pour le type ou pour tous les types |
+| `opted_out` | Le destinataire l'a désactivé, pour le type ou pour tous les types, ou a retiré son consentement aux textos : voir [Le consentement aux textos](channels.md#le-consentement-aux-textos) |
 | `quiet_hours` | Les heures de silence du destinataire retiennent les canaux qui dérangent, tous sauf `site` et `email` |
 | `no_contact` | L'annuaire des destinataires ne donne rien de ce dont le canal a besoin, vérifié canal par canal : un `EmailRecipientInterface` avec une adresse pour le courriel, un `SmsRecipientInterface` avec un numéro de téléphone pour le SMS ; pour Web Push, aucun abonnement que les services de poussée connaissent encore |
 | `circuit_open` | Le disjoncteur du canal est ouvert |
 | `unavailable` | Aucun expéditeur ne sert le canal : pas d'expéditeur Web Push, pas de texter, de chatter ni de transport de Mailer, pas de `ChannelSender` de l'application |
-| `refused` | Le fournisseur a refusé la notification : la tentative a eu lieu, et le canal suivant est essayé |
+| `refused` | Le fournisseur a refusé la notification pour l'instant, ou n'a pas répondu : la tentative a eu lieu, et le canal suivant est essayé |
+| `rejected` | Le service de poussée a refusé la notification pour de bon (`400`, `401`, `403`, `413`), ou elle ne peut pas être écrite : le canal suivant est essayé, et Messenger ne réessaie pas celui-ci |
 
 Un courriel laissé au résumé du destinataire compte comme accepté : le résumé prend la notification dans le centre, et les
 canaux après `email` ne sont pas essayés.
@@ -116,7 +118,7 @@ canaux après `email` ne sont pas essayés.
 Avec phil/circuit-breaker-bundle, un canal est gardé par le circuit `notifications.<channel>.<transport>` —
 `notifications.chat.slack` pour `chat/slack` — ou sinon `notifications.<channel>` — `notifications.sms` —, celui que
 l'application déclare en premier. Un refus est enregistré comme un échec du circuit, une acceptation comme un succès ; un
-destinataire injoignable ne dit rien du fournisseur et n'enregistre rien. Tant que le circuit est ouvert, son canal est
+destinataire injoignable ou un message refusé pour de bon ne dit rien du fournisseur et n'enregistre rien. Tant que le circuit est ouvert, son canal est
 sauté ; dès qu'il laisse passer une sonde, la notification suivante est cette sonde.
 
 ```yaml
@@ -226,7 +228,8 @@ destinataire ni une adresse.
 
 Un échec dont au moins un canal a été refusé ou sauté par un circuit ouvert lance `DeliveryFailed` après l'événement,
 pour que Messenger retente le message du destinataire ; son message nomme le type et les canaux avec leurs raisons. Un
-échec dont tous les canaux manquaient d'un contact, d'un expéditeur ou du consentement du destinataire ne lance rien :
-réessayer n'y changerait rien. Un doublon ou un refus de la limite de débit ne lance rien non plus. Sans bus, un message
+échec dont tous les canaux manquaient d'un contact, d'un expéditeur ou du consentement du destinataire, ou ont refusé le
+message pour de bon, ne lance rien : réessayer n'y changerait rien. Avec de mauvaises clés VAPID, une notification envoyée
+seulement par Web Push est perdue : surveillez les `401` et `403` au journal. Un doublon ou un refus de la limite de débit ne lance rien non plus. Sans bus, un message
 pour plusieurs destinataires livre à chacun d'eux, puis lance le premier échec, avant la diffusion, que la nouvelle
 tentative publie.

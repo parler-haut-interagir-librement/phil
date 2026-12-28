@@ -52,6 +52,7 @@ sends them in the background and shows the toasts, without motion when the visit
 | `MinishlinkWebPushSender` and `VapidKeys`: encrypted, signed and posted on minishlink/web-push, expired subscriptions forgotten; `phil:notifications:vapid-keys` | Implemented and tested against a mock push service |
 | `PushSubscriptionController`, the `PhilNotifications:WebPush` component, the `web-push` controller and the service worker | Implemented and tested; the modules and the worker under Node |
 | `DeliveryMode`, `ChannelSender`, `MailerChannelSender`, `NotifierChannelSender`: channels tried in turn until one accepts, at once | Implemented and tested against fake transports |
+| `ChannelConsent`, `SmsChannelConsent`: no text to a number that answered STOP, on phil/sms-bundle | Implemented and tested against fake transports |
 | `NotificationDedupe`, `RecipientRateLimit`, `ChannelBreakers`: one delivery per window on phil/idempotency, a limit per recipient on symfony/rate-limiter, circuit breakers on phil/circuit-breaker | Implemented and tested with a mock clock, an in-memory cache and an in-memory limiter |
 | `DeliveryResult`, `NotificationDelivered`, `DeliveryFailed`: the result of each delivery, its event, the retry of a total failure | Implemented and tested |
 | `AudienceProvider`: recipients chosen by audience | A port, for the application or a segments package |

@@ -6,6 +6,15 @@ All notable changes to `phil/follow-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Security
+
+- Requires `phil/notifications-bundle` 0.9.0-alpha, its latest security release; earlier versions are no longer
+  accepted.
+
 ## 0.3.0-alpha - 2026-12-26
 
 ### Added

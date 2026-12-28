@@ -59,7 +59,10 @@ final class ConsentsTest extends TestCase
         self::assertEquals([new RecipientOptedOut('+33612345678', ConsentSource::Keyword, $this->clock->now())], $this->events->events);
     }
 
-    public function testASecondWithdrawalIsRecordedButNotTold(): void
+    /**
+     * Told again, since the listener may have failed the first time.
+     */
+    public function testASecondWithdrawalIsRecordedAndToldAsRepeated(): void
     {
         $phone = PhoneNumber::parse('+33612345678');
         $this->consents->optOut($phone, ConsentSource::Keyword, 'STOP');
@@ -68,8 +71,18 @@ final class ConsentsTest extends TestCase
         self::assertFalse($this->consents->optOut($phone, ConsentSource::ProviderReport, 'remote-event:1'));
         self::assertCount(2, $this->consents->history($phone));
         self::assertSame('remote-event:1', $this->consents->history($phone)[1]->evidence);
-        self::assertCount(1, $this->events->events);
+        self::assertEquals(new RecipientOptedOut('+33612345678', ConsentSource::ProviderReport, $this->clock->now(), repeated: true), $this->events->events[1]);
         self::assertTrue($this->consents->isOptedOut($phone));
+    }
+
+    public function testAWithdrawalAfterTheConsentWasGivenAgainIsNotRepeated(): void
+    {
+        $phone = PhoneNumber::parse('+33612345678');
+        $this->consents->optOut($phone, ConsentSource::Keyword, 'STOP');
+        $this->consents->optIn($phone, ConsentSource::Keyword, 'START');
+
+        self::assertTrue($this->consents->optOut($phone, ConsentSource::Keyword, 'STOP'));
+        self::assertEquals(new RecipientOptedOut('+33612345678', ConsentSource::Keyword, $this->clock->now()), $this->events->events[2]);
     }
 
     public function testConsentGivenAgain(): void
@@ -98,6 +111,7 @@ final class ConsentsTest extends TestCase
         $consents = new Consents(new InMemoryConsentStore(), $this->clock);
 
         self::assertTrue($consents->optOut(PhoneNumber::parse('+33612345678'), ConsentSource::Application, ''));
+        self::assertTrue($consents->optIn(PhoneNumber::parse('+33612345678'), ConsentSource::Keyword, 'START'));
     }
 
     public function testTheKeyIsE164WithoutExtension(): void

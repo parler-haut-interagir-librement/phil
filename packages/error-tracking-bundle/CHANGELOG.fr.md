@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4fbe32263db5add55a5e65671528de0e9067276d327feac1c63754e474b6dcc0 -->
+<!-- phil-dev source-sha256=11a42fc8f031e958f76c62e812ece93c56cf9a0e76394f449d5b69dc9132cdd3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,16 @@ La prochaine version est la 0.3.1-alpha.
 - Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
   pixels.
 - Un tableau large défile dans son propre cadre, que le clavier atteint, au lieu d'élargir la page.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.9, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
+
+### Sécurité
+
+- Refuse `phil/notifications-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
+  les versions antérieures ne sont plus acceptées.
 
 ## 0.3.0-alpha - 2026-12-26
 

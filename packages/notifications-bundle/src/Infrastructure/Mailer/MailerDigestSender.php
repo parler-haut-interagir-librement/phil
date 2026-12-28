@@ -23,7 +23,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * Sends the digest through the transports of Symfony Mailer, written by the templates
  * `@PhilNotifications/email/digest.html.twig` and `digest.txt.twig` — or the application's own — and rendered before
- * it leaves, to the address of an `EmailRecipientInterface`; a recipient without one is skipped. The sender is the
+ * it leaves, to the address of an `EmailRecipientInterface`; a recipient without one gets none. The sender is the
  * configured address, or the one the mailer's `headers` give when none is configured.
  *
  * It never goes through `MailerInterface`, which puts a `SendEmailMessage` on the bus when Messenger routes it: the
@@ -60,12 +60,12 @@ final readonly class MailerDigestSender implements DigestSender
     }
 
     #[Override]
-    public function send(RecipientInterface $contact, DigestFrequency $frequency, array $notifications, ?string $locale, int $left): void
+    public function send(RecipientInterface $contact, DigestFrequency $frequency, array $notifications, ?string $locale, int $left): bool
     {
         if (!$contact instanceof EmailRecipientInterface || '' === $contact->getEmail()) {
             $this->logger?->notice('A {frequency} digest was not sent: the recipient has no email address.', ['frequency' => $frequency->value]);
 
-            return;
+            return false;
         }
 
         $recipient = $notifications[0]->notification->recipient;
@@ -101,5 +101,7 @@ final readonly class MailerDigestSender implements DigestSender
 
         $this->renderer?->render($email);
         $this->transport->send($email);
+
+        return true;
     }
 }

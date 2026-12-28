@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7be74262b61740069830de53a352b7226e4efd0733105892bce9d0ecd64d52fd -->
+<!-- phil-dev source-sha256=746ad00acfe9e6f3db0dbde1f345f7fb93beb62a31c705b8b9c8b2d26c51efce -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,11 +20,15 @@ qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à nivea
 - Sur MySQL et MariaDB, `ann` ne reçoit plus l'inscription d'`Ann`, ni la liste du sujet `S-1` pour `s-1` : les
   participants et les sujets ne fixaient aucune collation, si bien qu'ils ignoraient la casse. `BinaryKeysListener` leur
   donne `utf8mb4_bin`.
+- Refuse `phil/notifications-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
+  les versions antérieures ne sont plus acceptées.
 
 ### Modifié
 
 - `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes. L'ORM
   l'installe déjà.
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.9, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ## 0.2.2-alpha - 2026-12-26
 

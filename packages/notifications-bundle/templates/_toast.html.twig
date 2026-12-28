@@ -7,7 +7,7 @@
             {{ toast.title }}
         {%- endif -%}
     </p>
-    {% if toast.body %}<p class="phil-notifications-toast__body">{{ toast.body }}</p>{% endif %}
+    {% if toast.body is not empty %}<p class="phil-notifications-toast__body">{{ toast.body }}</p>{% endif %}
     <button type="button" class="phil-notifications-toast__close" data-phil-notifications-dismiss>
         <span aria-hidden="true">&times;</span>
         <span class="phil-notifications-visually-hidden">{{ 'toast.dismiss'|trans({}, 'phil_notifications') }}</span>

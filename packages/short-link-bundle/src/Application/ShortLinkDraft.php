@@ -35,6 +35,9 @@ final class ShortLinkDraft
 
     public ?int $maxVisits = null;
 
+    /** The revision of the link the draft was read from: the save is refused once the link has another. Null to save anyway. */
+    public ?string $revision = null;
+
     public static function of(ShortLink $link): self
     {
         $draft = new self();
@@ -48,6 +51,7 @@ final class ShortLinkDraft
         $draft->validFrom = $link->validFrom();
         $draft->validUntil = $link->validUntil();
         $draft->maxVisits = $link->maxVisits();
+        $draft->revision = $link->revision();
 
         return $draft;
     }

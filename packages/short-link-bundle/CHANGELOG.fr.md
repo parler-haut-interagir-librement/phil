@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=73bff0d09c2c1882b4cb8f7e2e71a4da6d4e22e268c803c976cb2b54c818ca34 -->
+<!-- phil-dev source-sha256=7fd85129299f06c568ca1b814d72a3153ac048cb55569c35cb8f6a750534be78 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/short-link-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `ShortLink::revision()` et `ShortLinkDraft::$revision`, qui reconnaissent un brouillon plus ancien que le lien.
+
+### Corrigé
+
+- Le formulaire d'un lien court ouvert avant le changement d'une autre personne n'annule plus ce changement, par exemple
+  en réactivant un lien coupé : il est refusé, avec un message. Un gabarit à vous qui remplace `admin/form.html.twig`
+  saute les champs cachés et garde `form_end()`.
 
 ## 0.2.0-alpha - 2026-12-26
 

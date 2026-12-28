@@ -20,6 +20,9 @@ final class RecordingDigests implements DigestSender
     /** Thrown by the next digest, then forgotten. */
     public ?Throwable $failure = null;
 
+    /** Whether the digests leave: false as for a recipient without an email address. */
+    public bool $leaves = true;
+
     /** What happens while a digest is sent. */
     public ?Closure $during = null;
 
@@ -29,7 +32,7 @@ final class RecordingDigests implements DigestSender
     }
 
     #[Override]
-    public function send(RecipientInterface $contact, DigestFrequency $frequency, array $notifications, ?string $locale, int $left): void
+    public function send(RecipientInterface $contact, DigestFrequency $frequency, array $notifications, ?string $locale, int $left): bool
     {
         if ($this->failure instanceof Throwable) {
             $failure = $this->failure;
@@ -39,6 +42,11 @@ final class RecordingDigests implements DigestSender
         }
 
         $this->during?->__invoke();
-        $this->sent[] = [$contact, $frequency, $notifications, $locale, $left];
+
+        if ($this->leaves) {
+            $this->sent[] = [$contact, $frequency, $notifications, $locale, $left];
+        }
+
+        return $this->leaves;
     }
 }

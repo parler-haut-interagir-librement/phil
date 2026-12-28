@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=379f76553324dd6bf8a307a287c2211fe5c30ad936f77426d7cbc901eeef90f2 -->
+<!-- phil-dev source-sha256=ba871c1fe5600e617e77ccff7b819a329d774cea762e6ccf06914bdf097bff22 -->
 # Résumé et conservation
 
 ## Les résumés
@@ -33,7 +33,8 @@ titre. Une application qui envoie autrement implémente `DigestSender`.
 ### Une notification dans un seul résumé, quel que soit le nombre d'exécutions
 
 Un résumé marque ses notifications avant le départ du courriel, chacune par une écriture qui n'aboutit que si aucun
-résumé ne la tient encore, et les rend au résumé suivant quand l'expéditeur lève une exception. Quand deux résumés du
+résumé ne la tient encore, et les rend au résumé suivant quand l'expéditeur lève une exception ou dit
+que rien n'est parti, comme pour un destinataire sans adresse courriel. Quand deux résumés du
 même destinataire sont construits en même temps — deux *workers* sans verrou partagé, un `SendDigest` que Messenger
 livre de nouveau —, chaque notification va dans celui dont la marque aboutit : l'autre tient le reste, ou n'est pas
 envoyé. Celle qu'on lit, archive ou regroupe pendant que le résumé se construit est laissée de côté ; la dernière

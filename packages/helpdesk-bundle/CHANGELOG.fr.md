@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9779cfcb21b5fc5b0c8e58d7e5192641f92ec154831cbfbc72ade2bc7b00a78b -->
+<!-- phil-dev source-sha256=1ed315b0bdc1daac834216b8b173b22db54e5d3fc96f8a8140172f24e52ef1a4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,8 @@ La prochaine version est la 0.5.0-alpha.
   une seule personne pour les demandes : chacune voyait celles des autres dans sa liste, l'exportation de ses données les
   contenait, et l'effacement de l'une ôtait le demandeur et le responsable des autres. Les identifiants se comparent octet
   par octet une fois la migration exécutée.
+- Refuse `phil/notifications-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
+  les versions antérieures ne sont plus acceptées.
 
 ### Modifié
 
@@ -24,6 +26,8 @@ La prochaine version est la 0.5.0-alpha.
   `utf8mb4` et la collation `utf8mb4_bin`, selon la plateforme de la connexion. Exécutez `doctrine:migrations:diff`, ou
   l'instruction de [Mettre à niveau depuis la 0.4](doc/fr/installation.md#mettre-à-niveau-depuis-la-04). PostgreSQL et
   SQLite comparent déjà les octets.
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.9, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ## 0.4.0-alpha - 2026-12-26
 

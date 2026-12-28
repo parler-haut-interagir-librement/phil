@@ -68,6 +68,16 @@ migration that brings the columns above to `utf8mb4_bin`; run it with `doctrine:
 makes values more distinct, so no existing row breaks a key. Rows that a case-insensitive collation had already merged
 stay merged; values written from the migration on are kept apart. On PostgreSQL and SQLite the diff is empty.
 
+## Upgrading from 0.8
+
+- With `phil/sms-bundle`, a member who answered STOP gets no more texts from the notifications. When your directory gives
+  numbers without their country code, set `phil_sms.default_region`: without it, these numbers get no text at all. See
+  [Consent to the texts](channels.md#consent-to-the-texts).
+- `DigestSender::send()` returns whether the digest left: a sender of the application's returns `true` once it sent it.
+- `ChannelOutcome` and `SkipReason` gain `Rejected`, for a refusal that trying again would not change: a `match` of yours
+  over their cases takes one more.
+- A template of yours that replaces one of the bundle's tests a body with `is not empty`, or a body "0" stays hidden.
+
 ## Upgrading from 0.7
 
 - With `phil/privacy-bundle`, remove your own exporter and eraser of notifications, which `NotificationsPrivacy`

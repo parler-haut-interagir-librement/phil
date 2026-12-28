@@ -91,7 +91,7 @@ final readonly class ShortLinks
     }
 
     /**
-     * Changes the target and the terms of a link; its code stays.
+     * Changes the target and the terms of a link; its code stays. A draft read before another change is refused.
      *
      * @throws ShortLinkNotFound
      * @throws ShortLinkRefused
@@ -99,6 +99,11 @@ final readonly class ShortLinks
     public function update(int $id, ShortLinkDraft $draft): ShortLink
     {
         $link = $this->get($id);
+
+        if (null !== $draft->revision && $draft->revision !== $link->revision()) {
+            throw ShortLinkRefused::because('conflict', 'The short link changed since the form was opened.');
+        }
+
         $target = $this->target($draft->target);
         $terms = $draft->terms();
         $this->locale($terms->locale);

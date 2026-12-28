@@ -113,6 +113,23 @@ final class DigestsTest extends TestCase
         self::assertFalse($this->digests()->send('42', DigestFrequency::Daily));
     }
 
+    /**
+     * The recipient has a phone number and no email address yet.
+     */
+    public function testADigestThatDoesNotLeaveKeepsItsNotificationsForTheNextOne(): void
+    {
+        $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);
+        $this->keep('a', '42', '-1 hour');
+        $this->sender->leaves = false;
+
+        self::assertFalse($this->digests()->send('42', DigestFrequency::Daily));
+        self::assertSame(0, $this->digests()->sweep(DigestFrequency::Daily));
+
+        $this->sender->leaves = true;
+        self::assertSame(1, $this->digests()->sweep(DigestFrequency::Daily));
+        self::assertSame(['a'], $this->held(0));
+    }
+
     public function testASweepSendsTheRecipientsOfItsFrequency(): void
     {
         $this->kit->preferences->settings['42'] = new RecipientSettings(DigestFrequency::Daily);

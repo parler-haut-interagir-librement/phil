@@ -123,6 +123,9 @@ final readonly class ShortLinkAdminController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // A form without its revision cannot be compared with the link: it conflicts too.
+            $draft->revision ??= '';
+
             try {
                 $this->links->update($id, $draft);
 

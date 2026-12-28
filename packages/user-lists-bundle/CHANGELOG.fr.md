@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=265f5ddce5ffc6d882a2e872cca54e05f0bbe9389f9b162a5413c2c3eb666e08 -->
+<!-- phil-dev source-sha256=ef8e953108ad9d73b47b45f4263b93e3f1274db03179807bd1f5c19fcca38b44 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/user-lists-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.9, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-26
 
