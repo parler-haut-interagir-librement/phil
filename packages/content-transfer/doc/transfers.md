@@ -81,7 +81,8 @@ and gives a `TransferPlan`: one `Step` per item, the roots first, then in the or
 
 An item received before but deleted on the target site since is created again. The plan also lists the
 `RemainingLink`s: in the fields of each item to write, the addresses of the source site that no arriving item has, so
-that the editor sees which links will still point there.
+that the editor sees which links will still point there. An item kept or linked is not read: the target site has its own
+text, which may still hold addresses of the source site. Search it on the target site.
 
 ## The import
 

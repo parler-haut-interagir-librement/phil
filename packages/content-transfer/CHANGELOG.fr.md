@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=99f0cbe29f93ed152c7b8f68016c43892e8aa9331b2d5153b0250d53935f9d3e -->
+<!-- phil-dev source-sha256=91d36eb44697e6f80cd154091725986249d6b4a9b9d93e598e32d031f6ed6a62 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,10 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- L'aperçu ne vérifie pas les liens d'un élément gardé ou relié : [la documentation](doc/fr/transfers.md) le dit.
 
 ### Sécurité
 
