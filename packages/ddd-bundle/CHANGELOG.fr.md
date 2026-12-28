@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26b82c6c057135f40ca6a9852193270830e24720c536804f9e4d59d2da6216f5 -->
+<!-- phil-dev source-sha256=8d98da4dea7810444b16037a16ca91fd562e23f735560010c67f5afe6c757227 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,14 +9,28 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Unreleased
 
-La prochaine version est la 0.5.2-alpha.
+La prochaine version est la 0.6.0-alpha.
 
-Tests seulement.
+Un contexte contient tout ce qu'il affiche : ses assets et ses gabarits rejoignent ses traductions.
 
 ### Ajouté
 
+- `context_templates` : avec Twig, `src/<Context>/Infrastructure/templates/` est l'espace de noms Twig `@<Context>`.
+- `context_assets` : avec AssetMapper, `src/<Context>/Infrastructure/assets/` est servi sous `<Context>/` ; avec
+  StimulusBundle en plus, son `controllers/` est un chemin de contrôleurs, et
+  `controllers/ordering/preview_controller.js` est `ordering--preview`. Les deux options sont actives par défaut,
+  prennent les mêmes clés que `context_translations`, et n'ajoutent rien sans le paquet ou le dossier : voir les
+  [notes de mise à niveau](UPGRADE.fr.md).
+- `make:ddd:context` crée `assets/`, `assets/controllers/<context>/` et `templates/` dans `Infrastructure/`, et le
+  README du contexte dit comment leurs fichiers se nomment.
 - Des bancs d'essai du normaliseur d'identifiants, du résolveur d'arguments de contrôleur et de l'écriture d'une
   colonne binaire.
+
+### Modifié
+
+- En mode débogage, un dossier `Infrastructure/translations/` vide qui apparaît dans un contexte reconstruit tout de
+  suite le conteneur, au lieu d'attendre son premier catalogue.
+- Les versions de `twig/twig` antérieures à 3.32.1 sont déclarées en `conflict` ; Twig reste facultatif.
 
 ## 0.5.1-alpha - 2026-12-22
 

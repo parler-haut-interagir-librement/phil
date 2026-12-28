@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e00644cd6f4530da1fa8d1c0227c661d7cb6f944279c4caf592272777d9a89e3 -->
+<!-- phil-dev source-sha256=2802a0c066c7049b7f029dc273f8ecd29192e35caa1a589af1f3b7c40c236e49 -->
 # Installation
 
 ## Prérequis
@@ -15,6 +15,9 @@
 | `symfony/http-kernel` | ^8.2, facultatif | Seulement pour le résolveur d'arguments de contrôleur des identifiants, enregistré quand il est installé ; les versions antérieures à 8.2 sont déclarées en `conflict` |
 | `symfony/serializer` | ^8.2, facultatif | Seulement pour le normaliseur des identifiants, enregistré quand il est installé ; les versions antérieures à 8.2 sont déclarées en `conflict` |
 | `symfony/translation` | ^8.2, facultatif | Seulement pour ajouter le dossier de traductions de chaque contexte aux chemins du traducteur, par son extension `translation` |
+| `symfony/twig-bundle` | ^8.2, facultatif | Seulement pour ajouter le dossier de gabarits de chaque contexte aux chemins de Twig ; les versions de `twig/twig` antérieures à 3.32.1 sont déclarées en `conflict` |
+| `symfony/asset-mapper` | ^8.2, facultatif | Seulement pour ajouter le dossier d'assets de chaque contexte aux chemins d'AssetMapper |
+| `symfony/stimulus-bundle` | ^3.9, facultatif | Seulement pour ajouter les contrôleurs de chaque contexte aux chemins de contrôleurs Stimulus, avec `symfony/asset-mapper` |
 | `symfony/maker-bundle` | ^1.68, facultatif, dans `require-dev` | Seulement pour les commandes `make:ddd:*`, enregistrées quand il est installé ; les versions antérieures à 1.68 sont déclarées en `conflict` |
 
 `Domain\` ne dépend que de `symfony/uid`. Une application qui restreint ce que sa propre couche `Domain` peut importer
@@ -110,6 +113,14 @@ Rien à configurer. Avec `symfony/translation`, chaque dossier `src/<Context>/In
 chemin du traducteur, à côté du `translations/` de l'application ; ses catalogues sont dans le domaine nommé d'après le
 contexte (voir [maker.md](maker.md#traductions)). Une application qui liste elle-même ces chemins, ou qui range ses
 contextes ailleurs, règle `context_translations` (voir [configuration.md](configuration.md#traductions-des-contextes)).
+
+## Assets et gabarits des contextes
+
+Rien à configurer non plus. Avec Twig, `src/<Context>/Infrastructure/templates/` est l'espace de noms `@<Context>` ; avec
+AssetMapper, `src/<Context>/Infrastructure/assets/` est servi sous `<Context>/` ; avec StimulusBundle en plus, les
+contrôleurs de `assets/controllers/<context>/` ont pour identifiant `<context>--<name>`. L'application garde son point
+d'entrée dans `assets/` et sa mise en page dans `templates/`. Les options sont `context_assets` et `context_templates`
+(voir [configuration.md](configuration.md#assets-et-gabarits-des-contextes), qui a aussi une note pour Tailwind).
 
 ## Enregistrer les types de colonne des identifiants
 

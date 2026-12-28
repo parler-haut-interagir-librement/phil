@@ -35,7 +35,7 @@ which the bundle requires: see its [reference](https://github.com/parler-haut-in
 
 | Type | Kind | Role | State |
 |---|---|---|---|
-| `PhilDddBundle` | `final class`, `AbstractBundle` | Configuration alias `phil_ddd`; wires the command bus adapter, the query bus adapter when `query_bus` is set, their aliases, the autoconfiguration of the handler attributes, the resolver and normaliser of identifiers, and the `make:ddd:*` commands, when their packages are installed | Implemented |
+| `PhilDddBundle` | `final class`, `AbstractBundle` | Configuration alias `phil_ddd`; wires the command bus adapter, the query bus adapter when `query_bus` is set, their aliases, the autoconfiguration of the handler attributes, the resolver and normaliser of identifiers, the translations, assets and templates folders of the contexts, and the `make:ddd:*` commands, when their packages are installed | Implemented |
 
 ## Not in the code yet
 

@@ -1,6 +1,6 @@
 # Configuration reference
 
-The configuration lives under the `phil_ddd` key. It has three keys, all optional.
+The configuration lives under the `phil_ddd` key. It has five keys, all optional.
 
 ## Complete reference
 
@@ -24,6 +24,18 @@ phil_ddd:
         # The directory that holds one folder per context; a path or a parameter, not an env var.
         # Type: string, not empty. Default: '%kernel.project_dir%/src'
         source_directory: '%kernel.project_dir%/src'
+
+    # Adds the Infrastructure/assets/ folder of each context to the AssetMapper paths, under the name of the context,
+    # and its controllers/ to the Stimulus controller paths. The same two keys.
+    context_assets:
+        enabled: true
+        source_directory: '%kernel.project_dir%/src'
+
+    # Adds the Infrastructure/templates/ folder of each context to the Twig paths, in the namespace of the context.
+    # The same two keys.
+    context_templates:
+        enabled: true
+        source_directory: '%kernel.project_dir%/src'
 ```
 
 | Key | Type | Default | Effect |
@@ -32,6 +44,10 @@ phil_ddd:
 | `query_bus` | non-empty string, a service id, or `null` | `null` | The bus `MessengerQueryBus` dispatches to, and the bus of every `#[AsQueryHandler]`; `null` leaves the query bus out (see [Without a query bus](#without-a-query-bus)) |
 | `context_translations.enabled` | boolean | `true` | Whether the translations folder of each context is a translator path |
 | `context_translations.source_directory` | non-empty string, a path | `%kernel.project_dir%/src` | The directory whose folders are the contexts |
+| `context_assets.enabled` | boolean | `true` | Whether the assets folder of each context is an AssetMapper path, and its `controllers/` a Stimulus controller path |
+| `context_assets.source_directory` | non-empty string, a path | `%kernel.project_dir%/src` | The directory whose folders are the contexts |
+| `context_templates.enabled` | boolean | `true` | Whether the templates folder of each context is a Twig path |
+| `context_templates.source_directory` | non-empty string, a path | `%kernel.project_dir%/src` | The directory whose folders are the contexts |
 
 Without a `phil_ddd.yaml` file, the defaults apply.
 
@@ -54,8 +70,12 @@ translation:
 - **Only folders that exist.** The translator refuses a path that is not a directory, so a context without the folder
   is left out, and an application without any sees no configuration added. Without the `translation` extension,
   nothing is prepended.
-- **Found while the container is built.** In debug, a new `source_directory`, or a new catalog in a context, rebuilds
-  the container; elsewhere, clear the cache after adding a context.
+- **A context wins over a bundle.** The translator reads the catalogs of the bundles first, then these paths, then the
+  application's `translations/`, and the last one read wins. A context, often `Shared`, translates a message of a bundle
+  again in the domain of that bundle, without a global `translations/`. One exception: a bundle that prepends a
+  translator path itself, and is registered before this one, is read after the contexts.
+- **Found while the container is built.** In debug, a new `source_directory`, or a new translations folder in a context,
+  rebuilds the container; elsewhere, clear the cache after adding a context.
 - The prepend reads the `phil_ddd` configuration before the extension loads, so `source_directory` takes a path or a
   parameter, not an env var.
 
@@ -65,6 +85,64 @@ Switch it off to list the paths yourself:
 # config/packages/phil_ddd.yaml
 phil_ddd:
     context_translations: false
+```
+
+## Context assets and templates
+
+The same mechanism, for what else a context displays. Every name carries the context, so that two contexts may use the
+same file names:
+
+| Folder of `src/Ordering/Infrastructure/` | Needs | Prepended to | A file | Its name |
+|---|---|---|---|---|
+| `templates/` | `symfony/twig-bundle` | `twig.paths` | `show.html.twig` | `@Ordering/show.html.twig` |
+| `assets/` | `symfony/asset-mapper` | `asset_mapper.paths` | `images/logo.svg` | `asset('Ordering/images/logo.svg')` |
+| `assets/controllers/` | `symfony/stimulus-bundle` too | `stimulus.controller_paths` | `ordering/preview_controller.js` | `ordering--preview` |
+
+```yaml
+# What the bundle prepends, as absolute paths, for src/Billing and src/Ordering
+twig:
+    paths:
+        '%kernel.project_dir%/src/Billing/Infrastructure/templates': Billing
+        '%kernel.project_dir%/src/Ordering/Infrastructure/templates': Ordering
+asset_mapper:
+    paths:
+        '%kernel.project_dir%/src/Billing/Infrastructure/assets': Billing
+        '%kernel.project_dir%/src/Ordering/Infrastructure/assets': Ordering
+stimulus:
+    controller_paths:
+        - '%kernel.project_dir%/src/Billing/Infrastructure/assets/controllers'
+        - '%kernel.project_dir%/src/Ordering/Infrastructure/assets/controllers'
+        - '%kernel.project_dir%/assets/controllers'
+```
+
+- **Without the package, nothing.** Each configuration is prepended only when its extension is there and a context has
+  the folder. The application's own configuration is merged after it. In debug, a new folder rebuilds the container.
+- **The Stimulus identifier needs a folder.** StimulusBundle takes an identifier from the path below a controller path,
+  and has no prefix to configure: put the controllers in a folder named after the context, as `make:ddd:context` does.
+  A controller placed directly in `controllers/` is `preview`, and one of two contexts silently replaces the other.
+- **The controllers of the application stay.** A configured path replaces the default one of StimulusBundle,
+  `assets/controllers/`: the bundle adds it back when it exists and the application configures no `controller_paths`.
+- **A first `controllers/` folder needs a cleared cache**, in debug too: run `bin/console cache:clear` once. The container
+  is rebuilt, but AssetMapper keeps the script that registers the controllers in a cache of its own, which watches only
+  the folders it knew. The next controllers of the context are found without it.
+- **Everything in `assets/` is public**, except the PHP files and the files whose name starts with a dot.
+- **A context named after a bundle** shares its Twig namespace: with a `Greeting` context and a `GreetingBundle`,
+  `@Greeting` looks in the context first, then in `templates/bundles/GreetingBundle/`, then in the bundle.
+- **Tailwind** reads only the files it finds or is told about. Name both folders in the main style sheet:
+
+```css
+/* assets/styles/app.css */
+@source "../../src/*/Infrastructure/assets/**/*.js";
+@source "../../src/*/Infrastructure/templates/**/*.twig";
+```
+
+Switch them off to list the paths yourself:
+
+```yaml
+# config/packages/phil_ddd.yaml
+phil_ddd:
+    context_assets: false
+    context_templates: false
 ```
 
 ## What the bundle wires
@@ -108,7 +186,7 @@ Messenger bus.
 | `command_bus: ''` or `~` | `InvalidConfigurationException`: the path `phil_ddd.command_bus` cannot contain an empty value |
 | `query_bus: ''` | `InvalidConfigurationException`: `"phil_ddd.query_bus" must be a service id.` |
 | A value that is not a string, such as `5` or `true` | `InvalidConfigurationException`: `"phil_ddd.<key>" must be a service id.` |
-| `context_translations: { source_directory: '' }` | `InvalidConfigurationException`: the path `phil_ddd.context_translations.source_directory` cannot contain an empty value |
+| `context_translations: { source_directory: '' }`, or the same for `context_assets` and `context_templates` | `InvalidConfigurationException`: the path `phil_ddd.context_translations.source_directory` cannot contain an empty value |
 | Any other key under `phil_ddd` | `InvalidConfigurationException`: unrecognized option |
 | A handler that also carries `#[AsMessageHandler]`, on the class or a method | `LogicException`: `"<class>" carries #[AsCommandHandler] and #[AsMessageHandler]: keep only the first, which decides the bus.` |
 | `method` set on an attribute that is on a method | `LogicException`: the attribute cannot name another method |
