@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=512e236ecd2c0af8321de5361d293d4c642fc34cc1dd4cf272805b98913e669c -->
+<!-- phil-dev source-sha256=ce2511cd55181b3154ff7c613e25abee92e1294216a17b14994d13bb290a61be -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les noms sont sous `Phil\MenuBuilderUi\`.
@@ -29,6 +29,7 @@ Chaque type public du paquet, avec son rôle. Les noms sont sous `Phil\MenuBuild
 | `Domain\Exception\InvalidOutline` | Un élément, un plan ou une destination qui ne peut pas être |
 | `Domain\Exception\MenuRefused` | Des éléments à corriger avant d'enregistrer |
 | `Domain\Exception\MenuConflict` | Quelqu'un d'autre a enregistré le menu entre-temps |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Infrastructure\Doctrine\DoctrineOutlineRepository` | Les plans avec Doctrine |
 | `Infrastructure\Security\SecurityMenuAccess` | Demande à la sécurité de Symfony |
 | `Infrastructure\Http\MenuBuilderController` | Les pages |

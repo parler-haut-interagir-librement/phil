@@ -10,6 +10,7 @@ use Phil\MenuBuilderUi\Application\OutlineItems;
 use Phil\MenuBuilderUi\Application\StartingOutline;
 use Phil\MenuBuilderUi\Application\StoredMenu;
 use Phil\MenuBuilderUi\Domain\Repository\OutlineRepository;
+use Phil\MenuBuilderUi\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\MenuBuilderUi\Infrastructure\Doctrine\DoctrineOutlineRepository;
 use Phil\MenuBuilderUi\Infrastructure\Http\MenuBuilderController;
 use Phil\MenuBuilderUi\Infrastructure\Security\SecurityMenuAccess;
@@ -43,6 +44,7 @@ return static function (ContainerConfigurator $container, ContainerBuilder $buil
     $services = $container->services();
     $locales = param('phil_menu_builder_ui.locales');
 
+    $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
     $services->set(DoctrineOutlineRepository::class)->args([service('doctrine.orm.entity_manager')]);
     $services->alias(OutlineRepository::class, DoctrineOutlineRepository::class);
     $services->set(SecurityMenuAccess::class)->args([service('security.authorization_checker')->nullOnInvalid(), param('phil_menu_builder_ui.attribute')]);

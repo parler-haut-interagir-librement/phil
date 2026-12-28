@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace Phil\MenuBuilderUi\Tests\Functional;
 
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Events;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\MenuBuilderUi\Application\Destinations;
 use Phil\MenuBuilderUi\Application\MenuEditor;
 use Phil\MenuBuilderUi\Domain\Enum\Move;
+use Phil\MenuBuilderUi\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\MenuBuilderUi\Tests\Functional\App\GameDestinations;
 use Phil\MenuBuilderUi\Tests\Functional\App\TestKernel;
 use Phil\MenuBundle\Application\MenuContext;
@@ -215,6 +217,14 @@ final class EditorTest extends WebTestCase
         $editor->save($menu, $outline, $draft->revision);
 
         self::assertSame(['Accueil', 'Nous écrire', 'Jeux'], array_column($menu->build(new MenuContext(locale: 'fr'))->items, 'label'));
+    }
+
+    public function testTheKeyOfTheMenusKeepsItsCollationInTheApplication(): void
+    {
+        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+
+        self::assertContainsEquals(new BinaryKeysListener(), $entityManager->getEventManager()->getListeners(Events::loadClassMetadata));
     }
 
     private function client(?string $person, string $environment = 'test'): KernelBrowser

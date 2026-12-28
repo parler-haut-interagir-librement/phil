@@ -6,6 +6,20 @@ All notable changes to `phil/menu-builder-ui` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row. See [Upgrading from 0.1](doc/storage.md#upgrading-from-01). On
+PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, saving the menu `main` no longer replaces the menu `Main`, nor shows it in its place: the column
+  of the names set no collation, so that it folded case. `BinaryKeysListener`, declared in `config/services.php`, gives
+  it `utf8mb4_bin`.
+
 ## 0.1.0-alpha - 2026-12-26
 
 ### Added

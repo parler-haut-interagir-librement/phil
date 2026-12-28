@@ -28,6 +28,7 @@ Every public type of the package, with its role. The names are under `Phil\MenuB
 | `Domain\Exception\InvalidOutline` | An entry, an outline or a destination that cannot be |
 | `Domain\Exception\MenuRefused` | Entries to correct before a save |
 | `Domain\Exception\MenuConflict` | Someone else saved the menu in the meantime |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Infrastructure\Doctrine\DoctrineOutlineRepository` | The outlines with Doctrine |
 | `Infrastructure\Security\SecurityMenuAccess` | Asks Symfony's security |
 | `Infrastructure\Http\MenuBuilderController` | The pages |
