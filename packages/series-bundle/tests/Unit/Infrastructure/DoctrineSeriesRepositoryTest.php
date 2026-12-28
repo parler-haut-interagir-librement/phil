@@ -98,6 +98,17 @@ final class DoctrineSeriesRepositoryTest extends RepositoryContract
         $this->start(self::T2, 'ana', self::S1);
     }
 
+    public function testAMemberIsFoundBehindAnotherOneOfTheSameSeriesAndTarget(): void
+    {
+        $this->start(self::T1, 'Ana', self::S1);
+        $this->start(self::T2, 'ana', self::S1);
+        $this->reading(self::R1, 'Ana', '1');
+        $this->reading(self::R2, 'ana', '1');
+
+        self::assertSame([self::T1, self::T2], [$this->store()->findStart('Ana', self::S1)?->id(), $this->store()->findStart('ana', self::S1)?->id()]);
+        self::assertSame([self::R1, self::R2], [$this->store()->findReading('Ana', new Target('lesson', '1'))?->id(), $this->store()->findReading('ana', new Target('lesson', '1'))?->id()]);
+    }
+
     public function testARefusedTransactionSavesNothingAndLeavesTheStoreOpen(): void
     {
         try {

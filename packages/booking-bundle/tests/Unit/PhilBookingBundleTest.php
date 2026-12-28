@@ -6,6 +6,7 @@ namespace Phil\BookingBundle\Tests\Unit;
 
 use Phil\BookingBundle\Application\Appointments;
 use Phil\BookingBundle\Application\AppointmentTypes;
+use Phil\BookingBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\BookingBundle\PhilBookingBundle;
 use Phil\ReservationBundle\Application\Reservations;
 use Phil\ReservationBundle\Domain\Contract\ReservationRepository;
@@ -41,6 +42,7 @@ final class PhilBookingBundleTest extends TestCase
         $types = $container->getDefinition(AppointmentTypes::class);
         $appointments = $container->getDefinition(Appointments::class);
 
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertSame([AppointmentTypes::class, 'fromConfiguration'], $types->getFactory());
         self::assertSame([[]], $types->getArguments());
         self::assertTrue($types->isPublic());

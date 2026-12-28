@@ -12,6 +12,11 @@ played over the memory store, over a store that keeps copies, and over the Doctr
 check reading again from the tables; the stores pass one contract; the container is built from the configuration and
 compiled. In the monorepo, Infection holds the package at 100 % of covered mutants.
 
+The integration suite, under `tests/Integration`, runs the Doctrine stores on MySQL 8.4 and PostgreSQL 17, at
+`PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them: the tables of the version before are
+migrated with their rows, the next migration has nothing to do, and two identifiers that differ by case, accents or a
+final space are never mixed.
+
 In the tests of an application, `store: memory` keeps the series in memory, without tables.
 
 ## The benchmark

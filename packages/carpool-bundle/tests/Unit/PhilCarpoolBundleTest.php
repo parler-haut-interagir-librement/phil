@@ -23,6 +23,7 @@ use Phil\CarpoolBundle\Infrastructure\Console\PurgeCommand;
 use Phil\CarpoolBundle\Infrastructure\Conversation\ConversationLinks;
 use Phil\CarpoolBundle\Infrastructure\DependencyInjection\CarpoolServices;
 use Phil\CarpoolBundle\Infrastructure\DependencyInjection\OptionalServicesPass;
+use Phil\CarpoolBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CarpoolBundle\Infrastructure\Doctrine\DoctrineCarpoolRepository;
 use Phil\CarpoolBundle\Infrastructure\Http\BoardController;
 use Phil\CarpoolBundle\Infrastructure\Http\CarpoolPage;
@@ -167,6 +168,7 @@ final class PhilCarpoolBundleTest extends TestCase
         $container = $this->load();
 
         self::assertSame([['handles' => PurgeEndedEvents::class]], $container->getDefinition(PurgeEndedEventsHandler::class)->getTag('messenger.message_handler'));
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertSame([['command' => 'phil:carpool:purge', 'description' => 'Deletes the rides, requests and waiting lists of the events that ended']], $container->getDefinition(PurgeCommand::class)->getTag('console.command'));
         self::assertTrue($container->getDefinition(CarpoolPrivacy::class)->isAutoconfigured());
         self::assertTrue($container->getDefinition(CarpoolSubjects::class)->isAutoconfigured());

@@ -13,8 +13,9 @@ use Phil\MentoringBundle\Domain\Status\Visibility;
 use SortDirection;
 
 /**
- * The notes with Doctrine. The query that reads a mentorship's notes leaves out the other person's private ones
- * itself: they never reach PHP.
+ * The notes with Doctrine. The query that reads a mentorship's notes leaves out the other person's private ones itself:
+ * they never reach PHP. An author is compared with the length of the identifier too: `utf8mb4_bin` ignores final
+ * spaces, which PHP does not.
  */
 final readonly class DoctrineNoteRepository implements NoteRepositoryInterface
 {
@@ -38,7 +39,7 @@ final readonly class DoctrineNoteRepository implements NoteRepositoryInterface
             ->select('n')
             ->from(Note::class, 'n')
             ->where('n.mentorship = :mentorship')
-            ->andWhere('n.author = :participant OR n.visibility = :shared')
+            ->andWhere('(n.author = :participant AND LENGTH(n.author) = LENGTH(:participant)) OR n.visibility = :shared')
             ->orderBy('n.createdAt', SortDirection::Descending)
             ->addOrderBy('n.id', SortDirection::Descending)
             ->setParameter('mentorship', $mentorship->id)
@@ -56,7 +57,7 @@ final readonly class DoctrineNoteRepository implements NoteRepositoryInterface
         return $this->entityManager->createQueryBuilder()
             ->select('n')
             ->from(Note::class, 'n')
-            ->where('n.author = :author')
+            ->where('n.author = :author AND LENGTH(n.author) = LENGTH(:author)')
             ->andWhere('n.id > :after')
             ->setParameter('author', $author)
             ->setParameter('after', $after ?? '')
@@ -71,7 +72,7 @@ final readonly class DoctrineNoteRepository implements NoteRepositoryInterface
     {
         $removed = $this->entityManager->createQueryBuilder()
             ->delete(Note::class, 'n')
-            ->where('n.author = :author')
+            ->where('n.author = :author AND LENGTH(n.author) = LENGTH(:author)')
             ->setParameter('author', $author)
             ->getQuery()
             ->execute();

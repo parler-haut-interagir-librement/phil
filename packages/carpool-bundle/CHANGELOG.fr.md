@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8ec2a737a18729593f013025285200c726caddd3d72192f34dd113033750263b -->
+<!-- phil-dev source-sha256=104704398eac86edf5864a9de7c38e5b9776d75ad8cfda31341140a7f8e467c2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.1](doc/fr/installation.md#mise-à-niveau-depuis-01). Sur PostgreSQL, il n'y a rien à exécuter.
 
 ### Corrigé
 
@@ -19,6 +23,12 @@ La prochaine version est la 0.1.1-alpha.
   pixels.
 - L'effacement des données d'un membre supprime aussi une demande que le conducteur refuse pendant l'effacement : elle
   restait, avec l'identifiant du membre, dans un rapport qui la disait supprimée.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, les évènements `Fall` et `fall` sont deux : enregistrer le second échouait, et ses trajets, ses
+  demandes et sa liste d'attente se lisaient dans le premier ; ces colonnes ne fixaient aucune collation, si bien
+  qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur donne `utf8mb4_bin`.
 
 ## 0.1.0-alpha - 2026-12-26
 

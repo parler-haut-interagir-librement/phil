@@ -18,6 +18,8 @@ use Phil\ContractsBundle\Domain\Model\Signer;
  *
  * A contract's signers and journal are read with those staged and not flushed yet, which no query sees: a contract
  * drafted and sent in the same request asks its first signer.
+ *
+ * A party is compared with the length of the identifier too: `utf8mb4_bin` ignores final spaces, which PHP does not.
  */
 final readonly class DoctrineContractRepository implements ContractRepository
 {
@@ -42,7 +44,13 @@ final readonly class DoctrineContractRepository implements ContractRepository
     public function ofParty(string $party): array
     {
         /** @var list<Contract> */
-        return $this->entityManager->getRepository(Contract::class)->findBy(['party' => $party], ['draftedAt' => 'ASC', 'id' => 'ASC']);
+        return $this->contracts()
+            ->where('contract.party = :party AND LENGTH(contract.party) = LENGTH(:party)')
+            ->setParameter('party', $party)
+            ->orderBy('contract.draftedAt', 'ASC')
+            ->addOrderBy('contract.id', 'ASC')
+            ->getQuery()
+            ->getResult();
     }
 
     #[Override]
@@ -72,7 +80,13 @@ final readonly class DoctrineContractRepository implements ContractRepository
     public function signersWithReference(string $reference): array
     {
         /** @var list<Signer> */
-        return $this->entityManager->getRepository(Signer::class)->findBy(['reference' => $reference]);
+        return $this->entityManager->createQueryBuilder()
+            ->select('signer')
+            ->from(Signer::class, 'signer')
+            ->where('signer.reference = :reference AND LENGTH(signer.reference) = LENGTH(:reference)')
+            ->setParameter('reference', $reference)
+            ->getQuery()
+            ->getResult();
     }
 
     #[Override]

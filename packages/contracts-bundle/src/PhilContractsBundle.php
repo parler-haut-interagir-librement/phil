@@ -11,6 +11,7 @@ use Phil\ContractsBundle\Application\FollowUp;
 use Phil\ContractsBundle\Domain\Contract\ContractRepository;
 use Phil\ContractsBundle\Domain\Template\TemplateCatalog;
 use Phil\ContractsBundle\Infrastructure\Console\FollowUpCommand;
+use Phil\ContractsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ContractsBundle\Infrastructure\Doctrine\DoctrineContractRepository;
 use Phil\ContractsBundle\Infrastructure\Privacy\ContractPrivacy;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataExporter;
@@ -121,6 +122,7 @@ final class PhilContractsBundle extends AbstractBundle
         $services->set(TemplateCatalog::class)->factory(ConfiguredTemplates::catalog(...))->args([$config['templates'], $config['signing_days']])->public();
         $services->set(DoctrineContractRepository::class)->args([service('doctrine.orm.entity_manager')]);
         $services->alias(ContractRepository::class, DoctrineContractRepository::class)->public();
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
         $services->set(Contracts::class)
             ->args([service(ContractRepository::class), service(TemplateCatalog::class), service('event_dispatcher')->nullOnInvalid()])
             ->public();

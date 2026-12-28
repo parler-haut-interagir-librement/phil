@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98dbdd50e3e90fad40b0775fa2fd85adcc29dbf862c05187e270fd87b742d19c -->
+<!-- phil-dev source-sha256=962de2d919ffa99f21c1836c1926e51db8610ed7ef581462628018249085e447 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,25 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
+La prochaine version est la 0.2.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.1](doc/fr/installation.md#mise-à-niveau-depuis-01). Sur PostgreSQL, il n'y a rien à exécuter.
+
 ### Modifié
 
 - Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.6.
+- `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes.
+  L'ORM l'installe déjà.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, l'export des données d'`ann` ne contient plus les demandes d'`Ann` : ces colonnes ne fixaient
+  aucune collation, si bien qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur donne `utf8mb4_bin`.
+- Les demandes d'une personne ne sont jamais lues sous un identifiant qui ne diffère que par des espaces finales, que
+  `utf8mb4_bin` ignore.
 
 ## 0.1.0-alpha - 2026-12-18
 

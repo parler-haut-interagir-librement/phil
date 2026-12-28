@@ -16,6 +16,7 @@ use Phil\BookmarksBundle\Domain\Exception\TargetNotAllowed;
 use Phil\BookmarksBundle\Domain\Model\Bookmark;
 use Phil\BookmarksBundle\Domain\ValueObject\Target;
 use Phil\BookmarksBundle\Infrastructure\Console\RemindCommand;
+use Phil\BookmarksBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\BookmarksBundle\Infrastructure\Doctrine\DoctrineBookmarkRepository;
 use Phil\BookmarksBundle\Infrastructure\Links\LinkTargets;
 use Phil\BookmarksBundle\Infrastructure\Memory\InMemoryBookmarkRepository;
@@ -75,6 +76,7 @@ final class PhilBookmarksBundleTest extends TestCase
         self::assertSame(DoctrineBookmarkRepository::class, (string) $container->getAlias(BookmarkRepositoryInterface::class));
         self::assertTrue($container->getAlias(BookmarkRepositoryInterface::class)->isPublic());
         self::assertEquals([new Reference('doctrine.orm.default_entity_manager')], $container->getDefinition(DoctrineBookmarkRepository::class)->getArguments());
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertFalse($container->hasDefinition(InMemoryBookmarkRepository::class));
         self::assertSame(OpenTargetPolicy::class, (string) $container->getAlias(TargetPolicyInterface::class));
         self::assertTrue($container->hasDefinition(OpenTargetPolicy::class));
