@@ -184,6 +184,56 @@ final class ShortLinkBundleTest extends WebTestCase
         }
     }
 
+    /**
+     * Two people edit the same link: one disables it, the other sends the form opened before.
+     */
+    public function testAFormOpenedBeforeTheLinkWasDisabledDoesNotTurnItBackOn(): void
+    {
+        $link = $this->create('https://example.com/', 'abcdef');
+        $path = '/admin/short-links/'.$link->id().'/edit';
+        $crawler = $this->client->request('GET', $path, server: $this->admin());
+        self::assertCount(0, $crawler->filter('label[for="short_link_revision"]'), 'a hidden field has no label');
+        self::assertCount(1, $crawler->filter('input[type="hidden"][name="short_link[revision]"]'));
+
+        $form = $crawler->selectButton('Save')->form();
+        $this->links()->enable((int) $link->id(), false);
+
+        for ($try = 0; $try < 2; ++$try) {
+            $crawler = $this->client->submit($form, ['short_link[label]' => 'Affiche'], $this->admin());
+            self::assertSame(422, $this->client->getResponse()->getStatusCode());
+            self::assertStringContainsString('This link changed since you opened this form.', $crawler->filter('form[data-slot="field-set"] > ul')->text());
+            self::assertSame([false, null], [$this->read($link)->isEnabled(), $this->read($link)->label()]);
+
+            $form = $crawler->selectButton('Save')->form();
+        }
+
+        $form = $this->client->request('GET', $path, server: $this->admin())->selectButton('Save')->form();
+        $this->client->submit($form, ['short_link[label]' => 'Affiche'], $this->admin());
+        self::assertSame(303, $this->client->getResponse()->getStatusCode());
+        self::assertSame([false, 'Affiche'], [$this->read($link)->isEnabled(), $this->read($link)->label()]);
+    }
+
+    public function testAFormWithoutARevisionIsAConflict(): void
+    {
+        $link = $this->create('https://example.com/', 'abcdef');
+        $path = '/admin/short-links/'.$link->id().'/edit';
+        $form = $this->client->request('GET', $path, server: $this->admin())->selectButton('Save')->form();
+        $values = $form->getPhpValues();
+        self::assertIsArray($values['short_link']);
+        unset($values['short_link']['revision']);
+
+        $this->client->request('POST', $path, $values, server: $this->admin());
+        self::assertSame(422, $this->client->getResponse()->getStatusCode());
+        self::assertStringContainsString('This link changed since you opened this form.', (string) $this->client->getResponse()->getContent());
+    }
+
+    public function testTheFormOfANewLinkHasNoRevision(): void
+    {
+        $crawler = $this->client->request('GET', '/admin/short-links/new', server: $this->admin());
+
+        self::assertCount(0, $crawler->filter('input[name="short_link[revision]"]'));
+    }
+
     public function testTheQrCodeOfALink(): void
     {
         $link = $this->create('https://example.com/', 'qrcode');

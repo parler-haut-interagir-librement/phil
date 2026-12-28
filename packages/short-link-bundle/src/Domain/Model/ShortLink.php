@@ -188,6 +188,18 @@ final class ShortLink
         return new LinkTerms($this->status, $this->query, $this->label, $this->locale, $this->enabled, $this->validFrom, $this->validUntil, $this->maxVisits);
     }
 
+    /**
+     * What the target and the terms are now, to tell whether they changed since they were read. Neither the visits nor
+     * the time of the last change count, and a moment counts to the second, as it is stored.
+     */
+    public function revision(): string
+    {
+        return hash('sha256', json_encode([
+            $this->target, $this->label, $this->locale, $this->status->value, $this->query->value, $this->enabled,
+            $this->validFrom?->getTimestamp(), $this->validUntil?->getTimestamp(), $this->maxVisits,
+        ], \JSON_THROW_ON_ERROR));
+    }
+
     public function id(): ?int
     {
         return $this->id;

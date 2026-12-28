@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=52e82a566661cb815139b785ca2ad836581c912c71d7cdee1d8501c73de91a98 -->
+<!-- phil-dev source-sha256=883af6c870e0c7a7fef6f7110042cd4b122e880f47ed1811a4e35a0fa5505ddf -->
 # Administration
 
 L'administration liste les liens ; elle les crée, les modifie, les active, les désactive et les supprime, et elle
@@ -35,6 +35,14 @@ redirection, si la chaîne de requête de la visite est gardée, si le lien est 
 `admin.timezone`, et son nombre maximal de visites. `ShortLinks` vérifie le brouillon à son enregistrement ; ses refus
 s'affichent sur le champ qu'ils concernent. Le type de formulaire est enregistré aussi pour les formulaires propres à
 l'application.
+
+Le formulaire porte la révision du lien. Quand une autre personne a changé le lien depuis l'ouverture du formulaire,
+l'enregistrement est refusé avec un message : rechargez la page pour voir le lien dans son état actuel. Une visite n'est
+pas un changement. Un gabarit à vous qui dessine les champs un par un saute les champs cachés et finit par `form_end()`,
+qui écrit la révision ; un formulaire sans elle est refusé.
+
+Depuis le code, `ShortLinkDraft::of()` garde la révision lue, et `ShortLinks::update()` refuse, avec la raison
+`conflict`, un brouillon plus ancien que le lien. Un brouillon dont `revision` est nul est enregistré sans ce contrôle.
 
 ## Les pages
 

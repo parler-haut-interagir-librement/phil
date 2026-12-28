@@ -66,5 +66,6 @@ return [
     'refused.max_visits' => 'A maximum number of visits is 1 or more.',
     'refused.label' => 'A label has %max% characters at most.',
     'refused.status' => 'A short link redirects: 410 Gone is not a status it is given.',
+    'refused.conflict' => 'This link changed since you opened this form. Reload the page to see it as it is now, then make your change again.',
     'refused.rate_limited' => 'Too many short links were created; try again later.',
 ];

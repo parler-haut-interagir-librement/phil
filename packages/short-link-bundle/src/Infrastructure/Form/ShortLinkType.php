@@ -14,6 +14,7 @@ use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\DateTimeType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
+use Symfony\Component\Form\Extension\Core\Type\HiddenType;
 use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Extension\Core\Type\UrlType;
@@ -23,7 +24,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 /**
  * The form of a short link, on a `ShortLinkDraft`: the target, the code (left empty to draw one, and shown but not
  * editable once the link exists), a label, the locale when several domains have one, the status of the redirect,
- * whether the query string of the visit is kept, and when the link is in force. The rules are checked by
+ * whether the query string of the visit is kept, when the link is in force, and, hidden, the revision of an existing link. The rules are checked by
  * `ShortLinks` when the draft is saved; its refusals are shown on the field they concern.
  *
  * Its labels are keys of the `phil_short_link` translation domain.
@@ -71,6 +72,10 @@ final class ShortLinkType extends AbstractType
             ->add('validFrom', DateTimeType::class, $this->moment('field.valid_from'))
             ->add('validUntil', DateTimeType::class, $this->moment('field.valid_until'))
             ->add('maxVisits', IntegerType::class, ['label' => 'field.max_visits', 'required' => false, 'attr' => ['min' => 1]]);
+
+        if ($existing) {
+            $builder->add('revision', HiddenType::class);
+        }
     }
 
     #[Override]
