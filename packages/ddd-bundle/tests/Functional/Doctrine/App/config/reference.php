@@ -1241,6 +1241,14 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         enabled?: bool|Param, // Resolved at compile time // Default: true
  *         source_directory?: scalar|Param|null, // The directory that holds one folder per context; a path or a parameter, not an env var. // Default: "%kernel.project_dir%/src"
  *     },
+ *     context_assets?: bool|array{ // Adds the Infrastructure/assets/ folder of each context to the AssetMapper paths, under the name of the context, and its controllers/ to the Stimulus controller paths.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         source_directory?: scalar|Param|null, // The directory that holds one folder per context; a path or a parameter, not an env var. // Default: "%kernel.project_dir%/src"
+ *     },
+ *     context_templates?: bool|array{ // Adds the Infrastructure/templates/ folder of each context to the Twig paths, in the namespace of the context.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         source_directory?: scalar|Param|null, // The directory that holds one folder per context; a path or a parameter, not an env var. // Default: "%kernel.project_dir%/src"
+ *     },
  * }
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,

@@ -22,6 +22,7 @@ use Phil\DddBundle\Infrastructure\Messenger\MessengerCommandBus;
 use Phil\DddBundle\Infrastructure\Messenger\MessengerQueryBus;
 use Phil\DddBundle\Infrastructure\Serializer\IdentifierNormalizer;
 use Symfony\Bundle\MakerBundle\Maker\AbstractMaker;
+use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Configuration;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -53,16 +54,13 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
  * **Every subclass of `Identifier` the container scans is a resource, never a service.** It carries the
  * `phil_ddd.identifier` resource tag, which `IdentifierTypesPass` reads to register its Doctrine type.
  *
- * **Each context translates its own messages.** With the `translation` extension of `symfony/translation`, the
- * `Infrastructure/translations/` folder of every context under the source directory is prepended to its `paths`
- * (`framework.translator.paths`): the application's own configuration is merged after it, and can switch it off.
+ * **Each context holds what it displays.** In the `Infrastructure/` of every context under the source directory,
+ * `translations/` is prepended to the translator paths, `templates/` to the Twig paths and `assets/` to the AssetMapper
+ * paths, the last two under the name of the context, and `assets/controllers/` to the Stimulus controller paths. Each
+ * needs its extension, and the application's own configuration is merged after it.
  */
 final class PhilDddBundle extends AbstractBundle
 {
-    private const string TRANSLATION = 'translation';
-
-    private const string CONTEXT_TRANSLATIONS = '/*/Infrastructure/translations';
-
     #[Override]
     protected string $extensionAlias = 'phil_ddd';
 
@@ -80,35 +78,36 @@ final class PhilDddBundle extends AbstractBundle
                     ->info('Service id of the Messenger bus that carries queries, which must not be transactional; null, the default, leaves the query bus out.')
                     ->defaultNull()
                 ->end()
-                ->arrayNode('context_translations')
-                    ->info('Adds the Infrastructure/translations/ folder of each context to the translator paths.')
-                    ->canBeDisabled()
-                    ->children()
-                        ->scalarNode('source_directory')
-                            ->info('The directory that holds one folder per context; a path or a parameter, not an env var.')
-                            ->defaultValue('%kernel.project_dir%/src')
-                            ->cannotBeEmpty()
-                        ->end()
-                    ->end()
-                ->end()
+                ->append($this->contextFolderNode('context_translations', 'Adds the Infrastructure/translations/ folder of each context to the translator paths.'))
+                ->append($this->contextFolderNode('context_assets', 'Adds the Infrastructure/assets/ folder of each context to the AssetMapper paths, under the name of the context, and its controllers/ to the Stimulus controller paths.'))
+                ->append($this->contextFolderNode('context_templates', 'Adds the Infrastructure/templates/ folder of each context to the Twig paths, in the namespace of the context.'))
             ->end();
     }
 
     /**
-     * Prepended, so that the application's `translation` configuration still decides, `enabled: false` included.
-     * Nothing is prepended when no context has the folder: an application without one sees no change.
+     * Prepended, so that the application's configuration still decides, `enabled: false` included. Nothing is prepended
+     * when no context has the folder: an application without one sees no change.
      */
     #[Override]
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        if (!$builder->hasExtension(self::TRANSLATION)) {
-            return;
+        $translations = $this->contextFolders($builder, 'translation', 'translations');
+
+        if ([] !== $translations) {
+            $builder->prependExtensionConfig('translation', ['paths' => array_keys($translations)]);
         }
 
-        $paths = $this->contextTranslationPaths($builder);
+        $templates = $this->contextFolders($builder, 'twig', 'templates');
 
-        if ([] !== $paths) {
-            $builder->prependExtensionConfig(self::TRANSLATION, ['paths' => $paths]);
+        if ([] !== $templates) {
+            $builder->prependExtensionConfig('twig', ['paths' => $templates]);
+        }
+
+        $assets = $this->contextFolders($builder, 'asset_mapper', 'assets');
+
+        if ([] !== $assets) {
+            $builder->prependExtensionConfig('asset_mapper', ['paths' => $assets]);
+            $this->prependControllers($builder, array_keys($assets));
         }
     }
 
@@ -175,26 +174,48 @@ final class PhilDddBundle extends AbstractBundle
         }
     }
 
-    /**
-     * The folders that exist: `translation` refuses a path that is not a directory. The resources rebuild the
-     * container in debug when the source directory, or a catalog of a context, appears.
-     *
-     * @return list<string>
-     */
-    private function contextTranslationPaths(ContainerBuilder $builder): array
+    private function contextFolderNode(string $name, string $info): ArrayNodeDefinition
     {
+        $node = new ArrayNodeDefinition($name);
+        $node
+            ->info($info)
+            ->canBeDisabled()
+            ->children()
+                ->scalarNode('source_directory')
+                    ->info('The directory that holds one folder per context; a path or a parameter, not an env var.')
+                    ->defaultValue('%kernel.project_dir%/src')
+                    ->cannotBeEmpty()
+                ->end()
+            ->end();
+
+        return $node;
+    }
+
+    /**
+     * The `Infrastructure/<folder>/` that exist, since the extensions refuse a path that is not a directory. The
+     * resources rebuild the container in debug when the source directory, or the folder of a context, appears.
+     *
+     * @return array<string, string> the name of the context, by path
+     */
+    private function contextFolders(ContainerBuilder $builder, string $extension, string $folder): array
+    {
+        if (!$builder->hasExtension($extension)) {
+            return [];
+        }
+
         // Processed again here: the extension processes it only when it loads, after every prepend.
-        /** @var array{context_translations: array{enabled: bool, source_directory: string}} $config */
+        /** @var array<string, array{enabled: bool, source_directory: string}> $config */
         $config = new Processor()->processConfiguration(
             new Configuration($this, $builder, $this->extensionAlias),
             $builder->getExtensionConfig($this->extensionAlias),
         );
+        $option = $config['context_'.$folder];
 
-        if (!$config['context_translations']['enabled']) {
+        if (!$option['enabled']) {
             return [];
         }
 
-        $directory = $builder->getParameterBag()->resolveValue($config['context_translations']['source_directory']);
+        $directory = $builder->getParameterBag()->resolveValue($option['source_directory']);
 
         if (!\is_string($directory)) {
             return [];
@@ -206,11 +227,57 @@ final class PhilDddBundle extends AbstractBundle
             return [];
         }
 
-        $builder->addResource(new GlobResource($directory, self::CONTEXT_TRANSLATIONS.'/*', false));
+        $pattern = '/*/Infrastructure/'.$folder;
+        $builder->addResource(new GlobResource($directory, $pattern, false, true));
 
-        $folders = glob($directory.self::CONTEXT_TRANSLATIONS);
+        $folders = glob($directory.$pattern);
+        $folders = false === $folders ? [] : array_filter($folders, is_dir(...));
 
-        return false === $folders ? [] : array_values(array_filter($folders, is_dir(...)));
+        return array_combine($folders, array_map(static fn (string $path): string => basename(\dirname($path, 2)), $folders));
+    }
+
+    /**
+     * StimulusBundle takes an identifier from the path below a controller path, with no prefix to configure: the folder
+     * below `controllers/` is what carries the context, `controllers/ordering/preview_controller.js` as
+     * `ordering--preview`.
+     *
+     * @param list<string> $assets
+     */
+    private function prependControllers(ContainerBuilder $builder, array $assets): void
+    {
+        if (!$builder->hasExtension('stimulus')) {
+            return;
+        }
+
+        $paths = $this->existing($builder, array_map(static fn (string $path): string => $path.'/controllers', $assets));
+
+        if ([] === $paths) {
+            return;
+        }
+
+        // Any configured path replaces the default one of StimulusBundle, which the application still counts on.
+        if ([] === array_column($builder->getExtensionConfig('stimulus'), 'controller_paths')) {
+            $default = $builder->getParameterBag()->resolveValue('%kernel.project_dir%/assets/controllers');
+            $paths = [...$paths, ...$this->existing($builder, \is_string($default) ? [$default] : [])];
+        }
+
+        $builder->prependExtensionConfig('stimulus', ['controller_paths' => $paths]);
+    }
+
+    /**
+     * The directories that exist; each one is watched, so that the container is rebuilt in debug when it appears.
+     *
+     * @param list<string> $paths
+     *
+     * @return list<string>
+     */
+    private function existing(ContainerBuilder $builder, array $paths): array
+    {
+        foreach ($paths as $path) {
+            $builder->addResource(new FileExistenceResource($path));
+        }
+
+        return array_values(array_filter($paths, is_dir(...)));
     }
 
     /**

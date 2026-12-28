@@ -28,6 +28,7 @@
         "phil/bench": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
+        "symfony/asset-mapper": "^8.2",
         "symfony/console": "^8.2",
         "symfony/event-dispatcher": "^8.2",
         "symfony/filesystem": "^8.2",
@@ -37,8 +38,11 @@
         "symfony/maker-bundle": "^1.68",
         "symfony/routing": "^8.2.2",
         "symfony/serializer": "^8.2.2",
+        "symfony/stimulus-bundle": "^3.9",
         "symfony/translation": "^8.2",
-        "symfony/translation-contracts": "^3.8"
+        "symfony/translation-contracts": "^3.8",
+        "symfony/twig-bundle": "^8.2",
+        "twig/twig": "^3.32.1"
     },
     "conflict": {
         "doctrine/dbal": "<4.6",
@@ -46,15 +50,19 @@
         "symfony/http-foundation": "<8.2.2",
         "symfony/http-kernel": "<8.2.2",
         "symfony/maker-bundle": "<1.68",
-        "symfony/serializer": "<8.2.2"
+        "symfony/serializer": "<8.2.2",
+        "twig/twig": "<3.32.1"
     },
     "suggest": {
         "doctrine/dbal": "To store identifiers in a native uuid column, or BINARY(16) where the platform has none, through Infrastructure\\Doctrine\\IdentifierType",
         "doctrine/doctrine-bundle": "To register one Doctrine type per identifier class, and map a property typed with an identifier class without naming its type",
+        "symfony/asset-mapper": "To add the Infrastructure/assets folder of each context to the asset paths, under the name of the context",
         "symfony/http-kernel": "To turn a route placeholder into the identifier class a controller argument declares, through Infrastructure\\HttpKernel\\IdentifierValueResolver",
         "symfony/maker-bundle": "For the make:ddd:context, make:ddd:identifier, make:ddd:command, make:ddd:query and make:ddd:event commands",
         "symfony/serializer": "To serialise identifiers as their canonical string and build them back, through Infrastructure\\Serializer\\IdentifierNormalizer",
-        "symfony/translation": "To add the Infrastructure/translations folder of each context to the translator paths"
+        "symfony/stimulus-bundle": "To add the Infrastructure/assets/controllers folder of each context to the Stimulus controller paths, with symfony/asset-mapper",
+        "symfony/translation": "To add the Infrastructure/translations folder of each context to the translator paths",
+        "symfony/twig-bundle": "To add the Infrastructure/templates folder of each context to the Twig paths, in the namespace of the context"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,

@@ -47,6 +47,8 @@ final class PhilDddBundleTest extends TestCase
 
     private const string SOURCE = self::PROJECT.'/src';
 
+    private const string DISPLAY = __DIR__.'/../Functional/Display/App';
+
     public function testTheDefaultCommandBusIsTheConventionalOne(): void
     {
         $container = $this->load([]);
@@ -206,7 +208,7 @@ final class PhilDddBundleTest extends TestCase
             $container->getExtensionConfig('translation'),
         );
         self::assertContains(
-            (string) new GlobResource(self::SOURCE, '/*/Infrastructure/translations/*', false),
+            (string) new GlobResource(self::SOURCE, '/*/Infrastructure/translations', false, true),
             $this->resources($container),
         );
     }
@@ -289,7 +291,7 @@ final class PhilDddBundleTest extends TestCase
      */
     public function testNothingIsPrependedWithoutTheTranslationExtension(): void
     {
-        $container = $this->container(translation: false);
+        $container = $this->container([]);
         $this->prependOn($container, []);
 
         self::assertSame([], $container->getExtensionConfig('translation'));
@@ -297,21 +299,158 @@ final class PhilDddBundleTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $config
+     * `Billing` has files named `assets` and `templates`: neither is a path.
      */
-    private function prepend(array $config): ContainerBuilder
+    public function testTheTemplatesFolderOfEachContextIsATwigPathNamedAfterTheContext(): void
     {
-        $container = $this->container();
+        $container = $this->prepend([], ['twig']);
+
+        self::assertSame(
+            [['paths' => [self::SOURCE.'/Catalog/Infrastructure/templates' => 'Catalog', self::SOURCE.'/Ordering/Infrastructure/templates' => 'Ordering']]],
+            $container->getExtensionConfig('twig'),
+        );
+        self::assertSame(
+            [(string) new GlobResource(self::SOURCE, '/*/Infrastructure/templates', false, true)],
+            $this->resources($container),
+        );
+    }
+
+    public function testTheAssetsFolderOfEachContextIsAnAssetPathNamedAfterTheContext(): void
+    {
+        $container = $this->prepend([], ['asset_mapper']);
+
+        self::assertSame(
+            [['paths' => [self::SOURCE.'/Catalog/Infrastructure/assets' => 'Catalog', self::SOURCE.'/Ordering/Infrastructure/assets' => 'Ordering']]],
+            $container->getExtensionConfig('asset_mapper'),
+        );
+        self::assertSame(
+            [(string) new GlobResource(self::SOURCE, '/*/Infrastructure/assets', false, true)],
+            $this->resources($container),
+        );
+    }
+
+    /**
+     * `Catalog` has assets and no controller. The project has no `assets/controllers/`, which StimulusBundle would
+     * refuse as a path; the two folders are watched all the same.
+     */
+    public function testTheControllersFolderOfEachContextIsAControllerPath(): void
+    {
+        $container = $this->prepend([], ['asset_mapper', 'stimulus']);
+
+        self::assertSame(
+            [['controller_paths' => [self::SOURCE.'/Ordering/Infrastructure/assets/controllers']]],
+            $container->getExtensionConfig('stimulus'),
+        );
+        self::assertContains((string) new FileExistenceResource(self::SOURCE.'/Catalog/Infrastructure/assets/controllers'), $this->resources($container));
+        self::assertContains((string) new FileExistenceResource(self::SOURCE.'/Ordering/Infrastructure/assets/controllers'), $this->resources($container));
+        self::assertContains((string) new FileExistenceResource(self::PROJECT.'/assets/controllers'), $this->resources($container));
+    }
+
+    /**
+     * A configured path replaces the default one of StimulusBundle, which the application still counts on.
+     */
+    public function testTheDefaultControllerPathIsKeptWhenTheApplicationConfiguresNone(): void
+    {
+        $container = $this->container(['asset_mapper', 'stimulus']);
+        $container->setParameter('kernel.project_dir', self::DISPLAY);
+        $container->loadFromExtension('stimulus', ['controllers_json' => 'controllers.json']);
+        $this->prependOn($container, []);
+
+        self::assertSame(
+            [
+                ['controller_paths' => [
+                    self::DISPLAY.'/src/Billing/Infrastructure/assets/controllers',
+                    self::DISPLAY.'/src/Ordering/Infrastructure/assets/controllers',
+                    self::DISPLAY.'/assets/controllers',
+                ]],
+                ['controllers_json' => 'controllers.json'],
+            ],
+            $container->getExtensionConfig('stimulus'),
+        );
+    }
+
+    public function testTheControllerPathsOfTheApplicationReplaceTheDefaultOne(): void
+    {
+        $container = $this->container(['asset_mapper', 'stimulus']);
+        $container->setParameter('kernel.project_dir', self::DISPLAY);
+        $container->loadFromExtension('stimulus', ['controllers_json' => 'controllers.json']);
+        $container->loadFromExtension('stimulus', ['controller_paths' => ['front']]);
+        $this->prependOn($container, ['context_assets' => ['source_directory' => self::SOURCE]]);
+
+        self::assertSame(
+            ['controller_paths' => [self::SOURCE.'/Ordering/Infrastructure/assets/controllers']],
+            $container->getExtensionConfig('stimulus')[0],
+        );
+    }
+
+    /**
+     * Without a controller in a context, StimulusBundle keeps its own default.
+     */
+    public function testWithoutAControllerInAContextStimulusIsLeftAlone(): void
+    {
+        $container = $this->container(['asset_mapper', 'stimulus']);
+        $container->setParameter('kernel.project_dir', self::DISPLAY);
+        $this->prependOn($container, ['context_assets' => ['source_directory' => self::SOURCE.'/Shipping']]);
+
+        self::assertSame([], $container->getExtensionConfig('asset_mapper'));
+        self::assertSame([], $container->getExtensionConfig('stimulus'));
+    }
+
+    /**
+     * StimulusBundle finds the file of a controller through AssetMapper: without it, there is nothing to add.
+     */
+    public function testWithoutAssetMapperStimulusIsLeftAlone(): void
+    {
+        self::assertSame([], $this->prepend([], ['stimulus'])->getExtensionConfig('stimulus'));
+    }
+
+    /**
+     * @return iterable<string, array{string, list<string>, list<string>}>
+     */
+    public static function switches(): iterable
+    {
+        yield 'translations' => ['context_translations', ['translation'], ['asset_mapper', 'stimulus', 'twig']];
+        yield 'assets' => ['context_assets', ['asset_mapper', 'stimulus'], ['translation', 'twig']];
+        yield 'templates' => ['context_templates', ['twig'], ['asset_mapper', 'stimulus', 'translation']];
+    }
+
+    /**
+     * @param list<string> $off
+     * @param list<string> $on
+     */
+    #[DataProvider('switches')]
+    public function testEachKindOfFolderHasItsOwnSwitchAndItsOwnSourceDirectory(string $option, array $off, array $on): void
+    {
+        foreach ([false, ['source_directory' => self::SOURCE.'/Shipping']] as $value) {
+            $container = $this->prepend([$option => $value], [...$off, ...$on]);
+
+            foreach ($off as $extension) {
+                self::assertSame([], $container->getExtensionConfig($extension), $extension);
+            }
+            foreach ($on as $extension) {
+                self::assertCount(1, $container->getExtensionConfig($extension), $extension);
+            }
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $config
+     * @param list<string>         $extensions
+     */
+    private function prepend(array $config, array $extensions = ['translation']): ContainerBuilder
+    {
+        $container = $this->container($extensions);
         $this->prependOn($container, $config);
 
         return $container;
     }
 
     /**
-     * A container with the bundle's extension and, by default, a `translation` extension, the one
-     * `symfony/translation`'s bundle registers.
+     * A container with the bundle's extension and those of the packages an application installs, by alias.
+     *
+     * @param list<string> $extensions
      */
-    private function container(bool $translation = true): ContainerBuilder
+    private function container(array $extensions = ['translation']): ContainerBuilder
     {
         $extension = new PhilDddBundle()->getContainerExtension();
         self::assertNotNull($extension);
@@ -320,21 +459,23 @@ final class PhilDddBundleTest extends TestCase
         $container->setParameter('kernel.project_dir', self::PROJECT);
         $container->registerExtension($extension);
 
-        if (!$translation) {
-            return $container;
+        foreach ($extensions as $alias) {
+            $container->registerExtension(new class($alias) extends Extension {
+                public function __construct(private readonly string $alias)
+                {
+                }
+
+                public function load(array $configs, ContainerBuilder $container): void
+                {
+                }
+
+                #[Override]
+                public function getAlias(): string
+                {
+                    return $this->alias;
+                }
+            });
         }
-
-        $container->registerExtension(new class extends Extension {
-            public function load(array $configs, ContainerBuilder $container): void
-            {
-            }
-
-            #[Override]
-            public function getAlias(): string
-            {
-                return 'translation';
-            }
-        });
 
         return $container;
     }
