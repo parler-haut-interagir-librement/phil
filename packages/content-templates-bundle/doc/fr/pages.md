@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7def1b1440efc932125e4c11f5309e6b57d802f247f606c44c6cfdd4dfd3364 -->
+<!-- phil-dev source-sha256=a5cca377ecd9553cddbb1e1b32cbf53c6b62ef98a3610bbf0875a552cca1f49d -->
 # Choisir un gabarit
 
 La page `phil_content_templates_choose`, à `/{purpose}`, liste les gabarits globaux d'un usage ;
@@ -60,5 +60,6 @@ page ne montre aucun lien.
 
 La page étend `chooser.layout`, qui définit les blocs `title` et `content_templates`. Les gabarits Twig du bundle,
 `@PhilContentTemplates/layout.html.twig` et `@PhilContentTemplates/choose.html.twig`, se remplacent dans
-`templates/bundles/PhilContentTemplatesBundle/`. Ses textes sont dans le domaine de traduction
-`phil_content_templates`, en anglais et en français.
+`templates/bundles/PhilContentTemplatesBundle/`. Dans le second, `preview` est le texte montré et `preview_lang` la langue
+de l'aperçu, ou `null` quand le texte sert pour toutes les langues : écrivez-la dans le `lang` de son élément. Les
+textes de la page sont dans le domaine de traduction `phil_content_templates`, en anglais et en français.

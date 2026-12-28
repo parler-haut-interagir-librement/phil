@@ -58,5 +58,6 @@ application then fills the template with `TemplateLibrary::use()` in its own for
 
 The page extends `chooser.layout`, which defines the blocks `title` and `content_templates`. The bundle's templates,
 `@PhilContentTemplates/layout.html.twig` and `@PhilContentTemplates/choose.html.twig`, are overridden in
-`templates/bundles/PhilContentTemplatesBundle/`. Its texts are in the translation domain `phil_content_templates`, in
-English and French.
+`templates/bundles/PhilContentTemplatesBundle/`. In the second, `preview` is the text shown and `preview_lang` the
+language tag of the preview, or null when the text serves every language: write it as the `lang` of its element. The
+texts of the page are in the translation domain `phil_content_templates`, in English and French.

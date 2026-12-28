@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.3-alpha.
 
+### Fixed
+
+- A template moved to another container or another purpose is no longer the default of the one it left, even if it comes
+  back.
+- The preview of a template carries the language of the text it shows (`lang`), for screen readers.
+
 ### Security
 
 - Refuses `phil/moderation-bundle` before 0.6.0-alpha when installed, where MySQL let a member out of the sandbox with
