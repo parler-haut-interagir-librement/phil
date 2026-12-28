@@ -14,6 +14,8 @@ The next version is 0.8.1-alpha.
 
 - The answers of the explorer that are JSON or a page, or JSON or a redirect, according to `Accept` carry
   `Vary: Accept`, so that a cache keeps the two forms apart.
+- The picker shows a message when its listing cannot be read. It showed the error page, or the sign-in page of a session
+  that had ended, as if it were the listing, and nothing at all when the network failed.
 
 ## 0.8.0-alpha - 2026-12-26
 

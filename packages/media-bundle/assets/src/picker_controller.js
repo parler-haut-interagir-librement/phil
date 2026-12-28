@@ -47,7 +47,22 @@ export default class extends Controller {
     }
 
     async load(url) {
-        const response = await fetch(url, { headers: { Accept: 'text/html' }, credentials: 'same-origin' });
-        this.bodyTarget.innerHTML = await response.text();
+        try {
+            const response = await fetch(url, { headers: { Accept: 'text/html' }, credentials: 'same-origin' });
+
+            // A session that ended redirects to a sign-in page, which answers 200 and is no listing.
+            if (!response.ok || response.redirected) {
+                throw new Error(`The explorer answered ${response.status}.`);
+            }
+
+            this.bodyTarget.innerHTML = await response.text();
+        } catch {
+            const message = document.createElement('p');
+            message.className = 'phil-media-error';
+            message.setAttribute('role', 'alert');
+            message.textContent =
+                'The files could not be listed. If your session has ended, sign in again in another tab, then reopen this window.';
+            this.bodyTarget.replaceChildren(message);
+        }
     }
 }

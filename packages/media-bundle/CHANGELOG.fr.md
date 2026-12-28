@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=904661c35d4075d39fb4f621e93e0d6e7c8dd6cf6685574819113e0e41ed1e94 -->
+<!-- phil-dev source-sha256=d3d2cd09219968cd88f7c83167af80a093a2716662b2660b53c60abc851ac6c1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.8.1-alpha.
 
 - Les réponses de l'explorateur qui sont, selon `Accept`, en JSON ou en page, ou en JSON ou par une redirection, portent
   `Vary: Accept`, pour qu'un cache garde les deux formes à part.
+- Le sélecteur affiche un message quand sa liste ne peut pas être lue. Il montrait la page d'erreur, ou la page de
+  connexion d'une session terminée, comme si c'était la liste, et rien du tout quand le réseau échouait.
 
 ## 0.8.0-alpha - 2026-12-26
 
