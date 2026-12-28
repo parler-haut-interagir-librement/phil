@@ -9,7 +9,7 @@ use Phil\ContentBundle\Application\Publication\Publication;
 
 /**
  * A verification lapses soon, or has lapsed: the application's listener writes to the reviewer. An exception thrown by a
- * listener makes the reminder due again at the next run.
+ * listener makes the reminder due again at the next run, up to five times by default.
  */
 final readonly class ReviewReminder
 {

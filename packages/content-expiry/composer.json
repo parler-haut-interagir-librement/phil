@@ -1,6 +1,6 @@
 {
     "name": "phil/content-expiry",
-    "description": "Content that signals its age or expires on a date, as an editorial rule.",
+    "description": "Content that shows its age, asks to be verified, stays under embargo or expires on a date, language by language, in Symfony.",
     "license": "MIT",
     "type": "library",
     "keywords": [

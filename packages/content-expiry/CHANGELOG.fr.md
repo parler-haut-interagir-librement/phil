@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a2a524284558d02df85cf8018b9fe23f14a92408168a650a790b9bfdd06968bd -->
+<!-- phil-dev source-sha256=bd4f3746e57d91ba225809597e8960eddda7e1b26abc5a614c905206f74c9a83 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,14 +19,18 @@ La prochaine version est 0.1.0-alpha.
   âge.
 - `Reviews` : un responsable par contenu et par langue, et des vérifications qui attestent la version lue, une langue à
   la fois.
-- `Reminders` : `ReviewReminder` avant la fin d'une vérification, puis quand elle est échue, chacun envoyé une fois.
+- `Reminders` : `ReviewReminder` avant la fin d'une vérification, puis quand elle est échue, chacun envoyé une fois ;
+  celui qui échoue cinq fois, ou le nombre que vous donnez, est abandonné, et le panneau du responsable le dit.
 - `ExpiryPlanner` : un embargo, et une date d'expiration avec sa propre action.
 - `Visibility` : si les dates d'un contenu laissent le public le lire, et un aperçu juste avant chaque date et à cette
   date.
 - `Expiration`, `MarkExpired`, `UnpublishContent`, `MoveToSection`, `ApplyTransition`, `TrashContent` et le port
   `ExpiryAction`.
 - `MissedDates` : une expiration abandonnée par l'horaire est planifiée de nouveau chaque jour, avec son motif et un
-  événement `ExpiryBlocked` pour avertir l'équipe ; de même pour la publication d'un embargo qui a été avancée.
+  événement `ExpiryBlocked` pour avertir l'équipe ; de même pour la publication d'un embargo qui a été avancée,
+  faite en retard avec un événement `PublicationMissed` quand l'embargo est fini.
+- `RemoveExpiryOnRestore` : un contenu restauré de la corbeille perd sa date d'expiration, et le panneau des dates le
+  dit.
 - `ExpiryTransitionHandler` et `SchedulerExpirySchedule`, sur `phil/scheduled-transitions-bundle` : une transition
   planifiée pour un contenu supprimé est close avec son motif.
 - `EmbargoGuard` : un contenu que ses dates cachent ne peut pas être publié, ni par un horaire ni à la main.

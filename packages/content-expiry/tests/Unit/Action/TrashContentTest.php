@@ -52,7 +52,7 @@ final class TrashContentTest extends ExpiryTestCase
             self::assertFalse($kept);
         } catch (ActionRefused $actionRefused) {
             self::assertTrue($kept);
-            self::assertSame(Text::name(Publication::of($article, 'fr')).' is still online or under embargo, and the trash would take it too.', $actionRefused->getMessage());
+            self::assertSame(Text::name(Publication::of($article, 'fr')).' is still online, under embargo or has a draft, and the trash would take it too.', $actionRefused->getMessage());
         }
 
         self::assertSame($kept, $this->contents()->exists($article));
@@ -67,13 +67,14 @@ final class TrashContentTest extends ExpiryTestCase
         $now = World::at('2027-03-01 12:00:00');
         $later = World::at('2027-03-01 12:00:01');
 
-        yield 'a draft' => [null, false, false];
+        yield 'a draft' => [null, false, true];
 
         yield 'online' => [null, true, true];
 
         yield 'under embargo' => [$record->embargoedUntil($later), false, true];
 
-        yield 'a draft whose embargo is over' => [$record->embargoedUntil($now), false, false];
+        yield 'a draft whose embargo is over' => [$record->embargoedUntil($now), false, true];
+        yield 'a draft due for the trash too' => [$record->expiring($now, 'trash', null), false, false];
 
         yield 'due for the trash too' => [$record->expiring($now, 'trash', null), true, false];
 

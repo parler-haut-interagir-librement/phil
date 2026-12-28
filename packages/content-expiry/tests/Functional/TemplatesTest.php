@@ -138,4 +138,24 @@ final class TemplatesTest extends ExpiryTestCase
 
         return (string) $response->getContent();
     }
+
+    /**
+     * What happened without anybody at the screen is said there, and can be put aside.
+     */
+    public function testThePanelsSayWhatHappenedMeanwhile(): void
+    {
+        $page = Publication::of($this->written('article', 'fr'), 'fr');
+        $this->keep(new ExpiryRecord($page, visibleFrom: self::at('2027-02-01 UTC'), reminderGivenUpAt: self::at('2027-02-02 UTC'), removedExpiresAt: self::at('2027-01-01 05:00 UTC')));
+
+        $crawler = new Crawler($this->panels($page, 'fr'));
+
+        self::assertSame([
+            'Contenu restauré de la corbeille : sa date d’expiration, 2027-01-01 00:00, a été retirée. Fixez-en une autre s’il doit encore expirer.',
+            'L’embargo est terminé, mais le contenu n’est pas en ligne. Un nouvel essai de publication a lieu chaque jour.',
+            'Le rappel de vérification de ce contenu a échoué plusieurs fois et a été abandonné le 2027-02-02. Vérifiez qui en est responsable, puis enregistrez : les rappels recommencent.',
+        ], $crawler->filter('[data-slot=alert] p')->each(static fn (Crawler $text): string => $text->text()));
+        self::assertSame(['/embargo', '/lift', '/expire', '/keep', '/reviewer'], $crawler->filter('form')->extract(['action']));
+        self::assertSame('Laisser sans date d’expiration', $crawler->filter('form[action="/keep"] button')->text());
+        self::assertStringContainsString('Rappel abandonné', $crawler->filter('table')->last()->text());
+    }
 }

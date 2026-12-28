@@ -12,10 +12,10 @@ return [
         // Doctrine DBAL stays in the store.
         'allow' => ['^Doctrine\\\\DBAL\\\\.*'],
         'layers' => [
-            'PhilContentExpiry' => '^Phil\\\\ContentExpiry\\\\(?!(Action\\\\(?!ExpiryActions|MarkExpired)|Audit\\\\|Dbal\\\\|Publishing\\\\|Scheduling\\\\)).*',
+            'PhilContentExpiry' => '^Phil\\\\ContentExpiry\\\\(?!(Action\\\\(?!ExpiryActions|MarkExpired)|Audit\\\\|Dbal\\\\|Publishing\\\\|Scheduling\\\\|Trash\\\\)).*',
             'PhilContentExpiryDbal' => '^Phil\\\\ContentExpiry\\\\Dbal\\\\.*',
             // What an application registers with the package it adapts.
-            'PhilContentExpiryAdapters' => '^Phil\\\\ContentExpiry\\\\(Action\\\\(?!ExpiryActions|MarkExpired)|Audit\\\\|Publishing\\\\|Scheduling\\\\).*',
+            'PhilContentExpiryAdapters' => '^Phil\\\\ContentExpiry\\\\(Action\\\\(?!ExpiryActions|MarkExpired)|Audit\\\\|Publishing\\\\|Scheduling\\\\|Trash\\\\).*',
         ],
         'ruleset' => [
             // It is a rule on the contents of phil/content-bundle, and names them everywhere.

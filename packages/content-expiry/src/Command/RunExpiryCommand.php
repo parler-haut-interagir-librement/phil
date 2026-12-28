@@ -67,14 +67,22 @@ final readonly class RunExpiryCommand
 
         $io->writeln(\sprintf('%d records of deleted contents closed.', $this->expiration->closeGone()));
         $missed = $this->missedDates->run();
-        $io->writeln(\sprintf('%d missed expiries and %d missed publications planned again.', $missed->expiries, $missed->embargoes));
+        $io->writeln(\sprintf('%d missed expiries and %d missed publications planned again.', $missed->expiries, $missed->embargoes + $missed->publications));
 
         if ($missed->expiries > 0) {
             $io->getErrorStyle()->warning(\sprintf('%d contents could not expire at their date.', $missed->expiries));
         }
 
+        if ($missed->publications > 0) {
+            $io->getErrorStyle()->warning(\sprintf('%d contents were not published at the end of their embargo.', $missed->publications));
+        }
+
         $report = $this->reminders->run($limit);
         $io->writeln(\sprintf('%d reminders sent, %d failed.', $report->sent, $report->failed));
+
+        if ($report->givenUp > 0) {
+            $io->getErrorStyle()->warning(\sprintf('%d reminders failed too many times: they are not tried any more.', $report->givenUp));
+        }
 
         return 0 === $refused + $missed->unannounced + $report->failed ? Command::SUCCESS : Command::FAILURE;
     }

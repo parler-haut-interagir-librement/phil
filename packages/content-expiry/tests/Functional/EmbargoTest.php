@@ -6,6 +6,7 @@ namespace Phil\ContentExpiry\Tests\Functional;
 
 use Phil\ContentBundle\Application\Publication\Publication;
 use Phil\ContentBundle\Infrastructure\Scheduling\PublicationReferences;
+use Phil\ContentExpiry\Event\PublicationMissed;
 use Phil\ContentExpiry\MissedDates;
 use Phil\ContentExpiry\State\Audience;
 use Phil\ContentExpiry\Visibility;
@@ -86,5 +87,30 @@ final class EmbargoTest extends ExpiryTestCase
         self::assertSame(0, $this->runAt('2027-03-31 23:59:59 UTC')->applied);
         self::assertSame(1, $this->runAt('2027-04-01 UTC')->applied);
         self::assertSame(200, $this->request('/fr/articles/secret')->getStatusCode());
+    }
+
+    /**
+     * The daily run came after the end of the embargo: the content is published at the next run of the schedule, once, and
+     * taking it offline afterwards holds.
+     */
+    public function testAnEmbargoOverBeforeTheDailyRunIsPublishedLate(): void
+    {
+        $article = $this->written('article', 'fr');
+        $page = Publication::of($article, 'fr');
+        $this->planner()->embargo('ada', $page, self::at('2027-04-01 UTC'));
+        $this->service(Scheduler::class)->schedule($this->service(PublicationReferences::class)->referenceOf($page), 'publish', self::at('2027-03-31 23:00 UTC'));
+        self::assertSame(1, $this->runAt('2027-03-31 23:00 UTC')->stale);
+
+        $this->clock()->modify('2027-04-01 03:00 UTC');
+        self::assertSame(1, $this->service(MissedDates::class)->run()->publications);
+        self::assertEquals([new PublicationMissed($page, null, self::at('2027-04-01 UTC'))], $this->announcements()->of(PublicationMissed::class));
+        self::assertSame(1, $this->runAt('2027-04-01 03:01 UTC')->applied);
+        self::assertSame(200, $this->request('/fr/articles/secret')->getStatusCode());
+
+        $this->contents()->unpublish($article, 'fr');
+        $this->clock()->modify('2027-04-02 03:00 UTC');
+        self::assertSame(0, $this->service(MissedDates::class)->run()->publications);
+        self::assertSame(0, $this->runAt('2027-04-02 03:01 UTC')->applied);
+        self::assertSame(404, $this->request('/fr/articles/secret')->getStatusCode());
     }
 }

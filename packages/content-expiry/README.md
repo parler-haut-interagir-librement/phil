@@ -1,6 +1,7 @@
 # phil/content-expiry
 
-**Content that signals its age or expires on a date, as an editorial rule.**
+**Content that shows its age, asks to be verified, stays under embargo or expires on a date, language by language, in
+Symfony.**
 
 phil/content-expiry is a plain PHP library for a site on `phil/content-bundle`. A rule per kind of content says when an
 old page tells its readers so, how often someone must verify it, and what becomes of it at its expiry date.

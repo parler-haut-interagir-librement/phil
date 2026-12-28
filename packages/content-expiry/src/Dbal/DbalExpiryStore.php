@@ -43,6 +43,8 @@ final readonly class DbalExpiryStore implements ExpiryStore
         'expires_at' => Types::DATETIME_UTC_IMMUTABLE,
         'expired_at' => Types::DATETIME_UTC_IMMUTABLE,
         'closed_at' => Types::DATETIME_UTC_IMMUTABLE,
+        'reminder_given_up_at' => Types::DATETIME_UTC_IMMUTABLE,
+        'removed_expires_at' => Types::DATETIME_UTC_IMMUTABLE,
     ];
 
     /** @var non-empty-string */
@@ -105,6 +107,9 @@ final readonly class DbalExpiryStore implements ExpiryStore
             'closed_at' => $saved->closedAt,
             'closure' => $saved->closure?->value,
             'blocked_reason' => $saved->blockedReason,
+            'reminder_failures' => $saved->reminderFailures,
+            'reminder_given_up_at' => $saved->reminderGivenUpAt,
+            'removed_expires_at' => $saved->removedExpiresAt,
         ];
 
         if (0 !== $record->revision) {
@@ -227,6 +232,9 @@ final readonly class DbalExpiryStore implements ExpiryStore
             $this->instant($row['closed_at']),
             null === $closure ? null : ClosureReason::from($closure),
             $this->text($row['blocked_reason']),
+            $this->integer($row['reminder_failures']),
+            $this->instant($row['reminder_given_up_at']),
+            $this->instant($row['removed_expires_at']),
         );
     }
 
@@ -290,6 +298,9 @@ final readonly class DbalExpiryStore implements ExpiryStore
                 $this->column('closed_at', Types::DATETIME_UTC_IMMUTABLE, true),
                 $this->textColumn('closure', 32, true),
                 $this->textColumn('blocked_reason', 500, true),
+                $this->column('reminder_failures', Types::INTEGER),
+                $this->column('reminder_given_up_at', Types::DATETIME_UTC_IMMUTABLE, true),
+                $this->column('removed_expires_at', Types::DATETIME_UTC_IMMUTABLE, true),
             )
             ->setPrimaryKeyConstraint(PrimaryKeyConstraint::editor()->setUnquotedColumnNames('kind', 'content_id', 'locale')->create())
             ->setIndexes(

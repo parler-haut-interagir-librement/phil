@@ -59,7 +59,8 @@ final readonly class ExpiryPlanner
     /**
      * Follows a content that is online under the rule of its kind: dates its first verification and, when the kind has a
      * life and the content no expiry of its own, its expiry. A content already followed is left as it is, but for a
-     * verification left out while it was offline, dated again, and for a record closed before it came back, open again. One that is offline waits for its publication.
+     * verification left out while it was offline, dated again, and for a record closed before it came back, open again.
+     * An embargo that ended with this publication is done. One that is offline waits for its publication.
      *
      * @throws ContentGone
      * @throws InvalidExpiry  when the application does not offer the action of the rule
@@ -69,18 +70,22 @@ final readonly class ExpiryPlanner
     public function track(Publication $publication): ExpiryRecord
     {
         $isBack = true === $this->store->find($publication)?->isClosed();
-        $kept = $this->records->open($publication);
-        $isFollowed = $kept->trackedAt instanceof DateTimeImmutable;
         $now = $this->clock->now();
+        $kept = $this->records->open($publication, $now);
+        $isFollowed = $kept->trackedAt instanceof DateTimeImmutable;
+        $isPublicationDue = $kept->isPublicationDue(Instant::of($now));
         $record = $this->records->followed($kept, $now);
 
         if (!$isBack && $isFollowed && ($kept->expiredAt instanceof DateTimeImmutable || $kept->nextReviewAt instanceof DateTimeImmutable || !$record->nextReviewAt instanceof DateTimeImmutable)) {
-            return $kept;
+            // Nothing else to follow, but an embargo that is over.
+            return $isPublicationDue && $this->facts($publication)->isOnline() ? $this->store->save($kept->embargoedUntil(null)) : $kept;
         }
 
         if (!$this->facts($publication)->isOnline()) {
             return $kept;
         }
+
+        $record = $isPublicationDue ? $record->embargoedUntil(null) : $record;
 
         $rule = $this->rules->for($publication->reference->resourceKey);
 
@@ -129,7 +134,7 @@ final readonly class ExpiryPlanner
     }
 
     /**
-     * Removes an embargo, and the publication planned at its end. The content is not published.
+     * Removes an embargo, over or not, and the publication planned at its end. The content is not published.
      *
      * @throws AccessDenied
      * @throws ContentGone
@@ -173,7 +178,8 @@ final readonly class ExpiryPlanner
     }
 
     /**
-     * Removes the expiry date, reached or not. A content its action took offline stays offline until it is published.
+     * Removes the expiry date, reached or not, or the mention of the one a content lost in the trash. A content its action
+     * took offline stays offline until it is published.
      *
      * @throws AccessDenied
      * @throws ContentGone
@@ -183,7 +189,7 @@ final readonly class ExpiryPlanner
     {
         [$record, $facts] = $this->planned($actor, $publication);
 
-        if (!$record->expiresAt instanceof DateTimeImmutable) {
+        if (!$record->expiresAt instanceof DateTimeImmutable && !$record->removedExpiresAt instanceof DateTimeImmutable) {
             return $record;
         }
 
@@ -201,7 +207,7 @@ final readonly class ExpiryPlanner
 
         $facts = $this->facts($publication);
 
-        return [$this->records->open($publication), $facts];
+        return [$this->records->open($publication, $this->clock->now()), $facts];
     }
 
     /**

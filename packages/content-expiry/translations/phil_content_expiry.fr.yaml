@@ -35,6 +35,7 @@ languages:
     changed: 'Modifié depuis sa vérification'
     never: 'Jamais'
     none: 'Aucune prévue'
+    given_up: 'Rappel abandonné : il n’a pas pu être envoyé'
     help: 'Seules les langues cochées sont vérifiées. Les autres gardent leur propre date.'
     submit: 'Ces textes sont toujours justes'
 preview:
@@ -59,9 +60,13 @@ dates:
     no_target: 'Celle par défaut'
     expire_submit: 'Fixer la date d’expiration'
     keep: 'Retirer la date d’expiration'
+    dismiss: 'Laisser sans date d’expiration'
+    removed: 'Contenu restauré de la corbeille : sa date d’expiration, %date%, a été retirée. Fixez-en une autre s’il doit encore expirer.'
+    late: 'L’embargo est terminé, mais le contenu n’est pas en ligne. Un nouvel essai de publication a lieu chaque jour.'
     blocked: 'L’action prévue à la date d’expiration n’a pas pu se faire. Un nouvel essai a lieu chaque jour. Raison notée :'
 reviewer:
     label: 'Personne qui vérifie ce contenu'
+    given_up: 'Le rappel de vérification de ce contenu a échoué plusieurs fois et a été abandonné le %date%. Vérifiez qui en est responsable, puis enregistrez : les rappels recommencent.'
     nobody: 'Personne'
     unlisted: 'Quelqu’un qui n’est plus dans cette liste'
     days: 'Jours entre deux vérifications'

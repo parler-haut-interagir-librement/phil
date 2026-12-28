@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=21d31f91f3041a7f256609032f21b5ad1f0e4aacce80d51f30bd0f97200039f6 -->
+<!-- phil-dev source-sha256=50f8c2102e0a70319373e519df8efc605a75a7c10bb78e980aac1b1813579113 -->
 # Embargo et expiration
 
 Chaque date est un instant : donnez-la avec son fuseau horaire. Elle est gardée en UTC, à la seconde.
@@ -49,8 +49,11 @@ le panneau des dates le montre. Une fois par jour, `MissedDates::run()`, que la 
 
 - planifie de nouveau l'expiration, et émet `ExpiryBlocked` : l'écouteur de l'application avertit l'équipe, chaque jour
   jusqu'à ce que l'action soit appliquée, ou la date déplacée ou retirée ;
-- planifie de nouveau la publication à la fin d'un embargo, quand elle a été avancée et refusée. Un embargo fini
-  entre-temps est laissé tel quel : le contenu n'est pas publié en retard, mais à la main.
+- planifie de nouveau la publication à la fin d'un embargo, quand elle a été avancée et refusée. Si l'embargo a pris fin
+  entre-temps, le contenu est publié au passage suivant de l'horaire, et `PublicationMissed` est émis pour que l'écouteur
+  avertisse l'équipe. Pour garder le contenu hors ligne, levez son embargo.
+
+Un embargo est fini une fois le contenu publié : retiré du site plus tard, à la main, le contenu reste hors ligne.
 
 ## La corbeille
 
@@ -58,11 +61,12 @@ Aucune action ne supprime pour de bon. `TrashContent` demande `phil/trash-bundle
 l'application pour chaque genre de contenu.
 
 La corbeille emporte toutes les langues d'un contenu, brouillons compris. L'action est refusée, puis [planifiée de
-nouveau](#une-date-manquée), tant qu'une autre langue est en ligne ou sous embargo, sauf si sa propre date l'a envoyée
-à la corbeille elle aussi.
+nouveau](#une-date-manquée), tant qu'une autre langue est en ligne, sous embargo ou a un brouillon, sauf si sa propre
+date l'a envoyée à la corbeille elle aussi.
 
-Un contenu restauré de la corbeille garde ses dates : il ne peut pas être republié avant que celle qui l'y a envoyé soit
-déplacée ou retirée.
+`RemoveExpiryOnRestore` retire la date d'expiration d'un contenu restauré de la corbeille, dans chaque langue, et le
+panneau des dates le dit jusqu'à ce qu'une autre date soit fixée ou la mention écartée. Un embargo en cours tient
+toujours ; celui qui a pris fin dans la corbeille est levé, pour que le contenu ne sorte pas de lui-même.
 
 ## Ce que voit le public
 

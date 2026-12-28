@@ -73,7 +73,9 @@ A content that is offline is neither verified nor reminded. Its delay is left ou
 verification once it is online.
 
 Each reminder is marked sent before it is sent: two runs at once send it once. When a listener throws, it is logged and
-due again at the next run, ahead of the others: one that always fails takes a place of `--limit` each day.
+due again at the next run, ahead of the others. After five failures, or the `$maxAttempts` given to `Reminders`, it is
+given up on: the log, the command and the panel of the reviewer say so. The second reminder is still tried. Reminders
+start again when someone saves the reviewer or verifies the content.
 
 ## Personal data
 

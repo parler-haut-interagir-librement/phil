@@ -35,6 +35,7 @@ languages:
     changed: 'Changed since it was verified'
     never: 'Never'
     none: 'None planned'
+    given_up: 'Reminder given up on: it could not be sent'
     help: 'Only the languages you select are verified. The others keep their own date.'
     submit: 'These texts are still right'
 preview:
@@ -59,9 +60,13 @@ dates:
     no_target: 'The usual one'
     expire_submit: 'Set the expiry date'
     keep: 'Remove the expiry date'
+    dismiss: 'Leave it without an expiry date'
+    removed: 'Restored from the trash: its expiry date, %date%, was removed. Set another one if it should still expire.'
+    late: 'The embargo is over, but the content is not online. Its publication is tried again every day.'
     blocked: 'The action planned at the expiry date could not be applied. It is tried again every day. Reason recorded:'
 reviewer:
     label: 'Person who verifies this content'
+    given_up: 'The reminder to verify this content failed several times and was given up on, on %date%. Check who verifies it, then save: reminders start again.'
     nobody: 'Nobody'
     unlisted: 'Someone who is no longer in this list'
     days: 'Days between two verifications'

@@ -9,6 +9,7 @@ use Phil\ContentExpiry\Event\ContentVerified;
 use Phil\ContentExpiry\Event\ExpiryBlocked;
 use Phil\ContentExpiry\Event\ExpiryClosed;
 use Phil\ContentExpiry\Event\ExpiryPlanned;
+use Phil\ContentExpiry\Event\PublicationMissed;
 use Phil\ContentExpiry\Event\ReviewReminder;
 use RuntimeException;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
@@ -21,6 +22,7 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 #[AsEventListener(ExpiryBlocked::class)]
 #[AsEventListener(ExpiryClosed::class)]
 #[AsEventListener(ExpiryPlanned::class)]
+#[AsEventListener(PublicationMissed::class)]
 #[AsEventListener(ReviewReminder::class)]
 final class Announcements
 {

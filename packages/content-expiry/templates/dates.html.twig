@@ -15,6 +15,7 @@
 {% set paths = paths|default({}) %}
 {% set targets = targets|default({}) %}
 {% set embargoed = state.status.value == 'embargoed' %}
+{% set late = record and record.visibleFrom and state.status.value not in ['embargoed', 'expired'] and not state.isOnline %}
 {% set id = 'phil-content-expiry-' ~ state.publication.reference.resourceKey ~ '-' ~ state.publication.reference.resourceId ~ '-' ~ state.publication.locale.value %}
 {% if record and record.closure %}
     <p>{{ record.closure.translationKey|trans({'%date%': record.closedAt|date('Y-m-d H:i', zone)}, domain) }}</p>
@@ -25,6 +26,18 @@
         <p lang="en">{{ record.blockedReason }}</p>
     {% endblock %}{% endcomponent %}
 {% endif %}
+{% if record and record.removedExpiresAt %}
+    {% component (phil_ux_kit('Alert')) with {variant: 'warning'} %}{% block content %}
+        <p>{{ 'dates.removed'|trans({'%date%': record.removedExpiresAt|date('Y-m-d H:i', zone)}, domain) }}</p>
+    {% endblock %}{% endcomponent %}
+{% endif %}
+
+{% if late %}
+    {% component (phil_ux_kit('Alert')) with {variant: 'warning'} %}{% block content %}
+        <p>{{ 'dates.late'|trans({}, domain) }}</p>
+    {% endblock %}{% endcomponent %}
+{% endif %}
+
 {% if moments is empty %}
     <p>{{ 'dates.none'|trans({}, domain) }}</p>
 {% else %}
@@ -58,7 +71,7 @@
         {% component (phil_ux_kit('Button')) with {type: 'submit'} %}{% block content %}{{ 'dates.embargo_submit'|trans({}, domain) }}{% endblock %}{% endcomponent %}
     </form>
 {% endif %}
-{% if paths.lift is defined and embargoed %}
+{% if paths.lift is defined and (embargoed or late) %}
     <form method="post" action="{{ paths.lift }}">
         <input type="hidden" name="_token" value="{{ csrf }}">
         {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'secondary'} %}{% block content %}{{ 'dates.lift'|trans({}, domain) }}{% endblock %}{% endcomponent %}
@@ -93,9 +106,9 @@
         {% component (phil_ux_kit('Button')) with {type: 'submit'} %}{% block content %}{{ 'dates.expire_submit'|trans({}, domain) }}{% endblock %}{% endcomponent %}
     </form>
 {% endif %}
-{% if paths.keep is defined and record and record.expiresAt %}
+{% if paths.keep is defined and record and (record.expiresAt or record.removedExpiresAt) %}
     <form method="post" action="{{ paths.keep }}">
         <input type="hidden" name="_token" value="{{ csrf }}">
-        {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'secondary'} %}{% block content %}{{ 'dates.keep'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'secondary'} %}{% block content %}{{ (record.expiresAt ? 'dates.keep' : 'dates.dismiss')|trans({}, domain) }}{% endblock %}{% endcomponent %}
     </form>
 {% endif %}

@@ -7,7 +7,6 @@ namespace Phil\ContentExpiry\Tests\Functional;
 use Phil\AuditBundle\Domain\Chain\AuditRow;
 use Phil\AuditBundle\Domain\Contract\AuditRowRepository;
 use Phil\ContentBundle\Application\Publication\Publication;
-use Phil\ContentBundle\Domain\Exception\TransitionRefused;
 use Phil\ContentExpiry\Event\ExpiryBlocked;
 use Phil\ContentExpiry\Expiration;
 use Phil\ContentExpiry\MissedDates;
@@ -15,6 +14,7 @@ use Phil\ContentExpiry\Reviews;
 use Phil\TrashBundle\Application\Trash;
 use Phil\TrashBundle\Domain\Model\TrashItem;
 use PHPUnit\Framework\Attributes\CoversNamespace;
+use PHPUnit\Framework\Attributes\TestWith;
 
 /**
  * An expiry end to end, with the real scheduler, trash and audit trail.
@@ -60,30 +60,43 @@ final class ExpiryTest extends ExpiryTestCase
         self::assertNull($this->record($page)->blockedReason);
     }
 
-    public function testAContentBackFromTheTrashKeepsItsDateUntilItIsTakenAway(): void
+    /**
+     * Restored before the daily run or after it, the content is published again without a word from its old date.
+     */
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testAContentBackFromTheTrashLosesItsExpiry(bool $isClosed): void
     {
-        $article = $this->online('article', 'en');
+        $article = $this->online('article', 'en', 'fr');
         $page = Publication::of($article, 'en');
+        $french = Publication::of($article, 'fr');
         $this->planner()->expireAt('ada', $page, self::at('2027-04-01 UTC'), 'trash');
-        self::assertSame(1, $this->runAt('2027-04-01 UTC')->applied);
+        $this->planner()->expireAt('ada', $french, self::at('2027-04-01 UTC'), 'trash');
+
+        self::assertGreaterThan(0, $this->runAt('2027-04-01 UTC')->applied);
         self::assertSame(404, $this->request('/en/articles/secret')->getStatusCode());
-        self::assertSame(1, $this->service(Expiration::class)->closeGone());
+
+        if ($isClosed) {
+            $this->service(Expiration::class)->closeGone();
+        }
 
         $item = $this->entityManager()->getRepository(TrashItem::class)->findAll()[0] ?? null;
         self::assertInstanceOf(TrashItem::class, $item);
         $this->service(Trash::class)->restore($item);
-        $this->contents()->edit($article, 'en', ['excerptTitle' => 'Back', 'slug' => 'back']);
 
-        try {
-            $this->contents()->publish($article, 'en');
-            self::fail('Its date still holds.');
-        } catch (TransitionRefused) {
-            $this->planner()->keep('ada', $page);
+        foreach ([$page, $french] as $language) {
+            $record = $this->record($language);
+            self::assertFalse($record->isClosed());
+            self::assertNull($record->expiresAt);
+            self::assertEquals(self::at('2027-04-01 UTC'), $record->removedExpiresAt);
         }
 
+        $this->contents()->edit($article, 'en', ['excerptTitle' => 'Back', 'slug' => 'back']);
         $this->contents()->publish($article, 'en');
+
         self::assertSame(200, $this->request('/en/articles/back')->getStatusCode());
-        self::assertFalse($this->record($page)->isClosed());
+        self::assertSame(0, $this->runAt('2027-04-02 UTC')->applied);
+        self::assertSame(200, $this->request('/en/articles/back')->getStatusCode());
     }
 
     public function testWhatWasDoneIsInTheAuditTrail(): void

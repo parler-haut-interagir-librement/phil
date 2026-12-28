@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ContentExpiry;
 
 use Phil\ContentBundle\Application\Publication\Publication;
+use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\ContentExpiry\Action\ExpiryActions;
 use Phil\ContentExpiry\Contract\ContentFacts;
 use Phil\ContentExpiry\Contract\ContentInspector;
@@ -111,6 +112,23 @@ final readonly class Expiration
         $this->announcer->announce(new ExpiryClosed($publication, ClosureReason::ContentDeleted));
 
         return true;
+    }
+
+    /**
+     * Opens the records of a content that is back from the trash, without their expiry: a person sets another one.
+     *
+     * @throws ContentChanged when another request changed one of them
+     */
+    public function restored(ContentReference $reference): void
+    {
+        $now = Instant::of($this->clock->now());
+
+        $this->store->atomically(function () use ($reference, $now): void {
+            foreach ($this->store->findAll($reference) as $record) {
+                $this->store->save($record->restored($now));
+                $this->schedule->cancel($record->publication, ExpirySchedule::EXPIRE);
+            }
+        });
     }
 
     /**

@@ -12,6 +12,7 @@ change them, and its CHANGELOG says how.
 | Keep the records elsewhere | Implement `Contract\ExpiryStore` |
 | Write to a reviewer | Listen to `Event\ReviewReminder` |
 | Warn the team of an expiry that is blocked | Listen to `Event\ExpiryBlocked` |
+| Warn the team of a content published late | Listen to `Event\PublicationMissed` |
 | React to a change | Listen to the other events of `Event\` |
 | Change the templates | Override them in `templates/`, under the Twig namespace `PhilContentExpiry` |
 | Reword a text | Translate its key in the `phil_content_expiry` domain |

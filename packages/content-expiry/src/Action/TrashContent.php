@@ -23,7 +23,7 @@ use Psr\Clock\ClockInterface;
 
 /**
  * Moves the content to the trash of phil/trash-bundle, by the `TrashHandler` the application wrote for its kind. It takes
- * every language with it: it is refused while another one is still online or waits for the end of its embargo.
+ * every language with it: it is refused while another one is still online, waits for the end of its embargo or has a draft.
  */
 final readonly class TrashContent implements ExpiryAction
 {
@@ -63,7 +63,7 @@ final readonly class TrashContent implements ExpiryAction
 
         foreach ($this->inspector->languagesOf($publication->reference) as $language) {
             if (!$language->locale->equals($publication->locale) && $this->isNeeded($language, $now)) {
-                throw ActionRefused::because(\sprintf('%s is still online or under embargo, and the trash would take it too.', Text::name($language)));
+                throw ActionRefused::because(\sprintf('%s is still online, under embargo or has a draft, and the trash would take it too.', Text::name($language)));
             }
         }
 
@@ -75,7 +75,7 @@ final readonly class TrashContent implements ExpiryAction
     }
 
     /**
-     * A language whose own date has sent it to the trash too is not: whichever comes first takes both.
+     * A language whose own date has sent it to the trash too is not, draft included: whichever comes first takes both.
      */
     private function isNeeded(Publication $language, DateTimeImmutable $now): bool
     {
@@ -83,6 +83,6 @@ final readonly class TrashContent implements ExpiryAction
         $facts = $this->inspector->inspect($language);
 
         return ($record->visibleFrom instanceof DateTimeImmutable && $record->visibleFrom > $now)
-            || ($facts instanceof ContentFacts && $facts->isOnline() && (self::NAME !== $record->action || !$record->isExpiryDue($now)));
+            || ($facts instanceof ContentFacts && ($facts->isOnline() || $facts->hasDraft) && (self::NAME !== $record->action || !$record->isExpiryDue($now)));
     }
 }

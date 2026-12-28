@@ -69,7 +69,8 @@ final readonly class Reviews
         $everyDays = null === $everyDays ? null : Text::days('A verification', $everyDays);
 
         $facts = $this->inspector->inspect($publication) ?? throw ContentGone::named(Text::name($publication));
-        $record = $this->records->open($publication);
+        $now = $this->clock->now();
+        $record = $this->records->open($publication, $now);
         $changed = $record->reviewedBy($reviewer, $everyDays);
         $isPaused = !$record->nextReviewAt instanceof DateTimeImmutable;
 
@@ -78,8 +79,10 @@ final readonly class Reviews
             return $this->store->save($changed->dueForReview(null, null));
         }
 
-        // The same delay keeps its reminders: a new reviewer is not reminded twice.
-        return $this->store->save(!$isPaused && $everyDays === $record->reviewEveryDays ? $changed : $this->records->dated($changed, $this->clock->now()));
+        // The same delay keeps its reminders: a new reviewer is not reminded twice, but of the one nobody received.
+        $keepsReminders = !$isPaused && $everyDays === $record->reviewEveryDays && !$record->reminderGivenUpAt instanceof DateTimeImmutable;
+
+        return $this->store->save($keepsReminders ? $changed : $this->records->dated($changed, $now));
     }
 
     /**
@@ -94,7 +97,7 @@ final readonly class Reviews
     public function verify(string $actor, Publication $publication, int $version): ExpiryRecord
     {
         $now = $this->clock->now();
-        $record = $this->records->open($publication);
+        $record = $this->records->open($publication, $now);
 
         if (!$this->access->mayVerify(Text::actor($actor), $publication, $record->reviewer)) {
             throw AccessDenied::to('verify', Text::name($publication));

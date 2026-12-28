@@ -136,6 +136,9 @@ final class SqliteExpiryStoreTest extends ExpiryStoreTestCase
             'closed_at' => [null, false],
             'closure' => [32, false],
             'blocked_reason' => [500, false],
+            'reminder_failures' => [null, true],
+            'reminder_given_up_at' => [null, false],
+            'removed_expires_at' => [null, false],
         ], $columns);
         self::assertSame(['expiry_to_remind', 'expiry_to_review', 'expiry_reviewer', 'expiry_verifier', 'primary'], array_values(array_map(static fn (Index $index): string => $index->getObjectName()->toString(), $table->getIndexes())));
     }

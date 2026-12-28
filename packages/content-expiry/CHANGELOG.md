@@ -18,13 +18,16 @@ The next version is 0.1.0-alpha.
   its age.
 - `Reviews`: a reviewer per content and language, and verifications that attest the version read, one language at a
   time.
-- `Reminders`: `ReviewReminder` before a verification lapses, then once it has, each sent once.
+- `Reminders`: `ReviewReminder` before a verification lapses, then once it has, each sent once; one
+  that fails five times, or the number you give, is given up on, and the panel of the reviewer says so.
 - `ExpiryPlanner`: an embargo, and an expiry date with an action of its own.
 - `Visibility`: whether the dates of a content let the public read it, and a preview just before and at each date.
 - `Expiration`, `MarkExpired`, `UnpublishContent`, `MoveToSection`, `ApplyTransition`, `TrashContent` and the
   `ExpiryAction` port.
 - `MissedDates`: an expiry the schedule gave up on is planned again each day, with its reason and an `ExpiryBlocked`
-  event to warn the team; so is the publication of an embargo that was brought forward.
+  event to warn the team; so is the publication of an embargo that was brought forward, made late
+  with a `PublicationMissed` event when the embargo is over.
+- `RemoveExpiryOnRestore`: a content restored from the trash loses its expiry date, and the panel of the dates says so.
 - `ExpiryTransitionHandler` and `SchedulerExpirySchedule`, on `phil/scheduled-transitions-bundle`: a transition planned
   for a deleted content is closed with its reason.
 - `EmbargoGuard`: a content its dates hide cannot be published, by a schedule or by hand.

@@ -43,10 +43,12 @@ use Phil\ContentExpiry\Rule\ExpiryRule;
 use Phil\ContentExpiry\Rule\ExpiryRules;
 use Phil\ContentExpiry\Scheduling\ExpiryTransitionHandler;
 use Phil\ContentExpiry\Scheduling\SchedulerExpirySchedule;
+use Phil\ContentExpiry\Trash\RemoveExpiryOnRestore;
 use Phil\ContentExpiry\Visibility;
 use Phil\ContentExpiry\Workflow\EmbargoGuard;
 use Phil\Publishing\PagePublished;
 use Phil\ScheduledTransitionsBundle\PhilScheduledTransitionsBundle;
+use Phil\TrashBundle\Application\Event\ResourceRestored;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 
 use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
@@ -75,6 +77,7 @@ return static function (ContainerConfigurator $container): void {
     $services->set(MoveToSection::class)->arg('$field', 'section')->tag('app.expiry_action');
     // With phil/trash-bundle.
     $services->set(TrashContent::class)->tag('app.expiry_action');
+    $services->set(RemoveExpiryOnRestore::class)->tag('kernel.event_listener', ['event' => ResourceRestored::class]);
     $services->set(ExpiryActions::class)->args([tagged_iterator('app.expiry_action')]);
 
     $services->set(ExpiryPlanner::class);
@@ -83,7 +86,8 @@ return static function (ContainerConfigurator $container): void {
     $services->set(Visibility::class);
     $services->set(Expiration::class);
     $services->set(MissedDates::class);
-    $services->set(Reminders::class);
+    // The runs that try to send a reminder before it is given up on.
+    $services->set(Reminders::class)->arg('$maxAttempts', 5);
     $services->set(PersonalData::class);
     $services->set(RunExpiryCommand::class)->tag('console.command');
 

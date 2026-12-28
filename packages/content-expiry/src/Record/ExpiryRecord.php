@@ -14,16 +14,19 @@ use Phil\ContentBundle\Application\Publication\Publication;
 final readonly class ExpiryRecord
 {
     /**
-     * @param DateTimeImmutable|null $trackedAt       since when it is followed under the rule of its kind; `null` before its
-     *                                                first publication
-     * @param int                    $revision        0 before the record is first saved
-     * @param string|null            $reviewer        a stable identifier, never an email address
-     * @param int|null               $reviewEveryDays in place of the rule of the kind
-     * @param int|null               $verifiedVersion the version online when it was verified
-     * @param DateTimeImmutable|null $visibleFrom     the end of the embargo
-     * @param DateTimeImmutable|null $expiresAt       the first instant the content is expired
-     * @param DateTimeImmutable|null $expiredAt       when the action was applied
-     * @param string|null            $blockedReason   why the action could not be applied, since its date
+     * @param DateTimeImmutable|null $trackedAt         since when it is followed under the rule of its kind; `null` before its
+     *                                                  first publication
+     * @param int                    $revision          0 before the record is first saved
+     * @param string|null            $reviewer          a stable identifier, never an email address
+     * @param int|null               $reviewEveryDays   in place of the rule of the kind
+     * @param int|null               $verifiedVersion   the version online when it was verified
+     * @param DateTimeImmutable|null $visibleFrom       the end of the embargo
+     * @param DateTimeImmutable|null $expiresAt         the first instant the content is expired
+     * @param DateTimeImmutable|null $expiredAt         when the action was applied
+     * @param string|null            $blockedReason     why the action could not be applied, since its date
+     * @param int                    $reminderFailures  the runs in a row that failed to send the reminder due
+     * @param DateTimeImmutable|null $reminderGivenUpAt when a reminder was given up on, after too many failures
+     * @param DateTimeImmutable|null $removedExpiresAt  the expiry date the content lost when it came back from the trash
      */
     public function __construct(
         public Publication $publication,
@@ -45,6 +48,9 @@ final readonly class ExpiryRecord
         public ?DateTimeImmutable $closedAt = null,
         public ?ClosureReason $closure = null,
         public ?string $blockedReason = null,
+        public int $reminderFailures = 0,
+        public ?DateTimeImmutable $reminderGivenUpAt = null,
+        public ?DateTimeImmutable $removedExpiresAt = null,
     ) {
     }
 
@@ -59,6 +65,14 @@ final readonly class ExpiryRecord
     public function isExpiryDue(DateTimeImmutable $now): bool
     {
         return !$this->isClosed() && null !== $this->action && !$this->expiredAt instanceof DateTimeImmutable && $this->expiresAt instanceof DateTimeImmutable && $this->expiresAt <= $now;
+    }
+
+    /**
+     * Whether its embargo is over and nothing has recorded its publication yet.
+     */
+    public function isPublicationDue(DateTimeImmutable $now): bool
+    {
+        return $this->visibleFrom instanceof DateTimeImmutable && $this->visibleFrom <= $now;
     }
 
     public function saved(): self
@@ -86,12 +100,28 @@ final readonly class ExpiryRecord
      */
     public function dueForReview(?DateTimeImmutable $remindAt, ?DateTimeImmutable $nextReviewAt): self
     {
-        return clone($this, ['remindAt' => $remindAt, 'nextReviewAt' => $nextReviewAt, 'reminded' => ReminderStage::None]);
+        return clone($this, ['remindAt' => $remindAt, 'nextReviewAt' => $nextReviewAt, 'reminded' => ReminderStage::None, 'reminderFailures' => 0, 'reminderGivenUpAt' => null]);
     }
 
     public function remindedOf(ReminderStage $stage): self
     {
-        return clone($this, ['reminded' => $stage]);
+        return clone($this, ['reminded' => $stage, 'reminderFailures' => 0, 'reminderGivenUpAt' => null]);
+    }
+
+    /**
+     * The record as it was before its reminder was marked sent, once more unsent: it is due again at the next run.
+     */
+    public function reminderFailed(self $before): self
+    {
+        return clone($before, ['revision' => $this->revision, 'reminderFailures' => $before->reminderFailures + 1]);
+    }
+
+    /**
+     * The reminder marked sent never was, and is not tried any more; that of the next stage still is.
+     */
+    public function reminderGivenUp(DateTimeImmutable $at): self
+    {
+        return clone($this, ['reminderGivenUpAt' => $at]);
     }
 
     public function embargoedUntil(?DateTimeImmutable $visibleFrom): self
@@ -101,7 +131,7 @@ final readonly class ExpiryRecord
 
     public function expiring(?DateTimeImmutable $expiresAt, ?string $action, ?string $target): self
     {
-        return clone($this, ['expiresAt' => $expiresAt, 'action' => $action, 'target' => $target, 'expiredAt' => null, 'blockedReason' => null]);
+        return clone($this, ['expiresAt' => $expiresAt, 'action' => $action, 'target' => $target, 'expiredAt' => null, 'blockedReason' => null, 'removedExpiresAt' => null]);
     }
 
     public function expired(DateTimeImmutable $at): self
@@ -115,11 +145,17 @@ final readonly class ExpiryRecord
     }
 
     /**
-     * The record of a content that is back, from the trash: its dates still hold.
+     * The record of a content that is back from the trash, without its expiry, whose date is kept to be shown. An embargo
+     * still running holds; one that ended meanwhile is gone too, or the content would be published by itself.
      */
-    public function reopened(): self
+    public function restored(DateTimeImmutable $now): self
     {
-        return clone($this, ['closedAt' => null, 'closure' => null]);
+        return clone($this->expiring(null, null, null), [
+            'closedAt' => null,
+            'closure' => null,
+            'visibleFrom' => $this->visibleFrom > $now ? $this->visibleFrom : null,
+            'removedExpiresAt' => $this->expiresAt ?? $this->removedExpiresAt,
+        ]);
     }
 
     public function closed(DateTimeImmutable $at, ClosureReason $reason): self

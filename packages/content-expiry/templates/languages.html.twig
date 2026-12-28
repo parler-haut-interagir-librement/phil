@@ -50,6 +50,7 @@
                         {% else %}
                             {{ 'languages.none'|trans({}, domain) }}
                         {% endif %}
+                        {% if state.record and state.record.reminderGivenUpAt %}<br>{{ 'languages.given_up'|trans({}, domain) }}{% endif %}
                     {% endblock %}{% endcomponent %}
                 {% endblock %}{% endcomponent %}
             {% endfor %}

@@ -48,8 +48,11 @@ panel of the dates shows it. Once a day, `MissedDates::run()`, which the command
 
 - plans the expiry again, and dispatches `ExpiryBlocked`: the application's listener warns the team, each day until the
   action is applied, or the date moved or removed;
-- plans again the publication at the end of an embargo, when it was brought forward and refused. An embargo that ended
-  in the meantime is left alone: the content is not published late, but by hand.
+- plans again the publication at the end of an embargo, when it was brought forward and refused. When the embargo ended
+  in the meantime, the content is published at the next run of the schedule, and `PublicationMissed` is dispatched for
+  the listener to warn the team. To keep the content offline, lift its embargo.
+
+An embargo is over once the content is published: taken offline later, by hand, it stays offline.
 
 ## The trash
 
@@ -57,11 +60,12 @@ No action deletes for good. `TrashContent` needs `phil/trash-bundle`, and a `Tra
 kind of content.
 
 The trash takes every language of a content, drafts included. The action is refused, and [planned
-again](#a-date-that-was-missed), while another language is online or under embargo, unless its own date has sent it to
-the trash too.
+again](#a-date-that-was-missed), while another language is online, under embargo or has a draft, unless its own date
+has sent it to the trash too.
 
-A content restored from the trash keeps its dates: it cannot be published again until the one that sent it there is
-moved or removed.
+`RemoveExpiryOnRestore` takes the expiry date off a content restored from the trash, in each language, and the panel of
+the dates says so until another date is set or the mention put aside. An embargo still running holds; one that ended in
+the trash is lifted, so that the content does not come out by itself.
 
 ## What the public sees
 

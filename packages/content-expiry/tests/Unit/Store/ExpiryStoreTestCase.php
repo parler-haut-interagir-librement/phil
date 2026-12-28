@@ -57,6 +57,9 @@ abstract class ExpiryStoreTestCase extends TestCase
             World::at('2027-01-08 00:00:08'),
             ClosureReason::ContentDeleted,
             'Refusé 🎲',
+            3,
+            World::at('2027-01-09 00:00:09'),
+            World::at('2027-01-10 00:00:10'),
         );
 
         $saved = $store->save($record);

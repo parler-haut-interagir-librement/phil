@@ -180,4 +180,23 @@ final class RunExpiryCommandTest extends ExpiryTestCase
     {
         return array_values(array_filter(array_map(trim(...), explode("\n", $display)), static fn (string $line): bool => '' !== $line));
     }
+
+    public function testWhatTheTeamMustSeeIsAWarning(): void
+    {
+        $world = new World();
+        $world->store->save(new ExpiryRecord($world->draft(), visibleFrom: World::at('2027-02-01')));
+        $world->store->save(new ExpiryRecord($world->draft('fr'), visibleFrom: World::at('2027-04-01')));
+        $world->store->save(new ExpiryRecord($world->online(id: '2'), remindAt: World::at('2027-02-01'), nextReviewAt: World::at('2027-02-02'), reminderFailures: 4));
+        $world->announced->fails = true;
+
+        $tester = $this->alone($world);
+
+        self::assertSame(1, $tester->execute([], ['capture_stderr_separately' => true]));
+        self::assertStringContainsString('0 missed expiries and 2 missed publications planned again.', $tester->getDisplay());
+        self::assertStringContainsString('1 contents were not published at the end of their embargo.', $tester->getErrorOutput());
+        self::assertStringContainsString('1 reminders failed too many times: they are not tried any more.', $tester->getErrorOutput());
+
+        self::assertSame(0, $tester->execute([], ['capture_stderr_separately' => true]));
+        self::assertSame('', $tester->getErrorOutput());
+    }
 }

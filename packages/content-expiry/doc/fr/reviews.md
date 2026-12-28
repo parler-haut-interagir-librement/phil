@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=559348a8d607b24b19d4e6a3d53989f78f5aa1f1508469fa76cd2a314b093993 -->
+<!-- phil-dev source-sha256=02650196b2bdff01121c321d61b147e72a721df5057f049b90f9ae6d9b7248a7 -->
 # Vérification
 
 ## Les droits
@@ -74,8 +74,10 @@ Un contenu hors ligne n'est ni vérifié ni rappelé. Son délai est mis de côt
 dernière vérification quand il est en ligne.
 
 Chaque rappel est marqué envoyé avant de partir : deux passages simultanés l'envoient une fois. Quand un écouteur lance
-une exception, elle est journalisée et le rappel est à refaire au passage suivant, avant les autres : celui qui échoue
-toujours prend chaque jour une place de `--limit`.
+une exception, elle est journalisée et le rappel est à refaire au passage suivant, avant les autres. Après cinq échecs,
+ou le `$maxAttempts` donné à `Reminders`, il est abandonné : le journal, la commande et le panneau du responsable le
+disent. Le second rappel est quand même essayé. Les rappels recommencent quand quelqu'un enregistre le responsable ou
+vérifie le contenu.
 
 ## Données personnelles
 

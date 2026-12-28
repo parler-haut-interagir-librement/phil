@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d464cff459ca6ba7d485e392c7f5028bbec10d664b957f2ca9bda5d2bcf1dabe -->
+<!-- phil-dev source-sha256=7fef00142ef6d3eb6b764c1a0f6cd7e985c712960533c1905704afd6f71418b9 -->
 # Stockage
 
 `Dbal\DbalExpiryStore` garde une ligne par contenu et par langue dans la table `phil_content_expiry` ; ce nom est son
@@ -24,9 +24,11 @@ public function up(Schema $schema): void
 | `reviewer`, `review_every_days` | Qui en répond, et un délai qui lui est propre |
 | `verified_at`, `verified_by`, `verified_version` | La dernière vérification |
 | `remind_at`, `next_review_at`, `reminded` | Sa fin, et le dernier rappel envoyé |
+| `reminder_failures`, `reminder_given_up_at` | Les échecs de suite du rappel à envoyer, et quand un rappel a été abandonné |
 | `visible_from`, `expires_at` | La fin de l'embargo, et la date d'expiration |
 | `expiry_action`, `expiry_target`, `expired_at` | L'action, ce qu'elle demande, et quand elle a été appliquée |
 | `blocked_reason` | Pourquoi le dernier essai de l'action a échoué |
+| `removed_expires_at` | La date d'expiration perdue au retour de la corbeille |
 | `closed_at`, `closure` | Quand et pourquoi plus rien n'est planifié |
 
 Sur MySQL et MariaDB, les textes sont en `utf8mb4_bin` : deux identifiants qui diffèrent par une majuscule ou un accent

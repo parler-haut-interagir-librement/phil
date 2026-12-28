@@ -5,11 +5,18 @@
  #   reviewers  the names of those who may be chosen, by identifier
  #   path       where the form posts `reviewer` and `days`
  #   csrf       its token, posted as `_token`
+ #   timezone   the time zone of the date shown; UTC by default
  #}
 {% set domain = 'phil_content_expiry' %}
 {% set record = state.record %}
 {% set reviewer = record ? record.reviewer : null %}
 {% set id = 'phil-content-reviewer-' ~ state.publication.reference.resourceKey ~ '-' ~ state.publication.reference.resourceId ~ '-' ~ state.publication.locale.value %}
+{% if record and record.reminderGivenUpAt %}
+    {% component (phil_ux_kit('Alert')) with {variant: 'warning'} %}{% block content %}
+        <p>{{ 'reviewer.given_up'|trans({'%date%': record.reminderGivenUpAt|date('Y-m-d', timezone|default('UTC'))}, domain) }}</p>
+    {% endblock %}{% endcomponent %}
+{% endif %}
+
 <form method="post" action="{{ path }}">
     <input type="hidden" name="_token" value="{{ csrf }}">
     {% component (phil_ux_kit('Field')) with {for: id} %}{% block content %}

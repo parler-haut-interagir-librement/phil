@@ -155,23 +155,53 @@ final class ExpiryPlannerTest extends TestCase
     }
 
     /**
-     * A content back from the trash: the dates that still hide it can be taken away.
+     * A content back from the trash loses the date that would hide it, and its record says so until someone has read it.
      */
-    public function testAContentThatIsBackKeepsItsDates(): void
+    public function testAContentThatIsBackLosesItsExpiry(): void
     {
         $world = new World(new ExpiryRule('page', expiresAfterDays: 60));
         $page = $world->online();
-        $record = new ExpiryRecord($page, World::at('2027-01-01'), expiresAt: World::at('2027-02-01'), action: 'unpublish', expiredAt: World::at('2027-02-01'));
+        $record = new ExpiryRecord($page, World::at('2027-01-01'), expiresAt: World::at('2027-02-01'), action: 'unpublish', target: 'archives', expiredAt: World::at('2027-02-01'), blockedReason: 'Refused.');
         $world->store->save($record->closed(World::at('2027-02-02'), ClosureReason::ContentDeleted));
 
         $back = $world->planner->track($page);
+
         self::assertEquals($back, $world->record());
         self::assertFalse($back->isClosed());
-        self::assertNull($back->closure);
-        self::assertFalse($world->visibility->isVisible($page));
-
-        self::assertNull($world->planner->keep('ada', $page)->expiresAt);
+        self::assertSame([null, null, null, null, null, null], [$back->closure, $back->expiresAt, $back->action, $back->target, $back->expiredAt, $back->blockedReason]);
+        self::assertEquals(World::at('2027-02-01'), $back->removedExpiresAt);
         self::assertTrue($world->visibility->isVisible($page));
+        self::assertNull($world->planner->keep('ada', $page)->removedExpiresAt);
+        self::assertSame($world->record(), $world->planner->keep('ada', $page));
+        self::assertNull($world->planner->expireAt('ada', $page, World::at('2027-04-01'))->removedExpiresAt);
+    }
+
+    /**
+     * Without this, the daily run would publish it again after someone took it offline.
+     */
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testAPublicationEndsTheEmbargo(bool $isFollowed): void
+    {
+        $world = new World();
+        $page = $world->online();
+        $world->store->save(new ExpiryRecord($page, $isFollowed ? World::at('2027-01-01') : null, visibleFrom: World::at('2027-03-01 12:00:00')));
+
+        self::assertNull($world->planner->track($page)->visibleFrom);
+        self::assertNull($world->record()?->visibleFrom);
+        self::assertNotNull($world->record()?->trackedAt);
+    }
+
+    #[TestWith([true, '2027-03-01 12:00:01'])]
+    #[TestWith([false, '2027-03-01 12:00:00'])]
+    public function testAnEmbargoNotHonouredYetStays(bool $isOnline, string $visibleFrom): void
+    {
+        $world = new World();
+        $page = $isOnline ? $world->online() : $world->draft();
+        $record = $world->store->save(new ExpiryRecord($page, World::at('2027-01-01'), visibleFrom: World::at($visibleFrom)));
+
+        self::assertSame($record, $world->planner->track($page));
+        self::assertSame($record, $world->record());
     }
 
     public function testTheEmbargoOfAContentThatIsBackCanBeLifted(): void

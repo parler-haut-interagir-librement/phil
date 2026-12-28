@@ -1,7 +1,8 @@
-<!-- phil-dev source-sha256=46ee60570cd9f5aacad7488cde64804bdc5d678ed558cbba871c13f6625386d1 -->
+<!-- phil-dev source-sha256=c3bf6d5ac933b16185492a6e7643d961531e52dd31b8042ea862e113f2939bcb -->
 # phil/content-expiry
 
-**Contenu qui signale son âge ou expire à une date, comme règle éditoriale.**
+**Du contenu qui montre son âge, demande à être vérifié, reste sous embargo ou expire à une date, langue par langue,
+dans Symfony.**
 
 phil/content-expiry est une bibliothèque PHP pour un site sur `phil/content-bundle`. Une règle par genre de contenu dit
 quand une vieille page en avertit ses lecteurs, à quel rythme quelqu'un doit la vérifier, et ce qu'elle devient à sa

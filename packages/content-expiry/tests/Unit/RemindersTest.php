@@ -6,6 +6,7 @@ namespace Phil\ContentExpiry\Tests\Unit;
 
 use Override;
 use Phil\ContentExpiry\Event\ReviewReminder;
+use Phil\ContentExpiry\Exception\InvalidExpiry;
 use Phil\ContentExpiry\Record\ExpiryRecord;
 use Phil\ContentExpiry\Record\ReminderStage;
 use Phil\ContentExpiry\ReminderReport;
@@ -160,5 +161,55 @@ final class RemindersTest extends TestCase
         }
 
         self::assertSame(100, $world->reminders->run()->sent);
+    }
+
+    /**
+     * Its reviewer is gone for good: five runs, then no more, until the content lapses, which has its own reminder.
+     */
+    public function testAReminderThatAlwaysFailsIsGivenUp(): void
+    {
+        $world = new World(new ExpiryRule('page', reviewEveryDays: 10));
+        $world->store->save(new ExpiryRecord($page = $world->online(), reviewer: 'bob', remindAt: World::at('2027-02-01'), nextReviewAt: World::at('2027-04-01')));
+        $world->announced->fails = true;
+
+        foreach ([1, 2, 3, 4] as $failures) {
+            self::assertEquals(new ReminderReport(0, 1), $world->reminders->run());
+            self::assertSame([ReminderStage::None, $failures, null], [$world->record()?->reminded, $world->record()?->reminderFailures, $world->record()?->reminderGivenUpAt]);
+        }
+
+        self::assertEquals(new ReminderReport(0, 1, 1), $world->reminders->run());
+        self::assertSame('A review reminder was given up on.', $world->logged->lines[4][1]);
+        self::assertSame([ReminderStage::Soon, 0], [$world->record()?->reminded, $world->record()?->reminderFailures]);
+        self::assertEquals(World::at('2027-03-01 12:00:00'), $world->record()?->reminderGivenUpAt);
+        self::assertEquals(new ReminderReport(0, 0), $world->reminders->run());
+
+        $world->clock->modify('2027-04-01 00:00:00');
+
+        self::assertEquals(new ReminderReport(0, 1), $world->reminders->run());
+        self::assertEquals(World::at('2027-03-01 12:00:00'), $world->record()?->reminderGivenUpAt, 'still said while the next one is tried');
+
+        $world->announced->fails = false;
+
+        self::assertEquals(new ReminderReport(1, 0), $world->reminders->run());
+        self::assertSame([ReminderStage::Overdue, 0, null], [$world->record()?->reminded, $world->record()?->reminderFailures, $world->record()?->reminderGivenUpAt]);
+
+        // Someone else answers for it: the reminder nobody received starts over.
+        $world->store->save($world->store->find($page)?->reminderGivenUp(World::at('2027-04-01')) ?? new ExpiryRecord($page));
+        $saved = $world->reviews->assign('ada', $page, 'eve');
+
+        self::assertSame([ReminderStage::None, 0, null], [$saved->reminded, $saved->reminderFailures, $saved->reminderGivenUpAt]);
+    }
+
+    public function testTheNumberOfAttemptsIsTheApplications(): void
+    {
+        $world = new World();
+        $world->store->save(new ExpiryRecord($world->online(), remindAt: World::at('2027-02-01'), nextReviewAt: World::at('2027-03-02')));
+        $world->announced->fails = true;
+
+        self::assertSame(1, new Reminders($world->store, $world->site, $world->clock, $world->announced, maxAttempts: 1)->run()->givenUp);
+
+        $this->expectException(InvalidExpiry::class);
+
+        new Reminders($world->store, $world->site, $world->clock, $world->announced, maxAttempts: 0);
     }
 }
