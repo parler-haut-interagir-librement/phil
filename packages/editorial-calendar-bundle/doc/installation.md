@@ -28,6 +28,13 @@ php bin/console doctrine:migrations:migrate
 
 It creates `phil_editorial_item`, `phil_editorial_batch` and `phil_editorial_feed_token`.
 
+### Collation of the keys
+
+On MySQL and MariaDB, whose default collations fold case and accents, the content, the author and the section of an
+item, and the person of a secret address, take `utf8mb4_bin`, set on the mapping by `BinaryKeysListener`: the items of
+`ann` are never those of `Ann`. The listener stays with `enabled: false`, where the tables stay mapped. PostgreSQL and
+SQLite compare these identifiers byte by byte already.
+
 ## The pages
 
 ```yaml

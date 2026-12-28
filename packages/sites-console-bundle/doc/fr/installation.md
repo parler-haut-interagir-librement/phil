@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=24fe78add0f583b6c2b10f05e490142527140e1d397b48f63cfa17bd0b1fbc3c -->
+<!-- phil-dev source-sha256=a86c96f10e7b827b8165c5755d1c9d71664ada2e2b901020adab4efe35f725cc -->
 # Installation
 
 ## Prérequis
@@ -107,6 +107,28 @@ Le bundle associe ses six tables à Doctrine quand la console est activée avec 
 php bin/console doctrine:migrations:diff
 php bin/console doctrine:migrations:migrate
 ```
+
+### Collation des clés
+
+Sur MySQL et MariaDB, dont les collations par défaut ignorent la casse et les accents, les comptes que nomment le
+journal, les envois, les plans de mise à jour et les rotations de clé, et les clés publiques en base64, prennent
+`utf8mb4_bin`, que `BinaryKeysListener` pose sur le mappage : une requête de l'application sur ce qu'`ann` a fait ne
+trouve jamais ce qu'`Ann` a fait, et deux clés qui diffèrent par la casse sont deux clés. PostgreSQL et SQLite comparent
+déjà ces textes octet par octet. `utf8mb4_bin` ignore les espaces qui terminent un texte : une application dont les
+comptes peuvent finir par une espace compare aussi `LENGTH()`.
+
+### Mise à niveau depuis 0.1
+
+Jusqu'à la 0.2, ces colonnes gardaient sur MySQL et MariaDB la collation par défaut de la connexion.
+`doctrine:migrations:diff` écrit la migration qui les amène à `utf8mb4_bin` ; exécutez-la avec
+`doctrine:migrations:migrate`. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit les tables et
+retient les écritures pendant ce temps : choisissez un moment calme si l'une est grande. Chaque ligne est gardée. Sur
+PostgreSQL et SQLite, le diff n'a rien à écrire.
+
+**Ce que la collation avait déjà confondu reste à réparer.** Le bundle lui-même ne cherche jamais par compte. Une
+application qui exportait ou effaçait les actions d'`ann` avec sa propre requête touchait aussi celles d'`Ann` :
+vérifiez ce qu'elle a écrit pour les comptes qui diffèrent par la casse ou les accents. Aucune clé n'est unique : la
+migration ne s'arrête jamais sur un doublon.
 
 ### Les recettes du kit
 

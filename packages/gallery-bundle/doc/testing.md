@@ -14,6 +14,11 @@ behaviour. The capture dates are read from JPEG images the tests write, with the
 Stimulus controller run under Node's test runner. In the monorepo, Infection holds the package at 100 % of covered
 mutants.
 
+The integration suite, under `tests/Integration`, runs the Doctrine storage on MySQL 8.4 and PostgreSQL 17, at
+`PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them: the tables of the version before are
+migrated with their rows, the next migration has nothing to do, and two identifiers that differ by case or accents are
+never mixed.
+
 ## Fuzzing
 
 The fuzz target `gallery-smart-rule` reads any bytes as the JSON of a stored smart rule: refused with

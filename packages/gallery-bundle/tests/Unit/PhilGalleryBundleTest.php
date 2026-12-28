@@ -14,6 +14,7 @@ use Phil\GalleryBundle\Application\GalleryPages;
 use Phil\GalleryBundle\Domain\Repository\GalleryRepository;
 use Phil\GalleryBundle\Infrastructure\Calendar\CalendarEventParticipants;
 use Phil\GalleryBundle\Infrastructure\DependencyInjection\OptionalIntegrationsPass;
+use Phil\GalleryBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\GalleryBundle\Infrastructure\Doctrine\DoctrineGalleryRepository;
 use Phil\GalleryBundle\Infrastructure\Memory\InMemoryGalleryRepository;
 use Phil\GalleryBundle\Infrastructure\Moderation\GalleryModerationTarget;
@@ -62,6 +63,8 @@ final class PhilGalleryBundleTest extends TestCase
 
         self::assertFalse($container->getParameter('phil_gallery.enabled'));
         self::assertFalse($container->hasDefinition(Galleries::class));
+        // The tables stay mapped: a migration must not take the collation of the keys back.
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
     }
 
     public function testTheAlias(): void

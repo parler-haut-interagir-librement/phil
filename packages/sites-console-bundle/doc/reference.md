@@ -69,6 +69,7 @@
 | `Infrastructure\Monitoring\MonitoringSiteHealth`, `UnknownSiteHealth` | The health from `phil/monitoring-bundle`, or unknown. |
 | `Infrastructure\Cache\CacheNonceStore` | The nonces in a PSR-6 pool. |
 | `Infrastructure\Cache\CacheConsoleKeyStore`, `Infrastructure\Memory\InMemoryConsoleKeyStore` | The agent's console keys in a PSR-6 pool, or in memory for tests. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Infrastructure\Doctrine\Doctrine*Repository` | The Doctrine stores. |
 | `Infrastructure\Memory\InMemory*Repository` | The memory stores, for tests. |
 | `Infrastructure\Messenger\PullSiteHandler`, `DeliverConfigurationPushHandler`, `RunUpdatePlanHandler` | The handlers. |

@@ -10,6 +10,7 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\ORM\Tools\SchemaValidator;
 use Override;
+use Phil\EditorialCalendar\AuthorId;
 use Phil\EditorialCalendar\ItemState;
 use Phil\EditorialCalendar\PlannedItem;
 use Phil\EditorialCalendarBundle\Domain\DueEntry;
@@ -91,6 +92,7 @@ abstract class ServerTestCase extends TestCase
         $titles = static fn (string $person): array => array_column((array) ($privacy->export(DataSubject::fromString($person))['items'] ?? []), 'title');
 
         self::assertSame([['Of ada'], ['Of Ada']], [$titles('ada'), $titles('Ada')]);
+        self::assertSame([['Of ada'], ['Of Ada']], array_map(static fn (string $author): array => World::titles(...$world->calendar->ofAuthor(new AuthorId($author), 10)), ['ada', 'Ada']));
         $privacy->erase(DataSubject::fromString('ada'));
         self::assertSame([[], ['Of Ada'], ['Of ada']], [$titles('ada'), $titles('Ada'), $titles('erased')]);
         self::assertSame([null, true], [$world->feeds->issuedAt('ada'), $world->feeds->issuedAt('Ada') instanceof DateTimeImmutable]);

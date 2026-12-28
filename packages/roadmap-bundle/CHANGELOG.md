@@ -8,10 +8,18 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.1-alpha.
+The next version is 0.2.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row. See [Upgrading from 0.1](doc/installation.md#upgrading-from-01).
+On PostgreSQL, there is nothing to run.
 
 ### Security
 
+- On MySQL and MariaDB, the erasure of `ann` no longer takes the items and the links of `Ann` from her, and the board
+  `product` no longer shows the items of `Product`: these columns set no collation, so that they folded case and
+  accents. `BinaryKeysListener` gives them `utf8mb4_bin`, and an identifier that differs by final spaces only, which
+  this collation ignores, is told apart by its length.
 - Requires `phil/ideas-bundle` 0.4.0-alpha: earlier versions, where MySQL took the support of a member for another's,
   are no longer accepted.
 

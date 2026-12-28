@@ -230,7 +230,7 @@ final readonly class DoctrineRoadmapRepository implements RoadmapRepositoryInter
         $changed = $this->entityManager->createQueryBuilder()
             ->update($class, 'x')
             ->set(\sprintf('x.%s', $field), ':to')
-            ->where(\sprintf('x.%s = :from', $field))
+            ->where(\sprintf('x.%1$s = :from AND LENGTH(x.%1$s) = LENGTH(:from)', $field))
             ->setParameter('to', $to)
             ->setParameter('from', $from)
             ->getQuery()

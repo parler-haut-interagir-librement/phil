@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0d79e45d35c65d40bf80cd3569f9f9830c1de40f7de581561c5e55c0dfb32551 -->
+<!-- phil-dev source-sha256=2b2fe07e66f90cc7236ed5f8e1befee68f6276555413496fde40204d1fa5671a -->
 # Installation
 
 ```sh
@@ -28,6 +28,13 @@ php bin/console doctrine:migrations:migrate
 ```
 
 Elle crée `phil_editorial_item`, `phil_editorial_batch` et `phil_editorial_feed_token`.
+
+### Collation des clés
+
+Sur MySQL et MariaDB, dont les collations par défaut ignorent la casse et les accents, le contenu, l'auteur et la
+rubrique d'un élément, et la personne d'une adresse secrète, prennent `utf8mb4_bin`, que `BinaryKeysListener` pose sur
+le mappage : les éléments d'`ann` ne sont jamais ceux d'`Ann`. L'écouteur reste avec `enabled: false`, où les tables
+restent mappées. PostgreSQL et SQLite comparent déjà ces identifiants octet par octet.
 
 ## Les pages
 

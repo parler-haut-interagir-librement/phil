@@ -10,6 +10,7 @@ use DateTimeZone;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\Events;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use LogicException;
@@ -26,6 +27,7 @@ use Phil\EditorialCalendarBundle\Application\LocalTime;
 use Phil\EditorialCalendarBundle\Application\Publications;
 use Phil\EditorialCalendarBundle\Domain\Model\EditorialBatch;
 use Phil\EditorialCalendarBundle\Domain\Model\EditorialItem;
+use Phil\EditorialCalendarBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\EditorialCalendarBundle\Infrastructure\Doctrine\DoctrineCalendarRepository;
 use Phil\EditorialCalendarBundle\Infrastructure\Doctrine\DoctrineFeedTokenRepository;
 use Psr\Log\AbstractLogger;
@@ -73,6 +75,7 @@ final class World
         $configuration->enableNativeLazyObjects(true);
 
         $this->entityManager = new EntityManager($connection ?? DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]), $configuration);
+        $this->entityManager->getEventManager()->addEventListener(Events::loadClassMetadata, new BinaryKeysListener());
 
         if ($create) {
             $tool = new SchemaTool($this->entityManager);

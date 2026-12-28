@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48cf6fc6a5db0f37dce1d7acc73f50a0cb4414993a299f7b454c6846840eaf77 -->
+<!-- phil-dev source-sha256=25f8e8de34d72227b2f8edcdb4928158d17bff4c4839a04498a2a8049471dac0 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les noms sont sous `Phil\EditorialCalendarBundle`.
@@ -33,6 +33,7 @@ Chaque type public du paquet, avec son rôle. Les noms sont sous `Phil\Editorial
 | `Domain\Exception\EditorialCalendarBundleException` | Toutes les exceptions du bundle. |
 | `Domain\Exception\InputRefused` | Un refus, avec son `Refusal`. |
 | `Domain\Exception\NotFound` | L'élément ou le lot n'existe pas. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Infrastructure\Doctrine\DoctrineCalendarRepository` | Les éléments et les lots dans leurs tables. |
 | `Infrastructure\Doctrine\DoctrineFeedTokenRepository` | Les adresses dans leur table. |
 | `Infrastructure\ScheduledTransitions\ScheduledTransitions` | Montre les transitions de `phil/scheduled-transitions-bundle`. |

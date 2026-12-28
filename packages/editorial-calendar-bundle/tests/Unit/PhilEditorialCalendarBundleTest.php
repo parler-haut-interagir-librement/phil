@@ -25,6 +25,7 @@ use Phil\EditorialCalendarBundle\Domain\Model\EditorialItem;
 use Phil\EditorialCalendarBundle\Infrastructure\Console\PublishCommand;
 use Phil\EditorialCalendarBundle\Infrastructure\DependencyInjection\EditorialCalendarServices;
 use Phil\EditorialCalendarBundle\Infrastructure\DependencyInjection\OptionalServicesPass;
+use Phil\EditorialCalendarBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\EditorialCalendarBundle\Infrastructure\Http\BatchController;
 use Phil\EditorialCalendarBundle\Infrastructure\Http\CalendarController;
 use Phil\EditorialCalendarBundle\Infrastructure\Http\FeedController;
@@ -188,11 +189,12 @@ final class PhilEditorialCalendarBundleTest extends TestCase
         self::assertSame([realpath($root.'/assets/src'), realpath($root.'/assets/styles')], array_map(realpath(...), array_keys($paths)));
     }
 
-    public function testDisabledItRegistersNothing(): void
+    public function testDisabledItKeepsOnlyTheCollationOfItsTables(): void
     {
         $container = $this->compile(['enabled' => false]);
         self::assertFalse($container->getParameter('phil_editorial_calendar.enabled'));
-        self::assertSame([], array_filter($container->getServiceIds(), static fn (string $id): bool => str_contains($id, 'EditorialCalendar')));
+        self::assertSame([BinaryKeysListener::class], array_values(array_filter($container->getServiceIds(), static fn (string $id): bool => str_contains($id, 'EditorialCalendar'))));
+        self::assertSame([['event' => 'loadClassMetadata']], $container->getDefinition(BinaryKeysListener::class)->getTag('doctrine.event_listener'));
     }
 
     public function testEverythingIsThereInAWholeApplication(): void

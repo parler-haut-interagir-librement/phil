@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=902047a9e4f04ebef9d14fc0d99cb242efd188834b4e174a524d5c17dfd06eb9 -->
+<!-- phil-dev source-sha256=93ff56d76780853b014e801f8990d77b4bd132223f942504c43d97920113df04 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,18 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.1](doc/fr/installation.md#mise-à-niveau-depuis-01). Sur PostgreSQL, il n'y a rien à exécuter.
 
 ### Sécurité
 
+- Sur MySQL et MariaDB, l'effacement d'`ann` ne prend plus à `Ann` ses éléments et ses liens, et le tableau `product` ne
+  montre plus les éléments de `Product` : ces colonnes ne fixaient aucune collation, si bien qu'elles ignoraient la
+  casse et les accents. `BinaryKeysListener` leur donne `utf8mb4_bin`, et un identifiant qui ne diffère que par des
+  espaces finales, que cette collation ignore, se distingue par sa longueur.
 - Exige `phil/ideas-bundle` 0.4.0-alpha : les versions antérieures, où MySQL prenait l'appui d'un membre pour celui d'un
   autre, ne sont plus acceptées.
 

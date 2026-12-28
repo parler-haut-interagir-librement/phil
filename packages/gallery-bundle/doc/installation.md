@@ -28,3 +28,22 @@ Each integration is used only when its package is installed and its bundle enabl
 | `ext-exif` | `CaptureDate`, the instant a photo was taken, read from its EXIF. |
 
 The Stimulus controller ships in `assets/`: with Symfony UX, it registers as `phil--gallery-bundle--gallery-viewer`.
+
+## Collation of the keys
+
+On MySQL and MariaDB, whose default collations fold case and accents, the owner of an album, its event and the
+contributor of a photo take `utf8mb4_bin`, set on the mapping by `BinaryKeysListener`: `ann` never owns the albums of
+`Ann`, and the event `con-1` is not the event `Con-1`. The listener stays with `enabled: false` and `store: memory`,
+where the tables stay mapped. PostgreSQL and SQLite compare these identifiers byte by byte already.
+
+## Upgrading from 0.2
+
+Until 0.3, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
+writes the migration that brings them to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. It was tried on MySQL
+8.4 and MariaDB 11.8. The server rewrites the tables and holds the writes meanwhile: choose a quiet moment for a large
+one. Every row is kept. On PostgreSQL and SQLite the diff has nothing to write.
+
+**What the collation had already confused stays to be repaired.** The export of `ann` gave the albums and the photos of
+`Ann`. Her erasure deleted them, or gave them to the stand-in: look in your backups when a member lost albums after the
+erasure of another whose identifier differs by case or accents. No key is unique, so that the migration never stops on a
+duplicate.

@@ -36,6 +36,25 @@ bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
 ```
 
+### Collation of the keys
+
+On MySQL and MariaDB, whose default collations fold case and accents, the board, who planned an item and who linked an
+idea take `utf8mb4_bin`, set on the mapping by `BinaryKeysListener`: the board `product` is not the board `Product`, and
+what `Ann` planned is never of `ann`. The listener stays with `enabled: false` and `store: memory`, where the tables
+stay mapped. PostgreSQL and SQLite compare these identifiers byte by byte already. `utf8mb4_bin` ignores the spaces that
+end a text: the bundle compares the members with their length too.
+
+### Upgrading from 0.1
+
+Until 0.2, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
+writes the migration that brings them to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. It was tried on MySQL
+8.4 and MariaDB 11.8. The server rewrites the tables and holds the writes meanwhile: choose a quiet moment for a large
+one. Every row is kept. On PostgreSQL and SQLite the diff has nothing to write.
+
+**What the collation had already confused stays to be repaired.** The erasure of `ann` gave the items and the links of
+`Ann` to the stand-in: only a backup tells whose they were. No key of a member or of a board is unique, so that the
+migration never stops on a duplicate.
+
 ## The counts
 
 The count of an item is stored, so that a column sorts in SQL. With `listen_to_ideas` on, the default, it follows the

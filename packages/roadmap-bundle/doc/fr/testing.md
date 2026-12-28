@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b997a764bf33b3edf56e8b32df56990add03b7ee03f4b78524096ac29a68e26c -->
+<!-- phil-dev source-sha256=d7c7bcd95504ec031ce34effff58d348178741703e3b203cf8038d7bd9705939 -->
 # Tests
 
 ## Les tests du paquet
@@ -14,6 +14,11 @@ phil/ideas-bundle en mémoire, et sur un magasin de feuille de route qui rend de
 sauvegardé se perde comme dans une base de données ; deux éditeurs qui lient en même temps sont joués par un magasin
 qui lie d'abord pour l'autre ; et le conteneur est construit à partir du bundle seul. Dans le monodépôt, Infection tient
 le paquet à 100 % des mutants couverts.
+
+La suite d'intégration, sous `tests/Integration`, fait tourner le stockage Doctrine sur MySQL 8.4 et PostgreSQL 17, à
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est sautée sans eux : les tables de la version précédente sont
+migrées avec leurs lignes, la migration suivante n'a rien à faire, et deux identifiants qui diffèrent par la casse ou
+les accents ne sont jamais confondus.
 
 ## Tester le code qui se sert de la feuille de route
 

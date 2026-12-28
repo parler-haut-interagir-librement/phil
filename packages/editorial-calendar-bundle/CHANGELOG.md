@@ -27,4 +27,6 @@ The next version is 0.1.0-alpha.
 - Secret iCalendar addresses, one per account, that stop answering when the account loses the right to see the calendar.
 - The ports `ContentLibrary` and `AuthorDirectory`, for the titles, the links and the names on the pages.
 - Export and erasure with `phil/privacy-bundle`.
+- Authors, sections, contents and accounts in `utf8mb4_bin` on MySQL and MariaDB, so that `ann` never has the items of
+  `Ann`.
 - The Flex recipe, in `recipe/0.1`.

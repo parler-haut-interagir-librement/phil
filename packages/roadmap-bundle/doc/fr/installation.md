@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=348c8ed0cb2f5d7613d118b28ce4b0bb76e3aa62ae49602b318b2fe05a193176 -->
+<!-- phil-dev source-sha256=f1df67a082146ef556d6537dfb93631ea074919a817b107c4c9442c4177f7cc3 -->
 # Installation
 
 ```sh
@@ -36,6 +36,27 @@ Générez la migration comme pour les entités de l'application :
 bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
 ```
+
+### Collation des clés
+
+Sur MySQL et MariaDB, dont les collations par défaut ignorent la casse et les accents, le tableau, qui a planifié un
+élément et qui a lié une idée prennent `utf8mb4_bin`, que `BinaryKeysListener` pose sur le mappage : le tableau
+`product` n'est pas le tableau `Product`, et ce qu'`Ann` a planifié n'est jamais à `ann`. L'écouteur reste avec
+`enabled: false` et `store: memory`, où les tables restent mappées. PostgreSQL et SQLite comparent déjà ces identifiants
+octet par octet. `utf8mb4_bin` ignore les espaces qui terminent un texte : le bundle compare aussi la longueur des
+membres.
+
+### Mise à niveau depuis 0.1
+
+Jusqu'à la 0.2, ces colonnes gardaient sur MySQL et MariaDB la collation par défaut de la connexion.
+`doctrine:migrations:diff` écrit la migration qui les amène à `utf8mb4_bin` ; exécutez-la avec
+`doctrine:migrations:migrate`. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit les tables et
+retient les écritures pendant ce temps : choisissez un moment calme si l'une est grande. Chaque ligne est gardée. Sur
+PostgreSQL et SQLite, le diff n'a rien à écrire.
+
+**Ce que la collation avait déjà confondu reste à réparer.** L'effacement d'`ann` donnait les éléments et les liens
+d'`Ann` au remplaçant : seule une sauvegarde dit à qui ils étaient. Aucune clé de membre ou de tableau n'est unique : la
+migration ne s'arrête jamais sur un doublon.
 
 ## Les comptes
 

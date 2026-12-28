@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2548defa4a01f41d055651b10c8ef16543790f38d0326587bdeb1c13761e6fff -->
+<!-- phil-dev source-sha256=bfe5eff8dd60acb860f8dcef8cdaaa0490bb6f4049ef8db8f56864bae1c822a3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/sites-console-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.1](doc/fr/installation.md#mise-à-niveau-depuis-01). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, une requête de l'application sur ce que le compte `ann` a fait ne trouve, n'exporte et n'efface
+  plus ce qu'`Ann` a fait, et deux clés publiques qui diffèrent par la casse ne sont plus prises pour une seule : ces
+  colonnes ne fixaient aucune collation, si bien qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur
+  donne `utf8mb4_bin`.
 
 ## 0.1.6-alpha - 2026-12-26
 

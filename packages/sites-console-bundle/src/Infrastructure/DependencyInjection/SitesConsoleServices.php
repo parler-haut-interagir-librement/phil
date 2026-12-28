@@ -43,6 +43,7 @@ use Phil\SitesConsoleBundle\Infrastructure\Console\SiteAddCommand;
 use Phil\SitesConsoleBundle\Infrastructure\Console\SiteRemoveCommand;
 use Phil\SitesConsoleBundle\Infrastructure\Console\UpdatePlanCommand;
 use Phil\SitesConsoleBundle\Infrastructure\Console\UpdateRunCommand;
+use Phil\SitesConsoleBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\SitesConsoleBundle\Infrastructure\Doctrine\DoctrineConfigurationPushRepository;
 use Phil\SitesConsoleBundle\Infrastructure\Doctrine\DoctrineJournalRepository;
 use Phil\SitesConsoleBundle\Infrastructure\Doctrine\DoctrineKeyRotationRepository;
@@ -253,6 +254,10 @@ final readonly class SitesConsoleServices
         $stores = self::STORE_MEMORY === $config['store']
             ? [SiteRepository::class => InMemorySiteRepository::class, SnapshotRepository::class => InMemorySnapshotRepository::class, ConfigurationPushRepository::class => InMemoryConfigurationPushRepository::class, UpdatePlanRepository::class => InMemoryUpdatePlanRepository::class, JournalRepository::class => InMemoryJournalRepository::class, KeyRotationRepository::class => InMemoryKeyRotationRepository::class]
             : [SiteRepository::class => DoctrineSiteRepository::class, SnapshotRepository::class => DoctrineSnapshotRepository::class, ConfigurationPushRepository::class => DoctrineConfigurationPushRepository::class, UpdatePlanRepository::class => DoctrineUpdatePlanRepository::class, JournalRepository::class => DoctrineJournalRepository::class, KeyRotationRepository::class => DoctrineKeyRotationRepository::class];
+
+        if (self::STORE_DOCTRINE === $config['store']) {
+            $container->register(BinaryKeysListener::class, BinaryKeysListener::class)->addTag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
+        }
 
         foreach ($stores as $contract => $class) {
             $definition = $container->register($class, $class);

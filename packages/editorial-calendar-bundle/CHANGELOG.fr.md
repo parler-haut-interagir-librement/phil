@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=21543e917270e03ef278ce19e23b3fdfcabbfd3c43a2dda1a3e9a2ba394a9783 -->
+<!-- phil-dev source-sha256=7316de74ee22cbb2a17e099bb314bc857dc688f2088d203a72bdbc3c26efa70e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,4 +31,6 @@ La prochaine version est 0.1.0-alpha.
   calendrier.
 - Les ports `ContentLibrary` et `AuthorDirectory`, pour les titres, les liens et les noms sur les pages.
 - L'export et l'effacement avec `phil/privacy-bundle`.
+- Les auteurs, rubriques, contenus et comptes en `utf8mb4_bin` sur MySQL et MariaDB, pour qu'`ann` n'ait jamais les
+  éléments d'`Ann`.
 - La recette Flex, dans `recipe/0.1`.

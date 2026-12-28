@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=901c94d7dee62de12779df2c1ad260771af5a0653578711b617d9178ad7e8819 -->
+<!-- phil-dev source-sha256=5c6bfc19aefa07689d1b519ebcdb29aa5fe851b3dc94d3b0d86f6f101fa6d285 -->
 # Rangement
 
 Une table, mappée avec Doctrine ORM. Une fois le mappage de l'[installation](installation.md) en place, Doctrine
@@ -20,6 +20,25 @@ est à une autre révision, rien n'est écrit et `MenuConflict` est lancée. Un 
 qu'une page ouverte avant ne puisse pas l'écraser.
 
 La table ne garde pas le nom de la personne qui a modifié.
+
+## Collation des clés
+
+Sur MySQL et MariaDB, dont les collations par défaut ignorent la casse, `menu` prend `utf8mb4_bin`, que pose sur le
+mappage `BinaryKeysListener`, un service de `config/services.php` : les menus `Main` et `main` ont chacun leur ligne.
+PostgreSQL et SQLite comparent déjà ces noms octet par octet.
+
+## Mise à niveau depuis 0.1
+
+Jusqu'à la 0.2, cette colonne gardait sur MySQL et MariaDB la collation par défaut de la connexion.
+`doctrine:migrations:diff` écrit la migration qui l'amène à `utf8mb4_bin` ; exécutez-la avec
+`doctrine:migrations:migrate`. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit la table et retient
+les écritures pendant ce temps : choisissez un moment calme si elle est grande. Chaque ligne est gardée. Sur PostgreSQL
+et SQLite, le diff n'a rien à écrire.
+
+**Ce que la collation avait déjà confondu reste à réparer.** Deux menus dont les noms diffèrent par la casse
+partageaient une seule ligne : le site montrait pour les deux ce qui avait été enregistré en dernier. Après la
+migration, la ligne est au nom qu'elle porte ; ouvrez l'autre menu, revenu à son état par défaut, et enregistrez-le de
+nouveau.
 
 ## Événements
 
