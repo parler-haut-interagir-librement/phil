@@ -111,6 +111,7 @@ final class ConsentsTest extends TestCase
         $consents = new Consents(new InMemoryConsentStore(), $this->clock);
 
         self::assertTrue($consents->optOut(PhoneNumber::parse('+33612345678'), ConsentSource::Application, ''));
+        self::assertTrue($consents->optIn(PhoneNumber::parse('+33612345678'), ConsentSource::Keyword, 'START'));
     }
 
     public function testTheKeyIsE164WithoutExtension(): void

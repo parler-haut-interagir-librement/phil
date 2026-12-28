@@ -157,6 +157,7 @@ final class MinishlinkWebPushSenderTest extends TestCase
     #[TestWith([503, 400, ChannelOutcome::Refused])]
     #[TestWith([400, 201, ChannelOutcome::Accepted])]
     #[TestWith([201, 400, ChannelOutcome::Accepted])]
+    #[TestWith([401, 201, ChannelOutcome::Accepted])]
     #[TestWith([400, 410, ChannelOutcome::Rejected])]
     #[TestWith([410, 400, ChannelOutcome::Rejected])]
     public function testTheBestAnswerOfTheBrowsersWins(int $first, int $second, ChannelOutcome $outcome): void
