@@ -69,7 +69,8 @@ Only a refusal of the provider:
   `Refused`;
 - a Mailer transport past the limit of its own rate limiter, the `rate_limiter` of a Mailer transport, which
   `MailerChannelSender` reports as `Refused` as well: the email is not queued for later, and the next channel is tried;
-- a refusal of the push services, which the `WebPushSender` reports as `Refused`.
+- a refusal of the push services, which the `WebPushSender` reports as `Refused` when a later attempt may succeed, and as
+  `Rejected` when the answer is final.
 
 Any other exception is a fault of the application, not of the provider: it goes up as it is, and Messenger handles it.
 
@@ -96,12 +97,13 @@ A channel is skipped, without being called, with its reason:
 
 | Reason | When |
 |---|---|
-| `opted_out` | The recipient turned it off, for the type or for every type |
+| `opted_out` | The recipient turned it off, for the type or for every type, or withdrew their consent to the texts: see [Consent to the texts](channels.md#consent-to-the-texts) |
 | `quiet_hours` | The recipient's quiet hours hold back the channels that interrupt, all but `site` and `email` |
 | `no_contact` | The recipient directory gave nothing the channel needs, checked channel by channel: an `EmailRecipientInterface` with an address for email, an `SmsRecipientInterface` with a phone number for SMS; for Web Push, no subscription the push services still know |
 | `circuit_open` | The circuit breaker of the channel is open |
 | `unavailable` | No sender serves the channel: no Web Push sender, no texter, chatter or Mailer transport, no `ChannelSender` of the application's |
-| `refused` | The provider refused the notification: the attempt was made, and the next channel is tried |
+| `refused` | The provider refused the notification for now, or did not answer: the attempt was made, and the next channel is tried |
+| `rejected` | The push service refused the notification for good — `400`, `401`, `403`, `413` —, or it cannot be written: the next channel is tried, and Messenger does not try this one again |
 
 An email left to the recipient's digest counts as accepted: the digest takes the notification from the centre, and the
 channels after `email` are not tried.
@@ -111,7 +113,8 @@ channels after `email` are not tried.
 With phil/circuit-breaker-bundle, a channel is guarded by the circuit
 `notifications.<channel>.<transport>` — `notifications.chat.slack` for `chat/slack` — or else `notifications.<channel>`
 — `notifications.sms` —, whichever the application declares first. A refusal is recorded as a failure of the circuit, an
-acceptance as a success; an unreachable recipient says nothing of the provider and records nothing. While the circuit
+acceptance as a success; an unreachable recipient or a message rejected for good says nothing of the provider and
+records nothing. While the circuit
 is open, its channel is skipped; once it lets a probe through, the next notification is that probe.
 
 ```yaml
@@ -217,7 +220,8 @@ recipient nor an address.
 
 A failure of which at least one channel was refused or skipped by an open circuit throws `DeliveryFailed` after the
 event, so that Messenger tries the recipient's message again; its message names the type and the channels with their
-reasons. A failure whose channels all lacked a contact, a sender or the recipient's consent throws nothing: trying
-again would not change it. A duplicate or a refusal of the rate limit throws nothing either. Without a bus, a message
+reasons. A failure whose channels all lacked a contact, a sender or the recipient's consent, or rejected the message
+for good, throws nothing: trying again would not change it. With wrong VAPID keys, a notification sent by Web Push alone
+is lost: watch the log for `401` and `403`. A duplicate or a refusal of the rate limit throws nothing either. Without a bus, a message
 for several recipients delivers to each of them, then throws the first failure, before the broadcast, which the retry
 posts.

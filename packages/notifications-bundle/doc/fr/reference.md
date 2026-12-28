@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e7537607dffaf9a0dbd5dad5ae0e7f336b17f70f8af96f5147a741bc06afd1ec -->
+<!-- phil-dev source-sha256=f8e4b2407da865b52666e6871ea6dd721bed2efd65a5384d546a165d25c3378f -->
 # Référence
 
 ## Domaine
@@ -24,7 +24,7 @@
 | `NotificationDispatcher` | La livraison à un destinataire, dans le mode de son type, et la diffusion |
 | `Delivery\DeliveryMode`, `DeliveryStatus`, `SkipReason`, `ChannelOutcome` | Les modes, les statuts d'une livraison, les raisons pour lesquelles un canal est sauté, la réponse d'une tentative |
 | `Delivery\DeliveryResult`, `NotificationDelivered` | Le résultat d'une livraison, et son événement |
-| `Delivery\DeliveryPolicy` | Les expéditeurs de canal, la fenêtre des doublons, la limite de débit et les disjoncteurs d'une livraison |
+| `Delivery\DeliveryPolicy` | Les expéditeurs de canal, la fenêtre des doublons, la limite de débit, les disjoncteurs et les consentements d'une livraison |
 | `Delivery\DedupeTicket` | Un doublon, ou la réservation d'une livraison, comme la donne `DeliveryDedupe` |
 | `Delivery\RecipientRateLimit` | La limite de chaque destinataire, sur un limiteur de symfony/rate-limiter |
 | `OutgoingNotification` | Une notification telle que Symfony Notifier l'envoie ; sur un canal de clavardage, le titre, une ligne vide et le corps |
@@ -60,6 +60,7 @@
 | `CircuitBreaker\ChannelBreakers` | Le `ChannelCircuits` sur phil/circuit-breaker : les circuits `notifications.<channel>[.<transport>]` |
 | `Mailer\MailerChannelSender` | Le canal `email` du mode `first_success`, par les transports de Symfony Mailer |
 | `Notifier\NotifierChannelSender` | Les canaux `sms`, `push` et `chat` du mode `first_success`, par les transports du texter et du chatter de Notifier |
+| `Sms\SmsChannelConsent` | Le `ChannelConsent` sur phil/sms-bundle : aucun texto à un numéro qui a retiré son consentement |
 | `Scheduler\NotificationSchedule` | Le calendrier `phil_notifications` |
 | `Console\PurgeCommand` | `phil:notifications:purge` |
 | `Console\VapidKeysCommand` | `phil:notifications:vapid-keys` |

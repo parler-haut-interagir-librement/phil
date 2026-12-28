@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae93b0bb6ee402636d2816e649f638c98e0a784abb97faff7db24b2b8d0e4913 -->
+<!-- phil-dev source-sha256=a08a37b5af5ed00efd04ee395bba8f5be0b07cd812a365cd266d868976809220 -->
 # phil/notifications-bundle
 
 **Des notifications pour les applications Symfony : un centre avec des messages éphémères, le courriel et son résumé,
@@ -57,6 +57,7 @@ le visiteur en demande moins.
 | `MinishlinkWebPushSender` et `VapidKeys` : chiffré, signé et posté avec minishlink/web-push, abonnements expirés oubliés ; `phil:notifications:vapid-keys` | Implémenté et testé contre un faux service de poussée |
 | `PushSubscriptionController`, le composant `PhilNotifications:WebPush`, le contrôleur `web-push` et le *service worker* | Implémenté et testé ; les modules et le *worker* sous Node |
 | `DeliveryMode`, `ChannelSender`, `MailerChannelSender`, `NotifierChannelSender` : les canaux essayés tour à tour jusqu'à ce qu'un accepte, ou sur-le-champ | Implémenté et testé contre de faux transports |
+| `ChannelConsent`, `SmsChannelConsent` : aucun texto à un numéro qui a répondu ARRÊT, sur phil/sms-bundle | Implémenté et testé contre de faux transports |
 | `NotificationDedupe`, `RecipientRateLimit`, `ChannelBreakers` : une livraison par fenêtre sur phil/idempotency, une limite par destinataire sur symfony/rate-limiter, des disjoncteurs sur phil/circuit-breaker | Implémenté et testé avec une horloge simulée, un cache en mémoire et un limiteur en mémoire |
 | `DeliveryResult`, `NotificationDelivered`, `DeliveryFailed` : le résultat de chaque livraison, son événement, la nouvelle tentative d'un échec total | Implémenté et testé |
 | `AudienceProvider` : des destinataires choisis par public | Un port, pour l'application ou un paquet de segments |

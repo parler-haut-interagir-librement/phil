@@ -14,8 +14,9 @@ use Phil\NotificationsBundle\Application\RenderedNotification;
  * only encrypts it for each subscription and posts it to the push service.
  *
  * It says how the push services answered: `Accepted` when one took the message, `Unreachable` when the recipient has
- * no subscription, or none its push service still knows (`404` or `410`, forgotten), `Refused` when the others refused
- * it or did not answer. The `first_success` mode then tries the next channel.
+ * no subscription, or none its push service still knows (`404` or `410`, forgotten), `Refused` when one may take
+ * it later, and `Rejected` when none ever will. The `first_success` mode then tries the next channel; a `Refused` alone
+ * makes Messenger try again, a `Rejected` does not.
  */
 interface WebPushSender
 {

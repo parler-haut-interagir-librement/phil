@@ -4,7 +4,7 @@
     {% for item in notifications %}
         <li>
             <p><strong>{% if item.url %}<a href="{{ item.url }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}</strong></p>
-            {% if item.body %}<p>{{ item.body }}</p>{% endif %}
+            {% if item.body is not empty %}<p>{{ item.body }}</p>{% endif %}
         </li>
     {% endfor %}
 </ul>

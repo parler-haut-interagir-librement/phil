@@ -23,7 +23,7 @@
 | `NotificationDispatcher` | The delivery to one recipient, in its type's mode, and the broadcast |
 | `Delivery\DeliveryMode`, `DeliveryStatus`, `SkipReason`, `ChannelOutcome` | The modes, the statuses of a delivery, the reasons a channel is skipped, the answer of one attempt |
 | `Delivery\DeliveryResult`, `NotificationDelivered` | The result of a delivery, and its event |
-| `Delivery\DeliveryPolicy` | The channel senders, the window of duplicates, the rate limit and the circuit breakers of a delivery |
+| `Delivery\DeliveryPolicy` | The channel senders, the window of duplicates, the rate limit, the circuit breakers and the consents of a delivery |
 | `Delivery\DedupeTicket` | A duplicate, or the reservation of a delivery, as `DeliveryDedupe` gives it |
 | `Delivery\RecipientRateLimit` | The limit of each recipient, on a limiter of symfony/rate-limiter |
 | `OutgoingNotification` | A notification as Symfony Notifier sends it; on a chat channel, the title, a blank line and the body |
@@ -59,6 +59,7 @@
 | `CircuitBreaker\ChannelBreakers` | The `ChannelCircuits` on phil/circuit-breaker: the circuits `notifications.<channel>[.<transport>]` |
 | `Mailer\MailerChannelSender` | The `email` channel of the `first_success` mode, through the transports of Symfony Mailer |
 | `Notifier\NotifierChannelSender` | The `sms`, `push` and `chat` channels of the `first_success` mode, through the transports of Notifier's texter and chatter |
+| `Sms\SmsChannelConsent` | The `ChannelConsent` on phil/sms-bundle: no text to a number that withdrew its consent |
 | `Scheduler\NotificationSchedule` | The schedule `phil_notifications` |
 | `Console\PurgeCommand` | `phil:notifications:purge` |
 | `Console\VapidKeysCommand` | `phil:notifications:vapid-keys` |

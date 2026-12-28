@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78f97cd0a864061830dca0f96f5e575539e3a1e5fde08b70caf74e355dae8922 -->
+<!-- phil-dev source-sha256=3b9da8eb12721fe389a8a21daba80b3f0f39b30622761852c35ed24c24eab300 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,15 +9,34 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.8.1-alpha.
+La prochaine version est la 0.9.0-alpha. Voir [Mise à niveau depuis 0.8](doc/fr/installation.md#mise-à-niveau-depuis-08).
+
+### Ajouté
+
+- `ChannelConsent`, à qui il est demandé avant chaque texto si le destinataire les accepte encore, et `delivery.consent`,
+  qui nomme celui de l'application.
 
 ### Corrigé
 
 - La réponse à une modification, en JSON ou par une redirection selon `Accept`, porte `Vary: Accept`, pour qu'un cache
   garde les deux formes à part.
+- Un service de poussée qui refuse un message pour de bon (`400`, `401`, `403`, `413`) est noté `rejected`, et Messenger ne
+  réessaie plus. Une signature VAPID refusée est journalisée comme une erreur.
+- Un résumé qui ne peut pas partir faute d'adresse courriel ne marque plus ses notifications comme envoyées.
+- Une notification dont le corps est « 0 » l'affiche, dans le centre, le message éphémère et le résumé.
+
+### Modifié
+
+- **Rupture** : `DigestSender::send()` dit si le résumé est parti.
+- **Rupture** : `ChannelOutcome` et `SkipReason` gagnent `Rejected`.
 
 ### Sécurité
 
+- Une personne qui a répondu ARRÊT à `phil/sms-bundle` ne reçoit plus les textos du canal `sms`, dans les deux modes de
+  livraison : les notifications continuaient de lui être envoyées. Le canal est sauté comme `opted_out`. Un numéro
+  illisible, comme un numéro sans indicatif de pays quand `phil_sms.default_region` n'est pas réglé, ne reçoit pas de
+  texto, et le journal le dit sans le numéro. Voir
+  [Le consentement aux textos](doc/fr/channels.md#le-consentement-aux-textos).
 - [Mercure](doc/fr/installation.md#mercure) demande un hub Mercure 1.1.10 ou plus récent, ou FrankenPHP 1.14.3 ou plus
   récent pour son hub intégré : sur Mercure 1.1.7 à 1.1.9, un seul abonné peut ralentir toute la publication du hub
   (GHSA-rfxm-m5vr-5j49, haute), ce qu'aucune version du bundle ni de ses dépendances ne ferme.

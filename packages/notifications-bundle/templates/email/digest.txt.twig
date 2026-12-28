@@ -4,7 +4,7 @@
 {% for item in notifications %}
 
 - {{ item.title }}
-{% if item.body %}
+{% if item.body is not empty %}
   {{ item.body }}
 {% endif %}
 {% if item.url %}

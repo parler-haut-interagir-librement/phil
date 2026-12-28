@@ -20,13 +20,16 @@ use Phil\NotificationsBundle\Infrastructure\Idempotency\NotificationDedupe;
 use Phil\NotificationsBundle\Infrastructure\Mailer\MailerChannelSender;
 use Phil\NotificationsBundle\Infrastructure\Notifier\NotifierChannelSender;
 use Phil\NotificationsBundle\Infrastructure\Remote\RemoteNotificationController;
+use Phil\NotificationsBundle\Infrastructure\Sms\SmsChannelConsent;
 use Phil\NotificationsBundle\PhilNotificationsBundle;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\Processed;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\ScriptedChannels;
 use Phil\RateLimit\RateLimitGuard;
+use Phil\SmsBundle\Application\Consents;
 use Phil\StandardWebhooks\ProcessedWebhookRepository;
 use Phil\StandardWebhooksBundle\Infrastructure\Doctrine\DbalProcessedWebhooks;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Component\Cache\Adapter\FilesystemAdapter;
@@ -52,6 +55,7 @@ final class DeliveryServicesTest extends TestCase
         self::assertEquals(new IteratorArgument([]), $policy->getArgument(0));
         self::assertNull($policy->getArgument(1));
         self::assertNull($policy->getArgument(2));
+        self::assertNull($policy->getArgument(4));
         $breakers = $policy->getArgument(3);
         self::assertInstanceOf(Definition::class, $breakers);
         self::assertSame(ChannelBreakers::class, $breakers->getClass());
@@ -152,6 +156,51 @@ final class DeliveryServicesTest extends TestCase
         self::assertEquals(new Reference(RecipientRateLimit::class), $container->getDefinition(DeliveryPolicy::class)->getArgument(2));
         self::assertSame(['phil_notifications.delivery.rate_limiter' => ['store' => 'limiter.notification_per_user', 'switch' => null]], RateLimitGuard::watched($container));
         self::assertSame([], RateLimitGuard::watched($this->load([['delivery' => ['rate_limiter' => 'notification_per_user', 'single_server' => true]]])));
+    }
+
+    #[TestWith([null])]
+    #[TestWith(['CA'])]
+    public function testTheWithdrawalsOfTheTextsAreReadFromTheSmsBundle(?string $region): void
+    {
+        $container = $this->load([['store' => 'memory']]);
+        $container->register('security.csrf.token_manager', stdClass::class);
+        $container->register(Consents::class, Consents::class);
+        $container->setParameter('phil_sms.default_region', $region);
+        new NotificationsPass()->process($container);
+
+        self::assertEquals(new Reference(SmsChannelConsent::class), $container->getDefinition(DeliveryPolicy::class)->getArgument(4));
+        self::assertEquals([new Reference(Consents::class), $region, new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(SmsChannelConsent::class)->getArguments());
+    }
+
+    public function testTheWithdrawalsAreReadWithoutTheRegionOfTheSmsBundle(): void
+    {
+        $container = $this->load([['store' => 'memory']]);
+        $container->register('security.csrf.token_manager', stdClass::class);
+        $container->register(Consents::class, Consents::class);
+        new NotificationsPass()->process($container);
+
+        self::assertNull($container->getDefinition(SmsChannelConsent::class)->getArgument(1));
+    }
+
+    public function testTheConsentOfTheApplicationReplacesTheSmsBundles(): void
+    {
+        $container = $this->load([['store' => 'memory', 'delivery' => ['consent' => 'app.consent']]]);
+        $container->register('security.csrf.token_manager', stdClass::class);
+        $container->register(Consents::class, Consents::class);
+        new NotificationsPass()->process($container);
+
+        self::assertEquals(new Reference('app.consent'), $container->getDefinition(DeliveryPolicy::class)->getArgument(4));
+        self::assertFalse($container->hasDefinition(SmsChannelConsent::class));
+    }
+
+    public function testWithoutTheSmsBundleNoConsentIsAsked(): void
+    {
+        $container = $this->load([['store' => 'memory']]);
+        $container->register('security.csrf.token_manager', stdClass::class);
+        new NotificationsPass()->process($container);
+
+        self::assertNull($container->getDefinition(DeliveryPolicy::class)->getArgument(4));
+        self::assertFalse($container->hasDefinition(SmsChannelConsent::class));
     }
 
     public function testTheSendersOfTheApplicationComeFirst(): void

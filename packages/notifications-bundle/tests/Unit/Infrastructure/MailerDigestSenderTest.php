@@ -38,7 +38,7 @@ final class MailerDigestSenderTest extends TestCase
     public function testTheDigestIsATemplatedEmail(): void
     {
         $mailer = $this->mailer();
-        new MailerDigestSender($mailer, Translator::make(), 'notifications@example.test', 'digest.html.twig')->send(new Recipient('ada@example.test'), DigestFrequency::Daily, [$this->item('n1'), $this->item('n2')], 'fr', 3);
+        self::assertTrue(new MailerDigestSender($mailer, Translator::make(), 'notifications@example.test', 'digest.html.twig')->send(new Recipient('ada@example.test'), DigestFrequency::Daily, [$this->item('n1'), $this->item('n2')], 'fr', 3));
 
         self::assertCount(1, $mailer->sent);
         $email = $mailer->sent[0];
@@ -145,9 +145,9 @@ final class MailerDigestSenderTest extends TestCase
         $mailer = $this->mailer();
         $logs = new Logs();
         $sender = new MailerDigestSender($mailer, Translator::make(), logger: $logs);
-        $sender->send(new NoRecipient(), DigestFrequency::Daily, [$this->item('n1')], null, 0);
-        $sender->send(new Recipient('', '+15550000000'), DigestFrequency::Daily, [$this->item('n1')], null, 0);
-        new MailerDigestSender($mailer, Translator::make())->send(new NoRecipient(), DigestFrequency::Daily, [$this->item('n1')], null, 0);
+        self::assertFalse($sender->send(new NoRecipient(), DigestFrequency::Daily, [$this->item('n1')], null, 0));
+        self::assertFalse($sender->send(new Recipient('', '+15550000000'), DigestFrequency::Daily, [$this->item('n1')], null, 0));
+        self::assertFalse(new MailerDigestSender($mailer, Translator::make())->send(new NoRecipient(), DigestFrequency::Daily, [$this->item('n1')], null, 0));
 
         self::assertSame([], $mailer->sent);
         self::assertSame(['notice: A daily digest was not sent: the recipient has no email address.', 'notice: A daily digest was not sent: the recipient has no email address.'], $logs->records);

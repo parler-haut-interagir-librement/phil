@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ed68ebbf51bc648e0b8c4a768fde169c16e2d87d594ec5eee1fa078c16cc0a9 -->
+<!-- phil-dev source-sha256=c62df14f5bd8b3fc9c98e55e6238f114ea403a51ba0401248950862fd2382eb3 -->
 # Installation
 
 ## Prérequis
@@ -70,6 +70,17 @@ Les tables d'une installation 0.1 sur MySQL ou MariaDB gardaient la collation de
 `doctrine:migrations:migrate`. Le changement ne fait que distinguer davantage les valeurs : aucune ligne existante ne
 brise une clé. Les lignes qu'une collation insensible à la casse avait déjà fusionnées restent fusionnées ; les valeurs
 écrites à partir de la migration sont gardées distinctes. Sur PostgreSQL et SQLite, le diff est vide.
+
+## Mise à niveau depuis 0.8
+
+- Avec `phil/sms-bundle`, un membre qui a répondu ARRÊT ne reçoit plus les textos des notifications. Quand votre annuaire
+  donne des numéros sans leur indicatif de pays, réglez `phil_sms.default_region` : sans lui, ces numéros ne reçoivent
+  plus aucun texto. Voir [Le consentement aux textos](channels.md#le-consentement-aux-textos).
+- `DigestSender::send()` dit si le résumé est parti : un expéditeur propre à l'application retourne `true` une fois qu'il
+  l'a envoyé.
+- `ChannelOutcome` et `SkipReason` gagnent `Rejected`, pour un refus que réessayer ne changerait pas : un `match` à vous
+  sur leurs cas en prend un de plus.
+- Un gabarit à vous qui en remplace un du bundle teste un corps par `is not empty`, sinon un corps « 0 » reste caché.
 
 ## Mise à niveau depuis 0.7
 

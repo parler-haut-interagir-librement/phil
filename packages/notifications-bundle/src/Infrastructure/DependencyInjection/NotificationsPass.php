@@ -17,13 +17,16 @@ use Phil\NotificationsBundle\Infrastructure\Notifier\PlainTranslator;
 use Phil\NotificationsBundle\Infrastructure\Remote\RemoteNotificationController;
 use Phil\NotificationsBundle\Infrastructure\Scheduler\NotificationSchedule;
 use Phil\NotificationsBundle\Infrastructure\Security\NoCurrentRecipient;
+use Phil\NotificationsBundle\Infrastructure\Sms\SmsChannelConsent;
 use Phil\RateLimit\StoreLocality;
+use Phil\SmsBundle\Application\Consents;
 use Phil\StandardWebhooks\ProcessedWebhookRepository;
 use Phil\StandardWebhooksBundle\Infrastructure\Doctrine\DbalProcessedWebhooks;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\Argument\IteratorArgument;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Exception\LogicException;
 use Symfony\Component\DependencyInjection\Reference;
 
@@ -38,7 +41,8 @@ use Symfony\Component\DependencyInjection\Reference;
  * Symfony Mailer's transports, the transports of Notifier's texter and chatter, kept only when a texter or a chatter is
  * configured —, and refuses in the prod environment a window of
  * duplicates kept in a cache pool local to each server, where every server would send once. Gives the endpoint of a
- * network the connection its processed identifiers are kept on.
+ * network the connection its processed identifiers are kept on. Asks phil/sms-bundle, when it is installed, whether a
+ * number withdrew its consent, unless the application names a `ChannelConsent` of its own.
  */
 final readonly class NotificationsPass implements CompilerPassInterface
 {
@@ -53,6 +57,9 @@ final readonly class NotificationsPass implements CompilerPassInterface
 
     /** The transports of Notifier's chatter, which send at once; the chatter itself queues on a bus when one is set. */
     public const string CHATTER_TRANSPORTS = 'chatter.transports';
+
+    /** The country of the numbers written without their country code, for phil/sms-bundle. */
+    public const string SMS_REGION_PARAMETER = 'phil_sms.default_region';
 
     public function __construct(
         private StoreLocality $locality = new StoreLocality(),
@@ -76,6 +83,7 @@ final readonly class NotificationsPass implements CompilerPassInterface
         }
 
         $this->senders($container);
+        $this->consent($container);
         $this->dedupe($container);
         $this->remote($container);
 
@@ -125,6 +133,26 @@ final readonly class NotificationsPass implements CompilerPassInterface
         }
 
         $container->getDefinition(DeliveryPolicy::class)->replaceArgument(0, new IteratorArgument($senders));
+    }
+
+    private function consent(ContainerBuilder $container): void
+    {
+        if (!$container->hasDefinition(DeliveryPolicy::class) || !$container->has(Consents::class)) {
+            return;
+        }
+
+        $policy = $container->getDefinition(DeliveryPolicy::class);
+
+        if (null !== $policy->getArgument(4)) {
+            return;
+        }
+
+        $container->register(SmsChannelConsent::class, SmsChannelConsent::class)->setArguments([
+            new Reference(Consents::class),
+            $container->hasParameter(self::SMS_REGION_PARAMETER) ? $container->getParameter(self::SMS_REGION_PARAMETER) : null,
+            new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+        ]);
+        $policy->replaceArgument(4, new Reference(SmsChannelConsent::class));
     }
 
     /**

@@ -28,8 +28,9 @@ use Throwable;
  * with the push service's host, never the endpoint, which is a secret of its browser. A browser no message can be
  * written for is logged the same way and leaves the others theirs.
  *
- * The notification is `Accepted` when one push service took it, `Unreachable` when the recipient has no subscription
- * or only forgotten ones, and `Refused` otherwise.
+ * The notification is `Accepted` when one push service took it, `Refused` when one may take it later, `Rejected` when
+ * none ever will — wrong VAPID keys, a message too large or that cannot be written —, and `Unreachable` when the
+ * recipient has no subscription or only forgotten ones. A rejected subscription is kept: the fault may be in the keys.
  *
  * Nothing is kept between two notifications: each one gets its own queue, so that a worker serves the next request
  * clean.
@@ -38,6 +39,12 @@ final readonly class MinishlinkWebPushSender implements WebPushSender
 {
     /** How long a push service has to answer, in seconds. */
     public const float TIMEOUT = 10.0;
+
+    /** The 4xx answers that ask to try again later: request timeout, too early, too many requests. */
+    private const array PASSING = [408, 425, 429];
+
+    /** The answers to a VAPID signature the push service does not accept. */
+    private const array UNSIGNED = [401, 403];
 
     private Psr18Client $client;
 
@@ -93,7 +100,7 @@ final readonly class MinishlinkWebPushSender implements WebPushSender
                     $options,
                 );
             } catch (Throwable $throwable) {
-                $outcome = $this->refused($outcome);
+                $outcome = $this->best($outcome, ChannelOutcome::Rejected);
                 // The class alone: the message of the exception could quote a key or the endpoint.
                 $this->logger?->error('A notification of type {type} could not be written for a browser of the push service {host}: {exception}.', [
                     'type' => $notification->notification->type,
@@ -119,7 +126,19 @@ final readonly class MinishlinkWebPushSender implements WebPushSender
                 continue;
             }
 
-            $outcome = $this->refused($outcome);
+            if (\in_array($status, self::UNSIGNED, true)) {
+                $outcome = $this->best($outcome, ChannelOutcome::Rejected);
+                $this->logger?->error('The push service {host} refused the VAPID signature of a notification of type {type}: {status}. Check the VAPID keys and subject.', [
+                    'host' => $subscription->host,
+                    'type' => $notification->notification->type,
+                    'status' => $status,
+                ]);
+
+                continue;
+            }
+
+            $forGood = null !== $status && $status >= 400 && $status < 500 && !\in_array($status, self::PASSING, true);
+            $outcome = $this->best($outcome, $forGood ? ChannelOutcome::Rejected : ChannelOutcome::Refused);
             $this->logger?->warning('The push service {host} refused a notification of type {type}: {status}.', [
                 'host' => $subscription->host,
                 'type' => $notification->notification->type,
@@ -131,10 +150,10 @@ final readonly class MinishlinkWebPushSender implements WebPushSender
     }
 
     /**
-     * One browser that took the notification is enough: the refusal of another does not undo it.
+     * One browser that took the notification is enough, and one that may take it later is worth another try.
      */
-    private function refused(ChannelOutcome $before): ChannelOutcome
+    private function best(ChannelOutcome $before, ChannelOutcome $after): ChannelOutcome
     {
-        return ChannelOutcome::Accepted === $before ? $before : ChannelOutcome::Refused;
+        return \in_array($before, [ChannelOutcome::Accepted, ChannelOutcome::Refused], true) ? $before : $after;
     }
 }

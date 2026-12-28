@@ -15,6 +15,9 @@ enum ChannelOutcome
     /** The recipient cannot be reached on the channel: no address, or no subscription the push service still knows. */
     case Unreachable;
 
-    /** The transport or the push service refused the message, or did not answer. */
+    /** The transport or the push service refused the message for now, or did not answer: a later attempt may succeed. */
     case Refused;
+
+    /** The push service refused the message for good, or it cannot be written: sending it again would end the same. */
+    case Rejected;
 }

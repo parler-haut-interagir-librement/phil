@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0761274eda7ba49a8fbe0c3979bd42a7c3b0aedfd7163200f9a5e11426b38b3a -->
+<!-- phil-dev source-sha256=6d78e0a37fde02034db039a9cd15a0b900d5926169c61013ac7b47cc709e53a5 -->
 # Configuration
 
 Chaque option, avec sa valeur par défaut.
@@ -26,6 +26,7 @@ phil_notifications:
             cache_pool: ~            # or a pool shared by every server, for a CacheIdempotencyStore
             lock_factory: lock.factory
         rate_limiter: ~              # the name of a limiter of framework.rate_limiter, spent once per recipient
+        consent: ~                   # a ChannelConsent service; the withdrawals of phil/sms-bundle by default
 
     defaults:                        # what a recipient has until they choose
         digest: never                # never, daily or weekly
@@ -108,6 +109,7 @@ phil_notifications:
 | Le service `notifier` de Symfony Notifier | En `fan_out`, les canaux autres que le centre et Web Push sont sautés comme `unavailable` |
 | Un expéditeur pour un canal d'un type `first_success` | Le canal est sauté comme `unavailable` |
 | phil/circuit-breaker-bundle, ou un circuit `notifications.*` | Aucun canal n'a de disjoncteur |
+| phil/sms-bundle et `delivery.consent` | Aucun texto n'est retenu : seul le retrait du fournisseur compte |
 | phil/idempotency, avec `delivery.dedupe` activé | La configuration est refusée avec un message |
 | Un `store` ou un `cache_pool`, avec `delivery.dedupe` activé | La configuration est refusée avec un message |
 | symfony/rate-limiter, avec `delivery.rate_limiter` | La configuration est refusée avec un message |

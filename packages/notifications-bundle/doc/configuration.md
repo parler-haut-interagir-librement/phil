@@ -25,6 +25,7 @@ phil_notifications:
             cache_pool: ~            # or a pool shared by every server, for a CacheIdempotencyStore
             lock_factory: lock.factory
         rate_limiter: ~              # the name of a limiter of framework.rate_limiter, spent once per recipient
+        consent: ~                   # a ChannelConsent service; the withdrawals of phil/sms-bundle by default
 
     defaults:                        # what a recipient has until they choose
         digest: never                # never, daily or weekly
@@ -107,6 +108,7 @@ phil_notifications:
 | Symfony Notifier's `notifier` service | In `fan_out`, the channels other than the centre and Web Push are skipped as `unavailable` |
 | A sender for a channel of a `first_success` type | The channel is skipped as `unavailable` |
 | phil/circuit-breaker-bundle, or a circuit `notifications.*` | No channel has a breaker |
+| phil/sms-bundle and `delivery.consent` | No text is held back: only the provider's own opt-out counts |
 | phil/idempotency, with `delivery.dedupe` enabled | The configuration is refused with a message |
 | A `store` or a `cache_pool`, with `delivery.dedupe` enabled | The configuration is refused with a message |
 | symfony/rate-limiter, with `delivery.rate_limiter` | The configuration is refused with a message |

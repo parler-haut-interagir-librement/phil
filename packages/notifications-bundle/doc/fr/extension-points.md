@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e75d218500520782970e07fc3e6cdf667c47b91c8b78f71ac47f4326e14f0c93 -->
+<!-- phil-dev source-sha256=3b7a31a5eab14a896c8aebc898e2485070d9f533a3911ea64d5f30555d206cce -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise. Chaque port est une interface d'un espace de noms
@@ -46,7 +46,7 @@ dans `PushSubscriptions` ; voir [Canaux](channels.md#web-push).
 
 | Méthode | Contrat |
 |---|---|
-| `send(string $recipient, RenderedNotification $notification): ChannelOutcome` | Envoie à chaque navigateur auquel le destinataire s'est abonné, `WebPushMessage::of()` donnant ce qu'il faut envoyer ; `Accepted` quand un service de poussée l'a pris, `Unreachable` sans abonnement qu'un service de poussée connaît encore, `Refused` autrement |
+| `send(string $recipient, RenderedNotification $notification): ChannelOutcome` | Envoie à chaque navigateur auquel le destinataire s'est abonné, `WebPushMessage::of()` donnant ce qu'il faut envoyer ; `Accepted` quand un service de poussée l'a pris, `Unreachable` sans abonnement qu'un service de poussée connaît encore, `Rejected` quand aucun ne le prendra jamais, `Refused` autrement |
 
 ### `ChannelSender`
 
@@ -58,7 +58,7 @@ l'étiquette `phil_notifications.channel_sender`, et interrogé avant les expéd
 | Méthode | Contrat |
 |---|---|
 | `supports(string $channel): bool` | S'il envoie sur le canal, comme `sms` ou `chat/slack` |
-| `send(string $channel, RenderedNotification $notification, NotificationType $type, ?RecipientInterface $contact): ChannelOutcome` | Envoie sur-le-champ : `Accepted` quand le fournisseur l'a pris, `Unreachable` quand le contact n'a pas ce que demande le canal, `Refused` quand le fournisseur l'a refusé ou n'a pu être joint — une `TransportExceptionInterface` de Notifier ou de Mailer, ou la `RateLimitExceededException` d'un transport de Mailer qui a dépassé son limiteur de débit, interceptée. Toute autre exception remonte |
+| `send(string $channel, RenderedNotification $notification, NotificationType $type, ?RecipientInterface $contact): ChannelOutcome` | Envoie sur-le-champ : `Accepted` quand le fournisseur l'a pris, `Unreachable` quand le contact n'a pas ce que demande le canal, `Refused` quand le fournisseur l'a refusé ou n'a pu être joint — une `TransportExceptionInterface` de Notifier ou de Mailer, ou la `RateLimitExceededException` d'un transport de Mailer qui a dépassé son limiteur de débit, interceptée —, et `Rejected` quand il l'a refusé pour de bon. Toute autre exception remonte |
 
 ### `EmailTrackingConsent`
 
@@ -72,6 +72,16 @@ voir [Résumé et conservation](digest.md#suivi-des-ouvertures-et-des-clics).
 | `clicks(string $recipient): bool` | Si les clics peuvent être suivis |
 
 ## Les ports avec des adaptateurs fournis
+
+### `ChannelConsent`
+
+`Phil\NotificationsBundle\Application\Contract\ChannelConsent` (`delivery.consent`) : si un destinataire accepte encore
+qu'on lui écrive sur le canal `sms`, quoi que disent ses préférences ; `SmsChannelConsent` par défaut quand
+`phil/sms-bundle` est installé, aucun sinon. Voir [Le consentement aux textos](channels.md#le-consentement-aux-textos).
+
+| Méthode | Contrat |
+|---|---|
+| `allows(string $channel, RecipientInterface $contact): bool` | Faux pour sauter le canal, comme `opted_out` ; demandé avant chaque livraison, seulement pour un contact qui a un numéro de téléphone. Une exception arrête la livraison avant que le centre garde quoi que ce soit, pour que Messenger la retente |
 
 ### `DeliveryDedupe`
 
@@ -151,7 +161,7 @@ final readonly class MemberRecipient implements CurrentRecipient
 
 | Méthode | Contrat |
 |---|---|
-| `send(RecipientInterface $contact, DigestFrequency $frequency, non-empty-list<RenderedNotification> $notifications, ?string $locale, int $left): void` | Envoie un résumé ; `$left` autres attendent dans le centre, au-delà de sa limite |
+| `send(RecipientInterface $contact, DigestFrequency $frequency, non-empty-list<RenderedNotification> $notifications, ?string $locale, int $left): bool` | Envoie un résumé ; `$left` autres attendent dans le centre, au-delà de sa limite. Rendre `false` quand rien n'est parti : les notifications attendent le résumé suivant |
 
 ### `DigestUnsubscriber`
 

@@ -42,7 +42,7 @@ from `PushSubscriptions`; see [Channels](channels.md#web-push).
 
 | Method | Contract |
 |---|---|
-| `send(string $recipient, RenderedNotification $notification): ChannelOutcome` | Sends to each browser the recipient subscribed, `WebPushMessage::of()` giving what to send; `Accepted` when a push service took it, `Unreachable` without a subscription a push service still knows, `Refused` otherwise |
+| `send(string $recipient, RenderedNotification $notification): ChannelOutcome` | Sends to each browser the recipient subscribed, `WebPushMessage::of()` giving what to send; `Accepted` when a push service took it, `Unreachable` without a subscription a push service still knows, `Rejected` when none will ever take it, `Refused` otherwise |
 
 ### `ChannelSender`
 
@@ -54,7 +54,7 @@ mode; see [Delivery](delivery.md#the-first_success-mode). A service implementing
 | Method | Contract |
 |---|---|
 | `supports(string $channel): bool` | Whether it sends on the channel, such as `sms` or `chat/slack` |
-| `send(string $channel, RenderedNotification $notification, NotificationType $type, ?RecipientInterface $contact): ChannelOutcome` | Sends at once: `Accepted` when the provider took it, `Unreachable` when the contact lacks what the channel needs, `Refused` when the provider refused it or could not be reached — a `TransportExceptionInterface` of Notifier or Mailer, or the `RateLimitExceededException` of a Mailer transport past its rate limiter, caught. Any other exception goes up |
+| `send(string $channel, RenderedNotification $notification, NotificationType $type, ?RecipientInterface $contact): ChannelOutcome` | Sends at once: `Accepted` when the provider took it, `Unreachable` when the contact lacks what the channel needs, `Refused` when the provider refused it or could not be reached — a `TransportExceptionInterface` of Notifier or Mailer, or the `RateLimitExceededException` of a Mailer transport past its rate limiter, caught — and `Rejected` when it refused it for good. Any other exception goes up |
 
 ### `EmailTrackingConsent`
 
@@ -68,6 +68,16 @@ recipient agreed that the digests sent to them be followed; without one, no open
 | `clicks(string $recipient): bool` | Whether the clicks may be followed |
 
 ## Ports with shipped adapters
+
+### `ChannelConsent`
+
+`Phil\NotificationsBundle\Application\Contract\ChannelConsent` (`delivery.consent`) — whether a recipient still accepts
+to be written to on the channel `sms`, whatever their preferences say; `SmsChannelConsent` by default when
+`phil/sms-bundle` is installed, none otherwise. See [Consent to the texts](channels.md#consent-to-the-texts).
+
+| Method | Contract |
+|---|---|
+| `allows(string $channel, RecipientInterface $contact): bool` | False to skip the channel, as `opted_out`; asked before each delivery, of a contact with a phone number only. An exception stops the delivery before the centre keeps anything, for Messenger to try again |
 
 ### `DeliveryDedupe`
 
@@ -147,7 +157,7 @@ final readonly class MemberRecipient implements CurrentRecipient
 
 | Method | Contract |
 |---|---|
-| `send(RecipientInterface $contact, DigestFrequency $frequency, non-empty-list<RenderedNotification> $notifications, ?string $locale, int $left): void` | Sends one digest; `$left` more wait in the centre past its limit |
+| `send(RecipientInterface $contact, DigestFrequency $frequency, non-empty-list<RenderedNotification> $notifications, ?string $locale, int $left): bool` | Sends one digest; `$left` more wait in the centre past its limit. Return `false` when nothing was sent: the notifications wait for the next digest |
 
 ### `DigestUnsubscriber`
 

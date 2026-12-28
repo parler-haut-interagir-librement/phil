@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NotificationsBundle\Tests\Functional;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Schema\Schema;
 use Override;
@@ -11,6 +12,8 @@ use Phil\DevTools\Testing\QueryBudget;
 use Phil\NotificationsBundle\Application\Notifications;
 use Phil\NotificationsBundle\Application\Preferences\DigestFrequency;
 use Phil\NotificationsBundle\Application\Preferences\RecipientSettings;
+use Phil\NotificationsBundle\Application\RenderedNotification;
+use Phil\NotificationsBundle\Domain\Model\Notification;
 use Phil\NotificationsBundle\Domain\ValueObject\SubjectReference;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\DbalPreferences;
 use Phil\NotificationsBundle\Infrastructure\Doctrine\NotificationTables;
@@ -19,6 +22,7 @@ use Phil\NotificationsBundle\Infrastructure\Mailer\MailerDigestSender;
 use Phil\NotificationsBundle\PhilNotificationsBundle;
 use Phil\NotificationsBundle\Tests\Functional\App\TestKernel;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -175,6 +179,25 @@ final class NotificationsBundleTest extends WebTestCase
         self::assertStringContainsString('<p>One more notification waits in your notification centre.</p>', $twig->render(MailerDigestSender::TEMPLATE, ['left' => 1] + $context));
         self::assertStringNotContainsString('·', $bare);
         self::assertStringNotContainsString('·', $twig->render(MailerDigestSender::TEMPLATE, ['unsubscribe_url' => null] + $context));
+    }
+
+    /**
+     * Twig takes the string "0" for false: a body such as a count that fell to zero was hidden.
+     */
+    #[TestWith(['0', true])]
+    #[TestWith(['', false])]
+    public function testABodyThatIsZeroIsShownAndAnEmptyOneIsNot(string $body, bool $shown): void
+    {
+        $twig = self::getContainer()->get('twig');
+        self::assertInstanceOf(Environment::class, $twig);
+        $item = new RenderedNotification(new Notification('n1', 'comment.replied', '42', null, new DateTimeImmutable('2026-11-08 10:00 UTC')), 'Seats left', $body);
+
+        self::assertSame($shown, str_contains($twig->render('@PhilNotifications/_list.html.twig', ['notifications' => [$item], 'token' => 't']), '__body">'.$body.'</p>'));
+        self::assertSame($shown, str_contains($twig->render('@PhilNotifications/_toast.html.twig', ['toast' => $item->toArray()]), '__body">'.$body.'</p>'));
+
+        $digest = ['frequency' => 'daily', 'notifications' => [$item->toArray()], 'preferences_url' => null, 'unsubscribe_url' => null];
+        self::assertSame($shown, str_contains($twig->render(MailerDigestSender::TEMPLATE, $digest), '<p>'.$body.'</p>'));
+        self::assertSame($shown, str_contains($twig->render(MailerDigestSender::TEXT_TEMPLATE, $digest), "- Seats left\n  ".$body."\n"));
     }
 
     public function testAChangeFromAnotherSiteIsRefused(): void

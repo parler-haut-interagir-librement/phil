@@ -232,6 +232,20 @@ final class FallbackTest extends TestCase
         self::assertSame(CircuitState::Closed, $breakers->get(CircuitKey::of('notifications.email'))->state());
     }
 
+    public function testAMessageRejectedForGoodMakesWayAndSaysNothingOfTheProvider(): void
+    {
+        $this->webPush->outcome = ChannelOutcome::Rejected;
+        $breakers = $this->breakers('notifications.web_push');
+        $dispatcher = $this->dispatcher($this->type(['web_push', 'email'], dedupeTtl: 0), breakers: $breakers);
+
+        foreach ([1, 2, 3] as $attempt) {
+            $result = $dispatcher->deliver($this->message(), '42');
+            self::assertSame([SkipReason::Rejected, 'email'], [$result->skipped['web_push'], $result->channel()], (string) $attempt);
+        }
+
+        self::assertSame(CircuitState::Closed, $breakers->get(CircuitKey::of('notifications.web_push'))->state());
+    }
+
     public function testAnUnreachableRecipientSaysNothingOfTheProvider(): void
     {
         $this->webPush->outcome = ChannelOutcome::Unreachable;

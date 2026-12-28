@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\NotificationsBundle\Application;
 
+use Closure;
+use Phil\NotificationsBundle\Application\Contract\ChannelConsent;
 use Phil\NotificationsBundle\Application\Contract\ChannelSender;
 use Phil\NotificationsBundle\Application\Contract\DeliveryDedupe;
 use Phil\NotificationsBundle\Application\Contract\NotificationPreferences;
@@ -41,6 +43,8 @@ use Throwable;
  *   with their new unread count;
  * - `email` is left to the digest when the recipient chose one, the type allows it and the centre keeps it;
  * - quiet hours hold back the toast and every channel that interrupts, all but the centre and email;
+ * - a text to a recipient who withdrew their consent outside the site, by answering STOP, is skipped as if they had
+ *   turned the channel off, before the centre keeps anything;
  * - in the `fan_out` mode, `web_push` goes to the application's Web Push sender, and the other channels to Symfony
  *   Notifier, at the address the recipient directory gives, those it gives none for skipped;
  * - in the `first_success` mode, the channels are tried one after the other, in the order of the type, through the
@@ -158,9 +162,10 @@ final readonly class NotificationDispatcher
         $skipped = [];
         $took = [];
         $kept = null;
+        $contactOf = $this->contactOf($recipient);
 
         foreach ($type->channels as $channel) {
-            if ($settings->allows($type->key, $channel)) {
+            if ($settings->allows($type->key, $channel) && $this->consents($channel, $contactOf)) {
                 $channels[] = $channel;
             } else {
                 $skipped[$channel] = SkipReason::OptedOut;
@@ -204,14 +209,49 @@ final readonly class NotificationDispatcher
         $rendered = $this->renderer->render($kept ?? $notification, $settings->locale);
 
         if (DeliveryMode::FirstSuccess === $type->delivery) {
-            return $this->firstSuccess($type, $recipient, $rendered, $candidates, $digested, $took, $skipped);
+            return $this->firstSuccess($type, $recipient, $contactOf, $rendered, $candidates, $digested, $took, $skipped);
         }
 
         if (\count($outside) !== \count($candidates)) {
             $took[] = Channels::EMAIL;
         }
 
-        return $this->fanOut($type, $recipient, $rendered, $outside, $took, $skipped);
+        return $this->fanOut($type, $recipient, $contactOf, $rendered, $outside, $took, $skipped);
+    }
+
+    /**
+     * The recipient's contact, looked up when it is first needed, and once.
+     *
+     * @return Closure(): ?RecipientInterface
+     */
+    private function contactOf(string $recipient): Closure
+    {
+        $looked = null;
+
+        return function () use ($recipient, &$looked): ?RecipientInterface {
+            $looked ??= [$this->directory->contact($recipient)];
+
+            return $looked[0];
+        };
+    }
+
+    /**
+     * Whether the recipient still accepts the channel. Without an address, there is nothing to ask: the channel is
+     * skipped later, for want of a contact.
+     *
+     * @param Closure(): ?RecipientInterface $contactOf
+     */
+    private function consents(string $channel, Closure $contactOf): bool
+    {
+        $consent = $this->policy->consent;
+
+        if (!$consent instanceof ChannelConsent || Channels::SMS !== Channels::base($channel)) {
+            return true;
+        }
+
+        $contact = $contactOf();
+
+        return !$contact instanceof RecipientInterface || !Channels::reaches($channel, $contact) || $consent->allows($channel, $contact);
     }
 
     /**
@@ -242,11 +282,12 @@ final readonly class NotificationDispatcher
     }
 
     /**
-     * @param list<string>              $channels
-     * @param list<string>              $took
-     * @param array<string, SkipReason> $skipped
+     * @param Closure(): ?RecipientInterface $contactOf
+     * @param list<string>                   $channels
+     * @param list<string>                   $took
+     * @param array<string, SkipReason>      $skipped
      */
-    private function fanOut(NotificationType $type, string $recipient, RenderedNotification $rendered, array $channels, array $took, array $skipped): DeliveryResult
+    private function fanOut(NotificationType $type, string $recipient, Closure $contactOf, RenderedNotification $rendered, array $channels, array $took, array $skipped): DeliveryResult
     {
         if (\in_array(Channels::WEB_PUSH, $channels, true)) {
             $reason = $this->webPush($recipient, $rendered);
@@ -261,7 +302,7 @@ final readonly class NotificationDispatcher
         $notifierChannels = array_diff($channels, [Channels::WEB_PUSH]);
 
         if ([] !== $notifierChannels) {
-            $contact = $this->directory->contact($recipient);
+            $contact = $contactOf();
             $reached = [];
 
             foreach ($notifierChannels as $channel) {
@@ -284,15 +325,13 @@ final readonly class NotificationDispatcher
     }
 
     /**
-     * @param list<string>              $channels
-     * @param list<string>              $took
-     * @param array<string, SkipReason> $skipped
+     * @param Closure(): ?RecipientInterface $contactOf
+     * @param list<string>                   $channels
+     * @param list<string>                   $took
+     * @param array<string, SkipReason>      $skipped
      */
-    private function firstSuccess(NotificationType $type, string $recipient, RenderedNotification $rendered, array $channels, bool $digested, array $took, array $skipped): DeliveryResult
+    private function firstSuccess(NotificationType $type, string $recipient, Closure $contactOf, RenderedNotification $rendered, array $channels, bool $digested, array $took, array $skipped): DeliveryResult
     {
-        $contact = null;
-        $looked = false;
-
         foreach ($channels as $channel) {
             if ($digested && Channels::EMAIL === $channel) {
                 // The digest takes it from the centre: the email channel has done its part.
@@ -300,12 +339,7 @@ final readonly class NotificationDispatcher
             } elseif (Channels::WEB_PUSH === $channel) {
                 $reason = $this->guarded($channel, fn (): ?SkipReason => $this->webPush($recipient, $rendered));
             } else {
-                if (!$looked) {
-                    $contact = $this->directory->contact($recipient);
-                    $looked = true;
-                }
-
-                $reason = $this->sendOn($channel, $type, $rendered, $contact);
+                $reason = $this->sendOn($channel, $type, $rendered, $contactOf());
             }
 
             if (!$reason instanceof SkipReason) {
@@ -338,7 +372,8 @@ final readonly class NotificationDispatcher
 
     /**
      * Runs an attempt behind the circuit breaker of its channel, if any: skipped while it is open, a refusal recorded as
-     * a failure, an acceptance as a success. An unreachable recipient says nothing of the provider.
+     * a failure, an acceptance as a success. An unreachable recipient or a message rejected for good says nothing of the
+     * provider's state.
      *
      * @param callable(): ?SkipReason $attempt
      */
@@ -376,6 +411,7 @@ final readonly class NotificationDispatcher
             ChannelOutcome::Accepted => null,
             ChannelOutcome::Unreachable => SkipReason::NoContact,
             ChannelOutcome::Refused => SkipReason::Refused,
+            ChannelOutcome::Rejected => SkipReason::Rejected,
         };
     }
 
