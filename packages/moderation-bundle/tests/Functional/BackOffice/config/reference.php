@@ -1356,7 +1356,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * }
  * @psalm-type TwigExtraConfig = array{
  *     cache?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
  *     },
  *     clock?: bool|array{
  *         enabled?: bool|Param, // Resolved at compile time // Default: false
