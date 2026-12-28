@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=32aa2bb3a96146b8f97c02b9526e1c2c44c1b9b715fbe803ac4c652fc6e92917 -->
+<!-- phil-dev source-sha256=5378efcfaab65d84b53264e7eb82ae770124bd9a5b3425519dc90cd73b706636 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/epub-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.6-alpha.
+
+### Sécurité
+
+- [Le mode *worker* de FrankenPHP](doc/fr/messenger.md#le-mode-worker-de-frankenphp) demande FrankenPHP 1.14.3 ou plus
+  récent en mode *worker* : ses notes énumèrent six failles, trois moyennes et trois basses, dont une dans le mode
+  *worker*, sur les systèmes de fichiers qui ignorent la casse. La page nomme les deux qui s'évitent à l'installation,
+  sans correctif dans le code.
 
 ## 0.1.5-alpha - 2026-12-26
 

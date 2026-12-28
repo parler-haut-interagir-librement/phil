@@ -42,13 +42,31 @@ final class InMemoryAttendances implements AttendanceRepository
     #[Override]
     public function count(Event $event, string $occurrence): int
     {
-        return \count($this->ofOccurrence($event, $occurrence));
+        return \count($this->membersOf($event, $occurrence));
+    }
+
+    #[Override]
+    public function countByOccurrence(Event $event, ?Member $except = null): array
+    {
+        $counts = [Attendance::EVERY_OCCURRENCE => 0];
+
+        foreach ($this->attendances as $attendance) {
+            if ($attendance->event === $event) {
+                $counts[Attendance::key($attendance->occurrence())] = 0;
+            }
+        }
+
+        foreach (array_keys($counts) as $occurrence) {
+            $counts[$occurrence] = \count(array_filter($this->membersOf($event, $occurrence), static fn (Member $member): bool => !$except instanceof Member || !$member->equals($except)));
+        }
+
+        return $counts;
     }
 
     #[Override]
     public function attendees(Event $event, string $occurrence, int $limit, int $offset = 0): array
     {
-        return \array_slice(array_map(static fn (Attendance $attendance): Member => $attendance->member(), $this->ofOccurrence($event, $occurrence)), $offset, $limit);
+        return \array_slice($this->membersOf($event, $occurrence), $offset, $limit);
     }
 
     #[Override]
@@ -72,10 +90,18 @@ final class InMemoryAttendances implements AttendanceRepository
     }
 
     /**
-     * @return list<Attendance>
+     * @return list<Member> each once
      */
-    private function ofOccurrence(Event $event, string $occurrence): array
+    private function membersOf(Event $event, string $occurrence): array
     {
-        return array_values(array_filter($this->attendances, static fn (Attendance $attendance): bool => $attendance->event === $event && \in_array(Attendance::key($attendance->occurrence()), [$occurrence, Attendance::EVERY_OCCURRENCE], true)));
+        $members = [];
+
+        foreach ($this->attendances as $attendance) {
+            if ($attendance->event === $event && \in_array(Attendance::key($attendance->occurrence()), [$occurrence, Attendance::EVERY_OCCURRENCE], true)) {
+                $members[$attendance->member()->toString()] ??= $attendance->member();
+            }
+        }
+
+        return array_values($members);
     }
 }

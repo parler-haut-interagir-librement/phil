@@ -226,14 +226,15 @@ final readonly class Memberships
     }
 
     /**
-     * Gives a use back: a ticket refunded, a booking cancelled. Nothing happens for a use never recorded.
+     * Gives a use back: a ticket refunded, a booking cancelled. Nothing happens for a use never recorded, or already
+     * given back.
      */
     public function releaseUse(string $id, string $usage): void
     {
         $membership = $this->get($id);
 
         foreach ($this->memberships->usesOf($id) as $use) {
-            if ($use->usage === $usage) {
+            if ($use->usage === $usage && $use->release()) {
                 $this->memberships->removeUse($use);
                 $membership->countUse(-1);
             }

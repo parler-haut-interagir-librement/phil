@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc7473c250bc330203724776c0901d8f9b7585ca3ee292bc70d5762a83ab59bc -->
+<!-- phil-dev source-sha256=52ffdca293d8e644bf62fd65d1ccad24a12c785fb04d43a7d2cd993985b47aeb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,15 @@ qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à nivea
   `UniqueConstraintViolationException` de Doctrine.
 - Demande `phil/commerce-subscription-bundle` 0.6, et n'accepte plus les versions antérieures, où, sur MySQL et
   MariaDB, l'abonnement de `Ann` était trouvé pour `ann`. Exécutez sa migration sur MySQL et MariaDB.
+
+### Corrigé
+
+- `phil:membership:remind-renewals` retient qui a eu son rappel. Rien ne l'écrivait, si bien que les mêmes membres étaient
+  prévenus de nouveau à chaque passage, et que ceux au-delà de `reminders.batch` ne l'étaient jamais. Quand un écouteur
+  échoue, les membres prévenus avant lui sont retenus, et celui sur lequel il a échoué est prévenu au passage suivant.
+- La commande dit « 1 renewal reminder dispatched. », au singulier.
+- `Memberships::releaseUse()` appelé deux fois pour le même usage avant que l'application écrive le rend une seule
+  fois : les usages comptés dans les `uses` du niveau descendaient d'un de trop.
 
 ## 0.1.1-alpha - 2026-12-26
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad66786fb78188119a8e918f140dac6a0378327d2e12e92a4c8f5086094a49dd -->
+<!-- phil-dev source-sha256=b80a7e94ddd3a5ee055395393853efe7b1a2e2c30ce3a2d7bc18605cc6d9049e -->
 # Adhésions
 
 ## Niveaux et durées
@@ -93,7 +93,7 @@ l'application le nomme — pour un bénéficiaire, avec une plage de temps facul
 - un usage dont la plage chevauche celle d'un autre usage, sauf si le niveau permet `parallel_use` ;
 - un usage déjà consigné sous le même nom.
 
-`Memberships::releaseUse()` rend un usage, après un remboursement ou une annulation.
+`Memberships::releaseUse()` rend un usage, une seule fois, après un remboursement ou une annulation.
 
 ## Quotas
 
@@ -129,6 +129,9 @@ de lui-même. La commande la lance, une fois par jour, par cron ou Symfony Sched
 ```sh
 bin/console phil:membership:remind-renewals
 ```
+
+La commande écrit qui a eu son rappel, jusqu'à celui sur lequel un écouteur échoue, que le passage suivant prévient. Une
+application qui appelle `send()` elle-même écrit ensuite, avec `flush()`, sinon les mêmes membres sont prévenus de nouveau.
 
 L'écouteur de l'application envoie le message, par phil/notifications-bundle ou son propre envoi de courriel.
 

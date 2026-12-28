@@ -10,6 +10,7 @@ use Phil\ExpensesBundle\Domain\Claim\ExpenseRepository;
 use Phil\ExpensesBundle\Domain\Exception\ExpenseRefused;
 use Phil\ExpensesBundle\Domain\Policy\ExpensePolicy;
 use Phil\ExpensesBundle\Infrastructure\Console\RepeatCommand;
+use Phil\ExpensesBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ExpensesBundle\Infrastructure\Doctrine\DoctrineExpenseRepository;
 use Phil\ExpensesBundle\Infrastructure\Privacy\ExpensePrivacy;
 use Phil\ExpensesBundle\PhilExpensesBundle;
@@ -65,6 +66,7 @@ final class PhilExpensesBundleTest extends TestCase
         self::assertSame(DoctrineExpenseRepository::class, (string) $container->getAlias(ExpenseRepository::class));
         self::assertTrue($container->getAlias(ExpenseRepository::class)->isPublic());
         self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineExpenseRepository::class)->getArguments());
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertEquals(
             [new Reference(ExpenseRepository::class), new Reference(ExpensePolicy::class), new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE)],
             $container->getDefinition(Expenses::class)->getArguments(),

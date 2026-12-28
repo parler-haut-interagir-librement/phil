@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a42ab7551882c08b6240c5ef781822a996a71878f3d496cb18f1311e16bd6e06 -->
+<!-- phil-dev source-sha256=f91142f4bffcf902229128ce50ec66ebf704e867c1a5e6d5a54aeefbded64d2e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,43 @@
 Tous les changements notables de `phil/mentoring-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des
+espaces finales. Voir [Mise à niveau depuis 0.2](doc/fr/installation.md#mise-à-niveau-depuis-02). Sur PostgreSQL, il n'y
+a rien à exécuter.
+
+### Ajouté
+
+- L'export d'un participant donne ses rencontres, le temps qu'une entente fixe entre deux, et le jour où elle finit.
+- Les mentorats de l'export ont un identifiant, par lequel ses rencontres et ses notes nomment le leur : une note ne
+  disait pas de quel mentorat elle parlait.
+
+### Modifié
+
+- **Rupture** : `MentorshipRepositoryInterface` et `MeetingRepositoryInterface` gagnent `involving()` : un dépôt écrit
+  par vous les implémente.
+- Les mentorats de l'export viennent dans l'ordre où ils ont été proposés, le plus ancien d'abord.
+- Le rapport d'effacement dit que les rencontres survivent, avec les mentorats clos auxquels elles appartiennent.
+
+### Corrigé
+
+- L'effacement d'un participant retire tous ses mentorats en cours, et son export donne tous ses mentorats. Les deux
+  lisaient les 1 000 proposés en dernier, clos compris : un plus ancien encore actif manquait à l'export et restait actif
+  après l'effacement, même redemandé.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, `ann` ne lit, ne change, n'exporte ni n'efface plus les profils, les mentorats et les notes
+  d'`Ann`, privées comprises : ces colonnes ne fixaient aucune collation, si bien qu'elles ignoraient la casse et les
+  accents. `BinaryKeysListener` leur donne `utf8mb4_bin`.
+- Ce qui est à un participant n'est jamais lu ni enlevé sous un identifiant qui ne diffère que par des espaces finales,
+  que `utf8mb4_bin` ignore : enregistrer le profil du second des deux lève la `UniqueConstraintViolationException` de
+  Doctrine.
 
 ## 0.2.0-alpha - 2026-12-26
 

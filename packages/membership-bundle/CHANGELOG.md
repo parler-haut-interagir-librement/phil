@@ -30,6 +30,15 @@ On PostgreSQL, there is nothing to run.
 - Requires `phil/commerce-subscription-bundle` 0.6, and no longer accepts the versions before it, where, on MySQL and
   MariaDB, the subscription of `Ann` was found for `ann`. Run its migration on MySQL and MariaDB.
 
+### Fixed
+
+- `phil:membership:remind-renewals` keeps who was reminded. Nothing wrote it, so that the same members were told again at
+  every run, and those past `reminders.batch` never were. When a listener fails, the members told before it are kept, and
+  the one it failed on is told by the next run.
+- The command says "1 renewal reminder dispatched."
+- `Memberships::releaseUse()` called twice for the same use before the application flushes gives it back once: the uses
+  counted against the level's `uses` went one too low.
+
 ## 0.1.1-alpha - 2026-12-26
 
 ### Changed

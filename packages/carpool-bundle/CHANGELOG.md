@@ -8,7 +8,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.1-alpha.
+The next version is 0.2.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row. See [Upgrading from 0.1](doc/installation.md#upgrading-from-01).
+On PostgreSQL, there is nothing to run.
 
 ### Fixed
 
@@ -17,6 +21,12 @@ The next version is 0.1.1-alpha.
 - The pages follow the dark theme of the reader, and a long address breaks instead of widening a page of 320 pixels.
 - The erasure of a member's data also deletes a request that its driver declines while the erasure runs: it stayed, with
   the member's identifier, in a report that said it was deleted.
+
+### Security
+
+- On MySQL and MariaDB, the events `Fall` and `fall` are two: saving the second failed, and its rides, requests and
+  waiting list were read from the first; these columns set no collation, so that they folded case and accents.
+  `BinaryKeysListener` gives them `utf8mb4_bin`.
 
 ## 0.1.0-alpha - 2026-12-26
 

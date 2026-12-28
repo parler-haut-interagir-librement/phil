@@ -19,7 +19,8 @@ use Throwable;
  * The bookmarks in Doctrine: each write is flushed before the method returns, within the transaction of
  * `transactional()` when one runs, and the listings sort and filter in SQL on the indexed columns. A transaction is
  * undone by the connection, so that a refusal leaves the entity manager open; after a mass update, the objects already
- * loaded are read again rather than detached from their caller.
+ * loaded are read again rather than detached from their caller. A member is compared with the length of the identifier
+ * too: `utf8mb4_bin` ignores final spaces, which PHP does not.
  */
 final readonly class DoctrineBookmarkRepository implements BookmarkRepositoryInterface
 {
@@ -56,7 +57,9 @@ final readonly class DoctrineBookmarkRepository implements BookmarkRepositoryInt
     #[Override]
     public function findByTarget(string $member, Target $target): ?Bookmark
     {
-        return $this->entityManager->getRepository(Bookmark::class)->findOneBy(['member' => $member, 'targetType' => $target->type, 'targetId' => $target->id]);
+        $bookmark = $this->entityManager->getRepository(Bookmark::class)->findOneBy(['member' => $member, 'targetType' => $target->type, 'targetId' => $target->id]);
+
+        return $bookmark?->member() === $member ? $bookmark : null;
     }
 
     #[Override]
@@ -76,7 +79,7 @@ final readonly class DoctrineBookmarkRepository implements BookmarkRepositoryInt
     #[Override]
     public function count(string $member): int
     {
-        return $this->entityManager->getRepository(Bookmark::class)->count(['member' => $member]);
+        return (int) $this->bookmarksOf($member)->select('COUNT(b.id)')->getQuery()->getSingleScalarResult();
     }
 
     #[Override]
@@ -165,7 +168,9 @@ final readonly class DoctrineBookmarkRepository implements BookmarkRepositoryInt
     #[Override]
     public function findListByName(string $member, string $nameKey): ?BookmarkList
     {
-        return $this->entityManager->getRepository(BookmarkList::class)->findOneBy(['member' => $member, 'nameKey' => $nameKey]);
+        $list = $this->entityManager->getRepository(BookmarkList::class)->findOneBy(['member' => $member, 'nameKey' => $nameKey]);
+
+        return $list?->member() === $member ? $list : null;
     }
 
     #[Override]
@@ -202,14 +207,14 @@ final readonly class DoctrineBookmarkRepository implements BookmarkRepositoryInt
     #[Override]
     public function countLists(string $member): int
     {
-        return $this->entityManager->getRepository(BookmarkList::class)->count(['member' => $member]);
+        return (int) $this->listsOf($member)->select('COUNT(l.id)')->getQuery()->getSingleScalarResult();
     }
 
     #[Override]
     public function lists(string $member): array
     {
         /** @var list<BookmarkList> */
-        return $this->entityManager->getRepository(BookmarkList::class)->findBy(['member' => $member], ['nameKey' => 'ASC', 'id' => 'ASC']);
+        return $this->listsOf($member)->orderBy('l.nameKey')->addOrderBy('l.id')->getQuery()->getResult();
     }
 
     #[Override]
@@ -224,8 +229,8 @@ final readonly class DoctrineBookmarkRepository implements BookmarkRepositoryInt
     {
         $removed = $this->transactional(function () use ($member): int {
             $this->entityManager->flush();
-            $this->entityManager->createQueryBuilder()->delete(BookmarkList::class, 'l')->where('l.member = :member')->setParameter('member', $member)->getQuery()->execute();
-            $removed = $this->entityManager->createQueryBuilder()->delete(Bookmark::class, 'b')->where('b.member = :member')->setParameter('member', $member)->getQuery()->execute();
+            $this->entityManager->createQueryBuilder()->delete(BookmarkList::class, 'l')->where('l.member = :member AND LENGTH(l.member) = LENGTH(:member)')->setParameter('member', $member)->getQuery()->execute();
+            $removed = $this->entityManager->createQueryBuilder()->delete(Bookmark::class, 'b')->where('b.member = :member AND LENGTH(b.member) = LENGTH(:member)')->setParameter('member', $member)->getQuery()->execute();
 
             return \is_int($removed) ? $removed : 0;
         });
@@ -241,9 +246,14 @@ final readonly class DoctrineBookmarkRepository implements BookmarkRepositoryInt
         return $removed;
     }
 
+    private function listsOf(string $member): QueryBuilder
+    {
+        return $this->entityManager->createQueryBuilder()->select('l')->from(BookmarkList::class, 'l')->where('l.member = :member AND LENGTH(l.member) = LENGTH(:member)')->setParameter('member', $member);
+    }
+
     private function bookmarksOf(string $member): QueryBuilder
     {
-        return $this->entityManager->createQueryBuilder()->select('b')->from(Bookmark::class, 'b')->where('b.member = :member')->setParameter('member', $member);
+        return $this->entityManager->createQueryBuilder()->select('b')->from(Bookmark::class, 'b')->where('b.member = :member AND LENGTH(b.member) = LENGTH(:member)')->setParameter('member', $member);
     }
 
     /**

@@ -37,6 +37,7 @@ Every public type of the package, with its role.
 | `Phil\BookmarksBundle\Domain\Exception\LimitReached` | The member keeps as many bookmarks or lists as allowed. |
 | `Phil\BookmarksBundle\Domain\Exception\TargetNotAllowed` | The type is not bookmarked, or the policy refuses. |
 | `Phil\BookmarksBundle\Infrastructure\Doctrine\DoctrineBookmarkRepository` | The store in Doctrine. |
+| `Phil\BookmarksBundle\Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Phil\BookmarksBundle\Infrastructure\Memory\InMemoryBookmarkRepository` | The store in memory, for tests. |
 | `Phil\BookmarksBundle\Infrastructure\Policy\OpenTargetPolicy` | The default policy: every target open to everyone. |
 | `Phil\BookmarksBundle\Infrastructure\Links\LinkTargets` | The default links: a web address is its own target, of the type `link`. |

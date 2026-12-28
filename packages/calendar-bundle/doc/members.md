@@ -18,8 +18,10 @@ $attendees->withdraw($occurrence, Member::of('member', '42'));
 ```
 
 An event has a capacity, `Event::limitTo()` or the form's *Places*: how many people can attend each occurrence, 1 to
-1 000 000, or none for no limit. Those of an occurrence and those of every occurrence count against it. Signing up
-again gives the attendance kept. A list of attendees is read a page at a time, 500 at most, with DBAL: an event of
+1 000 000, or none for no limit. Those of an occurrence and those of every occurrence count against it, a member who is
+both once. Signing up for every occurrence needs a place in each: as soon as one still to come is full, it is refused as
+`full`, and `placesLeft($event)` gives the places of the fullest one. An occurrence that is over, or taken away, no longer
+counts; a cancelled one does, since it can be reinstated with its attendees. Signing up again gives the attendance kept. A list of attendees is read a page at a time, 500 at most, with DBAL: an event of
 thousands loads only the names a page shows. An occurrence is known by the start its rule gives it: when it moves,
 its attendees follow it.
 
@@ -30,7 +32,7 @@ An attendance is refused with `AttendanceRefused`, whose `reason` says why:
 | `cancelled` | The event is cancelled, or the occurrence on its own |
 | `not_published` | The event is a proposal not approved, or a refused one |
 | `not_an_occurrence` | The event has no such occurrence, or it was taken away |
-| `full` | The capacity is reached |
+| `full` | The capacity is reached, or, for every occurrence, that of one still to come |
 | `policy` | The application's `AttendancePolicy` does not admit it |
 
 The capacity is read before the row is written: two members taking the last place at the same moment may both get

@@ -50,6 +50,18 @@ final class ConsentRecordTest extends TestCase
         new ConsentRecord($phone, ConsentStatus::OptedOut, new DateTimeImmutable(), ConsentSource::Keyword, 'STOP');
     }
 
+    #[TestWith([''])]
+    #[TestWith(['SM1'])]
+    #[TestWith(["9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08\n"])]
+    #[TestWith(['x9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08'])]
+    public function testAMessageIsNamedByItsDigest(string $digest): void
+    {
+        $this->expectException(InvalidSms::class);
+        $this->expectExceptionMessageIs('A consent record names a message by a SHA-256 digest.');
+
+        new ConsentRecord('+33612345678', ConsentStatus::OptedOut, new DateTimeImmutable(), ConsentSource::Keyword, 'STOP', $digest);
+    }
+
     /**
      * @return iterable<string, array{string}>
      */

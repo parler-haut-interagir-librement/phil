@@ -1,7 +1,8 @@
 {#
  # One question: its stimulus when it is the first of it, its stem, its controls named answers[position], the
  # certainty in certainty-based marking, and the feedback once given. The controls are disabled once the answer is
- # final; the expected answers are shown only then.
+ # final; the expected answers are shown only then. `shown[]` names the question, for an answer cleared to be told
+ # from a question the page did not have: a browser sends nothing for checkboxes left unchecked.
  #
  # Variables: item, interactive, ended.
  #}
@@ -23,6 +24,7 @@
     {%- if item.refused is not null %}
     <p data-slot="alert" class="isDanger" role="alert">{{ item.refused|trans({}, domain) }}</p>
     {%- endif %}
+    <input type="hidden" name="shown[]" value="{{ item.position }}">
     {%- set p = item.presentation -%}
     {%- if item.type in ['single_choice', 'multiple_choice'] %}
     {%- for choice in p.choices %}

@@ -10,6 +10,7 @@ use Phil\ExpensesBundle\Application\Expenses;
 use Phil\ExpensesBundle\Domain\Claim\ExpenseRepository;
 use Phil\ExpensesBundle\Domain\Policy\ExpensePolicy;
 use Phil\ExpensesBundle\Infrastructure\Console\RepeatCommand;
+use Phil\ExpensesBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ExpensesBundle\Infrastructure\Doctrine\DoctrineExpenseRepository;
 use Phil\ExpensesBundle\Infrastructure\Privacy\ExpensePrivacy;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataExporter;
@@ -131,6 +132,7 @@ final class PhilExpensesBundle extends AbstractBundle
 
         $services->set(DoctrineExpenseRepository::class)->args([service('doctrine.orm.entity_manager')]);
         $services->alias(ExpenseRepository::class, DoctrineExpenseRepository::class)->public();
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
         $services->set(Expenses::class)
             ->args([service(ExpenseRepository::class), service(ExpensePolicy::class), service('event_dispatcher')->nullOnInvalid()])
             ->public();

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4ac2e8a52b0a993669656e799a4cf631a8214c6280468a821728c0c55ca2c22b -->
+<!-- phil-dev source-sha256=52ca7d6c753fccc54ae7dcfc0c638801a6f5bd2990d1a52bdbadf50f107c60bb -->
 # Points d'extension
 
 Le bundle est dans ses versions `0.x` : ses services, ses contrats et ses gabarits peuvent changer dans une version
@@ -24,7 +24,8 @@ réponse ni une correction, ni donner à une personne plus de tentatives que per
 
 Les gabarits reçoivent un `AttemptView` et ses `ItemView`, qui ne contiennent les réponses attendues et la rétroaction
 d'une question qu'une fois sa réponse définitive. Un gabarit qui en remplace un garde le champ CSRF `_token`, les
-contrôles nommés `answers[position]` et `certainty[position]`, les valeurs de boutons `save`, `submit` et
+contrôles nommés `answers[position]` et `certainty[position]`, le champ caché `shown[]` avec la position de chaque
+question, les valeurs de boutons `save`, `submit` et
 `check:position`, et les cibles du contrôleur de la minuterie.
 
 ## Les attributs du voter

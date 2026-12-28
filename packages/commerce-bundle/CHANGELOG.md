@@ -29,6 +29,8 @@ keeps every row. See [Upgrading from 0.7](doc/payments.md#upgrading-from-07). On
 - `RetriedTransaction`, an operation that begins with a lock, committed in a transaction of its own and run again, five
   times at most, when the lock is lost; and `LockLost`, which says so. See [Two clerks at
   once](doc/refunds.md#two-clerks-at-once).
+- `Payments::complete()`, by which a gateway that is its own processor completes a payment and has the order announced
+  once paid in full. See [An order paid in full](doc/payments.md#an-order-paid-in-full).
 
 ### Fixed
 
@@ -42,6 +44,9 @@ keeps every row. See [Upgrading from 0.7](doc/payments.md#upgrading-from-07). On
   does, was given the same number for each document. The table does not change. A series left behind that way goes on
   from its row: set its `last_number` to the last number given before the next document, as [Receipts](doc/receipts.md)
   shows; `phil/invoicing-bundle` 0.2.2-alpha does it on its own.
+- A payment added and not committed yet counts among the order's: two payments started in one transaction no longer ask
+  the whole amount twice, and an offline payment declared and confirmed in one transaction announces the order. A
+  `PaymentRepository` of your own gives them back from `forOrder()` too.
 
 ### Deprecated
 

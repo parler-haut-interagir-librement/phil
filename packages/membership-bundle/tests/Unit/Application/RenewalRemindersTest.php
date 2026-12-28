@@ -14,6 +14,8 @@ use Phil\MembershipBundle\Tests\Unit\Support\Levels;
 use Phil\MembershipBundle\Tests\Unit\Support\RecordingDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use RuntimeException;
 
 #[CoversClass(RenewalReminders::class)]
 #[CoversClass(MembershipExpiring::class)]
@@ -38,6 +40,25 @@ final class RenewalRemindersTest extends TestCase
 
         self::assertSame(1, $reminders->send(Levels::at('2027-06-05')));
         self::assertSame('ada', $dispatcher->events[1] instanceof MembershipExpiring ? $dispatcher->events[1]->member : null);
+    }
+
+    public function testAListenerThatFailsLeavesTheMemberToTheNextRun(): void
+    {
+        $repository = new InMemoryMemberships();
+        new Memberships($repository, Levels::catalog(), new DateTimeZone('America/Toronto'))->grant('ada', 'individual', Source::manual(), Levels::at('2025-07-01'));
+        $failing = new class implements EventDispatcherInterface {
+            public function dispatch(object $event): object
+            {
+                throw new RuntimeException('The mailer is down.');
+            }
+        };
+
+        try {
+            new RenewalReminders($repository, $failing, 30, 10)->send(Levels::at('2026-06-10'));
+            self::fail('The failure of the listener was hidden.');
+        } catch (RuntimeException) {
+            self::assertSame(1, new RenewalReminders($repository, new RecordingDispatcher(), 30, 10)->send(Levels::at('2026-06-11')));
+        }
     }
 
     public function testTheWindowAndTheBatchBoundARun(): void

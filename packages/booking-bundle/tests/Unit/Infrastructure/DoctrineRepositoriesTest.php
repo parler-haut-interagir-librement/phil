@@ -65,6 +65,23 @@ final class DoctrineRepositoriesTest extends TestCase
         self::assertSame([$booked], $this->world->guests->about('ada@example.org'));
     }
 
+    public function testAHolderColumnThatFoldsCaseGivesNoAppointmentOfAnother(): void
+    {
+        $connection = $this->world->entityManager->getConnection();
+        $table = $connection->fetchOne("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'phil_reservation'");
+        self::assertIsString($table);
+        $folding = preg_replace('/\bholder VARCHAR\(\d+\)/', '$0 COLLATE NOCASE', $table, -1, $changed);
+        self::assertSame(1, $changed);
+        $connection->executeStatement('DROP TABLE phil_reservation');
+        $connection->executeStatement((string) $folding);
+
+        $booked = $this->world->bookings->book('consultation', World::at('2027-03-03 11:00'), World::guest(), holder: 'Ann');
+
+        self::assertNotFalse($connection->fetchOne("SELECT id FROM phil_reservation WHERE holder = 'ann'"));
+        self::assertSame([], $this->world->guests->about('ann'));
+        self::assertSame([$booked], $this->world->guests->about('Ann'));
+    }
+
     public function testTheLinksOfAType(): void
     {
         $now = $this->world->clock->now();

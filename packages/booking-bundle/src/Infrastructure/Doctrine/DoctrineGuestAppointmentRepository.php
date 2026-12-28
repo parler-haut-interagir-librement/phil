@@ -39,13 +39,15 @@ final readonly class DoctrineGuestAppointmentRepository implements GuestAppointm
     #[Override]
     public function about(string $subject): array
     {
-        // The holder is kept by the reservation alone.
-        /** @var list<GuestAppointment> */
-        return $this->entityManager
-            ->createQuery('SELECT a FROM '.GuestAppointment::class.' a LEFT JOIN '.Reservation::class.' r WITH r.id = a.reservation WHERE r.holder = :subject OR (r.holder IS NULL AND LOWER(a.email) = :email) ORDER BY a.bookedAt ASC, a.reservation ASC')
+        // The holder is kept by the reservation alone, whose collation ignores final spaces at least: it is compared again here.
+        /** @var list<array{appointment: GuestAppointment, holder: ?string}> $rows */
+        $rows = $this->entityManager
+            ->createQuery('SELECT a AS appointment, r.holder AS holder FROM '.GuestAppointment::class.' a LEFT JOIN '.Reservation::class.' r WITH r.id = a.reservation WHERE r.holder = :subject OR (r.holder IS NULL AND LOWER(a.email) = :email) ORDER BY a.bookedAt ASC, a.reservation ASC')
             ->setParameter('subject', $subject)
             ->setParameter('email', mb_strtolower(trim($subject)))
             ->getResult();
+
+        return array_column(array_filter($rows, static fn (array $row): bool => \in_array($row['holder'], [null, $subject], true)), 'appointment');
     }
 
     #[Override]

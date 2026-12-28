@@ -23,5 +23,6 @@ Every public type of the package, with its role.
 | `Phil\ExpensesBundle\Domain\Event\ExpenseSubmitted`, `ApprovalRecorded`, `ExpenseApproved`, `ExpenseRejected`, `ExpenseReturned`, `ExpenseWithdrawn`, `ExpensePaid`, `RepeatDrafted` | The events of a claim's life, on `ExpenseEvent`. |
 | `Phil\ExpensesBundle\Domain\Exception\ExpenseRefused` | What the domain throws, with the violations of a claim the policy refused. |
 | `Phil\ExpensesBundle\Infrastructure\Doctrine\DoctrineExpenseRepository` | The storage on the Doctrine ORM. |
+| `Phil\ExpensesBundle\Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Phil\ExpensesBundle\Infrastructure\Console\RepeatCommand` | `phil:expenses:repeat`. |
 | `Phil\ExpensesBundle\Infrastructure\Privacy\ExpensePrivacy` | The claims of a person in an access request. |

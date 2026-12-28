@@ -18,6 +18,8 @@ a package, a private link and a proposal.
 The integration suite, under `tests/Integration`, runs the storage on MySQL 8.4 and PostgreSQL 17, with several
 processes that want the same time, link, proposal or session at once, or pay a deposit while the appointment is
 cancelled. It reads its servers from `PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them.
+The tables of the version before are migrated with their rows, the next migration has nothing to do, and two identifiers
+that differ by case, accents or a final space are never mixed.
 
 The browser suite, under `tests/Browser`, goes through the pages from the keyboard in a Chrome 320 pixels wide, with
 axe-core, then books in the frame of another site. It needs a chromedriver of the version of Chrome, and is skipped

@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Phil\CommerceStoredValueBundle\Tests\Functional;
 
+use ArrayObject;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\CommerceBundle\Application\Payments;
+use Phil\CommerceBundle\Domain\Event\OrderPurchased;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Payment\PaymentState;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
@@ -29,6 +31,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\HttpKernel\Debug\TraceableEventDispatcher;
 
 #[CoversClass(PhilCommerceStoredValueBundle::class)]
 final class StoredValueFlowTest extends KernelTestCase
@@ -69,7 +72,6 @@ final class StoredValueFlowTest extends KernelTestCase
         self::assertNotNull($order);
         $stored = $this->service(StoredValuePayments::class, StoredValuePayments::class);
         $card = $stored->payWithGiftCard($order, $issued->code->toString(), $at);
-        // Each payment is its own transaction: the core reads what is left to pay from the stored payments.
         $this->entityManager->flush();
         $stored->payWithStoreCredit($order, 'ada', $at);
         $this->entityManager->flush();
@@ -97,6 +99,36 @@ final class StoredValueFlowTest extends KernelTestCase
 
         $refunded = $this->service(InstrumentRepository::class, InstrumentRepository::class)->findInstrument($issued->card->id);
         self::assertSame(1_000, $refunded?->balance->minorUnits);
+    }
+
+    /**
+     * The payment that completes the order is not committed yet when the order is announced.
+     */
+    public function testAnOrderPaidWithStoredValueAloneIsAnnouncedOnce(): void
+    {
+        /** @var ArrayObject<int, string> $purchased */
+        $purchased = new ArrayObject();
+        $this->service('event_dispatcher', TraceableEventDispatcher::class)->addListener(OrderPurchased::class, static function (OrderPurchased $event) use ($purchased): void {
+            $purchased->append($event->orderNumber);
+        });
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
+        $cad = Currency::of('CAD');
+        $issued = $this->service(GiftCards::class, GiftCards::class)->issue(Money::of(3_000, $cad), $at, null, 'A-0');
+        $this->service(StoreCredits::class, StoreCredits::class)->grant('ada', Money::of(2_500, $cad), $at, 'Return');
+        $order = Order::open('A-1', $cad);
+        $order->add(Sellable::of(SellableReference::of('product', 'BOOK'), 'Book', Money::of(5_000, $cad), 'standard'), 1, Money::of(5_000, $cad));
+        $order->place($at);
+        $this->service(OrderRepository::class, OrderRepository::class)->add($order);
+        $this->entityManager->flush();
+
+        $stored = $this->service(StoredValuePayments::class, StoredValuePayments::class);
+        $stored->payWithGiftCard($order, $issued->code->toString(), $at);
+        self::assertCount(0, $purchased, 'a part is still to pay');
+
+        $credit = $stored->payWithStoreCredit($order, 'ada', $at);
+        self::assertSame(2_000, $credit->amount->minorUnits);
+        $this->entityManager->flush();
+        self::assertSame(['A-1'], $purchased->getArrayCopy());
     }
 
     /**

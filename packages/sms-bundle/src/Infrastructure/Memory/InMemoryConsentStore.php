@@ -33,6 +33,12 @@ final class InMemoryConsentStore implements ConsentStoreInterface
     }
 
     #[Override]
+    public function holds(string $phone, string $messageDigest): bool
+    {
+        return array_any($this->records[$phone] ?? [], static fn (ConsentRecord $record): bool => $record->messageDigest === $messageDigest);
+    }
+
+    #[Override]
     public function history(string $phone): array
     {
         return $this->records[$phone] ?? [];

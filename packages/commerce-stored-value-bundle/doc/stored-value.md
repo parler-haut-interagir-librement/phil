@@ -212,7 +212,10 @@ Each call is one payment of the core, method `gift_card` or `store_credit`: crea
 completed in the same transaction. Without an amount, it pays as much of what is left as the instrument holds; the
 rest is paid by another method, for a split payment. A voided or expired instrument, one with nothing left, and more
 than the instrument holds are all refused before the payment exists, so that a refusal leaves no payment behind.
-Each payment is its own transaction: the core reads what is left to pay from the payments already stored.
+Several payments fit in one transaction: the core counts those not committed yet.
+
+The payment that completes the order announces it, as a processor's does: the core dispatches `OrderPurchased` once, and
+what listens to it — courses, downloads, a wish list — follows an order paid with stored value alone.
 
 ## Refunds
 

@@ -24,6 +24,34 @@ php bin/console doctrine:migrations:migrate
 
 It creates four tables: `phil_carpool_event`, `phil_carpool_ride`, `phil_carpool_request` and `phil_carpool_waiting`.
 
+### Collation of the keys
+
+**Keys compare byte by byte**, as PHP compares them: the event `Fall` is never the event `fall`. A member is searched by
+the SHA-256 of the identifier, which no collation confuses: these columns stay as they were. `BinaryKeysListener` gives
+these fields the binary collation when the ORM loads their metadata on MySQL or MariaDB; the mapping itself stays the
+same on every platform.
+
+| Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
+|---|---|
+| `phil_carpool_event` | `id` |
+| `phil_carpool_request` | `event_id` |
+| `phil_carpool_ride` | `event_id` |
+| `phil_carpool_waiting` | `event_id` |
+
+On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation: the default
+collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
+columns keep the default.
+
+### Upgrading from 0.1
+
+Until 0.2, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
+writes the migration that brings them to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. It was tried on MySQL
+8.4 and MariaDB 11.8. The server rewrites the tables and holds the writes meanwhile: choose a quiet moment for large
+ones. Every row is kept. On PostgreSQL and SQLite the diff has nothing to write.
+
+**What the collation had already confused stays to be repaired.** When the event `Fall` was there, saving `fall` failed:
+save it again after the migration. Nothing was written under the wrong event.
+
 ## The pages
 
 ```yaml

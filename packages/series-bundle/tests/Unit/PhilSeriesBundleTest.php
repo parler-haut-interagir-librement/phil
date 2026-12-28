@@ -17,6 +17,7 @@ use Phil\SeriesBundle\Domain\Event\EntryAdded;
 use Phil\SeriesBundle\Domain\Exception\TargetNotAllowed;
 use Phil\SeriesBundle\Domain\Model\Entry;
 use Phil\SeriesBundle\Domain\ValueObject\Target;
+use Phil\SeriesBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\SeriesBundle\Infrastructure\Doctrine\DoctrineSeriesRepository;
 use Phil\SeriesBundle\Infrastructure\Follow\NotifySeriesFollowers;
 use Phil\SeriesBundle\Infrastructure\Memory\InMemorySeriesRepository;
@@ -80,6 +81,7 @@ final class PhilSeriesBundleTest extends TestCase
         self::assertSame(DoctrineSeriesRepository::class, (string) $container->getAlias(SeriesRepositoryInterface::class));
         self::assertTrue($container->getAlias(SeriesRepositoryInterface::class)->isPublic());
         self::assertEquals([new Reference('doctrine.orm.default_entity_manager')], $container->getDefinition(DoctrineSeriesRepository::class)->getArguments());
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertFalse($container->hasDefinition(InMemorySeriesRepository::class));
         self::assertSame(Clock::class, $container->getDefinition('phil_series.clock')->getClass());
         self::assertSame([Clock::class, 'get'], $container->getDefinition('phil_series.clock')->getFactory());

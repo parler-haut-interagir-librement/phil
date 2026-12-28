@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=942fbdf1bfd8f555f48905d569bc411e86375e1a11baf016ce39604fb5b672b3 -->
+<!-- phil-dev source-sha256=61cac35802f6faaa9ae90ce33f72abc7021cc562155e447046b7be840b316812 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_sms` :
@@ -41,7 +41,8 @@ de démarrer dans l'environnement `prod`.
 ## La table des consentements
 
 Avec `consent_connection`, `DbalConsentStore` garde une ligne par changement dans `phil_sms_consent`, toujours ajoutée
-seulement : le numéro en E.164, le statut, l'instant en UTC à la seconde, la source et la preuve. Avec `doctrine/orm`,
+seulement : le numéro en E.164, le statut, l'instant en UTC à la seconde, la source et la preuve, et pour un texto reçu
+le SHA-256 de son identifiant et l'heure de son envoi. Avec `doctrine/orm`,
 un écouteur de schéma ajoute la table au schéma de cette connexion, pour que `doctrine:migrations:diff` écrive la
 migration qui la crée. Sans l'ORM, `ConsentTable::configure()` donne la table à une migration à vous :
 
@@ -50,6 +51,17 @@ public function up(Schema $schema): void
 {
     ConsentTable::configure($schema);
 }
+```
+
+### Mise à niveau depuis 0.2
+
+La table gagne deux colonnes qui peuvent être nulles, `message_digest` et `message_at` ; chaque ligne est gardée, et les
+textos lus avant n'en ont pas. Exécutez la migration **avant** que le nouveau code réponde : d'ici là, aucun consentement
+n'est enregistré ni lu. Avec `doctrine/orm`, `doctrine:migrations:diff` l'écrit. Sans lui, dans une migration à vous :
+
+```sql
+ALTER TABLE phil_sms_consent ADD message_digest VARCHAR(64) DEFAULT NULL;
+ALTER TABLE phil_sms_consent ADD message_at DATETIME DEFAULT NULL; -- TIMESTAMP(0) WITHOUT TIME ZONE on PostgreSQL
 ```
 
 Une ligne qui ne se lit plus comme un changement de consentement lève `UnreadableConsentRecord` au lieu d'être

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ad0f7a38a8a4b8bbd4bd6f54bfa417eb329ad5b5dbfa919af131ea61f336a0f9 -->
+<!-- phil-dev source-sha256=dc03b00315bad08f259021c2754f4b3de3069e6938260aced2485ac849a68ad7 -->
 # Mentorats
 
 `Phil\MentoringBundle\Application\Mentoring` est le seul service qu'une application appelle. Chaque méthode prend des
@@ -124,15 +124,16 @@ l'`OptimisticLockException` de Doctrine, à retenter.
 
 ## Oublier une personne
 
-`forget($participant)` retire les mentorats proposés et actifs de la personne, supprime les notes qu'elle a écrites et
-ses profils. Ses mentorats clos restent, sous l'identifiant que l'application a donné, pour ses registres.
+`forget($participant)` retire tous les mentorats proposés et actifs de la personne, supprime les notes qu'elle a
+écrites et ses profils. Ses mentorats clos restent, sous l'identifiant que l'application a donné, pour ses registres.
 
-`export($participant)` donne ses profils, ses mentorats — le rôle, le statut, les objectifs et les dates, sans le nom de
-l'autre personne — et les notes qu'elle a écrites, jamais celles de l'autre personne.
+`export($participant)` donne ses profils, tous ses mentorats — le rôle, le statut, les objectifs, le temps entre deux
+rencontres et les dates, sans le nom de l'autre personne —, les rencontres de ceux-ci, et les notes qu'elle a écrites,
+jamais celles de l'autre personne. Une rencontre et une note nomment leur mentorat par son `id`.
 
-Quand phil/privacy-bundle est installé, `MentoringPrivacy` fait les deux dans les demandes d'accès et d'effacement d'une
-personne, comme module `mentoring`, sans rien configurer. Le rapport dit que les mentorats restent : la politique de
-confidentialité du site le dit aussi.
+Quand phil/privacy-bundle est installé, `MentoringPrivacy` fait les deux dans les demandes d'accès et d'effacement
+d'une personne, comme module `mentoring`, sans rien configurer. Le rapport dit que les mentorats et leurs rencontres
+restent : la politique de confidentialité du site le dit aussi.
 
 ## Événements
 

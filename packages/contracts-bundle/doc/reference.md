@@ -26,5 +26,6 @@ Every public type of the package, with its role.
 | `Phil\ContractsBundle\Domain\Event\ContractSent`, `SignatureRequested`, `SignatureRecorded`, `ContractCompleted`, `ContractDeclined`, `ContractExpired`, `ContractTerminated`, `ContractRenewed`, `ContractEnding` | The events of a contract's life, on `ContractEvent`. |
 | `Phil\ContractsBundle\Domain\Exception\ContractRefused` | What the domain throws. |
 | `Phil\ContractsBundle\Infrastructure\Doctrine\DoctrineContractRepository` | The storage on the Doctrine ORM. |
+| `Phil\ContractsBundle\Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Phil\ContractsBundle\Infrastructure\Console\FollowUpCommand` | `phil:contracts:follow-up`. |
 | `Phil\ContractsBundle\Infrastructure\Privacy\ContractPrivacy` | The contracts and signatures in an access request. |

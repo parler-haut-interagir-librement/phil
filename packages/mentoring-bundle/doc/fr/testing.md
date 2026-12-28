@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=993ea0cb6b7e39b127bf6db9195689e0d25df2f8f18c2814c8c44a70ac8456ab -->
+<!-- phil-dev source-sha256=fcf2141cbf66be114472612016b2c66384b56344a36396f469be741d9a6f9639 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -14,6 +14,11 @@ Infection tient le bundle à 100 % de mutants tués.
 ```sh
 vendor/bin/phpunit packages/mentoring-bundle/tests
 ```
+
+La suite d'intégration, sous `tests/Integration`, exécute les dépôts Doctrine sur MySQL 8.4 et PostgreSQL 17, à
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est sautée sans eux : les tables de la version précédente y sont
+migrées avec leurs lignes, la migration suivante n'a rien à faire, et deux identifiants qui diffèrent par la casse, les
+accents ou une espace finale ne sont jamais mêlés.
 
 Les tests ne demandent aucun serveur : SQLite tourne en mémoire.
 

@@ -10,6 +10,7 @@ use Phil\BookingBundle\Application\AppointmentTypes;
 use Phil\BookingBundle\Domain\ValueObject\AppointmentType;
 use Phil\BookingBundle\Infrastructure\DependencyInjection\BookingConfiguration;
 use Phil\BookingBundle\Infrastructure\DependencyInjection\BookingPageServices;
+use Phil\BookingBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\BookingBundle\Infrastructure\Form\GuestBookingType;
 use Phil\RateLimit\RateLimitGuard;
 use Phil\ReservationBundle\Application\Reservations;
@@ -177,6 +178,7 @@ final class PhilBookingBundle extends AbstractBundle
         }
 
         $services = $container->services();
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
         $services->set(AppointmentTypes::class)
             ->factory([AppointmentTypes::class, 'fromConfiguration'])
             ->args([$config['appointment_types']])

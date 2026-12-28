@@ -18,7 +18,7 @@ use Phil\Money\Money;
 /**
  * Pays part or all of an order with a gift card or store credit, as one payment of the core — beside a card or cash,
  * for a split payment. The payment is created, the value spent and the payment completed at once, in the same
- * transaction: nothing waits for a processor.
+ * transaction: nothing waits for a processor. The one that completes the order announces it, by `OrderPurchased`.
  */
 final readonly class StoredValuePayments
 {
@@ -61,7 +61,7 @@ final readonly class StoredValuePayments
         [$payment] = $this->payments->start($order, $method, $at, $amount);
         $redemption = $instrument->redeem($amount, $at, $order->number, $payment->id);
         $this->instruments->addMovement($redemption);
-        $payment->apply(PaymentNotification::of($redemption->id, $payment->id, PaymentEvent::Captured));
+        $this->payments->complete($order, $payment, PaymentNotification::of($redemption->id, $payment->id, PaymentEvent::Captured), $at);
 
         return $payment;
     }

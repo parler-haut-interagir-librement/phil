@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7fa342e64c539adb3554909bcb29e953ff747b80e81bad15d670ca49e6de4935 -->
+<!-- phil-dev source-sha256=544e7c213aa3a48e6548023d0ebb3460eb48d93dececa32ed563ffb1d5d8bb5b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,26 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
+La prochaine version est la 0.2.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.1](doc/fr/installation.md#mise-à-niveau-depuis-01). Sur PostgreSQL, il n'y a rien à exécuter.
+
 ### Modifié
 
 - Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.6.
+- `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes.
+  L'ORM l'installe déjà.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, l'export des données d'`ann` ne contient plus les contrats et les signatures d'`Ann` : ces
+  colonnes ne fixaient aucune collation, si bien qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur
+  donne `utf8mb4_bin`.
+- Les contrats d'une partie et les signatures d'une personne ne sont jamais lus sous un identifiant qui ne diffère que
+  par des espaces finales, que `utf8mb4_bin` ignore.
 
 ## 0.1.0-alpha - 2026-12-18
 

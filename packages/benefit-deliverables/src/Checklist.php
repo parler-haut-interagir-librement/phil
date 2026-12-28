@@ -69,9 +69,10 @@ final readonly class Checklist
 
         $keys = [];
 
-        foreach ($this->entitlements->entitlementsOf($period, $members) as $member => $entitlement) {
-            if (\in_array($member, $members, true) && $entitlement->benefit($benefit) instanceof Benefit) {
-                $keys[] = new DeliverableKey($period, $benefit, $member);
+        foreach ($this->entitlements->entitlementsOf($period, $members) as $entitlement) {
+            // Not the key of the array: PHP makes an integer of `42`.
+            if (\in_array($entitlement->member, $members, true) && $entitlement->benefit($benefit) instanceof Benefit) {
+                $keys[] = new DeliverableKey($period, $benefit, $entitlement->member);
             }
         }
 
@@ -105,15 +106,15 @@ final readonly class Checklist
         $items = [];
 
         foreach ($entitlements as $entitlement) {
-            foreach ($entitlement->benefits as $code => $owed) {
-                if (null !== $benefit && $code !== $benefit) {
+            foreach ($entitlement->benefits as $owed) {
+                if (null !== $benefit && $owed->code !== $benefit) {
                     continue;
                 }
 
-                $delivery = $done[$entitlement->member][$code] ?? null;
+                $delivery = $done[$entitlement->member][$owed->code] ?? null;
 
                 if (!$remainingOnly || !$delivery instanceof Delivery) {
-                    $items[] = new ChecklistItem(new DeliverableKey($period, $code, $entitlement->member), $owed, $delivery);
+                    $items[] = new ChecklistItem(new DeliverableKey($period, $owed->code, $entitlement->member), $owed, $delivery);
                 }
             }
         }

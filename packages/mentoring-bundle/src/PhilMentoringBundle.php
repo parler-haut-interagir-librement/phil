@@ -11,6 +11,7 @@ use Phil\MentoringBundle\Domain\Contract\MentorshipRepositoryInterface;
 use Phil\MentoringBundle\Domain\Contract\NoteRepositoryInterface;
 use Phil\MentoringBundle\Domain\Contract\ProfileRepositoryInterface;
 use Phil\MentoringBundle\Domain\Contract\ProgramRepositoryInterface;
+use Phil\MentoringBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\MentoringBundle\Infrastructure\Doctrine\DoctrineMeetingRepository;
 use Phil\MentoringBundle\Infrastructure\Doctrine\DoctrineMentorshipRepository;
 use Phil\MentoringBundle\Infrastructure\Doctrine\DoctrineNoteRepository;
@@ -102,6 +103,8 @@ final class PhilMentoringBundle extends AbstractBundle
             $services->set($adapter)->args([new Reference('doctrine.orm.entity_manager')]);
             $services->alias($port, $adapter)->public();
         }
+
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         if (interface_exists(PersonalDataEraser::class)) {
             $services->set(MentoringPrivacy::class)->args([new Reference(Mentoring::class)])->tag(self::EXPORTER_TAG)->tag(self::ERASER_TAG);

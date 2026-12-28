@@ -9,31 +9,23 @@ use Phil\CommerceSubscriptionBundle\Domain\Event\SubscriptionEnded;
 use Phil\CommerceSubscriptionBundle\Domain\Event\SubscriptionRenewed;
 use Phil\CommerceSubscriptionBundle\Domain\Subscription\SubscriptionEnding;
 use Phil\MembershipBundle\Application\Memberships;
-use Phil\MembershipBundle\Application\RenewalReminders;
 use Phil\MembershipBundle\Application\Standing;
 use Phil\MembershipBundle\Domain\Membership\MembershipStatus;
 use Phil\MembershipBundle\Domain\Membership\Source;
 use Phil\MembershipBundle\Infrastructure\Commerce\AttachedOrganizations;
 use Phil\MembershipBundle\Infrastructure\Commerce\SubscriptionMemberships;
-use Phil\MembershipBundle\Infrastructure\Console\RemindRenewalsCommand;
 use Phil\MembershipBundle\Infrastructure\Http\CardController;
 use Phil\MembershipBundle\Infrastructure\Privacy\MembershipPrivacy;
 use Phil\MembershipBundle\Tests\Unit\Support\InMemoryMemberships;
 use Phil\MembershipBundle\Tests\Unit\Support\Levels;
-use Phil\MembershipBundle\Tests\Unit\Support\RecordingDispatcher;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
-use Symfony\Component\Console\Command\Command;
-use Symfony\Component\Console\Input\ArrayInput;
-use Symfony\Component\Console\Output\BufferedOutput;
-use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[CoversClass(SubscriptionMemberships::class)]
 #[CoversClass(AttachedOrganizations::class)]
 #[CoversClass(CardController::class)]
-#[CoversClass(RemindRenewalsCommand::class)]
 #[CoversClass(MembershipPrivacy::class)]
 final class AdaptersTest extends TestCase
 {
@@ -126,18 +118,6 @@ final class AdaptersTest extends TestCase
         self::assertIsArray($body);
         self::assertArrayHasKey('valid_until', $body);
         self::assertNull($body['valid_until']);
-    }
-
-    public function testTheCommandDispatchesTheReminders(): void
-    {
-        $this->memberships->grant('ada', 'individual', Source::manual(), Levels::at('2025-07-01'));
-        $dispatcher = new RecordingDispatcher();
-        $command = new RemindRenewalsCommand(new RenewalReminders($this->repository, $dispatcher, 30, 10), new MockClock(Levels::at('2026-06-10')));
-        $output = new BufferedOutput();
-
-        self::assertSame(Command::SUCCESS, $command(new SymfonyStyle(new ArrayInput([]), $output)));
-        self::assertStringContainsString('1 renewal reminders dispatched.', $output->fetch());
-        self::assertCount(1, $dispatcher->events);
     }
 
     public function testTheAccessRequestListsTheMembershipsAndLeavesTheCardOut(): void

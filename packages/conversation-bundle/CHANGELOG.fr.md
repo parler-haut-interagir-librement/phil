@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=09d0c90e387e959e60036b492459b28b69e20a8b608800f4f9d99ce60bad9679 -->
+<!-- phil-dev source-sha256=27d18579b827e22b24f45d26bd2dfb6dd80ad25cec66b85be670920954fffb97 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,12 @@ anciennes contraintes refusent toujours les doublons.
   conversation directe ou un message, `uniq_phil_conversation_direct` et `uniq_phil_conversation_message` : chaque diff
   après le premier le faisait, et cette migration les enlevait sur MySQL et échouait sur PostgreSQL. Les tables les
   déclarent maintenant comme des index uniques, ce que Doctrine relit.
+
+### Sécurité
+
+- [Le temps réel](doc/fr/integrations.md#temps-réel) demande un hub Mercure 1.1.10 ou plus récent, ou FrankenPHP 1.14.3
+  ou plus récent pour son hub intégré : sur Mercure 1.1.7 à 1.1.9, un seul abonné peut ralentir toute la publication du
+  hub (GHSA-rfxm-m5vr-5j49, haute), ce qu'aucune version du bundle ni de ses dépendances ne ferme.
 
 ## 0.3.0-alpha - 2026-12-26
 

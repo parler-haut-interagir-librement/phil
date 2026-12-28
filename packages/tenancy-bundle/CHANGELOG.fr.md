@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a749c9769c250b0ed6f860587b08a8fb2121cd557452d7f56af57ead1e10f71b -->
+<!-- phil-dev source-sha256=423a48a27b674ea8aab73b670aca2ce626e3399ff33d620d97facf15d923d176 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/tenancy-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Sécurité
+
+- [Le mode *worker* de FrankenPHP](doc/fr/integrations.md#le-mode-worker-de-frankenphp) demande FrankenPHP 1.14.3 ou
+  plus récent en mode *worker* : ses notes énumèrent six failles, trois moyennes et trois basses, dont une dans le mode
+  *worker*, sur les systèmes de fichiers qui ignorent la casse. La page nomme les deux qui s'évitent à l'installation,
+  sans correctif dans le code.
 
 ## 0.4.0-alpha - 2026-12-26
 

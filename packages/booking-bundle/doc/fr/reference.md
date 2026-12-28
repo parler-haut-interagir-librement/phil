@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62a9f5c337886fb84a0e217366ba60162d4d5f5669b2c95d1ae907dbc6c2dc99 -->
+<!-- phil-dev source-sha256=68a25659c65140e3b7b60d6372248598b702fdd6de72e0f5ab4eb97888809d1c -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -48,6 +48,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\BookingBundle\Domain\Model\BookingLink` | Un lien privé ; table `phil_booking_link`. |
 | `Phil\BookingBundle\Domain\Model\TimeProposal` | Des heures proposées ; table `phil_booking_proposal`. |
 | `Phil\BookingBundle\Domain\Model\SessionPackage` | Un forfait ; table `phil_booking_package`. |
+| `Phil\BookingBundle\Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 
 | Service | Public | Rôle |
 |---|---|---|

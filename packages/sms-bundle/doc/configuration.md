@@ -40,7 +40,8 @@ the `prod` environment.
 ## The table of the consents
 
 With `consent_connection`, `DbalConsentStore` keeps one row per change in `phil_sms_consent`, only ever added: the
-number in E.164, the status, the instant in UTC to the second, the source and the evidence. With `doctrine/orm`, a
+number in E.164, the status, the instant in UTC to the second, the source and the evidence, and for a text received the
+SHA-256 of its identifier and when it was sent. With `doctrine/orm`, a
 schema listener adds the table to the schema of that connection, so that `doctrine:migrations:diff` writes the
 migration that creates it. Without the ORM, `ConsentTable::configure()` gives the table to a migration of your own:
 
@@ -49,6 +50,17 @@ public function up(Schema $schema): void
 {
     ConsentTable::configure($schema);
 }
+```
+
+### Upgrading from 0.2
+
+The table gains two columns that may be null, `message_digest` and `message_at`; every row is kept, and the texts read
+before have none. Run the migration **before** the new code answers: until then, no consent is recorded nor read. With
+`doctrine/orm`, `doctrine:migrations:diff` writes it. Without, in a migration of your own:
+
+```sql
+ALTER TABLE phil_sms_consent ADD message_digest VARCHAR(64) DEFAULT NULL;
+ALTER TABLE phil_sms_consent ADD message_at DATETIME DEFAULT NULL; -- TIMESTAMP(0) WITHOUT TIME ZONE on PostgreSQL
 ```
 
 A row that no longer reads as a change of consent throws `UnreadableConsentRecord` instead of being skipped: a

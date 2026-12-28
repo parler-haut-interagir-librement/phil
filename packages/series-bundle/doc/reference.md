@@ -37,6 +37,7 @@ Every public type of the package, with its role.
 | `Phil\SeriesBundle\Domain\Exception\SeriesRuleBroken` | Too many entries or seasons, or a season removed while it holds entries. |
 | `Phil\SeriesBundle\Domain\Exception\TargetNotAllowed` | A type not accepted, a target already in the series, or a reading of a target of no series. |
 | `Phil\SeriesBundle\Infrastructure\Doctrine\DoctrineSeriesRepository` | The store in Doctrine. |
+| `Phil\SeriesBundle\Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Phil\SeriesBundle\Infrastructure\Memory\InMemorySeriesRepository` | The store in memory, for tests. |
 | `Phil\SeriesBundle\Infrastructure\Privacy\SeriesPrivacy` | The module `series` of phil/privacy-bundle: a member's starts and readings exported and erased. Registered when that bundle is installed. |
 | `Phil\SeriesBundle\Infrastructure\Follow\NotifySeriesFollowers` | Publishes an activity on the series for phil/follow-bundle at each new entry. Registered when that bundle is. |

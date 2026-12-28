@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45f6a88dc5ba72e0ad196f5489d45a0cfd4c0cff0cdd81d11c8cc225cf0eb560 -->
+<!-- phil-dev source-sha256=ca514215ed419517bba5f481838d829c05dfc4e99d52a826e0b5f7f61273d319 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,12 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.2.2-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des
+espaces finales. Voir [Mise à niveau depuis 0.2](doc/fr/installation.md#mise-à-niveau-depuis-02). Sur PostgreSQL, il n'y
+a rien à exécuter.
 
 ### Modifié
 
@@ -19,6 +24,8 @@ La prochaine version est la 0.2.2-alpha.
   aucune plus ancienne.
 - Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.6.
+- `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes.
+  L'ORM l'installe déjà.
 
 ### Corrigé
 
@@ -26,6 +33,15 @@ La prochaine version est la 0.2.2-alpha.
   apparence vient de `public/series.css`, que `assets:install` publie.
 - Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
   pixels.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, `ann` n'a plus la progression d'`Ann`, et effacer l'une n'efface plus les lectures et les débuts
+  de l'autre ; l'article `a` ne passe plus pour l'article `A` : ces colonnes ne fixaient aucune collation, si bien
+  qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur donne `utf8mb4_bin`.
+- Ce qui est à un membre n'est jamais lu ni enlevé sous un identifiant qui ne diffère que par des espaces finales, que
+  `utf8mb4_bin` ignore : enregistrer une lecture ou un début pour le second des deux lève la
+  `UniqueConstraintViolationException` de Doctrine quand le premier l'a.
 
 ## 0.2.1-alpha - 2026-12-22
 

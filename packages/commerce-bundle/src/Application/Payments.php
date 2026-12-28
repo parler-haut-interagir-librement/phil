@@ -218,6 +218,30 @@ final readonly class Payments
     }
 
     /**
+     * Applies what a gateway that is its own processor did by itself — a gift card spent, a payment on account —, and
+     * announces the order once paid in full, like a processor's notification.
+     *
+     * @return bool whether it changed the payment: a notification already applied does not
+     *
+     * @throws PaymentRefused when the payment is another order's, or cannot take the notification in its state
+     */
+    public function complete(Order $order, Payment $payment, PaymentNotification $notification, DateTimeImmutable $at): bool
+    {
+        if ($payment->orderNumber !== $order->number) {
+            throw PaymentRefused::orderNotPlaced($order->number);
+        }
+
+        $before = $this->summary($order)->state();
+        $applied = $payment->apply($notification);
+
+        if ($applied) {
+            $this->announceIfPaid($order, $before, $at);
+        }
+
+        return $applied;
+    }
+
+    /**
      * Declares an offline payment of the order: it holds its share of the order as processing until someone of the
      * store confirms or cancels it.
      *

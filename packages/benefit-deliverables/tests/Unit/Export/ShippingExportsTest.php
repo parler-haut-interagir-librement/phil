@@ -131,6 +131,17 @@ final class ShippingExportsTest extends TestCase
         self::assertSame([500, 1], array_map(count(...), $this->addresses->reads));
     }
 
+    public function testABenefitNamedByANumberIsShipped(): void
+    {
+        $entitlements = new InMemoryEntitlements()->owe($this->period, new Entitlement('m-1', [Benefit::of('7', 'Postcard', true)]));
+        $exports = new ShippingExports(new Checklist($entitlements, $this->deliveries), $this->addresses, $this->journal, $this->files, $this->links);
+
+        $record = $exports->export($this->period, '7', 'staff-1', $this->at)->record;
+
+        self::assertSame(1, $record->rows);
+        self::assertStringContainsString('Lovelace', $this->files->files[$record->id]);
+    }
+
     public function testAnExportOfNothingHoldsItsHeadings(): void
     {
         $result = $this->exports()->export(Period::of('2026-12'), 'postcard', 'staff-1', $this->at);

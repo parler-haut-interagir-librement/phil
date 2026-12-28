@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4b45214b04c6592f31c140f27482c375a591b64041a108fa6863f43ee0d4d2dc -->
+<!-- phil-dev source-sha256=ea050cca24e595eaa121e0ea8b1f6a3261166b59f2838d49f26e5d0eabe8c864 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -38,6 +38,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\BookmarksBundle\Domain\Exception\LimitReached` | Le membre garde autant de signets ou de listes que permis. |
 | `Phil\BookmarksBundle\Domain\Exception\TargetNotAllowed` | Le type n'est pas mis en signet, ou la politique refuse. |
 | `Phil\BookmarksBundle\Infrastructure\Doctrine\DoctrineBookmarkRepository` | Le magasin dans Doctrine. |
+| `Phil\BookmarksBundle\Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Phil\BookmarksBundle\Infrastructure\Memory\InMemoryBookmarkRepository` | Le magasin en mémoire, pour les tests. |
 | `Phil\BookmarksBundle\Infrastructure\Policy\OpenTargetPolicy` | La politique par défaut : toute cible ouverte à tout le monde. |
 | `Phil\BookmarksBundle\Infrastructure\Links\LinkTargets` | Les liens par défaut : une adresse web est sa propre cible, du type `link`. |

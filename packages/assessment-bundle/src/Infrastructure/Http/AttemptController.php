@@ -88,7 +88,7 @@ final readonly class AttemptController
 
         try {
             $this->guard->assertTrusted($request->request->getString('_token'));
-            $outcome = $this->attempts->answer($attempt->id, $request->request->all('answers'), $request->request->all('certainty'), $check, 'submit' === $action);
+            $outcome = $this->attempts->answer($attempt->id, $this->answers($request), $request->request->all('certainty'), $check, 'submit' === $action);
         } catch (AssessmentRefused $assessmentRefused) {
             return $this->page($attempt, [-1 => $assessmentRefused->reason], AssessmentRefused::UNTRUSTED_REQUEST === $assessmentRefused->reason ? Response::HTTP_FORBIDDEN : Response::HTTP_CONFLICT);
         }
@@ -102,6 +102,25 @@ final readonly class AttemptController
         }
 
         return new RedirectResponse($this->urls->generate(self::ATTEMPT, ['id' => $attempt->id]).(null === $check ? '' : '#phil-assessment-q'.$check), Response::HTTP_SEE_OTHER);
+    }
+
+    /**
+     * The answers by position. A browser sends nothing for a group of checkboxes left unchecked: a question the page
+     * named in `shown` and sent no answer for was left empty.
+     *
+     * @return array<array-key, mixed>
+     */
+    private function answers(Request $request): array
+    {
+        $answers = $request->request->all('answers');
+
+        foreach ($request->request->all('shown') as $position) {
+            if (\is_string($position)) {
+                $answers[$position] ??= '';
+            }
+        }
+
+        return $answers;
     }
 
     public function result(string $id): Response

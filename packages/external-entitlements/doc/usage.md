@@ -63,10 +63,11 @@ Collective signs no webhook: reread it instead. Each platform's page says how it
 | `Revoked` | None | End now |
 | `None` | None | End now |
 
-When a lapsed or cancelled membership does not say when its paid period ends, an entitlement with an end keeps it,
-and one without an end ends now. A feature granted again after it ended starts anew, from now. A level changed at a
-payment, as on Ko-fi, takes effect with that payment: the features of the former level keep the end they were paid
-until, never pushed back by the new period.
+When a lapsed or cancelled membership does not say when its paid period ends, an entitlement with an end keeps it, and
+one without an end ends now. An end already held is never brought forward by one that says an earlier end: a payment
+delivered late, or twice, takes nothing from the period paid since. Only `Revoked`, a refund, ends it. A feature
+granted again after it ended starts anew, from now. A level changed at a payment, as on Ko-fi, takes effect with that
+payment: the features of the former level keep the end they were paid until, never pushed back by the new period.
 
 Applying the same membership twice changes nothing the second time.
 

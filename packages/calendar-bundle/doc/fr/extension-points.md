@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e4bedd985cfde42d5eaa7516beac6a70283fe705210b567355b0eb47270b37c -->
+<!-- phil-dev source-sha256=3861368320db94e25592d1e9525bc13cfcc71c94d6751b3ee6b34a0a370cc774 -->
 # Points d'extension
 
 Ce qu'une application implémente, étiquette, remplace ou utilise. Les règles et leurs occurrences sont celles de
@@ -48,7 +48,8 @@ vers son propre service, sous les mêmes contrats : `overlapping()` garde les é
 d'une période et dont la série n'a pas fini à son début, d'un organisateur lorsqu'on en donne un. Voir
 [Événements](events.md#le-dépôt).
 `EventRepository::proposalsOf()` et `forgetProposer()`, et `AttendanceRepository::forgetMember()`, servent
-l'exportation et l'effacement des données d'un membre ; `CalendarChoiceRepository` garde une ligne par membre, source
+l'exportation et l'effacement des données d'un membre ; `AttendanceRepository::countByOccurrence()` dit combien
+participent à chaque occurrence, un membre compté une fois ; `CalendarChoiceRepository` garde une ligne par membre, source
 et valeur ; `PersonalFeedTokenRepository::replace()` garde un jeton par membre et le retrouve par son empreinte, jamais
 par le secret.
 

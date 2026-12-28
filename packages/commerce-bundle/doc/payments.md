@@ -249,6 +249,16 @@ commerce knowing them; `WishLists` does ([gifts.md](gifts.md#wish-lists)). The e
 amount only; a listener reads what else it needs from its own store, and a listener that hands it to Messenger sends
 those identifiers alone.
 
+A gateway that is its own processor — a gift card, store credit, a payment on account — completes its payment by itself.
+It does so through `Payments`, never by `Payment::apply()`, which announces nothing:
+
+```php
+[$payment] = $payments->start($order, 'store_credit', $now, $amount);
+$payments->complete($order, $payment, PaymentNotification::of($movementId, $payment->id, PaymentEvent::Captured), $now);
+```
+
+Both calls fit in one transaction: a payment added and not committed yet counts among the order's.
+
 `Payments` announces only when it can read the order (`OrderRepository`, wired by the bundle) and has an event
 dispatcher.
 

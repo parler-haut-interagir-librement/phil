@@ -296,6 +296,14 @@ final class DoctrineRepositoriesTest extends TestCase
         self::assertSame([$elsewhere->id, $declined->id], $this->ids($this->mentorships->ofParticipant('ada', 2)));
         self::assertSame([$active->id], $this->ids($this->mentorships->ofParticipant('dan', 10)));
         self::assertSame([], $this->mentorships->ofParticipant('nobody', 10));
+
+        $involving = [$elsewhere->id, $declined->id, $second->id, $first->id];
+        sort($involving, \SORT_STRING);
+        self::assertSame($involving, $this->ids($this->mentorships->involving('ada', 10)));
+        self::assertSame(\array_slice($involving, 0, 2), $this->ids($this->mentorships->involving('ada', 2)));
+        self::assertSame(\array_slice($involving, 2), $this->ids($this->mentorships->involving('ada', 10, $involving[1])));
+        self::assertSame(array_values(array_diff($involving, [$declined->id])), $this->ids($this->mentorships->involving('ada', 10, live: true)));
+        self::assertSame([$active->id], $this->ids($this->mentorships->involving('dan', 10)));
     }
 
     public function testMeetingsAreListedTheMostRecentFirst(): void
@@ -318,6 +326,14 @@ final class DoctrineRepositoriesTest extends TestCase
 
         self::assertSame([$late->id, $middle->id, $early->id], $this->ids($this->meetings->ofMentorship($mentorship, 10)));
         self::assertSame([$late->id], $this->ids($this->meetings->ofMentorship($mentorship, 1)));
+
+        $involving = [$early->id, $late->id, $middle->id];
+        sort($involving, \SORT_STRING);
+        self::assertSame($involving, $this->ids($this->meetings->involving('grace', 10)));
+        self::assertSame([$involving[0]], $this->ids($this->meetings->involving('ada', 1)));
+        self::assertSame(\array_slice($involving, 1), $this->ids($this->meetings->involving('ada', 10, $involving[0])));
+        self::assertCount(1, $this->meetings->involving('dan', 10));
+
         $last = $this->meetings->last($mentorship);
         self::assertSame($late->id, $last?->id);
         self::assertSame(['2026-11-10T14:00:00+00:00', '2026-11-10T14:30:00+00:00', $mentorship->id], [$last->startsAt()->format(\DATE_ATOM), $last->endsAt()->format(\DATE_ATOM), $last->mentorship()->id]);

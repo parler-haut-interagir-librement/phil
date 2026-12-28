@@ -142,6 +142,22 @@ final class LedgerTest extends TestCase
         self::assertFalse($this->ledger->has('patreon', 'm', 'credits', $this->at('2027-01-01T00:00:00Z')));
     }
 
+    /**
+     * Ko-fi posts a webhook again until it is answered: the payment of a month may come after that of the next one.
+     */
+    public function testAnOlderPaymentNeverShortensThePeriodAlreadyPaid(): void
+    {
+        $this->apply(MembershipStatus::Cancelled, ['101'], '2027-01-15T00:00:00Z');
+
+        self::assertSame([], $this->apply(MembershipStatus::Cancelled, ['101'], '2026-12-15T00:00:00Z'));
+        self::assertSame([], $this->apply(MembershipStatus::Lapsed, ['101'], '2026-12-01T00:00:00Z'), 'a month already over');
+        self::assertTrue($this->ledger->has('patreon', 'm', 'early-access', $this->at('2027-01-14T23:59:59Z')));
+        self::assertFalse($this->ledger->has('patreon', 'm', 'early-access', $this->at('2027-01-15T00:00:00Z')));
+
+        // A refund ends it all the same.
+        self::assertCount(2, $this->apply(MembershipStatus::Revoked, ['101'], '2027-01-15T00:00:00Z'));
+    }
+
     public function testALapsedMemberKeepsThePeriodPaidFor(): void
     {
         $this->apply(MembershipStatus::Active, ['101'], '2026-12-31T00:00:00Z');

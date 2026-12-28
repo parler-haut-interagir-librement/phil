@@ -6,6 +6,17 @@ All notable changes to `phil/benefit-deliverables` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.3-alpha.
+
+### Fixed
+
+- A benefit whose code is a number, such as `7`, is listed when the checklist is read for it alone, and is in its shipping
+  export: it was missing from both without a word, and the checklist of every benefit failed with a `TypeError`.
+- `Checklist::markDone()` marks a member whose identifier is a number, such as `42`: they were left out as if nothing was
+  owed to them, and stayed among the remaining.
+
 ## 0.2.2-alpha - 2026-12-26
 
 ### Security

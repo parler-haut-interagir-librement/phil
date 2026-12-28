@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3e96c4b9f1a3ff9569b9a1f7ef11de4e603968c4b222f5ece4256ccaabfe74ae -->
+<!-- phil-dev source-sha256=fa69217886f4d6f48c4c15fcb53ee15d06ca88d3fe5fe2ecf182bbd5b8ec2c33 -->
 # Paiements
 
 Une commande passée est payée par un ou plusieurs paiements, chacun par un mode dont la passerelle parle à un
@@ -260,6 +260,16 @@ l'identifiant stable de son client, son total et le moment. Un programme de fid�
 souhaits l'écoute sans que le commerce les connaisse ; `WishLists` le fait ([gifts.md](gifts.md#listes-de-souhaits)).
 L'événement ne porte que des identifiants et le montant ; un écouteur lit ce dont il a besoin d'autre dans son propre
 stockage, et un écouteur qui le confie à Messenger n'envoie que ces identifiants.
+
+Une passerelle qui est son propre processeur — une carte-cadeau, un crédit en magasin, un paiement sur compte — complète
+elle-même son paiement. Elle le fait par `Payments`, jamais par `Payment::apply()`, qui n'annonce rien :
+
+```php
+[$payment] = $payments->start($order, 'store_credit', $now, $amount);
+$payments->complete($order, $payment, PaymentNotification::of($movementId, $payment->id, PaymentEvent::Captured), $now);
+```
+
+Les deux appels tiennent dans une transaction : un paiement ajouté et pas encore validé compte parmi ceux de la commande.
 
 `Payments` n'annonce que s'il peut lire la commande (`OrderRepository`, câblé par le bundle) et a un répartiteur
 d'événements.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=640c4138fd1833f5d84e55db67c74d40e040170e954554658db215f52b07ed76 -->
+<!-- phil-dev source-sha256=f9c9d6de5c282290b932fe2a2a9897a2aaea76bd21495cbbf6d5c1a50ecbc140 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/benefit-deliverables` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.3-alpha.
+
+### Corrigé
+
+- Un avantage dont le code est un nombre, comme `7`, figure dans la liste lue pour lui seul et dans son export
+  d'expédition : il manquait aux deux sans rien dire, et la liste de tous les avantages échouait avec une `TypeError`.
+- `Checklist::markDone()` marque un membre dont l'identifiant est un nombre, comme `42` : il était laissé de côté comme
+  si rien ne lui était dû, et restait parmi ceux qu'il faut encore servir.
 
 ## 0.2.2-alpha - 2026-12-26
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1eda2bc077402f78af8ceba001cb8f28f16ad9883cba2d402e361327fc0f017c -->
+<!-- phil-dev source-sha256=f3fb582d9145169e4ed25e6657663886493c72c01d825ba8e47da86c2fd0a82e -->
 # Référence
 
 Chaque type public du paquet et son rôle.
@@ -25,4 +25,5 @@ Chaque type public du paquet et son rôle.
 | `Domain\Contract\*RepositoryInterface` | Les ports où les entités sont gardées. |
 | `Domain\Event\*` | Les événements : `MentorshipProposed`, `MentorshipStarted`, `MentorshipDeclined`, `GoalReached`, `MeetingRecorded`, `SharedNoteAdded`, `MentorshipCompleted`, `MentorshipWithdrawn`. |
 | `Infrastructure\Doctrine\Doctrine*Repository` | Les adaptateurs Doctrine des ports. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Infrastructure\Privacy\MentoringPrivacy` | Avec `phil/privacy-bundle` : l'export et l'effacement d'une personne, module `mentoring`. |

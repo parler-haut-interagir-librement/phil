@@ -14,7 +14,8 @@ use Phil\MentoringBundle\Domain\Status\MentorshipStatus;
 use SortDirection;
 
 /**
- * The mentorships with Doctrine.
+ * The mentorships with Doctrine. A participant is compared with the length of the identifier too: `utf8mb4_bin` ignores
+ * final spaces, which PHP does not.
  */
 final readonly class DoctrineMentorshipRepository implements MentorshipRepositoryInterface
 {
@@ -43,8 +44,8 @@ final readonly class DoctrineMentorshipRepository implements MentorshipRepositor
     {
         /** @var ?Mentorship */
         return $this->liveIn($program)
-            ->andWhere('m.mentor = :mentor')
-            ->andWhere('m.mentee = :mentee')
+            ->andWhere('m.mentor = :mentor AND LENGTH(m.mentor) = LENGTH(:mentor)')
+            ->andWhere('m.mentee = :mentee AND LENGTH(m.mentee) = LENGTH(:mentee)')
             ->setParameter('mentor', $mentor)
             ->setParameter('mentee', $mentee)
             ->setMaxResults(1)
@@ -57,7 +58,7 @@ final readonly class DoctrineMentorshipRepository implements MentorshipRepositor
     {
         /** @var ?Mentorship */
         return $this->liveIn($program)
-            ->andWhere('m.mentee = :mentee')
+            ->andWhere('m.mentee = :mentee AND LENGTH(m.mentee) = LENGTH(:mentee)')
             ->setParameter('mentee', $mentee)
             ->setMaxResults(1)
             ->getQuery()
@@ -73,9 +74,9 @@ final readonly class DoctrineMentorshipRepository implements MentorshipRepositor
 
         /** @var list<array{mentor: string, live: int|string}> $rows */
         $rows = $this->liveIn($program)
-            ->select('m.mentor AS mentor', 'COUNT(m.id) AS live')
+            ->select('m.mentor AS mentor', 'LENGTH(m.mentor) AS HIDDEN size', 'COUNT(m.id) AS live')
             ->andWhere('m.mentor IN (:mentors)')
-            ->groupBy('m.mentor')
+            ->groupBy('m.mentor', 'size')
             ->setParameter('mentors', $mentors)
             ->getQuery()
             ->getArrayResult();
@@ -96,13 +97,34 @@ final readonly class DoctrineMentorshipRepository implements MentorshipRepositor
         return $this->entityManager->createQueryBuilder()
             ->select('m')
             ->from(Mentorship::class, 'm')
-            ->where('m.mentor = :participant OR m.mentee = :participant')
+            ->where('(m.mentor = :participant AND LENGTH(m.mentor) = LENGTH(:participant)) OR (m.mentee = :participant AND LENGTH(m.mentee) = LENGTH(:participant))')
             ->orderBy('m.proposedAt', SortDirection::Descending)
             ->addOrderBy('m.id', SortDirection::Descending)
             ->setParameter('participant', $participant)
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
+    }
+
+    #[Override]
+    public function involving(string $participant, int $limit, ?string $after = null, bool $live = false): array
+    {
+        $query = $this->entityManager->createQueryBuilder()
+            ->select('m')
+            ->from(Mentorship::class, 'm')
+            ->where('(m.mentor = :participant AND LENGTH(m.mentor) = LENGTH(:participant)) OR (m.mentee = :participant AND LENGTH(m.mentee) = LENGTH(:participant))')
+            ->andWhere('m.id > :after')
+            ->setParameter('participant', $participant)
+            ->setParameter('after', $after ?? '')
+            ->orderBy('m.id')
+            ->setMaxResults($limit);
+
+        if ($live) {
+            $query->andWhere('m.status IN (:live)')->setParameter('live', self::LIVE);
+        }
+
+        /** @var list<Mentorship> */
+        return $query->getQuery()->getResult();
     }
 
     private function liveIn(Program $program): QueryBuilder

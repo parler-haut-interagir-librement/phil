@@ -6,6 +6,7 @@ namespace Phil\MentoringBundle\Infrastructure\Privacy;
 
 use Override;
 use Phil\MentoringBundle\Application\Mentoring;
+use Phil\MentoringBundle\Domain\Model\Meeting;
 use Phil\MentoringBundle\Domain\Model\Mentorship;
 use Phil\MentoringBundle\Domain\Model\Note;
 use Phil\MentoringBundle\Domain\Model\Profile;
@@ -18,8 +19,9 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
 
 /**
  * The mentoring's part of an access or erasure request, the data subject being the participant: the export gives their
- * profiles, their mentorships and the notes they wrote; the erasure deletes the profiles and the notes and withdraws
- * the live mentorships. The closed ones survive, being the other person's record too. Run twice, it reports the same.
+ * profiles, their mentorships, the meetings of these and the notes they wrote; the erasure deletes the profiles and
+ * the notes and withdraws the live mentorships. The closed ones and the meetings survive, being the other person's
+ * record too. Run twice, it reports the same.
  */
 final readonly class MentoringPrivacy implements PersonalDataExporter, PersonalDataEraser
 {
@@ -51,6 +53,7 @@ final readonly class MentoringPrivacy implements PersonalDataExporter, PersonalD
             Profile::TABLE => ErasureEffect::Deleted,
             Note::TABLE => ErasureEffect::Deleted,
             Mentorship::TABLE => ErasureEffect::Survives,
+            Meeting::TABLE => ErasureEffect::Survives,
         ]);
     }
 }

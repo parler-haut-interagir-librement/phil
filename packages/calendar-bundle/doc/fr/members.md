@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f955cb7744495b361398624de875822ba248215ae6b757d1256a805e2094ef14 -->
+<!-- phil-dev source-sha256=00505b4c3021a8990edeb73bf32d2da05b1c1a6e99ed9fcf78efd772714d8aff -->
 # Participants, propositions et calendriers de membres
 
 Un membre est une personne de l'application, nommée comme le sont les organisateurs : un genre et une référence,
@@ -22,7 +22,10 @@ $attendees->withdraw($occurrence, Member::of('member', '42'));
 
 Un événement a une capacité, `Event::limitTo()` ou les *Places* du formulaire : combien de personnes peuvent participer
 à chaque occurrence, de 1 à 1 000 000, ou aucune pour ne pas limiter. Celles d'une occurrence et celles de toutes les
-occurrences s'y comptent. S'inscrire de nouveau donne la participation gardée. Une liste de participants se lit une
+occurrences s'y comptent, une seule fois pour un membre qui est des deux. S'inscrire à toutes les occurrences demande une
+place dans chacune : dès qu'une occurrence à venir est complète, c'est refusé avec `full`, et `placesLeft($event)` donne
+les places de la plus remplie. Une occurrence terminée ou retirée ne compte plus ; une occurrence annulée compte, car elle
+peut être rétablie avec ses participants. S'inscrire de nouveau donne la participation gardée. Une liste de participants se lit une
 page à la fois, 500 au plus, avec DBAL : un événement de milliers de participants ne charge que les noms qu'une page
 montre. Une occurrence est connue par le début que sa règle lui donne : quand elle est déplacée, ses participants la
 suivent.
@@ -34,7 +37,7 @@ Une participation est refusée par une `AttendanceRefused`, dont la `reason` en 
 | `cancelled` | L'événement est annulé, ou l'occurrence seule |
 | `not_published` | L'événement est une proposition non approuvée, ou refusée |
 | `not_an_occurrence` | L'événement n'a pas cette occurrence, ou elle a été retirée |
-| `full` | La capacité est atteinte |
+| `full` | La capacité est atteinte, ou, pour toutes les occurrences, celle d'une occurrence à venir |
 | `policy` | L'`AttendancePolicy` de l'application ne l'admet pas |
 
 La capacité est lue avant que la ligne soit écrite : deux membres qui prennent la dernière place au même moment

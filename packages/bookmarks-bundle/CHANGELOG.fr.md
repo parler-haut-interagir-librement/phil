@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39ead5c3d8a3a0adeeb56ad47631c424e09d6dc1dcd26a1b6e5a66ed68c83852 -->
+<!-- phil-dev source-sha256=cdfcbbbe4ed7b8cbb27a03b97914eba5fdef258309e5b8eeecf41c82dac12c26 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,17 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des
+espaces finales. Voir [Mise à niveau depuis 0.3](doc/fr/installation.md#mise-à-niveau-depuis-03). Sur PostgreSQL, il n'y
+a rien à exécuter.
+
+### Modifié
+
+- `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes.
+  L'ORM l'installe déjà.
 
 ### Corrigé
 
@@ -18,6 +28,15 @@ La prochaine version est la 0.3.1-alpha.
 - Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
   pixels.
 - Un tableau large défile dans son propre cadre, que le clavier atteint, au lieu d'élargir la page.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, `ann` ne lit, ne change, n'exporte ni n'efface plus les signets et les listes d'`Ann`, et la
+  page `a` ne passe plus pour la page `A` : ces colonnes ne fixaient aucune collation, si bien qu'elles ignoraient la
+  casse et les accents. `BinaryKeysListener` leur donne `utf8mb4_bin`.
+- Ce qui est à un membre n'est jamais lu ni enlevé sous un identifiant qui ne diffère que par des espaces finales, que
+  `utf8mb4_bin` ignore : garder une page pour le second des deux lève la `UniqueConstraintViolationException` de
+  Doctrine quand le premier la garde.
 
 ## 0.3.0-alpha - 2026-12-26
 
