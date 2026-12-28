@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5290d2a6dc13c1203ff6233b98538849d64c420a02393433a4bb3e0a734e9c9f -->
+<!-- phil-dev source-sha256=116385ea829f79d287d726a635febd4ada87e699da68a3a537a2578b64d387eb -->
 # Contenus
 
 ## Donner vos contenus
@@ -70,6 +70,34 @@ Chaque page fonctionne sans JavaScript.
 Une langue régionale qui hérite de sa langue parente, comme `fr-CA` de `fr`, montre ce que le public lit : la page dit
 *Lu en : français* là où `fr-CA` n'a pas sa propre traduction. La liste *Lus dans une autre langue* rassemble ces
 textes, qu'aucun visiteur ne peut signaler puisque la page semble complète.
+
+## Un texte déplacé
+
+Une traduction est rangée avec la place de son texte. Quand un paragraphe est déplacé, ou qu'un autre est ajouté avant
+lui, les pages de ce paquet retrouvent sa traduction, mais votre page publique montre la source jusqu'à ce que le contenu
+soit préparé : ses textes rangés prennent alors leur nouvelle place. Le premier texte que quelqu'un traduit dans cette
+langue le prépare.
+
+Le moment de préparer est au choix de votre site :
+
+- **dès que la source est enregistrée ou publiée**, pour qu'aucun visiteur ne lise la langue d'origine là où une
+  traduction existe. Appelez ceci depuis votre application, une langue à la fois ; il écrit dans la base de données :
+
+  ```php
+  use Phil\TranslationBundle\Application\Translations;
+  use Phil\TranslationMemory\LanguageTag;
+  use Phil\TranslationUi\Domain\ValueObject\SiteDocument;
+
+  function prepare(Translations $translations, SiteDocument $document): void
+  {
+      foreach (['fr', 'fr-CA'] as $language) {
+          $translations->prepare($document->reference, $document->source->content, $document->source->language, LanguageTag::of($language));
+      }
+  }
+  ```
+
+- **tout seul**, à la première traduction : rien à écrire, et les textes déplacés sont lus dans la langue d'origine
+  jusque-là.
 
 ## Deux personnes en même temps
 

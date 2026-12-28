@@ -1,7 +1,8 @@
-<!-- phil-dev source-sha256=fcb56e1a6c068445b76b8377d763984be278308c1b88f64ef6b7511a45d60348 -->
+<!-- phil-dev source-sha256=2563ebe243c547419df9416da596d04b9e384ccf5e54280c75b7c315803a74ae -->
 # phil/translation-ui
 
-**Une interface pour traduire le contenu et les messages d'un site, et pour relire les traductions d'un contenu langue par langue.**
+**Une interface pour traduire le contenu et les messages d'un site, et pour relire les traductions d'un contenu langue
+par langue.**
 
 phil/translation-ui est une bibliothèque PHP qui ajoute des pages à une application avec `phil/translation-bundle`, qui
 range les traductions. Les contenus du site et ses messages se traduisent au même endroit, et depuis les pages du site

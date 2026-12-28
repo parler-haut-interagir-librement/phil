@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=028590b6c3ab0782c77f6b5d40469812f0b0e165f1c5f90eb939e48a96a6bd88 -->
+<!-- phil-dev source-sha256=f1822f1398d8a697e7940800a6345de71c6883f42da54b35880d273ec6b534e8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,9 @@ La prochaine version est la 0.1.0-alpha.
   `phil:translation-ui:export-messages` lisent et écrivent leurs fichiers de catalogue.
 - `PluralPreview` : ce qu'un message donne pour des nombres choisis, décimales et 1,0 comprises.
 - Les liens vers les traductions dans les pages du site, seulement pour la personne qui les a demandés, et
-  `PageTranslations`.
+  `PageTranslations`. Les fragments mis en cache par Twig sont dessinés de nouveau pour cette personne, et
+  `PageModeCache` fait de même pour votre propre cache.
 - `SegmentChanged`, émis après chaque changement. Un écouteur en erreur est consigné, et le changement reste.
 - Les pages dessinées avec les recettes de `phil/ux-kit-bundle`, avec leurs textes en anglais et en français.
+- La recette Flex `recipe/0.1` : la configuration et les routes, en commentaire jusqu'à ce que l'application ait sa
+  `TranslationPolicy`.

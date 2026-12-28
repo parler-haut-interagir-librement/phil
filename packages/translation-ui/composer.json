@@ -33,6 +33,8 @@
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "psr/log": "^3.0",
+        "symfony/cache": "^8.2",
+        "symfony/cache-contracts": "^3.8",
         "symfony/console": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/http-foundation": "^8.2.2",
@@ -67,6 +69,7 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-twig-component": "^3.9.1",
         "symfony/yaml": "^8.2",
+        "twig/cache-extra": "^3.31",
         "twig/extra-bundle": "^3.31"
     },
     "suggest": {

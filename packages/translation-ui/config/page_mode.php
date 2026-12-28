@@ -11,9 +11,11 @@ use Phil\TranslationUi\Application\PageMarks;
 use Phil\TranslationUi\Application\PageTranslations;
 use Phil\TranslationUi\Application\SiteDocuments;
 use Phil\TranslationUi\Application\SiteLanguages;
+use Phil\TranslationUi\Infrastructure\Cache\PageModeCache;
 use Phil\TranslationUi\Infrastructure\Http\MarkedPageListener;
 use Phil\TranslationUi\Infrastructure\Http\SessionPageMode;
 use Phil\TranslationUi\Infrastructure\Translation\MarkingTranslator;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\KernelEvents;
 
@@ -38,6 +40,11 @@ return static function (ContainerConfigurator $container): void {
         service(TranslationPolicy::class),
         service(SiteDocuments::class),
         service(SiteLanguages::class),
+    ]);
+    // The cache of the `cache` tag of Twig, when twig/cache-extra is installed.
+    $services->set(PageModeCache::class)->decorate('twig.cache', null, 0, ContainerInterface::IGNORE_ON_INVALID_REFERENCE)->args([
+        service('.inner'),
+        service(PageMode::class),
     ]);
     $services->set(MarkingTranslator::class)->decorate('translator')->args([
         service('.inner'),

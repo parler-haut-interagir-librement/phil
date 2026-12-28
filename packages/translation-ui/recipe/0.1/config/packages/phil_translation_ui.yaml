@@ -1,0 +1,31 @@
+# The pages of phil/translation-ui: see vendor/phil/translation-ui/doc/installation.md. Uncomment once your application has
+# a TranslationPolicy, named here App\Translation\TeamTranslationPolicy.
+
+# imports:
+#     - { resource: '../../vendor/phil/translation-ui/config/services.php' }
+#     # Only to translate from the pages of the site.
+#     # - { resource: '../../vendor/phil/translation-ui/config/page_mode.php' }
+
+# parameters:
+#     # The languages to translate into, required.
+#     phil_translation_ui.languages: ['fr']
+#     # The domains of messages translated here; none by default.
+#     phil_translation_ui.domains: ['messages']
+
+# services:
+#     Phil\TranslationBundle\Application\TranslationPolicy: '@App\Translation\TeamTranslationPolicy'
+
+# phil_translation:
+#     sources: Phil\TranslationUi\Application\SiteDocuments
+#     policy: App\Translation\TeamTranslationPolicy
+
+# twig:
+#     paths:
+#         '%kernel.project_dir%/vendor/phil/translation-ui/templates': PhilTranslationUi
+
+# framework:
+#     translator:
+#         paths: ['%kernel.project_dir%/vendor/phil/translation-ui/translations']
+#     asset_mapper:
+#         paths:
+#             vendor/phil/translation-ui/assets/styles: '@phil/translation-ui-styles'

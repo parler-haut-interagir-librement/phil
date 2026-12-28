@@ -1,6 +1,7 @@
 # phil/translation-ui
 
-**An interface to translate a site's content and messages, and to review a content item's translations language by language.**
+**An interface to translate a site's content and messages, and to review a content item's translations language by
+language.**
 
 phil/translation-ui is a PHP library that adds pages to an application with `phil/translation-bundle`, which stores the
 translations. The contents of the site and its messages are translated in the same place, and from the pages of the site
@@ -38,7 +39,8 @@ composer require phil/translation-ui
 
 ## Requirements
 
-PHP 8.5 or later, `phil/translation-bundle` 0.3, Twig and the recipes of `phil/ux-kit-bundle`. See [Installation](doc/installation.md).
+PHP 8.5 or later, `phil/translation-bundle` 0.3, Twig and the recipes of `phil/ux-kit-bundle`. See
+[Installation](doc/installation.md).
 
 ## Contributing
 

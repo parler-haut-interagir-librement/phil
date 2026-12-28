@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b756fd5d6440dfcdb3b1b6842f094a70ed321ad6fffcf839e46f8787b84d8c8b -->
+<!-- phil-dev source-sha256=b76f07a922ae098a12c4bb1c778ffd493f3199157184ac917178aff3a3a3740b -->
 # Traduire depuis le site
 
 Importez `config/page_mode.php`, puis employez *Montrer les liens sur le site* dans la page des traductions. Dès lors,
@@ -38,10 +38,26 @@ ordinaires.
   pages de ce paquet ou une route déclarée `stateless`.
 - Pour savoir si le mode est allumé, une page avec des textes à traduire ouvre la session d'un visiteur qui en a déjà
   une. Symfony lui répond alors `private` : un cache partagé ne garde pas cette réponse.
-- La page marquée n'est jamais mise en cache : elle répond `no-store`. **Un morceau de page que votre application met
-  elle-même en cache** — avec la balise `cache` de Twig, par exemple — pourrait garder les caractères invisibles. Ils
-  sont retirés des pages des autres visiteurs, mais pour la personne qui traduit, les liens de ce morceau
-  manqueraient ou mèneraient à un autre texte. Passez outre votre propre cache quand `PageMode::isOn()`.
+- La page marquée n'est jamais mise en cache : elle répond `no-store`. Les fragments de la balise `cache` de Twig sont
+  dessinés de nouveau pour la personne qui traduit, sans être lus dans le cache ni y être écrits ; une page faite de
+  tels fragments ouvre, elle aussi, la session d'un visiteur qui en a une.
+- **Un autre cache de votre application**, appelé d'un contrôleur par exemple, doit faire de même. Donnez-lui
+  `PageModeCache`, comme ci-dessous, ou passez outre quand `PageMode::isOn()`. Sinon, les liens de ce qu'il garde
+  manqueraient ou mèneraient à un autre texte ; les autres visiteurs ne les voient jamais.
 - Un PDF, un classeur ou un courriel fabriqué pendant l'affichage d'une telle page garde les caractères invisibles.
   Fabriquez-les ailleurs, ou cachez d'abord les liens.
 - Au plus 5 000 textes sont marqués dans une page.
+
+## Votre propre cache
+
+```yaml
+# config/services.yaml
+services:
+    app.page_cache:
+        class: Phil\TranslationUi\Infrastructure\Cache\PageModeCache
+        arguments:
+            - '@cache.app.taggable'
+            - '@Phil\TranslationUi\Application\Contract\PageMode'
+```
+
+Ce qu'un contrôleur y prend est calculé pour la personne qui traduit et a allumé le mode, et gardé pour tous les autres.

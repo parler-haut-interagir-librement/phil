@@ -70,6 +70,33 @@ A regional language that inherits from its parent, such as `fr-CA` from `fr`, sh
 *Read in French* where `fr-CA` has no translation of its own. The list *Read in another language* gathers these texts,
 which no visitor can point out since the page looks complete.
 
+## A text that moved
+
+A translation is stored with the place of its text. When a paragraph is moved, or another one added before it, the pages
+of this package find its translation again, but your public page shows the source until the content is prepared: its
+stored texts are then put in their new places. The first text someone translates in that language prepares it.
+
+When to prepare is up to your site:
+
+- **as soon as the source is saved or published**, so that no visitor reads the old language where a translation exists.
+  Call this from your application, one language at a time; it writes to the database:
+
+  ```php
+  use Phil\TranslationBundle\Application\Translations;
+  use Phil\TranslationMemory\LanguageTag;
+  use Phil\TranslationUi\Domain\ValueObject\SiteDocument;
+
+  function prepare(Translations $translations, SiteDocument $document): void
+  {
+      foreach (['fr', 'fr-CA'] as $language) {
+          $translations->prepare($document->reference, $document->source->content, $document->source->language, LanguageTag::of($language));
+      }
+  }
+  ```
+
+- **by itself**, at the first translation: nothing to write, and the texts that moved are read in the source language
+  until then.
+
 ## Two people at once
 
 A form carries what the person was looking at. If the source or the translation changed since, nothing is saved: the

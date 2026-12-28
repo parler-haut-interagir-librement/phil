@@ -12,6 +12,8 @@ use Phil\TranslationUi\Tests\Unit\Fixture\Logged;
 use PHPUnit\Framework\Attributes\CoversNamespace;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\DomCrawler\Crawler;
+use Symfony\Contracts\Cache\ItemInterface;
+use Symfony\Contracts\Cache\TagAwareCacheInterface;
 
 /**
  * The public pages of the site, for a translator and for a visitor.
@@ -124,6 +126,40 @@ final class SiteTest extends ApplicationTestCase
         self::assertSame('<p>Bonjour</p>', $this->get('/fr/cached', null)->filter('p')->outerHtml());
         $this->turn('1');
         self::assertSame('<p>Bonjour</p>', $this->get('/fr/cached')->filter('p')->outerHtml());
+    }
+
+    /**
+     * Whoever comes first, a fragment kept for the visitors never reaches a translator, nor the other way around.
+     */
+    public function testAFragmentKeptByTwigIsNotForATranslator(): void
+    {
+        $fragments = $this->kernel->getContainer()->get('test.fragments');
+        self::assertInstanceOf(TagAwareCacheInterface::class, $fragments);
+        $kept = static fn (string $key): mixed => $fragments->get($key, static function (ItemInterface $item, bool &$save): string {
+            $save = false;
+
+            return 'nothing';
+        });
+        [$first, $second] = [bin2hex(random_bytes(8)), bin2hex(random_bytes(8))];
+
+        $this->turn('1');
+
+        self::assertSame('✎Bonjour', $this->get('/fr/fragment/'.$first)->filter('p')->text());
+        self::assertTrue($this->answer()->headers->hasCacheControlDirective('no-store'));
+        self::assertSame('nothing', $kept($first), 'what a translator reads is not kept');
+
+        $this->browser->getCookieJar()->clear();
+
+        foreach ([$first, $second] as $key) {
+            self::assertSame('Bonjour', $this->get('/fr/fragment/'.$key, null)->filter('p')->text());
+            self::assertSame('<p>Bonjour</p>', $kept($key), 'the fragment of the visitors is');
+        }
+
+        $this->turn('1');
+        $text = $this->get((string) $this->get('/fr/fragment/'.$second)->filter('p a')->attr('href'));
+
+        self::assertSame('hello', $text->filter('code')->text());
+        self::assertSame('<p>Bonjour</p>', $kept($second));
     }
 
     public function testTheScreenOfTheBundleOpensTheSameContents(): void

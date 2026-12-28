@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5fe009ffa7c553cbfb1a704d9e67c5e5f4ee141390b0b40836a1ab25200845f -->
+<!-- phil-dev source-sha256=d2c3bf010a5f7c0db3669003455084a7bb926b7687b4007388e6c35edf336ce4 -->
 # Installation
 
 ```sh
@@ -10,7 +10,9 @@ Le paquet exige PHP 8.5 ou une version plus récente avec `ext-dom`, `ext-intl`,
 `symfony/ux-twig-component`, la sécurité de Symfony, et les recettes de `phil/ux-kit-bundle`, que ce paquet exige. Il
 n'ajoute aucune table.
 
-C'est une bibliothèque, pas un bundle : l'application importe ses fichiers.
+C'est une bibliothèque, pas un bundle : l'application importe ses fichiers. La recette Flex écrit
+`config/packages/phil_translation_ui.yaml` et `config/routes/phil_translation_ui.yaml`, entièrement en commentaire, à
+activer une fois votre `TranslationPolicy` écrite. Ils contiennent ce que montrent les sections ci-dessous.
 
 ## Services et routes
 

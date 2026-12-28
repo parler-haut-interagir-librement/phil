@@ -9,7 +9,9 @@ The package needs PHP 8.5 or later with `ext-dom`, `ext-intl`, `ext-libxml` and 
 `symfony/ux-twig-component`, Symfony's security, and the recipes of `phil/ux-kit-bundle`, which this package requires. It
 adds no table of its own.
 
-It is a library, not a bundle: the application imports its files.
+It is a library, not a bundle: the application imports its files. The Flex recipe writes
+`config/packages/phil_translation_ui.yaml` and `config/routes/phil_translation_ui.yaml`, all commented, to uncomment once
+your `TranslationPolicy` is written. They hold what the sections below show.
 
 ## Services and routes
 

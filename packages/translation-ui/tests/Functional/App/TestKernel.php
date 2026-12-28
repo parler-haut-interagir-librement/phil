@@ -208,6 +208,7 @@ final class TestKernel extends Kernel
         $services->set(ArticleDocuments::class)->autoconfigure();
         $services->set(SiteController::class)->autowire()->public()->tag('controller.service_arguments');
         $services->alias('test.translations', Translations::class)->public();
+        $services->alias('test.fragments', 'twig.cache')->public();
         $services->alias('test.policy', TranslationPolicy::class)->public();
 
         $container->import($this->documentedServices());
@@ -220,6 +221,7 @@ final class TestKernel extends Kernel
         $routes->import(\dirname((string) new ReflectionClass(PhilTranslationBundle::class)->getFileName(), 2).'/config/routes.php')->prefix('/translate');
         $routes->add('site_page', '/{_locale}/page')->controller([SiteController::class, 'page'])->requirements(['_locale' => 'en|fr']);
         $routes->add('site_stateless', '/{_locale}/stateless')->controller([SiteController::class, 'page'])->requirements(['_locale' => 'en|fr'])->stateless();
+        $routes->add('site_fragment', '/{_locale}/fragment/{key}')->controller([SiteController::class, 'fragment']);
         $routes->add('site_cached', '/{_locale}/cached')->controller([SiteController::class, 'cached']);
         $routes->add('site_export', '/{_locale}/export.{type}')->controller([SiteController::class, 'export']);
         $routes->add('site_sent', '/{_locale}/sent')->controller([SiteController::class, 'sent']);

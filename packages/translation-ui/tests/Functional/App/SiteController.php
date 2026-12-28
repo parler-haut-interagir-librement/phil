@@ -35,6 +35,14 @@ final readonly class SiteController
     }
 
     /**
+     * A page with a fragment kept by the `cache` tag of Twig, under the key asked for.
+     */
+    public function fragment(string $key): Response
+    {
+        return new Response($this->twig->render('fragment.html.twig', ['key' => $key]));
+    }
+
+    /**
      * What a cache of the application kept from the page of a translator.
      */
     public function cached(): Response

@@ -1,0 +1,4 @@
+# Behind the firewall of the people who translate. Uncomment with config/packages/phil_translation_ui.yaml.
+# phil_translation_ui:
+#     resource: '../../vendor/phil/translation-ui/config/routes.php'
+#     prefix: /admin/translations

@@ -199,6 +199,28 @@ final class MarksTest extends TestCase
         yield 'a content not meant for the language' => [static function (World $world): void { $world->documents->add('page:1', Documents::page('Hello', 'World'), languages: ['de']); }];
     }
 
+    /**
+     * What `doc/contents.md` says of a text that moved: the public page reads its source until the content is prepared.
+     */
+    public function testATextThatMovedIsReadInItsLanguageOncePrepared(): void
+    {
+        $world = new World();
+        $page = $world->page('Hello');
+        $world->translate($page, 'fr', 'Bonjour');
+        $moved = $world->rewrite($page, Documents::page('New', 'Hello'));
+        $mode = new Mode();
+        $mode->isOn = false;
+
+        $translations = $this->translations($world, new PageMarks(), $mode);
+        $french = LanguageTag::of('fr');
+
+        self::assertSame(['New', 'Hello'], $this->texts($translations->translated('page:1', $moved->source->content, $french)));
+
+        $world->prepare($moved, 'fr');
+
+        self::assertSame(['New', 'Bonjour'], $this->texts($translations->translated('page:1', $moved->source->content, $french)));
+    }
+
     private function translations(World $world, PageMarks $marks, Mode $mode): PageTranslations
     {
         return new PageTranslations($world->translations, $world->segmenter, $marks, $mode, $world->policy, $world->site, new SiteLanguages(['fr', 'fr-CA', 'en', 'de']));

@@ -35,10 +35,26 @@ Load the style sheet of the package in the pages of the site too, or the links a
   package or a route declared `stateless`.
 - To know whether the mode is on, a page with texts to translate opens the session of a visitor who already has one.
   Symfony then answers `private` to that visitor: a shared cache does not keep that answer.
-- The marked page is never cached: it answers `no-store`. **A part of a page your application caches itself** — with the
-  `cache` tag of Twig, for instance — could keep the invisible characters. They are removed from the pages of the
-  other visitors, but for the translator, the links of that part would be missing or lead to another text. Skip your
-  own cache when `PageMode::isOn()`.
+- The marked page is never cached: it answers `no-store`. The fragments of the `cache` tag of Twig are drawn again for
+  the translator, neither read from the cache nor written to it; a page made of such fragments opens the session of a
+  visitor who has one, too.
+- **Another cache of your application**, called from a controller for instance, must do the same. Give it
+  `PageModeCache`, as below, or skip it when `PageMode::isOn()`. Otherwise the links of what it keeps would be missing
+  or lead to another text; the other visitors never see them.
 - A PDF, a spreadsheet or an email made while such a page is drawn keeps the invisible characters. Make them
   elsewhere, or hide the links first.
 - At most 5,000 texts are marked in a page.
+
+## Your own cache
+
+```yaml
+# config/services.yaml
+services:
+    app.page_cache:
+        class: Phil\TranslationUi\Infrastructure\Cache\PageModeCache
+        arguments:
+            - '@cache.app.taggable'
+            - '@Phil\TranslationUi\Application\Contract\PageMode'
+```
+
+What a controller gets from it is computed for a translator who turned the mode on, and kept for everybody else.
