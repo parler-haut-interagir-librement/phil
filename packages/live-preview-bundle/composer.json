@@ -1,6 +1,6 @@
 {
     "name": "phil/live-preview-bundle",
-    "description": "Live preview: several targets, device sizes, HTML replaced in place with Turbo morphing.",
+    "description": "Live preview in Symfony: the page beside its form, updated as you type, at the size of a phone or in its own window, with nothing saved.",
     "license": "MIT",
     "type": "symfony-bundle",
     "keywords": [

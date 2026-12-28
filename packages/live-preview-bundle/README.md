@@ -1,6 +1,7 @@
 # phil/live-preview-bundle
 
-**Live preview: several targets, device sizes, HTML replaced in place with Turbo morphing.**
+**Live preview in Symfony: the page beside its form, updated as you type, at the size of a phone or in its own window,
+with nothing saved.**
 
 phil/live-preview-bundle shows a content beside its form while someone edits it. The server renders the page with the
 input of the form, through your own templates, and nothing is saved.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=42138ecd7dbc6b01a37aa68d430bcd2cfc5b5539a9bcbf40bf86c70a844a052e -->
+<!-- phil-dev source-sha256=69b2510bbbccb161ef49eca2865ed6cb5571141526b2302b353b9e7ee8520ccb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,5 +28,7 @@ La prochaine version est la 0.1.0-alpha.
   l'aperçu reste.
 - Un cadre dont la politique n'exécute aucun script, et des bornes sur la saisie et la page.
 - Les boutons et la liste du panneau dessinés avec les recettes `button` et `select` de `phil/ux-kit-bundle`.
+- La recette Flex `recipe/0.1` : le bundle enregistré, ses options et ses routes sous `/admin/_preview`, et les étapes qui
+  restent.
 - La documentation dans `doc/`, un fichier par sujet, indexée par le README.
 - `CONTRIBUTING.md`, `SECURITY.md` et `CODE_OF_CONDUCT.md`, chacun avec son jumeau français à côté.

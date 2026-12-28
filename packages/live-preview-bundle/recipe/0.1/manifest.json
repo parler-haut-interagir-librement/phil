@@ -1,0 +1,14 @@
+{
+    "bundles": {
+        "Phil\\LivePreviewBundle\\PhilLivePreviewBundle": ["all"]
+    },
+    "copy-from-recipe": {
+        "config/": "%CONFIG_DIR%/"
+    },
+    "post-install-output": [
+        "  * Keep the path of <comment>config/routes/phil_live_preview.yaml</> behind the firewall and an <comment>access_control</> rule of the people who edit.",
+        "  * Install the two recipes of the kit the panel draws: <comment>php bin/console ux:install button --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle</>, then the same with <comment>select</>.",
+        "  * Add Turbo to the import map: <comment>php bin/console importmap:require @hotwired/turbo</>, and check that <comment>live-preview</> is enabled in <comment>assets/controllers.json</>.",
+        "  * Write a <comment>PreviewTarget</> for each kind of content: see <comment>vendor/phil/live-preview-bundle/doc/usage.md</>."
+    ]
+}

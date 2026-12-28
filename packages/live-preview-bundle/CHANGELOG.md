@@ -25,5 +25,7 @@ The next version is 0.1.0-alpha.
   of the application through `PreviewCheck`. A check that throws is logged and listed: the preview stays.
 - A frame whose policy runs no script, and bounds on the input and the page.
 - The buttons and the list of the panel drawn with the recipes `button` and `select` of `phil/ux-kit-bundle`.
+- The Flex recipe `recipe/0.1`: the bundle registered, its options and its routes under `/admin/_preview`, and the steps
+  left.
 - The documentation in `doc/`, one file per topic, indexed by the README.
 - `CONTRIBUTING.md`, `SECURITY.md` and `CODE_OF_CONDUCT.md`, each with its French twin beside it.

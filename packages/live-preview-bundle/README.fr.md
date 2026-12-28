@@ -1,7 +1,8 @@
-<!-- phil-dev source-sha256=f00efc47336438c9cab01e6e5b77578409ec25997af52ab555562a2688635087 -->
+<!-- phil-dev source-sha256=ae00c25916ebbf315c60342777a94129ef392cd0af3a1bf2ee6439ee34182e30 -->
 # phil/live-preview-bundle
 
-**Aperçu en direct : plusieurs cibles, tailles d'appareil, HTML remplacé sur place par le morphing de Turbo.**
+**Aperçu en direct dans Symfony : la page à côté de son formulaire, mise à jour pendant la saisie, à la taille d'un
+téléphone ou dans sa propre fenêtre, sans rien enregistrer.**
 
 phil/live-preview-bundle montre un contenu à côté de son formulaire pendant qu'on le modifie. Le serveur rend la page
 avec la saisie du formulaire, par vos propres gabarits, et rien n'est enregistré.

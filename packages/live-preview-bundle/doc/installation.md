@@ -4,7 +4,9 @@
 composer require phil/live-preview-bundle
 ```
 
-Then register the bundle in `config/bundles.php`, after that of the kit it draws with:
+The Flex recipe registers the bundle, writes `config/packages/phil_live_preview.yaml` and
+`config/routes/phil_live_preview.yaml`, and says what is left to do. Without Flex, register the bundle in
+`config/bundles.php`, after that of the kit it draws with:
 
 ```php
 Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],

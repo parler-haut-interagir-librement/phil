@@ -1,11 +1,13 @@
-<!-- phil-dev source-sha256=b60404753e403a06f905f43a0a96a98b2b64683d16c5f090e7bebada5071ae84 -->
+<!-- phil-dev source-sha256=8e21494280ad51740c4afa545e29605b308d4a14808cc08bd426acec74ddd08c -->
 # Installation
 
 ```sh
 composer require phil/live-preview-bundle
 ```
 
-Enregistrez ensuite le bundle dans `config/bundles.php`, après celui du kit qui le dessine :
+La recette Flex enregistre le bundle, écrit `config/packages/phil_live_preview.yaml` et
+`config/routes/phil_live_preview.yaml`, et dit ce qu'il reste à faire. Sans Flex, enregistrez le bundle dans
+`config/bundles.php`, après celui du kit qui le dessine :
 
 ```php
 Phil\UxKitBundle\PhilUxKitBundle::class => ['all' => true],
