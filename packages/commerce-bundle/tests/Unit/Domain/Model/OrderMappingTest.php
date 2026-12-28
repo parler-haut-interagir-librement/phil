@@ -26,7 +26,7 @@ final class OrderMappingTest extends TestCase
         self::assertSame('phil_commerce_order', $metadata->getTableName());
         self::assertSame(['number'], $metadata->getIdentifierFieldNames());
         self::assertSame('version', $metadata->versionField);
-        self::assertSame([['columns' => ['state', 'placed_at']]], array_values($metadata->table['indexes'] ?? []));
+        self::assertSame([['columns' => ['state', 'placed_at']], ['columns' => ['customer', 'placed_at']]], array_values($metadata->table['indexes'] ?? []));
     }
 
     public function testEachColumnIsMappedAsTheSchemaExpects(): void

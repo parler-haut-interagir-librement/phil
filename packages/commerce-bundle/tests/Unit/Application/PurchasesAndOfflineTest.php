@@ -175,8 +175,11 @@ final class PurchasesAndOfflineTest extends TestCase
         $this->payments->confirmOffline($order, $payment, new DateTimeImmutable());
 
         $this->payments->refund($payment, $this->cad(250), 'refund-1');
+        $this->payments->refund($payment, $this->cad(250), 'refund-1');
+        self::assertSame(250, $payment->refunded->minorUnits, 'Asked twice under one key, it is recorded once.');
 
-        self::assertSame(250, $payment->refunded->minorUnits);
+        $this->payments->refund($payment, $this->cad(250), 'refund-2');
+        self::assertSame(500, $payment->refunded->minorUnits);
         self::assertSame([], $this->card->refunds);
     }
 

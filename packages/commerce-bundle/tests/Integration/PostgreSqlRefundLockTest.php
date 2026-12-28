@@ -7,6 +7,7 @@ namespace Phil\CommerceBundle\Tests\Integration;
 use Override;
 use Phil\CommerceBundle\Application\Refunds;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrinePaymentLock;
+use Phil\CommerceBundle\Infrastructure\Doctrine\SingleStepRefunds;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
@@ -15,6 +16,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
  */
 #[CoversClass(DoctrinePaymentLock::class)]
 #[CoversClass(Refunds::class)]
+#[CoversClass(SingleStepRefunds::class)]
 final class PostgreSqlRefundLockTest extends ServerRefundLockTestCase
 {
     #[Override]

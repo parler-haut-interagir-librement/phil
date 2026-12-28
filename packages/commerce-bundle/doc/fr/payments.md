@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa69217886f4d6f48c4c15fcb53ee15d06ca88d3fe5fe2ecf182bbd5b8ec2c33 -->
+<!-- phil-dev source-sha256=0e55197c7d5cc30fa62c99c921ca5e6d69382c6058b2bbf64cba6f12f228fb07 -->
 # Paiements
 
 Une commande passée est payée par un ou plusieurs paiements, chacun par un mode dont la passerelle parle à un
@@ -248,6 +248,7 @@ $payments->cancelOffline($payment);                                      // or i
 - **Seul un mode déclaré se paie hors ligne**, un mode que le canal de la commande accepte, pour un montant de ce qui
   reste, jamais plus.
 - **Ses remboursements sont enregistrés aussitôt** par `Payments::refund()`, puisqu'aucun processeur ne les notifiera.
+  La clé d'un remboursement hors ligne est gardée avec le paiement : demandé de nouveau, il ne change rien.
 - **Confirmer annonce la commande** une fois payée en entier, comme la notification d'un processeur.
 
 La colonne `offline` de `phil_commerce_payment` indique un paiement hors ligne.
@@ -351,7 +352,9 @@ MariaDB : `a-1` trouvait la commande `A-1`, une commande numérotée `a-1` étai
 sur les commandes de `ann` rendait aussi celles de `Ann`. `doctrine:migrations:diff`
 écrit la migration qui amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la avec `doctrine:migrations:migrate`. Le
 serveur réécrit les tables et retient les écritures pendant ce temps : choisissez un moment calme pour les grandes.
-Chaque ligne est gardée. Sur PostgreSQL et SQLite, le diff est vide.
+Chaque ligne est gardée. La migration ajoute aussi un index à `phil_commerce_order`, sur `customer` et `placed_at` :
+sur PostgreSQL et SQLite, elle ne fait que cela. Sur une grande table PostgreSQL, écrivez-le
+`CREATE INDEX CONCURRENTLY`, dans une migration dont `isTransactional()` donne `false`.
 
 La migration couvre aussi `phil/commerce-storefront-bundle` 0.4, dont les passages à la caisse sont joints aux commandes
 : exécutez les deux ensemble, puisqu'une comparaison entre deux collations renonce à l'index. Les modules qui gardent

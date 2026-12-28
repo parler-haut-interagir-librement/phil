@@ -23,7 +23,7 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Refunds in two steps, granted then executed, each by someone the application allows — two rights, which a small
- * store merges with `phil_commerce.refunds.single_step`, where granting executes at once.
+ * store merges with `phil_commerce.refunds.single_step` and `SingleStepRefunds`.
  *
  * - **What is granted never exceeds what is left**: the payment's amount, less the refunds granted and not executed yet,
  *   and less the refunds asked of the processor — confirmed or not yet —, so that the refunds of a payment never add
@@ -52,6 +52,9 @@ final readonly class Refunds
     }
 
     /**
+     * Grants only, whatever the configuration: the processor is asked once the refund is committed, by `execute()` or
+     * `SingleStepRefunds`, so that another try uses the same idempotency key.
+     *
      * @throws PaymentRefused when the payment is not completed, or the amount is not above zero and at most what is left
      * @throws LockLost       when the payment's lock is lost, before anything is granted: `RetriedTransaction` runs it again
      * @throws LogicException when the `PaymentLock` requires a transaction and none is open
@@ -72,10 +75,6 @@ final readonly class Refunds
         }
 
         $this->refunds->addRefund($refund);
-
-        if ($this->singleStep) {
-            $this->execute($refund, $grantedBy, $at);
-        }
 
         return $refund;
     }
@@ -134,6 +133,9 @@ final readonly class Refunds
         $refund->withdraw($at);
     }
 
+    /**
+     * Whether one person grants and executes, for the screens to choose between `SingleStepRefunds` and the two steps.
+     */
     public function isSingleStep(): bool
     {
         return $this->singleStep;

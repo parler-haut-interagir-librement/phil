@@ -38,10 +38,10 @@ final class RefundLockStage
         return $entityManager;
     }
 
-    public static function refunds(EntityManager $entityManager, bool $singleStep = false): Refunds
+    public static function refunds(EntityManager $entityManager): Refunds
     {
         $payments = new DoctrinePaymentRepository($entityManager);
 
-        return new Refunds(new DoctrineRefundRepository($entityManager), $payments, new Payments([], $payments), $singleStep, lock: new DoctrinePaymentLock($entityManager));
+        return new Refunds(new DoctrineRefundRepository($entityManager), $payments, new Payments([], $payments), lock: new DoctrinePaymentLock($entityManager));
     }
 }

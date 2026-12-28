@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=703abc400358bef1f781f2b456c6c160b983ce1b001933d8aa18b969a10d6371 -->
+<!-- phil-dev source-sha256=b0407dafe2375dd5120543ea23cdb1b6319ae057c99a220d16da26a7d74d30e9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,10 +14,17 @@ La prochaine version est la 0.8.0-alpha.
 **À la mise à niveau** : sur MySQL et MariaDB, listez les lignes que l'ancienne collation avait confondues, puis
 exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui amène les numéros de commande et les
 clients à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
-0.7](doc/fr/payments.md#mise-à-niveau-depuis-07). Sur PostgreSQL, il n'y a rien à exécuter.
+0.7](doc/fr/payments.md#mise-à-niveau-depuis-07). Sur PostgreSQL, la migration ajoute seulement un index. Avec
+`refunds.single_step: true`, remplacez vos appels à `Refunds::grant()`, qui n'envoie plus l'argent : voir
+[Remboursements](doc/fr/refunds.md#mise-à-niveau-depuis-07).
 
 ### Sécurité
 
+- **Rupture, avec `refunds.single_step`.** Un remboursement pouvait partir deux fois quand sa validation échouait : le
+  processeur était appelé avant l'enregistrement, et un nouvel essai prenait une autre clé. `Refunds::grant()` accorde
+  seulement ; `SingleStepRefunds::refund()` enregistre le remboursement, puis appelle le processeur, et `finish()`
+  reprend, sous la même clé, celui qui a été interrompu. Remplacez vos appels à `grant()` : aucun n'envoie plus
+  l'argent.
 - Sur MySQL et MariaDB, la commande `A-1` n'est plus trouvée pour `a-1`, ni ses paiements, liens de paiement, reçu,
   devis, remboursements, modifications et journal, et une commande numérotée `a-1` n'est plus refusée comme un
   doublon : les numéros de commande ne fixaient aucune collation, si bien qu'ils ignoraient la casse.
@@ -29,14 +36,25 @@ clients à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
 
 ### Ajouté
 
+- `SingleStepRefunds`, un remboursement accordé et exécuté par une seule personne, et `RefundNotExecuted`, qui nomme le
+  remboursement à reprendre. Voir [En une étape](doc/fr/refunds.md#en-une-étape).
 - `RetriedTransaction`, une opération qui commence par un verrou, validée dans une transaction à elle et relancée, cinq
   fois au plus, quand le verrou est perdu ; et `LockLost`, qui le dit. Voir [Deux commis à la
   fois](doc/fr/refunds.md#deux-commis-à-la-fois).
 - `Payments::complete()`, par lequel une passerelle qui est son propre processeur complète un paiement et fait annoncer
   la commande payée en entier. Voir [Une commande payée en entier](doc/fr/payments.md#une-commande-payée-en-entier).
 
+### Modifié
+
+- **Migration.** Un index sur le client et la date de commande : trouver les commandes d'un client ne lit plus toute la
+  table.
+- Le reçu PDF nomme l'article visé par un ajustement. Le libellé `adjustment_on_line` (`%s: %s`) en donne la forme.
+
 ### Corrigé
 
+- Un remboursement hors ligne demandé deux fois avec la même clé d'idempotence est enregistré une seule fois.
+- Retirer une ligne retire les rabais manuels accordés sur elle : ajouté de nouveau, l'article est à son prix.
+- Un rabais manuel en pourcentage n'échoue plus sur un très grand montant.
 - Sur MariaDB 11.6.2 et plus récent, le second de deux remboursements accordés en même temps sur le même paiement est
   accordé ou refusé comme sur MySQL et PostgreSQL, au lieu d'échouer avec l'erreur 1020, « Record has changed since last
   read » : `DoctrinePaymentLock` lance `LockLost`, et `RetriedTransaction` relance l'opération. Rien n'était remboursé

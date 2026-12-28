@@ -14,6 +14,7 @@ use Phil\CommerceBundle\Domain\ValueObject\PaymentNotification;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentStart;
 use Phil\Money\Currency;
 use Phil\Money\Money;
+use RuntimeException;
 
 /**
  * A processor as a test sees it: it names payments `ref-1`, `ref-2`…, records the refunds asked, and reads
@@ -26,6 +27,9 @@ final class FakeGateway implements PaymentGateway
 
     /** @var list<string> the idempotency key of each refund asked */
     public array $idempotencyKeys = [];
+
+    /** What the processor answers a refund with, if anything. */
+    public ?RuntimeException $failure = null;
 
     /** Whether a refund is recorded at once, under its idempotency key, as a gateway that is its own processor does. */
     public bool $settlesAtOnce = false;
@@ -57,6 +61,10 @@ final class FakeGateway implements PaymentGateway
     {
         $this->refunds[] = [$payment->id, $amount->minorUnits];
         $this->idempotencyKeys[] = $idempotencyKey;
+
+        if ($this->failure instanceof RuntimeException) {
+            throw $this->failure;
+        }
 
         if ($this->settlesAtOnce) {
             $payment->apply(PaymentNotification::of($idempotencyKey, $payment->id, PaymentEvent::Refunded, $amount));

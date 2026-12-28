@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(GiftWrapping::class)]
 #[CoversClass(ManualDiscountProcessor::class)]
 #[CoversClass(OrderModifier::class)]
+#[CoversClass(Order::class)]
 final class GiftAndDiscountTest extends TestCase
 {
     public function testAWrappedOrderIsChargedOneWrappingAndOtherFeesStay(): void
@@ -178,6 +179,27 @@ final class GiftAndDiscountTest extends TestCase
         new ManualDiscountProcessor()->process($order);
 
         self::assertSame([], $this->promotions($order));
+    }
+
+    /**
+     * Added again, the item is at its price: only what was granted on it left with it.
+     */
+    public function testTheDiscountsOfALineLeaveWithIt(): void
+    {
+        $order = $this->order();
+        $mat = SellableReference::of('product', 'mat');
+        $order->grantManualDiscount(ManualDiscount::amount('pen', $this->cad(100), 'R', 'clerk-1', $mat));
+        $order->grantManualDiscount(ManualDiscount::amount('box', $this->cad(50), 'R', 'clerk-1', SellableReference::of('product', 'dice')));
+        $order->grantManualDiscount(ManualDiscount::share('loyal', 1_000, 'R', 'clerk-1'));
+
+        $keys = static fn (): array => array_map(static fn (ManualDiscount $discount): string => $discount->key, $order->manualDiscounts());
+
+        $order->remove($mat);
+        $this->modifier()->add($order, $mat, 1, PricingContext::of(1, new DateTimeImmutable()));
+
+        self::assertSame(['box', 'loyal'], $keys());
+        $order->grantManualDiscount(ManualDiscount::amount('pen', $this->cad(100), 'R', 'clerk-1', $mat));
+        self::assertSame(['box', 'loyal', 'pen'], $keys(), 'The key is free again.');
     }
 
     public function testPlacingGoesThroughTheWorkflowWhenThereIsOne(): void

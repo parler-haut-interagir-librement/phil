@@ -252,7 +252,7 @@ the order, stored in two JSON columns of their own types, `phil_commerce_order_l
 | `codes` | JSON | The promotion codes entered |
 | `state` | `VARCHAR(16)`, indexed with `placed_at` | `cart`, `quoted`, `placed` or `cancelled` |
 | `placed_at`, `cancelled_at` | `DATETIME`, nullable | When the order moved |
-| `customer` | `VARCHAR(255)`, nullable | The buyer's stable identifier |
+| `customer` | `VARCHAR(255)`, nullable, indexed with `placed_at` | The buyer's stable identifier; the index serves a customer's orders, the latest first |
 | `gift` | JSON, nullable | The gift options |
 | `wish_list` | `CHAR(36)`, nullable | The wish list the order buys from |
 | `manual_discounts` | JSON | The discounts granted by hand |

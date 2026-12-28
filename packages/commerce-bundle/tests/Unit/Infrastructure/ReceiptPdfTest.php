@@ -282,6 +282,61 @@ final class ReceiptPdfTest extends TestCase
         self::assertStringContainsString('BT /F2 10 Tf 54 54 Td (Product 1) Tj ET', $output);
     }
 
+    /**
+     * Two items may each carry a discount of the same label: each says which one it is taken off, on its receipt and on
+     * a credit note, unless the note does not take that item back.
+     */
+    public function testAnAdjustmentNamesTheItemItAppliesTo(): void
+    {
+        $receipt = $this->discounted('Map');
+        $rows = $this->sums(new ReceiptPdf()->render($receipt));
+        self::assertSame(['Subtotal', '8.00', 'Loyalty: Map', '-1.00', 'Delivery', '10.00', 'Total', '17.00'], $rows);
+
+        $french = new ReceiptPdf(['adjustment_on_line' => '%s : %s']);
+        self::assertContains('Loyalty : Map', $this->sums($french->render($receipt)));
+
+        $at = new DateTimeImmutable('2026-11-05 UTC');
+        self::assertSame(['Loyalty: Map', '1.00'], \array_slice($this->sums(new ReceiptPdf()->render(Receipt::credit('N-7', $receipt, [], $at))), 2, 2));
+    }
+
+    public function testALongAdjustmentGoesOnBelowItsAmount(): void
+    {
+        $words = static fn (int $count): string => trim(str_repeat('ab ', $count));
+        $rows = $this->sums($pdf = new ReceiptPdf()->render($this->discounted($words(20))));
+
+        self::assertSame(['Loyalty: '.$words(10), '-1.00', $words(10), 'Delivery'], \array_slice($rows, 2, 4));
+        self::assertLessThanOrEqual(180, StandardFont::Helvetica->width('Loyalty: '.$words(10), 10));
+        self::assertGreaterThan(180, StandardFont::Helvetica->width('Loyalty: '.$words(11), 10));
+        self::assertSame(1, preg_match('/BT \/F2 10 Tf 308 (\S+) Td \(Loyalty: [^)]*\) Tj ET\nBT \/F2 10 Tf \S+ \1 Td \(-1\.00\) Tj ET\nBT \/F2 10 Tf 308 (\S+) Td \(ab/', $this->readable($pdf), $baselines));
+        self::assertEqualsWithDelta(14, (float) $baselines[1] - (float) $baselines[2], 0.01);
+    }
+
+    private function discounted(string $description): Receipt
+    {
+        $cad = Currency::of('CAD');
+        $order = Order::open('A-7', $cad);
+        $map = SellableReference::of('product', 'MAP');
+        $order->add(Sellable::of(SellableReference::of('product', 'TEA'), 'Tea', Money::of(500, $cad), 'standard'), 1, Money::of(500, $cad));
+        $order->add(Sellable::of($map, $description, Money::of(300, $cad), 'standard'), 1, Money::of(300, $cad));
+        $order->replaceAdjustments(AdjustmentType::Promotion, [Adjustment::of(AdjustmentType::Promotion, 'Loyalty', Money::of(-100, $cad), $map)]);
+        $order->replaceAdjustments(AdjustmentType::Shipping, [Adjustment::of(AdjustmentType::Shipping, 'Delivery', Money::of(1_000, $cad))]);
+        $order->place(new DateTimeImmutable('2026-11-04 UTC'));
+
+        return Receipt::issue('R-7', $order, Issuer::of('Shop'), new DateTimeImmutable('2026-11-04 UTC'));
+    }
+
+    /**
+     * @return list<string> the texts printed from the subtotal on
+     */
+    private function sums(string $pdf): array
+    {
+        preg_match_all('/ Td \(([^)]*)\) Tj ET/', $this->readable($pdf), $texts);
+        $start = array_search('Subtotal', $texts[1], true);
+        self::assertIsInt($start);
+
+        return \array_slice($texts[1], $start);
+    }
+
     private function receiptWithoutIncludedTaxes(): Receipt
     {
         $cad = Currency::of('CAD');

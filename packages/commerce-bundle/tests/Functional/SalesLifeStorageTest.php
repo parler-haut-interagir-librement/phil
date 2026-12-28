@@ -221,6 +221,15 @@ final class SalesLifeStorageTest extends FunctionalTestCase
 
         self::assertInstanceOf(Refund::class, $this->entityManager->find(Refund::class, $refund->id));
 
+        foreach ([1, 2] as $try) {
+            $payment = $this->entityManager->find(Payment::class, $payment->id);
+            self::assertInstanceOf(Payment::class, $payment);
+            $payments->refund($payment, Money::of(250, Currency::of('CAD')), 'return-1');
+            $this->entityManager->flush();
+            $this->entityManager->clear();
+            self::assertSame(250, $payment->refunded->minorUnits, 'Try '.$try);
+        }
+
         $number = $this->entityManager->wrapInTransaction(fn (): string => $this->service(DocumentRegister::class, DocumentRegister::class)->next('packing_slip'));
         self::assertSame('PS-0001', $number);
     }

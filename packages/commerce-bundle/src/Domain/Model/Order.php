@@ -58,6 +58,7 @@ use Phil\Tax\TaxRate;
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_order')]
 #[ORM\Index(columns: ['state', 'placed_at'])]
+#[ORM\Index(columns: ['customer', 'placed_at'])]
 final class Order
 {
     /** The order's one currency, read from its stored code. */
@@ -197,7 +198,7 @@ final class Order
     }
 
     /**
-     * Removes a line, and the adjustments and issues that were on it.
+     * Removes a line, and the adjustments, manual discounts and issues that were on it.
      */
     public function remove(SellableReference $reference): void
     {
@@ -205,6 +206,7 @@ final class Order
         $this->existingLine($reference);
         unset($this->lines[$reference->value()]);
         $this->issues = array_values(array_filter($this->issues, static fn (array $issue): bool => $issue['line'] !== $reference->value()));
+        $this->manualDiscounts = array_values(array_filter($this->manualDiscounts, static fn (array $discount): bool => $discount['line'] !== $reference->value()));
 
         $kept = [];
 

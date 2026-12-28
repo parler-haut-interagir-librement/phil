@@ -36,7 +36,7 @@ phil_commerce:
 | `offline_payments` | list of methods | `[]` | The methods paid offline and confirmed by hand ([payments.md](payments.md#offline-payments)) |
 | `payment_links.default_hours`, `payment_links.max_hours` | int | `72`, `720` | How long a payment link lasts by default, and at most ([payment-links.md](payment-links.md)) |
 | `order_expiry.unpaid_hours`, `order_expiry.delete_after_days` | int or `null` | `24`, `30` | For orders of no channel the store knows: when an unpaid order expires, when an expired one is deleted ([expiry.md](expiry.md)) |
-| `refunds.single_step` | bool | `false` | Whether granting a refund executes it at once ([refunds.md](refunds.md)) |
+| `refunds.single_step` | bool | `false` | Whether one person grants and executes a refund, through `SingleStepRefunds` ([refunds.md](refunds.md#in-one-step)) |
 | `workflow_announce` | bool | `false` | Whether the workflow `phil_commerce_order` dispatches `workflow.announce` after each transition; the event asks every guard of the transitions then enabled, so it stays off unless a listener needs it ([lifecycle.md](lifecycle.md)) |
 
 - **Categories, zones, rate codes and the codes of `tax_numbers` are kept as written**: `digital-goods`, `CA-QC`
@@ -90,6 +90,7 @@ phil_commerce:
 | `Phil\CommerceBundle\Application\OrderChanges` (public) | With DoctrineBundle only: changes of placed orders |
 | `Phil\CommerceBundle\Application\OrderExpiry` (public) | With DoctrineBundle only: the sweep of unpaid orders |
 | `Phil\CommerceBundle\Application\Refunds` (public) | With DoctrineBundle only: refunds in two steps, announced by `OrderRefunded` through the event dispatcher when there is one |
+| `Phil\CommerceBundle\Infrastructure\Doctrine\SingleStepRefunds` (public) | With DoctrineBundle only: refunds granted, committed, then executed by one person |
 | `WishListPrivacy` | With DoctrineBundle and phil/privacy-bundle: exports and erases the wish lists of a member |
 | `DoctrineWishListRepository`, `DoctrinePaymentLinkRepository`, `DoctrineOrderChangeRepository`, `DoctrineOrderJournal`, `DoctrineRefundRepository`, each aliased (public) as its port | With DoctrineBundle only: store wish lists, payment links, changes, the journal and refunds |
 | `Phil\CommerceBundle\Infrastructure\Http\PaymentWebhookController` (public) | With DoctrineBundle only: receives the processors' notifications at the route the application gives it |

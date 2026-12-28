@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b16b7873c281c1e8a452609d68e05c7a03eabcffa47c89f7095d43305d087bd5 -->
+<!-- phil-dev source-sha256=e35a19dfa9d0329617db6b1e41a5e42ef772c167836e443022c4366f4c0ffba4 -->
 # Rabais manuels
 
 Un employé baisse un prix à la main, au comptoir ou dans l'arrière-boutique, avec une raison : un montant fixe ou une
@@ -17,6 +17,7 @@ $modifier->withdrawManualDiscount($order, 'box');
 - **Une part est en points de base**, de 1 à 10 000, arrondie vers le bas à l'unité mineure ; un montant est positif,
   dans la devise de la commande.
 - **Seul un panier prend un rabais**, comme tout changement de ses lignes.
+- **Retirer une ligne retire les rabais manuels accordés sur elle** : ajouté de nouveau, l'article est à son prix.
 - **`ManualDiscountProcessor` transforme les rabais en ajustements `Promotion`** d'origine `manual:<key>` et de libellé
   la raison, après les options et les promotions du catalogue et avant les taxes, et laisse les autres promotions
   tranquilles. Une ligne est taxée une fois rabaissée.

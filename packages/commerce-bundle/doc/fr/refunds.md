@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e79b3fac6641fb6eb528516d15fcddb3a80fe0245e6df3e8f893379688b40922 -->
+<!-- phil-dev source-sha256=19088fa8c840c3f94da5f471f84ac298356d5229937cfce72f1cd60785a6c151 -->
 # Les remboursements en deux temps
 
 Un remboursement est accordé, puis exécuté, chacun par une personne que l'application autorise : deux droits, pour que
@@ -32,9 +32,55 @@ $refunds->withdraw($refund, $now);               // or gives it up before it is 
   ([payments.md](payments.md#paiements-hors-ligne)).
 - **Qui a accordé et qui a exécuté sont gardés**, avec leurs moments, sur le `Refund`, dont les états sont `granted`,
   `executed` et `withdrawn`.
-- **`phil_commerce.refunds.single_step: true`** fait exécuter aussitôt en accordant, par la même personne.
+- **`phil_commerce.refunds.single_step: true`** dit qu'une seule personne détient les deux droits : l'application
+  rembourse alors par `SingleStepRefunds` (voyez [En une étape](#en-une-étape)). `grant()` accorde seulement, quel que
+  soit le réglage.
 - **Les deux droits sont ceux de l'application** : elle les vérifie avec ses voters de sécurité avant d'appeler
   `grant()` et `execute()`.
+
+## En une étape
+
+```php
+use Phil\CommerceBundle\Domain\Exception\RefundNotExecuted;
+use Phil\CommerceBundle\Infrastructure\Doctrine\SingleStepRefunds;
+
+// $refunds: SingleStepRefunds, from the container
+try {
+    $refund = $refunds->refund($paymentId, $amount, 'Broken die', 'owner', $now);
+} catch (RefundNotExecuted $notExecuted) {
+    // granted and stored; later, in another request:
+    $refund = $refunds->finish($notExecuted->refundId, 'owner', $now);
+}
+```
+
+Avec `single_step`, appelez `SingleStepRefunds::refund()` hors de toute transaction. Il valide le remboursement, puis
+sollicite le processeur dans une seconde transaction, sous l'identifiant du remboursement. Un remboursement resté
+`granted` n'est pas confirmé comme envoyé : reprenez-le avec `finish()`, n'en accordez pas un autre, qui partirait sous
+une autre clé.
+
+- **`finish()` peut être appelé de nouveau** : un remboursement déjà exécuté est rendu tel quel, et deux appels
+  simultanés s'attendent. Les deux méthodes lancent une `LogicException` dans une transaction déjà ouverte, qui pourrait
+  annuler le remboursement avec sa clé.
+- **Un échec ferme le gestionnaire d'entités**, comme le fait Doctrine quand une transaction est annulée : appelez
+  `finish()` dans une autre requête ou un autre message, ou après `ManagerRegistry::resetManager()`.
+- **Un processeur garde une clé d'idempotence un certain temps** : Stripe, 24 heures. Passé ce délai, regardez sur le
+  site du processeur si le remboursement a été fait avant d'appeler `finish()`.
+- **`finish()` est refusé quand le paiement a été remboursé en entier entre-temps**, comme lorsque la notification du
+  premier essai est arrivée : retirez le remboursement accordé, avec `Refunds::withdraw()`.
+
+Les remboursements qui attendent, en une étape :
+
+```sql
+SELECT id, payment_id, amount, currency, granted_at FROM phil_commerce_refund WHERE state = 'granted';
+```
+
+### Mise à niveau depuis 0.7
+
+Avant la 0.8, `grant()` sollicitait lui-même le processeur avec `single_step: true`, avant que le remboursement soit
+validé : une validation qui échouait perdait le remboursement et sa clé, et un nouvel essai renvoyait l'argent. **Il
+n'envoie plus rien.** Avec `single_step: true`, remplacez chaque appel à `Refunds::grant()` par
+`SingleStepRefunds::refund()`, hors de toute transaction ; un remboursement accordé par un module, dans une transaction
+que l'application valide, est exécuté par `finish()` une fois validé. Sans `single_step`, rien ne change.
 
 ## Deux commis à la fois
 
@@ -46,8 +92,7 @@ second commis attend que la transaction du premier soit validée ou annulée, pu
 
 - **`grant()` s'exécute dans une transaction**, que l'application valide avec le remboursement, comme ci-dessus : hors
   d'une transaction, le verrou finirait avec son instruction, et `grant()` lance une `LogicException` avant de rien
-  compter. Avec `single_step`, le processeur est sollicité dans cette transaction, pendant que le paiement est
-  verrouillé.
+  compter.
 - **Les remboursements sont lus sous le verrou** par une lecture verrouillante, qui voit ce que l'autre transaction a
   validé, même sous les lectures répétables de MySQL, où un `SELECT` simple garde l'instantané de la première lecture
   de la transaction.
@@ -55,9 +100,8 @@ second commis attend que la transaction du premier soit validée ou annulée, pu
   transaction, avec son erreur 1020 : le verrou est perdu, et `grant()` lance `LockLost` avant que rien ne soit décidé.
   `RetriedTransaction` annule la transaction et relance l'opération dans une nouvelle, cinq fois en tout au plus, puis
   laisse passer `LockLost`. Aucune autre exception n'est relancée, ni une opération qui avait déjà accordé quelque
-  chose : un remboursement demandé au processeur ne l'est jamais de nouveau. Lisez le paiement dans l'opération, pour
-  qu'un autre essai le relise, et accordez un seul remboursement par opération. Dans une transaction déjà ouverte,
-  l'opération s'exécute une seule fois.
+  chose. Lisez le paiement dans l'opération, pour qu'un autre essai le relise, et accordez un seul remboursement par
+  opération. Dans une transaction déjà ouverte, l'opération s'exécute une seule fois.
 - **Un paiement modifié depuis sa lecture** — la notification d'un processeur appliquée entre-temps par une autre
   requête — lance l'`OptimisticLockException` de Doctrine, à partir de la version du paiement : l'application relit le
   paiement et accorde sur la copie à jour.

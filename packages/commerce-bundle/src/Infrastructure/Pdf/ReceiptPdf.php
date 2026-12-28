@@ -10,6 +10,7 @@ use Phil\CommerceBundle\Domain\Model\Receipt;
 use Phil\CommerceBundle\Domain\Receipt\DocumentKind;
 use Phil\CommerceBundle\Domain\ValueObject\BillingAddress;
 use Phil\CommerceBundle\Domain\ValueObject\Issuer;
+use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
 use Phil\Money\Money;
 use Phil\PagedMedia\Font\StandardFont;
 use Phil\PagedMedia\Font\TrueTypeFont;
@@ -23,7 +24,7 @@ use Phil\Tax\TaxExemption;
 /**
  * A receipt or a credit note as a PDF invoice: the issuer's logo, its name, address, contact lines and registration
  * numbers, the document's number and date, the order, who it is billed to, each line with its options below it — the option's label and its value, or that it is drawn
- * after payment —, the adjustments other than taxes, each tax by its code, and the total. Amounts are
+ * after payment —, the adjustments other than taxes, each with the item it applies to, each tax by its code, and the total. Amounts are
  * written in the receipt's currency, named once; a credit note's are negative. A description too long for its column
  * goes on over the lines below, never over the amounts. The taxes the prices included come
  * after the total, each by its code and then their sum: the buyer sees what was paid in taxes, never added twice. A sale
@@ -52,6 +53,7 @@ final readonly class ReceiptPdf
         'included' => '%s included',
         'taxes_included' => 'Taxes included',
         'option' => '%s: %s',
+        'adjustment_on_line' => '%s: %s',
         'to_draw' => 'drawn after payment',
         'billed_to' => 'Billed to',
         'exemption' => 'Exempt from %s, proof %s',
@@ -66,6 +68,12 @@ final readonly class ReceiptPdf
 
     /** The space kept between a description and the quantity column. */
     private const float GUTTER = 10;
+
+    /** Where the labels of the sums start, from the right margin. */
+    private const float SUMS_COLUMN = 250;
+
+    /** The space kept for the amount beside the label of an adjustment. */
+    private const float AMOUNT_WIDTH = 70;
 
     /** How far the options of a line stand in from its description. */
     private const float INDENT = 12;
@@ -159,29 +167,39 @@ final readonly class ReceiptPdf
         }
 
         $y = $this->room($pdf, $y - self::LINE / 2, $right);
-        $pdf->text($right - 250, $y, $this->labels['subtotal'], 10, $this->font);
+        $pdf->text($right - self::SUMS_COLUMN, $y, $this->labels['subtotal'], 10, $this->font);
         $pdf->textRight($right, $y, $receipt->itemsTotal()->toDecimal(), 10, $this->font);
+
+        $descriptions = array_column(array_map(static fn (OrderLine $line): array => [$line->reference->value(), $line->description], $receipt->lines()), 1, 0);
 
         foreach ($receipt->adjustments() as $adjustment) {
             if (AdjustmentType::Tax === $adjustment->type || $adjustment->neutral) {
                 continue;
             }
 
+            $description = $descriptions[$adjustment->line?->value() ?? ''] ?? null;
+            $label = null === $description ? $adjustment->label : \sprintf($this->labels['adjustment_on_line'], $adjustment->label, $description);
+            $rest = Document::wrap($label, self::SUMS_COLUMN - self::AMOUNT_WIDTH, 10, $this->font);
             $y = $this->room($pdf, $y, $right);
-            $pdf->text($right - 250, $y, $adjustment->label, 10, $this->font);
+            $pdf->text($right - self::SUMS_COLUMN, $y, array_shift($rest), 10, $this->font);
             $pdf->textRight($right, $y, $this->signed($adjustment->amount, $credit)->toDecimal(), 10, $this->font);
+
+            foreach ($rest as $continued) {
+                $y = $this->room($pdf, $y, $right);
+                $pdf->text($right - self::SUMS_COLUMN, $y, $continued, 10, $this->font);
+            }
         }
 
         $included = $receipt->includedTaxes();
 
         foreach (array_diff_key($receipt->taxes(), $included) as $code => $amount) {
             $y = $this->room($pdf, $y, $right);
-            $pdf->text($right - 250, $y, $code, 10, $this->font);
+            $pdf->text($right - self::SUMS_COLUMN, $y, $code, 10, $this->font);
             $pdf->textRight($right, $y, $amount->toDecimal(), 10, $this->font);
         }
 
         $y = $this->room($pdf, $y - self::LINE / 2, $right);
-        $pdf->text($right - 250, $y, $this->labels['total'], 12, $this->bold);
+        $pdf->text($right - self::SUMS_COLUMN, $y, $this->labels['total'], 12, $this->bold);
         $pdf->textRight($right, $y, $receipt->total()->toDecimal(), 12, $this->bold);
 
         if ([] !== $included) {
@@ -189,12 +207,12 @@ final readonly class ReceiptPdf
 
             foreach ($included as $code => $amount) {
                 $y = $this->room($pdf, $y, $right);
-                $pdf->text($right - 250, $y, \sprintf($this->labels['included'], $code), 10, $this->font);
+                $pdf->text($right - self::SUMS_COLUMN, $y, \sprintf($this->labels['included'], $code), 10, $this->font);
                 $pdf->textRight($right, $y, $amount->toDecimal(), 10, $this->font);
             }
 
             $y = $this->room($pdf, $y, $right);
-            $pdf->text($right - 250, $y, $this->labels['taxes_included'], 10, $this->font);
+            $pdf->text($right - self::SUMS_COLUMN, $y, $this->labels['taxes_included'], 10, $this->font);
             $pdf->textRight($right, $y, Money::sum(...array_values($included))->toDecimal(), 10, $this->font);
         }
 
