@@ -13,6 +13,7 @@ use Phil\CoursesBundle\Domain\Model\Enrollment;
 use Phil\CoursesBundle\Domain\Model\Module;
 use Phil\CoursesBundle\Domain\Progress\CompletionRequirement;
 use Phil\CoursesBundle\Domain\ValueObject\LearnerId;
+use Phil\CoursesBundle\Infrastructure\Doctrine\CourseTables;
 use Phil\CoursesBundle\Infrastructure\Http\Cmi5Controller;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Store;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -100,6 +101,20 @@ final class XapiStateTest extends TestCase
 
         self::assertSame(204, $this->send('POST', $deep)->getStatusCode());
         self::assertSame($deep, $this->kept());
+    }
+
+    public function testAStateTheDatabaseCannotTellFromAnotherIsRefused(): void
+    {
+        // SQLite's `RTRIM` ignores final spaces, as `utf8mb4_bin` does on MySQL.
+        $this->store->connection->executeStatement('DROP TABLE '.CourseTables::STATE);
+        $this->store->connection->executeStatement('CREATE TABLE '.CourseTables::STATE.' (activity_hash TEXT, registration TEXT, state_id TEXT COLLATE RTRIM, document TEXT, updated_at TEXT, PRIMARY KEY (activity_hash, registration, state_id))');
+        $this->send('PUT', '{"a":1}');
+
+        $response = $this->send('PUT', '{"a":2}', ['stateId' => 'suspend ']);
+
+        self::assertSame(400, $response->getStatusCode());
+        self::assertSame('{"error":"The activity keeps a state whose identifier differs from this one by final spaces only, and the database holds one of the two."}', $response->getContent());
+        self::assertSame('{"a":1}', $this->kept());
     }
 
     public function testTheMergedDocumentIsBounded(): void

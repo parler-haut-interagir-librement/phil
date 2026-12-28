@@ -7,6 +7,7 @@ use Phil\CoursesBundle\Application\Training\Transcripts;
 use Phil\CoursesBundle\Infrastructure\Doctrine\CourseTables;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalCatalogueRepository;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalLearningPathRepository;
+use Phil\CoursesBundle\Infrastructure\Doctrine\DbalLearningRecordStore;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalScormAttemptRepository;
 
 /*
@@ -35,11 +36,10 @@ return [
             // is `false`, and the walk and the holding blocks only need the keys.
             'TrueValue' => ['ignore' => [
                 // The learner of an obligation is a column of its primary key, which the schema makes not null.
-                CourseTables::class.'::tables::329',
-                // The learner of a catalogue obligation is a column of its primary key too.
-                CourseTables::class.'::tables::335',
+                CourseTables::class.'::tables::343',
             ], 'ignoreSourceCodeByRegex' => [
-                '.*self::column\\(\'(activity_hash|state_id)\'.*',
+                '.*self::column\\(\'activity_hash\'.*',
+                '.*self::exact\\(\'(id|attempt_id|state_id)\'.*',
                 '.*\\$(seen|holding)\\[\\$block\\] = true;.*',
                 // The activities with an ended attempt are read by their keys: the value only marks them.
                 '.*\\$activities\\[\\$attempt->activity->value\\] = true;.*',
@@ -133,7 +133,11 @@ return [
                 Transcripts::class.'::holdsAny::91',
                 DbalLearningPathRepository::class.'::openEnrollmentsWith::144',
                 // No unit asks for the public catalogues only; the query of the units reads them by the same test.
-                DbalCatalogueRepository::class.'::shownTo::77',
+                DbalCatalogueRepository::class.'::shownTo::79',
+                // The state just inserted would be updated with the same document and the same moment.
+                DbalLearningRecordStore::class.'::saveState::76',
+                // No registration has nothing to erase, and the queries of an empty list remove nothing either.
+                DbalLearningRecordStore::class.'::erase::157',
             ]],
             'UnwrapArrayValues' => ['ignoreSourceCodeByRegex' => [
                 // The keys of the courses kept are never read: they are counted, searched and saved as a list.

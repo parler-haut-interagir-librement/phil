@@ -6,8 +6,12 @@ namespace Phil\CoursesBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\DriverManager;
+use Phil\CoursesBundle\Domain\Catalogue\CatalogueAudience;
 use Phil\CoursesBundle\Domain\Cmi5\SessionState;
 use Phil\CoursesBundle\Domain\Course\CourseOrigin;
+use Phil\CoursesBundle\Domain\Exception\InvalidCourse;
 use Phil\CoursesBundle\Domain\Model\Block;
 use Phil\CoursesBundle\Domain\Model\Enrollment;
 use Phil\CoursesBundle\Domain\Model\LaunchSession;
@@ -15,6 +19,7 @@ use Phil\CoursesBundle\Domain\Model\Module;
 use Phil\CoursesBundle\Domain\Model\RetryRequest;
 use Phil\CoursesBundle\Domain\Progress\CompletionRequirement;
 use Phil\CoursesBundle\Domain\Progress\RetryDecision;
+use Phil\CoursesBundle\Domain\Training\AssigneeKind;
 use Phil\CoursesBundle\Domain\ValueObject\ActivityId;
 use Phil\CoursesBundle\Domain\ValueObject\BlockId;
 use Phil\CoursesBundle\Domain\ValueObject\CourseId;
@@ -27,16 +32,21 @@ use Phil\CoursesBundle\Domain\ValueObject\Release;
 use Phil\CoursesBundle\Domain\ValueObject\RetryRequestId;
 use Phil\CoursesBundle\Domain\ValueObject\Score;
 use Phil\CoursesBundle\Infrastructure\Doctrine\CourseTables;
+use Phil\CoursesBundle\Infrastructure\Doctrine\DbalAssignmentRepository;
+use Phil\CoursesBundle\Infrastructure\Doctrine\DbalCatalogueRepository;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalCourseRepository;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalEnrollmentRepository;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalLaunchSessionRepository;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalLearningRecordStore;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalRetryRequestRepository;
 use Phil\CoursesBundle\Infrastructure\Doctrine\Rows;
+use Phil\CoursesBundle\Tests\Unit\Fixture\RacingConnection;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Store;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(DbalAssignmentRepository::class)]
+#[CoversClass(DbalCatalogueRepository::class)]
 #[CoversClass(DbalCourseRepository::class)]
 #[CoversClass(DbalEnrollmentRepository::class)]
 #[CoversClass(DbalRetryRequestRepository::class)]
@@ -211,6 +221,62 @@ final class StoresTest extends TestCase
         self::assertSame(hash('sha256', 'https://b'), $store->connection->fetchOne('SELECT activity_hash FROM '.CourseTables::STATE));
     }
 
+    /**
+     * SQLite's `RTRIM` ignores final spaces, as `utf8mb4_bin` does on MySQL.
+     */
+    public function testAStateIsNeverTakenForAnotherThatDiffersByFinalSpacesOnly(): void
+    {
+        $store = new Store();
+        $this->ignoreFinalSpacesOfTheStates($store->connection);
+        $store->lrs->saveState('https://a', 'reg-1', 'suspend', '{"page":1}');
+
+        self::assertNull($store->lrs->state('https://a', 'reg-1', 'suspend '));
+        $store->lrs->deleteState('https://a', 'reg-1', 'suspend ');
+
+        try {
+            $store->lrs->saveState('https://a', 'reg-1', 'suspend ', '{"page":2}');
+            self::fail('The two states share a row.');
+        } catch (InvalidCourse $invalidCourse) {
+            self::assertSame('The activity keeps a state whose identifier differs from this one by final spaces only, and the database holds one of the two.', $invalidCourse->getMessage());
+        }
+
+        self::assertSame('{"page":1}', $store->lrs->state('https://a', 'reg-1', 'suspend'));
+    }
+
+    public function testAStateWrittenMeanwhileByAnotherRequestIsReplaced(): void
+    {
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true, 'wrapperClass' => RacingConnection::class]);
+        Store::create($connection);
+        $store = new Store($connection);
+        $store->lrs->saveState('https://a', 'reg-1', 'suspend', '{"page":2}');
+
+        self::assertSame([['document' => '{"page":2}', 'updated_at' => '2026-11-13 10:00:00']], $connection->fetchAllAssociative('SELECT document, updated_at FROM '.CourseTables::STATE));
+    }
+
+    public function testTheAssignmentsToAnAssigneeAreNotThoseOfAnotherWhoDiffersByAFinalSpace(): void
+    {
+        $store = new Store();
+        $table = CourseTables::ASSIGNMENT;
+        $store->connection->executeStatement('DROP TABLE '.$table);
+        $store->connection->executeStatement('CREATE TABLE '.$table.' (id TEXT, course_id TEXT, kind TEXT, assignee TEXT COLLATE RTRIM, due_at TEXT, renew_months INTEGER, assigned_by TEXT, assigned_at TEXT)');
+        $store->assignments->assign($store->courses->create('Knots')->id, AssigneeKind::Learner, 'ada', new DateTimeImmutable('2026-12-01 UTC'));
+
+        self::assertSame([], $store->assignmentStore->to(AssigneeKind::Learner, 'ada '));
+        self::assertCount(1, $store->assignmentStore->to(AssigneeKind::Learner, 'ada'));
+    }
+
+    public function testACatalogueIsNotShownToAUnitThatDiffersByAFinalSpace(): void
+    {
+        $store = new Store();
+        $table = CourseTables::CATALOGUE;
+        $store->connection->executeStatement('DROP TABLE '.$table);
+        $store->connection->executeStatement('CREATE TABLE '.$table.' (id TEXT, title TEXT, description TEXT, audience TEXT, unit TEXT COLLATE RTRIM, created_at TEXT)');
+        $store->catalogues->create('Prices', '', CatalogueAudience::Unit, 'sales');
+
+        self::assertSame([], $store->catalogueStore->shownTo(['sales ']));
+        self::assertCount(1, $store->catalogueStore->shownTo(['sales ', 'sales']));
+    }
+
     public function testTheValuesOfARowAreReadTheSameOnEveryDriver(): void
     {
         $rows = new Rows(Store::sqlite());
@@ -306,5 +372,12 @@ final class StoresTest extends TestCase
         $store->enrollmentStore->releaseSatisfaction($enrollment, 'b');
         self::assertSame(['a'], $store->enrollmentStore->satisfactions($enrollment));
         self::assertSame(['b'], $store->enrollmentStore->satisfactions(EnrollmentId::of('f')));
+    }
+
+    private function ignoreFinalSpacesOfTheStates(Connection $connection): void
+    {
+        $table = CourseTables::STATE;
+        $connection->executeStatement('DROP TABLE '.$table);
+        $connection->executeStatement('CREATE TABLE '.$table.' (activity_hash TEXT, registration TEXT, state_id TEXT COLLATE RTRIM, document TEXT, updated_at TEXT, PRIMARY KEY (activity_hash, registration, state_id))');
     }
 }

@@ -8,15 +8,32 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.9.1-alpha.
+The next version is 0.10.0-alpha.
 
-**When upgrading**: nothing to run on MySQL or PostgreSQL, where the indexes are already there under the same names. If
-a migration that dropped them ran on MySQL, remove the duplicates written since, then the next diff adds them back. On
-SQLite, the next diff, or `CourseTables::upgrade()`, writes one migration that rebuilds the tables with their rows;
-until it runs, the former constraints still refuse the duplicates.
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, or the
+statements of `CourseTables::upgrade()`, which bring the identifiers to `utf8mb4_bin` and keep every row; it stops if
+two state documents of one activity differ by final spaces only. What the collation had confused stays to be repaired.
+See [Upgrading from 0.9](doc/installation.md#upgrading-from-09). On PostgreSQL, there is nothing to run.
+
+The unique indexes are already there under the same names on MySQL and PostgreSQL. If a migration that dropped them ran
+on MySQL, remove the duplicates written since, then the next diff adds them back. On SQLite, the next diff, or
+`CourseTables::upgrade()`, writes one migration that rebuilds the tables with their rows; until it runs, the former
+constraints still refuse the duplicates.
 
 ### Security
 
+- On MySQL and MariaDB, `ann` is no longer given the enrollments, the progress, the obligations and the transcript of
+  `Ann`, and exporting or erasing the data of one no longer reaches the other's: these columns set no collation, so that
+  they folded case and accents. `CourseTables` gives the learners, the assignees, who assigned a course and who decided
+  a second chance the `utf8mb4_bin` collation, and `CourseTables::upgrade()` changes the tables already there.
+- On MySQL and MariaDB, the catalogue of the unit `Sales` is no longer shown to the members of a unit `sales`, and the
+  state document `bookmark` of an activity no longer replaces its document `Bookmark`: same cause, same collation.
+- An assignee, a unit and a state document are never read under an identifier that differs by final spaces only, which
+  `utf8mb4_bin` ignores: keeping the second of two such state documents throws `InvalidCourse`, answered `400`, and
+  leaves the first as it is.
+- The documentation showed how to create the tables without the ORM without giving the platform to
+  `CourseTables::configure()`, which left every identifier in the collation of the server, those of the SCORM attempts
+  included. `CourseTables::upgrade()` corrects these tables too.
 - Refuses `phil/commerce-bundle` before 0.8: on MySQL and MariaDB, those versions took two orders whose numbers differ by
   case for one. Run its migration on MySQL and MariaDB.
 
@@ -27,6 +44,7 @@ until it runs, the former constraints still refuse the duplicates.
 
 ### Fixed
 
+- Two requests that write the same new state document at once no longer fail: the last one is kept.
 - `doctrine:migrations:diff` no longer writes a migration that drops the unique indexes that keep an enrollment, a
   registration, a SCORM attempt, an enrollment in a path and the language of an equivalent course from being written
   twice, `uniq_phil_course_*`: every diff after the first did, and that migration removed them on MySQL and failed on

@@ -6,6 +6,20 @@ All notable changes to `phil/virtual-classroom-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.9-alpha.
+
+### Changed
+
+- The development requirements take `phil/courses-bundle` 0.10, the minor version its main branch opens, and no earlier
+  one.
+
+### Security
+
+- Refuses `phil/courses-bundle` before 0.10: on MySQL and MariaDB, those versions took two learners whose identifiers
+  differ by case for one. Run its migration on MySQL and MariaDB.
+
 ## 0.1.8-alpha - 2026-12-26
 
 ### Changed

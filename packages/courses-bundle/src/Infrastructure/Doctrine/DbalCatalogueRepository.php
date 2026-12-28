@@ -70,6 +70,8 @@ final readonly class DbalCatalogueRepository implements CatalogueRepository
     #[Override]
     public function shownTo(array $units): array
     {
+        // No catalogue names a unit that ends with a space, and `utf8mb4_bin` would ignore that space.
+        $units = array_filter($units, static fn (string $unit): bool => !str_ends_with($unit, ' '));
         $public = 'SELECT * FROM '.CourseTables::CATALOGUE.' WHERE audience = ?';
         $order = ' ORDER BY title, id LIMIT '.self::MAX_SHOWN;
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=01d98a99b7e82f5f9ecaacd9026d95f157e70063aab483080c38fafd33c99968 -->
+<!-- phil-dev source-sha256=599206743130f05657699f5e067cc4bdcb95e9c6c7cdd0d932b8ffb17eba0e56 -->
 # Installation
 
 ```sh
@@ -20,7 +20,10 @@ schéma les ajoute au schéma que Doctrine génère : `doctrine:migrations:diff`
 l'ORM, créez-les à partir de `CourseTables` :
 
 ```php
-foreach (CourseTables::configure(Schema::editor()->create())->toSql($connection->getDatabasePlatform()) as $sql) {
+$platform = $connection->getDatabasePlatform();
+$tables = CourseTables::configure(Schema::editor()->create(), $platform);
+
+foreach ($tables->toSql($platform) as $sql) {
     $connection->executeStatement($sql);
 }
 ```
@@ -28,16 +31,80 @@ foreach (CourseTables::configure(Schema::editor()->create())->toSql($connection-
 Quand une version du bundle ajoute une table ou une colonne, `doctrine:migrations:diff` écrit la migration qui les
 ajoute. Sans l'ORM, `CourseTables::upgrade()` donne les instructions qui mettent à jour les tables d'une connexion : les
 tables manquantes sont créées, les colonnes et les index qui manquent à une table sont ajoutés — nullables, de sorte que
-les lignes déjà conservées restent valides —, rien n'est modifié ni supprimé. Exécutée une autre fois, elle n'en donne
-aucune. Elle est testée sur SQLite, MySQL 8.4 et PostgreSQL 17. Une
-inscription dont les unités cmi5 étaient satisfaites avant la mise à niveau reçoit les énoncés `satisfied` de ses blocs
-et de son cours à son prochain résultat, comme l'explique [cmi5](cmi5.md#les-énoncés-satisfied).
+les lignes déjà conservées restent valides —, et, sur MySQL et MariaDB, les identifiants sont amenés à
+[leur collation](#collation-des-identifiants) ; rien d'autre n'est modifié, et rien n'est supprimé. Exécutée une autre
+fois, elle n'en donne aucune. Elle est testée sur SQLite, MySQL 8.4 et PostgreSQL 17. Une inscription dont
+les unités cmi5 étaient satisfaites avant la mise à niveau reçoit les énoncés `satisfied` de ses blocs et de son cours à
+son prochain résultat, comme l'explique [cmi5](cmi5.md#les-énoncés-satisfied).
 
 ```php
 foreach (CourseTables::upgrade($connection) as $sql) {
     $connection->executeStatement($sql);
 }
 ```
+
+### Collation des identifiants
+
+**Les identifiants se comparent octet par octet**, comme PHP les compare : l'apprenante `Ann` n'est jamais `ann`.
+
+| Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
+|---|---|
+| `phil_course_enrollment`, `phil_course_obligation`, `phil_course_path_enrollment`, `phil_course_transcript` | `learner` |
+| `phil_course_assignment` | `assigned_by`, `assignee` |
+| `phil_course_retry` | `decided_by` |
+| `phil_course_catalogue` | `unit` |
+| `phil_course_state` | `state_id` |
+| `phil_course_scorm_attempt` | `activity_id`, `enrollment_id`, `id` |
+| `phil_course_scorm_data` | `attempt_id` |
+
+Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation
+par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. PostgreSQL et SQLite comparent déjà les
+octets : leurs colonnes gardent la valeur par défaut. Les autres identifiants sont des UUID que le bundle écrit en
+minuscules.
+
+`utf8mb4_bin` ignore les espaces à la fin d'un texte. Aucun identifiant d'apprenant, de groupe ou d'unité ne contient
+d'espace : ils les refusent. Les documents d'état, dont le contenu choisit les identifiants, sont comparés avec leur
+longueur : le second de deux qui ne diffèrent que par des espaces finales est refusé par `400` sur MySQL et MariaDB, et
+ne remplace jamais le premier.
+
+### Mise à niveau depuis 0.9
+
+Avant la 0.10, seules les tables des tentatives SCORM avaient cette collation sur MySQL et MariaDB.
+`doctrine:migrations:diff` écrit la migration qui y amène les autres colonnes ; exécutez-la avec
+`doctrine:migrations:migrate`. Sans l'ORM, `CourseTables::upgrade()` donne les mêmes instructions. Les deux ont été
+essayées sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit les tables et retient les écritures pendant ce temps :
+choisissez un moment calme pour les grandes. Chaque ligne est gardée. Sur PostgreSQL et SQLite, il n'y a rien à écrire.
+
+Deux requêtes à exécuter **avant** la migration :
+
+```sql
+-- State documents that differ by final spaces only, which would stop the migration: remove one of each.
+SELECT activity_hash, registration, MIN(state_id) AS state_id, COUNT(*) AS documents
+FROM phil_course_state
+GROUP BY activity_hash, registration, state_id COLLATE utf8mb4_bin
+HAVING COUNT(*) > 1;
+
+-- Learners written in more than one way: two people, or one person to bring to one spelling.
+SELECT MIN(learner) AS learner, COUNT(DISTINCT learner COLLATE utf8mb4_bin) AS spellings
+FROM phil_course_enrollment
+GROUP BY learner
+HAVING COUNT(DISTINCT learner COLLATE utf8mb4_bin) > 1;
+```
+
+La première trouve les documents d'état qui arrêteraient la migration : supprimez-en un de chaque groupe. La seconde
+trouve les apprenants écrits de plus d'une façon : deux personnes, ou une seule à ramener à une même écriture.
+Exécutez-la aussi sur `phil_course_obligation`, `phil_course_path_enrollment` et `phil_course_transcript`.
+
+**Ce que la collation avait déjà confondu reste à réparer**, pour les comptes de l'application dont les identifiants ne
+diffèrent que par la casse :
+
+- La seconde des deux personnes à s'inscrire à un cours ou à un parcours a reçu l'inscription de la première : ce
+  qu'elle y a fait est gardé au nom de la première, crédits compris. Après la migration, inscrivez la seconde et
+  corrigez les deux dossiers.
+- La seconde n'avait pas sa propre obligation sous une assignation à un groupe ou à une unité.
+  `Assignments::synchronize()`, que l'exécution quotidienne appelle, la lui donne après la migration.
+- Un export des données de l'une contenait aussi celles de l'autre : s'il a été remis, traitez-le comme une divulgation.
+- Un effacement des données de l'une a aussi effacé celles de l'autre : seule une sauvegarde les rend.
 
 ## Les routes
 
