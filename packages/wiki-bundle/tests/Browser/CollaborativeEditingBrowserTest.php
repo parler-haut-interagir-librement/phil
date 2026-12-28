@@ -92,7 +92,7 @@ final class CollaborativeEditingBrowserTest extends TestCase
 
     public function testAParagraphSplitInTheMiddleShowsItsEndOnce(): void
     {
-        $this->open([self::paragraph('a', 'one two')]);
+        $this->open([$this->paragraph('a', 'one two')]);
         $this->caret('a', 4);
         $this->press(WebDriverKeys::ENTER);
 
@@ -101,7 +101,7 @@ final class CollaborativeEditingBrowserTest extends TestCase
 
     public function testABlockMergedIntoTheOneBeforeItLeavesTheOtherPages(): void
     {
-        $this->open([self::paragraph('a', 'one '), self::paragraph('b', 'two'), self::paragraph('c', 'three')]);
+        $this->open([$this->paragraph('a', 'one '), $this->paragraph('b', 'two'), $this->paragraph('c', 'three')]);
         $this->caret('b', 0);
         $this->press(WebDriverKeys::BACKSPACE);
         $this->assertEveryoneReads(['one two', 'three']);
@@ -113,7 +113,7 @@ final class CollaborativeEditingBrowserTest extends TestCase
 
     public function testABlockDeletedLeavesTheOtherPages(): void
     {
-        $this->open([self::paragraph('a', 'one'), self::paragraph('b', 'two'), self::paragraph('c', 'three')]);
+        $this->open([$this->paragraph('a', 'one'), $this->paragraph('b', 'two'), $this->paragraph('c', 'three')]);
         $this->caret('b', 0);
         $this->press(WebDriverKeys::ESCAPE);
         $this->press(WebDriverKeys::BACKSPACE);
@@ -123,7 +123,7 @@ final class CollaborativeEditingBrowserTest extends TestCase
 
     public function testTheLastLettersBeforeAnotherBlockIsEnteredAreSent(): void
     {
-        $this->open([self::paragraph('a', 'one'), self::paragraph('b', 'two')]);
+        $this->open([$this->paragraph('a', 'one'), $this->paragraph('b', 'two')]);
         $this->caret('a', 3);
         $this->press('!');
         $this->caret('b', 3);
@@ -133,7 +133,7 @@ final class CollaborativeEditingBrowserTest extends TestCase
 
     public function testASplitUndoneIsWholeAgain(): void
     {
-        $this->open([self::paragraph('a', 'one two')]);
+        $this->open([$this->paragraph('a', 'one two')]);
         $this->caret('a', 4);
         $this->press(WebDriverKeys::ENTER);
         $this->assertEveryoneReads(['one ', 'two']);
@@ -144,7 +144,7 @@ final class CollaborativeEditingBrowserTest extends TestCase
 
     public function testTwentyParagraphsPasted(): void
     {
-        $this->open([self::paragraph('a', 'first')]);
+        $this->open([$this->paragraph('a', 'first')]);
         $this->caret('a', 5);
         $this->press(WebDriverKeys::ENTER);
         $lines = array_map(static fn (int $line): string => 'line '.$line, range(1, 20));
@@ -155,18 +155,18 @@ final class CollaborativeEditingBrowserTest extends TestCase
 
     public function testAParagraphStartedAtTheEndOfTheTitleOfAToggle(): void
     {
-        $this->open([['id' => 't', 'type' => 'toggle', 'data' => ['text' => 'Title', 'open' => true, 'blocks' => [self::paragraph('n', 'inside')]]]]);
+        $this->open([['id' => 't', 'type' => 'toggle', 'data' => ['text' => 'Title', 'open' => true, 'blocks' => [$this->paragraph('n', 'inside')]]]]);
         $this->caret('t', 5);
         $this->press(WebDriverKeys::ENTER);
         $this->press('new');
 
         $this->assertEveryoneReads(['Title', 'new', 'inside']);
-        self::assertSame(['new', 'inside'], array_map(self::text(...), $this->draft()->find('t')?->children() ?? []));
+        self::assertSame(['new', 'inside'], array_map($this->text(...), $this->draft()->find('t')?->children() ?? []));
     }
 
     public function testBothWritersEditAtOnce(): void
     {
-        $this->open([self::paragraph('a', 'one two'), self::paragraph('b', 'three')]);
+        $this->open([$this->paragraph('a', 'one two'), $this->paragraph('b', 'three')]);
         $this->caret('b', 5, 'bob');
         $this->press(' four', 'bob');
         $this->caret('a', 4);
@@ -178,7 +178,7 @@ final class CollaborativeEditingBrowserTest extends TestCase
 
     public function testNothingIsMergedIntoABlockAnotherWriterHolds(): void
     {
-        $this->open([self::paragraph('a', 'one'), self::paragraph('b', 'two')]);
+        $this->open([$this->paragraph('a', 'one'), $this->paragraph('b', 'two')]);
         $this->caret('a', 3, 'bob');
         $this->waitUntil('ann', 'null !== document.querySelector(".pbe-locked[data-id=a]")');
         $this->caret('b', 0);
@@ -189,7 +189,7 @@ final class CollaborativeEditingBrowserTest extends TestCase
 
     public function testAMergeRefusedGoesBackWithItsTextToCopy(): void
     {
-        $this->open([self::paragraph('a', 'one'), self::paragraph('b', 'two')]);
+        $this->open([$this->paragraph('a', 'one'), $this->paragraph('b', 'two')]);
         $this->caret('a', 3, 'bob');
         $this->waitUntil('ann', 'null !== document.querySelector(".pbe-locked[data-id=a]")');
         // As if Bob had entered the block an instant ago, before Ann's page was told.
@@ -208,7 +208,7 @@ final class CollaborativeEditingBrowserTest extends TestCase
     /**
      * @return array{id: string, type: string, data: array{text: string}}
      */
-    private static function paragraph(string $id, string $text): array
+    private function paragraph(string $id, string $text): array
     {
         return ['id' => $id, 'type' => 'paragraph', 'data' => ['text' => $text]];
     }
@@ -239,7 +239,7 @@ final class CollaborativeEditingBrowserTest extends TestCase
         return new Ujo()->decode((string) file_get_contents(self::address('/draft?page='.$this->page)));
     }
 
-    private static function text(Block $block): string
+    private function text(Block $block): string
     {
         $text = $block->data['text'] ?? null;
 
@@ -275,7 +275,7 @@ final class CollaborativeEditingBrowserTest extends TestCase
 
         do {
             usleep(100_000);
-            $seen = [$this->script('ann', 'return '.$read), $this->script('bob', 'return '.$read), json_encode(array_map(self::text(...), iterator_to_array($this->draft()->walk(), false)), \JSON_THROW_ON_ERROR)];
+            $seen = [$this->script('ann', 'return '.$read), $this->script('bob', 'return '.$read), json_encode(array_map($this->text(...), iterator_to_array($this->draft()->walk(), false)), \JSON_THROW_ON_ERROR)];
         } while ($seen !== [$expected, $expected, $expected] && microtime(true) < $end);
 
         self::assertSame(['ann' => $expected, 'bob' => $expected, 'draft' => $expected], array_combine(['ann', 'bob', 'draft'], $seen));

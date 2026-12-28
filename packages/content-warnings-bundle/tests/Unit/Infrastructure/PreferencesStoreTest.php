@@ -110,6 +110,7 @@ final class PreferencesStoreTest extends TestCase
     {
         $request = new Request();
         $request->setSession(new Session(new MockArraySessionStorage()));
+
         $store = new SessionWarningPreferences(new RequestStack([$request]));
         $preferences = WarningPreferences::defaults(Display::Hide);
 

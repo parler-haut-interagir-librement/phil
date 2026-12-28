@@ -192,6 +192,7 @@ final class ContentTransfersTest extends TestCase
     {
         $transfers = $this->transfers();
         $transfers->receive(Packages::json());
+
         $this->clock->modify('+90 days');
         self::assertSame(0, $transfers->purge(new DateInterval('P90D')));
         $this->clock->modify('+1 second');

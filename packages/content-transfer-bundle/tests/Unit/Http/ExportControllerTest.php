@@ -134,8 +134,10 @@ final class ExportControllerTest extends TestCase
         $bytes = str_repeat('x', 100);
         $site = new MemorySite();
         $site->give(new Item(new ItemRef('media', '1'), ['alt' => 'x'], file: new MediaFile('image.png', 'image/png', 100, hash('sha256', $bytes))), $bytes);
+
         $request = Request::create('/export?root[]=media:1');
         $request->headers->set('Authorization', 'Bearer '.self::TOKEN);
+
         $controller = static fn (int $maxBytes): ExportController => new ExportController($site, Packages::origin(), new MockClock(Packages::EXPORTED_AT), [self::TOKEN], 3, $maxBytes);
 
         self::assertSame(200, $controller(136)($request)->getStatusCode());

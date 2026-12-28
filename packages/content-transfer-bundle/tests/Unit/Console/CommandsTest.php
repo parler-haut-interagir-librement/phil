@@ -102,6 +102,7 @@ final class CommandsTest extends TestCase
         $clock = new MockClock();
         $transfers = new ContentTransfers($this->receipts, $this->target, new InMemoryIdentityMap(), $clock, Rules::defaults(), true);
         $transfers->receive(Packages::json());
+
         $clock->modify('+8 days');
         $tester = new CommandTester(new Command(PurgeCommand::NAME, new PurgeCommand($transfers, 7)));
 

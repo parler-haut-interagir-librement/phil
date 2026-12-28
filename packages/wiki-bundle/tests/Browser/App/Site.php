@@ -35,7 +35,7 @@ final readonly class Site
         return new Response($this->pages->create('wiki', 'ann', 'Page '.bin2hex(random_bytes(4)), Document::fromArray($request->toArray()))->id());
     }
 
-    public function draft(Request $request): Response
+    public function draft(Request $request): JsonResponse
     {
         return JsonResponse::fromJsonString($this->content($request));
     }
@@ -83,7 +83,7 @@ final readonly class Site
         return $response;
     }
 
-    public function hub(Request $request): Response
+    public function hub(Request $request): StreamedResponse
     {
         $file = Hub::file($request->query->getString('topic'));
         touch($file);
