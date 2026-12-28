@@ -76,7 +76,7 @@ final readonly class ItemController
 
         try {
             $this->kit->check($request);
-            $item = $this->planner->plan($this->input($fields));
+            $item = $this->planner->plan($this->input($fields), fn (PlannedItem $new) => $this->refuseUnless($this->rights->mayAdd($new)));
         } catch (InputRefused $inputRefused) {
             return $this->form($fields, $inputRefused);
         }
@@ -146,7 +146,7 @@ final readonly class ItemController
         $this->refuseStale($revision, $entity);
 
         match ($action) {
-            'save' => $this->planner->edit($item->id, $revision, $this->input($this->fields($fields->all()), $item)),
+            'save' => $this->planner->edit($item->id, $revision, $this->input($this->fields($fields->all()), $item), fn (PlannedItem $was, PlannedItem $edited) => $this->refuseUnless($this->rights->mayReplace($was, $edited))),
             'join' => $this->join($item, $revision, $fields->getString('batch')),
             'start' => $this->planner->startBatch($fields->getString('batch_title'), $this->time->read($fields->getString('batch_at')), $item->id, $revision),
             'leave' => $this->planner->leaveBatch($item->id, $revision, $of),

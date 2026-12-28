@@ -23,7 +23,8 @@ The next version is 0.1.0-alpha.
 - The port `ContentPublisher`, and `TransitionHandlerPublisher`, which publishes through the handlers of
   `phil/scheduled-transitions-bundle`; the transitions of that bundle are shown in the calendar.
 - The rights to see, plan and publish, by voters or through the port `CalendarAccess`: what is scheduled or published is
-  changed only by who may publish.
+  changed only by who may publish. An item is judged as it was and as it would be saved, and another section or author
+  gives nobody the right to publish it.
 - Secret iCalendar addresses, one per account, that stop answering when the account loses the right to see the calendar.
 - The ports `ContentLibrary` and `AuthorDirectory`, for the titles, the links and the names on the pages.
 - Export and erasure with `phil/privacy-bundle`.

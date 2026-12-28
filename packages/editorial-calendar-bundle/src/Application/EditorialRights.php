@@ -25,6 +25,29 @@ final readonly class EditorialRights
     }
 
     /**
+     * Whether an item may be planned as it would be saved: its section, its author and its content count.
+     */
+    public function mayAdd(PlannedItem $item): bool
+    {
+        return $this->access->mayPlan() && $this->access->mayPlan($item);
+    }
+
+    /**
+     * Whether an item may be saved as something else. The rights hold on what it was and on what it becomes, and another
+     * section or author does not give the right to publish it to who had none.
+     */
+    public function mayReplace(PlannedItem $item, PlannedItem $edited): bool
+    {
+        if (!$this->mayChange($item) || !$this->mayChange($edited)) {
+            return false;
+        }
+
+        $unmoved = PlannedItem::restore($edited->id, $edited->content, $edited->title, $edited->locale, $item->author, $edited->state, $edited->publishAt, $item->section);
+
+        return !$this->access->mayPublish($edited) || $this->access->mayPublish($unmoved);
+    }
+
+    /**
      * @param list<PlannedItem> $items the items of the batch
      */
     public function mayChangeBatch(array $items): bool
