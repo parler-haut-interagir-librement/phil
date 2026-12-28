@@ -5,14 +5,19 @@ declare(strict_types=1);
 namespace Phil\ContentTransferBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
+use Override;
+use Phil\ContentTransferBundle\Application\Contract\ReceiptStoreInterface;
 use Phil\ContentTransferBundle\Application\InMemoryReceiptStore;
 use Phil\ContentTransferBundle\Application\Receipt;
+use Phil\ContentTransferBundle\Tests\Fixture\PurgesReceipts;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(InMemoryReceiptStore::class)]
 final class InMemoryReceiptStoreTest extends TestCase
 {
+    use PurgesReceipts;
+
     public function testTheMostRecentComeFirstWithinTheLimit(): void
     {
         $store = new InMemoryReceiptStore();
@@ -48,6 +53,12 @@ final class InMemoryReceiptStoreTest extends TestCase
 
         self::assertNull($store->find('01JD5Z0000000000000000000A'));
         self::assertSame([], $store->recent(1));
+    }
+
+    #[Override]
+    protected function store(): ReceiptStoreInterface
+    {
+        return new InMemoryReceiptStore();
     }
 
     private function receipt(string $id): Receipt

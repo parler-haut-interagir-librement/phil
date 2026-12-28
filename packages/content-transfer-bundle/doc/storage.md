@@ -55,3 +55,14 @@ refused with `StoredReceiptUnreadable`.
 A package holds what the source site chose to give: titles, bodies, the bytes of media files. It stays in its table
 from its reception to its import, then is let go; its receipt keeps only its origin, its digest, its instants and its
 counts. `keep_packages: true` keeps it, to be imported again without a new pull.
+
+Nothing is deleted on its own: run `phil:content-transfer:purge` every day. It drops the packages older than
+`import.retention_days`, those `keep_packages` keeps included, and their receipts, except the last one imported from
+each site, kept without its package. The identity map stays: without it, the next import would copy everything again.
+
+## Backups
+
+Back up and restore the bundle's tables together with the records they name. If only the tables go back in time, the
+pages imported since are unknown, and importing their package again creates them twice. If only the records go back, an
+identity whose record is gone is created again, which is what you want. After a partial restore, run the import with
+`--dry-run` and check the items to create.

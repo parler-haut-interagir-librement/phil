@@ -13,6 +13,7 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Schema\Schema;
 use Override;
 use Phil\ContentTransfer\ItemRef;
+use Phil\ContentTransferBundle\Application\Contract\ReceiptStoreInterface;
 use Phil\ContentTransferBundle\Application\Exception\ContentTransferBundleExceptionInterface;
 use Phil\ContentTransferBundle\Application\Exception\IdentityCollision;
 use Phil\ContentTransferBundle\Application\Exception\StoredReceiptUnreadable;
@@ -20,6 +21,7 @@ use Phil\ContentTransferBundle\Application\Receipt;
 use Phil\ContentTransferBundle\Infrastructure\Doctrine\ContentTransferTables;
 use Phil\ContentTransferBundle\Infrastructure\Doctrine\DbalIdentityMap;
 use Phil\ContentTransferBundle\Infrastructure\Doctrine\DbalReceiptStore;
+use Phil\ContentTransferBundle\Tests\Fixture\PurgesReceipts;
 use Phil\ContentTransferBundle\Tests\Fixture\WrittenMeanwhile;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -31,6 +33,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(IdentityCollision::class)]
 final class DbalStoresTest extends TestCase
 {
+    use PurgesReceipts;
+
     private const string ID = '01JD5Z0000000000000000000A';
 
     private Connection $connection;
@@ -239,6 +243,12 @@ final class DbalStoresTest extends TestCase
         $this->connection->insert(ContentTransferTables::RECEIPTS, ['id' => self::ID, 'origin' => 'site-a.example', 'source' => null, 'sha256' => str_repeat('a', 64), 'exported_at' => '2026-06-01 10:00:00', 'received_at' => '2026-06-01 10:00:00', 'items' => 1, 'allow_localhost' => 0, 'imported_at' => null, 'report' => '{"counts": {"create": "12"}, "remaining_links": 0}', 'package' => null]);
 
         self::assertSame(['create' => 12], new DbalReceiptStore($this->connection)->find(self::ID)?->counts);
+    }
+
+    #[Override]
+    protected function store(): ReceiptStoreInterface
+    {
+        return new DbalReceiptStore($this->connection);
     }
 
     private function recreateWithoutConstraints(): void

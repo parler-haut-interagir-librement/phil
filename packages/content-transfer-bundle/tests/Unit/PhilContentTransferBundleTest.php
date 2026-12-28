@@ -19,6 +19,7 @@ use Phil\ContentTransferBundle\Application\PackagePuller;
 use Phil\ContentTransferBundle\Application\PackageSource;
 use Phil\ContentTransferBundle\Infrastructure\Console\ImportCommand;
 use Phil\ContentTransferBundle\Infrastructure\Console\PullCommand;
+use Phil\ContentTransferBundle\Infrastructure\Console\PurgeCommand;
 use Phil\ContentTransferBundle\Infrastructure\Console\ReceiveCommand;
 use Phil\ContentTransferBundle\Infrastructure\DependencyInjection\ConfiguredRules;
 use Phil\ContentTransferBundle\Infrastructure\DependencyInjection\ContentTransferServices;
@@ -105,6 +106,9 @@ final class PhilContentTransferBundleTest extends TestCase
         self::assertEquals([new Reference(ContentTransfers::class)], $container->getDefinition(ImportCommand::class)->getArguments());
         self::assertSame([['command' => 'phil:content-transfer:import', 'description' => 'Previews or imports a package of content received']], $container->getDefinition(ImportCommand::class)->getTag('console.command'));
 
+        self::assertEquals([new Reference(ContentTransfers::class), 90], $container->getDefinition(PurgeCommand::class)->getArguments());
+        self::assertSame([['command' => 'phil:content-transfer:purge', 'description' => 'Deletes the packages of content and the receipts older than the retention']], $container->getDefinition(PurgeCommand::class)->getTag('console.command'));
+
         self::assertFalse($container->hasDefinition(ExportController::class));
         self::assertFalse($container->hasAlias(SourceSiteInterface::class));
     }
@@ -133,6 +137,7 @@ final class PhilContentTransferBundleTest extends TestCase
             'target' => 'app.target',
             'rules' => ['default' => 'attach-or-copy', 'kinds' => ['author' => 'attach', 'term-of_use' => 'skip', 'terms-of-use' => 'copy'], 'keep_existing' => true],
             'keep_packages' => true,
+            'retention_days' => 30,
             'http' => ['timeout' => 2.5, 'max_duration' => 30, 'user_agent' => 'Site/1.0'],
             'sources' => [
                 'site-a' => ['url' => 'https://site-a.example/content-transfer/export', 'origin' => 'site-a.example', 'token' => self::TOKEN],
@@ -144,6 +149,7 @@ final class PhilContentTransferBundleTest extends TestCase
         self::assertTrue($container->getAlias(TargetSiteInterface::class)->isPublic());
         self::assertSame(['attach-or-copy', ['author' => 'attach', 'term-of_use' => 'skip', 'terms-of-use' => 'copy'], true], $container->getDefinition(ContentTransferServices::RULES)->getArguments());
         self::assertFalse($container->getDefinition(ContentTransfers::class)->getArgument(5));
+        self::assertSame(30, $container->getDefinition(PurgeCommand::class)->getArgument(1));
         self::assertEquals(new Definition(Limits::class, [2.5, 30.0, 64 * 1024 * 1024, 3, 'Site/1.0']), $container->getDefinition(ContentTransferServices::HTTP_CLIENT)->getArgument(1));
         self::assertEquals([
             new Definition(PackageSource::class, ['site-a', 'https://site-a.example/content-transfer/export', 'site-a.example', self::TOKEN, false]),
@@ -177,6 +183,7 @@ final class PhilContentTransferBundleTest extends TestCase
             'origin' => ['id' => 'site-b.example', 'bases' => ['https://site-b.example', 'https://www.site-b.example']],
             'tokens' => [self::TOKEN],
             'max_depth' => 5,
+            'max_bytes' => 1024,
         ]]]);
 
         self::assertSame('app.source', (string) $container->getAlias(SourceSiteInterface::class));
@@ -189,6 +196,7 @@ final class PhilContentTransferBundleTest extends TestCase
             new Reference('clock'),
             [self::TOKEN],
             5,
+            1024,
         ], $container->getDefinition(ExportController::class)->getArguments());
         self::assertTrue($container->getDefinition(ExportController::class)->isPublic());
         self::assertTrue($container->getDefinition(ExportController::class)->hasTag('controller.service_arguments'));
@@ -198,6 +206,7 @@ final class PhilContentTransferBundleTest extends TestCase
         self::assertSame(['localhost', ['http://localhost:8000'], true], $alone->getDefinition(ContentTransferServices::ORIGIN)->getArguments());
         self::assertSame([], $alone->getDefinition(ExportController::class)->getArgument(3));
         self::assertSame(3, $alone->getDefinition(ExportController::class)->getArgument(4));
+        self::assertSame(64 * 1024 * 1024, $alone->getDefinition(ExportController::class)->getArgument(5));
 
         $shallow = $this->load([['export' => ['origin' => ['id' => 'site-b.example', 'bases' => ['https://site-b.example']], 'max_depth' => 0]]]);
         self::assertSame(0, $shallow->getDefinition(ExportController::class)->getArgument(4));
@@ -282,6 +291,10 @@ final class PhilContentTransferBundleTest extends TestCase
         yield 'an export on localhost without leave' => [['export' => ['origin' => ['id' => 'localhost', 'bases' => ['http://localhost']]]], 'The origin of the export is'];
         yield 'an export too deep' => [['export' => ['origin' => ['id' => 'site-b.example', 'bases' => ['https://site-b.example']], 'max_depth' => 11]], 'max_depth'];
         yield 'an export of a negative depth' => [['export' => ['origin' => ['id' => 'site-b.example', 'bases' => ['https://site-b.example']], 'max_depth' => -1]], 'max_depth'];
+        yield 'an export without a byte' => [['export' => ['origin' => ['id' => 'site-b.example', 'bases' => ['https://site-b.example']], 'max_bytes' => 0]], 'max_bytes'];
+        yield 'an export past 64 MiB' => [['export' => ['origin' => ['id' => 'site-b.example', 'bases' => ['https://site-b.example']], 'max_bytes' => 64 * 1024 * 1024 + 1]], 'max_bytes'];
+        yield 'no day of retention' => [['import' => ['retention_days' => 0]], 'retention_days'];
+        yield 'more than ten years of retention' => [['import' => ['retention_days' => 3651]], 'retention_days'];
         yield 'an empty token' => [['export' => ['origin' => ['id' => 'site-b.example', 'bases' => ['https://site-b.example']], 'tokens' => ['']]], 'tokens'];
     }
 
@@ -295,6 +308,18 @@ final class PhilContentTransferBundleTest extends TestCase
         $this->expectExceptionMessageIsOrContains($message);
 
         $this->load([$config]);
+    }
+
+    public function testTheRetentionAndTheBudgetGoToTheirBounds(): void
+    {
+        $origin = ['id' => 'site-b.example', 'bases' => ['https://site-b.example']];
+
+        foreach ([[1, 1], [3650, 64 * 1024 * 1024]] as [$days, $bytes]) {
+            $container = $this->load([['import' => ['retention_days' => $days], 'export' => ['origin' => $origin, 'max_bytes' => $bytes]]]);
+
+            self::assertContains($days, $container->getDefinition(PurgeCommand::class)->getArguments());
+            self::assertContains($bytes, $container->getDefinition(ExportController::class)->getArguments());
+        }
     }
 
     public function testAnExportDisabledNeedsNoOrigin(): void

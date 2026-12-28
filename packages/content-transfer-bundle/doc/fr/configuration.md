@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f2b97b59291967d06eb638128600b1e3da930ea523b88ea9bfb9e29bcdce84b -->
+<!-- phil-dev source-sha256=7c61f01241d19725011085fdce3dbf080ac055054548f3048be9ffb525f6fcae -->
 # Configuration
 
 Les commentaires de l'exemple restent en anglais, comme dans le code.
@@ -24,6 +24,8 @@ phil_content_transfer:
             keep_existing: false
         # Whether a package stays in its table after its import, to be imported again.
         keep_packages: false
+        # How long phil:content-transfer:purge leaves a package and its receipt, in days, 1 to 3650.
+        retention_days: 90
         http:
             # How long the source site may stay silent, and how long a pull may take, in seconds.
             timeout: 10
@@ -53,6 +55,8 @@ phil_content_transfer:
         tokens: ['%env(SITE_C_TRANSFER_TOKEN)%']
         # The deepest export a target site may ask for, 0 to 10.
         max_depth: 3
+        # The budget of the media files in base 64, in bytes: 64 MiB by default and at most.
+        max_bytes: 67108864
 ```
 
 Une valeur fautive arrête la construction du conteneur en disant ce qui est attendu : une stratégie inconnue, un genre

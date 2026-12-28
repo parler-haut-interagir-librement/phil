@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ContentTransferBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Types\ConversionException;
 use Doctrine\DBAL\Types\Types;
@@ -25,6 +26,9 @@ final readonly class DbalReceiptStore implements ReceiptStoreInterface
     private const string TABLE = ContentTransferTables::RECEIPTS;
 
     private const string COLUMNS = 'id, origin, source, sha256, exported_at, received_at, items, allow_localhost, imported_at, report';
+
+    /** The receipts deleted by one statement. */
+    private const int BATCH = 500;
 
     private const array TYPES = [
         'exported_at' => Types::DATETIME_UTC_IMMUTABLE,
@@ -93,6 +97,40 @@ final readonly class DbalReceiptStore implements ReceiptStoreInterface
         $sql = $this->connection->getDatabasePlatform()->modifyLimitQuery('SELECT '.self::COLUMNS.' FROM '.self::TABLE.' ORDER BY id DESC', $limit);
 
         return array_map($this->receipt(...), $this->connection->fetchAllAssociative($sql));
+    }
+
+    #[Override]
+    public function lastExportImported(string $origin): ?DateTimeImmutable
+    {
+        return $this->instant($this->connection->fetchOne('SELECT MAX(exported_at) FROM '.self::TABLE.' WHERE origin = ? AND imported_at IS NOT NULL', [$origin]));
+    }
+
+    #[Override]
+    public function purge(DateTimeImmutable $before): int
+    {
+        $types = ['before' => Types::DATETIME_UTC_IMMUTABLE, 'ids' => ArrayParameterType::STRING];
+        $this->connection->executeStatement('UPDATE '.self::TABLE.' SET package = NULL WHERE package IS NOT NULL AND COALESCE(imported_at, received_at) < :before', ['before' => $before], $types);
+
+        // Selected apart from the deletion: MySQL refuses to read, within a DELETE, the table it deletes from.
+        $old = $this->connection->getDatabasePlatform()->modifyLimitQuery(
+            'SELECT r.id FROM '.self::TABLE.' r WHERE COALESCE(r.imported_at, r.received_at) < :before AND (r.imported_at IS NULL OR EXISTS ('
+                .'SELECT 1 FROM '.self::TABLE.' n WHERE n.origin = r.origin AND n.imported_at IS NOT NULL'
+                .' AND (n.exported_at > r.exported_at OR (n.exported_at = r.exported_at AND n.id > r.id)))) ORDER BY r.id',
+            self::BATCH,
+        );
+        $purged = 0;
+
+        do {
+            $ids = $this->connection->fetchFirstColumn($old, ['before' => $before], $types);
+            $deleted = [] === $ids ? 0 : (int) $this->connection->executeStatement(
+                'DELETE FROM '.self::TABLE.' WHERE id IN (:ids) AND COALESCE(imported_at, received_at) < :before',
+                ['ids' => $ids, 'before' => $before],
+                $types,
+            );
+            $purged += $deleted;
+        } while (0 < $deleted);
+
+        return $purged;
     }
 
     /**

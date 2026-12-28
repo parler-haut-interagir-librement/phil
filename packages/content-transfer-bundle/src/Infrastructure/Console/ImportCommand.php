@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ContentTransferBundle\Infrastructure\Console;
 
+use DateTimeImmutable;
 use Phil\ContentTransfer\Action;
 use Phil\ContentTransfer\Exception\ContentTransferExceptionInterface;
 use Phil\ContentTransfer\RemainingLink;
@@ -39,6 +40,7 @@ final readonly class ImportCommand
         bool $dryRun = false,
     ): int {
         try {
+            $newer = $this->transfers->newerExport($receipt);
             $outcome = $dryRun ? $this->transfers->preview($receipt) : $this->transfers->import($receipt);
         } catch (ContentTransferBundleExceptionInterface|ContentTransferExceptionInterface $exception) {
             $io->error($exception->getMessage());
@@ -47,6 +49,10 @@ final readonly class ImportCommand
         }
 
         $this->show($io, $outcome);
+
+        if ($newer instanceof DateTimeImmutable) {
+            $io->warning(\sprintf('A package exported later, on %s, was already imported from the same site: this one may write older versions over it.', $newer->format(\DATE_ATOM)));
+        }
 
         if ($dryRun) {
             $io->note(\sprintf('Nothing was written. Import: %s %s', self::NAME, $receipt));
@@ -66,6 +72,12 @@ final readonly class ImportCommand
         }
 
         $io->table(['Action', 'Items'], $rows);
+
+        $kept = $outcome->count(Action::Keep);
+
+        if (0 < $kept) {
+            $io->note(\sprintf('%d items are kept as they are; their links were not checked.', $kept));
+        }
 
         if ([] !== $outcome->remainingLinks) {
             $io->warning('These links will still point to the source site:');

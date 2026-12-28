@@ -14,12 +14,14 @@ use Phil\ContentTransfer\Action;
 use Phil\ContentTransfer\ItemRef;
 use Phil\ContentTransfer\Rules;
 use Phil\ContentTransferBundle\Application\ContentTransfers;
+use Phil\ContentTransferBundle\Application\Contract\ReceiptStoreInterface;
 use Phil\ContentTransferBundle\Application\Receipt;
 use Phil\ContentTransferBundle\Infrastructure\Doctrine\ContentTransferTables;
 use Phil\ContentTransferBundle\Infrastructure\Doctrine\DbalIdentityMap;
 use Phil\ContentTransferBundle\Infrastructure\Doctrine\DbalReceiptStore;
 use Phil\ContentTransferBundle\Tests\Fixture\MemorySite;
 use Phil\ContentTransferBundle\Tests\Fixture\Packages;
+use Phil\ContentTransferBundle\Tests\Fixture\PurgesReceipts;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
 
@@ -30,6 +32,8 @@ use Symfony\Component\Clock\MockClock;
  */
 abstract class ServerStoresTestCase extends TestCase
 {
+    use PurgesReceipts;
+
     private ?Connection $connection = null;
 
     /**
@@ -88,6 +92,12 @@ abstract class ServerStoresTestCase extends TestCase
         $second = $transfers->receive(Packages::json(), 'site-a', 'site-a.example');
         self::assertSame(3, $transfers->import($second->id)->count(Action::Update));
         self::assertSame(['update' => 3], new DbalReceiptStore($this->connection())->find($second->id)?->counts);
+    }
+
+    #[Override]
+    protected function store(): ReceiptStoreInterface
+    {
+        return new DbalReceiptStore($this->connection());
     }
 
     #[Override]
