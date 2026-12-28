@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de56c22aa7e374fd25c269e0522467ccab3b938ec78e0970bb78b1225255c388 -->
+<!-- phil-dev source-sha256=8dfb971f97de1ded7d095d4197e2563b3863d5dee0fe883703ae3a33442c8933 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -48,6 +48,7 @@ qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à nivea
   apparence vient de `public/wiki.css`, que `assets:install` publie.
 - Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
   pixels.
+- Un nouveau bloc enregistré en tête d'un bloc dépliant ou d'une colonne y est écrit, au lieu d'échouer.
 
 ## 0.4.2-alpha - 2026-12-26
 

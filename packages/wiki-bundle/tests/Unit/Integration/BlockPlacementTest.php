@@ -70,7 +70,39 @@ final class BlockPlacementTest extends TestCase
     public function testWhereANewBlockCannotGo(): void
     {
         self::assertThrown(InvalidWiki::class, 'The block "zz" a new block comes after is not in the page.', static fn (): Document => BlockPlacement::put(self::document(), new Block('new', 'paragraph'), 'root', 'zz'));
-        self::assertThrown(InvalidWiki::class, 'A new block goes first at the top of the page, or after a block of a nested list.', static fn (): Document => BlockPlacement::put(self::document(), new Block('new', 'paragraph'), 't', null));
+
+        foreach (['zz', 'a', 'a:0', 't:0', 'c', 'c:2', 'c:x', ':0', 't:0:0', 'c:0:0'] as $list) {
+            self::assertThrown(InvalidWiki::class, \sprintf('The page has no list "%s" to put a new block in.', $list), static fn (): Document => BlockPlacement::put(self::withColumns(), new Block('new', 'paragraph'), $list, null));
+        }
+    }
+
+    public function testANewBlockGoesFirstInTheListOfAToggleOrOfAColumn(): void
+    {
+        $new = new Block('new', 'paragraph', ['text' => 'x']);
+
+        $toggle = BlockPlacement::put(self::withColumns(), $new, 't', null)->find('t');
+        self::assertSame(['new', 'n1', 'n2'], $this->ids(new Document($toggle?->children() ?? [])));
+        self::assertSame(['T', true], [$toggle?->data['text'], $toggle?->data['open']]);
+        self::assertSame(['anchor' => ['anchor' => 'x']], $toggle?->tunes);
+
+        self::assertSame(['a', 't', 'n1', 'n2', 'b', 'c', 'new', 'c1', 'e'], $this->ids(BlockPlacement::put(self::withColumns(), $new, 'c:0', null)));
+
+        $columns = BlockPlacement::put(self::withColumns(), $new, 'c:1', null)->find('c')?->data['cols'];
+        self::assertEquals([['blocks' => [new Block('c1', 'paragraph', ['text' => 'C1'])]], ['width' => 2, 'blocks' => [$new]]], $columns);
+
+        self::assertSame(['a', 't', 'n1', 'n2', 'b', 'c', 'c1', 'e', 'new'], $this->ids(BlockPlacement::put(self::withColumns(), $new, 'e', null)));
+    }
+
+    /**
+     * The document, then two columns, the second without a list yet, and an empty toggle.
+     */
+    private static function withColumns(): Document
+    {
+        return new Document([
+            ...self::document()->blocks,
+            new Block('c', 'columns', ['cols' => [['blocks' => [new Block('c1', 'paragraph', ['text' => 'C1'])]], ['width' => 2]]]),
+            new Block('e', 'toggle', ['text' => 'E', 'open' => true, 'blocks' => []]),
+        ]);
     }
 
     public function testRemovingABlockWhereverItIs(): void

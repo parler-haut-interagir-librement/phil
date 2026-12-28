@@ -42,6 +42,7 @@ On PostgreSQL, there is nothing to run.
 - The pages have no inline style any more, which a strict content security policy refused: their look comes from
   `public/wiki.css`, which `assets:install` publishes.
 - The pages follow the dark theme of the reader, and a long address breaks instead of widening a page of 320 pixels.
+- A new block saved first inside a toggle or a column is written there instead of failing.
 
 ## 0.4.2-alpha - 2026-12-26
 
