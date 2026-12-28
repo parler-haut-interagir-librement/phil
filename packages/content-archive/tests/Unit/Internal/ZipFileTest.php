@@ -195,7 +195,7 @@ final class ZipFileTest extends TestCase
     {
         $limits = new Limits();
 
-        self::assertSame([268_435_456, 25_000, 67_108_864, 268_435_456, 2_000_000], [$limits->archiveBytes, $limits->entries, $limits->entryBytes, $limits->totalBytes, $limits->jsonValues]);
+        self::assertSame([268_435_456, 25_000, 67_108_864, 268_435_456, 1_000_000], [$limits->archiveBytes, $limits->entries, $limits->entryBytes, $limits->totalBytes, $limits->jsonValues]);
         self::assertSame(1, new Limits(1, 1, 1, 1, 1)->entries);
     }
 

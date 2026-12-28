@@ -233,11 +233,11 @@ final class HostileArchiveTest extends TestCase
     {
         $archive = self::archive();
         $name = Zip::name($archive, 'content/author/');
-        $data = '{"kind":"author","id":"ana","fields":{"x":['.substr(str_repeat('[0],', 1_000_000), 0, -1).']}}';
+        $data = '{"kind":"author","id":"ana","fields":{"x":['.substr(str_repeat('[0],', 500_000), 0, -1).']}}';
         $bytes = self::withFile($archive, $name, $data);
         self::assertLessThan(100_000, \strlen($bytes));
 
-        $this->expectExceptionObject(InvalidArchive::because('The JSON of the archive holds more than 2000000 values.'));
+        $this->expectExceptionObject(InvalidArchive::because('The JSON of the archive holds more than 1000000 values.'));
 
         new ArchiveReader()->read($bytes);
     }

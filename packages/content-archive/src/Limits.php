@@ -24,7 +24,7 @@ final readonly class Limits
         public int $entries = 25_000,
         public int $entryBytes = 64 * 1024 * 1024,
         public int $totalBytes = 256 * 1024 * 1024,
-        public int $jsonValues = 2_000_000,
+        public int $jsonValues = 1_000_000,
     ) {
         if (min($archiveBytes, $entries, $entryBytes, $totalBytes, $jsonValues) < 1) {
             throw InvalidConfiguration::because('Each limit of an archive is 1 or more.');
