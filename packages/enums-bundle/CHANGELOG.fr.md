@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4836add320fa4d3164c7db9171aca8234cfaf01df802d469d9282dbb7da17b96 -->
+<!-- phil-dev source-sha256=5bd4bed6f11e7ed39c107f3ce9e7ee12b496d33fb2bc95a0ab53dc60cfe3fed2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/enums-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Sécurité
+
+- Refuse `api-platform/serializer` avant la 5.0.16, et la 5.1 avant la 5.1.1 : deux avis du 2026-12-28 y sont corrigés,
+  `GHSA-f4fw-x2vr-6r6w` (élevé) et `GHSA-gmjj-x67f-pwrf` (moyen). API Platform reste facultatif.
 
 ## 0.2.1-alpha - 2026-12-22
 
