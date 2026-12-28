@@ -47,7 +47,7 @@
         "phil/bench": "^0.1@dev",
         "phil/incident-mode": "^0.2@dev",
         "phil/incident-mode-bundle": "^0.2@dev",
-        "phil/notifications-bundle": "^0.8@dev",
+        "phil/notifications-bundle": "^0.9@dev",
         "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
         "phpunit/phpunit": "^13.4",
@@ -67,7 +67,7 @@
     },
     "conflict": {
         "easycorp/easyadmin-bundle": "<5.11.2",
-        "phil/notifications-bundle": "<0.8"
+        "phil/notifications-bundle": "<0.9"
     },
     "suggest": {
         "doctrine/orm": "To add the tables of the bundle to the schema the ORM generates, so that a migration creates them",

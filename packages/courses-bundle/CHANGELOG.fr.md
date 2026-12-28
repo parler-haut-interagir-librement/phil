@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a483bf4bc148713e4329a83179452d799c52177a84e2ebf2fa9bc7df8bd10c8d -->
+<!-- phil-dev source-sha256=bdac2d0124d05a11d80106c3d1567f1e191d73739dba460b9c4b64531fdf5c50 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -38,11 +38,15 @@ leurs lignes ; d'ici là, les anciennes contraintes refusent toujours les doublo
   `CourseTables::upgrade()` corrige aussi ces tables.
 - Refuse `phil/commerce-bundle` avant la 0.8 : sur MySQL et MariaDB, ces versions prenaient l'une pour l'autre deux
   commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/notifications-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
+  les versions antérieures ne sont plus acceptées.
 
 ### Modifié
 
 - Les dépendances de développement prennent `phil/organizations-bundle` 0.6, la version mineure qu'ouvre sa branche
   principale, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.9, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ### Corrigé
 

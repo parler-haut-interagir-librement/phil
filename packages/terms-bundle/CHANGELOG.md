@@ -23,11 +23,18 @@ own. See [Upgrading from 0.6](doc/installation.md#upgrading-from-06). On Postgre
 - On MySQL and MariaDB, the acceptance of a member no longer counts for one whose identifier differs by final spaces
   only, which `utf8mb4_bin` ignores, and the export or the erasure of the second no longer reaches the acceptances and
   reminders of the first.
+- Refuses `phil/notifications-bundle` before 0.9.0-alpha, its latest security release, when installed; earlier
+  versions are no longer accepted.
 
 ### Fixed
 
 - The answer of the gate, a problem in JSON or a redirect to the acceptance page, carries `Vary: Accept`, so that a
   cache keeps the two forms apart.
+
+### Changed
+
+- The development requirements take `phil/notifications-bundle` 0.9, the minor version released with it, and no
+  earlier one.
 
 ## 0.6.1-alpha - 2026-12-26
 

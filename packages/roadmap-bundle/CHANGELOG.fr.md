@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=93ff56d76780853b014e801f8990d77b4bd132223f942504c43d97920113df04 -->
+<!-- phil-dev source-sha256=64e2fb68031ae2e43c75124edc1b4a7003c4a591130837585d12ad10ad06eca0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,8 @@ qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à nivea
   espaces finales, que cette collation ignore, se distingue par sa longueur.
 - Exige `phil/ideas-bundle` 0.4.0-alpha : les versions antérieures, où MySQL prenait l'appui d'un membre pour celui d'un
   autre, ne sont plus acceptées.
+- Refuse `phil/notifications-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
+  les versions antérieures ne sont plus acceptées.
 
 ### Corrigé
 
@@ -31,6 +33,11 @@ qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à nivea
 - Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320
   pixels.
 - Les sauts de ligne d'un texte sont écrits en `<br>` : ils se voient aussi dans une mise en page de l'application.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.9, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-26
 

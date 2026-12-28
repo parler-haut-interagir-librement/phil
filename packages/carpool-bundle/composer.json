@@ -39,7 +39,7 @@
         "doctrine/doctrine-bundle": "^3.3",
         "phil/conversation-bundle": "^0.3@dev",
         "phil/dev-tools": "^0.9@alpha",
-        "phil/notifications-bundle": "^0.8@dev",
+        "phil/notifications-bundle": "^0.9@dev",
         "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phil/user-blocks": "^0.1@dev",
         "php-webdriver/webdriver": "^1.16",
@@ -71,7 +71,7 @@
     },
     "conflict": {
         "phil/conversation-bundle": "<0.3",
-        "phil/notifications-bundle": "<0.8",
+        "phil/notifications-bundle": "<0.9",
         "phil/privacy-bundle": "<0.6.4",
         "symfony/routing": "<8.2.2",
         "symfony/security-core": "<8.2.2",

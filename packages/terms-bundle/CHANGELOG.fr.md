@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=137b87623194060f097e75786c274cf8c29f000d04f66507af0c3b671802a3ba -->
+<!-- phil-dev source-sha256=75b9cf14bd58c6bb9c13ed123098a21b661666eb12c4552ef01abe34a0d2e44a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,11 +26,18 @@ PostgreSQL, il n'y a rien à exécuter.
 - Sur MySQL et MariaDB, l'acceptation d'un membre ne vaut plus pour celui dont l'identifiant ne diffère que par des
   espaces finales, que `utf8mb4_bin` ignore, et l'export ou l'effacement du second ne touche plus les acceptations et
   les rappels du premier.
+- Refuse `phil/notifications-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
+  les versions antérieures ne sont plus acceptées.
 
 ### Corrigé
 
 - La réponse de la porte, un problème en JSON ou une redirection vers la page d'acceptation, porte `Vary: Accept`, pour
   qu'un cache garde les deux formes à part.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.9, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ## 0.6.1-alpha - 2026-12-26
 

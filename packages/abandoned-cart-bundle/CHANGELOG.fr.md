@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9dacdb80a46db1acb5bd0cd78cfcb3cf3ec23e7ed38b5bb17cb354287cb29f0c -->
+<!-- phil-dev source-sha256=49d5df44c9c46afcf71f1a9d1f98ca017053bee01935b8184dae64597ba0e646 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,13 @@ La prochaine version est la 0.1.5-alpha.
 
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+- Refuse `phil/notifications-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
+  les versions antérieures ne sont plus acceptées.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.9, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ## 0.1.4-alpha - 2026-12-26
 

@@ -31,7 +31,7 @@
         "doctrine/orm": "^3.8",
         "phil/data-table-export": "^0.2@dev",
         "phil/follow-bundle": "^0.3@dev",
-        "phil/notifications-bundle": "^0.8@dev",
+        "phil/notifications-bundle": "^0.9@dev",
         "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phil/user-blocks": "^0.1@dev",
         "phil/user-blocks-bundle": "^0.1@dev",

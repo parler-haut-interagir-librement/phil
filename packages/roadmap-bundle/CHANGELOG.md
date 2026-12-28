@@ -22,6 +22,8 @@ On PostgreSQL, there is nothing to run.
   this collation ignores, is told apart by its length.
 - Requires `phil/ideas-bundle` 0.4.0-alpha: earlier versions, where MySQL took the support of a member for another's,
   are no longer accepted.
+- Refuses `phil/notifications-bundle` before 0.9.0-alpha, its latest security release, when installed; earlier
+  versions are no longer accepted.
 
 ### Fixed
 
@@ -29,6 +31,11 @@ On PostgreSQL, there is nothing to run.
   `public/roadmap.css`, which `assets:install` publishes.
 - The pages follow the dark theme of the reader, and a long address breaks instead of widening a page of 320 pixels.
 - The line breaks of a text are written as `<br>`, so they show in a layout of the application too.
+
+### Changed
+
+- The development requirements take `phil/notifications-bundle` 0.9, the minor version released with it, and no
+  earlier one.
 
 ## 0.1.0-alpha - 2026-12-26
 

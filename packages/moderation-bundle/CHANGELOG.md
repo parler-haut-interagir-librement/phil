@@ -24,6 +24,8 @@ the duplicates.
   platform to `ModerationTables::configure()`, so that the tables created by `doctrine:migrations:diff` folded case and
   accents, and a new member could publish without review. The notes, statements, appeals and reports of two such members
   were read together. The keys now take the `utf8mb4_bin` collation that the documentation promised.
+- Refuses `phil/notifications-bundle` before 0.9.0-alpha, its latest security release, when installed; earlier
+  versions are no longer accepted.
 
 ### Fixed
 
@@ -31,6 +33,11 @@ the duplicates.
   statement of reasons and one appeal, `uniq_phil_moderation_statement_decision` and
   `uniq_phil_moderation_appeal_decision`: every diff after the first did, and that migration removed them on MySQL and
   failed on PostgreSQL. The tables now declare them as unique indexes, which is how Doctrine reads them back.
+
+### Changed
+
+- The development requirements take `phil/notifications-bundle` 0.9, the minor version released with it, and no
+  earlier one.
 
 ## 0.5.1-alpha - 2026-12-26
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=27d18579b827e22b24f45d26bd2dfb6dd80ad25cec66b85be670920954fffb97 -->
+<!-- phil-dev source-sha256=4260cc99d1a0577245d54ba07c80e24d2d96a34355404e3b9777bbe80c1ccdf8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,13 @@ anciennes contraintes refusent toujours les doublons.
 - [Le temps réel](doc/fr/integrations.md#temps-réel) demande un hub Mercure 1.1.10 ou plus récent, ou FrankenPHP 1.14.3
   ou plus récent pour son hub intégré : sur Mercure 1.1.7 à 1.1.9, un seul abonné peut ralentir toute la publication du
   hub (GHSA-rfxm-m5vr-5j49, haute), ce qu'aucune version du bundle ni de ses dépendances ne ferme.
+- Refuse `phil/notifications-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
+  les versions antérieures ne sont plus acceptées.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.9, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ## 0.3.0-alpha - 2026-12-26
 

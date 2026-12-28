@@ -36,10 +36,14 @@ constraints still refuse the duplicates.
   included. `CourseTables::upgrade()` corrects these tables too.
 - Refuses `phil/commerce-bundle` before 0.8: on MySQL and MariaDB, those versions took two orders whose numbers differ by
   case for one. Run its migration on MySQL and MariaDB.
+- Refuses `phil/notifications-bundle` before 0.9.0-alpha, its latest security release, when installed; earlier
+  versions are no longer accepted.
 
 ### Changed
 
 - The development requirements take `phil/organizations-bundle` 0.6, the minor version its main branch opens, and no
+  earlier one.
+- The development requirements take `phil/notifications-bundle` 0.9, the minor version released with it, and no
   earlier one.
 
 ### Fixed

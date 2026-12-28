@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=104704398eac86edf5864a9de7c38e5b9776d75ad8cfda31341140a7f8e467c2 -->
+<!-- phil-dev source-sha256=a1fd8bc7e4acb80edc3afb1ed1ced98a23b8d7acbc3f904f5e7d8747c3468a2c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,6 +29,13 @@ qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à nivea
 - Sur MySQL et MariaDB, les évènements `Fall` et `fall` sont deux : enregistrer le second échouait, et ses trajets, ses
   demandes et sa liste d'attente se lisaient dans le premier ; ces colonnes ne fixaient aucune collation, si bien
   qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur donne `utf8mb4_bin`.
+- Refuse `phil/notifications-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
+  les versions antérieures ne sont plus acceptées.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.9, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-26
 

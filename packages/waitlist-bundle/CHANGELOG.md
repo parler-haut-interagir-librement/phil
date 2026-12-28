@@ -19,11 +19,15 @@ On PostgreSQL, there is nothing to run.
 - On MySQL and MariaDB, `ann` is no longer given the entry of `Ann`, nor the list of the subject `S-1` for `s-1`: the
   participants and the subjects set no collation, so that they folded case. `BinaryKeysListener` gives them
   `utf8mb4_bin`.
+- Refuses `phil/notifications-bundle` before 0.9.0-alpha, its latest security release, when installed; earlier
+  versions are no longer accepted.
 
 ### Changed
 
 - `doctrine/dbal` moves from the development requirements to the requirements: the listener of the keys reads its
   platforms. The ORM already installs it.
+- The development requirements take `phil/notifications-bundle` 0.9, the minor version released with it, and no
+  earlier one.
 
 ## 0.2.2-alpha - 2026-12-26
 

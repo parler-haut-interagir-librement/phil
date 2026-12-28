@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ca514215ed419517bba5f481838d829c05dfc4e99d52a826e0b5f7f61273d319 -->
+<!-- phil-dev source-sha256=2253ff55bfa926faba1bc7694af6d7d2214e6113a714afcd09081ff5b1e7eed9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,12 +20,12 @@ a rien à exécuter.
 
 - Les dépendances de développement acceptent `phil/follow-bundle` 0.3, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.2.5.
-- Les dépendances de développement prennent `phil/notifications-bundle` 0.8, la version mineure qui sort avec lui, et
-  aucune plus ancienne.
 - Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.6.
 - `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes.
   L'ORM l'installe déjà.
+- Les dépendances de développement prennent `phil/notifications-bundle` 0.9, la version mineure qui sort avec lui, et
+  aucune plus ancienne.
 
 ### Corrigé
 
