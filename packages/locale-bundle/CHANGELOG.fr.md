@@ -8,7 +8,7 @@ Tous les changements notables de `phil/locale-bundle` seront consignés dans ce 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/). Jusqu'au lancement
 public du paquet, scindé vers son dépôt public, ce fichier garde une seule section « Ajouté » qui décrit l'état actuel.
 
-## Unreleased
+## Non publié
 
 La prochaine version est 0.1.0-alpha.
 
