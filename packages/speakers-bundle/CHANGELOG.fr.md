@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1794b5ee15cf71c87edda221bfcfc4dcae4b326d20cec278df6d326964713f7d -->
+<!-- phil-dev source-sha256=00abf541d9247f0bf4e8a10962fd92187da97fca09ea87450165a3b196fe8ffb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -38,7 +38,8 @@ La prochaine version est la 0.1.0-alpha.
 - `TalkSlides` : des diapositives par adresse ou par fichier — PDF, PowerPoint ou OpenDocument, reconnus à leur
   contenu, sans macros —, pour les présentateurs ou pour tous, gardées par le port `SlideStorage`.
 - `Feedbacks` : une note et un commentaire par participant, anonymes sauf s'ils sont signés.
-- `AttendeeMessages` : un message aux inscrits par Messenger, un courriel chacun, en nombre borné par conférence.
+- `AttendeeMessages` : un message aux inscrits par Messenger, un courriel chacun, en nombre borné par conférence. Un
+  message compte dès qu'un courriel a pu partir, et un courriel qui échoue ne retient pas les autres.
 - `SpeakerPages` : la page publique d'une personne avec ses conférences de tous les événements, et les présentateurs
   d'un programme.
 - `SpeakersPrivacy` : export et effacement avec `phil/privacy-bundle`.

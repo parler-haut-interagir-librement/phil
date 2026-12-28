@@ -21,6 +21,9 @@ final class Mailbox implements MailerInterface
 
     public bool $down = false;
 
+    /** @var list<string> the addresses whose mail fails */
+    public array $failsFor = [];
+
     #[Override]
     public function send(RawMessage $message, ?Envelope $envelope = null): void
     {
@@ -29,6 +32,11 @@ final class Mailbox implements MailerInterface
         }
 
         \assert($message instanceof Email);
+
+        if (\in_array($message->getTo()[0]->getAddress(), $this->failsFor, true)) {
+            throw new RuntimeException('The mail server refuses '.$message->getTo()[0]->getAddress().'.');
+        }
+
         $this->sent[] = $message;
     }
 }

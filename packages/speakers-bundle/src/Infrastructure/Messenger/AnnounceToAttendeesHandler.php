@@ -13,10 +13,12 @@ use Phil\SpeakersBundle\Domain\Contract\TalkRepository;
 use Phil\SpeakersBundle\Domain\Model\AttendeeMessage;
 use Phil\SpeakersBundle\Domain\Model\Talk;
 use Symfony\Component\Messenger\MessageBusInterface;
+use Throwable;
 
 /**
- * Reads the attendees of the talk page by page and hands the message on, once per attendee. Handled again after a
- * failure, it hands it to all of them again: the delivery of each is claimed once.
+ * Reads the attendees of the talk page by page and hands the message on, once per attendee. One that fails does not
+ * hold the others back; the failure is thrown at the end, so that Messenger tries again. Handled again, it hands the
+ * message to all of them again: the delivery of each is claimed once.
  */
 final readonly class AnnounceToAttendeesHandler
 {
@@ -40,13 +42,18 @@ final readonly class AnnounceToAttendeesHandler
         }
 
         $after = null;
+        $failure = null;
 
         do {
             $attendees = $this->directory->attendees($talk, self::PAGE, $after);
 
             foreach ($attendees as $attendee) {
                 if (null !== $attendee->email) {
-                    $this->bus->dispatch(new SendToAttendee($message->id, $attendee->id));
+                    try {
+                        $this->bus->dispatch(new SendToAttendee($message->id, $attendee->id));
+                    } catch (Throwable $throwable) {
+                        $failure ??= $throwable;
+                    }
                 }
             }
 
@@ -55,5 +62,9 @@ final readonly class AnnounceToAttendeesHandler
             $after = $last instanceof Attendee ? $last->id : null;
             // A directory that ignores the cursor would give the same page for ever.
         } while (null !== $after && $after !== $before);
+
+        if ($failure instanceof Throwable) {
+            throw $failure;
+        }
     }
 }

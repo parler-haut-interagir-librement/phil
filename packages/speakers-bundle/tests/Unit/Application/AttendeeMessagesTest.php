@@ -25,7 +25,14 @@ use Phil\SpeakersBundle\Tests\Unit\Fixture\World;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Component\Messenger\Exception\HandlerFailedException;
+use Symfony\Component\Messenger\Exception\TransportException;
+use Symfony\Component\Messenger\Handler\HandlersLocator;
+use Symfony\Component\Messenger\MessageBus;
+use Symfony\Component\Messenger\MessageBusInterface;
+use Symfony\Component\Messenger\Middleware\HandleMessageMiddleware;
 use Symfony\Component\Mime\Address;
+use Symfony\Component\Mime\Email;
 use Symfony\Component\Translation\Loader\PhpFileLoader;
 use Symfony\Component\Translation\Translator;
 
@@ -177,17 +184,63 @@ final class AttendeeMessagesTest extends TestCase
 
     public function testAMessageTheBusRefusedDoesNotCount(): void
     {
-        $this->world->bus->down = true;
+        $this->world->bus->failure = new TransportException('The transport does not answer.');
 
         try {
             $this->world->messages->send($this->talk, $this->ana, 'Hello', 'Come early.');
             self::fail('The transport answered.');
-        } catch (RuntimeException $runtimeException) {
-            self::assertSame('The transport does not answer.', $runtimeException->getMessage());
+        } catch (TransportException $transportException) {
+            self::assertSame('The transport does not answer.', $transportException->getMessage());
         }
 
         self::assertSame([], $this->world->messageRows->counts([$this->talk]));
         self::assertSame([], $this->world->listeners->heard());
+    }
+
+    /**
+     * Without a transport, the mails leave while the speaker waits: one that fails neither holds the others back nor
+     * gives the message back, or the speaker could write to those already served without end.
+     */
+    public function testAMailThatFailsWhileTheSpeakerWaitsNeitherStopsTheOthersNorGivesTheMessageBack(): void
+    {
+        $this->mailbox->failsFor = ['zoe@example.org'];
+        $messages = new AttendeeMessages($this->world->messageRows, $this->world->clock, $this->world->registrations, $this->sameProcess(), perTalk: 2);
+
+        foreach ([1, 2] as $sent) {
+            try {
+                $messages->send($this->talk, $this->ana, 'Hello', 'Come early.');
+                self::fail('The mail server took the address.');
+            } catch (HandlerFailedException $handlerFailedException) {
+                self::assertStringContainsString('The mail server refuses zoe@example.org.', $handlerFailedException->getMessage());
+            }
+
+            self::assertSame([$this->talk => $sent], $this->world->messageRows->counts([$this->talk]));
+            self::assertCount($sent, $this->mailbox->sent);
+        }
+
+        self::assertRefused(Refusal::TooManyMessages, fn (): AttendeeMessage => $messages->send($this->talk, $this->ana, 'Hello', 'Come early.'), ['%max%' => 2]);
+        self::assertCount(2, $this->mailbox->sent);
+    }
+
+    public function testAnAnnouncementTriedAgainReachesOnlyThoseLeft(): void
+    {
+        $message = $this->world->messages->send($this->talk, $this->ana, 'Hello', 'Come early.');
+        $this->mailbox->failsFor = ['zoe@example.org', 'dan@example.org'];
+        $this->world->registrations->people[] = new Attendee('dan', 'Dan', 'dan@example.org');
+        $bus = $this->sameProcess();
+
+        try {
+            $bus->dispatch(new AnnounceToAttendees($message->id));
+            self::fail('The mail server took the addresses.');
+        } catch (HandlerFailedException $handlerFailedException) {
+            self::assertStringContainsString('refuses zoe@example.org.', $handlerFailedException->getMessage());
+        }
+
+        $this->mailbox->failsFor = [];
+        $bus->dispatch(new AnnounceToAttendees($message->id));
+        $bus->dispatch(new AnnounceToAttendees($message->id));
+
+        self::assertSame(['ben@example.org', 'zoe@example.org', 'dan@example.org'], array_map(static fn (Email $mail): string => $mail->getTo()[0]->getAddress(), $this->mailbox->sent));
     }
 
     /**
@@ -295,7 +348,28 @@ final class AttendeeMessagesTest extends TestCase
     private function announce(string $message): void
     {
         $this->world->bus->messages = [];
-        new AnnounceToAttendeesHandler($this->world->messageRows, $this->world->talkRows, $this->world->registrations, $this->world->bus)(new AnnounceToAttendees($message));
+        $this->announcer($this->world->bus)(new AnnounceToAttendees($message));
+    }
+
+    private function announcer(MessageBusInterface $bus): AnnounceToAttendeesHandler
+    {
+        return new AnnounceToAttendeesHandler($this->world->messageRows, $this->world->talkRows, $this->world->registrations, $bus);
+    }
+
+    /**
+     * A bus without a transport, as Messenger has when no routing names the messages: it handles them at once.
+     */
+    private function sameProcess(): MessageBusInterface
+    {
+        $bus = null;
+
+        return $bus = new MessageBus([new HandleMessageMiddleware(new HandlersLocator([
+            AnnounceToAttendees::class => [function (AnnounceToAttendees $announcement) use (&$bus): void {
+                self::assertInstanceOf(MessageBusInterface::class, $bus);
+                $this->announcer($bus)($announcement);
+            }],
+            SendToAttendee::class => [fn (SendToAttendee $delivery) => $this->deliver($delivery->message, $delivery->attendee)],
+        ]))]);
     }
 
     private function deliver(string $message, string $attendee): void
