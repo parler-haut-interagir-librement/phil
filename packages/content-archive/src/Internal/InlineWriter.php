@@ -193,25 +193,9 @@ final readonly class InlineWriter
      */
     private function settled(string $text): int
     {
-        $length = \strlen($text);
+        $cut = max((int) strrpos($text, ' '), \strlen($text) - self::REACH);
 
-        if ($length <= self::REACH) {
-            return 0;
-        }
-
-        $cut = (int) strrpos($text, ' ');
-
-        if ($length - $cut <= self::REACH) {
-            return $cut;
-        }
-
-        $cut = $length - self::REACH;
-
-        while ($cut > 0 && ('\\' === $text[$cut - 1] || 0x80 === (\ord($text[$cut]) & 0xC0))) {
-            --$cut;
-        }
-
-        return $cut;
+        return \strlen(rtrim(mb_strcut($text, 0, $cut, 'UTF-8'), '\\'));
     }
 
     private function isCode(?Node $node): bool

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a75edeca341e11c82b29ccaf56e1d3b7233ade2861bec4f02518974dfd26d571 -->
+<!-- phil-dev source-sha256=8f29cc8f070ccd14678943ce59c94533846f9b106c2c784ad83eb5c4b55f7339 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les types sous `Internal` ne font pas partie de l'API.
@@ -22,6 +22,7 @@ Chaque type public du paquet, avec son rôle. Les types sous `Internal` ne font 
 | `Outcome` | Ce que devient un élément. |
 | `Matches` | Les enregistrements du site cible choisis pour des éléments de l'archive. |
 | `Contract\CurrentContentsInterface`, `CurrentContent` | Les contenus du site cible tels qu'ils sont. |
+| `Contract\MatchPolicyInterface` | Ce que la personne qui importe peut associer. |
 | `Markdown\MarkdownWriter`, `Markdown\MarkdownText` | Un document UJO écrit en Markdown, et ce qu'il simplifie. |
 | `Revision\Revision`, `Revision\RevisionHistory` | Les versions enregistrées d'un contenu. |
 | `Revision\Revisions` | Lit un historique : groupes, retours au texte courant, relecture d'une révision. |

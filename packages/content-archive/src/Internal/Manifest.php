@@ -154,7 +154,7 @@ final readonly class Manifest
                     throw InvalidArchive::because(\sprintf('The manifest gives the file "%s" to two items.', $path));
                 }
 
-                $files[$path] = true;
+                $files[$path] = $path;
             }
         }
 

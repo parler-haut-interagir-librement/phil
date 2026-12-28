@@ -21,6 +21,7 @@ Every public type of the package, with its role. The types under `Internal` are 
 | `Outcome` | What becomes of an item. |
 | `Matches` | The records of the target site chosen for items of the archive. |
 | `Contract\CurrentContentsInterface`, `CurrentContent` | The contents of the target site as they are. |
+| `Contract\MatchPolicyInterface` | What the person who imports may match. |
 | `Markdown\MarkdownWriter`, `Markdown\MarkdownText` | A UJO document written as Markdown, and what it simplifies. |
 | `Revision\Revision`, `Revision\RevisionHistory` | The saved versions of a content. |
 | `Revision\Revisions` | Reads a history: groups, returns to the current text, review of one revision. |

@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * @phpstan-type Declared array<string, mixed>
  */
 #[CoversClass(ArchiveReader::class)]
+#[CoversClass(ArchiveWriter::class)]
 #[CoversClass(Manifest::class)]
 #[CoversClass(Json::class)]
 #[CoversClass(JsonValues::class)]
@@ -213,6 +214,7 @@ final class HostileArchiveTest extends TestCase
         yield 'signs in a text' => ['["[,{,]","}"]', 2];
         yield 'an escaped quote' => ['["a\\",[[[",1]', 2];
         yield 'an escaped backslash' => ['["a\\\\",["\\\\\\",,"]]', 3];
+        yield 'an escaped backslash before a text of signs' => ['["a\\\\",",,"]', 2];
         yield 'a text of two lines' => ["[\"a\n,\",1]", 2];
         yield 'a text of many escapes' => ['["'.str_repeat('\\",', 1_000_000).'",1]', 2];
     }

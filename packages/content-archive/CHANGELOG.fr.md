@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7470488dfee4548519c558f1cc30ce884a1127129e5177f3907d3c77e95fb21b -->
+<!-- phil-dev source-sha256=660403bfcf8b96a1b980e7b24b757785af07ba4c6bc62ae9347d35ccb5ebfa44 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,8 @@ La prochaine version est 0.1.0-alpha.
 - `ContentModels` : le titre, le corps, le parent, les métadonnées et les champs de service de chaque type.
 - `ArchiveImporter` : un aperçu élément par élément, avec les changements qu'un lecteur voit, et `Matches` pour les auteurs
   et les éléments que l'archive ne contient pas.
+- `Contract\MatchPolicyInterface` : l'application dit ce que la personne qui importe peut associer, à l'aperçu, puis de
+  nouveau à l'import.
 - `ArchivePreview::losingFormatting()` : les contenus qu'un import écrirait sans une partie de leur mise en forme, pour
   qu'une page demande une confirmation.
 - Un élément en erreur retient les éléments placés sous lui, à toute profondeur : `Outcome::Held`, et
@@ -37,3 +39,4 @@ La prochaine version est 0.1.0-alpha.
   tout calcul d'empreinte.
 - Écrire un champ fait de milliers de petits éléments prend un temps proportionnel à sa longueur.
 - Une archive est refusée quand son JSON contient plus de valeurs que `Limits::$jsonValues`, avant d'être décodée.
+- Une page associée est retenue une fois que le site a accepté sa mise à jour, et non plus avant.

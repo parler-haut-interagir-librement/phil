@@ -49,7 +49,11 @@ points to one the import creates, even without a change to list: its links then 
 `Matches` names the record of the target site that stands for an item: the account of an author, a term, a page the
 archive does not hold. The links point to the record, which is not written, and the match is remembered for the next
 archive. For a root of the archive, the record is updated instead. A match with a record that does not exist throws
-`InvalidConfiguration`.
+`InvalidConfiguration`. The match of a root is remembered once the site has accepted the update.
+
+A match is a claim made by the person who imports. Check that they may edit the target: `MatchPolicyInterface` is asked
+at the preview and again at the import. Pass yours to the importer, as `matchPolicy`; a match it refuses throws
+`InvalidConfiguration`, before anything is written. Without a policy, every match is accepted.
 
 ## Formatting lost
 
