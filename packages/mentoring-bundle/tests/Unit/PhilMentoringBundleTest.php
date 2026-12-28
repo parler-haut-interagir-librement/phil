@@ -10,6 +10,7 @@ use Phil\MentoringBundle\Domain\Contract\MentorshipRepositoryInterface;
 use Phil\MentoringBundle\Domain\Contract\NoteRepositoryInterface;
 use Phil\MentoringBundle\Domain\Contract\ProfileRepositoryInterface;
 use Phil\MentoringBundle\Domain\Contract\ProgramRepositoryInterface;
+use Phil\MentoringBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\MentoringBundle\Infrastructure\Doctrine\DoctrineMeetingRepository;
 use Phil\MentoringBundle\Infrastructure\Doctrine\DoctrineMentorshipRepository;
 use Phil\MentoringBundle\Infrastructure\Doctrine\DoctrineNoteRepository;
@@ -35,7 +36,8 @@ final class PhilMentoringBundleTest extends TestCase
         $container = $this->load([['max_mentees' => 3, 'max_suggestions' => 7]]);
 
         self::assertSame('phil_mentoring', $this->extension()->getAlias());
-        self::assertSame(['service_container', DoctrineProgramRepository::class, DoctrineProfileRepository::class, DoctrineMentorshipRepository::class, DoctrineMeetingRepository::class, DoctrineNoteRepository::class, MentoringPrivacy::class, Mentoring::class], array_keys($container->getDefinitions()));
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
+        self::assertSame(['service_container', DoctrineProgramRepository::class, DoctrineProfileRepository::class, DoctrineMentorshipRepository::class, DoctrineMeetingRepository::class, DoctrineNoteRepository::class, BinaryKeysListener::class, MentoringPrivacy::class, Mentoring::class], array_keys($container->getDefinitions()));
         self::assertSame([
             ProgramRepositoryInterface::class => DoctrineProgramRepository::class,
             ProfileRepositoryInterface::class => DoctrineProfileRepository::class,

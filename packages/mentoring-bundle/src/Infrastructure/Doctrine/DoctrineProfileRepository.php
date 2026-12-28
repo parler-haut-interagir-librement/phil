@@ -15,9 +15,11 @@ use SortDirection;
 use Throwable;
 
 /**
- * The profiles with Doctrine. `exclusively()` runs its work in a transaction that first updates the profile's row,
- * then reads the profile again: the database holds the other requests on the profile until it commits, and the work
- * sees what another request may have changed. A refusal rolls the transaction back and leaves the entity manager open.
+ * The profiles with Doctrine. `exclusively()` runs its work in a transaction that first updates the profile's row, then
+ * reads the profile again: the database holds the other requests on the profile until it commits, and the work sees
+ * what another request may have changed. A refusal rolls the transaction back and leaves the entity manager open. A
+ * participant is compared with the length of the identifier too: `utf8mb4_bin` ignores final spaces, which PHP does
+ * not.
  */
 final readonly class DoctrineProfileRepository implements ProfileRepositoryInterface
 {
@@ -49,7 +51,9 @@ final readonly class DoctrineProfileRepository implements ProfileRepositoryInter
     #[Override]
     public function find(Program $program, string $participant, Role $role): ?Profile
     {
-        return $this->entityManager->getRepository(Profile::class)->findOneBy(['program' => $program->id, 'participant' => $participant, 'role' => $role]);
+        $profile = $this->entityManager->getRepository(Profile::class)->findOneBy(['program' => $program->id, 'participant' => $participant, 'role' => $role]);
+
+        return $profile?->participant() === $participant ? $profile : null;
     }
 
     #[Override]
@@ -74,7 +78,15 @@ final readonly class DoctrineProfileRepository implements ProfileRepositoryInter
     #[Override]
     public function ofParticipant(string $participant): array
     {
-        return $this->entityManager->getRepository(Profile::class)->findBy(['participant' => $participant], ['id' => 'ASC']);
+        /** @var list<Profile> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('p')
+            ->from(Profile::class, 'p')
+            ->where('p.participant = :participant AND LENGTH(p.participant) = LENGTH(:participant)')
+            ->orderBy('p.id', SortDirection::Ascending)
+            ->setParameter('participant', $participant)
+            ->getQuery()
+            ->getResult();
     }
 
     #[Override]

@@ -12,7 +12,8 @@ use Phil\MentoringBundle\Domain\Model\Mentorship;
 use SortDirection;
 
 /**
- * The meetings with Doctrine.
+ * The meetings with Doctrine. A participant is compared with the length of the identifier too: `utf8mb4_bin` ignores
+ * final spaces, which PHP does not.
  */
 final readonly class DoctrineMeetingRepository implements MeetingRepositoryInterface
 {
@@ -58,7 +59,7 @@ final readonly class DoctrineMeetingRepository implements MeetingRepositoryInter
             ->select('t')
             ->from(Meeting::class, 't')
             ->join('t.mentorship', 'm')
-            ->where('m.mentor = :participant OR m.mentee = :participant')
+            ->where('(m.mentor = :participant AND LENGTH(m.mentor) = LENGTH(:participant)) OR (m.mentee = :participant AND LENGTH(m.mentee) = LENGTH(:participant))')
             ->andWhere('t.id > :after')
             ->setParameter('participant', $participant)
             ->setParameter('after', $after ?? '')
