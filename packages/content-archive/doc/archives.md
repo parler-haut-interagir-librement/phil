@@ -82,7 +82,7 @@ through.
 | `entries`, its files | 25,000 |
 | `entryBytes`, one file uncompressed | 64 MiB |
 | `totalBytes`, every file uncompressed | 256 MiB |
-| `jsonValues`, the JSON values of the whole archive, manifest included | 2,000,000 |
+| `jsonValues`, the JSON values of the whole archive, manifest included | 1,000,000 |
 
 An archive holds 10,000 items at most, each named once. Several items may share one media file.
 

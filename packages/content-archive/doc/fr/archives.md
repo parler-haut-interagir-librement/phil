@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ef0d3009ddc4fe57129ea5f593eedbfffc9624ae6489127ca3b8681d27b49ee -->
+<!-- phil-dev source-sha256=964fa82b5356d552ea833bf79f0db0d888f753125060a4fd1ccc2160032e5da4 -->
 # Archives
 
 ## Les fichiers
@@ -83,7 +83,7 @@ entoure le tout est traversé.
 | `entries`, ses fichiers | 25 000 |
 | `entryBytes`, un fichier décompressé | 64 Mio |
 | `totalBytes`, tous les fichiers décompressés | 256 Mio |
-| `jsonValues`, les valeurs JSON de toute l'archive, manifeste compris | 2 000 000 |
+| `jsonValues`, les valeurs JSON de toute l'archive, manifeste compris | 1 000 000 |
 
 Une archive contient au plus 10 000 éléments, chacun nommé une seule fois. Plusieurs éléments peuvent partager un même
 média.
