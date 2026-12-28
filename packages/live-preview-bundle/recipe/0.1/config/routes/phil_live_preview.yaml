@@ -1,0 +1,4 @@
+# Behind the firewall of the people who edit.
+phil_live_preview:
+    resource: '@PhilLivePreviewBundle/config/routes.php'
+    prefix: /admin/_preview

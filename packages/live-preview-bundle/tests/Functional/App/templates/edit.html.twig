@@ -1,0 +1,15 @@
+{% extends 'base.html.twig' %}
+{% block title %}Editing an article{% endblock %}
+{% block body %}
+<main>
+    <h1>Editing an article</h1>
+    <div class="phil-live-preview-layout">
+        <div>
+            {{ form_start(form, {attr: {id: 'article-form'}}) }}
+            {{ form_widget(form) }}
+            {{ form_end(form) }}
+        </div>
+        {{ live_preview_panel('article', article.id, 'article-form') }}
+    </div>
+</main>
+{% endblock %}

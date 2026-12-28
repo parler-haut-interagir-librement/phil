@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f5e48e81bf2bf49177adca0bd966baf6b75d73b24891fb96b641003a3f6a75f -->
+<!-- phil-dev source-sha256=1f6735c02c383e489d94dd1a3b1cbe0135473158d44d516d4447822023ea66a9 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -373,8 +373,10 @@ règles que suit un changement.
 |---|---|
 | [`phil/content-bundle`](https://github.com/parler-haut-interagir-librement/content-bundle) | Du contenu par langue, étape et version : brouillons publiés par un workflow, corps publiés en UJO, routes qui gardent les anciens slugs, et une administration. |
 | [`phil/locale-dimensions`](https://github.com/parler-haut-interagir-librement/locale-dimensions) | Les langues, les versions et les chaînes de repli entre langues, en objets-valeurs. |
+| [`phil/locale-bundle`](https://github.com/parler-haut-interagir-librement/locale-bundle) | La langue de chaque requête : des sources ordonnées, la langue servie la plus proche selon CLDR, et un sélecteur qui garde la page. |
 | [`phil/publishing`](https://github.com/parler-haut-interagir-librement/publishing) | Les événements qu'envoie une page quand elle est mise en ligne ou retirée, pour ceux qui la suivent. |
 | [`phil/content-archive`](https://github.com/parler-haut-interagir-librement/content-archive) | Une archive portable de contenus : leurs documents exacts, du Markdown qu'une personne peut retoucher, les médias, et un aperçu avant l'import. |
+| [`phil/content-expiry`](https://github.com/parler-haut-interagir-librement/content-expiry) | Du contenu qui montre son âge, demande à être vérifié, reste sous embargo ou expire à une date, langue par langue, dans Symfony. |
 | [`phil/content-transfer`](https://github.com/parler-haut-interagir-librement/content-transfer) | Déplacer du contenu entre des sites avec ses médias et ses liens : un paquet vérifié, un aperçu avant l'import, des liens réécrits, une mise à jour plutôt qu'une copie au second envoi. |
 | [`phil/content-transfer-bundle`](https://github.com/parler-haut-interagir-librement/content-transfer-bundle) | Déplacer du contenu entre sites Symfony : des paquets tirés sans risque de l'API d'un autre site, gardés dans Doctrine jusqu'à leur import, une table des correspondances qui met à jour au lieu de copier. |
 | [`phil/content-templates`](https://github.com/parler-haut-interagir-librement/content-templates) | Commencer un contenu à partir d'un gabarit, ou répondre par une réponse type : champs avec consignes, variables sûres de date et d'auteur, paragraphes facultatifs, rangées répétées, jamais de code. |
@@ -388,6 +390,7 @@ règles que suit un changement.
 | [`phil/search-synonyms`](https://github.com/parler-haut-interagir-librement/search-synonyms) | Des règles de synonymes par langue, vérifiées pour leurs chevauchements, lues et écrites aux formats Solr et JSON. |
 | [`phil/translation-memory`](https://github.com/parler-haut-interagir-librement/translation-memory) | La traduction par segments : une mémoire de traduction, un glossaire, des contrôles de qualité, et les échanges XLIFF, TMX et TBX. |
 | [`phil/translation-bundle`](https://github.com/parler-haut-interagir-librement/translation-bundle) | La traduction par segments dans Symfony : un écran de traduction, une mémoire et des glossaires dans Doctrine, des révisions et les échanges XLIFF. |
+| [`phil/translation-ui`](https://github.com/parler-haut-interagir-librement/translation-ui) | Des pages pour traduire les contenus et les messages d'un site : les langues côte à côte, une file de relecture, un rapport avant publication, l'aperçu des pluriels, et des liens depuis les pages du site. |
 | [`phil/media-bundle`](https://github.com/parler-haut-interagir-librement/media-bundle) | Une médiathèque pour Symfony : des images autour de leur point focal en WebP ou AVIF, des SVG purifiés, des composants adaptatifs et un explorateur de fichiers. |
 | [`phil/audio`](https://github.com/parler-haut-interagir-librement/audio) | De l'audio derrière un port : transcodage par ffmpeg, métadonnées, crêtes de la forme d'onde calculées sur le serveur, extraits, politique d'écoute du créateur, chapitres et transcriptions en texte minuté. |
 | [`phil/audio-bundle`](https://github.com/parler-haut-interagir-librement/audio-bundle) | L'audio dans Symfony : versions et formes d'onde produites par des tâches Messenger, téléversements par la médiathèque, et un composant de lecteur accessible. |
@@ -396,6 +399,7 @@ règles que suit un changement.
 | [`phil/transcription`](https://github.com/parler-haut-interagir-librement/transcription) | La transcription des enregistrements derrière un port : un serveur whisper.cpp tenu par le site, des adaptateurs infonuagiques refusés sans le consentement des personnes entendues, et une relecture avant publication. |
 | [`phil/editorial-calendar`](https://github.com/parler-haut-interagir-librement/editorial-calendar) | Planifier les publications : éléments par contenu, langue et auteur dans leur flux de travail, lots tout ou rien, vues de calendrier, conflits et trous, export iCalendar. |
 | [`phil/editorial-calendar-bundle`](https://github.com/parler-haut-interagir-librement/editorial-calendar-bundle) | Un calendrier éditorial pour Symfony : de l'idée à la page publiée, par jour, semaine ou mois, des lots qui sortent en entier ou pas du tout, et des flux iCalendar privés. |
+| [`phil/live-preview-bundle`](https://github.com/parler-haut-interagir-librement/live-preview-bundle) | Aperçu en direct dans Symfony : la page à côté de son formulaire, mise à jour pendant la saisie, à la taille d'un téléphone ou dans sa propre fenêtre, sans rien enregistrer. |
 | [`phil/faq-bundle`](https://github.com/parler-haut-interagir-librement/faq-bundle) | Les questions fréquentes par section, cherchables sans JavaScript, avec des ancres stables, des votes anonymes et les données structurées FAQPage. |
 | [`phil/content-access`](https://github.com/parler-haut-interagir-librement/content-access) | Décidez qui lit un contenu : public, membres, paliers par règles, accès anticipé puis public, accès progressif et glissant, établissements ; parties réservées jamais envoyées. |
 | [`phil/content-access-bundle`](https://github.com/parler-haut-interagir-librement/content-access-bundle) | Montrez à chaque personne seulement les contenus qu'elle peut voir dans Symfony : voteurs, vérifications Twig, droits mis en cache par requête, et un 404 avec les bons en-têtes de cache. |

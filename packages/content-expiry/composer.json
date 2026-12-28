@@ -1,0 +1,110 @@
+{
+    "name": "phil/content-expiry",
+    "description": "Content that shows its age, asks to be verified, stays under embargo or expires on a date, language by language, in Symfony.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "content",
+        "expiry",
+        "embargo",
+        "review",
+        "freshness",
+        "editorial"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-filter": "*",
+        "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
+        "phil/content-bundle": "^0.5@dev",
+        "phil/locale-dimensions": "^0.1@dev",
+        "phil/ux-kit-bundle": "^0.11@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0"
+    },
+    "require-dev": {
+        "ext-dom": "*",
+        "ext-pdo_sqlite": "*",
+        "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/orm": "^3.8",
+        "phil/audit-bundle": "^0.4@dev",
+        "phil/ddd": "^0.1@dev",
+        "phil/ddd-bundle": "^0.5@dev",
+        "phil/publishing": "^0.1.1@dev",
+        "phil/resource": "^0.1@dev",
+        "phil/scheduled-transitions-bundle": "^0.3@dev",
+        "phil/trash-bundle": "^0.2@dev",
+        "phil/url": "^0.2@dev || ^0.3@dev",
+        "php-webdriver/webdriver": "^1.16",
+        "phpunit/phpunit": "^13.4",
+        "symfony/clock": "^8.2",
+        "symfony/config": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/dom-crawler": "^8.2.2",
+        "symfony/event-dispatcher": "^8.2",
+        "symfony/event-dispatcher-contracts": "^3.8",
+        "symfony/filesystem": "^8.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/panther": "^2.4",
+        "symfony/process": "^8.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bundle": "^8.2",
+        "symfony/ux-twig-component": "^3.9.1",
+        "symfony/workflow": "^8.2.2",
+        "symfony/yaml": "^8.2",
+        "twig/extra-bundle": "^3.31",
+        "twig/twig": "^3.32.1"
+    },
+    "suggest": {
+        "phil/audit-bundle": "To keep what expired, was verified, planned and closed in an audit trail",
+        "phil/scheduled-transitions-bundle": "To apply the end of an embargo and an expiry at their date, from 0.3",
+        "phil/trash-bundle": "To move a content to the trash at its expiry date",
+        "symfony/console": "For the phil:content-expiry:run command",
+        "symfony/translation": "For the English and French texts of the templates and of the errors",
+        "symfony/twig-bundle": "To draw the notice and the panels with the templates, with symfony/ux-twig-component",
+        "symfony/ux-twig-component": "For the recipes of phil/ux-kit-bundle the templates call"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\ContentExpiry\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\ContentExpiry\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        },
+        "phil-ux-kit": {
+            "recipes": [
+                "alert",
+                "button",
+                "checkbox",
+                "field",
+                "input",
+                "select",
+                "table"
+            ]
+        }
+    }
+}

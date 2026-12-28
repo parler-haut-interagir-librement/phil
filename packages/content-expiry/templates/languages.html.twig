@@ -1,0 +1,69 @@
+{#
+ # The languages of a content, each with its own verification, and the form that attests those selected.
+ #
+ #   states    the ExpiryState of each language, from Freshness::ofLanguages()
+ #   names     the name of each language, by locale; the locale without one
+ #   path      where the form posts `versions[<locale>]`; no form without it
+ #   csrf      its token, posted as `_token`, before the languages: a request cut short loses only those
+ #   timezone  the time zone of the dates; UTC by default
+ #}
+{% set domain = 'phil_content_expiry' %}
+{% set zone = timezone|default('UTC') %}
+{% set names = names|default({}) %}
+{% set verifiable = path|default('') is not empty and states|filter(state => state.isOnline) is not empty %}
+{% set table %}
+    {% component (phil_ux_kit('Table')) %}{% block content %}
+        {% component (phil_ux_kit('Table:Caption')) %}{% block content %}{{ 'languages.caption'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Table:Header')) %}{% block content %}
+            {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+                {% for column in verifiable ? ['select', 'language', 'status', 'verified', 'next'] : ['language', 'status', 'verified', 'next'] %}
+                    {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ ('languages.' ~ column)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                {% endfor %}
+            {% endblock %}{% endcomponent %}
+        {% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Table:Body')) %}{% block content %}
+            {% for state in states %}
+                {% set locale = state.publication.locale.value %}
+                {% set language = names[locale] ?? locale %}
+                {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+                    {% if verifiable %}
+                        {% component (phil_ux_kit('Table:Cell')) %}{% block content %}
+                            {% if state.isOnline %}{{ component(phil_ux_kit('Checkbox'), {name: 'versions[' ~ locale ~ ']', value: state.liveVersion, 'aria-label': 'languages.attest'|trans({'%language%': language}, domain)}) }}{% endif %}
+                        {% endblock %}{% endcomponent %}
+                    {% endif %}
+                    {% component (phil_ux_kit('Table:Head')) with {scope: 'row'} %}{% block content %}{{ language }}{% endblock %}{% endcomponent %}
+                    {% component (phil_ux_kit('Table:Cell')) %}{% block content %}
+                        {{ state.status.translationKey|trans({}, domain) }}
+                        {% if not state.isOnline %}<br>{{ 'languages.offline'|trans({}, domain) }}{% endif %}
+                        {% if state.changedSinceVerification %}<br>{{ 'languages.changed'|trans({}, domain) }}{% endif %}
+                    {% endblock %}{% endcomponent %}
+                    {% component (phil_ux_kit('Table:Cell')) %}{% block content %}
+                        {% if state.record and state.record.verifiedAt %}
+                            <time datetime="{{ state.record.verifiedAt|date('c', 'UTC') }}">{{ state.record.verifiedAt|date('Y-m-d', zone) }}</time>
+                        {% else %}
+                            {{ 'languages.never'|trans({}, domain) }}
+                        {% endif %}
+                    {% endblock %}{% endcomponent %}
+                    {% component (phil_ux_kit('Table:Cell')) %}{% block content %}
+                        {% if state.record and state.record.nextReviewAt %}
+                            <time datetime="{{ state.record.nextReviewAt|date('c', 'UTC') }}">{{ state.record.nextReviewAt|date('Y-m-d', zone) }}</time>
+                        {% else %}
+                            {{ 'languages.none'|trans({}, domain) }}
+                        {% endif %}
+                        {% if state.record and state.record.reminderGivenUpAt %}<br>{{ 'languages.given_up'|trans({}, domain) }}{% endif %}
+                    {% endblock %}{% endcomponent %}
+                {% endblock %}{% endcomponent %}
+            {% endfor %}
+        {% endblock %}{% endcomponent %}
+    {% endblock %}{% endcomponent %}
+{% endset %}
+{% if verifiable %}
+    <form method="post" action="{{ path }}">
+        <input type="hidden" name="_token" value="{{ csrf }}">
+        {{ table }}
+        <p>{{ 'languages.help'|trans({}, domain) }}</p>
+        {% component (phil_ux_kit('Button')) with {type: 'submit'} %}{% block content %}{{ 'languages.submit'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+    </form>
+{% else %}
+    {{ table }}
+{% endif %}

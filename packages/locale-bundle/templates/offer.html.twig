@@ -1,0 +1,21 @@
+{#- The languages of the site, for a visitor who asked for none of them, who may not read the one of the page either: a
+    sentence in each language, and a button that posts the choice, the language being read included, which ends the
+    question too. A language without the sentence in the translations has its button alone. -#}
+<nav class="phil-locale-offer" aria-label="{{ 'offer.label'|trans({}, 'phil_locale') }}">
+    {% component (phil_ux_kit('Alert')) with {variant: 'primary'} %}
+        {% block content %}
+            <ul role="list">
+                {% for link in links %}
+                    <li lang="{{ link.tag }}" dir="auto">
+                        {% if sentences[link.locale.value] is defined %}<p>{{ sentences[link.locale.value] }}</p>{% endif %}
+
+                        <form method="post" action="{{ action }}">
+                            <input type="hidden" name="{{ fields.target }}" value="{{ link.url ?? current }}">
+                            {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'outline', name: fields.locale, value: link.locale.value} %}{% block content %}{{ link.name }}{% endblock %}{% endcomponent %}
+                        </form>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% endblock %}
+    {% endcomponent %}
+</nav>

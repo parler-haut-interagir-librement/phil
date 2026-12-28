@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>{{ article.title }}</title></head>
+<body class="article">
+<main>
+    <h1{{ preview_field('article[title]') }}>{{ article.title }}</h1>
+    <p>{{ is_live_preview() ? 'Being edited' : 'Published' }}</p>
+    <div{{ preview_block(null, 'article[body]') }}>{{ article.body|raw }}</div>
+    <p{{ preview_field('article[tags]') }}>{{ article.tags|join(', ', ' and ') }}</p>
+    <p{{ preview_field('article[date]') }}>{{ article.date|date('Y-m-d') }}</p>
+    <div style="height: 3000px"></div>
+</main>
+</body>
+</html>

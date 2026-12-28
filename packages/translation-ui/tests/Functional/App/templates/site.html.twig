@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ 'title'|trans }}</title>
+    <style>article { overflow-wrap: anywhere; } {{ source('@styles/translation-ui.css')|raw }}</style>
+</head>
+<body>
+    <main>
+        <h1>{{ 'hello'|trans }}</h1>
+        <p><a href="/">{{ 'back'|trans }}</a></p>
+        <p>{{ 'stars'|trans({n: 3}) }}</p>
+        <form><p><label>{{ 'name'|trans }} <input name="name" placeholder="{{ 'example'|trans }}"></label></p></form>
+        <article>{{ article|raw }}</article>
+        <p>{{ 'date'|trans({}, 'dates') }}</p>
+    </main>
+</body>
+</html>

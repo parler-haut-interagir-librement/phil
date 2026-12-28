@@ -1,0 +1,4 @@
+# Where the language switcher posts a choice.
+phil_locale:
+    resource: '@PhilLocaleBundle/config/routes.php'
+    prefix: /locale

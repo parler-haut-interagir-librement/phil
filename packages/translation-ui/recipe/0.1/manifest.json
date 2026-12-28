@@ -1,0 +1,13 @@
+{
+    "copy-from-recipe": {
+        "config/": "%CONFIG_DIR%/"
+    },
+    "post-install-output": [
+        "  * Nothing is turned on yet: the pages need the <comment>TranslationPolicy</> of your application, which says who translates and who approves.",
+        "  * Write it, then uncomment <comment>config/packages/phil_translation_ui.yaml</> and <comment>config/routes/phil_translation_ui.yaml</>, and name your languages in the first.",
+        "  * Keep the path of the routes behind the firewall of the people who translate.",
+        "  * Install the recipes of the kit the pages draw, each with <comment>php bin/console ux:install <recipe> --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle</>:",
+        "    alert, badge, button, checkbox, field, pagination, table and textarea.",
+        "  * Give your contents with a <comment>DocumentProvider</>: see <comment>vendor/phil/translation-ui/doc/contents.md</>."
+    ]
+}

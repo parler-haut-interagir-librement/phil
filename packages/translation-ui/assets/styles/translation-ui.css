@@ -1,0 +1,91 @@
+.phil-translation-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    list-style: none;
+    padding: 0;
+}
+
+.phil-translation-actions a,
+.phil-translation-table a {
+    align-items: center;
+    display: inline-flex;
+    min-block-size: 1.5rem;
+}
+
+.phil-translation-ui a[aria-current="page"] {
+    font-weight: 700;
+}
+
+.phil-translation-table th,
+.phil-translation-table td {
+    min-inline-size: 8rem;
+    vertical-align: top;
+}
+
+.phil-translation-table tbody th {
+    font-weight: 400;
+}
+
+.phil-translation-list {
+    padding: 0;
+    list-style: none;
+}
+
+.phil-translation-list > li {
+    border-block-start: 1px solid GrayText;
+    padding-block: 0.75rem;
+}
+
+.phil-translation-text {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.phil-translation-preview {
+    overflow-wrap: anywhere;
+}
+
+.phil-translation-preview :is(img, video, iframe) {
+    max-inline-size: 100%;
+}
+
+/* The marks of the public pages: this sheet is also loaded there, for whoever translates. */
+.phil-translation-mark {
+    align-items: center;
+    background: Canvas;
+    border: 1px solid currentcolor;
+    border-radius: 0.25rem;
+    color: LinkText;
+    display: inline-flex;
+    font-size: 1rem;
+    justify-content: center;
+    line-height: 1;
+    margin-inline: 0.125rem;
+    min-block-size: 1.5rem;
+    min-inline-size: 1.5rem;
+    text-decoration: none;
+}
+
+.phil-translation-mark:focus-visible {
+    outline: 0.1875rem solid;
+    outline-offset: 0.125rem;
+}
+
+.phil-translation-hidden {
+    background: Canvas;
+    border-block-start: 0.25rem solid currentcolor;
+    color: CanvasText;
+    padding: 1rem;
+}
+
+.phil-translation-hidden .phil-translation-mark {
+    padding-inline: 0.375rem;
+}
+
+#phil-translated {
+    outline: 0.1875rem solid;
+    outline-offset: 0.125rem;
+    scroll-margin-block: 4rem;
+}

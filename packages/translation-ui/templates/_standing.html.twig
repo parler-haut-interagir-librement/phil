@@ -1,0 +1,7 @@
+{%- set badges = [['standing.' ~ view.standing.value, view.standing.value in ['missing', 'stale', 'copied'] ? 'outline' : 'secondary']] -%}
+{%- set badges = view.isMachine ? badges|merge([['standing.machine', 'secondary']]) : badges -%}
+{%- for badge in badges -%}
+    {%- set text = badge[0]|trans({}, 'phil_translation_ui') -%}
+    {%- component (phil_ux_kit('Badge')) with {variant: badge[1]} %}{% block content %}{{ text }}{% endblock %}{% endcomponent %}{{ ' ' -}}
+{%- endfor -%}
+{%- if view.isFallback %}<span class="phil-translation-served">{{ 'served.in'|trans({'%language%': names.of(view.servedIn)}, 'phil_translation_ui') }}</span>{% endif -%}

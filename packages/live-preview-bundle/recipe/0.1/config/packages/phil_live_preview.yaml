@@ -1,0 +1,7 @@
+# The preview beside the form: see vendor/phil/live-preview-bundle/doc/configuration.md for every option.
+phil_live_preview:
+    # What your voters are asked for: whoever has it on a content may preview it.
+    attribute: EDIT
+    # The sizes offered besides the full width; yours replace the three default ones, phone, tablet and desktop.
+    # devices:
+    #     phone: { width: 390, height: 844 }

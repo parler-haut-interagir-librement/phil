@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html lang="{{ app.request.locale }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ 'title'|trans }}</title>
+</head>
+<body>
+    {% cache key tags('site') %}<p>{{ 'hello'|trans }}</p>{% endcache %}
+</body>
+</html>

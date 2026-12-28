@@ -1,0 +1,114 @@
+{#
+ # The two dates of a content in one language, what the public sees around each, and the forms that change them.
+ #
+ #   state     the ExpiryState
+ #   moments   what the public sees around each date, from Visibility::preview()
+ #   actions   the names of the actions offered, from ExpiryActions::names()
+ #   targets   the sections a content may move to, by value; none by default
+ #   paths     where the forms post, by `embargo`, `lift`, `expire` and `keep`; one left out leaves its form out
+ #   csrf      their token, posted as `_token`
+ #   timezone  the time zone of the dates shown and typed; UTC by default
+ #}
+{% set domain = 'phil_content_expiry' %}
+{% set zone = timezone|default('UTC') %}
+{% set record = state.record %}
+{% set paths = paths|default({}) %}
+{% set targets = targets|default({}) %}
+{% set embargoed = state.status.value == 'embargoed' %}
+{% set late = record and record.visibleFrom and state.status.value not in ['embargoed', 'expired'] and not state.isOnline %}
+{% set id = 'phil-content-expiry-' ~ state.publication.reference.resourceKey ~ '-' ~ state.publication.reference.resourceId ~ '-' ~ state.publication.locale.value %}
+{% if record and record.closure %}
+    <p>{{ record.closure.translationKey|trans({'%date%': record.closedAt|date('Y-m-d H:i', zone)}, domain) }}</p>
+{% endif %}
+{% if record and record.blockedReason %}
+    {% component (phil_ux_kit('Alert')) with {variant: 'warning'} %}{% block content %}
+        <p>{{ 'dates.blocked'|trans({}, domain) }}</p>
+        <p lang="en">{{ record.blockedReason }}</p>
+    {% endblock %}{% endcomponent %}
+{% endif %}
+{% if record and record.removedExpiresAt %}
+    {% component (phil_ux_kit('Alert')) with {variant: 'warning'} %}{% block content %}
+        <p>{{ 'dates.removed'|trans({'%date%': record.removedExpiresAt|date('Y-m-d H:i', zone)}, domain) }}</p>
+    {% endblock %}{% endcomponent %}
+{% endif %}
+
+{% if late %}
+    {% component (phil_ux_kit('Alert')) with {variant: 'warning'} %}{% block content %}
+        <p>{{ 'dates.late'|trans({}, domain) }}</p>
+    {% endblock %}{% endcomponent %}
+{% endif %}
+
+{% if moments is empty %}
+    <p>{{ 'dates.none'|trans({}, domain) }}</p>
+{% else %}
+    {% component (phil_ux_kit('Table')) %}{% block content %}
+        {% component (phil_ux_kit('Table:Caption')) %}{% block content %}{{ 'preview.caption'|trans({'%zone%': zone}, domain) }}{% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Table:Header')) %}{% block content %}
+            {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+                {% for column in ['moment', 'date', 'public'] %}
+                    {% component (phil_ux_kit('Table:Head')) %}{% block content %}{{ ('preview.' ~ column)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                {% endfor %}
+            {% endblock %}{% endcomponent %}
+        {% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Table:Body')) %}{% block content %}
+            {% for moment in moments %}
+                {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+                    {% component (phil_ux_kit('Table:Head')) with {scope: 'row'} %}{% block content %}{{ moment.translationKey|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                    {% component (phil_ux_kit('Table:Cell')) %}{% block content %}<time datetime="{{ moment.at|date('c', 'UTC') }}">{{ moment.at|date('Y-m-d H:i:s', zone) }}</time>{% endblock %}{% endcomponent %}
+                    {% component (phil_ux_kit('Table:Cell')) %}{% block content %}{{ (moment.isVisible ? 'preview.visible' : 'preview.hidden')|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                {% endblock %}{% endcomponent %}
+            {% endfor %}
+        {% endblock %}{% endcomponent %}
+    {% endblock %}{% endcomponent %}
+{% endif %}
+{% if paths.embargo is defined and not state.isOnline %}
+    <form method="post" action="{{ paths.embargo }}">
+        <input type="hidden" name="_token" value="{{ csrf }}">
+        {% component (phil_ux_kit('Field')) with {for: id ~ '-from'} %}{% block content %}
+            {% component (phil_ux_kit('Field:Label')) %}{% block content %}{{ 'dates.embargo'|trans({'%zone%': zone}, domain) }}{% endblock %}{% endcomponent %}
+            {{ component(phil_ux_kit('Input'), {type: 'datetime-local', name: 'at', required: true, value: embargoed ? record.visibleFrom|date('Y-m-d\\TH:i', zone) : false}) }}
+        {% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Button')) with {type: 'submit'} %}{% block content %}{{ 'dates.embargo_submit'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+    </form>
+{% endif %}
+{% if paths.lift is defined and (embargoed or late) %}
+    <form method="post" action="{{ paths.lift }}">
+        <input type="hidden" name="_token" value="{{ csrf }}">
+        {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'secondary'} %}{% block content %}{{ 'dates.lift'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+    </form>
+{% endif %}
+{% if paths.expire is defined %}
+    <form method="post" action="{{ paths.expire }}">
+        <input type="hidden" name="_token" value="{{ csrf }}">
+        {% component (phil_ux_kit('Field')) with {for: id ~ '-until'} %}{% block content %}
+            {% component (phil_ux_kit('Field:Label')) %}{% block content %}{{ 'dates.expire'|trans({'%zone%': zone}, domain) }}{% endblock %}{% endcomponent %}
+            {{ component(phil_ux_kit('Input'), {type: 'datetime-local', name: 'at', required: true, value: record and record.expiresAt ? record.expiresAt|date('Y-m-d\\TH:i', zone) : false}) }}
+        {% endblock %}{% endcomponent %}
+        {% component (phil_ux_kit('Field')) with {for: id ~ '-action'} %}{% block content %}
+            {% component (phil_ux_kit('Field:Label')) %}{% block content %}{{ 'dates.action'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+            {% component (phil_ux_kit('Select')) with {name: 'action'} %}{% block content %}
+                {% for action in actions %}
+                    {% component (phil_ux_kit('Select:Option')) with {value: action, selected: record and record.action is same as(action)} %}{% block content %}{{ ('action.' ~ action)|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                {% endfor %}
+            {% endblock %}{% endcomponent %}
+        {% endblock %}{% endcomponent %}
+        {% if targets is not empty %}
+            {% component (phil_ux_kit('Field')) with {for: id ~ '-target'} %}{% block content %}
+                {% component (phil_ux_kit('Field:Label')) %}{% block content %}{{ 'dates.target'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                {% component (phil_ux_kit('Select')) with {name: 'target'} %}{% block content %}
+                    {% component (phil_ux_kit('Select:Option')) with {value: ''} %}{% block content %}{{ 'dates.no_target'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+                    {% for value, section in targets %}
+                        {% component (phil_ux_kit('Select:Option')) with {value: value, selected: record and record.target is same as(value ~ '')} %}{% block content %}{{ section }}{% endblock %}{% endcomponent %}
+                    {% endfor %}
+                {% endblock %}{% endcomponent %}
+            {% endblock %}{% endcomponent %}
+        {% endif %}
+        {% component (phil_ux_kit('Button')) with {type: 'submit'} %}{% block content %}{{ 'dates.expire_submit'|trans({}, domain) }}{% endblock %}{% endcomponent %}
+    </form>
+{% endif %}
+{% if paths.keep is defined and record and (record.expiresAt or record.removedExpiresAt) %}
+    <form method="post" action="{{ paths.keep }}">
+        <input type="hidden" name="_token" value="{{ csrf }}">
+        {% component (phil_ux_kit('Button')) with {type: 'submit', variant: 'secondary'} %}{% block content %}{{ (record.expiresAt ? 'dates.keep' : 'dates.dismiss')|trans({}, domain) }}{% endblock %}{% endcomponent %}
+    </form>
+{% endif %}
