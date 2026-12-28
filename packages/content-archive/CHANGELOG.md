@@ -31,3 +31,4 @@ The next version is 0.1.0-alpha.
 ### Security
 
 - The manifest is refused beyond 10,000 items or when it names an item or a file of data twice, before any file is hashed.
+- Writing a field made of thousands of small inline elements takes a time in proportion to its length.

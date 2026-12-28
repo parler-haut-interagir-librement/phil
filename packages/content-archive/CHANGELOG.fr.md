@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f2e41334b6929bc044b44f342001952b9319014b12dbb1fee4edde33acad2501 -->
+<!-- phil-dev source-sha256=b742fc8cd9dba637d9d7b6e28b1714a89c977949108b0f3471546bb3c131c238 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -35,3 +35,4 @@ La prochaine version est 0.1.0-alpha.
 
 - Le manifeste est refusé au-delà de 10 000 éléments, ou s'il nomme deux fois un élément ou un fichier de données, avant
   tout calcul d'empreinte.
+- Écrire un champ fait de milliers de petits éléments prend un temps proportionnel à sa longueur.

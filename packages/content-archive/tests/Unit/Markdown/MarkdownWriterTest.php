@@ -286,6 +286,52 @@ final class MarkdownWriterTest extends TestCase
         self::assertSame(['raw'], $written->simplified);
     }
 
+    #[DataProvider('smallElements')]
+    public function testAFieldOfSmallElementsTakesATimeInProportion(string $piece): void
+    {
+        $write = static function (int $count) use ($piece): float {
+            $writer = new InlineWriter(static fn (string $address): string => $address, new Simplifications());
+            $start = hrtime(true);
+            $writer->line(str_repeat($piece, $count));
+
+            return (hrtime(true) - $start) / 1e6;
+        };
+
+        self::assertLessThan(8 * min($write(1000), $write(1000), $write(1000)), min($write(4000), $write(4000)));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function smallElements(): iterable
+    {
+        yield 'between letters' => ['<b>x</b>y'];
+        yield 'between spaces' => ['<b>x</b> '];
+    }
+
+    /**
+     * The next piece changes the end of a long text as it does that of a short one.
+     */
+    #[DataProvider('longTexts')]
+    public function testALongTextIsWrittenAsAShortOne(string $long, string $end, string $markdown): void
+    {
+        $writer = new InlineWriter(static fn (string $address): string => $address, new Simplifications());
+
+        self::assertSame($long.$markdown, $writer->line($long.$end));
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function longTexts(): iterable
+    {
+        foreach (['with spaces' => str_repeat('abcd ', 1000), 'without space' => str_repeat('abcd,', 1000), 'of characters of several bytes' => str_repeat('漢', 2000).','] as $name => $long) {
+            yield $name.', a letter before a mark' => [$long, 'a<b>.b</b>', '&#97;**.b**'];
+            yield $name.', an exclamation mark before a link' => [$long, '!<a href="u">b</a>', '\\![b](u)'];
+            yield $name.', two codes' => [$long, '.<code>a</code><i></i><code>b</code>', '.`a` `b`'];
+        }
+    }
+
     /**
      * Texts nobody wrote, of the signs that mean something to Markdown, inside elements that touch: what is read back
      * shows the same characters, under the same marks.
