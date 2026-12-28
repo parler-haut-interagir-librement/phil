@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b55fad371575f4f2981a308d044caf699f38aafb5ebe8a4acac457c9f08ea12 -->
+<!-- phil-dev source-sha256=13d1ecca2379f345604e622058cef035944ff9a45e2b85f73cb619cf94495553 -->
 <!-- phil-dev source-sha256=0 -->
 # Mise à niveau
 
@@ -45,8 +45,8 @@ le panier, comme avant.
 Sur MySQL et MariaDB, `order_number` prend la collation `utf8mb4_bin` dans `phil_storefront_checkout` et
 `phil_storefront_cart`, et `claimed_by` la prend aussi dans `phil_storefront_checkout`, comme les numéros de commande
 et les clients de `phil/commerce-bundle` 0.8. `doctrine:migrations:diff` écrit une seule migration pour les deux
-paquets ; exécutez-la avec `doctrine:migrations:migrate`. Chaque ligne est gardée. Sur PostgreSQL et SQLite, le diff
-est vide.
+paquets ; exécutez-la avec `doctrine:migrations:migrate`. Chaque ligne est gardée. Sur PostgreSQL et SQLite, elle
+ajoute seulement un index de `phil/commerce-bundle`.
 
 L'ancienne collation prenait `a-1` pour `A-1` : un passage à la caisse ou un panier écrit sous une autre casse que sa
 commande était trouvé avec elle, et ne l'est plus après la migration. Listez-les **avant** la migration, et écrivez le

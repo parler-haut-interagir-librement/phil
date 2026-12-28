@@ -17,6 +17,11 @@ use PHPUnit\Framework\Attributes\Group;
 #[Group('postgresql')]
 final class PostgreSqlRepositoryTest extends RepositoryTestCase
 {
+    public function testTheOrdersOfACustomerAreFoundByTheirIndexes(): void
+    {
+        $this->assertCustomerOrdersUseIndexes('Seq Scan');
+    }
+
     #[Override]
     protected function url(): ?string
     {

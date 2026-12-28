@@ -42,7 +42,8 @@ The order is still placed for the group it holds: keep calling `OrderModifier::c
 On MySQL and MariaDB, `order_number` takes the `utf8mb4_bin` collation in `phil_storefront_checkout` and
 `phil_storefront_cart`, and so does `claimed_by` in `phil_storefront_checkout`, as the order numbers and the customers
 of `phil/commerce-bundle` 0.8 do. `doctrine:migrations:diff` writes one migration for both packages; run it with
-`doctrine:migrations:migrate`. Every row is kept. On PostgreSQL and SQLite the diff is empty.
+`doctrine:migrations:migrate`. Every row is kept. On PostgreSQL and SQLite, it only adds
+an index of `phil/commerce-bundle`.
 
 The old collation took `a-1` for `A-1`: a checkout or a cart written under another case than its order's was found
 with it, and no longer is after the migration. List them **before** the migration, and write the order's exact number

@@ -69,6 +69,11 @@ final class MySqlRepositoryTest extends RepositoryTestCase
         self::assertSame(['B-1'], $connection->fetchFirstColumn("SELECT order_number FROM phil_storefront_checkout WHERE claimed_by = 'ann'"));
     }
 
+    public function testTheOrdersOfACustomerAreFoundByTheirIndexes(): void
+    {
+        $this->assertCustomerOrdersUseIndexes('"type":"ALL"');
+    }
+
     #[Override]
     protected function url(): ?string
     {

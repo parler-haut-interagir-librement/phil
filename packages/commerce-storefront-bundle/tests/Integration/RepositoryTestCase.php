@@ -5,6 +5,12 @@ declare(strict_types=1);
 namespace Phil\CommerceStorefrontBundle\Tests\Integration;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Configuration;
+use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Logging\Middleware;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use Doctrine\DBAL\Tools\DsnParser;
+use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Phil\CommerceBundle\Domain\Model\Order;
@@ -21,6 +27,8 @@ use Phil\CommerceStorefrontBundle\Tests\Functional\App\TestKernel;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\AbstractLogger;
+use Stringable;
 
 /**
  * The Doctrine adapters on a database of each kind: the idle carts, the checkouts due to be forgotten, and a
@@ -200,6 +208,72 @@ abstract class RepositoryTestCase extends TestCase
         ] as $customer => $numbers) {
             self::assertSame($numbers, array_map(static fn (Order $order): string => $order->number, $orders->ordersOf($customer, null, 10)), \sprintf('"%s"', $customer));
         }
+    }
+
+    /**
+     * Read among those of two thousand other customers, the orders of one do not go through a whole table.
+     */
+    protected function assertCustomerOrdersUseIndexes(string $wholeTable): void
+    {
+        $this->order('T', 'ada', '2026-11-01 10:00');
+        $this->order('U', null, '2026-11-02 10:00', claimedBy: 'ada');
+        $this->order('V', null, '2026-11-03 10:00', claimedBy: 'other');
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $connection = $this->entityManager->getConnection();
+        $this->multiply('phil_commerce_order', 'number', ['customer']);
+        $this->multiply('phil_storefront_checkout', 'order_number', ['claimed_by', 'idempotency_key']);
+
+        $recorder = new class extends AbstractLogger {
+            /** @var list<array{string, list<mixed>}> */
+            public array $queries = [];
+
+            #[Override]
+            public function log($level, string|Stringable $message, array $context = []): void
+            {
+                if (\is_string($context['sql'] ?? null)) {
+                    $this->queries[] = [$context['sql'], \is_array($context['params'] ?? null) ? array_values($context['params']) : []];
+                }
+            }
+        };
+        $parameters = new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql'])->parse((string) $this->url());
+        $logged = DriverManager::getConnection($parameters, new Configuration()->setMiddlewares([new Middleware($recorder)]));
+        $orders = new DoctrineCustomerOrders(new EntityManager($logged, $this->entityManager->getConfiguration()));
+
+        self::assertSame(['U', 'T'], array_map(static fn (Order $order): string => $order->number, $orders->ordersOf('ada', null, 10)));
+        foreach ($recorder->queries as [$sql, $parameters]) {
+            $plan = json_encode($connection->fetchAllAssociative('EXPLAIN '.$sql, $parameters), \JSON_THROW_ON_ERROR);
+            self::assertStringNotContainsString($wholeTable, $plan, $sql);
+        }
+
+        $logged->close();
+    }
+
+    /**
+     * Copies the row V of a table 2,047 times, the columns given made unique in each copy.
+     *
+     * @param list<string> $unique
+     */
+    private function multiply(string $table, string $key, array $unique): void
+    {
+        $connection = $this->entityManager->getConnection();
+        $row = $connection->fetchAssociative(\sprintf('SELECT * FROM %s WHERE %s = ?', $table, $key), ['V']);
+        self::assertIsArray($row);
+        $columns = array_keys($row);
+        $quoted = implode(', ', array_map($connection->quoteSingleIdentifier(...), $columns));
+
+        for ($i = 0; $i < 11; ++$i) {
+            $values = array_map(static fn (string $column): string => match (true) {
+                $column === $key => \sprintf("CONCAT(%s, '-%d')", $key, $i),
+                \in_array($column, $unique, true) => \sprintf("CONCAT('copy-', %s, '-%d')", $key, $i),
+                default => $connection->quoteSingleIdentifier($column),
+            }, $columns);
+            $connection->executeStatement(\sprintf("INSERT INTO %1\$s (%2\$s) SELECT %3\$s FROM %1\$s WHERE %4\$s LIKE 'V%%'", $table, $quoted, implode(', ', $values), $key));
+        }
+
+        // MySQL answers with rows, which are read before its next query.
+        $connection->fetchAllAssociative(($connection->getDatabasePlatform() instanceof PostgreSQLPlatform ? 'ANALYZE ' : 'ANALYZE TABLE ').$table);
     }
 
     protected function placed(string $number, string $at): Checkout

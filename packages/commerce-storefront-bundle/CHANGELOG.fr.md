@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=79a3aca20e2df4d5cb36a6a06437fc6238916865645174749acc59f0b40c4b4c -->
+<!-- phil-dev source-sha256=d323661087b19ffba6373efe852cdf36416da8cd5b820dec5ffd8e815b7a3743 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -54,6 +54,8 @@ Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
   `ProductRepository` et `ProductAccess` après `OrderNumbers`. `ProductDetails::of()` et `Carts::add()` prennent
   l'acheteur en dernier, un invité s'il est omis. Une application qui ne construit ni l'un ni l'autre ne change rien.
 - Demande `doctrine/dbal` 4.6 par son nom, qui venait jusqu'ici avec l'ORM.
+- Les commandes d'un compte sont trouvées par des requêtes qui emploient chacune un index, avec celui qu'ajoute
+  `phil/commerce-bundle` 0.8, au lieu d'une seule qui lisait toute la table.
 
 ## 0.3.0-alpha - 2026-12-26
 
