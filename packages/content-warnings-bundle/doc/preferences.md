@@ -25,9 +25,9 @@ requests: it reads the current one each time, so it is safe in a worker.
 | `SessionWarningPreferences` | The HTTP session, under `phil_content_warnings.preferences` | The default, with HttpFoundation |
 | `InMemoryWarningPreferences` | Memory, reset to the defaults between requests | Without HttpFoundation, in tests and commands |
 
-The session store never starts a session to read: a visitor without one gets the defaults. Preferences the session
-holds but cannot read back — a value tampered with — give the defaults too. It saves through the main request's
-session and throws `PreferencesNotSaved` without one.
+The session store never starts a session to read: a visitor without one gets the defaults, and one whose session this
+request started gets what it holds. Preferences the session holds but cannot read back — a value tampered with — give
+the defaults too. It saves through the main request's session and throws `PreferencesNotSaved` without one.
 
 ## Members
 

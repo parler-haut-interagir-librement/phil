@@ -12,6 +12,7 @@ use Phil\ContentWarningsBundle\Application\Contract\WarningPreferencesStore;
 use Phil\ContentWarningsBundle\Application\Exception\PreferencesNotSaved;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 /**
  * Preferences kept in the visitor's HTTP session, member or not, as the array `WarningPreferences::toArray()` writes.
@@ -33,7 +34,7 @@ final readonly class SessionWarningPreferences implements WarningPreferencesStor
     public function current(): WarningPreferences
     {
         $request = $this->requests->getMainRequest();
-        $stored = $request instanceof Request && $request->hasPreviousSession() ? $request->getSession()->get(self::SESSION_KEY) : null;
+        $stored = $request instanceof Request ? $this->readable($request)?->get(self::SESSION_KEY) : null;
 
         if (\is_array($stored)) {
             try {
@@ -56,5 +57,19 @@ final readonly class SessionWarningPreferences implements WarningPreferencesStor
         }
 
         $request->getSession()->set(self::SESSION_KEY, $preferences->toArray());
+    }
+
+    /**
+     * The session the visitor came with, or the one this request already started; none is started to read.
+     */
+    private function readable(Request $request): ?SessionInterface
+    {
+        if ($request->hasPreviousSession()) {
+            return $request->getSession();
+        }
+
+        $session = $request->hasSession(true) ? $request->getSession() : null;
+
+        return true === $session?->isStarted() ? $session : null;
     }
 }
