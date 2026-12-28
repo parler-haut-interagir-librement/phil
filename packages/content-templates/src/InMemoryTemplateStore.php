@@ -29,6 +29,13 @@ final class InMemoryTemplateStore implements TemplateStoreInterface
     public function save(Template $template): void
     {
         $this->templates[$template->id] = $template;
+        $purpose = $template->purpose->value.'|';
+        $this->defaults = array_filter(
+            $this->defaults,
+            static fn (?string $default, string $key): bool => $default !== $template->id
+                || ($template->scope->isGlobal() ? str_starts_with($key, $purpose) : $key === $purpose.$template->scope->key()),
+            \ARRAY_FILTER_USE_BOTH,
+        );
     }
 
     #[Override]
