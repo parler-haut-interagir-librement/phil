@@ -726,16 +726,16 @@
         },
         {
             "name": "api-platform/serializer",
-            "version": "v5.0.13",
+            "version": "v5.0.16",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/serializer.git",
-                "reference": "e96bd9a5c4907ee1571a4a2ce3938126a4dc0d0a"
+                "reference": "9a9a6c138d1ab7d9c720797a0408b41a4b088be7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/api-platform/serializer/zipball/e96bd9a5c4907ee1571a4a2ce3938126a4dc0d0a",
-                "reference": "e96bd9a5c4907ee1571a4a2ce3938126a4dc0d0a",
+                "url": "https://api.github.com/repos/api-platform/serializer/zipball/9a9a6c138d1ab7d9c720797a0408b41a4b088be7",
+                "reference": "9a9a6c138d1ab7d9c720797a0408b41a4b088be7",
                 "shasum": ""
             },
             "require": {
@@ -814,10 +814,10 @@
                 "serializer"
             ],
             "support": {
-                "source": "https://github.com/api-platform/serializer/tree/v5.0.13"
+                "source": "https://github.com/api-platform/serializer/tree/v5.0.16"
             },
-            "time": "2026-12-04T18:14:35+00:00",
-            "published-time": "2026-12-08T15:43:00+00:00"
+            "time": "2026-12-28T07:59:41+00:00",
+            "published-time": "2026-12-28T08:13:47+00:00"
         },
         {
             "name": "api-platform/state",
