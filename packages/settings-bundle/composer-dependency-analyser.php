@@ -11,7 +11,7 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * The optional integrations are used by the production code but only required in development and suggested: the
  * bundle registers each only when it is installed — the ORM for the schema listener, AssetMapper for the controller,
  * phil/notifications-bundle for its preferences, phil/privacy-bundle for the export and erasure, EasyAdmin for the
- * back office.
+ * back office, and symfony/translation with it, which EasyAdmin requires.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -22,4 +22,6 @@ return new Configuration()
         'phil/notifications-bundle',
         'phil/privacy-bundle',
         'symfony/asset-mapper',
-    ], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+        'symfony/translation',
+    ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    ->ignoreUnknownFunctions(['Symfony\Component\DependencyInjection\Loader\Configurator\service']);
