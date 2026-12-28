@@ -60,6 +60,10 @@ The steps run in that order. A new category or theme comes after the existing on
 Labels and descriptions are merged by locale, the definition winning; a theme's category is replaced when given. A
 new theme needs a category and a label.
 
+Removing a theme, or moving it to another category, changes what readers see: a reader who hides its former category no
+longer hides the content that names it, which is folded or shown by the default. Before doing it, give these readers a
+preference for the theme itself, with `withTheme()`, or replace the theme in the contents.
+
 Each step is checked. An unknown key, an entry that is not an array, a theme without category or label, a key to
 remove that is not there, or a category removed with themes left throws `InvalidCatalogue`, and nothing of the
 definition is applied.

@@ -14,5 +14,9 @@ data it passes in.
 | Catching the library's errors | Every exception implements `Phil\ContentWarnings\Exception\ContentWarningsException` |
 
 A stored warning or preference names a theme by key: renaming a key in a definition leaves the data naming the old
-one, so a key is migrated in the data before it leaves the catalogue. Removing a theme from the catalogue is safe:
-warnings keep it, and display code falls back to its key.
+one, so a key is migrated in the data before it leaves the catalogue. A theme removed from the catalogue stays in the
+warnings, and display code falls back to its key.
+
+Removing a theme, or moving it to another category, changes what readers see: a reader who hides its former category no
+longer hides the content that names it, which is folded or shown by the default. Before doing it, give these readers a
+preference for the theme itself, with `withTheme()`, or replace the theme in the contents.

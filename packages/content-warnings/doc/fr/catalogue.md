@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=847c6a5b46cf15103e6fb2ca58f6c960f997971953b595591067db5a53640958 -->
+<!-- phil-dev source-sha256=f85aa6ded4932990c9fe0f6df8f56302d5a46c578c482c4c016d34fac750246e -->
 # Catalogue
 
 Un `Catalogue` énumère les thèmes pour lesquels un contenu peut recevoir un avertissement, regroupés en catégories, dans
@@ -64,6 +64,11 @@ Les étapes s'exécutent dans cet ordre. Une nouvelle catégorie ou un nouveau t
 élément existant garde sa place. Les libellés et les descriptions sont fusionnés par locale, et la définition
 l'emporte ; la catégorie d'un thème est remplacée si elle est fournie. Un nouveau thème exige une catégorie et un
 libellé.
+
+Retirer un thème, ou le changer de catégorie, change ce que voient les lecteurs : une personne qui masque son ancienne
+catégorie ne masque plus les contenus qui le nomment ; ils sont repliés ou montrés selon le défaut. Avant de le faire,
+donnez à ces personnes une préférence pour le thème lui-même, avec `withTheme()`, ou remplacez le thème dans les
+contenus.
 
 Chaque étape est vérifiée. Une clé inconnue, une entrée qui n'est pas un tableau, un thème sans catégorie ou sans
 libellé, une clé à retirer qui n'existe pas, ou une catégorie retirée alors qu'il lui reste des thèmes lève
