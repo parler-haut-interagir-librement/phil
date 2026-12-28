@@ -131,6 +131,7 @@ use Phil\Markup\Adapter\SanitizerPurifier;
 use Phil\Markup\HtmlPurifier;
 use Phil\Markup\MarkupCompiler;
 use Phil\TenancyBundle\Application\TenantContext;
+use Phil\Ujo\Html\HtmlRenderer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -231,6 +232,27 @@ final class PhilContentBundleTest extends TestCase
         self::assertSame(UjoBodyConverter::class, (string) $container->getAlias(BodyConverter::class));
         self::assertSame(UjoBodyConverter::class, (string) $container->getAlias(ConversionLosses::class));
         self::assertTrue($container->getDefinition(UjoBodyConverter::class)->isAutowired());
+    }
+
+    public function testTheCompilerTakesTheHtmlRendererOfTheApplicationWhenThereIsOne(): void
+    {
+        $container = new ContainerBuilder();
+        $this->load([], $container);
+
+        self::assertEquals([new Reference(HtmlRenderer::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(DefaultCompiler::class)->getArguments());
+    }
+
+    public function testWithPhilMarkupBundleItsAdaptersAreLeftToIt(): void
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', ['PhilMarkupBundle' => 'PhilMarkupBundle']);
+        $this->load([], $container);
+
+        foreach ([DefaultCompiler::class, MarkupCompiler::class, SanitizerPurifier::class, HtmlPurifier::class] as $service) {
+            self::assertFalse($container->has($service), $service);
+        }
+
+        self::assertTrue($container->hasDefinition(UjoBodyConverter::class));
     }
 
     /**

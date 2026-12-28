@@ -422,7 +422,7 @@ final class PhilContentBundle extends AbstractBundle
 
         /** @var ?string $rawHtmlRole */
         $rawHtmlRole = $config['raw_html_role'];
-        MarkupServices::register($services, $rawHtmlRole);
+        MarkupServices::register($services, $rawHtmlRole, $this->hasBundle($builder, 'PhilMarkupBundle'));
 
         foreach ([TemplateDataMapper::class, SeoDataMapper::class, ExcerptDataMapper::class, LinkDataMapper::class, RoutableDataMapper::class] as $mapper) {
             $services->set($mapper)->tag(self::DATA_MAPPER_TAG);

@@ -248,6 +248,7 @@ and purify, with the same services.
   forks a version in the format it is written in, and the live row keeps the UJO of the version readers are served.
 - **The conversion runs before anything changes.** A body that cannot be read — UJO written around the data mapper
   that is not a valid document — makes `publish()` throw `InvalidContent`, and the locale stays where it was.
+  A body that is too large, too complex or in a format no reader knows makes `publish()` throw `InvalidContent` too.
 - **Removing a draft puts the frozen draft row of the published version back**: the draft holds again the text its
   author published, in its own format. Only when that row no longer exists — history pruned, or a locale published
   before the conversion existed — is the live row put back, its body the published UJO, format `ujo`.

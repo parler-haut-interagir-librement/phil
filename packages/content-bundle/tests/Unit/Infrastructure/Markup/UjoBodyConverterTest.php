@@ -16,6 +16,9 @@ use Phil\ContentBundle\Tests\Unit\Fixture\LevelledReaders;
 use Phil\ContentBundle\Tests\Unit\Fixture\MarkingHtmlPurifier;
 use Phil\Markup\Adapter\DefaultCompiler;
 use Phil\Markup\Adapter\SanitizerPurifier;
+use Phil\Markup\Exception\InputTooComplex;
+use Phil\Markup\Exception\InvalidSource;
+use Phil\Markup\HtmlPurifier;
 use Phil\Markup\Level;
 use Phil\Markup\MarkupFormat;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -253,6 +256,62 @@ final class UjoBodyConverterTest extends TestCase
         $this->expectExceptionMessageIsOrContains('The ujo source cannot be read: The block type "nope" at blocks[0] is not registered.');
 
         $this->converter()->toUjo(Body::of('{"blocks":[{"id":"a","type":"nope","data":{}}]}', MarkupFormat::Ujo, ''), $this->publishedAt());
+    }
+
+    /**
+     * @param non-empty-string $message
+     */
+    #[DataProvider('refusedSources')]
+    public function testASourceNoReaderTakesIsRefused(string $source, string $format, string $message): void
+    {
+        foreach ([
+            fn (): array => $this->converter()->of($source, $format),
+            fn (): Body => $this->converter()->toUjo(Body::of($source, $format, ''), $this->publishedAt()),
+        ] as $read) {
+            try {
+                $read();
+                self::fail('The source is read.');
+            } catch (InvalidContent $invalidContent) {
+                self::assertStringStartsWith($message, $invalidContent->getMessage());
+            }
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string, string, non-empty-string}>
+     */
+    public static function refusedSources(): iterable
+    {
+        yield 'an unknown format' => ['x', 'nope', '"nope" is not a body format; use one of: markdown, '];
+        yield 'too many cells' => ['<table>'.str_repeat('<tr><td>x</td></tr>', 16_385).'</table>', 'html', 'The tables of the input hold more than 16384 cells'];
+        yield 'too long' => [str_repeat('a', 1_048_577), 'markdown', 'The input is 1048577 bytes long, above the limit of 1048576 bytes.'];
+    }
+
+    /**
+     * What the source becomes has limits of its own.
+     */
+    #[DataProvider('refusedResults')]
+    public function testAUjoOrAnHtmlTooLongIsRefused(DefaultCompiler $compiler, HtmlPurifier $purifier, string $message): void
+    {
+        $converter = new UjoBodyConverter($compiler, $purifier);
+        $this->expectExceptionObject(InvalidContent::because($message));
+
+        $converter->toUjo(Body::of('Le site **ouvre**.', MarkupFormat::Markdown, ''), $this->publishedAt());
+    }
+
+    /**
+     * @return iterable<string, array{DefaultCompiler, HtmlPurifier, string}>
+     */
+    public static function refusedResults(): iterable
+    {
+        yield 'the UJO' => [new DefaultCompiler(ujoMaxBytes: 40), SanitizerPurifier::defaultPolicies(), 'The input is 114 bytes long, above the limit of 40 bytes.'];
+        foreach (['no document' => InvalidSource::because('ujo', 'It is empty.'), 'too complex' => InputTooComplex::cells(5)] as $name => $refused) {
+            $purifier = self::createStub(HtmlPurifier::class);
+            $purifier->method('purify')->willThrowException($refused);
+            yield $name => [new DefaultCompiler(), $purifier, $refused->getMessage()];
+        }
+
+        yield 'the HTML' => [new DefaultCompiler(), SanitizerPurifier::defaultPolicies(maxBytes: 20), 'The input is 60 bytes long, above the limit of 20 bytes.'];
     }
 
     private function converter(bool $rawHtml = false): UjoBodyConverter

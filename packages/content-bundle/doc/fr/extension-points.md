@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=66e2bfae763afb8e6e869f12c1dd6799da3914e273db5c0a1c7dbdcfa92f803b -->
+<!-- phil-dev source-sha256=563e9df32bf7ada68f91e44912bcb52b81d3f327e1f67b5366ff48cc0bdc7174 -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace ou utilise. Chaque port a un adaptateur Doctrine enregistré quand le noyau a
@@ -297,6 +297,12 @@ final readonly class StrictPurifier implements HtmlPurifier
 
 Gardez un purificateur idempotent — du HTML qu'il a déjà purifié revient inchangé —, puisque chaque corps est purifié à
 l'écriture et de nouveau à la lecture.
+
+Avec `phil/markup-bundle`, quel que soit l'ordre des bundles, le compilateur et le purificateur sont les siens, avec les
+formats qu'il ajoute et les limites qu'on lui donne. Sans lui, le compilateur produit le HTML avec le
+`Phil\Ujo\Html\HtmlRenderer` de l'application quand il y en a un, celui de `phil/ujo-bundle`, que
+`phil/highlight-bundle` et `phil/typography-bundle` étendent. Les contenus déjà en ligne gardent leur HTML jusqu'à leur
+prochaine publication.
 
 ### `BodyConverter`
 
