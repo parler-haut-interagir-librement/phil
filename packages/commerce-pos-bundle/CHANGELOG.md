@@ -14,6 +14,12 @@ It adds three columns: the [upgrade notes](UPGRADE.md) give the migration.
 
 ### Security
 
+- With two processors of connected terminals, a notification signed by one could mark paid, failed, refunded or to
+  review a payment taken on a terminal of the other: only the payment's reference was looked at. The payment's terminal
+  must now name the adapter that verified the notification; any other is refused with `400`, and changes nothing. So is
+  one for a payment whose terminal is gone, or changed its adapter; a retired terminal still settles what it took.
+- A payment of the terminals' method that was never presented on a terminal is no longer settled by a notification: it
+  is answered as unknown.
 - **Migration.** On MySQL and MariaDB, the PIN of `Ann` no longer unlocks the register for `ann`, who has a PIN of
   their own: `BinaryKeysListener` gives the identifiers of people the `utf8mb4_bin` collation, and the repository
   tells apart two cashiers that differ by a trailing space. See [Upgrading to

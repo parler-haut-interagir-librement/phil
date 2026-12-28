@@ -43,10 +43,16 @@ each adapter in turn whether it recognises the request — by its signature head
 and read it. Once the payment is captured, the session counts it, once, with the processor's reference as its
 approval; a failed or cancelled payment is not counted.
 
+A signature only proves which processor speaks, so the notification applies only to a payment presented on a terminal
+of the adapter that verified it: with two processors connected, neither settles, fails, refunds or sets aside a
+payment taken on the other's terminals. The adapter is the one the payment's terminal names. Retire a terminal rather
+than delete its row or change its adapter: a retired terminal still settles what it took, while nobody settles the
+payments of a terminal that is gone.
+
 | Answer | Meaning |
 |---|---|
 | `200` | Applied, already applied, refused by the payment's state, a status the adapter does not know, or for a payment nobody presented |
-| `400` | No adapter recognises the notification, or its signature does not verify |
+| `400` | No adapter recognises the notification, its signature does not verify, or its payment was presented on a terminal of another adapter, or on one that is gone |
 | `413` | A body over 64 KiB, read to one byte past it and no further, or declared so by its `Content-Length` and refused unread |
 
 ## A status the adapter does not know
@@ -90,7 +96,9 @@ than given a package name of its own. It implements `Application\Contract\Paymen
 | `recognises(array $headers): bool` | Whether a request is this processor's, by a header it always sends |
 | `read(string $payload, array $headers): PaymentNotification` | Verifies the signature — with `hash_equals()` or the processor's library — and reads the event; its external reference is the payment id the charge carried. Throws `InvalidNotification` otherwise, and `UnknownTerminalStatus` for a verified notification whose status it does not know |
 
-An adapter keeps no state between two requests: the processor's client and its secret are its only properties.
+An adapter keeps no state between two requests: the processor's client and its secret are its only properties. It
+speaks for one account: an adapter that verified the notifications of several could not tell whose payment each one
+may settle.
 
 ## The fake terminal
 

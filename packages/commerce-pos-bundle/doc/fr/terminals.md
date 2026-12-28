@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4a7292b729d7019c04eaf60c336d8297325c07eccfc4c1e4852cf92c5af91d8c -->
+<!-- phil-dev source-sha256=3a999afebbefbd3d1f7aaa9c51b03011947014d98b57d3888c84cf6de9925d32 -->
 # Terminaux connectés
 
 Un terminal de carte connecté est piloté par le serveur, jamais par la caisse. La caisse demande un débit au serveur ;
@@ -44,10 +44,17 @@ adaptateur à tour de rôle s'il reconnaît la requête — par son en-tête de 
 reconnaît la vérifier et la lire. Une fois le paiement capturé, la session le compte, une seule fois, avec la référence
 du processeur comme autorisation ; un paiement échoué ou annulé n'est pas compté.
 
+Une signature prouve seulement quel processeur parle : la notification ne s'applique donc qu'à un paiement présenté sur
+un terminal de l'adaptateur qui l'a vérifiée. Avec deux processeurs branchés, aucun ne règle, ne fait échouer, ne
+rembourse ni ne met de côté un paiement pris sur les terminaux de l'autre. L'adaptateur est celui que nomme le terminal
+du paiement. Retirez un terminal avec `Terminal::retire()` plutôt que de supprimer sa ligne ou de changer son
+adaptateur : un terminal retiré règle encore ce qu'il a pris, tandis que personne ne règle les paiements d'un terminal
+disparu.
+
 | Réponse | Sens |
 |---|---|
 | `200` | Appliquée, déjà appliquée, refusée par l'état du paiement, un statut que l'adaptateur ne connaît pas, ou pour un paiement que personne n'a présenté |
-| `400` | Aucun adaptateur ne reconnaît la notification, ou sa signature ne se vérifie pas |
+| `400` | Aucun adaptateur ne reconnaît la notification, sa signature ne se vérifie pas, ou son paiement a été présenté sur un terminal d'un autre adaptateur, ou sur un terminal disparu |
 | `413` | Un corps de plus de 64 Kio, lu jusqu'à un octet au-delà et pas plus loin, ou annoncé tel par son `Content-Length` et refusé sans être lu |
 
 ## Un statut que l'adaptateur ne connaît pas
@@ -92,7 +99,8 @@ que d'un nom de paquet qui lui serait propre. Il implémente `Application\Contra
 | `read(string $payload, array $headers): PaymentNotification` | Vérifie la signature — avec `hash_equals()` ou la bibliothèque du processeur — et lit l'événement ; sa référence externe est l'identifiant du paiement que le débit portait. Lève `InvalidNotification` autrement, et `UnknownTerminalStatus` pour une notification vérifiée dont il ne connaît pas le statut |
 
 Un adaptateur ne garde aucun état entre deux requêtes : le client du processeur et son secret sont ses seules
-propriétés.
+propriétés. Il parle pour un seul compte : un adaptateur qui vérifierait les notifications de plusieurs ne pourrait pas
+dire de qui chacune peut régler le paiement.
 
 ## Le terminal factice
 
