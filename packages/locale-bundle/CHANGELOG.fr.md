@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6c67c190aa2f472bb82c3b454fa5081c6c37153f709e06aa2a63c752a543134 -->
+<!-- phil-dev source-sha256=18beae06f96ef0cd4ed9a837dc422efcad69a183b742b23922142f265ab75c8c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,7 +23,7 @@ La prochaine version est 0.1.0-alpha.
   quand chacune a le sien. `LocalizedRouteParameters` traduit un slug. Les liens et les boutons sont ceux de
   `phil/ux-kit-bundle`.
 - `phil_locale_offer()` : demande une langue au visiteur quand le site n'a aucune de celles qu'il a demandées, au lieu de
-  donner celle par défaut sans un mot.
+  donner celle par défaut sans un mot. La question est écrite dans chaque langue du site.
 - `phil_locale_alternates()` : le `hreflang` de chaque version d'une page, la même liste sur toutes, avec l'adresse sans
   langue, nommée par `x_default`, comme `x-default`.
 - `POST /locale/choose` : garde le choix dans un témoin et sur le compte, dans la table `phil_locale_account`, et émet

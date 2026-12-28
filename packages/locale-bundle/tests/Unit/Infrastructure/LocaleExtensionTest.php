@@ -19,6 +19,10 @@ use Symfony\Component\Routing\Generator\UrlGenerator;
 use Symfony\Component\Routing\RequestContext;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
+use Symfony\Component\Translation\IdentityTranslator;
+use Symfony\Component\Translation\Loader\ArrayLoader as ArrayLoaderOfTexts;
+use Symfony\Component\Translation\Translator;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Environment;
 use Twig\Extension\AttributeExtension;
 use Twig\Loader\ArrayLoader;
@@ -31,13 +35,13 @@ final class LocaleExtensionTest extends TestCase
      * @param list<Request> $requests
      */
     #[DataProvider('templates')]
-    public function testTheFunctions(string $template, string $expected, array $requests, bool $hasOne = false): void
+    public function testTheFunctions(string $template, string $expected, array $requests, bool $hasOne = false, ?TranslatorInterface $translator = null): void
     {
-        self::assertSame($expected, $this->render($template, $requests, $hasOne));
+        self::assertSame($expected, $this->render($template, $requests, $hasOne, $translator ?? self::translator(['fr', 'en'])));
     }
 
     /**
-     * @return iterable<string, array{0: string, 1: string, 2: list<Request>, 3?: bool}>
+     * @return iterable<string, array{0: string, 1: string, 2: list<Request>, 3?: bool, 4?: TranslatorInterface}>
      */
     public static function templates(): iterable
     {
@@ -62,7 +66,10 @@ final class LocaleExtensionTest extends TestCase
         yield 'one language' => ['{{ phil_locale_switcher() }}', '', [$plain], true];
         yield 'no page' => ['{{ phil_locale_switcher() }}{{ phil_locale_offer() }}{{ phil_locale_alternates() }}', '', []];
 
-        yield 'an offer' => ['{{ phil_locale_offer() }}', 'offer {"links":2,"action":"/choose","current":"/page","fields":{"locale":"locale","target":"_target"}}', [$unserved]];
+        yield 'an offer' => ['{{ phil_locale_offer() }}', 'offer {"links":2,"sentences":{"fr_CA":"Le lire en :","en":"Read it in:"},"action":"/choose","current":"/page","fields":{"locale":"locale","target":"_target"}}', [$unserved]];
+        yield 'an offer whose fallback speaks another language' => ['{{ phil_locale_offer() }}', 'offer {"links":2,"sentences":{"en":"Read it in:"},"action":"/choose","current":"/page","fields":{"locale":"locale","target":"_target"}}', [$unserved], false, self::translator(['en'])];
+        yield 'an offer nobody translated' => ['{{ phil_locale_offer() }}', 'offer {"links":2,"sentences":[],"action":"/choose","current":"/page","fields":{"locale":"locale","target":"_target"}}', [$unserved], false, self::translator([])];
+        yield 'an offer without catalogues' => ['{{ phil_locale_offer() }}', 'offer {"links":2,"sentences":[],"action":"/choose","current":"/page","fields":{"locale":"locale","target":"_target"}}', [$unserved], false, new IdentityTranslator()];
         yield 'an offer nobody needs' => ['{{ phil_locale_offer() }}', '', [$plain]];
         yield 'an offer of one language' => ['{{ phil_locale_offer() }}', '', [$unserved], true];
         yield 'an offer nobody resolved' => ['{{ phil_locale_offer() }}', '', [self::request('plain', 'en', null)]];
@@ -86,9 +93,27 @@ final class LocaleExtensionTest extends TestCase
     }
 
     /**
+     * The sentence in these languages, English after any other.
+     *
+     * @param list<string> $languages
+     */
+    private static function translator(array $languages): Translator
+    {
+        $translator = new Translator('en');
+        $translator->setFallbackLocales(['en']);
+        $translator->addLoader('array', new ArrayLoaderOfTexts());
+
+        foreach (array_intersect_key(['fr' => 'Le lire en :', 'en' => 'Read it in:'], array_flip($languages)) as $language => $text) {
+            $translator->addResource('array', ['offer.text' => $text], $language, 'phil_locale');
+        }
+
+        return $translator;
+    }
+
+    /**
      * @param list<Request> $requests
      */
-    private function render(string $template, array $requests, bool $hasOne): string
+    private function render(string $template, array $requests, bool $hasOne, TranslatorInterface $translator): string
     {
         $stack = new RequestStack();
         array_map($stack->push(...), $requests);
@@ -107,7 +132,7 @@ final class LocaleExtensionTest extends TestCase
             LocaleExtension::ALTERNATES => $dump('alternates'),
         ]), ['strict_variables' => true]);
         $twig->addExtension(new AttributeExtension(LocaleExtension::class));
-        $twig->addRuntimeLoader(new FactoryRuntimeLoader([LocaleExtension::class => static fn (): LocaleExtension => new LocaleExtension($locales, new LocaleLinks($locales, $urls), $stack, $urls)]));
+        $twig->addRuntimeLoader(new FactoryRuntimeLoader([LocaleExtension::class => static fn (): LocaleExtension => new LocaleExtension($locales, new LocaleLinks($locales, $urls), $stack, $urls, $translator)]));
 
         return $twig->render('page');
     }

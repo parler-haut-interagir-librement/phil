@@ -275,7 +275,7 @@ final class PhilLocaleBundle extends AbstractBundle
             ->public();
 
         $services->set(LocaleExtension::class)
-            ->args([service(SiteLocales::class), service(LocaleLinks::class), service('request_stack'), service('router')])
+            ->args([service(SiteLocales::class), service(LocaleLinks::class), service('request_stack'), service('router'), service('translator')])
             ->tag('twig.attribute_extension')
             // Its functions are methods of the service, which Twig reaches as a runtime.
             ->tag('twig.runtime');

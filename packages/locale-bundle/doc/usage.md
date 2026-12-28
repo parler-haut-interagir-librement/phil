@@ -40,8 +40,8 @@ The browser is asked only when `accept_language` is among the sources and there 
 
 With `set_php_locale`, this locale becomes PHP's default, which the filters of twig/intl-extra and the number and date
 fields of Symfony's forms read. Code that switches the locale for a while, such as an email sent in another language,
-puts back the language of the texts: give the locale yourself where it matters. So does the body of a `StreamedResponse`,
-which is written once Symfony gave its services their default language back.
+puts back the language of the texts: give the locale yourself where it matters. So does the body of a
+`StreamedResponse`, which is written once Symfony gave its services their default language back.
 
 ```twig
 {{ event.startsAt|format_datetime(locale: phil_formatting_locale()) }}
@@ -65,21 +65,24 @@ To write the markup yourself, read `phil_locale_links()`: each link has `locale`
 when the language has no address, and `isCurrent`.
 
 The names of the navigations and the sentence of the offer below are translated into English and French. For another
-language, add the keys `switcher.label`, `offer.label` and `offer.text` to the domain `phil_locale` of your translations.
+language your site serves, add the keys `switcher.label`, `offer.label` and `offer.text` to the domain `phil_locale` of
+your translations.
 
 ## A visitor whose language is not served
 
 A browser may name one language only, as Chrome is about to. When the site does not have it, the page is in the default
-locale, and nothing says that there are others. `{{ phil_locale_offer() }}` asks: a notice with a button per language,
-which posts the choice, keeps it and comes back to the page. It writes nothing for the other visitors: those who asked for
-no language, those whose address or earlier choice says one, and the robots of the search engines, which ask for none.
+locale, and nothing says that there are others. `{{ phil_locale_offer() }}` asks, at the top of the page: a notice with
+a line per language, a short sentence written in that language and a button, which posts the choice, keeps it and comes
+back to the page. A language whose `offer.text` is not translated has its button alone. It writes nothing for the other
+visitors: those who asked for no language, those whose address or earlier choice says one, and the robots of the search
+engines, which ask for none.
 
 ## Search engines
 
-`{{ phil_locale_alternates() }}`, in the `<head>`, writes a `<link rel="alternate" hreflang="…">` for each version of the
-page, itself included, with its whole address. Every version writes the same list: Google ignores one the others do not
-confirm. A language the page does not exist in, by a port that answers `null`, is left out, and a page read in a language
-it does not exist in lists nothing.
+`{{ phil_locale_alternates() }}`, in the `<head>`, writes a `<link rel="alternate" hreflang="…">` for each version of
+the page, itself included, with its whole address. Every version writes the same list: Google ignores one the others do
+not confirm. A language the page does not exist in, by a port that answers `null`, is left out, and a page read in a
+language it does not exist in lists nothing.
 
 With `x_default`, the list also names the address without a language, as [Configuration](configuration.md) shows; write
 the function on that page too.

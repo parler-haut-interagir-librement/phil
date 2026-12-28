@@ -23,7 +23,7 @@ The next version is 0.1.0-alpha.
   language when each has its own. `LocalizedRouteParameters` translates a slug. The links and buttons are those of
   `phil/ux-kit-bundle`.
 - `phil_locale_offer()`: asks a visitor for a language when the site has none of those they asked for, rather than give
-  the default one without a word.
+  the default one without a word. The question is written in each language of the site.
 - `phil_locale_alternates()`: the `hreflang` of each version of a page, the same list on all of them, with the address
   without a language, named by `x_default`, as `x-default`.
 - `POST /locale/choose`: keeps the choice in a cookie and on the account, in the table `phil_locale_account`, and

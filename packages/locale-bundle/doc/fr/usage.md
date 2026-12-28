@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5fa655c442347df8ee0787bc7b72b9cf61f5c57110dea1f026048471f735dec7 -->
+<!-- phil-dev source-sha256=1cd8a709f0281add131e95e14fef819762433c3d6c9be87254b9b8639be5cae5 -->
 # Utilisation
 
 ## Comment une langue est trouvée
@@ -18,8 +18,8 @@ dans la langue par défaut.
 | `zh-TW` | `zh` | rien : l'écriture diffère |
 | `es-419` | `es_MX`, `en` | `es_MX` : l'Amérique latine ne nomme aucun pays |
 
-Symfony suit la réponse : `app.request.locale`, le traducteur et le `_locale` des adresses que génère le routeur. En PHP,
-la requête garde le reste :
+Symfony suit la réponse : `app.request.locale`, le traducteur et le `_locale` des adresses que génère le routeur. En
+PHP, la requête garde le reste :
 
 ```php
 use Phil\LocaleBundle\Infrastructure\Http\LocaleListener;
@@ -56,11 +56,11 @@ corps d'une `StreamedResponse`, écrit une fois que Symfony a rendu à ses servi
 <html lang="{{ phil_language_tag() }}">
 ```
 
-`{{ phil_locale_switcher() }}` écrit une navigation avec toutes les langues, chacune écrite dans elle-même et marquée par
-`lang`. Celle en cours n'est pas un lien. Une langue qui a sa propre adresse est un lien vers la même page, avec sa
+`{{ phil_locale_switcher() }}` écrit une navigation avec toutes les langues, chacune écrite dans elle-même et marquée
+par `lang`. Celle en cours n'est pas un lien. Une langue qui a sa propre adresse est un lien vers la même page, avec sa
 requête. Quand toutes les langues partagent une adresse, c'est un bouton qui envoie le choix et revient à la page. Une
-langue dans laquelle la page n'existe pas, parce que sa route en nomme une autre et n'a pas d'adresse dans celle-ci, est
-omise.
+langue dans laquelle la page n'existe pas, parce que sa route en nomme une autre et n'a pas d'adresse dans celle-ci,
+est omise.
 
 Un lien n'enregistre rien : l'adresse dit la langue. `{{ phil_locale_switcher(remember: true) }}` envoie chaque choix,
 pour qu'il soit gardé pour les pages dont l'adresse ne la dit pas.
@@ -69,22 +69,24 @@ Pour écrire le balisage vous-même, lisez `phil_locale_links()` : chaque lien a
 `null` quand la langue n'a pas d'adresse, et `isCurrent`.
 
 Les noms des navigations et la phrase de l'offre ci-dessous sont traduits en anglais et en français. Pour une autre
-langue, ajoutez les clés `switcher.label`, `offer.label` et `offer.text` au domaine `phil_locale` de vos traductions.
+langue servie par votre site, ajoutez les clés `switcher.label`, `offer.label` et `offer.text` au domaine `phil_locale`
+de vos traductions.
 
 ## Un visiteur dont la langue n'est pas servie
 
 Un navigateur peut ne nommer qu'une langue, comme Chrome s'apprête à le faire. Quand le site ne l'a pas, la page est
-dans la langue par défaut, et rien ne dit qu'il y en a d'autres. `{{ phil_locale_offer() }}` pose la question : un avis
-avec un bouton par langue, qui envoie le choix, le garde et revient à la page. Il n'écrit rien pour les autres visiteurs
-: ceux qui n'ont demandé aucune langue, ceux dont l'adresse ou un choix antérieur la dit, et les robots des moteurs de
-recherche, qui n'en demandent pas.
+dans la langue par défaut, et rien ne dit qu'il y en a d'autres. `{{ phil_locale_offer() }}` pose la question, en haut
+de la page : un avis avec une ligne par langue, une courte phrase écrite dans cette langue et un bouton, qui envoie le
+choix, le garde et revient à la page. Une langue dont `offer.text` n'est pas traduit a son bouton seulement. Il n'écrit
+rien pour les autres visiteurs : ceux qui n'ont demandé aucune langue, ceux dont l'adresse ou un choix antérieur la
+dit, et les robots des moteurs de recherche, qui n'en demandent pas.
 
 ## Moteurs de recherche
 
-`{{ phil_locale_alternates() }}`, dans le `<head>`, écrit un `<link rel="alternate" hreflang="…">` pour chaque version de
-la page, elle comprise, avec son adresse entière. Toutes les versions écrivent la même liste : Google ignore celle que les
-autres ne confirment pas. Une langue dans laquelle la page n'existe pas, d'après un port qui répond `null`, est omise, et
-une page lue dans une langue où elle n'existe pas n'énumère rien.
+`{{ phil_locale_alternates() }}`, dans le `<head>`, écrit un `<link rel="alternate" hreflang="…">` pour chaque version
+de la page, elle comprise, avec son adresse entière. Toutes les versions écrivent la même liste : Google ignore celle
+que les autres ne confirment pas. Une langue dans laquelle la page n'existe pas, d'après un port qui répond `null`, est
+omise, et une page lue dans une langue où elle n'existe pas n'énumère rien.
 
 Avec `x_default`, la liste nomme aussi l'adresse sans langue, comme le montre la [configuration](configuration.md) ;
 écrivez la fonction sur cette page aussi.
@@ -94,9 +96,9 @@ La requête est omise, puisqu'elle ne fait souvent que suivre un visiteur. Nomme
 
 ## Caches
 
-`Vary` nomme les en-têtes lus pour trouver la langue : `Cookie` pour un choix, `Cookie` et `Authorization` pour un compte,
-`Accept-Language` pour le navigateur. Une page dont la route ou l'hôte dit la langue ne varie sur aucun, à moins que sa
-langue ait plusieurs `formats` et que `accept_language` soit parmi les sources.
+`Vary` nomme les en-têtes lus pour trouver la langue : `Cookie` pour un choix, `Cookie` et `Authorization` pour un
+compte, `Accept-Language` pour le navigateur. Une page dont la route ou l'hôte dit la langue ne varie sur aucun, à
+moins que sa langue ait plusieurs `formats` et que `accept_language` soit parmi les sources.
 
 Quand aucune source avant `account` ne répond, le compte est interrogé : un pare-feu paresseux authentifie alors le
 visiteur. La page d'une personne connectée par une session devient privée, comme Symfony le fait quand une page lit
@@ -104,13 +106,13 @@ l'utilisateur. Celle d'un visiteur qui n'est pas connecté reste telle que vous 
 
 ## Ce qui est gardé d'un visiteur
 
-Rien, tant qu'il n'emploie pas le sélecteur. Un choix envoyé écrit le témoin `phil_locale`, qui ne contient que la langue,
-et, pour un compte, une ligne de `phil_locale_account` : l'identifiant du compte et la langue. Avec `phil/privacy-bundle`,
-une demande d'accès donne cette langue et un effacement la supprime. Un identifiant qu'aucune ligne ne peut contenir, de
-plus de 191 caractères ou avec un caractère nul, n'est pas gardé. La ligne est trouvée quand l'identifiant de la
-demande est celui sous lequel le compte est gardé, celui de l'utilisateur Symfony par défaut : implémentez
-`CurrentAccount` quand ils diffèrent, par exemple quand on se connecte avec une adresse courriel, qui resterait aussi dans
-la table après un changement.
+Rien, tant qu'il n'emploie pas le sélecteur. Un choix envoyé écrit le témoin `phil_locale`, qui ne contient que la
+langue, et, pour un compte, une ligne de `phil_locale_account` : l'identifiant du compte et la langue. Avec
+`phil/privacy-bundle`, une demande d'accès donne cette langue et un effacement la supprime. Un identifiant qu'aucune
+ligne ne peut contenir, de plus de 191 caractères ou avec un caractère nul, n'est pas gardé. La ligne est trouvée quand
+l'identifiant de la demande est celui sous lequel le compte est gardé, celui de l'utilisateur Symfony par défaut :
+implémentez `CurrentAccount` quand ils diffèrent, par exemple quand on se connecte avec une adresse courriel, qui
+resterait aussi dans la table après un changement.
 
 Le formulaire n'est accepté que du site lui-même, d'après les en-têtes `Sec-Fetch-Site` ou `Origin` qu'écrit le
 navigateur, sans jeton CSRF, qui ouvrirait une session à chaque visiteur. La page où il revient est une page du site, ou

@@ -247,6 +247,11 @@ final class LocaleBundleTest extends TestCase
 
         self::assertSame('fr', $page->filter('html')->attr('lang'));
         self::assertSame(['fr', 'en'], $page->filter('.phil-locale-offer [data-slot="alert"] button[name="locale"]')->each(static fn (Crawler $button): ?string => $button->attr('value')));
+        // Each in its own language: whoever is asked may not read the one of the page.
+        self::assertSame([
+            ['fr', 'Ce site n’est pas offert dans votre langue. Le lire en :', 'Français'],
+            ['en', 'This site is not available in your language. Read it in:', 'English'],
+        ], $page->filter('.phil-locale-offer li')->each(static fn (Crawler $line): array => [$line->attr('lang'), $line->filter('p')->text(), $line->filter('button')->text()]));
 
         $client->submit($page->filter('.phil-locale-offer button')->first()->form(), serverParameters: ['HTTP_SEC_FETCH_SITE' => 'same-origin'] + $german);
         self::assertSame('/plain?b=2', $client->getResponse()->headers->get('Location'));

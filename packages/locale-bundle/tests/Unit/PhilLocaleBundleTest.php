@@ -68,7 +68,7 @@ final class PhilLocaleBundleTest extends TestCase
         self::assertSame(['kernel.event_subscriber' => [[]]], $container->getDefinition(LocaleListener::class)->getTags());
         self::assertSame([SiteLocales::class, AccountPreference::class, ChoiceCookie::class, ReturnAddress::class, 'event_dispatcher', 'logger'], $this->names($container->getDefinition(ChooseLocaleController::class)->getArguments()));
         self::assertTrue($container->getDefinition(ChooseLocaleController::class)->hasTag('controller.service_arguments'));
-        self::assertSame([SiteLocales::class, LocaleLinks::class, 'request_stack', 'router'], $this->names($container->getDefinition(LocaleExtension::class)->getArguments()));
+        self::assertSame([SiteLocales::class, LocaleLinks::class, 'request_stack', 'router', 'translator'], $this->names($container->getDefinition(LocaleExtension::class)->getArguments()));
         self::assertSame(['twig.attribute_extension' => [[]], 'twig.runtime' => [[]]], $container->getDefinition(LocaleExtension::class)->getTags());
 
         $links = $container->getDefinition(LocaleLinks::class)->getArguments();

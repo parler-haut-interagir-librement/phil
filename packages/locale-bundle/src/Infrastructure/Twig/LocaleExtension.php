@@ -13,6 +13,9 @@ use Phil\LocaleDimensions\Locale;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Translation\MessageCatalogueInterface;
+use Symfony\Component\Translation\TranslatorBagInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Twig\Attribute\AsTwigFunction;
 use Twig\Environment;
 
@@ -34,6 +37,7 @@ final readonly class LocaleExtension
         private LocaleLinks $links,
         private RequestStack $requests,
         private UrlGeneratorInterface $urls,
+        private TranslatorInterface $translator,
     ) {
     }
 
@@ -102,8 +106,8 @@ final readonly class LocaleExtension
     }
 
     /**
-     * The choice of a language, for a visitor whose browser, account or address asked for none the site serves; nothing for
-     * the others. The language chosen is kept, and the choice is not offered again.
+     * The choice of a language, said in each of them, for a visitor whose browser, account or address asked for none the
+     * site serves; nothing for the others. The language chosen is kept, and the choice is not offered again.
      */
     #[AsTwigFunction('phil_locale_offer', needsEnvironment: true, isSafe: ['html'])]
     public function offer(Environment $twig): string
@@ -117,6 +121,7 @@ final readonly class LocaleExtension
 
         return $twig->render(self::OFFER, [
             'links' => $links,
+            'sentences' => $this->sentences($links),
             'action' => $this->urls->generate(ChooseLocaleController::ROUTE),
             'current' => $this->links->current($request),
             'fields' => self::FIELDS,
@@ -135,5 +140,37 @@ final readonly class LocaleExtension
         $alternates = $request instanceof Request ? $this->links->alternates($request, $query) : [];
 
         return [] === $alternates ? '' : $twig->render(self::ALTERNATES, ['alternates' => $alternates]);
+    }
+
+    /**
+     * The sentence of the offer in each language it is translated into: one that fell back to another language would be
+     * announced, and read aloud, as what it is not.
+     *
+     * @param list<LocaleLink> $links
+     *
+     * @return array<string, string>
+     */
+    private function sentences(array $links): array
+    {
+        $sentences = [];
+
+        foreach ($links as $link) {
+            if ($this->isOfferTranslatedInto($link->locale)) {
+                $sentences[$link->locale->value] = $this->translator->trans('offer.text', [], 'phil_locale', $link->locale->value);
+            }
+        }
+
+        return $sentences;
+    }
+
+    private function isOfferTranslatedInto(Locale $locale): bool
+    {
+        $catalogue = $this->translator instanceof TranslatorBagInterface ? $this->translator->getCatalogue($locale->value) : null;
+
+        while ($catalogue instanceof MessageCatalogueInterface && !$catalogue->defines('offer.text', 'phil_locale')) {
+            $catalogue = $catalogue->getFallbackCatalogue();
+        }
+
+        return $catalogue instanceof MessageCatalogueInterface && true === Locale::tryFromString($catalogue->getLocale())?->sharesLanguageWith($locale);
     }
 }
