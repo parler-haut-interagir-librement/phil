@@ -48,7 +48,7 @@ Building the image downloads, and only then:
 | The base image `node:24.24.0-bookworm-slim` | Docker's public registry, `registry-1.docker.io/library/node` | 75 MB compressed |
 | `chromium`, `chromium-common` and their libraries | Debian bookworm, `deb.debian.org` | 150 to 250 MB of packages |
 | `fonts-dejavu-core`, `fonts-noto-core` | Debian bookworm, `deb.debian.org` | 40 MB |
-| `@mermaid-js/mermaid-cli` 11.17.1, `mermaid` 11.17.2, `puppeteer` 25.16.0 and their dependencies, at the versions of `package-lock.json` | npm, `registry.npmjs.org` | 465 MB unpacked |
+| `@mermaid-js/mermaid-cli` 11.17.1, `mermaid` 11.17.2, `katex` 0.18.10, `puppeteer` 25.16.0 and their dependencies, at the versions of `package-lock.json` | npm, `registry.npmjs.org` | 465 MB unpacked |
 
 Puppeteer downloads no browser of its own: it drives Debian's. The sizes depend on the day's packages and are measured
 at the first build.

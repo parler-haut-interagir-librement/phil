@@ -51,3 +51,21 @@ bin/console doctrine:migrations:migrate
 | `version` | `INTEGER` | The optimistic lock of Doctrine. |
 
 Without DoctrineBundle, the application names its own repository: see [Configuration](configuration.md).
+
+### Collation of the keys
+
+On MySQL and MariaDB, whose default collations fold case and accents, `subject_type` and `subject_id` take
+`utf8mb4_bin`, set on the mapping by `BinaryKeysListener`: the works `aB3` and `Ab3` each have their own license.
+PostgreSQL and SQLite compare these identifiers byte by byte already.
+
+### Upgrading from 0.2
+
+Until 0.3, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
+writes the migration that brings them to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. It was tried on MySQL
+8.4 and MariaDB 11.8. The server rewrites the table and holds the writes meanwhile: choose a quiet moment for a large
+one. Every row is kept. On PostgreSQL and SQLite the diff has nothing to write.
+
+**What the collation had already confused stays to be repaired.** When `aB3` had a declaration, `Ab3` was shown with its
+license and could not have its own: after the migration it has none, and is to be declared. A change or a removal meant
+for `Ab3` reached the declaration of `aB3`: check it. Identifiers that never differ by case, numbers or UUIDs, were not
+exposed.

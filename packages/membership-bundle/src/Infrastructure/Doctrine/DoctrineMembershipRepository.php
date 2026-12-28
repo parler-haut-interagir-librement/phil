@@ -51,7 +51,7 @@ final readonly class DoctrineMembershipRepository implements MembershipRepositor
         if (null === $source->reference) {
             $query->andWhere('membership.sourceReference IS NULL');
         } else {
-            $query->andWhere('membership.sourceReference = :reference')->setParameter('reference', $source->reference);
+            $query->andWhere('membership.sourceReference = :reference AND LENGTH(membership.sourceReference) = LENGTH(:reference)')->setParameter('reference', $source->reference);
         }
 
         /** @var list<Membership> */
@@ -63,7 +63,7 @@ final readonly class DoctrineMembershipRepository implements MembershipRepositor
     {
         /** @var list<Membership> */
         return $this->memberships()
-            ->where('membership.member = :member')
+            ->where('membership.member = :member AND LENGTH(membership.member) = LENGTH(:member)')
             ->setParameter('member', $member)
             ->orderBy('membership.memberSince', 'ASC')
             ->addOrderBy('membership.id', 'ASC')
@@ -77,7 +77,7 @@ final readonly class DoctrineMembershipRepository implements MembershipRepositor
         /** @var list<Membership> */
         return $this->memberships()
             ->innerJoin(AttachedMember::class, 'attached', 'WITH', 'attached.membershipId = membership.id')
-            ->where('attached.member = :member')
+            ->where('attached.member = :member AND LENGTH(attached.member) = LENGTH(:member)')
             ->setParameter('member', $member)
             ->orderBy('membership.id', 'ASC')
             ->getQuery()
@@ -172,8 +172,10 @@ final readonly class DoctrineMembershipRepository implements MembershipRepositor
      */
     private function standingHolders(DateTimeImmutable $at): array
     {
-        /** @var list<string> */
-        return $this->standing($at)->select('DISTINCT membership.member')->getQuery()->getSingleColumnResult();
+        /** @var list<array{member: string}> $rows */
+        $rows = $this->standing($at)->select('DISTINCT membership.member AS member, LENGTH(membership.member) AS length')->getQuery()->getScalarResult();
+
+        return array_column($rows, 'member');
     }
 
     /**
@@ -181,12 +183,14 @@ final readonly class DoctrineMembershipRepository implements MembershipRepositor
      */
     private function standingAttached(DateTimeImmutable $at): array
     {
-        /** @var list<string> */
-        return $this->standing($at)
-            ->select('DISTINCT attached.member')
+        /** @var list<array{member: string}> $rows */
+        $rows = $this->standing($at)
+            ->select('DISTINCT attached.member AS member, LENGTH(attached.member) AS length')
             ->innerJoin(AttachedMember::class, 'attached', 'WITH', 'attached.membershipId = membership.id')
             ->getQuery()
-            ->getSingleColumnResult();
+            ->getScalarResult();
+
+        return array_column($rows, 'member');
     }
 
     private function standing(DateTimeImmutable $at): QueryBuilder

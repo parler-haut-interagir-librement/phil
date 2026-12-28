@@ -6,6 +6,15 @@ All notable changes to `phil/mcp-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Security
+
+- Requires `phil/api-keys-bundle` 0.5, and no longer accepts the versions before it, where, on MySQL and MariaDB, the
+  tokens of `Ann` were listed for `ann`. Run its migration on MySQL and MariaDB.
+
 ## 0.1.2-alpha - 2026-12-26
 
 ### Security

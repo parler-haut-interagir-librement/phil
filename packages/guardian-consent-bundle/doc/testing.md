@@ -13,6 +13,11 @@ configuration. The functional suite, under `tests/Functional`, boots a kernel wi
 TwigBundle and DoctrineBundle on a SQLite file, and follows a request from the member's page to the guardian's answer,
 then the handover after the clock moves. In the monorepo, Infection holds the package at 100 % of covered mutants.
 
+The integration suite, under `tests/Integration`, runs the Doctrine storage on MySQL 8.4 and PostgreSQL 17, at
+`PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them: the tables of the version before are
+migrated with their rows, the next migration has nothing to do, and two identifiers that differ by case or accents are
+never mixed.
+
 The fuzz target `guardian-identifier`, run by `phil-dev fuzz`, gives any bytes as a guardian's address and checks that
 each is named by `guardian-` and 64 hexadecimal digits, the same as the address in lowercase.
 

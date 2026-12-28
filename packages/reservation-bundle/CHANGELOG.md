@@ -8,10 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.3-alpha.
+The next version is 0.2.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row. See [Upgrading from 0.1](doc/installation.md#upgrading-from-01).
+On PostgreSQL, there is nothing to run.
 
 ### Security
 
+- On MySQL and MariaDB, a query of the application for the reservations of the holder `ann` no longer finds, exports or
+  erases those of `Ann`: `holder` set no collation, so that it folded case and accents. `BinaryKeysListener` gives it
+  `utf8mb4_bin`.
 - Refuses `phil/calendar-bundle` before 0.5.0-alpha when installed, where MySQL let a member read and erase the calendar
   of another; earlier versions are no longer accepted.
 

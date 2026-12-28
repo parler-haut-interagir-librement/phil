@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=08b37522c872f584b5d442d683b316a968d2429d3e5bfde4a8887f9a60833df8 -->
+<!-- phil-dev source-sha256=519904cbff6982d3976e9c198599e81a469e8ffef5c3a91941fdb93aaff82fd5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/map-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Sécurité
+
+- Refuse `phil/reservation-bundle` avant la 0.2 quand il est installé : sur MySQL et MariaDB, les réservations d'`Ann`
+  étaient trouvées pour le titulaire `ann`. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.4.0-alpha - 2026-12-26
 

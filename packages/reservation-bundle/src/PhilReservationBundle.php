@@ -12,6 +12,7 @@ use Phil\ReservationBundle\Application\Reservations;
 use Phil\ReservationBundle\Infrastructure\Calendar\ReservationItems;
 use Phil\ReservationBundle\Infrastructure\Console\ExpireHoldsCommand;
 use Phil\ReservationBundle\Infrastructure\Console\SendRemindersCommand;
+use Phil\ReservationBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ReservationBundle\Infrastructure\Doctrine\DoctrineReservationRepository;
 use Phil\ReservationBundle\Infrastructure\Doctrine\DoctrineResourceRepository;
 use Phil\ReservationBundle\Infrastructure\Form\ReservationType;
@@ -107,6 +108,8 @@ final class PhilReservationBundle extends AbstractBundle
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         $services = $container->services();
+
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         // The ports by reflection: the bundle class wires adapters, and names no class of the domain.
         foreach ([DoctrineResourceRepository::class, DoctrineReservationRepository::class] as $adapter) {

@@ -62,6 +62,24 @@ php bin/console doctrine:migrations:diff
 php bin/console doctrine:migrations:migrate
 ```
 
+### Collation of the keys
+
+On MySQL and MariaDB, whose default collations fold case and accents, `member_id` and `guardian_id` take `utf8mb4_bin`,
+set on the mapping by `BinaryKeysListener`: the age and the consents of `Ann` are never those of `ann`. PostgreSQL and
+SQLite compare these identifiers byte by byte already.
+
+### Upgrading from 0.1
+
+Until 0.2, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
+writes the migration that brings them to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. It was tried on MySQL
+8.4 and MariaDB 11.8. The server rewrites the tables and holds the writes meanwhile: choose a quiet moment for a large
+one. Every row is kept. On PostgreSQL and SQLite the diff has nothing to write.
+
+**What the collation had already confused stays to be repaired.** Registering `ann` when `Ann` was registered replaced
+the date `Ann` reaches the age of consent with that of `ann`, and added no row: `ann` has none, and is to be registered
+again, with the date of `Ann` checked. The consents of one were those of the other. An erasure made for one of the two
+also removed the age and the proofs of the other, which cannot be undone from the tables.
+
 ## The sweep
 
 Run the sweep once a day, from cron or Symfony Scheduler: it erases the requests left unanswered past their

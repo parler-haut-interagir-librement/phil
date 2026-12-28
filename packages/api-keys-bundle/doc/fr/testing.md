@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=54f4efac6d24a41745b018031c551ade66cdc0f2f4f8b7742c7cf5e574609d59 -->
+<!-- phil-dev source-sha256=ce1a2554bd0795b370eab48f5012500472682ac33ba4a1fe71be678615fd8531 -->
 # Tests
 
 ## Les tests du bundle
@@ -13,6 +13,11 @@ avec une paire de clés qu'il fabrique, les intégrations, les quatre commandes,
 suite `tests/Functional` démarre une application avec FrameworkBundle, SecurityBundle, TwigBundle, DoctrineBundle sur
 SQLite, `phil/api-contract-bundle`, `phil/rate-limit-bundle` et `phil/usage-meter-bundle`. Elle suit un jeton de la
 page des membres jusqu'à l'API (ses portées, son quota, sa révocation), à travers un rapport de l'analyse de secrets de GitHub et à travers les commandes ; elle connecte aussi le client de test à l'API avec les attributs d'un jeton, et sans eux.
+
+La suite d'intégration, sous `tests/Integration`, fait tourner le stockage Doctrine sur MySQL 8.4 et PostgreSQL 17, à
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est sautée sans eux : les tables de la version précédente sont
+migrées avec leurs lignes, la migration suivante n'a rien à faire, et deux identifiants qui diffèrent par la casse ou
+les accents ne sont jamais confondus.
 
 Depuis la racine du monodépôt :
 

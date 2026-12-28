@@ -17,6 +17,7 @@
 | `Application\Message\SendReservationReminder` | The Messenger message of a reminder |
 | `Application\Exception\ReservationRefused` | A refusal, with its decision |
 | `Application\Exception\NotFound` | A resource or reservation missing, or a resource inactive |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Doctrine\DoctrineResourceRepository` | The resources with Doctrine |
 | `Infrastructure\Doctrine\DoctrineReservationRepository` | The reservations and the lock with Doctrine |
 | `Infrastructure\Form\ReservationType` | The reservation form |

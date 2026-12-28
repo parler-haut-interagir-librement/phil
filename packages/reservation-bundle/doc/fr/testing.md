@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1bb554722735138a7e4d3500a52a5d362e95c1d9f7a1249438947480fc0dce5b -->
+<!-- phil-dev source-sha256=84689427bd38e2854fd06f1502fb9925b06daaf4a059dcdda2c866d78bed322f -->
 # Tests
 
 | Aspect | Ce qui est couvert |
@@ -8,7 +8,7 @@
 | Dépôts Doctrine | SQLite en mémoire : ce qui est conservé, les moments écrits et lus en UTC dans un processus d'un autre fuseau horaire, les filtres et l'ordre de chaque requête, le verrou validé et annulé |
 | Formulaire, messages, commandes, Messenger, calendrier | Chacun seul, avec les traductions du bundle |
 | Le bundle | Ses services et ses options, la passe de compilation, le mappage, et un noyau sur SQLite avec le calendrier, Messenger et un écouteur des événements |
-| MySQL 8.4 et PostgreSQL 17 | `tests/Integration` : les tables tirées du mappage, ce qui est conservé, chaque requête, la version d'une réservation, la cascade d'une ressource supprimée, les temps tampons de voisines additionnés, et six processus qui se disputent la dernière unité |
+| MySQL 8.4 et PostgreSQL 17 | `tests/Integration` : les tables tirées du mappage, ce qui est conservé, chaque requête, la version d'une réservation, la cascade d'une ressource supprimée, les temps tampons de voisines additionnés, et six processus qui se disputent la dernière unité, et les titulaires `Ann` et `ann` distingués une fois migrées les tables de la version précédente |
 
 Infection exige du bundle 100 % de mutants tués.
 

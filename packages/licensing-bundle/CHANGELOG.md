@@ -8,9 +8,23 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.3.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row. See [Upgrading from 0.2](doc/installation.md#upgrading-from-02).
+On PostgreSQL, there is nothing to run.
+
 ### Changed
 
+- `doctrine/dbal` moves from the development requirements to the requirements: the listener of the keys reads its
+  platforms. The ORM already installs it.
 - The development requirements accept `phil/ujo` 0.4, the minor version its main branch opens, as well as 0.3.
+
+### Security
+
+- On MySQL and MariaDB, the work `Ab3` is no longer shown, printed nor exported under the license declared for `aB3`,
+  and can have its own: `subject_type` and `subject_id` set no collation, so that they folded case. `BinaryKeysListener`
+  gives them `utf8mb4_bin`.
 
 ## 0.2.2-alpha - 2026-12-22
 

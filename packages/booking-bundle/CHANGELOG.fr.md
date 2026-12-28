@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9fc6d13a751fb08746d5786701df110a929c1313be73c57a400d9b8f505cff2f -->
+<!-- phil-dev source-sha256=2afc4792802a7c50f5df5eda332ba347948ef67a200ce8cf9d044633d8c6a5f3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,8 @@ La prochaine version est la 0.1.1-alpha.
 
 ### Sécurité
 
+- Demande `phil/reservation-bundle` 0.2, et n'accepte plus les versions antérieures, où, sur MySQL et MariaDB, les
+  réservations d'`Ann` étaient trouvées pour le titulaire `ann`. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/commerce-stored-value-bundle` avant la 0.4 : sur MySQL et MariaDB, `ann` dépensait le crédit en magasin
   de `Ann`. Exécutez sa migration sur MySQL et MariaDB.
 

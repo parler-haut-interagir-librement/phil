@@ -6,6 +6,26 @@ All notable changes to `phil/guardian-consent-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row. See [Upgrading from 0.1](doc/installation.md#upgrading-from-01).
+On PostgreSQL, there is nothing to run.
+
+### Changed
+
+- `doctrine/dbal` moves from the development requirements to the requirements: the listener of the keys reads its
+  platforms. The ORM already installs it.
+
+### Security
+
+- On MySQL and MariaDB, the consents of `Ann` no longer count for `ann`, registering `ann` no longer replaces the date
+  `Ann` reaches the age of consent, and exporting or erasing a member or a guardian no longer touches another:
+  `member_id` and `guardian_id` set no collation, so that they folded case and accents. `BinaryKeysListener` gives them
+  `utf8mb4_bin`.
+
 ## 0.1.2-alpha - 2026-12-26
 
 ### Changed

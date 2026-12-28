@@ -23,6 +23,7 @@
     "require": {
         "php": ">=8.5",
         "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
         "phil/ddd": "^0.1@dev",
@@ -41,7 +42,6 @@
     },
     "require-dev": {
         "ext-pdo_sqlite": "*",
-        "doctrine/dbal": "^4.6",
         "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phpunit/phpunit": "^13.4",
         "psr/clock": "^1.0",
@@ -84,7 +84,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         }
     }
 }

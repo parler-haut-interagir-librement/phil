@@ -47,7 +47,7 @@
         "ext-gd": "*",
         "ext-uri": "*",
         "phil/reservation": "^0.1@dev",
-        "phil/reservation-bundle": "^0.1@dev",
+        "phil/reservation-bundle": "^0.2@dev",
         "php-webdriver/webdriver": "^1.16",
         "phpunit/phpunit": "^13.4",
         "psr/clock": "^1.0",
@@ -65,6 +65,9 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/ux-twig-component": "^3.9.1",
         "symfony/yaml": "^8.2"
+    },
+    "conflict": {
+        "phil/reservation-bundle": "<0.2"
     },
     "suggest": {
         "ext-gd": "To cut large images into the tiles of a floor plan",
