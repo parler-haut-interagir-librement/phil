@@ -27,7 +27,7 @@
         "ext-libxml": "*",
         "ext-mbstring": "*",
         "phil/translation-bundle": "^0.3@dev",
-        "phil/translation-memory": "^0.2@dev",
+        "phil/translation-memory": "^0.3@dev",
         "phil/ujo": "^0.3@dev || ^0.4@dev",
         "phil/ux-kit-bundle": "^0.11@dev",
         "psr/clock": "^1.0",
