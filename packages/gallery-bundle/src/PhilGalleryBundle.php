@@ -15,6 +15,7 @@ use Phil\GalleryBundle\Application\GalleryPages;
 use Phil\GalleryBundle\Domain\Repository\GalleryRepository;
 use Phil\GalleryBundle\Infrastructure\Calendar\CalendarEventParticipants;
 use Phil\GalleryBundle\Infrastructure\DependencyInjection\OptionalIntegrationsPass;
+use Phil\GalleryBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\GalleryBundle\Infrastructure\Doctrine\DoctrineGalleryRepository;
 use Phil\GalleryBundle\Infrastructure\Memory\InMemoryGalleryRepository;
 use Phil\GalleryBundle\Infrastructure\Moderation\GalleryModerationTarget;
@@ -157,11 +158,14 @@ final class PhilGalleryBundle extends AbstractBundle
         /** @var array{enabled: bool, store: string, entity_manager: string, policy: ?string, editors: list<string>, members_create_albums: bool, max_photos: int<1, max>, max_pending: int<1, max>, participants: ?string, calendar_member_kind: string, moderation: bool, stand_in: string} $config */
         $builder->setParameter('phil_gallery.enabled', $config['enabled']);
 
+        $services = $container->services();
+        // The tables stay mapped when the bundle is off or keeps its rows in memory: a migration written then would
+        // take the collation of the keys back.
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
+
         if (!$config['enabled']) {
             return;
         }
-
-        $services = $container->services();
 
         if ('memory' === $config['store']) {
             $services->set(InMemoryGalleryRepository::class);

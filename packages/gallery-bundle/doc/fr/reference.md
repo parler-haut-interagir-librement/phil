@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f8ce153e994a54a36b134297cb100980085612d7a8a8576797ad55eb9584a29 -->
+<!-- phil-dev source-sha256=ad749444dd4ca30454d7ca468ba6f14048c52ab10db182d459366dd1ba5a8a15 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -32,6 +32,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\GalleryBundle\Domain\Repository\GalleryRepository` | Où sont gardés albums et photos. |
 | `Phil\GalleryBundle\Domain\Exception\GalleryException` | Toutes les exceptions du bundle. |
 | `Phil\GalleryBundle\Domain\Exception\InvalidGallery` | Une valeur qu'un album, une photo ou une règle ne peut prendre, ou un changement que son état refuse. |
+| `Phil\GalleryBundle\Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Phil\GalleryBundle\Infrastructure\Doctrine\DoctrineGalleryRepository` | Albums et photos dans Doctrine. |
 | `Phil\GalleryBundle\Infrastructure\Memory\InMemoryGalleryRepository` | Albums et photos gardés par un seul processus. |
 | `Phil\GalleryBundle\Infrastructure\Policy\ConfiguredGalleryPolicy` | La politique de la configuration. |

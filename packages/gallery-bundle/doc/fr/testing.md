@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e87707e1319de0185518360c9b36f7f629be4b65c0225849c162c61b85d59ce -->
+<!-- phil-dev source-sha256=facf73c85e699f6aed5e49340a95e3ee27356c75a262f2c2be99a67f03003ad5 -->
 # Tests
 
 ## Les tests du paquet
@@ -14,6 +14,11 @@ de Symfony, les albums sont gardés en mémoire ou par Doctrine sur SQLite en m�
 dépôts au même comportement. Les dates de prise sont lues dans des images JPEG que les tests écrivent, avec leur EXIF.
 Les calculs du contrôleur Stimulus s'exécutent sous le lanceur de tests de Node. Dans le monodépôt, Infection maintient
 le paquet à 100 % des mutants couverts.
+
+La suite d'intégration, sous `tests/Integration`, fait tourner le stockage Doctrine sur MySQL 8.4 et PostgreSQL 17, à
+`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est sautée sans eux : les tables de la version précédente sont
+migrées avec leurs lignes, la migration suivante n'a rien à faire, et deux identifiants qui diffèrent par la casse ou
+les accents ne sont jamais confondus.
 
 ## Fuzzing
 

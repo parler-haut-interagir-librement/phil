@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b33560f27d680d2f3df91932b8bca1fc0a11f09232021c94418c3188878cf1a3 -->
+<!-- phil-dev source-sha256=079fa73e29ff019639d8d0df0c178fc19fb13cd09f0ce11948fcf02834f34a4a -->
 # Installation
 
 ```sh
@@ -30,3 +30,24 @@ Chaque intégration ne sert que si son paquet est installé et son bundle activ�
 
 Le contrôleur Stimulus est livré dans `assets/` : avec Symfony UX, il s'enregistre sous
 `phil--gallery-bundle--gallery-viewer`.
+
+## Collation des clés
+
+Sur MySQL et MariaDB, dont les collations par défaut ignorent la casse et les accents, le propriétaire d'un album, son
+événement et le contributeur d'une photo prennent `utf8mb4_bin`, que `BinaryKeysListener` pose sur le mappage : `ann` ne
+possède jamais les albums d'`Ann`, et l'événement `con-1` n'est pas l'événement `Con-1`. L'écouteur reste avec `enabled:
+false` et `store: memory`, où les tables restent mappées. PostgreSQL et SQLite comparent déjà ces identifiants octet par
+octet.
+
+## Mise à niveau depuis 0.2
+
+Jusqu'à la 0.3, ces colonnes gardaient sur MySQL et MariaDB la collation par défaut de la connexion.
+`doctrine:migrations:diff` écrit la migration qui les amène à `utf8mb4_bin` ; exécutez-la avec
+`doctrine:migrations:migrate`. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit les tables et
+retient les écritures pendant ce temps : choisissez un moment calme si l'une est grande. Chaque ligne est gardée. Sur
+PostgreSQL et SQLite, le diff n'a rien à écrire.
+
+**Ce que la collation avait déjà confondu reste à réparer.** L'export d'`ann` donnait les albums et les photos d'`Ann`.
+Son effacement les supprimait, ou les donnait au remplaçant : cherchez dans vos sauvegardes si un membre a perdu des
+albums après l'effacement d'un autre dont l'identifiant diffère par la casse ou les accents. Aucune clé n'est unique :
+la migration ne s'arrête jamais sur un doublon.

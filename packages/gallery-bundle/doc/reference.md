@@ -31,6 +31,7 @@ Every public type of the package, with its role.
 | `Phil\GalleryBundle\Domain\Repository\GalleryRepository` | Where albums and photos are kept. |
 | `Phil\GalleryBundle\Domain\Exception\GalleryException` | Every exception of the bundle. |
 | `Phil\GalleryBundle\Domain\Exception\InvalidGallery` | A value an album, a photo or a rule cannot take, or a change its state refuses. |
+| `Phil\GalleryBundle\Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Phil\GalleryBundle\Infrastructure\Doctrine\DoctrineGalleryRepository` | Albums and photos in Doctrine. |
 | `Phil\GalleryBundle\Infrastructure\Memory\InMemoryGalleryRepository` | Albums and photos kept by one process. |
 | `Phil\GalleryBundle\Infrastructure\Policy\ConfiguredGalleryPolicy` | The policy of the configuration. |
