@@ -15,6 +15,7 @@ use Phil\LicensingBundle\Domain\Contract\LicenseDeclarationRepository;
 use Phil\LicensingBundle\Domain\Finder\LicenseFinder;
 use Phil\LicensingBundle\Domain\ValueObject\DataMiningReservation;
 use Phil\LicensingBundle\Domain\ValueObject\License;
+use Phil\LicensingBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\LicensingBundle\Infrastructure\Doctrine\DoctrineLicenseDeclarations;
 use Phil\LicensingBundle\Infrastructure\Form\AttributionType;
 use Phil\LicensingBundle\Infrastructure\Form\Finder\LicenseFinderStepType;
@@ -198,6 +199,11 @@ final class PhilLicensingBundle extends AbstractBundle
 
         if (class_exists(Node::class)) {
             $builder->register(LicenseStructuredData::class, LicenseStructuredData::class)->setPublic(true);
+        }
+
+        // Like the mapping, whichever repository the application names.
+        if ($this->hasBundle($builder, 'DoctrineBundle')) {
+            $builder->register(BinaryKeysListener::class, BinaryKeysListener::class)->addTag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
         }
 
         $repository = $config['repository'];

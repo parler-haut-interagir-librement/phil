@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ee833c8b1dc0176c98a0b8518ba6753e78acb552b8fdb887ee91a9fc50aac3b7 -->
+<!-- phil-dev source-sha256=671a7e3f7755200b38557a04d34781396b7e21222fcef64f87644437679c52ee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,24 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.3.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.2](doc/fr/installation.md#mise-à-niveau-depuis-02). Sur PostgreSQL, il n'y a rien à exécuter.
+
 ### Modifié
 
+- `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes.
+  L'ORM l'installe déjà.
 - Les dépendances de développement acceptent `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi
   que 0.3.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, l'œuvre `Ab3` n'est plus montrée, imprimée ni exportée sous la licence déclarée pour `aB3`, et
+  peut avoir la sienne : `subject_type` et `subject_id` ne fixaient aucune collation, si bien qu'elles ignoraient la
+  casse. `BinaryKeysListener` leur donne `utf8mb4_bin`.
 
 ## 0.2.2-alpha - 2026-12-22
 

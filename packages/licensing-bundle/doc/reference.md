@@ -36,6 +36,7 @@
 | `Application\Exception\PrintSubjectRequired` | A print that names no work, refused by the strict printing. |
 | `Application\ExportGuard` | The check before an export. |
 | `Application\LicenseCompliance` | The compliance check. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Infrastructure\Doctrine\DoctrineLicenseDeclarations` | The declarations through Doctrine. |
 | `Infrastructure\Http\TdmReservationHeaders` | The TDMRep headers of the work a response names. |
 | `Infrastructure\Security\ExportVoter` | `PHIL_LICENSING_EXPORT`. |

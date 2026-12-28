@@ -16,6 +16,7 @@ Every public type of the package, with its role.
 | `Phil\GuardianConsentBundle\Domain\Model\RequestRecord` | The row of a request. |
 | `Phil\GuardianConsentBundle\Domain\Model\ProofRecord` | The row of a proof, in the order it was recorded. |
 | `Phil\GuardianConsentBundle\Domain\Exception\UnreadableRecord` | A row the library no longer reads, changed outside the bundle. |
+| `Phil\GuardianConsentBundle\Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Phil\GuardianConsentBundle\Infrastructure\Doctrine\DoctrineMinorStore` | The library's `MinorStore` on Doctrine ORM. |
 | `Phil\GuardianConsentBundle\Infrastructure\Doctrine\DoctrineRequestStore` | The library's `RequestStore`; consuming a request deletes it in one statement, so that a link answers once. |
 | `Phil\GuardianConsentBundle\Infrastructure\Doctrine\DoctrineProofStore` | The library's `ProofStore`, appended to only. |

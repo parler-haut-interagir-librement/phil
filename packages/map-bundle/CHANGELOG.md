@@ -6,6 +6,15 @@ All notable changes to `phil/map-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.1-alpha.
+
+### Security
+
+- Refuses `phil/reservation-bundle` before 0.2 when installed: on MySQL and MariaDB, the reservations of `Ann` were
+  found for the holder `ann`. Run its migration on MySQL and MariaDB.
+
 ## 0.4.0-alpha - 2026-12-26
 
 ### Changed

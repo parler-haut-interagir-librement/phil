@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=72494697b2601c317bd638739b0ab390c152388f718e4fd5cabde868ea0a6b14 -->
+<!-- phil-dev source-sha256=97111de6a57b42f586c6eac5ce58b2ad5cb2957ddb994586e5b2b168603ea8f4 -->
 # Installation
 
 ```sh
@@ -65,6 +65,25 @@ viennent du schéma de l'ORM : une migration les crée.
 php bin/console doctrine:migrations:diff
 php bin/console doctrine:migrations:migrate
 ```
+
+### Collation des clés
+
+Sur MySQL et MariaDB, dont les collations par défaut ignorent la casse et les accents, `member_id` et `guardian_id`
+prennent `utf8mb4_bin`, que `BinaryKeysListener` pose sur le mappage : l'âge et les consentements d'`Ann` ne sont jamais
+ceux d'`ann`. PostgreSQL et SQLite comparent déjà ces identifiants octet par octet.
+
+### Mise à niveau depuis 0.1
+
+Jusqu'à la 0.2, ces colonnes gardaient sur MySQL et MariaDB la collation par défaut de la connexion.
+`doctrine:migrations:diff` écrit la migration qui les amène à `utf8mb4_bin` ; exécutez-la avec
+`doctrine:migrations:migrate`. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit les tables et
+retient les écritures pendant ce temps : choisissez un moment calme si l'une est grande. Chaque ligne est gardée. Sur
+PostgreSQL et SQLite, le diff n'a rien à écrire.
+
+**Ce que la collation avait déjà confondu reste à réparer.** Inscrire `ann` quand `Ann` l'était déjà remplaçait la date
+où `Ann` atteint l'âge du consentement par celle d'`ann`, sans ajouter de ligne : `ann` n'en a pas, et reste à inscrire
+de nouveau, après avoir vérifié la date d'`Ann`. Les consentements de l'une étaient ceux de l'autre. Un effacement fait
+pour l'une des deux a aussi enlevé l'âge et les preuves de l'autre, ce que les tables ne permettent pas de défaire.
 
 ## Le balayage
 

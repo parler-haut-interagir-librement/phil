@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fd50e0c06ba728ec3ca30ddf7506fc23f56973f6ae4839cd48160befa5246eeb -->
+<!-- phil-dev source-sha256=80cf5701694430741bafecbc287b3a09c62dd563597a6440e4c4d237dd7d7e54 -->
 # Installation
 
 ## Prérequis
@@ -52,3 +52,22 @@ bin/console doctrine:migrations:migrate
 | `version` | `INTEGER` | Le verrou optimiste de Doctrine. |
 
 Sans DoctrineBundle, l'application nomme son propre dépôt : voir [Configuration](configuration.md).
+
+### Collation des clés
+
+Sur MySQL et MariaDB, dont les collations par défaut ignorent la casse et les accents, `subject_type` et `subject_id`
+prennent `utf8mb4_bin`, que `BinaryKeysListener` pose sur le mappage : les œuvres `aB3` et `Ab3` ont chacune leur
+licence. PostgreSQL et SQLite comparent déjà ces identifiants octet par octet.
+
+### Mise à niveau depuis 0.2
+
+Jusqu'à la 0.3, ces colonnes gardaient sur MySQL et MariaDB la collation par défaut de la connexion.
+`doctrine:migrations:diff` écrit la migration qui les amène à `utf8mb4_bin` ; exécutez-la avec
+`doctrine:migrations:migrate`. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit la table et retient
+les écritures pendant ce temps : choisissez un moment calme si elle est grande. Chaque ligne est gardée. Sur PostgreSQL
+et SQLite, le diff n'a rien à écrire.
+
+**Ce que la collation avait déjà confondu reste à réparer.** Quand `aB3` avait une déclaration, `Ab3` était montrée avec
+sa licence et ne pouvait pas avoir la sienne : après la migration, elle n'en a aucune, et reste à déclarer. Un
+changement ou un retrait voulu pour `Ab3` a touché la déclaration d'`aB3` : vérifiez-la. Des identifiants qui ne
+diffèrent jamais par la casse, nombres ou UUID, n'étaient pas exposés.

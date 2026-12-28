@@ -12,6 +12,7 @@ use Phil\ReservationBundle\Domain\Contract\ResourceRepository;
 use Phil\ReservationBundle\Infrastructure\Calendar\ReservationItems;
 use Phil\ReservationBundle\Infrastructure\Console\ExpireHoldsCommand;
 use Phil\ReservationBundle\Infrastructure\Console\SendRemindersCommand;
+use Phil\ReservationBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ReservationBundle\Infrastructure\Doctrine\DoctrineReservationRepository;
 use Phil\ReservationBundle\Infrastructure\Doctrine\DoctrineResourceRepository;
 use Phil\ReservationBundle\Infrastructure\Form\ReservationType;
@@ -40,7 +41,8 @@ final class PhilReservationBundleTest extends TestCase
         $container = $this->load([['batch' => 40]]);
 
         self::assertSame('phil_reservation', $this->extension()->getAlias());
-        self::assertSame(['service_container', DoctrineResourceRepository::class, DoctrineReservationRepository::class, Reservations::class, ViolationMessages::class, ReservationType::class, MessengerReminderSender::class, Reminders::class, ExpireHoldsCommand::class, SendRemindersCommand::class, ReservationItems::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', BinaryKeysListener::class, DoctrineResourceRepository::class, DoctrineReservationRepository::class, Reservations::class, ViolationMessages::class, ReservationType::class, MessengerReminderSender::class, Reminders::class, ExpireHoldsCommand::class, SendRemindersCommand::class, ReservationItems::class], array_keys($container->getDefinitions()));
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineResourceRepository::class)->getArguments());
         self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineReservationRepository::class)->getArguments());
         self::assertSame(DoctrineResourceRepository::class, (string) $container->getAlias(ResourceRepository::class));

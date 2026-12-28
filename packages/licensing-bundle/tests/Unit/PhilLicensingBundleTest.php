@@ -16,6 +16,7 @@ use Phil\LicensingBundle\Domain\Exception\InvalidLicensing;
 use Phil\LicensingBundle\Domain\Finder\LicenseFinder;
 use Phil\LicensingBundle\Domain\ValueObject\DataMiningReservation;
 use Phil\LicensingBundle\Domain\ValueObject\License;
+use Phil\LicensingBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\LicensingBundle\Infrastructure\Doctrine\DoctrineLicenseDeclarations;
 use Phil\LicensingBundle\Infrastructure\Form\AttributionType;
 use Phil\LicensingBundle\Infrastructure\Form\Finder\LicenseFinderStepType;
@@ -144,6 +145,7 @@ final class PhilLicensingBundleTest extends TestCase
 
         self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineLicenseDeclarations::class)->getArguments());
         self::assertFalse($container->getDefinition(DoctrineLicenseDeclarations::class)->isPublic());
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertSame(DoctrineLicenseDeclarations::class, (string) $container->getAlias(LicenseDeclarationRepository::class));
         self::assertTrue($container->getAlias(LicenseDeclarationRepository::class)->isPublic());
 
@@ -181,6 +183,7 @@ final class PhilLicensingBundleTest extends TestCase
 
         self::assertSame('app.declarations', (string) $container->getAlias(LicenseDeclarationRepository::class));
         self::assertFalse($container->hasDefinition(DoctrineLicenseDeclarations::class));
+        self::assertTrue($container->hasDefinition(BinaryKeysListener::class));
         self::assertTrue($container->hasDefinition(ExportGuard::class));
         self::assertFalse($container->hasDefinition(AttributionRenderer::class));
         self::assertFalse($container->hasDefinition(LicensingExtension::class));

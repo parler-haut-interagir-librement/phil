@@ -45,6 +45,7 @@ Every type of the bundle, by layer.
 | `Infrastructure\SecretScanning\GitHub\GitHubPublicKeys` | GitHub's keys, fetched and kept in a cache pool |
 | `Infrastructure\SecretScanning\GitHub\LeakReport` | The body GitHub sends, read within bounds |
 | `Infrastructure\SecretScanning\Exception\UnreadableReport` | A report or a document of keys that cannot be read |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Doctrine\DoctrineApiTokenRepository` | The store in the table, through the entity manager |
 | `Infrastructure\Memory\InMemoryApiTokenRepository` | The store in memory, emptied between requests |
 | `Infrastructure\RateLimit\TokenKey` | The key strategy of a rate limiter, by token |

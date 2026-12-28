@@ -17,6 +17,7 @@ use Phil\ApiKeysBundle\Infrastructure\Console\CreateTokenCommand;
 use Phil\ApiKeysBundle\Infrastructure\Console\ListTokensCommand;
 use Phil\ApiKeysBundle\Infrastructure\Console\PurgeExpiredTokensCommand;
 use Phil\ApiKeysBundle\Infrastructure\Console\RevokeTokenCommand;
+use Phil\ApiKeysBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ApiKeysBundle\Infrastructure\Doctrine\DoctrineApiTokenRepository;
 use Phil\ApiKeysBundle\Infrastructure\Form\CreateTokenType;
 use Phil\ApiKeysBundle\Infrastructure\Http\TokenPageController;
@@ -141,6 +142,8 @@ final class ApiKeysServices
         $container->register(ScopeCatalogue::class, ScopeCatalogue::class)->setArguments([$config['scopes']])->setPublic(true);
         self::ownerTypes($container, $config);
         $container->setAlias(ApiTokenRepository::class, self::store($container, $config))->setPublic(true);
+        // The mapping is there whatever the store.
+        $container->register(BinaryKeysListener::class, BinaryKeysListener::class)->addTag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         $container->register(ApiTokens::class, ApiTokens::class)
             ->setArguments([

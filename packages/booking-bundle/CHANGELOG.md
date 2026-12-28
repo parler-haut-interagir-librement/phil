@@ -17,6 +17,8 @@ The next version is 0.1.1-alpha.
 
 ### Security
 
+- Requires `phil/reservation-bundle` 0.2, and no longer accepts the versions before it, where, on MySQL and MariaDB, the
+  reservations of `Ann` were found for the holder `ann`. Run its migration on MySQL and MariaDB.
 - Refuses `phil/commerce-stored-value-bundle` before 0.4: on MySQL and MariaDB, the store credit of `Ann` was spent by
   `ann`. Run its migration on MySQL and MariaDB.
 

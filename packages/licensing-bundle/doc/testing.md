@@ -8,6 +8,11 @@ finder — its decision tree for every combination, its form flow step by step. 
 application with FrameworkBundle and its forms, DoctrineBundle, TwigBundle and SecurityBundle, and another that prints
 with `phil/paged-media-bundle` under the strict printing. Every mutant of the production code is killed.
 
+The integration suite, under `tests/Integration`, runs the Doctrine storage on MySQL 8.4 and PostgreSQL 17, at
+`PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them: the tables of the version before are
+migrated with their rows, the next migration has nothing to do, and two identifiers that differ by case or accents are
+never mixed.
+
 ```sh
 composer test
 composer infection:changed

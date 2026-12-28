@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac4b7cf88bc7760159e6ac942e7d5a3bd40e8aa001a3912682550e3c4a810a6a -->
+<!-- phil-dev source-sha256=7fb96ae3b873d5c31e2b98c362ed1d3721e8361ff6a1f8fd5cf56581876147d0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/mcp-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Sécurité
+
+- Demande `phil/api-keys-bundle` 0.5, et n'accepte plus les versions antérieures, où, sur MySQL et MariaDB, les jetons
+  d'`Ann` étaient listés pour `ann`. Exécutez sa migration sur MySQL et MariaDB.
 
 ## 0.1.2-alpha - 2026-12-26
 

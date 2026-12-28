@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=65b413098bb833169e830fbd5949e418e217db2fecb132cd5f61d566b20ad712 -->
+<!-- phil-dev source-sha256=6bb5347f3b1986814d6b91adfacf6748c18c5c9d1422dcaee578514323842e45 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,23 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.1-alpha.
+La prochaine version est la 0.5.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [De 0.4 à 0.5](doc/fr/upgrading.md#de-04-à-05). Sur
+PostgreSQL, il n'y a rien à exécuter.
 
 ### Modifié
 
 - Les dépendances de développement prennent `phil/rate-limit-bundle` à partir de la 0.3.3, sa dernière version de
   sécurité, et aucune plus ancienne.
+
+### Sécurité
+
+- Sur MySQL et MariaDB, les jetons d'`Ann` ne sont plus listés pour `ann`, avec leurs noms, leurs portées et leur
+  dernier usage : `owner` ne fixait aucune collation, si bien qu'elle ignorait la casse et les accents.
+  `BinaryKeysListener` lui donne `utf8mb4_bin`. Le stockage compare aussi la longueur du propriétaire, car cette
+  collation ignore les espaces finales.
 
 ### Corrigé
 

@@ -1,7 +1,17 @@
-<!-- phil-dev source-sha256=468070c34a732ac6f461e6a8de40f8dd90d8dd30b7d38433daa411d610d93011 -->
+<!-- phil-dev source-sha256=3940a6a6a9a675d3e0713c3c9ce592e5f7c3861f612812e6e08a1dccf30fc691 -->
 # Mise à niveau
 
-## De 0.4.0 à 0.4.1
+## De 0.4 à 0.5
+
+**La migration de MySQL et MariaDB.** Jusqu'à la 0.5, la colonne gardait sur MySQL et MariaDB la collation par défaut de
+la connexion. `doctrine:migrations:diff` écrit la migration qui l'amène à `utf8mb4_bin` ; exécutez-la avec
+`doctrine:migrations:migrate`. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit la table et retient
+les écritures pendant ce temps : choisissez un moment calme si elle est grande. Chaque ligne est gardée. Sur PostgreSQL
+et SQLite, le diff n'a rien à écrire.
+
+**Ce que la collation avait déjà confondu.** La liste des jetons d'`ann` donnait aussi ceux d'`Ann` : leurs noms, leurs
+portées et leur dernier usage, jamais leurs secrets. Chaque jeton a gardé son propriétaire : il n'y a rien à réparer
+dans la table.
 
 **Un gabarit à vous** qui n'inclut pas `@PhilApiKeys/_tokens.html.twig` reçoit `unavailable`, vrai quand le site n'a pas
 pu créer le jeton demandé : `api_keys.form.unavailable` est son message. Sans lui, la page revient sans explication.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c9c09a906a2c36adfa6180f118cd39105ab9e26336fa641100927b0e124ef8d1 -->
+<!-- phil-dev source-sha256=4cbe21a63fa7cdbd966c2a11d9cf10036974daf2a1f4bb28c1bd4df574075fd5 -->
 # Référence
 
 | Type | Rôle |
@@ -18,6 +18,7 @@
 | `Application\Message\SendReservationReminder` | Le message Messenger d'un rappel |
 | `Application\Exception\ReservationRefused` | Un refus, avec sa décision |
 | `Application\Exception\NotFound` | Une ressource ou une réservation absente, ou une ressource inactive |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM |
 | `Infrastructure\Doctrine\DoctrineResourceRepository` | Les ressources avec Doctrine |
 | `Infrastructure\Doctrine\DoctrineReservationRepository` | Les réservations et le verrou avec Doctrine |
 | `Infrastructure\Form\ReservationType` | Le formulaire de réservation |

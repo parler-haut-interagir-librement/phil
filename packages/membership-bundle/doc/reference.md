@@ -22,6 +22,7 @@ Every public type of the package, with its role.
 | `Phil\MembershipBundle\Domain\Contract\MembershipRepository` | The port of the storage. |
 | `Phil\MembershipBundle\Domain\Event\MembershipGranted`, `MembershipExtended`, `MembershipCancelled`, `MembershipExpiring` | The events of a membership's life, on `MembershipEvent`. |
 | `Phil\MembershipBundle\Domain\Exception\MembershipRefused` | What the domain throws. |
+| `Phil\MembershipBundle\Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Phil\MembershipBundle\Infrastructure\Doctrine\DoctrineMembershipRepository` | The storage on the Doctrine ORM. |
 | `Phil\MembershipBundle\Infrastructure\Commerce\SubscriptionMemberships` | The listener of phil/commerce-subscription-bundle's events. |
 | `Phil\MembershipBundle\Infrastructure\Commerce\AttachedOrganizations` | The organizations of phil/commerce-subscription-bundle, read from attached members. |

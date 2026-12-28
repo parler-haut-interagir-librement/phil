@@ -1,6 +1,16 @@
 # Upgrading
 
-## From 0.4.0 to 0.4.1
+## From 0.4 to 0.5
+
+**The migration of MySQL and MariaDB.** Until 0.5, the column kept the default collation of the connection on MySQL and
+MariaDB. `doctrine:migrations:diff` writes the migration that brings it to `utf8mb4_bin`; run it with
+`doctrine:migrations:migrate`. It was tried on MySQL 8.4 and MariaDB 11.8. The server rewrites the table and holds the
+writes meanwhile: choose a quiet moment for a large one. Every row is kept. On PostgreSQL and SQLite the diff has
+nothing to write.
+
+**What the collation had already confused.** The list of the tokens of `ann` also gave those of `Ann`: their names,
+their scopes and their last use, never their secrets. Each token kept its own owner, so there is nothing to repair in
+the table.
 
 **A template of your own** that does not include `@PhilApiKeys/_tokens.html.twig` is given `unavailable`, true when the
 site could not create the token asked for: `api_keys.form.unavailable` is its message. Without it, the page comes back

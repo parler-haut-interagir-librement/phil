@@ -69,6 +69,12 @@ bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
 ```
 
+### Collation of the keys
+
+On MySQL and MariaDB, whose default collations fold case and accents, `owner` takes `utf8mb4_bin`, set on the mapping by
+`BinaryKeysListener`: the tokens of `Ann` are never listed for `ann`. PostgreSQL and SQLite compare the owners byte by
+byte already. `utf8mb4_bin` ignores the spaces that end a text: the store compares the length of the owner too.
+
 ### Instants in UTC
 
 Every instant the bundle stores is written and read in UTC, whatever the time zone of the PHP process —

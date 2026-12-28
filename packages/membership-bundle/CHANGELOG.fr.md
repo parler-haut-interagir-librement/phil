@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=67d0798491a445855de38c6417edfe0d94990804c4f6d2d2a4aa82cdbd5a6a07 -->
+<!-- phil-dev source-sha256=cc7473c250bc330203724776c0901d8f9b7585ca3ee292bc70d5762a83ab59bc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,26 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
+0.1](doc/fr/installation.md#mise-à-niveau-depuis-01). Sur PostgreSQL, il n'y a rien à exécuter.
+
+### Modifié
+
+- `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes.
+  L'ORM l'installe déjà.
 
 ### Sécurité
 
+- Sur MySQL et MariaDB, `ann` n'est plus en règle grâce à l'adhésion d'`Ann`, que son export ne donne plus, et un
+  renouvellement ou une annulation pour la commande `a-1` ne touche plus les adhésions de la commande `A-1` : ces
+  colonnes ne fixaient aucune collation, si bien qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur
+  donne `utf8mb4_bin`.
+- Les adhésions d'un membre ou d'une source ne sont jamais trouvées sous un identifiant qui ne diffère que par des
+  espaces finales, que `utf8mb4_bin` ignore : rattacher le second de deux tels membres à une adhésion lève la
+  `UniqueConstraintViolationException` de Doctrine.
 - Demande `phil/commerce-subscription-bundle` 0.6, et n'accepte plus les versions antérieures, où, sur MySQL et
   MariaDB, l'abonnement de `Ann` était trouvé pour `ann`. Exécutez sa migration sur MySQL et MariaDB.
 
