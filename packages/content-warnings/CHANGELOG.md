@@ -6,6 +6,15 @@ All notable changes to `phil/content-warnings` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Changed
+
+- Removing a theme or changing its category is not without effect on readers who hide its category: [the
+  documentation](doc/extension-points.md) says what to do first.
+
 ## 0.1.0-alpha - 2026-11-11
 
 ### Added

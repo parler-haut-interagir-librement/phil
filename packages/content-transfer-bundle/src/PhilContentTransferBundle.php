@@ -9,6 +9,7 @@ use Phil\ContentTransfer\Exception\ContentTransferExceptionInterface;
 use Phil\ContentTransfer\Exporter;
 use Phil\ContentTransfer\Identifier;
 use Phil\ContentTransfer\Origin;
+use Phil\ContentTransfer\PackageJson;
 use Phil\ContentTransfer\Strategy;
 use Phil\ContentTransferBundle\Application\PackageSource;
 use Phil\ContentTransferBundle\Infrastructure\DependencyInjection\ContentTransferServices;
@@ -72,7 +73,7 @@ final class PhilContentTransferBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, connection: string, import: array{enabled: bool, target: ?string, rules: array{default: string, kinds: array<string, string>, keep_existing: bool}, keep_packages: bool, http: array{timeout: float, max_duration: float, user_agent: string}, sources: array<string, array{url: string, origin: string, token: string, allow_localhost: bool}>}, export: array{enabled: bool, source: ?string, origin: array{id: string, bases: list<string>, allow_localhost: bool}, tokens: list<string>, max_depth: int}} $config */
+        /** @var array{store: string, connection: string, import: array{enabled: bool, target: ?string, rules: array{default: string, kinds: array<string, string>, keep_existing: bool}, keep_packages: bool, retention_days: int, http: array{timeout: float, max_duration: float, user_agent: string}, sources: array<string, array{url: string, origin: string, token: string, allow_localhost: bool}>}, export: array{enabled: bool, source: ?string, origin: array{id: string, bases: list<string>, allow_localhost: bool}, tokens: list<string>, max_depth: int, max_bytes: int}} $config */
         ContentTransferServices::register($builder, $config);
     }
 
@@ -104,6 +105,7 @@ final class PhilContentTransferBundle extends AbstractBundle
                         ->end()
                     ->end()
                     ->booleanNode('keep_packages')->info('Whether a package stays in its table after its import, to be imported again.')->defaultFalse()->end()
+                    ->integerNode('retention_days')->info('How long phil:content-transfer:purge leaves a package and its receipt, in days, from the import or, without one, from the reception.')->min(1)->max(3650)->defaultValue(90)->end()
                     ->arrayNode('http')
                         ->addDefaultsIfNotSet()
                         ->children()
@@ -163,6 +165,7 @@ final class PhilContentTransferBundle extends AbstractBundle
                         ->scalarPrototype()->cannotBeEmpty()->end()
                     ->end()
                     ->integerNode('max_depth')->info('The deepest export a target site may ask for.')->min(0)->max(Exporter::MAX_DEPTH)->defaultValue(3)->end()
+                    ->integerNode('max_bytes')->info('The budget of the media files of an export in base 64, in bytes: 64 MiB by default and at most.')->min(1)->max(PackageJson::MAX_BYTES)->defaultValue(PackageJson::MAX_BYTES)->end()
                 ->end()
             ->end();
     }

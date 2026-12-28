@@ -25,6 +25,7 @@ Every public type of the package, with its role.
 | `Phil\ContentTransferBundle\Infrastructure\Console\PullCommand` | The command `phil:content-transfer:pull`. |
 | `Phil\ContentTransferBundle\Infrastructure\Console\ReceiveCommand` | The command `phil:content-transfer:receive`. |
 | `Phil\ContentTransferBundle\Infrastructure\Console\ImportCommand` | The command `phil:content-transfer:import`. |
+| `Phil\ContentTransferBundle\Infrastructure\Console\PurgeCommand` | The command `phil:content-transfer:purge`. |
 | `Phil\ContentTransferBundle\Infrastructure\DependencyInjection\ConfiguredRules` | The import rules of the configuration. |
 | `Phil\ContentTransferBundle\Infrastructure\DependencyInjection\RequirementsPass` | Stops the build when a side that is on lacks its site. |
 

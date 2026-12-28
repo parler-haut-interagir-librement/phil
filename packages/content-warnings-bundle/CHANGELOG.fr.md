@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b8ab1679d1619d30f5b88234e2379365ebc2a6450cea064b299237e9fa9d66da -->
+<!-- phil-dev source-sha256=65ac61c5c5b89dc4f8c8e128ad0de06745e986703cc3484f39ccde0a4e4d0a81 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/content-warnings-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.4-alpha.
+
+### Corrigé
+
+- Les préférences enregistrées par une personne sans session valent pour la même réponse, et pas seulement à la requête
+  suivante.
 
 ## 0.2.3-alpha - 2026-12-22
 

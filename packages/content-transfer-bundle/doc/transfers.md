@@ -45,6 +45,10 @@ missing, unresolved — and the links that will still point to the source site; 
 items each action had and how many links were left, then lets the package go unless `keep_packages` is true. A
 package let go is pulled again to be imported again: the identity map makes it an update.
 
+An import writes what its package holds, even over a later version. The command warns when a package exported later was
+imported from the same site. It compares packages, not pages: read the preview before going on.
+`ContentTransfers::newerExport()` gives the application the instant of that later export.
+
 ## The export
 
 The source site answers `GET /content-transfer/export?root[]=page:42&depth=2`:
@@ -52,8 +56,8 @@ The source site answers `GET /content-transfer/export?root[]=page:42&depth=2`:
 - without a token it knows — the header `Authorization: Bearer <token>`, one of `export.tokens` of 32 bytes or more,
   compared in constant time —, `401` with `WWW-Authenticate: Bearer` and no body;
 - with no root, a root that is not `kind:id`, an item the source site does not give, or a depth that is not a whole
-  number from 0 to `max_depth`, or a package past 10 000 items or whose media files pass 64 MiB in base 64, `400` with
-  the reason in plain text;
+  number from 0 to `max_depth`, or a package past 10 000 items or whose media files pass `max_bytes` in base 64, `400`
+  with the reason in plain text;
 - otherwise `200`, the package in JSON, never cached.
 
 Without `depth`, the export follows references to `max_depth`. The source site gives only the items that may leave

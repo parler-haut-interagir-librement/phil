@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aebd760874fbb6d06efa237e9c2dfb9c33efd87e8db61b8a1458aa95b8af9dcc -->
+<!-- phil-dev source-sha256=3fab6bbacd7ad72eb957085405889221223b3bf784743f5ac0c77a56aa46c3c4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,32 @@
 Tous les changements notables de `phil/content-transfer-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+**À la mise à niveau** : le premier passage de `phil:content-transfer:purge` efface tous les paquets de plus de 90
+jours. Importez d'abord ceux dont vous avez encore besoin, ou montez `import.retention_days`.
+
+### Ajouté
+
+- L'aperçu et l'import avertissent quand un paquet exporté plus tard a déjà été importé du même site ;
+  `ContentTransfers::newerExport()` le dit à l'application.
+- L'aperçu et l'import disent combien d'éléments sont gardés tels quels, dont les liens ne sont pas vérifiés.
+- `export.max_bytes` abaisse le budget de 64 Mio des fichiers médias d'un export.
+- [Comment sauvegarder et restaurer les tables](doc/fr/storage.md#sauvegardes).
+
+### Modifié
+
+- **Rupture :** `ReceiptStoreInterface` reçoit `purge()` et `lastExportImported()` ; votre propre magasin les
+  implémente.
+
+### Sécurité
+
+- La commande `phil:content-transfer:purge` efface les paquets et les reçus plus vieux que `import.retention_days`, 90
+  jours par défaut : un paquet jamais importé gardait ses textes et ses fichiers sans fin. À planifier une fois par
+  jour.
 
 ## 0.1.1-alpha - 2026-12-26
 

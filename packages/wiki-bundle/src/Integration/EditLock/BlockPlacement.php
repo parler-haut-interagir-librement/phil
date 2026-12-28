@@ -10,7 +10,7 @@ use Phil\WikiBundle\Domain\Exception\InvalidWiki;
 
 /**
  * Where a block saved by its holder goes in the content of a page: in place of its copy, wherever it is nested; after
- * the block named, in whichever list holds it; first at the top when no block is named. A block removed leaves the list
+ * the block named, in whichever list holds it; first in its list when no block is named. A block removed leaves the list
  * that held it, at any depth.
  */
 final class BlockPlacement
@@ -23,7 +23,7 @@ final class BlockPlacement
 
     /**
      * @throws InvalidWiki when the block named to come before is nowhere in the content, or a new block is put first
-     *                     in a nested list
+     *                     in a list the content does not have
      */
     public static function put(Document $document, Block $block, string $list, ?string $after): Document
     {
@@ -32,11 +32,7 @@ final class BlockPlacement
         }
 
         if (null === $after) {
-            if (self::ROOT !== $list) {
-                throw InvalidWiki::because('A new block goes first at the top of the page, or after a block of a nested list.');
-            }
-
-            return $document->withBlocks([$block, ...$document->blocks]);
+            return self::ROOT === $list ? $document->withBlocks([$block, ...$document->blocks]) : self::putFirst($document, $block, $list);
         }
 
         if (!$document->find($after) instanceof Block) {
@@ -97,5 +93,40 @@ final class BlockPlacement
         }
 
         return $change($values);
+    }
+
+    /**
+     * Puts a new block first in a nested list, named as the block editor names it: `id` for the blocks a block holds,
+     * `id:n` for those of its column `n`.
+     */
+    private static function putFirst(Document $document, Block $block, string $list): Document
+    {
+        $parts = explode(':', $list, 2);
+        $column = $parts[1] ?? null;
+        $container = $document->find($parts[0]);
+
+        if (!$container instanceof Block) {
+            throw self::noList($list);
+        }
+
+        $data = $container->data;
+        $columns = $data['cols'] ?? null;
+
+        if (null === $column && \is_array($data['blocks'] ?? null)) {
+            array_unshift($data['blocks'], $block);
+        } elseif (null !== $column && \is_array($columns) && \is_array($columns[$column] ?? null)) {
+            $blocks = $columns[$column]['blocks'] ?? [];
+            $columns[$column]['blocks'] = [$block, ...\is_array($blocks) ? $blocks : []];
+            $data['cols'] = $columns;
+        } else {
+            throw self::noList($list);
+        }
+
+        return self::put($document, $container->withData($data), self::ROOT, null);
+    }
+
+    private static function noList(string $list): InvalidWiki
+    {
+        return InvalidWiki::because(\sprintf('The page has no list "%s" to put a new block in.', $list));
     }
 }

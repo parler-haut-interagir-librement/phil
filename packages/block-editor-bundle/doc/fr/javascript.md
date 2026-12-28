@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=946d08e6e53669884c683c69ee47ae6d45313795b7e6167b3e91eecc288f8969 -->
+<!-- phil-dev source-sha256=842ec5ffed54e8b43175c8738deed1b542c3750b7f50312bf20326fbc5947849 -->
 # JavaScript
 
 ## Le contrôleur
@@ -45,7 +45,7 @@ qu'il reçoit.
 |---|---|---|
 | `change` | le champ | — déclenché chaque fois que l'éditeur écrit une nouvelle valeur, pour l'enregistrement automatique ou un avertissement de formulaire modifié |
 | `phil--block-editor-bundle--editor:change` | l'élément de l'éditeur | `{json}`, la valeur écrite |
-| `phil--block-editor-bundle--editor:focus` | l'élément de l'éditeur | `{id}`, le bloc où le rédacteur est entré ; `null` quand le focus quitte l'éditeur, ses menus et sa barre d'outils |
+| `phil--block-editor-bundle--editor:focus` | l'élément de l'éditeur | `{id}`, le bloc où le rédacteur est entré ; `null` quand le focus quitte l'éditeur, ses menus et sa barre d'outils. Ce qui a été écrit dans le bloc quitté est annoncé avant, par `change` |
 
 ## Écrire à plusieurs
 
@@ -57,7 +57,8 @@ peut pas être annulé localement, et l'historique repart donc à zéro après c
 |---|---|---|
 | `phil-block-editor:apply` | `{block, list, after}` | Met le bloc à la place du bloc de même identifiant, quelle que soit son imbrication ; sinon, l'insère dans la liste `list` (`root`, l'identifiant d'un bloc, ou l'identifiant d'un bloc et une colonne, `id:0`) après le bloc `after`, en premier quand `after` est `null`, à la fin du document quand la liste n'existe nulle part. Seul ce bloc est redessiné : le curseur reste donc où se trouve le rédacteur |
 | `phil-block-editor:remove` | `{id}` | Enlève le bloc |
-| `phil-block-editor:lock` | `{blocks: {id: name}}` | Ferme les blocs nommés — `inert`, encadrés, le nom affiché au-dessus — et ouvre les autres |
+| `phil-block-editor:lock` | `{blocks: {id: name}}` | Ferme les blocs nommés — `inert`, encadrés, le nom affiché au-dessus — et ouvre les autres. Retour arrière et Supprimer ne fusionnent rien avec eux |
+| `phil-block-editor:settle` | — | Écrit tout de suite les dernières lettres tapées, quand il y en a qui attendent la pause avant l'enregistrement |
 
 Le document est écrit dans le champ après `apply` et `remove`, hors du mode lecture seule, comme après tout changement.
 

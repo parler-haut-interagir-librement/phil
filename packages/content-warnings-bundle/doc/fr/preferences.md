@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=57bad5ca5a66a289932ea256e2d6bdf85237d38a3df395728f254f6c5c256df2 -->
+<!-- phil-dev source-sha256=4f8192dcc8e9ed24880ff44507fe53d913f0dc387b935c6519cf2a91696ecc5d -->
 # Préférences
 
 ## Le port
@@ -27,9 +27,10 @@ conserve aucun lecteur entre les requêtes : elle lit le lecteur courant chaque 
 | `SessionWarningPreferences` | La session HTTP, sous `phil_content_warnings.preferences` | Par défaut, avec HttpFoundation |
 | `InMemoryWarningPreferences` | La mémoire, réinitialisée aux valeurs par défaut entre les requêtes | Sans HttpFoundation, dans les tests et les commandes |
 
-Le magasin en session ne démarre jamais de session pour lire : un visiteur qui n'en a pas reçoit les valeurs par défaut.
-Des préférences que la session contient mais qu'il est impossible de relire — une valeur trafiquée — donnent aussi les
-valeurs par défaut. Il enregistre par la session de la requête principale et lève `PreferencesNotSaved` sans elle.
+Le magasin en session ne démarre jamais de session pour lire : une personne sans session reçoit les valeurs par défaut,
+et celle dont la session commence dans cette requête reçoit ce qu'elle contient. Des préférences que la session contient
+mais qu'il est impossible de relire — une valeur trafiquée — donnent aussi les valeurs par défaut. Il enregistre par la
+session de la requête principale et lève `PreferencesNotSaved` sans elle.
 
 ## Membres
 

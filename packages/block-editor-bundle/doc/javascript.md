@@ -43,7 +43,7 @@ receives.
 |---|---|---|
 | `change` | the input | — fired each time the editor writes a new value, for autosave or a dirty-form warning |
 | `phil--block-editor-bundle--editor:change` | the editor's element | `{json}`, the value written |
-| `phil--block-editor-bundle--editor:focus` | the editor's element | `{id}`, the block the writer entered; `null` when the focus leaves the editor, its menus and its toolbar |
+| `phil--block-editor-bundle--editor:focus` | the editor's element | `{id}`, the block the writer entered; `null` when the focus leaves the editor, its menus and its toolbar. What was written in the block left is told first, by `change` |
 
 ## Writing together
 
@@ -55,7 +55,8 @@ history starts over after each one.
 |---|---|---|
 | `phil-block-editor:apply` | `{block, list, after}` | Puts the block in place of the block of the same identifier, wherever it is nested; otherwise inserts it in the list `list` (`root`, a block's id, or a block's id and a column, `id:0`) after the block `after`, first when `after` is `null`, at the end of the document when the list is nowhere. Only that block is drawn again, so the caret stays where the writer is |
 | `phil-block-editor:remove` | `{id}` | Removes the block |
-| `phil-block-editor:lock` | `{blocks: {id: name}}` | Closes the blocks named — `inert`, outlined, the name shown above them — and opens the others |
+| `phil-block-editor:lock` | `{blocks: {id: name}}` | Closes the blocks named — `inert`, outlined, the name shown above them — and opens the others. Backspace and Delete merge nothing with them |
+| `phil-block-editor:settle` | — | Writes at once the last letters typed, when some wait for the pause that ends a save |
 
 The document is written to the input after `apply` and `remove`, outside read-only mode, as after any change.
 

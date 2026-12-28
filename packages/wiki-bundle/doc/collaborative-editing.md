@@ -22,7 +22,7 @@ $collaboration = ClientConfig::for($blockStore->resource($page->id()), $holder);
 ```
 
 Each block a writer saves under a lease is written into the page as an autosave: in place of its copy, wherever it is
-nested; after the block named, in whichever list holds it; or first at the top. A block removed leaves the list that
+nested; after the block named, in whichever list holds it; or first in its list. A block removed leaves the list that
 held it. Within `coalesce_seconds`, a writer's saves amend that writer's latest revision. The writer is the holder of
 the lease, whose identifier is a member; the policy decides whether that member edits the page.
 
@@ -30,8 +30,7 @@ A block that holds blocks — a toggle, columns — is saved and removed with th
 `phil/edit-lock-bundle` the blocks nested in it in the latest revision, and a save or a removal is refused while
 another writer holds one of them.
 
-A new block put first in a nested list is refused: the editor saves it after a sibling, or saves the block that holds
-the list.
+A new block put first in a list the page does not have — its toggle or its column was removed meanwhile — is refused.
 
 Any other resource goes to the store named by `edit_lock.next`, when one is named. With the Doctrine store of the
 leases, keep the tables of the wiki on the same connection, so that each write is part of the transaction of the claim

@@ -21,6 +21,8 @@ phil_content_transfer:
             keep_existing: false
         # Whether a package stays in its table after its import, to be imported again.
         keep_packages: false
+        # How long phil:content-transfer:purge leaves a package and its receipt, in days, 1 to 3650.
+        retention_days: 90
         http:
             # How long the source site may stay silent, and how long a pull may take, in seconds.
             timeout: 10
@@ -50,6 +52,8 @@ phil_content_transfer:
         tokens: ['%env(SITE_C_TRANSFER_TOKEN)%']
         # The deepest export a target site may ask for, 0 to 10.
         max_depth: 3
+        # The budget of the media files in base 64, in bytes: 64 MiB by default and at most.
+        max_bytes: 67108864
 ```
 
 A wrong value stops the build of the container with what is expected: an unknown strategy, a kind or a site identifier

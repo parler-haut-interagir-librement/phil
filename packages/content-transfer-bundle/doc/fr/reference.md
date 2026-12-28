@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ae1f627f51fd4fd1df034552240aa2b76238b36825224544e86ef716c861599 -->
+<!-- phil-dev source-sha256=3a3c20d435daa89c32e8a8bbb6cf155974b7a54d824670544d0c80ac7884dd36 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -26,6 +26,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\ContentTransferBundle\Infrastructure\Console\PullCommand` | La commande `phil:content-transfer:pull`. |
 | `Phil\ContentTransferBundle\Infrastructure\Console\ReceiveCommand` | La commande `phil:content-transfer:receive`. |
 | `Phil\ContentTransferBundle\Infrastructure\Console\ImportCommand` | La commande `phil:content-transfer:import`. |
+| `Phil\ContentTransferBundle\Infrastructure\Console\PurgeCommand` | La commande `phil:content-transfer:purge`. |
 | `Phil\ContentTransferBundle\Infrastructure\DependencyInjection\ConfiguredRules` | Les règles d'import de la configuration. |
 | `Phil\ContentTransferBundle\Infrastructure\DependencyInjection\RequirementsPass` | Arrête la construction quand un côté actif n'a pas son site. |
 

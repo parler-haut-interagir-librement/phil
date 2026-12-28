@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\ContentWarningsBundle\Tests\Unit\Infrastructure;
 
+use LogicException;
+use Override;
 use Phil\ContentWarnings\Display;
 use Phil\ContentWarnings\WarningPreferences;
 use Phil\ContentWarningsBundle\Application\Exception\PreferencesNotSaved;
@@ -14,6 +16,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\SessionInterface;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 #[CoversClass(InMemoryWarningPreferences::class)]
@@ -70,12 +73,28 @@ final class PreferencesStoreTest extends TestCase
     public function testWithoutAPreviousSessionOrReadablePreferencesTheDefaultsAreGiven(): void
     {
         $session = new Session(new MockArraySessionStorage());
-        $session->set(SessionWarningPreferences::SESSION_KEY, ['default' => 'hide']);
-
         $fresh = new Request();
         $fresh->setSession($session);
 
         self::assertEquals(WarningPreferences::defaults(Display::Show), new SessionWarningPreferences(new RequestStack([$fresh]), Display::Show)->current());
+        self::assertFalse($session->isStarted(), 'reading starts no session');
+        self::assertEquals(WarningPreferences::defaults(), new SessionWarningPreferences(new RequestStack([new Request()]))->current());
+
+        // A session the framework would only make when asked for it.
+        $lazy = new class extends Request {
+            #[Override]
+            public function hasSession(bool $skipIfUninitialized = false): bool
+            {
+                return !$skipIfUninitialized;
+            }
+
+            #[Override]
+            public function getSession(): SessionInterface
+            {
+                throw new LogicException('Reading makes no session.');
+            }
+        };
+        self::assertEquals(WarningPreferences::defaults(), new SessionWarningPreferences(new RequestStack([$lazy]))->current());
         self::assertEquals(WarningPreferences::defaults(), new SessionWarningPreferences(new RequestStack())->current());
 
         foreach ([['default' => 'blur'], 'hide'] as $stored) {
@@ -85,6 +104,19 @@ final class PreferencesStoreTest extends TestCase
             $request->setSession($session);
             self::assertEquals(WarningPreferences::defaults(Display::Show), new SessionWarningPreferences(new RequestStack([$request]), Display::Show)->current());
         }
+    }
+
+    public function testPreferencesSavedInTheRequestThatStartsTheSessionApplyAtOnce(): void
+    {
+        $request = new Request();
+        $request->setSession(new Session(new MockArraySessionStorage()));
+
+        $store = new SessionWarningPreferences(new RequestStack([$request]));
+        $preferences = WarningPreferences::defaults(Display::Hide);
+
+        $store->save($preferences);
+
+        self::assertEquals($preferences, $store->current());
     }
 
     public function testWithoutASessionNothingIsSaved(): void

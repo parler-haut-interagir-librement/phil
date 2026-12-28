@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.1-alpha.
 
+### Changed
+
+- The preview does not check the links of an item kept or linked: [the documentation](doc/transfers.md) says so.
+
 ### Security
 
 - A file shared by many items is hashed once, so a small package can no longer keep the server busy.

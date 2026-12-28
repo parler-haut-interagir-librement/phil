@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ContentTransferBundle\Tests\Unit\Application;
 
+use DateInterval;
 use DateTimeImmutable;
 use Override;
 use Phil\ContentTransfer\Action;
@@ -167,6 +168,35 @@ final class ContentTransfersTest extends TestCase
         self::assertSame(Action::Link, $transfers->preview($receipt->id)->step(new ItemRef('author', 'ada'))?->action);
         self::assertSame(Action::Skip, $transfers->preview($receipt->id, Rules::defaults()->withKind('author', Strategy::Skip))->step(new ItemRef('author', 'ada'))?->action);
         self::assertSame(Action::Skip, $transfers->import($receipt->id, Rules::defaults()->withKind('author', Strategy::Skip))->steps[2]->action ?? null);
+    }
+
+    public function testAnExportLaterThanThePackageAlreadyImportedFromItsSiteIsTold(): void
+    {
+        $transfers = $this->transfers();
+        $old = $transfers->receive(Packages::json(exportedAt: '2026-05-05 10:00:00 UTC'));
+        $recent = $transfers->receive(Packages::json(exportedAt: '2026-05-10 10:00:00 UTC'));
+        $other = $transfers->receive(Packages::json('site-b.example', '2026-05-01 10:00:00 UTC'));
+
+        self::assertNull($transfers->newerExport($old->id), 'received, not imported');
+
+        $transfers->import($recent->id);
+
+        self::assertEquals(new DateTimeImmutable('2026-05-10 10:00:00 UTC'), $transfers->newerExport($old->id));
+        self::assertNull($transfers->newerExport($recent->id));
+        self::assertNull($transfers->newerExport($other->id));
+        $this->expectException(ReceiptNotFound::class);
+        $transfers->newerExport('unknown');
+    }
+
+    public function testThePurgeCountsTheRetentionFromNow(): void
+    {
+        $transfers = $this->transfers();
+        $transfers->receive(Packages::json());
+
+        $this->clock->modify('+90 days');
+        self::assertSame(0, $transfers->purge(new DateInterval('P90D')));
+        $this->clock->modify('+1 second');
+        self::assertSame(1, $transfers->purge(new DateInterval('P90D')));
     }
 
     public function testAnUnknownReceiptIsNotFound(): void

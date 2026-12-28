@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
  * The source site's export, for the target sites that pull from it: `GET ?root[]=page:42&depth=3` with a bearer token
  * the configuration lists answers the package of these roots, as a JSON document. Anything else is answered without
  * a body worth reading: 401 without a known token, 400 for roots or a depth the export refuses, or for an export past
- * its item limit or its 64 MiB budget, which the target site would refuse to read.
+ * its item limit or its byte budget, 64 MiB at most, which the target site would refuse to read.
  *
  * The application's source site gives only what may leave the site: the export follows the references it returns.
  */
@@ -35,7 +35,8 @@ final readonly class ExportController
     private array $tokenHashes;
 
     /**
-     * @param list<string> $tokens the bearer tokens accepted, each for a target site
+     * @param list<string> $tokens   the bearer tokens accepted, each for a target site
+     * @param int          $maxBytes the budget of the media files in base 64
      */
     public function __construct(
         private SourceSiteInterface $source,
@@ -44,6 +45,7 @@ final readonly class ExportController
         #[SensitiveParameter]
         array $tokens,
         private int $maxDepth,
+        private int $maxBytes = PackageJson::MAX_BYTES,
     ) {
         $hashes = [];
 
@@ -65,7 +67,7 @@ final readonly class ExportController
         try {
             $roots = $this->roots($request);
             $depth = $this->depth($request);
-            $json = PackageJson::encode(new Exporter($this->source, $this->clock)->export($this->origin, $roots, $depth));
+            $json = PackageJson::encode(new Exporter($this->source, $this->clock)->export($this->origin, $roots, $depth, maxBytes: $this->maxBytes));
         } catch (BadRequestException|ContentTransferExceptionInterface $exception) {
             return new Response($exception->getMessage(), Response::HTTP_BAD_REQUEST, ['Content-Type' => 'text/plain; charset=UTF-8', 'Cache-Control' => 'no-store']);
         }

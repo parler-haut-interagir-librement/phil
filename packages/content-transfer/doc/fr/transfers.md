@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be0e6337a57f581a297884104301c4aeea34567fb1471dcae1404b70a62f6508 -->
+<!-- phil-dev source-sha256=57a399462cdc4c5b62f4bb4025f58643c0431356f31526abb2fcadc24d443241 -->
 # Transferts
 
 Un transfert a trois temps : le site source exporte un paquet, le site cible en prévisualise l'import, puis
@@ -87,7 +87,8 @@ références sont suivies.
 
 Un élément déjà reçu mais supprimé depuis sur le site cible est créé de nouveau. Le plan liste aussi les
 `RemainingLink` : dans les champs de chaque élément à écrire, les adresses du site source qu'aucun élément arrivant n'a,
-pour que l'éditeur voie quels liens pointeront encore là.
+pour que l'éditeur voie quels liens pointeront encore là. Un élément gardé ou relié n'est pas lu : le site cible a son
+propre texte, qui peut encore contenir des adresses du site source. Cherchez-les sur le site cible.
 
 ## L'import
 

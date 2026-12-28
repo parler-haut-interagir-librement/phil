@@ -6,6 +6,30 @@ All notable changes to `phil/content-transfer-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+**When upgrading**: the first run of `phil:content-transfer:purge` deletes every package older than 90 days. Import
+those you still need first, or raise `import.retention_days`.
+
+### Added
+
+- The preview and the import warn when a package exported later was already imported from the same site;
+  `ContentTransfers::newerExport()` tells the application.
+- The preview and the import say how many items are kept as they are, whose links are not checked.
+- `export.max_bytes` lowers the 64 MiB budget of the media files of an export.
+- [How to back up and restore the tables](doc/storage.md#backups).
+
+### Changed
+
+- **Break:** `ReceiptStoreInterface` gains `purge()` and `lastExportImported()`; a store of your own implements them.
+
+### Security
+
+- The command `phil:content-transfer:purge` deletes the packages and the receipts older than `import.retention_days`, 90
+  days by default: a package never imported kept its texts and files for ever. Schedule it once a day.
+
 ## 0.1.1-alpha - 2026-12-26
 
 ### Changed

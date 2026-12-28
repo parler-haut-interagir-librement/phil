@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6160152b8fcaf40196b7e36c7a0f2830166b4e9af08fa551930f2311ac6470b1 -->
+<!-- phil-dev source-sha256=0c9e39ecab6369d681e6905775750dc7b40a3d4c350c877320c73d7ebaa66927 -->
 # phil/content-transfer-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/content-transfer-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/content-transfer-bundle)
@@ -23,7 +23,8 @@ références des éléments demandés jusqu'à la profondeur permise. Le site so
 peut quitter le site.
 
 Les commandes `phil:content-transfer:pull`, `phil:content-transfer:receive` et `phil:content-transfer:import` mènent
-le côté du site cible ; aucun service ne garde d'état entre deux requêtes, et tous tournent dans un worker.
+le côté du site cible, et `phil:content-transfer:purge`, lancée chaque jour, efface les paquets et les reçus trop vieux ;
+aucun service ne garde d'état entre deux requêtes, et tous tournent dans un worker.
 
 ## État
 

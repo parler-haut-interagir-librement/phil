@@ -42,9 +42,9 @@ final class Packages
         return new Origin($origin, ['https://'.$origin], 'localhost' === $origin);
     }
 
-    public static function json(string $origin = 'site-a.example'): string
+    public static function json(string $origin = 'site-a.example', string $exportedAt = self::EXPORTED_AT): string
     {
-        $package = new Exporter(self::site($origin), new MockClock(new DateTimeImmutable(self::EXPORTED_AT)))->export(self::origin($origin), [new ItemRef('page', '42')]);
+        $package = new Exporter(self::site($origin), new MockClock(new DateTimeImmutable($exportedAt)))->export(self::origin($origin), [new ItemRef('page', '42')]);
 
         return PackageJson::encode($package);
     }

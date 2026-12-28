@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a08962e54b084d1cd00817aec9042ddea062794082637ab6d3519c77a93ef94a -->
+<!-- phil-dev source-sha256=0fe63c6703bc59fe5c371e5bff09a40314c2054f548f316cddb5c7b75915b4c4 -->
 # Points d'extension
 
 La bibliothèque est du PHP simple : elle ne déclare aucun service, et ses classes sont finales. Ce qu'une application
@@ -15,5 +15,10 @@ choisit se trouve dans les données qu'elle transmet.
 | L'interception des erreurs de la bibliothèque | Chaque exception implémente `Phil\ContentWarnings\Exception\ContentWarningsException` |
 
 Un avertissement ou une préférence stockés désignent un thème par sa clé : renommer une clé dans une définition laisse
-les données nommer l'ancienne. Une clé est donc migrée dans les données avant de quitter le catalogue. Retirer un thème
-du catalogue est sans danger : les avertissements le conservent, et le code d'affichage se rabat sur sa clé.
+les données nommer l'ancienne. Une clé est donc migrée dans les données avant de quitter le catalogue. Un thème retiré
+du catalogue reste dans les avertissements, et le code d'affichage se rabat sur sa clé.
+
+Retirer un thème, ou le changer de catégorie, change ce que voient les lecteurs : une personne qui masque son ancienne
+catégorie ne masque plus les contenus qui le nomment ; ils sont repliés ou montrés selon le défaut. Avant de le faire,
+donnez à ces personnes une préférence pour le thème lui-même, avec `withTheme()`, ou remplacez le thème dans les
+contenus.

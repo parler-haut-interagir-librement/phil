@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb9806b4d28b18de8eaf7c20c75160445c49d6a1b8d9e1d4d260855689f5e8d2 -->
+<!-- phil-dev source-sha256=f9bcbc56e57a4e27cdd699968f0e75e04bb98e773829c9a0473241c8cae169ae -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/content-warnings` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Retirer un thème ou changer sa catégorie n'est pas sans effet pour qui masque sa catégorie : [la
+  documentation](doc/fr/extension-points.md) dit quoi faire avant.
 
 ## 0.1.0-alpha - 2026-11-11
 

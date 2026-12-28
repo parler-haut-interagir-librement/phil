@@ -19,6 +19,7 @@ use Phil\ContentTransferBundle\Application\PackagePuller;
 use Phil\ContentTransferBundle\Application\PackageSource;
 use Phil\ContentTransferBundle\Infrastructure\Console\ImportCommand;
 use Phil\ContentTransferBundle\Infrastructure\Console\PullCommand;
+use Phil\ContentTransferBundle\Infrastructure\Console\PurgeCommand;
 use Phil\ContentTransferBundle\Infrastructure\Console\ReceiveCommand;
 use Phil\ContentTransferBundle\Infrastructure\Doctrine\ContentTransferSchemaListener;
 use Phil\ContentTransferBundle\Infrastructure\Doctrine\DbalIdentityMap;
@@ -45,6 +46,7 @@ use Symfony\Component\DependencyInjection\Reference;
  *         target: ?string,
  *         rules: array{default: string, kinds: array<string, string>, keep_existing: bool},
  *         keep_packages: bool,
+ *         retention_days: int,
  *         http: array{timeout: float, max_duration: float, user_agent: string},
  *         sources: array<string, Source>,
  *     },
@@ -54,6 +56,7 @@ use Symfony\Component\DependencyInjection\Reference;
  *         origin: array{id: string, bases: list<string>, allow_localhost: bool},
  *         tokens: list<string>,
  *         max_depth: int,
+ *         max_bytes: int,
  *     },
  * }
  */
@@ -110,7 +113,7 @@ final class ContentTransferServices
     }
 
     /**
-     * @param array{enabled: bool, target: ?string, rules: array{default: string, kinds: array<string, string>, keep_existing: bool}, keep_packages: bool, http: array{timeout: float, max_duration: float, user_agent: string}, sources: array<string, Source>} $import
+     * @param array{enabled: bool, target: ?string, rules: array{default: string, kinds: array<string, string>, keep_existing: bool}, keep_packages: bool, retention_days: int, http: array{timeout: float, max_duration: float, user_agent: string}, sources: array<string, Source>} $import
      */
     private static function import(ContainerBuilder $container, array $import): void
     {
@@ -158,11 +161,14 @@ final class ContentTransferServices
             $container->register(ImportCommand::class, ImportCommand::class)
                 ->setArguments([new Reference(ContentTransfers::class)])
                 ->addTag('console.command', ['command' => ImportCommand::NAME, 'description' => 'Previews or imports a package of content received']);
+            $container->register(PurgeCommand::class, PurgeCommand::class)
+                ->setArguments([new Reference(ContentTransfers::class), $import['retention_days']])
+                ->addTag('console.command', ['command' => PurgeCommand::NAME, 'description' => 'Deletes the packages of content and the receipts older than the retention']);
         }
     }
 
     /**
-     * @param array{enabled: bool, source: ?string, origin: array{id: string, bases: list<string>, allow_localhost: bool}, tokens: list<string>, max_depth: int} $export
+     * @param array{enabled: bool, source: ?string, origin: array{id: string, bases: list<string>, allow_localhost: bool}, tokens: list<string>, max_depth: int, max_bytes: int} $export
      */
     private static function export(ContainerBuilder $container, array $export): void
     {
@@ -178,6 +184,7 @@ final class ContentTransferServices
                 new Reference('clock'),
                 $export['tokens'],
                 $export['max_depth'],
+                $export['max_bytes'],
             ])
             ->addTag('controller.service_arguments')
             ->setPublic(true);

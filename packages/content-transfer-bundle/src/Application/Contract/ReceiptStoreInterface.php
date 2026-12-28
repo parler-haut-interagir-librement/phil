@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ContentTransferBundle\Application\Contract;
 
+use DateTimeImmutable;
 use Phil\ContentTransferBundle\Application\Receipt;
 
 /**
@@ -31,4 +32,18 @@ interface ReceiptStoreInterface
      * @return list<Receipt> the most recent first
      */
     public function recent(int $limit): array;
+
+    /**
+     * When the package exported last among those imported from a site was exported; null when none was imported.
+     */
+    public function lastExportImported(string $origin): ?DateTimeImmutable;
+
+    /**
+     * Deletes the packages and the receipts whose import, or whose reception when they never were imported, is before
+     * an instant. Of each site, the receipt imported with the last export stays, without its package: it holds nothing
+     * of the content, and `lastExportImported()` still answers.
+     *
+     * @return int the receipts deleted
+     */
+    public function purge(DateTimeImmutable $before): int;
 }

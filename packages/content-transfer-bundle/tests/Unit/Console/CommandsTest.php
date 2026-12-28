@@ -19,6 +19,7 @@ use Phil\ContentTransferBundle\Application\PackageSource;
 use Phil\ContentTransferBundle\Application\Receipt;
 use Phil\ContentTransferBundle\Infrastructure\Console\ImportCommand;
 use Phil\ContentTransferBundle\Infrastructure\Console\PullCommand;
+use Phil\ContentTransferBundle\Infrastructure\Console\PurgeCommand;
 use Phil\ContentTransferBundle\Infrastructure\Console\ReceiveCommand;
 use Phil\ContentTransferBundle\Tests\Fixture\MemorySite;
 use Phil\ContentTransferBundle\Tests\Fixture\Packages;
@@ -35,6 +36,7 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 #[CoversClass(PullCommand::class)]
 #[CoversClass(ReceiveCommand::class)]
 #[CoversClass(ImportCommand::class)]
+#[CoversClass(PurgeCommand::class)]
 final class CommandsTest extends TestCase
 {
     private InMemoryReceiptStore $receipts;
@@ -65,6 +67,48 @@ final class CommandsTest extends TestCase
         self::assertSame('phil:content-transfer:pull', PullCommand::NAME);
         self::assertSame('phil:content-transfer:receive', ReceiveCommand::NAME);
         self::assertSame('phil:content-transfer:import', ImportCommand::NAME);
+        self::assertSame('phil:content-transfer:purge', PurgeCommand::NAME);
+    }
+
+    public function testAnOldPackageOverALaterOneIsWarnedOfInThePreviewAndTheImport(): void
+    {
+        $old = $this->transfers->receive(Packages::json(exportedAt: '2026-05-05 10:00:00 UTC'));
+        $recent = $this->transfers->receive(Packages::json(exportedAt: '2026-05-10 10:00:00 UTC'));
+        $tester = new CommandTester(new Command(ImportCommand::NAME, new ImportCommand($this->transfers)));
+
+        self::assertSame(Command::SUCCESS, $tester->execute(['receipt' => $recent->id]));
+        self::assertStringNotContainsString('exported later', $this->flat($tester));
+
+        foreach ([true, false] as $dryRun) {
+            self::assertSame(Command::SUCCESS, $tester->execute(['receipt' => $old->id, '--dry-run' => $dryRun]));
+            self::assertStringContainsString('A package exported later, on 2026-05-10T10:00:00+00:00, was already imported from the same site', $this->flat($tester));
+        }
+    }
+
+    public function testTheItemsKeptAreSaidToKeepTheirLinks(): void
+    {
+        $transfers = new ContentTransfers($this->receipts, $this->target, new InMemoryIdentityMap(), new MockClock(), Rules::defaults()->keepingExisting(), true);
+        $tester = new CommandTester(new Command(ImportCommand::NAME, new ImportCommand($transfers)));
+
+        $tester->execute(['receipt' => $transfers->receive(Packages::json())->id]);
+        self::assertStringNotContainsString('links were not checked', $this->flat($tester));
+
+        $tester->execute(['receipt' => $transfers->receive(Packages::json())->id]);
+        self::assertStringContainsString('1 items are kept as they are; their links were not checked.', $this->flat($tester));
+    }
+
+    public function testThePurgeSaysHowManyReceiptsItDeleted(): void
+    {
+        $clock = new MockClock();
+        $transfers = new ContentTransfers($this->receipts, $this->target, new InMemoryIdentityMap(), $clock, Rules::defaults(), true);
+        $transfers->receive(Packages::json());
+
+        $clock->modify('+8 days');
+        $tester = new CommandTester(new Command(PurgeCommand::NAME, new PurgeCommand($transfers, 7)));
+
+        self::assertSame(Command::SUCCESS, $tester->execute([]));
+        self::assertStringContainsString('1 receipts deleted.', $this->flat($tester));
+        self::assertSame([], $this->receipts->recent(1));
     }
 
     public function testAPullKeepsThePackageAndSaysHowToPreviewIt(): void

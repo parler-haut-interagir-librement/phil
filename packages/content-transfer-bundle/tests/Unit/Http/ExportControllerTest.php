@@ -6,8 +6,10 @@ namespace Phil\ContentTransferBundle\Tests\Unit\Http;
 
 use Phil\ContentTransfer\Item;
 use Phil\ContentTransfer\ItemRef;
+use Phil\ContentTransfer\MediaFile;
 use Phil\ContentTransfer\PackageJson;
 use Phil\ContentTransferBundle\Infrastructure\Http\ExportController;
+use Phil\ContentTransferBundle\Tests\Fixture\MemorySite;
 use Phil\ContentTransferBundle\Tests\Fixture\Packages;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -125,6 +127,24 @@ final class ExportControllerTest extends TestCase
     public function testADepthOfTwoDigitsIsReadWhenAllowed(): void
     {
         self::assertSame(200, $this->export('/export?root[]=page:42&depth=10', self::TOKEN, maxDepth: 10)->getStatusCode());
+    }
+
+    public function testAnExportPastItsByteBudgetIsRefused(): void
+    {
+        $bytes = str_repeat('x', 100);
+        $site = new MemorySite();
+        $site->give(new Item(new ItemRef('media', '1'), ['alt' => 'x'], file: new MediaFile('image.png', 'image/png', 100, hash('sha256', $bytes))), $bytes);
+
+        $request = Request::create('/export?root[]=media:1');
+        $request->headers->set('Authorization', 'Bearer '.self::TOKEN);
+
+        $controller = static fn (int $maxBytes): ExportController => new ExportController($site, Packages::origin(), new MockClock(Packages::EXPORTED_AT), [self::TOKEN], 3, $maxBytes);
+
+        self::assertSame(200, $controller(136)($request)->getStatusCode());
+
+        $response = $controller(10)($request);
+        self::assertSame(400, $response->getStatusCode());
+        self::assertSame('The media files of the export are more than 10 bytes in base 64.', $response->getContent());
     }
 
     private function export(string $uri, string $token, int $maxDepth = 3): Response

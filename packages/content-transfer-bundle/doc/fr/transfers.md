@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f2d96dbfa2d3a6d15240d1710d56e564db8b1ed10ffda55c940d20e2bd6bcbb -->
+<!-- phil-dev source-sha256=38c1aae6123b2c0bb003b2c11ddda0a97ba0baf2d7d496240cfb9464fd9bd820 -->
 # Transferts
 
 ## Tirer un paquet
@@ -49,6 +49,10 @@ d'éléments a eu chaque action et combien de liens sont restés, puis libère l
 Un paquet libéré se tire de nouveau pour être importé de nouveau : la table des correspondances en fait une mise à
 jour.
 
+Un import écrit ce que contient son paquet, même par-dessus une version plus récente. La commande avertit quand un
+paquet exporté plus tard a été importé du même site. Elle compare les paquets, pas les pages : lisez l'aperçu avant de
+continuer. `ContentTransfers::newerExport()` donne à l'application l'instant de cet export plus récent.
+
 ## L'export
 
 Le site source répond à `GET /content-transfer/export?root[]=page:42&depth=2` :
@@ -57,7 +61,7 @@ Le site source répond à `GET /content-transfer/export?root[]=page:42&depth=2` 
   plus, comparés en temps constant —, `401` avec `WWW-Authenticate: Bearer` et aucun corps ;
 - sans racine, avec une racine qui n'est pas `genre:id`, un élément que le site source ne donne pas, ou une profondeur
   qui n'est pas un entier de 0 à `max_depth`, ou un paquet de plus de 10 000 éléments ou dont les fichiers médias
-  dépassent 64 Mio en base 64, `400` avec la raison en texte brut ;
+  dépassent `max_bytes` en base 64, `400` avec la raison en texte brut ;
 - sinon `200`, le paquet en JSON, jamais mis en cache.
 
 Sans `depth`, l'export suit les références jusqu'à `max_depth`. Le site source ne donne que les éléments qui peuvent le

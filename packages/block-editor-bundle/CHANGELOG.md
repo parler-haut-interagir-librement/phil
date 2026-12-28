@@ -6,6 +6,19 @@ All notable changes to `phil/block-editor-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.6-alpha.
+
+### Added
+
+- The event `phil-block-editor:settle`, which writes at once what the editor was about to save.
+
+### Fixed
+
+- The `change` event of a block comes before the `focus` event of the next one, and Backspace or Delete no longer merges
+  a block with one another writer holds.
+
 ## 0.1.5-alpha - 2026-12-26
 
 ### Changed

@@ -22,7 +22,8 @@ references of the items asked for to the depth allowed. The application's source
 site.
 
 The commands `phil:content-transfer:pull`, `phil:content-transfer:receive` and `phil:content-transfer:import` drive
-the target site's side; every service holds no state between requests and runs in a worker.
+the target site's side, and `phil:content-transfer:purge`, run every day, deletes the packages and receipts too old;
+every service holds no state between requests and runs in a worker.
 
 ## Status
 

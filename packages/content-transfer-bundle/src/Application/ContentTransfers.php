@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\ContentTransferBundle\Application;
 
+use DateInterval;
+use DateTimeImmutable;
 use Phil\ContentTransfer\Contract\IdentityMapInterface;
 use Phil\ContentTransfer\Contract\TargetSiteInterface;
 use Phil\ContentTransfer\Exception\ContentTransferExceptionInterface;
@@ -81,6 +83,31 @@ final readonly class ContentTransfers
         $this->receipts->markImported($found->imported($this->clock->now(), $report), $this->releaseAfterImport);
 
         return $report;
+    }
+
+    /**
+     * When a package exported later than this one was exported, if one was already imported from the same site: this one
+     * would then write an older version over it. The comparison is by site, not by item.
+     *
+     * @throws ReceiptNotFound when there is no such receipt
+     */
+    public function newerExport(string $receipt): ?DateTimeImmutable
+    {
+        $found = $this->receipts->find($receipt) ?? throw ReceiptNotFound::id($receipt);
+        $last = $this->receipts->lastExportImported($found->origin);
+
+        return $last instanceof DateTimeImmutable && $last > $found->exportedAt ? $last : null;
+    }
+
+    /**
+     * Deletes the packages and the receipts older than a retention, except the last one imported from each site, kept
+     * without its package. The identity map stays: without it, the next import would copy everything again.
+     *
+     * @return int the receipts deleted
+     */
+    public function purge(DateInterval $keep): int
+    {
+        return $this->receipts->purge($this->clock->now()->sub($keep));
     }
 
     private function plan(TransferPackage $package, ?Rules $rules): TransferPlan

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bfad761e0dc576d2f638e72e1073a4546a3cd8390be25979bb2052e3dad190af -->
+<!-- phil-dev source-sha256=e4fad850f8a602992c0f85722d73cd6e5b8c4bda6aa89dfb14cc0f6315f2bc77 -->
 # Stockage
 
 ## La table des correspondances
@@ -59,3 +59,14 @@ pas un — est refusée par `StoredReceiptUnreadable`.
 Un paquet contient ce que le site source a choisi de donner : titres, corps, octets des fichiers médias. Il reste dans
 sa table de sa réception à son import, puis il est libéré ; son reçu ne garde que son origine, son empreinte, ses
 instants et ses nombres. `keep_packages: true` le garde, pour l'importer de nouveau sans nouveau tirage.
+
+Rien ne s'efface tout seul : lancez `phil:content-transfer:purge` chaque jour. Elle retire les paquets plus vieux que
+`import.retention_days`, même ceux que `keep_packages` garde, et leurs reçus, sauf le dernier importé de chaque site,
+gardé sans son paquet. La table des correspondances reste : sans elle, le prochain import recopierait tout.
+
+## Sauvegardes
+
+Sauvegardez et restaurez les tables du bundle avec les contenus qu'elles nomment. Si seules les tables reviennent en
+arrière, les pages importées depuis sont inconnues, et importer de nouveau leur paquet les crée en double. Si seuls les
+contenus reviennent en arrière, un élément dont le contenu manque est créé de nouveau, ce qui est voulu. Après une
+restauration partielle, lancez l'import avec `--dry-run` et vérifiez les éléments à créer.

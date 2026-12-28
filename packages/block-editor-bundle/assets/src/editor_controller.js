@@ -108,6 +108,7 @@ export default class extends Controller {
         this.uploading = new Set();
         this.menu = null;
         this.lastInput = 0;
+        this.saveTimer = null;
 
         if (!this.hasCanvasTarget) {
             this.element.append(
@@ -132,6 +133,7 @@ export default class extends Controller {
         this.listen(this.element, 'phil-block-editor:apply', (event) => this.applyRemote(event.detail ?? {}));
         this.listen(this.element, 'phil-block-editor:remove', (event) => this.removeRemote(event.detail ?? {}));
         this.listen(this.element, 'phil-block-editor:lock', (event) => this.lockBlocks(event.detail ?? {}));
+        this.listen(this.element, 'phil-block-editor:settle', () => this.settle());
 
         if (!this.readOnly) {
             this.listen(this.canvasTarget, 'input', (event) => this.input(event));
@@ -258,6 +260,7 @@ export default class extends Controller {
     /** Writes the document into the input, at once or after a short pause. */
     save(now = false) {
         clearTimeout(this.saveTimer);
+        this.saveTimer = null;
 
         if (!now) {
             this.saveTimer = setTimeout(() => this.save(true), 200);
@@ -278,6 +281,16 @@ export default class extends Controller {
         }
     }
 
+    /**
+     * Saves at once what waits for the pause, so that `change` is told before the `focus` of another block. Without
+     * anything waiting nothing is written: the time in the JSON alone would mark the form as changed.
+     */
+    settle() {
+        if (null !== this.saveTimer) {
+            this.save(true);
+        }
+    }
+
     snapshot() {
         return JSON.stringify(this.document.blocks);
     }
@@ -291,8 +304,8 @@ export default class extends Controller {
     transact(apply, focus = null, message = null) {
         this.remember();
         apply();
-        this.render('function' === typeof focus ? focus() : focus);
         this.save();
+        this.render('function' === typeof focus ? focus() : focus);
 
         if (null !== message) {
             this.announce(message);
@@ -308,13 +321,12 @@ export default class extends Controller {
 
         const current = this.current?.id;
         this.document.blocks = JSON.parse(state);
+        this.save();
         this.render();
 
         if (undefined !== current && null !== locate(this.document.blocks, current)) {
             this.focus({ id: current });
         }
-
-        this.save();
     }
 
     // Reading the fields ----------------------------------------------------------------------------------------
@@ -489,6 +501,7 @@ export default class extends Controller {
             at.element.classList.add('pbe-focused');
 
             if (at.block.id !== this.focusedId) {
+                this.settle();
                 this.focusedId = at.block.id;
                 this.dispatch('focus', { detail: { id: at.block.id } });
             }
@@ -507,6 +520,7 @@ export default class extends Controller {
         );
 
         if (!inside && null !== this.focusedId) {
+            this.settle();
             this.focusedId = null;
             this.dispatch('focus', { detail: { id: null } });
         }
@@ -570,6 +584,11 @@ export default class extends Controller {
     lockBlocks({ blocks = {} }) {
         this.locks = null !== blocks && 'object' === typeof blocks ? blocks : {};
         this.applyLocks();
+    }
+
+    /** Whether another writer holds a block: nothing is merged with it. */
+    isLocked(block) {
+        return Object.hasOwn(this.locks, block.id);
     }
 
     applyLocks() {
@@ -847,8 +866,8 @@ export default class extends Controller {
             found.list.splice(found.index + 1, 0, fresh);
         }
 
-        this.render({ id: fresh.id, where: 'start' });
         this.save();
+        this.render({ id: fresh.id, where: 'start' });
     }
 
     newParagraphAfter(block) {
@@ -897,8 +916,8 @@ export default class extends Controller {
         const after = sanitize(splitAtCaret(field), this.marks).replace(/(?:<br>)+$/, '');
         this.read(block, field);
         const next = splitItem(data, path, itemAt(data.items, path).content, isBlank(after) ? '' : after);
-        this.render({ id: block.id, selector: '[data-item-field="' + next.join('.') + '"]', where: 'start' });
         this.save();
+        this.render({ id: block.id, selector: '[data-item-field="' + next.join('.') + '"]', where: 'start' });
     }
 
     indent(at, field, out) {
@@ -971,7 +990,11 @@ export default class extends Controller {
             return true;
         }
 
-        if (undefined === previous || !['paragraph', 'header', 'quote', 'alert', 'toggle'].includes(previous.type)) {
+        if (
+            undefined === previous ||
+            this.isLocked(previous) ||
+            !['paragraph', 'header', 'quote', 'alert', 'toggle'].includes(previous.type)
+        ) {
             return false;
         }
 
@@ -998,7 +1021,7 @@ export default class extends Controller {
         const found = locate(this.document.blocks, block.id);
         const next = found.list[found.index + 1];
 
-        if (undefined === next || 'paragraph' !== next.type) {
+        if (undefined === next || 'paragraph' !== next.type || this.isLocked(next)) {
             return false;
         }
 
@@ -1021,7 +1044,7 @@ export default class extends Controller {
         const previous = fields
             .slice(0, Math.max(0, index))
             .reverse()
-            .find((field) => !this.blockElement(block.id).contains(field));
+            .find((field) => !this.blockElement(block.id).contains(field) && null === field.closest('.pbe-locked'));
         const target = previous?.closest('.pbe-block')?.dataset.id;
         const selector = undefined === previous ? null : this.selectorOf(previous);
 
@@ -1823,8 +1846,8 @@ export default class extends Controller {
         const tail = isBlank(after) ? [] : [{ id: newId(), type: 'paragraph', data: { text: after } }];
         found.list.splice(found.index + (replace ? 0 : 1), replace ? 1 : 0, ...blocks, ...tail);
         const last = blocks.at(-1);
-        this.render({ id: last.id, where: 'end' });
         this.save();
+        this.render({ id: last.id, where: 'end' });
     }
 
     // Images ----------------------------------------------------------------------------------------------------
