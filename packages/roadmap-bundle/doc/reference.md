@@ -20,6 +20,7 @@ Every public type of the package, with its role.
 | `Domain\Contract\RoadmapRepositoryInterface` | Where the items and links are kept. |
 | `Domain\Event\*` | `ItemPlanned`, `ItemRevised`, `ItemMoved`, `ItemShipped`, `ItemDropped`, `ItemReopened`, `ItemDeleted`, `IdeaLinked`, `IdeaUnlinked`. |
 | `Domain\Exception\RoadmapExceptionInterface` | Every exception of the package: `InvalidRoadmapItem`, `ActionNotAllowed`, `RoadmapItemNotFound`. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Infrastructure\Doctrine\DoctrineRoadmapRepository` | The Doctrine store, two tables. |
 | `Infrastructure\Memory\InMemoryRoadmapRepository` | The memory store, for tests. |
 | `Infrastructure\Policy\ConfiguredRoadmapPolicy` | The editors named in the configuration. |

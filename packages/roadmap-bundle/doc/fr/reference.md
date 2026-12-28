@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d8e84c3cb049bdc4a1a98a933ab84413b79304d9a5434d6d824b6c632f7df41 -->
+<!-- phil-dev source-sha256=d429c6adf0afa17448e05bce568cb3dfb11ba2fe844d6a46a7bfa9e5a01ff8c8 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -21,6 +21,7 @@ Chaque type public du paquet, avec son rôle.
 | `Domain\Contract\RoadmapRepositoryInterface` | Où les éléments et les liens sont gardés. |
 | `Domain\Event\*` | `ItemPlanned`, `ItemRevised`, `ItemMoved`, `ItemShipped`, `ItemDropped`, `ItemReopened`, `ItemDeleted`, `IdeaLinked`, `IdeaUnlinked`. |
 | `Domain\Exception\RoadmapExceptionInterface` | Toutes les exceptions du paquet : `InvalidRoadmapItem`, `ActionNotAllowed`, `RoadmapItemNotFound`. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Infrastructure\Doctrine\DoctrineRoadmapRepository` | Le magasin Doctrine, deux tables. |
 | `Infrastructure\Memory\InMemoryRoadmapRepository` | Le magasin en mémoire, pour les tests. |
 | `Infrastructure\Policy\ConfiguredRoadmapPolicy` | Les éditeurs nommés dans la configuration. |

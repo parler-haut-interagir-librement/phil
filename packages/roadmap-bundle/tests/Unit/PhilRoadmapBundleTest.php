@@ -26,6 +26,7 @@ use Phil\RoadmapBundle\Domain\Event\IdeaLinked;
 use Phil\RoadmapBundle\Domain\Event\ItemDropped;
 use Phil\RoadmapBundle\Domain\Event\ItemMoved;
 use Phil\RoadmapBundle\Domain\Event\ItemShipped;
+use Phil\RoadmapBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\RoadmapBundle\Infrastructure\Doctrine\DoctrineRoadmapRepository;
 use Phil\RoadmapBundle\Infrastructure\Listener\IdeaEventsListener;
 use Phil\RoadmapBundle\Infrastructure\Memory\InMemoryRoadmapRepository;
@@ -58,6 +59,8 @@ final class PhilRoadmapBundleTest extends TestCase
         self::assertFalse($container->getParameter('phil_roadmap.enabled'));
         self::assertFalse($container->has(Roadmap::class));
         self::assertFalse($container->has(RoadmapRepositoryInterface::class));
+        // The tables stay mapped: a migration must not take the collation of the keys back.
+        self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
     }
 
     public function testTheAlias(): void

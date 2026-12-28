@@ -26,6 +26,7 @@ use Phil\RoadmapBundle\Domain\Event\IdeaLinked;
 use Phil\RoadmapBundle\Domain\Event\ItemDropped;
 use Phil\RoadmapBundle\Domain\Event\ItemMoved;
 use Phil\RoadmapBundle\Domain\Event\ItemShipped;
+use Phil\RoadmapBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\RoadmapBundle\Infrastructure\Doctrine\DoctrineRoadmapRepository;
 use Phil\RoadmapBundle\Infrastructure\Listener\IdeaEventsListener;
 use Phil\RoadmapBundle\Infrastructure\Memory\InMemoryRoadmapRepository;
@@ -156,11 +157,14 @@ final class PhilRoadmapBundle extends AbstractBundle
         /** @var array{enabled: bool, store: string, entity_manager: string, policy: ?string, editors: list<string>, board_editors: array<string, list<string>>, sync_idea_statuses: bool, listen_to_ideas: bool, stand_in: string, notifications: array{enabled: bool, item_route: ?string}} $config */
         $builder->setParameter('phil_roadmap.enabled', $config['enabled']);
 
+        $services = $container->services();
+        // The tables stay mapped when the bundle is off or keeps its rows in memory: a migration written then would
+        // take the collation of the keys back.
+        $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
+
         if (!$config['enabled']) {
             return;
         }
-
-        $services = $container->services();
 
         if ('memory' === $config['store']) {
             $services->set(InMemoryRoadmapRepository::class);
