@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=034cc7d911f3e6158cfaa8ede09606a16553eeb5f866148f4acb956eca965f3d -->
+<!-- phil-dev source-sha256=e75cade3d21fbdc7acb787ca21362d99d73c79216c707ca35d8fd8b021428e78 -->
 # Import
 
 ```php
@@ -51,7 +51,13 @@ enregistrement.
 `Matches` nomme l'enregistrement du site cible qui tient lieu d'un élément : le compte d'un auteur, un terme, une page que
 l'archive ne contient pas. Les liens pointent vers l'enregistrement, qui n'est pas écrit, et l'association est retenue
 pour la prochaine archive. Pour une racine de l'archive, l'enregistrement est plutôt mis à jour. Une association avec un
-enregistrement qui n'existe pas lance `InvalidConfiguration`.
+enregistrement qui n'existe pas lance `InvalidConfiguration`. L'association d'une racine est retenue une fois que le site
+a accepté la mise à jour.
+
+Une association est une affirmation de la personne qui importe. Vérifiez qu'elle peut modifier la cible :
+`MatchPolicyInterface` est consultée à l'aperçu, puis de nouveau à l'import. Passez la vôtre à l'import, dans
+`matchPolicy` ; une association qu'elle refuse lance `InvalidConfiguration`, avant toute écriture. Sans elle, toute
+association est acceptée.
 
 ## Mise en forme perdue
 

@@ -25,7 +25,7 @@
             </nav>
             <section aria-labelledby="phil-content-templates-preview">
                 <h2 id="phil-content-templates-preview">{{ 'templates.preview'|trans({'%label%': selected.label}) }}</h2>
-                <pre>{{ preview }}</pre>
+                <pre{% if preview_lang %} lang="{{ preview_lang }}"{% endif %}>{{ preview }}</pre>
                 {% if selected.fields is not empty %}
                     <h3>{{ 'templates.fields'|trans }}</h3>
                     <dl>

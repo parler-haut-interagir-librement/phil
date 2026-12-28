@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3ca308b42174544c460036f525c1ac6fcd0378a25fb189e533459b10ef8bd25 -->
+<!-- phil-dev source-sha256=c5af08ee14dc5343eab73fcb61a38d6f6545983a35f05d5e55e6e2fcecdee30d -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -75,5 +75,5 @@ Quand phil/commerce-subscription-bundle est activé et que `subscriptions` vaut 
 `FeatureAccess` et donne chaque fonctionnalité comme un droit de la source `subscription`. `FeatureAccess` dit quelles
 fonctionnalités une personne détient maintenant, pas depuis quand : chaque droit commence au début du jour courant, en
 UTC, et n'a pas de fin, de sorte qu'une condition `access.feature` dont `after_days` dépasse zéro ne s'ouvre jamais sur
-un abonnement. Une ouverture selon l'ancienneté lit une source qui connaît le début, comme les inscriptions de
-l'application.
+un abonnement, et une condition avec `for_days` ne se ferme jamais tant que l'abonnement donne la fonctionnalité. Une
+ouverture selon l'ancienneté lit une source qui connaît le début, comme les inscriptions de l'application.

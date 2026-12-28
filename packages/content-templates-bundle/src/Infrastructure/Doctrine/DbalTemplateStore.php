@@ -14,7 +14,8 @@ use Phil\ContentTemplates\Template;
 
 /**
  * The templates and their defaults in the tables of ContentTemplateTables, through Doctrine DBAL. Saving a template
- * replaces its row by a delete and an insert in one transaction, so that it works the same whether it is new or not.
+ * replaces its row by a delete and an insert in one transaction, so that it works the same whether it is new or not, and
+ * forgets the defaults the template can no longer serve.
  */
 final readonly class DbalTemplateStore implements TemplateStoreInterface
 {
@@ -29,6 +30,11 @@ final readonly class DbalTemplateStore implements TemplateStoreInterface
         $this->connection->transactional(static function (Connection $connection) use ($template): void {
             $connection->delete(ContentTemplateTables::TEMPLATES, ['id' => $template->id]);
             $connection->insert(ContentTemplateTables::TEMPLATES, TemplateRow::of($template));
+
+            [$elsewhere, $where] = $template->scope->isGlobal()
+                ? ['purpose <> ?', [$template->purpose->value]]
+                : ['(purpose <> ? OR scope_key <> ?)', [$template->purpose->value, $template->scope->key()]];
+            $connection->executeStatement('DELETE FROM '.ContentTemplateTables::DEFAULTS.' WHERE template_id = ? AND '.$elsewhere, [$template->id, ...$where]);
         });
     }
 

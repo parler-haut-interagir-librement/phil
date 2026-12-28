@@ -12,7 +12,10 @@ use Phil\ContentBundle\Application\Publication\ConversionLoss;
 use Phil\ContentBundle\Domain\Exception\InvalidContent;
 use Phil\ContentBundle\Domain\ValueObject\Body;
 use Phil\Markup\Adapter\DefaultCompiler;
+use Phil\Markup\Exception\InputTooComplex;
+use Phil\Markup\Exception\InputTooLarge;
 use Phil\Markup\Exception\InvalidSource;
+use Phil\Markup\Exception\UnknownFormat;
 use Phil\Markup\HtmlPurifier;
 use Phil\Markup\Level;
 use Phil\Markup\MarkupFormat;
@@ -62,9 +65,14 @@ final readonly class UjoBodyConverter implements BodyConverter, ConversionLosses
 
         $blocks = $rawHtml ? $document->blocks : array_map(self::rawAsText(...), $document->blocks);
         $json = $this->encoder->encode(new Document($blocks, (int) $publishedAt->format('Uv'), $document->version));
-        $html = $this->compiler->compileFor($json, MarkupFormat::Ujo, Level::All);
 
-        return Body::of($json, MarkupFormat::Ujo, $this->purifier->purify($html, Level::All), $rawHtml);
+        try {
+            $html = $this->purifier->purify($this->compiler->compileFor($json, MarkupFormat::Ujo, Level::All), Level::All);
+        } catch (InvalidSource|InputTooLarge|InputTooComplex $refused) {
+            throw InvalidContent::because($refused->getMessage());
+        }
+
+        return Body::of($json, MarkupFormat::Ujo, $html, $rawHtml);
     }
 
     #[Override]
@@ -82,8 +90,10 @@ final readonly class UjoBodyConverter implements BodyConverter, ConversionLosses
     {
         try {
             return $this->compiler->reader($format, $rawHtml ? Level::All : self::LEVEL)->read($source);
-        } catch (InvalidSource $invalidSource) {
-            throw InvalidContent::because($invalidSource->getMessage());
+        } catch (UnknownFormat $unknownFormat) {
+            throw InvalidContent::because(\sprintf('"%s" is not a body format; use one of: %s.', MarkupFormat::nameOf($format), implode(', ', $unknownFormat->known)));
+        } catch (InvalidSource|InputTooLarge|InputTooComplex $refused) {
+            throw InvalidContent::because($refused->getMessage());
         }
     }
 

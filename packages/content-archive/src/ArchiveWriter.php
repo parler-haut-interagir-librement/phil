@@ -10,6 +10,7 @@ use Phil\ContentArchive\Internal\EntryNames;
 use Phil\ContentArchive\Internal\IndexFile;
 use Phil\ContentArchive\Internal\ItemChecks;
 use Phil\ContentArchive\Internal\Json;
+use Phil\ContentArchive\Internal\JsonValues;
 use Phil\ContentArchive\Internal\Manifest;
 use Phil\ContentArchive\Internal\ManifestItem;
 use Phil\ContentArchive\Internal\MarkdownFiles;
@@ -54,6 +55,7 @@ final readonly class ArchiveWriter
     public function write(TransferPackage $package): ArchiveExport
     {
         $names = new EntryNames($this->models);
+        $values = new JsonValues($this->limits->jsonValues);
         $files = [];
         $items = [];
         $linked = [];
@@ -65,6 +67,7 @@ final readonly class ArchiveWriter
             $media = null === $item->file ? null : EntryNames::media($item->file);
 
             $files[$name.'.json'] = Json::encode(['kind' => $item->ref->kind, 'id' => $item->ref->id, 'fields' => (object) $item->fields]);
+            $values->take($files[$name.'.json']);
 
             if (null !== $text) {
                 $markdown[$item->ref->key()] = $text;
@@ -101,10 +104,11 @@ final readonly class ArchiveWriter
         $manifest = new Manifest($package->origin, $package->exportedAt, $package->roots, $items, array_map(
             static fn (string $bytes): array => ['size' => \strlen($bytes), 'sha256' => hash('sha256', $bytes)],
             $files,
-        ));
+        ))->encode();
+        $values->take($manifest);
 
         return new ArchiveExport(
-            new ZipFile($this->limits)->write([EntryNames::MANIFEST => $manifest->encode(), ...$files], $package->exportedAt->getTimestamp()),
+            new ZipFile($this->limits)->write([EntryNames::MANIFEST => $manifest, ...$files], $package->exportedAt->getTimestamp()),
             $issues,
         );
     }

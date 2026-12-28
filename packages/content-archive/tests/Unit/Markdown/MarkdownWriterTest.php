@@ -286,6 +286,80 @@ final class MarkdownWriterTest extends TestCase
         self::assertSame(['raw'], $written->simplified);
     }
 
+    #[DataProvider('smallElements')]
+    public function testAFieldOfSmallElementsTakesATimeInProportion(string $piece): void
+    {
+        $write = static function (int $count) use ($piece): float {
+            $writer = new InlineWriter(static fn (string $address): string => $address, new Simplifications());
+            $start = hrtime(true);
+            $writer->line(str_repeat($piece, $count));
+
+            return (hrtime(true) - $start) / 1e6;
+        };
+
+        self::assertLessThan(8 * min($write(1000), $write(1000), $write(1000)), min($write(4000), $write(4000)));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function smallElements(): iterable
+    {
+        yield 'between letters' => ['<b>x</b>y'];
+        yield 'between spaces' => ['<b>x</b> '];
+    }
+
+    /**
+     * The next piece changes the end of a long text as it does that of a short one.
+     */
+    #[DataProvider('longTexts')]
+    public function testALongTextIsWrittenAsAShortOne(string $long, string $end, string $markdown): void
+    {
+        $writer = new InlineWriter(static fn (string $address): string => $address, new Simplifications());
+
+        self::assertSame($long.$markdown, $writer->line($long.$end));
+    }
+
+    /**
+     * @return iterable<string, array{string, string, string}>
+     */
+    public static function longTexts(): iterable
+    {
+        foreach (['with spaces' => str_repeat('abcd ', 1000), 'without space' => str_repeat('abcd,', 1000), 'of characters of several bytes' => str_repeat('漢', 2000).','] as $name => $long) {
+            yield $name.', a letter before a mark' => [$long, 'a<b>.b</b>', '&#97;**.b**'];
+            yield $name.', an exclamation mark before a link' => [$long, '!<a href="u">b</a>', '\\![b](u)'];
+            yield $name.', two codes' => [$long, '.<code>a</code><i></i><code>b</code>', '.`a` `b`'];
+        }
+
+        // One byte more or less puts the cut on the other half of a character, or of an escaped backslash.
+        foreach (['', 'x'] as $start) {
+            yield ('' === $start ? 'even' : 'odd').' characters of two bytes, a letter before a mark' => [$start.str_repeat('é', 3000), 'a<b>.b</b>', '&#97;**.b**'];
+            yield ('' === $start ? 'even' : 'odd').' characters of two bytes, after a space' => [$start.str_repeat('é', 1200).' '.str_repeat('é', 300), 'a<b>.b</b>', '&#97;**.b**'];
+            yield ('' === $start ? 'even' : 'odd').' few characters of two bytes' => [$start.str_repeat('é', 1250), 'a<b>.b</b>', '&#97;**.b**'];
+        }
+    }
+
+    public function testAnAddressCutByAnElementAfterAWordAndAComma(): void
+    {
+        $writer = new InlineWriter(static fn (string $address): string => $address, new Simplifications());
+
+        self::assertSame('un,ht&#116;p://a.example', $writer->line('un,ht<b></b>tp://a.example'));
+    }
+
+    public function testManyBackslashesStayEscaped(): void
+    {
+        $writer = new InlineWriter(static fn (string $address): string => $address, new Simplifications());
+
+        foreach (['', 'x', 'xy'] as $start) {
+            $text = $start.str_repeat('\\', 3000);
+            $markdown = $start.str_repeat('\\', 6000);
+
+            self::assertSame($markdown.'\\``b`', $writer->line($text.'`<code>b</code>'));
+            self::assertSame($markdown.'**b**', $writer->line($text.'<b>b</b>'));
+            self::assertSame('_'.$markdown.'b_', $writer->line('<i>'.$text.'</i><i>b</i>'));
+        }
+    }
+
     /**
      * Texts nobody wrote, of the signs that mean something to Markdown, inside elements that touch: what is read back
      * shows the same characters, under the same marks.

@@ -155,6 +155,39 @@ final class ContentAdminTest extends WebTestCase
         self::assertSame('Gardé', $crawler->filter('#phil-content-excerptTitle')->attr('value'));
     }
 
+    public function testAnUnknownFormatIsRefusedWithoutLosingWhatWasTyped(): void
+    {
+        $news = $this->contents()->create('news', 'fr', ['slug' => 'format']);
+        $this->signIn('alice');
+        $crawler = $this->client->request('GET', $this->page($news));
+
+        $crawler = $this->client->submit($crawler->selectButton('Save the draft')->form(['content[bodyFormat]' => 'textile', 'content[bodySource]' => 'Gardé']));
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringStartsWith('"textile" is not a body format; use one of:', $crawler->filter('[role=alert]')->text());
+        self::assertCount(0, $crawler->filter('#phil-content-refusal'));
+        self::assertSame('Gardé', $crawler->filter('#phil-content-bodySource')->text());
+    }
+
+    public function testADraftThatCannotBePublishedSaysSoOnItsPage(): void
+    {
+        $news = $this->contents()->create('news', 'fr', ['slug' => 'tableau', 'bodyFormat' => 'html', 'bodySource' => '<table>'.str_repeat('<tr><td>x</td></tr>', 16_385).'</table>']);
+        $this->signIn('alice');
+
+        $crawler = $this->client->request('GET', $this->page($news));
+
+        self::assertResponseIsSuccessful();
+        self::assertStringStartsWith('This text cannot be published as it is: The tables of the input hold more than 16384 cells', $crawler->filter('#phil-content-refusal')->text());
+        self::assertCount(0, $crawler->filter('[role=alert], #phil-content-losses'));
+
+        $crawler = $this->client->submit($crawler->selectButton('Publish')->form());
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertStringStartsWith('The tables of the input hold more than 16384 cells', $crawler->filter('[role=alert]')->text());
+        self::assertCount(0, $crawler->filter('#phil-content-refusal'));
+        self::assertSame('unpublished', $this->contents()->status($news)[0]->place);
+    }
+
     public function testASlugTakenByAnotherPublicationMeanwhileIsShownAsTaken(): void
     {
         $news = $this->contents()->create('news', 'fr', ['slug' => 'course', 'excerptTitle' => 'Course']);

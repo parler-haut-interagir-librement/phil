@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.4-alpha.
 
+### Fixed
+
+- The documentation says that `for_days` never closes for a feature given by a subscription.
+
 ### Security
 
 - Refuses `phil/commerce-subscription-bundle` before 0.6: on MySQL and MariaDB, the subscription of `Ann` was found

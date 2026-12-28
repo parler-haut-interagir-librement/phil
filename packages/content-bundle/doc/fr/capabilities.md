@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea934ad38ad86c359ddcf07dbbc2d22f7cc425dd0927ed899237608f40205e6a -->
+<!-- phil-dev source-sha256=888ac2a4003d804a7c7fc121bf3380975247066a5989216be933a98e6371f0aa -->
 # Capacités
 
 Ce qu'une ligne contient au-delà de sa dimension est déclaré par les **capacités** qu'elle implémente. Chaque capacité
@@ -262,7 +262,8 @@ du texte riche est à compiler et à purifier par l'application, avec les mêmes
   version servie aux lecteurs.
 - **La conversion s'exécute avant tout changement.** Un corps illisible — de l'UJO écrit en contournant le mappeur de
   données qui n'est pas un document valide — fait lever `InvalidContent` à `publish()`, et la locale reste où elle
-  était.
+  était. Un corps trop long, trop complexe ou d'un format qu'aucun lecteur ne connaît fait aussi lever `InvalidContent` à
+  `publish()`.
 - **Retirer un brouillon remet la ligne de brouillon figée de la version publiée** : le brouillon contient de nouveau
   le texte que son auteur a publié, dans son propre format. C'est seulement quand cette ligne n'existe plus —
   historique élagué, ou locale publiée avant que la conversion existe — que la ligne en ligne est remise, son corps

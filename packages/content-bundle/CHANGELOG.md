@@ -6,6 +6,17 @@ All notable changes to `phil/content-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.3-alpha.
+
+### Fixed
+
+- A draft that is too long, too complex or in an unknown format gets a clear refusal in the administration instead of an
+  error 500.
+- With `phil/markup-bundle`, contents are published by its compiler, with the formats it adds, whatever the order of the
+  bundles. Without it, published text goes through the application's `HtmlRenderer`, so highlighting and typography apply.
+
 ## 0.5.2-alpha - 2026-12-26
 
 ### Changed

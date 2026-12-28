@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e870ad84ed06a38781474972b6b0bdd48ba6e0591144972d33f9e580dd850d0 -->
+<!-- phil-dev source-sha256=6f8a7eec4d45b12d6ba44ef7a4bcbf01fb609899cb4cc0ba10be09b4e176f4d9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/content-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.3-alpha.
+
+### Corrigé
+
+- Un brouillon trop long, trop complexe ou d'un format inconnu reçoit un refus clair dans l'administration, et non une
+  erreur 500.
+- Avec `phil/markup-bundle`, les contenus se publient par son compilateur, avec les formats qu'il ajoute, quel que soit
+  l'ordre des bundles. Sans lui, le texte publié passe par le `HtmlRenderer` de l'application : la coloration et la
+  typographie s'appliquent.
 
 ## 0.5.2-alpha - 2026-12-26
 

@@ -16,6 +16,7 @@ return [
     'admin.back' => 'Retour aux contenus',
     'admin.autosave' => 'Vos modifications enregistrées toutes seules',
     'admin.autosaved_at' => 'Enregistrées toutes seules le %at%.',
+    'admin.refusal' => 'Ce texte ne peut pas être publié tel quel :',
     'admin.losses' => 'Ce que la publication perdrait',
     'admin.accept_losses' => 'Publier quand même, en perdant ce qui est listé',
     'admin.named' => 'Brouillons nommés',

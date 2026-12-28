@@ -14,7 +14,8 @@ use Phil\ContentTemplates\Template;
 interface TemplateStoreInterface
 {
     /**
-     * Adds the template, or replaces the one of the same identifier.
+     * Adds the template, or replaces the one of the same identifier. In the same transaction, forgets the defaults that
+     * name it where it is no longer offered: for another purpose and, unless it is global, in another scope.
      */
     public function save(Template $template): void;
 

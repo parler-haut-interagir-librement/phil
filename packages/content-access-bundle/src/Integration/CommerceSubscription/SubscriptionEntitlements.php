@@ -17,8 +17,8 @@ use Psr\Clock\ClockInterface;
  *
  * `FeatureAccess` tells which features a person holds now, not since when: each grant starts at the beginning of the
  * current day, in UTC, and has no end. A condition `access.feature` with `after_days` above zero therefore never opens
- * on a subscription; an opening by seniority reads a source that knows the start, such as the application's
- * enrolments.
+ * on a subscription, and one with `for_days` never closes while the subscription holds the feature; an opening by
+ * seniority reads a source that knows the start, such as the application's enrolments.
  */
 final readonly class SubscriptionEntitlements implements Entitlements
 {

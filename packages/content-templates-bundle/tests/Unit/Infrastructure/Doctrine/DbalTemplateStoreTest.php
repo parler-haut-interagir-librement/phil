@@ -122,6 +122,57 @@ final class DbalTemplateStoreTest extends TestCase
         self::assertSame([], $this->store->of(Purpose::Content, []));
     }
 
+    public function testATemplateMovedAwayIsNoLongerTheDefaultItWas(): void
+    {
+        $store = $this->store;
+        $book = Scope::container('book', '1');
+        $other = Scope::container('book', '2');
+        $save = static function (Purpose $purpose, Scope $scope, string $id = 'a') use ($store): void {
+            $store->save(Template::of($id, 'A', $purpose, 'x', scope: $scope));
+        };
+        $save(Purpose::Content, $book);
+        $save(Purpose::Content, $book, 'b');
+        $store->setDefault($book, Purpose::Content, 'a');
+        $store->setDefault($other, Purpose::Content, 'b');
+
+        $save(Purpose::Content, $book);
+        self::assertSame('a', $store->defaultOf($book, Purpose::Content), 'saved again where it is');
+
+        $save(Purpose::Content, $other);
+        $save(Purpose::Content, $book);
+        self::assertNull($store->defaultOf($book, Purpose::Content), 'moved to another container and back');
+        self::assertSame('b', $store->defaultOf($other, Purpose::Content), 'the default of another template');
+
+        $store->setDefault($book, Purpose::Content, 'a');
+        $save(Purpose::SupportReply, $book);
+        $save(Purpose::Content, $book);
+        self::assertNull($store->defaultOf($book, Purpose::Content), 'given another purpose and back');
+    }
+
+    public function testATemplateOfTheWholeSiteStaysTheDefaultOfTheContainersOfItsPurpose(): void
+    {
+        $store = $this->store;
+        $book = Scope::container('book', '1');
+        $save = static function (Purpose $purpose, Scope $scope, string $id = 'a') use ($store): void {
+            $store->save(Template::of($id, 'A', $purpose, 'x', scope: $scope));
+        };
+        $save(Purpose::Content, Scope::global());
+        $store->setDefault($book, Purpose::Content, 'a');
+        $store->setDefault(Scope::global(), Purpose::Content, 'a');
+        $store->setDefault($book, Purpose::SupportReply, 'a');
+
+        $save(Purpose::Content, Scope::global());
+
+        self::assertSame('a', $store->defaultOf($book, Purpose::Content));
+        self::assertSame('a', $store->defaultOf(Scope::global(), Purpose::Content));
+        self::assertNull($store->defaultOf($book, Purpose::SupportReply));
+
+        $save(Purpose::Content, $book);
+
+        self::assertSame('a', $store->defaultOf($book, Purpose::Content));
+        self::assertNull($store->defaultOf(Scope::global(), Purpose::Content));
+    }
+
     public function testTheDefaultsAndRemovingATemplate(): void
     {
         $board = Scope::container('committee', 'board');

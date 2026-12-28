@@ -51,6 +51,21 @@ final class TransferPackageTest extends TestCase
         self::assertCount(2, $package->roots);
     }
 
+    public function testAFileSharedByManyItemsIsHashedOnce(): void
+    {
+        $bytes = str_repeat('a', 8 * 1024 * 1024);
+        $file = MediaFile::of('a.png', 'image/png', $bytes);
+        $package = static function (int $count) use ($file, $bytes): float {
+            $items = array_map(static fn (int $i): Item => new Item(new ItemRef('media', (string) $i), [], [], null, $file), range(1, $count));
+            $start = hrtime(true);
+            new TransferPackage(Samples::origin(), new DateTimeImmutable('2026-12-05T10:00:00+00:00'), [$items[0]->ref], $items, [$file->sha256 => $bytes]);
+
+            return (hrtime(true) - $start) / 1e6;
+        };
+
+        self::assertLessThan(20 * min($package(1), $package(1), $package(1)), $package(200));
+    }
+
     /**
      * @return iterable<string, array{list<ItemRef>, list<Item>, array<string, string>, string}>
      */
@@ -69,6 +84,7 @@ final class TransferPackageTest extends TestCase
         yield 'an address twice' => [$root, [new Item(new ItemRef('page', '1'), [], [], 'https://site.example/p/1'), new Item(new ItemRef('page', '2'), [], [], 'https://site.example/p/1/')], [], 'The items "page:1" and "page:2" have the same address.'];
         yield 'missing bytes' => [$root, [$media], [], 'The bytes of the file of "page:1" are missing or do not match its size and SHA-256.'];
         yield 'other bytes' => [$root, [$media], [$file->sha256 => 'b'], 'The bytes of the file of "page:1" are missing'];
+        yield 'another size' => [$root, [new Item(new ItemRef('page', '1'), [], [], null, new MediaFile('a.png', 'image/png', 2, $file->sha256))], [$file->sha256 => 'a'], 'The bytes of the file of "page:1" are missing'];
         yield 'bytes no file declares' => [$root, [$page], [hash('sha256', 'a') => 'a'], 'The package holds bytes that no media file declares.'];
         yield 'more bytes than files' => [$root, [$media], [$file->sha256 => 'a', hash('sha256', 'b') => 'b'], 'The package holds bytes that no media file declares.'];
     }

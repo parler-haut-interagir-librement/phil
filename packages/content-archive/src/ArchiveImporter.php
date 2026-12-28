@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Phil\ContentArchive;
 
 use Phil\ContentArchive\Contract\CurrentContentsInterface;
+use Phil\ContentArchive\Contract\MatchPolicyInterface;
 use Phil\ContentArchive\Exception\InvalidConfiguration;
 use Phil\ContentArchive\Internal\MatchedIdentities;
+use Phil\ContentArchive\Internal\RememberingSite;
 use Phil\ContentTransfer\Action;
 use Phil\ContentTransfer\Contract\IdentityMapInterface;
 use Phil\ContentTransfer\Contract\TargetSiteInterface;
@@ -42,6 +44,7 @@ final readonly class ArchiveImporter
         private ContentModels $models = new ContentModels(),
         private ?CurrentContentsInterface $contents = null,
         ?EditorialChanges $changes = null,
+        private ?MatchPolicyInterface $matchPolicy = null,
     ) {
         $this->changes = $changes ?? new EditorialChanges($models);
     }
@@ -49,12 +52,13 @@ final readonly class ArchiveImporter
     /**
      * Writes nothing.
      *
-     * @throws InvalidConfiguration when a match names a record the target site does not have
+     * @throws InvalidConfiguration when a match names a record the target site does not have, or that the policy refuses
      */
     public function preview(ReadArchive $archive, ?Rules $rules = null, ?Matches $matches = null): ArchivePreview
     {
         $rules ??= Rules::defaults();
         $matches ??= Matches::none();
+        $this->authorize($matches);
 
         foreach ($matches->refs() as $ref) {
             if (!$this->target->exists($ref->kind, (string) $matches->targetOf($ref))) {
@@ -80,6 +84,8 @@ final readonly class ArchiveImporter
     /**
      * Carries out a preview. What the target site throws is not caught: what was created is remembered, and a new
      * preview carries on from there.
+     *
+     * @throws InvalidConfiguration when the policy refuses a match, before anything is written
      */
     public function import(ArchivePreview $preview): TransferReport
     {
@@ -89,14 +95,28 @@ final readonly class ArchiveImporter
             return new TransferReport([], []);
         }
 
-        // The importer remembers what it creates and links, not the record a person matched with a root, which it updates.
+        $this->authorize($preview->matches);
+        $origin = $plan->package->origin->id;
+        $site = new RememberingSite($this->target, $this->identities, $preview->matches, $origin);
+        $report = new Importer($site, new MatchedIdentities($this->identities, $preview->matches))->apply($plan);
+
+        // A root matched with a record that is already the same is not updated: forgotten, it would be created next time.
         foreach ($plan->steps as $step) {
-            if (null !== $step->targetId && $preview->matches->targetOf($step->ref) === $step->targetId) {
-                $this->identities->remember($plan->package->origin->id, $step->ref, $step->targetId);
+            if (Action::Keep === $step->action && null !== $step->targetId && $preview->matches->targetOf($step->ref) === $step->targetId) {
+                $this->identities->remember($origin, $step->ref, $step->targetId);
             }
         }
 
-        return new Importer($this->target, new MatchedIdentities($this->identities, $preview->matches))->apply($plan);
+        return $report;
+    }
+
+    private function authorize(Matches $matches): void
+    {
+        foreach ($matches->refs() as $ref) {
+            if (false === $this->matchPolicy?->canMatch($ref->kind, (string) $matches->targetOf($ref))) {
+                throw InvalidConfiguration::because(\sprintf('The match of "%s" with a record of the target site is refused.', $ref->key()));
+            }
+        }
     }
 
     /**

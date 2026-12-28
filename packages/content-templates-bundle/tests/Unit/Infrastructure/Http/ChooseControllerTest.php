@@ -12,6 +12,7 @@ use Phil\ContentTemplatesBundle\Infrastructure\Http\ChooseController;
 use Phil\ContentTemplatesBundle\Infrastructure\Http\Pages;
 use Phil\ContentTemplatesBundle\Tests\Unit\Fixture\Web;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -106,9 +107,32 @@ final class ChooseControllerTest extends TestCase
         $html = $this->web->chooser(null, 'Asia/Tokyo')->choose($request, 'support-reply')->getContent();
 
         self::assertIsString($html);
-        self::assertStringContainsString('<pre>Le 2026-12-17</pre>', $html);
+        self::assertStringContainsString('<pre lang="fr">Le 2026-12-17</pre>', $html);
         self::assertStringNotContainsString('/new', $html);
         self::assertStringNotContainsString('Use Day', $html);
+    }
+
+    /**
+     * @param non-empty-array<string, string>|string $body
+     */
+    #[DataProvider('previewLanguages')]
+    public function testThePreviewSaysItsLanguage(array|string $body, string $pre): void
+    {
+        $this->web->store->save(Template::of('day', 'Day', Purpose::SupportReply, $body));
+        $request = new Request(['template' => 'day']);
+        $request->setLocale('fr_CA');
+
+        self::assertStringContainsString($pre, (string) $this->web->chooser()->choose($request, 'support-reply')->getContent());
+    }
+
+    /**
+     * @return iterable<string, array{non-empty-array<string, string>|string, string}>
+     */
+    public static function previewLanguages(): iterable
+    {
+        yield 'another language, for want of its own' => [['en' => 'Hello'], '<pre lang="en">Hello</pre>'];
+        yield 'a language of a region' => [['en' => 'Hello', 'fr_CA' => 'Bonjour'], '<pre lang="fr-ca">Bonjour</pre>'];
+        yield 'every language' => ['Bonjour', '<pre>Bonjour</pre>'];
     }
 
     public function testNothingOffered(): void

@@ -53,6 +53,7 @@
             </p>
         {% endfor %}
 
+        {% if refusal %}<p id="phil-content-refusal">{{ 'admin.refusal'|trans({}, 'phil_content') }} {{ refusal }}</p>{% endif %}
         {% if losses is not empty %}
             <section aria-labelledby="phil-content-losses">
                 <h2 id="phil-content-losses">{{ 'admin.losses'|trans({}, 'phil_content') }}</h2>

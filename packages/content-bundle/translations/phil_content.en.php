@@ -16,6 +16,7 @@ return [
     'admin.back' => 'Back to the contents',
     'admin.autosave' => 'Your autosaved changes',
     'admin.autosaved_at' => 'Saved by themselves on %at%.',
+    'admin.refusal' => 'This text cannot be published as it is:',
     'admin.losses' => 'What publishing would lose',
     'admin.accept_losses' => 'Publish anyway, losing what is listed',
     'admin.named' => 'Named drafts',

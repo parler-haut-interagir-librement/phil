@@ -7,6 +7,7 @@ change them, and its CHANGELOG says how.
 |---|---|
 | Give and receive the records of a site | Implement the ports of `phil/content-transfer`: `SourceSiteInterface`, `TargetSiteInterface` and `IdentityMapInterface`. |
 | Show what an update changes, and leave alone what does not | Implement `Contract\CurrentContentsInterface` and pass it to `ArchiveImporter`. |
+| Say which records the person who imports may match | Implement `Contract\MatchPolicyInterface` and pass it to `ArchiveImporter`. |
 | Say what the fields of a kind hold | Pass `ContentModels` to the writer, the reader, the importer and `Revisions`. |
 | Keep and purge revisions | Implement `Revision\Contract\RevisionStoreInterface` and pass it to `RevisionPurge`. |
 | Accept your own types of blocks | Pass your `Ujo` to the writer, the reader and `EditorialChanges`, and a `PlainText` that knows them to `MarkdownWriter`. |

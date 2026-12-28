@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7ad2ab21f0178841122a5db78428e04a5178b46aa9376a6afb406bf4f29ee442 -->
+<!-- phil-dev source-sha256=99f0cbe29f93ed152c7b8f68016c43892e8aa9331b2d5153b0250d53935f9d3e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/content-transfer` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Un fichier partagé par plusieurs éléments n'est haché qu'une fois : un petit paquet ne peut plus occuper le serveur.
 
 ## 0.2.0-alpha - 2026-12-18
 

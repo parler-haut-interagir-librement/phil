@@ -26,6 +26,12 @@ final readonly class InlineWriter
     /** What the reader takes for a letter beside a mark: anything but a space or the punctuation of ASCII. */
     private const string LETTER = '[0-9A-Za-z\x80-\x{10FFFF}]';
 
+    /**
+     * How much of the end of the text may stay in reach of the next piece, in bytes: the text before it is not read again,
+     * or a field of thousands of small elements would take a time that grows as the square of its length.
+     */
+    private const int REACH = 4096;
+
     /** The elements Markdown has a form for. */
     private const array KNOWN = ['a', 'b', 'br', 'code', 'del', 'em', 'i', 'mark', 'ruby', 's', 'strike', 'strong', 'sup'];
 
@@ -145,7 +151,8 @@ final readonly class InlineWriter
 
     private function children(Node $node, bool $cell): string
     {
-        $text = '';
+        $done = '';
+        $end = '';
         $previous = null;
         $code = '';
 
@@ -169,12 +176,26 @@ final readonly class InlineWriter
             $code = '';
 
             if ('' !== $piece) {
-                $text = $this->beside($text, $piece, $previous instanceof Element, $isElement);
+                $end = $this->beside($end, $piece, $previous instanceof Element, $isElement);
                 $previous = $child;
+                $settled = $this->settled($end);
+                $done .= substr($end, 0, $settled);
+                $end = substr($end, $settled);
             }
         }
 
-        return $text;
+        return $done.$end;
+    }
+
+    /**
+     * How many bytes of a text the next piece cannot change: what is before its last space, which no rule of beside()
+     * crosses. A long text without space is cut between two characters, never after a backslash, whose number counts.
+     */
+    private function settled(string $text): int
+    {
+        $cut = max((int) strrpos($text, ' '), \strlen($text) - self::REACH);
+
+        return \strlen(rtrim(mb_strcut($text, 0, $cut, 'UTF-8'), '\\'));
     }
 
     private function isCode(?Node $node): bool

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=05bbfa081a8da64daf789a5ec18c516730097e0a574024d8cb7ee39be7c22614 -->
+<!-- phil-dev source-sha256=5ef0d3009ddc4fe57129ea5f593eedbfffc9624ae6489127ca3b8681d27b49ee -->
 # Archives
 
 ## Les fichiers
@@ -67,7 +67,8 @@ Un type sans modèle a son titre dans `title`, son document dans `body` s'il a c
 
 `ArchiveReader::read()` vérifie l'archive dans cet ordre, et lance `InvalidArchive` à la première faute :
 
-1. les limites, d'après le répertoire du fichier ZIP, avant toute décompression ;
+1. les limites, d'après le répertoire du fichier ZIP, avant toute décompression, et les valeurs JSON avant de les
+   décoder ;
 2. le manifeste, son format et sa version ;
 3. chaque fichier contre sa taille et son SHA-256 : aucun manquant, aucun ajouté, aucun modifié ;
 4. les parties du paquet, comme `phil/content-transfer` les vérifie.
@@ -82,8 +83,14 @@ entoure le tout est traversé.
 | `entries`, ses fichiers | 25 000 |
 | `entryBytes`, un fichier décompressé | 64 Mio |
 | `totalBytes`, tous les fichiers décompressés | 256 Mio |
+| `jsonValues`, les valeurs JSON de toute l'archive, manifeste compris | 2 000 000 |
+
+Une archive contient au plus 10 000 éléments, chacun nommé une seule fois. Plusieurs éléments peuvent partager un même
+média.
 
 L'archive entière reste en mémoire pendant l'écriture et la lecture : baissez les limites sur un petit serveur.
+Le JSON prend environ 200 octets de mémoire par valeur, et jusqu'à 400 dans une archive forgée : augmentez `jsonValues`
+avec `memory_limit`.
 
 Les sommes trouvent un accident, pas un faussaire, qui réécrirait le manifeste. Ne laissez importer une archive qu'à des
 membres de confiance, et vérifiez les octets de chaque fichier média avant de le servir : son type est la parole du site

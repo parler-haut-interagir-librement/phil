@@ -28,8 +28,10 @@ final class Json
     /**
      * @return array<array-key, mixed>
      */
-    public static function decode(string $json, string $what): array
+    public static function decode(string $json, string $what, JsonValues $values): array
     {
+        $values->take($json);
+
         try {
             return self::map(json_decode($json, true, self::MAX_DEPTH + 1, \JSON_THROW_ON_ERROR), $what);
         } catch (JsonException $jsonException) {

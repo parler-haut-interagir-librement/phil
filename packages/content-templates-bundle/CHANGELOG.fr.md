@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c359af4dcfc1cc4fca134412171ea3aa0a7e6d28743117144516e346502c5c5 -->
+<!-- phil-dev source-sha256=fa7fe2801e03b74ab856a874caeb608fc9d4dac5ebd4e18039fb738a0751ddf7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,12 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.1.3-alpha.
+
+### Corrigé
+
+- Un gabarit déplacé vers un autre contenant ou un autre usage n'est plus le gabarit par défaut de celui qu'il a quitté,
+  même s'il y revient.
+- L'aperçu d'un gabarit porte la langue du texte montré (`lang`), pour les lecteurs d'écran.
 
 ### Sécurité
 

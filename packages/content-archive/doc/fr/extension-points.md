@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=96ca647e8f32ba7f6ec532e7f16f7fbd4a2c5045e7152832177744754e5ba6a6 -->
+<!-- phil-dev source-sha256=ea1ddba1a8d8a2b3abd5e0a7470bf2b02b52067803a842329b23c394c9f9446f -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -8,6 +8,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 |---|---|
 | Donner et recevoir les enregistrements d'un site | Implémentez les ports de `phil/content-transfer` : `SourceSiteInterface`, `TargetSiteInterface` et `IdentityMapInterface`. |
 | Montrer ce qu'une mise à jour change, et laisser tranquille ce qui ne change pas | Implémentez `Contract\CurrentContentsInterface` et passez-la à `ArchiveImporter`. |
+| Dire quels enregistrements la personne qui importe peut associer | Implémentez `Contract\MatchPolicyInterface` et passez-la à `ArchiveImporter`. |
 | Dire ce que contiennent les champs d'un type | Passez des `ContentModels` à l'écriture, à la lecture, à l'import et à `Revisions`. |
 | Garder et purger des révisions | Implémentez `Revision\Contract\RevisionStoreInterface` et passez-la à `RevisionPurge`. |
 | Accepter vos propres types de blocs | Passez votre `Ujo` à l'écriture, à la lecture et à `EditorialChanges`, et un `PlainText` qui les connaît à `MarkdownWriter`. |

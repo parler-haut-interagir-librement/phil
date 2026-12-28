@@ -339,6 +339,7 @@ final readonly class ContentAdminController
         $values = [...$draft, ...$submitted ?? []];
         $source = $values['bodySource'] ?? null;
         $format = $values['bodyFormat'] ?? null;
+        [$losses, $refusal] = $this->conversionOf($source, $format);
 
         return $this->render('edit', [
             'reference' => $content,
@@ -347,7 +348,8 @@ final readonly class ContentAdminController
             'values' => $values,
             'text_fields' => array_values(array_filter(self::TEXT_FIELDS, static fn (string $field): bool => \array_key_exists($field, $draft))),
             'flag_fields' => array_values(array_filter(self::FLAG_FIELDS, static fn (string $field): bool => \array_key_exists($field, $draft))),
-            'losses' => $error instanceof PublicationLosesContent ? $error->losses : $this->lossesOf($source, $format),
+            'losses' => $error instanceof PublicationLosesContent ? $error->losses : $losses,
+            'refusal' => $refusal === $error?->getMessage() ? null : $refusal,
             'error' => $error?->getMessage(),
             'done' => '' === $done ? null : $done,
             'named' => $this->copies->named($content, $locale),
@@ -365,20 +367,20 @@ final readonly class ContentAdminController
     }
 
     /**
-     * What the conversion of the body into UJO would lose, shown before publishing.
+     * What the conversion of the body into UJO would lose, or why it would be refused, shown before publishing.
      *
-     * @return list<ConversionLoss>
+     * @return array{list<ConversionLoss>, string|null}
      */
-    private function lossesOf(mixed $source, mixed $format): array
+    private function conversionOf(mixed $source, mixed $format): array
     {
         if (!$this->losses instanceof ConversionLosses || !\is_string($source) || !\is_string($format) || '' === $source) {
-            return [];
+            return [[], null];
         }
 
         try {
-            return $this->losses->of($source, $format);
-        } catch (InvalidContent) {
-            return [];
+            return [$this->losses->of($source, $format), null];
+        } catch (InvalidContent $invalidContent) {
+            return [[], $invalidContent->getMessage()];
         }
     }
 

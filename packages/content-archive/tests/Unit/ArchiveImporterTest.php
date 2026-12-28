@@ -13,11 +13,13 @@ use Phil\ContentArchive\ChangeKind;
 use Phil\ContentArchive\ContentModel;
 use Phil\ContentArchive\ContentModels;
 use Phil\ContentArchive\Contract\CurrentContentsInterface;
+use Phil\ContentArchive\Contract\MatchPolicyInterface;
 use Phil\ContentArchive\CurrentContent;
 use Phil\ContentArchive\EditorialChanges;
 use Phil\ContentArchive\Exception\InvalidConfiguration;
 use Phil\ContentArchive\FieldChange;
 use Phil\ContentArchive\Internal\MatchedIdentities;
+use Phil\ContentArchive\Internal\RememberingSite;
 use Phil\ContentArchive\Issue;
 use Phil\ContentArchive\IssueCode;
 use Phil\ContentArchive\Matches;
@@ -27,6 +29,7 @@ use Phil\ContentArchive\ReadArchive;
 use Phil\ContentArchive\Tests\Unit\Fixture\MemorySite;
 use Phil\ContentArchive\Tests\Unit\Fixture\Samples;
 use Phil\ContentTransfer\Action;
+use Phil\ContentTransfer\Contract\IdentityMapInterface;
 use Phil\ContentTransfer\InMemoryIdentityMap;
 use Phil\ContentTransfer\Item;
 use Phil\ContentTransfer\ItemRef;
@@ -36,6 +39,7 @@ use Phil\ContentTransfer\Step;
 use Phil\ContentTransfer\Strategy;
 use Phil\ContentTransfer\TransferPackage;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -48,6 +52,7 @@ use RuntimeException;
 #[CoversClass(Outcome::class)]
 #[CoversClass(Matches::class)]
 #[CoversClass(MatchedIdentities::class)]
+#[CoversClass(RememberingSite::class)]
 #[CoversClass(CurrentContent::class)]
 #[CoversClass(ReadArchive::class)]
 final class ArchiveImporterTest extends TestCase
@@ -289,6 +294,156 @@ final class ArchiveImporterTest extends TestCase
         self::assertSame('Neuf', $this->site->records['page:5']['fields']['title']);
         self::assertSame(Outcome::Unchanged, $this->importer()->preview($archive)->lines[0]->outcome);
         self::assertSame('5', $this->importer()->preview($archive)->lines[0]->targetId);
+    }
+
+    public function testAMatchedRootIsNotRememberedWhenTheSiteRefusesIt(): void
+    {
+        $this->site->has('page', '5', ['title' => 'Vieux']);
+        $archive = $this->archive([new Item(Samples::ref('page:1'), ['title' => 'Neuf'])]);
+        $this->site->failsAfter = 0;
+
+        try {
+            $this->import($archive, Matches::none()->with(Samples::ref('page:1'), '5'));
+            self::fail('The site takes everything.');
+        } catch (RuntimeException) {
+            self::assertNull($this->identities->targetOf('a.example', Samples::ref('page:1')));
+        }
+    }
+
+    public function testAMatchedRootIsRememberedEvenWhenTheImportStopsAfterIt(): void
+    {
+        $this->site->has('page', '5', ['title' => 'Vieux']);
+        $this->site->has('page', '6', ['title' => 'Ancien']);
+
+        $package = Samples::package([new Item(Samples::ref('page:1'), ['title' => 'Un']), new Item(Samples::ref('page:2'), ['title' => 'Deux'])]);
+        $archive = new ReadArchive(new TransferPackage($package->origin, $package->exportedAt, [Samples::ref('page:1'), Samples::ref('page:2')], $package->items()), []);
+        $this->site->failsAfter = 1;
+
+        try {
+            $this->import($archive, Matches::none()->with(Samples::ref('page:1'), '5')->with(Samples::ref('page:2'), '6'));
+            self::fail('The site takes everything.');
+        } catch (RuntimeException) {
+            self::assertSame('5', $this->identities->targetOf('a.example', Samples::ref('page:1')));
+            self::assertNull($this->identities->targetOf('a.example', Samples::ref('page:2')));
+        }
+    }
+
+    public function testAMatchedRootThatIsTheSameIsRemembered(): void
+    {
+        $this->site->has('page', '5', ['title' => 'Neuf']);
+        $archive = $this->archive([new Item(Samples::ref('page:1'), ['title' => 'Neuf'])]);
+
+        $this->import($archive, Matches::none()->with(Samples::ref('page:1'), '5'));
+
+        self::assertSame([], $this->site->calls);
+        self::assertSame('5', $this->identities->targetOf('a.example', Samples::ref('page:1')));
+    }
+
+    #[DataProvider('matchedTitles')]
+    public function testAMatchedRootIsRememberedOnce(string $title): void
+    {
+        $this->site->has('page', '5', ['title' => 'Vieux']);
+        $identities = $this->createMock(IdentityMapInterface::class);
+        $identities->expects(self::once())->method('remember')->with('a.example', Samples::ref('page:1'), '5');
+        $importer = new ArchiveImporter($this->site, $identities, Samples::models(), $this->site);
+
+        $importer->import($importer->preview($this->archive([new Item(Samples::ref('page:1'), ['title' => $title])]), null, Matches::none()->with(Samples::ref('page:1'), '5')));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function matchedTitles(): iterable
+    {
+        yield 'updated' => ['Neuf'];
+        yield 'already the same' => ['Vieux'];
+    }
+
+    public function testOnlyWhatIsMatchedIsRememberedAgain(): void
+    {
+        $this->site->has('page', '5', ['title' => 'Vieux']);
+        $identities = $this->createMock(IdentityMapInterface::class);
+        $identities->method('targetOf')->willReturn('5');
+        $identities->expects(self::never())->method('remember');
+        $importer = new ArchiveImporter($this->site, $identities, Samples::models(), $this->site);
+
+        foreach (['Neuf', 'Neuf'] as $title) {
+            $importer->import($importer->preview($this->archive([new Item(Samples::ref('page:1'), ['title' => $title])])));
+        }
+
+        self::assertSame(['update page:5'], $this->site->calls);
+    }
+
+    /**
+     * @param list<string> $allowed
+     */
+    #[DataProvider('refusedMatches')]
+    public function testAMatchThePolicyRefuses(string $ref, array $allowed): void
+    {
+        $this->site->has('page', '5', ['title' => 'Vieux']);
+        $this->site->has('author', '7');
+
+        $policy = new class($allowed) implements MatchPolicyInterface {
+            /**
+             * @param list<string> $allowed
+             */
+            public function __construct(public array $allowed)
+            {
+            }
+
+            #[Override]
+            public function canMatch(string $kind, string $targetId): bool
+            {
+                return \in_array($kind.':'.$targetId, $this->allowed, true);
+            }
+        };
+        $importer = new ArchiveImporter($this->site, $this->identities, Samples::models(), $this->site, matchPolicy: $policy);
+        $matches = Matches::none()->with(Samples::ref('page:42'), '5')->with(Samples::ref('author:ana'), '7');
+        $refused = InvalidConfiguration::because(\sprintf('The match of "%s" with a record of the target site is refused.', $ref));
+
+        try {
+            $importer->preview($this->archive(), null, $matches);
+            self::fail('The match is accepted.');
+        } catch (InvalidConfiguration $invalidConfiguration) {
+            self::assertSame($refused->getMessage(), $invalidConfiguration->getMessage());
+        }
+
+        $policy->allowed = ['page:5', 'author:7'];
+        $preview = $importer->preview($this->archive(), null, $matches);
+        $policy->allowed = $allowed;
+
+        try {
+            $importer->import($preview);
+            self::fail('The match is accepted.');
+        } catch (InvalidConfiguration $invalidConfiguration) {
+            self::assertSame($refused->getMessage(), $invalidConfiguration->getMessage());
+        }
+
+        self::assertSame([], $this->site->calls);
+        self::assertNull($this->identities->targetOf('a.example', Samples::ref('page:42')));
+        self::assertNull($this->identities->targetOf('a.example', Samples::ref('author:ana')));
+        $policy->allowed = ['page:5', 'author:7'];
+        $importer->import($preview);
+        self::assertSame('5', $this->identities->targetOf('a.example', Samples::ref('page:42')));
+        self::assertSame('7', $this->identities->targetOf('a.example', Samples::ref('author:ana')));
+    }
+
+    /**
+     * @return iterable<string, array{string, list<string>}>
+     */
+    public static function refusedMatches(): iterable
+    {
+        yield 'a root' => ['page:42', ['author:7']];
+        yield 'an item attached' => ['author:ana', ['page:5']];
+    }
+
+    public function testAMatchThePolicyRefusesDoesNotSayWhetherTheRecordExists(): void
+    {
+        $policy = self::createStub(MatchPolicyInterface::class);
+        $policy->method('canMatch')->willReturn(false);
+        $this->expectExceptionObject(InvalidConfiguration::because('The match of "author:ana" with a record of the target site is refused.'));
+
+        new ArchiveImporter($this->site, $this->identities, matchPolicy: $policy)->preview($this->archive(), null, Matches::none()->with(Samples::ref('author:ana'), '7'));
     }
 
     public function testAMatchWithARecordThatDoesNotExist(): void

@@ -292,6 +292,11 @@ final readonly class StrictPurifier implements HtmlPurifier
 Keep a purifier idempotent — HTML it already purified comes back unchanged — since every body is purified on
 write and again on read.
 
+With `phil/markup-bundle`, whatever the order of the bundles, the compiler and the purifier are its own, with the formats
+it adds and the limits it is given. Without it, the compiler renders with the `Phil\Ujo\Html\HtmlRenderer` of the
+application when there is one, that of `phil/ujo-bundle`, which `phil/highlight-bundle` and `phil/typography-bundle`
+extend. Contents already online keep their HTML until they are published again.
+
 ### `BodyConverter`
 
 | Port | Method | Contract | Default adapter |

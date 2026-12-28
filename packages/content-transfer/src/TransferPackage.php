@@ -62,6 +62,7 @@ final readonly class TransferPackage
         $addresses = [];
         $keys = [];
         $declared = [];
+        $sums = [];
 
         foreach ($items as $item) {
             $key = $item->ref->key();
@@ -88,13 +89,15 @@ final readonly class TransferPackage
             }
 
             if (null !== $item->file) {
-                $bytes = $media[$item->file->sha256] ?? null;
+                $sha256 = $item->file->sha256;
+                $bytes = $media[$sha256] ?? null;
 
-                if (null === $bytes || !$item->file->matches($bytes)) {
+                // Thousands of items may share one large file: `MediaFile::matches()` would hash it for each.
+                if (null === $bytes || \strlen($bytes) !== $item->file->size || !hash_equals($sha256, $sums[$sha256] ??= hash('sha256', $bytes))) {
                     throw InvalidTransfer::because(\sprintf('The bytes of the file of "%s" are missing or do not match its size and SHA-256.', $key));
                 }
 
-                $declared[$item->file->sha256] = $item;
+                $declared[$sha256] = $item;
             }
         }
 

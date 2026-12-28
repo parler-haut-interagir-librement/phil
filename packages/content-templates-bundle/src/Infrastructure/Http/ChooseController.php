@@ -8,6 +8,7 @@ use DateTimeZone;
 use Phil\ContentTemplates\Context;
 use Phil\ContentTemplates\Exception\InvalidTemplate;
 use Phil\ContentTemplates\Purpose;
+use Phil\ContentTemplates\RenderedContent;
 use Phil\ContentTemplates\Scope;
 use Phil\ContentTemplates\Template;
 use Phil\ContentTemplates\TemplateLibrary;
@@ -60,13 +61,16 @@ final readonly class ChooseController
         $wanted = $request->query->getString('template');
         $selected = array_find($offered, static fn (Template $template): bool => $template->id === $wanted) ?? $default ?? $offered[0] ?? null;
 
+        $preview = $selected instanceof Template ? $this->preview($selected, $request->getLocale()) : null;
+
         return $this->pages->render('choose.html.twig', [
             'purpose' => $for,
             'scope' => $scope,
             'templates' => $offered,
             'default' => $default?->id,
             'selected' => $selected,
-            'preview' => $selected instanceof Template ? $this->preview($selected, $request->getLocale()) : null,
+            'preview' => $preview?->text,
+            'preview_lang' => !$preview instanceof RenderedContent || '' === $preview->locale ? null : str_replace('_', '-', $preview->locale),
             'choose_route' => $scope->isGlobal() ? self::CHOOSE : self::CHOOSE_IN,
             'choose_parameters' => ['purpose' => $for->value, ...($scope->isGlobal() ? [] : ['type' => $scope->type, 'id' => $scope->id])],
             'use_url' => $selected instanceof Template && null !== $this->useRoute
@@ -92,8 +96,8 @@ final readonly class ChooseController
      * Labels hold 200 characters and a body 1 000 tags, each row field one row: a preview stays far below the bounds of
      * a filled text.
      */
-    private function preview(Template $template, string $locale): string
+    private function preview(Template $template, string $locale): RenderedContent
     {
-        return $this->renderer->preview($template, Context::of([], new DateTimeZone($this->timezone)), $locale)->text;
+        return $this->renderer->preview($template, Context::of([], new DateTimeZone($this->timezone)), $locale);
     }
 }

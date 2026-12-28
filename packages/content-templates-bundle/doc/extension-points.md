@@ -5,7 +5,7 @@ change them, and its CHANGELOG says how.
 
 | To | Do |
 |---|---|
-| Keep the templates elsewhere | Alias `Phil\ContentTemplates\Contract\TemplateStoreInterface` to your own service. |
+| Keep the templates elsewhere | Alias `Phil\ContentTemplates\Contract\TemplateStoreInterface` to your own service. `save()` also forgets the defaults the template can no longer serve. |
 | Decide who may pick a template | Write a voter for `PHIL_CONTENT_TEMPLATES_CHOOSE` on a `Phil\ContentTemplates\Scope`. |
 | Use the template picked | Name your route in `chooser.use_route`; it receives `template`, `purpose`, `type` and `id`. |
 | Change the look of the page | Name your layout in `chooser.layout`, or override the templates in `templates/bundles/PhilContentTemplatesBundle/`. |
