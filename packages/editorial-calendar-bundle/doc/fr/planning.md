@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fc01f169a85370002d0e039711af9dfae8efd2910da2c229b701e6a2387f4702 -->
+<!-- phil-dev source-sha256=6a90ab98cbeaf9aff4ef4cc25eaa16f45c001536b7874f453241a70074709e21 -->
 # Planifier
 
 ## Qui voit, planifie et publie
@@ -9,7 +9,7 @@ calendrier.
 | Attribut | Sujet | Ce qu'il permet |
 |---|---|---|
 | `PHIL_EDITORIAL_VIEW` | aucun | Voir toutes les pages. Sans lui, elles répondent 404. |
-| `PHIL_EDITORIAL_PLAN` | un `PlannedItem`, ou rien pour un nouveau | Prévoir, modifier, déplacer, supprimer. |
+| `PHIL_EDITORIAL_PLAN` | un `PlannedItem`, ou rien pour ouvrir le formulaire d'un nouveau | Prévoir, modifier, déplacer, supprimer. |
 | `PHIL_EDITORIAL_PUBLISH` | un `PlannedItem` | Planifier, publier, retirer ce qui est publié. |
 
 Ce qui est planifié sort tout seul, donc planifier, c'est publier : un élément planifié ou publié, et un lot qui en
@@ -47,8 +47,28 @@ final class EditorialVoter extends Voter
 }
 ```
 
+Un voter peut juger selon la section, l'auteur ou le contenu de l'élément. Un nouvel élément est jugé tel qu'il serait
+enregistré. Un changement est jugé sur l'élément d'avant et sur celui d'après, et une autre section ou un autre auteur
+ne rend pas un élément publiable par qui ne pouvait pas le publier : qui publie seulement `sports` n'y déplace pas un
+élément de `news` pour le publier.
+
+La section et l'auteur sont ce qu'une personne a écrit : ils ne disent pas à qui est le contenu. Quand certains contenus
+ne sont pas à publier par tout le monde, jugez aussi `$item->content`, pour les deux droits.
+`IdeaContent::is($item->content)` dit qu'un élément n'en a pas encore.
+
 Les pages vérifient ces droits ; les services, non. Vérifiez-les vous-même, par `EditorialRights`, avant d'appeler
-`EditorialPlanner` ou `Publications` pour une personne. Pour un élément d'un lot, ou qui en rejoint un, ces droits
+`EditorialPlanner` ou `Publications` pour une personne. `plan()` et `edit()` prennent, en dernier argument, une fonction
+qui reçoit l'élément à enregistrer et lance une exception pour le refuser :
+
+```php
+$planner->edit($id, $revision, $input, function (PlannedItem $was, PlannedItem $edited) use ($rights): void {
+    if (!$rights->mayReplace($was, $edited)) {
+        throw new AccessDeniedException();
+    }
+});
+```
+
+Pour un élément d'un lot, ou qui en rejoint un, ces droits
 dépendent des autres éléments du lot : donnez la révision de ce lot, lue avant eux, en dernier argument de `moveTo()`,
 `remove()`, `joinBatch()` ou `leaveBatch()`. Un lot modifié depuis est alors refusé comme périmé.
 

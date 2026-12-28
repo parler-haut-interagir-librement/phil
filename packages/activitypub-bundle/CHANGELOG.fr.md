@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f7201c7d6d39bde378ccc40458d5c7651424e9ef951a07e31d5a15df395e772 -->
+<!-- phil-dev source-sha256=6dc15cd9bdec2d90863caaf238d9e00717d20aea6e86e3b5121c25ccae34ad2a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,9 @@ La prochaine version est la 0.1.0-alpha.
   boîte partagée (abonnements gardés et acceptés, leur retrait, les autres activités diffusées par `ActivityReceived`),
   la politique des serveurs (`blocked_instances`, `allowed_instances`), la boîte d'envoi et ses livraisons signées, une
   fois par boîte partagée.
+- Les acteurs des autres serveurs crus seulement quand leur propre origine les sert en ActivityStreams, avec leur boîte
+  de réception sur leur hôte ; un serveur bloqué ne reçoit rien, où que soient ses boîtes, et une valeur de la politique
+  qui n'est pas un domaine est refusée.
 - Les signatures HTTP selon la RFC 9421, vérifiées et faites : la méthode, l'adresse entière et le `Content-Digest`
   (RFC 9530) doivent être signés, `created` reste dans les limites de `signature_max_skew`. Un en-tête `Signature-Input`
   la choisit ; sans lui, la signature draft-cavage est vérifiée (RSA-SHA256, `Digest`, `Date`). Une signature RFC 9421

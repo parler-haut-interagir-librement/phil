@@ -121,7 +121,9 @@ the address from it:
 ```
 
 Only the addresses of the `hosts` are shared. The site never redirects to the server by itself, and does not keep what
-the reader typed, which it receives by `POST`, out of the addresses that logs keep.
+the reader typed, which it receives by `POST`, out of the addresses that logs keep. The button names the host the link
+leads to, and a form that another site sends is refused with `403`. A template of your own puts
+the variable `host`, not `server`, in the text of the button.
 
 ## The departure of an actor
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=917f8df8493841fb91ffd14af6fd17d74b23f43a5758a4e4b075255edb607589 -->
+<!-- phil-dev source-sha256=dde0a5769111f56a7e49aefd2788909d76c93a79596a84f8b4f51e0fbf146714 -->
 # Configuration
 
 La configuration du bundle vit sous `phil_activitypub` :
@@ -48,8 +48,8 @@ phil_activitypub:
 | `pages.notes` | `null` | Le service `PageNotes` qui écrit l'annonce ; sans lui, seule l'adresse est annoncée. |
 | `share.enabled` | `false` | Enregistre la page de partage, qui demande Twig, le traducteur, Twig Component et le bundle du kit UX de PHIL. |
 | `share.layout` | `@PhilActivitypub/layout.html.twig` | Le gabarit Twig que la page de partage étend, avec les blocs `title` et `content`. |
-| `blocked_instances` | `[]` | Les serveurs dont les activités sont refusées, sous-domaines compris. |
-| `allowed_instances` | `[]` | Quand elle est remplie, les seuls serveurs avec lesquels le site fédère, sous-domaines compris. |
+| `blocked_instances` | `[]` | Les serveurs dont les activités sont refusées et qui ne reçoivent rien, sous-domaines compris : des domaines, comme `spam.example`, accents permis. Une adresse, un port ou un joker est refusé. |
+| `allowed_instances` | `[]` | Quand elle est remplie, les seuls serveurs avec lesquels le site fédère, sous-domaines compris, écrits de la même façon. |
 | `signature_max_skew` | `300` | De combien de secondes, de 30 à 3600, la date d'une requête signée peut s'écarter de l'horloge. Une requête déjà vue est refusée pendant le double. |
 | `user_agent` | `PhilActivitypub/0.1` | Le `User-Agent` des requêtes vers les autres serveurs. |
 | `timeout` | `5.0` | Combien de secondes un autre serveur peut rester muet ; une requête entière dure au plus le double. |

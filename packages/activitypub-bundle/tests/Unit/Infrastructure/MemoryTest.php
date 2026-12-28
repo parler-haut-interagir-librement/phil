@@ -45,7 +45,7 @@ final class MemoryTest extends TestCase
     public function testDeliveriesAreKeptUntilReset(): void
     {
         $queue = new InMemoryDeliveryQueue();
-        $delivery = new Delivery(Address::of('https://remote.example/inbox'), Address::of(Federation::LOCAL), '{}');
+        $delivery = new Delivery(Address::of('https://remote.example/inbox'), Address::of(Federation::LOCAL), '{}', ['remote.example']);
         $queue->enqueue($delivery);
 
         self::assertSame([$delivery], $queue->deliveries);
@@ -59,7 +59,7 @@ final class MemoryTest extends TestCase
         $transport = new RecordingTransport();
         $queue = new ImmediateDeliveryQueue(new Deliverer(new Actors(Federation::local()), Federation::knock(), $transport));
 
-        $queue->enqueue(new Delivery(Address::of('https://remote.example/inbox'), Address::of(Federation::LOCAL), '{}'));
+        $queue->enqueue(new Delivery(Address::of('https://remote.example/inbox'), Address::of(Federation::LOCAL), '{}', ['remote.example']));
 
         self::assertCount(1, $transport->posts);
     }

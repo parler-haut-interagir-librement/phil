@@ -125,6 +125,7 @@ final class PhilActivitypubBundle extends AbstractBundle
     #[Override]
     public function configure(DefinitionConfigurator $definition): void
     {
+        $domain = InstancePolicy::domain(...);
         $definition->rootNode()
             ->children()
                 ->booleanNode('enabled')
@@ -212,12 +213,12 @@ final class PhilActivitypubBundle extends AbstractBundle
                 ->end()
                 ->arrayNode('blocked_instances')
                     ->info('The servers whose activities are refused, subdomains included.')
-                    ->scalarPrototype()->cannotBeEmpty()->end()
+                    ->scalarPrototype()->cannotBeEmpty()->validate()->always($domain)->end()->end()
                     ->defaultValue([])
                 ->end()
                 ->arrayNode('allowed_instances')
                     ->info('When set, the only servers federated with, subdomains included.')
-                    ->scalarPrototype()->cannotBeEmpty()->end()
+                    ->scalarPrototype()->cannotBeEmpty()->validate()->always($domain)->end()->end()
                     ->defaultValue([])
                 ->end()
                 ->integerNode('signature_max_skew')

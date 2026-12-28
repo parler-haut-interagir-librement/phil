@@ -11,12 +11,14 @@ namespace Phil\ActivitypubBundle\Infrastructure\Messenger;
 final readonly class DeliverActivity
 {
     /**
-     * @param int $tries how many times the delivery was tried already
+     * @param non-empty-list<string> $servers the hosts of the actors it is for
+     * @param int                    $tries   how many times the delivery was tried already
      */
     public function __construct(
         public string $inbox,
         public string $actor,
         public string $body,
+        public array $servers,
         public int $tries = 0,
     ) {
     }

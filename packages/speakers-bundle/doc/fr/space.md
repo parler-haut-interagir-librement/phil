@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35745568bb3f3c02846b8cde3df919229984a3e5cd7d1d239f11a95ea842f1ee -->
+<!-- phil-dev source-sha256=93f128419b8b6bcaab7f6e9199188d4622a902e2963eb79c4b468de733eb0ac1 -->
 # L'espace personnel
 
 ## Le lien personnel
@@ -26,15 +26,8 @@ lien ouvre encore. Un lien que vous n'avez jamais envoyé, que vous avez révoqu
 vous : la page ne rouvre jamais un espace.
 
 La réponse est la même que l'adresse soit connue ou non, et les limites comptent les deux de la même façon. Envoyez
-`SendRequestedLinks` à un transport asynchrone, sinon le temps de réponse de la page peut les distinguer :
-
-```yaml
-# config/packages/messenger.yaml
-framework:
-    messenger:
-        routing:
-            'Phil\SpeakersBundle\Application\Message\*': async
-```
+`SendRequestedLinks` à un transport asynchrone, sinon le temps de réponse de la page peut les distinguer : voir
+[Le transport asynchrone](#le-transport-asynchrone).
 
 Chaque demande prend un des seize liens de la série : quelqu'un qui connaît l'adresse d'une personne peut, sur plusieurs
 jours, fermer ses anciens liens, avec chaque fois un nouveau dans sa boîte de courriel.
@@ -84,6 +77,31 @@ Avec un `AttendeeDirectory`, l'espace montre combien de personnes sont inscrites
 premières, jamais leurs adresses. La personne leur écrit, `messages.per_talk` fois au plus. Chaque inscrit reçoit son
 propre courriel, une seule fois, qui nomme la personne et la conférence ; celui dont l'annuaire tait l'adresse n'en
 reçoit pas.
+
+Un message compte dès qu'un courriel a pu partir, même quand d'autres échouent : seul celui que la file n'a pas pris est
+rendu. Un courriel qui échoue ne retient pas les autres, et Messenger l'essaie de nouveau sans récrire aux personnes déjà
+servies.
+
+### Le transport asynchrone
+
+Envoyez tous les messages du bundle à un transport asynchrone :
+
+```yaml
+# config/packages/messenger.yaml
+framework:
+    messenger:
+        transports:
+            async: '%env(MESSENGER_TRANSPORT_DSN)%'
+        routing:
+            'Phil\SpeakersBundle\Application\Message\*': async
+```
+
+Lancez ensuite `php bin/console messenger:consume async`. Sans ce routage, les courriels partent pendant que la personne
+attend, un courriel qui échoue lui montre une erreur même si les autres ont reçu le leur, et rien n'est essayé de
+nouveau. Gardez ces messages hors d'un bus qui a le middleware `doctrine_transaction` : un échec y reprendrait la trace
+de qui a été servi.
+
+### Les vieux messages
 
 Retirez les vieux messages, et la trace de qui les a reçus, par une tâche planifiée :
 

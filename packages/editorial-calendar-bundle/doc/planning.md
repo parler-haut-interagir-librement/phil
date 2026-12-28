@@ -7,7 +7,7 @@ Three attributes are asked of the voters of the application. Without a voter tha
 | Attribute | Subject | What it allows |
 |---|---|---|
 | `PHIL_EDITORIAL_VIEW` | none | Seeing every page. Without it, they answer 404. |
-| `PHIL_EDITORIAL_PLAN` | a `PlannedItem`, or none for a new one | Planning, changing, moving, deleting. |
+| `PHIL_EDITORIAL_PLAN` | a `PlannedItem`, or none to open the form of a new one | Planning, changing, moving, deleting. |
 | `PHIL_EDITORIAL_PUBLISH` | a `PlannedItem` | Scheduling, publishing, withdrawing what is published. |
 
 What is scheduled goes out alone, so scheduling is publishing: an item scheduled or published, and a batch that holds
@@ -45,8 +45,28 @@ final class EditorialVoter extends Voter
 }
 ```
 
+A voter may judge by the section, the author or the content of the item. A new item is judged as it would be saved. A
+change is judged on the item as it was and as it would be saved, and another section or author does not make an item
+publishable by someone who could not publish it: who publishes only `sports` does not move an item of `news` there to
+publish it.
+
+The section and the author are what a person typed: they do not say whose content it is. When some contents are not for
+everyone to publish, judge `$item->content` too, in both rights. `IdeaContent::is($item->content)` says that an item has
+none yet.
+
 The pages check these rights; the services do not. Check them yourself, by `EditorialRights`, before you call
-`EditorialPlanner` or `Publications` for a person. For an item in a batch, or that joins one, these rights depend on the
+`EditorialPlanner` or `Publications` for a person. `plan()` and `edit()` take, as their last argument, a closure that
+receives the item to save and throws to refuse it:
+
+```php
+$planner->edit($id, $revision, $input, function (PlannedItem $was, PlannedItem $edited) use ($rights): void {
+    if (!$rights->mayReplace($was, $edited)) {
+        throw new AccessDeniedException();
+    }
+});
+```
+
+For an item in a batch, or that joins one, these rights depend on the
 other items of the batch: give the revision of that batch, read before them, as the last argument of `moveTo()`,
 `remove()`, `joinBatch()` or `leaveBatch()`. A batch changed since is then refused as stale.
 

@@ -34,7 +34,8 @@ The next version is 0.1.0-alpha.
 - `TalkSlides`: slides by address or by file — PDF, PowerPoint or OpenDocument, read from their content, without
   macros —, for the speakers or for everyone, kept through the `SlideStorage` port.
 - `Feedbacks`: one rating and comment per attendee, anonymous unless signed.
-- `AttendeeMessages`: a message to the attendees through Messenger, one mail each, so many per talk at most.
+- `AttendeeMessages`: a message to the attendees through Messenger, one mail each, so many per talk at most. A message
+  counts once a mail may have left, and a mail that fails holds no other back.
 - `SpeakerPages`: the public page of a speaker with their talks at every event, and the speakers of a programme.
 - `SpeakersPrivacy`: export and erasure with `phil/privacy-bundle`.
 - Pages that work without JavaScript, in English and French, drawn with the recipes of `phil/ux-kit-bundle`, and their

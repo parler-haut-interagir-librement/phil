@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7316de74ee22cbb2a17e099bb314bc857dc688f2088d203a72bdbc3c26efa70e -->
+<!-- phil-dev source-sha256=1b99e0b9b517795d8bf94ef8545aea1a5c213775e9c4b98910f04bd6f25ed9d2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,7 +26,8 @@ La prochaine version est 0.1.0-alpha.
 - Le port `ContentPublisher`, et `TransitionHandlerPublisher`, qui publie par les gestionnaires de
   `phil/scheduled-transitions-bundle` ; les transitions de ce bundle sont montrées au calendrier.
 - Les droits de voir, de planifier et de publier, par des voters ou par le port `CalendarAccess` : ce qui est planifié
-  ou publié n'est changé que par qui peut publier.
+  ou publié n'est changé que par qui peut publier. Un élément est jugé tel qu'il était et tel qu'il serait enregistré,
+  et une autre section ou un autre auteur ne donne à personne le droit de le publier.
 - Des adresses iCalendar secrètes, une par compte, qui cessent de répondre quand le compte perd le droit de voir le
   calendrier.
 - Les ports `ContentLibrary` et `AuthorDirectory`, pour les titres, les liens et les noms sur les pages.

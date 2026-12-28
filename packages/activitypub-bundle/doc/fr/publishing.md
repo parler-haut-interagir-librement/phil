@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2078cd6991fd0e47229e3a5c5a8b340a64beea7e798d089ea6de07cc3d96328d -->
+<!-- phil-dev source-sha256=41aa67ca9f2003adc6a1722c4c4c10d0290a367f93aeb465489d0d59711c8b5e -->
 # Publier et suivre
 
 ## Les textes
@@ -124,7 +124,9 @@ l'adresse depuis ce serveur :
 ```
 
 Seules les adresses des `hosts` se partagent. Le site ne redirige jamais de lui-même vers le serveur, et ne garde pas ce
-que le lecteur a écrit, qu'il reçoit par `POST`, hors des adresses que gardent les journaux.
+que le lecteur a écrit, qu'il reçoit par `POST`, hors des adresses que gardent les journaux. Le bouton nomme l'hôte où
+mène le lien, et un formulaire envoyé par un autre site est refusé par `403`. Un gabarit à vous met la variable `host`,
+pas `server`, dans le texte du bouton.
 
 ## Le départ d'un acteur
 

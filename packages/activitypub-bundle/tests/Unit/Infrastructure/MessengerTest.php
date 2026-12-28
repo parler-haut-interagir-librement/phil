@@ -59,17 +59,28 @@ final class MessengerTest extends TestCase
 
     public function testADeliveryIsQueuedOnItsTransport(): void
     {
-        $this->queue()->enqueue(new Delivery(Address::of(self::INBOX), Address::of(Federation::LOCAL), '{}'));
+        $this->queue()->enqueue(new Delivery(Address::of(self::INBOX), Address::of(Federation::LOCAL), '{}', ['remote.example']));
 
         self::assertCount(1, $this->bus->envelopes);
-        self::assertEquals(new DeliverActivity(self::INBOX, Federation::LOCAL, '{}', 0), $this->bus->envelopes[0]->getMessage());
+        self::assertEquals(new DeliverActivity(self::INBOX, Federation::LOCAL, '{}', ['remote.example'], 0), $this->bus->envelopes[0]->getMessage());
         self::assertSame(['federation'], $this->bus->envelopes[0]->last(TransportNamesStamp::class)?->getTransportNames());
         self::assertNull($this->bus->envelopes[0]->last(DelayStamp::class));
     }
 
+    public function testAnActorBlockedSinceIsLeftAloneWhereverItsInboxIs(): void
+    {
+        $policy = new InstancePolicy(['spam.example', 'bad.example']);
+
+        $this->handle(202, policy: $policy, servers: ['spam.example', 'bad.example']);
+        self::assertSame([], $this->transport->posts);
+
+        $this->handle(202, policy: $policy, servers: ['spam.example', 'other.example']);
+        self::assertCount(1, $this->transport->posts);
+    }
+
     public function testADelayIsWrittenInMilliseconds(): void
     {
-        $this->queue()->dispatch(new DeliverActivity(self::INBOX, Federation::LOCAL, '{}'), 60);
+        $this->queue()->dispatch(new DeliverActivity(self::INBOX, Federation::LOCAL, '{}', ['remote.example']), 60);
 
         self::assertSame(60_000, $this->bus->envelopes[0]->last(DelayStamp::class)?->getDelay());
     }
@@ -112,7 +123,7 @@ final class MessengerTest extends TestCase
         $this->handle(null, $tries);
 
         self::assertCount(1, $this->bus->envelopes);
-        self::assertEquals(new DeliverActivity(self::INBOX, Federation::LOCAL, '{}', $tries + 1), $this->bus->envelopes[0]->getMessage());
+        self::assertEquals(new DeliverActivity(self::INBOX, Federation::LOCAL, '{}', ['remote.example'], $tries + 1), $this->bus->envelopes[0]->getMessage());
         $delay = $this->bus->envelopes[0]->last(DelayStamp::class)?->getDelay();
         self::assertGreaterThanOrEqual($wait * 1000, $delay);
         self::assertLessThanOrEqual($wait * 1100, $delay);
@@ -210,7 +221,10 @@ final class MessengerTest extends TestCase
         return new ServerWatch($this->failures, $this->clock);
     }
 
-    private function handle(?int $status, int $tries = 0, InstancePolicy $policy = new InstancePolicy(), string $actor = Federation::LOCAL, bool $logged = true): void
+    /**
+     * @param non-empty-list<string> $servers
+     */
+    private function handle(?int $status, int $tries = 0, InstancePolicy $policy = new InstancePolicy(), string $actor = Federation::LOCAL, bool $logged = true, array $servers = ['remote.example']): void
     {
         $this->transport = new RecordingTransport($status);
         $logger = new class($this->log(...)) extends AbstractLogger {
@@ -231,7 +245,7 @@ final class MessengerTest extends TestCase
             }
         };
         $deliverer = new Deliverer(new Actors(Federation::local()), Federation::knock(), $this->transport);
-        new DeliverActivityHandler($deliverer, $this->watch(), $policy, $this->queue(), $logged ? $logger : null)(new DeliverActivity(self::INBOX, $actor, '{}', $tries));
+        new DeliverActivityHandler($deliverer, $this->watch(), $policy, $this->queue(), $logged ? $logger : null)(new DeliverActivity(self::INBOX, $actor, '{}', $servers, $tries));
     }
 
     private function log(string $line): void

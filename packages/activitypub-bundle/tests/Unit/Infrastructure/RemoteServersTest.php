@@ -223,6 +223,25 @@ final class RemoteServersTest extends TestCase
         self::assertStringStartsWith('http://localhost:8000/.well-known/webfinger', $this->requests[2][1]);
     }
 
+    public function testAnActorIsReadSignedWhenTheSiteHasASigner(): void
+    {
+        new SafeHttpDocuments(Federation::client($this->answer(Federation::json(['a' => 'b']))), $this->signer('alice'))->readActivity(Address::of(Federation::REMOTE));
+
+        self::assertCount(2, $this->signatures(0));
+    }
+
+    public function testTheActorsOfLocalhostAreReadUnderTheSameRules(): void
+    {
+        $document = ['id' => self::LOCALHOST];
+        $documents = new SafeHttpDocuments(Federation::client([]), localhost: $this->localhost([Federation::json($document), Federation::json($document, type: 'application/json')]));
+
+        self::assertSame($document, $documents->readActivity(Address::of(self::LOCALHOST)));
+
+        $this->expectExceptionObject(RemoteUnreachable::status(self::LOCALHOST, 200));
+
+        $documents->readActivity(Address::of(self::LOCALHOST));
+    }
+
     public function testTheReadingOfLocalhostIsSignedToo(): void
     {
         new SafeHttpDocuments(Federation::client([]), $this->signer('alice'), $this->localhost($this->answer(Federation::json(['a' => 'b']))))->read(Address::of(self::LOCALHOST), 'application/json', []);
@@ -259,7 +278,7 @@ final class RemoteServersTest extends TestCase
 
     public function testAnAnswerOfLocalhostIsReadUpToItsLimit(): void
     {
-        self::assertSame(['status' => 500, 'body' => str_repeat('a', 200)], $this->localhost([new MockResponse(str_repeat('a', 200), ['http_code' => 500])])->request('GET', Address::of(self::LOCALHOST), []));
+        self::assertSame(['status' => 500, 'body' => str_repeat('a', 200), 'type' => null], $this->localhost([new MockResponse(str_repeat('a', 200), ['http_code' => 500])])->request('GET', Address::of(self::LOCALHOST), []));
 
         $this->expectExceptionObject(RemoteUnreachable::at(self::LOCALHOST));
 

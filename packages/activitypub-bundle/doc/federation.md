@@ -85,7 +85,12 @@ for accepted.
 shared inbox; `Outbox::send()` delivers to one actor. Each delivery names the actor that signs rather than holding its
 key, so that a queue that keeps it never keeps a private key. `Deliverer` signs it and posts it: a `2xx` delivers it, a
 `5xx`, `408`, `429` or silence asks for a retry, any other answer, a redirect among them, abandons it, as does an actor
-the site no longer has. A server the policy refuses receives nothing.
+the site no longer has.
+
+A server the policy refuses receives nothing, whether it is the server of the actor or that of its inbox, and the
+messages already waiting when it is blocked are dropped. ActivityPub lets an inbox be anywhere; the bundle asks that it
+be on the host of its actor, as Mastodon, Lemmy and the others have it, so that blocking a server blocks its actors. An
+actor with its inbox elsewhere is refused. A shared inbox elsewhere is only a shortcut: the actor is reached at its own.
 
 With `delivery: messenger`, a delivery that asks for a retry goes back to its transport after 1 minute, then 5 and 30
 minutes, 2, 6 and 12 hours, and three times a day: ten tries over some four days, whatever the retry strategy of the

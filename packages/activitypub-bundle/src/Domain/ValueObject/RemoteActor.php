@@ -45,13 +45,22 @@ final readonly class RemoteActor
             throw InvalidDocument::missing('type');
         }
 
+        $inbox = Document::address($document, 'inbox');
+
+        // Blocking the server of an actor must block its inbox as well.
+        if ($inbox->host !== $id->host) {
+            throw InvalidDocument::foreignInbox($id->value, $inbox->value);
+        }
+
         $endpoints = \is_array($document['endpoints'] ?? null) ? $document['endpoints'] : [];
+        $sharedInbox = Document::optionalAddress($endpoints, 'sharedInbox');
 
         return new self(
             $id,
             $type,
-            Document::address($document, 'inbox'),
-            Document::optionalAddress($endpoints, 'sharedInbox'),
+            $inbox,
+            // Only a shortcut: an actor whose shared inbox is on another server is reached at its own.
+            $sharedInbox?->host === $id->host ? $sharedInbox : null,
             self::publicKey($document, $id),
         );
     }

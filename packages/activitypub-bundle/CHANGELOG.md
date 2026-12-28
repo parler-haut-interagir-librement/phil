@@ -16,6 +16,9 @@ The next version is 0.1.0-alpha.
   `RemoteActor`, `Activity`, `PublicKey`), WebFinger, the documents of the actors, the inbox and the shared inbox
   (follows kept and accepted, their undoing, the other activities dispatched as `ActivityReceived`), the instance
   policy (`blocked_instances`, `allowed_instances`), the outbox and its signed deliveries, once per shared inbox.
+- The actors of other servers believed only when their own origin serves them as ActivityStreams, with their inbox on
+  their host; a blocked server receives nothing, wherever its inboxes are, and a policy value that is no domain is
+  refused.
 - The HTTP signatures by RFC 9421, checked and made: the method, the whole address and the `Content-Digest` (RFC 9530)
   must be signed, `created` stays within `signature_max_skew`. A `Signature-Input` header chooses it; without one, the
   draft-cavage signature is checked (RSA-SHA256, `Digest`, `Date`). A false RFC 9421 signature is never caught up by the

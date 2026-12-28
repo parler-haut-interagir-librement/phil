@@ -158,4 +158,32 @@ final class RemoteActorTest extends TestCase
 
         RemoteActor::fromDocument($document, Federation::REMOTE);
     }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function foreignInboxes(): iterable
+    {
+        yield 'another server' => ['https://other.example/inbox'];
+        yield 'a subdomain' => ['https://in.remote.example/inbox'];
+        yield 'another port' => ['https://remote.example:8443/inbox'];
+    }
+
+    #[DataProvider('foreignInboxes')]
+    public function testAnInboxOnAnotherServerIsRefused(string $inbox): void
+    {
+        $this->expectException(InvalidDocument::class);
+        $this->expectExceptionMessageIsOrContains('The inbox of "'.Federation::REMOTE.'" is on another server, at "'.$inbox.'".');
+
+        RemoteActor::fromDocument(['inbox' => $inbox] + Federation::remoteDocument(), Federation::REMOTE);
+    }
+
+    #[DataProvider('foreignInboxes')]
+    public function testASharedInboxOnAnotherServerIsLeftForTheInboxOfTheActor(string $inbox): void
+    {
+        $actor = RemoteActor::fromDocument(['endpoints' => ['sharedInbox' => $inbox]] + Federation::remoteDocument(), Federation::REMOTE);
+
+        self::assertNull($actor->sharedInbox);
+        self::assertSame(Federation::REMOTE.'/inbox', $actor->deliveryInbox()->value);
+    }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\EditorialCalendarBundle\Application;
 
+use Closure;
 use DateTimeImmutable;
 use Phil\EditorialCalendar\EditorialCalendar;
 use Phil\EditorialCalendar\Exception\InvalidTransition;
@@ -44,12 +45,19 @@ final readonly class EditorialPlanner
     /**
      * Plans a new item, as an idea.
      *
+     * @param (Closure(PlannedItem): void)|null $check what refuses, by an exception, the item as it would be saved
+     *
      * @throws InputRefused
      */
-    public function plan(ItemInput $input): PlannedItem
+    public function plan(ItemInput $input, ?Closure $check = null): PlannedItem
     {
         $id = Uuid::v7()->toRfc4122();
         $item = PlannedItem::plan($id, self::content($id, $input->content), Text::title($input->title), Text::language($input->locale), Text::author($input->author), $input->publishAt, Text::section($input->section));
+
+        if ($check instanceof Closure) {
+            $check($item);
+        }
+
         $entity = new EditorialItem($item);
         $this->calendar->add($entity);
         $this->events->send(new ItemPlanned($entity->item()));
@@ -60,12 +68,15 @@ final readonly class EditorialPlanner
     /**
      * Changes what an item says, its state unchanged.
      *
+     * @param (Closure(PlannedItem, PlannedItem): void)|null $check what refuses, by an exception, the item as it was
+     *                                                              and as it would be saved
+     *
      * @throws NotFound
      * @throws InputRefused
      */
-    public function edit(string $id, int $revision, ItemInput $input): PlannedItem
+    public function edit(string $id, int $revision, ItemInput $input, ?Closure $check = null): PlannedItem
     {
-        $changed = $this->calendar->changeItem($id, static function (EditorialItem $entity, ?EditorialBatch $batch) use ($revision, $input): void {
+        $changed = $this->calendar->changeItem($id, static function (EditorialItem $entity, ?EditorialBatch $batch) use ($revision, $input, $check): void {
             self::refuseStale($revision, $entity->revision());
             $item = $entity->item();
             $content = self::content($item->id, $input->content);
@@ -81,7 +92,13 @@ final readonly class EditorialPlanner
             }
 
             self::refuseIdea($content, $item->state);
-            $entity->replace(PlannedItem::restore($item->id, $content, Text::title($input->title), Text::language($input->locale), Text::author($input->author), $item->state, $at, Text::section($input->section)));
+            $edited = PlannedItem::restore($item->id, $content, Text::title($input->title), Text::language($input->locale), Text::author($input->author), $item->state, $at, Text::section($input->section));
+
+            if ($check instanceof Closure) {
+                $check($item, $edited);
+            }
+
+            $entity->replace($edited);
             $batch?->touch();
         });
 

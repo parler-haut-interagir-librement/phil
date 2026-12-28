@@ -10,3 +10,10 @@ phil_speakers:
     # The limits of the public forms count in cache.app, on this server only. With several servers, each would count on
     # its own: remove single_server and name a pool on a store they share, such as cache_pool: cache.shared.
     rate_limit: { single_server: true }
+
+# Send every message of the bundle to an asynchronous transport, once config/packages/messenger.yaml has one: without it,
+# the mails leave while the speaker waits, and one that fails is not tried again.
+#framework:
+#    messenger:
+#        routing:
+#            'Phil\SpeakersBundle\Application\Message\*': async

@@ -42,7 +42,7 @@ final readonly class Departure
         $deliveries = $this->outbox->publish($actor, $delete);
 
         foreach ($this->following->followedBy($id) as $following) {
-            $deliveries += $this->outbox->sendTo($actor, $delete, $following->inbox) ? 1 : 0;
+            $deliveries += $this->outbox->sendTo($actor, $delete, $following->remote, $following->inbox) ? 1 : 0;
         }
 
         return $deliveries;

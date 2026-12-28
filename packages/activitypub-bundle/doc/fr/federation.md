@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c962b0a200ebc4eca81d52ca08e7a4c5cb5908c3799146cb76c28884b47c32f8 -->
+<!-- phil-dev source-sha256=040eb236d30cb39e8b993edb2a86e0c2a86503af0bce2239cdcc88cf6dd3d386 -->
 # Fédération
 
 ## Trouver un acteur
@@ -91,7 +91,13 @@ pas pris pour accepté.
 partagée ; `Outbox::send()` livre à un seul acteur. Chaque livraison nomme l'acteur qui signe plutôt que de garder sa
 clé, pour qu'une file qui la garde ne garde jamais une clé privée. `Deliverer` la signe et la poste : un `2xx` la livre,
 un `5xx`, un `408`, un `429` ou le silence demande un nouvel essai, toute autre réponse, une redirection comprise,
-l'abandonne, comme un acteur que le site n'a plus. Un serveur que la politique refuse ne reçoit rien.
+l'abandonne, comme un acteur que le site n'a plus.
+
+Un serveur que la politique refuse ne reçoit rien, qu'il soit celui de l'acteur ou celui de sa boîte de réception, et
+les messages qui attendent déjà quand il est bloqué sont abandonnés. ActivityPub permet une boîte n'importe où ; le
+bundle demande qu'elle soit sur l'hôte de son acteur, comme chez Mastodon, Lemmy et les autres, pour que bloquer un
+serveur bloque ses acteurs. Un acteur dont la boîte est ailleurs est refusé. Une boîte partagée ailleurs n'est qu'un
+raccourci : l'acteur est joint à la sienne.
 
 Avec `delivery: messenger`, une livraison qui demande un nouvel essai retourne à son transport après 1 minute, puis 5 et
 30 minutes, 2, 6 et 12 heures, et trois fois un jour : dix essais sur environ quatre jours, quelle que soit la stratégie

@@ -25,7 +25,7 @@ final readonly class VotersAccess implements CalendarAccess
 {
     public const string VIEW = 'PHIL_EDITORIAL_VIEW';
 
-    /** On a PlannedItem, or on nothing for a new one. */
+    /** On a PlannedItem, changed or new, or on nothing to open the form of a new one. */
     public const string PLAN = 'PHIL_EDITORIAL_PLAN';
 
     /** On a PlannedItem. */

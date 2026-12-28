@@ -15,6 +15,8 @@ use Phil\SpeakersBundle\Domain\Exception\NotFound;
 use Phil\SpeakersBundle\Domain\Model\AttendeeMessage;
 use Psr\Clock\ClockInterface;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\Messenger\Exception\ExceptionInterface;
+use Symfony\Component\Messenger\Exception\TransportException;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Uid\Uuid;
 
@@ -45,8 +47,9 @@ final readonly class AttendeeMessages
     /**
      * Whether the speaker is one of the talk's is the caller's to check, as `SpeakerSpace` does.
      *
-     * @throws NotFound     when there is no such talk
-     * @throws InputRefused when a text is out of bounds, or the talk had all its messages
+     * @throws NotFound           when there is no such talk
+     * @throws InputRefused       when a text is out of bounds, or the talk had all its messages
+     * @throws ExceptionInterface when Messenger does not take the message, or handles it at once and a mail fails
      */
     public function send(string $talk, string $speaker, string $subject, string $body): AttendeeMessage
     {
@@ -60,16 +63,14 @@ final readonly class AttendeeMessages
             throw InputRefused::because(Refusal::TooManyMessages, ['%max%' => $this->perTalk]);
         }
 
-        $handed = false;
-
         try {
             $this->bus->dispatch(new AnnounceToAttendees($message->id));
-            $handed = true;
-        } finally {
-            // A message the bus did not take was never sent: it does not count.
-            if (!$handed) {
-                $this->messages->remove($message->id);
-            }
+        } catch (TransportException $transportException) {
+            // The queue did not take it, so nobody got it. After any other failure, a handler of this same process may
+            // have served some attendees: the message counts, or the speaker could write to them without end.
+            $this->messages->remove($message->id);
+
+            throw $transportException;
         }
 
         $this->dispatcher?->dispatch(new AttendeesMessaged($message->talk, $message->id));

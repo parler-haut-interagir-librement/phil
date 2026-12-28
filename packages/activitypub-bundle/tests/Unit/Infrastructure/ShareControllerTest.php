@@ -23,7 +23,7 @@ final class ShareControllerTest extends TestCase
      */
     public static function requests(): iterable
     {
-        $asked = ['activitypub_layout' => ShareController::LAYOUT, 'page' => self::PAGE, 'title' => '', 'server' => '', 'link' => null, 'refused' => false];
+        $asked = ['activitypub_layout' => ShareController::LAYOUT, 'page' => self::PAGE, 'title' => '', 'server' => '', 'link' => null, 'host' => null, 'refused' => false];
         $path = '/share-to-fediverse?url='.rawurlencode(self::PAGE);
         $post = static fn (mixed $server): Request => Request::create($path, 'POST', ['server' => $server]);
 
@@ -34,7 +34,28 @@ final class ShareControllerTest extends TestCase
         yield 'accents too long' => [Request::create($path.'&title='.str_repeat('%C3%A9', 301)), 200, ['title' => str_repeat('é', 300)] + $asked];
         yield 'a server with accents too long' => [$post(str_repeat('é', 256)), 422, ['server' => str_repeat('é', 255), 'refused' => true] + $asked];
         yield 'a server in the address, where the logs would keep it' => [Request::create($path.'&server=mastodon.social'), 200, $asked];
-        yield 'a server' => [$post(' mastodon.social '), 200, ['server' => 'mastodon.social', 'link' => 'https://mastodon.social/share?text='.rawurlencode(self::PAGE)] + $asked];
+        yield 'a server' => [$post(' mastodon.social '), 200, ['server' => 'mastodon.social', 'link' => 'https://mastodon.social/share?text='.rawurlencode(self::PAGE), 'host' => 'mastodon.social'] + $asked];
+        yield 'a server that hides another' => [$post('https://mastodon.social@evil.example/'), 200, ['server' => 'https://mastodon.social@evil.example/', 'link' => 'https://evil.example/share?text='.rawurlencode(self::PAGE), 'host' => 'evil.example'] + $asked];
+
+        $sent = ['server' => 'mastodon.social', 'link' => 'https://mastodon.social/share?text='.rawurlencode(self::PAGE), 'host' => 'mastodon.social'] + $asked;
+        $from = static function (array $headers) use ($path): Request {
+            $request = Request::create('https://example.com'.$path, 'POST', ['server' => 'mastodon.social']);
+            $request->headers->add($headers);
+
+            return $request;
+        };
+
+        yield 'sent from the page' => [$from(['Sec-Fetch-Site' => 'same-origin', 'Origin' => 'null']), 200, $sent];
+        yield 'sent again by the reader' => [$from(['Sec-Fetch-Site' => 'none']), 200, $sent];
+        yield 'an older browser, without a referrer' => [$from(['Origin' => 'null']), 200, $sent];
+        yield 'an older browser' => [$from(['Origin' => 'https://example.com']), 200, $sent];
+        yield 'sent from another site' => [$from(['Sec-Fetch-Site' => 'cross-site', 'Origin' => 'null']), 403, $asked];
+        yield 'sent from a subdomain' => [$from(['Sec-Fetch-Site' => 'same-site']), 403, $asked];
+        yield 'sent from another site by an older browser' => [$from(['Origin' => 'https://evil.example']), 403, $asked];
+
+        $link = Request::create('https://example.com'.$path);
+        $link->headers->set('Sec-Fetch-Site', 'cross-site');
+        yield 'a link of another site to the page' => [$link, 200, $asked];
         yield 'no server' => [$post(' '), 200, $asked];
         yield 'a server that is a list' => [$post(['x']), 200, $asked];
         yield 'what is no server' => [$post('javascript:alert(1)'), 422, ['server' => 'javascript:alert(1)', 'refused' => true] + $asked];
@@ -62,7 +83,7 @@ final class ShareControllerTest extends TestCase
 
     private function controller(): ShareController
     {
-        $names = ['activitypub_layout', 'page', 'title', 'server', 'link', 'refused'];
+        $names = ['activitypub_layout', 'page', 'title', 'server', 'link', 'host', 'refused'];
         $template = '{'.implode(',', array_map(static fn (string $name): string => \sprintf('"%1$s":{{ %1$s|json_encode|raw }}', $name), $names)).'}';
 
         return new ShareController(new ShareLink(['example.com']), new Environment(new ArrayLoader(['@PhilActivitypub/share.html.twig' => $template])));

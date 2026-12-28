@@ -42,7 +42,7 @@ final readonly class Follows
         );
         // Kept first: with an immediate delivery, the answer may arrive before the sending returns.
         $this->following->save($following);
-        $this->outbox->sendTo($follower, $this->activity($following), $following->inbox);
+        $this->outbox->sendTo($follower, $this->activity($following), $following->remote, $following->inbox);
 
         return $following;
     }
@@ -60,7 +60,7 @@ final readonly class Follows
 
         $this->following->remove($following->local, $following->remote);
         $id = Address::of($following->follow->value.'/undo');
-        $this->outbox->sendTo($follower, Activity::of($id, ActivityType::Undo, $following->local, $this->activity($following)->toJsonLd(), [$followed->value]), $following->inbox);
+        $this->outbox->sendTo($follower, Activity::of($id, ActivityType::Undo, $following->local, $this->activity($following)->toJsonLd(), [$followed->value]), $following->remote, $following->inbox);
 
         return true;
     }

@@ -41,6 +41,11 @@ final class InvalidDocument extends InvalidArgumentException implements Activity
         return new self(\sprintf('The document read at "%s" names itself "%s".', $expected, $actual));
     }
 
+    public static function foreignInbox(string $actor, string $inbox): self
+    {
+        return new self(\sprintf('The inbox of "%s" is on another server, at "%s".', $actor, $inbox));
+    }
+
     public static function invalidKey(string $keyId): self
     {
         return new self(\sprintf('The public key "%s" is not a PEM public key.', $keyId));

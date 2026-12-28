@@ -24,15 +24,8 @@ On the page `phil_speakers_link`, a speaker gives their address and gets a fresh
 opens. A link you never sent, revoked, or let expire stays yours to give: the page never opens a space again.
 
 The answer is the same whether the address is a speaker's or not, and the limits count both alike. Send
-`SendRequestedLinks` to an asynchronous transport, or the time the page takes to answer may tell them apart:
-
-```yaml
-# config/packages/messenger.yaml
-framework:
-    messenger:
-        routing:
-            'Phil\SpeakersBundle\Application\Message\*': async
-```
+`SendRequestedLinks` to an asynchronous transport, or the time the page takes to answer may tell them apart: see
+[The asynchronous transport](#the-asynchronous-transport).
 
 Each request uses one of the sixteen links of the series: whoever knows the address of a speaker may, over several days,
 close their older links, each time with a new one in the speaker's mailbox.
@@ -79,6 +72,30 @@ phil_speakers:
 With an `AttendeeDirectory`, the space shows how many people registered to each talk and the names of the first 500,
 never their addresses. The speaker writes to them, `messages.per_talk` times at most. Each attendee gets their own mail,
 once, that names the speaker and the talk; one whose address the directory leaves out gets none.
+
+A message counts as soon as one mail may have left, even when others fail: only one that the queue did not take is given
+back. A mail that fails does not hold the others back, and Messenger tries it again without writing again to those
+already served.
+
+### The asynchronous transport
+
+Route every message of the bundle to an asynchronous transport:
+
+```yaml
+# config/packages/messenger.yaml
+framework:
+    messenger:
+        transports:
+            async: '%env(MESSENGER_TRANSPORT_DSN)%'
+        routing:
+            'Phil\SpeakersBundle\Application\Message\*': async
+```
+
+Then run `php bin/console messenger:consume async`. Without this routing, the mails leave while the speaker waits, a
+mail that fails shows them an error although the others got theirs, and nothing is tried again. Keep these messages off
+a bus with the `doctrine_transaction` middleware: a failure there would take back the record of whom was served.
+
+### Old messages
 
 Remove old messages, and the record of whom each went to, from a scheduled task:
 

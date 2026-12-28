@@ -17,7 +17,8 @@ interface CalendarAccess
     public function mayView(): bool;
 
     /**
-     * @param PlannedItem|null $item the item to change, or null to plan a new one
+     * @param PlannedItem|null $item the item to change, or a new one as it would be saved; null to open the form of a new
+     *                               one
      */
     public function mayPlan(?PlannedItem $item = null): bool;
 
