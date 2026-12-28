@@ -9,6 +9,7 @@ use Phil\ContentArchive\Internal\ArchiveLinks;
 use Phil\ContentArchive\Internal\EntryNames;
 use Phil\ContentArchive\Internal\ItemChecks;
 use Phil\ContentArchive\Internal\Json;
+use Phil\ContentArchive\Internal\JsonValues;
 use Phil\ContentArchive\Internal\Manifest;
 use Phil\ContentArchive\Internal\ManifestItem;
 use Phil\ContentArchive\Internal\MarkdownFiles;
@@ -60,7 +61,8 @@ final readonly class ArchiveReader
     public function read(string $bytes, BodySource $source = BodySource::Document): ReadArchive
     {
         $files = new ZipFile($this->limits)->read($bytes);
-        $manifest = Manifest::decode($files[EntryNames::MANIFEST] ?? throw InvalidArchive::because('The archive has no manifest.'), $this->allowLocalhost);
+        $values = new JsonValues($this->limits->jsonValues);
+        $manifest = Manifest::decode($files[EntryNames::MANIFEST] ?? throw InvalidArchive::because('The archive has no manifest.'), $values, $this->allowLocalhost);
         unset($files[EntryNames::MANIFEST]);
         $edited = $this->verify($files, $manifest, $source);
         $items = [];
@@ -69,7 +71,7 @@ final readonly class ArchiveReader
         $linked = [];
 
         foreach ($manifest->items as $declared) {
-            $item = $this->item($declared, $files);
+            $item = $this->item($declared, $files, $values);
             $items[] = $item;
 
             if (null !== $declared->markdown) {
@@ -144,9 +146,9 @@ final readonly class ArchiveReader
     /**
      * @param array<string, string> $files
      */
-    private function item(ManifestItem $declared, array $files): Item
+    private function item(ManifestItem $declared, array $files, JsonValues $values): Item
     {
-        $data = Json::decode($files[$declared->data] ?? throw InvalidArchive::because(\sprintf('The archive does not hold the file "%s".', $declared->data)), \sprintf('The file "%s"', $declared->data));
+        $data = Json::decode($files[$declared->data] ?? throw InvalidArchive::because(\sprintf('The archive does not hold the file "%s".', $declared->data)), \sprintf('The file "%s"', $declared->data), $values);
 
         if ($declared->ref->kind !== ($data['kind'] ?? null) || $declared->ref->id !== ($data['id'] ?? null)) {
             throw InvalidArchive::because(\sprintf('The file "%s" is not that of the item "%s".', $declared->data, $declared->ref->key()));

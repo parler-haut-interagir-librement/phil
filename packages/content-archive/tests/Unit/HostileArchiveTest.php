@@ -13,7 +13,9 @@ use Phil\ContentArchive\BodySource;
 use Phil\ContentArchive\ContentModels;
 use Phil\ContentArchive\Exception\InvalidArchive;
 use Phil\ContentArchive\Internal\Json;
+use Phil\ContentArchive\Internal\JsonValues;
 use Phil\ContentArchive\Internal\Manifest;
+use Phil\ContentArchive\Limits;
 use Phil\ContentArchive\Tests\Unit\Fixture\Samples;
 use Phil\ContentArchive\Tests\Unit\Fixture\Zip;
 use Phil\ContentTransfer\Item;
@@ -32,6 +34,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ArchiveReader::class)]
 #[CoversClass(Manifest::class)]
 #[CoversClass(Json::class)]
+#[CoversClass(JsonValues::class)]
 #[CoversClass(InvalidArchive::class)]
 final class HostileArchiveTest extends TestCase
 {
@@ -178,17 +181,90 @@ final class HostileArchiveTest extends TestCase
 
     public function testJsonNestsTwentyFourLevels(): void
     {
-        self::assertCount(1, Json::decode(str_repeat('[', 24).str_repeat(']', 24), 'It'));
+        self::assertCount(1, Json::decode(str_repeat('[', 24).str_repeat(']', 24), 'It', new JsonValues(24)));
         $this->expectExceptionObject(InvalidArchive::because('It is not JSON, or nests deeper than 24 levels.'));
 
-        Json::decode(str_repeat('[', 25).str_repeat(']', 25), 'It');
+        Json::decode(str_repeat('[', 25).str_repeat(']', 25), 'It', new JsonValues(25));
     }
 
     public function testJsonThatIsNoObject(): void
     {
         $this->expectExceptionObject(InvalidArchive::because('It is not a JSON object.'));
 
-        Json::decode('1', 'It');
+        Json::decode('1', 'It', new JsonValues(1));
+    }
+
+    #[DataProvider('countedJson')]
+    public function testTheValuesOfJsonAreCounted(string $json, int $count): void
+    {
+        new JsonValues($count)->take($json);
+        $this->expectExceptionObject(InvalidArchive::because(\sprintf('The JSON of the archive holds more than %d values.', $count - 1)));
+
+        new JsonValues($count - 1)->take($json);
+    }
+
+    /**
+     * @return iterable<string, array{string, int}>
+     */
+    public static function countedJson(): iterable
+    {
+        yield 'a list' => ['[1,2,3]', 3];
+        yield 'an object' => ['{"a":1,"b":[]}', 3];
+        yield 'signs in a text' => ['["[,{,]","}"]', 2];
+        yield 'an escaped quote' => ['["a\\",[[[",1]', 2];
+        yield 'an escaped backslash' => ['["a\\\\",["\\\\\\",,"]]', 3];
+        yield 'a text of two lines' => ["[\"a\n,\",1]", 2];
+        yield 'a text of many escapes' => ['["'.str_repeat('\\",', 1_000_000).'",1]', 2];
+    }
+
+    public function testTheValuesAreThoseOfTheWholeArchive(): void
+    {
+        $values = new JsonValues(4);
+        $values->take('[1,2]');
+        $values->take('[1,2]');
+        $this->expectExceptionObject(InvalidArchive::because('The JSON of the archive holds more than 4 values.'));
+
+        $values->take('[]');
+    }
+
+    public function testASmallArchiveOfCountlessValuesIsRefused(): void
+    {
+        $archive = self::archive();
+        $name = Zip::name($archive, 'content/author/');
+        $data = '{"kind":"author","id":"ana","fields":{"x":['.substr(str_repeat('[0],', 1_000_000), 0, -1).']}}';
+        $bytes = self::withFile($archive, $name, $data);
+        self::assertLessThan(100_000, \strlen($bytes));
+
+        $this->expectExceptionObject(InvalidArchive::because('The JSON of the archive holds more than 2000000 values.'));
+
+        new ArchiveReader()->read($bytes);
+    }
+
+    public function testTheWriterRefusesWhatTheReaderWould(): void
+    {
+        $archive = self::archive();
+        $count = 0;
+
+        foreach (Zip::unpack($archive) as $name => $bytes) {
+            foreach (str_ends_with($name, '.json') ? ["[\n", "{\n", ",\n", '[]', '{}'] : [] as $sign) {
+                $count += substr_count($bytes, $sign);
+            }
+        }
+
+        $limits = new Limits(jsonValues: $count);
+        self::assertSame([], new ArchiveReader(Samples::models(), $limits)->read(new ArchiveWriter(Samples::models(), $limits)->write(Samples::package())->bytes)->issues);
+        $refused = InvalidArchive::because(\sprintf('The JSON of the archive holds more than %d values.', $count - 1));
+
+        try {
+            new ArchiveReader(Samples::models(), new Limits(jsonValues: $count - 1))->read($archive);
+            self::fail('The archive is read.');
+        } catch (InvalidArchive $invalidArchive) {
+            self::assertSame($refused->getMessage(), $invalidArchive->getMessage());
+        }
+
+        $this->expectExceptionObject($refused);
+
+        new ArchiveWriter(Samples::models(), new Limits(jsonValues: $count - 1))->write(Samples::package());
     }
 
     public function testWhatJsonCannotSayIsRefused(): void
@@ -240,25 +316,31 @@ final class HostileArchiveTest extends TestCase
         $name = Zip::name($archive, 'content/author/');
 
         foreach (['{"kind":"author","id":"ana","fields":{"un nom":1}}' => 'The name of a field is', '{"kind":"author","id":"ana"}' => 'The list of fields is not a JSON object.'] as $data => $message) {
-            $bytes = Zip::forged(Zip::altered($archive, [$name => $data]), static function (array $manifest) use ($name, $data): array {
-                \assert(\is_array($manifest['files']));
-
-                foreach ($manifest['files'] as $position => $file) {
-                    if (\is_array($file) && $name === $file['path']) {
-                        $manifest['files'][$position] = ['path' => $name, 'size' => \strlen($data), 'sha256' => hash('sha256', $data)];
-                    }
-                }
-
-                return $manifest;
-            });
-
             try {
-                new ArchiveReader(new ContentModels())->read($bytes);
+                new ArchiveReader(new ContentModels())->read(self::withFile($archive, $name, $data));
                 self::fail('The archive is read.');
             } catch (InvalidArchive $invalidArchive) {
                 self::assertStringContainsString($message, $invalidArchive->getMessage());
             }
         }
+    }
+
+    /**
+     * The archive with other bytes in one of its files, and the manifest that says so.
+     */
+    private static function withFile(string $archive, string $name, string $data): string
+    {
+        return Zip::forged(Zip::altered($archive, [$name => $data]), static function (array $manifest) use ($name, $data): array {
+            \assert(\is_array($manifest['files']));
+
+            foreach ($manifest['files'] as $position => $file) {
+                if (\is_array($file) && $name === $file['path']) {
+                    $manifest['files'][$position] = ['path' => $name, 'size' => \strlen($data), 'sha256' => hash('sha256', $data)];
+                }
+            }
+
+            return $manifest;
+        });
     }
 
     private static function archive(): string

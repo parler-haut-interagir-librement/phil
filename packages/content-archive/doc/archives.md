@@ -66,7 +66,8 @@ A kind without a model has its title in `title`, its document in `body` if it ha
 
 `ArchiveReader::read()` checks the archive in this order, and throws `InvalidArchive` at the first fault:
 
-1. the limits, from the directory of the ZIP file, before anything is uncompressed;
+1. the limits, from the directory of the ZIP file, before anything is uncompressed, and the JSON values before they are
+   decoded;
 2. the manifest, its format and its version;
 3. every file against its size and SHA-256: none missing, none added, none altered;
 4. the parts of the package, as `phil/content-transfer` checks them.
@@ -81,10 +82,13 @@ through.
 | `entries`, its files | 25,000 |
 | `entryBytes`, one file uncompressed | 64 MiB |
 | `totalBytes`, every file uncompressed | 256 MiB |
+| `jsonValues`, the JSON values of the whole archive, manifest included | 2,000,000 |
 
 An archive holds 10,000 items at most, each named once. Several items may share one media file.
 
 The whole archive is held in memory while it is written or read: lower the limits for a small server.
+The JSON takes about 200 bytes of memory for each value, and up to 400 in an archive someone forged: raise `jsonValues`
+with `memory_limit`.
 
 The sums find an accident, not a forger, who would write the manifest again. Let only members you trust import an
 archive, and check the bytes of each media file before you serve it: its media type is the word of the source site.

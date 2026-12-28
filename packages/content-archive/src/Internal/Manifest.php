@@ -77,9 +77,9 @@ final readonly class Manifest
         ]);
     }
 
-    public static function decode(string $json, bool $allowLocalhost): self
+    public static function decode(string $json, JsonValues $values, bool $allowLocalhost): self
     {
-        $data = Json::decode($json, 'The manifest');
+        $data = Json::decode($json, 'The manifest', $values);
 
         if (self::FORMAT !== ($data['format'] ?? null)) {
             throw InvalidArchive::because('The manifest is not that of an archive of phil/content-archive.');

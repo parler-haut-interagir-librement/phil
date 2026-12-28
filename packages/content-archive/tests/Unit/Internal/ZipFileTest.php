@@ -195,27 +195,28 @@ final class ZipFileTest extends TestCase
     {
         $limits = new Limits();
 
-        self::assertSame([268_435_456, 25_000, 67_108_864, 268_435_456], [$limits->archiveBytes, $limits->entries, $limits->entryBytes, $limits->totalBytes]);
-        self::assertSame(1, new Limits(1, 1, 1, 1)->entries);
+        self::assertSame([268_435_456, 25_000, 67_108_864, 268_435_456, 2_000_000], [$limits->archiveBytes, $limits->entries, $limits->entryBytes, $limits->totalBytes, $limits->jsonValues]);
+        self::assertSame(1, new Limits(1, 1, 1, 1, 1)->entries);
     }
 
     #[DataProvider('noLimits')]
-    public function testALimitIsOneOrMore(int $archive, int $entries, int $entry, int $total): void
+    public function testALimitIsOneOrMore(int $archive, int $entries, int $entry, int $total, int $values): void
     {
         $this->expectExceptionObject(InvalidConfiguration::because('Each limit of an archive is 1 or more.'));
 
-        new Limits($archive, $entries, $entry, $total);
+        new Limits($archive, $entries, $entry, $total, $values);
     }
 
     /**
-     * @return iterable<array{int, int, int, int}>
+     * @return iterable<array{int, int, int, int, int}>
      */
     public static function noLimits(): iterable
     {
-        yield [0, 1, 1, 1];
-        yield [1, 0, 1, 1];
-        yield [1, 1, 0, 1];
-        yield [1, 1, 1, 0];
+        yield [0, 1, 1, 1, 1];
+        yield [1, 0, 1, 1, 1];
+        yield [1, 1, 0, 1, 1];
+        yield [1, 1, 1, 0, 1];
+        yield [1, 1, 1, 1, 0];
     }
 
     /**

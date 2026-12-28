@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b742fc8cd9dba637d9d7b6e28b1714a89c977949108b0f3471546bb3c131c238 -->
+<!-- phil-dev source-sha256=7470488dfee4548519c558f1cc30ce884a1127129e5177f3907d3c77e95fb21b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -36,3 +36,4 @@ La prochaine version est 0.1.0-alpha.
 - Le manifeste est refusé au-delà de 10 000 éléments, ou s'il nomme deux fois un élément ou un fichier de données, avant
   tout calcul d'empreinte.
 - Écrire un champ fait de milliers de petits éléments prend un temps proportionnel à sa longueur.
+- Une archive est refusée quand son JSON contient plus de valeurs que `Limits::$jsonValues`, avant d'être décodée.
