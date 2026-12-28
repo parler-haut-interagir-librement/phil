@@ -29,7 +29,7 @@
         "ext-dom": "*",
         "ext-mbstring": "*",
         "ext-zip": "*",
-        "phil/content-transfer": "^0.2@dev",
+        "phil/content-transfer": "^0.2.1@dev",
         "phil/markup": "^0.6@dev",
         "phil/ujo": "^0.4@dev",
         "symfony/yaml": "^8.2"

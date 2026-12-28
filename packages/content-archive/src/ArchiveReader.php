@@ -65,6 +65,7 @@ final readonly class ArchiveReader
         $edited = $this->verify($files, $manifest, $source);
         $items = [];
         $media = [];
+        $sums = [];
         $linked = [];
 
         foreach ($manifest->items as $declared) {
@@ -77,7 +78,7 @@ final readonly class ArchiveReader
 
             if (null !== $declared->media) {
                 $bytes = $files[$declared->media] ?? throw InvalidArchive::because(\sprintf('The archive does not hold the file "%s".', $declared->media));
-                $media[hash('sha256', $bytes)] = $bytes;
+                $media[$sums[$declared->media] ??= hash('sha256', $bytes)] = $bytes;
                 $linked[$declared->media] = $item;
             }
         }

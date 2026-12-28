@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=05bbfa081a8da64daf789a5ec18c516730097e0a574024d8cb7ee39be7c22614 -->
+<!-- phil-dev source-sha256=827ad6eff88ffaab69b55d85c2d3d994cedd2c91855057b70a844536c5f9a204 -->
 # Archives
 
 ## Les fichiers
@@ -82,6 +82,9 @@ entoure le tout est traversé.
 | `entries`, ses fichiers | 25 000 |
 | `entryBytes`, un fichier décompressé | 64 Mio |
 | `totalBytes`, tous les fichiers décompressés | 256 Mio |
+
+Une archive contient au plus 10 000 éléments, chacun nommé une seule fois. Plusieurs éléments peuvent partager un même
+média.
 
 L'archive entière reste en mémoire pendant l'écriture et la lecture : baissez les limites sur un petit serveur.
 

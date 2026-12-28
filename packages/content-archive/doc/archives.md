@@ -82,6 +82,8 @@ through.
 | `entryBytes`, one file uncompressed | 64 MiB |
 | `totalBytes`, every file uncompressed | 256 MiB |
 
+An archive holds 10,000 items at most, each named once. Several items may share one media file.
+
 The whole archive is held in memory while it is written or read: lower the limits for a small server.
 
 The sums find an accident, not a forger, who would write the manifest again. Let only members you trust import an

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=326b174c5a771fc81c3cfc6e2f0484eb801ea3a5b1d15623c3d273d7f56347e9 -->
+<!-- phil-dev source-sha256=f2e41334b6929bc044b44f342001952b9319014b12dbb1fee4edde33acad2501 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -30,3 +30,8 @@ La prochaine version est 0.1.0-alpha.
   un lien.
 - `RevisionPurge` : les vieux brouillons retirés après un aperçu, les repères gardés, et seul un texte compté dans le quota.
 - La documentation dans `doc/`, avec son miroir français.
+
+### Sécurité
+
+- Le manifeste est refusé au-delà de 10 000 éléments, ou s'il nomme deux fois un élément ou un fichier de données, avant
+  tout calcul d'empreinte.

@@ -10,6 +10,7 @@ use Phil\ContentTransfer\Exception\InvalidTransfer;
 use Phil\ContentTransfer\ItemRef;
 use Phil\ContentTransfer\MediaFile;
 use Phil\ContentTransfer\Origin;
+use Phil\ContentTransfer\TransferPackage;
 
 /**
  * The first file of an archive: its format and version, the site it comes from, its items, and the size and SHA-256 of
@@ -99,7 +100,7 @@ final readonly class Manifest
                 ),
                 self::date($data['exportedAt'] ?? null),
                 array_map(self::readRef(...), Json::list($data['roots'] ?? null, 'The list of roots')),
-                array_map(self::readItem(...), Json::list($data['items'] ?? null, 'The list of items')),
+                self::readItems(Json::list($data['items'] ?? null, 'The list of items')),
                 self::readFiles(Json::list($data['files'] ?? null, 'The list of files')),
             );
         } catch (InvalidTransfer $invalidTransfer) {
@@ -120,6 +121,44 @@ final readonly class Manifest
         $ref = Json::map($ref, 'An item');
 
         return new ItemRef(Json::string($ref['kind'] ?? null, 'The kind of an item'), Json::string($ref['id'] ?? null, 'The identifier of an item'));
+    }
+
+    /**
+     * Items may share a media file, never what holds their content.
+     *
+     * @param list<mixed> $list
+     *
+     * @return list<ManifestItem>
+     */
+    private static function readItems(array $list): array
+    {
+        if (\count($list) > TransferPackage::MAX_ITEMS) {
+            throw InvalidArchive::because(\sprintf('The manifest names more than %d items.', TransferPackage::MAX_ITEMS));
+        }
+
+        $items = [];
+        $files = [];
+
+        foreach ($list as $value) {
+            $item = self::readItem($value);
+            $key = $item->ref->key();
+
+            if (isset($items[$key])) {
+                throw InvalidArchive::because(\sprintf('The manifest names the item "%s" twice.', $key));
+            }
+
+            $items[$key] = $item;
+
+            foreach (array_filter([$item->data, $item->markdown], \is_string(...)) as $path) {
+                if (isset($files[$path])) {
+                    throw InvalidArchive::because(\sprintf('The manifest gives the file "%s" to two items.', $path));
+                }
+
+                $files[$path] = true;
+            }
+        }
+
+        return array_values($items);
     }
 
     private static function readItem(mixed $item): ManifestItem

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ContentArchive\Tests\Unit;
 
 use Closure;
+use DateTimeImmutable;
 use JsonException;
 use Phil\ContentArchive\ArchiveReader;
 use Phil\ContentArchive\ArchiveWriter;
@@ -15,6 +16,10 @@ use Phil\ContentArchive\Internal\Json;
 use Phil\ContentArchive\Internal\Manifest;
 use Phil\ContentArchive\Tests\Unit\Fixture\Samples;
 use Phil\ContentArchive\Tests\Unit\Fixture\Zip;
+use Phil\ContentTransfer\Item;
+use Phil\ContentTransfer\MediaFile;
+use Phil\ContentTransfer\Origin;
+use Phil\ContentTransfer\TransferPackage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -93,7 +98,7 @@ final class HostileArchiveTest extends TestCase
         yield 'references that are no list' => [$set('x', 'items', 0, 'references'), 'The list of references is not a JSON array.'];
         yield 'no data' => [$set(null, 'items', 0, 'data'), 'The name of the file of an item is not a text.'];
         yield 'data nobody holds' => [$set('content/page/x.json', 'items', 0, 'data'), 'The archive does not hold the file "content/page/x.json".'];
-        yield 'the data of another item' => [$set($combat.'.json', 'items', 0, 'data'), 'The file "'.$combat.'.json" is not that of the item "page:42".'];
+        yield 'the data of another item' => [$set('99', 'items', 0, 'id'), 'The file "'.$page.'.json" is not that of the item "page:99".'];
         yield 'the data of another kind' => [$set('author', 'items', 0, 'kind'), 'The file "'.$page.'.json" is not that of the item "author:42".'];
         yield 'data that is no JSON' => [$set('index.md', 'items', 0, 'data'), 'The file "index.md" is not JSON, or nests deeper than 24 levels.'];
         yield 'a Markdown file that is no text' => [$set(1, 'items', 0, 'markdown'), 'The name of a Markdown file is not a text.'];
@@ -127,7 +132,29 @@ final class HostileArchiveTest extends TestCase
             $manifest['items'][] = $manifest['items'][0];
 
             return $manifest;
-        }, 'The package holds the item "page:42" twice.'];
+        }, 'The manifest names the item "page:42" twice.'];
+        yield 'the same data for two items' => [$set($combat.'.json', 'items', 0, 'data'), 'The manifest gives the file "'.$combat.'.json" to two items.'];
+        yield 'the same Markdown file for two items' => [$set($combat.'.md', 'items', 0, 'markdown'), 'The manifest gives the file "'.$combat.'.md" to two items.'];
+        // The items are not read: none is one.
+        yield 'more items than a package holds' => [$set(array_fill(0, 10_001, 1), 'items'), 'The manifest names more than 10000 items.'];
+        yield 'as many items as a package holds' => [$set(array_fill(0, 10_000, 1), 'items'), 'An item is not a JSON object.'];
+    }
+
+    public function testAMediaFileSharedByManyItemsIsHashedOnce(): void
+    {
+        $bytes = str_repeat('a', 2 * 1024 * 1024);
+        $file = MediaFile::of('a.png', 'image/png', $bytes);
+        $read = static function (int $count) use ($file, $bytes): float {
+            $items = array_map(static fn (int $i): Item => new Item(Samples::ref('media:'.$i), [], [], null, $file), range(1, $count));
+            $origin = new Origin('a.example', ['https://a.example']);
+            $archive = new ArchiveWriter()->write(new TransferPackage($origin, new DateTimeImmutable('2026-12-23T10:00:00+00:00'), [$items[0]->ref], $items, [$file->sha256 => $bytes]))->bytes;
+            $start = hrtime(true);
+            new ArchiveReader()->read($archive);
+
+            return (hrtime(true) - $start) / 1e6;
+        };
+
+        self::assertLessThan(20 * min($read(1), $read(1), $read(1)), $read(200));
     }
 
     public function testAnArchiveWithoutManifest(): void

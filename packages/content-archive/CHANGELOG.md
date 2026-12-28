@@ -27,3 +27,7 @@ The next version is 0.1.0-alpha.
 - `Revisions`: identical saves grouped, a text brought back recognized, and the review of one revision by a link.
 - `RevisionPurge`: old drafts removed after a preview, the landmarks kept, and only a text counted in the quota.
 - The documentation in `doc/`, with its French mirror.
+
+### Security
+
+- The manifest is refused beyond 10,000 items or when it names an item or a file of data twice, before any file is hashed.
