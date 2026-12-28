@@ -7,6 +7,7 @@ use Phil\CoursesBundle\Application\Training\Transcripts;
 use Phil\CoursesBundle\Infrastructure\Doctrine\CourseTables;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalCatalogueRepository;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalLearningPathRepository;
+use Phil\CoursesBundle\Infrastructure\Doctrine\DbalLearningRecordStore;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalScormAttemptRepository;
 
 /*
@@ -132,7 +133,11 @@ return [
                 Transcripts::class.'::holdsAny::91',
                 DbalLearningPathRepository::class.'::openEnrollmentsWith::144',
                 // No unit asks for the public catalogues only; the query of the units reads them by the same test.
-                DbalCatalogueRepository::class.'::shownTo::77',
+                DbalCatalogueRepository::class.'::shownTo::79',
+                // The state just inserted would be updated with the same document and the same moment.
+                DbalLearningRecordStore::class.'::saveState::76',
+                // No registration has nothing to erase, and the queries of an empty list remove nothing either.
+                DbalLearningRecordStore::class.'::erase::157',
             ]],
             'UnwrapArrayValues' => ['ignoreSourceCodeByRegex' => [
                 // The keys of the courses kept are never read: they are counted, searched and saved as a list.
