@@ -8,9 +8,11 @@ use DateTimeZone;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManager;
+use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\ORM\Mapping\FieldMapping;
 use Doctrine\ORM\Tools\SchemaTool;
+use Override;
 use Phil\MembershipBundle\Application\Memberships;
 use Phil\MembershipBundle\Application\RenewalReminders;
 use Phil\MembershipBundle\Domain\Event\MembershipExpiring;
@@ -25,13 +27,13 @@ use Phil\MembershipBundle\Tests\Unit\Support\RecordingDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Psr\EventDispatcher\EventDispatcherInterface;
 use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\EventDispatcher\EventDispatcher;
 
 /**
  * The Doctrine adapter on an in-memory SQLite database, each read from a fresh unit of work, and the mapping of the
@@ -256,16 +258,24 @@ final class DoctrineMembershipRepositoryTest extends TestCase
         $this->memberships->add($this->membership('m-ada', 'ada', Source::manual(), '2025-07-01', '2026-07-01'));
         $this->memberships->add($this->membership('m-bob', 'bob', Source::manual(), '2025-07-02', '2026-07-02'));
         $this->flush();
-        $dispatcher = new EventDispatcher();
-        $dispatcher->addListener(MembershipExpiring::class, function (MembershipExpiring $event) use ($closes): void {
-            if ('bob' === $event->member) {
-                if ($closes) {
-                    $this->entityManager->close();
+        $dispatcher = new readonly class($closes ? $this->entityManager : null) implements EventDispatcherInterface {
+            public function __construct(
+                private ?EntityManagerInterface $closed,
+            ) {
+            }
+
+            #[Override]
+            public function dispatch(object $event): object
+            {
+                if ($event instanceof MembershipExpiring && 'bob' === $event->member) {
+                    $this->closed?->close();
+
+                    throw new RuntimeException('The mailer is down.');
                 }
 
-                throw new RuntimeException('The mailer is down.');
+                return $event;
             }
-        });
+        };
 
         try {
             new RemindRenewalsCommand(new RenewalReminders($this->memberships, $dispatcher, 30, 10), new MockClock(Levels::at('2026-06-10')), $this->entityManager)(new SymfonyStyle(new ArrayInput([]), new BufferedOutput()));

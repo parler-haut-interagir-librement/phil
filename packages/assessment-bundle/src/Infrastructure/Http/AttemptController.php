@@ -115,8 +115,8 @@ final readonly class AttemptController
         $answers = $request->request->all('answers');
 
         foreach ($request->request->all('shown') as $position) {
-            if (\is_string($position) && ctype_digit($position)) {
-                $answers[(int) $position] ??= '';
+            if (\is_string($position)) {
+                $answers[$position] ??= '';
             }
         }
 
