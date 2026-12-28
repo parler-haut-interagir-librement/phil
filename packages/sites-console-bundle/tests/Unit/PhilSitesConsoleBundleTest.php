@@ -22,6 +22,7 @@ use Phil\SitesConsoleBundle\Infrastructure\Console\PurgeCommand;
 use Phil\SitesConsoleBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\SitesConsoleBundle\Infrastructure\DependencyInjection\MonitoringPass;
 use Phil\SitesConsoleBundle\Infrastructure\DependencyInjection\SitesConsoleServices;
+use Phil\SitesConsoleBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\SitesConsoleBundle\Infrastructure\Doctrine\DoctrineSiteRepository;
 use Phil\SitesConsoleBundle\Infrastructure\Http\AgentController;
 use Phil\SitesConsoleBundle\Infrastructure\Http\ConsoleController;
@@ -173,11 +174,13 @@ final class PhilSitesConsoleBundleTest extends TestCase
         ]]);
 
         self::assertSame(ExpectedWiring::all(), $this->describe($container));
+        self::assertSame([['event' => 'loadClassMetadata']], $container->getDefinition(BinaryKeysListener::class)->getTag('doctrine.event_listener'));
     }
 
     public function testTheStoresInMemoryAreWiredWithoutArguments(): void
     {
         $container = $this->load([['console' => ['private_key' => Keys::CONSOLE_SEED, 'store' => 'memory']]]);
+        self::assertFalse($container->has(BinaryKeysListener::class));
 
         foreach (['Site', 'Snapshot', 'ConfigurationPush', 'UpdatePlan', 'Journal', 'KeyRotation'] as $name) {
             $class = 'Phil\\SitesConsoleBundle\\Infrastructure\\Memory\\InMemory'.$name.'Repository';

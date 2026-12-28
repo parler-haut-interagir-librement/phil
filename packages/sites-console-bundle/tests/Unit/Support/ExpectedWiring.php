@@ -32,6 +32,7 @@ use Phil\SitesConsoleBundle\Infrastructure\Console\SiteAddCommand;
 use Phil\SitesConsoleBundle\Infrastructure\Console\SiteRemoveCommand;
 use Phil\SitesConsoleBundle\Infrastructure\Console\UpdatePlanCommand;
 use Phil\SitesConsoleBundle\Infrastructure\Console\UpdateRunCommand;
+use Phil\SitesConsoleBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\SitesConsoleBundle\Infrastructure\Doctrine\DoctrineConfigurationPushRepository;
 use Phil\SitesConsoleBundle\Infrastructure\Doctrine\DoctrineJournalRepository;
 use Phil\SitesConsoleBundle\Infrastructure\Doctrine\DoctrineKeyRotationRepository;
@@ -293,6 +294,16 @@ final class ExpectedWiring
                 'public' => false,
                 'autoconfigured' => true,
                 'tags' => [],
+            ],
+            BinaryKeysListener::class => [
+                'class' => BinaryKeysListener::class,
+                'factory' => null,
+                'arguments' => [],
+                'public' => false,
+                'autoconfigured' => false,
+                'tags' => [
+                    'doctrine.event_listener',
+                ],
             ],
             DoctrineConfigurationPushRepository::class => [
                 'class' => DoctrineConfigurationPushRepository::class,

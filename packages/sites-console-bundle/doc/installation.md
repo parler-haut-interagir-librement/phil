@@ -107,6 +107,26 @@ php bin/console doctrine:migrations:diff
 php bin/console doctrine:migrations:migrate
 ```
 
+### Collation of the keys
+
+On MySQL and MariaDB, whose default collations fold case and accents, the accounts named by the journal, the pushes, the
+update plans and the key rotations, and the public keys in base64, take `utf8mb4_bin`, set on the mapping by
+`BinaryKeysListener`: a query of the application for what `ann` did never finds what `Ann` did, and two keys that differ
+by case are two keys. PostgreSQL and SQLite compare these texts byte by byte already. `utf8mb4_bin` ignores the spaces
+that end a text: an application whose accounts may end with one compares `LENGTH()` too.
+
+### Upgrading from 0.1
+
+Until 0.2, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
+writes the migration that brings them to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. It was tried on MySQL
+8.4 and MariaDB 11.8. The server rewrites the tables and holds the writes meanwhile: choose a quiet moment for a large
+one. Every row is kept. On PostgreSQL and SQLite the diff has nothing to write.
+
+**What the collation had already confused stays to be repaired.** The bundle itself never searches by account. An
+application that exported or erased the actions of `ann` with a query of its own also reached those of `Ann`: check what
+it wrote for accounts that differ by case or accents. No key is unique, so that the migration never stops on a
+duplicate.
+
 ### The recipes of the kit
 
 The screens draw their parts with recipes of the PHIL UX kit, installed in the application; nothing is rendered from

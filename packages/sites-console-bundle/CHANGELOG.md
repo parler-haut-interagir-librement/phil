@@ -6,6 +6,20 @@ All notable changes to `phil/sites-console-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+**When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which
+brings the keys to `utf8mb4_bin` and keeps every row. See [Upgrading from 0.1](doc/installation.md#upgrading-from-01).
+On PostgreSQL, there is nothing to run.
+
+### Security
+
+- On MySQL and MariaDB, a query of the application for what the account `ann` did no longer finds, exports or erases
+  what `Ann` did, and two public keys that differ by case are no longer taken for one: these columns set no collation,
+  so that they folded case and accents. `BinaryKeysListener` gives them `utf8mb4_bin`.
+
 ## 0.1.6-alpha - 2026-12-26
 
 ### Changed

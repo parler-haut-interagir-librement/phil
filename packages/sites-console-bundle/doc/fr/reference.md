@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=284a01f31b26da1467ab88c59ef09934bd8f253084bff10cbc0d4e550cc61e3b -->
+<!-- phil-dev source-sha256=2083e83d6f0a9277d68815835702e1c9f7025362707544cf752e7d82d28788d3 -->
 # Référence
 
 ## Bundle
@@ -70,6 +70,7 @@
 | `Infrastructure\Monitoring\MonitoringSiteHealth`, `UnknownSiteHealth` | La santé tirée de `phil/monitoring-bundle`, ou inconnue. |
 | `Infrastructure\Cache\CacheNonceStore` | Les nonces dans un pool PSR-6. |
 | `Infrastructure\Cache\CacheConsoleKeyStore`, `Infrastructure\Memory\InMemoryConsoleKeyStore` | Les clés de la console de l'agent dans un pool PSR-6, ou en mémoire pour les tests. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Infrastructure\Doctrine\Doctrine*Repository` | Les dépôts Doctrine. |
 | `Infrastructure\Memory\InMemory*Repository` | Les dépôts en mémoire, pour les tests. |
 | `Infrastructure\Messenger\PullSiteHandler`, `DeliverConfigurationPushHandler`, `RunUpdatePlanHandler` | Les handlers. |
