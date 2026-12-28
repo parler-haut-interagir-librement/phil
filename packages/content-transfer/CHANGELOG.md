@@ -6,6 +6,14 @@ All notable changes to `phil/content-transfer` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Security
+
+- A file shared by many items is hashed once, so a small package can no longer keep the server busy.
+
 ## 0.2.0-alpha - 2026-12-18
 
 ### Changed
