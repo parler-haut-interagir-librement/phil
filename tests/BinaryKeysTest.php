@@ -101,6 +101,10 @@ final class BinaryKeysTest extends TestCase
             'phil_course_catalogue.title', 'phil_course_equivalence.title', 'phil_library_title.name', 'phil_profiles_field.filter_key',
             'phil_profiles_profile.sort_key', 'phil_speakers_speaker.name',
         ],
+        'A SKU, a purchase order, a serial number or a batch of gift cards: the shop keeps them one whatever their case, by choice.' => [
+            'phil_commerce_*.sku', 'phil_commerce_logistics_purchase_order.number', 'phil_commerce_logistics_serial_number.serial',
+            'phil_commerce_stored_value_batch.label',
+        ],
         'Two codes that differ by case are one on MySQL by choice, as doc/installation.md of the bundle says.' => [
             'phil_short_link.code',
         ],
@@ -112,13 +116,10 @@ final class BinaryKeysTest extends TestCase
      */
     private const array UNSETTLED = [
         'phil_booking_appointment.email', 'phil_booking_package.*', 'phil_bookmark.member', 'phil_bookmark.target_id', 'phil_bookmark_list.*',
-        'phil_carpool_*.event_id', 'phil_carpool_event.id', 'phil_commerce_catalog_*.sku', 'phil_commerce_catalog_product.family',
-        'phil_commerce_catalog_product_translation.product', 'phil_commerce_logistics_*.sku', 'phil_commerce_logistics_purchase_order.number',
-        'phil_commerce_logistics_serial_number.serial', 'phil_commerce_pos_imported_sale.id', 'phil_commerce_stored_value_batch.label',
-        'phil_commerce_syndication_*.sku', 'phil_commerce_syndication_received.id', 'phil_commerce_wholesale_*', 'phil_contract.party',
-        'phil_contract_signer.reference', 'phil_conversation.subject_key', 'phil_conversation_message.body_key', 'phil_course_assignment.assignee',
-        'phil_course_catalogue.unit', 'phil_course_*.learner', 'phil_course_state.state_id', 'phil_expense_claim.requester', 'phil_expense_journal.actor',
-        'phil_mentoring_*', 'phil_scheduling_poll_respondent.email', 'phil_series_entry.target_id', 'phil_series_reading.member',
+        'phil_carpool_*.event_id', 'phil_carpool_event.id', 'phil_commerce_catalog_product.family', 'phil_commerce_catalog_product_translation.product',
+        'phil_commerce_pos_imported_sale.id', 'phil_commerce_syndication_received.id', 'phil_commerce_wholesale_*', 'phil_contract.party',
+        'phil_contract_signer.reference', 'phil_conversation.subject_key', 'phil_conversation_message.body_key', 'phil_expense_claim.requester',
+        'phil_expense_journal.actor', 'phil_mentoring_*', 'phil_scheduling_poll_respondent.email', 'phil_series_entry.target_id', 'phil_series_reading.member',
         'phil_series_reading.target_id', 'phil_series_start.member', 'phil_storefront_checkout.idempotency_key',
     ];
 
