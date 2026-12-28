@@ -54,6 +54,7 @@ final class MissedDatesTest extends TestCase
 
         self::assertEquals(new MissedDatesReport(0, 0, 0, 0), $world->missedDates->run());
         self::assertSame([], $world->plans->planned);
+        self::assertEquals(World::at('2027-04-01'), $world->record(World::page(id: 'online'))?->visibleFrom);
     }
 
     /**
@@ -108,6 +109,7 @@ final class MissedDatesTest extends TestCase
         self::assertEquals(new MissedDatesReport(0, 0, 1, 0), $world->missedDates->run());
         self::assertSame(['page:1@en publish' => '2027-03-01 12:00:00 UTC'], $world->plans->planned);
         self::assertEquals([new PublicationMissed($page, 'bob', World::at('2027-03-01 12:00:00'))], $world->announced->flush());
+        self::assertEquals(World::at('2027-03-01 12:00:00'), $world->record()?->visibleFrom);
         self::assertEquals(new MissedDatesReport(0, 0, 0, 0), $world->missedDates->run());
         self::assertSame([], $world->announced->events);
     }

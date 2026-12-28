@@ -200,6 +200,18 @@ final class RemindersTest extends TestCase
         self::assertSame([ReminderStage::None, 0, null], [$saved->reminded, $saved->reminderFailures, $saved->reminderGivenUpAt]);
     }
 
+    public function testEachReminderGivenUpIsCounted(): void
+    {
+        $world = new World();
+        $world->announced->fails = true;
+
+        foreach (['1' => 4, '2' => 4, '3' => 0] as $id => $failures) {
+            $world->store->save(new ExpiryRecord($world->online(id: (string) $id), remindAt: World::at('2027-02-01'), nextReviewAt: World::at('2027-03-02'), reminderFailures: $failures));
+        }
+
+        self::assertEquals(new ReminderReport(0, 3, 2), $world->reminders->run());
+    }
+
     public function testTheNumberOfAttemptsIsTheApplications(): void
     {
         $world = new World();

@@ -69,6 +69,7 @@ final class LocaleExtensionTest extends TestCase
         yield 'an offer' => ['{{ phil_locale_offer() }}', 'offer {"links":2,"sentences":{"fr_CA":"Le lire en :","en":"Read it in:"},"action":"/choose","current":"/page","fields":{"locale":"locale","target":"_target"}}', [$unserved]];
         yield 'an offer whose fallback speaks another language' => ['{{ phil_locale_offer() }}', 'offer {"links":2,"sentences":{"en":"Read it in:"},"action":"/choose","current":"/page","fields":{"locale":"locale","target":"_target"}}', [$unserved], false, self::translator(['en'])];
         yield 'an offer nobody translated' => ['{{ phil_locale_offer() }}', 'offer {"links":2,"sentences":[],"action":"/choose","current":"/page","fields":{"locale":"locale","target":"_target"}}', [$unserved], false, self::translator([])];
+        yield 'an offer whose catalogue names no language' => ['{{ phil_locale_offer() }}', 'offer {"links":2,"sentences":[],"action":"/choose","current":"/page","fields":{"locale":"locale","target":"_target"}}', [$unserved], false, self::translator(['x'], 'x')];
         yield 'an offer without catalogues' => ['{{ phil_locale_offer() }}', 'offer {"links":2,"sentences":[],"action":"/choose","current":"/page","fields":{"locale":"locale","target":"_target"}}', [$unserved], false, new IdentityTranslator()];
         yield 'an offer nobody needs' => ['{{ phil_locale_offer() }}', '', [$plain]];
         yield 'an offer of one language' => ['{{ phil_locale_offer() }}', '', [$unserved], true];
@@ -93,17 +94,17 @@ final class LocaleExtensionTest extends TestCase
     }
 
     /**
-     * The sentence in these languages, English after any other.
+     * The sentence in these languages, and the one read after any other.
      *
      * @param list<string> $languages
      */
-    private static function translator(array $languages): Translator
+    private static function translator(array $languages, string $fallback = 'en'): Translator
     {
         $translator = new Translator('en');
-        $translator->setFallbackLocales(['en']);
+        $translator->setFallbackLocales([$fallback]);
         $translator->addLoader('array', new ArrayLoaderOfTexts());
 
-        foreach (array_intersect_key(['fr' => 'Le lire en :', 'en' => 'Read it in:'], array_flip($languages)) as $language => $text) {
+        foreach (array_intersect_key(['fr' => 'Le lire en :', 'en' => 'Read it in:', 'x' => 'Read it in:'], array_flip($languages)) as $language => $text) {
             $translator->addResource('array', ['offer.text' => $text], $language, 'phil_locale');
         }
 
