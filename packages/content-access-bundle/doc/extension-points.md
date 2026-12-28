@@ -70,5 +70,6 @@ autoconfiguration, since the same type may serve the rules of another package.
 When phil/commerce-subscription-bundle is enabled and `subscriptions` is true, `SubscriptionEntitlements` reads
 `FeatureAccess` and gives each feature as a grant of the source `subscription`. `FeatureAccess` tells which features a
 person holds now, not since when: each grant starts at the beginning of the current day, in UTC, and has no end, so that
-an `access.feature` condition with `after_days` above zero never opens on a subscription. An opening by seniority reads
-a source that knows the start, such as the application's enrolments.
+an `access.feature` condition with `after_days` above zero never opens on a subscription, and one with `for_days` never
+closes while the subscription holds the feature. An opening by seniority reads a source that knows the start, such as the
+application's enrolments.

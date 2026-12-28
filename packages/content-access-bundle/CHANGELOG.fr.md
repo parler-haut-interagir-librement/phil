@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a79f41509bf0825649d432b0c5c97170b3a74ee19dc00918eb02847299efa7fe -->
+<!-- phil-dev source-sha256=d70bbdcac67ec2277d368a502c9661ae9cef3fab60a0d3927c60988e3fb3a70c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,10 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.1.4-alpha.
+
+### Corrigé
+
+- La documentation dit que `for_days` ne se ferme jamais pour une fonctionnalité donnée par un abonnement.
 
 ### Sécurité
 
