@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=23b32baeef71af745e1ef0f95f4e772884023ba3ae5161383c40313ce39ca9d2 -->
+<!-- phil-dev source-sha256=8e9b3a18a588f3a837a60523e2350b13f4ae0c455ecd4a89ab723ffc3caf9640 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.4-alpha.
+
+### Ajouté
+
+- Le texte d'une modification refusée parce qu'un autre rédacteur détient le bloc est montré dans la cible `lost`, à
+  copier, et le bloc revient à ce qu'il était. Nouveaux libellés : `reverted`, `yourText`, `copy`, `copied` et
+  `dismiss`.
+
+### Corrigé
+
+- Chaque bloc touché par une modification est enregistré ou retiré chez les autres, et pas seulement celui où la
+  personne écrit : un paragraphe coupé en deux ne montre plus sa fin deux fois, et un bloc supprimé ou fusionné quitte
+  leurs pages et le magasin de blocs. Ce que le réseau a refusé est renvoyé.
+- Un éditeur fermé pendant un changement de bloc ne laisse plus le bloc suivant verrouillé jusqu'à l'expiration de son
+  bail.
+- Le bouton « Reprendre » prend la couleur de marque du site, donnée par PHIL UX.
 
 ### Sécurité
 

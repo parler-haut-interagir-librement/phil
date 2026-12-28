@@ -1,15 +1,18 @@
 /*
  * The roster of the collaboration controller: who else is on the page, what they edit, and a button to take a block
- * over. Its custom properties take PHIL UX's tokens when that stylesheet is loaded, the page's own colours otherwise.
+ * over; and the text a refused change would lose. Their custom properties take PHIL UX's tokens when that stylesheet is loaded, the page's own colours otherwise.
  */
-.phil-edit-lock-roster {
+.phil-edit-lock-roster,
+.phil-edit-lock-lost {
     --pel-text: var(--phil-color-text, CanvasText);
     --pel-muted: var(--phil-color-text-muted, color-mix(in srgb, CanvasText 60%, Canvas));
     --pel-border: var(--phil-color-border, color-mix(in srgb, CanvasText 18%, Canvas));
-    --pel-accent: var(--phil-color-accent, #1f6f78);
+    --pel-accent: var(--phil-color-accent, var(--phil-color-brand-on-quiet, #1f6f78));
     --pel-focus: var(--phil-color-focus, #3b82c4);
     --pel-radius: var(--phil-radius-md, 6px);
+}
 
+.phil-edit-lock-roster {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
@@ -42,7 +45,8 @@
     color: var(--pel-muted);
 }
 
-.phil-edit-lock-roster__take-over {
+.phil-edit-lock-roster__take-over,
+.phil-edit-lock-lost__button {
     padding: 0 0.4rem;
     border: 1px solid var(--pel-accent);
     border-radius: var(--pel-radius);
@@ -52,7 +56,35 @@
     cursor: pointer;
 }
 
-.phil-edit-lock-roster__take-over:focus-visible {
+.phil-edit-lock-roster__take-over:focus-visible,
+.phil-edit-lock-lost__button:focus-visible,
+.phil-edit-lock-lost__text:focus-visible {
     outline: 2px solid var(--pel-focus);
     outline-offset: 2px;
+}
+
+.phil-edit-lock-lost {
+    margin-block: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--pel-border);
+    border-radius: var(--pel-radius);
+    color: var(--pel-text);
+}
+
+.phil-edit-lock-lost__message {
+    margin-block: 0 0.5rem;
+}
+
+.phil-edit-lock-lost__label {
+    display: block;
+    font-weight: 600;
+}
+
+.phil-edit-lock-lost__text {
+    display: block;
+    box-sizing: border-box;
+    inline-size: 100%;
+    margin-block: 0.25rem 0.5rem;
+    font: inherit;
+    font-weight: 400;
 }

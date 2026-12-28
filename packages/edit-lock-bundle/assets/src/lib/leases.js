@@ -30,8 +30,9 @@ export class LeaseClient {
         return this.post('heartbeat', { part });
     }
 
-    release(part) {
-        return this.post('release', { part });
+    /** Gives a lease up; `keepalive` lets it finish while the page closes. */
+    release(part, keepalive = false) {
+        return this.post('release', { part }, keepalive);
     }
 
     takeOver(part) {

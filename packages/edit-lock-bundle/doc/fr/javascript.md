@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b1252dbebed87a046e738cf8c9d6ddfb05495617042dafa804a19c50816be59d -->
+<!-- phil-dev source-sha256=9a4f6ad8afa0d418bff95c38bd23a905e1bc1ba817b3b80a07dc91e3bbd2faf4 -->
 # JavaScript
 
 ## Le contrôleur
@@ -12,6 +12,7 @@
     {{ form_row(form.body) }}
     <aside data-phil--edit-lock-bundle--collaboration-target="presence"></aside>
     <p data-phil--edit-lock-bundle--collaboration-target="status" role="status"></p>
+    <div data-phil--edit-lock-bundle--collaboration-target="lost"></div>
 </div>
 ```
 
@@ -23,7 +24,8 @@ $collaboration = $clientConfig->for('article:42', $holder, takeOver: $isOwner);
 | Cible | Rôle |
 |---|---|
 | `presence` | L'endroit où la liste des rédacteurs est dessinée : chaque rédacteur, ce qu'il modifie, et un bouton *Take over* par bloc lorsque la reprise est offerte |
-| `status` | Une région active qui annonce un bloc détenu par quelqu'un d'autre, un bail perdu, une reprise |
+| `status` | Une région active qui annonce un bloc détenu par quelqu'un d'autre, un bail perdu, une reprise, une modification refusée |
+| `lost` | Où le texte d'une modification refusée est montré, à copier ; à la fin de l'élément du contrôleur quand elle manque |
 
 La valeur `config` est ce que donne `ClientConfig::for()`, plus `locale` et `messages`, facultatifs :
 
@@ -42,15 +44,20 @@ La valeur `config` est ce que donne `ClientConfig::for()`, plus `locale` et `mes
 | Quand | Le contrôleur |
 |---|---|
 | Le rédacteur entre dans un bloc | Libère le bloc détenu auparavant, s'il y en a un, et prend celui-ci ; un bloc que quelqu'un d'autre détient est annoncé |
-| L'éditeur écrit une nouvelle valeur | La compare à la précédente, bloc par bloc, et enregistre le bloc détenu s'il a changé, ou le retire s'il a disparu ; un bloc où se trouve le rédacteur mais qu'il ne détient plus est d'abord redemandé |
-| À chaque tiers de la durée | Envoie une pulsation pour le bloc détenu ; sans Mercure, demande aussi la présence |
+| L'éditeur écrit une nouvelle valeur | La compare à ce que les autres ont, bloc par bloc, et demande le bail de chaque bloc modifié ou disparu. Quand il les a tous, il enregistre les nouveaux blocs, puis les blocs modifiés, puis retire les autres, et ne garde que le bail du bloc où la personne écrit |
+| Quelqu'un d'autre détient un de ces blocs | Remet le bloc comme il était — toute la modification quand elle ajoute ou retire des blocs —, l'annonce, et montre au rédacteur son texte, à copier |
+| À chaque tiers de la durée | Envoie une pulsation pour le bloc détenu, et de nouveau ce que le réseau ou le serveur n'a pas pris ; sans Mercure, demande aussi la présence |
 | Un message de présence arrive | Ferme dans l'éditeur les blocs que d'autres détiennent — chaque bloc sous un bail sur la ressource entière —, dessine la liste des rédacteurs, et l'annonce lorsque le bloc détenu a été repris |
 | Un enregistrement ou un retrait d'un autre rédacteur arrive | Le remet à l'éditeur, qui met le bloc en place |
 | La page se ferme | Abandonne chaque bail du rédacteur sur la ressource, par une requête qui survit à la page |
 
 Les requêtes sont envoyées l'une après l'autre, dans l'ordre des actions du rédacteur, afin qu'un enregistrement ne
-dépasse jamais le bail dont il a besoin. Rien ne lève d'exception pour le réseau : une requête qui échoue équivaut à un
-refus.
+dépasse jamais le bail dont il a besoin. Rien ne lève d'exception pour le réseau : ce que portait une requête qui échoue
+est renvoyé à la pulsation suivante. Un bloc que le serveur refuse tel quel — invalide, ou fermé par la politique — n'est
+pas renvoyé avant d'avoir changé, et aucun bloc n'est retiré entre-temps.
+
+Un bloc déplacé sans autre changement garde son ancienne place dans les pages des autres jusqu'à ce qu'ils les
+rechargent.
 
 ## Avec l'éditeur de blocs
 
@@ -64,6 +71,7 @@ documente dans son propre `doc/javascript.md` :
 | `phil-block-editor:apply` | ce contrôleur | `{block, list, after}` | Un bloc qu'un autre rédacteur a enregistré |
 | `phil-block-editor:remove` | ce contrôleur | `{id}` | Un bloc qu'un autre rédacteur a retiré |
 | `phil-block-editor:lock` | ce contrôleur | `{blocks: {id: name}}` | Les blocs que d'autres détiennent, avec leurs noms |
+| `phil-block-editor:settle` | ce contrôleur | — | Demande à l'éditeur ses dernières lettres, avant qu'une modification refusée soit défaite |
 
 L'éditeur met un bloc enregistré à la place de sa copie, ou l'insère là où il va, sans redessiner le bloc en cours de
 modification, et recommence son historique d'annulation, puisque annuler ramènerait ce que l'autre rédacteur a remplacé.
@@ -79,7 +87,7 @@ bascule, des colonnes — est détenu, enregistré et appliqué avec eux.
 |---|---|
 | `lib/leases.js` | Les points de terminaison, appelés pour une ressource avec un nouveau jeton CSRF à chaque `POST`, chaque réponse sous la forme `{ok, status, body}` |
 | `lib/csrf.js` | Un nouveau jeton aléatoire pour chaque requête, son témoin et son en-tête |
-| `lib/snapshot.js` | Le document bloc par bloc — champs propres, liste, bloc précédent —, et les blocs ajoutés, modifiés ou disparus |
+| `lib/snapshot.js` | Le document bloc par bloc — champs propres, liste, bloc précédent — ; `edits()`, ce qu'il faut enregistrer et retirer, dans l'ordre, pour passer d'un document à un autre ; `absorb()`, le document une fois un bloc enregistré ou retiré ; `textOf()`, un bloc en texte brut |
 | `lib/presence.js` | La fin de chaque bail selon l'horloge de la page, les blocs d'autrui, la liste des rédacteurs |
 | `lib/streams.js` | Les Turbo Streams du bundle lus en actions |
 | `lib/i18n.js` | Les libellés, en anglais et en français |
@@ -88,13 +96,13 @@ Chaque module, sauf le contrôleur, s'exécute sans navigateur et est testé sou
 
 ## Libellés
 
-`presence`, `editing`, `block`, `blocks`, `whole`, `you`, `takeOver`, `held`, `takenOver`, `lost`, `tookOver` et
-`refused`, dans `lib/i18n.js` ; `{name}` et `{count}` sont remplacés. Une locale comme `fr_CA` prend le français, une
+`presence`, `editing`, `block`, `blocks`, `whole`, `you`, `takeOver`, `held`, `takenOver`, `lost`, `tookOver`,
+`refused`, `reverted`, `yourText`, `copy`, `copied` et `dismiss`, dans `lib/i18n.js` ; `{name}` et `{count}` sont remplacés. Une locale comme `fr_CA` prend le français, une
 locale inconnue l'anglais ; `messages` remplace n'importe quel libellé par sa clé.
 
 ## La feuille de style
 
-`assets/styles/edit-lock.css` met en forme la liste des rédacteurs sous `.phil-edit-lock-roster` avec `--pel-text`,
-`--pel-muted`, `--pel-border`, `--pel-accent`, `--pel-focus` et `--pel-radius`, qui prennent les jetons de PHIL UX
+`assets/styles/edit-lock.css` met en forme la liste des rédacteurs sous `.phil-edit-lock-roster` et le texte à copier sous
+`.phil-edit-lock-lost` avec `--pel-text`, `--pel-muted`, `--pel-border`, `--pel-accent`, `--pel-focus` et `--pel-radius`, qui prennent les jetons de PHIL UX
 lorsque cette feuille de style est chargée, et sinon les `Canvas` et `CanvasText` de la page. L'apparence d'un bloc
 détenu dans l'éditeur vient de la propre feuille de style de l'éditeur de blocs.

@@ -15,6 +15,11 @@ export const MESSAGES = {
         lost: 'You no longer hold the block you were editing.',
         tookOver: 'You hold the block now.',
         refused: 'This block cannot be taken over.',
+        reverted: 'Your change was not saved: {name} is editing this block. The text is back as it was before.',
+        yourText: 'Your text, to copy',
+        copy: 'Copy',
+        copied: 'Text copied.',
+        dismiss: 'Close',
     },
     fr: {
         presence: 'Aussi ici',
@@ -29,6 +34,12 @@ export const MESSAGES = {
         lost: 'Vous ne tenez plus le bloc que vous modifiiez.',
         tookOver: 'Vous tenez maintenant ce bloc.',
         refused: 'Ce bloc ne peut pas être repris.',
+        reverted:
+            'Votre modification n’a pas été enregistrée : {name} modifie ce bloc. Le texte est revenu à sa version d’avant.',
+        yourText: 'Votre texte, à copier',
+        copy: 'Copier',
+        copied: 'Texte copié.',
+        dismiss: 'Fermer',
     },
 };
 
