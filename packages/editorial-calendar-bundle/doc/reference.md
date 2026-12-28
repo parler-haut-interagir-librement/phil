@@ -32,6 +32,7 @@ Every public type of the package, with its role. The names are under `Phil\Edito
 | `Domain\Exception\EditorialCalendarBundleException` | Every exception of the bundle. |
 | `Domain\Exception\InputRefused` | A refusal, with its `Refusal`. |
 | `Domain\Exception\NotFound` | The item or the batch does not exist. |
+| `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Infrastructure\Doctrine\DoctrineCalendarRepository` | The items and the batches in their tables. |
 | `Infrastructure\Doctrine\DoctrineFeedTokenRepository` | The addresses in their table. |
 | `Infrastructure\ScheduledTransitions\ScheduledTransitions` | Shows the transitions of `phil/scheduled-transitions-bundle`. |

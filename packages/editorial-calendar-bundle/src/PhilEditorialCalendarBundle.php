@@ -9,6 +9,7 @@ use Phil\EditorialCalendar\Exception\InvalidItem;
 use Phil\EditorialCalendar\ICalendar\ICalendarWriter;
 use Phil\EditorialCalendarBundle\Infrastructure\DependencyInjection\EditorialCalendarServices;
 use Phil\EditorialCalendarBundle\Infrastructure\DependencyInjection\OptionalServicesPass;
+use Phil\EditorialCalendarBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
@@ -163,6 +164,9 @@ final class PhilEditorialCalendarBundle extends AbstractBundle
     {
         /** @var array{enabled: bool, entity_manager: string, layout: string, time_zone: ?string, first_day: int, max_entries: int, per_page: int, review: array{minimum_spacing: int, maximum_gap: ?int}, publisher: ?string, max_attempts: int, transitions: ?string, contents: ?string, authors: ?string, access: ?string, feed: array{domain: ?string, name: string}} $config */
         $builder->setParameter('phil_editorial_calendar.enabled', $config['enabled']);
+
+        // The tables stay mapped when the bundle is off: a migration written then would take the collation of the keys back.
+        $builder->register(BinaryKeysListener::class, BinaryKeysListener::class)->addTag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         if ($config['enabled']) {
             EditorialCalendarServices::register($builder, $config);
