@@ -13,6 +13,7 @@ use Phil\CoursesBundle\Application\Xapi\StatementBatch;
 use Phil\CoursesBundle\Application\Xapi\XapiStatements;
 use Phil\CoursesBundle\Domain\Cmi5\Cmi5Iri;
 use Phil\CoursesBundle\Domain\Exception\CoursesException;
+use Phil\CoursesBundle\Domain\Exception\InvalidCourse;
 use Phil\CoursesBundle\Domain\Exception\RecordStoreUnavailable;
 use Phil\CoursesBundle\Domain\Exception\StatementRefused;
 use Phil\CoursesBundle\Domain\Model\LaunchSession;
@@ -206,7 +207,11 @@ final readonly class Cmi5Controller
             }
         }
 
-        $this->store->saveState($activityIri, $registration, $stateId, $document);
+        try {
+            $this->store->saveState($activityIri, $registration, $stateId, $document);
+        } catch (InvalidCourse $invalidCourse) {
+            return $this->error($request, Response::HTTP_BAD_REQUEST, $invalidCourse->getMessage());
+        }
 
         return $this->answer($request, new Response('', Response::HTTP_NO_CONTENT));
     }

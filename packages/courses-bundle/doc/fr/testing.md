@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=366b64499a6920039cedd552330847419af68135406b95c63e45bb6190df2f04 -->
+<!-- phil-dev source-sha256=7acd13215d4f33653c1a09b20124a020c6e5e028bdb039e55c3dd3884f108968 -->
 # Tests
 
 ## Les tests du paquet
@@ -12,7 +12,7 @@ vendor/bin/phpunit --no-configuration tests
 |---|---|
 | `tests/Unit` | Le domaine, les points d'entrée, l'import et ses blocs, les achèvements, les règles de cmi5, les énoncés `satisfied`, l'environnement d'exécution SCORM, ses tentatives, jetons, point de terminaison, cadre et module de vie privée, la révision d'une tentative terminée, les limites de temps, les adresses signées du contenu et leurs refus, le module de vie privée de cmi5, les entrepôts, la mise à niveau des tables, sur SQLite en mémoire, et l'entrepôt de traces d'apprentissage distant sur un client simulé |
 | `tests/Functional` | Le bundle dans une petite application : les pages, la page d'administration, l'origine du contenu, l'URL de récupération, le point de terminaison xAPI, les commandes, et un paquet SCORM 1.2 et un paquet SCORM 2004 importés, lancés et validés, suspendus, repris et recommencés, révisés une fois terminés, et une limite de temps appliquée |
-| `tests/Integration` | Les tables, leur mise à niveau et les requêtes sur MySQL 8.4 et PostgreSQL 17 — les tentatives SCORM et leurs clés comparées octet par octet, entre autres, leur temps et leur révision, les enregistrements cmi5 d'un apprenant exportés et effacés —, et un énoncé envoyé à un vrai entrepôt de traces d'apprentissage |
+| `tests/Integration` | Les tables, leur mise à niveau et les requêtes sur MySQL 8.4 et PostgreSQL 17 — les tentatives SCORM et leurs clés comparées octet par octet, entre autres, leur temps et leur révision, les enregistrements cmi5 d'un apprenant exportés et effacés, les tables de la version précédente migrées avec leurs lignes, et deux identifiants qui diffèrent par la casse, les accents ou une espace finale jamais mêlés —, et un énoncé envoyé à un vrai entrepôt de traces d'apprentissage |
 
 ## Les scripts
 

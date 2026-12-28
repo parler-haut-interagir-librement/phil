@@ -35,11 +35,10 @@ return [
             // is `false`, and the walk and the holding blocks only need the keys.
             'TrueValue' => ['ignore' => [
                 // The learner of an obligation is a column of its primary key, which the schema makes not null.
-                CourseTables::class.'::tables::329',
-                // The learner of a catalogue obligation is a column of its primary key too.
-                CourseTables::class.'::tables::335',
+                CourseTables::class.'::tables::343',
             ], 'ignoreSourceCodeByRegex' => [
-                '.*self::column\\(\'(activity_hash|state_id)\'.*',
+                '.*self::column\\(\'activity_hash\'.*',
+                '.*self::exact\\(\'(id|attempt_id|state_id)\'.*',
                 '.*\\$(seen|holding)\\[\\$block\\] = true;.*',
                 // The activities with an ended attempt are read by their keys: the value only marks them.
                 '.*\\$activities\\[\\$attempt->activity->value\\] = true;.*',

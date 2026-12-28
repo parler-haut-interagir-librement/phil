@@ -77,7 +77,8 @@ final readonly class DbalAssignmentRepository implements AssignmentRepository
     #[Override]
     public function to(AssigneeKind $kind, string $assignee): array
     {
-        return $this->assignments('SELECT * FROM '.CourseTables::ASSIGNMENT.' WHERE kind = ? AND assignee = ? ORDER BY assigned_at, id', [$kind->value, $assignee]);
+        // `utf8mb4_bin` ignores final spaces, which the text given may have.
+        return $this->assignments('SELECT * FROM '.CourseTables::ASSIGNMENT.' WHERE kind = ? AND assignee = ? AND LENGTH(assignee) = LENGTH(?) ORDER BY assigned_at, id', [$kind->value, $assignee, $assignee]);
     }
 
     #[Override]

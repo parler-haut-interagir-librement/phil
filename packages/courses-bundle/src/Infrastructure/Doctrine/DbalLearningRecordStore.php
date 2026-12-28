@@ -11,6 +11,7 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Types\Types;
 use Override;
 use Phil\CoursesBundle\Application\Contract\LearningRecordStore;
+use Phil\CoursesBundle\Domain\Exception\InvalidCourse;
 use Psr\Clock\ClockInterface;
 
 /**
@@ -20,6 +21,9 @@ use Psr\Clock\ClockInterface;
  */
 final readonly class DbalLearningRecordStore implements LearningRecordStore
 {
+    /** The length is compared too: `utf8mb4_bin` ignores the final spaces an identifier may have. */
+    private const string OF_STATE = 'activity_hash = ? AND registration = ? AND state_id = ? AND LENGTH(state_id) = LENGTH(?)';
+
     private Rows $rows;
 
     public function __construct(
@@ -48,8 +52,8 @@ final readonly class DbalLearningRecordStore implements LearningRecordStore
     public function state(string $activityId, string $registration, string $stateId): ?string
     {
         $document = $this->connection->fetchOne(
-            'SELECT document FROM '.CourseTables::STATE.' WHERE activity_hash = ? AND registration = ? AND state_id = ?',
-            [hash('sha256', $activityId), $registration, $stateId],
+            'SELECT document FROM '.CourseTables::STATE.' WHERE '.self::OF_STATE,
+            [hash('sha256', $activityId), $registration, $stateId, $stateId],
         );
 
         return false === $document ? null : Rows::text($document);
@@ -58,18 +62,37 @@ final readonly class DbalLearningRecordStore implements LearningRecordStore
     #[Override]
     public function saveState(string $activityId, string $registration, string $stateId, string $document): void
     {
-        $this->rows->put(
-            CourseTables::STATE,
-            ['activity_hash' => hash('sha256', $activityId), 'registration' => $registration, 'state_id' => $stateId],
-            ['document' => $document, 'updated_at' => $this->clock->now()],
-            ['updated_at' => Types::DATETIME_UTC_IMMUTABLE],
+        $activity = hash('sha256', $activityId);
+        $now = $this->clock->now();
+
+        if (!$this->keeps($activity, $registration, $stateId)) {
+            try {
+                $this->connection->insert(
+                    CourseTables::STATE,
+                    ['activity_hash' => $activity, 'registration' => $registration, 'state_id' => $stateId, 'document' => $document, 'updated_at' => $now],
+                    ['updated_at' => Types::DATETIME_UTC_IMMUTABLE],
+                );
+
+                return;
+            } catch (UniqueConstraintViolationException) {
+                // Either a request at the same moment wrote this state, updated below, or its key is another state's.
+                if (!$this->keeps($activity, $registration, $stateId)) {
+                    throw InvalidCourse::because('The activity keeps a state whose identifier differs from this one by final spaces only, and the database holds one of the two.');
+                }
+            }
+        }
+
+        $this->connection->executeStatement(
+            'UPDATE '.CourseTables::STATE.' SET document = ?, updated_at = ? WHERE '.self::OF_STATE,
+            [$document, $now, $activity, $registration, $stateId, $stateId],
+            [1 => Types::DATETIME_UTC_IMMUTABLE],
         );
     }
 
     #[Override]
     public function deleteState(string $activityId, string $registration, string $stateId): void
     {
-        $this->connection->delete(CourseTables::STATE, ['activity_hash' => hash('sha256', $activityId), 'registration' => $registration, 'state_id' => $stateId]);
+        $this->connection->executeStatement('DELETE FROM '.CourseTables::STATE.' WHERE '.self::OF_STATE, [hash('sha256', $activityId), $registration, $stateId, $stateId]);
     }
 
     /**
@@ -138,5 +161,15 @@ final readonly class DbalLearningRecordStore implements LearningRecordStore
             $this->connection->executeStatement('DELETE FROM '.CourseTables::STATEMENT.' WHERE registration IN (?)', [$registrations], [ArrayParameterType::STRING]);
             $this->connection->executeStatement('DELETE FROM '.CourseTables::STATE.' WHERE registration IN (?)', [$registrations], [ArrayParameterType::STRING]);
         });
+    }
+
+    /**
+     * Whether the store keeps this state now: another request may write it between two calls.
+     *
+     * @phpstan-impure
+     */
+    private function keeps(string $activityHash, string $registration, string $stateId): bool
+    {
+        return false !== $this->connection->fetchOne('SELECT 1 FROM '.CourseTables::STATE.' WHERE '.self::OF_STATE, [$activityHash, $registration, $stateId, $stateId]);
     }
 }

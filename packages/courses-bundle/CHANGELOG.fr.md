@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f49ab229653dbaea86da760fe58624b9e18aea2fca6c5875324a2e2ce360d93a -->
+<!-- phil-dev source-sha256=a483bf4bc148713e4329a83179452d799c52177a84e2ebf2fa9bc7df8bd10c8d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,15 +9,33 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.9.1-alpha.
+La prochaine version est la 0.10.0-alpha.
 
-**À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où les index sont déjà là sous les mêmes noms. Si une
-migration qui les retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les
-rajoute. Sur SQLite, le prochain diff, ou `CourseTables::upgrade()`, écrit une migration qui reconstruit les tables avec
+**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
+ou les instructions de `CourseTables::upgrade()`, qui amènent les identifiants à `utf8mb4_bin` et gardent chaque ligne ;
+elle s'arrête si deux documents d'état d'une activité ne diffèrent que par des espaces finales. Ce que la collation
+avait confondu reste à réparer. Voir [Mise à niveau depuis 0.9](doc/fr/installation.md#mise-à-niveau-depuis-09). Sur
+PostgreSQL, il n'y a rien à exécuter.
+
+Les index uniques sont déjà là sous les mêmes noms sur MySQL et PostgreSQL. Si une migration qui les retirait a été
+exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les rajoute. Sur SQLite, le prochain diff, ou `CourseTables::upgrade()`, écrit une migration qui reconstruit les tables avec
 leurs lignes ; d'ici là, les anciennes contraintes refusent toujours les doublons.
 
 ### Sécurité
 
+- Sur MySQL et MariaDB, `ann` ne reçoit plus les inscriptions, la progression, les obligations et le relevé d'`Ann`, et
+  exporter ou effacer les données de l'une n'atteint plus celles de l'autre : ces colonnes ne fixaient aucune collation
+  et confondaient la casse et les accents. `CourseTables` donne la collation `utf8mb4_bin` aux apprenants, aux personnes
+  et aux groupes à qui un cours est assigné, à qui l'a assigné et à qui a décidé d'une nouvelle chance, et
+  `CourseTables::upgrade()` modifie les tables déjà là.
+- Sur MySQL et MariaDB, le catalogue de l'unité `Sales` n'est plus montré aux membres d'une unité `sales`, et le document
+  d'état `bookmark` d'une activité ne remplace plus son document `Bookmark` : même cause, même collation.
+- Les assignations, les unités et les documents d'état ne sont jamais lus sous un identifiant qui ne diffère que par des
+  espaces finales, que `utf8mb4_bin` ignore : garder le second de deux documents d'état pareils lance `InvalidCourse`,
+  répondu par `400`, et laisse le premier tel quel.
+- La documentation montrait comment créer les tables sans l'ORM sans donner la plateforme à `CourseTables::configure()`,
+  ce qui laissait chaque identifiant dans la collation du serveur, ceux des tentatives SCORM compris.
+  `CourseTables::upgrade()` corrige aussi ces tables.
 - Refuse `phil/commerce-bundle` avant la 0.8 : sur MySQL et MariaDB, ces versions prenaient l'une pour l'autre deux
   commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
@@ -28,6 +46,7 @@ leurs lignes ; d'ici là, les anciennes contraintes refusent toujours les doublo
 
 ### Corrigé
 
+- Deux requêtes qui écrivent en même temps le même nouveau document d'état n'échouent plus : le dernier est gardé.
 - `doctrine:migrations:diff` n'écrit plus de migration qui retire les index uniques qui empêchent d'écrire deux fois une
   inscription à un cours ou à un parcours, un enregistrement cmi5, une tentative SCORM ou la langue d'un cours
   équivalent, `uniq_phil_course_*` : chaque diff après le premier le faisait, et cette migration les enlevait sur MySQL

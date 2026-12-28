@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\CoursesBundle\Application\Contract;
 
+use Phil\CoursesBundle\Domain\Exception\InvalidCourse;
+
 /**
  * Where the cmi5 statements and the state documents of the assignable units are kept: the store inside the bundle,
  * on DBAL, the remote store of the bundle, which sends the statements to an xAPI learning record store and keeps the
@@ -24,6 +26,9 @@ interface LearningRecordStore
      */
     public function state(string $activityId, string $registration, string $stateId): ?string;
 
+    /**
+     * @throws InvalidCourse when the store cannot tell this identifier from that of another state it keeps
+     */
     public function saveState(string $activityId, string $registration, string $stateId, string $document): void;
 
     public function deleteState(string $activityId, string $registration, string $stateId): void;

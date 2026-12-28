@@ -19,7 +19,10 @@ listener adds them to the schema Doctrine generates, so `doctrine:migrations:dif
 them. Without the ORM, create them from `CourseTables`:
 
 ```php
-foreach (CourseTables::configure(Schema::editor()->create())->toSql($connection->getDatabasePlatform()) as $sql) {
+$platform = $connection->getDatabasePlatform();
+$tables = CourseTables::configure(Schema::editor()->create(), $platform);
+
+foreach ($tables->toSql($platform) as $sql) {
     $connection->executeStatement($sql);
 }
 ```
@@ -27,7 +30,8 @@ foreach (CourseTables::configure(Schema::editor()->create())->toSql($connection-
 When a version of the bundle adds a table or a column, `doctrine:migrations:diff` writes the migration that adds them.
 Without the ORM, `CourseTables::upgrade()` gives the statements that bring the tables of a connection up to date: the
 tables it lacks created, the columns and indexes a table lacks added — nullable, so the rows already kept stay valid —,
-nothing changed or dropped. Run once more, it gives none. It is tested on SQLite, MySQL 8.4 and PostgreSQL 17. An
+and, on MySQL and MariaDB, the identifiers brought to [their collation](#collation-of-the-identifiers); nothing else is
+changed, and nothing dropped. Run once more, it gives none. It is tested on SQLite, MySQL 8.4 and PostgreSQL 17. An
 enrollment whose cmi5 units were satisfied before the upgrade receives the `satisfied` statements of its blocks and of
 its course at its next outcome, as [cmi5](cmi5.md#the-satisfied-statements) explains.
 
@@ -36,6 +40,64 @@ foreach (CourseTables::upgrade($connection) as $sql) {
     $connection->executeStatement($sql);
 }
 ```
+
+### Collation of the identifiers
+
+**Identifiers compare byte by byte**, as PHP compares them: the learner `Ann` is never `ann`.
+
+| Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
+|---|---|
+| `phil_course_enrollment`, `phil_course_obligation`, `phil_course_path_enrollment`, `phil_course_transcript` | `learner` |
+| `phil_course_assignment` | `assigned_by`, `assignee` |
+| `phil_course_retry` | `decided_by` |
+| `phil_course_catalogue` | `unit` |
+| `phil_course_state` | `state_id` |
+| `phil_course_scorm_attempt` | `activity_id`, `enrollment_id`, `id` |
+| `phil_course_scorm_data` | `attempt_id` |
+
+On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation: the default
+collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
+columns keep the default. The other identifiers are UUIDs the bundle writes in lowercase.
+
+`utf8mb4_bin` ignores the spaces that end a text. No learner, assignee or unit holds a space, which their identifiers
+refuse. The state documents, whose identifiers the content chooses, are compared with their length: the second of two
+that differ by final spaces only is refused with `400` on MySQL and MariaDB, and never replaces the first.
+
+### Upgrading from 0.9
+
+Until 0.10, only the tables of the SCORM attempts had this collation on MySQL and MariaDB. `doctrine:migrations:diff`
+writes the migration that brings the other columns to it; run it with `doctrine:migrations:migrate`. Without the ORM,
+`CourseTables::upgrade()` gives the same statements. Both were tried on MySQL 8.4 and MariaDB 11.8. The server rewrites
+the tables and holds the writes meanwhile: choose a quiet moment for large ones. Every row is kept. On PostgreSQL and
+SQLite there is nothing to write.
+
+Two queries to run **before** the migration:
+
+```sql
+-- State documents that differ by final spaces only, which would stop the migration: remove one of each.
+SELECT activity_hash, registration, MIN(state_id) AS state_id, COUNT(*) AS documents
+FROM phil_course_state
+GROUP BY activity_hash, registration, state_id COLLATE utf8mb4_bin
+HAVING COUNT(*) > 1;
+
+-- Learners written in more than one way: two people, or one person to bring to one spelling.
+SELECT MIN(learner) AS learner, COUNT(DISTINCT learner COLLATE utf8mb4_bin) AS spellings
+FROM phil_course_enrollment
+GROUP BY learner
+HAVING COUNT(DISTINCT learner COLLATE utf8mb4_bin) > 1;
+```
+
+Run the second one on `phil_course_obligation`, `phil_course_path_enrollment` and `phil_course_transcript` as well.
+
+**What the collation had already confused stays to be repaired**, for the accounts of the application whose identifiers
+differ by case only:
+
+- The second of the two to enroll in a course or a path was given the enrollment of the first: what they did there is
+  kept under the name of the first, credits included. After the migration, enroll the second, and correct both records.
+- The second had no obligation of their own under an assignment to a group or a unit. `Assignments::synchronize()`,
+  which the daily run calls, gives it to them after the migration.
+- An export of the data of one also held the other's: if it was handed over, treat it as a disclosure.
+- An erasure of the data of one also erased the other's: only a backup gives it back.
 
 ## The routes
 
