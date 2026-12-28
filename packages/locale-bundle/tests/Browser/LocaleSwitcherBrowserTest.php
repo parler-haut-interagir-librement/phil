@@ -129,7 +129,7 @@ final class LocaleSwitcherBrowserTest extends TestCase
         $this->send('Emulation.setEmulatedMedia', ['features' => []]);
 
         self::assertSame([], $violations);
-        self::assertSame(['fr', 'en', 'fr', 'en'], $this->read('[...document.querySelectorAll("li [lang]")].map((one) => one.lang)'));
+        self::assertSame(['fr', 'en', 'fr', 'en'], $this->read('[...document.querySelectorAll("li[lang], li [lang]")].map((one) => one.lang)'));
     }
 
     /**

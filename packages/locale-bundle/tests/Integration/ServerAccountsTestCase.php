@@ -46,6 +46,9 @@ abstract class ServerAccountsTestCase extends TestCase
 
     public function testTheTableIsTheOneOfTheMapping(): void
     {
+        // The server is shared with the tests of other packages, whose tables no mapping here declares.
+        $this->entityManager->getConnection()->getConfiguration()->setSchemaAssetsFilter(static fn (string $name): bool => 1 === preg_match('/^(public\.)?phil_locale_account$/', $name));
+
         self::assertTrue(new SchemaValidator($this->entityManager)->schemaInSyncWithMetadata());
     }
 
