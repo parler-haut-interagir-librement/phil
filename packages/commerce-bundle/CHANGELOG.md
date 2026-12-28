@@ -12,10 +12,16 @@ The next version is 0.8.0-alpha.
 
 **When upgrading**: on MySQL and MariaDB, list the rows the old collation had confused, then run the migration that
 the next `doctrine:migrations:diff` writes, which brings the order numbers and the customers to `utf8mb4_bin` and
-keeps every row. See [Upgrading from 0.7](doc/payments.md#upgrading-from-07). On PostgreSQL, there is nothing to run.
+keeps every row. See [Upgrading from 0.7](doc/payments.md#upgrading-from-07). On PostgreSQL, the migration only adds an
+index. With `refunds.single_step: true`, replace your calls to `Refunds::grant()`, which no longer sends the money: see
+[Refunds](doc/refunds.md#upgrading-from-07).
 
 ### Security
 
+- **Break, with `refunds.single_step`.** A refund could be sent twice when its commit failed: the processor was asked
+  before the refund was stored, and another try used another key. `Refunds::grant()` now only grants;
+  `SingleStepRefunds::refund()` stores the refund, then asks the processor, and `finish()` takes up one that was
+  interrupted, under the same key. Replace your calls to `grant()`: none of them sends the money any more.
 - On MySQL and MariaDB, the order `A-1` is no longer found for `a-1`, nor its payments, payment links, receipt, quote,
   refunds, changes and journal, and an order numbered `a-1` is no longer refused as a duplicate: the order numbers set
   no collation, so that they folded case. `BinaryKeysListener` gives them `utf8mb4_bin` in the nine tables that hold
@@ -26,14 +32,25 @@ keeps every row. See [Upgrading from 0.7](doc/payments.md#upgrading-from-07). On
 
 ### Added
 
+- `SingleStepRefunds`, a refund granted and executed by one person, and `RefundNotExecuted`, which names the refund to
+  take up again. See [In one step](doc/refunds.md#in-one-step).
 - `RetriedTransaction`, an operation that begins with a lock, committed in a transaction of its own and run again, five
   times at most, when the lock is lost; and `LockLost`, which says so. See [Two clerks at
   once](doc/refunds.md#two-clerks-at-once).
 - `Payments::complete()`, by which a gateway that is its own processor completes a payment and has the order announced
   once paid in full. See [An order paid in full](doc/payments.md#an-order-paid-in-full).
 
+### Changed
+
+- **Migration.** An index on the customer and the moment placed: finding a customer's orders no longer reads the whole
+  table.
+- The PDF receipt names the item an adjustment applies to. The label `adjustment_on_line` (`%s: %s`) says how.
+
 ### Fixed
 
+- An offline refund asked twice under the same idempotency key is recorded once.
+- Removing a line withdraws the manual discounts granted on it: added again, the item is at its price.
+- A manual discount as a share no longer fails on a very large amount.
 - On MariaDB 11.6.2 and later, the second of two refunds granted at once on the same payment is granted or refused as on
   MySQL and PostgreSQL, instead of failing with the error 1020, "Record has changed since last read":
   `DoctrinePaymentLock` throws `LockLost`, and `RetriedTransaction` runs the grant again. Nothing was refunded twice,

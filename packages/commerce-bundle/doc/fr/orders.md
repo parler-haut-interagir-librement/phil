@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=83f59deee646bef27d1a11505b6a4e752dd35e0b4ff45fbbc56e707fe563ec2a -->
+<!-- phil-dev source-sha256=7a2cf8fec7b6f8f8a13b16bc99b2e791cb8a5f17b51977888848f947205e73e7 -->
 # Commandes
 
 Une commande se construit ligne par ligne, puis ses ajustements sont recalculés par les processeurs de commande. Le
@@ -257,7 +257,7 @@ des valeurs de la commande, stockées dans deux colonnes JSON de types propres, 
 | `codes` | JSON | Les codes de promotion saisis |
 | `state` | `VARCHAR(16)`, indexé avec `placed_at` | `cart`, `quoted`, `placed` ou `cancelled` |
 | `placed_at`, `cancelled_at` | `DATETIME`, nullable | Quand la commande a changé d'état |
-| `customer` | `VARCHAR(255)`, nullable | L'identifiant stable de l'acheteur |
+| `customer` | `VARCHAR(255)`, nullable, indexé avec `placed_at` | L'identifiant stable de l'acheteur ; l'index sert les commandes d'un client, les plus récentes d'abord |
 | `gift` | JSON, nullable | Les options de cadeau |
 | `wish_list` | `CHAR(36)`, nullable | La liste de souhaits où la commande achète |
 | `manual_discounts` | JSON | Les rabais accordés à la main |

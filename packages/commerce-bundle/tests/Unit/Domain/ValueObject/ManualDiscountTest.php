@@ -58,6 +58,31 @@ final class ManualDiscountTest extends TestCase
         self::assertSame(1, ManualDiscount::share('m', 1, 'R', 'e')->of($this->cad(10_000))->minorUnits);
     }
 
+    /**
+     * The base times the basis points would leave the integers from 9 × 10^14 minor units on, for the whole of it.
+     */
+    #[DataProvider('shares')]
+    public function testAShareOfAnyBaseIsExact(int $basisPoints, int $base, int $share): void
+    {
+        self::assertSame($share, ManualDiscount::share('m', $basisPoints, 'R', 'e')->of($this->cad($base))->minorUnits);
+    }
+
+    /**
+     * @return iterable<string, array{int, int, int}>
+     */
+    public static function shares(): iterable
+    {
+        yield 'half of the largest amount' => [5_000, \PHP_INT_MAX, 4_611_686_018_427_387_903];
+        yield 'all of the largest amount' => [10_000, \PHP_INT_MAX, \PHP_INT_MAX];
+        yield 'a basis point of the largest amount' => [1, \PHP_INT_MAX, 922_337_203_685_477];
+
+        foreach ([1, 3_333, 9_999, 10_000] as $basisPoints) {
+            foreach ([9_999, 10_000, 10_001, 123_456_789] as $base) {
+                yield $basisPoints.' of '.$base => [$basisPoints, $base, intdiv($base * $basisPoints, 10_000)];
+            }
+        }
+    }
+
     public function testTheBoundsOfAShareAreAccepted(): void
     {
         self::assertSame(1, ManualDiscount::share('m', 1, 'R', 'e')->basisPoints);

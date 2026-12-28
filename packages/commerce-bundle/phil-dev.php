@@ -93,7 +93,7 @@ return [
             'CastInt' => [
                 'ignoreSourceCodeByRegex' => [
                     '\\$share = \\(int\\) \\$this->basisPoints;',
-                    '\\$share = intdiv\\(\\$base->minorUnits \\* \\(int\\) \\$this->basisPoints, self::WHOLE\\);',
+                    '\\$basisPoints = \\(int\\) \\$this->basisPoints;',
                 ],
             ],
             // A cart issue holds at most one method, the payment method of `PaymentMethodWithdrawn` or the delivery method

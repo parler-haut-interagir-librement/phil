@@ -18,9 +18,12 @@ use Phil\Money\Money;
  * A processor for the method `card`, as the application would plug one in: it names a payment after its id, and
  * reads JSON notifications signed with an HMAC of the body under a shared secret.
  */
-final readonly class TestGateway implements PaymentGateway
+final class TestGateway implements PaymentGateway
 {
     public const string SECRET = 'whsec_test';
+
+    /** @var list<string> the idempotency key of each refund asked */
+    public array $refundKeys = [];
 
     #[Override]
     public function supports(string $method): bool
@@ -37,6 +40,7 @@ final readonly class TestGateway implements PaymentGateway
     #[Override]
     public function refund(Payment $payment, Money $amount, string $idempotencyKey): void
     {
+        $this->refundKeys[] = $idempotencyKey;
     }
 
     #[Override]

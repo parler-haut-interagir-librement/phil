@@ -150,10 +150,15 @@ final class Payment
     }
 
     /**
-     * Records money handed back for an offline payment, as no processor will say so.
+     * Records money handed back for an offline payment, as no processor will say so. Asked again under the same
+     * idempotency key, it was recorded already and nothing changes.
      */
-    public function recordOfflineRefund(Money $amount): void
+    public function recordOfflineRefund(Money $amount, ?string $idempotencyKey = null): void
     {
+        if (null !== $idempotencyKey && $this->hasApplied($idempotencyKey)) {
+            return;
+        }
+
         $this->checkOffline(PaymentState::Completed, 'refunded');
 
         if (!$amount->currency->equals($this->amount->currency)) {
@@ -167,6 +172,10 @@ final class Payment
         }
 
         $this->refundedMinorUnits += $amount->minorUnits;
+
+        if (null !== $idempotencyKey) {
+            $this->appliedNotifications[] = $idempotencyKey;
+        }
 
         if ($amount->equals($refundable)) {
             $this->state = PaymentState::Refunded;

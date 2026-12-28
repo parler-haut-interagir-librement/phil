@@ -106,7 +106,9 @@ final readonly class ManualDiscount
             return $this->amount->isGreaterThan($base) ? $base : $this->amount;
         }
 
-        $share = intdiv($base->minorUnits * (int) $this->basisPoints, self::WHOLE);
+        $basisPoints = (int) $this->basisPoints;
+        // The whole parts and the remainder apart: the base times the basis points overflows on a very large base.
+        $share = intdiv($base->minorUnits, self::WHOLE) * $basisPoints + intdiv($base->minorUnits % self::WHOLE * $basisPoints, self::WHOLE);
 
         return Money::of($share, $base->currency);
     }

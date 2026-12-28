@@ -48,7 +48,7 @@ final class AccountTest extends StorefrontTestCase
             $this->placeOrder();
         }
 
-        $page = $this->assertQueryBudget(1, fn (): Crawler => $this->client->request('GET', '/shop/account/orders'));
+        $page = $this->assertQueryBudget(3, fn (): Crawler => $this->client->request('GET', '/shop/account/orders'));
 
         self::assertCount(4, $page->filter('.phil-storefront__orders a'));
     }

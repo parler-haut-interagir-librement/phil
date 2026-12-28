@@ -37,6 +37,7 @@ passed in.
 | `Payments` announcing, offline payments | `OrderPurchased` once per order paid in full, at the application's clock, never for a refused notification; offline payments declared then confirmed, never abandoned as stale, refunded without a gateway |
 | `WishList`, `WishLists`, `PaymentLink`, `PaymentLinks` | Tokens shown once and kept hashed, a list bought from and counted on `OrderPurchased`, links that open their order until they expire, are revoked, or the order is paid |
 | `OrderChange`, `OrderChanges`, `OrderExpiry`, `Refund`, `Refunds` | Changes prepared, confirmed, versioned and refused on an older revision or after a receipt; the sweep by channel, bounded, with or without the workflow; refunds granted then executed, never beyond what is left, counted from the refunds the lock reads after the payment's state is read again, `OrderRefunded` once per refund executed, with the order's channel and customer or without them when the order is not found |
+| `SingleStepRefunds`, `RefundNotExecuted` | One idempotency key when the commit or the processor fails, a refund executed never asked again, nothing inside an open transaction |
 | `UnknownShipments` | No order nor line known to have left |
 | `ReceiptPdf` | A receipt and a credit note printed, long lines and long receipts over several pages, options below their line, embedded fonts, PDF/A |
 | `OrderWorkflowPass`, `DoctrineDocumentNumbering`, `DoctrineDeferredSaleRepository` | The workflow added to the registry when there is one; the series and the deferred sales' queries |

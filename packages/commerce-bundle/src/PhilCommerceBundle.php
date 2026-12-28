@@ -72,6 +72,7 @@ use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineReceiptRepository;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineRefundRepository;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineWishListRepository;
 use Phil\CommerceBundle\Infrastructure\Doctrine\RetriedTransaction;
+use Phil\CommerceBundle\Infrastructure\Doctrine\SingleStepRefunds;
 use Phil\CommerceBundle\Infrastructure\Doctrine\Type\AdjustmentsType;
 use Phil\CommerceBundle\Infrastructure\Doctrine\Type\OrderLinesType;
 use Phil\CommerceBundle\Infrastructure\Http\PaymentWebhookController;
@@ -300,7 +301,7 @@ final class PhilCommerceBundle extends AbstractBundle
                     ->addDefaultsIfNotSet()
                     ->children()
                         ->booleanNode('single_step')
-                            ->info('Whether granting a refund executes it at once, for a store where one person holds both rights.')
+                            ->info('Whether one person holds both rights: the application then refunds through SingleStepRefunds, as Refunds::grant() only grants.')
                             ->defaultFalse()
                         ->end()
                     ->end()
@@ -529,6 +530,7 @@ final class PhilCommerceBundle extends AbstractBundle
         $services->set(DoctrineRefundRepository::class)->args([service('doctrine.orm.entity_manager')]);
         $services->set(DoctrinePaymentLock::class)->args([service('doctrine.orm.entity_manager')]);
         $services->set(RetriedTransaction::class)->args([service('doctrine.orm.entity_manager')])->public();
+        $services->set(SingleStepRefunds::class)->autowire()->public();
         $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         // The ports by reflection: the bundle class wires adapters, and names no class of the domain.

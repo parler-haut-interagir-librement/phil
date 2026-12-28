@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b6e0ca1642ef5c512b036f0f9b858de414db1cb30a107fa98e2f195182c13ac0 -->
+<!-- phil-dev source-sha256=4e05ef1a9c3bae222961b673319317eb63c44f25842c9c2cdefe53d5048a2033 -->
 # Référence de la configuration
 
 L'alias de l'extension est `phil_commerce`. Ses clés sont la table des taux de taxe, les reçus, les types de documents, les
@@ -37,7 +37,7 @@ phil_commerce:
 | `offline_payments` | liste de modes | `[]` | Les modes payés hors ligne et confirmés à la main ([payments.md](payments.md#paiements-hors-ligne)) |
 | `payment_links.default_hours`, `payment_links.max_hours` | entier | `72`, `720` | La durée par défaut d'un lien de paiement, et sa durée maximale ([payment-links.md](payment-links.md)) |
 | `order_expiry.unpaid_hours`, `order_expiry.delete_after_days` | entier ou `null` | `24`, `30` | Pour les commandes d'aucun canal que la boutique connaît : quand une commande impayée expire, quand une commande expirée est supprimée ([expiry.md](expiry.md)) |
-| `refunds.single_step` | booléen | `false` | Si accorder un remboursement l'exécute aussitôt ([refunds.md](refunds.md)) |
+| `refunds.single_step` | booléen | `false` | Si une seule personne accorde et exécute un remboursement, par `SingleStepRefunds` ([refunds.md](refunds.md#en-une-étape)) |
 | `workflow_announce` | booléen | `false` | Si le workflow `phil_commerce_order` répartit `workflow.announce` après chaque transition ; l'événement demande à chaque garde des transitions alors permises, il reste donc coupé sauf si un écouteur en a besoin ([lifecycle.md](lifecycle.md)) |
 
 - **Les catégories, les zones, les codes de taux et les codes de `tax_numbers` sont gardés tels qu'écrits** :
@@ -93,6 +93,7 @@ phil_commerce:
 | `Phil\CommerceBundle\Application\OrderChanges` (public) | Avec DoctrineBundle seulement : les changements des commandes passées |
 | `Phil\CommerceBundle\Application\OrderExpiry` (public) | Avec DoctrineBundle seulement : le balayage des commandes impayées |
 | `Phil\CommerceBundle\Application\Refunds` (public) | Avec DoctrineBundle seulement : les remboursements en deux temps, annoncés par `OrderRefunded` par le répartiteur d'événements quand il y en a un |
+| `Phil\CommerceBundle\Infrastructure\Doctrine\SingleStepRefunds` (public) | Avec DoctrineBundle seulement : les remboursements accordés, validés, puis exécutés par une seule personne |
 | `WishListPrivacy` | Avec DoctrineBundle et phil/privacy-bundle : exporte et efface les listes de souhaits d'un membre |
 | `DoctrineWishListRepository`, `DoctrinePaymentLinkRepository`, `DoctrineOrderChangeRepository`, `DoctrineOrderJournal`, `DoctrineRefundRepository`, chacun avec l'alias (public) de son port | Avec DoctrineBundle seulement : stockent les listes de souhaits, les liens de paiement, les changements, le journal et les remboursements |
 | `Phil\CommerceBundle\Infrastructure\Http\PaymentWebhookController` (public) | Avec DoctrineBundle seulement : reçoit les notifications des processeurs à la route que lui donne l'application |

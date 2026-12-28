@@ -90,6 +90,16 @@ final class PaymentRefused extends DomainException implements DomainError
         return new self(\sprintf('"%s" is not a method of phil_commerce.offline_payments.', $method));
     }
 
+    public static function unknownPayment(string $paymentId): self
+    {
+        return new self(\sprintf('The payment %s is not found: nothing is refunded.', $paymentId));
+    }
+
+    public static function unknownRefund(string $refundId): self
+    {
+        return new self(\sprintf('The refund %s is not found: grant it first.', $refundId));
+    }
+
     public static function refundSettled(string $refundId, string $state): self
     {
         return new self(\sprintf('The refund %s is %s: only a granted refund is executed or withdrawn.', $refundId, $state));

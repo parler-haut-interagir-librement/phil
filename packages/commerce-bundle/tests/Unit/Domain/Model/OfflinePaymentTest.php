@@ -87,6 +87,28 @@ final class OfflinePaymentTest extends TestCase
         self::assertSame(1_000, $payment->refunded->minorUnits);
     }
 
+    public function testAnOfflineRefundAskedAgainUnderItsKeyIsRecordedOnce(): void
+    {
+        $payment = Payment::declareOffline($this->order(), 'cheque', $this->cad(1_000), new DateTimeImmutable());
+        $payment->confirmReceived();
+
+        try {
+            $payment->recordOfflineRefund($this->cad(1_001), 'k');
+            self::fail('More than is left.');
+        } catch (PaymentRefused) {
+            self::assertFalse($payment->hasApplied('k'), 'A refund refused keeps no key.');
+        }
+
+        $payment->recordOfflineRefund($this->cad(600), 'k');
+        $payment->recordOfflineRefund($this->cad(600), 'k');
+        self::assertSame(600, $payment->refunded->minorUnits);
+
+        $payment->recordOfflineRefund($this->cad(400), 'l');
+        $payment->recordOfflineRefund($this->cad(400), 'l');
+        self::assertSame(1_000, $payment->refunded->minorUnits);
+        self::assertSame(PaymentState::Refunded, $payment->state());
+    }
+
     public function testAnOfflineRefundIsBoundedAndInTheSameCurrency(): void
     {
         $payment = Payment::declareOffline($this->order(), 'cheque', $this->cad(1_000), new DateTimeImmutable());

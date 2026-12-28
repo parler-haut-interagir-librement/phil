@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5cf47fc24f652ad0c307a707d08cb62006bbd4cec1f59c9af4299b35cf5afed7 -->
+<!-- phil-dev source-sha256=5dd656539619cfd364c9f083e392603408614d6dde28aefb9826261c82ba0d55 -->
 # Reçus et notes de crédit
 
 Une commande passée reçoit **un seul reçu** : une copie de ce qui a été vendu, tel que c'était au moment de
@@ -148,13 +148,14 @@ services:
 
 Les libellés sont en anglais ; une application qui imprime dans une autre langue déclare son propre service avec ses
 libellés — `new ReceiptPdf(['receipt' => 'Reçu', 'credit_note' => 'Note de crédit', ...])` — et peut imprimer en A4,
-`PageSize::a4()`. Le moteur d'écriture derrière est le `Document` natif de `phil/paged-media`, avec ses flux
-compressés. Par défaut, le reçu est imprimé en Helvetica et Helvetica Bold, en Windows-1252, sans rien d'incorporé.
-Les caractères absents de Windows-1252 que contiennent souvent les libellés et les prix s'impriment comme leur
-équivalent le plus proche — le signe moins `−` et le trait d'union insécable comme `-`, l'espace fine insécable du
-français comme une espace insécable, les espaces fines comme des espaces —, et tout autre caractère comme `?`. Une
-application dont les noms ou les libellés exigent une autre écriture passe une police TrueType et sa version grasse,
-que le document incorpore réduites aux glyphes qu'il imprime :
+`PageSize::a4()`. Un ajustement sur une ligne nomme son article, avec le libellé `adjustment_on_line` (`%s: %s`) : un
+reçu en français passe `'adjustment_on_line' => '%s : %s'`. Le moteur d'écriture derrière est le `Document` natif de
+`phil/paged-media`, avec ses flux compressés. Par défaut, le reçu est imprimé en Helvetica et Helvetica Bold, en
+Windows-1252, sans rien d'incorporé. Les caractères absents de Windows-1252 que contiennent souvent les libellés et les
+prix s'impriment comme leur équivalent le plus proche — le signe moins `−` et le trait d'union insécable comme `-`,
+l'espace fine insécable du français comme une espace insécable, les espaces fines comme des espaces —, et tout autre
+caractère comme `?`. Une application dont les noms ou les libellés exigent une autre écriture passe une police TrueType
+et sa version grasse, que le document incorpore réduites aux glyphes qu'il imprime :
 
 ```php
 use Phil\PagedMedia\Font\TrueTypeFont;

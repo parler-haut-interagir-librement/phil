@@ -235,7 +235,8 @@ $payments->cancelOffline($payment);                                      // or i
   confirms it or cancels it; `abandonStale()` never abandons it.
 - **Only a declared method is paid offline**, one the order's channel accepts, for an amount of what is left, never
   more.
-- **Its refunds are recorded at once** by `Payments::refund()`, since no processor will notify them.
+- **Its refunds are recorded at once** by `Payments::refund()`, since no processor will notify them. The key of an
+  offline refund is kept with the payment: asked again, it changes nothing.
 - **Confirming announces the order** once it is paid in full, like a processor's notification.
 
 The column `offline` of `phil_commerce_payment` tells an offline payment.
@@ -336,7 +337,9 @@ Until 0.8, the order numbers and the customers kept the default collation of the
 `a-1` found the order `A-1`, an order numbered `a-1` was refused as a duplicate, and a query for the orders of `ann`
 also returned those of `Ann`. `doctrine:migrations:diff` writes the migration that brings the columns above to
 `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. The server rewrites the tables and holds the writes
-meanwhile: choose a quiet moment for large ones. Every row is kept. On PostgreSQL and SQLite the diff is empty.
+meanwhile: choose a quiet moment for large ones. Every row is kept. The migration adds an index to
+`phil_commerce_order` too, on `customer` and `placed_at`: on PostgreSQL and SQLite, that is all it does. On a large
+PostgreSQL table, write it as `CREATE INDEX CONCURRENTLY`, in a migration whose `isTransactional()` gives `false`.
 
 The migration covers `phil/commerce-storefront-bundle` 0.4 too, whose checkouts are joined to the orders: run both
 together, since a comparison between two collations gives up the index. The modules that keep order numbers or

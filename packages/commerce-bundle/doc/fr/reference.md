@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=910545ce511d90543d95dc1fec9154a03fafb1606d018f120067ef76d8399727 -->
+<!-- phil-dev source-sha256=fa380de7e2aa5991c2d2a2e1dee43a52a62aebc4a5e05b3c2d82f73d7efc326a -->
 # Référence
 
 Chaque type public du bundle, par couche, et les parties de la conception qui ne sont pas encore commencées. Les
@@ -40,6 +40,7 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `ValueObject\OrderPayments` | `final readonly class` | Les paiements d'une commande additionnés | Implémenté et testé |
 | `Repository\PaymentRepository` | interface | Trouve et stocke les paiements | Implémenté par `DoctrinePaymentRepository` |
 | `Exception\PaymentRefused` | `final class`, `DomainError` | Un paiement qui ne peut pas être commencé, remboursé ou avancé | Implémenté et testé |
+| `Exception\RefundNotExecuted` | `final class` | Un remboursement accordé et stocké dont l'exécution a échoué, avec son `refundId`, à reprendre | Implémenté et testé |
 | `Model\Receipt` | `final class`, entité Doctrine | Un reçu ou une note de crédit, jamais modifié | Implémenté et testé |
 | `Receipt\DocumentKind` | énumération adossée à une chaîne | `Receipt`, `CreditNote` | Implémenté et testé |
 | `ValueObject\Issuer` | `final readonly class` | Le nom, l'adresse, les numéros d'inscription, les coordonnées, le nom du logo | Implémenté et testé |
@@ -152,6 +153,7 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `Doctrine\DoctrineDocumentNumbering` | `final readonly class`, `DocumentNumbering` | Une rangée par série, verrouillée jusqu'à la fin de la transaction | Implémenté et testé |
 | `Doctrine\DoctrinePaymentLock` | `final readonly class`, `PaymentLock` | La rangée du paiement verrouillée jusqu'à la fin de la transaction, sa version vérifiée, ses remboursements lus par une lecture verrouillante | Implémenté et testé |
 | `Doctrine\RetriedTransaction` | `final readonly class` | Une opération qui commence par un verrou, dans une transaction à elle, relancée quand le verrou est perdu, cinq fois au plus | Implémenté et testé |
+| `Doctrine\SingleStepRefunds` | `final readonly class` | Un remboursement accordé et validé, puis exécuté, par une seule personne ; `finish()` reprend celui qui a été interrompu | Implémenté et testé |
 | `Doctrine\Entity\DocumentSequence` | `final class`, entité Doctrine | Le dernier numéro d'une série | Implémenté et testé |
 | `Privacy\WishListPrivacy` | `final readonly class` | Les listes de souhaits d'un membre dans les demandes de phil/privacy-bundle, module `commerce.wish_lists` | Implémenté et testé |
 | `Doctrine\DoctrineWishListRepository`, `DoctrinePaymentLinkRepository`, `DoctrineOrderChangeRepository`, `DoctrineOrderJournal`, `DoctrineRefundRepository` | `final readonly class` | Les nouveaux enregistrements par le gestionnaire d'entités | Implémenté et testé |

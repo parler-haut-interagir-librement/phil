@@ -295,7 +295,7 @@ final readonly class Payments
 
     /**
      * Asks the gateway of the payment to refund part or all of what is left. A refund whose key the payment already
-     * applied — a gateway that is its own processor records it at once, under its key — was made: asked again, it does
+     * applied — a gateway that is its own processor, or an offline payment, records it at once, under its key — was made: asked again, it does
      * nothing and refuses nothing, even when what is left no longer covers it.
      *
      * @param string $idempotencyKey the same for every try of one refund — `Refunds` gives the refund's identifier —, so
@@ -319,7 +319,7 @@ final readonly class Payments
 
         if ($payment->isOffline()) {
             // No processor will notify it: the money handed back is recorded now.
-            $payment->recordOfflineRefund($amount);
+            $payment->recordOfflineRefund($amount, $idempotencyKey);
 
             return;
         }

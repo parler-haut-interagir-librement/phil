@@ -314,8 +314,9 @@ final class ChangesExpiryRefundsTest extends TestCase
         $recorded = new RecordingDispatcher();
         $at = new DateTimeImmutable('2026-11-11T10:00:00Z');
 
-        $refund = new Refunds($this->store, $payments, new Payments([$gateway], $payments), true, new InMemoryOrders(), $recorded)
-            ->grant($payment, $this->cad(100), 'Goodwill', 'owner', $at);
+        $refunds = new Refunds($this->store, $payments, new Payments([$gateway], $payments), false, new InMemoryOrders(), $recorded);
+        $refund = $refunds->grant($payment, $this->cad(100), 'Goodwill', 'owner', $at);
+        $refunds->execute($refund, 'owner', $at);
 
         self::assertEquals([new OrderRefunded('2026-0001', $refund->id, $payment->id, null, null, $this->cad(100), $at)], $recorded->events);
     }
@@ -328,8 +329,9 @@ final class ChangesExpiryRefundsTest extends TestCase
         $recorded = new RecordingDispatcher();
         $at = new DateTimeImmutable('2026-11-11T10:00:00Z');
 
-        $refund = new Refunds($this->store, $payments, new Payments([$gateway], $payments), true, dispatcher: $recorded)
-            ->grant($payment, $this->cad(100), 'Goodwill', 'owner', $at);
+        $refunds = new Refunds($this->store, $payments, new Payments([$gateway], $payments), dispatcher: $recorded);
+        $refund = $refunds->grant($payment, $this->cad(100), 'Goodwill', 'owner', $at);
+        $refunds->execute($refund, 'owner', $at);
 
         self::assertEquals([new OrderRefunded('2026-0001', $refund->id, $payment->id, null, null, $this->cad(100), $at)], $recorded->events);
     }
@@ -451,7 +453,10 @@ final class ChangesExpiryRefundsTest extends TestCase
         self::assertSame([$refund->id], $gateway->idempotencyKeys);
     }
 
-    public function testASmallStoreGrantsAndExecutesAtOnce(): void
+    /**
+     * The processor asked before the refund is committed would be asked again, under another key, once the commit failed.
+     */
+    public function testASmallStoreGrantsWithoutAskingTheProcessor(): void
     {
         $payments = new InMemoryPayments();
         $gateway = new FakeGateway('card');
@@ -461,9 +466,9 @@ final class ChangesExpiryRefundsTest extends TestCase
         $refund = $refunds->grant($payment, $this->cad(100), 'Goodwill', 'owner', new DateTimeImmutable());
 
         self::assertTrue($refunds->isSingleStep());
-        self::assertSame(RefundState::Executed, $refund->state());
-        self::assertSame('owner', $refund->executedBy());
-        self::assertSame([[$payment->id, 100]], $gateway->refunds);
+        self::assertSame(RefundState::Granted, $refund->state());
+        self::assertSame([$refund], $this->store->refunds);
+        self::assertSame([], $gateway->refunds);
     }
 
     public function testOnlyACompletedPaymentIsRefunded(): void
