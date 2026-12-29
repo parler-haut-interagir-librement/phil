@@ -24,6 +24,8 @@ The next version is 0.6.0-alpha.
 ### Changed
 
 - Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+- The development requirements accept `phil/benefit-deliverables` 0.3, the minor version its main branch opens, as well
+  as 0.2.
 
 ### Fixed
 

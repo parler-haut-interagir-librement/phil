@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45e3be9582fd7e2a2c3ad75eb0549a88a26767c42f5151192be638cb2b9ea377 -->
+<!-- phil-dev source-sha256=c5e5c89f84fcbbeb3a4d8e97ab14c560d16156088b9a47a47de4adad05b2f1dc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,8 @@ La prochaine version est la 0.6.0-alpha.
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- Les dépendances de développement acceptent `phil/benefit-deliverables` 0.3, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.2.
 
 ### Corrigé
 
