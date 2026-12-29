@@ -100,17 +100,9 @@ final class MarkedHtml
 
     private function markPlain(Text $node): void
     {
-        $text = '';
-
-        foreach (TextMarks::split($node->data) as $piece) {
-            if (\is_string($piece)) {
-                $text .= $piece;
-            } elseif (\is_int($piece)) {
-                $this->hidden[$piece] = $piece;
-            }
-        }
-
-        $node->data = $text;
+        $this->hide($node->data);
+        // Whole: a script may hold an address.
+        $node->data = TextMarks::strip($node->data);
     }
 
     private function markText(Text $node, Element $parent): void
@@ -188,11 +180,16 @@ final class MarkedHtml
             }
 
             foreach ($element->attributes as $attribute) {
-                foreach (TextMarks::split($attribute->value) as $piece) {
-                    if (\is_int($piece)) {
-                        $this->hidden[$piece] = $piece;
-                    }
-                }
+                $this->hide($attribute->value);
+            }
+        }
+    }
+
+    private function hide(string $text): void
+    {
+        foreach (TextMarks::split($text) as $piece) {
+            if (\is_int($piece)) {
+                $this->hidden[$piece] = $piece;
             }
         }
     }

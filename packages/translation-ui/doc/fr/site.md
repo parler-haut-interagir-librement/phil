@@ -47,6 +47,10 @@ ordinaires.
 - Un PDF, un classeur ou un courriel fabriqué pendant l'affichage d'une telle page garde les caractères invisibles.
   Fabriquez-les ailleurs, ou cachez d'abord les liens.
 - Au plus 5 000 textes sont marqués dans une page.
+- Un message qui est lui-même une adresse, comme `https://example.org/fr`, n'est pas marqué et n'a pas de lien : ce qui
+  l'affiche doit pouvoir la contrôler. Traduisez-le depuis la liste des messages.
+- Une adresse dans laquelle quelqu'un a écrit un de ces caractères invisibles ne se recolle pas quand ils sont retirés :
+  U+FFFD prend leur place, et l'adresse ne mène nulle part.
 
 ## Votre propre cache
 

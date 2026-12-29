@@ -75,6 +75,116 @@ final class MarksTest extends TestCase
         self::assertSame($text, TextMarks::strip($text));
     }
 
+    /**
+     * An address read before the marks left it was judged with them: what it becomes without them was never checked.
+     */
+    #[DataProvider('revealed')]
+    public function testRemovingAMarkNeverMakesAnAddressOrATag(string $html, string $expected): void
+    {
+        self::assertSame($expected, TextMarks::strip($html));
+        self::assertSame($expected, TextMarks::strip(TextMarks::strip($html)));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function revealed(): iterable
+    {
+        $mark = TextMarks::OPEN;
+        $gone = "\u{FFFD}";
+
+        foreach (['href', 'src', 'action', 'formaction', 'xlink:href', 'srcset', 'poster'] as $attribute) {
+            yield $attribute => [\sprintf('<a %s="java%sscript:alert(1)">', $attribute, $mark), \sprintf('<a %s="java%sscript:alert(1)">', $attribute, $gone)];
+        }
+
+        yield 'in an address' => ['<a href="java%F4%8F%BF%B0script:alert(1)">', '<a href="java%EF%BF%BDscript:alert(1)">'];
+        yield 'a character reference' => ['<a href="java&#x10FFF0;script:alert(1)">', '<a href="java&#xFFFD;script:alert(1)">'];
+        yield 'JSON' => ['{"url":"java\udbff\udff0script:alert(1)"}', '{"url":"java\ufffdscript:alert(1)"}'];
+        yield 'cut in two by another' => ['<a href="java%F4%8F%BF%F4%8F%BF%B0%B0script:alert(1)">', '<a href="java%EF%BF%BDscript:alert(1)">'];
+        yield 'cut in two by another, in bytes' => ["<a href=\"java\xF4\x8F\xBF".$mark."\xB0script:alert(1)\">", \sprintf('<a href="java%sscript:alert(1)">', $gone)];
+        yield 'before the scheme' => ['<a href="'.TextMarks::wrap(12, 'javascript:alert(1)').'">', \sprintf('<a href="%sjavascript:alert(1)">', $gone)];
+        yield 'before the colon' => ['<a href="JavaScript'.$mark.':alert(1)">', \sprintf('<a href="JavaScript%s:alert(1)">', $gone)];
+        yield 'a space after the colon' => ['<a href="java'.$mark.'script: alert(1)">', \sprintf('<a href="java%sscript: alert(1)">', $gone)];
+        yield 'many marks' => ['<a href="j'.$mark.'a'.$mark.$mark.'vascript:alert(1)">', \sprintf('<a href="j%1$sa%1$svascript:alert(1)">', $gone)];
+        yield 'a tab' => ["<a href=\"java\t".$mark.'script:alert(1)">', \sprintf("<a href=\"java\t%sscript:alert(1)\">", $gone)];
+        yield 'a line break' => ['<a href="java'.$mark."\r\nscript:alert(1)\">", \sprintf("<a href=\"java%s\r\nscript:alert(1)\">", $gone)];
+        yield 'a tab as a reference' => ['<a href="java'.$mark.'&#9;script&Tab;:alert(1)">', \sprintf('<a href="java%s&#9;script&Tab;:alert(1)">', $gone)];
+        yield 'a colon as a reference' => ['<a href="java'.$mark.'script&#x3A;alert(1)">', \sprintf('<a href="java%sscript&#x3A;alert(1)">', $gone)];
+        yield 'a colon as a name' => ['<a href="java'.$mark.'script&colon;alert(1)">', \sprintf('<a href="java%sscript&colon;alert(1)">', $gone)];
+        yield 'a colon in a script' => ['"java\udbff\udff0script\u003Aalert(1)"', '"java\ufffdscript\u003Aalert(1)"'];
+        yield 'an image in an address' => ['<iframe src="da'.$mark.'ta:text/html,x">', \sprintf('<iframe src="da%sta:text/html,x">', $gone)];
+        yield 'another site' => ['<a href="https'.$mark.'://evil.example">', \sprintf('<a href="https%s://evil.example">', $gone)];
+        yield 'another site after the colon' => ['<a href="https:'.$mark.'//evil.example">', \sprintf('<a href="https:%s//evil.example">', $gone)];
+        yield 'another site, without a scheme' => ['<a href="/'.$mark.'/evil.example">', \sprintf('<a href="/%s/evil.example">', $gone)];
+        yield 'another site, before the slashes' => ['<a href="'.$mark.'//evil.example">', \sprintf('<a href="%s//evil.example">', $gone)];
+        yield 'another site, with a backslash' => ['<a href="/'.$mark.'\\evil.example">', \sprintf('<a href="/%s\\evil.example">', $gone)];
+        yield 'another site, with a line break' => ["<a href=\"/\n".$mark."\t/evil.example\">", \sprintf("<a href=\"/\n%s\t/evil.example\">", $gone)];
+        yield 'another site, with references' => ['<a href="&#x2F;&#x10FFF0;&#x2F;evil.example">', '<a href="&#x2F;&#xFFFD;&#x2F;evil.example">'];
+        yield 'another site, in JSON' => ['"\/\udbff\udff0\/evil.example"', '"\/\ufffd\/evil.example"'];
+        yield 'the second image of a set' => ['<img srcset="/a.png 1x, java'.$mark.'script:b 2x">', \sprintf('<img srcset="/a.png 1x, java%sscript:b 2x">', $gone)];
+        yield 'a style' => ['<p style="background:u'.$mark.'rl(/a.png)">', \sprintf('<p style="background:u%srl(/a.png)">', $gone)];
+        yield 'a style in simple quotes' => ["<p style='width:expr".$mark."ession(1)'>", \sprintf("<p style='width:expr%session(1)'>", $gone)];
+        yield 'a drawing' => ['<svg><animate attributeName="href" values="/a;java'.$mark.'script:b"/></svg>', \sprintf('<svg><animate attributeName="href" values="/a;java%sscript:b"/></svg>', $gone)];
+        yield 'a tag' => ['<scr'.$mark.'ipt>', \sprintf('<scr%sipt>', $gone)];
+        yield 'the start of a tag' => ['<'.$mark.'script>', \sprintf('<%sscript>', $gone)];
+        yield 'the end of a name' => ['<script'.$mark.'>', \sprintf('<script%s>', $gone)];
+        yield 'a comment' => ['<!-'.$mark.'-', \sprintf('<!-%s-', $gone)];
+        yield 'an end tag, in a script' => ['"</scr%F4%8F%BF%B0ipt>"', '"</scr%EF%BF%BDipt>"'];
+    }
+
+    /**
+     * What a template writes around a marked text is no address.
+     */
+    #[DataProvider('labels')]
+    public function testOrdinaryTextsLeaveNoTrace(string $marked, string $expected): void
+    {
+        self::assertSame($expected, TextMarks::strip($marked));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function labels(): iterable
+    {
+        yield 'a label and its value' => ['<a title="'.TextMarks::wrap(1, 'Prix').': 5">', '<a title="Prix: 5">'];
+        yield 'a colon in the text' => ['<a title="'.TextMarks::wrap(1, 'Prix:').'">', '<a title="Prix:">'];
+        yield 'a colon, then a text' => ['<a title="'.TextMarks::wrap(1, 'Nom: Ada').'">', '<a title="Nom: Ada">'];
+        yield 'an hour' => ['<a title="'.TextMarks::wrap(1, '12:30').'">', '<a title="12:30">'];
+        yield 'lines of a file' => [TextMarks::wrap(1, 'Nom:')."\r\n42", "Nom:\r\n42"];
+        yield 'JSON' => ['{"a":"'.TextMarks::wrap(1, 'Nom:').'\n","'.TextMarks::wrap(2, 'b').'":1}', '{"a":"Nom:\n","b":1}'];
+        yield 'a text in an address' => ['<a href="https://example.org/'.rawurlencode(TextMarks::wrap(1, 'été')).'?q='.rawurlencode(TextMarks::wrap(2, 'a:b')).'">', '<a href="https://example.org/%C3%A9t%C3%A9?q=a%3Ab">'];
+        yield 'two texts and a slash' => ['<a title="'.TextMarks::wrap(1, 'un').'/'.TextMarks::wrap(2, 'deux').'">', '<a title="un/deux">'];
+        yield 'an address read by a person' => ['&lt;'.TextMarks::wrap(1, 'nom').'&gt;', '&lt;nom&gt;'];
+    }
+
+    /**
+     * Marked, an address could no longer be checked by what draws it.
+     */
+    public function testAnAddressIsNotMarked(): void
+    {
+        $marks = new PageMarks();
+        $fr = LanguageTag::of('fr');
+
+        foreach (['https://example.org/fr', '//example.org', '/\\example.org', ' mailto:a@example.org', 'JavaScript:alert(1)'] as $address) {
+            self::assertSame($address, $marks->mark('a', $fr, $address, $address));
+        }
+
+        self::assertSame([], $marks->all());
+
+        foreach (['Nom:', 'Voir https://example.org', 'Nom: Ada', '/fr/page', '12:30'] as $text) {
+            self::assertTrue(TextMarks::isIn($marks->mark('a', $fr, $text, $text)), $text);
+        }
+    }
+
+    public function testManyNestedMarksAreReadOnce(): void
+    {
+        $text = str_repeat('%F4%8F%BF', 20_000).str_repeat('%B0', 20_000);
+        $start = hrtime(true);
+
+        self::assertFalse(TextMarks::isIn(TextMarks::strip($text)));
+        self::assertLessThan(2_000_000_000, hrtime(true) - $start);
+    }
+
     public function testATextAlreadyMarkedIsMarkedOnce(): void
     {
         self::assertSame(TextMarks::wrap(2, 'a'), TextMarks::wrap(2, TextMarks::wrap(1, 'a')));
@@ -97,6 +207,8 @@ final class MarksTest extends TestCase
 
         for ($run = 0; $run < 500; ++$run) {
             $text = implode('', array_map(static fn (): string => mb_chr([$random->getInt(0x20, 0x7E), $random->getInt(0xA0, 0xD7FF), $random->getInt(0x1F300, 0x1FAFF)][$random->getInt(0, 2)]), range(1, $random->getInt(1, 40))));
+            // What looks like an address or a tag is the matter of the tests above.
+            $text = strtr($text, ':<', '  ');
 
             self::assertSame($text, TextMarks::strip(TextMarks::wrap($random->getInt(1, 5000), $text)));
         }

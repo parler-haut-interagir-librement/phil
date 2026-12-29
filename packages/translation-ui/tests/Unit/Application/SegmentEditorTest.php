@@ -148,6 +148,7 @@ final class SegmentEditorTest extends TestCase
         yield 'white space' => [" \r\n ", null, 'error.empty'];
         yield 'tags alone' => ['<b> </b>', null, 'error.empty'];
         yield 'marks copied from a page' => [TextMarks::wrap(12, 'Bonjour'), 'Bonjour'];
+        yield 'a mark cut in two by another' => ['Un java%F4%8F%BF%F4%8F%BF%B0%B0script:x', 'Un java%EF%BF%BDscript:x'];
         yield 'marks alone' => [TextMarks::wrap(12, ''), null, 'error.empty'];
         yield 'an arabic text with its direction' => ["مرحبا\u{200F}", "مرحبا\u{200F}"];
     }

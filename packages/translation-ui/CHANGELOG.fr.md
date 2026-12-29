@@ -28,7 +28,8 @@ La prochaine version est la 0.1.0-alpha.
 - `PluralPreview` : ce qu'un message donne pour des nombres choisis, décimales et 1,0 comprises.
 - Les liens vers les traductions dans les pages du site, seulement pour la personne qui les a demandés, et
   `PageTranslations`. Les fragments mis en cache par Twig sont dessinés de nouveau pour cette personne, et
-  `PageModeCache` fait de même pour votre propre cache.
+  `PageModeCache` fait de même pour votre propre cache. Retirer les caractères invisibles autour d'un texte ne fait
+  jamais une adresse, une balise ou un style qui n'a pas été contrôlé.
 - `SegmentChanged`, émis après chaque changement. Un écouteur en erreur est consigné, et le changement reste.
 - Les pages dessinées avec les recettes de `phil/ux-kit-bundle`, avec leurs textes en anglais et en français.
 - La recette Flex `recipe/0.1` : la configuration et les routes, en commentaire jusqu'à ce que l'application ait sa

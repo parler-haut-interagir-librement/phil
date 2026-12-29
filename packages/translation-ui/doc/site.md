@@ -44,6 +44,10 @@ Load the style sheet of the package in the pages of the site too, or the links a
 - A PDF, a spreadsheet or an email made while such a page is drawn keeps the invisible characters. Make them
   elsewhere, or hide the links first.
 - At most 5,000 texts are marked in a page.
+- A message that is itself an address, such as `https://example.org/fr`, is not marked and has no link: whatever draws it
+  must be able to check it. Translate it from the list of the messages.
+- An address in which someone wrote one of these invisible characters is not made whole when they are removed: U+FFFD
+  takes their place, and the address leads nowhere.
 
 ## Your own cache
 
