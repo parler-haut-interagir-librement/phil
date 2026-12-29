@@ -37,7 +37,7 @@ final readonly class Consents
      */
     public function optOut(PhoneNumber $phone, ConsentSource $source, string $evidence): bool
     {
-        return $this->change($phone, ConsentStatus::OptedOut, $source, $evidence);
+        return $this->change(new ConsentRecord(self::key($phone), ConsentStatus::OptedOut, $this->clock->now(), $source, $evidence));
     }
 
     /**
@@ -45,14 +45,14 @@ final readonly class Consents
      */
     public function optIn(PhoneNumber $phone, ConsentSource $source, string $evidence): bool
     {
-        return $this->change($phone, ConsentStatus::OptedIn, $source, $evidence);
+        return $this->change(new ConsentRecord(self::key($phone), ConsentStatus::OptedIn, $this->clock->now(), $source, $evidence));
     }
 
     /**
      * Records what a person texted, STOP or START. A text already read, by its identifier, changes nothing, though a
-     * STOP still in force is told again. Neither does
-     * a START sent before a withdrawal, or in the same second: it was delivered late, or again under another
-     * identifier. A STOP always withdraws the consent, however late.
+     * STOP still in force is told again. Neither does a START sent before a withdrawal, or in the same second: it was
+     * delivered late, or again under another identifier. A STOP always withdraws the consent, however late, even when
+     * another process reads it at the same time as a START.
      *
      * @return bool whether the consent is now what the text asked
      */
@@ -73,13 +73,15 @@ final readonly class Consents
             return true;
         }
 
-        if (ConsentStatus::OptedIn === $status && $this->isWithdrawnSince($key, $sms->receivedAt)) {
+        $record = new ConsentRecord($key, $status, $this->clock->now(), ConsentSource::Keyword, $sms->body, $digest, $sms->receivedAt);
+
+        if (self::statusAfter([...$this->store->history($key), $record]) !== $status) {
             return false;
         }
 
-        $this->change($sms->from, $status, ConsentSource::Keyword, $sms->body, $digest, $sms->receivedAt);
+        $this->change($record);
 
-        return true;
+        return ConsentStatus::OptedOut === $status || $this->current($key) === $status;
     }
 
     public function isOptedOut(PhoneNumber $phone): bool
@@ -107,33 +109,62 @@ final readonly class Consents
 
     private function current(string $key): ConsentStatus
     {
-        return $this->store->latest($key)->status ?? ConsentStatus::OptedIn;
+        $last = $this->store->latest($key);
+
+        // Only a texted START may be the last record without giving the consent back.
+        return ConsentStatus::OptedIn === $last?->status && $last->messageAt instanceof DateTimeImmutable
+            ? self::statusAfter($this->store->history($key))
+            : $last->status ?? ConsentStatus::OptedIn;
     }
 
     /**
-     * Whether the number is withdrawn, by a text sent at that second or after, or by a report or the application then.
+     * The consent after these records, the oldest first. A START sent before a withdrawal already recorded, or in the
+     * same second, counts for nothing. Two processes may each check before the other writes: since reading applies the
+     * rule again, a STOP prevails in whatever order the two were recorded, without a lock.
+     *
+     * @param list<ConsentRecord> $records
      */
-    private function isWithdrawnSince(string $key, DateTimeImmutable $at): bool
+    private static function statusAfter(array $records): ConsentStatus
     {
-        return ConsentStatus::OptedOut === $this->current($key) && array_any(
-            $this->store->history($key),
-            static fn (ConsentRecord $record): bool => ConsentStatus::OptedOut === $record->status && ($record->messageAt ?? $record->at)->getTimestamp() >= $at->getTimestamp(),
-        );
-    }
+        $status = ConsentStatus::OptedIn;
+        $lastWithdrawal = \PHP_INT_MIN;
 
-    private function change(PhoneNumber $phone, ConsentStatus $status, ConsentSource $source, string $evidence, ?string $messageDigest = null, ?DateTimeImmutable $messageAt = null): bool
-    {
-        $key = self::key($phone);
-        $repeated = $this->current($key) === $status;
-        $record = new ConsentRecord($key, $status, $this->clock->now(), $source, $evidence, $messageDigest, $messageAt);
-        $this->store->add($record);
-
-        if (ConsentStatus::OptedOut === $status) {
-            $this->events?->dispatch(new RecipientOptedOut($key, $source, $record->at, $repeated));
-        } elseif (!$repeated) {
-            $this->events?->dispatch(new RecipientOptedIn($key, $source, $record->at));
+        foreach ($records as $record) {
+            if (ConsentStatus::OptedOut === $record->status) {
+                $status = ConsentStatus::OptedOut;
+                $lastWithdrawal = max($lastWithdrawal, ($record->messageAt ?? $record->at)->getTimestamp());
+            } elseif (!$record->messageAt instanceof DateTimeImmutable || $record->messageAt->getTimestamp() > $lastWithdrawal) {
+                $status = ConsentStatus::OptedIn;
+            }
         }
 
-        return !$repeated;
+        return $status;
+    }
+
+    /**
+     * @return bool whether the consent changed
+     */
+    private function change(ConsentRecord $record): bool
+    {
+        $before = $this->store->history($record->phone);
+        $this->store->add($record);
+        $after = $this->store->history($record->phone);
+
+        // Another process wrote meanwhile, and its listeners may have been told the opposite: this one tells its own.
+        $repeated = self::statusAfter($before) === $record->status && \count($after) === \count($before) + 1;
+
+        if (ConsentStatus::OptedOut === $record->status) {
+            $this->events?->dispatch(new RecipientOptedOut($record->phone, $record->source, $record->at, $repeated));
+
+            return !$repeated;
+        }
+
+        if ($repeated || ConsentStatus::OptedIn !== self::statusAfter($after)) {
+            return false;
+        }
+
+        $this->events?->dispatch(new RecipientOptedIn($record->phone, $record->source, $record->at));
+
+        return true;
     }
 }

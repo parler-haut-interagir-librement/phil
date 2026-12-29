@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1faa6b4a988c75e422bab9e14efd598c68dd002cf2ef9fffbcfcf504bab29f15 -->
+<!-- phil-dev source-sha256=7c54ce1c9b5e4dd61152b0924b9a977332334dc7f30f4448cde5fa4a73d8ec74 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,9 @@ code réponde. Elle ajoute deux colonnes à `phil_sms_consent` et garde chaque l
 
 ### Sécurité
 
+- Un START et un STOP lus par deux processus à la fois ne laissent plus le numéro abonné : le STOP l'emporte, dans
+  quelque ordre que les deux aient été enregistrés, sauf si le START a été envoyé après lui. Il n'y a rien à migrer. Voir
+  [Un START et un STOP à la fois](doc/fr/sending-and-receiving.md#un-start-et-un-stop-à-la-fois).
 - **Migration.** Un START que le fournisseur livre de nouveau, ou en retard, après un STOP ne redonne plus le
   consentement : la personne recevait de nouveau des textos sans l'avoir demandé. Un texto déjà lu est reconnu par son
   identifiant, et un START envoyé avant le dernier retrait ne change rien ; ni l'un ni l'autre n'a pour réponse un mot de
