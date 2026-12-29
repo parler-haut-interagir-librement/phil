@@ -121,6 +121,20 @@ final class SiteTest extends ApplicationTestCase
         yield 'an archive' => ['zip', true];
     }
 
+    /**
+     * The mark leaves the finished page: the address is the one of another site then, not when it is read.
+     */
+    public function testAMarkInTheReturnDoesNotLeadToAnotherSite(): void
+    {
+        foreach (['0', '1'] as $on) {
+            $this->turn($on);
+            $page = $this->get(self::ADMIN.'/documents/article:1/fr?key=p1/text&return=/%F4%8F%BF%B0/evil.example');
+
+            self::assertSame(200, $this->answer()->getStatusCode());
+            self::assertSame([], array_filter($page->filter('a')->each(static fn (Crawler $link): string => (string) $link->attr('href')), static fn (string $address): bool => str_contains($address, 'evil')));
+        }
+    }
+
     public function testAPageKeptByTheApplicationIsCleaned(): void
     {
         self::assertSame('<p>Bonjour</p>', $this->get('/fr/cached', null)->filter('p')->outerHtml());
