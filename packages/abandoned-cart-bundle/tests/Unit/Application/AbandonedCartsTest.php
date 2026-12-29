@@ -27,6 +27,7 @@ use Phil\AbandonedCartBundle\Tests\Unit\Fixture\RecordingLockStore;
 use Phil\AbandonedCartBundle\Tests\Unit\Fixture\RecordingSender;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Lock\LockFactory;
 
@@ -314,6 +315,48 @@ final class AbandonedCartsTest extends TestCase
         self::assertSame(['C-2' => WatchEnd::ConsentWithdrawn], $this->service->sweep($this->at('15:00'))->ended);
     }
 
+    public function testANewConsentDoesNotKeepTheCartsLeftBeforeTheUnsubscribeLink(): void
+    {
+        $this->remindedToken();
+        $this->service->watch($this->orders->cart('C-2'), 'ann@example.org', $this->at('12:00'));
+        $this->service->unsubscribe($this->sender->sent[0]->unsubscribeToken, $this->at('12:30'));
+        $this->giveConsent('13:00');
+
+        self::assertSame(['C-2' => WatchEnd::ConsentWithdrawn], $this->service->sweep($this->at('15:00'))->ended);
+        self::assertCount(1, $this->sender->sent);
+    }
+
+    #[TestWith(['10:01'])]
+    #[TestWith(['10:00'])]
+    public function testANewConsentDoesNotKeepTheCartsLeftBeforeAWithdrawal(string $withdrawnAt): void
+    {
+        $this->service->watch($this->orders->cart('C-1'), 'ann@example.org', $this->at('10:00'));
+        $this->withdrawConsent($withdrawnAt);
+        $this->giveConsent('11:00');
+
+        self::assertSame(['C-1' => WatchEnd::ConsentWithdrawn], $this->service->sweep($this->at('13:00'))->ended);
+        self::assertSame([], $this->sender->sent);
+    }
+
+    public function testACartWhoseAddressHasNoConsentLeftIsEnded(): void
+    {
+        $this->service->watch($this->orders->cart('C-1'), 'ann@example.org', $this->at('10:00'));
+        $this->withdrawConsent('10:30');
+        $this->consents->forgetWithdrawnBefore($this->at('11:00'), 1);
+
+        self::assertSame(['C-1' => WatchEnd::ConsentWithdrawn], $this->service->sweep($this->at('13:00'))->ended);
+    }
+
+    public function testACartWatchedAgainAfterTheNewConsentIsReminded(): void
+    {
+        $this->service->watch($this->orders->cart('C-1'), 'ann@example.org', $this->at('10:00'));
+        $this->withdrawConsent('10:30');
+        $this->giveConsent('11:00');
+        $this->service->watch($this->orders->cart('C-1'), 'ann@example.org', $this->at('11:30'));
+
+        self::assertSame(['C-1'], $this->service->sweep($this->at('14:00'))->sent);
+    }
+
     public function testThePurgeDeletesTheCartsEndedUnremindedAndThoseRemindedPastTheRetention(): void
     {
         $this->remindedToken();
@@ -511,6 +554,16 @@ final class AbandonedCartsTest extends TestCase
     private function consent(string $address): void
     {
         $this->consents->give(EmailAddress::fromString($address), ConsentSource::Checkout, 'Remind me of my cart by email; I may unsubscribe at any time.', $this->at('08:00'));
+    }
+
+    private function giveConsent(string $time): void
+    {
+        $this->consents->give(EmailAddress::fromString('ann@example.org'), ConsentSource::Checkout, 'Remind me again.', $this->at($time));
+    }
+
+    private function withdrawConsent(string $time): void
+    {
+        $this->consents->withdraw(EmailAddress::fromString('ann@example.org'), ConsentSource::Preferences, 'Reminders turned off.', $this->at($time));
     }
 
     private function at(string $time): DateTimeImmutable

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=535b9383e770814fcf8b6ce640ee5851aa0d91ea1f62b7f6bcf08013478b7cf5 -->
+<!-- phil-dev source-sha256=4d963d664a5d0e5675c8b7eba8ea04c3c8f1612eaad37e073a449140518dc1b9 -->
 # Rappels
 
 Un rappel de panier invite le client à revenir acheter : c'est un message électronique commercial au sens de la Loi
@@ -63,7 +63,8 @@ panier, pour qu'un balayage mort laisse partir le suivant. Pour chaque panier, d
    panier en tête.
 2. La commande est relue : annulée, la surveillance prend fin comme `Cancelled` ; disparue, en soumission ou passée,
    comme `NotACart` ; sans aucune ligne, comme `Emptied`.
-3. Le consentement est relu : retiré, la surveillance prend fin comme `ConsentWithdrawn`.
+3. Le consentement est relu : retiré depuis la dernière activité du panier, la surveillance prend fin comme
+   `ConsentWithdrawn`, même si un nouveau consentement a suivi.
 4. Sinon, le panier est marqué rappelé, avec les hachés de deux nouveaux jetons, puis remis à l'expéditeur.
 
 Le panier est marqué avant l'envoi, pour qu'un échec ou un plantage ne mène jamais à un deuxième rappel. Un expéditeur
@@ -118,7 +119,8 @@ client.
 — et l'enregistre comme `ConsentSource::Unsubscribe`, chaque fois qu'il est suivi. Il fonctionne jusqu'à la purge du
 panier rappelé, même une fois le panier acheté. Routez-le en POST, derrière une page de confirmation ou comme le POST en
 un clic de la RFC 8058, pour qu'un filtre de courriel qui ouvre le lien ne désabonne personne. Les autres paniers
-ouverts de l'adresse prennent fin à leur balayage.
+ouverts de l'adresse prennent fin à leur balayage. Un nouveau consentement ne les garde pas ; seul un panier surveillé
+de nouveau après le retrait, avant son balayage, est encore rappelé. Une surveillance terminée ne reprend pas.
 
 ## La purge
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=856e45480e8efe5b603256330553508d1e503a8ef7253134aaaf5744ca3849dc -->
+<!-- phil-dev source-sha256=8e36832bb26c000b25675994aa20adaca9678ea7ad74ce5b6b0d9e11eed336d5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,8 @@ La prochaine version est la 0.1.5-alpha.
 
 ### Sécurité
 
+- Un retrait met fin à tous les paniers ouverts de l'adresse, même si un nouveau consentement est donné avant le
+  balayage suivant : ces paniers recevaient un rappel.
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/notifications-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
