@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eaee8e277de464153733789cf15cfbf2dc825b80cee66f7d8fb749d047b73255 -->
+<!-- phil-dev source-sha256=8d8f68b71d115d291de21af456b1f53ace6019bef9007c6a21c6422e1c3c44be -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -58,6 +58,8 @@ Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 
 ### Corrigé
 
+- Les données schema.org d'un produit qu'on ne peut pas commander disent `OutOfStock`, comme le flux marchand : elles
+  disaient `InStock`.
 - Un client connecté qu'une audience nomme peut passer sa commande : la revue avait lieu avant que la commande ait son
   client, et refusait toujours la ligne réservée.
 - Une boutique qui a aussi `phil/commerce-logistics-bundle` ne vend plus au-delà de ce que ses tablettes contiennent :

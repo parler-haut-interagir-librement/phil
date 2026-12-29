@@ -56,6 +56,8 @@ The [upgrade notes](UPGRADE.md) give the steps.
 
 ### Fixed
 
+- The schema.org data of a product that cannot be ordered says `OutOfStock`, as the merchant feed does: it said
+  `InStock`.
 - A signed-in customer whom an audience names can place their order: the review ran before the order had its customer,
   and always refused the reserved line.
 - A store that also has `phil/commerce-logistics-bundle` no longer sells more than its shelves hold: an order placed

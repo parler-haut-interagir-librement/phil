@@ -37,7 +37,7 @@ with `Cache-Control: private, no-store`. See
 [Reserved sales](https://github.com/parler-haut-interagir-librement/commerce-catalog-bundle/blob/main/doc/reserved-sales.md).
 
 The page carries the product's schema.org `Product` in a `<script type="application/ld+json">`, with no token and no
-offer when the price is hidden or the product is a family.
+offer when the price is hidden or the product is a family. A product the channel does not let order is `OutOfStock`.
 
 ## Cart — `GET /cart`, `POST /cart/add`, `POST /cart/update`
 
