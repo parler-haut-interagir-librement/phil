@@ -5,7 +5,7 @@ composer require phil/translation-ui
 ```
 
 The package needs PHP 8.5 or later with `ext-dom`, `ext-intl`, `ext-libxml` and `ext-mbstring`,
-`phil/translation-bundle` 0.3.1 with its tables, and Twig. The pages also need `symfony/twig-bundle`,
+`phil/translation-bundle` 0.4 with its tables, and Twig. The pages also need `symfony/twig-bundle`,
 `symfony/ux-twig-component`, Symfony's security, and the recipes of `phil/ux-kit-bundle`, which this package requires. It
 adds no table of its own.
 

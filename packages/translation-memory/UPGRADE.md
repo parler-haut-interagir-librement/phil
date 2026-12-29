@@ -7,6 +7,12 @@ What changes from one minor version of `phil/translation-memory` to the next, an
 
 ## From 0.2 to 0.3
 
+### A stale proposal stays a proposal
+
+An application that stores its segments itself stores `Segment::$proposed` too, and gives it back as the last argument of
+the constructor. Without it, every stale segment read back counts as a proposal: when its source returns to its first
+text, it comes back as `suggested`, even if a translator had accepted it, and asks to be accepted again.
+
 ### An exact match may score less than 1
 
 `TranslationMemory` takes 0.05 from the score of a translation learnt without a review, and 0.1 from one read from a TMX

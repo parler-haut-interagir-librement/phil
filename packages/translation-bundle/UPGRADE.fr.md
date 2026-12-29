@@ -1,10 +1,21 @@
-<!-- phil-dev source-sha256=a71e2a97b30d76e9fa4ee1e000a1c7706021bba55c6dd7e62189676d9136abb4 -->
+<!-- phil-dev source-sha256=8fe8887eb10fc67e4c01d7bc958f51b4407b3baaac3738af42bde9f6bd0afb04 -->
 # Mise à niveau
 
 [English](UPGRADE.md)
 
 Ce qui change d'une version mineure de `phil/translation-bundle` à la suivante, et ce qu'une application en fait. Le
 [journal des modifications](CHANGELOG.fr.md) liste chaque changement.
+
+## De la 0.3 à la 0.4
+
+`phil_translation_segment` a une nouvelle colonne, `proposed`, qui garde le fait que personne n'a accepté une cible dont
+la source a changé. Générez la migration avec `doctrine:migrations:diff`, et exécutez-la avant que la nouvelle version
+réponde aux requêtes.
+
+La colonne est vraie par défaut : les segments périmés déjà enregistrés redeviennent `suggested`, et non traduits, quand
+leur source retrouve son premier texte, et un traducteur les accepte de nouveau. Une proposition publiée avant la mise à
+jour reste traduite ; les lignes où `machine` est vrai, `state` vaut `translated` et `reviewed_by` est vide sont les
+premières à relire.
 
 ## De la 0.2 à la 0.3
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=880cb889fc3506693b7e1f20360f4fc8683329343de112483465106087c81b9e -->
+<!-- phil-dev source-sha256=f01be4a722e8b1b9dcc32f1f8514f477c295c9e3c21d550e15a750bb8273f094 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha. Le [guide de mise à niveau](UPGRADE.fr.md) dit ce qu'une application en fait.
 
 ### Ajouté
 
@@ -20,12 +20,15 @@ La prochaine version est la 0.3.1-alpha.
 
 ### Modifié
 
+- La table `phil_translation_segment` a une nouvelle colonne, `proposed` : générez et exécutez une migration.
 - Exige `phil/translation-memory` 0.3, dont les correspondances perdent du score quand leur traduction n'a pas été
   révisée. Avec le stockage `memory`, une suggestion apprise d'un segment non révisé s'affiche 5 points plus bas ; le
   stockage Doctrine ne garde pas encore la fiabilité d'une unité, et ses scores sont inchangés.
 
 ### Corrigé
 
+- Une proposition de la mémoire, d'une machine ou d'une personne, jamais acceptée, était publiée comme traduite quand sa
+  source changeait puis revenait à son premier texte. Elle redevient `suggested`.
 - Une décision est comparée à la ligne telle qu'elle est dans la base, retenue jusqu'à ce qu'elle soit écrite. Elle
   l'était à ce que la requête avait lu avant : un texte enregistré entre-temps par quelqu'un d'autre pouvait être marqué
   révisé sans avoir été lu, ou perdu.

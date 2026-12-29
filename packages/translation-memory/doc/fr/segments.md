@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7ffdccde0c7d979ca0b740ee1320d536ac8115c98906390d7aaf6ce9e4fb885 -->
+<!-- phil-dev source-sha256=d82047edb7e937d684e4bc2f705f14e68b33b3df8dc86498c835873348391353 -->
 # Segments
 
 Un `Segment` est un morceau d'un document à traduire dans une langue. C'est une valeur : chaque changement retourne
@@ -53,7 +53,9 @@ $segment = $segment->clear();                       // untranslated
 - `confirm()` ramène un segment périmé à l'état traduit, sa cible inchangée ; tout autre état est refusé.
 - `withSource()` garde le segment tel quel quand la nouvelle source a la même empreinte, laisse non traduit un segment
   non traduit, rend périmé un segment qui a une cible (en gardant la source pour laquelle sa cible a été écrite), et
-  rend de nouveau traduit un segment périmé quand la source revient à ce texte.
+  rend de nouveau traduit un segment périmé quand la source revient à ce texte. Une cible que personne n'avait acceptée
+  redevient `suggested` : `Segment::$proposed` le dit tant que le segment est périmé. Une application qui enregistre ses
+  segments enregistre aussi `proposed`, et le redonne au constructeur.
 - `withKey()` déplace le segment vers une autre clé.
 
 ## Ce qui a changé dans une source périmée

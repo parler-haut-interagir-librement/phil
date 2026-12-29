@@ -53,9 +53,10 @@ final class DoctrineRepositoryTest extends RepositoryTestCase
         self::assertSame([
             'document' => [255, true], 'source_language' => [35, true], 'target_language' => [35, true], 'segment_key' => [255, true],
             'position' => [null, true], 'source' => [null, true], 'fingerprint' => [64, true], 'state' => [16, true],
-            'target' => [null, false], 'translated_source' => [null, false], 'updated_at' => [null, true],
+            'target' => [null, false], 'translated_source' => [null, false], 'proposed' => [null, true], 'updated_at' => [null, true],
             'translated_by' => [255, false], 'reviewed_by' => [255, false], 'machine' => [null, true], 'flags' => [1024, true],
         ], $this->columns($schema->getTable(SegmentRecord::TABLE)->getColumns()));
+        self::assertTrue((bool) $schema->getTable(SegmentRecord::TABLE)->getColumn('proposed')->getDefault());
         self::assertSame([
             'source_language' => [35, true], 'target_language' => [35, true], 'fingerprint' => [64, true], 'length' => [null, true],
             'source' => [null, true], 'target' => [null, true], 'origin' => [255, false], 'updated_at' => [null, true],

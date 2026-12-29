@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=040e817fee61fc96c9e36bb4ab4e89df08516ece4d77d6ec5eb527d126c2ca70 -->
+<!-- phil-dev source-sha256=bef3efec14830bf16e9cfed98a6148142e1668a36fff58cad2922a0527c344d9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,13 @@ La prochaine version est la 0.3.0-alpha.
   une traduction lue d'un fichier TMX 0,1. `Penalties::none()` les note toutes de la même façon, comme avant.
 - `InMemoryStore` garde une unité pour chaque contexte d'une source, là où la plus récente remplaçait toutes les autres.
 - `TmxReader::read()` donne à ses unités la fiabilité `imported`, ou celle de son deuxième argument.
+
+### Corrigé
+
+- Une proposition que personne n'avait acceptée devenait `translated`, donc publiable, quand sa source changeait puis
+  revenait à son premier texte. Elle redevient `suggested`. `Segment::$proposed`, le dernier argument du constructeur,
+  garde le fait qu'une cible périmée était seulement proposée. Le [guide de mise à niveau](UPGRADE.fr.md) dit ce qu'en
+  fait une application qui enregistre ses segments.
 
 ## 0.2.0-alpha - 2026-12-26
 

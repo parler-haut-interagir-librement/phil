@@ -38,6 +38,21 @@ final class RecordsTest extends TestCase
         self::assertSame(SegmentState::Stale, $record->segment()->state);
     }
 
+    public function testASegmentRowRemembersThatItsStaleTargetWasOnlyProposed(): void
+    {
+        $now = new DateTimeImmutable('@1');
+        $proposal = new Segment('k', 'Car.')->suggest('Auto.')->withSource('Cars.');
+        $record = SegmentRecord::of('page:1', LanguageTag::of('en'), LanguageTag::of('fr'), 0, $proposal, $now);
+
+        self::assertEquals($proposal, $record->segment());
+
+        $record->update($proposal->confirm()->withSource('Two cars.'), 0, $now);
+        self::assertFalse($record->segment()->proposed);
+
+        $record->update($proposal, 0, $now);
+        self::assertSame(SegmentState::Suggested, $record->segment()->withSource('Car.')->state);
+    }
+
     public function testASegmentRowTakesTheNewStateOfItsSegment(): void
     {
         $record = SegmentRecord::of('page:1', LanguageTag::of('en'), LanguageTag::of('fr'), 0, new Segment('k', 'Hello'), new DateTimeImmutable('@1'));

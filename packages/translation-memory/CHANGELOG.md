@@ -25,6 +25,12 @@ The next version is 0.3.0-alpha.
 - `InMemoryStore` keeps one unit for each context of a source, where the latest replaced every other.
 - `TmxReader::read()` gives its units the reliability `imported`, or the one given as its second argument.
 
+### Fixed
+
+- A proposal nobody had accepted became `translated`, and could be published, when its source changed and came back to its
+  first text. It comes back as `suggested`. `Segment::$proposed`, the last argument of the constructor, keeps that a stale
+  target was only proposed. The [upgrade guide](UPGRADE.md) says what an application that stores its segments does.
+
 ## 0.2.0-alpha - 2026-12-26
 
 The [upgrade guide](UPGRADE.md) says what an application does about it.

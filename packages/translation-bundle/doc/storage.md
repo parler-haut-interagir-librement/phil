@@ -4,7 +4,7 @@
 
 | Table | Key | Columns |
 |---|---|---|
-| `phil_translation_segment` | `document`, `target_language`, `segment_key` | `source_language`, `position`, `source`, `fingerprint`, `state`, `target`, `translated_source`, `updated_at`, `translated_by`, `reviewed_by`, `machine`, `flags` |
+| `phil_translation_segment` | `document`, `target_language`, `segment_key` | `source_language`, `position`, `source`, `fingerprint`, `state`, `target`, `translated_source`, `proposed`, `updated_at`, `translated_by`, `reviewed_by`, `machine`, `flags` |
 | `phil_translation_memory` | `source_language`, `target_language`, `fingerprint` | `length`, `source`, `target`, `origin`, `updated_at`; index on `source_language`, `target_language`, `length` |
 | `phil_translation_term` | `source_language`, `target_language`, `term` | `translations`, `forbidden`, `forms` and `translation_forms` (JSON lists), `case_sensitive`, `note` |
 | `phil_translation_comment` | `id`, generated | `document`, `target_language`, `segment_key`, `author`, `body`, `created_at`; index on `document`, `target_language`, `segment_key` |

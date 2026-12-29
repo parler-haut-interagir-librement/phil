@@ -70,6 +70,22 @@ abstract class RepositoryTestCase extends TestCase
         self::assertSame(['user:1', 'user:2', true, ['ignore-same', 'max-size:200']], [$read->translatedBy(), $read->reviewedBy(), $read->isMachine(), $read->flags()->all()]);
     }
 
+    public function testKeepsThatAStaleTargetWasOnlyProposed(): void
+    {
+        [$segments] = $this->stores();
+        $now = new DateTimeImmutable('2026-11-06 10:00:00 UTC');
+        $proposed = new Segment('a', 'Car.')->suggest('Auto.')->withSource('Cars.');
+        $accepted = new Segment('b', 'Car.')->translate('Auto.')->withSource('Cars.');
+
+        foreach ([$proposed, $accepted] as $position => $segment) {
+            $segments->save(SegmentRecord::of('page:1', LanguageTag::of('en'), LanguageTag::of('fr'), $position, $segment, $now));
+        }
+
+        $this->clear();
+
+        self::assertEquals([$proposed, $accepted], array_map(static fn (SegmentRecord $record): Segment => $record->segment(), $segments->forDocument('page:1', LanguageTag::of('fr'))));
+    }
+
     public function testKeepsTheCommentsOfADocument(): void
     {
         [, , , $comments] = $this->stores();
