@@ -291,7 +291,7 @@ final readonly class ContentAdminController
 
                 return 'draft_removed';
             case 'schedule':
-                $this->scheduled()->schedule(Publication::of($content, $locale), $request->request->getString('transition'), $this->moment($request->request->getString('at')));
+                $this->scheduled()->schedule(Publication::of($content, $locale)->approving($revision), $request->request->getString('transition'), $this->moment($request->request->getString('at')));
 
                 return 'scheduled';
             case 'cancel_schedule':

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80e33be888e7f4d76114f027d8278facde4775c1a4d1d39038b87eb5ccbab6f3 -->
+<!-- phil-dev source-sha256=83c2c9fb7cbd31058ff6bce7849dd5d9f5c650b42be3b61630ecb33277fd28d6 -->
 # Référence de l'API
 
 Chaque classe et interface du bundle, par couche. Tous les espaces de noms sont sous `Phil\ContentBundle`. « Port »
@@ -68,6 +68,7 @@ bundle. Chaque entrée ici est implémentée et testée ; ce qui n'est pas comme
 | Classe | Rôle |
 |---|---|
 | `WorkingCopy` | Entité de `phil_content_working_copy` : l'enregistrement automatique d'un auteur ou un brouillon nommé d'un contenu dans une locale |
+| `ApprovedDraft` | Entité de `phil_content_approved_draft` : la révision qu'une publication planifiée peut mettre en ligne |
 | `WorkingCopyId` | Identifiant UUIDv7 d'une copie de travail |
 
 ### `Domain\Contract`
@@ -75,6 +76,7 @@ bundle. Chaque entrée ici est implémentée et testée ; ce qui n'est pas comme
 | Interface | Genre | Rôle |
 |---|---|---|
 | `WorkingCopyRepository` | port | Les enregistrements automatiques par auteur, les brouillons nommés par nom, toutes les copies de travail d'un contenu |
+| `ApprovedDraftRepository` | port | Le brouillon approuvé pour la publication planifiée de chaque locale |
 | `SingleRootRepository` | port | La racine enregistrée de chaque genre unique, une seconde refusée par le magasin |
 
 ### `Domain\Repository`
@@ -116,6 +118,7 @@ Chaque classe implémente `Phil\Ddd\Exception\DomainError`.
 | `Publication\ContentArchive`, `Publication\ArchivedVersion` | implémenté, valeur | L'archive datée d'un genre, et une publication qu'elle contient |
 | `Publication\VersionErasure`, `Publication\VersionErased` | implémenté, événement | L'effacement d'une ancienne version, et son annonce |
 | `Publication\ScheduledPublication` | valeur | Une transition prévue pour un moment |
+| `Publication\ApprovedDrafts` | implémenté | Approuve le brouillon avec lequel une publication est planifiée, et y tient la publication |
 | `Content\ContentRootFactory` | port | Construit une nouvelle racine d'un genre |
 | `Persistence\ContentTransaction` | port | L'unité de travail d'une opération |
 | `Exception\WriteConflict` | exception | Un vidage refusé par une clé unique qu'une autre transaction a prise entre-temps |
@@ -164,6 +167,7 @@ Chaque classe implémente `Phil\Ddd\Exception\DomainError`.
 | `Mapping\TemplateCapabilityMapping`, `WorkflowCapabilityMapping`, `SeoCapabilityMapping`, `ExcerptCapabilityMapping`, `LinkCapabilityMapping`, `RoutableCapabilityMapping`, `BodyCapabilityMapping` | Les colonnes de chaque capacité |
 | `DoctrineWorkingCopyRepository` | Adaptateur de `WorkingCopyRepository` |
 | `DoctrineSingleRootRepository` | Adaptateur de `SingleRootRepository`, par des instructions de la connexion |
+| `DoctrineApprovedDraftRepository` | Adaptateur de `ApprovedDraftRepository`, par des instructions de la connexion |
 | `Type\LocaleType`, `StageType`, `VersionType` | Les types DBAL ; les identifiants utilisent l'`IdentifierType` de `phil/ddd-bundle` |
 
 ### `Infrastructure\Http`

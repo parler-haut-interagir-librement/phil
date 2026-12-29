@@ -10,12 +10,15 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Tools\SchemaTool;
 use Phil\ContentBundle\Domain\Content\AbstractDimensionContent;
 use Phil\ContentBundle\Domain\Content\SingleRoot;
+use Phil\ContentBundle\Domain\Draft\ApprovedDraft;
 use Phil\ContentBundle\Domain\Draft\WorkingCopy;
 use Phil\ContentBundle\Domain\Routing\Route;
+use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\ContentBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ContentBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\Article;
 use Phil\ContentBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\ArticleDimension;
 use Phil\ContentBundle\Tests\Unit\Infrastructure\Doctrine\Fixture\EntityManagerFactory;
+use Phil\LocaleDimensions\Locale;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -24,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * and MariaDB, the default collation on SQLite; PostgreSQL, whose schema tool reads the server, is tested in the
  * Integration suite.
  */
+#[CoversClass(ApprovedDraft::class)]
 #[CoversClass(BinaryKeysListener::class)]
 final class BinaryKeysListenerTest extends TestCase
 {
@@ -31,6 +35,7 @@ final class BinaryKeysListenerTest extends TestCase
     {
         foreach (['8.4.0', '11.4.0-MariaDB'] as $version) {
             self::assertSame([
+                'phil_content_approved_draft' => ['locale', 'resource_id', 'resource_key'],
                 'phil_content_probe_article' => [],
                 'phil_content_probe_article_dimension' => ['locale', 'locale_key', 'stage'],
                 'phil_content_route' => ['locale', 'resource_id', 'resource_key', 'slug'],
@@ -38,6 +43,19 @@ final class BinaryKeysListenerTest extends TestCase
                 'phil_content_working_copy' => ['author', 'locale', 'resource_id', 'resource_key'],
             ], $this->binaryColumns($this->schema(['driver' => 'pdo_mysql', 'serverVersion' => $version])), $version);
         }
+    }
+
+    public function testAnApprovedDraftHoldsTheLongestKeysOfAContent(): void
+    {
+        $longest = str_repeat('a', 64);
+        $draft = ApprovedDraft::of(ContentReference::of($longest, $longest), Locale::fromString('fr_CA'), hash('sha256', ''), $longest);
+        $table = $this->schema(['driver' => 'pdo_sqlite', 'memory' => true])->getTable(ApprovedDraft::TABLE);
+
+        foreach (['resource_key' => $draft->resourceKey, 'resource_id' => $draft->resourceId, 'revision' => $draft->revision, 'transition_id' => $draft->transitionId] as $column => $value) {
+            self::assertSame(\strlen($value), $table->getColumn($column)->getLength(), $column);
+        }
+
+        self::assertSame(12, $table->getColumn('locale')->getLength());
     }
 
     public function testTheKeysKeepTheDefaultCollationElsewhere(): void
@@ -74,7 +92,7 @@ final class BinaryKeysListenerTest extends TestCase
 
         return new SchemaTool($entityManager)->getSchemaFromMetadata(array_map(
             $entityManager->getClassMetadata(...),
-            [Article::class, ArticleDimension::class, Route::class, SingleRoot::class, WorkingCopy::class],
+            [Article::class, ArticleDimension::class, Route::class, SingleRoot::class, ApprovedDraft::class, WorkingCopy::class],
         ));
     }
 

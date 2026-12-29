@@ -69,6 +69,8 @@ final readonly class InMemoryContents
 
     public InMemorySingleRoots $singleRoots;
 
+    public InMemoryApprovedDrafts $approvedDrafts;
+
     public MockClock $clock;
 
     public DeclaredLocales $locales;
@@ -125,6 +127,7 @@ final readonly class InMemoryContents
         $this->roots = new InMemoryContentRootRepository();
         $this->transaction = new InMemoryContentTransaction($this->rows, $this->roots, $this->routes);
         $this->singleRoots = new InMemorySingleRoots();
+        $this->approvedDrafts = new InMemoryApprovedDrafts();
         $this->clock = new MockClock(new DateTimeImmutable('2026-10-31 12:00:00', new DateTimeZone('America/Montreal')));
         $this->locales = DeclaredLocales::fromArray($locales);
         $this->workflow = ContentWorkflow::create();
@@ -182,6 +185,7 @@ final readonly class InMemoryContents
             SingleKinds::fromArray($singles),
             null,
             $this->singleRoots,
+            $this->approvedDrafts,
         );
     }
 

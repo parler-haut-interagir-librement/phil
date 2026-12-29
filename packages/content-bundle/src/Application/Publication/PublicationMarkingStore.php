@@ -15,6 +15,8 @@ use Symfony\Component\Workflow\MarkingStore\MarkingStoreInterface;
  * `published` publishes the draft, `unpublished` takes the locale offline, both through `ContentManager`, each in its
  * own transaction and under the guards of the `phil_content` workflow.
  *
+ * A publication that names a revision publishes that draft alone.
+ *
  * A locale without a draft row stands in `no_draft`, from which no transition leaves.
  */
 final readonly class PublicationMarkingStore implements MarkingStoreInterface
@@ -47,7 +49,7 @@ final readonly class PublicationMarkingStore implements MarkingStoreInterface
         $publication = $this->publication($subject);
 
         if ($marking->has(ContentWorkflow::PUBLISHED)) {
-            $this->contents->publish($publication->reference, $publication->locale, true === ($context['accept_losses'] ?? false));
+            $this->contents->publish($publication->reference, $publication->locale, true === ($context['accept_losses'] ?? false), $publication->revision);
         } elseif ($marking->has(ContentWorkflow::UNPUBLISHED)) {
             $this->contents->unpublish($publication->reference, $publication->locale);
         }

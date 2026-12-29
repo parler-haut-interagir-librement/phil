@@ -195,9 +195,9 @@ if ($workflow->can($publication, 'publish')) {
 
 | Method | Does |
 |---|---|
-| `schedule(Publication $publication, string $transition, DateTimeImmutable $at)` | plans `publish` or `unpublish` (`ScheduledPublication::PUBLISH`, `UNPUBLISH`) at `$at`; a transition already planned moves to `$at`; any other transition is an `InvalidContent` |
+| `schedule(Publication $publication, string $transition, DateTimeImmutable $at)` | plans `publish` or `unpublish` (`ScheduledPublication::PUBLISH`, `UNPUBLISH`) at `$at`; a transition already planned moves to `$at`; `publish` approves the draft of the moment; any other transition is an `InvalidContent` |
 | `cancel(Publication $publication, ?string $transition = null): int` | cancels one transition, or both, and returns how many |
-| `pending(Publication $publication): list<ScheduledPublication>` | what is planned, soonest first: each `transition` and `dueAt` |
+| `pending(Publication $publication): list<ScheduledPublication>` | what is planned, soonest first: each `transition` and `dueAt`, and `draftChanged` when a `publish` would put nothing online |
 
 When the kernel registers `phil/scheduled-transitions-bundle`, the bundle implements it with
 `ScheduledTransitionsPublicationSchedule` over that bundle's `Scheduler`, and registers `PublicationSubjects`, the
@@ -211,6 +211,20 @@ use Phil\ContentBundle\Application\Publication\Publication;
 
 $schedule->schedule(Publication::of($news, 'fr'), 'publish', new DateTimeImmutable('2026-12-01 08:00', new DateTimeZone('America/Toronto')));
 ```
+
+**What goes online is the draft that was approved.** Scheduling `publish` keeps the revision of the draft of that
+moment ([content-manager.md](content-manager.md#two-editors-of-one-draft)), in the table `phil_content_approved_draft`.
+When the draft of the locale changes afterwards — whoever changes it, and a value the locales share counts —, the
+publication is stale at its moment: what readers see stays, the draft keeps the changes, and the administration says so
+on the editing page. Scheduling again approves the draft as it is then. Someone who may save a draft, and not publish
+it, therefore never chooses what a schedule puts online.
+
+- A page that shows the draft before scheduling it passes the revision it showed:
+  `Publication::of($news, 'fr')->approving($revision)`. `schedule()` throws `DraftChanged` when the draft is another
+  one by now. Applied to the workflow, such a publication puts that revision online or is refused.
+- Moving the transition, or having it join a batch, through the `Scheduler` keeps the approval.
+- A `publish` planned through the `Scheduler` itself, without `PublicationSchedule`, approves nothing: **the latest draft
+  goes online**. Schedule it through `PublicationSchedule` first when editors may save without the right to publish.
 
 ## The dated archive
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=595c18aec25d77b9b5f6e8ed41066236469d1036c1c7b69ed67ea24132cbf7c6 -->
+<!-- phil-dev source-sha256=2319dc2e3e378a0bb9572ba8426d7da9cbf24b5d5292cb79f87f2fdf6d77bd8a -->
 # Administration et copies de travail
 
 L'administration modifie et publie les contenus depuis un tableau de bord. Ses écrans passent par les services
@@ -61,7 +61,7 @@ référencement — et ses boutons :
 | Publier | `ContentManager::editAndPublish()` : enregistre et publie, ou ne fait ni l'un ni l'autre. Un corps que la conversion en UJO ne garde pas entier est refusé : l'écran liste ce qui serait perdu, et publie une fois « publier quand même » coché |
 | Mettre hors ligne | `ContentManager::unpublish()` |
 | Écarter les modifications | `ContentManager::removeDraft()` |
-| Planifier, annuler ce qui est planifié | `PublicationSchedule::schedule()` et `cancel()`, à un moment de `admin.timezone` ; montrés seulement quand une planification est installée |
+| Planifier, annuler ce qui est planifié | `PublicationSchedule::schedule()` et `cancel()`, à un moment de `admin.timezone` ; montrés seulement quand une planification est installée. Une publication est approuvée avec le brouillon montré : s'il a changé depuis, elle n'est pas planifiée |
 | Enregistrer comme brouillon nommé, l'utiliser, le supprimer | `WorkingCopies::saveNamed()`, `applyNamed()`, `deleteNamed()` |
 | Les restaurer, les écarter | `WorkingCopies::applyAutosave()` et `discardAutosave()` sur l'enregistrement automatique de l'auteur |
 | Supprimer pour de bon | `ContentManager::delete()` : chaque locale, version, copie de travail et adresse du contenu ; puis la liste |
@@ -74,6 +74,9 @@ référencement — et ses boutons :
   qui a été saisi, liste chaque champ dont le brouillon dit autre chose, et prend la nouvelle révision : enregistrer de
   nouveau est alors un choix. Un gabarit de l'application qui remplace `@PhilContent/admin/edit.html.twig` garde le champ
   caché `revision` ; un formulaire qui en est dépourvu est refusé de la même façon.
+- **Ce qui est planifié** est listé pour toute personne qui peut enregistrer ou publier le contenu. Un brouillon modifié
+  après la planification de sa publication n'est pas mis en ligne : la liste le dit, et une personne qui peut publier le
+  planifie de nouveau ([publication.md](publication.md#publication-planifiée)).
 - **Chaque formulaire porte un jeton CSRF** d'identifiant `phil_content_admin` ; un formulaire qui en est dépourvu reçoit
   la réponse 400.
 - **Chaque écran est servi `no-store`.**

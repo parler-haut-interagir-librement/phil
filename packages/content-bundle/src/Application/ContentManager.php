@@ -18,6 +18,7 @@ use Phil\ContentBundle\Application\Publication\PageEvents;
 use Phil\ContentBundle\Domain\Capability\RoutableCapable;
 use Phil\ContentBundle\Domain\Capability\WorkflowCapable;
 use Phil\ContentBundle\Domain\Content\ContentRoot;
+use Phil\ContentBundle\Domain\Contract\ApprovedDraftRepository;
 use Phil\ContentBundle\Domain\Contract\SingleRootRepository;
 use Phil\ContentBundle\Domain\Contract\WorkingCopyRepository;
 use Phil\ContentBundle\Domain\Dimension\DimensionKey;
@@ -77,6 +78,7 @@ final readonly class ContentManager
         private ?SingleKinds $singles = null,
         private ?WorkingCopyRepository $workingCopies = null,
         private ?SingleRootRepository $singleRoots = null,
+        private ?ApprovedDraftRepository $approvedDrafts = null,
     ) {
     }
 
@@ -257,6 +259,8 @@ final readonly class ContentManager
                     $this->workingCopies->remove($copy);
                 }
             }
+
+            $this->approvedDrafts?->forget($reference);
 
             // One flush, at the end of the transaction: the rows, which point to the root, go first.
             $this->roots->remove($root);

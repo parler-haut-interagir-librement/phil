@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d5b092e89df4c055ff22d8272bab50b79bb5ea38d402fd0f65b9e0942bade8e -->
+<!-- phil-dev source-sha256=070826ecba19652d1ae6e6c09d9d562700ef1f1acdc8ba284e971d697f5d7955 -->
 # Installation
 
 ## Prérequis
@@ -116,8 +116,9 @@ bin/console doctrine:migrations:migrate
 
 Le schéma contient une table par classe de ligne (l'application la nomme), avec les colonnes de la dimension, la
 colonne de jointure `root_id`, la contrainte d'unicité `(root_id, stage, version, locale_key)` et les colonnes de
-chaque capacité que la classe implémente ; la table de routes, `phil_content_route` ; et la table des copies de
-travail, `phil_content_working_copy`. Les colonnes sont listées dans
+chaque capacité que la classe implémente ; la table de routes, `phil_content_route` ; la table des copies de
+travail, `phil_content_working_copy` ; celle des brouillons approuvés pour une publication planifiée,
+`phil_content_approved_draft` ; et celle des genres uniques, `phil_content_single_root`. Les colonnes sont listées dans
 [storage.md](storage.md) et [capabilities.md](capabilities.md).
 
 Les mappages ORM sont ajoutés en tête du gestionnaire d'entités nommé `default` (`doctrine.orm.mappings`) ; voir

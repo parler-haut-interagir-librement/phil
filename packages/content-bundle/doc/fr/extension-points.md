@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a890678cd059ed05e16728564f03b82785aba5194fbf884361ead45f8e5b4dc1 -->
+<!-- phil-dev source-sha256=17540928900d3ba80482fdeda500d6f2d18640dd009958388d85276d60207f29 -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace ou utilise. Chaque port a un adaptateur Doctrine enregistré quand le noyau a
@@ -98,6 +98,16 @@ une seule liste `IN`, les identifiants des racines liés comme leur propre type 
 Invariant : **une opération est gardée en entier, ou pas du tout**. Un adaptateur d'un autre magasin lance
 `WriteConflict` depuis `flush()` pour une clé unique refusée, afin qu'une publication en concurrence avec une autre sur
 un même slug soit une `SlugTaken`.
+
+### `ApprovedDraftRepository`
+
+`Phil\ContentBundle\Domain\Contract\ApprovedDraftRepository` : adaptateur Doctrine `DoctrineApprovedDraftRepository`.
+
+| Méthode | Contrat |
+|---|---|
+| `record(ApprovedDraft $approved): void` | garde l'approbation à la place de celle du même contenu et de la même locale, aussitôt, dans la transaction de l'appelant |
+| `find(ContentReference $content, Locale $locale): ?ApprovedDraft` | l'approbation de la locale, telle que le magasin la garde |
+| `forget(ContentReference $content, ?Locale $locale = null): void` | oublie celle de la locale, ou toutes celles du contenu |
 
 ### `SingleRootRepository`
 
@@ -342,8 +352,9 @@ pages vivent sur plusieurs hôtes — un site par locataire — fait de ce port 
 |---|---|---|
 | `Phil\ContentBundle\Application\Contract\PublicationSchedule` | `schedule(Publication, string $transition, DateTimeImmutable $at)`, `cancel(Publication, ?string $transition = null): int`, `pending(Publication): list<ScheduledPublication>` | `ScheduledTransitionsPublicationSchedule`, avec `phil/scheduled-transitions-bundle` |
 
-Une application dotée de son propre planificateur l'implémente, en appliquant `publish` ou `unpublish` par le workflow
-`phil_content_publication` à l'échéance ([publication.md](publication.md#publication-planifiée)).
+Une application dotée de son propre planificateur l'implémente, en gardant avec un `publish` planifié la révision du
+brouillon (`ContentManager::draftRevision()`), et en appliquant `Publication::of(…)->approving($revision)`, ou
+`unpublish`, par le workflow `phil_content_publication` à l'échéance ([publication.md](publication.md#publication-planifiée)).
 
 ## Copies de travail
 
@@ -406,11 +417,11 @@ la ligne de brouillon localisée comme sujet. Une protection qui bloque fait lev
 | Étiquette des normaliseurs | `phil_content.normalizer` (`PhilContentBundle::NORMALIZER_TAG`) |
 | Étiquette des mappages de capacités | `phil_content.capability_mapping` (`PhilContentBundle::CAPABILITY_MAPPING_TAG`), avec DoctrineBundle |
 | Noms des workflows | `phil_content` (`ContentWorkflow::NAME`), celui de la ligne de brouillon ; `phil_content_publication` (`PublicationWorkflow::NAME`), celui d'un contenu dans une locale, service `phil_content.publication_workflow`, ajouté à `workflow.registry` quand il existe |
-| Services | chaque service sous son nom de classe ([configuration.md](configuration.md#services-et-conditions)) ; les ports `MarkupCompiler`, `HtmlPurifier`, `BodyConverter`, `ConversionLosses`, `CanonicalAddresses`, `PublicationSchedule`, `DimensionContentRepository`, `RouteRepository`, `ContentRootRepository`, `PublishedRowRepository`, `WorkingCopyRepository`, `SingleRootRepository`, `ContentTransaction` et `ContentRootFactory` sont des alias |
+| Services | chaque service sous son nom de classe ([configuration.md](configuration.md#services-et-conditions)) ; les ports `MarkupCompiler`, `HtmlPurifier`, `BodyConverter`, `ConversionLosses`, `CanonicalAddresses`, `PublicationSchedule`, `DimensionContentRepository`, `RouteRepository`, `ContentRootRepository`, `PublishedRowRepository`, `WorkingCopyRepository`, `SingleRootRepository`, `ApprovedDraftRepository`, `ContentTransaction` et `ContentRootFactory` sont des alias |
 | Étiquettes d'autres bundles | `phil_sitemap.url_provider` sur `ContentUrlProvider` ; `phil_scheduled_transitions.subject_resolver` sur `PublicationSubjects` ; `phil_search.provider` sur `ContentDocumentProvider` — nommées par leurs chaînes, sans dépendre de ces bundles |
 | Services du conteneur utilisés | `clock` ; s'il existe, `event_dispatcher` ; avec TwigBundle, `twig`, `router`, `request_stack` ; avec l'administration, `security.token_storage`, `security.authorization_checker`, `security.csrf.token_manager` |
 | Types DBAL | `phil_content_locale`, `phil_content_stage`, `phil_content_version`, et l'`IdentifierType` de `DimensionContentId`, `RouteId` et `WorkingCopyId`, chacun sous le nom de sa classe |
-| Tables | `phil_content_route`, `phil_content_working_copy` |
+| Tables | `phil_content_route`, `phil_content_working_copy`, `phil_content_approved_draft`, `phil_content_single_root` |
 | Écouteur Doctrine | `DimensionContentMappingListener` sur `loadClassMetadata` |
 | Commandes de console | `phil:content:create`, `phil:content:edit`, `phil:content:publish`, `phil:content:unpublish`, `phil:content:list`, `phil:content:preview-link` |
 | Fonctions Twig | `content`, `content_single`, `content_archive`, `content_url`, `content_link_url`, `content_seo`, `content_schema` |

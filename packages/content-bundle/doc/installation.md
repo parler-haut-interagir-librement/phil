@@ -115,8 +115,9 @@ bin/console doctrine:migrations:migrate
 
 The schema holds one table per row class (the application names it), with the columns of the dimension, the
 `root_id` join column, the unique constraint `(root_id, stage, version, locale_key)` and the columns of every
-capability the class implements; the route table, `phil_content_route`; and the table of working copies,
-`phil_content_working_copy`. The columns are listed in
+capability the class implements; the route table, `phil_content_route`; the table of working copies,
+`phil_content_working_copy`; that of the drafts approved for a scheduled publication, `phil_content_approved_draft`; and
+that of the single kinds, `phil_content_single_root`. The columns are listed in
 [storage.md](storage.md) and [capabilities.md](capabilities.md).
 
 The ORM mappings are prepended to the entity manager named `default` (`doctrine.orm.mappings`); see

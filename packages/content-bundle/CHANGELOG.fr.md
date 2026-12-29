@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=093cb7b9e1b15eb1a922316cde3688d1e0fef73b4a503a634fdabce0c9686e95 -->
+<!-- phil-dev source-sha256=03483dfb07e83ed131fbb21e5e98106353c9779eae0621da8af4da3e83feb956 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.5.3-alpha.
 
+Une nouvelle table, `phil_content_approved_draft`, à migrer avant que le nouveau code serve des requêtes
+([doc/fr/storage.md](doc/fr/storage.md#mise-à-niveau-depuis-052)).
+
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
@@ -18,6 +21,7 @@ La prochaine version est la 0.5.3-alpha.
   n'enregistre plus le brouillon ; l'écran garde toujours ce qui a été saisi.
 - Les ports de persistance gagnent une méthode chacun : `ContentRootRepository::lock()` et
   `DimensionContentRepository::refresh()`. Une application qui les implémente l'ajoute.
+- `PublicationSchedule::schedule()` lève `ContentNotFound` pour la publication d'un contenu qui n'existe pas.
 
 ### Corrigé
 
@@ -34,6 +38,11 @@ La prochaine version est la 0.5.3-alpha.
   par la première ne revient plus. En PHP, `ContentManager::draftRevision()` donne la révision que prennent `edit()`,
   `editAndPublish()`, `publish()` et `removeDraft()`. Une application qui a remplacé le gabarit de modification y ajoute
   le champ caché `revision`.
+- Une personne qui peut enregistrer un brouillon, sans pouvoir le publier, ne change plus ce qu'une publication planifiée
+  met en ligne : la publication tient au brouillon avec lequel elle a été planifiée, et un brouillon modifié depuis reste
+  un brouillon. L'écran de modification le dit, et planifier de nouveau approuve le brouillon tel qu'il est alors.
+  **Planifiez de nouveau les publications prévues avant la mise à niveau** : elles n'ont pas de brouillon approuvé. Un
+  `publish` planifié par le `Scheduler` lui-même met encore en ligne le plus récent brouillon.
 
 ## 0.5.2-alpha - 2026-12-26
 

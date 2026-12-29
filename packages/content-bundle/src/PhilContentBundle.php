@@ -42,6 +42,7 @@ use Phil\ContentBundle\Application\Pipeline\ContentNormalizer;
 use Phil\ContentBundle\Application\Pipeline\DataMapper;
 use Phil\ContentBundle\Application\Pipeline\Merger;
 use Phil\ContentBundle\Application\Pipeline\Normalizer;
+use Phil\ContentBundle\Application\Publication\ApprovedDrafts;
 use Phil\ContentBundle\Application\Publication\ContentArchive;
 use Phil\ContentBundle\Application\Publication\ContentPublisher;
 use Phil\ContentBundle\Application\Publication\ContentVersions;
@@ -70,6 +71,7 @@ use Phil\ContentBundle\Infrastructure\Doctrine\ColumnTypes;
 use Phil\ContentBundle\Infrastructure\Doctrine\ConstructorContentRootFactory;
 use Phil\ContentBundle\Infrastructure\Doctrine\ContentRoots;
 use Phil\ContentBundle\Infrastructure\Doctrine\DimensionContentMappingListener;
+use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineApprovedDraftRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineContentRootRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineContentTransaction;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineDimensionContentRepository;
@@ -108,6 +110,7 @@ use Phil\ContentBundle\Infrastructure\Security\ContentVoter;
 use Phil\ContentBundle\Infrastructure\Sitemap\ContentUrlProvider;
 use Phil\ContentBundle\Infrastructure\Twig\ContentExtension;
 use Phil\ContentBundle\Infrastructure\Twig\ContentRuntime;
+use Phil\ContentBundle\Infrastructure\Workflow\ApprovedDraftGuard;
 use Phil\ContentBundle\Infrastructure\Workflow\PublicationWorkflowPass;
 use Phil\LocaleDimensions\DeclaredLocales;
 use Phil\TenancyBundle\Application\TenantContext;
@@ -601,13 +604,19 @@ final class PhilContentBundle extends AbstractBundle
         $services->set(DoctrineContentTransaction::class)->args([$entityManager]);
         $services->set(DoctrineWorkingCopyRepository::class)->args([$entityManager]);
         $services->set(DoctrineSingleRootRepository::class)->args([$entityManager]);
+        $services->set(DoctrineApprovedDraftRepository::class)->args([$entityManager]);
         $services->set(ConstructorContentRootFactory::class)->args([service(ContentRoots::class)]);
 
-        foreach ([DoctrineRouteRepository::class, DoctrineContentRootRepository::class, DoctrinePublishedRowRepository::class, DoctrineContentTransaction::class, DoctrineWorkingCopyRepository::class, DoctrineSingleRootRepository::class, ConstructorContentRootFactory::class] as $adapter) {
+        foreach ([DoctrineRouteRepository::class, DoctrineContentRootRepository::class, DoctrinePublishedRowRepository::class, DoctrineContentTransaction::class, DoctrineWorkingCopyRepository::class, DoctrineSingleRootRepository::class, DoctrineApprovedDraftRepository::class, ConstructorContentRootFactory::class] as $adapter) {
             foreach (new ReflectionClass($adapter)->getInterfaceNames() as $port) {
                 $services->alias($port, $adapter);
             }
         }
+
+        $services->set(ApprovedDrafts::class)->autowire();
+        $services->set(ApprovedDraftGuard::class)
+            ->autowire()
+            ->tag('kernel.event_listener', ['event' => ApprovedDraftGuard::EVENT]);
 
         $services->set(WorkingCopies::class)
             ->autowire()

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35cbe2d1d7cbe6ebdbc4fff7f63323184d5314f2a948b64174fe6a502aa8d5cf -->
+<!-- phil-dev source-sha256=7c51816d0a487d7e5bac2b322784d1468703067019a42f035abf7d3732154bf6 -->
 # Publication et versions
 
 Les brouillons atteignent les lecteurs en étant **copiés** vers l'étape en ligne. Le workflow éditorial de chaque
@@ -203,9 +203,9 @@ if ($workflow->can($publication, 'publish')) {
 
 | Méthode | Fait |
 |---|---|
-| `schedule(Publication $publication, string $transition, DateTimeImmutable $at)` | planifie `publish` ou `unpublish` (`ScheduledPublication::PUBLISH`, `UNPUBLISH`) à `$at` ; une transition déjà planifiée passe à `$at` ; toute autre transition est une `InvalidContent` |
+| `schedule(Publication $publication, string $transition, DateTimeImmutable $at)` | planifie `publish` ou `unpublish` (`ScheduledPublication::PUBLISH`, `UNPUBLISH`) à `$at` ; une transition déjà planifiée passe à `$at` ; `publish` approuve le brouillon du moment ; toute autre transition est une `InvalidContent` |
 | `cancel(Publication $publication, ?string $transition = null): int` | annule une transition, ou les deux, et renvoie combien |
-| `pending(Publication $publication): list<ScheduledPublication>` | ce qui est planifié, le plus proche d'abord : chaque `transition` et `dueAt` |
+| `pending(Publication $publication): list<ScheduledPublication>` | ce qui est planifié, le plus proche d'abord : chaque `transition` et `dueAt`, et `draftChanged` quand un `publish` ne mettrait rien en ligne |
 
 Quand le noyau enregistre `phil/scheduled-transitions-bundle`, le bundle l'implémente avec
 `ScheduledTransitionsPublicationSchedule` sur le `Scheduler` de ce bundle, et enregistre `PublicationSubjects`, le
@@ -220,6 +220,22 @@ use Phil\ContentBundle\Application\Publication\Publication;
 
 $schedule->schedule(Publication::of($news, 'fr'), 'publish', new DateTimeImmutable('2026-12-01 08:00', new DateTimeZone('America/Toronto')));
 ```
+
+**Ce qui passe en ligne est le brouillon approuvé.** Planifier `publish` garde la révision du brouillon de ce moment
+([content-manager.md](content-manager.md#deux-rédacteurs-sur-un-même-brouillon)), dans la table
+`phil_content_approved_draft`. Quand le brouillon de la locale change ensuite — quelle que soit la personne, et une
+valeur partagée par les locales compte —, la publication est périmée à son échéance : ce que voient les lecteurs reste,
+le brouillon garde les changements, et l'administration le dit sur l'écran de modification. Planifier de nouveau
+approuve le brouillon tel qu'il est alors. Une personne qui peut enregistrer un brouillon sans pouvoir le publier ne
+choisit donc jamais ce qu'une planification met en ligne.
+
+- Un écran qui montre le brouillon avant de le planifier passe la révision montrée :
+  `Publication::of($news, 'fr')->approving($revision)`. `schedule()` lève `DraftChanged` quand le brouillon est devenu
+  un autre. Appliquée au workflow, une telle publication met cette révision en ligne ou est refusée.
+- Déplacer la transition, ou la faire entrer dans un lot, par le `Scheduler` garde l'approbation.
+- Un `publish` planifié par le `Scheduler` lui-même, sans `PublicationSchedule`, n'approuve rien : **le plus récent
+  brouillon passe en ligne**. Planifiez-le d'abord par `PublicationSchedule` quand des rédacteurs peuvent enregistrer
+  sans avoir le droit de publier.
 
 ## L'archive datée
 

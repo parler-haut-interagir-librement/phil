@@ -27,6 +27,8 @@ return [
     'admin.named' => 'Brouillons nommés',
     'admin.name' => 'Nom',
     'admin.schedule' => 'Publication planifiée',
+    'admin.pending' => 'Ce qui est planifié',
+    'admin.approval_lost' => "Le brouillon a changé depuis\u{a0}: il ne sera pas publié, sauf si on le planifie de nouveau.",
     'admin.transition' => 'Faire',
     'admin.at' => 'Le (%timezone%)',
     'admin.history' => 'Historique',

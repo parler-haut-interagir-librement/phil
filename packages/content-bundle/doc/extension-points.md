@@ -96,6 +96,16 @@ correlated `MAX` over the `(root_id, stage)` prefix of the unique index), then t
 Invariant: **all of an operation or nothing is kept**. An adapter of another store raises `WriteConflict` from
 `flush()` for a unique key refused, so that a publication racing another on one slug is a `SlugTaken`.
 
+### `ApprovedDraftRepository`
+
+`Phil\ContentBundle\Domain\Contract\ApprovedDraftRepository` — Doctrine adapter: `DoctrineApprovedDraftRepository`.
+
+| Method | Contract |
+|---|---|
+| `record(ApprovedDraft $approved): void` | keeps the approval in place of the one of the same content and locale, at once, in the caller's transaction |
+| `find(ContentReference $content, Locale $locale): ?ApprovedDraft` | the approval of the locale, as the store holds it |
+| `forget(ContentReference $content, ?Locale $locale = null): void` | forgets that of the locale, or every one of the content |
+
 ### `SingleRootRepository`
 
 `Phil\ContentBundle\Domain\Contract\SingleRootRepository` — Doctrine adapter: `DoctrineSingleRootRepository`.
@@ -333,7 +343,8 @@ hosts — a site per tenant — aliases the port to its own service with `#[AsAl
 |---|---|---|
 | `Phil\ContentBundle\Application\Contract\PublicationSchedule` | `schedule(Publication, string $transition, DateTimeImmutable $at)`, `cancel(Publication, ?string $transition = null): int`, `pending(Publication): list<ScheduledPublication>` | `ScheduledTransitionsPublicationSchedule`, with `phil/scheduled-transitions-bundle` |
 
-An application with its own scheduler implements it, applying `publish` or `unpublish` through the
+An application with its own scheduler implements it, keeping with a planned `publish` the revision of the draft
+(`ContentManager::draftRevision()`) and applying `Publication::of(…)->approving($revision)`, or `unpublish`, through the
 `phil_content_publication` workflow when due ([publication.md](publication.md#scheduled-publication)).
 
 ## Working copies
@@ -397,11 +408,11 @@ When the container has an `event_dispatcher`, the workflow named `phil_content` 
 | Tag of normalizers | `phil_content.normalizer` (`PhilContentBundle::NORMALIZER_TAG`) |
 | Tag of capability mappings | `phil_content.capability_mapping` (`PhilContentBundle::CAPABILITY_MAPPING_TAG`), with DoctrineBundle |
 | Workflow names | `phil_content` (`ContentWorkflow::NAME`), the draft row's; `phil_content_publication` (`PublicationWorkflow::NAME`), a content in one locale's, service `phil_content.publication_workflow`, added to `workflow.registry` when there is one |
-| Services | every service under its class name ([configuration.md](configuration.md#services-and-conditions)); the ports `MarkupCompiler`, `HtmlPurifier`, `BodyConverter`, `ConversionLosses`, `CanonicalAddresses`, `PublicationSchedule`, `DimensionContentRepository`, `RouteRepository`, `ContentRootRepository`, `PublishedRowRepository`, `WorkingCopyRepository`, `SingleRootRepository`, `ContentTransaction` and `ContentRootFactory` are aliases |
+| Services | every service under its class name ([configuration.md](configuration.md#services-and-conditions)); the ports `MarkupCompiler`, `HtmlPurifier`, `BodyConverter`, `ConversionLosses`, `CanonicalAddresses`, `PublicationSchedule`, `DimensionContentRepository`, `RouteRepository`, `ContentRootRepository`, `PublishedRowRepository`, `WorkingCopyRepository`, `SingleRootRepository`, `ApprovedDraftRepository`, `ContentTransaction` and `ContentRootFactory` are aliases |
 | Tags of other bundles | `phil_sitemap.url_provider` on `ContentUrlProvider`; `phil_scheduled_transitions.subject_resolver` on `PublicationSubjects`; `phil_search.provider` on `ContentDocumentProvider` — named by their strings, without depending on those bundles |
 | Container services used | `clock`; when present, `event_dispatcher`; with TwigBundle, `twig`, `router`, `request_stack`; with the administration, `security.token_storage`, `security.authorization_checker`, `security.csrf.token_manager` |
 | DBAL types | `phil_content_locale`, `phil_content_stage`, `phil_content_version`, and the `IdentifierType` of `DimensionContentId`, `RouteId` and `WorkingCopyId`, each under the name of its class |
-| Tables | `phil_content_route`, `phil_content_working_copy` |
+| Tables | `phil_content_route`, `phil_content_working_copy`, `phil_content_approved_draft`, `phil_content_single_root` |
 | Doctrine listener | `DimensionContentMappingListener` on `loadClassMetadata` |
 | Console commands | `phil:content:create`, `phil:content:edit`, `phil:content:publish`, `phil:content:unpublish`, `phil:content:list`, `phil:content:preview-link` |
 | Twig functions | `content`, `content_single`, `content_archive`, `content_url`, `content_link_url`, `content_seo`, `content_schema` |

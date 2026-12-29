@@ -67,6 +67,7 @@ here is implemented and tested; what is not started is listed at the end.
 | Class | Role |
 |---|---|
 | `WorkingCopy` | Entity of `phil_content_working_copy`: an author's autosave or a named draft of a content in a locale |
+| `ApprovedDraft` | Entity of `phil_content_approved_draft`: the revision a scheduled publication may put online |
 | `WorkingCopyId` | UUIDv7 identifier of a working copy |
 
 ### `Domain\Contract`
@@ -74,6 +75,7 @@ here is implemented and tested; what is not started is listed at the end.
 | Interface | Kind | Role |
 |---|---|---|
 | `WorkingCopyRepository` | port | Autosaves by author, named drafts by name, every working copy of a content |
+| `ApprovedDraftRepository` | port | The draft approved for the scheduled publication of each locale |
 | `SingleRootRepository` | port | The recorded root of each single kind, a second one refused by the store |
 
 ### `Domain\Repository`
@@ -115,6 +117,7 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 | `Publication\ContentArchive`, `Publication\ArchivedVersion` | implemented, value | The dated archive of a kind, and one publication in it |
 | `Publication\VersionErasure`, `Publication\VersionErased` | implemented, event | The erasure of one older version, and its announcement |
 | `Publication\ScheduledPublication` | value | A transition planned for a moment |
+| `Publication\ApprovedDrafts` | implemented | Approves the draft a publication is scheduled with, and holds the publication to it |
 | `Content\ContentRootFactory` | port | Builds a new root of a kind |
 | `Persistence\ContentTransaction` | port | The unit of work of an operation |
 | `Exception\WriteConflict` | exception | A flush refused by a unique key another transaction took meanwhile |
@@ -163,6 +166,7 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 | `Mapping\TemplateCapabilityMapping`, `WorkflowCapabilityMapping`, `SeoCapabilityMapping`, `ExcerptCapabilityMapping`, `LinkCapabilityMapping`, `RoutableCapabilityMapping`, `BodyCapabilityMapping` | The columns of each capability |
 | `DoctrineWorkingCopyRepository` | Adapter of `WorkingCopyRepository` |
 | `DoctrineSingleRootRepository` | Adapter of `SingleRootRepository`, by statements of the connection |
+| `DoctrineApprovedDraftRepository` | Adapter of `ApprovedDraftRepository`, by statements of the connection |
 | `Type\LocaleType`, `StageType`, `VersionType` | The DBAL types; the identifiers use the `IdentifierType` of `phil/ddd-bundle` |
 
 ### `Infrastructure\Http`

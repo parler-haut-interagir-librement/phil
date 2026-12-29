@@ -43,13 +43,7 @@ final class ContentAdminTest extends WebTestCase
     #[Override]
     protected function setUp(): void
     {
-        $this->client = self::createClient();
-        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
-        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-        $schemaTool = new SchemaTool($entityManager);
-        $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
-        $schemaTool->dropSchema($metadata);
-        $schemaTool->createSchema($metadata);
+        $this->start();
     }
 
     public function testThePagesAskTheRole(): void
@@ -366,6 +360,7 @@ final class ContentAdminTest extends WebTestCase
 
     public function testWithoutScheduleTheSchedulingFormIsNotShownAndRefused(): void
     {
+        $this->start('unscheduled');
         $news = $this->contents()->create('news', 'fr', ['slug' => 'ouverture']);
         $this->signIn('alice');
         $crawler = $this->client->request('GET', $this->page($news));
@@ -382,6 +377,21 @@ final class ContentAdminTest extends WebTestCase
 
         self::assertCount(1, $items);
         self::assertSame(ContentAdminController::LIST_ROUTE, $items[0]->getAsDto()->getRouteName());
+    }
+
+    /**
+     * @param string $environment `unscheduled` does without phil/scheduled-transitions-bundle
+     */
+    private function start(string $environment = 'test'): void
+    {
+        self::ensureKernelShutdown();
+        $this->client = self::createClient(['environment' => $environment]);
+        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+        $schemaTool = new SchemaTool($entityManager);
+        $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
+        $schemaTool->dropSchema($metadata);
+        $schemaTool->createSchema($metadata);
     }
 
     /**

@@ -59,7 +59,7 @@ description and canonical URL, the text's format and the text, and the three SEO
 | Publish | `ContentManager::editAndPublish()`: saves and publishes, or does neither. A body the conversion into UJO does not keep whole is refused: the page lists what would be lost, and publishes once « publish anyway » is ticked |
 | Take offline | `ContentManager::unpublish()` |
 | Discard the changes | `ContentManager::removeDraft()` |
-| Schedule, cancel what is scheduled | `PublicationSchedule::schedule()` and `cancel()`, at a moment of `admin.timezone`; shown only when a schedule is installed |
+| Schedule, cancel what is scheduled | `PublicationSchedule::schedule()` and `cancel()`, at a moment of `admin.timezone`; shown only when a schedule is installed. A publication is approved with the draft shown: changed since, it is not scheduled |
 | Save as a named draft, use it, delete | `WorkingCopies::saveNamed()`, `applyNamed()`, `deleteNamed()` |
 | Restore them, discard them | `WorkingCopies::applyAutosave()` and `discardAutosave()` on the author's autosave |
 | Delete for good | `ContentManager::delete()`: every locale, version, working copy and address of the content; then the list |
@@ -71,6 +71,9 @@ description and canonical URL, the text's format and the text, and the three SEO
   and nothing is written. The page keeps what was typed, lists each field whose draft says something else, and takes the
   new revision: saving again is then a choice. A template of the application that replaces
   `@PhilContent/admin/edit.html.twig` keeps the hidden field `revision`; a form without it is refused the same way.
+- **What is scheduled** is listed for whoever may save or publish the content. A draft changed after its publication was
+  scheduled is not put online: the list says so, and someone who may publish schedules it again
+  ([publication.md](publication.md#scheduled-publication)).
 - **Every form carries a CSRF token** of the id `phil_content_admin`; a form without it is answered 400.
 - **Every page is answered `no-store`.**
 - **The author** is the user identifier of the security token; a request without a signed-in user is refused.

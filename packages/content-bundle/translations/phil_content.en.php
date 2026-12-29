@@ -27,6 +27,8 @@ return [
     'admin.named' => 'Named drafts',
     'admin.name' => 'Name',
     'admin.schedule' => 'Scheduled publication',
+    'admin.pending' => 'What is scheduled',
+    'admin.approval_lost' => 'The draft changed since: it will not be published unless it is scheduled again.',
     'admin.transition' => 'Do',
     'admin.at' => 'At (%timezone%)',
     'admin.history' => 'History',

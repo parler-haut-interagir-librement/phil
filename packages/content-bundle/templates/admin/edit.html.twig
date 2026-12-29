@@ -118,12 +118,23 @@
         </ul>
     {% endif %}
 
+    {% if pending is not empty and (can.save or can.publish) %}
+        <section aria-labelledby="phil-content-pending-title">
+            <h2 id="phil-content-pending-title">{{ 'admin.pending'|trans({}, 'phil_content') }}</h2>
+            <ul id="phil-content-pending">
+                {% for planned in pending %}
+                    <li>{{ ('action.' ~ planned.transition)|trans({}, 'phil_content') }} — {{ planned.dueAt|date('Y-m-d H:i', timezone) }}{% if planned.draftChanged %}. <strong>{{ 'admin.approval_lost'|trans({}, 'phil_content') }}</strong>{% endif %}</li>
+                {% endfor %}
+            </ul>
+        </section>
+    {% endif %}
+
     {% if scheduling and can.publish %}
         <form method="post" aria-labelledby="phil-content-schedule">
             <h2 id="phil-content-schedule">{{ 'admin.schedule'|trans({}, 'phil_content') }}</h2>
             <input type="hidden" name="_token" value="{{ csrf_token }}">
+            <input type="hidden" name="revision" value="{{ revision }}">
             {% if pending is not empty %}
-                <ul>{% for planned in pending %}<li>{{ ('action.' ~ planned.transition)|trans({}, 'phil_content') }} — {{ planned.dueAt|date('Y-m-d H:i', timezone) }}</li>{% endfor %}</ul>
                 <button type="submit" name="action" value="cancel_schedule">{{ 'action.cancel_schedule'|trans({}, 'phil_content') }}</button>
             {% endif %}
             <p>

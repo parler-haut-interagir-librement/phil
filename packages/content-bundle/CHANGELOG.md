@@ -10,6 +10,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.5.3-alpha.
 
+A new table, `phil_content_approved_draft`, to migrate before the new code serves requests
+([doc/storage.md](doc/storage.md#upgrading-from-052)).
+
 ### Changed
 
 - Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
@@ -17,6 +20,7 @@ The next version is 0.5.3-alpha.
   draft; the page still keeps what was typed.
 - The persistence ports gain a method each: `ContentRootRepository::lock()` and `DimensionContentRepository::refresh()`.
   An application that implements them adds it.
+- `PublicationSchedule::schedule()` throws `ContentNotFound` for the publication of a content that does not exist.
 
 ### Fixed
 
@@ -31,6 +35,10 @@ The next version is 0.5.3-alpha.
   they typed and sees what the draft says now; a name or a phone number the first one removed no longer comes back. From
   PHP, `ContentManager::draftRevision()` gives the revision that `edit()`, `editAndPublish()`, `publish()` and
   `removeDraft()` take. An application that replaced the editing template adds the hidden field `revision`.
+- Someone who may save a draft, and not publish it, no longer changes what a scheduled publication puts online: the
+  publication holds the draft it was scheduled with, and a draft changed since stays a draft. The editing page says so,
+  and scheduling again approves the draft as it is then. **Schedule again the publications planned before the upgrade**:
+  they have no approved draft. A `publish` planned through the `Scheduler` itself still puts the latest draft online.
 
 ## 0.5.2-alpha - 2026-12-26
 

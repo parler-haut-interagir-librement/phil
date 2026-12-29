@@ -18,6 +18,8 @@ final readonly class ScheduledPublication
     public function __construct(
         public string $transition,
         public DateTimeImmutable $dueAt,
+        /** Whether the draft changed since it was scheduled: a `publish` then puts nothing online. */
+        public bool $draftChanged = false,
     ) {
     }
 }
