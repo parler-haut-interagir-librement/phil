@@ -51,7 +51,9 @@ $segment = $segment->clear();                       // untranslated
 - `confirm()` turns a stale segment back into a translated one, its target unchanged; any other state is refused.
 - `withSource()` keeps the segment as it is when the new source has the same fingerprint, leaves an untranslated
   segment untranslated, makes a segment with a target stale — keeping the source its target was written for — and
-  makes a stale segment translated again when the source comes back to that text.
+  makes a stale segment translated again when the source comes back to that text. A target nobody had accepted comes
+  back as `suggested`: `Segment::$proposed` says so while the segment is stale. An application that stores its segments
+  stores `proposed` too, and gives it back to the constructor.
 - `withKey()` moves the segment to another key.
 
 ## What changed in a stale source

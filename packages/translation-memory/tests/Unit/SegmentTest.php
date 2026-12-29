@@ -124,6 +124,47 @@ final class SegmentTest extends TestCase
         self::assertSame('Hello ', $segment->translatedSource);
     }
 
+    public function testASourceBackToTheTextOfAProposalLeavesItProposed(): void
+    {
+        $stale = new Segment('k', 'Car.')->suggest('Auto.')->withSource('Cars.')->withKey('m')->withSource('Two cars.')->withSource('Two  cars.');
+
+        self::assertSame([SegmentState::Stale, true], [$stale->state, $stale->proposed]);
+
+        $segment = $stale->withSource('Car. ');
+
+        self::assertSame([SegmentState::Suggested, true, false], [$segment->state, $segment->proposed, $segment->isUsable()]);
+        self::assertSame(['m', 'Car. ', 'Auto.', 'Car. '], [$segment->key, $segment->source, $segment->target, $segment->translatedSource]);
+    }
+
+    public function testAProposalAcceptedWhileStaleIsNoLongerOne(): void
+    {
+        $segment = new Segment('k', 'Car.')->suggest('Auto.')->withSource('Cars.')->confirm();
+
+        self::assertFalse($segment->proposed);
+        self::assertSame(SegmentState::Translated, $segment->withSource('Car.')->withSource('Cars.')->state);
+    }
+
+    public function testAStaleSegmentOfUnknownOriginComesBackAsAProposal(): void
+    {
+        $segment = new Segment('k', 'Cars.', SegmentState::Stale, 'Auto.', 'Car.');
+
+        self::assertSame(SegmentState::Suggested, $segment->withSource('Car.')->state);
+    }
+
+    public function testOnlyASuggestedOrAStaleTargetIsProposed(): void
+    {
+        self::assertSame(
+            ['untranslated' => [false, false], 'suggested' => [true, true], 'translated' => [false, false], 'reviewed' => [false, false], 'stale' => [false, true]],
+            array_combine(
+                array_map(static fn (SegmentState $state): string => $state->value, SegmentState::cases()),
+                array_map(static fn (SegmentState $state): array => array_map(
+                    static fn (bool $proposed): bool => new Segment('k', 'x', $state, $state->hasTarget() ? 'y' : null, proposed: $proposed)->proposed,
+                    [false, true],
+                ), SegmentState::cases()),
+            ),
+        );
+    }
+
     public function testAChangedSourceLeavesAnUntranslatedSegmentUntranslated(): void
     {
         $segment = new Segment('k', 'Hello')->withSource('Hello you');

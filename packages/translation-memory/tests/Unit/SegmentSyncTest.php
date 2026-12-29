@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\TranslationMemory\Tests\Unit;
 
+use Phil\TranslationMemory\LanguageTag;
+use Phil\TranslationMemory\Memory\InMemoryStore;
+use Phil\TranslationMemory\Memory\TranslationMemory;
 use Phil\TranslationMemory\Segment;
+use Phil\TranslationMemory\SegmentState;
 use Phil\TranslationMemory\SegmentSync;
 use Phil\TranslationMemory\SourceSegment;
 use Phil\TranslationMemory\SyncResult;
@@ -48,6 +52,19 @@ final class SegmentSyncTest extends TestCase
         self::assertSame([], $result->added);
         self::assertSame('Two!', $result->segments[1]->source);
         self::assertTrue($result->hasChanges());
+    }
+
+    public function testAProposalIsStillOneWhenItsSourceComesBack(): void
+    {
+        $source = '{n, plural, one {# car} other {# cars}}';
+        $stored = [new Segment('k', $source)->suggest('{n, plural, one {# auto} other {# autos}}')];
+
+        foreach (['{n, plural, one {# car} other {# vehicles}}', '{n, plural, one {# van} other {# vans}}', $source] as $text) {
+            $stored = SegmentSync::sync($stored, [new SourceSegment('k', $text)])->segments;
+        }
+
+        self::assertSame(SegmentState::Suggested, $stored[0]->state);
+        self::assertFalse(new TranslationMemory(new InMemoryStore())->learn($stored[0], LanguageTag::of('en'), LanguageTag::of('fr')));
     }
 
     public function testASentenceInsertedBeforeOthersMovesThemWithTheirTranslations(): void

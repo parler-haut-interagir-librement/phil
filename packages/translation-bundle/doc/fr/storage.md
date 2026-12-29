@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=8e3309818eab68003cccfd842e0633f13466c0f079a49097c11c87cf81197e9f -->
+<!-- phil-dev source-sha256=9cfce7e1a46620496ccb5bec3c7181d07096006659bd8c6da8ed419df5ce0952 -->
 # Stockage
 
 ## Tables
 
 | Table | Clé | Colonnes |
 |---|---|---|
-| `phil_translation_segment` | `document`, `target_language`, `segment_key` | `source_language`, `position`, `source`, `fingerprint`, `state`, `target`, `translated_source`, `updated_at`, `translated_by`, `reviewed_by`, `machine`, `flags` |
+| `phil_translation_segment` | `document`, `target_language`, `segment_key` | `source_language`, `position`, `source`, `fingerprint`, `state`, `target`, `translated_source`, `proposed`, `updated_at`, `translated_by`, `reviewed_by`, `machine`, `flags` |
 | `phil_translation_memory` | `source_language`, `target_language`, `fingerprint` | `length`, `source`, `target`, `origin`, `updated_at` ; index sur `source_language`, `target_language`, `length` |
 | `phil_translation_term` | `source_language`, `target_language`, `term` | `translations`, `forbidden`, `forms` et `translation_forms` (listes JSON), `case_sensitive`, `note` |
 | `phil_translation_comment` | `id`, généré | `document`, `target_language`, `segment_key`, `author`, `body`, `created_at` ; index sur `document`, `target_language`, `segment_key` |

@@ -5,6 +5,15 @@
 What changes from one minor version of `phil/translation-bundle` to the next, and what an application does about it. The
 [changelog](CHANGELOG.md) lists every change.
 
+## From 0.3 to 0.4
+
+`phil_translation_segment` has a new column, `proposed`, which keeps that nobody accepted a target whose source changed.
+Generate the migration with `doctrine:migrations:diff`, and run it before the new version answers requests.
+
+The column is true by default: the stale segments already stored come back as `suggested`, not as translated, when their
+source returns to its first text, and a translator accepts them again. A proposal published before the update stays
+translated; the rows with `machine` true, `state` `translated` and no `reviewed_by` are the ones to read again first.
+
 ## From 0.2 to 0.3
 
 No table changes: there is no migration. `phil/translation-memory` 0.2 is required.

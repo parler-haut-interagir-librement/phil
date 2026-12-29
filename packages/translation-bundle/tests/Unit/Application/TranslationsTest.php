@@ -244,6 +244,22 @@ final class TranslationsTest extends TestCase
         self::assertSame('La porte <b>rouge</b>.', $this->memoryTarget($stores, 'The <b>red</b> door!'));
     }
 
+    public function testAProposalNobodyAcceptedIsNotPublishedWhenItsSourceComesBack(): void
+    {
+        $stores = $this->prepared();
+        $stores->translations->suggest('page:1', $this->fr(), 'p1/text', 'Salut.');
+
+        $page = Sources::page('Hello world.', 'The <b>red</b> door.');
+
+        foreach ([Sources::page('Hello worlds.', 'The <b>red</b> door.'), $page] as $source) {
+            $stores->translations->prepare('page:1', $source, $this->en(), $this->fr());
+        }
+
+        self::assertSame(SegmentState::Suggested, $stores->translations->segment('page:1', $this->fr(), 'p1/text')->state);
+        self::assertNull($this->memoryTarget($stores, 'Hello world.'));
+        self::assertEquals($page, $stores->translations->translated('page:1', $page, $this->fr()));
+    }
+
     public function testApprovesOnlyTheTextsShown(): void
     {
         $stores = $this->prepared();

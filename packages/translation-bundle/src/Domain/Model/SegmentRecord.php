@@ -54,6 +54,9 @@ final class SegmentRecord
         private ?string $target,
         #[ORM\Column(name: 'translated_source', type: 'text', nullable: true)]
         private ?string $translatedSource,
+        // A stale row older than this column may hold a proposal: the default sends it back to a translator.
+        #[ORM\Column(name: 'proposed', options: ['default' => true])]
+        private bool $proposed,
         #[ORM\Column(name: 'updated_at', type: 'datetime_utc_immutable')]
         private DateTimeImmutable $updatedAt,
         #[ORM\Column(name: 'translated_by', length: self::MAX_PERSON, nullable: true)]
@@ -76,7 +79,7 @@ final class SegmentRecord
             throw InvalidRecord::because(\sprintf('A document is referred to by 1 to %d bytes.', self::MAX_DOCUMENT));
         }
 
-        return new self($document, $sourceLanguage->value, $targetLanguage->value, $segment->key, $position, $segment->source, $segment->fingerprint->value, $segment->state->value, $segment->target, $segment->translatedSource, $now);
+        return new self($document, $sourceLanguage->value, $targetLanguage->value, $segment->key, $position, $segment->source, $segment->fingerprint->value, $segment->state->value, $segment->target, $segment->translatedSource, $segment->proposed, $now);
     }
 
     /**
@@ -96,6 +99,7 @@ final class SegmentRecord
         $this->state = $segment->state->value;
         $this->target = $segment->target;
         $this->translatedSource = $segment->translatedSource;
+        $this->proposed = $segment->proposed;
         $this->updatedAt = $now;
     }
 
@@ -158,7 +162,7 @@ final class SegmentRecord
 
     public function segment(): Segment
     {
-        return new Segment($this->segmentKey, $this->source, SegmentState::from($this->state), $this->target, $this->translatedSource);
+        return new Segment($this->segmentKey, $this->source, SegmentState::from($this->state), $this->target, $this->translatedSource, $this->proposed);
     }
 
     public function document(): string

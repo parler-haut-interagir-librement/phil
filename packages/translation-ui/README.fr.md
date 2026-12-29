@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=970b3a2d36225cf83daaf5ca91ffef078b6976944ab1b04100b32b0bd00c6dec -->
+<!-- phil-dev source-sha256=65d6b62d887784c978cf43bc80cba824110e2c6b4a7eb1e93fb16c110809a7b1 -->
 # phil/translation-ui
 
 **Une interface pour traduire le contenu et les messages d'un site, et pour relire les traductions d'un contenu langue
@@ -40,7 +40,7 @@ composer require phil/translation-ui
 
 ## Prérequis
 
-PHP 8.5 ou une version plus récente, `phil/translation-bundle` 0.3.1, Twig et les recettes de
+PHP 8.5 ou une version plus récente, `phil/translation-bundle` 0.4, Twig et les recettes de
 `phil/ux-kit-bundle`. Voir [Installation](doc/fr/installation.md).
 
 ## Contribuer

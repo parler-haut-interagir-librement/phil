@@ -12,7 +12,7 @@ use Phil\TranslationMemory\Exception\InvalidSegment;
  *
  * A segment is a value: each change returns a copy. A target is never lost when the source changes: the segment
  * becomes `stale`, keeps its target and the source it translated, until a translator writes a new target or confirms
- * that the old one still holds.
+ * that the old one still holds. A stale proposal stays a proposal: `proposed` remembers that nobody accepted it.
  */
 final readonly class Segment
 {
@@ -21,6 +21,14 @@ final readonly class Segment
     public Fingerprint $fingerprint;
 
     /**
+     * Whether nobody accepted the target: true of a suggested segment, and of a stale one that was suggested.
+     */
+    public bool $proposed;
+
+    /**
+     * @param bool $proposed whether the target of a stale segment was only proposed, true unless a store says that someone
+     *                       accepted it; the other states say it themselves
+     *
      * @throws InvalidSegment when the key is empty or longer than 255 bytes, a text is not valid UTF-8, or the state
      *                        and the target disagree — a target without state, or a state without target
      */
@@ -30,6 +38,7 @@ final readonly class Segment
         public SegmentState $state = SegmentState::Untranslated,
         public ?string $target = null,
         public ?string $translatedSource = null,
+        bool $proposed = true,
     ) {
         if ('' === $key || \strlen($key) > self::MAX_KEY || !mb_check_encoding($key, 'UTF-8')) {
             throw InvalidSegment::because(\sprintf('A segment key is 1 to %d bytes of UTF-8.', self::MAX_KEY));
@@ -46,6 +55,7 @@ final readonly class Segment
         }
 
         $this->fingerprint = Fingerprint::of($source);
+        $this->proposed = SegmentState::Suggested === $state || (SegmentState::Stale === $state && $proposed);
     }
 
     /**
@@ -117,12 +127,13 @@ final readonly class Segment
     /**
      * The segment for a new text of its source. The same text, white space aside, keeps the segment as it is; another
      * text makes a segment with a target stale, and leaves one without a target untranslated; a stale segment whose
-     * source comes back to the text its target was written for is translated again.
+     * source comes back to the text its target was written for is translated again, or suggested again when nobody had
+     * accepted that target.
      */
     public function withSource(string $source): self
     {
         if (Fingerprint::of($source)->equals($this->fingerprint)) {
-            return new self($this->key, $source, $this->state, $this->target, $this->translatedSource);
+            return new self($this->key, $source, $this->state, $this->target, $this->translatedSource, $this->proposed);
         }
 
         if (null === $this->target) {
@@ -130,10 +141,10 @@ final readonly class Segment
         }
 
         if (null !== $this->translatedSource && Fingerprint::of($source)->equals(Fingerprint::of($this->translatedSource))) {
-            return new self($this->key, $source, SegmentState::Translated, $this->target, $source);
+            return new self($this->key, $source, $this->proposed ? SegmentState::Suggested : SegmentState::Translated, $this->target, $source);
         }
 
-        return new self($this->key, $source, SegmentState::Stale, $this->target, $this->translatedSource ?? $this->source);
+        return new self($this->key, $source, SegmentState::Stale, $this->target, $this->translatedSource ?? $this->source, $this->proposed);
     }
 
     /**
@@ -143,7 +154,7 @@ final readonly class Segment
      */
     public function withKey(string $key): self
     {
-        return new self($key, $this->source, $this->state, $this->target, $this->translatedSource);
+        return new self($key, $this->source, $this->state, $this->target, $this->translatedSource, $this->proposed);
     }
 
     /**

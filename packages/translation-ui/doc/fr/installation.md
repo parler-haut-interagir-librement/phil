@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=14d4da3fd702afac0ed43e83aa1b6c05db7b359c0324476b505d91186034db21 -->
+<!-- phil-dev source-sha256=49b267731ee7b0729f33f580bbee1d1979be176320487a9c10d7b75d5aefd17d -->
 # Installation
 
 ```sh
@@ -6,7 +6,7 @@ composer require phil/translation-ui
 ```
 
 Le paquet exige PHP 8.5 ou une version plus récente avec `ext-dom`, `ext-intl`, `ext-libxml` et `ext-mbstring`,
-`phil/translation-bundle` 0.3.1 avec ses tables, et Twig. Les pages demandent aussi `symfony/twig-bundle`,
+`phil/translation-bundle` 0.4 avec ses tables, et Twig. Les pages demandent aussi `symfony/twig-bundle`,
 `symfony/ux-twig-component`, la sécurité de Symfony, et les recettes de `phil/ux-kit-bundle`, que ce paquet exige. Il
 n'ajoute aucune table.
 

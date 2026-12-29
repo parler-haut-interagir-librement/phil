@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5d30164cf3602d9442807fcce7b85ff66b1c76eeeed07ecefdd7460abdeb62d6 -->
+<!-- phil-dev source-sha256=a62e974d1d1fe702e50ed14d82858333d1e6126228d1f1e98b397468bc00c62b -->
 # Mise à niveau
 
 [English](UPGRADE.md)
@@ -7,6 +7,12 @@ Ce qui change d'une version mineure de `phil/translation-memory` à la suivante,
 [journal des modifications](CHANGELOG.fr.md) liste chaque changement.
 
 ## De la 0.2 à la 0.3
+
+### Une proposition périmée reste une proposition
+
+Une application qui enregistre elle-même ses segments enregistre aussi `Segment::$proposed`, et le redonne en dernier
+argument du constructeur. Sans lui, tout segment périmé relu compte comme une proposition : quand sa source retrouve son
+premier texte, il redevient `suggested`, même si un traducteur l'avait accepté, et demande d'être accepté de nouveau.
 
 ### Une correspondance exacte peut obtenir moins de 1
 

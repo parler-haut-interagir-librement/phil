@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.1-alpha.
+The next version is 0.4.0-alpha. The [upgrade guide](UPGRADE.md) says what an application does about it.
 
 ### Added
 
@@ -18,12 +18,15 @@ The next version is 0.3.1-alpha.
 
 ### Changed
 
+- The table `phil_translation_segment` has a new column, `proposed`: generate and run a migration.
 - Requires `phil/translation-memory` 0.3, whose matches lose score when their translation was not reviewed. With the
   store `memory`, a suggestion learnt from an unreviewed segment is shown 5 points lower; the Doctrine store does not
   keep the reliability of a unit yet, and its scores are unchanged.
 
 ### Fixed
 
+- A proposal of the memory, of a machine or of a person, never accepted, was published as translated when its source
+  changed and came back to its first text. It comes back as `suggested`.
 - A decision is compared with the row as it is in the database, held until it is written. It was compared with what the
   request had read before: a text saved in between by someone else could be marked as reviewed unread, or lost.
 - The pages have no inline style any more, which a strict content security policy refused: their look comes from
