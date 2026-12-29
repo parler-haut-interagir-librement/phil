@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9c9d6de5c282290b932fe2a2a9897a2aaea76bd21495cbbf6d5c1a50ecbc140 -->
+<!-- phil-dev source-sha256=bd742fa8c563ba64a7245ac527a0600192c444cd9209f409f943ec42efb2a26f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.3-alpha.
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- `ExportRecord::$incompleteAddresses` : les lignes dont l'adresse n'a pas un
+  champ que son pays demande, ou pas de nom, ou a un code postal qui n'est pas de son pays. Les lignes restent dans le
+  fichier. Un journal qui ne garde pas le nombre relit zéro : ajoutez une colonne, zéro par défaut.
 
 ### Corrigé
 

@@ -31,6 +31,7 @@ final class ExportRecordTest extends TestCase
         self::assertEquals(new DateTimeImmutable('2026-11-20T10:30:00+00:00'), $erased->fileErasedAt);
         self::assertSame($erased, $erased->withFileErasedAt(new DateTimeImmutable('2026-11-21')));
         self::assertSame([self::ID, '2026-11', 'postcard', 'staff-1', 3, 1], [$erased->id, $erased->period->name, $erased->benefit, $erased->requestedBy, $erased->rows, $erased->withoutAddress]);
+        self::assertSame(2, $erased->incompleteAddresses);
         self::assertEquals($record->expiresAt, $erased->expiresAt);
         self::assertEquals($record->createdAt, $erased->createdAt);
         self::assertSame(ExportStatus::Written, $erased->status);
@@ -76,9 +77,11 @@ final class ExportRecordTest extends TestCase
             'Who asked for an export ' => static fn (): ExportRecord => new ExportRecord(self::ID, Period::of('p'), 'b', str_repeat('s', 256), $at, $later, 0, 0),
             'An export counts' => static fn (): ExportRecord => new ExportRecord(self::ID, Period::of('p'), 'b', 's', $at, $later, -1, 0),
             'An export counts ' => static fn (): ExportRecord => new ExportRecord(self::ID, Period::of('p'), 'b', 's', $at, $later, 0, -1),
+            'An export counts zero' => static fn (): ExportRecord => new ExportRecord(self::ID, Period::of('p'), 'b', 's', $at, $later, 0, 0, incompleteAddresses: -1),
             'An export expires' => static fn (): ExportRecord => new ExportRecord(self::ID, Period::of('p'), 'b', 's', $at, $at, 0, 0),
             'Only a written export counts' => static fn (): ExportRecord => new ExportRecord(self::ID, Period::of('p'), 'b', 's', $at, $later, 1, 0, null, ExportStatus::Reserved),
             'Only a written export counts ' => static fn (): ExportRecord => new ExportRecord(self::ID, Period::of('p'), 'b', 's', $at, $later, 0, 1, $at, ExportStatus::Refused),
+            'Only a written export counts its' => static fn (): ExportRecord => new ExportRecord(self::ID, Period::of('p'), 'b', 's', $at, $later, 0, 0, null, ExportStatus::Reserved, 1),
             'A refused export has' => static fn (): ExportRecord => new ExportRecord(self::ID, Period::of('p'), 'b', 's', $at, $later, 0, 0, null, ExportStatus::Refused),
         ] as $message => $build) {
             try {
@@ -92,6 +95,6 @@ final class ExportRecordTest extends TestCase
 
     private function record(): ExportRecord
     {
-        return new ExportRecord(self::ID, Period::of('2026-11'), 'postcard', 'staff-1', new DateTimeImmutable('2026-11-20T10:00:00+00:00'), new DateTimeImmutable('2026-11-20T11:00:00+00:00'), 3, 1);
+        return new ExportRecord(self::ID, Period::of('2026-11'), 'postcard', 'staff-1', new DateTimeImmutable('2026-11-20T10:00:00+00:00'), new DateTimeImmutable('2026-11-20T11:00:00+00:00'), 3, 1, incompleteAddresses: 2);
     }
 }

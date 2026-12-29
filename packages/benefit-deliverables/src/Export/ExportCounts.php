@@ -14,4 +14,6 @@ final class ExportCounts
     public int $rows = 0;
 
     public int $withoutAddress = 0;
+
+    public int $incompleteAddresses = 0;
 }
