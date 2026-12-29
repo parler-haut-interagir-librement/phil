@@ -22,6 +22,7 @@
         "phil/ddd": "^0.1@dev",
         "phil/ddd-bundle": "^0.5@dev || ^0.6@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
+        "psr/container": "^2.0",
         "psr/event-dispatcher": "^1.0",
         "psr/log": "^3.0",
         "symfony/config": "^8.2",
@@ -32,6 +33,7 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/event-manager": "^2.1",
         "doctrine/orm-plugin-second-level-cache": "^1.0",
         "league/flysystem": "^3.36",
         "league/flysystem-memory": "^3.31",

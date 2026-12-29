@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.1-alpha.
 
+### Fixed
+
+- Requires `psr/container`, whose `ContainerInterface` the listener that remembers the tenant of a login takes: it was
+  installed only because Symfony requires it.
+
 ### Security
 
 - [FrankenPHP's worker mode](doc/integrations.md#frankenphps-worker-mode) asks for FrankenPHP 1.14.3 or later in worker
