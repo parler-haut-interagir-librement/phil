@@ -132,7 +132,7 @@ final class MakeDddTest extends TestCase
         self::assertStringContainsString('"Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping and phil/ddd only.', $output);
         self::assertStringContainsString('Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.', $output);
         self::assertStringContainsString('Its templates go in Infrastructure/templates/, named @Catalog/..., and its assets in Infrastructure/assets/, named', $output);
-        self::assertStringContainsString('Catalog/..., with its Stimulus controllers in assets/controllers/catalog/: clear the cache once for Stimulus to see', $output);
+        self::assertStringContainsString('catalog/..., with its Stimulus controllers in assets/controllers/catalog/: clear the cache once for Stimulus to see', $output);
         self::assertStringContainsString('this new folder.', $output);
     }
 

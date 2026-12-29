@@ -6813,7 +6813,7 @@
                             "enabled": true,
                             "source_directory": "%kernel.project_dir%/src"
                         },
-                        "description": "Adds the Infrastructure/assets/ folder of each context to the AssetMapper paths, under the name of the context, and its controllers/ to the Stimulus controller paths."
+                        "description": "Adds the Infrastructure/assets/ folder of each context to the AssetMapper paths, under the name of the context in snake_case, and its controllers/ to the Stimulus controller paths."
                     },
                     "context_templates": {
                         "anyOf": [

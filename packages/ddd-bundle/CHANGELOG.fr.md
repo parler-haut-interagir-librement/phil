@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8d98da4dea7810444b16037a16ca91fd562e23f735560010c67f5afe6c757227 -->
+<!-- phil-dev source-sha256=1a7916e10b14b811c3193c52e2a941dbc4e358dae831326f51c083b051ed3cd8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,7 +16,7 @@ Un contexte contient tout ce qu'il affiche : ses assets et ses gabarits rejoigne
 ### Ajouté
 
 - `context_templates` : avec Twig, `src/<Context>/Infrastructure/templates/` est l'espace de noms Twig `@<Context>`.
-- `context_assets` : avec AssetMapper, `src/<Context>/Infrastructure/assets/` est servi sous `<Context>/` ; avec
+- `context_assets` : avec AssetMapper, `src/<Context>/Infrastructure/assets/` est servi sous `<context>/` ; avec
   StimulusBundle en plus, son `controllers/` est un chemin de contrôleurs, et
   `controllers/ordering/preview_controller.js` est `ordering--preview`. Les deux options sont actives par défaut,
   prennent les mêmes clés que `context_translations`, et n'ajoutent rien sans le paquet ou le dossier : voir les

@@ -25,8 +25,8 @@ phil_ddd:
         # Type: string, not empty. Default: '%kernel.project_dir%/src'
         source_directory: '%kernel.project_dir%/src'
 
-    # Adds the Infrastructure/assets/ folder of each context to the AssetMapper paths, under the name of the context,
-    # and its controllers/ to the Stimulus controller paths. The same two keys.
+    # Adds the Infrastructure/assets/ folder of each context to the AssetMapper paths, under the name of the context
+    # in snake_case, and its controllers/ to the Stimulus controller paths. The same two keys.
     context_assets:
         enabled: true
         source_directory: '%kernel.project_dir%/src'
@@ -95,7 +95,7 @@ same file names:
 | Folder of `src/Ordering/Infrastructure/` | Needs | Prepended to | A file | Its name |
 |---|---|---|---|---|
 | `templates/` | `symfony/twig-bundle` | `twig.paths` | `show.html.twig` | `@Ordering/show.html.twig` |
-| `assets/` | `symfony/asset-mapper` | `asset_mapper.paths` | `images/logo.svg` | `asset('Ordering/images/logo.svg')` |
+| `assets/` | `symfony/asset-mapper` | `asset_mapper.paths` | `images/logo.svg` | `asset('ordering/images/logo.svg')` |
 | `assets/controllers/` | `symfony/stimulus-bundle` too | `stimulus.controller_paths` | `ordering/preview_controller.js` | `ordering--preview` |
 
 ```yaml
@@ -106,8 +106,8 @@ twig:
         '%kernel.project_dir%/src/Ordering/Infrastructure/templates': Ordering
 asset_mapper:
     paths:
-        '%kernel.project_dir%/src/Billing/Infrastructure/assets': Billing
-        '%kernel.project_dir%/src/Ordering/Infrastructure/assets': Ordering
+        '%kernel.project_dir%/src/Billing/Infrastructure/assets': billing
+        '%kernel.project_dir%/src/Ordering/Infrastructure/assets': ordering
 stimulus:
     controller_paths:
         - '%kernel.project_dir%/src/Billing/Infrastructure/assets/controllers'

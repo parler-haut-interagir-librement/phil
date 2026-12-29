@@ -315,12 +315,12 @@ final class PhilDddBundleTest extends TestCase
         );
     }
 
-    public function testTheAssetsFolderOfEachContextIsAnAssetPathNamedAfterTheContext(): void
+    public function testTheAssetsFolderOfEachContextIsAnAssetPathNamedAfterTheContextInSnakeCase(): void
     {
         $container = $this->prepend([], ['asset_mapper']);
 
         self::assertSame(
-            [['paths' => [self::SOURCE.'/Catalog/Infrastructure/assets' => 'Catalog', self::SOURCE.'/Ordering/Infrastructure/assets' => 'Ordering']]],
+            [['paths' => [self::SOURCE.'/Catalog/Infrastructure/assets' => 'catalog', self::SOURCE.'/Ordering/Infrastructure/assets' => 'ordering']]],
             $container->getExtensionConfig('asset_mapper'),
         );
         self::assertSame(

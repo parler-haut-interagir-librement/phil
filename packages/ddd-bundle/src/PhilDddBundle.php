@@ -10,6 +10,7 @@ use Phil\Ddd\Bus\QueryBus;
 use Phil\Ddd\Identifier\Identifier;
 use Phil\DddBundle\Application\Attribute\AsCommandHandler;
 use Phil\DddBundle\Application\Attribute\AsQueryHandler;
+use Phil\DddBundle\Application\Maker\ContextName;
 use Phil\DddBundle\Infrastructure\Doctrine\IdentifierTypesPass;
 use Phil\DddBundle\Infrastructure\HttpKernel\IdentifierValueResolver;
 use Phil\DddBundle\Infrastructure\Maker\MakeDddCommand;
@@ -56,8 +57,8 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
  *
  * **Each context holds what it displays.** In the `Infrastructure/` of every context under the source directory,
  * `translations/` is prepended to the translator paths, `templates/` to the Twig paths and `assets/` to the AssetMapper
- * paths, the last two under the name of the context, and `assets/controllers/` to the Stimulus controller paths. Each
- * needs its extension, and the application's own configuration is merged after it.
+ * paths, the last two under the name of the context, in snake_case for the assets, and `assets/controllers/` to the
+ * Stimulus controller paths. Each needs its extension, and the application's own configuration is merged after it.
  */
 final class PhilDddBundle extends AbstractBundle
 {
@@ -79,7 +80,7 @@ final class PhilDddBundle extends AbstractBundle
                     ->defaultNull()
                 ->end()
                 ->append($this->contextFolderNode('context_translations', 'Adds the Infrastructure/translations/ folder of each context to the translator paths.'))
-                ->append($this->contextFolderNode('context_assets', 'Adds the Infrastructure/assets/ folder of each context to the AssetMapper paths, under the name of the context, and its controllers/ to the Stimulus controller paths.'))
+                ->append($this->contextFolderNode('context_assets', 'Adds the Infrastructure/assets/ folder of each context to the AssetMapper paths, under the name of the context in snake_case, and its controllers/ to the Stimulus controller paths.'))
                 ->append($this->contextFolderNode('context_templates', 'Adds the Infrastructure/templates/ folder of each context to the Twig paths, in the namespace of the context.'))
             ->end();
     }
@@ -106,7 +107,7 @@ final class PhilDddBundle extends AbstractBundle
         $assets = $this->contextFolders($builder, 'asset_mapper', 'assets');
 
         if ([] !== $assets) {
-            $builder->prependExtensionConfig('asset_mapper', ['paths' => $assets]);
+            $builder->prependExtensionConfig('asset_mapper', ['paths' => array_map(ContextName::snakeCase(...), $assets)]);
             $this->prependControllers($builder, array_keys($assets));
         }
     }

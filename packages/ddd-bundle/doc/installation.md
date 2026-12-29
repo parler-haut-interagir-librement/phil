@@ -114,7 +114,7 @@ elsewhere, sets `context_translations` (see [configuration.md](configuration.md#
 ## Assets and templates of the contexts
 
 Nothing to configure either. With Twig, `src/<Context>/Infrastructure/templates/` is the namespace `@<Context>`; with
-AssetMapper, `src/<Context>/Infrastructure/assets/` is served under `<Context>/`; with StimulusBundle as well, the
+AssetMapper, `src/<Context>/Infrastructure/assets/` is served under `<context>/`; with StimulusBundle as well, the
 controllers in `assets/controllers/<context>/` are identified as `<context>--<name>`. The application keeps its entry
 point in `assets/` and its layout in `templates/`. The options are `context_assets` and `context_templates` (see
 [configuration.md](configuration.md#context-assets-and-templates), which also has a note for Tailwind).

@@ -58,8 +58,8 @@ final class ContextDisplayTest extends KernelTestCase
     {
         self::bootKernel();
 
-        self::assertStringContainsString('<title>Billing</title>', $this->served('Billing/images/logo.svg'));
-        self::assertStringContainsString('<title>Ordering</title>', $this->served('Ordering/images/logo.svg'));
+        self::assertStringContainsString('<title>Billing</title>', $this->served('billing/images/logo.svg'));
+        self::assertStringContainsString('<title>Ordering</title>', $this->served('ordering/images/logo.svg'));
     }
 
     /**
@@ -72,8 +72,8 @@ final class ContextDisplayTest extends KernelTestCase
 
         $controllers = $this->controllers();
 
-        self::assertSame('Billing/controllers/billing/preview_controller.js', $controllers['billing--preview'] ?? null);
-        self::assertSame('Ordering/controllers/ordering/preview_controller.js', $controllers['ordering--preview'] ?? null);
+        self::assertSame('billing/controllers/billing/preview_controller.js', $controllers['billing--preview'] ?? null);
+        self::assertSame('ordering/controllers/ordering/preview_controller.js', $controllers['ordering--preview'] ?? null);
         self::assertStringContainsString("previewed = 'billing'", $this->served($controllers['billing--preview']));
         self::assertStringContainsString("previewed = 'ordering'", $this->served($controllers['ordering--preview']));
     }
@@ -100,7 +100,7 @@ final class ContextDisplayTest extends KernelTestCase
         self::bootKernel(['configuration' => ['context_assets' => false, 'context_templates' => false]]);
 
         self::assertFalse($this->twig()->getLoader()->exists('@Billing/show.html.twig'));
-        self::assertNull($this->assets()->getAsset('Billing/images/logo.svg'));
+        self::assertNull($this->assets()->getAsset('billing/images/logo.svg'));
         self::assertSame(['menu'], array_keys($this->controllers()));
     }
 
@@ -120,7 +120,7 @@ final class ContextDisplayTest extends KernelTestCase
         self::bootKernel(['directory' => $directory]);
 
         self::assertSame('The parcel.', $this->render('@Shipping/parcel/show.html.twig'));
-        self::assertSame('<svg/>', $this->served('Shipping/images/logo.svg'));
+        self::assertSame('<svg/>', $this->served('shipping/images/logo.svg'));
     }
 
     /**

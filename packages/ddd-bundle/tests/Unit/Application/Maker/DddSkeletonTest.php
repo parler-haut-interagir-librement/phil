@@ -106,7 +106,7 @@ final class DddSkeletonTest extends TestCase
             array_map(static fn (SkeletonFile $file): string => $file->path, $files),
         );
         self::assertStringContainsString('`show.html.twig` is `@OrderManagement/show.html.twig`', $files[0]->contents);
-        self::assertStringContainsString("`asset('OrderManagement/images/logo.svg')`", $files[0]->contents);
+        self::assertStringContainsString("`asset('order_management/images/logo.svg')`", $files[0]->contents);
         self::assertStringContainsString('`order_management/preview_controller.js` is `order-management--preview`', $files[0]->contents);
     }
 

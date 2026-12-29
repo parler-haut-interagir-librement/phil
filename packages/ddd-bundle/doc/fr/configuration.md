@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c11cf82220d32499434fab18c9f2f282a5b51c7c044c74717673014d71f7be41 -->
+<!-- phil-dev source-sha256=2b567b8b835b0a941e7b96884ae075dc1e68c8a419aff35e29e1fe0357aa4028 -->
 # Référence de la configuration
 
 La configuration se trouve sous la clé `phil_ddd`. Elle a cinq clés, toutes facultatives.
@@ -26,8 +26,8 @@ phil_ddd:
         # Type: string, not empty. Default: '%kernel.project_dir%/src'
         source_directory: '%kernel.project_dir%/src'
 
-    # Adds the Infrastructure/assets/ folder of each context to the AssetMapper paths, under the name of the context,
-    # and its controllers/ to the Stimulus controller paths. The same two keys.
+    # Adds the Infrastructure/assets/ folder of each context to the AssetMapper paths, under the name of the context
+    # in snake_case, and its controllers/ to the Stimulus controller paths. The same two keys.
     context_assets:
         enabled: true
         source_directory: '%kernel.project_dir%/src'
@@ -96,7 +96,7 @@ donc avoir les mêmes noms de fichiers.
 | Dossier de `src/Ordering/Infrastructure/` | Exige | Ajouté en tête de | Un fichier | Son nom |
 |---|---|---|---|---|
 | `templates/` | `symfony/twig-bundle` | `twig.paths` | `show.html.twig` | `@Ordering/show.html.twig` |
-| `assets/` | `symfony/asset-mapper` | `asset_mapper.paths` | `images/logo.svg` | `asset('Ordering/images/logo.svg')` |
+| `assets/` | `symfony/asset-mapper` | `asset_mapper.paths` | `images/logo.svg` | `asset('ordering/images/logo.svg')` |
 | `assets/controllers/` | `symfony/stimulus-bundle` aussi | `stimulus.controller_paths` | `ordering/preview_controller.js` | `ordering--preview` |
 
 ```yaml
@@ -107,8 +107,8 @@ twig:
         '%kernel.project_dir%/src/Ordering/Infrastructure/templates': Ordering
 asset_mapper:
     paths:
-        '%kernel.project_dir%/src/Billing/Infrastructure/assets': Billing
-        '%kernel.project_dir%/src/Ordering/Infrastructure/assets': Ordering
+        '%kernel.project_dir%/src/Billing/Infrastructure/assets': billing
+        '%kernel.project_dir%/src/Ordering/Infrastructure/assets': ordering
 stimulus:
     controller_paths:
         - '%kernel.project_dir%/src/Billing/Infrastructure/assets/controllers'

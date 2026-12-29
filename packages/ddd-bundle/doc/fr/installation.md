@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2802a0c066c7049b7f029dc273f8ecd29192e35caa1a589af1f3b7c40c236e49 -->
+<!-- phil-dev source-sha256=5f6171b84a1bd0ecc1bffee8043272c32c73f5fb11bb478a0493d0779fd9421e -->
 # Installation
 
 ## Prérequis
@@ -117,7 +117,7 @@ contextes ailleurs, règle `context_translations` (voir [configuration.md](confi
 ## Assets et gabarits des contextes
 
 Rien à configurer non plus. Avec Twig, `src/<Context>/Infrastructure/templates/` est l'espace de noms `@<Context>` ; avec
-AssetMapper, `src/<Context>/Infrastructure/assets/` est servi sous `<Context>/` ; avec StimulusBundle en plus, les
+AssetMapper, `src/<Context>/Infrastructure/assets/` est servi sous `<context>/` ; avec StimulusBundle en plus, les
 contrôleurs de `assets/controllers/<context>/` ont pour identifiant `<context>--<name>`. L'application garde son point
 d'entrée dans `assets/` et sa mise en page dans `templates/`. Les options sont `context_assets` et `context_templates`
 (voir [configuration.md](configuration.md#assets-et-gabarits-des-contextes), qui a aussi une note pour Tailwind).

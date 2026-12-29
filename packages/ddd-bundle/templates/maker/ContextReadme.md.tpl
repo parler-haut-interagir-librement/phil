@@ -42,7 +42,7 @@ controller, a template, a form — translates them, in the `{{domain}}` domain.
 | Folder of `Infrastructure/` | Holds | Named |
 |---|---|---|
 | `templates/` | The Twig templates of the context | `show.html.twig` is `@{{context}}/show.html.twig` |
-| `assets/` | Its styles, images and scripts, all public | `images/logo.svg` is `asset('{{context}}/images/logo.svg')` |
+| `assets/` | Its styles, images and scripts, all public | `images/logo.svg` is `asset('{{domain}}/images/logo.svg')` |
 | `assets/controllers/{{domain}}/` | Its Stimulus controllers | `{{domain}}/preview_controller.js` is `{{identifier}}--preview` |
 
 Keep the `{{domain}}/` folder: Stimulus names a controller after its path below `controllers/`, and two contexts may

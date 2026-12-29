@@ -22,7 +22,7 @@ use InvalidArgumentException;
  * │   └── Handler/     # <Name>Handler, of a command or of a query
  * └── Infrastructure/
  *     ├── translations/ # <context>.<locale>.<format>, the context's own translation domain
- *     ├── assets/       # served under <Context>/
+ *     ├── assets/       # served under <context>/
  *     │   └── controllers/<context>/ # the Stimulus controllers, identified as <context>--<name>
  *     └── templates/    # the Twig namespace @<Context>
  * ```
@@ -117,7 +117,7 @@ final readonly class DddSkeleton
     {
         $this->name($context, 'context');
 
-        return strtolower(implode('_', $this->split($context)));
+        return ContextName::snakeCase($context);
     }
 
     /**
@@ -281,17 +281,7 @@ final readonly class DddSkeleton
      */
     private function words(string $name): string
     {
-        return strtolower(implode(' ', $this->split($name)));
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function split(string $name): array
-    {
-        $words = preg_split('/(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])/', $name);
-
-        return false === $words ? [$name] : $words;
+        return strtolower(implode(' ', ContextName::words($name)));
     }
 
     /**

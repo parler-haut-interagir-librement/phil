@@ -67,7 +67,7 @@ final class MakeDddContext extends AbstractDddMaker
             \sprintf('"%s" to the contexts of the Deptrac rules, whose Domain admits Doctrine\\ORM\\Mapping and phil/ddd only.', $context),
             \sprintf('Its messages for people go in src/%s/Infrastructure/translations/, in the "%s" translation domain.', $context, $domain),
             \sprintf('Its templates go in Infrastructure/templates/, named @%s/..., and its assets in Infrastructure/assets/, named', $context),
-            \sprintf('%s/..., with its Stimulus controllers in assets/controllers/%s/: clear the cache once for Stimulus to see', $context, $domain),
+            \sprintf('%s/..., with its Stimulus controllers in assets/controllers/%s/: clear the cache once for Stimulus to see', $domain, $domain),
             'this new folder.',
         ];
     }

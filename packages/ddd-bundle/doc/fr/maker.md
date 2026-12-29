@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc5e765da681b81a46311676ed13df91c395b92928a94f657c3f92e2a2815da6 -->
+<!-- phil-dev source-sha256=d97453e3278e0652b8d7d75f533b5da28d92b9886556b112ddb55f87ace44805 -->
 # Commandes Maker
 
 Avec `symfony/maker-bundle` installé, le bundle ajoute cinq commandes qui écrivent le squelette d'un contexte délimité et
@@ -250,7 +250,8 @@ Ce qu'affiche un contexte vit avec lui, sous des noms qui portent le contexte (v
 [configuration.md](configuration.md#assets-et-gabarits-des-contextes)) :
 
 - **`Infrastructure/templates/`** est l'espace de noms Twig du contexte : `@Catalog/show.html.twig`.
-- **`Infrastructure/assets/`** est servi sous le nom du contexte : `asset('Catalog/images/logo.svg')`.
+- **`Infrastructure/assets/`** est servi sous le nom du contexte en snake_case, comme son domaine de traduction :
+  `asset('catalog/images/logo.svg')`.
 - **`Infrastructure/assets/controllers/catalog/`** contient ses contrôleurs Stimulus : `preview_controller.js` est
   `catalog--preview`, et `order_management/preview_controller.js` est `order-management--preview`. Le dossier répète le
   contexte, en snake_case comme le domaine de traduction, parce que StimulusBundle n'a pas d'autre préfixe à donner.
@@ -316,7 +317,7 @@ $ bin/console make:ddd:context Catalog
  "Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping and phil/ddd only.
  Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.
  Its templates go in Infrastructure/templates/, named @Catalog/..., and its assets in Infrastructure/assets/, named
- Catalog/..., with its Stimulus controllers in assets/controllers/catalog/: clear the cache once for Stimulus to see
+ catalog/..., with its Stimulus controllers in assets/controllers/catalog/: clear the cache once for Stimulus to see
  this new folder.
 
 $ bin/console make:ddd:identifier Catalog Product

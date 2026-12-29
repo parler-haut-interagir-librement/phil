@@ -245,7 +245,8 @@ What a context displays lives with it, under names that carry the context (see
 [configuration.md](configuration.md#context-assets-and-templates)):
 
 - **`Infrastructure/templates/`** is the Twig namespace of the context: `@Catalog/show.html.twig`.
-- **`Infrastructure/assets/`** is served under the name of the context: `asset('Catalog/images/logo.svg')`.
+- **`Infrastructure/assets/`** is served under the name of the context in snake_case, as its translation domain:
+  `asset('catalog/images/logo.svg')`.
 - **`Infrastructure/assets/controllers/catalog/`** holds its Stimulus controllers: `preview_controller.js` is
   `catalog--preview`, and `order_management/preview_controller.js` is `order-management--preview`. The folder repeats the
   context, in snake_case as the translation domain, because StimulusBundle has no other prefix to give.
@@ -309,7 +310,7 @@ $ bin/console make:ddd:context Catalog
  "Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping and phil/ddd only.
  Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.
  Its templates go in Infrastructure/templates/, named @Catalog/..., and its assets in Infrastructure/assets/, named
- Catalog/..., with its Stimulus controllers in assets/controllers/catalog/: clear the cache once for Stimulus to see
+ catalog/..., with its Stimulus controllers in assets/controllers/catalog/: clear the cache once for Stimulus to see
  this new folder.
 
 $ bin/console make:ddd:identifier Catalog Product
