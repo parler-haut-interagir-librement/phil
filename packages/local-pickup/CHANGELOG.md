@@ -19,6 +19,12 @@ The next version is 0.1.5-alpha.
 - Refuses `phil/notifications-bundle` before 0.9.0-alpha, its latest security release, when installed; earlier
   versions are no longer accepted.
 
+### Fixed
+
+- `PickupPersonalData::export()` gives all that is kept of the customer: the service, when the order was placed, ready,
+  held until and ended, when and how their arrival was signalled, and, for a hand-over, its point and the person they
+  had designated.
+
 ## 0.1.4-alpha - 2026-12-26
 
 ### Security

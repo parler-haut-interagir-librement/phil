@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0a7edaa27f073a449b08bc84507f0b3b225ca1f9c800429292f7c37c4c323bc8 -->
+<!-- phil-dev source-sha256=bf6c912bee2f563b57ddd4951c6778ebeba2ced005697cf54dc74296ea8f4ec2 -->
 # Sécurité et vie privée
 
 ## Le secret
@@ -41,11 +41,11 @@ l'état lève `InvalidPickup` — et les deux lecteurs sont soumis au fuzzing.
 ## Renseignements personnels
 
 `PickupPersonalData` sert le module de vie privée d'une application : son `export()` donne les ramassages et les remises
-d'un client avec les noms des personnes qui ramassent, et son `erase()` efface les noms des personnes désignées pour
-ramasser et de celles qui ont ramassé, en gardant ce qui a été remis, où et quand, pour la comptabilité. Il déclare
-chaque stockage comme `redacted` et peut être relancé sans dommage. Une application qui utilise phil/privacy-bundle
-l'enveloppe dans son propre `PersonalDataExporter` et son propre `PersonalDataEraser`, sous le nom de module qu'elle
-choisit :
+d'un client avec leurs heures, leur service, le signal d'arrivée et les noms des personnes désignées et de celles qui
+ont ramassé. Il ne nomme jamais l'employé qui a remis la commande. Son `erase()` efface ces noms, en gardant ce qui a
+été remis, où et quand, pour la comptabilité. Il déclare chaque stockage comme `redacted` et peut être relancé sans
+dommage. Une application qui utilise phil/privacy-bundle l'enveloppe dans son propre `PersonalDataExporter` et son
+propre `PersonalDataEraser`, sous le nom de module qu'elle choisit :
 
 ```php
 use Phil\LocalPickup\PickupPersonalData;

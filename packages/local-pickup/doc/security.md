@@ -38,10 +38,11 @@ are read strictly — any field missing, of the wrong type, out of bounds or inc
 ## Personal data
 
 `PickupPersonalData` serves an application's privacy module: its `export()` gives a customer's pickups and hand-overs
-with the collectors' names, and its `erase()` blanks the names of the people designated to collect and of those who
-collected, keeping what was handed over, where and when for the accounts. It reports each store as `redacted` and runs
-again without harm. An application using phil/privacy-bundle wraps it in its own `PersonalDataExporter` and
-`PersonalDataEraser`, under the module name it chooses:
+with their times, their service, the signal of arrival and the names of the people designated and of those who
+collected. It never names the staff who handed the order over. Its `erase()` blanks those names, keeping what was
+handed over, where and when for the accounts. It reports each store as `redacted` and runs again without harm. An
+application using phil/privacy-bundle wraps it in its own `PersonalDataExporter` and `PersonalDataEraser`, under the
+module name it chooses:
 
 ```php
 use Phil\LocalPickup\PickupPersonalData;

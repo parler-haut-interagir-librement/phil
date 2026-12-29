@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5186baed36b96b4d7b5b8c32dfbeb6025a124b64cae4c0aa7a68614fa793e3cc -->
+<!-- phil-dev source-sha256=5313874086a5b561a4e02a3db34e0d6b1fa1b1923613d27cf35080ecac3ab860 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,12 @@ La prochaine version est la 0.1.5-alpha.
   commande `A-1` étaient pris pour ceux de `a-1`. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/notifications-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
   les versions antérieures ne sont plus acceptées.
+
+### Corrigé
+
+- `PickupPersonalData::export()` donne tout ce qui est gardé du client : le service, les heures de la commande, de sa
+  préparation, de la fin de sa garde et de sa fin, l'heure et la source du signal d'arrivée, et, pour une remise, son
+  point et la personne qu'il avait désignée.
 
 ## 0.1.4-alpha - 2026-12-26
 
