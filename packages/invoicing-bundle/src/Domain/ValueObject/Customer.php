@@ -44,4 +44,9 @@ final readonly class Customer
             array_map(static fn (string $line): string => Text::printable($line, 200, 'An address line'), $address),
         );
     }
+
+    public function withoutEmail(): self
+    {
+        return new self($this->reference, $this->name, null, $this->address);
+    }
 }

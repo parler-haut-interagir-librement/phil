@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=60492e1c603a45af088f6894c35124471fcfd1c95e639ae6944e282c2d616246 -->
+<!-- phil-dev source-sha256=43d7dc35b50a57d09115fe50b2a458763a5fc0b5febc4875fbf9cc394aa07d7f -->
 # phil/invoicing-bundle
 
 **Des factures hors du panier : numérotées sans trou, échéances et escomptes de règlement, paiements partiels, annulations et relances.**
@@ -31,6 +31,7 @@ de nouveau à l'exécution suivante.
 | Les numéros du registre des documents de phil/commerce-bundle, série `invoice` | Implémenté et testé |
 | Les factures gardées par Doctrine DBAL, ou en mémoire | Implémenté et testé |
 | `phil:invoicing:remind`, les relances quotidiennes | Implémenté et testé |
+| Les factures d'un client dans ses demandes d'accès et d'effacement, avec phil/privacy-bundle | Implémenté et testé |
 | Le PDF d'une facture et son courriel, par l'application au moyen d'`InvoiceSender` | Prévu |
 | Un lien de paiement du solde, Factur-X, les factures récurrentes | Prévu |
 
@@ -40,7 +41,7 @@ de nouveau à l'exécution suivante.
 |---|---|
 | [Installation](doc/fr/installation.md) | Les prérequis, l'installation, et la table à migrer. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
-| [Utilisation](doc/fr/usage.md) | Le brouillon, l'émission, les paiements, les escomptes, les annulations et les relances. |
+| [Utilisation](doc/fr/usage.md) | Le brouillon, l'émission, les paiements, les escomptes, les annulations, les relances et les renseignements personnels. |
 | [Points d'extension](doc/fr/extension-points.md) | Les services à remplacer, les étiquettes à compléter, et quand ils sont stables. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle, sa cible de fuzz et sa barre de mutation. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque service du bundle. |

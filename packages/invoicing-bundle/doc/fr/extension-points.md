@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=83ead826ed4eac74fa680d11f17a8d8340c4296564a54d53b7a8135ac296f4fd -->
+<!-- phil-dev source-sha256=2e21657b0eae53dc0e624af7cc0ad4676c01b5a0684d8111c76a32c187723eb3 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -39,3 +39,17 @@ le PDF et le courriel dans les mots et les gabarits de l'application.
 Les numéros du stockage `doctrine` viennent du registre des documents de phil/commerce-bundle, série `invoice`, que
 `InvoiceDocumentTypes` déclare avec l'étiquette `phil_commerce.document_types`. Un numéro à vous est pris dans la
 transaction qui enregistre la facture, et rendu si elle est annulée.
+
+## `InvoiceRepository`
+
+Quatre de ses méthodes tiennent ce que promet `InvoiceDesk` :
+
+- `findForChange()` verrouille la facture en écriture jusqu'à la fin de la transaction, `SELECT … FOR UPDATE` en SQL :
+  sans ce verrou, un de deux paiements reçus en même temps est perdu.
+- `overdue()` donne les factures qui suivent celle qu'on lui donne, par échéance puis par identifiant, pour qu'une
+  exécution des relances les lise toutes, une page après l'autre.
+- `ofCustomer()` compare la référence octet par octet.
+- `remove()` supprime un brouillon, pour une demande d'effacement ; sans facture de cet identifiant, elle ne fait rien.
+
+L'`InvoiceTransactions` de votre stockage peut relancer un changement que le stockage abandonne : le changement relit la
+facture et n'envoie rien.

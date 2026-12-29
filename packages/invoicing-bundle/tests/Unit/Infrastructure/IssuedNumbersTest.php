@@ -12,6 +12,7 @@ use Phil\CommerceBundle\Application\DocumentRegister;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineDocumentNumbering;
 use Phil\CommerceBundle\Infrastructure\Doctrine\Entity\DocumentSequence;
 use Phil\InvoicingBundle\Application\InvoiceDesk;
+use Phil\InvoicingBundle\Application\Port\InvoiceNumbers;
 use Phil\InvoicingBundle\Domain\Exception\InvalidInvoice;
 use Phil\InvoicingBundle\Domain\ValueObject\Customer;
 use Phil\InvoicingBundle\Domain\ValueObject\InvoiceLine;
@@ -21,6 +22,7 @@ use Phil\InvoicingBundle\Infrastructure\Commerce\InvoiceDocumentTypes;
 use Phil\InvoicingBundle\Infrastructure\Commerce\RegisterInvoiceNumbers;
 use Phil\InvoicingBundle\Infrastructure\Doctrine\DbalInvoiceRepository;
 use Phil\InvoicingBundle\Infrastructure\Doctrine\DbalTransactions;
+use Phil\InvoicingBundle\Tests\Fixture\Exception\GivenUp;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -48,14 +50,7 @@ final class IssuedNumbersTest extends TestCase
 
         $this->entityManager = new EntityManager($connection, $configuration);
         new SchemaTool($this->entityManager)->createSchema([$this->entityManager->getClassMetadata(DocumentSequence::class)]);
-        $this->desk = new InvoiceDesk(
-            $invoices = new DbalInvoiceRepository($connection),
-            new RegisterInvoiceNumbers(new DocumentRegister([new InvoiceDocumentTypes()], new DoctrineDocumentNumbering($this->entityManager, [], 8)), $invoices),
-            new DbalTransactions($connection),
-            new MockClock('2026-12-01'),
-            PaymentTerms::of(30),
-            ReminderPolicy::of([1]),
-        );
+        $this->desk = $this->desk($this->numbers());
     }
 
     public function testEachInvoiceTakesTheNextNumber(): void
@@ -100,6 +95,43 @@ final class IssuedNumbersTest extends TestCase
 
         self::assertSame('INV-00000003', $this->desk->issue($this->draft())->number());
         self::assertSame('INV-00000004', $this->desk->issue($this->draft())->number());
+    }
+
+    public function testAnIssueRunAgainTakesOneNumber(): void
+    {
+        $numbers = new class($this->numbers()) implements InvoiceNumbers {
+            public int $taken = 0;
+
+            public function __construct(private readonly InvoiceNumbers $numbers)
+            {
+            }
+
+            public function next(): string
+            {
+                $number = $this->numbers->next();
+
+                return 1 === ++$this->taken ? throw new GivenUp('deadlock') : $number;
+            }
+        };
+
+        self::assertSame('INV-00000001', $this->desk($numbers)->issue($this->draft())->number());
+        self::assertSame(2, $numbers->taken);
+        self::assertSame('INV-00000002', $this->desk->issue($this->draft())->number());
+    }
+
+    private function numbers(): InvoiceNumbers
+    {
+        return new RegisterInvoiceNumbers(
+            new DocumentRegister([new InvoiceDocumentTypes()], new DoctrineDocumentNumbering($this->entityManager, [], 8)),
+            new DbalInvoiceRepository($this->entityManager->getConnection()),
+        );
+    }
+
+    private function desk(InvoiceNumbers $numbers): InvoiceDesk
+    {
+        $connection = $this->entityManager->getConnection();
+
+        return new InvoiceDesk(new DbalInvoiceRepository($connection), $numbers, new DbalTransactions($connection), new MockClock('2026-12-01'), PaymentTerms::of(30), ReminderPolicy::of([1]));
     }
 
     private function draft(): string

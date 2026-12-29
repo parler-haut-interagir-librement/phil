@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=89fc645e43b4fb3bbd8c55f71c9d8872e2b8516480548259e5d0f6236638f498 -->
+<!-- phil-dev source-sha256=dd3a81abd1df0e893375c10dd9c0a5f3f30271121d2fd1effb58a2fde8abb483 -->
 # Référence
 
 ## Domaine
@@ -17,17 +17,18 @@
 | `Domain\Exception\InvoicingExceptionInterface` | Chaque exception du bundle |
 | `Domain\Exception\InvalidInvoice` | Une valeur refusée, ou un changement que l'état d'une facture ne permet pas |
 | `Domain\Exception\InvoiceNotFound` | Aucune facture n'a cet identifiant |
+| `Domain\Exception\InvoiceBusy` | La base a abandonné un changement au profit d'autres, chaque fois : rien n'a changé |
 | `Domain\Exception\InvoiceNotSent` | Un expéditeur n'a pas pu envoyer, ou aucun n'est configuré |
 
 ## Application
 
 | Classe | Rôle |
 |---|---|
-| `Application\InvoiceDesk` | Rédige, émet, envoie, note les paiements, annule et relance ; service public |
+| `Application\InvoiceDesk` | Rédige, émet, envoie, note les paiements, annule, relance et oublie un client ; service public |
 | `Application\ReminderRun` | Les factures qu'une exécution a relancées, et celles qui ont échoué |
 | `Application\Port\InvoiceNumbers` | Le numéro suivant de la série, dans la transaction |
 | `Application\Port\InvoiceSender` | Envoie factures et relances ; celui de l'application |
-| `Application\Port\InvoiceTransactions` | Exécute un changement dans une transaction du stockage |
+| `Application\Port\InvoiceTransactions` | Exécute un changement dans une transaction du stockage, de nouveau quand le stockage l'abandonne |
 
 ## Infrastructure
 
@@ -43,5 +44,6 @@
 | `Infrastructure\Memory\SequentialInvoiceNumbers` | Des numéros comptés en mémoire |
 | `Infrastructure\Memory\ImmediateTransactions` | Exécute chaque changement tout de suite |
 | `Infrastructure\Storage\InvoiceDocument` | Une facture en un document JSON, lu strictement |
+| `Infrastructure\Privacy\InvoicingPrivacy` | Les factures dans les demandes d'accès et d'effacement de phil/privacy-bundle |
 | `Infrastructure\Console\RemindCommand` | `phil:invoicing:remind` |
 | `PhilInvoicingBundle` | Le bundle et sa configuration `phil_invoicing` |

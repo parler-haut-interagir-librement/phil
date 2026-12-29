@@ -6,6 +6,7 @@ namespace Phil\InvoicingBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Override;
 use Phil\InvoicingBundle\Domain\InvoiceStatus;
 use Phil\InvoicingBundle\Domain\Model\Invoice;
@@ -15,8 +16,11 @@ use UnexpectedValueException;
 
 /**
  * The invoices in the table of InvoicingTables, through Doctrine DBAL. A save updates the row of the invoice and inserts
- * it when there is none: the desk saves inside a transaction that read the invoice first, so two saves of one new
- * draft never race.
+ * it when there is none.
+ *
+ * A save writes the whole invoice, over what another connection saved since it was read: a change starts from
+ * `findForChange()`, in the transaction that saves it. SQLite has no lock for a row; it refuses the write of a
+ * transaction whose read is outdated, and DbalTransactions runs it again.
  */
 final readonly class DbalInvoiceRepository implements InvoiceRepository
 {
@@ -48,6 +52,22 @@ final readonly class DbalInvoiceRepository implements InvoiceRepository
     }
 
     #[Override]
+    public function findForChange(string $id): ?Invoice
+    {
+        $query = $this->connection->createQueryBuilder()
+            ->select('id', 'document')
+            ->from(InvoicingTables::INVOICES)
+            ->where('id = :id')
+            ->setParameter('id', $id);
+
+        if (!$this->connection->getDatabasePlatform() instanceof SQLitePlatform) {
+            $query->forUpdate();
+        }
+
+        return $this->invoices($query->fetchAllAssociative())[0] ?? null;
+    }
+
+    #[Override]
     public function findByNumber(string $number): ?Invoice
     {
         return $this->one('number', $number);
@@ -60,9 +80,9 @@ final readonly class DbalInvoiceRepository implements InvoiceRepository
     }
 
     #[Override]
-    public function overdue(DateTimeImmutable $on, int $limit): array
+    public function overdue(DateTimeImmutable $on, int $limit, ?Invoice $after = null): array
     {
-        return $this->invoices($this->connection->createQueryBuilder()
+        $query = $this->connection->createQueryBuilder()
             ->select('id', 'document')
             ->from(InvoicingTables::INVOICES)
             ->where('status = :open', 'due_on < :day')
@@ -70,8 +90,21 @@ final readonly class DbalInvoiceRepository implements InvoiceRepository
             ->addOrderBy('id')
             ->setParameter('open', InvoiceStatus::Open->value)
             ->setParameter('day', $on->format('Y-m-d'))
-            ->setMaxResults($limit)
-            ->fetchAllAssociative());
+            ->setMaxResults($limit);
+
+        if ($after instanceof Invoice) {
+            $query->andWhere('due_on > :after_day OR (due_on = :after_day AND id > :after_id)')
+                ->setParameter('after_day', $after->dueOn()?->format('Y-m-d'))
+                ->setParameter('after_id', $after->id);
+        }
+
+        return $this->invoices($query->fetchAllAssociative());
+    }
+
+    #[Override]
+    public function remove(string $id): void
+    {
+        $this->connection->delete(InvoicingTables::INVOICES, ['id' => $id]);
     }
 
     private function one(string $column, string $value): ?Invoice

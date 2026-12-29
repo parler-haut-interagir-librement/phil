@@ -32,6 +32,12 @@ final class InMemoryInvoiceRepository implements InvoiceRepository
     }
 
     #[Override]
+    public function findForChange(string $id): ?Invoice
+    {
+        return $this->find($id);
+    }
+
+    #[Override]
     public function findByNumber(string $number): ?Invoice
     {
         return array_find($this->all(), static fn (Invoice $invoice): bool => $invoice->number() === $number);
@@ -44,17 +50,33 @@ final class InMemoryInvoiceRepository implements InvoiceRepository
     }
 
     #[Override]
-    public function overdue(DateTimeImmutable $on, int $limit): array
+    public function overdue(DateTimeImmutable $on, int $limit, ?Invoice $after = null): array
     {
-        $overdue = array_filter($this->all(), static fn (Invoice $invoice): bool => $invoice->daysOverdue($on) > 0);
-        usort($overdue, static fn (Invoice $one, Invoice $other): int => [$one->dueOn(), $one->id] <=> [$other->dueOn(), $other->id]);
+        $overdue = array_filter($this->all(), static fn (Invoice $invoice): bool => $invoice->daysOverdue($on) > 0 && (!$after instanceof Invoice || self::byDueDate($invoice, $after) > 0));
+        usort($overdue, self::byDueDate(...));
 
         return \array_slice($overdue, 0, $limit);
+    }
+
+    #[Override]
+    public function remove(string $id): void
+    {
+        unset($this->documents[$id]);
     }
 
     public function reset(): void
     {
         $this->documents = [];
+    }
+
+    /**
+     * Identifiers compare as text, as a database compares them: "10" comes before "9".
+     */
+    private static function byDueDate(Invoice $one, Invoice $other): int
+    {
+        $byDay = $one->dueOn() <=> $other->dueOn();
+
+        return 0 === $byDay ? strcmp($one->id, $other->id) : $byDay;
     }
 
     /**

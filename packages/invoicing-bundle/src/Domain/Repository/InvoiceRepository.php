@@ -19,6 +19,11 @@ interface InvoiceRepository
 
     public function find(string $id): ?Invoice;
 
+    /**
+     * The invoice as it is now, locked for writing until the transaction ends: what a change starts from.
+     */
+    public function findForChange(string $id): ?Invoice;
+
     public function findByNumber(string $number): ?Invoice;
 
     /**
@@ -29,11 +34,18 @@ interface InvoiceRepository
     public function ofCustomer(string $reference): array;
 
     /**
-     * The open invoices whose due date is before a day, the oldest due first: those a reminder run reads.
+     * The open invoices whose due date is before a day, by due date then identifier: those a reminder run reads, a page
+     * after the other.
      *
      * @param positive-int $limit
+     * @param Invoice|null $after the last invoice of the page before, as it was read
      *
      * @return list<Invoice>
      */
-    public function overdue(DateTimeImmutable $on, int $limit): array;
+    public function overdue(DateTimeImmutable $on, int $limit, ?Invoice $after = null): array;
+
+    /**
+     * Deletes the invoice, if there is one.
+     */
+    public function remove(string $id): void;
 }

@@ -27,6 +27,7 @@ La prochaine version est la 0.5.0-alpha.
   la ligne, options, promotions et rabais compris, avant la taxe ajoutée : elles se calculaient sur le prix unitaire
   d'avant. Les ventes déjà écrites gardent leurs montants. Payez d'abord ce qui est dû si l'ancienne part a été promise.
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- Testé avec `phil/invoicing-bundle` 0.3 ; le pont fonctionne toujours avec la 0.2.
 
 ## 0.4.0-alpha - 2026-12-26
 

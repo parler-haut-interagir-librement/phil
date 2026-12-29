@@ -1,7 +1,11 @@
 # Usage
 
 `Phil\InvoicingBundle\Application\InvoiceDesk`, from the container, does what the application does with invoices.
-Each change reads the invoice, changes it and saves it in one transaction of the store, and returns it.
+Each change locks the invoice, reads it, changes it and saves it in one transaction of the store, and returns it.
+
+A change the database gives up for another one made at the same moment is run again, up to five times. `InvoiceBusy`
+then says that nothing was changed: try again. Inside a transaction of your own, the database's exception reaches you,
+and the whole transaction is yours to begin again.
 
 ## Drafting
 
@@ -73,8 +77,13 @@ $invoice->status();   // InvoiceStatus::Paid once the balance is zero
 
 - **A payment is above zero and at most the balance**; its reference, as the processor or the bank gives it, is taken
   once per invoice, so that a webhook delivered twice records it once.
+- **Two payments at once are recorded one after the other.** The second is checked against what is left: above it,
+  `InvalidInvoice` is thrown, and the money received is yours to give back.
 - **Its day** is the day it was received, today by default.
 - **The payment that brings the balance to zero settles the invoice**: `Paid`, never changed again.
+
+Change an invoice through `InvoiceDesk`; your own code that calls `save()` reads it with `findForChange()` first, in the
+same transaction.
 
 ### The early payment discount
 
@@ -111,4 +120,22 @@ $run->failed;   // ["INV-00000007" => "The mail server is down."]
   day, never after the last step. A run that missed days catches up with one reminder, not with every step missed.
 - **A reminder is recorded once sent.** A sender that throws `InvoiceNotSent` leaves it unrecorded, and the next run
   tries it again.
-- **A run reads up to 500 invoices**, the oldest due first.
+- **Each invoice is read again just before its reminder.** One paid while its own reminder is being sent still gets it.
+- **A run tries up to 500 reminders**, the oldest due first; an invoice that is due none does not count.
+
+## Personal data
+
+With phil/privacy-bundle 0.6.4 or later, a customer's invoices are part of their access and erasure requests, under the
+module `invoicing`:
+
+- **The export** gives each invoice with its lines, its payments and the days it was reminded of. It leaves out the
+  beneficiary of a line, who is someone else.
+- **The erasure** deletes the drafts, clears the email address of the invoices paid or void, and keeps the invoices
+  issued, for the accounts.
+- **An invoice still owed keeps its email address until it is paid or voided**, so that its reminders go out; the
+  payment that settles it, or its void, then clears the address. There is nothing to run again.
+
+An invoice issued keeps the customer's name and address: how long is for the law of your country to say, and the bundle
+deletes none by itself. The invoices are found when their customer reference is the identifier your data requests use;
+otherwise, write your own exporter and eraser, with `InvoiceRepository::ofCustomer()` and
+`InvoiceDesk::forgetCustomer()`.

@@ -73,6 +73,19 @@ final class InvoiceDocumentTest extends TestCase
         self::assertNull(InvoiceDocument::decode('I-1', str_replace('"taxes":[]}]', '"taxes":[],"beneficiary":null}]', $document))->lines()[1]->beneficiary);
     }
 
+    public function testAnEmailAddressToForgetIsWrittenAndReadBack(): void
+    {
+        $invoice = Invoice::draft('I-1', Customer::of('C-1', 'Ann', 'ann@example.org'), Currency::of('CAD'));
+        $invoice->addLine(InvoiceLine::of('Thing', 1, Money::of(1_000, Currency::of('CAD'))));
+        $invoice->issue('INV-2', new DateTimeImmutable('2026-12-01'), PaymentTerms::net(30));
+        $invoice->forgetEmail();
+
+        $document = InvoiceDocument::encode($invoice);
+        self::assertStringEndsWith('"void_reason":null,"forgets_email_once_settled":true}', $document);
+        self::assertEquals($invoice, InvoiceDocument::decode('I-1', $document));
+        self::assertFalse(InvoiceDocument::decode('I-1', str_replace('settled":true', 'settled":false', $document))->forgetsEmailOnceSettled());
+    }
+
     /**
      * @return iterable<string, array{string, string}>
      */
@@ -94,6 +107,7 @@ final class InvoiceDocumentTest extends TestCase
         yield 'an email that is not a string' => [$with(['customer' => ['email' => 5]]), 'The invoice.customer.email of a stored invoice is not a string or null.'];
         yield 'an address that is not a list' => [$with(['customer' => ['address' => ['a' => 'x']]]), 'The invoice.customer.address of a stored invoice is not a list.'];
         yield 'an address line that is not a string' => [$with(['customer' => ['address' => [5]]]), 'The invoice.customer.address of a stored invoice is not a list of strings.'];
+        yield 'an email to forget that is not a boolean' => [$with(['forgets_email_once_settled' => 1]), 'The invoice.forgets_email_once_settled of a stored invoice is not a boolean.'];
         yield 'an unknown status' => [$with(['status' => 'sent']), 'A stored invoice has an unknown status.'];
         yield 'lines that are not a list' => [$with(['lines' => 'x']), 'The invoice.lines of a stored invoice is not a list.'];
         yield 'a line that is not an object' => [$with(['lines' => ['x']]), 'The invoice.lines of a stored invoice is not an object.'];
