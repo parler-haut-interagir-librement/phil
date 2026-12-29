@@ -129,7 +129,8 @@ final class EditorialCalendarBrowserTest extends TestCase
         }
 
         $this->type('button[value=published]', WebDriverKeys::ENTER);
-        $browser->waitForStaleness('button[value=published]');
+        // A published item can only be withdrawn: the page is the next one, however fast it came.
+        $browser->waitFor('form:not(:has(button[value=published])) button[value=withdrawn]');
         self::assertSame([ItemState::Published], array_map(static fn (EditorialItem $item): ItemState => $item->state(), $this->service(CalendarRepository::class)->ofAuthor(new AuthorId('ada'), 10)));
     }
 
