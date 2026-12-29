@@ -7,6 +7,7 @@ namespace Phil\AiBundle\Infrastructure\Memory;
 use DateTimeImmutable;
 use Override;
 use Phil\AiBundle\Domain\Journal\JournalTotals;
+use Phil\AiBundle\Domain\Journal\Outcome;
 use Phil\AiBundle\Domain\Model\JournalEntry;
 use Phil\AiBundle\Domain\Repository\JournalRepository;
 use Phil\AiBundle\Domain\ValueObject\Subject;
@@ -32,6 +33,18 @@ final class InMemoryJournalRepository implements JournalRepository
     public function save(JournalEntry $entry): void
     {
         $this->entries[$entry->id()] = clone $entry;
+    }
+
+    #[Override]
+    public function finish(JournalEntry $entry): bool
+    {
+        if (Outcome::Running !== ($this->entries[$entry->id()] ?? null)?->outcome()) {
+            return false;
+        }
+
+        $this->save($entry);
+
+        return true;
     }
 
     #[Override]

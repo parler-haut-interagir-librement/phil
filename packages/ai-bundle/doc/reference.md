@@ -9,7 +9,7 @@
 | `Phil\AiBundle\Domain\ValueObject\Cost` | `final readonly class` | Micros of a currency |
 | `Phil\AiBundle\Domain\ValueObject\Price` | `final readonly class` | Micros per million tokens read and written, and per call |
 | `Phil\AiBundle\Domain\Journal\KeySource` | enum | `application`, `user` |
-| `Phil\AiBundle\Domain\Journal\Outcome` | enum | `succeeded`, `failed` |
+| `Phil\AiBundle\Domain\Journal\Outcome` | enum | `running`, `succeeded`, `failed` |
 | `Phil\AiBundle\Domain\Journal\Decision` | enum | `pending`, `accepted`, `edited`, `rejected` |
 | `Phil\AiBundle\Domain\Journal\Output` | enum | `text`, `structured`, `image`, `speech` |
 | `Phil\AiBundle\Domain\Journal\JournalTotals` | `final readonly class` | What a subject's tasks added up to |
@@ -17,7 +17,7 @@
 | `Phil\AiBundle\Domain\Repository\JournalRepository` | interface | The journal |
 | `Phil\AiBundle\Domain\Exception\AiException` | interface | Every exception of the bundle |
 | `Phil\AiBundle\Domain\Exception\InvalidAiValue` | `final class` | A value out of shape |
-| `Phil\AiBundle\Domain\Exception\AlreadyDecided` | `final class` | A suggestion decided twice, or a failed task decided |
+| `Phil\AiBundle\Domain\Exception\AlreadyDecided` | `final class` | A suggestion decided twice, or a task decided that failed or still runs |
 | `Phil\AiBundle\Application\AiTasks` | `final readonly class` | Running and streaming tasks, deciding, totals, erasure |
 | `Phil\AiBundle\Application\SuggestionStream` | `final class` | A task's answer in pieces, then its suggestion |
 | `Phil\AiBundle\Application\ToolDefinition` | `final readonly class` | A tool the model may propose to call |
@@ -35,7 +35,7 @@
 | `Phil\AiBundle\Application\ModelCall` | `final readonly class` | One call to a model |
 | `Phil\AiBundle\Application\Completion` | `final readonly class` | The model's answer and tokens |
 | `Phil\AiBundle\Application\PriceList` | `final readonly class` | The prices by model, in one currency |
-| `Phil\AiBundle\Application\Quota` | `final readonly class` | The meters of tokens, tasks, budget and ceiling of `phil/usage-meter`, reserved by `admit()`, settled by `charge()`, given back by `release()`; the places among the tasks running at once, by `enter()` |
+| `Phil\AiBundle\Application\Quota` | `final readonly class` | The meters of tokens, tasks, budget and ceiling of `phil/usage-meter`, reserved by `admit()`, settled by `charge()`, given back by `release()`, erased by `forget()` and `forgetEnded()`; the places among the tasks running at once, by `enter()` |
 | `Phil\AiBundle\Application\KeyPolicy` | enum | `application`, `prefer_user`, `require_user` |
 | `Phil\AiBundle\Application\NoUserKeys` | `final readonly class` | No one lends a key |
 | `Phil\AiBundle\Application\Port\Completions` | interface | The models |

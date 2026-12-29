@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b1c7f4434253fdf6b4e94d5ccb8cbe2a9a8c1e618e3d07c1c707185b030b30b5 -->
+<!-- phil-dev source-sha256=4647d6b5af819cb3de1bbac1e95a4559b1e6ff0b215e8cef16bedeb37ba92834 -->
 # Référence
 
 | Type | Genre | Rôle |
@@ -10,7 +10,7 @@
 | `Phil\AiBundle\Domain\ValueObject\Cost` | `final readonly class` | Des millionièmes d'une devise |
 | `Phil\AiBundle\Domain\ValueObject\Price` | `final readonly class` | Des millionièmes par million de jetons lus et écrits, et par appel |
 | `Phil\AiBundle\Domain\Journal\KeySource` | enum | `application`, `user` |
-| `Phil\AiBundle\Domain\Journal\Outcome` | enum | `succeeded`, `failed` |
+| `Phil\AiBundle\Domain\Journal\Outcome` | enum | `running`, `succeeded`, `failed` |
 | `Phil\AiBundle\Domain\Journal\Decision` | enum | `pending`, `accepted`, `edited`, `rejected` |
 | `Phil\AiBundle\Domain\Journal\Output` | enum | `text`, `structured`, `image`, `speech` |
 | `Phil\AiBundle\Domain\Journal\JournalTotals` | `final readonly class` | Le total des tâches d'un sujet |
@@ -18,7 +18,7 @@
 | `Phil\AiBundle\Domain\Repository\JournalRepository` | interface | Le journal |
 | `Phil\AiBundle\Domain\Exception\AiException` | interface | Toutes les exceptions du bundle |
 | `Phil\AiBundle\Domain\Exception\InvalidAiValue` | `final class` | Une valeur mal formée |
-| `Phil\AiBundle\Domain\Exception\AlreadyDecided` | `final class` | Une suggestion décidée deux fois, ou une tâche échouée décidée |
+| `Phil\AiBundle\Domain\Exception\AlreadyDecided` | `final class` | Une suggestion décidée deux fois, ou une tâche échouée ou encore en cours décidée |
 | `Phil\AiBundle\Application\AiTasks` | `final readonly class` | L'exécution et le flux continu des tâches, les décisions, les totaux, l'effacement |
 | `Phil\AiBundle\Application\SuggestionStream` | `final class` | La réponse d'une tâche par morceaux, puis sa suggestion |
 | `Phil\AiBundle\Application\ToolDefinition` | `final readonly class` | Un outil que le modèle peut proposer d'appeler |
@@ -36,7 +36,7 @@
 | `Phil\AiBundle\Application\ModelCall` | `final readonly class` | Un appel à un modèle |
 | `Phil\AiBundle\Application\Completion` | `final readonly class` | La réponse du modèle et les jetons |
 | `Phil\AiBundle\Application\PriceList` | `final readonly class` | Les prix par modèle, dans une seule devise |
-| `Phil\AiBundle\Application\Quota` | `final readonly class` | Les compteurs de jetons, de tâches, de budget et de plafond de `phil/usage-meter`, réservés par `admit()`, réglés par `charge()`, rendus par `release()` ; les places parmi les tâches en cours en même temps, par `enter()` |
+| `Phil\AiBundle\Application\Quota` | `final readonly class` | Les compteurs de jetons, de tâches, de budget et de plafond de `phil/usage-meter`, réservés par `admit()`, réglés par `charge()`, rendus par `release()`, effacés par `forget()` et `forgetEnded()` ; les places parmi les tâches en cours en même temps, par `enter()` |
 | `Phil\AiBundle\Application\KeyPolicy` | enum | `application`, `prefer_user`, `require_user` |
 | `Phil\AiBundle\Application\NoUserKeys` | `final readonly class` | Personne ne prête de clé |
 | `Phil\AiBundle\Application\Port\Completions` | interface | Les modèles |

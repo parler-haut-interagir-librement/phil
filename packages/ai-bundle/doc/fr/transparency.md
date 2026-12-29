@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0b0a0d94674b3d129c9dd668c32146276ea65655a2554a8860c2be8c37b34b26 -->
+<!-- phil-dev source-sha256=a3d0f426b47af0a2bdd369b0f133fc0530bb28addf4c79146237906b8d88ed13 -->
 # Transparence et vie privée
 
 Une personne a droit à trois choses à côté d'un modèle : savoir qu'elle parle à l'un d'eux, savoir ce qu'il a fait, et
@@ -56,6 +56,11 @@ Chaque usage propose et une personne décide : le registre n'a pas besoin d'une 
 Avec `phil/privacy-bundle` installé, `Infrastructure\Privacy\AiJournalPrivacy` est son module `ai`, enregistré comme
 exportateur et comme effaceur : la personne concernée est le sujet à qui les tâches sont facturées. L'exportation liste
 les tâches du sujet (sorte, sortie, plateforme, modèle, quelle clé, résultat, jetons, coût, quand, combien de temps,
-décision), ce qui est tout ce que le journal contient ; l'effacement supprime les lignes du sujet, et un second
-effacement ne trouve plus rien. Un sujet qui nomme un projet plutôt qu'une personne est effacé avec le projet, par
-`AiTasks::erase()`.
+décision), ce qui est tout ce que le journal contient, et ce qu'il a utilisé de son quota dans les fenêtres en cours.
+
+L'effacement supprime les lignes du sujet, et un second effacement ne trouve plus rien. Il supprime aussi les compteurs
+des fenêtres terminées, et garde ceux des fenêtres en cours, que le rapport nomme `usage_meter`, `awaits_expiry` : une
+demande ne dit pas si le compte reste ouvert, et un effacement ne doit pas rendre un quota. Ils nomment le sujet jusqu'à
+la fin de leur fenêtre, un mois pour un quota mensuel ; `phil:usage-meter:purge`, exécutée chaque jour, les retire
+ensuite. Quand le compte est fermé, `AiTasks::erase()` les retire tout de suite. Un sujet qui nomme un projet plutôt
+qu'une personne est effacé avec le projet, par le même appel.

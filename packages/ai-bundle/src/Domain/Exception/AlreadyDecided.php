@@ -16,6 +16,11 @@ final class AlreadyDecided extends LogicException implements AiException
         return new self(\sprintf('The suggestion "%s" is already %s.', $id, $decision));
     }
 
+    public static function runningTask(string $id): self
+    {
+        return new self(\sprintf('The task "%s" has not ended and proposed nothing to decide on yet.', $id));
+    }
+
     public static function failedTask(string $id): self
     {
         return new self(\sprintf('The task "%s" failed and proposed nothing to decide on.', $id));

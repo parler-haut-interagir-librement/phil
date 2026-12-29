@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=66e655e5954ad157c335fc6a8e047266d0ba9e7802fc870137f618b06dd08e28 -->
+<!-- phil-dev source-sha256=5a015643625cac81c96a57081fc197e6650aa1d3e0c1185f46ad806ed4c93dd8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,21 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.1.6-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+**À la mise à niveau** : `JournalRepository` a une méthode de plus, `finish()`, que votre propre journal implémente, et
+`Outcome` un cas de plus, `Running`, qu'un `match` sur lui traite. Aucune migration.
 
 ### Sécurité
 
+- Une tâche encore en cours quand son sujet est effacé n'écrit plus de ligne à son nom. Le journal ouvre la ligne avant
+  l'appel, `running`, et écrit la fin de la tâche par-dessus : une ligne prise par un effacement n'est pas réécrite, ni
+  les compteurs du sujet. Le plafond de l'application compte toujours ce que la tâche a dépensé. Les totaux laissent de
+  côté les tâches encore en cours.
+- Un effacement atteint les compteurs du quota, qui gardaient l'identifiant du sujet. `AiTasks::erase()`, pour un compte
+  ou un projet fermé, les retire tous ; le module `ai` de `phil/privacy-bundle` retire ceux des fenêtres terminées, garde
+  les autres jusqu'à la fin de leur fenêtre, pour qu'un compte encore ouvert ne retrouve jamais son quota, le dit dans
+  son rapport, et les exporte.
 - Demande `phil/usage-meter` 0.2, et n'accepte plus les versions antérieures, où MySQL comptait sur un seul compteur
   deux comptes dont les identifiants diffèrent par la casse ou les accents. Exécutez sa migration sur MySQL et MariaDB.
 

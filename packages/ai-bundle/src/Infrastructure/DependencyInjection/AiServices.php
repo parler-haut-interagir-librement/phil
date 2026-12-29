@@ -126,7 +126,7 @@ final class AiServices
 
         if (interface_exists(PersonalDataEraser::class)) {
             $container->register(AiJournalPrivacy::class, AiJournalPrivacy::class)
-                ->setArguments([new Reference(JournalRepository::class)])
+                ->setArguments([new Reference(JournalRepository::class), $quota])
                 ->addTag(self::EXPORTER_TAG)
                 ->addTag(self::ERASER_TAG);
         }

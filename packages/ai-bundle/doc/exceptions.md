@@ -6,7 +6,7 @@ key.
 | Exception | Extends | Thrown when |
 |---|---|---|
 | `Domain\Exception\InvalidAiValue` | `InvalidArgumentException` | A task kind, a subject, a platform or model name, a token count, a price, a cost or a currency out of shape; a kind defined twice; a price in another currency than the list; the parameters of a request past 100, or past 1 MiB |
-| `Domain\Exception\AlreadyDecided` | `LogicException` | A suggestion decided a second time, or the decision on a failed task |
+| `Domain\Exception\AlreadyDecided` | `LogicException` | A suggestion decided a second time, or the decision on a task that failed or still runs |
 | `Application\Exception\UnknownTask` | `LogicException` | A kind the configuration does not define |
 | `Application\Exception\MissingPrompt` | `LogicException` | A kind without user prompt in the locale nor its fallbacks |
 | `Application\Exception\NoUserKey` | `RuntimeException` | Under `require_user`, a task without owner, or whose owner has no key for the platform |

@@ -8,10 +8,21 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.6-alpha.
+The next version is 0.2.0-alpha.
+
+**When upgrading**: `JournalRepository` has a method more, `finish()`, which a journal of your own implements, and
+`Outcome` a case more, `Running`, which a `match` on it handles. No migration.
 
 ### Security
 
+- A task still running when its subject is erased no longer writes a row under its name. The journal opens the row before
+  the call, `running`, and writes the end of the task over it: a row an erasure took is not written again, and the
+  counters of the subject neither. The ceiling of the application still counts what the task spent. The totals leave the
+  tasks that still run out.
+- An erasure reaches the counters of the quota, which kept the identifier of the subject. `AiTasks::erase()`, for an
+  account or a project that is closed, removes them all; the module `ai` of `phil/privacy-bundle` removes those of the
+  windows that ended, keeps the current ones until they end, so that an account still open never gets its quota back,
+  says so in its report, and exports them.
 - Requires `phil/usage-meter` 0.2, and no longer accepts the versions before it, where MySQL counted two accounts whose
   identifiers differ by case or accents on one counter. Run its migration on MySQL and MariaDB.
 

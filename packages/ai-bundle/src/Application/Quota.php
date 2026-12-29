@@ -11,6 +11,7 @@ use Phil\AiBundle\Domain\ValueObject\Cost;
 use Phil\AiBundle\Domain\ValueObject\Subject;
 use Phil\AiBundle\Domain\ValueObject\Tokens;
 use Phil\UsageMeter\Exception\QuotaExceeded;
+use Phil\UsageMeter\Usage;
 use Phil\UsageMeter\UsageMeter;
 use Symfony\Component\Semaphore\SemaphoreFactory;
 use Symfony\Component\Semaphore\SemaphoreInterface;
@@ -157,19 +158,66 @@ final readonly class Quota
      * recorded under `<id>:adjust`, over the limit if need be, and the surplus is given back. A second call counts
      * nothing more.
      *
+     * The subject of a task may be erased while it runs. Its excess is then recorded only on a counter it still has, so
+     * that no counter names it again; the application's ceiling is settled all the same.
+     *
      * @param int       $reserve the tokens `admit()` reserved
      * @param Cost|null $bound   the cost bound `admit()` reserved
+     * @param bool      $erased  whether the subject was erased since `admit()`
      */
-    public function charge(Subject $subject, KeySource $source, Tokens $tokens, Cost $cost, string $taskId, int $reserve = 0, ?Cost $bound = null): void
+    public function charge(Subject $subject, KeySource $source, Tokens $tokens, Cost $cost, string $taskId, int $reserve = 0, ?Cost $bound = null, bool $erased = false): void
     {
         if (!$this->counts($source)) {
             return;
         }
 
         $micros = $bound instanceof Cost ? $bound->micros : 0;
-        $this->settle($subject->value, $this->tokensMeter, $tokens->total(), $reserve, $taskId);
-        $this->settle($subject->value, $this->budgetMeter, $cost->micros, $micros, $taskId);
-        $this->settle($this->ceilingSubject, $this->ceilingMeter, $cost->micros, $micros, $taskId);
+        $this->settle($subject->value, $this->tokensMeter, $tokens->total(), $reserve, $taskId, $erased);
+        $this->settle($subject->value, $this->budgetMeter, $cost->micros, $micros, $taskId, $erased);
+        $this->settle($this->ceilingSubject, $this->ceilingMeter, $cost->micros, $micros, $taskId, false);
+    }
+
+    /**
+     * Forgets everything the bundle counted for the subject, whose account or project is closed: it has a whole quota
+     * again.
+     */
+    public function forget(Subject $subject): void
+    {
+        foreach ($this->subjectMeters() as $meter) {
+            $this->meter->forget($subject->value, $meter);
+        }
+    }
+
+    /**
+     * Forgets what no longer counts for the subject, and keeps its current windows until they end: an erasure never
+     * gives a quota back to an account that stays open.
+     */
+    public function forgetEnded(Subject $subject): void
+    {
+        foreach ($this->subjectMeters() as $meter) {
+            $this->meter->forgetEnded($subject->value, $meter);
+        }
+    }
+
+    /**
+     * What the subject used in the current window of each of its meters, those it used nothing of left out.
+     *
+     * @return list<Usage>
+     */
+    public function usages(Subject $subject): array
+    {
+        return array_values(array_filter(
+            array_map(fn (string $meter): Usage => $this->meter->usage($subject->value, $meter), $this->subjectMeters()),
+            static fn (Usage $usage): bool => 0 !== $usage->used,
+        ));
+    }
+
+    /**
+     * Whether anything is counted by subject, besides the ceiling of the whole application.
+     */
+    public function countsBySubject(): bool
+    {
+        return [] !== $this->subjectMeters();
     }
 
     /**
@@ -204,13 +252,25 @@ final readonly class Quota
         }
     }
 
-    private function settle(string $subject, ?string $meter, int $spent, int $reserved, string $taskId): void
+    /**
+     * @return array<string>
+     */
+    private function subjectMeters(): array
+    {
+        return array_unique(array_filter([$this->tokensMeter, $this->budgetMeter, $this->tasksMeter], is_string(...)));
+    }
+
+    private function settle(string $subject, ?string $meter, int $spent, int $reserved, string $taskId, bool $erased): void
     {
         if (null === $meter) {
             return;
         }
 
         if ($spent > $reserved) {
+            if ($erased && 0 === $this->meter->usage($subject, $meter)->used) {
+                return;
+            }
+
             $this->meter->record($subject, $meter, $spent - $reserved, $taskId.self::ADJUST);
         } elseif ($spent < $reserved) {
             $this->meter->refund($subject, $meter, $taskId, $reserved - $spent);

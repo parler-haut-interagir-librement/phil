@@ -9,6 +9,7 @@ use Phil\AiBundle\Domain\Exception\AlreadyDecided;
 use Phil\AiBundle\Domain\Journal\Decision;
 use Phil\AiBundle\Domain\Journal\KeySource;
 use Phil\AiBundle\Domain\Journal\Outcome;
+use Phil\AiBundle\Domain\Journal\Output;
 use Phil\AiBundle\Domain\Model\JournalEntry;
 use Phil\AiBundle\Domain\ValueObject\Cost;
 use Phil\AiBundle\Domain\ValueObject\Subject;
@@ -53,6 +54,17 @@ final class JournalEntryTest extends TestCase
             self::assertSame('The suggestion "t-1" is already edited.', $alreadyDecided->getMessage());
             self::assertSame(Decision::Edited, $entry->decision());
         }
+    }
+
+    public function testATaskStillRunningHasNothingToDecideOn(): void
+    {
+        $entry = JournalEntry::running('t-3', TaskKind::fromString('cover.draw'), Subject::fromString('project-1'), 'images', 'model-b', KeySource::User, 'CAD', new DateTimeImmutable('2026-11-06 10:00:00 UTC'), Output::Image);
+
+        self::assertSame([Outcome::Running, 0, 0, 0, 'CAD', 0, Decision::Pending, Output::Image], [$entry->outcome(), $entry->tokens()->input, $entry->tokens()->output, $entry->cost()->micros, $entry->cost()->currency, $entry->durationMs(), $entry->decision(), $entry->output()]);
+
+        $this->expectExceptionObject(AlreadyDecided::runningTask('t-3'));
+
+        $entry->decide(Decision::Accepted, new DateTimeImmutable('2026-11-06 10:05:00 UTC'));
     }
 
     public function testATaskThatFailed(): void

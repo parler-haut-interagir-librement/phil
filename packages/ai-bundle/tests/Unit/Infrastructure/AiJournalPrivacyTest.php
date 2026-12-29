@@ -6,6 +6,7 @@ namespace Phil\AiBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
 use Override;
+use Phil\AiBundle\Application\Quota;
 use Phil\AiBundle\Domain\Journal\Decision;
 use Phil\AiBundle\Domain\Journal\JournalTotals;
 use Phil\AiBundle\Domain\Journal\KeySource;
@@ -20,8 +21,15 @@ use Phil\AiBundle\Infrastructure\Memory\InMemoryJournalRepository;
 use Phil\AiBundle\Infrastructure\Privacy\AiJournalPrivacy;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use Phil\UsageMeter\InMemoryUsageStore;
+use Phil\UsageMeter\Limit;
+use Phil\UsageMeter\Meter;
+use Phil\UsageMeter\Meters;
+use Phil\UsageMeter\Period\CalendarPeriod;
+use Phil\UsageMeter\UsageMeter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(AiJournalPrivacy::class)]
 final class AiJournalPrivacyTest extends TestCase
@@ -78,6 +86,12 @@ final class AiJournalPrivacyTest extends TestCase
             }
 
             #[Override]
+            public function finish(JournalEntry $entry): bool
+            {
+                return false;
+            }
+
+            #[Override]
             public function ofSubject(Subject $subject, DateTimeImmutable $from, DateTimeImmutable $before): array
             {
                 return $this->entries;
@@ -102,6 +116,28 @@ final class AiJournalPrivacyTest extends TestCase
         self::assertSame([0], array_keys($tasks));
         self::assertIsArray($tasks[0]);
         self::assertSame('t-2', $tasks[0]['id']);
+    }
+
+    public function testTheCountersOfTheCurrentWindowsAreExportedAndKeptUntilTheyEnd(): void
+    {
+        $clock = new MockClock('2026-11-06 10:00:00 UTC');
+        $meter = new UsageMeter(new Meters(new Meter('ai_tokens', CalendarPeriod::month(), Limit::of(100)), new Meter('ai_tasks', CalendarPeriod::month(), Limit::of(10)), new Meter('ai_ceiling', CalendarPeriod::month(), Limit::of(100))), new InMemoryUsageStore(), $clock);
+        $privacy = new AiJournalPrivacy(new InMemoryJournalRepository(), new Quota($meter, 'ai_tokens', 'ai_tasks', ceilingMeter: 'ai_ceiling'));
+        $member = DataSubject::fromString('member-1');
+        self::assertSame([], $privacy->export($member));
+
+        $meter->record('member-1', 'ai_tasks', 3);
+
+        $quotas = [['meter' => 'ai_tasks', 'used' => 3, 'from' => '2026-11-01T00:00:00+00:00', 'until' => '2026-12-01T00:00:00+00:00']];
+        self::assertSame(['quotas' => $quotas], $privacy->export($member));
+        self::assertSame([JournalEntry::TABLE => ErasureEffect::Deleted, AiJournalPrivacy::COUNTERS => ErasureEffect::AwaitsExpiry], $privacy->erase($member)->effects);
+        self::assertSame(['quotas' => $quotas], $privacy->export($member), 'An account that stays open does not get its quota back.');
+
+        $clock->modify('2026-12-01 00:00:00');
+        $privacy->erase($member);
+
+        self::assertSame(0, $meter->purge(), 'The erasure took the counters of the window that ended.');
+        self::assertSame([JournalEntry::TABLE => ErasureEffect::Deleted], new AiJournalPrivacy(new InMemoryJournalRepository(), new Quota($meter, ceilingMeter: 'ai_ceiling'))->erase($member)->effects, 'The ceiling of the application names no one.');
     }
 
     public function testTheErasureDeletesTheSubjectsEntriesAndCanBeReplayed(): void
