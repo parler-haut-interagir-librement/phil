@@ -139,8 +139,10 @@ final readonly class DoctrineCalendarRepository implements CalendarRepository
     #[Override]
     public function changeItem(string $id, Closure $change): EditorialItem
     {
-        return $this->locked->run(function () use ($id, $change): EditorialItem {
-            $batchId = $this->batchOf($id);
+        // Before the transaction, whose first read sets the snapshot that a lock is refused against on MariaDB.
+        $batchId = $this->batchOf($id);
+
+        return $this->locked->run(function () use ($id, $batchId): array {
             $batch = null === $batchId ? null : $this->locked->batch($batchId);
             $members = $batch instanceof EditorialBatch ? $this->locked->itemsOf($batch->id) : [];
             $item = $this->locked->item($id) ?? throw NotFound::item();
@@ -149,31 +151,38 @@ final readonly class DoctrineCalendarRepository implements CalendarRepository
                 throw InputRefused::because(Refusal::Stale);
             }
 
-            $change($item, $batch, $members);
+            return [$item, $batch, $members];
+        }, static function (array $rows) use ($change): EditorialItem {
+            $change(...$rows);
 
-            return $item;
+            return $rows[0];
         });
     }
 
     #[Override]
     public function changeBatch(string $id, Closure $change): EditorialBatch
     {
-        return $this->locked->run(function () use ($id, $change): EditorialBatch {
-            $batch = $this->locked->batch($id) ?? throw NotFound::batch();
-            $change($batch, $this->locked->itemsOf($id));
+        return $this->locked->run(fn (): array => [
+            $this->locked->batch($id) ?? throw NotFound::batch(),
+            $this->locked->itemsOf($id),
+        ], static function (array $rows) use ($change): EditorialBatch {
+            $change(...$rows);
 
-            return $batch;
+            return $rows[0];
         });
     }
 
     #[Override]
     public function join(string $item, EditorialBatch|string $batch, Closure $join): EditorialItem
     {
-        return $this->locked->run(function () use ($item, $batch, $join): EditorialItem {
+        return $this->locked->run(function () use ($item, $batch): array {
             $joined = $batch instanceof EditorialBatch ? $batch : $this->locked->batch($batch) ?? throw NotFound::batch();
             $members = $batch instanceof EditorialBatch ? [] : $this->locked->itemsOf($joined->id);
-            $entity = $this->locked->item($item) ?? throw NotFound::item();
-            $join($entity, $joined, $members);
+
+            return [$this->locked->item($item) ?? throw NotFound::item(), $joined, $members];
+        }, function (array $rows) use ($join): EditorialItem {
+            [$entity, $joined] = $rows;
+            $join(...$rows);
             $this->entityManager->persist($joined);
 
             return $entity;

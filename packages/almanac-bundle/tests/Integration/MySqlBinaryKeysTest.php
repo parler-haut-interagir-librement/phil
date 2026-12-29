@@ -12,6 +12,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 /**
  * The table on MySQL 8.4, read from `PHIL_TEST_MYSQL_URL`, whose default collation folds case and accents: the key
  * takes `utf8mb4_bin`, and the table of an earlier version reaches it through the schema diff.
+ *
+ * MariaDB keeps a JSON column as a `longtext` of that very collation: those are left out.
  */
 #[CoversClass(BinaryKeysListener::class)]
 final class MySqlBinaryKeysTest extends ServerBinaryKeysTestCase
@@ -69,7 +71,7 @@ final class MySqlBinaryKeysTest extends ServerBinaryKeysTestCase
 
         foreach (array_keys(self::BINARY) as $table) {
             $binary[$table] = array_values(array_filter($this->connection()->fetchFirstColumn(
-                "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLLATION_NAME = 'utf8mb4_bin' ORDER BY COLUMN_NAME",
+                "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLLATION_NAME = 'utf8mb4_bin' AND DATA_TYPE <> 'longtext' ORDER BY COLUMN_NAME",
                 [$table],
             ), \is_string(...)));
         }

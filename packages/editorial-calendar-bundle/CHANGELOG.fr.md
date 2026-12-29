@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b99e0b9b517795d8bf94ef8545aea1a5c213775e9c4b98910f04bd6f25ed9d2 -->
+<!-- phil-dev source-sha256=de4696b8ca29d081d99752efd6bcdef563003b2abfb76a2992f64ad5eaaec79d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -34,4 +34,7 @@ La prochaine version est 0.1.0-alpha.
 - L'export et l'effacement avec `phil/privacy-bundle`.
 - Les auteurs, rubriques, contenus et comptes en `utf8mb4_bin` sur MySQL et MariaDB, pour qu'`ann` n'ait jamais les
   éléments d'`Ann`.
+- Des changements faits au même instant s'attendent l'un l'autre sur MySQL, MariaDB et PostgreSQL. Un verrou refusé avant
+  le début du changement, comme le fait MariaDB dès 11.6.2 avec son erreur 1020, fait relire les rangées, cinq fois au
+  plus ; le changement lui-même et sa publication ne s'exécutent jamais deux fois.
 - La recette Flex, dans `recipe/0.1`.

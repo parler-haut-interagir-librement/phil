@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\EditorialCalendarBundle\Infrastructure\Doctrine;
 
 use Closure;
+use Doctrine\DBAL\Exception\DeadlockException;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
@@ -21,38 +22,62 @@ use Throwable;
  */
 final readonly class LockedCalendar
 {
+    /** The times the rows are read, the first one included. */
+    private const int MAX_ATTEMPTS = 5;
+
     public function __construct(
         private EntityManagerInterface $entityManager,
     ) {
     }
 
     /**
-     * Runs the work, then saves. A refusal lets go of the entities of the calendar, so that a change half made is never
-     * saved later; any other failure, which may come from a publisher, lets go of everything.
+     * Reads the rows under their lock, changes them, then saves. A refusal lets go of the entities of the calendar, so
+     * that a change half made is never saved later; any other failure, which may come from a publisher, lets go of
+     * everything.
      *
+     * A lock lost to another change has the rows read again in a new transaction: MariaDB, from 11.6.2 on, refuses with
+     * its error 1020, which DBAL gives as a deadlock, a row changed since the transaction's first read. The change
+     * itself never runs twice, since a publisher may have sent something. Inside a transaction already open, only its
+     * owner can begin again.
+     *
+     * @template TRows of array
      * @template T
      *
-     * @param Closure(): T $work
+     * @param Closure(): TRows  $read
+     * @param Closure(TRows): T $change
      *
      * @return T
      */
-    public function run(Closure $work): mixed
+    public function run(Closure $read, Closure $change): mixed
     {
-        try {
-            return $this->entityManager->getConnection()->transactional(function () use ($work): mixed {
-                $result = $work();
-                $this->entityManager->flush();
+        $connection = $this->entityManager->getConnection();
+        $isOwner = !$connection->isTransactionActive();
 
-                return $result;
-            });
-        } catch (EditorialCalendarBundleException $refused) {
-            $this->forget();
+        for ($attempt = 1;; ++$attempt) {
+            $locked = false;
 
-            throw $refused;
-        } catch (Throwable $failed) {
-            $this->entityManager->clear();
+            try {
+                return $connection->transactional(function () use ($read, $change, &$locked): mixed {
+                    $rows = $read();
+                    $locked = true;
+                    $result = $change($rows);
+                    $this->entityManager->flush();
 
-            throw $failed;
+                    return $result;
+                });
+            } catch (EditorialCalendarBundleException $refused) {
+                $this->forget();
+
+                throw $refused;
+            } catch (Throwable $failed) {
+                if ($failed instanceof DeadlockException && $isOwner && !$locked && $attempt < self::MAX_ATTEMPTS) {
+                    continue;
+                }
+
+                $this->entityManager->clear();
+
+                throw $failed;
+            }
         }
     }
 
