@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=50f8c2102e0a70319373e519df8efc605a75a7c10bb78e980aac1b1813579113 -->
+<!-- phil-dev source-sha256=a16e3da15d5c87bc5a27bb4deb1ed733f5b65986db9ee7879a3e749938abdc92 -->
 # Embargo et expiration
 
 Chaque date est un instant : donnez-la avec son fuseau horaire. Elle est gardée en UTC, à la seconde.
@@ -45,7 +45,10 @@ Un contenu que son expiration a retiré du site ne peut pas être republié avan
 ## Une date manquée
 
 L'horaire essaie une expiration trois fois, puis abandonne. `ExpiryRecord::$blockedReason` dit pourquoi, en anglais, et
-le panneau des dates le montre. Une fois par jour, `MissedDates::run()`, que la commande appelle :
+le panneau des dates le montre. Une action dit pourquoi elle ne peut pas être appliquée avec `ActionRefused`, dont le
+message est montré tel quel. Toute autre erreur peut nommer un fichier, un serveur ou une personne : le motif dit
+seulement que le journal a les détails, et c'est le journal qui la reçoit. Une fois par jour, `MissedDates::run()`, que
+la commande appelle :
 
 - planifie de nouveau l'expiration, et émet `ExpiryBlocked` : l'écouteur de l'application avertit l'équipe, chaque jour
   jusqu'à ce que l'action soit appliquée, ou la date déplacée ou retirée ;

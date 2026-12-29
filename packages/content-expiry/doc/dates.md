@@ -44,7 +44,9 @@ A content its expiry took offline cannot be published again until its date is mo
 ## A date that was missed
 
 The schedule tries an expiry three times, then gives up. `ExpiryRecord::$blockedReason` says why, in English, and the
-panel of the dates shows it. Once a day, `MissedDates::run()`, which the command calls:
+panel of the dates shows it. An action says why it cannot be applied with `ActionRefused`, whose message is shown as it
+is. Any other error may name a file, a server or a person: the reason only says that the log has the details, and the
+logger receives it. Once a day, `MissedDates::run()`, which the command calls:
 
 - plans the expiry again, and dispatches `ExpiryBlocked`: the application's listener warns the team, each day until the
   action is applied, or the date moved or removed;

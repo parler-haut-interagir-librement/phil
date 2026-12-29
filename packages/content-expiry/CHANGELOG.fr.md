@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b2d224d882b3d76ccd2e5c272d44f9b7a6b5d6c6d2d3b6ac982aa564aba8479 -->
+<!-- phil-dev source-sha256=708f8fe162228396eb65fc30b1777f682d759f3112de32a0333aeeb82709b168 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,7 +29,8 @@ La prochaine version est 0.1.0-alpha.
   `ExpiryAction`.
 - `MissedDates` : une expiration abandonnée par l'horaire est planifiée de nouveau chaque jour, avec son motif et un
   événement `ExpiryBlocked` pour avertir l'équipe ; de même pour la publication d'un embargo qui a été avancée,
-  faite en retard avec un événement `PublicationMissed` quand l'embargo est fini.
+  faite en retard avec un événement `PublicationMissed` quand l'embargo est fini. Le motif ne porte jamais le message
+  d'une erreur imprévue, qui va au journal.
 - `RemoveExpiryOnRestore` : un contenu restauré de la corbeille perd sa date d'expiration, et le panneau des dates le
   dit.
 - `ExpiryTransitionHandler` et `SchedulerExpirySchedule`, sur `phil/scheduled-transitions-bundle` : une transition

@@ -27,7 +27,8 @@ The next version is 0.1.0-alpha.
   `ExpiryAction` port.
 - `MissedDates`: an expiry the schedule gave up on is planned again each day, with its reason and an `ExpiryBlocked`
   event to warn the team; so is the publication of an embargo that was brought forward, made late
-  with a `PublicationMissed` event when the embargo is over.
+  with a `PublicationMissed` event when the embargo is over. The reason never carries the message of an unexpected error,
+  which goes to the log.
 - `RemoveExpiryOnRestore`: a content restored from the trash loses its expiry date, and the panel of the dates says so.
 - `ExpiryTransitionHandler` and `SchedulerExpirySchedule`, on `phil/scheduled-transitions-bundle`: a transition planned
   for a deleted content is closed with its reason.
