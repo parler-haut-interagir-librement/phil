@@ -26,4 +26,6 @@ return new Configuration()
         'symfony/security-core',
         'symfony/translation-contracts',
         'twig/twig',
-    ], [ErrorType::DEV_DEPENDENCY_IN_PROD]);
+    ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    // Declared in a file of symfony/dependency-injection that Composer does not autoload; only the test kernel calls it.
+    ->ignoreUnknownFunctions(['Symfony\Component\DependencyInjection\Loader\Configurator\inline_service']);
