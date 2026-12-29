@@ -110,10 +110,11 @@ final readonly class MarkedPageListener
 
     /**
      * Whether the answer is a text: the bytes of an image or a PDF may look like a mark by chance, and are never touched.
+     * An event stream is sent as it is: each event would wait for the next one.
      */
     private function isText(Response $response): bool
     {
-        return 1 === preg_match('~^(?:text/|application/(?:[a-z0-9.+-]+\+)?(?:json|xml|javascript)\b)~', $this->type($response));
+        return 1 === preg_match('~^(?:text/(?!event-stream\b)|application/(?:[a-z0-9.+-]+\+)?(?:json|xml|javascript)\b)~', $this->type($response));
     }
 
     private function type(Response $response): string
