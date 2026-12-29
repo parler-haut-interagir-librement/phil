@@ -368,7 +368,7 @@ final class PageModeTest extends TestCase
      */
     public function testAnAddressIsNotMadeAcrossTwoPieces(): void
     {
-        foreach (['<a href="java%F4%8F%BF%B0script:alert(1)">' => '<a href="java%EF%BF%BDscript:alert(1)">', '</scr'.TextMarks::OPEN.'ipt>' => "</scr\u{FFFD}ipt>"] as $html => $expected) {
+        foreach (['<a href="java%F4%8F%BF%B0script:alert(1)">' => '<a href="java%EF%BF%BDscript:alert(1)">', '</scr'.TextMarks::OPEN.'ipt>' => "</scr\u{FFFD}ipt>", '<a href="'.TextMarks::OPEN.' javascript:alert(1)">' => "<a href=\"\u{FFFD} javascript:alert(1)\">", '<a href="%F4%8F%BF%B0  //evil.example">' => '<a href="%EF%BF%BD  //evil.example">', '<a href="&#x10FFF0;&#32; https://evil.example">' => '<a href="&#xFFFD;&#32; https://evil.example">'] as $html => $expected) {
             for ($cut = 0; $cut <= \strlen($html); ++$cut) {
                 $marks = new StreamedMarks();
 

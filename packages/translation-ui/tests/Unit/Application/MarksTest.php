@@ -124,6 +124,25 @@ final class MarksTest extends TestCase
         yield 'the second image of a set' => ['<img srcset="/a.png 1x, java'.$mark.'script:b 2x">', \sprintf('<img srcset="/a.png 1x, java%sscript:b 2x">', $gone)];
         yield 'a style' => ['<p style="background:u'.$mark.'rl(/a.png)">', \sprintf('<p style="background:u%srl(/a.png)">', $gone)];
         yield 'a style in simple quotes' => ["<p style='width:expr".$mark."ession(1)'>", \sprintf("<p style='width:expr%session(1)'>", $gone)];
+        foreach (['a space' => ' ', 'a null byte' => "\0", 'a control character' => "\x1F", 'a line break' => "\n", 'spaces' => str_repeat(' ', 40), 'a decimal reference' => '&#32;', 'a longer one' => '&#00031;', 'one without its end' => '&#32', 'a hexadecimal one' => '&#x20;', 'a control character as a reference' => '&#x1f;', 'a hexadecimal one without its end' => '&#x01', 'a name' => '&NewLine;'] as $name => $blank) {
+            yield $name.' before a script' => ['<a href="'.$mark.$blank.'javascript:alert(1)">', \sprintf('<a href="%s%sjavascript:alert(1)">', $gone, $blank)];
+            yield $name.' before another site' => ['<a href="'.$mark.$blank.'https://evil.example">', \sprintf('<a href="%s%shttps://evil.example">', $gone, $blank)];
+            yield $name.' before the slashes' => ['<a href="'.$mark.$blank.'//evil.example">', \sprintf('<a href="%s%s//evil.example">', $gone, $blank)];
+        }
+
+        yield 'references without their end' => ['<a href="java'.$mark.'&#9script&#58alert(1)">', \sprintf('<a href="java%s&#9script&#58alert(1)">', $gone)];
+        yield 'slashes without their end' => ['<a href="&#47'.$mark.'&#x2Fwww.example">', \sprintf('<a href="&#47%s&#x2Fwww.example">', $gone)];
+        yield 'a space, then a script spaced out' => ['<a href="'.$mark.' javascript: alert(1)">', \sprintf('<a href="%s javascript: alert(1)">', $gone)];
+        yield 'a space on both sides' => ['<a href=" '.$mark.' javascript:alert(1)">', \sprintf('<a href=" %s javascript:alert(1)">', $gone)];
+        yield 'a space between two marks' => ['<a href="'.$mark.' '.$mark.' vb'.$mark.'script:a">', \sprintf('<a href="%1$s %1$s vb%1$sscript:a">', $gone)];
+        yield 'a space, without quotes' => ['<a href='.$mark.'&#32;javascript:alert(1)>', \sprintf('<a href=%s&#32;javascript:alert(1)>', $gone)];
+        yield 'a space, in simple quotes' => ["<a href='".$mark." javascript:alert(1)'>", \sprintf("<a href='%s javascript:alert(1)'>", $gone)];
+        yield 'a space, in an address alone' => [$mark.' javascript:alert(1)', $gone.' javascript:alert(1)'];
+        yield 'a space, in a feed' => ['<link>'.$mark.' https://evil.example</link>', \sprintf('<link>%s https://evil.example</link>', $gone)];
+        yield 'a space, in the second value of a drawing' => ['<animate values="/a; '.$mark.' javascript:b"/>', \sprintf('<animate values="/a; %s javascript:b"/>', $gone)];
+        yield 'a space, in JSON' => ['{"url":"\udbff\udff0\u0020javascript:alert(1)"}', '{"url":"\ufffd\u0020javascript:alert(1)"}'];
+        yield 'a space, in a page inside JSON' => ['"\u003Ca href=\u0022\udbff\udff0 javascript:b\u0022\u003E"', '"\u003Ca href=\u0022\ufffd javascript:b\u0022\u003E"'];
+        yield 'a space, in the bytes of an address' => ['<a href="%F4%8F%BF%B0 javascript:alert(1)">', '<a href="%EF%BF%BD javascript:alert(1)">'];
         yield 'a drawing' => ['<svg><animate attributeName="href" values="/a;java'.$mark.'script:b"/></svg>', \sprintf('<svg><animate attributeName="href" values="/a;java%sscript:b"/></svg>', $gone)];
         yield 'a tag' => ['<scr'.$mark.'ipt>', \sprintf('<scr%sipt>', $gone)];
         yield 'the start of a tag' => ['<'.$mark.'script>', \sprintf('<%sscript>', $gone)];
@@ -153,6 +172,11 @@ final class MarksTest extends TestCase
         yield 'lines of a file' => [TextMarks::wrap(1, 'Nom:')."\r\n42", "Nom:\r\n42"];
         yield 'JSON' => ['{"a":"'.TextMarks::wrap(1, 'Nom:').'\n","'.TextMarks::wrap(2, 'b').'":1}', '{"a":"Nom:\n","b":1}'];
         yield 'an hour on another line, in JSON' => ['"'.TextMarks::wrap(1, '5').'\n'.TextMarks::wrap(2, '12').':30"', '"5\n12:30"'];
+        yield 'an address after a text' => ['<a title="'.TextMarks::wrap(1, 'Voir').' https://example.org">', '<a title="Voir https://example.org">'];
+        yield 'a comment after a text' => ['"'.TextMarks::wrap(1, 'x').'" // y', '"x" // y'];
+        yield 'a text that starts with a space' => ['<p>'.TextMarks::wrap(1, ' et ').'</p>', '<p> et </p>'];
+        yield 'a label that starts with a space' => ['<p>'.TextMarks::wrap(1, ' Prix : 5').'</p>', '<p> Prix : 5</p>'];
+        yield 'an hour after a space' => ['<p>'.TextMarks::wrap(1, ' 12:30').'</p>', '<p> 12:30</p>'];
         yield 'a text in an address' => ['<a href="https://example.org/'.rawurlencode(TextMarks::wrap(1, 'été')).'?q='.rawurlencode(TextMarks::wrap(2, 'a:b')).'">', '<a href="https://example.org/%C3%A9t%C3%A9?q=a%3Ab">'];
         yield 'two texts and a slash' => ['<a title="'.TextMarks::wrap(1, 'un').'/'.TextMarks::wrap(2, 'deux').'">', '<a title="un/deux">'];
         yield 'an address read by a person' => ['&lt;'.TextMarks::wrap(1, 'nom').'&gt;', '&lt;nom&gt;'];
@@ -210,6 +234,10 @@ final class MarksTest extends TestCase
             yield 'letters and marks, '.$form => ['a'.$mark];
             yield 'marks and digits, '.$form => [$mark.'5'];
             yield 'letters, tabs and marks, '.$form => ["a\t".$mark];
+            yield 'marks and spaces, '.$form => [$mark.' '];
+            yield 'quotes, marks and spaces, '.$form => ['"'.$mark.' '];
+            yield 'marks and spaces as references, '.$form => ['&#32;'.$mark];
+            yield 'letters, marks and tabs as references, '.$form => ['&Tab;'.$mark.'a'];
             yield 'slashes and marks, '.$form => ['/'.$mark];
         }
     }
