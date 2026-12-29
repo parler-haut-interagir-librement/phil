@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2863e3267cc5fd9af05bcf990aee0809c1aecc0c155ea47f8e3bb2bbf72d7f6a -->
+<!-- phil-dev source-sha256=70e78c4e2e1fa79718db94cbc87ac2a923dccc5f97c79a26d272cadf7b04f05c -->
 # Diagrammes
 
 ## Le service
@@ -33,6 +33,13 @@ Un corps qui n'est pas `application/json` reçoit `415`.
 Ce que répond le service n'est jamais conservé tel quel : `phil/svg-blocks` le réécrit d'abord avec
 `phil/svg-sanitizer`, dont la politique pour les diagrammes garde leur `<style>`, dont les règles sont réécrites par
 `phil/css-sanitizer`.
+
+## Les formules dans un diagramme
+
+Les formules de Mermaid, écrites entre `$$` et `$$` dans un diagramme, ne s'affichent pas dans un document. Un
+organigramme les montre en texte brut, `$$` compris, parce que ses libellés sont du texte SVG. Un diagramme de séquence
+les dessine en HTML dans un `foreignObject`, que `phil/svg-sanitizer` retire : la formule manque. Mettez une formule
+dans un bloc `math` du document, à côté du diagramme.
 
 ## Exécuter le service
 

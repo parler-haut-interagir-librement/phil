@@ -15,6 +15,11 @@ The next version is 0.1.6-alpha.
 - **Rebuild the image of the Mermaid service**: it now takes KaTeX 0.18.2 at least, which fixes CVE-2026-103923
   (GHSA-238p-pmpm-9mq7); Mermaid 11 asked for an earlier one. An image built before keeps the vulnerable version.
 
+### Changed
+
+- The documentation says that the [formulas of a Mermaid diagram](doc/diagrams.md#formulas-in-a-diagram), between `$$` and
+  `$$`, are not shown in a document.
+
 ## 0.1.5-alpha - 2026-12-26
 
 ### Changed

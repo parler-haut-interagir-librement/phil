@@ -29,6 +29,13 @@ A body that is not `application/json` gets `415`.
 What the service answers is never kept as it came: `phil/svg-blocks` rewrites it with `phil/svg-sanitizer` first,
 whose policy for diagrams keeps their `<style>`, its rules rewritten by `phil/css-sanitizer`.
 
+## Formulas in a diagram
+
+Mermaid's formulas, written between `$$` and `$$` in a diagram, are not shown in a document. A flowchart shows them as
+plain text, `$$` included, because its labels are SVG text. A sequence diagram draws them as HTML in a `foreignObject`,
+which `phil/svg-sanitizer` removes: the formula is missing. Put a formula in a `math` block of the document, beside the
+diagram.
+
 ## Running the service
 
 ```sh
