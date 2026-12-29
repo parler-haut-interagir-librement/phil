@@ -259,10 +259,11 @@ final class LivePreviewBrowserTest extends TestCase
         self::assertSame('', $this->message());
 
         $this->button('Phone')->click();
-        self::assertSame([390, 844], $this->read('['.self::FRAME.'.clientWidth, '.self::FRAME.'.clientHeight]'));
+        // The style sheet of the kit ends every transition at the next frame.
+        $this->waitUntil('390 === '.self::FRAME.'.clientWidth && 844 === '.self::FRAME.'.clientHeight');
         self::assertSame(['Phone'], $this->read('[...document.querySelectorAll(".phil-live-preview [aria-pressed=true]")].map((button) => button.textContent.trim())'));
         $this->button('Full width')->click();
-        self::assertNotSame(390, $this->read(self::FRAME.'.clientWidth'));
+        $this->waitUntil('390 !== '.self::FRAME.'.clientWidth');
     }
 
     public function testAWindowOfItsOwn(): void
