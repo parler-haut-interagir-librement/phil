@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7a1d5666e52092b95815eae6d545896d3aa7d6eda94354e349952c4ceda5da77 -->
+<!-- phil-dev source-sha256=54cfef48d9ee6c198b75594cef3a053660e9db0685482cf4b6f518101cfd0f2f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.6.0-alpha.
+
+### Modifié
+
+- La documentation dit comment s'arrondissent les frais de remise en stock, et comment rendre ce qu'un échange sans reçu
+  ne prend pas.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0785b5de0af78e13992d198ccd2bb046670df42ea8d9757355dfe5c5e61d5c13 -->
+<!-- phil-dev source-sha256=5a70302210d71d0362ecc631313bba96c538fd1e3fabdc61782546e4235ef165 -->
 # Retours
 
 ## Le parcours d'un retour
@@ -67,7 +67,8 @@ règle](#la-livraison).
 
 Les frais de remise en stock, `restocking_fee` parties par million, sont retenus sur les lignes dont la raison n'est pas
 la faute de la boutique — `ChangedMind`, `Other` ; jamais sur `Defective`, `Damaged`, `WrongItem` ou `NotAsDescribed`.
-Une unité reçue `Missing` ne vaut rien.
+Une unité reçue `Missing` ne vaut rien. Les frais sont arrondis à l'unité mineure la plus proche sur chaque ligne de
+chaque retour : 3 unités valant 10,05 à 10 % rendent 9,04 en un seul retour, et 9,03 en trois.
 
 ### Les ensembles
 
@@ -243,7 +244,8 @@ $return = $returns->requestWithoutReceipt($customer, Currency::of('CAD'), [
   d'être comptés, comme ceux d'une commande, pour que deux demandés en même temps ne passent jamais tous deux la borne.
 - **Aucun argent ne sort de la caisse par défaut** : en `credit_or_exchange`, `refund()` est refusé et le retour se
   règle par `credit()` ou `exchange()` ; en `refund`, `refund()` ne trouve aucun paiement pour le reprendre, et toute la
-  valeur est le manque du règlement, que la caisse paie. Ce qu'un échange ne prend pas est aussi le manque.
+  valeur est le manque du règlement, que la caisse paie. Ce qu'un échange ne prend pas est aussi le manque : en
+  `credit_or_exchange`, rendez-le en crédit en magasin, avec `StoreCredits::grant()`, jamais en argent.
 
 Un tel retour est gardé sous le numéro de commande `no-receipt:` suivi de l'identifiant du client, de 1 à 53 caractères
 visibles : `ReturnRepository::returnsOf('no-receipt:'.$customer)` les liste, et `ReturnRequest::isReceiptless()` les

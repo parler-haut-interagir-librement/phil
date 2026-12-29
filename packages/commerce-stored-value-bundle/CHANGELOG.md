@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.0-alpha.
 
+### Changed
+
+- The documentation warns that voiding the cards of a cancelled order also takes away what was loaded on them since.
+
 ### Security
 
 - **Migration.** On MySQL and MariaDB, `ann` no longer sees nor spends the store credit of `Ann`, and has a credit of

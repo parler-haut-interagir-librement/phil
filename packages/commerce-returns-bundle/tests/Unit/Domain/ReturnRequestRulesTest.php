@@ -41,6 +41,17 @@ final class ReturnRequestRulesTest extends TestCase
         self::assertSame(200, $return->feeOn($return->lines()[0]));
     }
 
+    /**
+     * Three units worth 10.05 with a fee of 10 %, in one return, then one at a time.
+     */
+    public function testTheFeeIsRoundedOnEachLineOfEachReturn(): void
+    {
+        $worth = static fn (int $quantity, int $returnedBefore): int => ReturnRequest::request('A-1', Currency::of('CAD'), [ReturnLine::of('product:TEA', $quantity, ReturnReason::ChangedMind, 1_005, 3, $returnedBefore)], 100_000, new DateTimeImmutable())->value()->minorUnits;
+
+        self::assertSame(904, $worth(3, 0));
+        self::assertSame(903, $worth(1, 0) + $worth(1, 1) + $worth(1, 2));
+    }
+
     public function testTheSpecialsNeverTakeTheLinesBelowZero(): void
     {
         $return = $this->return(['promotion:duo' => 5_000], 800);

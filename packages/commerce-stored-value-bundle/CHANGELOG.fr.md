@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e1ff40e7fcf86b384d422c557c742bff00971ee146117ef2012ddc8b4cb97636 -->
+<!-- phil-dev source-sha256=317e20e862c61bafab843fdb568a2267860d225b27043bf6a6d922a52b38aee0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.4.0-alpha.
+
+### Modifié
+
+- La documentation prévient qu'annuler les cartes d'une commande annulée retire aussi ce qu'on y a chargé depuis.
 
 ### Sécurité
 

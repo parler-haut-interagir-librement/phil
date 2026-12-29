@@ -44,6 +44,10 @@ $giftCards->voidFor($order->number, $clock->now(), 'Order cancelled');   // befo
 What a card already spent is gone: its movements tell how much, and the application deducts it from what it refunds
 of the order.
 
+**A top-up goes with the card**: value loaded since, paid for apart, is lost too, and refunding the order does not give
+it back. Before voiding, read the `Loaded` movements of each card with `InstrumentRepository::movementsOf()`, and refund
+what is left of them.
+
 ### Giving one, loading one, voiding one
 
 ```php

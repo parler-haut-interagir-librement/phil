@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=900d35ae0a1a3ac373a42d0fbcbb6754694cbddff46e6f06de16a2a535660506 -->
+<!-- phil-dev source-sha256=58a7a7838681ec419561d15d1f7395d8600cbd94ab8e235eab86837c050dd657 -->
 # Valeur stockée
 
 Deux instruments gardent une valeur dans une devise : une **carte-cadeau**, connue par son code, au bénéfice de qui la
@@ -47,6 +47,10 @@ $giftCards->voidFor($order->number, $clock->now(), 'Order cancelled');   // befo
 `voidFor()` annule les cartes encore actives de la commande et les retourne ; chacune perd ce qu'elle contenait, dans un
 mouvement `Voided`. Ce qu'une carte a déjà dépensé est parti : ses mouvements disent combien, et l'application le
 déduit de ce qu'elle rembourse de la commande.
+
+**Une recharge part avec la carte** : la valeur ajoutée depuis, payée à part, est perdue aussi, et rembourser la
+commande ne la rend pas. Avant d'annuler, lisez les mouvements `Loaded` de chaque carte avec
+`InstrumentRepository::movementsOf()`, et remboursez ce qu'il en reste.
 
 ### En donner une, en recharger une, en annuler une
 

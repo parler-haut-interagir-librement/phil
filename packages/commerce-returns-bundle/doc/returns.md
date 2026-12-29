@@ -64,7 +64,8 @@ delivery follows [its own rule](#the-delivery).
 
 The restocking fee, `restocking_fee` parts per million, is kept on the lines whose reason is not the shop's fault —
 `ChangedMind`, `Other`; never on `Defective`, `Damaged`, `WrongItem` or `NotAsDescribed`. A unit received `Missing`
-is worth nothing.
+is worth nothing. The fee is rounded to the nearest minor unit on each line of each return: 3 units worth 10.05 at 10 %
+give back 9.04 in one return, and 9.03 in three.
 
 ### Sets
 
@@ -230,7 +231,8 @@ $return = $returns->requestWithoutReceipt($customer, Currency::of('CAD'), [
   are locked before they are counted, as an order's are, so that two asked at once never both pass the bound.
 - **No money leaves the till by default**: with `credit_or_exchange`, `refund()` is refused and the return is settled
   by `credit()` or `exchange()`; with `refund`, `refund()` finds no payment to take it back, and the whole value is the
-  settlement's shortfall, which the till pays out. What an exchange does not take is the shortfall as well.
+  settlement's shortfall, which the till pays out. What an exchange does not take is the shortfall as well: with
+  `credit_or_exchange`, give it back as store credit, with `StoreCredits::grant()`, never as money.
 
 Such a return is kept under the order number `no-receipt:` and the customer's identifier, 1 to 53 visible characters:
 `ReturnRepository::returnsOf('no-receipt:'.$customer)` lists them, and `ReturnRequest::isReceiptless()` tells them. It

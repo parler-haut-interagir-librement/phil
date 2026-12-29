@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.6.0-alpha.
 
+### Changed
+
+- The documentation says how the restocking fee is rounded, and how to give back what an exchange without a receipt
+  does not take.
+
 ### Security
 
 - **Migration.** On MySQL and MariaDB, the returns, the credit notes and the lock of the order `A-1` are no longer
