@@ -159,7 +159,8 @@ phil_commerce_returns:
 | `exchange()` | The value pays a placed order in the same currency, as a payment of the core of method `exchange`; what that order does not take is refunded |
 
 `Settlement` tells the value, each refund and its payment, the shortfall, the credit, the exchange payment, and the
-refunds that failed. Refunds go through the core's `Payments::refund()`, each under the idempotency key
+refunds that failed. The exchange that pays the new order in full announces it, as a processor's payment does: the core
+dispatches `OrderPurchased` once. Refunds go through the core's `Payments::refund()`, each under the idempotency key
 `<return id>:<payment id>`, the same on every try, so that a processor asked again refunds once: a processor's refund
 is recorded when its notification comes.
 

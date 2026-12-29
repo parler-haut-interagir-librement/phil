@@ -366,7 +366,7 @@ final readonly class Returns
 
         if ($applied->isPositive()) {
             [$payment] = $this->payments->start($order, ReturnsGateway::EXCHANGE, $at, $applied);
-            $payment->apply(PaymentNotification::of(Uuid::v7()->toRfc4122(), $payment->id, PaymentEvent::Captured));
+            $this->payments->complete($order, $payment, PaymentNotification::of(Uuid::v7()->toRfc4122(), $payment->id, PaymentEvent::Captured), $at);
         }
 
         [$refunds, $shortfall, $failures] = $this->refundTo($return, $value->subtract($applied));

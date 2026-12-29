@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b823ca3716edc88f64492164486e94cd013468d78b3fb8eb7525dea24ef8a80 -->
+<!-- phil-dev source-sha256=d74683e66674cd5493b59831d1a10f9126ab2c5cffa9de17ad04fdf48abb980d -->
 # Mise à niveau
 
 [English](UPGRADE.md)
@@ -36,6 +36,19 @@ UNION ALL SELECT 'phil_commerce_return_order_lock.order_number' AS source, o.num
 
 Jusqu'à la 0.5, un retour ne pouvait pas être écrit du tout sur MySQL et MariaDB : la colonne `lines`, un mot réservé
 là-bas, n'était pas entre guillemets. Les tables sont les mêmes, et cette correction ne demande aucune migration.
+
+### Commandes qu'un échange a payées en entier
+
+Jusqu'à la 0.5, une commande payée en entier par un échange n'était pas annoncée par `OrderPurchased`. Elle l'est
+désormais ; les commandes déjà payées ainsi ne sont pas annoncées après coup. Cette requête liste les commandes qu'un
+échange a payées, en partie ou en entier :
+
+```sql
+SELECT DISTINCT order_number FROM phil_commerce_payment WHERE method = 'exchange';
+```
+
+À celles qui sont payées en entier et dont le dernier paiement fut l'échange, accordez à la main les cours,
+téléchargements et places qu'elles ont achetés.
 
 ## De la 0.4.0 à la 0.5.0
 

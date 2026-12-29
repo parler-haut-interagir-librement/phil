@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1405b4417830f02a6f334434d3b415b4b562a7b4b4e670cce33733f9ffe23a70 -->
+<!-- phil-dev source-sha256=cd371e02f23f9f96d0b261a746b88f6aa5c7edb1c92db14db7f40d1c16e2770a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -35,6 +35,10 @@ La prochaine version est la 0.6.0-alpha.
 
 - Un retour et sa note de crédit s'enregistrent sur MySQL et MariaDB : la colonne `lines`, un mot réservé là-bas, est
   mise entre guillemets, et ne casse plus chaque `INSERT` et chaque `UPDATE`.
+- Une commande payée en entier par un échange est annoncée par `OrderPurchased`, une fois : elle ne l'était jamais, si
+  bien que ses cours, téléchargements et places n'étaient pas accordés. Une commande déjà payée ainsi n'est pas annoncée
+  après coup : accordez à la main ce qu'elle a acheté, comme le disent les
+  [notes de mise à niveau](UPGRADE.fr.md#commandes-quun-échange-a-payées-en-entier).
 
 ## 0.5.0-alpha - 2026-12-26
 

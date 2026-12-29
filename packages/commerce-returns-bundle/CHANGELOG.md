@@ -34,6 +34,9 @@ The next version is 0.6.0-alpha.
 
 - A return and its credit note are stored on MySQL and MariaDB: the column `lines`, a reserved word there, is quoted,
   and no longer breaks every `INSERT` and `UPDATE`.
+- An order paid in full by an exchange is announced by `OrderPurchased`, once: it never was, so that its courses,
+  downloads and seats were not granted. An order already paid that way is not announced afterwards: grant by hand what
+  it bought, as the [upgrade notes](UPGRADE.md#orders-an-exchange-paid-in-full) say.
 
 ## 0.5.0-alpha - 2026-12-26
 

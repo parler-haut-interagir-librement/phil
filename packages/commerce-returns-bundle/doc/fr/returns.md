@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf2e1359ffe1e1c466e82f6ca864b1a869549ca9d4e4d5424858643d972a8e98 -->
+<!-- phil-dev source-sha256=031ea9065b84d25567c95e6fc92f7d9a47c205b4725877b332bd4852883403fc -->
 # Retours
 
 ## Le parcours d'un retour
@@ -168,7 +168,8 @@ phil_commerce_returns:
 | `exchange()` | La valeur paie une commande passée dans la même devise, comme un paiement du noyau de méthode `exchange` ; ce que cette commande ne prend pas est remboursé |
 
 `Settlement` donne la valeur, chaque remboursement et son paiement, le manque, le crédit, le paiement d'échange et les
-remboursements qui ont échoué. Les remboursements passent par `Payments::refund()` du noyau, chacun sous la clé
+remboursements qui ont échoué. L'échange qui paie la nouvelle commande en entier l'annonce, comme le paiement d'un
+processeur : le noyau envoie `OrderPurchased` une fois. Les remboursements passent par `Payments::refund()` du noyau, chacun sous la clé
 d'idempotence `<id du retour>:<id du paiement>`, la même à chaque essai, pour qu'un processeur sollicité de nouveau ne
 rembourse qu'une fois : le remboursement d'un processeur est enregistré quand arrive sa notification.
 

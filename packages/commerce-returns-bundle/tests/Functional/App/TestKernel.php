@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceReturnsBundle\Tests\Functional\App;
 
 use Override;
+use Phil\CommerceBundle\Domain\Event\OrderPurchased;
 use Phil\CommerceReturnsBundle\Application\Contract\RecentPrices;
 use Phil\CommerceReturnsBundle\Domain\Event\ReturnStateChanged;
 use Psr\Log\NullLogger;
@@ -70,6 +71,7 @@ final class TestKernel extends Kernel
             $container->services()->set(RecentPrices::class, ListedPrices::class);
             $container->extension('phil_commerce_logistics', ['costing' => ['method' => 'fifo', 'currency' => 'CAD']]);
             $container->services()->set(ToldReturns::class)->public()->tag('kernel.event_listener', ['event' => ReturnStateChanged::class]);
+            $container->services()->set(ToldPurchases::class)->public()->tag('kernel.event_listener', ['event' => OrderPurchased::class]);
         }
     }
 }
