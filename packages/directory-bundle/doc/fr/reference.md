@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9cc7e01c39c75e6691b2a4e84eb1575e0fdae7e9ee87a50b8c819f22cf38fdf3 -->
+<!-- phil-dev source-sha256=f4c2548b2de8ad0c90e2b8eb3ba06168e81b5c38de1461c1193d6964991ffa23 -->
 # Référence
 
 | Type | Sorte | Rôle |
@@ -22,6 +22,7 @@
 | `Infrastructure\Doctrine\*CapabilityMapping` | association de capacité | Les colonnes des cinq capacités |
 | `Infrastructure\Doctrine\DoctrineUserErasure` | `final readonly class` | `UserErasure` sur l'ORM Doctrine |
 | `Infrastructure\Doctrine\DoctrineRelatedLookup` | `final readonly class` | `RelatedLookup` sur l'ORM Doctrine |
+| `Infrastructure\Privacy\DirectoryPrivacy` | `final readonly class` | L'exportation et l'effacement de `phil/privacy-bundle`, module `directory` |
 | `Infrastructure\Security\Actors` | `final readonly class` | L'acteur de la requête courante |
 | `Infrastructure\Security\ListingVoter` | *voter* | `phil_directory.edit`, `.editors`, `.publish` |
 | `Infrastructure\Form\ListingType`, `EditorsType` | types de formulaire | Une fiche ; ses rédacteurs et qui la trouve |

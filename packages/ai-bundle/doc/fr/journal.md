@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e794ecc6c755b03844bfe5dea7d68fc3756a075f077488e18fd0c5681e113d52 -->
+<!-- phil-dev source-sha256=2bf110018eb7778169c4fe68a776678d53011efabf1e353ef89c18e9820bd6f1 -->
 # Le journal
 
 ## Ce qui est enregistré
@@ -13,13 +13,17 @@ Chaque tâche qui a atteint le modèle occupe une ligne de `phil_ai_journal` :
 | `subject` | Le sujet à qui la tâche a été facturée, comparé octet par octet |
 | `platform`, `model` | L'endroit où elle s'est exécutée |
 | `key_source` | `application` ou `user` |
-| `outcome` | `succeeded` ou `failed` |
-| `input_tokens`, `output_tokens` | Les jetons comptés par la plateforme; 0 pour une tâche échouée |
+| `outcome` | `running` d'avant l'appel jusqu'à sa fin, puis `succeeded` ou `failed` |
+| `input_tokens`, `output_tokens` | Les jetons comptés par la plateforme; 0 pour une tâche en cours ou échouée |
 | `cost_micros`, `currency` | Le coût tiré de la liste de prix |
 | `started_at`, `duration_ms` | Le début de l'appel, et sa durée |
 | `decision`, `decided_at` | `pending`, `accepted`, `edited` ou `rejected`, et le moment de la décision |
 
 Une tâche refusée avant son appel (sorte inconnue, invite manquante, aucune clé, quota atteint) n'est pas journalisée.
+
+La ligne est écrite avant l'appel, et la fin de la tâche s'écrit par-dessus : une ligne qui reste `running` est une tâche
+dont le processus est mort. N'exécutez pas une tâche dans une transaction à vous : tant qu'elle n'est pas validée, aucun
+autre processus ne voit la ligne, et un effacement la manquerait.
 
 ## Ce qui n'est jamais enregistré
 
@@ -39,7 +43,7 @@ par devise.
 ```php
 $totals = $tasks->totals('project-42', new DateTimeImmutable('first day of this month midnight'), new DateTimeImmutable('first day of next month midnight'));
 
-$totals->tasks;        // tasks journaled in the span
+$totals->tasks;        // tasks that ended, started in the span
 $totals->failed;       // of which failed
 $totals->tokens;       // Tokens: input and output
 $totals->costs;        // ['USD' => 1234567], micros by currency
@@ -56,8 +60,16 @@ nombre de lignes, et le journal en mémoire additionne ses entrées.
 $tasks->erase('project-42');   // how many rows were forgotten
 ```
 
-Quand le compte ou le projet que nomme un sujet est effacé, son journal disparaît avec lui. Avec `phil/privacy-bundle`, le journal est son module `ai`, qui exporte et efface les
-lignes d'une personne concernée ([Demandes de vie privée](transparency.md#demandes-de-vie-privée)).
+Quand le compte ou le projet que nomme un sujet est fermé, `erase()` retire son journal et tout ce que le quota a compté
+pour lui : jetons, budget et tâches. Un sujet qui continue retrouverait un quota entier : appelez-le quand le compte ou
+le projet ne peut plus rien exécuter.
+
+Une tâche encore en cours quand son sujet est effacé n'écrit plus rien à son nom : sa ligne n'est plus là, ce que sa fin
+constate en une seule étape atomique. Sa suggestion est retournée quand même, et décider d'elle lève
+`UnknownSuggestion`. Ce qu'elle a dépensé compte encore dans le plafond de l'application.
+
+Avec `phil/privacy-bundle`, le journal et le quota sont son module `ai`, qui exporte et efface ce qui concerne une
+personne ([Demandes de vie privée](transparency.md#demandes-de-vie-privée)).
 
 ## Les sujets se comparent octet par octet
 

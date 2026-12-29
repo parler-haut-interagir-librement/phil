@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Infrastructure\DependencyInjection;
 
+use Phil\ContentBundle\Application\Pipeline\ContentNormalizer;
 use Phil\DddBundle\Infrastructure\Doctrine\IdentifierTypesPass;
 use Phil\DirectoryBundle\Application\Capability\AddressPipeline;
 use Phil\DirectoryBundle\Application\Capability\ContactPipeline;
@@ -30,10 +31,12 @@ use Phil\DirectoryBundle\Infrastructure\Doctrine\RelatedCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Form\EditorsType;
 use Phil\DirectoryBundle\Infrastructure\Form\ListingType;
 use Phil\DirectoryBundle\Infrastructure\Http\DirectoryController;
+use Phil\DirectoryBundle\Infrastructure\Privacy\DirectoryPrivacy;
 use Phil\DirectoryBundle\Infrastructure\Routing\DirectoryRoutes;
 use Phil\DirectoryBundle\Infrastructure\Security\Actors;
 use Phil\DirectoryBundle\Infrastructure\Security\ListingVoter;
 use Phil\DirectoryBundle\Infrastructure\Sitemap\DirectoryUrlProvider;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
@@ -42,7 +45,8 @@ use Symfony\Component\DependencyInjection\Reference;
 /**
  * The services of the directory: the genres and their relations, `Directory`, the five capabilities in the pipeline and the mapping of
  * content-bundle, the listener that gives the genre and the author the binary collation, the actor and the voter of
- * Symfony Security, the forms, the controller, the routes of the genres and the pages of the sitemap.
+ * Symfony Security, the forms, the controller, the routes of the genres, the pages of the sitemap, and the
+ * directory's module of `phil/privacy-bundle` when it is installed.
  *
  * @phpstan-type DirectoryConfig array{genres: array<string, array{path: string, title: string}>, relations: array<string, array{from: string, to: string, multiple: bool, title: string, inverse_title: string}>, admin_role: string, publish_every_change: bool, page_size: int, sitemap_locale: string, allow_localhost: bool, words: array{new: string, edit: string, editors: string, history: string, publish: string}}
  */
@@ -121,6 +125,13 @@ final class DirectoryServices
         $container->register(DirectoryUrlProvider::class, DirectoryUrlProvider::class)
             ->setArguments([new Reference(Directory::class), new Reference(Genres::class), new Reference('router'), $config['sitemap_locale'], $config['allow_localhost']])
             ->addTag('phil_sitemap.url_provider');
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $container->register(DirectoryPrivacy::class, DirectoryPrivacy::class)
+                ->setArguments([new Reference('doctrine.orm.entity_manager'), new Reference(UserErasure::class), new Reference(ContentNormalizer::class)])
+                ->addTag('phil_privacy.exporter')
+                ->addTag('phil_privacy.eraser');
+        }
     }
 
     /**

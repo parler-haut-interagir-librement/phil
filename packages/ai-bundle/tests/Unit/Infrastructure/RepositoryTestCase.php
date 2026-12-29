@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Phil\AiBundle\Domain\Journal\Decision;
 use Phil\AiBundle\Domain\Journal\JournalTotals;
 use Phil\AiBundle\Domain\Journal\KeySource;
+use Phil\AiBundle\Domain\Journal\Outcome;
 use Phil\AiBundle\Domain\Journal\Output;
 use Phil\AiBundle\Domain\Model\JournalEntry;
 use Phil\AiBundle\Domain\Repository\JournalRepository;
@@ -88,6 +89,44 @@ abstract class RepositoryTestCase extends TestCase
         self::assertSame([5, 2, 24, 10, ['CAD' => 40000, 'USD' => 222]], [$totals->tasks, $totals->failed, $totals->tokens->input, $totals->tokens->output, $this->sorted($totals->costs)]);
         self::assertSame(['pending' => 2, 'accepted' => 0, 'edited' => 1, 'rejected' => 0], $totals->decisions);
         self::assertEquals(JournalTotals::of(), $journal->totals(Subject::fromString('project-3'), new DateTimeImmutable('2026-01-01 UTC'), new DateTimeImmutable('2027-01-01 UTC')));
+    }
+
+    public function testATaskEndsOverTheEntryItOpened(): void
+    {
+        $journal = $this->repository();
+        $ended = $this->entry('t-1', 'project-1', '2026-11-06 10:00:00');
+        self::assertFalse($journal->finish($ended), 'Nothing was opened.');
+
+        $journal->save($this->running('t-1', 'project-1'));
+        $journal->save($this->running('t-2', 'project-1'));
+        self::assertSame(0, $journal->totals(Subject::fromString('project-1'), new DateTimeImmutable('2026-01-01 UTC'), new DateTimeImmutable('2027-01-01 UTC'))->tasks, 'A task still running adds up to nothing.');
+        self::assertTrue($journal->finish($ended));
+
+        foreach (['the same entity manager', 'another one'] as $reader) {
+            self::assertEquals($ended, $journal->get('t-1'), $reader);
+            self::assertSame(Outcome::Running, $journal->get('t-2')?->outcome(), $reader);
+            $this->clear();
+        }
+
+        self::assertFalse($journal->finish($ended), 'A task ends once.');
+        self::assertCount(2, $journal->ofSubject(Subject::fromString('project-1'), new DateTimeImmutable('2026-01-01 UTC'), new DateTimeImmutable('2027-01-01 UTC')));
+    }
+
+    public function testATaskWhoseSubjectWasErasedMeanwhileWritesNothing(): void
+    {
+        $journal = $this->repository();
+        $journal->save($this->running('t-1', 'project-1'));
+
+        self::assertSame(1, $journal->eraseSubject(Subject::fromString('project-1')));
+        self::assertFalse($journal->finish($this->entry('t-1', 'project-1', '2026-11-06 10:00:00')));
+
+        $this->clear();
+        self::assertNull($journal->get('t-1'));
+    }
+
+    private function running(string $id, string $subject): JournalEntry
+    {
+        return JournalEntry::running($id, TaskKind::fromString('draft.rewrite'), Subject::fromString($subject), 'main', 'model-a', KeySource::User, 'USD', new DateTimeImmutable('2026-11-06 10:00:00 UTC'));
     }
 
     public function testASubjectIsErased(): void

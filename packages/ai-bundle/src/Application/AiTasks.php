@@ -34,7 +34,7 @@ use Throwable;
  * The bundle in one service: a task runs, and proposes; the application decides.
  *
  * `run()` renders the task's prompts in the locale asked, picks the key — the person's own, or the application's —,
- * reserves the task on the subject's quota, calls the model, writes the journal, settles the quota with what the task
+ * reserves the task on the subject's quota, opens the journal's entry, calls the model, writes how it ended in the journal, settles the quota with what the task
  * spent and returns a `Suggestion`; `stream()` does the same with the answer in pieces. Nothing the model said is applied, and no tool it proposes is run: the application shows
  * the suggestion, then calls `accept()`, `acceptEdited()` or `reject()`. The journal keeps the kind, the subject, the
  * tokens, the cost and the decision — never the prompt nor the answer. A failed call gives its reservation back to the
@@ -65,8 +65,7 @@ final readonly class AiTasks
      */
     public function run(TaskRequest $request): Suggestion
     {
-        [$id, $definition, $call, $source, $userKey, $bound, $place] = $this->admit($request);
-        $startedAt = $this->clock->now();
+        [$id, $definition, $call, $source, $userKey, $bound, $place, $startedAt] = $this->admit($request);
 
         try {
             try {
@@ -94,8 +93,7 @@ final readonly class AiTasks
      */
     public function stream(TaskRequest $request): SuggestionStream
     {
-        [$id, $definition, $call, $source, $userKey, $bound, $place] = $this->admit($request);
-        $startedAt = $this->clock->now();
+        [$id, $definition, $call, $source, $userKey, $bound, $place, $startedAt] = $this->admit($request);
 
         return new SuggestionStream(
             $this->pieces($id, $request, $definition, $call, $source, $userKey, $startedAt, $bound, $place),
@@ -148,19 +146,25 @@ final readonly class AiTasks
     }
 
     /**
-     * Forgets the subject's journal, when the account or project it names is erased.
+     * Forgets the subject's journal and what the quota counted for it, when the account or project it names is closed: a
+     * subject that goes on has a whole quota again. A task still running writes nothing more under its name.
      *
      * @return int how many entries were forgotten
      */
     public function erase(string $subject): int
     {
-        return $this->journal->eraseSubject(Subject::fromString($subject));
+        $erased = Subject::fromString($subject);
+        $forgotten = $this->journal->eraseSubject($erased);
+        $this->quota?->forget($erased);
+
+        return $forgotten;
     }
 
     /**
-     * Everything a call needs, its place among the subject's running tasks taken and its quota reserved.
+     * Everything a call needs, its place among the subject's running tasks taken, its quota reserved and its journal
+     * entry open: that entry is what tells, at the end, whether the subject was erased meanwhile.
      *
-     * @return array{string, TaskDefinition, ModelCall, KeySource, string|null, Cost, RunningPlace|null}
+     * @return array{string, TaskDefinition, ModelCall, KeySource, string|null, Cost, RunningPlace|null, DateTimeImmutable}
      */
     private function admit(TaskRequest $request): array
     {
@@ -181,7 +185,18 @@ final readonly class AiTasks
             throw $throwable;
         }
 
-        return [$id, $definition, ModelCall::of($definition, $prompt), $source, $userKey, $bound, $place];
+        $startedAt = $this->clock->now();
+
+        try {
+            $this->journal->save(JournalEntry::running($id, $request->kind, $request->subject, $definition->platform, $definition->model, $source, $this->prices->currency(), $startedAt, $definition->output));
+        } catch (Throwable $throwable) {
+            $this->quota?->release($request->subject, $source, $id);
+            $place?->release();
+
+            throw $throwable;
+        }
+
+        return [$id, $definition, ModelCall::of($definition, $prompt), $source, $userKey, $bound, $place, $startedAt];
     }
 
     /**
@@ -231,15 +246,15 @@ final readonly class AiTasks
     private function succeed(string $id, TaskRequest $request, TaskDefinition $definition, KeySource $source, DateTimeImmutable $startedAt, Completion $completion, Cost $bound): Suggestion
     {
         $cost = $this->prices->costOf($definition->model, $completion->tokens);
-        $this->journal->save(JournalEntry::succeeded($id, $request->kind, $request->subject, $definition->platform, $definition->model, $source, $completion->tokens, $cost, $startedAt, $this->since($startedAt), $definition->output));
-        $this->quota?->charge($request->subject, $source, $completion->tokens, $cost, $id, $definition->reserve, $bound);
+        $kept = $this->journal->finish(JournalEntry::succeeded($id, $request->kind, $request->subject, $definition->platform, $definition->model, $source, $completion->tokens, $cost, $startedAt, $this->since($startedAt), $definition->output));
+        $this->quota?->charge($request->subject, $source, $completion->tokens, $cost, $id, $definition->reserve, $bound, !$kept);
 
         return new Suggestion($id, $request->kind, $request->subject, $completion->text, $completion->tokens, $cost, $source, $startedAt, $definition->output, $completion->data, $completion->toolCalls, $completion->media);
     }
 
     private function fail(string $id, TaskRequest $request, TaskDefinition $definition, KeySource $source, DateTimeImmutable $startedAt): void
     {
-        $this->journal->save(JournalEntry::failed($id, $request->kind, $request->subject, $definition->platform, $definition->model, $source, $this->prices->currency(), $startedAt, $this->since($startedAt), $definition->output));
+        $this->journal->finish(JournalEntry::failed($id, $request->kind, $request->subject, $definition->platform, $definition->model, $source, $this->prices->currency(), $startedAt, $this->since($startedAt), $definition->output));
         $this->quota?->release($request->subject, $source, $id);
     }
 

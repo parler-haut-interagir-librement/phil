@@ -57,7 +57,7 @@ final readonly class XapiLauncher
         }
 
         $session = new LaunchSession(LaunchSessionId::generate(), $enrollment->id, $activity->id, $now, $now->add(new DateInterval(\sprintf('PT%dS', $this->settings->sessionTtl))), true);
-        $this->sessions->save($session);
+        $this->sessions->add($session);
         $context = XapiContext::of($session, $enrollment, $activity, $homePage);
         $url = LaunchUrl::with($target($session->id->value), [
             'endpoint' => $this->endpoints->endpoint(),

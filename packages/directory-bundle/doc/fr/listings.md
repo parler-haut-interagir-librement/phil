@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e74bed7575e6b7adfe01a8809ce4683675d38491e804bd067b2e7da45738a934 -->
+<!-- phil-dev source-sha256=9bdecd9233d018e885e5e98d63a1e6056ea57e8f6093a3e2f955d630e7559832 -->
 # Fiches
 
 Une fiche est une racine de contenu de `phil/content-bundle`, avec une ligne par version, par étape et par locale. Ses
@@ -134,8 +134,14 @@ utilisateurs un identifiant opaque, ou remplace les gabarits `editors` et `histo
 d'affichage.
 
 Les identifiants sont conservés aussi longtemps que la fiche et ses versions, c'est-à-dire à vie : l'historique est
-celui de la fiche. Lorsqu'un compte est effacé, l'application efface aussi son identifiant du répertoire, comme
-l'exigent la Loi 25 et le RGPD :
+celui de la fiche.
+
+Quand `phil/privacy-bundle` est installé, ses demandes d'accès et d'effacement couvrent le répertoire, comme l'exigent
+la Loi 25 et le RGPD : `Infrastructure\Privacy\DirectoryPrivacy`, le module `directory`, exporte les fiches que la
+personne a rédigées ou modifie, avec son rôle, et chaque version qu'elle a signée avec ce qu'elle dit, sans nommer les
+autres ; son effacement retire son identifiant des unes et des autres. La personne concernée est l'identifiant que porte
+l'acteur, `getUserIdentifier()` : une application dont les demandes nomment la personne autrement, ou qui n'a pas ce
+bundle, efface l'identifiant elle-même :
 
 ```php
 $directory->eraseUser('ada@example.com');   // how many listings and versions changed

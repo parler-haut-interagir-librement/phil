@@ -15,6 +15,11 @@ statements of `CourseTables::upgrade()`, which bring the identifiers to `utf8mb4
 two state documents of one activity differ by final spaces only. What the collation had confused stays to be repaired.
 See [Upgrading from 0.9](doc/installation.md#upgrading-from-09). On PostgreSQL, there is nothing to run.
 
+The ports of the stores changed, which matters to an application with a store of its own: `LearningRecordStore::store()`
+and `saveState()` receive the launch session that writes, and `LaunchSessionRepository::add()`,
+`ScormAttemptRepository::add()` and `LearningPathRepository::addEnrollment()` keep what is new, `save()` and
+`saveEnrollment()` changing only what is there.
+
 The unique indexes are already there under the same names on MySQL and PostgreSQL. If a migration that dropped them ran
 on MySQL, remove the duplicates written since, then the next diff adds them back. On SQLite, the next diff, or
 `CourseTables::upgrade()`, writes one migration that rebuilds the tables with their rows; until it runs, the former
@@ -22,6 +27,10 @@ constraints still refuse the duplicates.
 
 ### Security
 
+- A request that runs while a learner's records are erased no longer writes them again: a statement, a state document or
+  a SCORM commit locks its session or its attempt, waits for the erasure or is waited for, and is refused once its
+  session or attempt is gone; a launch no longer brings back the session it closes, nor the end of a path an erased
+  enrollment. Run the erasure again for the learners erased before, if a session of theirs may have been open.
 - On MySQL and MariaDB, `ann` is no longer given the enrollments, the progress, the obligations and the transcript of
   `Ann`, and exporting or erasing the data of one no longer reaches the other's: these columns set no collation, so that
   they folded case and accents. `CourseTables` gives the learners, the assignees, who assigned a course and who decided

@@ -22,14 +22,23 @@ interface JournalRepository
     public function save(JournalEntry $entry): void;
 
     /**
-     * The subject's entries started from `$from` included to `$before` excluded, oldest first.
+     * Writes how a task ended over the entry `save()` kept while it ran.
+     *
+     * One atomic step: when the entry is gone, its subject was erased while the task ran, and nothing is written.
+     *
+     * @return bool whether the entry was still there
+     */
+    public function finish(JournalEntry $entry): bool;
+
+    /**
+     * The subject's entries, those of the tasks still running included, started from `$from` included to `$before` excluded, oldest first.
      *
      * @return list<JournalEntry>
      */
     public function ofSubject(Subject $subject, DateTimeImmutable $from, DateTimeImmutable $before): array;
 
     /**
-     * What the subject's entries started from `$from` included to `$before` excluded add up to, summed by the store
+     * What the subject's tasks that ended, started from `$from` included to `$before` excluded, add up to, summed by the store
      * rather than read entry by entry.
      */
     public function totals(Subject $subject, DateTimeImmutable $from, DateTimeImmutable $before): JournalTotals;

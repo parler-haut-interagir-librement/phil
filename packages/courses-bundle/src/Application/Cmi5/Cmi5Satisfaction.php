@@ -37,9 +37,10 @@ final readonly class Cmi5Satisfaction
     }
 
     /**
-     * @param Cmi5Context $context the context of the session whose statement, or waiver, satisfied a unit
+     * @param Cmi5Context $context  the context of the session whose statement, or waiver, satisfied a unit
+     * @param bool        $launched whether that session was launched, or stands for a waiver
      */
-    public function satisfy(Cmi5Context $context, Enrollment $enrollment): void
+    public function satisfy(Cmi5Context $context, Enrollment $enrollment, bool $launched): void
     {
         $course = $this->courses->find($enrollment->course);
         $activities = $this->courses->activities($enrollment->course);
@@ -82,14 +83,14 @@ final readonly class Cmi5Satisfaction
             if (isset($holding[$id]) && !$unmet[$id] && !isset($claimed[$id])) {
                 $statement = PlatformStatements::blockSatisfied($context, $block->source, $courseIri, $now);
 
-                if ($this->issue($enrollment, $id, $statement, $context)) {
+                if ($this->issue($enrollment, $id, $statement, $context, $launched)) {
                     $this->events?->dispatch(new BlockSatisfied($enrollment->id->value, $id, $this->id($statement)));
                 }
             }
         }
 
         if ($courseMet && !isset($claimed[$course->id->value])) {
-            $this->issue($enrollment, $course->id->value, PlatformStatements::courseSatisfied($context, $now, $courseIri), $context);
+            $this->issue($enrollment, $course->id->value, PlatformStatements::courseSatisfied($context, $now, $courseIri), $context, $launched);
         }
     }
 
@@ -115,14 +116,14 @@ final readonly class Cmi5Satisfaction
     /**
      * @param array<string, mixed> $statement
      */
-    private function issue(Enrollment $enrollment, string $subject, array $statement, Cmi5Context $context): bool
+    private function issue(Enrollment $enrollment, string $subject, array $statement, Cmi5Context $context, bool $launched): bool
     {
         if (!$this->enrollments->claimSatisfaction($enrollment->id, $subject, $this->id($statement), $this->clock->now())) {
             return false;
         }
 
         try {
-            $this->statements->issue($statement, $enrollment->registration, $context->session);
+            $this->statements->issue($statement, $enrollment->registration, $context->session, $launched);
         } catch (Throwable $throwable) {
             $this->enrollments->releaseSatisfaction($enrollment->id, $subject);
 

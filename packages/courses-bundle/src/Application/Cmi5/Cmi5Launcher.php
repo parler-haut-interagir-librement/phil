@@ -13,6 +13,7 @@ use Phil\CoursesBundle\Application\LaunchUrl;
 use Phil\CoursesBundle\Domain\Cmi5\SessionState;
 use Phil\CoursesBundle\Domain\Contract\LaunchSessionRepository;
 use Phil\CoursesBundle\Domain\Exception\ActivityUnavailable;
+use Phil\CoursesBundle\Domain\Exception\StatementRefused;
 use Phil\CoursesBundle\Domain\Model\Activity;
 use Phil\CoursesBundle\Domain\Model\Enrollment;
 use Phil\CoursesBundle\Domain\Model\LaunchSession;
@@ -40,7 +41,8 @@ final readonly class Cmi5Launcher
     }
 
     /**
-     * @throws ActivityUnavailable when the unit names no URL, or the site no home page or content origin
+     * @throws ActivityUnavailable when the unit names no URL, the site no home page or content origin, or an erasure took
+     *                             the session meanwhile
      */
     public function launch(Activity $activity, Enrollment $enrollment): Launch
     {
@@ -51,11 +53,11 @@ final readonly class Cmi5Launcher
         foreach ($this->sessions->open($enrollment->id, $activity->id) as $open) {
             $open->end(SessionState::Abandoned, $now);
             $this->sessions->save($open);
-            $this->statements->issue(PlatformStatements::abandoned(Cmi5Context::of($open, $enrollment, $activity, $homePage), $open->launchedAt, $now), $enrollment->registration, $open->id->value);
+            $this->issue(PlatformStatements::abandoned(Cmi5Context::of($open, $enrollment, $activity, $homePage), $open->launchedAt, $now), $enrollment->registration, $open->id->value);
         }
 
         $session = new LaunchSession(LaunchSessionId::generate(), $enrollment->id, $activity->id, $now, $now->add(new DateInterval(\sprintf('PT%dS', $this->settings->sessionTtl))));
-        $this->sessions->save($session);
+        $this->sessions->add($session);
         $context = Cmi5Context::of($session, $enrollment, $activity, $homePage);
         $url = LaunchUrl::with($target($session->id->value), [
             'endpoint' => $this->endpoints->endpoint(),
@@ -64,9 +66,23 @@ final readonly class Cmi5Launcher
             'activityId' => $context->activityIri,
             'actor' => json_encode($context->actor(), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
         ]);
-        $this->statements->issue(PlatformStatements::launched($context, $url, $now), $enrollment->registration, $session->id->value);
+        $this->issue(PlatformStatements::launched($context, $url, $now), $enrollment->registration, $session->id->value);
 
         return LaunchMethod::OwnWindow->value === $activity->stringSetting('launch_method') ? Launch::newWindow($url) : Launch::embedded($url);
+    }
+
+    /**
+     * @param array<string, mixed> $statement
+     *
+     * @throws ActivityUnavailable when an erasure took the session meanwhile
+     */
+    private function issue(array $statement, string $registration, string $session): void
+    {
+        try {
+            $this->statements->issue($statement, $registration, $session);
+        } catch (StatementRefused) {
+            throw ActivityUnavailable::because("The learner's records were erased while the activity opened: launch it again.");
+        }
     }
 
     /**

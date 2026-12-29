@@ -70,7 +70,7 @@ final class PhilAiBundleTest extends TestCase
         self::assertEquals([new Reference('translator')], $container->getDefinition(AiNotice::class)->getArguments());
         self::assertEquals([new Reference(TaskCatalog::class)], $container->getDefinition(AiUsageRegister::class)->getArguments());
         self::assertSame([true, true], [$container->getDefinition(AiNotice::class)->isPublic(), $container->getDefinition(AiUsageRegister::class)->isPublic()]);
-        self::assertEquals([new Reference(JournalRepository::class)], $container->getDefinition(AiJournalPrivacy::class)->getArguments());
+        self::assertEquals([new Reference(JournalRepository::class), null], $container->getDefinition(AiJournalPrivacy::class)->getArguments());
         self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $container->getDefinition(AiJournalPrivacy::class)->getTags());
         self::assertEquals([new Reference('http_client')], $container->getDefinition(ReplicatePlatformFactory::class)->getArguments());
         self::assertFalse($container->getDefinition(ReplicatePlatformFactory::class)->isPublic());

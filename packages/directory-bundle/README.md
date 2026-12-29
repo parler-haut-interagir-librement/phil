@@ -34,6 +34,7 @@ phil/address-bundle and phil/geo-bundle.
 | The forms, the controller, the routes of each genre | Implemented and tested |
 | The voter `phil_directory.edit`, `.editors`, `.publish` | Implemented and tested |
 | The sitemap: one section per genre | Implemented and tested |
+| The export and the erasure of `phil/privacy-bundle`, when installed | Implemented and tested |
 | Who finds a listing: listed, kept out of search engines, unlisted (phil/indexing-consent) | Implemented and tested |
 
 ## Documentation

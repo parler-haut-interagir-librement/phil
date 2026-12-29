@@ -287,6 +287,30 @@ final class UsageMeterTest extends TestCase
         self::assertFalse($meter->consume('account-1', 'exports', 1, 'export-1')->replayed);
     }
 
+    public function testAClosedAccountIsForgottenWithWhatCountsNow(): void
+    {
+        $meter = $this->meter();
+        $meter->consume('account-1', 'exports', 1, 'export-1');
+
+        self::assertSame(2, $meter->forget('account-1', 'exports'));
+        $meter->consume('account-1', 'exports', 1, 'export-1');
+        self::assertSame(2, $meter->forget('account-1'));
+        self::assertSame(0, $meter->usage('account-1', 'exports')->used);
+    }
+
+    public function testAnErasureKeepsWhatCountsNowUntilItsWindowEnds(): void
+    {
+        $meter = $this->meter();
+        $meter->consume('account-1', 'exports', 1, 'export-1');
+
+        self::assertSame(0, $meter->forgetEnded('account-1'));
+        self::assertSame(1, $meter->usage('account-1', 'exports')->used, 'No quota is given back.');
+
+        $this->clock->modify('2026-04-01 00:00:00');
+
+        self::assertSame(2, $meter->forgetEnded('account-1', 'exports'));
+    }
+
     public function testTheStoreReceivesTheCounterOfTheWindow(): void
     {
         $this->meter()->consume('account-1', 'exports', 1, 'export-1');
@@ -362,6 +386,9 @@ final class UsageMeterTest extends TestCase
         yield 'long key on refund' => [static fn (UsageMeter $meter): Usage => $meter->refund('a', 'exports', $tooLong), 'An idempotency key is 1 to 255 bytes.'];
         yield 'zero on refund' => [static fn (UsageMeter $meter): Usage => $meter->refund('a', 'exports', 'k', 0), 'An amount counted is one or more; got 0.'];
         yield 'empty subject on refund' => [static fn (UsageMeter $meter): Usage => $meter->refund('', 'exports', 'k'), 'A subject is named by 1 to 255 bytes.'];
+        yield 'long subject on forget of a meter' => [static fn (UsageMeter $meter): int => $meter->forget($tooLong, 'exports'), 'A subject is named by 1 to 255 bytes.'];
+        yield 'empty subject on forget' => [static fn (UsageMeter $meter): int => $meter->forget(''), 'A subject is named by 1 to 255 bytes.'];
+        yield 'long subject on forgetEnded' => [static fn (UsageMeter $meter): int => $meter->forgetEnded($tooLong), 'A subject is named by 1 to 255 bytes.'];
         yield 'long key on record' => [static fn (UsageMeter $meter): Usage => $meter->record('a', 'exports', 1, $tooLong), 'An idempotency key is 1 to 255 bytes.'];
     }
 

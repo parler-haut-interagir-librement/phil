@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=144f8011ac8155acbdd16c1f8492ac6bde924e1b87153899948cecfcc7caa812 -->
+<!-- phil-dev source-sha256=bd2b3cd2c0bca45ec27a1d09ab4e6f1973df40a50183f76a6777aaf503aa44f9 -->
 # Référence
 
 ## Bundle
@@ -59,7 +59,7 @@
 | `Domain\Cmi5\Cmi5Verb`, `Cmi5Iri`, `SessionState` | Les verbes, les IRI et les états de session de cmi5 ; les modes de lancement sont le `LaunchMethod` de phil/elearning-packages |
 | `Domain\Contract\CourseRepository`, `EnrollmentRepository`, `RetryRequestRepository`, `LaunchSessionRepository`, `ScormAttemptRepository`, `AssignmentRepository`, `TranscriptRepository`, `LearningPathRepository`, `EquivalenceRepository`, `CatalogueRepository` | Les entrepôts |
 | `Domain\Event\ScormSessionEnded` | Une session d'une activité SCORM a pris fin, et si sa tentative aussi |
-| `Domain\Exception\AttemptRefused` | Une validation refusée : son jeton, son apprenant ou sa session n'est pas celui de la tentative |
+| `Domain\Exception\AttemptRefused` | Une validation refusée : son jeton, son apprenant ou sa session n'est pas celui de la tentative, ou la tentative a été effacée |
 | `Domain\Event\*` | `LearnerEnrolled`, `ActivityProgressed`, `ActivitySatisfied`, `CourseCompleted`, `RetryRequested`, `RetryGranted`, `RetryRefused`, `RetryWaived`, `BlockSatisfied`, `CourseImported`, `StatementRecorded`, `TrainingAssigned`, `ObligationOverdue`, `ObligationRenewed`, `EnrollmentRenewed`, `CreditsGranted`, `LearnerEnrolledInPath`, `PathCompleted` |
 | `Domain\Exception\CoursesException` | Ce qu'est chaque échec du bundle |
 | `Domain\Exception\EnrollmentRefused` | Une inscription depuis un catalogue refusée, et si le cours est acheté à la place |

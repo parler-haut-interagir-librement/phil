@@ -18,6 +18,7 @@ use Phil\UsageMeter\Limit;
 use Phil\UsageMeter\Meter;
 use Phil\UsageMeter\Meters;
 use Phil\UsageMeter\Period\CalendarPeriod;
+use Phil\UsageMeter\Usage;
 use Phil\UsageMeter\UsageMeter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -35,13 +36,16 @@ final class QuotaTest extends TestCase
 
     private Subject $subject;
 
+    private MockClock $clock;
+
     #[Override]
     protected function setUp(): void
     {
+        $this->clock = new MockClock('2026-11-06 10:00:00 UTC');
         $this->meter = new UsageMeter(
             new Meters(new Meter('ai_tokens', CalendarPeriod::month(), Limit::of(100)), new Meter('ai_tasks', CalendarPeriod::month(), Limit::of(2)), new Meter('ai_budget', CalendarPeriod::month(), Limit::of(1000)), new Meter('ai_ceiling', CalendarPeriod::month(), Limit::of(1500))),
             new InMemoryUsageStore(),
-            new MockClock('2026-11-06 10:00:00 UTC'),
+            $this->clock,
         );
         $this->subject = Subject::fromString('project-1');
     }
@@ -81,6 +85,9 @@ final class QuotaTest extends TestCase
         $quota->charge($this->subject, KeySource::Application, new Tokens(30, 30), $this->usd(0), 't-6');
         self::assertSame(160, $this->used('ai_tokens'), 'Without a reserve, everything spent is recorded, over the limit if need be.');
         self::assertSame(0, $this->used('ai_tasks'));
+
+        $quota->charge(Subject::fromString('project-2'), KeySource::Application, new Tokens(1, 1), $this->usd(0), 't-7');
+        self::assertSame(2, $this->meter->usage('project-2', 'ai_tokens')->used, 'A subject is taken as there unless told erased.');
     }
 
     public function testOneTaskIsConsumedBeforeEachStarts(): void
@@ -303,6 +310,52 @@ final class QuotaTest extends TestCase
 
         $this->expectException(TooManyTasks::class);
         $quota->enter($this->subject, KeySource::Application);
+    }
+
+    public function testATaskWhoseSubjectWasErasedCountsNothingNewUnderItsName(): void
+    {
+        $quota = new Quota($this->meter, 'ai_tokens', 'ai_tasks', budgetMeter: 'ai_budget', ceilingMeter: 'ai_ceiling');
+
+        $quota->admit($this->subject, KeySource::Application, 10, 't-1', $this->usd(100));
+
+        $this->meter->record($this->subject->value, 'ai_ceiling', 1);
+        $quota->forget($this->subject);
+        self::assertSame([0, 0, 0, 100], $this->all());
+        self::assertSame(1, $this->used('ai_ceiling'), 'Only the meters the quota counts the subject on are forgotten.');
+
+        $quota->charge($this->subject, KeySource::Application, new Tokens(20, 5), $this->usd(150), 't-1', 10, $this->usd(100), true);
+        self::assertSame([0, 0, 0, 150], $this->all());
+    }
+
+    public function testAnErasureThatKeepsTheCurrentWindowKeepsWhatItsTaskSpends(): void
+    {
+        $quota = new Quota($this->meter, 'ai_tokens', 'ai_tasks', budgetMeter: 'ai_budget', ceilingMeter: 'ai_ceiling');
+
+        $quota->admit($this->subject, KeySource::Application, 10, 't-1', $this->usd(100));
+        $quota->forgetEnded($this->subject);
+        $quota->charge($this->subject, KeySource::Application, new Tokens(20, 5), $this->usd(150), 't-1', 10, $this->usd(100), true);
+
+        self::assertSame([25, 1, 150, 150], $this->all());
+
+        $this->clock->modify('2026-12-01');
+        $quota->forgetEnded($this->subject);
+
+        self::assertSame(0, $this->meter->forget($this->subject->value), 'The windows that ended are forgotten.');
+    }
+
+    public function testTheUsesOfASubjectAreThoseOfItsOwnMeters(): void
+    {
+        $quota = new Quota($this->meter, 'ai_tokens', 'ai_tasks', budgetMeter: 'ai_tokens', ceilingMeter: 'ai_ceiling');
+        $this->meter->record($this->subject->value, 'ai_tasks', 1);
+        $this->meter->record($this->subject->value, 'ai_ceiling', 1);
+
+        self::assertSame([0 => ['ai_tasks', 1]], array_map(static fn (Usage $usage): array => [$usage->meter, $usage->used], $quota->usages($this->subject)));
+
+        $this->meter->record($this->subject->value, 'ai_tokens', 7);
+
+        self::assertSame(['ai_tokens', 'ai_tasks'], array_map(static fn (Usage $usage): string => $usage->meter, $quota->usages($this->subject)), 'A meter that serves twice is read once.');
+        self::assertTrue($quota->countsBySubject());
+        self::assertFalse(new Quota($this->meter, ceilingMeter: 'ai_ceiling')->countsBySubject());
     }
 
     /**

@@ -40,7 +40,7 @@ use Phil\CoursesBundle\Infrastructure\Doctrine\DbalLaunchSessionRepository;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalLearningRecordStore;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalRetryRequestRepository;
 use Phil\CoursesBundle\Infrastructure\Doctrine\Rows;
-use Phil\CoursesBundle\Tests\Unit\Fixture\RacingConnection;
+use Phil\CoursesBundle\Tests\Unit\Fixture\MeanwhileConnection;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Store;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -180,8 +180,8 @@ final class StoresTest extends TestCase
         $ended = new LaunchSession(LaunchSessionId::of('s2'), EnrollmentId::of('e'), ActivityId::of('a'), $now, $now->modify('+1 hour'));
         $ended->end(SessionState::Terminated, $now);
 
-        $store->sessionStore->save($session);
-        $store->sessionStore->save($ended);
+        $store->sessionStore->add($session);
+        $store->sessionStore->add($ended);
 
         $session->fetch();
         $session->initialize();
@@ -245,9 +245,11 @@ final class StoresTest extends TestCase
 
     public function testAStateWrittenMeanwhileByAnotherRequestIsReplaced(): void
     {
-        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true, 'wrapperClass' => RacingConnection::class]);
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true, 'wrapperClass' => MeanwhileConnection::class]);
+        self::assertInstanceOf(MeanwhileConnection::class, $connection);
         Store::create($connection);
         $store = new Store($connection);
+        $connection->meanwhile = static fn (): int|string => $connection->insert(CourseTables::STATE, ['activity_hash' => hash('sha256', 'https://a'), 'registration' => 'reg-1', 'state_id' => 'suspend', 'document' => '{"page":1}', 'updated_at' => '2026-11-12 08:00:00']);
         $store->lrs->saveState('https://a', 'reg-1', 'suspend', '{"page":2}');
 
         self::assertSame([['document' => '{"page":2}', 'updated_at' => '2026-11-13 10:00:00']], $connection->fetchAllAssociative('SELECT document, updated_at FROM '.CourseTables::STATE));

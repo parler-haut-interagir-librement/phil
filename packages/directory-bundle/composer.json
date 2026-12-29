@@ -62,6 +62,9 @@
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2"
     },
+    "suggest": {
+        "phil/privacy-bundle": "For the listings and the versions a user wrote in the export and the erasure of their data"
+    },
     "minimum-stability": "dev",
     "prefer-stable": true,
     "autoload": {

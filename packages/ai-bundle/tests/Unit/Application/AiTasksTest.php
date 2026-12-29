@@ -35,6 +35,7 @@ use Phil\AiBundle\Domain\Journal\KeySource;
 use Phil\AiBundle\Domain\Journal\Outcome;
 use Phil\AiBundle\Domain\Journal\Output;
 use Phil\AiBundle\Domain\Model\JournalEntry;
+use Phil\AiBundle\Domain\Repository\JournalRepository;
 use Phil\AiBundle\Domain\ValueObject\Price;
 use Phil\AiBundle\Domain\ValueObject\Subject;
 use Phil\AiBundle\Domain\ValueObject\TaskKind;
@@ -364,6 +365,89 @@ final class AiTasksTest extends TestCase
         self::assertSame(2, $tasks->erase('project-1'));
         self::assertSame(0, $tasks->totals('project-1', new DateTimeImmutable('2026-01-01'), new DateTimeImmutable('2027-01-01'))->tasks);
         self::assertSame(1, $tasks->totals('project-2', new DateTimeImmutable('2026-01-01'), new DateTimeImmutable('2027-01-01'))->tasks);
+    }
+
+    public function testATaskStillRunningIsInTheJournal(): void
+    {
+        $stream = $this->tasks($this->model())->stream(new TaskRequest('draft.rewrite', 'project-1', 'en'));
+
+        self::assertSame([Outcome::Running, KeySource::Application, 'USD', '2026-11-06 10:00:00.123456'], [$this->entries()[0]->outcome(), $this->entries()[0]->keySource(), $this->entries()[0]->cost()->currency, $this->entries()[0]->startedAt()->format('Y-m-d H:i:s.u')]);
+
+        iterator_to_array($stream);
+        self::assertSame([Outcome::Succeeded], array_map(static fn (JournalEntry $entry): Outcome => $entry->outcome(), $this->entries()));
+    }
+
+    public function testASubjectErasedWhileItsTaskRunsIsNotWrittenAgain(): void
+    {
+        $tasks = $this->tasks($this->greedy(), quota: $this->fullQuota());
+        $stream = $tasks->stream(new TaskRequest('draft.rewrite', 'project-1', 'en'));
+
+        self::assertSame(1, $tasks->erase('project-1'));
+        self::assertSame([0, 0, 0, 7_830], $this->fullUsed());
+
+        iterator_to_array($stream);
+
+        self::assertSame([], $this->entries());
+        self::assertSame([0, 0, 0, 9_300], $this->fullUsed(), 'The ceiling of the application counts what the task spent.');
+        self::assertSame(3, $this->fullMeter?->forget('site'), 'Its counter, the key of the reservation and that of the excess.');
+        self::assertSame(0, $this->fullMeter->forget('project-1'));
+    }
+
+    public function testAFailedTaskOfASubjectErasedMeanwhileGivesTheCeilingBack(): void
+    {
+        $tasks = $this->tasks($this->greedy(), quota: $this->fullQuota());
+        $stream = $tasks->stream(new TaskRequest('draft.rewrite', 'project-1', 'en'));
+        $tasks->erase('project-1');
+
+        unset($stream);
+        gc_collect_cycles();
+
+        self::assertSame([], $this->entries());
+        self::assertSame([0, 0, 0, 0], $this->fullUsed());
+    }
+
+    public function testAnErasureWhileATaskRunsNeverHidesItsExcessFromAnAccountThatStaysOpen(): void
+    {
+        $quota = $this->fullQuota();
+        $stream = $this->tasks($this->greedy(), quota: $quota)->stream(new TaskRequest('draft.rewrite', 'project-1', 'en'));
+        $this->journal->eraseSubject(Subject::fromString('project-1'));
+        $quota->forgetEnded(Subject::fromString('project-1'));
+
+        iterator_to_array($stream);
+
+        self::assertSame([], $this->entries());
+        self::assertSame([700, 1, 9_300, 9_300], $this->fullUsed());
+    }
+
+    public function testAJournalThatCannotOpenTheEntryGivesTheReservationBackBeforeTheCall(): void
+    {
+        $quota = $this->fullQuota(1);
+        $journal = self::createStub(JournalRepository::class);
+        $journal->method('save')->willThrowException(new RuntimeException('database down'));
+        $tasks = new AiTasks(new TaskCatalog(new TaskDefinition(TaskKind::fromString('draft.rewrite'), 'main', 'model-a', ['max_tokens' => 512], 50)), Prompts::templates(), $this->model(), $journal, new PriceList('USD', ['model-a' => new Price(3_000_000, 15_000_000, 'USD')]), $this->clock, quota: $quota);
+
+        foreach ([1, 2] as $try) {
+            try {
+                $tasks->run(new TaskRequest('draft.rewrite', 'project-1', 'en'));
+                self::fail('The task ran without a journal.');
+            } catch (RuntimeException $exception) {
+                self::assertSame('database down', $exception->getMessage(), \sprintf('Try %d finds the place of the first free.', $try));
+            }
+        }
+
+        self::assertSame([0, 0, 0, 0], $this->fullUsed());
+
+        $this->expectExceptionMessageIsOrContains('database down');
+
+        new AiTasks(new TaskCatalog(new TaskDefinition(TaskKind::fromString('draft.rewrite'), 'main', 'model-a', [], 50)), Prompts::templates(), $this->model(), $journal, new PriceList('USD', []), $this->clock)->run(new TaskRequest('draft.rewrite', 'project-1', 'en'));
+    }
+
+    /**
+     * A model that spends past the reserve and the cost bound of its task: 700 tokens, 9 300 micros.
+     */
+    private function greedy(): ScriptedCompletions
+    {
+        return new ScriptedCompletions(new Completion('ab', new Tokens(100, 600)), null, null, 0.0, ['a', 'b']);
     }
 
     public function testAFailedCallGivesItsTaskBackToTheQuota(): void

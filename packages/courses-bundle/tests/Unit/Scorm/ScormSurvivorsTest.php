@@ -200,7 +200,7 @@ final class ScormSurvivorsTest extends TestCase
 
         foreach ([[EnrollmentId::generate(), $activity->id], [$enrollment->id, ActivityId::generate()]] as [$enrolled, $named]) {
             $attempt = new ScormAttempt(ScormAttemptId::generate(), $enrolled, $named, 1, ScormVersion::Scorm12, $this->store->clock->now(), session: 1);
-            $this->store->attemptStore->save($attempt);
+            $this->store->attemptStore->add($attempt);
 
             try {
                 $this->store->scorm->commit($this->store->scormTokens->issue($attempt->id, 1), [], false);

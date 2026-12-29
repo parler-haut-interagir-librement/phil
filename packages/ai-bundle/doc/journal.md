@@ -12,13 +12,17 @@ Each task that reached the model is one row of `phil_ai_journal`:
 | `subject` | Whom the task was charged to, compared byte for byte |
 | `platform`, `model` | Where it ran |
 | `key_source` | `application` or `user` |
-| `outcome` | `succeeded` or `failed` |
-| `input_tokens`, `output_tokens` | The tokens the platform counted; 0 for a failed task |
+| `outcome` | `running` from before the call until it ends, then `succeeded` or `failed` |
+| `input_tokens`, `output_tokens` | The tokens the platform counted; 0 for a task that runs or failed |
 | `cost_micros`, `currency` | The cost from the price list |
 | `started_at`, `duration_ms` | When the call started, and how long it took |
 | `decision`, `decided_at` | `pending`, `accepted`, `edited` or `rejected`, and when |
 
 A task refused before its call — unknown kind, missing prompt, no key, quota reached — is not journaled.
+
+The row is written before the call, and how the task ended is written over it: a row that stays `running` is a task
+whose process died. Do not run a task inside a transaction of your own: until it is committed, no other process sees the
+row, and an erasure would miss it.
 
 ## What is never recorded
 
@@ -38,7 +42,7 @@ The journal keeps the currency of each row, and totals add costs by currency.
 ```php
 $totals = $tasks->totals('project-42', new DateTimeImmutable('first day of this month midnight'), new DateTimeImmutable('first day of next month midnight'));
 
-$totals->tasks;        // tasks journaled in the span
+$totals->tasks;        // tasks that ended, started in the span
 $totals->failed;       // of which failed
 $totals->tokens;       // Tokens: input and output
 $totals->costs;        // ['USD' => 1234567], micros by currency
@@ -55,8 +59,16 @@ the journal in memory adds its entries.
 $tasks->erase('project-42');   // how many rows were forgotten
 ```
 
-When the account or project a subject names is erased, its journal goes with it. With `phil/privacy-bundle`, the
-journal is its module `ai`, which exports and erases a data subject's rows ([Privacy requests](transparency.md#privacy-requests)).
+When the account or project a subject names is closed, `erase()` takes away its journal and everything the quota counted
+for it: tokens, budget and tasks. A subject that goes on would have a whole quota again, so call it once the account or
+the project can run nothing more.
+
+A task still running when its subject is erased writes nothing more under its name: its row is gone, which its end
+finds in one atomic step. Its suggestion is returned all the same, and deciding on it throws `UnknownSuggestion`. What
+it spent still counts on the ceiling of the application.
+
+With `phil/privacy-bundle`, the journal and the quota are its module `ai`, which exports and erases what concerns a data
+subject ([Privacy requests](transparency.md#privacy-requests)).
 
 ## Subjects compare byte for byte
 

@@ -21,6 +21,7 @@
 | `Infrastructure\Doctrine\*CapabilityMapping` | capability mapping | The columns of the five capabilities |
 | `Infrastructure\Doctrine\DoctrineUserErasure` | `final readonly class` | `UserErasure` on the Doctrine ORM |
 | `Infrastructure\Doctrine\DoctrineRelatedLookup` | `final readonly class` | `RelatedLookup` on the Doctrine ORM |
+| `Infrastructure\Privacy\DirectoryPrivacy` | `final readonly class` | The export and the erasure of `phil/privacy-bundle`, module `directory` |
 | `Infrastructure\Security\Actors` | `final readonly class` | The actor of the current request |
 | `Infrastructure\Security\ListingVoter` | voter | `phil_directory.edit`, `.editors`, `.publish` |
 | `Infrastructure\Form\ListingType`, `EditorsType` | form types | A listing; its editors and who finds it |

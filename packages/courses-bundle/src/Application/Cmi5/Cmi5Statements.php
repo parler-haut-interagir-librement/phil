@@ -77,24 +77,28 @@ final readonly class Cmi5Statements
      * Issues a statement of the platform: hands it to the store and tells the dispatcher.
      *
      * @param array<array-key, mixed> $statement
+     * @param bool                    $launched  whether the session was launched, or stands for a decision of the platform
+     *
+     * @throws StatementRefused when the session was launched, and erased since
      */
-    public function issue(array $statement, string $registration, string $session): void
+    public function issue(array $statement, string $registration, string $session, bool $launched = true): void
     {
         $id = \is_string($statement['id'] ?? null) ? $statement['id'] : Uuid::v4()->toRfc4122();
         $statement['id'] = $id;
         $verb = $statement['verb'] ?? null;
-        $this->store->store($id, (string) json_encode($statement, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_PRESERVE_ZERO_FRACTION), $registration);
+        $this->store->store($id, (string) json_encode($statement, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_PRESERVE_ZERO_FRACTION), $registration, $launched ? $session : null);
         $this->events?->dispatch(new StatementRecorded($id, $session, \is_array($verb) && \is_string($verb['id'] ?? null) ? $verb['id'] : ''));
     }
 
     /**
      * Issues the `satisfied` statements of the blocks, and of the course, the learner satisfied and has none of yet.
      *
-     * @param Cmi5Context $context the context of the session that satisfied a unit
+     * @param Cmi5Context $context  the context of the session that satisfied a unit
+     * @param bool        $launched whether that session was launched, or stands for a waiver
      */
-    public function satisfy(Cmi5Context $context, Enrollment $enrollment): void
+    public function satisfy(Cmi5Context $context, Enrollment $enrollment, bool $launched = true): void
     {
-        $this->satisfaction->satisfy($context, $enrollment);
+        $this->satisfaction->satisfy($context, $enrollment, $launched);
     }
 
     /**

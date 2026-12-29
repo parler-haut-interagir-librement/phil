@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=36ffd3cb620332a8ab884b478dd9b6d92e2fee6820d8c91c1461ebb83b84228c -->
+<!-- phil-dev source-sha256=9ea85dcbab172fadd504cbb5d32dc569b35b9a54a93de1f5138d093b29d62f40 -->
 # Exceptions
 
 Les exceptions du bundle implémentent `Phil\AiBundle\Domain\Exception\AiException`. Aucune ne contient d'invite, de
@@ -7,7 +7,7 @@ réponse ni de clé.
 | Exception | Étend | Levée quand |
 |---|---|---|
 | `Domain\Exception\InvalidAiValue` | `InvalidArgumentException` | Une sorte de tâche, un sujet, un nom de plateforme ou de modèle, un nombre de jetons, un prix, un coût ou une devise est mal formé; une sorte est définie deux fois; un prix est dans une autre devise que la liste; les paramètres d'une requête dépassent 100, ou 1 Mio |
-| `Domain\Exception\AlreadyDecided` | `LogicException` | Une suggestion est décidée une deuxième fois, ou une décision vise une tâche échouée |
+| `Domain\Exception\AlreadyDecided` | `LogicException` | Une suggestion est décidée une deuxième fois, ou une décision vise une tâche échouée ou encore en cours |
 | `Application\Exception\UnknownTask` | `LogicException` | Une sorte que la configuration ne définit pas |
 | `Application\Exception\MissingPrompt` | `LogicException` | Une sorte sans invite utilisateur dans la locale ni dans ses replis |
 | `Application\Exception\NoUserKey` | `RuntimeException` | Sous `require_user`, une tâche sans propriétaire, ou dont le propriétaire n'a aucune clé pour la plateforme |

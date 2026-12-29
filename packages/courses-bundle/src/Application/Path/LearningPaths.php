@@ -166,7 +166,7 @@ final readonly class LearningPaths
 
         if (!$enrollment instanceof PathEnrollment) {
             $enrollment = new PathEnrollment(PathEnrollmentId::generate(), $path, $learner, $this->clock->now());
-            $this->paths->saveEnrollment($enrollment);
+            $this->paths->addEnrollment($enrollment);
             $this->events?->dispatch(new LearnerEnrolledInPath($enrollment->id->value, $path->value, $learner->value));
         }
 

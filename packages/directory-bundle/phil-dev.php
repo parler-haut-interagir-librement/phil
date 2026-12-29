@@ -88,6 +88,8 @@ return [
                 'PhilGeoBundle',
                 'PhilIndexingConsent',
                 'PhilLocaleDimensions',
+                'PhilPrivacyBundleDomain',
+                'PhilPrivacyBundleApplication',
                 'PhilSitemap',
             ],
         ],

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CoursesBundle\Domain\Contract;
 
+use Phil\CoursesBundle\Domain\Exception\AttemptRefused;
 use Phil\CoursesBundle\Domain\Model\ScormAttempt;
 use Phil\CoursesBundle\Domain\ValueObject\ActivityId;
 use Phil\CoursesBundle\Domain\ValueObject\EnrollmentId;
@@ -14,6 +15,16 @@ use Phil\CoursesBundle\Domain\ValueObject\ScormAttemptId;
  */
 interface ScormAttemptRepository
 {
+    /**
+     * Keeps an attempt that begins.
+     */
+    public function add(ScormAttempt $attempt): void;
+
+    /**
+     * Keeps what changed in an attempt.
+     *
+     * @throws AttemptRefused when the attempt was erased meanwhile: it stays erased
+     */
     public function save(ScormAttempt $attempt): void;
 
     public function find(ScormAttemptId $id): ?ScormAttempt;

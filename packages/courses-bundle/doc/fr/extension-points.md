@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=61d03ec855e3e5c5daa6ffdd5730d911b986ac595911e599d201e567fd7bfe18 -->
+<!-- phil-dev source-sha256=3587b837fbe2ec04cdec95f96c09865f53b7907083762c2d056df0a6bd959ee0 -->
 # Points d'extension
 
 Le bundle est en versions `0.x` : les ports, les événements et les services ci-dessous peuvent changer dans une version
@@ -65,6 +65,10 @@ reçoit des énoncés que le bundle a déjà vérifiés selon les règles de cmi
 pas conserver un énoncé lance `RecordStoreUnavailable` : le point de terminaison xAPI répond `503`, et un énoncé
 `satisfied` qu'il a refusé est émis de nouveau plus tard.
 
+`store()` et `saveState()` reçoivent la session de lancement qui écrit, null pour un énoncé de la plateforme hors d'un
+lancement. `DbalLearningRecordStore` la verrouille, et lève `StatementRefused`, répondu par `403`, une fois qu'un
+effacement l'a supprimée : un adaptateur qui garde les données dans la base de l'application fait de même.
+
 Le module de vie privée lit et efface les énoncés et les documents d'état des inscriptions d'un apprenant dans
 `DbalLearningRecordStore`, avec `statementsOf()`, `statesOf()` et `erase()`. Avec `HttpLearningRecordStore`, dont
 `endpoint` nomme l'entrepôt distant, ou un adaptateur de l'application, une demande d'accès dit que cet entrepôt les
@@ -86,6 +90,8 @@ des catalogues et de leurs entrées, des alias de leurs ports vers `DbalLearning
 `DbalEquivalenceRepository` et `DbalCatalogueRepository`, publics, de sorte qu'une application les remplace en faisant de
 l'alias du port un alias vers son propre service. Voir [parcours d'apprentissage](learning-paths.md),
 [cours équivalents](equivalent-courses.md) et [catalogues](catalogues.md).
+`addEnrollment()` garde une nouvelle inscription à un parcours ; `saveEnrollment()` en modifie une, et ne réécrit jamais
+celle qui est effacée.
 
 ## `LearnerUnits`
 
@@ -194,8 +200,9 @@ Les URL absolues du point de terminaison xAPI et de l'URL de récupération d'un
 ## `CourseRepository`, `EnrollmentRepository` et `LaunchSessionRepository`
 
 Les entrepôts des cours et des inscriptions, des alias de leurs ports vers les entrepôts DBAL. `CourseRepository` conserve
-les blocs d'un cours cmi5 avec `saveBlock()` et `blocks()` ; `LaunchSessionRepository` donne et retire les sessions de lancement cmi5 des
-inscriptions avec `ofEnrollments()` et `removeOfEnrollments()`, pour le module de vie privée ;
+les blocs d'un cours cmi5 avec `saveBlock()` et `blocks()` ; `LaunchSessionRepository` garde une
+nouvelle session avec `add()` et ses changements avec `save()`, qui ne réécrit jamais une session effacée, et donne et
+retire les sessions de lancement cmi5 des inscriptions avec `ofEnrollments()` et `removeOfEnrollments()`, pour le module de vie privée ;
 `EnrollmentRepository` note les énoncés `satisfied` qu'une
 inscription a avec `satisfactions()`, `claimSatisfaction()` — qui répond false quand la satisfaction était déjà notée,
 de sorte que deux requêtes simultanées émettent un seul énoncé — et `releaseSatisfaction()`, et oublie la
@@ -204,7 +211,8 @@ implémente.
 
 ## `ScormAttemptRepository`
 
-L'endroit où sont conservées les tentatives SCORM et leurs données de suivi : `save()`, `find()`, `latest()` — la dernière
+L'endroit où sont conservées les tentatives SCORM et leurs données de suivi : `add()` pour une
+tentative qui commence, `save()` pour ses changements — qui lève `AttemptRefused` une fois la tentative effacée —, `find()`, `latest()` — la dernière
 tentative de l'apprenant à une activité —, `ofEnrollments()` et `removeOfEnrollments()`, par lesquels le module de vie
 privée lit et efface. `DbalScormAttemptRepository` les conserve par DBAL, avec les secondes qu'ont duré les sessions de chaque tentative
 selon l'horloge du serveur ; une application qui les conserve ailleurs fait de l'alias du port son propre service, et

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03fa07c39f2bfd3f61463b088f3f2a7889759b3cf4f651ece2d51dc8c85bfb3f -->
+<!-- phil-dev source-sha256=2c330f8e99d04d59331ce396e43479f9c7f43c2eb5f63fa76d9c27eec5687b8d -->
 # cmi5
 
 Le bundle importe des cours cmi5, lance leurs unités assignables comme l'exige cmi5, et reçoit leurs énoncés par un point
@@ -224,6 +224,10 @@ lequel les cours le connaissent ; ses données sont celles des enregistrements (
 | Les énoncés de l'entrepôt à l'intérieur du bundle | Exportés, chacun sous la forme du JSON envoyé, avec le moment où il a été conservé | Supprimés |
 | Les documents d'état | Exportés, par enregistrement, identifiant d'état et SHA-256 de l'IRI de l'activité, le document sous forme de JSON | Supprimés |
 | Les notes des énoncés `satisfied` émis, par bloc ou par cours | Exportées | Supprimées, sauf si les énoncés sont conservés hors du bundle |
+
+Un effacement et une requête de l'unité au même moment s'attendent l'un l'autre : ce qu'une session a écrit est supprimé,
+et ce qu'elle envoie ensuite est refusé par `403`, sa session et son jeton n'étant plus là. Un apprenant dont
+l'inscription demeure peut relancer l'unité, ce qui ouvre de nouveaux enregistrements.
 
 L'effacement peut être relancé sans dommage. Son rapport nomme chaque table, et l'exportation est vide pour un apprenant
 sans enregistrement cmi5.

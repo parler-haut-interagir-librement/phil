@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bdac2d0124d05a11d80106c3d1567f1e191d73739dba460b9c4b64531fdf5c50 -->
+<!-- phil-dev source-sha256=ac3c719c9193ce57e087f4f715024f593c9fc9e12921891846ae25983f8eb0da -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,12 +17,22 @@ elle s'arrête si deux documents d'état d'une activité ne diffèrent que par d
 avait confondu reste à réparer. Voir [Mise à niveau depuis 0.9](doc/fr/installation.md#mise-à-niveau-depuis-09). Sur
 PostgreSQL, il n'y a rien à exécuter.
 
+Les ports des entrepôts ont changé, ce qui touche une application qui a le sien : `LearningRecordStore::store()` et
+`saveState()` reçoivent la session de lancement qui écrit, et `LaunchSessionRepository::add()`,
+`ScormAttemptRepository::add()` et `LearningPathRepository::addEnrollment()` gardent ce qui est nouveau, `save()` et
+`saveEnrollment()` ne changeant que ce qui est là.
+
 Les index uniques sont déjà là sous les mêmes noms sur MySQL et PostgreSQL. Si une migration qui les retirait a été
 exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les rajoute. Sur SQLite, le prochain diff, ou `CourseTables::upgrade()`, écrit une migration qui reconstruit les tables avec
 leurs lignes ; d'ici là, les anciennes contraintes refusent toujours les doublons.
 
 ### Sécurité
 
+- Une requête en cours pendant l'effacement des données d'un apprenant ne les réécrit plus : un énoncé, un document
+  d'état ou une validation SCORM verrouille sa session ou sa tentative, attend l'effacement ou le fait attendre, et est
+  refusé une fois sa session ou sa tentative supprimée ; un lancement ne ramène plus la session qu'il ferme, ni la fin
+  d'un parcours une inscription effacée. Relancez l'effacement des apprenants déjà effacés dont une session a pu être
+  ouverte à ce moment.
 - Sur MySQL et MariaDB, `ann` ne reçoit plus les inscriptions, la progression, les obligations et le relevé d'`Ann`, et
   exporter ou effacer les données de l'une n'atteint plus celles de l'autre : ces colonnes ne fixaient aucune collation
   et confondaient la casse et les accents. `CourseTables` donne la collation `utf8mb4_bin` aux apprenants, aux personnes

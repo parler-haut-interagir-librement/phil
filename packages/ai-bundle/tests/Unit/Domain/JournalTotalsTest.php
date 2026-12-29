@@ -33,7 +33,9 @@ final class JournalTotalsTest extends TestCase
         $pending = JournalEntry::succeeded('t-3', $kind, $subject, 'main', 'm', KeySource::Application, new Tokens(1, 1), new Cost(3, 'EUR'), $at, 1);
         $failed = JournalEntry::failed('t-4', $kind, $subject, 'main', 'm', KeySource::Application, 'USD', $at, 1);
 
-        $totals = JournalTotals::of($accepted, $rejected, $pending, $failed);
+        $running = JournalEntry::running('t-0', $kind, $subject, 'main', 'm', KeySource::Application, 'CAD', $at);
+
+        $totals = JournalTotals::of($running, $accepted, $rejected, $pending, $failed);
 
         self::assertSame([4, 1], [$totals->tasks, $totals->failed]);
         self::assertSame([31, 13], [$totals->tokens->input, $totals->tokens->output]);
@@ -47,6 +49,7 @@ final class JournalTotalsTest extends TestCase
     public function testTheTotalsAreReadFromTheSumsOfAStore(): void
     {
         $totals = JournalTotals::fromGroups([
+            ['outcome' => 'running', 'decision' => 'pending', 'currency' => 'CAD', 'tasks' => 5, 'input' => 0, 'output' => 0, 'cost' => 0],
             ['outcome' => 'succeeded', 'decision' => 'accepted', 'currency' => 'USD', 'tasks' => '2', 'input' => '30', 'output' => 12, 'cost' => '300'],
             ['outcome' => 'succeeded', 'decision' => 'pending', 'currency' => 'EUR', 'tasks' => 1, 'input' => 1, 'output' => '1', 'cost' => 3],
             ['outcome' => 'succeeded', 'decision' => 'accepted', 'currency' => 'EUR', 'tasks' => 3, 'input' => 0, 'output' => 0, 'cost' => 4],

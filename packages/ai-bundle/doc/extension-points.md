@@ -41,6 +41,7 @@ a prompt or an answer. Doctrine or memory, by `store`. See [The journal](journal
 |---|---|
 | `get(string $id): ?JournalEntry` | One entry |
 | `save(JournalEntry $entry): void` | Keeps it |
+| `finish(JournalEntry $entry): bool` | Writes how a task ended over its entry still `running`, in one atomic step; `false`, and nothing written, when an erasure took the entry |
 | `ofSubject(Subject $subject, DateTimeImmutable $from, DateTimeImmutable $before): list<JournalEntry>` | A subject's entries in a period |
 | `totals(Subject $subject, DateTimeImmutable $from, DateTimeImmutable $before): JournalTotals` | What those entries add up to, summed by the store; `JournalTotals::fromGroups()` reads the rows of a grouped query |
 | `eraseSubject(Subject $subject): int` | Removes a subject's entries; returns how many |

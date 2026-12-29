@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0af7cfb60a9991c0f37b8497c86b7722bf085e5f19d9109b517e07bc5d4d0793 -->
+<!-- phil-dev source-sha256=f04704bb36d4767a547bc43b1c9c6b3627ad940b6f04f2edcdf6b4a502b99bdb -->
 # Tests
 
 ## Les tests du bundle
@@ -9,7 +9,7 @@ prix ; les gabarits d'invite sur le traducteur de Symfony, simples et ICU, avec 
 réservation, rejeux, clé personnelle de la personne, sémaphore sur le magasin en mémoire de Symfony Lock) ; `AiTasks`
 sur un modèle scénarisé et une horloge qui avance (clés selon la politique, échecs rendus, refus, quotas, budgets et
 plafond, borne de coût avec et sans `max_tokens`, places parmi les tâches en cours en même temps, flux lus, échoués, quittés ou jamais lus, sorties, décisions, totaux,
-effacement) ; un même contrat pour les deux journaux, exécuté en mémoire et sur Doctrine avec SQLite en mémoire, totaux
+effacement, un sujet effacé pendant sa tâche) ; un même contrat pour les deux journaux, exécuté en mémoire et sur Doctrine avec SQLite en mémoire, totaux
 et sujets distingués octet par octet compris, et le journal Doctrine sur une colonne de sujet sous `NOCASE` ; l'adaptateur Symfony AI sur la plateforme simulée de Symfony AI (messages, sortie structurée, outils, images
 et parole, flux) ; l'adaptateur Replicate sur le client HTTP simulé de Symfony ; les avis sur les traductions fournies,
 la divulgation, le registre et le module de vie privée ; l'adaptateur des secrets sur un vrai `UserSecrets` ; et la

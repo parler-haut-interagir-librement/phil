@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=513dd0c3d95922a80c5190837add6616d06e14d1d3b9fb42853cfa7cf788c163 -->
+<!-- phil-dev source-sha256=73d60dc00f59fedc50d6cf1a499175cfc95db882fe0929070d719fb9e57a7939 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise.
@@ -44,6 +44,7 @@ contient jamais d'invite ni de réponse. Il est en Doctrine ou en mémoire, selo
 |---|---|
 | `get(string $id): ?JournalEntry` | Une entrée |
 | `save(JournalEntry $entry): void` | La garde |
+| `finish(JournalEntry $entry): bool` | Écrit la fin d'une tâche sur son entrée encore `running`, en une seule étape atomique ; `false`, sans rien écrire, quand un effacement a pris l'entrée |
 | `ofSubject(Subject $subject, DateTimeImmutable $from, DateTimeImmutable $before): list<JournalEntry>` | Les entrées d'un sujet sur une période |
 | `totals(Subject $subject, DateTimeImmutable $from, DateTimeImmutable $before): JournalTotals` | Ce que ces entrées totalisent, additionné par le stockage ; `JournalTotals::fromGroups()` lit les lignes d'une requête groupée |
 | `eraseSubject(Subject $subject): int` | Supprime les entrées d'un sujet; retourne leur nombre |

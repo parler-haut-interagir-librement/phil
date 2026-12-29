@@ -6,6 +6,7 @@ namespace Phil\CoursesBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Types\Types;
 
 /**
@@ -39,6 +40,24 @@ final readonly class Rows
         }
 
         $this->connection->insert($table, $key + $values, $types);
+    }
+
+    /**
+     * Locks the row of that identifier until the transaction ends; false when there is none.
+     *
+     * @param non-empty-string $table
+     */
+    public function lock(string $table, string $id): bool
+    {
+        return false !== $this->connection->fetchOne('SELECT 1 FROM '.$table.' WHERE id = ?'.$this->forUpdate(), [$id]);
+    }
+
+    /**
+     * What ends a query that locks the rows it reads; nothing on SQLite, where a write locks the whole database.
+     */
+    public function forUpdate(): string
+    {
+        return $this->connection->getDatabasePlatform() instanceof SQLitePlatform ? '' : ' FOR UPDATE';
     }
 
     public function moment(mixed $value): ?DateTimeImmutable

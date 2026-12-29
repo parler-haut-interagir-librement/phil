@@ -218,6 +218,10 @@ by; their records are those of the registrations of their enrollments, the launc
 | The state documents | Exported, by registration, state identifier and the SHA-256 of the activity's IRI, the document as its JSON | Deleted |
 | The notes of the `satisfied` statements issued, by block or course | Exported | Deleted, unless the statements are kept outside the bundle |
 
+An erasure and a request of the unit that runs at the same moment wait for each other: what a session wrote is deleted,
+and what it sends after is refused with `403`, session and token gone. A learner whose enrollment remains can launch the
+unit again, which opens new records.
+
 The erasure runs again without harm. Its report names each table, and the export is empty for a learner without cmi5
 records.
 

@@ -87,7 +87,7 @@ final class Cmi5SurvivorsTest extends TestCase
     {
         $store = new Store();
         $session = new LaunchSession(LaunchSessionId::of('0192f0c1-5c5e-7a3b-9e1d-0123456789ab'), $this->enrollment($store)->id, $this->activity($store)->id, $store->clock->now(), $store->clock->now()->modify('+1 hour'), true);
-        $store->sessionStore->save($session);
+        $store->sessionStore->add($session);
         $token = $store->tokens->token($session->id);
         $signature = hash_hmac('sha256', 'phil_courses.cmi5|'.$session->id->value, hash_hkdf('sha256', Store::SECRET, 32, 'phil_courses.cmi5_token'));
 
@@ -103,10 +103,10 @@ final class Cmi5SurvivorsTest extends TestCase
         $store = new Store();
         $quiet = new Cmi5Statements($store->lrs, $store->sessionStore, $store->enrollmentStore, $store->courseStore, $store->enrollments, $store->settings, $store->clock);
 
-        $quiet->issue(['id' => '0192f0c1-5c5e-4a3b-9e1d-0123456789ab', 'verb' => ['display' => 'x'], 'object' => ['id' => 'https://example.org/é'], 'result' => ['score' => ['scaled' => 1.0]]], 'r-1', 's-1');
+        $quiet->issue(['id' => '0192f0c1-5c5e-4a3b-9e1d-0123456789ab', 'verb' => ['display' => 'x'], 'object' => ['id' => 'https://example.org/é'], 'result' => ['score' => ['scaled' => 1.0]]], 'r-1', 's-1', false);
         self::assertSame('{"id":"0192f0c1-5c5e-4a3b-9e1d-0123456789ab","verb":{"display":"x"},"object":{"id":"https://example.org/é"},"result":{"score":{"scaled":1.0}}}', $store->connection->fetchOne('SELECT body FROM phil_course_statement'));
 
-        $store->statements->issue(['verb' => ['id' => 5]], 'r-1', 's-1');
+        $store->statements->issue(['verb' => ['id' => 5]], 'r-1', 's-1', false);
         self::assertSame('', $store->events->of(StatementRecorded::class)[0]->verb);
     }
 

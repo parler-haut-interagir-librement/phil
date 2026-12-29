@@ -64,6 +64,10 @@ already checked against the rules of cmi5, with their `id` set. An adapter that 
 `RecordStoreUnavailable`: the xAPI endpoint answers `503`, and a `satisfied` statement it refused is issued again
 later.
 
+`store()` and `saveState()` receive the launch session that writes, null for a statement of the platform outside a launch.
+`DbalLearningRecordStore` locks it, and throws `StatementRefused`, answered `403`, once an erasure has deleted it: an
+adapter that keeps the records in the application's database does the same.
+
 The privacy module reads and erases the statements and state documents of a learner's registrations in
 `DbalLearningRecordStore`, with `statementsOf()`, `statesOf()` and `erase()`. With `HttpLearningRecordStore`, whose
 `endpoint` names the remote store, or an adapter of the application, an access request says that store keeps them, and
@@ -84,6 +88,7 @@ The stores of the learning paths, their steps and their enrollments, of the grou
 catalogues and their entries, aliased by their ports to `DbalLearningPathRepository`, `DbalEquivalenceRepository` and
 `DbalCatalogueRepository`, public, so that an application replaces them by aliasing the port to its own service. See
 [learning paths](learning-paths.md), [equivalent courses](equivalent-courses.md) and [catalogues](catalogues.md).
+`addEnrollment()` keeps a new enrollment in a path; `saveEnrollment()` changes one, and never writes an erased one again.
 
 ## `LearnerUnits`
 
@@ -188,7 +193,8 @@ routes of `config/cmi5_routes.php`.
 ## `CourseRepository`, `EnrollmentRepository` and `LaunchSessionRepository`
 
 The stores of the courses and of the enrollments, aliased by their ports to the DBAL stores. `CourseRepository` keeps
-the blocks of a cmi5 course with `saveBlock()` and `blocks()`; `LaunchSessionRepository` gives and removes the cmi5
+the blocks of a cmi5 course with `saveBlock()` and `blocks()`; `LaunchSessionRepository` keeps a new session with `add()`
+and its changes with `save()`, which never writes an erased session again, and gives and removes the cmi5
 launch sessions of enrollments with `ofEnrollments()` and `removeOfEnrollments()`, for the privacy module;
 `EnrollmentRepository` notes the `satisfied`
 statements an enrollment has with `satisfactions()`, `claimSatisfaction()` — which says false when the satisfaction
@@ -198,8 +204,9 @@ them.
 
 ## `ScormAttemptRepository`
 
-Where the SCORM attempts and their tracking data are kept: `save()`, `find()`, `latest()` — the learner's last attempt at
-an activity —, `ofEnrollments()` and `removeOfEnrollments()`, which the privacy module reads and erases through.
+Where the SCORM attempts and their tracking data are kept: `add()` for an attempt that begins, `save()` for
+its changes — which throws `AttemptRefused` once the attempt is erased —, `find()`, `latest()` — the learner's last
+attempt at an activity —, `ofEnrollments()` and `removeOfEnrollments()`, which the privacy module reads and erases through.
 `DbalScormAttemptRepository` keeps them through DBAL, with the seconds the sessions of each attempt ran by the server's
 clock; an application that keeps them elsewhere aliases the port to its own service, and keeps `elapsed` and
 `sessionOpenedAt`, which the time limits are counted from.

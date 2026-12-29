@@ -47,7 +47,7 @@ final readonly class IssueWaivedStatement
         $now = $this->clock->now();
         $session = new LaunchSession(LaunchSessionId::generate(), $enrollment->id, $activity->id, $now, $now);
         $context = Cmi5Context::of($session, $enrollment, $activity, $this->settings->homePage());
-        $this->statements->issue(PlatformStatements::waived($context, $now), $enrollment->registration, $session->id->value);
-        $this->statements->satisfy($context, $enrollment);
+        $this->statements->issue(PlatformStatements::waived($context, $now), $enrollment->registration, $session->id->value, false);
+        $this->statements->satisfy($context, $enrollment, false);
     }
 }

@@ -45,6 +45,38 @@ final readonly class DoctrineJournalRepository implements JournalRepository
     }
 
     #[Override]
+    public function finish(JournalEntry $entry): bool
+    {
+        $finished = $this->entityManager->createQueryBuilder()
+            ->update(JournalEntry::class, 'e')
+            ->set('e.outcome', ':outcome')
+            ->set('e.inputTokens', ':input')
+            ->set('e.outputTokens', ':output')
+            ->set('e.costMicros', ':cost')
+            ->set('e.currency', ':currency')
+            ->set('e.durationMs', ':duration')
+            ->where('e.id = :id', 'e.outcome = :running')
+            ->setParameter('outcome', $entry->outcome())
+            ->setParameter('input', $entry->tokens()->input)
+            ->setParameter('output', $entry->tokens()->output)
+            ->setParameter('cost', $entry->cost()->micros)
+            ->setParameter('currency', $entry->cost()->currency)
+            ->setParameter('duration', $entry->durationMs())
+            ->setParameter('id', $entry->id())
+            ->setParameter('running', Outcome::Running)
+            ->getQuery()
+            ->execute();
+        $kept = $this->entityManager->find(JournalEntry::class, $entry->id());
+
+        // The query passes the entity manager by: the entry `save()` left in it still says the task runs.
+        if ($kept instanceof JournalEntry) {
+            $this->entityManager->detach($kept);
+        }
+
+        return 0 !== $finished;
+    }
+
+    #[Override]
     public function ofSubject(Subject $subject, DateTimeImmutable $from, DateTimeImmutable $before): array
     {
         $criteria = Criteria::create()

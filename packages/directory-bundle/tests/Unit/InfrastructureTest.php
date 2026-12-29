@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Tests\Unit;
 
+use Phil\ContentBundle\Application\Pipeline\ContentNormalizer;
 use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\CapabilityMapping;
 use Phil\ContentBundle\PhilContentBundle;
 use Phil\DddBundle\Infrastructure\Doctrine\IdentifierTypesPass;
@@ -38,6 +39,7 @@ use Phil\DirectoryBundle\Infrastructure\Doctrine\RelatedCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Form\EditorsType;
 use Phil\DirectoryBundle\Infrastructure\Form\ListingType;
 use Phil\DirectoryBundle\Infrastructure\Http\DirectoryController;
+use Phil\DirectoryBundle\Infrastructure\Privacy\DirectoryPrivacy;
 use Phil\DirectoryBundle\Infrastructure\Routing\DirectoryRoutes;
 use Phil\DirectoryBundle\Infrastructure\Security\Actors;
 use Phil\DirectoryBundle\Infrastructure\Security\ListingVoter;
@@ -138,6 +140,8 @@ final class InfrastructureTest extends TestCase
         self::assertTrue($container->getDefinition(DirectoryRoutes::class)->hasTag('routing.loader'));
         self::assertEquals([new Reference(Directory::class), new Reference(Genres::class), new Reference('router'), '%kernel.default_locale%', false], $container->getDefinition(DirectoryUrlProvider::class)->getArguments());
         self::assertTrue($container->getDefinition(DirectoryUrlProvider::class)->hasTag('phil_sitemap.url_provider'));
+        self::assertEquals([new Reference('doctrine.orm.entity_manager'), new Reference(UserErasure::class), new Reference(ContentNormalizer::class)], $container->getDefinition(DirectoryPrivacy::class)->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $container->getDefinition(DirectoryPrivacy::class)->getTags());
 
         $other = $this->load(['admin_role' => 'ROLE_EDITOR', 'publish_every_change' => true, 'page_size' => 20, 'sitemap_locale' => 'en', 'allow_localhost' => true, 'words' => ['new' => 'ajouter']]);
         self::assertSame(20, $other->getDefinition(DirectoryController::class)->getArgument(6));

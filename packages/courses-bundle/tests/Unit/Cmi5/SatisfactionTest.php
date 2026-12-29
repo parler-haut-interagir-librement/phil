@@ -221,13 +221,13 @@ final class SatisfactionTest extends TestCase
             }
 
             #[Override]
-            public function store(string $statementId, string $statement, string $registration): void
+            public function store(string $statementId, string $statement, string $registration, ?string $session = null): void
             {
                 if ($this->refuse && str_contains($statement, Cmi5Verb::Satisfied->value)) {
                     throw RecordStoreUnavailable::status(503);
                 }
 
-                $this->inner->store($statementId, $statement, $registration);
+                $this->inner->store($statementId, $statement, $registration, $session);
             }
 
             #[Override]
@@ -237,7 +237,7 @@ final class SatisfactionTest extends TestCase
             }
 
             #[Override]
-            public function saveState(string $activityId, string $registration, string $stateId, string $document): void
+            public function saveState(string $activityId, string $registration, string $stateId, string $document, ?string $session = null): void
             {
             }
 
@@ -467,7 +467,10 @@ final class SatisfactionTest extends TestCase
     {
         $now = $this->store->clock->now();
 
-        return Cmi5Context::of(new LaunchSession(LaunchSessionId::generate(), $this->enrollment->id, $this->units[$unit]->id, $now, $now), $this->enrollment, $this->units[$unit], Store::HOME);
+        $session = new LaunchSession(LaunchSessionId::generate(), $this->enrollment->id, $this->units[$unit]->id, $now, $now);
+        $this->store->sessionStore->add($session);
+
+        return Cmi5Context::of($session, $this->enrollment, $this->units[$unit], Store::HOME);
     }
 
     private function iri(string $unit): string

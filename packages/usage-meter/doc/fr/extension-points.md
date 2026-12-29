@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6b22c122cfceae13d3cac01c9d8c9fdccba6c563e15f172cf14e8e44a4f5e319 -->
+<!-- phil-dev source-sha256=58a3b3b7ab009fb9b7ab59bb1c60b64377440ce302e35299348c1df4da8583d7 -->
 # Points d'extension
 
 La bibliothèque est du PHP simple et ne déclare aucun service. `UsageMeter` prend quatre ports et une horloge ; chacun
@@ -14,6 +14,7 @@ a une implémentation fournie et peut être celui de l'application.
 | `add(Counter $counter, int $amount, ?int $ceiling = null, ?string $key = null): Increment` | Ajoute de façon atomique : sous un plafond, deux incrémentations au même moment sont toutes deux comptées ou l'une est refusée, jamais perdue ; une clé notée une fois n'est jamais comptée deux fois (`Increment::Duplicate`) ; une incrémentation refusée ne laisse derrière elle ni sa quantité ni sa clé |
 | `total(string $subject, string $meter, DateTimeImmutable $from, DateTimeImmutable $before): int` | La somme des compteurs qui commencent dans la fenêtre |
 | `purge(DateTimeImmutable $now): int` | Oublie les compteurs et les clés qu'aucune fenêtre ne lit plus ; retourne leur nombre |
+| `forget(string $subject, ?string $meter = null, ?DateTimeImmutable $endedBy = null): int` | Oublie les compteurs et les clés d'un sujet, pour un compteur ou pour tous, ou seulement ceux qui ont cessé de compter à `$endedBy` ; retourne leur nombre |
 
 Un stockage propre à l'application (Redis, par exemple) tient les trois promesses de `add()`, sinon les quotas cessent
 d'en être, et la promesse de `refund()` : jamais plus rendu que ce qu'une clé a compté, peu importe combien de fois on le

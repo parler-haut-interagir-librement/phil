@@ -153,7 +153,7 @@ final class Cmi5PrivacyTest extends TestCase
     public function testAStoreOfTheApplicationKeepsTheStatementsAndTheDocuments(): void
     {
         $own = new class implements LearningRecordStore {
-            public function store(string $statementId, string $statement, string $registration): void
+            public function store(string $statementId, string $statement, string $registration, ?string $session = null): void
             {
             }
 
@@ -162,7 +162,7 @@ final class Cmi5PrivacyTest extends TestCase
                 return null;
             }
 
-            public function saveState(string $activityId, string $registration, string $stateId, string $document): void
+            public function saveState(string $activityId, string $registration, string $stateId, string $document, ?string $session = null): void
             {
             }
 

@@ -21,13 +21,13 @@ final class SwitchableStore implements LearningRecordStore
     }
 
     #[Override]
-    public function store(string $statementId, string $statement, string $registration): void
+    public function store(string $statementId, string $statement, string $registration, ?string $session = null): void
     {
         if ($this->refuse) {
             throw RecordStoreUnavailable::status(503);
         }
 
-        $this->inner->store($statementId, $statement, $registration);
+        $this->inner->store($statementId, $statement, $registration, $session);
     }
 
     #[Override]
@@ -37,9 +37,9 @@ final class SwitchableStore implements LearningRecordStore
     }
 
     #[Override]
-    public function saveState(string $activityId, string $registration, string $stateId, string $document): void
+    public function saveState(string $activityId, string $registration, string $stateId, string $document, ?string $session = null): void
     {
-        $this->inner->saveState($activityId, $registration, $stateId, $document);
+        $this->inner->saveState($activityId, $registration, $stateId, $document, $session);
     }
 
     #[Override]

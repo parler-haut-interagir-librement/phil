@@ -68,6 +68,14 @@ final class JournalEntry
     }
 
     /**
+     * A task admitted, before its call: what the journal keeps until it ends.
+     */
+    public static function running(string $id, TaskKind $kind, Subject $subject, string $platform, string $model, KeySource $keySource, string $currency, DateTimeImmutable $startedAt, Output $output = Output::Text): self
+    {
+        return new self($id, $kind->value, $subject->value, $platform, $model, $keySource, Outcome::Running, 0, 0, 0, $currency, $startedAt, 0, Decision::Pending, $output);
+    }
+
+    /**
      * A task that proposed something: its suggestion waits for the application's decision.
      */
     public static function succeeded(string $id, TaskKind $kind, Subject $subject, string $platform, string $model, KeySource $keySource, Tokens $tokens, Cost $cost, DateTimeImmutable $startedAt, int $durationMs, Output $output = Output::Text): self
@@ -86,10 +94,14 @@ final class JournalEntry
     /**
      * Records what the application did with the suggestion.
      *
-     * @throws AlreadyDecided when it was decided before, or when the task failed
+     * @throws AlreadyDecided when it was decided before, or when the task failed or still runs
      */
     public function decide(Decision $decision, DateTimeImmutable $at): void
     {
+        if (Outcome::Running === $this->outcome) {
+            throw AlreadyDecided::runningTask($this->id);
+        }
+
         if (Outcome::Failed === $this->outcome) {
             throw AlreadyDecided::failedTask($this->id);
         }

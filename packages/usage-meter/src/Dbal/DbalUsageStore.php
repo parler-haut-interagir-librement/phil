@@ -219,6 +219,37 @@ final readonly class DbalUsageStore implements UsageStore
     }
 
     /**
+     * One transaction, the keys first as in `add()` and `refund()`: an increment at the same moment is forgotten whole,
+     * or stays whole.
+     */
+    #[Override]
+    public function forget(string $subject, ?string $meter = null, ?DateTimeImmutable $endedBy = null): int
+    {
+        return $this->connection->transactional(function () use ($subject, $meter, $endedBy): int {
+            $forgotten = 0;
+
+            $where = 'subject = ? AND LENGTH(subject) = LENGTH(?)';
+            $parameters = [$subject, $subject];
+
+            if (null !== $meter) {
+                $where .= ' AND meter = ?';
+                $parameters[] = $meter;
+            }
+
+            if ($endedBy instanceof DateTimeImmutable) {
+                $where .= ' AND expires_at <= ?';
+                $parameters[] = $endedBy->getTimestamp();
+            }
+
+            foreach ([$this->keyTable, $this->counterTable] as $table) {
+                $forgotten += (int) $this->connection->executeStatement(\sprintf('DELETE FROM %s WHERE %s', $table, $where), $parameters);
+            }
+
+            return $forgotten;
+        });
+    }
+
+    /**
      * An insert that does nothing when a row of the same key is there, without aborting the transaction.
      *
      * @param list<string> $columns every column inserted, the three of the key first: subject, meter, then start or key

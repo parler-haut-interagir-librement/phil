@@ -54,5 +54,11 @@ Every use proposes and a person decides: the register needs no column for it.
 With `phil/privacy-bundle` installed, `Infrastructure\Privacy\AiJournalPrivacy` is its module `ai`, registered as an
 exporter and an eraser: the data subject is the subject tasks are charged to. The export lists the subject's tasks —
 kind, output, platform, model, whose key, outcome, tokens, cost, when, how long, decision — which is all the journal
-holds; the erasure deletes the subject's rows, and a second erasure finds nothing left. A subject that names a
-project rather than a person is erased with the project, by `AiTasks::erase()`.
+holds — and what it used of its quota in the current windows.
+
+The erasure deletes the subject's rows, and a second erasure finds nothing left. It also deletes the counters of the
+windows that ended, and keeps those of the current windows, which the report names `usage_meter`, `awaits_expiry`: a
+request does not tell whether the account stays open, and an erasure must not give a quota back. They name the subject
+until their window ends, a month for a monthly quota; `phil:usage-meter:purge`, run daily, then removes them. When the
+account is closed, `AiTasks::erase()` removes them at once. A subject that names a project rather than a person is erased
+with the project, by the same call.

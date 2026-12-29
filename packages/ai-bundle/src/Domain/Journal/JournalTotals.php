@@ -8,7 +8,7 @@ use Phil\AiBundle\Domain\Model\JournalEntry;
 use Phil\AiBundle\Domain\ValueObject\Tokens;
 
 /**
- * What a subject's tasks added up to over a span: how many, how many failed, the tokens, the cost by currency, and
+ * What a subject's tasks that ended added up to over a span: how many, how many failed, the tokens, the cost by currency, and
  * what became of their suggestions.
  */
 final readonly class JournalTotals
@@ -41,6 +41,10 @@ final readonly class JournalTotals
         $decisions = array_fill_keys(array_column(Decision::cases(), 'value'), 0);
 
         foreach ($groups as $group) {
+            if (Outcome::Running->value === $group['outcome']) {
+                continue;
+            }
+
             $count = (int) $group['tasks'];
             $tasks += $count;
             $input += (int) $group['input'];
@@ -59,6 +63,7 @@ final readonly class JournalTotals
 
     public static function of(JournalEntry ...$entries): self
     {
+        $entries = array_filter($entries, static fn (JournalEntry $entry): bool => Outcome::Running !== $entry->outcome());
         $failed = 0;
         $input = 0;
         $output = 0;
