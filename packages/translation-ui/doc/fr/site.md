@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e2b28aba7d9d0444e0d57560ea182159c71ae3df1428985a17c15459ceaace80 -->
+<!-- phil-dev source-sha256=65fc77b89997348284930b882837b97b0f39a3b15a6bba24c567fbaab993c6e5 -->
 # Traduire depuis le site
 
 Importez `config/page_mode.php`, puis employez *Montrer les liens sur le site* dans la page des traductions. Dès lors,
