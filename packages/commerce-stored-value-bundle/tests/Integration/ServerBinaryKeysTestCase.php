@@ -131,6 +131,43 @@ abstract class ServerBinaryKeysTestCase extends TestCase
         self::assertSame(200, $credits->balance('ann', Currency::of('CAD'))->minorUnits);
     }
 
+    public function testErasingACustomerLeavesTheOneWhoseIdentifierIsAlmostTheSame(): void
+    {
+        $entityManager = $this->fresh();
+        $repository = new DoctrineStoredValueRepository($entityManager);
+        $credits = new StoreCredits($repository);
+        $cad = Currency::of('CAD');
+        $at = new DateTimeImmutable('2026-12-01 10:00:00 UTC');
+
+        foreach (['Ann', 'ann'] as $holder) {
+            $credits->grant($holder, Money::of(100, $cad), $at, 'Note of '.$holder, 'A-1');
+            $entityManager->flush();
+            $credits->grant($holder, Money::of(100, $cad), $at, orderNumber: 'no-receipt:'.$holder);
+        }
+
+        $entityManager->flush();
+        $repository->eraseHolder('ann');
+        $repository->eraseHolder('ann ');
+
+        $entityManager->clear();
+
+        self::assertSame([200, 0], [$credits->balance('Ann', $cad)->minorUnits, $credits->balance('ann', $cad)->minorUnits]);
+        self::assertSame([['A-1', 'Note of Ann'], ['A-1', null], ['no-receipt:Ann', null], [null, null]], $this->sorted($entityManager->getConnection()->fetchAllNumeric('SELECT order_number, note FROM phil_commerce_stored_value_movement')));
+        self::assertCount(2, $repository->balancesAt($at));
+    }
+
+    /**
+     * @param list<list<mixed>> $rows
+     *
+     * @return list<list<mixed>> the rows by their JSON, so that no server's order of `NULL` matters
+     */
+    private function sorted(array $rows): array
+    {
+        usort($rows, static fn (array $left, array $right): int => json_encode($left, \JSON_THROW_ON_ERROR) <=> json_encode($right, \JSON_THROW_ON_ERROR));
+
+        return $rows;
+    }
+
     /**
      * One entity of each kind for this order and this person, flushed.
      */

@@ -58,6 +58,17 @@ their labels unique, and finds their cards:
 | `batchLabelled(string $label): ?GiftCardBatch` | The batch stored under the label, if any |
 | `cardsInBatch(GiftCardBatch $batch): list<Instrument>` | The gift cards of the batch, whatever their state, oldest first |
 
+`StoreCreditRecords` is a public alias of the same adapter; a store of the application's own answers the access and
+erasure requests of a customer with it:
+
+| Method | Contract |
+|---|---|
+| `storeCreditsOf(string $holder): list<Instrument>` | The store credits of a customer, one per currency, by currency |
+| `eraseHolder(string $holder): void` | Replaces the customer by a random pseudonym, the same on each of their credits, and clears the notes of their movements and the order numbers that start with `no-receipt:`; the balances stay |
+
+With `phil/privacy-bundle`, `StoreCreditPrivacy` is tagged `phil_privacy.exporter` and `phil_privacy.eraser` — see
+[Personal data](stored-value.md#personal-data).
+
 ## Configuration
 
 | Option | What it extends |

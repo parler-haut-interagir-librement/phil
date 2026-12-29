@@ -159,6 +159,7 @@ final class ReturnFlowTest extends KernelTestCase
             $order = Order::open($number, Currency::of('CAD'));
             $order->add(Sellable::of(SellableReference::of('product', 'TEA'), 'Tea', Money::of(500, Currency::of('CAD')), 'standard'), 1, Money::of(500, Currency::of('CAD')));
             $order->place($at);
+
             $orders->add($order);
 
             return $order;

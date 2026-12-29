@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=317e20e862c61bafab843fdb568a2267860d225b27043bf6a6d922a52b38aee0 -->
+<!-- phil-dev source-sha256=549634d6b88a2bee4e09c4e8b4f3558dfde5267cdafd1b3eb34408ccd65fe024 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,9 +11,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.4.0-alpha.
 
-### Modifié
+### Ajouté
 
-- La documentation prévient qu'annuler les cartes d'une commande annulée retire aussi ce qu'on y a chargé depuis.
+- Avec `phil/privacy-bundle` 0.6.4 ou plus récent, le crédit en magasin d'un client fait partie de ses demandes d'accès
+  et d'effacement. L'export donne les soldes et leurs mouvements. L'effacement remplace le client par un pseudonyme
+  aléatoire et vide les notes ; le solde reste dans les comptes, et personne ne peut plus le dépenser. Voir
+  [Données personnelles](doc/fr/stored-value.md#données-personnelles).
+- Le port `StoreCreditRecords`, qui lit et efface les crédits en magasin d'un client.
 
 ### Sécurité
 
@@ -30,6 +34,7 @@ La prochaine version est la 0.4.0-alpha.
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- La documentation prévient qu'annuler les cartes d'une commande annulée retire aussi ce qu'on y a chargé depuis.
 
 ### Corrigé
 

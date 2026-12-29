@@ -239,6 +239,7 @@ abstract class ServerTestCase extends TestCase
         $repository = $this->server->repository();
         $repository->addInstrument($credit);
         $repository->addMovement($credit->credit(MovementKind::Granted, $this->cad(100), new DateTimeImmutable('2026-11-30 21:00 America/Toronto')));
+
         $this->server->entityManager->flush();
         $this->server->entityManager->clear();
 

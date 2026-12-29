@@ -10,11 +10,6 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.6.0-alpha.
 
-### Changed
-
-- The documentation says how the restocking fee is rounded, and how to give back what an exchange without a receipt
-  does not take.
-
 ### Security
 
 - **Migration.** On MySQL and MariaDB, the returns, the credit notes and the lock of the order `A-1` are no longer
@@ -33,10 +28,13 @@ The next version is 0.6.0-alpha.
 - The slip of a return without a receipt no longer prints the customer's identifier as its order number: it prints no
   order. **Breaking**: `ReturnSlip::$orderNumber` is `null` for such a return; a `ReturnSlipRenderer` of your own leaves
   the order out.
+- The store credit of a return without a receipt no longer keeps the customer's identifier as an order number.
 
 ### Changed
 
 - Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+- The documentation says how the restocking fee is rounded, and how to give back what an exchange without a receipt
+  does not take.
 
 ### Fixed
 

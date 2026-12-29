@@ -6,6 +6,7 @@ namespace Phil\CommerceStoredValueBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
 use Doctrine\Common\EventManager;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManager;
@@ -13,6 +14,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
 use Override;
 use Phil\CommerceStoredValueBundle\Application\Contract\GiftCardBatchRepository;
+use Phil\CommerceStoredValueBundle\Application\Contract\StoreCreditRecords;
 use Phil\CommerceStoredValueBundle\Application\Contract\StoredValueLedger;
 use Phil\CommerceStoredValueBundle\Application\InstrumentBalance;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\GiftCardOrigin;
@@ -24,6 +26,7 @@ use Phil\CommerceStoredValueBundle\Domain\Model\Movement;
 use Phil\CommerceStoredValueBundle\Domain\Repository\InstrumentRepository;
 use Phil\Money\Currency;
 use Phil\Money\Money;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * Gift cards, their batches, store credits and their movements through Doctrine.
@@ -32,8 +35,11 @@ use Phil\Money\Money;
  * connection: a unique constraint refusing them closes that manager only, and leaves the application's own, with what it holds, open — and the
  * connection usable, the refusal rolled back to a savepoint when the caller had begun a transaction.
  */
-final readonly class DoctrineStoredValueRepository implements InstrumentRepository, StoredValueLedger, GiftCardBatchRepository
+final readonly class DoctrineStoredValueRepository implements InstrumentRepository, StoredValueLedger, GiftCardBatchRepository, StoreCreditRecords
 {
+    /** What `phil/commerce-returns-bundle` writes before the customer, in place of an order number, without a receipt. */
+    private const string RECEIPTLESS = 'no-receipt:';
+
     public function __construct(
         private EntityManagerInterface $entityManager,
     ) {
@@ -59,6 +65,39 @@ final readonly class DoctrineStoredValueRepository implements InstrumentReposito
 
         // `utf8mb4_bin` ignores trailing spaces: `ann ` would be given the credit of `ann`.
         return $credit?->holder === $holder ? $credit : null;
+    }
+
+    #[Override]
+    public function storeCreditsOf(string $holder): array
+    {
+        $credits = $this->entityManager->getRepository(Instrument::class)->findBy(['holder' => $holder], ['currencyCode' => 'ASC']);
+
+        // `utf8mb4_bin` ignores trailing spaces.
+        return array_values(array_filter($credits, static fn (Instrument $credit): bool => $credit->holder === $holder));
+    }
+
+    #[Override]
+    public function eraseHolder(string $holder): void
+    {
+        $this->entityManager->wrapInTransaction(function () use ($holder): void {
+            // A grant the caller did not write yet would be inserted, note included, after the updates below.
+            $this->entityManager->flush();
+            $credits = $this->storeCreditsOf($holder);
+            $pseudonym = 'erased:'.Uuid::v4()->toRfc4122();
+
+            foreach ($credits as $credit) {
+                $credit->pseudonymize($pseudonym);
+            }
+
+            $ids = array_map(static fn (Instrument $credit): string => $credit->id, $credits);
+            $this->entityManager->createQuery(\sprintf('UPDATE %s m SET m.note = NULL WHERE m.instrument IN (:ids)', Movement::class))
+                ->setParameter('ids', $ids, ArrayParameterType::STRING)
+                ->execute();
+            $this->entityManager->createQuery(\sprintf('UPDATE %s m SET m.orderNumber = NULL WHERE m.instrument IN (:ids) AND m.orderNumber LIKE :receiptless', Movement::class))
+                ->setParameter('ids', $ids, ArrayParameterType::STRING)
+                ->setParameter('receiptless', self::RECEIPTLESS.'%')
+                ->execute();
+        });
     }
 
     #[Override]

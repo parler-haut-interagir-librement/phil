@@ -39,6 +39,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/clock": "^8.2",
@@ -51,10 +52,12 @@
         "symfony/process": "^8.2"
     },
     "conflict": {
+        "phil/privacy-bundle": "<0.6.4",
         "symfony/mailer": "<8.2.2",
         "symfony/mime": "<8.2.2"
     },
     "suggest": {
+        "phil/privacy-bundle": "For the store credit of a customer in the export and the erasure of their data",
         "symfony/mailer": "To send the code of each gift card issued by email"
     },
     "minimum-stability": "dev",

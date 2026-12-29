@@ -205,6 +205,23 @@ $storeCredits->balance('customer-42', Currency::of('CAD'));
 One balance per customer and currency, opened the first time credit is granted. A customer is named by whatever the
 application uses — an account, a tenant, an email.
 
+### Personal data
+
+With `phil/privacy-bundle` 0.6.4 or later installed, a customer's store credit is part of their access and erasure
+requests, under the module `commerce.store_credit`:
+
+- **The export** gives each balance, when it was opened, whether it is active, and its movements.
+- **The erasure** replaces the customer by a random pseudonym, the same in every currency, and clears the notes of the
+  movements, and the order number of a return without a receipt, which named the customer. The balance stays in the
+  accounts, and nobody can spend it any more. A refund of an order paid with it still comes back to it.
+
+Tell the customer what is left before the erasure: it cannot be given back to them afterwards. The credit is found when
+its holder is the identifier your data requests use; an application that names holders otherwise, by an email address
+say, writes its own exporter and eraser.
+
+A gift card has no holder: the module keeps the hash of its code and never who has it. The notes written on a card are
+not cleared: name nobody in them.
+
 ## Paying with stored value
 
 ```php
@@ -351,5 +368,6 @@ query grouped by instrument.
 ## Movements
 
 Every change is a movement: issued, loaded, granted, redeemed, restored, voided — its amount, positive when added, the
-balance it left, the order and the payment it concerns, a note. Movements are never changed nor removed;
+balance it left, the order and the payment it concerns, a note. Movements are never changed nor removed, except
+for the note, cleared when the customer is erased, and the order number of a return without a receipt, cleared with it;
 `InstrumentRepository::movementsOf()` lists an instrument's.

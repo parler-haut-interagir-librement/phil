@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=54cfef48d9ee6c198b75594cef3a053660e9db0685482cf4b6f518101cfd0f2f -->
+<!-- phil-dev source-sha256=3fdaa576eb4a5240256986be9a77fdc08661d09ad53df8c6cf6079300d97d119 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,11 +10,6 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.6.0-alpha.
-
-### Modifié
-
-- La documentation dit comment s'arrondissent les frais de remise en stock, et comment rendre ce qu'un échange sans reçu
-  ne prend pas.
 
 ### Sécurité
 
@@ -34,10 +29,13 @@ La prochaine version est la 0.6.0-alpha.
 - Le bordereau d'un retour sans reçu n'imprime plus l'identifiant du client comme numéro de commande : il n'imprime
   aucune commande. **Rupture** : `ReturnSlip::$orderNumber` vaut `null` pour un tel retour ; un `ReturnSlipRenderer` à
   vous omet alors la commande.
+- Le crédit en magasin d'un retour sans reçu ne garde plus l'identifiant du client comme numéro de commande.
 
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- La documentation dit comment s'arrondissent les frais de remise en stock, et comment rendre ce qu'un échange sans reçu
+  ne prend pas.
 
 ### Corrigé
 

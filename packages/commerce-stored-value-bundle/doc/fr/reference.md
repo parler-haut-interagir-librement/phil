@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e6322035f4a3a23bdb545b002706df4c1f3cbfdf08d6cf7375cf016212a4e43 -->
+<!-- phil-dev source-sha256=fd7cbb28683bead8f6e7245fd92cf6b16e4462d97e454c0b9a3c3561242424e1 -->
 # Référence
 
 Chaque type public du module.
@@ -28,6 +28,7 @@ Chaque type public du module.
 | `Application\InstrumentBalance` | `final readonly class` | Le solde d'un instrument à un moment, sa sorte, son origine et son échéance |
 | `Application\Contract\StoredValueLedger` | interface | Les soldes des instruments à un moment |
 | `Application\Contract\GiftCardBatchRepository` | interface | Les lots de cartes-cadeaux, leurs étiquettes uniques, et leurs cartes |
+| `Application\Contract\StoreCreditRecords` | interface | Les crédits en magasin d'un client, lus et effacés pour ses demandes |
 | `Application\StoreCredits` | `final readonly class` | Accorder du crédit, les soldes |
 | `Application\StoredValuePayments` | `final readonly class` | Payer avec une carte ou du crédit |
 | `Application\GiftCardSellables` | `final readonly class`, le `SellableResolver` du noyau | Le type de vendable `gift_card` |
@@ -37,6 +38,7 @@ Chaque type public du module.
 | `Infrastructure\Mailer\MailerGiftCardCodeSender` | `final readonly class` | Le code d'une carte par Symfony Mailer, en anglais ou en français, scellé jusqu'à l'envoi |
 | `Infrastructure\Mailer\GiftCardCodeSeal` | `final readonly class` | Scelle un code pour son destinataire, `pcsv.v1.xchacha20poly1305.`, et l'ouvre |
 | `Infrastructure\Mailer\GiftCardCodeUnsealer` | `final readonly class`, écouteur de `MessageEvent` | Ouvre le code scellé dans le transport qui envoie le courriel |
+| `Infrastructure\Privacy\StoreCreditPrivacy` | `final readonly class`, `PersonalDataExporter` et `PersonalDataEraser` de `phil/privacy-bundle` | Le crédit en magasin d'un client dans l'export et l'effacement de ses données |
 | `Infrastructure\Pdf\GiftCardPdf` | `final readonly class` | Une carte tout juste émise en PDF de la taille d'une carte de paiement |
 
 Voir [scope.md](scope.md) pour ce qui n'est pas commencé.

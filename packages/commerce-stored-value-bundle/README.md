@@ -36,6 +36,7 @@ and stored only as its hash and its last four characters.
 | Value created once: an order's cards under unique ranks, loads and grants under idempotency keys | Implemented and tested |
 | The code sent by email to the buyer or the person the card is for, through Symfony Mailer or the application's own sender | Implemented and tested |
 | The value held at a moment, per currency, kind and origin | Implemented and tested |
+| A customer's store credit in the export and the erasure of their data, with `phil/privacy-bundle` | Implemented and tested |
 | Physical cards, rate limiting | The application's |
 
 ## Documentation
