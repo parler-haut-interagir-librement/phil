@@ -16,6 +16,7 @@ use Phil\ContentExpiry\Event\ContentExpired;
 use Phil\ContentExpiry\Event\ExpiryClosed;
 use Phil\ContentExpiry\Exception\ActionRefused;
 use Phil\ContentExpiry\Exception\ContentChanged;
+use Phil\ContentExpiry\Exception\ContentExpiryException;
 use Phil\ContentExpiry\Exception\ContentGone;
 use Phil\ContentExpiry\Exception\InvalidExpiry;
 use Phil\ContentExpiry\Exception\NothingToExpire;
@@ -37,6 +38,8 @@ final readonly class Expiration
 {
     private const int BATCH = 100;
 
+    private const string UNEXPECTED = 'An unexpected error stopped the action. The log has the details.';
+
     private Announcer $announcer;
 
     public function __construct(
@@ -46,13 +49,14 @@ final readonly class Expiration
         private ExpiryActions $actions,
         private ClockInterface $clock,
         EventDispatcherInterface $events,
-        ?LoggerInterface $logger = null,
+        private ?LoggerInterface $logger = null,
     ) {
         $this->announcer = new Announcer($events, $logger);
     }
 
     /**
-     * A failure is kept on the record, for the warning of the daily run and the panel of the dates, then thrown.
+     * A failure is kept on the record, for the warning of the daily run and the panel of the dates, then thrown. Only a
+     * refusal of this library gives its message there.
      *
      * @throws ContentGone     when the content no longer exists
      * @throws NothingToExpire when its date moved, was removed, or was already applied
@@ -75,7 +79,7 @@ final readonly class Expiration
         try {
             $this->apply($this->actions->get($record->action), $record, $record->expired($now));
         } catch (Throwable $throwable) {
-            $this->keepReason($record, Text::reason($throwable->getMessage()));
+            $this->keepReason($record, $this->reason($throwable, $record));
 
             throw $throwable;
         }
@@ -163,6 +167,20 @@ final readonly class Expiration
             $this->store->save($action->hides() ? $expired->dueForReview(null, null) : $expired);
             $action->apply($record->publication, $record->target);
         });
+    }
+
+    /**
+     * The message of another error may name a file, a server or a person: it goes to the log alone.
+     */
+    private function reason(Throwable $throwable, ExpiryRecord $record): string
+    {
+        if ($throwable instanceof ContentExpiryException) {
+            return Text::reason($throwable->getMessage());
+        }
+
+        $this->logger?->error('The action of an expiry failed.', ['content' => Text::name($record->publication), 'action' => $record->action, 'exception' => $throwable]);
+
+        return self::UNEXPECTED;
     }
 
     private function keepReason(ExpiryRecord $record, string $reason): void

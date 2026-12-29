@@ -7,6 +7,7 @@ namespace Phil\ContentExpiry\Tests\Unit;
 use Phil\ContentBundle\Application\Publication\Publication;
 use Phil\ContentExpiry\Event\ContentExpired;
 use Phil\ContentExpiry\Event\ExpiryClosed;
+use Phil\ContentExpiry\Exception\ActionRefused;
 use Phil\ContentExpiry\Exception\ContentGone;
 use Phil\ContentExpiry\Exception\InvalidExpiry;
 use Phil\ContentExpiry\Exception\NothingToExpire;
@@ -94,14 +95,18 @@ final class ExpirationTest extends TestCase
         yield 'no action' => [$due->expiring(World::at('2027-03-01'), null, null)];
     }
 
-    public function testAnActionThatFailsLeavesItsReason(): void
+    /**
+     * The message of any other error names files, servers or people: whoever plans a date reads a sentence that does not,
+     * and the log has the error.
+     */
+    public function testAnUnexpectedErrorStaysInTheLog(): void
     {
         $world = new World();
         $page = $world->online();
         $world->store->save(self::due($page, 'unpublish'));
-        $world->unpublish->fails = new RuntimeException("The disk is\0 full.");
+        $world->unpublish->fails = new RuntimeException('SQLSTATE[HY000] [2002] db.internal:3306 for ada@example.org');
 
-        foreach ([2, 2] as $revision) {
+        foreach ([1, 2] as $attempt) {
             try {
                 $world->expiration->expire($page);
                 self::fail('The action failed.');
@@ -109,7 +114,9 @@ final class ExpirationTest extends TestCase
                 self::assertSame($world->unpublish->fails, $runtimeException);
             }
 
-            self::assertSame(['The disk is full.', null, $revision], [$world->record()?->blockedReason, $world->record()?->expiredAt, $world->record()?->revision]);
+            self::assertSame(['An unexpected error stopped the action. The log has the details.', null, 2], [$world->record()?->blockedReason, $world->record()?->expiredAt, $world->record()?->revision]);
+            self::assertCount($attempt, $world->logged->lines);
+            self::assertSame(['error', 'The action of an expiry failed.', ['content' => 'page:1@en', 'action' => 'unpublish', 'exception' => $world->unpublish->fails]], $world->logged->lines[$attempt - 1]);
         }
 
         self::assertSame([], $world->announced->events);
@@ -118,6 +125,31 @@ final class ExpirationTest extends TestCase
         $world->unpublish->fails = null;
         $world->expiration->expire($page);
         self::assertNull($world->record()?->blockedReason);
+    }
+
+    public function testAnActionThatIsRefusedLeavesItsReason(): void
+    {
+        $world = new World();
+        $world->store->save(self::due($page = $world->online(), 'unpublish'));
+        $world->unpublish->fails = ActionRefused::because("A draft\0 is in progress.");
+
+        try {
+            $world->expiration->expire($page);
+            self::fail('The action was refused.');
+        } catch (ActionRefused) {
+            self::assertSame('A draft is in progress.', $world->record()?->blockedReason);
+            self::assertSame([], $world->logged->lines);
+        }
+    }
+
+    public function testWithoutALoggerAnUnexpectedErrorIsStillThrown(): void
+    {
+        $world = new World();
+        $world->store->save(self::due($page = $world->online(), 'unpublish'));
+        $world->unpublish->fails = new RuntimeException('SQLSTATE');
+
+        $this->expectExceptionObject($world->unpublish->fails);
+        new Expiration($world->store, $world->site, $world->plans, $world->actions, $world->clock, $world->announced)->expire($page);
     }
 
     public function testAnActionNoLongerOfferedLeavesItsReasonToo(): void

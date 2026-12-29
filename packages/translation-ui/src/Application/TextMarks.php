@@ -22,7 +22,28 @@ final class TextMarks
     private const int DIGIT_ZERO = 0x10FFE0;
 
     /** Each mark in bytes, in a JSON or JavaScript string, as a character reference, or in the query of an address. */
-    private const string ANY = '/\xF4\x8F\xBF[\xA0-\xB2]|\\\\u[dD][bB][fF][fF]\\\\u[dD][fF](?:[eE][0-9a-fA-F]|[fF][0-2])|&#[xX]10[fF][fF](?:[eE][0-9a-fA-F]|[fF][0-2]);|%[fF]4%8[fF]%[bB][fF]%(?:[aA][0-9a-fA-F]|[bB][0-2])/';
+    private const string ANY = '\xF4\x8F\xBF[\xA0-\xB2]|\\\\u[dD][bB][fF][fF]\\\\u[dD][fF](?:[eE][0-9a-fA-F]|[fF][0-2])|&\#[xX]10[fF][fF](?:[eE][0-9a-fA-F]|[fF][0-2]);|%[fF]4%8[fF]%[bB][fF]%(?:[aA][0-9a-fA-F]|[bB][0-2])';
+
+    /**
+     * Where the text without its marks would be an address or a tag that it was not with them. A browser drops the tabs
+     * and the line breaks of an address, and reads a backslash as a slash.
+     */
+    private const string REVEALING = '~(?(DEFINE)
+            (?<mark>'.self::ANY.')
+            (?<gap>[\t\r\n]|&\#(?:0*(?:9|10|13)|x0*[9ad]);|&(?:tab|newline);|\\\\(?:[tnr]|u000[9ad]|x0[9ad]))
+            (?<between>(?:(?&mark)|(?&gap))*+)
+            (?<slash>[/\\\\]|&\#(?:0*(?:47|92)|x0*(?:2f|5c));|&b?sol;|\\\\(?:u00|x)(?:2f|5c))
+            (?<colon>:|&\#(?:0*58|x0*3a);|&colon;|\\\\(?:u00|x)3a)
+        )
+        (?&slash)(?&gap)*+(?&mark)(?&between)(?&slash)
+        |(?&mark)(?&between)(?&slash)(?&between)(?&slash)
+        |(?:(?&mark)(?&between)|(?<![a-z0-9+.-]))[a-z](?:[a-z0-9+.-]|(?&mark)|(?&gap))*+(?&colon)(?:(?&between)(?&slash)|(?&mark)*+[a-z0-9?\#%+._\~\xC3-\xE1\xE3-\xF4-])
+        |(?:(?&mark)(?&between))?(?:j(?&between)a(?&between)v(?&between)a|v(?&between)b)(?&between)s(?&between)c(?&between)r(?&between)i(?&between)p(?&between)t(?&between)(?&colon)
+        |</?[a-z][a-z0-9:-]*+(?&mark)
+        |<[/!?]?(?&mark)++(?=[a-z/!?-])
+        |<!-(?&mark)++(?=-)
+        |\sstyle\s*=\s*(?:"[^"]*+"|\'[^\']*+\')
+        ~xi';
 
     private function __construct()
     {
@@ -61,12 +82,37 @@ final class TextMarks
      */
     public static function isIn(string $text): bool
     {
-        return 1 === preg_match(self::ANY, $text);
+        return 1 === preg_match('/'.self::ANY.'/', $text);
     }
 
+    /**
+     * The text without its marks. Whatever was checked with a mark in it stays harmless: where removing one would make an
+     * address, a tag, a style or another mark, U+FFFD takes its place.
+     */
     public static function strip(string $text): string
     {
-        return preg_replace(self::ANY, '', $text) ?? $text;
+        return self::isIn($text) ? self::cleaned($text) : $text;
+    }
+
+    private static function cleaned(string $text): string
+    {
+        // When PCRE reaches one of its limits, no mark is removed without a trace.
+        $safe = preg_replace_callback(self::REVEALING, static fn (array $match): string => self::replace($match[0]), $text) ?? self::replace($text);
+
+        return self::replace((string) preg_replace('/'.self::ANY.'/', '', $safe));
+    }
+
+    /**
+     * U+FFFD in place of each run of marks, written as the first of them.
+     */
+    private static function replace(string $text): string
+    {
+        return (string) preg_replace_callback('/(?:'.self::ANY.')++/', static fn (array $match): string => match ($match[0][0]) {
+            '\\' => '\ufffd',
+            '&' => '&#xFFFD;',
+            '%' => '%EF%BF%BD',
+            default => "\u{FFFD}",
+        }, $text);
     }
 
     private static function number(string $mark): int

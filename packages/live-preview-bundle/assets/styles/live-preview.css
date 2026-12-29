@@ -90,6 +90,7 @@
     margin-block: 0.375rem;
 }
 
-.phil-live-preview__checks code {
+/* A check may name a long address, in its message or in its detail. */
+.phil-live-preview__checks li {
     overflow-wrap: anywhere;
 }

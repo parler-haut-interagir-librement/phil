@@ -19,6 +19,9 @@ final class PageMarks implements ResetInterface
 
     private const int EXCERPT = 60;
 
+    /** A scheme or two slashes, then no space. */
+    private const string ADDRESS = '~^\s*+(?:[a-z][a-z0-9+.-]*+:|[/\\\\]{2})\S++\s*+$~Di';
+
     /** @var array<int, MarkedSegment> */
     private array $segments = [];
 
@@ -26,10 +29,14 @@ final class PageMarks implements ResetInterface
     private array $numbers = [];
 
     /**
-     * The text with the marks of its segment.
+     * The text with the marks of its segment. An address has none: what draws it could no longer check it.
      */
     public function mark(string $document, LanguageTag $language, string $key, string $text): string
     {
+        if (1 === preg_match(self::ADDRESS, $text)) {
+            return $text;
+        }
+
         $name = $document."\0".$language->value."\0".$key;
 
         if (!isset($this->numbers[$name])) {

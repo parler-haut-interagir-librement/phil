@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=69b2510bbbccb161ef49eca2865ed6cb5571141526b2302b353b9e7ee8520ccb -->
+<!-- phil-dev source-sha256=33f62c2376958a8f832488f16d39c26cc32ff3dc914589b4874520d38c8099d1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,7 +17,8 @@ La prochaine version est la 0.1.0-alpha.
 - `PreviewTarget` : une sorte de contenu rendue avec la saisie de son formulaire, en plusieurs modes, sans rien
   enregistrer.
 - Le panneau, `live_preview_panel()` : l'aperçu à côté du formulaire, remplacé sur place par le morphing de Turbo, à la
-  taille d'un appareil ou dans une fenêtre à part, en anglais et en français.
+  taille d'un appareil ou dans une fenêtre à part, sans lien de retour vers la page du formulaire, en anglais et en
+  français.
 - Le droit d'aperçu : le droit de modifier par défaut, ou de lire avec `attribute: VIEW`, demandé aux voters de
   l'application ; `PreviewAccess` le remplace.
 - Le panneau dit pourquoi un aperçu est vide : un en-tête de sécurité qui bloque le cadre, des témoins retenus, un autre

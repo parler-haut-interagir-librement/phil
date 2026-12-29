@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a79eeabf1dd3bbeb1dae5e891ab34008017af32c49f409b6ada6bf4ab79628a3 -->
+<!-- phil-dev source-sha256=642540a128a7dd15d231b03e71362bfd6ce200e3916c2ee92f730219406d7bbe -->
 # Utilisation
 
 ## Décrire ce qui est montré
@@ -122,7 +122,8 @@ Un éditeur de blocs écoute `locate` pour sélectionner le bloc cliqué.
 ## Ce qu'un aperçu ne fait pas
 
 - Aucun script de la page ne s'exécute : un carrousel ou une carte reste tel que le serveur l'a écrit. Une page d'un
-  autre site qu'elle intègre, comme un lecteur vidéo, garde ses propres scripts.
+  autre site qu'elle intègre, comme un lecteur vidéo, garde ses propres scripts. Dans la fenêtre
+  de l'aperçu, un clic sur elle peut mener cette fenêtre ailleurs, jamais la page du formulaire.
 - Un `<turbo-stream>` est retiré, et un `<turbo-frame>` montre ce que le serveur y a écrit, sans charger son `src`. Tout
   autre élément personnalisé que la page du formulaire définit s'y exécute avec le code de cette page.
 - Les liens et les formulaires de la page ne font rien.

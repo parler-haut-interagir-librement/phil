@@ -9,6 +9,7 @@
 | `Phil\TranslationBundle\Domain\Model\CommentRecord` | entity | A comment on a segment |
 | `Phil\TranslationBundle\Domain\Repository\Contract\CommentRepository` | interface | The store of comments |
 | `Phil\TranslationBundle\Domain\Repository\SegmentRepository` | interface | The store of segments |
+| `Phil\TranslationBundle\Domain\Repository\Contract\LockingSegmentRepository` | interface | A store of segments that holds a row while it is changed |
 | `Phil\TranslationBundle\Domain\Repository\TermRepository` | interface | The store of terms |
 | `Phil\TranslationBundle\Domain\Exception\TranslationBundleException` | interface | Every exception of the bundle |
 | `Phil\TranslationBundle\Domain\Exception\InvalidRecord` | `final class` | A row that cannot be built or changed |

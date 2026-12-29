@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=73959ef291a961f57257c34111aa93a3be50285b22d6aab1a183f86ee2849846 -->
+<!-- phil-dev source-sha256=2e1cf1ff61e6a41cca7dada5d836e71e000e0fda8a9a33fcb6eab56e98817203 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -51,6 +51,7 @@ Chaque type public du paquet, avec son rôle.
 | Type | Rôle |
 |---|---|
 | `Contract\ExpiryAccess` | Qui peut vérifier et qui peut planifier |
+| `Contract\PlanOperation` | Ce qu'une personne demande de planifier |
 | `Contract\ExpiryAction` | Ce qui se passe à une date d'expiration |
 | `Contract\ExpirySchedule` | Planifie une transition à une date |
 | `Contract\ExpiryStore` | Garde les fiches |

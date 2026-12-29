@@ -15,7 +15,7 @@ final readonly class ExpiryBlocked
 {
     /**
      * @param string|null $reviewer who answers for the content, when someone does
-     * @param string|null $reason   why the last attempt failed, in English; `null` when none was recorded
+     * @param string|null $reason   why the last attempt failed, in English, without the details of an unexpected error; `null` when none was recorded
      */
     public function __construct(
         public Publication $publication,

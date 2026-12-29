@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.1-alpha.
 
+### Added
+
+- `Translations::translate()`, `suggest()` and `clear()` take a `ShownSegment` too, as `review()` does.
+- `LockingSegmentRepository`: a store that holds a row while it is changed. `DoctrineSegmentRepository` is one. A store
+  of your own that is not one works as before, and two decisions made at the same moment may both be accepted.
+
 ### Changed
 
 - Requires `phil/translation-memory` 0.3, whose matches lose score when their translation was not reviewed. With the
@@ -18,6 +24,8 @@ The next version is 0.3.1-alpha.
 
 ### Fixed
 
+- A decision is compared with the row as it is in the database, held until it is written. It was compared with what the
+  request had read before: a text saved in between by someone else could be marked as reviewed unread, or lost.
 - The pages have no inline style any more, which a strict content security policy refused: their look comes from
   `public/translation.css`, which `assets:install` publishes.
 - The pages follow the dark theme of the reader, and a long address breaks instead of widening a page of 320 pixels.

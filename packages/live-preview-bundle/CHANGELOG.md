@@ -15,7 +15,7 @@ The next version is 0.1.0-alpha.
 
 - `PreviewTarget`: a kind of content rendered with the input of its form, in several modes, without saving anything.
 - The panel, `live_preview_panel()`: the preview beside the form, replaced in place with Turbo morphing, at the size of
-  a device or in a window of its own, in English and in French.
+  a device or in a window of its own, which has no link back to the page of the form, in English and in French.
 - The right to preview: the right to edit by default, or to read with `attribute: VIEW`, asked of the voters of the
   application; `PreviewAccess` replaces it.
 - The panel says why a preview is empty: a security header that blocks the frame, cookies held back, another host or a

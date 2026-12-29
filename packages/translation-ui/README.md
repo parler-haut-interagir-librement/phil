@@ -39,7 +39,7 @@ composer require phil/translation-ui
 
 ## Requirements
 
-PHP 8.5 or later, `phil/translation-bundle` 0.3, Twig and the recipes of `phil/ux-kit-bundle`. See
+PHP 8.5 or later, `phil/translation-bundle` 0.3.1, Twig and the recipes of `phil/ux-kit-bundle`. See
 [Installation](doc/installation.md).
 
 ## Contributing

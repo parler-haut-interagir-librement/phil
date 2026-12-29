@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb6a1e2dde0f48d9da1763cd293feaa3abcb8a055a943cf0a625f50d2e6f9ff1 -->
+<!-- phil-dev source-sha256=c274827462439025f4b74a6c39cd5c0110e1e83d31eced921a2d606124a2a9a8 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou surcharge. Les segments, la mémoire et les glossaires sont
@@ -58,7 +58,9 @@ de `phil/translation-memory`. Facultatif ; `RegularPlurals` est enregistré pour
 
 `SegmentRepository`, `TermRepository`, `Contract\CommentRepository` et `Phil\TranslationMemory\Memory\MemoryStore` sont
 des alias des stockages que choisit `store` : Doctrine, ou la mémoire pour les tests. Une application les fait pointer
-vers ses propres services, le stockage de la mémoire étant indexé sur ses langues, son empreinte et sa longueur. Voir [Stockage](storage.md).
+vers ses propres services, le stockage de la mémoire étant indexé sur ses langues, son empreinte et sa longueur. Un
+stockage de segments que plusieurs personnes utilisent réalise `Contract\LockingSegmentRepository` : une décision est
+alors comparée à la ligne que personne d'autre ne peut écrire pendant ce temps. Voir [Stockage](storage.md).
 
 ## Configuration
 

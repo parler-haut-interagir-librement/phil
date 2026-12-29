@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b76f07a922ae098a12c4bb1c778ffd493f3199157184ac917178aff3a3a3740b -->
+<!-- phil-dev source-sha256=e2b28aba7d9d0444e0d57560ea182159c71ae3df1428985a17c15459ceaace80 -->
 # Traduire depuis le site
 
 Importez `config/page_mode.php`, puis employez *Montrer les liens sur le site* dans la page des traductions. Dès lors,
@@ -47,6 +47,10 @@ ordinaires.
 - Un PDF, un classeur ou un courriel fabriqué pendant l'affichage d'une telle page garde les caractères invisibles.
   Fabriquez-les ailleurs, ou cachez d'abord les liens.
 - Au plus 5 000 textes sont marqués dans une page.
+- Un message qui est lui-même une adresse, comme `https://example.org/fr`, n'est pas marqué et n'a pas de lien : ce qui
+  l'affiche doit pouvoir la contrôler. Traduisez-le depuis la liste des messages.
+- Une adresse dans laquelle quelqu'un a écrit un de ces caractères invisibles ne se recolle pas quand ils sont retirés :
+  U+FFFD prend leur place, et l'adresse ne mène nulle part.
 
 ## Votre propre cache
 

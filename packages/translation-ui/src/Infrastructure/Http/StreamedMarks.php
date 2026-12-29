@@ -7,30 +7,36 @@ namespace Phil\TranslationUi\Infrastructure\Http;
 use Phil\TranslationUi\Application\TextMarks;
 
 /**
- * Removes the marks of an answer written piece by piece, as the handler of an output buffer. What may be the start of a
- * mark cut in two waits for the next piece.
+ * Removes the marks of an answer written piece by piece, as the handler of an output buffer. The last word waits for the
+ * next piece: it may end in the middle of a mark, or be the start of an address.
  *
  * @internal
  */
 final class StreamedMarks
 {
-    /** The longest start of a mark, in any of its forms, that is not a whole one. */
-    private const int LONGEST_START = 11;
+    /** The bytes after which a line break ends a word: a file of data may have no space at all. */
+    private const int LONG = 65_536;
 
     private string $held = '';
 
     public function __invoke(string $text, int $phase): string
     {
-        $text = TextMarks::strip($this->held.$text);
-        $this->held = '';
-
         if (0 !== ($phase & \PHP_OUTPUT_HANDLER_FINAL)) {
-            return $text;
+            return TextMarks::strip($this->held.$text);
         }
 
-        $end = substr($text, -self::LONGEST_START);
-        $this->held = substr($end, strcspn($end, "\xF4\\&%"));
+        $word = strcspn(strrev($text), \strlen($this->held) < self::LONG ? ' "\'<>' : " \"'<>\n");
 
-        return substr($text, 0, \strlen($text) - \strlen($this->held));
+        if ($word === \strlen($text)) {
+            $this->held .= $text;
+
+            return '';
+        }
+
+        // With its bracket, the word may be a tag.
+        $whole = $this->held.substr($text, 0, -$word - 1);
+        $this->held = substr($text, -$word - 1);
+
+        return TextMarks::strip($whole);
     }
 }

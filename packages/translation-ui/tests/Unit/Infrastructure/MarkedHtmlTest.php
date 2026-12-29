@@ -55,6 +55,8 @@ final class MarkedHtmlTest extends TestCase
         yield 'a comment' => ['<!--[1:un]--><p>a</p>', '<!--un--><p>a</p>'];
         yield 'no mark' => ['<p>un &amp; <br>deux</p>', '<p>un &amp; <br>deux</p>'];
         yield 'signs of HTML' => ['<p>[1:&lt;b&gt; &amp;amp;]</p>', '<p>{1}&lt;b&gt; &amp;amp;</p>'];
+        yield 'brackets in an attribute' => ['<p title="[1:&lt;b&gt;] &lt;i&gt;">a</p>', '<p title="&lt;b&gt; &lt;i&gt;">a</p>(1)'];
+        yield 'the end of a noscript in an attribute' => ['<noscript><img alt="&lt;/noscript&gt;&lt;script&gt;alert(1)&lt;/script&gt;"></noscript><p>[1:un]</p>', '<noscript><img alt="&lt;/noscript&gt;&lt;script&gt;alert(1)&lt;/script&gt;"></noscript><p>{1}un</p>'];
         yield 'nothing' => ['', ''];
     }
 
@@ -62,7 +64,7 @@ final class MarkedHtmlTest extends TestCase
     {
         $html = MarkedHtml::link($this->marked('<img alt="[1:un]">'), [1 => $this->segment(1, '<i>"Un"</i>')], static fn (): string => '/t?a=1&b="2"', static fn (string $excerpt): string => 'Traduire '.$excerpt, 'Textes <cachés>');
 
-        self::assertSame('<img alt="un"><aside class="phil-translation-hidden" aria-labelledby="phil-translation-hidden-title"><h2 id="phil-translation-hidden-title">Textes &lt;cachés&gt;</h2><ul><li><a class="phil-translation-mark" href="/t?a=1&amp;b=&quot;2&quot;" aria-label="Traduire <i>&quot;Un&quot;</i>">&lt;i&gt;"Un"&lt;/i&gt;</a></li></ul></aside>', $html);
+        self::assertSame('<img alt="un"><aside class="phil-translation-hidden" aria-labelledby="phil-translation-hidden-title"><h2 id="phil-translation-hidden-title">Textes &lt;cachés&gt;</h2><ul><li><a class="phil-translation-mark" href="/t?a=1&amp;b=&quot;2&quot;" aria-label="Traduire &lt;i&gt;&quot;Un&quot;&lt;/i&gt;">&lt;i&gt;"Un"&lt;/i&gt;</a></li></ul></aside>', $html);
     }
 
     public function testTheLinkBesideAText(): void
@@ -81,6 +83,19 @@ final class MarkedHtmlTest extends TestCase
 
         self::assertSame('<!DOCTYPE html><html lang="fr"><head><meta charset="ISO-8859-1"><title>Été</title></head><body><p>{2}œuvre 日本</p>(1)</body></html>', $html);
         self::assertStringStartsWith('<html><head></head><body><p>{1}un</p>', $this->linked('<HTML><p>[1:un]</p>'));
+    }
+
+    /**
+     * A browser reads what is in a `<noscript>` up to its first end tag, wherever it is: the caption of an image drawn there
+     * must not hold one.
+     */
+    public function testAnAttributeOfAWholePageKeepsItsBracketsEscaped(): void
+    {
+        $caption = '&lt;/noscript&gt;&lt;script&gt;alert(1)&lt;/script&gt;';
+        $html = $this->linked('<!DOCTYPE html><html><body><h1>[1:un]</h1><noscript><img alt="'.$caption.'"></noscript></body></html>');
+
+        self::assertStringContainsString('<noscript><img alt="'.$caption.'"></noscript>', $html);
+        self::assertStringNotContainsString('<script', $html);
     }
 
     #[DataProvider('highlights')]

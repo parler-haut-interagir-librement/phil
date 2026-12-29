@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\TranslationUi\Tests\Unit\Infrastructure;
 
 use Closure;
+use Dom\HTMLDocument;
 use LogicException;
 use Phil\TranslationBundle\Application\TranslationPolicy;
 use Phil\TranslationMemory\LanguageTag;
@@ -22,6 +23,9 @@ use Phil\TranslationUi\Tests\Unit\Fixture\Policy;
 use Phil\TranslationUi\Tests\Unit\Fixture\Router;
 use Phil\TranslationUi\Tests\Unit\Fixture\Translator;
 use Phil\TranslationUi\Tests\Unit\Fixture\World;
+use Phil\Ujo\Block;
+use Phil\Ujo\Document;
+use Phil\Ujo\Ujo;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -231,6 +235,36 @@ final class PageModeTest extends TestCase
         self::assertSame(['<p>Été</p>', '12', 'max-age=60, public'], [$response->getContent(), $response->headers->get('Content-Length'), $response->headers->get('Cache-Control')]);
     }
 
+    /**
+     * Written by an author, the address passes for a relative one while the mark is in it.
+     */
+    #[DataProvider('readers')]
+    public function testAMarkWrittenInALinkNeverMakesAScript(bool $isOn, string $mark): void
+    {
+        $this->mode->isOn = $isOn;
+        $article = new Ujo()->toHtml(new Document([new Block('p1', 'paragraph', ['text' => 'Voir <a href="java'.$mark.'script:alert(1)">le plan</a>.'])]));
+        self::assertStringContainsString('<a href=', $article, 'the link is kept');
+        $response = new Response('<h1>'.$this->marks->mark('page:1', LanguageTag::of('fr'), 'p1/text', 'Été').'</h1>'.$article);
+        $this->respond($response);
+
+        $link = HTMLDocument::createFromString((string) $response->getContent(), \LIBXML_NOERROR)->querySelector('p a');
+        self::assertStringStartsNotWith('javascript', strtolower((string) $link?->getAttribute('href')));
+        self::assertFalse(TextMarks::isIn((string) $response->getContent()));
+    }
+
+    /**
+     * @return iterable<string, array{bool, string}>
+     */
+    public static function readers(): iterable
+    {
+        foreach (['a visitor' => false, 'a translator' => true] as $reader => $isOn) {
+            yield $reader.', in an address' => [$isOn, '%F4%8F%BF%B0'];
+            yield $reader.', as it is' => [$isOn, TextMarks::OPEN];
+            yield $reader.', as a reference' => [$isOn, '&#x10FFF0;'];
+            yield $reader.', cut in two' => [$isOn, '%F4%8F%BF%F4%8F%BF%B0%B0'];
+        }
+    }
+
     public function testAPageWithoutMarkIsLeftAlone(): void
     {
         $response = new Response('<p>Été', headers: ['Cache-Control' => 'public, max-age=60', 'ETag' => '"a"']);
@@ -329,16 +363,42 @@ final class PageModeTest extends TestCase
         }
     }
 
-    public function testOnlyWhatMayStartAMarkWaits(): void
+    /**
+     * Cut at every place, an address in which a mark was written is not made whole.
+     */
+    public function testAnAddressIsNotMadeAcrossTwoPieces(): void
+    {
+        foreach (['<a href="java%F4%8F%BF%B0script:alert(1)">' => '<a href="java%EF%BF%BDscript:alert(1)">', '</scr'.TextMarks::OPEN.'ipt>' => "</scr\u{FFFD}ipt>"] as $html => $expected) {
+            for ($cut = 0; $cut <= \strlen($html); ++$cut) {
+                $marks = new StreamedMarks();
+
+                self::assertSame($expected, $marks(substr($html, 0, $cut), \PHP_OUTPUT_HANDLER_START).$marks(substr($html, $cut), \PHP_OUTPUT_HANDLER_FINAL), 'cut at '.$cut);
+            }
+        }
+    }
+
+    public function testOnlyTheLastWordWaits(): void
     {
         $marks = new StreamedMarks();
 
-        self::assertSame('Un texte', $marks('Un texte', \PHP_OUTPUT_HANDLER_WRITE));
-        self::assertSame('a %23456789012', $marks('a %23456789012', \PHP_OUTPUT_HANDLER_WRITE));
-        self::assertSame('a ', $marks('a %234567890', \PHP_OUTPUT_HANDLER_WRITE));
-        self::assertSame('%234567890bc', $marks('bc', \PHP_OUTPUT_HANDLER_WRITE));
-        self::assertSame('', $marks('&', \PHP_OUTPUT_HANDLER_WRITE));
-        self::assertSame('&', $marks('', \PHP_OUTPUT_HANDLER_FLUSH | \PHP_OUTPUT_HANDLER_FINAL));
+        self::assertSame('Un', $marks('Un texte', \PHP_OUTPUT_HANDLER_WRITE));
+        self::assertSame(' texte <b>gras', $marks(' <b>gras</b', \PHP_OUTPUT_HANDLER_WRITE));
+        self::assertSame('', $marks('', \PHP_OUTPUT_HANDLER_WRITE));
+        self::assertSame('</b>', $marks('>', \PHP_OUTPUT_HANDLER_FLUSH | \PHP_OUTPUT_HANDLER_FINAL));
+    }
+
+    /**
+     * A file without a space is not held whole.
+     */
+    public function testALineOfALongFileIsAWord(): void
+    {
+        $marks = new StreamedMarks();
+        $lines = str_repeat("a;b\n", 16_383);
+        $sent = [$marks($lines, \PHP_OUTPUT_HANDLER_WRITE), $marks("a;b\n", \PHP_OUTPUT_HANDLER_WRITE), $marks("a;b\nc", \PHP_OUTPUT_HANDLER_WRITE), $marks('', \PHP_OUTPUT_HANDLER_FINAL)];
+
+        // Hashes: two long texts that differ take seconds to be shown.
+        $hash = static fn (string $text): string => hash('sha256', $text);
+        self::assertSame(array_map($hash, ['', '', $lines."a;b\na;b", "\nc"]), array_map($hash, $sent));
     }
 
     public function testAnAnswerOfBytesOrForAVisitorIsNotHeld(): void

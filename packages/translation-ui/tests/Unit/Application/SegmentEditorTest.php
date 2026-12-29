@@ -21,6 +21,7 @@ use Phil\TranslationUi\Tests\Unit\Fixture\Logged;
 use Phil\TranslationUi\Tests\Unit\Fixture\World;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -148,6 +149,7 @@ final class SegmentEditorTest extends TestCase
         yield 'white space' => [" \r\n ", null, 'error.empty'];
         yield 'tags alone' => ['<b> </b>', null, 'error.empty'];
         yield 'marks copied from a page' => [TextMarks::wrap(12, 'Bonjour'), 'Bonjour'];
+        yield 'a mark cut in two by another' => ['Un java%F4%8F%BF%F4%8F%BF%B0%B0script:x', 'Un java%EF%BF%BDscript:x'];
         yield 'marks alone' => [TextMarks::wrap(12, ''), null, 'error.empty'];
         yield 'an arabic text with its direction' => ["مرحبا\u{200F}", "مرحبا\u{200F}"];
     }
@@ -268,18 +270,36 @@ final class SegmentEditorTest extends TestCase
     /**
      * Between the check of what was shown and the approval, someone else writes another text: it is not approved.
      */
-    public function testATextChangedAtTheSameMomentIsNotApproved(): void
+    #[TestWith(['translated', SegmentState::Translated])]
+    #[TestWith(['translated', SegmentState::Suggested])]
+    #[TestWith(['untranslated', SegmentState::Translated])]
+    public function testATextChangedAtTheSameMomentIsNotApproved(string $before, SegmentState $written): void
     {
-        $this->world->translate($this->page, 'fr', 'Bonjour');
+        $this->given($before);
         $shown = $this->world->view($this->page, 'fr')->shown();
-        $this->world->policy->meanwhile = function (): void {
+        $this->world->policy->meanwhile = function () use ($written): void {
             $this->world->policy->meanwhile = null;
-            $this->world->translate($this->page, 'fr', 'Salut');
+            SegmentState::Suggested === $written ? $this->world->suggest($this->page, 'fr', 'Salut') : $this->world->translate($this->page, 'fr', 'Salut');
         };
 
         $this->assertRefused('error.changed', SegmentAction::Approve, 'Bonjour', $shown);
         $segment = $this->world->record('page:1', 'fr')->segment();
-        self::assertSame(['Salut', SegmentState::Translated], [$segment->target, $segment->state]);
+        self::assertSame(['Salut', $written], [$segment->target, $segment->state]);
+    }
+
+    /**
+     * Two people confirm the same text: the second one is told that it changed.
+     */
+    public function testATextConfirmedAtTheSameMomentIsRefused(): void
+    {
+        $this->given('stale');
+        $shown = $this->world->view($this->page, 'fr')->shown();
+        $this->world->segments->beforeChange = function (): void {
+            $this->world->translations->confirm('page:1', LanguageTag::of('fr'), 'p1/text');
+        };
+
+        $this->assertRefused('error.changed', SegmentAction::Confirm, 'Bonjour', $shown);
+        self::assertSame(SegmentState::Translated, $this->world->record('page:1', 'fr')->segment()->state);
     }
 
     public function testWithoutALoggerAListenerThatFailsIsForgotten(): void
@@ -318,6 +338,58 @@ final class SegmentEditorTest extends TestCase
 
         $this->assertRefused('error.changed', SegmentAction::Approve, 'Bonjour');
         self::assertNull($this->world->segments->meanwhile);
+    }
+
+    /**
+     * The text of the form is written, then someone else writes another one before it is approved: that one was never read.
+     */
+    #[TestWith(['Bonjour'])]
+    #[TestWith(["\nBonjour"])]
+    public function testATextReplacedBeforeItsApprovalIsNotApproved(string $written): void
+    {
+        $this->world->segments->meanwhile = function () use ($written): void {
+            if ($written === $this->world->record('page:1', 'fr')->segment()->target) {
+                $this->world->segments->meanwhile = null;
+                $this->world->translations->translate('page:1', LanguageTag::of('fr'), 'p1/text', 'Salut');
+            }
+        };
+
+        $this->assertRefused('error.changed', SegmentAction::Approve, $written);
+        $segment = $this->world->record('page:1', 'fr')->segment();
+        self::assertSame(['Salut', SegmentState::Translated], [$segment->target, $segment->state]);
+    }
+
+    /**
+     * Each decision is about the text that was shown: another one written since, before the row is held, is left alone.
+     */
+    #[DataProvider('decisions')]
+    public function testADecisionLeavesATextWrittenSinceAlone(SegmentAction $action, string $text, string $state): void
+    {
+        $this->given($state);
+        $shown = $this->world->view($this->page, 'fr')->shown();
+        $this->world->segments->beforeChange = function (): void {
+            $this->world->translate($this->page, 'fr', 'Salut');
+        };
+
+        $this->assertRefused('error.changed', $action, $text, $shown);
+        $segment = $this->world->record('page:1', 'fr')->segment();
+        self::assertSame(['Salut', SegmentState::Translated], [$segment->target, $segment->state]);
+    }
+
+    /**
+     * @return iterable<string, array{SegmentAction, string, string}>
+     */
+    public static function decisions(): iterable
+    {
+        yield 'save' => [SegmentAction::Save, 'Allô', 'translated'];
+        yield 'suggest' => [SegmentAction::Suggest, 'Allô', 'translated'];
+        yield 'approve' => [SegmentAction::Approve, 'Bonjour', 'translated'];
+        yield 'approve another text' => [SegmentAction::Approve, 'Allô', 'translated'];
+        yield 'confirm' => [SegmentAction::Confirm, 'Bonjour', 'stale'];
+        yield 'confirm another text' => [SegmentAction::Confirm, 'Allô', 'stale'];
+        yield 'keep' => [SegmentAction::Keep, '', 'translated'];
+        yield 'clear' => [SegmentAction::Clear, '', 'translated'];
+        yield 'save the first text' => [SegmentAction::Save, 'Allô', 'untranslated'];
     }
 
     public function testWithNobodyToTellNothingIsLogged(): void

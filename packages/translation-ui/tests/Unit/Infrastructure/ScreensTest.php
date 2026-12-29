@@ -404,6 +404,16 @@ final class ScreensTest extends TestCase
         self::assertSame(['', false], [$this->context('key'), $this->context('is_highlighted')]);
     }
 
+    public function testAMarkWrittenInALinkMakesNoScriptInThePreview(): void
+    {
+        $page = $this->screens->world->documents->add('a', Documents::page('Hello'));
+        $this->screens->world->translate($page, 'fr', '<a href="java%F4%8F%BF%B0script:alert(1)">Bonjour</a>');
+        $this->screens->segment()->preview($this->screens->get(), 'a', 'fr');
+
+        self::assertIsString($this->context('preview'));
+        self::assertStringContainsString('<a href="java%EF%BF%BDscript:alert(1)">Bonjour</a>', $this->context('preview'));
+    }
+
     public function testATextOfThePreviewThatHoldsNoLinkIsListed(): void
     {
         $this->screens->world->documents->add('a', new Document([new Block('i1', 'image', ['file' => ['url' => 'https://example.org/a.png'], 'caption' => 'A cat', 'alt' => 'A black cat'])]));

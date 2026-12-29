@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\TranslationUi\Infrastructure\Html;
 
 use Closure;
+use Dom\Attr;
 use Dom\Element;
 use Dom\HTMLDocument;
 use Dom\Node;
@@ -27,6 +28,9 @@ final class MarkedHtml
 
     /** The elements that cannot hold a link: it goes after them. */
     private const string CLOSED = 'a, button, summary, label, svg, math, [role="button"], [role="link"], [role="tab"], [role="menuitem"]';
+
+    /** What stands for a bracket of an attribute until the page is written; typed by someone, it is an escaped one too. */
+    private const array ESCAPED = ["\u{10FFF3}" => '&lt;', "\u{10FFF4}" => '&gt;'];
 
     /** @var array<int, int> the segments with a link in the page */
     private array $linked = [];
@@ -75,7 +79,9 @@ final class MarkedHtml
         $marked->wrapHighlight();
         $marked->listHidden();
 
-        return TextMarks::strip($isPage ? $document->saveHtml() : (string) $document->body?->innerHTML);
+        $marked->escapeBrackets();
+
+        return strtr(TextMarks::strip($isPage ? $document->saveHtml() : (string) $document->body?->innerHTML), self::ESCAPED);
     }
 
     private function markTexts(): void
@@ -100,17 +106,9 @@ final class MarkedHtml
 
     private function markPlain(Text $node): void
     {
-        $text = '';
-
-        foreach (TextMarks::split($node->data) as $piece) {
-            if (\is_string($piece)) {
-                $text .= $piece;
-            } elseif (\is_int($piece)) {
-                $this->hidden[$piece] = $piece;
-            }
-        }
-
-        $node->data = $text;
+        $this->hide($node->data);
+        // Whole: a script may hold an address.
+        $node->data = TextMarks::strip($node->data);
     }
 
     private function markText(Text $node, Element $parent): void
@@ -188,11 +186,31 @@ final class MarkedHtml
             }
 
             foreach ($element->attributes as $attribute) {
-                foreach (TextMarks::split($attribute->value) as $piece) {
-                    if (\is_int($piece)) {
-                        $this->hidden[$piece] = $piece;
-                    }
-                }
+                $this->hide($attribute->value);
+            }
+        }
+    }
+
+    /**
+     * `Dom` writes the brackets of an attribute as they are. Inside a `<noscript>`, which a browser reads as a text up to
+     * its first end tag, the end of an attribute would then be a tag of the page.
+     */
+    private function escapeBrackets(): void
+    {
+        [$less, $greater] = array_keys(self::ESCAPED);
+
+        foreach (new XPath($this->document)->query('//@*[contains(., "<") or contains(., ">")]') as $attribute) {
+            if ($attribute instanceof Attr) {
+                $attribute->value = strtr($attribute->value, ['<' => $less, '>' => $greater]);
+            }
+        }
+    }
+
+    private function hide(string $text): void
+    {
+        foreach (TextMarks::split($text) as $piece) {
+            if (\is_int($piece)) {
+                $this->hidden[$piece] = $piece;
             }
         }
     }
