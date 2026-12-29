@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e8348db2fa5f191d45684c2f96078381dec758843292abc6e0510112ab82842d -->
+<!-- phil-dev source-sha256=502e82a2abec3cec50dbc61e9a181120cc64565db25bc7913865b7d8b563ee8a -->
 # Envoyer et recevoir
 
 ## Segments
@@ -73,6 +73,14 @@ Donnez à `InboundSms` l'identifiant du texto chez le fournisseur comme `id`, et
 Un STOP ou un START arrivé trop tard n'a pas de réponse, puisqu'elle serait fausse. `SmsReceived` part quand même : un
 écouteur qui agit sur un START demande d'abord `Consents::isOptedOut()`. Sans `id`, et avec l'heure de livraison comme
 `receivedAt`, un ancien START livré de nouveau ne se distingue pas d'un nouveau.
+
+### Un START et un STOP à la fois
+
+Après une panne, un fournisseur peut livrer un START et un STOP ensemble, à deux processus. Les deux sont enregistrés, et
+le STOP l'emporte sauf si le START a été envoyé à une seconde ultérieure : `Consents` applique cette règle à l'historique
+chaque fois qu'il lit le consentement, sans verrou. Le dernier enregistrement de `history()` peut alors être un START qui
+n'a rien redonné : demandez `isOptedOut()`, jamais le dernier enregistrement. Un écouteur de `RecipientOptedIn` qui
+reprend quelque chose le demande aussi, puisqu'un STOP a pu suivre.
 
 ## Consentement
 

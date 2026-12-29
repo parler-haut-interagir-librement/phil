@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f6b9f3d7785a1b6742741a66627fa44cd37604c3afbcc5e737d5a2be81cee5f1 -->
+<!-- phil-dev source-sha256=c535078c0a3791b6d14622177630b1d7275d99f20ae70462b676b239ed883a5a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,9 +11,9 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 La prochaine version est la 0.2.0-alpha.
 
-**À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
-qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
-0.1](doc/fr/installation.md#mise-à-niveau-depuis-01). Sur PostgreSQL, il n'y a rien à exécuter.
+**À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit **avant** que le nouveau
+code réponde. Elle ajoute deux colonnes à `phil_expense_claim`, amène les clés à `utf8mb4_bin` sur MySQL et MariaDB, et
+garde chaque ligne. Voir [Mise à niveau depuis 0.1](doc/fr/installation.md#mise-à-niveau-depuis-01).
 
 ### Modifié
 
@@ -25,6 +25,10 @@ qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à nivea
 
 ### Sécurité
 
+- **Migration.** Une ligne ajoutée, ou un reçu détaché, pendant la soumission de la note n'échappe plus à la politique :
+  une note de 50 $ pouvait être soumise à 5 050 $ avec une seule approbation, sans reçu et sans rien dans son journal.
+  `ExpenseClaim` a une version, que ses lignes et ses reçus font avancer : le second `flush` lève
+  l'`OptimisticLockException` de Doctrine. Voir [Deux requêtes à la fois](doc/fr/expenses.md#deux-requêtes-à-la-fois).
 - Sur MySQL et MariaDB, l'export des données d'`ann` ne contient plus les demandes d'`Ann` : ces colonnes ne fixaient
   aucune collation, si bien qu'elles ignoraient la casse et les accents. `BinaryKeysListener` leur donne `utf8mb4_bin`.
 - Les demandes d'une personne ne sont jamais lues sous un identifiant qui ne diffère que par des espaces finales, que

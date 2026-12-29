@@ -70,6 +70,14 @@ A STOP or a START that came too late is not answered, since its answer would be 
 a listener that acts on a START asks `Consents::isOptedOut()` first. Without `id`, and with the time of delivery as
 `receivedAt`, an old START delivered again cannot be told from a new one.
 
+### A START and a STOP at once
+
+After an outage, a provider may deliver a START and a STOP together, to two processes. Both are recorded, and the STOP
+prevails unless the START was sent at a later second: `Consents` applies this rule to the history each time it reads the
+consent, without a lock. The last record of `history()` may then be a START that gave nothing back: ask `isOptedOut()`,
+never the last record. A listener of `RecipientOptedIn` that resumes something asks it too, since a STOP may have
+followed.
+
 ## Consent
 
 `Consents` keeps the consent of each number, keyed by its E.164 form. A number nobody withdrew is opted in: the

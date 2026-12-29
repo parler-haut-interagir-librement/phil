@@ -16,6 +16,9 @@ adds two columns to `phil_sms_consent` and keeps every row. See
 
 ### Security
 
+- A START and a STOP read by two processes at once no longer leave the number opted in: the STOP prevails, in whatever
+  order the two were recorded, unless the START was sent after it. There is nothing to migrate. See
+  [A START and a STOP at once](doc/sending-and-receiving.md#a-start-and-a-stop-at-once).
 - **Migration.** A START the provider delivers again, or late, after a STOP no longer gives the consent back: the person
   received texts again without having asked. A text already read is known by its identifier, and a START sent before the
   last withdrawal changes nothing; neither is answered with "welcome back". Give `InboundSms` its `id`, and the time the

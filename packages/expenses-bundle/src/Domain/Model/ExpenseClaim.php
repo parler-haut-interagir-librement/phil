@@ -83,8 +83,17 @@ final class ExpenseClaim
     #[ORM\Column(name: 'line_count', type: 'integer')]
     private int $lineCount = 0;
 
+    /** A receipt is a row of another table: attaching or detaching one moves the version of the claim through this count. */
+    #[ORM\Column(name: 'receipt_changes', type: 'integer', options: ['default' => 0])]
+    private int $receiptChanges = 0;
+
     #[ORM\Column(name: 'journal_length', type: 'integer')]
     private int $journalLength = 0;
+
+    /** Of two requests that read the same claim, only the first writes: what was submitted is what was checked. */
+    #[ORM\Version]
+    #[ORM\Column(name: 'version', type: 'integer')]
+    private int $version = 1;
 
     private function __construct(
         #[ORM\Id]
@@ -278,6 +287,11 @@ final class ExpenseClaim
     public function recount(Money $total): void
     {
         $this->total = $total->minorUnits;
+    }
+
+    public function receiptsChanged(): void
+    {
+        ++$this->receiptChanges;
     }
 
     public function nextLinePosition(): int

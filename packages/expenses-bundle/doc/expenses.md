@@ -18,6 +18,17 @@ Only its requester changes it, and only as a draft:
 | Check it | `check()`: every `PolicyViolation`, none when it may be submitted |
 | Submit it | `submit()`, refused with every violation when it breaks the policy |
 
+### Two requests at once
+
+A claim has a version, which each change of the claim, its lines or its receipts moves. Of two requests that read the
+same claim — one submits it while the other adds a line —, the first to flush wins; the flush of the second throws
+Doctrine's `OptimisticLockException` and writes nothing. Catch it around the flush, and show the claim again as it now
+is: what the policy checked is always what the reviewers read. The events of the refused request have already left, so
+send emails after the flush.
+
+The daily command flushes all its drafts together: when someone changes one of these claims at that moment, it fails and
+drafts none. Run it again: the claims are still due.
+
 ## The policy
 
 `Expenses::policy()` gives the text to show the requester before they submit, its categories and its thresholds. At
