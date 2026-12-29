@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd68915fdef7a77cc86e7f3bcf14126a92f818da60cacc7d32affc33d590344e -->
+<!-- phil-dev source-sha256=6e4522621b99df0678a8dee7e8357a2e220852614e20ecbf3c8072d2a8bd74fe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/identity-provider-apple-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ## 0.2.0-alpha - 2026-12-26
 

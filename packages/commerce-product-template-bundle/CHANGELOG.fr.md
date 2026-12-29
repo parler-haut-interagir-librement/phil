@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=37301d21724f9cd193819c153b7b3c8327dd998ac2269f421f45dcf7713f4c55 -->
+<!-- phil-dev source-sha256=bf637abddecd29bbe813544d7e4d410d443906ee8a77bd75442cd0093e394713 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -35,6 +35,7 @@ il n'y a rien à exécuter.
 ### Modifié
 
 - `doctrine/dbal` est demandé par son nom : les écouteurs lisent la plateforme de la connexion.
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ## 0.2.1-alpha - 2026-12-26
 

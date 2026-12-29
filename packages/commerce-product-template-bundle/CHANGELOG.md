@@ -33,6 +33,7 @@ the next `doctrine:migrations:diff` writes, which brings the codes, the identifi
 ### Changed
 
 - `doctrine/dbal` is required by name: the listeners read the platform of the connection.
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
 
 ## 0.2.1-alpha - 2026-12-26
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=59f0031f61b18c24e88d6138d154d80e65c6d0bc71b3fbcff93022a7b669bad1 -->
+<!-- phil-dev source-sha256=010a5ee0ab5ccf8d9cf2e445378ec48c2c138b7887f60a452308eb489cbc1292 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -34,6 +34,7 @@ La prochaine version est la 0.2.0-alpha.
 - `ShoppingLists::copy()` reçoit le panier de l'acheteur qui demande, avant la date, et `ShoppingLists` un
   `BuyerAdmission` en dernier argument : chaque appel à `copy()` ajoute le panier, et une application qui construit le
   service à la main lui donne le même `CatalogAdmission` qu'à `QuickOrder` ; sans lui, rien n'est réservé.
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ## 0.1.1-alpha - 2026-12-26
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=962de2d919ffa99f21c1836c1926e51db8610ed7ef581462628018249085e447 -->
+<!-- phil-dev source-sha256=f6b9f3d7785a1b6742741a66627fa44cd37604c3afbcc5e737d5a2be81cee5f1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,7 @@ qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à nivea
   principale, ainsi que 0.6.
 - `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes.
   L'ORM l'installe déjà.
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ### Sécurité
 

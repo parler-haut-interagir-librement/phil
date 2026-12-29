@@ -17,6 +17,10 @@ The next version is 0.1.1-alpha.
 - Refuses `phil/commerce-subscription-bundle` before 0.6: on MySQL and MariaDB, the subscription of `Ann` was found
   for `ann`. Run its migration on MySQL and MariaDB.
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+
 ## 0.1.0-alpha - 2026-12-26
 
 ### Added

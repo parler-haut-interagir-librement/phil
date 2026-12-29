@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0026cc0931db4945fa5817c820cf5190573bd6fe0d2d9d92f3a0519b6490f8ea -->
+<!-- phil-dev source-sha256=2b041304fe90f26c386826d95854b820994d3a7c6c7b3b77e0089b5c32eeec3b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,6 +33,7 @@ La prochaine version est la 0.4.0-alpha.
 
 - Les dépendances de développement prennent `phil/custom-fields` 0.2 et `phil/custom-fields-bundle` 0.2, les versions
   mineures qu'ouvrent leurs branches principales.
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ## 0.3.2-alpha - 2026-12-26
 

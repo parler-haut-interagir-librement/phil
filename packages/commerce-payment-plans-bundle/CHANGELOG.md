@@ -25,6 +25,10 @@ is nothing to run.
 - On MySQL and MariaDB, a plan is never read nor changed under an order number that differs by final spaces only, which
   `utf8mb4_bin` ignores.
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+
 ## 0.1.0-alpha - 2026-12-26
 
 ### Added

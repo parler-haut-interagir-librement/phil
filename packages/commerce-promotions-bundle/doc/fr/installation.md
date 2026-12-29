@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=02bfd1bf357b0bb4c7dcefe8231c013f399b418f8a410a2f9b41ae487783d7dc -->
+<!-- phil-dev source-sha256=36ac40d76b3842caeb43ed30883e8dcdf31b922ab916ceb411ef957318683ced -->
 # Installation
 
 ## Prérequis
@@ -10,7 +10,7 @@
 | `phil/commerce-bundle` | ^0.2@dev ou ^0.3@dev | Le noyau auquel le module se branche : `OrderProcessor`, `Order`, `Adjustment` |
 | `phil/commerce-catalog-bundle` | ^0.1@dev | Les produits que les promotions réduisent, sous le type de référence `product` |
 | `phil/ddd` | ^0.1@dev | `InvalidValue` et `DomainError` |
-| `phil/ddd-bundle` | ^0.5@dev | Le vocabulaire commun des bundles qui ont une couche Domain |
+| `phil/ddd-bundle` | ^0.5@dev ou ^0.6@dev | Le vocabulaire commun des bundles qui ont une couche Domain |
 | `phil/doctrine-behaviours` | ^0.2@dev | Les traductions des libellés |
 | `phil/locale-dimensions` | ^0.1@dev | Les locales servies et leurs chaînes de repli |
 | `phil/money` | ^0.1@dev | Les montants de rabais, les prix de lots et les minimums |

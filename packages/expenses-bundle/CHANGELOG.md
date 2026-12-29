@@ -20,6 +20,7 @@ On PostgreSQL, there is nothing to run.
   0.6.
 - `doctrine/dbal` moves from the development requirements to the requirements: the listener of the keys reads its
   platforms. The ORM already installs it.
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
 
 ### Security
 

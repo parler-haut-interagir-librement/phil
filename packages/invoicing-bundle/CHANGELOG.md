@@ -19,6 +19,7 @@ The next version is 0.2.2-alpha.
 
 - The installation guide says to give the platform of the connection to `InvoicingTables::configure()`, without which
   the numbers and the references keep the default collation of MySQL and MariaDB.
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
 
 ### Fixed
 

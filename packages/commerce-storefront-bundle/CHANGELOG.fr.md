@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d323661087b19ffba6373efe852cdf36416da8cd5b820dec5ffd8e815b7a3743 -->
+<!-- phil-dev source-sha256=79b5f7a23b30fea89ada55176f4c21d9386f76da1a826636d169c3c64ab0ba92 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -56,6 +56,7 @@ Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 - Demande `doctrine/dbal` 4.6 par son nom, qui venait jusqu'ici avec l'ORM.
 - Les commandes d'un compte sont trouvées par des requêtes qui emploient chacune un index, avec celui qu'ajoute
   `phil/commerce-bundle` 0.8, au lieu d'une seule qui lisait toute la table.
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ## 0.3.0-alpha - 2026-12-26
 

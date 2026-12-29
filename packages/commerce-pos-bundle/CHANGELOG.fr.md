@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=252e0e6bb0356e3bdb09b66baa31de920f9d05cfc8317ee2ace11b1b93dfb1d7 -->
+<!-- phil-dev source-sha256=53c24acb9d0ed0ba95eee8b0def0ca3355454bddcaa73f148754e987af66283a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -59,6 +59,7 @@ Elle ajoute trois colonnes : les [notes de mise à niveau](UPGRADE.fr.md) donnen
   conteneur les injecte ; seule une application qui construit ces services elle-même change son appel.
 - `RegisterCheckout::start()` met le panier dans la zone de taxe de la session. Un panier sans zone, qui était vendu sans
   taxe, est maintenant taxé dans la zone du canal de sa caisse.
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ### Corrigé
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0251afb55b8df05ddf48465e1c5762318c967e41f6c812b2275bfeecf4b5933b -->
+<!-- phil-dev source-sha256=0b3db6edf06d498ae0d6d39e49f330025d7ca8e7c6684e9e821b52c00c82ce80 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -32,6 +32,7 @@ La prochaine version est la 0.4.0-alpha.
 - `SyndicationWebhookController` reçoit le `RetriedTransaction` du noyau à la place du gestionnaire d'entités ; le
   conteneur le lui donne. **Remplacez** `wrapInTransaction()` autour de `PartnerReturns::request()` par
   `RetriedTransaction::run()` : sur MariaDB, le verrou lance maintenant le `LockLost` du noyau.
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ## 0.3.2-alpha - 2026-12-26
 

@@ -21,6 +21,10 @@ The next version is 0.4.0-alpha.
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+
 ### Fixed
 
 - An order paid in full with a gift card or store credit is announced by `OrderPurchased`, once: it never was, so that

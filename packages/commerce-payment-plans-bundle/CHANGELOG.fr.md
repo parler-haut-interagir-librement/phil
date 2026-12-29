@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=87bca5072374e3e978bd413eb275862099974bb947235d7e5fe9d5da1d2bdb5f -->
+<!-- phil-dev source-sha256=5e6b7604f5c00e4df6418b5d7cf8c76a781e2b7bb7738443e3c39ac4799c1ce2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,10 @@ autre que par la casse ou les accents peut ouvrir son plan. Voir [Mise à niveau
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 - Sur MySQL et MariaDB, un plan n'est jamais lu ni changé sous un numéro de commande qui ne diffère que par des espaces
   finales, que `utf8mb4_bin` ignore.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ## 0.1.0-alpha - 2026-12-26
 

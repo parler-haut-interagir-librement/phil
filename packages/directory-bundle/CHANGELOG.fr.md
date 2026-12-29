@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c21e62edb19e93c571d22c5be517d649d3506fbf3d3e9d46ad07c4b1896c7664 -->
+<!-- phil-dev source-sha256=cea1a7af7929eb2b530a981abefb93cf03c827d38ce01367548bf4669922b2d9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,7 @@ La prochaine version est la 0.4.2-alpha.
 
 - Les dépendances de développement acceptent `phil/privacy-bundle` 0.7, la version mineure qu'ouvre sa branche
   principale, ainsi que 0.6.
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ## 0.4.1-alpha - 2026-12-22
 

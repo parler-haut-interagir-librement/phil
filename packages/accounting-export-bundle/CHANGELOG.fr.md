@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6202f03f5ca7579c388bebb4be69a17cf0ca82cd2cd9f7e9d32df2462d531639 -->
+<!-- phil-dev source-sha256=68d33f4c18b8c32ba7ea6bd2e4911ac08926e76161e2fd82116680cfa0e36e0b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,10 @@ La prochaine version est la 0.1.4-alpha.
 
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ## 0.1.3-alpha - 2026-12-26
 
