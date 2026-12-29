@@ -11,6 +11,7 @@ use Phil\CommerceBundle\Domain\Payment\PaymentEvent;
 use Phil\CommerceBundle\Domain\Payment\PaymentState;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentNotification;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentStart;
+use Phil\CommerceBundle\Domain\ValueObject\SavedPaymentMethod;
 use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Exception\CurrencyMismatch;
@@ -31,11 +32,16 @@ use Symfony\Component\Uid\Uuid;
  * An **offline payment** — a cheque, a bank transfer, cash handed over later — is declared without a gateway: it
  * waits as processing until someone of the store confirms the money came in, or cancels it; its refunds are recorded
  * by hand too, since no processor sends them.
+ *
+ * A payment **charged without the buyer** is stored before its processor is asked, under the application's key of the
+ * charge, and stays new until the processor's answer or notification is stored: the money may have been taken, so it is
+ * taken up again, never abandoned.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_commerce_payment')]
 #[ORM\Index(columns: ['order_number'])]
 #[ORM\UniqueConstraint(columns: ['method', 'external_reference'])]
+#[ORM\UniqueConstraint(columns: ['order_number', 'charge_key'])]
 final class Payment
 {
     public Money $amount {
@@ -75,6 +81,16 @@ final class Payment
 
     #[ORM\Column(name: 'offline', type: 'boolean', options: ['default' => false])]
     private bool $offline = false;
+
+    #[ORM\Column(name: 'charge_key', length: 255, nullable: true)]
+    private ?string $chargeKey = null;
+
+    /** Kept while the charge waits only, so that it is asked again with the same request. */
+    #[ORM\Column(name: 'saved_customer', length: 255, nullable: true)]
+    private ?string $savedCustomer = null;
+
+    #[ORM\Column(name: 'saved_method', length: 255, nullable: true)]
+    private ?string $savedMethod = null;
 
     #[ORM\Version]
     #[ORM\Column(name: 'version', type: 'integer')]
@@ -124,6 +140,75 @@ final class Payment
         $payment->state = PaymentState::Processing;
 
         return $payment;
+    }
+
+    /**
+     * A payment to charge without the buyer, not asked of the processor yet. `Payments::prepareOffSessionCharge()`
+     * checks the order and the amount.
+     *
+     * @param string $chargeKey the application's key of the charge, which an order holds once
+     */
+    public static function createOffSession(Order $order, SavedPaymentMethod $saved, string $chargeKey, Money $amount, DateTimeImmutable $at): self
+    {
+        if (1 !== preg_match('/^[\x21-\x7E]{1,255}$/D', $chargeKey)) {
+            throw InvalidValue::because('The key of a charge is 1 to 255 visible ASCII characters.');
+        }
+
+        $payment = self::create($order, $saved->method, $amount, $at);
+        $payment->chargeKey = $chargeKey;
+        $payment->savedCustomer = $saved->customerReference;
+        $payment->savedMethod = $saved->methodReference;
+
+        return $payment;
+    }
+
+    /**
+     * The application's key of a charge without the buyer; null for any other payment.
+     */
+    public function chargeKey(): ?string
+    {
+        return $this->chargeKey;
+    }
+
+    /**
+     * Whether the outcome of a charge without the buyer is unknown: not asked, or asked and its answer lost.
+     */
+    public function awaitsCharge(): bool
+    {
+        return null !== $this->chargeKey && PaymentState::New === $this->state;
+    }
+
+    /**
+     * The saved method to charge, while the charge waits; forgotten afterwards.
+     */
+    public function savedMethod(): ?SavedPaymentMethod
+    {
+        return null === $this->savedCustomer || null === $this->savedMethod ? null : SavedPaymentMethod::of($this->method, $this->savedCustomer, $this->savedMethod);
+    }
+
+    /**
+     * A verified notification names a charge whose answer was lost: its reference is the payment's from now on.
+     */
+    public function recognize(string $externalReference): void
+    {
+        if (!$this->awaitsCharge()) {
+            throw PaymentRefused::alreadyStarted($this->id);
+        }
+
+        $this->externalReference = $externalReference;
+    }
+
+    /**
+     * The processor refused the charge and took nothing: it fails at once, since no notification will say so.
+     */
+    public function refuseCharge(): void
+    {
+        if (!$this->awaitsCharge()) {
+            throw PaymentRefused::alreadyStarted($this->id);
+        }
+
+        $this->state = PaymentState::Failed;
+        $this->forgetSavedMethod();
     }
 
     public function isOffline(): bool
@@ -232,14 +317,20 @@ final class Payment
 
         $this->externalReference = $start->externalReference;
         $this->state = PaymentState::Processing;
+        $this->forgetSavedMethod();
     }
 
     /**
      * Gives the payment up before its processor settled it, so that it no longer holds its share of the order: the
-     * buyer left, or no notification came in time. A notification that comes later still applies.
+     * buyer left, or no notification came in time. A notification that comes later still applies. A charge without the
+     * buyer whose outcome is unknown is refused: it may have taken the money.
      */
     public function abandon(): void
     {
+        if ($this->awaitsCharge()) {
+            throw PaymentRefused::awaitsCharge($this->id);
+        }
+
         if (!\in_array($this->state, [PaymentState::New, PaymentState::Processing], true)) {
             throw PaymentRefused::notAbandonable($this->id, $this->state);
         }
@@ -280,8 +371,15 @@ final class Payment
         };
 
         $this->appliedNotifications[] = $notification->id;
+        $this->forgetSavedMethod();
 
         return true;
+    }
+
+    private function forgetSavedMethod(): void
+    {
+        $this->savedCustomer = null;
+        $this->savedMethod = null;
     }
 
     private function checkOffline(PaymentState $from, string $what): void

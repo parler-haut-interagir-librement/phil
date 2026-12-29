@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use InvalidArgumentException;
 use LogicException;
 use Override;
+use Phil\CommerceBundle\Domain\Exception\ChargeRefused;
 use Phil\CommerceBundle\Domain\Exception\InvalidNotification;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
@@ -40,6 +41,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(StripeNotifications::class)]
 final class StripeOffSessionTest extends TestCase
 {
+    private const string LIST = '/v1/payment_intents?customer=cus_QTestCustomer0001&limit=25';
+
     private FakeStripe $stripe;
 
     private Order $order;
@@ -172,18 +175,110 @@ final class StripeOffSessionTest extends TestCase
         new StripePaymentGateway($this->stripe->api(), $this->stripe->notifications())->read($payload, FakeStripe::sign($payload));
     }
 
-    public function testARefusalWithoutAPaymentIntentIsThrown(): void
+    /**
+     * @return iterable<string, array{int, string, bool}>
+     */
+    public static function refusals(): iterable
     {
-        $this->stripe->answerFixture('POST', '/v1/payment_intents', 'error_card_declined', 402);
+        yield 'a card declined' => [402, 'card_error', true];
+        yield 'an invalid request' => [400, 'invalid_request_error', true];
+        yield 'an unknown customer' => [404, 'invalid_request_error', true];
+        yield 'an idempotency key used otherwise' => [400, 'idempotency_error', false];
+        yield 'an idempotency key in use' => [409, 'idempotency_error', false];
+        yield 'an API key refused' => [401, 'invalid_request_error', false];
+        yield 'a limit reached' => [429, 'invalid_request_error', false];
+        yield 'an error of Stripe' => [500, 'api_error', false];
+    }
+
+    /**
+     * Only a refusal that created nothing fails the payment; after any other, Stripe may have charged it.
+     */
+    #[DataProvider('refusals')]
+    public function testARefusalWithoutAPaymentIntent(int $status, string $type, bool $certain): void
+    {
+        $this->stripe->answer('POST', '/v1/payment_intents', json_encode(['error' => ['type' => $type]], \JSON_THROW_ON_ERROR), $status);
 
         try {
-            new StripePaymentGateway($this->stripe->api(), $this->stripe->notifications())->chargeOffSession($this->payment(), $this->order, $this->saved());
+            $this->gateway()->chargeOffSession($this->payment(), $this->order, $this->saved());
             self::fail('The refusal was not thrown.');
-        } catch (StripeRequestFailed $stripeRequestFailed) {
-            self::assertSame(402, $stripeRequestFailed->status);
-            self::assertSame('card_declined', $stripeRequestFailed->errorCode);
-            self::assertNull($stripeRequestFailed->paymentIntent);
+        } catch (ChargeRefused $refusal) {
+            self::assertTrue($certain);
+            self::assertInstanceOf(StripeRequestFailed::class, $refusal->getPrevious());
+        } catch (StripeRequestFailed $refusal) {
+            self::assertFalse($certain);
+            self::assertSame($status, $refusal->status);
+            self::assertFalse($refusal->createdNothing());
         }
+    }
+
+    public function testADeclinedPaymentIntentIsNotNothing(): void
+    {
+        self::assertFalse(StripeRequestFailed::refused('POST', '/v1/payment_intents', 402, 'card_error', null, null, 'pi_1')->createdNothing());
+        self::assertTrue(StripeRequestFailed::refused('POST', '/v1/payment_intents', 402, 'card_error', null, null)->createdNothing());
+    }
+
+    /**
+     * The answer of the first try was lost: the customer's PaymentIntents tell whether it charged, page by page.
+     */
+    public function testAChargeWhoseAnswerWasLostIsFoundByItsPayment(): void
+    {
+        $payment = $this->payment();
+        $this->answerList('', [['id' => 'pi_other1', 'metadata' => ['phil_payment' => 'another']], ['id' => 'pi_other2']], true);
+        $this->answerList('&starting_after=pi_other2', [['id' => 'pi_other3'], ['id' => 'pi_lost', 'metadata' => ['phil_payment' => $payment->id]], ['id' => 'pi_other4']], true);
+
+        self::assertSame('pi_lost', $this->gateway()->findOffSessionCharge($payment, $this->saved())?->externalReference);
+        self::assertCount(2, $this->stripe->requests);
+    }
+
+    public function testAChargeStripeNeverMadeIsNotFound(): void
+    {
+        $this->answerList('', [['id' => 'pi_other1', 'metadata' => ['phil_payment' => 'another']]], false);
+
+        self::assertNull($this->gateway()->findOffSessionCharge($this->payment(), $this->saved()));
+        self::assertCount(1, $this->stripe->requests);
+    }
+
+    public function testACustomerWithoutAPaymentIntentHoldsNoCharge(): void
+    {
+        $this->answerList('', [], true);
+
+        self::assertNull($this->gateway()->findOffSessionCharge($this->payment(), $this->saved()));
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function unreadableLists(): iterable
+    {
+        yield 'another object' => ['{"object":"payment_intent","data":[]}', 'no list'];
+        yield 'an item that is not a PaymentIntent' => ['{"object":"list","data":[{"id":"ch_1"}]}', 'no PaymentIntent'];
+    }
+
+    /**
+     * Read as "nothing", it would charge the card again.
+     */
+    #[DataProvider('unreadableLists')]
+    public function testAListThatCannotBeReadIsNotNothing(string $answer, string $what): void
+    {
+        $this->stripe->answer('GET', self::LIST, $answer);
+
+        $this->expectException(StripeRequestFailed::class);
+        $this->expectExceptionMessageIsOrContains('Stripe answered GET /v1/payment_intents with '.$what.'.');
+
+        $this->gateway()->findOffSessionCharge($this->payment(), $this->saved());
+    }
+
+    public function testAReferenceThatIsNotStripesWasNeverCharged(): void
+    {
+        self::assertNull($this->gateway()->findOffSessionCharge($this->payment(), SavedPaymentMethod::of('card', 'CUST-1', 'pm_1')));
+        self::assertSame([], $this->stripe->requests);
+    }
+
+    public function testANotificationRepeatsThePayment(): void
+    {
+        $payload = FakeStripe::event('payment_intent.succeeded', FakeStripe::object('payment_intent', ['metadata' => ['phil_channel' => 'online', 'phil_payment' => 'payment-1']]));
+
+        self::assertSame('payment-1', $this->gateway()->read($payload, FakeStripe::sign($payload))->paymentId);
     }
 
     public function testAnAnswerWithoutAPaymentIntentIsUnexpected(): void
@@ -211,8 +306,8 @@ final class StripeOffSessionTest extends TestCase
         try {
             new StripePaymentGateway($this->stripe->api(), $this->stripe->notifications())->chargeOffSession($this->payment(), $this->order, $saved);
             self::fail('The charge was asked.');
-        } catch (InvalidArgumentException $invalidArgumentException) {
-            self::assertSame(\sprintf('A Stripe id starting with "%s", then letters, digits or "_", is expected.', $prefix), $invalidArgumentException->getMessage());
+        } catch (ChargeRefused $chargeRefused) {
+            self::assertSame(\sprintf('A Stripe id starting with "%s", then letters, digits or "_", is expected.', $prefix), $chargeRefused->getPrevious()?->getMessage());
         }
 
         self::assertSame([], $this->stripe->requests);
@@ -421,5 +516,18 @@ final class StripeOffSessionTest extends TestCase
     private function payment(): Payment
     {
         return Payment::create($this->order, 'card', Money::of(1500, Currency::of('CAD')), new DateTimeImmutable('@'.FakeStripe::NOW));
+    }
+
+    private function gateway(): StripePaymentGateway
+    {
+        return new StripePaymentGateway($this->stripe->api(), $this->stripe->notifications());
+    }
+
+    /**
+     * @param list<array<string, mixed>> $intents
+     */
+    private function answerList(string $after, array $intents, bool $more): void
+    {
+        $this->stripe->answer('GET', self::LIST.$after, json_encode(['object' => 'list', 'data' => $intents, 'has_more' => $more], \JSON_THROW_ON_ERROR));
     }
 }

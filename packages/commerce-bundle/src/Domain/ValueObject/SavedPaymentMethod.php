@@ -11,7 +11,7 @@ use Phil\Ddd\Exception\InvalidValue;
  * processor's references of the customer and of the method, never a card number.
  *
  * The application keeps it with the buyer's consent — what is charged, when, and how to withdraw — and hands it to
- * `Payments::chargeOffSession()`; the gateway of its method reads the references.
+ * `OffSessionCharges::charge()`; the gateway of its method reads the references.
  */
 final readonly class SavedPaymentMethod
 {

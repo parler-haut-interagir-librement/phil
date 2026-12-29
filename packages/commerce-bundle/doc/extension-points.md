@@ -182,16 +182,23 @@ A `PaymentGateway` that charges a payment method the buyer saved, without them, 
 | Method | Contract |
 |---|---|
 | `chargeOffSession(Payment $payment, Order $order, SavedPaymentMethod $saved): PaymentStart` | Asks the processor to charge the saved method for the payment's amount, and answers its reference of the payment |
+| `findOffSessionCharge(Payment $payment, SavedPaymentMethod $saved): ?PaymentStart` | Answers the reference of the charge the processor already holds for the payment; `null` only when it holds none |
 
 Invariants:
 
-- **Called for a new payment of a placed order**, for an amount `Payments::chargeOffSession()` checked.
+- **Called for a payment already committed**, of a placed order, for an amount `Payments::prepareOffSessionCharge()`
+  checked.
 - **Answer the reference even when the processor declines**: a card refused, or one that asks for authentication,
-  still names a payment its notification fails. Throw only when the processor created nothing.
-- **Charge once**: charged again for the same payment, it must not take the money twice. Hand the processor a key of
-  the payment's own, such as `payment-<payment id>`, as its idempotency key. That key does not cover a second call of
-  `Payments::chargeOffSession()`, which creates another payment
-  ([Payments](payments.md#charging-a-saved-method-without-the-buyer)).
+  still names a payment its notification fails.
+- **Throw `ChargeRefused` only when the processor certainly created nothing**: the payment fails at once. Any other
+  exception leaves the outcome unknown, and the same payment is charged again later.
+- **Charge once**: hand the processor a key of the payment's own, such as `payment-<payment id>`, as its idempotency
+  key, with the same request at every try.
+- **`findOffSessionCharge()` reads the processor's records**, never a search that may lag behind them: a charge it
+  misses is made again. It answers whatever the outcome of the charge, and throws when it cannot read. Send the
+  payment's identifier with the charge, to recognize it there.
+- **Give `PaymentNotification::of()` that identifier** when a notification repeats it: it completes a charge whose
+  answer was lost ([Payments](payments.md#charging-a-saved-method-without-the-buyer)).
 
 ## `DeclaresCapabilities`
 

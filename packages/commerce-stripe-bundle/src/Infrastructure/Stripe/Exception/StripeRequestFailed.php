@@ -25,6 +25,17 @@ final class StripeRequestFailed extends RuntimeException implements StripeExcept
         parent::__construct($message);
     }
 
+    /**
+     * Whether Stripe refused the request for what it asks, before creating anything. A key refused, a limit reached, an
+     * idempotency key in use or an error of Stripe's own does not tell.
+     */
+    public function createdNothing(): bool
+    {
+        return null === $this->paymentIntent
+            && \in_array($this->status, [400, 402, 404], true)
+            && \in_array($this->type, ['card_error', 'invalid_request_error'], true);
+    }
+
     public static function refused(string $method, string $path, int $status, ?string $type, ?string $errorCode, ?string $requestId, ?string $paymentIntent = null): self
     {
         return new self(

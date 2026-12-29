@@ -90,7 +90,7 @@ Avec DoctrineBundle, le conteneur le donne aux services qui en tiennent compte :
 |---|---|
 | `OrderModifier::chooseDeliveryMethod()` | Refuse un mode que le canal n'offre pas par `MethodNotOffered`, avant que rien ne change |
 | `OrderModifier::review()` | Garde un problème `PaymentMethodWithdrawn` sur un moyen de paiement que le canal n'accepte plus, et un problème `DeliveryMethodWithdrawn` sur un mode de livraison qu'il n'offre plus ([orders.md](orders.md#problèmes-du-panier)) |
-| `Payments::start()`, `chargeOffSession()`, `declareOffline()` | Refusent un moyen que le canal n'accepte pas par `PaymentRefused`, avant qu'un paiement soit créé |
+| `Payments::start()`, `prepareOffSessionCharge()`, `declareOffline()` | Refusent un moyen que le canal n'accepte pas par `PaymentRefused`, avant qu'un paiement soit créé |
 
 Le module de logistique liste encore les modes qui desservent la zone et la devise de la commande ; une page offre à
 l'acheteur ceux que garde `Channel::deliversBy()`.

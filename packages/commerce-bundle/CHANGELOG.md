@@ -10,14 +10,20 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.8.0-alpha.
 
-**When upgrading**: on MySQL and MariaDB, list the rows the old collation had confused, then run the migration that
-the next `doctrine:migrations:diff` writes, which brings the order numbers and the customers to `utf8mb4_bin` and
-keeps every row. See [Upgrading from 0.7](doc/payments.md#upgrading-from-07). On PostgreSQL, the migration only adds an
-index. With `refunds.single_step: true`, replace your calls to `Refunds::grant()`, which no longer sends the money: see
+**When upgrading**: on MySQL and MariaDB, list the rows the old collation had confused, then run the migration that the
+next `doctrine:migrations:diff` writes, which brings the order numbers and the customers to `utf8mb4_bin` and keeps
+every row. See [Upgrading from 0.7](doc/payments.md#upgrading-from-07). On PostgreSQL, the migration only adds two
+indexes and three columns. Replace your calls to `Payments::chargeOffSession()`. With `refunds.single_step: true`,
+replace your calls to `Refunds::grant()`, which no longer sends the money: see
 [Refunds](doc/refunds.md#upgrading-from-07).
 
 ### Security
 
+- **Break.** A charge without the buyer, tried again after a failure, could debit the card twice: the payment was stored
+  after the processor answered, and another try used another key. `OffSessionCharges::charge()` commits the payment,
+  then asks the processor; called again with the same key, or by `finish()`, it takes up the charge that was
+  interrupted. Replace your calls to `Payments::chargeOffSession()`, which now asks for a payment prepared by
+  `prepareOffSessionCharge()` and committed. See [Upgrading from 0.7](doc/payments.md#upgrading-from-07).
 - **Break, with `refunds.single_step`.** A refund could be sent twice when its commit failed: the processor was asked
   before the refund was stored, and another try used another key. `Refunds::grant()` now only grants;
   `SingleStepRefunds::refund()` stores the refund, then asks the processor, and `finish()` takes up one that was
@@ -32,6 +38,15 @@ index. With `refunds.single_step: true`, replace your calls to `Refunds::grant()
 
 ### Added
 
+- **Migration.** `charge_key`, `saved_customer` and `saved_method` in `phil_commerce_payment`, the key unique within its
+  order.
+- `OffSessionCharges`, with `awaiting()` for the charges whose outcome is unknown; `ChargeNotConfirmed`, which names the
+  payment to take up again. See [Charging a saved method without the
+  buyer](doc/payments.md#charging-a-saved-method-without-the-buyer).
+- **Break for your own gateways.** `OffSessionGateway::findOffSessionCharge()` reads what the processor already holds
+  for a payment, and `ChargeRefused` says that it took nothing.
+- `PaymentNotification` may carry the store's identifier of the payment: the notification of a charge whose answer was
+  lost completes it.
 - `SingleStepRefunds`, a refund granted and executed by one person, and `RefundNotExecuted`, which names the refund to
   take up again. See [In one step](doc/refunds.md#in-one-step).
 - `RetriedTransaction`, an operation that begins with a lock, committed in a transaction of its own and run again, five
@@ -42,6 +57,8 @@ index. With `refunds.single_step: true`, replace your calls to `Refunds::grant()
 
 ### Changed
 
+- `Payments::abandonStale()` leaves the charges without the buyer alone, and `abandon()` refuses one whose outcome is
+  unknown: abandoned, it could be charged again.
 - **Migration.** An index on the customer and the moment placed: finding a customer's orders no longer reads the whole
   table.
 - The PDF receipt names the item an adjustment applies to. The label `adjustment_on_line` (`%s: %s`) says how.

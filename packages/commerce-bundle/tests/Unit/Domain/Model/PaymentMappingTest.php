@@ -32,7 +32,7 @@ final class PaymentMappingTest extends TestCase
         self::assertSame(['id'], $metadata->getIdentifierFieldNames());
         self::assertSame('version', $metadata->versionField);
         self::assertSame([['columns' => ['order_number']]], array_values($metadata->table['indexes'] ?? []));
-        self::assertSame([['columns' => ['method', 'external_reference']]], array_values($metadata->table['uniqueConstraints'] ?? []));
+        self::assertSame([['columns' => ['method', 'external_reference']], ['columns' => ['order_number', 'charge_key']]], array_values($metadata->table['uniqueConstraints'] ?? []));
     }
 
     public function testEachColumnIsMappedAsTheSchemaExpects(): void
@@ -53,6 +53,9 @@ final class PaymentMappingTest extends TestCase
             'externalReference' => ['external_reference', 'string', 255, true, null],
             'appliedNotifications' => ['applied_notifications', 'json', null, false, null],
             'offline' => ['offline', 'boolean', null, false, null],
+            'chargeKey' => ['charge_key', 'string', 255, true, null],
+            'savedCustomer' => ['saved_customer', 'string', 255, true, null],
+            'savedMethod' => ['saved_method', 'string', 255, true, null],
             'version' => ['version', 'integer', null, false, null],
             'id' => ['id', 'string', 36, false, true],
             'orderNumber' => ['order_number', 'string', 64, false, null],

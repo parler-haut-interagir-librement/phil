@@ -185,16 +185,23 @@ Une `PaymentGateway` qui prélève un moyen de paiement que l'acheteur a enregis
 | Méthode | Contrat |
 |---|---|
 | `chargeOffSession(Payment $payment, Order $order, SavedPaymentMethod $saved): PaymentStart` | Demande au processeur de prélever le moyen enregistré pour le montant du paiement, et répond sa référence du paiement |
+| `findOffSessionCharge(Payment $payment, SavedPaymentMethod $saved): ?PaymentStart` | Répond la référence du prélèvement que le processeur tient déjà pour le paiement ; `null` seulement quand il n'en tient aucun |
 
 Invariants :
 
-- **Appelée pour un paiement neuf d'une commande passée**, pour un montant que `Payments::chargeOffSession()` a vérifié.
-- **Répondre la référence même quand le processeur refuse** : une carte refusée, ou qui demande une authentification,
-  nomme encore un paiement que sa notification fait échouer. Ne lever que si le processeur n'a rien créé.
-- **Prélever une fois** : prélevé de nouveau pour le même paiement, il ne doit pas prendre l'argent deux fois. Donner
-  au processeur une clé propre au paiement, comme `payment-<id du paiement>`, pour clé d'idempotence. Cette clé ne
-  couvre pas un second appel de `Payments::chargeOffSession()`, qui crée un autre paiement
-  ([Paiements](payments.md#prélever-un-moyen-enregistré-sans-lacheteur)).
+- **Appelée pour un paiement déjà validé en base**, d'une commande passée, pour un montant que
+  `Payments::prepareOffSessionCharge()` a vérifié.
+- **Répondez la référence même quand le processeur refuse** : une carte refusée, ou qui demande une authentification,
+  nomme quand même un paiement que sa notification fait échouer.
+- **Ne levez `ChargeRefused` que si le processeur n'a certainement rien créé** : le paiement échoue aussitôt. Toute
+  autre exception laisse le résultat inconnu, et le même paiement est prélevé de nouveau plus tard.
+- **Prélevez une seule fois** : remettez au processeur une clé propre au paiement, comme `payment-<id du paiement>`,
+  comme clé d'idempotence, avec la même requête à chaque essai.
+- **`findOffSessionCharge()` lit les registres du processeur**, jamais une recherche qui peut prendre du retard sur
+  eux : un prélèvement qu'elle manque est refait. Elle répond quel que soit le résultat du prélèvement, et lève une
+  exception quand elle ne peut pas lire. Envoyez l'identifiant du paiement avec le prélèvement, pour l'y reconnaître.
+- **Donnez cet identifiant à `PaymentNotification::of()`** quand une notification le répète : elle termine un
+  prélèvement dont la réponse s'est perdue ([Paiements](payments.md#prélever-un-moyen-enregistré-sans-lacheteur)).
 
 ## `DeclaresCapabilities`
 

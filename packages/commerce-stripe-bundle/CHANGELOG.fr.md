@@ -13,6 +13,10 @@ La prochaine version est la 0.4.2-alpha.
 
 ### Sécurité
 
+- Un prélèvement sans l'acheteur dont la réponse s'est perdue ne débite plus la carte deux fois quand il est relancé :
+  la passerelle le cherche d'abord parmi les PaymentIntent du client, et sa notification trouve le paiement par ses
+  métadonnées. Remplacez vos appels à `Payments::chargeOffSession()` par `OffSessionCharges::charge()` de
+  `phil/commerce-bundle`. Voir [Prélever un moyen enregistré](doc/fr/online.md).
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/commerce-pos-bundle` avant la 0.6 : sur MySQL et MariaDB, le NIP de `Ann` ouvrait la caisse à `ann`.
@@ -20,6 +24,8 @@ La prochaine version est la 0.4.2-alpha.
 
 ### Modifié
 
+- Un prélèvement que Stripe refuse sans créer de PaymentIntent, ou une référence qui n'est pas de Stripe, lève
+  `ChargeRefused`, qui fait échouer le paiement, au lieu de `StripeRequestFailed` ou d'`InvalidArgumentException`.
 - Les dépendances de développement prennent `phil/commerce-pos-bundle` 0.6, la version mineure qu'ouvre sa branche
   principale, et aucune plus ancienne.
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.

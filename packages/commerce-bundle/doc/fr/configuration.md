@@ -93,6 +93,7 @@ phil_commerce:
 | `Phil\CommerceBundle\Application\OrderChanges` (public) | Avec DoctrineBundle seulement : les changements des commandes passées |
 | `Phil\CommerceBundle\Application\OrderExpiry` (public) | Avec DoctrineBundle seulement : le balayage des commandes impayées |
 | `Phil\CommerceBundle\Application\Refunds` (public) | Avec DoctrineBundle seulement : les remboursements en deux temps, annoncés par `OrderRefunded` par le répartiteur d'événements quand il y en a un |
+| `Phil\CommerceBundle\Infrastructure\Doctrine\OffSessionCharges` (public) | Avec DoctrineBundle seulement : les prélèvements sans l'acheteur, validés en base avant l'appel au processeur |
 | `Phil\CommerceBundle\Infrastructure\Doctrine\SingleStepRefunds` (public) | Avec DoctrineBundle seulement : les remboursements accordés, validés, puis exécutés par une seule personne |
 | `WishListPrivacy` | Avec DoctrineBundle et phil/privacy-bundle : exporte et efface les listes de souhaits d'un membre |
 | `DoctrineWishListRepository`, `DoctrinePaymentLinkRepository`, `DoctrineOrderChangeRepository`, `DoctrineOrderJournal`, `DoctrineRefundRepository`, chacun avec l'alias (public) de son port | Avec DoctrineBundle seulement : stockent les listes de souhaits, les liens de paiement, les changements, le journal et les remboursements |

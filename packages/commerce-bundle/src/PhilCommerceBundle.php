@@ -71,6 +71,7 @@ use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineQuoteRepository;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineReceiptRepository;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineRefundRepository;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineWishListRepository;
+use Phil\CommerceBundle\Infrastructure\Doctrine\OffSessionCharges;
 use Phil\CommerceBundle\Infrastructure\Doctrine\RetriedTransaction;
 use Phil\CommerceBundle\Infrastructure\Doctrine\SingleStepRefunds;
 use Phil\CommerceBundle\Infrastructure\Doctrine\Type\AdjustmentsType;
@@ -531,6 +532,7 @@ final class PhilCommerceBundle extends AbstractBundle
         $services->set(DoctrinePaymentLock::class)->args([service('doctrine.orm.entity_manager')]);
         $services->set(RetriedTransaction::class)->args([service('doctrine.orm.entity_manager')])->public();
         $services->set(SingleStepRefunds::class)->autowire()->public();
+        $services->set(OffSessionCharges::class)->autowire()->public();
         $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
         // The ports by reflection: the bundle class wires adapters, and names no class of the domain.

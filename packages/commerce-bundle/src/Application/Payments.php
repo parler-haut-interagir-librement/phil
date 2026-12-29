@@ -10,6 +10,7 @@ use Phil\CommerceBundle\Application\Port\DeclaresCapabilities;
 use Phil\CommerceBundle\Application\Port\OffSessionGateway;
 use Phil\CommerceBundle\Application\Port\PaymentGateway;
 use Phil\CommerceBundle\Domain\Event\OrderPurchased;
+use Phil\CommerceBundle\Domain\Exception\ChargeRefused;
 use Phil\CommerceBundle\Domain\Exception\PaymentRefused;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
@@ -27,6 +28,7 @@ use Phil\CommerceBundle\Domain\ValueObject\SavedPaymentMethod;
 use Phil\Money\Money;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Clock\Clock;
+use Symfony\Component\Uid\Uuid;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
@@ -39,8 +41,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * - **A refund is asked here and recorded when the processor confirms it.**
  * - **An authorized payment is captured here**, for part or all of it, through a `CapturingGateway`; the capture is
  *   recorded when the processor confirms it, and the rest, released, frees its share of the order.
- * - **A saved payment method is charged without the buyer** through an `OffSessionGateway`, its state coming from the
- *   processor's notifications like any other payment's.
+ * - **A saved payment method is charged without the buyer** through an `OffSessionGateway`, by a payment committed
+ *   before the processor is asked (`OffSessionCharges`); its state comes from the processor's notifications.
  * - **What a gateway does not declare is refused before it is asked**: a partial refund, a capture, a partial
  *   capture, a charge without the buyer (`capabilities()`).
  *
@@ -102,40 +104,83 @@ final readonly class Payments
     }
 
     /**
-     * Charges a payment method the buyer saved, without them, through the gateway of its method: the balance of a
-     * crowdfunding campaign, an instalment. The payment is processing until the processor's notification says it
-     * completed or failed — a card the bank declines, or one that asks the buyer to authenticate, fails.
+     * Creates the payment of a charge without the buyer — the balance of a crowdfunding campaign, an instalment —,
+     * checked but not asked of the processor: **it is committed first**, so that a failure never loses the key the
+     * money left under. `OffSessionCharges` does both, in two transactions.
      *
      * The application charges only what the buyer agreed to, and keeps that consent with the saved method.
      *
-     * **Never called again on its own after an exception, or a commit that failed.** Each call creates another payment,
-     * under another idempotency key, and the first may have taken the money without being stored: look for its charge at
-     * the processor first.
-     *
+     * @param string     $key    the application's key of the charge, the same for every try: the same key gives the
+     *                           payment it already named, whatever its state
      * @param Money|null $amount part of what is left to pay; all of it by default
      *
      * @return Payment the payment, stored with the next commit
+     *
+     * @throws PaymentRefused when the key names a charge of the order for another method or amount
      */
-    public function chargeOffSession(Order $order, SavedPaymentMethod $saved, DateTimeImmutable $at, ?Money $amount = null): Payment
+    public function prepareOffSessionCharge(Order $order, SavedPaymentMethod $saved, string $key, DateTimeImmutable $at, ?Money $amount = null): Payment
     {
+        $known = array_find($this->payments->forOrder($order->number), static fn (Payment $payment): bool => $payment->chargeKey() === $key);
+
+        if ($known instanceof Payment) {
+            if ($known->method !== $saved->method || ($amount instanceof Money && !$known->authorized->equals($amount))) {
+                throw PaymentRefused::chargeKeyTaken($order->number, $key);
+            }
+
+            return $known;
+        }
+
         if (OrderState::Placed !== $order->state()) {
             throw PaymentRefused::orderNotPlaced($order->number);
         }
 
         $this->checkAcceptedThrough($order, $saved->method);
-        $gateway = $this->gateway($saved->method);
-
-        if (!$gateway instanceof OffSessionGateway) {
-            throw PaymentRefused::offSessionNotSupported($saved->method);
-        }
-
-        $this->require($gateway, $saved->method, GatewayCapability::OffSessionCharge);
-        $payment = Payment::create($order, $saved->method, $this->payable($order, $amount), $at);
+        $this->offSessionGateway($saved->method);
+        $payment = Payment::createOffSession($order, $saved, $key, $this->payable($order, $amount), $at);
         $order->countPaymentStart();
-        $payment->handOver($gateway->chargeOffSession($payment, $order, $saved));
         $this->payments->add($payment);
 
         return $payment;
+    }
+
+    /**
+     * Asks the gateway to charge a payment prepared **and committed**. The payment is then processing until the
+     * processor's notification says it completed or failed — a card the bank declines, or one that asks the buyer to
+     * authenticate, fails —, or failed at once when the processor refused the charge and took nothing. A payment whose
+     * outcome is known already is left as it is.
+     *
+     * An exception leaves the outcome unknown: the payment stays new, to be charged again by this same method.
+     *
+     * @param bool $askedBefore whether the processor may have been asked already: its records are then read first, as it
+     *                          may have forgotten the idempotency key
+     */
+    public function chargeOffSession(Payment $payment, Order $order, bool $askedBefore = true): void
+    {
+        if ($payment->orderNumber !== $order->number) {
+            throw PaymentRefused::orderNotPlaced($order->number);
+        }
+
+        $saved = $payment->savedMethod();
+
+        if (!$payment->awaitsCharge() || !$saved instanceof SavedPaymentMethod) {
+            return;
+        }
+
+        $gateway = $this->offSessionGateway($payment->method);
+        $start = $askedBefore ? $gateway->findOffSessionCharge($payment, $saved) : null;
+
+        if (!$start instanceof PaymentStart && OrderState::Placed !== $order->state()) {
+            // Cancelled since, and nothing was taken.
+            $payment->refuseCharge();
+
+            return;
+        }
+
+        try {
+            $payment->handOver($start ?? $gateway->chargeOffSession($payment, $order, $saved));
+        } catch (ChargeRefused) {
+            $payment->refuseCharge();
+        }
     }
 
     /**
@@ -159,7 +204,8 @@ final readonly class Payments
     /**
      * Gives up every new or processing payment of the order created before the given time, and returns them: what
      * an application calls before a new attempt, or on a schedule, so that a checkout the buyer left does not hold
-     * the order's balance for ever.
+     * the order's balance for ever. A charge without the buyer is left alone: no buyer left it, and its money may have
+     * been taken.
      *
      * @return list<Payment> the payments abandoned
      */
@@ -169,7 +215,7 @@ final readonly class Payments
 
         foreach ($this->payments->forOrder($order->number) as $payment) {
             // An offline payment waits for its money as long as it takes: someone of the store confirms or cancels it.
-            if (!$payment->isOffline() && \in_array($payment->state(), [PaymentState::New, PaymentState::Processing], true) && $payment->createdAt < $createdBefore) {
+            if (!$payment->isOffline() && null === $payment->chargeKey() && \in_array($payment->state(), [PaymentState::New, PaymentState::Processing], true) && $payment->createdAt < $createdBefore) {
                 $payment->abandon();
                 $abandoned[] = $payment;
             }
@@ -195,7 +241,8 @@ final readonly class Payments
             return [NotificationOutcome::Ignored, null, $notification];
         }
 
-        $payment = $this->payments->findByExternalReference($method, $notification->externalReference);
+        $payment = $this->payments->findByExternalReference($method, $notification->externalReference)
+            ?? $this->recognized($method, $notification->externalReference, $notification->paymentId);
 
         if (!$payment instanceof Payment) {
             return [NotificationOutcome::UnknownPayment, null, $notification];
@@ -380,6 +427,22 @@ final readonly class Payments
         $this->dispatcher?->dispatch(new OrderPurchased($order->number, $order->channel(), $order->customer(), $order->total(), $at));
     }
 
+    /**
+     * The charge without the buyer the notification names by the store's own identifier, its answer having been lost.
+     */
+    private function recognized(string $method, string $externalReference, ?string $paymentId): ?Payment
+    {
+        $payment = null !== $paymentId && Uuid::isValid($paymentId) ? $this->payments->find($paymentId) : null;
+
+        if (!$payment instanceof Payment || $payment->method !== $method || !$payment->awaitsCharge()) {
+            return null;
+        }
+
+        $payment->recognize($externalReference);
+
+        return $payment;
+    }
+
     private function checkAcceptedThrough(Order $order, string $method): void
     {
         if (!($this->channelMethods?->acceptsPayment($order->channel(), $method) ?? true)) {
@@ -427,6 +490,19 @@ final readonly class Payments
         }
 
         return GatewayCapabilities::of(...$capabilities);
+    }
+
+    private function offSessionGateway(string $method): OffSessionGateway
+    {
+        $gateway = $this->gateway($method);
+
+        if (!$gateway instanceof OffSessionGateway) {
+            throw PaymentRefused::offSessionNotSupported($method);
+        }
+
+        $this->require($gateway, $method, GatewayCapability::OffSessionCharge);
+
+        return $gateway;
     }
 
     private function gateway(string $method): PaymentGateway
