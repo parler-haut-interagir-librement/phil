@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=10061198d2af787567fd2d95930cc48b53c7d07bb16fe34aa0b3d3e8e3191a6d -->
+<!-- phil-dev source-sha256=4572a87d131f5a1a40bdd9c54abf830012d71d23b00dbadd9450fe9a99f05fb8 -->
 # Utilisation
 
 Chaque méthode reçoit le moment où elle agit : aucune classe ne lit l'horloge.

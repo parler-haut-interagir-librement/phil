@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc0f1220ba7f626049a3056fab98858f53fe54b2fb2980d2418e154981fb9da9 -->
+<!-- phil-dev source-sha256=adcb088863a386444aab488c286690a78bc82d29de85461356f6a1b2f4a8e779 -->
 # Abonnements
 
 Un abonnement lie un abonné à une offre. **Chaque période est payée par une commande du noyau** : le module passe la

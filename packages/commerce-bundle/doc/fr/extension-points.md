@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d1be8128fbf9a854e0906b698f3edf045b2c8c6cc9f59d0e7fa274eef7252aa2 -->
+<!-- phil-dev source-sha256=96dc9bf121a7fc04955412d5d8e7cb3a008e45f129d605a3921d26ff47fc3dfc -->
 # Points d'extension
 
 Dix-neuf ports. Les modules et l'application se branchent aux onze que l'autoconfiguration étiquette, que lisent

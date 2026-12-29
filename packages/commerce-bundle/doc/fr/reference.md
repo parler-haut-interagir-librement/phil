@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa380de7e2aa5991c2d2a2e1dee43a52a62aebc4a5e05b3c2d82f73d7efc326a -->
+<!-- phil-dev source-sha256=03d4a4325617e36e9a4c93d7fa4f8dab0842111dc6dfea5706afbde0673af38c -->
 # Référence
 
 Chaque type public du bundle, par couche, et les parties de la conception qui ne sont pas encore commencées. Les

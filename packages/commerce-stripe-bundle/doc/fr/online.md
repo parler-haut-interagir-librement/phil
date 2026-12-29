@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7703bbc7a5320e503dcc1ccbbc278f23a2ee364fcefec33f4ed8278a91e9c70 -->
+<!-- phil-dev source-sha256=b3f5c0b4ad644132f833e7c06f8bcf73a8964e04e5a82060e603fb21c6ace8ea -->
 <!-- phil-dev source-sha256=0000 -->
 # Paiements en ligne
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=784fe340a6148006f00870852bea88735c564c4c3656e2ec9ced1464821267cb -->
+<!-- phil-dev source-sha256=5db2e653f24ad052a8704a4cb250c880eb0c592d75b374f758437aaa186fcb41 -->
 # Canaux
 
 Un canal vend : un site de l'application avec ses propres domaines — une boutique, et la deuxième boutique qu'elle

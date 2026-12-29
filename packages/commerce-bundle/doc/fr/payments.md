@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e55197c7d5cc30fa62c99c921ca5e6d69382c6058b2bbf64cba6f12f228fb07 -->
+<!-- phil-dev source-sha256=cac538b081e159304d5b4e63dac57693b884e1ec201b5088aefa7984b6cc3390 -->
 # Paiements
 
 Une commande passée est payée par un ou plusieurs paiements, chacun par un mode dont la passerelle parle à un

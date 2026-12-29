@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2e1a5e31dc8883cc687df2208b0caa5e5bf955cd3bb8351b37821e4064960d9 -->
+<!-- phil-dev source-sha256=489cc177f15227c37e831290ace834e2f02ddd55984a272b74e700977ac9aeaa -->
 # Précommandes
 
 Une sortie, c'est ce qui paraît plus tard : un livre, un paquet de cartes, la deuxième édition d'un jeu. D'ici là, on

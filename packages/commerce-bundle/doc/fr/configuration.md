@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4e05ef1a9c3bae222961b673319317eb63c44f25842c9c2cdefe53d5048a2033 -->
+<!-- phil-dev source-sha256=470e820e5fcf427a1a68ff14b583cc150f6fca9b053dfcf81ef85a824061b0a0 -->
 # Référence de la configuration
 
 L'alias de l'extension est `phil_commerce`. Ses clés sont la table des taux de taxe, les reçus, les types de documents, les
