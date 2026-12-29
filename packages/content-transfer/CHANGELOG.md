@@ -13,6 +13,7 @@ The next version is 0.2.1-alpha.
 ### Changed
 
 - The preview does not check the links of an item kept or linked: [the documentation](doc/transfers.md) says so.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Security
 

@@ -29,6 +29,7 @@ those you still need first, or raise `import.retention_days`.
 
 - The command `phil:content-transfer:purge` deletes the packages and the receipts older than `import.retention_days`, 90
   days by default: a package never imported kept its texts and files for ever. Schedule it once a day.
+- Requires `phil/content-transfer` 0.2.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.1.1-alpha - 2026-12-26
 

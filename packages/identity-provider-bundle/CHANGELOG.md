@@ -25,6 +25,8 @@ The next version is 0.9.1-alpha.
 ### Changed
 
 - Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+- The development requirements take `phil/webauthn-fixtures` 0.2, the minor version released with it, and no earlier
+  one.
 
 ## 0.9.0-alpha - 2026-12-26
 

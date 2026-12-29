@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7aba340e4898ea1e8e8813aabdeb9e77a577ac9b5933ed084bb336857a017a3f -->
+<!-- phil-dev source-sha256=031e2618583da44d4dafc99e9aeb3e92d49ce2821d16f355eb4a1fbdd8adea87 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.2.0-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/webauthn-fixtures` 0.2, la version mineure publiée avec lui, et aucune
+  plus ancienne.
 
 ### Sécurité
 

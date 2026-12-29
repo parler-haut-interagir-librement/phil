@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=708f8fe162228396eb65fc30b1777f682d759f3112de32a0333aeeb82709b168 -->
+<!-- phil-dev source-sha256=bac0a51d63e5fa5a71d41a56cf2bcc658af4c101fcf13d107cd8cdbe2eb74491 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/content-expiry` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-29
 
 ### Ajouté
 

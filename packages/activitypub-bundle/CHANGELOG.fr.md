@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6dc15cd9bdec2d90863caaf238d9e00717d20aea6e86e3b5121c25ccae34ad2a -->
+<!-- phil-dev source-sha256=bfbb08b7d7f1d8cfc76a809f0ad3aaa9b23458db6f5704d7f6d3fc267973c84f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/activitypub-bundle` seront consignés dan
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-29
 
 ### Ajouté
 

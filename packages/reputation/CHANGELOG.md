@@ -14,6 +14,10 @@ The next version is 0.2.0-alpha.
 
 - `Reputation::correct()` takes a key, `once`: the same correction sent twice under it is recorded once.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ## 0.1.0-alpha - 2026-12-02
 
 ### Added

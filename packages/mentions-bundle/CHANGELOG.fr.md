@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c1ee014f07697c2798a5b006ed6418f9738b7a05a350fcf0795df2084e112d0c -->
+<!-- phil-dev source-sha256=abac6f8054e8b7070ea174f0c34055fb1a6c95f79573a6ee669f86dc122d2f1c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.3.2-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/block-editor-bundle` 0.2, la version mineure publiée avec lui, et
+  aucune plus ancienne.
 
 ### Sécurité
 

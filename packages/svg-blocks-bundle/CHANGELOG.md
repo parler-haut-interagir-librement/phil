@@ -19,6 +19,8 @@ The next version is 0.1.6-alpha.
 
 - The documentation says that the [formulas of a Mermaid diagram](doc/diagrams.md#formulas-in-a-diagram), between `$$` and
   `$$`, are not shown in a document.
+- The development requirements take `phil/block-editor-bundle` 0.2, the minor version released with it, and no earlier
+  one.
 
 ## 0.1.5-alpha - 2026-12-26
 

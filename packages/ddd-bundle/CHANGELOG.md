@@ -28,6 +28,7 @@ A context holds everything it displays: its assets and its templates join its tr
 - In debug, an empty `Infrastructure/translations/` folder that appears in a context rebuilds the container at once,
   instead of waiting for its first catalog.
 - `twig/twig` below 3.32.1 is a declared `conflict`; Twig stays optional.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.5.1-alpha - 2026-12-22
 

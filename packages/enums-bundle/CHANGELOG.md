@@ -8,6 +8,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.2.2-alpha.
+
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Security
 
 - Refuses `api-platform/serializer` before 5.0.16, and 5.1 before 5.1.1: two advisories of 2026-12-28 are fixed there,

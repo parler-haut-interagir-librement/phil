@@ -18,6 +18,7 @@ brings the keys to `utf8mb4_bin` and keeps every row; it stops if two of them di
 
 - `doctrine/dbal` moves from the development requirements to the requirements: the listener of the keys reads its
   platforms. The ORM already installs it.
+- The development requirements accept `phil/reputation` 0.2 as well as 0.1.
 
 ### Security
 

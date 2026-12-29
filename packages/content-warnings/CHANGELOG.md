@@ -14,6 +14,7 @@ The next version is 0.1.1-alpha.
 
 - Removing a theme or changing its category is not without effect on readers who hide its category: [the
   documentation](doc/extension-points.md) says what to do first.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.1.0-alpha - 2026-11-11
 

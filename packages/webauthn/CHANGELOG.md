@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.0-alpha.
 
+### Changed
+
+- The development requirements take `phil/webauthn-fixtures` 0.2, the minor version released with it, and no earlier
+  one.
+
 ### Security
 
 - `Verifier` refuses a passkey that says it is backed up without being eligible for backup, at registration and at

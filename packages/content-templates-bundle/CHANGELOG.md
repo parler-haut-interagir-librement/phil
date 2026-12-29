@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.3-alpha.
 
+### Changed
+
+- Requires `phil/content-templates` 0.1.1, and no earlier one.
+
 ### Fixed
 
 - A template moved to another container or another purpose is no longer the default of the one it left, even if it comes

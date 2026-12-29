@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=67a2e37839bbb0bb6c60b5a75ecd9cb7461e16bde8c7e463f8d4d1004757945a -->
+<!-- phil-dev source-sha256=5d3f18a8467bf2e7bf13118ef6a37e877ba7117b1a883ee88551608597808c0c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,7 @@ La prochaine version est la 0.3.2-alpha.
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.3.1-alpha - 2026-12-22
 

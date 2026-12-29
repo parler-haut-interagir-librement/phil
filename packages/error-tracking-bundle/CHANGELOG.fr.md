@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=11a42fc8f031e958f76c62e812ece93c56cf9a0e76394f449d5b69dc9132cdd3 -->
+<!-- phil-dev source-sha256=2a82fcd7b0540ab47b584df2cf1255e6ceb7e41858d51a36e5138dca6a7639ee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,8 @@ La prochaine version est la 0.3.1-alpha.
 
 - Refuse `phil/notifications-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
   les versions antérieures ne sont plus acceptées.
+- Exige `phil/error-tracking` 0.2.1-alpha, sa dernière version de sécurité ; les versions plus anciennes ne sont plus
+  acceptées.
 
 ## 0.3.0-alpha - 2026-12-26
 

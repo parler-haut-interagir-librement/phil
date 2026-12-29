@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1a7916e10b14b811c3193c52e2a941dbc4e358dae831326f51c083b051ed3cd8 -->
+<!-- phil-dev source-sha256=9f6cedcbdf3aa2ad41cbc62b173001b2e21f42d68884262f52b09b607249e78a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/ddd-bundle` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Unreleased
+## Non publié
 
 La prochaine version est la 0.6.0-alpha.
 
@@ -31,6 +31,7 @@ Un contexte contient tout ce qu'il affiche : ses assets et ses gabarits rejoigne
 - En mode débogage, un dossier `Infrastructure/translations/` vide qui apparaît dans un contexte reconstruit tout de
   suite le conteneur, au lieu d'attendre son premier catalogue.
 - Les versions de `twig/twig` antérieures à 3.32.1 sont déclarées en `conflict` ; Twig reste facultatif.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.5.1-alpha - 2026-12-22
 

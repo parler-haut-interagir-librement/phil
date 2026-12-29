@@ -29,6 +29,7 @@ A new table, `phil_content_approved_draft`, to migrate before the new code serve
 - The event `VersionErased` has one more value, `copies`, before `erasedBy`; `phil/audit-bundle`'s trail records it.
 - The port `WorkingCopyRepository` gains `findAllBy()`: an application that implements it adds it.
 - `PublicationSchedule::schedule()` throws `ContentNotFound` for the publication of a content that does not exist.
+- The development requirements name `phil/highlight-bundle` and `phil/ujo-bundle`, which the tests use.
 
 ### Fixed
 

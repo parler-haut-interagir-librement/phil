@@ -8,7 +8,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.9.0-alpha. See [Upgrading from 0.8](doc/installation.md#upgrading-from-08).
+The next version is 0.9.0-alpha.
+
+See [Upgrading from 0.8](doc/installation.md#upgrading-from-08).
 
 ### Added
 
@@ -28,6 +30,7 @@ The next version is 0.9.0-alpha. See [Upgrading from 0.8](doc/installation.md#up
 
 - **Break**: `DigestSender::send()` returns whether the digest left.
 - **Break**: `ChannelOutcome` and `SkipReason` gain `Rejected`.
+- The development requirements name `phil/phone`, which the tests use.
 
 ### Security
 

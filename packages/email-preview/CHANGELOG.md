@@ -8,10 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.1.6-alpha.
+
 ### Changed
 
 - The development requirements ask for `egulias/email-validator` 4.0.7: up to 4.0.5, checking a long Unicode domain name
   could use a lot of processor time (GHSA-8fc8-4g95-gg3h).
+
+### Security
+
+- Requires `phil/email-templates-bundle` 0.4.1-alpha, its latest security release; earlier versions are no longer
+  accepted.
 
 ## 0.1.5-alpha - 2026-12-26
 

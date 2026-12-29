@@ -17,6 +17,7 @@ The next version is 0.5.0-alpha.
   one took the requester and the assignee of the others. The identifiers compare byte by byte once the migration has run.
 - Refuses `phil/notifications-bundle` before 0.9.0-alpha, its latest security release, when installed; earlier
   versions are no longer accepted.
+- Requires `phil/conversation-bundle` 0.3.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ### Changed
 

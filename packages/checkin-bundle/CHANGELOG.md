@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.5.1-alpha.
+The next version is 0.6.0-alpha.
 
 ### Added
 
@@ -20,7 +20,7 @@ The next version is 0.5.1-alpha.
 
 ### Changed
 
-- Requires `phil/checkin` 0.3.2, which says when a presence is to verify.
+- Requires `phil/checkin` 0.4, which says when a presence is to verify.
 
 ### Fixed
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1ed315b0bdc1daac834216b8b173b22db54e5d3fc96f8a8140172f24e52ef1a4 -->
+<!-- phil-dev source-sha256=2e11df17c972093cbe500e3bacb720203d8fd103c3a7f9e1908299202a521a61 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,8 @@ La prochaine version est la 0.5.0-alpha.
   par octet une fois la migration exécutée.
 - Refuse `phil/notifications-bundle` avant la 0.9.0-alpha, sa dernière version de sécurité, quand il est installé ;
   les versions antérieures ne sont plus acceptées.
+- Exige `phil/conversation-bundle` 0.3.1-alpha, sa dernière version de sécurité ; les versions plus anciennes ne sont
+  plus acceptées.
 
 ### Modifié
 

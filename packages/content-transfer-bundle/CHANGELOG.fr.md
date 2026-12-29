@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3fab6bbacd7ad72eb957085405889221223b3bf784743f5ac0c77a56aa46c3c4 -->
+<!-- phil-dev source-sha256=3438ea525bcff07a8ee63d9e98b67621edbc0a9d9b6aa20b65410174251224bd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -32,6 +32,8 @@ jours. Importez d'abord ceux dont vous avez encore besoin, ou montez `import.ret
 - La commande `phil:content-transfer:purge` efface les paquets et les reçus plus vieux que `import.retention_days`, 90
   jours par défaut : un paquet jamais importé gardait ses textes et ses fichiers sans fin. À planifier une fois par
   jour.
+- Exige `phil/content-transfer` 0.2.1-alpha, sa dernière version de sécurité ; les versions plus anciennes ne sont plus
+  acceptées.
 
 ## 0.1.1-alpha - 2026-12-26
 

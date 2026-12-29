@@ -27,6 +27,8 @@ The next version is 0.4.0-alpha.
 - **Break.** `StoredCredential` takes all its arguments: `$signCount` and `$userHandle` lose their defaults, and
   `$backupEligible` has none. One left out turned its check off without a word; null says that the application does not
   know it. See [Upgrading](doc/upgrading.md#from-03-to-04).
+- The development requirements take `phil/webauthn-fixtures` 0.2, the minor version released with it, and no earlier
+  one.
 
 ## 0.3.0-alpha - 2026-12-26
 

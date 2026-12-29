@@ -26,6 +26,7 @@ The next version is 0.3.1-alpha.
 
 - Refuses `phil/notifications-bundle` before 0.9.0-alpha, its latest security release, when installed; earlier
   versions are no longer accepted.
+- Requires `phil/error-tracking` 0.2.1-alpha, its latest security release; earlier versions are no longer accepted.
 
 ## 0.3.0-alpha - 2026-12-26
 

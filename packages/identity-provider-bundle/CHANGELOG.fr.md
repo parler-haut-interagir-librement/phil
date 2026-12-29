@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9267e9672f82798d6d0f1056c09b8577861d59fdaa15e3a26b9c3f13529db2e0 -->
+<!-- phil-dev source-sha256=df011c6321142939371fd04a1e7ff66eb67057e2379e84b3b0b4cacca8d2cabb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,8 @@ La prochaine version est la 0.9.1-alpha.
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- Les dépendances de développement prennent `phil/webauthn-fixtures` 0.2, la version mineure publiée avec lui, et aucune
+  plus ancienne.
 
 ## 0.9.0-alpha - 2026-12-26
 

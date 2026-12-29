@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=356f9ffe23ccca1427be4b22adf45db841a1382c91e0713859d4c381dc711d50 -->
+<!-- phil-dev source-sha256=f0eadb7a7e0b5e2cf60cd562d924f409b70ee3ea1c651a1fbe3e9fc26c0ab3b0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est la 0.2.2-alpha.
 
 - La documentation demande Gotenberg 9.13.0 au moins : avant, un document piégé pouvait faire appeler au serveur des
   adresses de son choix. Mettez votre serveur à jour.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

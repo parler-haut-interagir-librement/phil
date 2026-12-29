@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=625be57da47485a480af3ae594d0ab50478786871d3cf3db2adba30044a76ff4 -->
+<!-- phil-dev source-sha256=99be0f31d33ac908920a2258cf18a2bc3036f10a58a408018beff2e3b0b3fe49 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,7 @@ a rien à exécuter.
 
 - `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes. L'ORM
   l'installe déjà.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

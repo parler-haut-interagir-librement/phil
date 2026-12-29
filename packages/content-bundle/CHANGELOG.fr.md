@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ea3ee8b1799f44b486f7703eef1af597ead125cc970c217cdff7d418da53e7b5 -->
+<!-- phil-dev source-sha256=f50e9996a6e0010c89ed72c67bb33586f2ca2792d01d0ea9a473d048d856bade -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,7 @@ Une nouvelle table, `phil_content_approved_draft`, à migrer avant que le nouvea
   l'inscrit.
 - Le port `WorkingCopyRepository` gagne `findAllBy()` : une application qui l'implémente l'ajoute.
 - `PublicationSchedule::schedule()` lève `ContentNotFound` pour la publication d'un contenu qui n'existe pas.
+- Les dépendances de développement nomment `phil/highlight-bundle` et `phil/ujo-bundle`, que les essais emploient.
 
 ### Corrigé
 

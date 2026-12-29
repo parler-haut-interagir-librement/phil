@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dd22707368cdd22d656cbe0bc2394a87ddcebc68e24ac74b923b004954458324 -->
+<!-- phil-dev source-sha256=a1b7b1877aa81d88d7b166319177baad99b4f553ac080d8a118118287855738b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -46,6 +46,7 @@ PostgreSQL, il n'y a rien à exécuter.
 
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.9, la version mineure qui sort avec lui, et
   aucune plus ancienne.
+- Les dépendances de développement nomment `phil/webauthn-fixtures`, que les essais emploient.
 
 ## 0.6.1-alpha - 2026-12-26
 

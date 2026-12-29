@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b9da8eb12721fe389a8a21daba80b3f0f39b30622761852c35ed24c24eab300 -->
+<!-- phil-dev source-sha256=24a422fa5c11ccb3e16a7deef95b5f6c163eb11eec72640fc46d135f76166da0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,9 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.9.0-alpha. Voir [Mise à niveau depuis 0.8](doc/fr/installation.md#mise-à-niveau-depuis-08).
+La prochaine version est la 0.9.0-alpha.
+
+Voir [Mise à niveau depuis 0.8](doc/fr/installation.md#mise-à-niveau-depuis-08).
 
 ### Ajouté
 
@@ -29,6 +31,7 @@ La prochaine version est la 0.9.0-alpha. Voir [Mise à niveau depuis 0.8](doc/fr
 
 - **Rupture** : `DigestSender::send()` dit si le résumé est parti.
 - **Rupture** : `ChannelOutcome` et `SkipReason` gagnent `Rejected`.
+- Les dépendances de développement nomment `phil/phone`, que les essais emploient.
 
 ### Sécurité
 

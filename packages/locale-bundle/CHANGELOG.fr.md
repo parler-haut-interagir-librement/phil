@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=18beae06f96ef0cd4ed9a837dc422efcad69a183b742b23922142f265ab75c8c -->
+<!-- phil-dev source-sha256=50a7536efd162ad576a3f0e1ce5527dd86fa989cfcc30aafcc645bc6472e3133 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,9 +8,7 @@ Tous les changements notables de `phil/locale-bundle` seront consignés dans ce 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/). Jusqu'au lancement
 public du paquet, scindé vers son dépôt public, ce fichier garde une seule section « Ajouté » qui décrit l'état actuel.
 
-## Non publié
-
-La prochaine version est 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-29
 
 ### Ajouté
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=336c571d05496465efab3fa3a2d8e31a0bb31ceed1f8371e5f8f8976e171cc62 -->
+<!-- phil-dev source-sha256=e94c6ab1353e4e08a07723dc457f7b5981012a6e1f709a0de939c3c30187aa83 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,11 @@ La prochaine version est la 0.2.0-alpha.
   et le certificat auquel remontent leurs attestations. Ils couvrent ES256, ES384, ES512, RS256, Ed25519 et Ed448, un
   cadre d'une autre origine, un `topOrigin`, un identifiant de justificatif de 1023 octets et les formats d'attestation.
   Les données sont sous la licence W3C Software and Document License, dans `resources/w3c`.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/webauthn` 0.2, la version mineure publiée avec lui, et aucune plus
+  ancienne.
 
 ## 0.1.0-alpha - 2026-12-11
 

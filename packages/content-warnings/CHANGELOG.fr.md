@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f9bcbc56e57a4e27cdd699968f0e75e04bb98e773829c9a0473241c8cae169ae -->
+<!-- phil-dev source-sha256=b9897a61523d1739dc23e0ad1e5bf464de59cf4c748ee4bfe44a1335f7f5d57c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est la 0.1.1-alpha.
 
 - Retirer un thème ou changer sa catégorie n'est pas sans effet pour qui masque sa catégorie : [la
   documentation](doc/fr/extension-points.md) dit quoi faire avant.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.1.0-alpha - 2026-11-11
 

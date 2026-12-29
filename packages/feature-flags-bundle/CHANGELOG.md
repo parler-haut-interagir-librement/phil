@@ -13,6 +13,7 @@ The next version is 0.3.2-alpha.
 ### Changed
 
 - Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.3.1-alpha - 2026-12-22
 

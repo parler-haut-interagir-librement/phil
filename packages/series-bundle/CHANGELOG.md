@@ -24,6 +24,7 @@ brings the keys to `utf8mb4_bin` and keeps every row; it stops if two of them di
   platforms. The ORM already installs it.
 - The development requirements take `phil/notifications-bundle` 0.9, the minor version released with it, and no
   earlier one.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

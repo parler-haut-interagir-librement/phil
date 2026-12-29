@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa7fe2801e03b74ab856a874caeb608fc9d4dac5ebd4e18039fb738a0751ddf7 -->
+<!-- phil-dev source-sha256=b320db5ca5117a0202c2a93ae2a752d3583e5cc96c61907dcf57d673f5e5df23 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,10 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.1.3-alpha.
+
+### Modifié
+
+- Exige `phil/content-templates` 0.1.1, et aucune plus ancienne.
 
 ### Corrigé
 
