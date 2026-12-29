@@ -52,7 +52,7 @@
         "phil/text-diff": "^0.3@dev",
         "phil/ujo": "^0.3@dev || ^0.4@dev",
         "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
-        "phil/webauthn-fixtures": "^0.1@dev",
+        "phil/webauthn-fixtures": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/browser-kit": "^8.2.2",

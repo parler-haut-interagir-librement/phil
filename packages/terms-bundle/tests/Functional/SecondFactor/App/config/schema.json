@@ -8264,7 +8264,7 @@
                                                 }
                                             }
                                         ],
-                                        "description": "Routes the gate lets through, on top of the bundle's own."
+                                        "description": "Routes the gate lets through, on top of the bundle's own and of the sign-in of phil/identity-provider-bundle."
                                     },
                                     "exempt_paths": {
                                         "anyOf": [
