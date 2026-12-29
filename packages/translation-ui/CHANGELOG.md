@@ -26,7 +26,8 @@ The next version is 0.1.0-alpha.
 - `PluralPreview`: what a message gives for chosen numbers, decimals and 1.0 included.
 - The links to the translations on the pages of the site, for whoever asked for them only, and `PageTranslations`.
   The fragments cached by Twig are drawn again for that person, and `PageModeCache` does the same for your own cache.
-  Removing the invisible characters around a text never makes an address, a tag or a style that was not checked.
+  Removing the invisible characters around a text never makes an address, a tag or a style that was not checked, and the
+  brackets of an attribute stay escaped, in a `<noscript>` too.
 - `SegmentChanged`, dispatched after each change. A listener that fails is logged, and the change stays.
 - The pages drawn with the recipes of `phil/ux-kit-bundle`, with their texts in English and in French.
 - The Flex recipe `recipe/0.1`: the configuration and the routes, commented until the application has its

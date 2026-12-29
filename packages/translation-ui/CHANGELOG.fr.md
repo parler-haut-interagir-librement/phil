@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e263890f8dcbada518566c8ae72549195e5d809274c4a4c268e17d37efb54ff -->
+<!-- phil-dev source-sha256=e79e29ffd4529ed96d0d49be797f3c5951f570a6193e9193cb8bbc83aafbbda2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -29,7 +29,8 @@ La prochaine version est la 0.1.0-alpha.
 - Les liens vers les traductions dans les pages du site, seulement pour la personne qui les a demandés, et
   `PageTranslations`. Les fragments mis en cache par Twig sont dessinés de nouveau pour cette personne, et
   `PageModeCache` fait de même pour votre propre cache. Retirer les caractères invisibles autour d'un texte ne fait
-  jamais une adresse, une balise ou un style qui n'a pas été contrôlé.
+  jamais une adresse, une balise ou un style qui n'a pas été contrôlé, et les chevrons d'un attribut restent échappés,
+  dans un `<noscript>` aussi.
 - `SegmentChanged`, émis après chaque changement. Un écouteur en erreur est consigné, et le changement reste.
 - Les pages dessinées avec les recettes de `phil/ux-kit-bundle`, avec leurs textes en anglais et en français.
 - La recette Flex `recipe/0.1` : la configuration et les routes, en commentaire jusqu'à ce que l'application ait sa
