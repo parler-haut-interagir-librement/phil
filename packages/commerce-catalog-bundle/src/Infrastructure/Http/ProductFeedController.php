@@ -12,8 +12,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * Serves the file of a feed the configuration declares, for a feed written outside the public directory: its media
- * type, a `Last-Modified` date and an entity tag made of the file's time and size — never of its content, which may
- * weigh hundreds of megabytes —, kept public by caches for the feed's `max_age`. A reader that sends the tag or the
+ * type, a `Last-Modified` date and an entity tag made of the file's number, time and size — never of its content,
+ * which may weigh hundreds of megabytes —, kept public by caches for the feed's `max_age`. A reader that sends the tag or the
  * date back is answered `304 Not Modified`.
  *
  * A feed not declared, or not yet published, is not found. The file is read where `path` puts it, never from the
@@ -39,7 +39,8 @@ final readonly class ProductFeedController
         // Public, its Last-Modified read from the file: the defaults of BinaryFileResponse.
         $response = new BinaryFileResponse($definition->path, headers: ['Content-Type' => $definition->format->mediaType(), 'X-Content-Type-Options' => 'nosniff']);
         $file = $response->getFile();
-        $response->setEtag(hash('xxh128', $file->getMTime().':'.$file->getSize()));
+        // The number tells apart two feeds of one size published in one second: `FeedPublisher` renames a new file.
+        $response->setEtag(hash('xxh128', $file->getInode().':'.$file->getMTime().':'.$file->getSize()));
         $response->setMaxAge($definition->maxAge);
         $response->isNotModified($request);
 

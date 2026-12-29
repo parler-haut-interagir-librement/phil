@@ -153,6 +153,28 @@ final class ProductInheritanceTest extends TestCase
         }
     }
 
+    public function testTheOrderAServerKeepsTheOptionsInDoesNotMatter(): void
+    {
+        $shirt = $this->threeAxes();
+        $wool = Product::subFamily($shirt, 'SHIRT-WOOL', ['material' => 'wool', 'colour' => '1']);
+        new ReflectionProperty(Product::class, 'options')->setValue($wool, ['colour' => '1', 'material' => 'wool']);
+
+        self::assertSame('SHIRT-WOOL', Product::variant($shirt, 'SHIRT-WOOL-M', ['material' => 'wool', 'colour' => '1', 'size' => 'M'], subFamily: $wool)->parentSku());
+
+        $this->expectException(InvalidValue::class);
+        Product::variant($shirt, 'SHIRT-WOOL-L', ['material' => 'wool', 'colour' => '01', 'size' => 'L'], subFamily: $wool);
+    }
+
+    public function testASubFamilyStoredWithAnotherNumberOfOptionsIsRefused(): void
+    {
+        $shirt = $this->threeAxes();
+        $wool = Product::subFamily($shirt, 'SHIRT-WOOL', ['material' => 'wool', 'colour' => 'red']);
+        new ReflectionProperty(Product::class, 'options')->setValue($wool, ['material' => 'wool', 'colour' => 'red', 'cut' => 'slim']);
+
+        $this->expectException(InvalidValue::class);
+        Product::variant($shirt, 'SHIRT-WOOL-M', ['material' => 'wool', 'colour' => 'red', 'size' => 'M'], subFamily: $wool);
+    }
+
     public function testAVariantNamedAfterASubFamilyIsNoSubFamily(): void
     {
         $shirt = $this->shirt();
@@ -630,6 +652,14 @@ final class ProductInheritanceTest extends TestCase
     {
         $shirt = Product::create($sku, ProductKind::Physical, 'T-shirt', Money::of(2_500, Currency::of('CAD')), 'goods');
         $shirt->defineAxes(['colour', 'size'], ['colour']);
+
+        return $shirt;
+    }
+
+    private function threeAxes(): Product
+    {
+        $shirt = Product::create('SHIRT', ProductKind::Physical, 'T-shirt', Money::of(2_500, Currency::of('CAD')), 'goods');
+        $shirt->defineAxes(['material', 'colour', 'size'], ['material', 'colour']);
 
         return $shirt;
     }

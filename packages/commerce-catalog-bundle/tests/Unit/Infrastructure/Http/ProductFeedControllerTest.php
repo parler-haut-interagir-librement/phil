@@ -58,7 +58,7 @@ final class ProductFeedControllerTest extends TestCase
         self::assertSame('application/rss+xml; charset=UTF-8', $response->headers->get('Content-Type'));
         self::assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
         self::assertSame('max-age=600, public', $response->headers->get('Cache-Control'));
-        self::assertSame('"'.hash('xxh128', '1800000000:6').'"', $response->getEtag());
+        self::assertSame('"'.hash('xxh128', fileinode($this->directory.'/google.xml').':1800000000:6').'"', $response->getEtag());
         self::assertSame('Fri, 15 Jan 2027 08:00:00 GMT', $response->headers->get('Last-Modified'));
         self::assertNull($response->headers->get('Content-Disposition'));
 
@@ -79,6 +79,21 @@ final class ProductFeedControllerTest extends TestCase
 
         $changed = Request::create('/product-feeds/google', server: ['HTTP_IF_NONE_MATCH' => '"other"']);
         self::assertSame(200, $this->controller()($changed, 'google')->getStatusCode());
+    }
+
+    public function testAFeedOfTheSameSizePublishedInTheSameSecondHasAnotherTag(): void
+    {
+        $etag = (string) $this->controller()(Request::create('/product-feeds/google'), 'google')->getEtag();
+
+        file_put_contents($this->directory.'/google.xml.tmp', '<RSS/>');
+        touch($this->directory.'/google.xml.tmp', 1_800_000_000);
+        rename($this->directory.'/google.xml.tmp', $this->directory.'/google.xml');
+        clearstatcache();
+
+        $response = $this->controller()(Request::create('/product-feeds/google', server: ['HTTP_IF_NONE_MATCH' => $etag]), 'google');
+
+        self::assertSame(200, $response->getStatusCode());
+        self::assertNotSame($etag, $response->getEtag());
     }
 
     public function testAFeedNotDeclaredIsNotFound(): void

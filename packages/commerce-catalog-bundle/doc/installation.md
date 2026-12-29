@@ -6,19 +6,21 @@
 |---|---|---|
 | PHP | 8.5 or later | The floor the module declares and is tested on |
 | `ext-mbstring` | any | The length of names and attribute values, in characters |
-| `phil/commerce-bundle` | ^0.4@dev | The core the module plugs into: `SellableResolver`, `UnitPriceResolver`, `SellableAvailability`, `OrderPurchased` |
+| `phil/barcode` | ^0.2@dev | The EAN, UPC and ISBN of a product, checked and read as a GTIN |
+| `phil/commerce-bundle` | ^0.8@dev | The core the module plugs into: `SellableResolver`, `UnitPriceResolver`, `SellableAvailability`, `OrderPurchased` |
 | `phil/ddd` | ^0.1@dev | `InvalidValue` and `DomainError` |
 | `phil/ddd-bundle` | ^0.5@dev or ^0.6@dev | The shared vocabulary of the bundles with a Domain layer |
-| `phil/doctrine-behaviours` | ^0.2@dev | The translations of product names |
+| `phil/doctrine-behaviours` | ^0.4.1@dev | The translations of product names |
 | `phil/locale-dimensions` | ^0.1@dev | The locales served and their fallback chains |
-| `phil/money` | ^0.1@dev | Base prices, price book prices and price rules |
-| `doctrine/orm` | ^3.7 | The mapping attributes of the products, price books and community copies, and the repository adapters |
-| `doctrine/dbal` | ^4.5 | `PriceBookOrderMigration`, which alters the table of price books, and `DbalProductListing` |
+| `phil/money` | ^0.1@dev or ^0.2@dev | Base prices, price book prices and price rules |
+| `phil/rules` | ^0.1@dev | The conditions of the price rules |
+| `doctrine/orm` | ^3.8 | The mapping attributes of the products, price books and community copies, and the repository adapters |
+| `doctrine/dbal` | ^4.6 | `PriceBookOrderMigration`, which alters the table of price books, and `DbalProductListing` |
 | `psr/clock` | ^1.0 | The moment a feed reads the price books at |
 | `psr/log` | ^3.0 | The products a feed leaves out, and the feeds published |
-| `symfony/polyfill-php86` | ^1.37 | `\SortDirection` on PHP 8.5, for the repositories and the lists |
+| `symfony/polyfill-php86` | ^1.43 | `\SortDirection` on PHP 8.5, for the repositories and the lists |
 | `symfony/dependency-injection`, `symfony/config` | ^8.2 | The bundle class is an `AbstractBundle` with a configuration tree; `BeforeAfterSorter` orders the price books |
-| `symfony/translation-contracts` | ^3.6 | The request's locale, read from the translator, and the description of a community copy |
+| `symfony/translation-contracts` | ^3.8 | The request's locale, read from the translator, and the description of a community copy |
 
 `phil/taxonomy-bundle` is suggested: with its taxonomy registered, products are filed in its categories and tags.
 `phil/product-feeds` is suggested: with it, the catalogue is published as feed files; `symfony/messenger` publishes

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\CommerceCatalogBundle\Tests\Unit\Application;
 
 use DateTimeImmutable;
+use Phil\CommerceBundle\Domain\Channel\Offer;
+use Phil\CommerceBundle\Domain\Channel\Visibility;
 use Phil\CommerceCatalogBundle\Application\ProductSchema;
 use Phil\CommerceCatalogBundle\Domain\Model\Product;
 use Phil\CommerceCatalogBundle\Domain\Product\ProductKind;
@@ -36,6 +38,32 @@ final class ProductSchemaTest extends TestCase
         $plain = Product::create('MAP', ProductKind::Digital, 'Carte', Money::of(1000, Currency::of('CAD')), 'goods');
         $plain->withdraw();
         self::assertSame(['@context' => 'https://schema.org', '@type' => 'Product', 'name' => 'Carte', 'sku' => 'MAP', 'offers' => ['@type' => 'Offer', 'price' => '7.50', 'priceCurrency' => 'CAD', 'availability' => 'https://schema.org/Discontinued']], ProductSchema::of($plain, price: Money::of(750, Currency::of('CAD'))));
+    }
+
+    public function testAProductThatCannotBeOrderedIsOutOfStock(): void
+    {
+        $product = Product::create('DICE-D20', ProductKind::Physical, 'Dé à 20 faces', Money::of(499, Currency::of('CAD')), 'goods');
+
+        self::assertSame('https://schema.org/OutOfStock', $this->availability(ProductSchema::of($product, offer: Offer::of(Visibility::Listed, false))));
+
+        $product->changeOffer(Offer::of(Visibility::Listed, false));
+
+        self::assertSame('https://schema.org/OutOfStock', $this->availability(ProductSchema::of($product)));
+        self::assertSame('https://schema.org/InStock', $this->availability(ProductSchema::of($product, offer: Offer::full())));
+
+        $product->withdraw();
+
+        self::assertSame('https://schema.org/Discontinued', $this->availability(ProductSchema::of($product)));
+    }
+
+    /**
+     * @param array<string, mixed> $schema
+     */
+    private function availability(array $schema): mixed
+    {
+        self::assertIsArray($schema['offers']);
+
+        return $schema['offers']['availability'];
     }
 
     public function testTheStruckPriceIsAStrikethroughPriceSpecification(): void
