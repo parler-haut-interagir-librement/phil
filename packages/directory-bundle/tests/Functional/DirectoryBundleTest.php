@@ -23,12 +23,15 @@ use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineRelatedLookup;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineUserErasure;
+use Phil\DirectoryBundle\Infrastructure\Privacy\DirectoryPrivacy;
 use Phil\DirectoryBundle\Infrastructure\Sitemap\DirectoryUrlProvider;
 use Phil\DirectoryBundle\PhilDirectoryBundle;
 use Phil\DirectoryBundle\Tests\Functional\App\TestKernel;
 use Phil\IndexingConsent\Indexing;
 use Phil\IndexingConsent\IndexingPolicy;
 use Phil\IndexingConsent\Reader;
+use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
+use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use Phil\PrivacyBundle\Infrastructure\Testing\AssertsRawErasure;
 use Phil\PrivacyBundle\Infrastructure\Testing\PersonalColumns;
 use Phil\Sitemap\Sitemap;
@@ -342,6 +345,56 @@ final class DirectoryBundleTest extends WebTestCase
         self::assertSame([], $directory->listing($edited)->editors());
         self::assertNull($directory->listing($written)->author());
         self::assertSame('grace-hopper', $directory->listing($edited)->author());
+    }
+
+    public function testAPrivacyRequestExportsAndErasesWhatAUserWrote(): void
+    {
+        $directory = $this->service(Directory::class);
+        $privacy = $this->service('test.directory_privacy');
+        self::assertInstanceOf(Directory::class, $directory);
+        self::assertInstanceOf(DirectoryPrivacy::class, $privacy);
+        $ada = DataSubject::fromString('ada');
+        $written = $directory->create('podcast', 'fr', ['excerptTitle' => 'Les Rôlistes', 'slug' => 'les-rolistes'], new Actor('ada'));
+        $edited = $directory->create('podcast', 'fr', ['excerptTitle' => 'Le Donjon', 'slug' => 'le-donjon'], new Actor('grace'));
+        $directory->create('podcast', 'fr', ['excerptTitle' => 'Ailleurs', 'slug' => 'ailleurs'], new Actor('grace'));
+        $directory->addEditor($edited, 'ada', new Actor('grace'));
+        $directory->edit($edited, 'fr', ['excerptTitle' => 'Le Donjon du mardi'], new Actor('ada'));
+
+        $export = $privacy->export($ada);
+
+        self::assertSame('directory', $privacy->module()->value);
+        self::assertSame(['listings', 'versions'], array_keys($export));
+        self::assertEqualsCanonicalizing([
+            ['id' => $written->resourceId, 'genre' => 'podcast', 'role' => 'author', 'indexing' => 'listed'],
+            ['id' => $edited->resourceId, 'genre' => 'podcast', 'role' => 'editor', 'indexing' => 'listed'],
+        ], $export['listings']);
+        self::assertIsArray($export['versions']);
+        $titles = [];
+
+        foreach ($export['versions'] as $version) {
+            self::assertIsArray($version);
+            self::assertIsArray($version['content']);
+            self::assertSame('draft', $version['stage']);
+            self::assertSame(1, $version['version']);
+            self::assertSame('ada', $version['content']['editedBy']);
+
+            if ('fr' === $version['locale']) {
+                self::assertIsString($version['listing']);
+                $titles[$version['listing']] = $version['content']['excerptTitle'];
+            }
+        }
+
+        self::assertEqualsCanonicalizing([$written->resourceId => 'Les Rôlistes', $edited->resourceId => 'Le Donjon du mardi'], $titles);
+        self::assertStringNotContainsString('grace', json_encode($export, \JSON_THROW_ON_ERROR));
+
+        $report = $privacy->erase($ada);
+
+        self::assertSame('directory', $report->module->value);
+        self::assertSame(['phil_directory_listing' => ErasureEffect::Redacted, 'phil_directory_listing_dimension' => ErasureEffect::Redacted], $report->effects);
+        self::assertSame([], $privacy->export($ada));
+        self::assertNull($directory->listing($written)->author());
+        self::assertSame([], $directory->listing($edited)->editors());
+        self::assertEquals($report, $privacy->erase($ada), 'A replayed erasure reports the same.');
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cea1a7af7929eb2b530a981abefb93cf03c827d38ce01367548bf4669922b2d9 -->
+<!-- phil-dev source-sha256=d2172fdc7b4350fa61871c33c30c6f1a92c9b7db6156bd7bb97479176603fb1c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,11 @@ La prochaine version est la 0.4.2-alpha.
 
 - Exige `phil/content-bundle` 0.5.2-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
   acceptées.
+
+- Une demande d'accès ou d'effacement de `phil/privacy-bundle` atteint le répertoire : seule une application qui
+  appelait elle-même `Directory::eraseUser()` y effaçait un utilisateur, et rien n'exportait ce qu'il avait écrit. Quand
+  ce bundle est installé, le module `directory` exporte les fiches qu'un utilisateur a rédigées ou modifie et les
+  versions qu'il a signées, et en retire son identifiant. Rien à configurer ; appeler aussi `eraseUser()` ne nuit pas.
 
 ### Modifié
 

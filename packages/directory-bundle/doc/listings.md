@@ -129,8 +129,12 @@ other's addresses: an application that does not want that gives its users an opa
 templates `editors` and `history` to show a display name instead.
 
 The identifiers are kept as long as the listing and its versions are, which is for life: the history is the listing's.
-When an account is erased, the application erases its identifier from the directory as well, as Law 25 and the GDPR
-require:
+
+With `phil/privacy-bundle` installed, its access and erasure requests cover the directory, as Law 25 and the GDPR
+require: `Infrastructure\Privacy\DirectoryPrivacy`, the module `directory`, exports the listings the person wrote or
+edits, with their role, and every version they signed with what it says, without naming the others; its erasure takes
+their identifier off both. The data subject is the identifier the actor carries, `getUserIdentifier()`: an application
+whose requests name the person otherwise, and one without that bundle, erases the identifier itself:
 
 ```php
 $directory->eraseUser('ada@example.com');   // how many listings and versions changed

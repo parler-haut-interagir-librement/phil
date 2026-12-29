@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\DirectoryBundle\Tests\Functional\App;
 
 use Override;
+use Phil\DirectoryBundle\Infrastructure\Privacy\DirectoryPrivacy;
 use Phil\DirectoryBundle\Infrastructure\Security\ListingVoter;
 use Phil\DirectoryBundle\Infrastructure\Sitemap\DirectoryUrlProvider;
 use Psr\Log\NullLogger;
@@ -82,6 +83,7 @@ final class TestKernel extends Kernel
 
         // The pages of the sitemap, which no sitemap bundle asks for here.
         $services->alias('test.directory_urls', DirectoryUrlProvider::class)->public();
+        $services->alias('test.directory_privacy', DirectoryPrivacy::class)->public();
         $container->extension('phil_content', ['locales' => ['fr' => []]]);
         $container->extension('phil_directory', [
             // The pages of the sitemap are on http://localhost, which they may be in tests only.

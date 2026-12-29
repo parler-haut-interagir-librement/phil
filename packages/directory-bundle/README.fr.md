@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80a80662c55390329f2225d80a4239d2f1f013bd30ce4978503a60162cfc09ee -->
+<!-- phil-dev source-sha256=bdf405b56ab75cd3d30bf727b80af4ecbcb5c457fa1a63fa1f1ddc3bd021736a -->
 # phil/directory-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/directory-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/directory-bundle)
@@ -37,6 +37,7 @@ phil/contact-bundle, phil/address-bundle et phil/geo-bundle.
 | Les formulaires, le contrôleur, les routes de chaque genre | Implémenté et testé |
 | Le *voter* `phil_directory.edit`, `.editors`, `.publish` | Implémenté et testé |
 | Le plan du site : une section par genre | Implémenté et testé |
+| L'exportation et l'effacement de `phil/privacy-bundle`, s'il est installé | Implémenté et testé |
 | Qui trouve une fiche : listée, gardée hors des moteurs de recherche, non listée (phil/indexing-consent) | Implémenté et testé |
 
 ## Documentation
