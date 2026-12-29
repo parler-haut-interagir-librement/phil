@@ -76,6 +76,7 @@ final class OffSessionChargesTest extends TestCase
         $order = Order::open('2026-0001', Currency::of('CAD'));
         $order->add(Sellable::of(SellableReference::of('product', 'dice'), 'Dice', $this->cad(1_000), 'goods'), 1, $this->cad(1_000));
         $order->place(new DateTimeImmutable(self::AT));
+
         $this->entityManager->persist($order);
         $this->entityManager->flush();
         $this->entityManager->clear();
