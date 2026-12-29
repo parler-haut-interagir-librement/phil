@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f4da2da21679102c02c2e490cc66eb7ca0684b8f0002b9b445dd079125340d3 -->
+<!-- phil-dev source-sha256=d170805dd5f4746dd9f7a8cf078d37fd3aa1780049837822c12253b28428b19a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,11 @@ La prochaine version est la 0.1.6-alpha.
 - **Reconstruisez l'image du service Mermaid** : elle prend maintenant KaTeX 0.18.2 au moins, qui corrige
   CVE-2026-103923 (GHSA-238p-pmpm-9mq7) ; Mermaid 11 en demandait une version antérieure. Une image construite avant
   garde la version vulnérable.
+
+### Modifié
+
+- La documentation dit que les [formules d'un diagramme Mermaid](doc/fr/diagrams.md#les-formules-dans-un-diagramme), entre
+  `$$` et `$$`, ne s'affichent pas dans un document.
 
 ## 0.1.5-alpha - 2026-12-26
 

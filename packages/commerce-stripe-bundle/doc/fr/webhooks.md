@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=789c54b77308eaff33304fe64e0dadb0f49b8bff9a67306b83c0231dffa11076 -->
+<!-- phil-dev source-sha256=78e85fcf0fca6ffb5aeadaa6dda0e86618907a6c4258ed09aa03d2e9092f3b36 -->
 <!-- phil-dev source-sha256=0000 -->
 # Webhooks
 
@@ -86,7 +86,7 @@ phil/commerce-bundle lit une notification à la route de son mode : `/commerce/w
 `card`. Chaque point de terminaison chez Stripe envoie tous les événements auxquels il est abonné, quel que soit le mode
 du paiement, de sorte qu'un point de terminaison par mode reçoit aussi les événements des autres ; la route répond `404`
 pour un paiement qu'elle ne connaît pas, et Stripe réessaie un tel événement pendant trois jours au plus. Gardez un seul
-mode par compte Stripe lorsque c'est possible.
+mode lorsque c'est possible : le bundle prend un seul compte Stripe par application.
 
 ## En ligne et lecteurs sur un même compte
 

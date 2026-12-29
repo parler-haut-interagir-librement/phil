@@ -78,7 +78,8 @@ fails at step 6 throws a `StripeException`, the route fails, and Stripe sends th
 phil/commerce-bundle reads a notification at the route of its method: `/commerce/webhooks/card` reads the payments of
 `card`. Each endpoint at Stripe sends every event it subscribes to, whatever the payment's method, so an endpoint per
 method receives the events of the others too; the route answers `404` for a payment it does not know, and Stripe
-retries such an event for up to three days. Keep one method per Stripe account where possible.
+retries such an event for up to three days. Keep one method where possible: the bundle takes one Stripe account per
+application.
 
 ## Online and readers on one account
 

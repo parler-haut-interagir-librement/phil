@@ -12,6 +12,7 @@
 | `symfony/config` | ^8.2 | The bundle's configuration tree |
 | `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing` | ^8.2 | The session store, the request listeners, the switch and the `#[CurrentTenant]` argument |
 | `phil/url` | ^0.1.6@dev | The hosts of `phil_tenancy.hosts`, read as the host of a web address |
+| `psr/container` | ^2.0 | The `ContainerInterface` the login listener reads the firewalls through |
 | `psr/event-dispatcher` | ^1.0 | The `HostTenantResolved` event |
 
 | Suggested | For |

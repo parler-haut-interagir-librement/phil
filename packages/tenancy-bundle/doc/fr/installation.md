@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=36c2a6d6a6cb3733d2c627bd21ee166d2d861c1215cd8b693281900f0cbed202 -->
+<!-- phil-dev source-sha256=d55e4ace5ed883588db8631278c90b5e4e9639ea9b9cc686baa37e0b5a274f12 -->
 # Installation
 
 ## Prérequis
@@ -13,6 +13,7 @@
 | `symfony/config` | ^8.2 | L'arbre de configuration du bundle |
 | `symfony/http-foundation`, `symfony/http-kernel`, `symfony/routing` | ^8.2 | Le stockage en session, les écouteurs de requêtes, le changement et l'argument `#[CurrentTenant]` |
 | `phil/url` | ^0.1.6@dev | Les hôtes de `phil_tenancy.hosts`, lus comme l'hôte d'une adresse web |
+| `psr/container` | ^2.0 | Le `ContainerInterface` par lequel l'écouteur des connexions lit les pare-feu |
 | `psr/event-dispatcher` | ^1.0 | L'événement `HostTenantResolved` |
 
 | Suggéré | Pour |

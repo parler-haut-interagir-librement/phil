@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5659d428829eb0270d29be000ecd4c718533e5db45a7b3a2fb3d123cd68fa7c -->
+<!-- phil-dev source-sha256=434ec43b4535de79ec392fb6aeae10c6d37d1caa5f3d339691c8eb3c269dba1a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.4.1-alpha.
+
+### Corrigé
+
+- Demande `psr/container`, dont l'écouteur qui retient le locataire d'une connexion prend le `ContainerInterface` : il
+  n'était installé que parce que Symfony le demande.
 
 ### Sécurité
 
