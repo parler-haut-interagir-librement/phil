@@ -68,7 +68,7 @@ final class PurgeTest extends TestCase
         $clock->modify('+2 hours');
         $tester = new CommandTester(new PurgeCommand($purge));
         self::assertSame(Command::SUCCESS, $tester->execute([]));
-        self::assertStringContainsString('1 deleted media freed of their derived files, 0 left for the next purge; 0 stale public original(s) erased.', $tester->getDisplay());
+        self::assertStringContainsString('1 deleted media freed of their derived files, 0 left for the next purge; 0 stale public original(s) erased.', (string) preg_replace('/\s+/', ' ', $tester->getDisplay()));
         self::assertSame('phil:media:purge', new PurgeCommand($purge)->getName());
     }
 
