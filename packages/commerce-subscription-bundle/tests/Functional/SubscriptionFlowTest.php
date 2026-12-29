@@ -8,7 +8,9 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\CommerceBundle\Domain\Model\Payment;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
+use Phil\CommerceBundle\Domain\Repository\PaymentRepository;
 use Phil\CommerceSubscriptionBundle\Application\FeatureAccess;
 use Phil\CommerceSubscriptionBundle\Application\PriceIncreases;
 use Phil\CommerceSubscriptionBundle\Application\Subscriptions;
@@ -124,6 +126,44 @@ final class SubscriptionFlowTest extends KernelTestCase
         self::assertSame([$subscription->id], array_map(static fn (Subscription $held): string => $held->id, $repository->forSubscriber('account-1')));
         self::assertSame([], $repository->forSubscriber('account-2'));
         self::assertSame([SubscriptionStarted::class, SubscriptionRenewed::class, SubscriptionRenewed::class], array_map(static fn (SubscriptionEvent $event): string => $event::class, $heard));
+    }
+
+    /**
+     * Two renewals nobody reported, swept through the container: the unpaid one falls past due then ends, the one
+     * whose payment the core received is only refused.
+     */
+    public function testAnUnpaidRenewalEndsAndAReceivedPaymentIsReported(): void
+    {
+        $subscriptions = $this->service(Subscriptions::class, Subscriptions::class);
+        $ids = [];
+        $orders = [];
+
+        foreach (['unpaid', 'received'] as $subscriber) {
+            $subscription = $subscriptions->subscribe($subscriber, 'pro', new DateTimeImmutable('2026-01-01T00:00:00+00:00'));
+            $subscriptions->order($subscription, 'O-'.$subscriber, null, new DateTimeImmutable('2026-01-01T00:00:00+00:00'));
+            $subscriptions->paid($subscription, 'O-'.$subscriber, new DateTimeImmutable('2026-01-01T00:00:00+00:00'));
+            $orders[$subscriber] = $subscriptions->order($subscription, 'R-'.$subscriber, null, new DateTimeImmutable('2026-02-01T00:00:00+00:00'));
+            $ids[$subscriber] = $subscription->id;
+        }
+
+        $payment = Payment::declareOffline($orders['received'], 'transfer', $orders['received']->total(), new DateTimeImmutable('2026-02-01T00:00:00+00:00'));
+        $payment->confirmReceived();
+        $this->service(PaymentRepository::class, PaymentRepository::class)->add($payment);
+        $refused = [];
+
+        foreach (['2026-02-08' => SubscriptionState::PastDue, '2026-03-10' => SubscriptionState::Ended] as $day => $state) {
+            $this->entityManager->flush();
+            $this->entityManager->clear();
+
+            self::assertSame([], $subscriptions->sweep(new DateTimeImmutable($day.'T00:00:00+00:00'), static function (Subscription $subscription) use (&$refused): void {
+                $refused[] = $subscription->id;
+            }));
+
+            self::assertSame($state, $this->entityManager->find(Subscription::class, $ids['unpaid'])?->state());
+            self::assertSame(SubscriptionState::Active, $this->entityManager->find(Subscription::class, $ids['received'])?->state());
+        }
+
+        self::assertSame([$ids['received'], $ids['received']], $refused);
     }
 
     /**

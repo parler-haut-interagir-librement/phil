@@ -43,6 +43,7 @@ use Phil\CommerceSubscriptionBundle\Infrastructure\Scheduler\DeliveryAddressSche
 use Phil\CommerceSubscriptionBundle\PhilCommerceSubscriptionBundle;
 use Phil\PrivacyBundle\PhilPrivacyBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -85,6 +86,25 @@ final class PhilCommerceSubscriptionBundleTest extends TestCase
         foreach ([0, 366] as $days) {
             try {
                 $this->load(['abandon_pending_after_days' => $days]);
+                self::fail('The days were accepted.');
+            } catch (InvalidConfigurationException) {
+            }
+        }
+    }
+
+    #[TestWith(['unpaid_after_days', '$unpaidAfterDays', 7, 60])]
+    #[TestWith(['end_past_due_after_days', '$endPastDueAfterDays', 30, 365])]
+    public function testTheDelaysOfAnUnpaidOrderAreSet(string $key, string $argument, int $default, int $longest): void
+    {
+        self::assertSame($default, $this->load([])->getDefinition(Subscriptions::class)->getArgument($argument));
+
+        foreach ([1, $longest] as $days) {
+            self::assertSame($days, $this->load([$key => $days])->getDefinition(Subscriptions::class)->getArgument($argument));
+        }
+
+        foreach ([0, $longest + 1] as $days) {
+            try {
+                $this->load([$key => $days]);
                 self::fail('The days were accepted.');
             } catch (InvalidConfigurationException) {
             }

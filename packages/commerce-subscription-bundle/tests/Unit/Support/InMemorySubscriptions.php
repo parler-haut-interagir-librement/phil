@@ -63,6 +63,22 @@ final class InMemorySubscriptions implements SubscriptionRepository, PriceIncrea
     }
 
     #[Override]
+    public function unpaidSince(DateTimeImmutable $unpaidBefore, DateTimeImmutable $pastDueBefore, ?int $limit = null, ?string $afterId = null): array
+    {
+        $unpaid = array_filter($this->subscriptions, static function (Subscription $subscription) use ($unpaidBefore, $pastDueBefore, $afterId): bool {
+            $before = SubscriptionState::PastDue === $subscription->state() ? $pastDueBefore : $unpaidBefore;
+
+            return $subscription->id > ($afterId ?? '')
+                && $subscription->grantsAccess()
+                && null !== $subscription->awaitedOrder()
+                && ($subscription->unpaidSince() ?? $before) <= $before;
+        });
+        usort($unpaid, static fn (Subscription $a, Subscription $b): int => $a->id <=> $b->id);
+
+        return \array_slice($unpaid, 0, $limit);
+    }
+
+    #[Override]
     public function renewingAt(string $offerCode): array
     {
         return array_values(array_filter($this->subscriptions, static fn (Subscription $subscription): bool => SubscriptionState::Ended !== $subscription->state()

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceSubscriptionBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManager;
@@ -104,6 +105,67 @@ final class DoctrineRepositoriesTest extends TestCase
         self::assertSame([$trial->id], $this->ids($this->subscriptions->periodOverBy($this->at('2026-02-01'), 1)));
         self::assertSame([], $this->subscriptions->periodOverBy($this->at('2026-01-14')));
         self::assertSame([$trial->id], $this->ids($this->subscriptions->periodOverBy($this->at('2026-01-15'))));
+    }
+
+    /**
+     * The orders unpaid for too long, by the moment of the renewal, of the change of tier or of the first failure; a
+     * local time is compared in UTC, as the columns are.
+     */
+    public function testTheUnpaidSubscriptionsAreRead(): void
+    {
+        $pro = $this->offers->find('pro') ?? self::fail();
+        $month = $pro->period;
+        $paid = function (string $subscriber) use ($month): Subscription {
+            $subscription = $this->subscribe($subscriber, 'pro', '2026-01-01');
+            $subscription->awaitPayment('O-'.$subscriber, $this->at('2026-01-01'));
+            $subscription->paid('O-'.$subscriber, $month, $this->at('2026-01-01'));
+
+            return $subscription;
+        };
+
+        $renewing = $paid('a');
+        $renewing->awaitPayment('R-a', $this->at('2026-02-01'));
+
+        $changing = $paid('b');
+        $changing->startImmediateChange($this->offers->find('trial') ?? self::fail(), $this->at('2026-01-20'));
+        $changing->awaitChangePayment('C-b', Money::of(2_000, Currency::of('CAD')), Money::zero(Currency::of('CAD')));
+
+        $pastDue = $paid('c');
+        $pastDue->awaitPayment('R-c', $this->at('2026-02-01'));
+        $pastDue->paymentFailed('R-c', 3, $this->at('2026-02-03'));
+
+        $undated = $paid('d');
+        $undated->awaitPayment('R-d', $this->at('2026-02-01'));
+
+        $undatedPastDue = $paid('e');
+        $undatedPastDue->awaitPayment('R-e', $this->at('2026-02-01'));
+        $undatedPastDue->paymentFailed('R-e', 3, $this->at('2026-02-03'));
+
+        $trial = $this->subscribe('f', 'trial', '2026-01-01');
+        $trial->awaitPayment('R-f', $this->at('2026-01-15'));
+        $paid('g');
+        $this->subscribe('h', 'pro', '2026-01-01')->awaitPayment('O-h', $this->at('2026-01-01'));
+
+        $this->entityManager->flush();
+        $this->entityManager->getConnection()->update('phil_commerce_subscription', ['unpaid_since' => null], ['id' => $undated->id]);
+        $this->entityManager->getConnection()->update('phil_commerce_subscription', ['past_due_since' => null], ['id' => $undatedPastDue->id]);
+        $this->entityManager->clear();
+
+        $early = $this->at('2025-12-01');
+        $read = fn (DateTimeImmutable $unpaid, DateTimeImmutable $pastDue, ?int $limit = null, ?string $after = null): array => $this->ids($this->subscriptions->unpaidSince($unpaid, $pastDue, $limit, $after));
+
+        self::assertSame([$undated->id, $undatedPastDue->id], $read($early, $early));
+        self::assertSame([$undated->id, $undatedPastDue->id, $trial->id], $read($this->at('2026-01-19'), $early));
+        self::assertSame([$changing->id, $undated->id, $undatedPastDue->id, $trial->id], $read($this->at('2026-01-20'), $early));
+        self::assertSame([$renewing->id, $changing->id, $undated->id, $undatedPastDue->id, $trial->id], $read($this->at('2026-02-01'), $this->at('2026-02-02')));
+        self::assertSame([$pastDue->id, $undated->id, $undatedPastDue->id], $read($early, $this->at('2026-02-03')));
+
+        $local = $this->at('2026-02-01')->setTimezone(new DateTimeZone('America/Toronto'));
+        self::assertContains($renewing->id, $read($local, $early));
+        self::assertContains($pastDue->id, $read($early, $this->at('2026-02-03')->setTimezone(new DateTimeZone('America/Toronto'))));
+
+        self::assertSame([$undated->id], $read($early, $early, 1));
+        self::assertSame([$undatedPastDue->id], $read($early, $early, 1, $undated->id));
     }
 
     /**

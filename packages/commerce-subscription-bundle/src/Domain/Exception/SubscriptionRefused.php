@@ -34,6 +34,11 @@ final class SubscriptionRefused extends DomainException implements DomainError
         return new self(\sprintf('The subscription %s awaits no payment of the order %s.', $id, $orderNumber));
     }
 
+    public static function paymentNotReported(string $id, string $orderNumber): self
+    {
+        return new self(\sprintf('The order %s of the subscription %s has a payment that holds money, never reported with paid().', $orderNumber, $id));
+    }
+
     public static function otherFamily(string $code, string $family): self
     {
         return new self(\sprintf('The offer "%s" is not of the family "%s": a subscription changes tier within its family.', $code, $family));

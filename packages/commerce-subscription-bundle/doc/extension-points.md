@@ -42,7 +42,7 @@ own service under the interface.
 `OfferRepository`, `SubscriptionRepository`, `GiftRepository`, `SeatRepository`, `DeliveryAddressRepository` and
 `PriceIncreaseRepository` are public aliases of their Doctrine adapters; a store of the application's own keeps
 `findByCodes()` and `forSubscribers()` reading many rows at once, the sweeps — `periodOverBy()`,
-`pendingWithoutOrder()`, `pendingCreatedBefore()` — bounded by their limit, `findByCodeHash()` on an index,
+`pendingWithoutOrder()`, `pendingCreatedBefore()`, `unpaidSince()` — bounded by their limit, `findByCodeHash()` on an index,
 `holdsSeat()` counting the seats assigned before the member's rather than reading them, and
 `DeliveryAddressRepository::erase()` and `purge()` idempotent, writing at once, each purge batch bounded by its limit,
 and `PriceIncreaseRepository::awaitingPriceNotice()` bounded by its limit.
@@ -59,6 +59,8 @@ them with `#[AsEventListener]`.
 |---|---|
 | `payment_attempts` | How many failed payments of a renewal end a subscription |
 | `abandon_pending_after_days` | How many days an unpaid first period stays pending before the sweep ends it |
+| `unpaid_after_days` | How many days an unpaid renewal or change of tier waits before the sweep gives it up |
+| `end_past_due_after_days` | How many days a subscription stays past due before the sweep ends it |
 | `immediate_downgrades` | Whether a change at once to a lower tier is prorated now rather than at the next renewal |
 | `gift_redeem_within_days` | How many days a gift's code redeems it |
 | `price_increases` | How many days ahead a price increase is told, and how long it may be refused |

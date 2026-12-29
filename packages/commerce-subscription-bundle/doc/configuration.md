@@ -7,6 +7,8 @@ The extension alias is `phil_commerce_subscription`.
 phil_commerce_subscription:
     payment_attempts: 3             # the default
     abandon_pending_after_days: 7   # the default
+    unpaid_after_days: 7            # the default
+    end_past_due_after_days: 30     # the default
     immediate_downgrades: false     # the default
     gift_redeem_within_days: 365    # the default
     price_increases:
@@ -25,8 +27,10 @@ phil_commerce_subscription:
 
 | Key | Type | Default | Effect |
 |---|---|---|---|
-| `payment_attempts` | int, 1 to 10 | `3` | How many failed payments of a renewal end a subscription; it stays past due, with access, until then |
+| `payment_attempts` | int, 1 to 10 | `3` | How many failed payments of a renewal end a subscription; it stays past due, with access, until then or for `end_past_due_after_days` |
 | `abandon_pending_after_days` | int, 1 to 365 | `7` | How many days a subscription whose first period was never paid stays pending before `sweep()` ends it |
+| `unpaid_after_days` | int, 1 to 60 | `7` | How many days a renewal or a change of tier awaits its payment before `sweep()` counts it as failed: the renewal falls past due, the change is dropped; see [An order left unpaid](subscriptions.md#an-order-left-unpaid) |
+| `end_past_due_after_days` | int, 1 to 365 | `30` | How many days a subscription stays past due before `sweep()` ends it, whatever the payment attempts left |
 | `immediate_downgrades` | bool | `false` | Whether `changeNow()` to a lower tier takes effect at once, prorated, rather than at the next renewal |
 | `gift_redeem_within_days` | int, 1 to 3650 | `365` | How many days the code of a paid gift redeems it |
 | `price_increases.minimum_notice_days` | int, 0 to 365 | `30` | How many days at least separate the notice of a price increase from the moment it applies; see [Price increases](price-increases.md) |
@@ -66,7 +70,7 @@ phil_commerce_subscription:
 
 With DoctrineBundle, the module prepends the attribute mapping of `Domain\Model`. Generate a migration for the tables
 `phil_commerce_subscription_offer`, `phil_commerce_subscription`, `phil_commerce_subscription_gift`,
-`phil_commerce_subscription_seat` and `phil_commerce_subscription_order_address`. The columns `delivery_address` and
-`last_shipped_at` of `phil_commerce_subscription`, and those of a [price increase](price-increases.md#storage), are
+`phil_commerce_subscription_seat` and `phil_commerce_subscription_order_address`. The columns `delivery_address`,
+`last_shipped_at` and `unpaid_since` of `phil_commerce_subscription`, and those of a [price increase](price-increases.md#storage), are
 nullable or have a default, so the migration that adds them to an existing table leaves its rows as they are. Without
 DoctrineBundle, every service reads a repository: the application declares them itself, with its own adapters.
