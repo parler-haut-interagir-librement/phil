@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=434ec43b4535de79ec392fb6aeae10c6d37d1caa5f3d339691c8eb3c269dba1a -->
+<!-- phil-dev source-sha256=f52478b8de050a48cfccca84454fe923a3cf11f0bf792cba49b90568eba3d785 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,10 @@ La prochaine version est la 0.4.1-alpha.
 
 ### Corrigé
 
+- Un compte qui doit choisir son locataire et donner un deuxième facteur de `phil/identity-provider-bundle`, ou accepter
+  les conditions de `phil/terms-bundle`, se connecte de nouveau : le sélecteur et cette étape se le renvoyaient sans fin.
+  Les routes de ces étapes, `ResolveActiveTenant::REQUIRED_STEPS`, n'attendent plus le choix, qui vient ensuite. Voir la
+  [mise à niveau](doc/fr/upgrading.md#de-la-040-à-la-041).
 - Demande `psr/container`, dont l'écouteur qui retient le locataire d'une connexion prend le `ContainerInterface` : il
   n'était installé que parce que Symfony le demande.
 

@@ -1,5 +1,11 @@
 # Upgrading
 
+## From 0.4.0 to 0.4.1
+
+Remove from `request.ignored_routes` the routes of `phil/identity-provider-bundle` and `phil/terms-bundle` listed to get
+out of an endless redirection between the selector and the second factor or the terms: `ResolveActiveTenant` knows them,
+and enters the tenant there when it needs no choice ([integrations.md](integrations.md)).
+
 ## From 0.3 to 0.4
 
 0.4 closes paths between tenants in the scoped sessions and the "remember me" cookies

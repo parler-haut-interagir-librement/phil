@@ -68,6 +68,12 @@ authenticated account. A listener of the application that must run before or aft
 Sub-requests share the main request's tenant. The selector route, `phil_tenancy_switch` and
 `request.ignored_routes` are not resolved, so an account that must choose can reach them; they run in no tenant.
 
+The steps `phil/identity-provider-bundle` and `phil/terms-bundle` require of an account — the second factor, the terms to
+accept, and the logout of OpenID Connect — are resolved but never redirect to the selector
+(`ResolveActiveTenant::REQUIRED_STEPS`): the account finishes them first, then chooses its tenant. A step of the
+application that every account must take, on a page the selector itself is sent to, is listed in
+`request.ignored_routes`; otherwise the two send the account to each other for ever.
+
 A request already in a tenant — one whose host serves it — is not resolved again, but a signed-in account must reach
 that tenant (`ActiveTenant::canReach()`), whatever the route: otherwise the listener throws an
 `AccessDeniedHttpException`, a `403`. With the reachable tenants and this listener,

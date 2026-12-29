@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07998be71b3c1e49758fcbedf2f5f34668d575471488bcb0c413ec2070a86cc1 -->
+<!-- phil-dev source-sha256=5aa4e21081597b3b349d7a3304e25f7d37b1373f114da4a745b77fc9976e894d -->
 # Modèle de menaces
 
 Ce dont le bundle se défend, comment, et ce qu'il laisse à l'application. Une revue de sécurité par quelqu'un qui n'a pas
@@ -74,7 +74,7 @@ Ce dont le bundle se défend, comment, et ce qu'il laisse à l'application. Une 
 | Une session volée après un changement de mot de passe | Un mot de passe nouveau ou réinitialisé ferme les autres sessions et leurs jetons ; `AccountUser::isEqualTo()` compare l'empreinte du mot de passe, de sorte qu'une session ouverte avant le changement prend fin à sa requête suivante. |
 | Une session ouverte depuis longtemps utilisée pour une action sensible | `PHIL_STEP_UP` demande une preuve récente de la méthode la plus forte. |
 | Une session mémorisée qui répond à `max_age` | Une session qui ne détient aucune preuve, comme celle que restaure `remember_me`, s'ouvre de nouveau quand un client demande `max_age`. |
-| Un deuxième facteur contourné | La deuxième étape est imposée à chaque requête jusqu'à ce qu'une preuve forte soit sur le jeton ; seules les routes nommées exactement restent ouvertes — le défi, son code, la connexion par clé d'accès et `open_routes` —, aucun préfixe. Une requête qui connecte d'elle-même, par un cookie « se souvenir de moi » ou par HTTP Basic, est envoyée au défi dès cette connexion ; et le fournisseur ne donne aucun code à un compte qui a une application et dont la session n'a prouvé aucun second facteur. |
+| Un deuxième facteur contourné | La deuxième étape est imposée à chaque requête jusqu'à ce qu'une preuve forte soit sur le jeton ; seules les routes nommées exactement restent ouvertes — le défi, son code, la connexion par clé d'accès, la déconnexion d'OpenID Connect et `open_routes` —, aucun préfixe. Une requête qui connecte d'elle-même, par un cookie « se souvenir de moi » ou par HTTP Basic, est envoyée au défi dès cette connexion ; et le fournisseur ne donne aucun code à un compte qui a une application et dont la session n'a prouvé aucun second facteur. |
 | Falsification de requête inter-sites | Chaque formulaire et chaque requête de script porte un jeton CSRF ; la déconnexion depuis un lien demande de confirmer. Une identité fédérée n'est liée à un compte connecté que par le formulaire de la page du compte, après une preuve récente. |
 
 ## Attaques sur le fournisseur

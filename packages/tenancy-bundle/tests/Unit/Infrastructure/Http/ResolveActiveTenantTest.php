@@ -12,6 +12,7 @@ use Phil\TenancyBundle\Infrastructure\Http\ResolveActiveTenant;
 use Phil\TenancyBundle\Tests\Unit\Application\Fixture\FixedReachableTenants;
 use Phil\TenancyBundle\Tests\Unit\Application\Fixture\InMemoryActiveTenantStore;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -50,6 +51,61 @@ final class ResolveActiveTenantTest extends TestCase
         self::assertInstanceOf(RedirectResponse::class, $response);
         self::assertSame('select{"target":"\/invoices?page=2"}', $response->getTargetUrl());
         self::assertNull($context->current());
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function requiredSteps(): iterable
+    {
+        yield 'the challenge of the second factor' => ['phil_identity_provider_challenge'];
+        yield 'the code of the second factor' => ['phil_identity_provider_code_check'];
+        yield 'the options of a passkey' => ['phil_identity_provider_passkey_login_options'];
+        yield 'the sign-in with a passkey' => ['phil_identity_provider_passkey_login'];
+        yield 'the logout of OpenID Connect' => ['phil_identity_provider_oidc_end_session'];
+        yield 'the acceptance of the terms' => ['phil_terms_accept'];
+        yield 'the policy in force' => ['phil_terms_policy'];
+        yield 'a version of a policy' => ['phil_terms_version'];
+        yield 'the changes of a policy' => ['phil_terms_changes'];
+    }
+
+    #[DataProvider('requiredSteps')]
+    public function testAStepAnotherPackageRequiresWaitsForNoChoice(string $route): void
+    {
+        $context = new TenantContext();
+        $request = Request::create('/step');
+        $request->attributes->set('_route', $route);
+
+        $event = $this->event($request);
+
+        $this->listener($context, ['retail', 'wholesale'])($event);
+
+        self::assertFalse($event->hasResponse());
+        self::assertNull($context->current());
+    }
+
+    #[DataProvider('requiredSteps')]
+    public function testTheOnlyTenantIsEnteredAtAStepAnotherPackageRequires(string $route): void
+    {
+        $context = new TenantContext();
+        $request = Request::create('/step');
+        $request->attributes->set('_route', $route);
+
+        $this->listener($context, ['retail'])($this->event($request));
+
+        self::assertSame('retail', $context->current()?->value);
+    }
+
+    public function testARouteNamedAfterARequiredStepWaitsForTheChoice(): void
+    {
+        $request = Request::create('/step');
+        $request->attributes->set('_route', 'phil_terms_admin_list');
+
+        $event = $this->event($request);
+
+        $this->listener(new TenantContext(), ['retail', 'wholesale'])($event);
+
+        self::assertTrue($event->hasResponse());
     }
 
     public function testAnUnsafeRequestIsSentToTheSelectorWithoutItsPage(): void

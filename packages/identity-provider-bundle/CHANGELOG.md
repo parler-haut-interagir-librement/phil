@@ -17,6 +17,11 @@ The next version is 0.9.1-alpha.
 - A sign-in is refused when the passkey's backup eligibility is no longer the one recorded at its registration.
   `RelyingParty::verifyAssertion()` takes it, last and optional.
 
+### Fixed
+
+- A person who has not given their second factor signs out by the logout a client of OpenID Connect asks for: the second
+  step sent them to the challenge instead. `phil_identity_provider_oidc_end_session` joins the routes that stay open.
+
 ### Changed
 
 - Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.

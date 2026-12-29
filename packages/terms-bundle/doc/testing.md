@@ -7,7 +7,7 @@
 | `Terms` | Numbering, material first versions, moments past, formats, events and notices; accepting upcoming and replaced versions |
 | `Outstanding` and the reminders | Batches of 500, the latest material version, the members who will not be in order; a run delivered twice reminds a member once a day of the site's time zone, in UTC by default, a failed batch is sent by the retry, the days before are forgotten |
 | The stores | SQLite in memory: the columns and indexes, the order, the refusal of a taken number, the pages of members, a reminder claimed once per policy, version, member and day and released, the erasure, read in the raw rows by `AssertsRawErasure` of phil/privacy-bundle too, the rows that no longer read, the moments written and read back in UTC on a server of another time zone |
-| The gate | Pages, APIs, exempt routes and paths, visitors and sub-requests, the problem in two languages |
+| The gate | Pages, APIs, exempt routes and paths, visitors and sub-requests, the problem in two languages; a kernel with phil/identity-provider-bundle: the second factor, then the terms, by a code, a passkey and OpenID Connect, and the ways out |
 | The pages | The acceptance page and its form, the targets, the public pages, the changes, the cache headers |
 | The administration | The list and its moments in the time zone of the administration, the form, every refusal, the role and the token |
 | The EasyAdmin back office | A kernel with EasyAdmin and a dashboard, without the bundle's routes: the grafted routes, the menu's link, the pages in the dashboard's layout, a version published and the redirection on the dashboard, the role; the menu item and the routes of a request |

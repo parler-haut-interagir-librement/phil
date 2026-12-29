@@ -21,7 +21,8 @@ use Symfony\Component\Security\Core\User\UserInterface;
  * again; without a selector route, or with no tenant reachable, the request carries on in no tenant and the
  * Doctrine filter fails closed.
  *
- * The selector, the switch and the ignored routes are not resolved: an account that must choose reaches them. Nor is
+ * The selector, the switch and the ignored routes are not resolved: an account that must choose reaches them. The
+ * steps another package requires of the account, `REQUIRED_STEPS`, are resolved, but wait for no choice. Nor is
  * a request already in a tenant, such as one whose host serves a tenant; but a signed-in account must reach that
  * tenant, whatever the route, or the request is refused with a `403`: a session that signed in on no tenant, on a
  * central domain whose cookie the hosts share, never acts in a tenant the account cannot reach. A visitor who is not
@@ -30,6 +31,23 @@ use Symfony\Component\Security\Core\User\UserInterface;
  */
 final readonly class ResolveActiveTenant
 {
+    /**
+     * The routes, by their exact names, where phil/identity-provider-bundle asks for a second factor or signs out, and
+     * where phil/terms-bundle has the terms read and accepted. Both keep an account from the selector until it is done
+     * there: sent to the selector from one of them, it would go back and forth for ever.
+     */
+    public const array REQUIRED_STEPS = [
+        'phil_identity_provider_challenge',
+        'phil_identity_provider_code_check',
+        'phil_identity_provider_passkey_login_options',
+        'phil_identity_provider_passkey_login',
+        'phil_identity_provider_oidc_end_session',
+        'phil_terms_accept',
+        'phil_terms_policy',
+        'phil_terms_version',
+        'phil_terms_changes',
+    ];
+
     /** @var list<string> */
     private array $unresolvedRoutes;
 
@@ -65,7 +83,9 @@ final readonly class ResolveActiveTenant
             return;
         }
 
-        if (\in_array($request->attributes->get('_route'), $this->unresolvedRoutes, true)) {
+        $route = $request->attributes->get('_route');
+
+        if (\in_array($route, $this->unresolvedRoutes, true)) {
             return;
         }
 
@@ -75,7 +95,7 @@ final readonly class ResolveActiveTenant
             $this->context->enter($resolution->tenant());
         }
 
-        if (Outcome::SelectionRequired === $resolution->outcome && null !== $this->selectorRoute) {
+        if (Outcome::SelectionRequired === $resolution->outcome && null !== $this->selectorRoute && !\in_array($route, self::REQUIRED_STEPS, true)) {
             $parameters = $request->isMethodSafe() ? ['target' => $request->getRequestUri()] : [];
             $event->setResponse(new RedirectResponse($this->urls->generate($this->selectorRoute, $parameters)));
         }

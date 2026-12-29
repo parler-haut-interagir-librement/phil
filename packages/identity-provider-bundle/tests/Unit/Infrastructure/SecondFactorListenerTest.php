@@ -49,6 +49,7 @@ final class SecondFactorListenerTest extends TestCase
         yield 'the code posted' => ['phil_identity_provider_code_check', true];
         yield 'the passkey options' => ['phil_identity_provider_passkey_login_options', true];
         yield 'the passkey sign-in' => ['phil_identity_provider_passkey_login', true];
+        yield 'the logout a client asks for' => ['phil_identity_provider_oidc_end_session', true];
         yield 'a route the configuration lists' => ['app_logout', true];
         yield 'a route named after the challenge' => ['phil_identity_provider_challenge_admin', false];
         yield 'a route named after the code' => ['phil_identity_provider_code', false];

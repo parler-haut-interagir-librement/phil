@@ -58,7 +58,7 @@ phil_identity_provider:
 | `require_verified_email` | `false` | Whether an account signs in only once its address is verified. |
 | `login_route` | `null` | The route of the sign-in form, offered for a re-authentication by password and after a failed external sign-in. |
 | `default_target` | `/` | Where a sign-in by the bundle's authenticators goes when nothing asked for a page. |
-| `open_routes` | `[]` | Routes reachable before the second step of a sign-in, by their exact names, such as the logout route; in development, `_wdt` and `_profiler` if the toolbar should show. Beside them, only the challenge, the code it posts and the sign-in with a passkey are open. |
+| `open_routes` | `[]` | Routes reachable before the second step of a sign-in, by their exact names, such as the logout route; in development, `_wdt` and `_profiler` if the toolbar should show. Beside them, only the challenge, the code it posts, the sign-in with a passkey and the logout of OpenID Connect are open. |
 | `mailer.from` | `null` | The sender of the emails; without it, nothing is sent and the events still are. |
 | `audit` | `auto` | `auto` writes to `phil/audit-bundle` when it is registered with a `serializer`, `none` nowhere, or the id of an `AuditRecorder`. |
 | `activity.log` | `auto` | Where the [recent activity](activity.md) page reads: `auto` reads `phil/audit-bundle` when the events are written there, `none` turns the page off, or the id of an `ActivityLog`. |

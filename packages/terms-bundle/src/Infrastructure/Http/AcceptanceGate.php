@@ -18,15 +18,34 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Stops a signed-in member who has a version to accept, after the firewall has read the token: a page is sent to the
- * acceptance page, with the address to come back to; an API is answered `403` with an RFC 9457 problem as
- * `application/problem+json`, which lists the versions to accept.
+ * acceptance page, with the address to come back to when it can be asked for again; an API is answered `403` with an
+ * RFC 9457 problem as `application/problem+json`, which lists the versions to accept.
  *
- * A visitor, a sub-request, the bundle's own routes, the exempt routes and the paths under an exempt prefix pass. A
- * request is an API's when its path is under an API prefix, its format is JSON, or its first acceptable type is JSON.
+ * A visitor, a sub-request, the bundle's own routes, those of a sign-in under way, the exempt routes and the paths
+ * under an exempt prefix pass. A request is an API's when its path is under an API prefix, its format is JSON, or its
+ * first acceptable type is JSON.
  */
 final readonly class AcceptanceGate
 {
     public const string ROUTE_PREFIX = 'phil_terms_';
+
+    /**
+     * After the firewall, at 8, and the second factor of phil/identity-provider-bundle, at 6: a member proves who they
+     * are before they accept anything.
+     */
+    public const int PRIORITY = 5;
+
+    /**
+     * The routes of phil/identity-provider-bundle that finish a sign-in or end it, by their exact names. Its second
+     * factor sends there a member who may owe the terms as well: stopped here, they would go back and forth for ever.
+     */
+    public const array SIGN_IN_ROUTES = [
+        'phil_identity_provider_challenge',
+        'phil_identity_provider_code_check',
+        'phil_identity_provider_passkey_login_options',
+        'phil_identity_provider_passkey_login',
+        'phil_identity_provider_oidc_end_session',
+    ];
 
     public const string TITLE = 'Terms to accept';
 
@@ -66,7 +85,7 @@ final readonly class AcceptanceGate
         }
 
         $event->setResponse($this->isApi($request) ? $this->problem($pending) : new RedirectResponse(
-            $this->urls->generate(AcceptanceController::ROUTE, ['target' => $request->getRequestUri()]),
+            $this->urls->generate(AcceptanceController::ROUTE, $request->isMethodSafe() ? ['target' => $request->getRequestUri()] : []),
             Response::HTTP_SEE_OTHER,
             ['Vary' => 'Accept'],
         ));
@@ -76,7 +95,7 @@ final readonly class AcceptanceGate
     {
         $route = $request->attributes->get('_route');
 
-        if (\is_string($route) && (str_starts_with($route, self::ROUTE_PREFIX) || \in_array($route, $this->exemptRoutes, true))) {
+        if (\is_string($route) && (str_starts_with($route, self::ROUTE_PREFIX) || \in_array($route, [...self::SIGN_IN_ROUTES, ...$this->exemptRoutes], true))) {
             return true;
         }
 

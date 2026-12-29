@@ -6,6 +6,7 @@ namespace Phil\IdentityProviderBundle\Infrastructure\Security;
 
 use Phil\IdentityProviderBundle\Application\AccountUser;
 use Phil\IdentityProviderBundle\Application\SecondFactors;
+use Phil\IdentityProviderBundle\Infrastructure\Http\Oidc\EndSessionController;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -21,8 +22,9 @@ use Symfony\Component\Security\Http\Event\LoginSuccessEvent;
  * The second step of a sign-in: an account with a confirmed authenticator application, signed in by a method that is
  * not a second factor — a password, a sign-in link, an external identity —, is sent to the challenge page on every
  * request until the token holds a strong proof (`otp`, `hwk`, `mfa`). Only routes named exactly stay open: the
- * challenge, the code it posts, the sign-in with a passkey, and those the configuration lists — the logout route, and in
- * development the profiler's `_wdt` and `_profiler` if wanted. No prefix opens a route.
+ * challenge, the code it posts, the sign-in with a passkey, the logout a client of OpenID Connect asks for, and those
+ * the configuration lists — the logout route, and in development the profiler's `_wdt` and `_profiler` if wanted. No
+ * prefix opens a route.
  *
  * A request may also sign in on its own, without the session of an earlier one: by a remember-me cookie, by HTTP Basic.
  * It is sent to the challenge as it signs in; an authenticator that answers itself, such as a form, leaves that to the
@@ -40,6 +42,7 @@ final readonly class SecondFactorListener
         OneTimeCodeAuthenticator::ROUTE,
         'phil_identity_provider_passkey_login_options',
         'phil_identity_provider_passkey_login',
+        EndSessionController::END_SESSION,
     ];
 
     /**
