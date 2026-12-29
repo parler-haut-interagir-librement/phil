@@ -25,25 +25,44 @@ final class TextMarks
     private const string ANY = '\xF4\x8F\xBF[\xA0-\xB2]|\\\\u[dD][bB][fF][fF]\\\\u[dD][fF](?:[eE][0-9a-fA-F]|[fF][0-2])|&\#[xX]10[fF][fF](?:[eE][0-9a-fA-F]|[fF][0-2]);|%[fF]4%8[fF]%[bB][fF]%(?:[aA][0-9a-fA-F]|[bB][0-2])';
 
     /**
-     * Where the text without its marks would be an address or a tag that it was not with them. A browser drops the tabs
-     * and the line breaks of an address, and reads a backslash as a slash.
+     * The most marks in a row, whatever tabs and line breaks are between them. A page writes seven between two texts, and
+     * the patterns below read each run again from every mark in it.
      */
-    private const string REVEALING = '~(?(DEFINE)
+    private const int MAX_RUN = 16;
+
+    /** A browser drops the tabs and the line breaks of an address, and reads a backslash as a slash. */
+    private const string GRAMMAR = '(?(DEFINE)
             (?<mark>'.self::ANY.')
             (?<gap>[\t\r\n]|&\#(?:0*(?:9|10|13)|x0*[9ad]);|&(?:tab|newline);|\\\\(?:[tnr]|u000[9ad]|x0[9ad]))
             (?<between>(?:(?&mark)|(?&gap))*+)
             (?<slash>[/\\\\]|&\#(?:0*(?:47|92)|x0*(?:2f|5c));|&b?sol;|\\\\(?:u00|x)(?:2f|5c))
             (?<colon>:|&\#(?:0*58|x0*3a);|&colon;|\\\\(?:u00|x)3a)
-        )
+        )';
+
+    private const string LONG_RUN = '~'.self::GRAMMAR.'(?:(?&mark)(?&gap)*+){'.(self::MAX_RUN + 1).',}+~xi';
+
+    /** Where the text without its marks would be an address or a tag that it was not with them. */
+    private const string REVEALING = '~'.self::GRAMMAR.'
         (?&slash)(?&gap)*+(?&mark)(?&between)(?&slash)
         |(?&mark)(?&between)(?&slash)(?&between)(?&slash)
-        |(?:(?&mark)(?&between)|(?<![a-z0-9+.-]))[a-z](?:[a-z0-9+.-]|(?&mark)|(?&gap))*+(?&colon)(?:(?&between)(?&slash)|(?&mark)*+[a-z0-9?\#%+._\~\xC3-\xE1\xE3-\xF4-])
         |(?:(?&mark)(?&between))?(?:j(?&between)a(?&between)v(?&between)a|v(?&between)b)(?&between)s(?&between)c(?&between)r(?&between)i(?&between)p(?&between)t(?&between)(?&colon)
         |</?[a-z][a-z0-9:-]*+(?&mark)
         |<[/!?]?(?&mark)++(?=[a-z/!?-])
         |<!-(?&mark)++(?=-)
         |\sstyle\s*=\s*(?:"[^"]*+"|\'[^\']*+\')
         ~xi';
+
+    /**
+     * What may be the scheme of an address, up to its colon. Without one, the search goes on after all that was read: the
+     * time follows the length of the text.
+     */
+    private const string SCHEME = '~'.self::GRAMMAR.'
+        (?:[a-z0-9+.-]|(?&mark)|(?&gap))++
+        (?:(?&colon)(?:(?&between)(?=(?&slash))|(?&mark)*+(?=[a-z0-9?\#%+._\~\xC3-\xE1\xE3-\xF4-]))|(*SKIP)(*FAIL))
+        ~xi';
+
+    /** The first letter of a scheme, with the marks before it; the one of an escaped tab or line break is none. */
+    private const string SCHEME_START = '~'.self::GRAMMAR.'(?&gap)(*SKIP)(*FAIL)|(?:(?&mark)(?&between)|(?<![a-z0-9+.-]))[a-z]~xi';
 
     private function __construct()
     {
@@ -96,10 +115,22 @@ final class TextMarks
 
     private static function cleaned(string $text): string
     {
-        // When PCRE reaches one of its limits, no mark is removed without a trace.
-        $safe = preg_replace_callback(self::REVEALING, static fn (array $match): string => self::replace($match[0]), $text) ?? self::replace($text);
+        $replace = static fn (array $match): string => self::replace($match[0]);
+        $safe = preg_replace_callback([self::LONG_RUN, self::REVEALING], $replace, $text);
+        $safe = null === $safe ? null : preg_replace_callback(self::SCHEME, static fn (array $match): string => self::unmade($match[0]), $safe);
 
-        return self::replace((string) preg_replace('/'.self::ANY.'/', '', $safe));
+        // When PCRE reaches one of its limits, no mark is removed without a trace.
+        return self::replace((string) preg_replace('/'.self::ANY.'/', '', $safe ?? self::replace($text)));
+    }
+
+    /**
+     * What ends in a colon, with U+FFFD for the marks from the first letter that may start a scheme.
+     */
+    private static function unmade(string $address): string
+    {
+        return 1 === preg_match(self::SCHEME_START, $address, $match, \PREG_OFFSET_CAPTURE)
+            ? substr($address, 0, $match[0][1]).self::replace(substr($address, $match[0][1]))
+            : $address;
     }
 
     /**

@@ -47,7 +47,7 @@ Load the style sheet of the package in the pages of the site too, or the links a
 - A message that is itself an address, such as `https://example.org/fr`, is not marked and has no link: whatever draws it
   must be able to check it. Translate it from the list of the messages.
 - An address in which someone wrote one of these invisible characters is not made whole when they are removed: U+FFFD
-  takes their place, and the address leads nowhere.
+  takes their place, and the address leads nowhere. More than sixteen of them in a row leave U+FFFD in any text.
 
 ## Your own cache
 

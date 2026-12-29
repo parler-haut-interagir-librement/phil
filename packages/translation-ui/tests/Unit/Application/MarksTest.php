@@ -152,6 +152,7 @@ final class MarksTest extends TestCase
         yield 'an hour' => ['<a title="'.TextMarks::wrap(1, '12:30').'">', '<a title="12:30">'];
         yield 'lines of a file' => [TextMarks::wrap(1, 'Nom:')."\r\n42", "Nom:\r\n42"];
         yield 'JSON' => ['{"a":"'.TextMarks::wrap(1, 'Nom:').'\n","'.TextMarks::wrap(2, 'b').'":1}', '{"a":"Nom:\n","b":1}'];
+        yield 'an hour on another line, in JSON' => ['"'.TextMarks::wrap(1, '5').'\n'.TextMarks::wrap(2, '12').':30"', '"5\n12:30"'];
         yield 'a text in an address' => ['<a href="https://example.org/'.rawurlencode(TextMarks::wrap(1, 'été')).'?q='.rawurlencode(TextMarks::wrap(2, 'a:b')).'">', '<a href="https://example.org/%C3%A9t%C3%A9?q=a%3Ab">'];
         yield 'two texts and a slash' => ['<a title="'.TextMarks::wrap(1, 'un').'/'.TextMarks::wrap(2, 'deux').'">', '<a title="un/deux">'];
         yield 'an address read by a person' => ['&lt;'.TextMarks::wrap(1, 'nom').'&gt;', '&lt;nom&gt;'];
@@ -183,6 +184,82 @@ final class MarksTest extends TestCase
 
         self::assertFalse(TextMarks::isIn(TextMarks::strip($text)));
         self::assertLessThan(2_000_000_000, hrtime(true) - $start);
+    }
+
+    /**
+     * Eight times the text, about eight times the time: a time that grew with the square would be 64 times longer.
+     */
+    #[DataProvider('repeated')]
+    public function testTheTimeFollowsTheLength(string $piece): void
+    {
+        $short = str_repeat($piece, 2_048);
+        $long = str_repeat($piece, 16_384);
+        TextMarks::strip($short);
+
+        self::assertLessThan(24 * $this->quickest($short), $this->quickest($long));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function repeated(): iterable
+    {
+        foreach (['raw' => TextMarks::OPEN, 'in an address' => '%F4%8F%BF%B0', 'a reference' => '&#x10FFF0;', 'JSON' => '\\udbff\\udff0'] as $form => $mark) {
+            yield 'marks, '.$form => [$mark];
+            yield 'marks and tabs, '.$form => [$mark."\t"];
+            yield 'letters and marks, '.$form => ['a'.$mark];
+            yield 'marks and digits, '.$form => [$mark.'5'];
+            yield 'letters, tabs and marks, '.$form => ["a\t".$mark];
+            yield 'slashes and marks, '.$form => ['/'.$mark];
+        }
+    }
+
+    /**
+     * Sixteen marks in a row leave without a trace; a longer run is never one of a page.
+     */
+    public function testALongRunOfMarksLeavesATrace(): void
+    {
+        $mark = TextMarks::OPEN;
+
+        self::assertSame('ab', TextMarks::strip('a'.str_repeat($mark, 16).'b'));
+        self::assertSame("a\u{FFFD}b", TextMarks::strip('a'.str_repeat($mark, 17).'b'));
+        self::assertSame("a\t\t\tb", TextMarks::strip('a'.str_repeat($mark, 5)."\t".str_repeat($mark, 5)."\t".str_repeat($mark, 6)."\tb"));
+        self::assertSame("a\u{FFFD}\t\u{FFFD}b", TextMarks::strip('a'.str_repeat($mark, 8)."\t".str_repeat($mark, 9).'b'));
+        self::assertSame('a%EF%BF%BDb', TextMarks::strip('a'.str_repeat('%F4%8F%BF%B0', 17).'b'));
+        // Two texts far apart, and a column of texts, are ordinary.
+        self::assertSame("un\n".str_repeat(' ', 200).'deux', TextMarks::strip(TextMarks::wrap(4999, 'un')."\n".str_repeat(' ', 200).TextMarks::wrap(5000, 'deux')));
+        self::assertSame(str_repeat("nom\n", 5_000), TextMarks::strip(str_repeat(TextMarks::wrap(4999, 'nom')."\n", 5_000)));
+    }
+
+    /**
+     * However many marks hide it, and wherever they are.
+     */
+    public function testNoNumberOfMarksHidesAScript(): void
+    {
+        foreach ([TextMarks::OPEN, TextMarks::OPEN."\t", '%F4%8F%BF%B0', '&#x10FFF0;'] as $mark) {
+            foreach ([1, 15, 16, 17, 40, 5_000] as $times) {
+                $run = str_repeat($mark, $times);
+
+                foreach ([$run.'javascript:alert(1)', 'java'.$run.'script:alert(1)', 'javascript'.$run.':alert(1)', implode($run, str_split('javascript')).':alert(1)'] as $address) {
+                    $stripped = TextMarks::strip('<a href="'.$address.'">');
+
+                    self::assertFalse(TextMarks::isIn($stripped));
+                    self::assertStringNotContainsString('="javascript:', str_replace("\t", '', $stripped));
+                    self::assertMatchesRegularExpression('/\x{FFFD}|%EF%BF%BD|&#xFFFD;/u', $stripped);
+                }
+            }
+        }
+    }
+
+    /**
+     * Each letter after a mark may start a scheme.
+     */
+    public function testALongSchemeIsReadWhole(): void
+    {
+        self::assertSame(str_repeat("a\u{FFFD}", 2_000).':b', TextMarks::strip(str_repeat('a'.TextMarks::OPEN, 2_000).':b'));
+        // The marks before its first letter are those of another text.
+        self::assertSame("5\u{FFFD}\na\u{FFFD}:b c", TextMarks::strip(TextMarks::OPEN.'5'.TextMarks::OPEN."\na".TextMarks::OPEN.':b c'));
+        self::assertSame('12:30', TextMarks::strip('12'.TextMarks::OPEN.':'.TextMarks::OPEN.'30'));
     }
 
     public function testATextAlreadyMarkedIsMarkedOnce(): void
@@ -336,6 +413,16 @@ final class MarksTest extends TestCase
     private function translations(World $world, PageMarks $marks, Mode $mode): PageTranslations
     {
         return new PageTranslations($world->translations, $world->segmenter, $marks, $mode, $world->policy, $world->site, new SiteLanguages(['fr', 'fr-CA', 'en', 'de']));
+    }
+
+    private function quickest(string $text): float
+    {
+        return min(array_map(static function () use ($text): float {
+            $start = microtime(true);
+            TextMarks::strip($text);
+
+            return microtime(true) - $start;
+        }, range(1, 3)));
     }
 
     /**

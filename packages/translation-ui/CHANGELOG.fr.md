@@ -30,7 +30,8 @@ La prochaine version est la 0.1.0-alpha.
   `PageTranslations`. Les fragments mis en cache par Twig sont dessinés de nouveau pour cette personne, et
   `PageModeCache` fait de même pour votre propre cache. Retirer les caractères invisibles autour d'un texte ne fait
   jamais une adresse, une balise ou un style qui n'a pas été contrôlé, et les chevrons d'un attribut restent échappés,
-  dans un `<noscript>` aussi.
+  dans un `<noscript>` aussi. Le temps que prend ce retrait suit la longueur du texte, quel que soit le nombre de ces
+  caractères.
 - `SegmentChanged`, émis après chaque changement. Un écouteur en erreur est consigné, et le changement reste.
 - Les pages dessinées avec les recettes de `phil/ux-kit-bundle`, avec leurs textes en anglais et en français.
 - La recette Flex `recipe/0.1` : la configuration et les routes, en commentaire jusqu'à ce que l'application ait sa
