@@ -6,6 +6,14 @@ All notable changes to `phil/feed-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.8-alpha.
+
+### Changed
+
+- The development requirements take `phil/content-bundle` 0.6, the minor version released with it, and no earlier one.
+
 ## 0.1.7-alpha - 2026-12-26
 
 ### Changed

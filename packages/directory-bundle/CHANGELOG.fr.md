@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2172fdc7b4350fa61871c33c30c6f1a92c9b7db6156bd7bb97479176603fb1c -->
+<!-- phil-dev source-sha256=2b53299f1c2782a4e248677d486c31784c157a1c7b271f3841737ab9849cf726 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,7 +13,7 @@ La prochaine version est la 0.4.2-alpha.
 
 ### Sécurité
 
-- Exige `phil/content-bundle` 0.5.2-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
+- Exige `phil/content-bundle` 0.6.0-alpha, son dernier correctif de sécurité ; les versions antérieures ne sont plus
   acceptées.
 
 - Une demande d'accès ou d'effacement de `phil/privacy-bundle` atteint le répertoire : seule une application qui

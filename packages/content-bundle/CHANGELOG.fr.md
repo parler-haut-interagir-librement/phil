@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c8bb1d23ea5ad674f6e8f2bc1b6152d2597853210af25af95e05d0d0a7c887b -->
+<!-- phil-dev source-sha256=ea3ee8b1799f44b486f7703eef1af597ead125cc970c217cdff7d418da53e7b5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.5.3-alpha.
+La prochaine version est la 0.6.0-alpha.
 
 Une nouvelle table, `phil_content_approved_draft`, à migrer avant que le nouveau code serve des requêtes
 ([doc/fr/storage.md](doc/fr/storage.md#mise-à-niveau-depuis-052)).
