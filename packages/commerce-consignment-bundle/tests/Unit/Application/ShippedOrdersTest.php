@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Phil\CommerceConsignmentBundle\Tests\Unit\Application;
 
 use Override;
+use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
 use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
 use Phil\CommerceBundle\Domain\ValueObject\LineConfiguration;
 use Phil\CommerceBundle\Domain\ValueObject\OptionChoice;
 use Phil\CommerceBundle\Domain\ValueObject\OptionDefinition;
@@ -26,6 +28,7 @@ use Phil\CommerceConsignmentBundle\Infrastructure\Memory\InMemoryLedgerRepositor
 use Phil\CommerceConsignmentBundle\Tests\Unit\Support\Fixtures;
 use Phil\Money\Currency;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ShippedOrders::class)]
@@ -132,6 +135,113 @@ final class ShippedOrdersTest extends TestCase implements ShippedUnits
     public function testAnOrderThatShippedNothingWritesNothing(): void
     {
         self::assertSame([], $this->orders->record($this->order([[Fixtures::BOOK, 2, 2000]], 'ORD-2'), Fixtures::at(11)));
+    }
+
+    /**
+     * @param non-empty-list<int>             $discounts the promotions on the line, in cents
+     * @param non-empty-list<array{int, int}> $expected  the units and the price of each sale
+     */
+    #[TestWith([1, [-500], [[1, 1500]]], 'a discount')]
+    #[TestWith([1, [-500, -300], [[1, 1200]]], 'two discounts')]
+    #[TestWith([3, [-1], [[2, 2000], [1, 1999]]], 'a cent that does not divide')]
+    #[TestWith([3, [-2], [[1, 2000], [2, 1999]]], 'two cents that do not divide')]
+    #[TestWith([2, [-4000], [[2, 0]]], 'a free line')]
+    #[TestWith([2, [-5000], [[2, 0]]], 'a discount above the line')]
+    public function testUnitsAreSoldAtThePricePaidForTheLine(int $quantity, array $discounts, array $expected): void
+    {
+        $order = $this->order([[Fixtures::BOOK, $quantity, 2000]]);
+        $this->adjust($order, AdjustmentType::Promotion, ...$discounts);
+        $this->shipped = [new ShippedQuantity(Fixtures::BOOK, Fixtures::SHELF, $quantity)];
+
+        self::assertSame($expected, $this->soldAt($this->orders->record($order, Fixtures::at(11))));
+    }
+
+    public function testTwoShipmentsAddUpToTheSamePrice(): void
+    {
+        $order = $this->order([[Fixtures::BOOK, 3, 2000]]);
+        $this->adjust($order, AdjustmentType::Promotion, -1);
+
+        $this->shipped = [new ShippedQuantity(Fixtures::BOOK, Fixtures::SHELF, 1)];
+        $first = $this->soldAt($this->orders->record($order, Fixtures::at(11)));
+        $this->shipped = [new ShippedQuantity(Fixtures::BOOK, Fixtures::SHELF, 3)];
+        $second = $this->soldAt($this->orders->record($order, Fixtures::at(12)));
+
+        self::assertSame([[[1, 2000]], [[1, 2000], [1, 1999]]], [$first, $second]);
+    }
+
+    public function testMoreUnitsThanADiscountedLineHoldsAreRefused(): void
+    {
+        $order = $this->order([[Fixtures::BOOK, 3, 2000]]);
+        $this->adjust($order, AdjustmentType::Promotion, -1);
+        $this->shipped = [new ShippedQuantity(Fixtures::BOOK, Fixtures::SHELF, 4)];
+
+        $this->expectException(ConsignmentRefused::class);
+        $this->expectExceptionMessageIs('The order ORD-1 shipped 4 unit(s) of BOOK-1 and holds 3.');
+        $this->orders->record($order, Fixtures::at(11));
+    }
+
+    public function testADiscountStaysOnItsLine(): void
+    {
+        $order = $this->order([[Fixtures::BOOK, 1, 2000]]);
+        $signed = OptionSet::of(OptionDefinition::choice('dedication', 'Dedication', [OptionChoice::of('signed', 'Signed')]));
+        $order->add(Sellable::of(SellableReference::of('product', Fixtures::BOOK), 'Signed book', Fixtures::cad(3000), 'goods', $signed), 1, Fixtures::cad(3000), LineConfiguration::of(['dedication' => OptionValue::chosen('signed')]));
+        $this->adjust($order, AdjustmentType::Promotion, -500);
+        $this->shipped = [new ShippedQuantity(Fixtures::BOOK, Fixtures::SHELF, 2)];
+
+        self::assertSame([[1, 1500], [1, 3000]], $this->soldAt($this->orders->record($order, Fixtures::at(11))));
+    }
+
+    #[TestWith([AdjustmentType::Option, false, 2250])]
+    #[TestWith([AdjustmentType::Proration, false, 2250])]
+    #[TestWith([AdjustmentType::Promotion, true, 2000])]
+    #[TestWith([AdjustmentType::Tax, false, 2000])]
+    #[TestWith([AdjustmentType::Tax, true, 2000])]
+    #[TestWith([AdjustmentType::Shipping, false, 2000])]
+    #[TestWith([AdjustmentType::Fee, false, 2000])]
+    public function testOnlyWhatChangesThePriceOfTheLineCounts(AdjustmentType $type, bool $neutral, int $price): void
+    {
+        $order = $this->order([[Fixtures::BOOK, 1, 2000]]);
+        $order->replaceAdjustments($type, [Adjustment::of($type, 'Label', Fixtures::cad(250), $order->lines()[0]->reference, $neutral)]);
+
+        $this->shipped = [new ShippedQuantity(Fixtures::BOOK, Fixtures::SHELF, 1)];
+
+        self::assertSame([[1, $price]], $this->soldAt($this->orders->record($order, Fixtures::at(11))));
+    }
+
+    public function testAnAdjustmentOnNoLineIsNotSplit(): void
+    {
+        $order = $this->order([[Fixtures::BOOK, 1, 2000]]);
+        $order->replaceAdjustments(AdjustmentType::Promotion, [Adjustment::of(AdjustmentType::Promotion, 'Label', Fixtures::cad(-250))]);
+
+        $this->shipped = [new ShippedQuantity(Fixtures::BOOK, Fixtures::SHELF, 1)];
+
+        self::assertSame([[1, 2000]], $this->soldAt($this->orders->record($order, Fixtures::at(11))));
+    }
+
+    public function testAReturnTakesBackThePricePaid(): void
+    {
+        $order = $this->order([[Fixtures::BOOK, 1, 2000]]);
+        $this->adjust($order, AdjustmentType::Promotion, -500);
+        $this->shipped = [new ShippedQuantity(Fixtures::BOOK, Fixtures::SHELF, 1)];
+        $this->orders->record($order, Fixtures::at(11));
+
+        self::assertSame([[1, 1500]], $this->soldAt([$this->ledger->returnSold('ORD-1', Fixtures::BOOK, Fixtures::SHELF, 1, Fixtures::at(12))]));
+    }
+
+    private function adjust(Order $order, AdjustmentType $type, int ...$cents): void
+    {
+        $line = $order->lines()[0]->reference;
+        $order->replaceAdjustments($type, array_map(static fn (int $amount): Adjustment => Adjustment::of($type, 'Label', Fixtures::cad($amount), $line), array_values($cents)));
+    }
+
+    /**
+     * @param list<Sale> $sales
+     *
+     * @return list<array{int, int}> the units and the unit price of each sale, in cents
+     */
+    private function soldAt(array $sales): array
+    {
+        return array_map(static fn (Sale $sale): array => [$sale->quantity(), $sale->lines[0]->unitPrice->minorUnits], $sales);
     }
 
     /**

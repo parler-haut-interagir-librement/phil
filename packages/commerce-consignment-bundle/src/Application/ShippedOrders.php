@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Phil\CommerceConsignmentBundle\Application;
 
 use DateTimeImmutable;
+use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
 use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
+use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
 use Phil\CommerceConsignmentBundle\Application\Contract\IssueOrderPolicy;
 use Phil\CommerceConsignmentBundle\Application\Contract\ShippedUnits;
 use Phil\CommerceConsignmentBundle\Domain\Exception\ConsignmentRefused;
@@ -14,7 +17,7 @@ use Phil\CommerceConsignmentBundle\Domain\ValueObject\Sale;
 use Phil\Money\Money;
 
 /**
- * Writes to the ledger what an order of `phil/commerce-bundle` shipped, at the unit price of its lines.
+ * Writes to the ledger what an order of `phil/commerce-bundle` shipped, at the price paid for its lines.
  *
  * The stock module ships the units; this service reads, after it, what left each location and sells that many units
  * in the ledger, under the order's number. A second call writes only what shipped since the first: run it after each
@@ -30,7 +33,7 @@ final readonly class ShippedOrders
     }
 
     /**
-     * @return list<Sale> one per SKU, location and unit price written now; none when everything was written already
+     * @return list<Sale> one per SKU, location and price paid written now; none when everything was written already
      */
     public function record(Order $order, DateTimeImmutable $at): array
     {
@@ -60,22 +63,58 @@ final readonly class ShippedOrders
     }
 
     /**
-     * The unit prices of each SKU's product lines, in the order of the lines: two configured lines of a product share
-     * its SKU and may differ in price.
+     * The prices paid for the units of each SKU's product lines, in the order of the lines: two configured lines of a
+     * product share its SKU and may differ in price.
      *
      * @return array<string, list<array{Money, int}>>
      */
     private function prices(Order $order): array
     {
         $prices = [];
+        $adjustments = $order->adjustmentsByLine();
 
         foreach ($order->lines() as $line) {
             if ('product' === $line->reference->type) {
-                $prices[$line->reference->id][] = [$line->unitPrice, $line->quantity];
+                $paid = $this->paid($line, $adjustments[$line->reference->value()] ?? []);
+                $prices[$line->reference->id] = [...$prices[$line->reference->id] ?? [], ...$this->split($paid, $line->quantity)];
             }
         }
 
         return $prices;
+    }
+
+    /**
+     * What the line was paid before its added tax: its options, promotions and prorations included.
+     *
+     * @param list<Adjustment> $adjustments
+     */
+    private function paid(OrderLine $line, array $adjustments): Money
+    {
+        $paid = $line->subtotal();
+
+        foreach ($adjustments as $adjustment) {
+            if (!$adjustment->neutral && \in_array($adjustment->type, [AdjustmentType::Option, AdjustmentType::Promotion, AdjustmentType::Proration], true)) {
+                $paid = $paid->add($adjustment->amount);
+            }
+        }
+
+        return $paid->isNegative() ? Money::zero($paid->currency) : $paid;
+    }
+
+    /**
+     * The first units carry the cents that do not divide, so that the units add up to what was paid; a part may be empty.
+     *
+     * @return list<array{Money, int}>
+     */
+    private function split(Money $paid, int $quantity): array
+    {
+        $price = intdiv($paid->minorUnits, $quantity);
+        $dearer = $paid->minorUnits % $quantity;
+
+        return [
+            [Money::of($price + 1, $paid->currency), $dearer],
+            [Money::of($price, $paid->currency), $quantity - $dearer],
+        ];
     }
 
     /**
