@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d74683e66674cd5493b59831d1a10f9126ab2c5cffa9de17ad04fdf48abb980d -->
+<!-- phil-dev source-sha256=5c01ef830cfccf4ffa97e9d1fb3f10f281d62eba60b60d2dc24684b98f7124d5 -->
 # Mise à niveau
 
 [English](UPGRADE.md)
@@ -36,6 +36,11 @@ UNION ALL SELECT 'phil_commerce_return_order_lock.order_number' AS source, o.num
 
 Jusqu'à la 0.5, un retour ne pouvait pas être écrit du tout sur MySQL et MariaDB : la colonne `lines`, un mot réservé
 là-bas, n'était pas entre guillemets. Les tables sont les mêmes, et cette correction ne demande aucune migration.
+
+### Un bordereau sans commande
+
+`ReturnSlip::$orderNumber` vaut `null` pour un retour sans reçu, au lieu de `no-receipt:` suivi de l'identifiant du
+client. Un `ReturnSlipRenderer` à vous omet alors la commande ; `PagedMediaReturnSlips` le fait.
 
 ### Commandes qu'un échange a payées en entier
 

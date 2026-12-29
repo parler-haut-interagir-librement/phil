@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cd371e02f23f9f96d0b261a746b88f6aa5c7edb1c92db14db7f40d1c16e2770a -->
+<!-- phil-dev source-sha256=4be71ebdc4f61d7c3545b50af371cbc30bb52200b8bc8d85872fe57584f5b585 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,9 @@ La prochaine version est la 0.6.0-alpha.
   `Ann` comptaient contre `ann`. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/commerce-catalog-bundle` avant la 0.4 : sur MySQL et MariaDB, l'exemplaire communautaire de `Ann` était
   pris pour celui de `ann`. Exécutez sa migration sur MySQL et MariaDB.
+- Le bordereau d'un retour sans reçu n'imprime plus l'identifiant du client comme numéro de commande : il n'imprime
+  aucune commande. **Rupture** : `ReturnSlip::$orderNumber` vaut `null` pour un tel retour ; un `ReturnSlipRenderer` à
+  vous omet alors la commande.
 
 ### Modifié
 

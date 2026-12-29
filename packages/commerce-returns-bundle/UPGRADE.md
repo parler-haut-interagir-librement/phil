@@ -36,6 +36,11 @@ UNION ALL SELECT 'phil_commerce_return_order_lock.order_number' AS source, o.num
 Until 0.5, a return could not be written on MySQL and MariaDB at all: the column `lines`, a reserved word there, was
 not quoted. The tables are the same, and that fix asks for no migration.
 
+### A slip without an order
+
+`ReturnSlip::$orderNumber` is `null` for a return without a receipt, instead of `no-receipt:` and the customer's
+identifier. A `ReturnSlipRenderer` of your own leaves the order out then; `PagedMediaReturnSlips` does.
+
 ### Orders an exchange paid in full
 
 Until 0.5, an order paid in full by an exchange was not announced by `OrderPurchased`. It is from now on; the orders

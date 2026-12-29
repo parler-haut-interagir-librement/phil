@@ -17,7 +17,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * `ReturnSlipRenderer` on the native writer of `phil/paged-media`: a Letter page — more when the lines need them —
- * with the slip's number, the order and the return, the tracking number of the label, then each line's description,
+ * with the slip's number, the order — when there is one — and the return, the tracking number of the label, then each line's description,
  * units and reason, and what to do with the slip. Its words are the keys `phil_commerce_returns.slip.*`,
  * `phil_commerce_returns.reason.*` and the shop's `phil_commerce_returns.shop_reason.*` of the domain
  * `phil_commerce_returns`, in the locale given, or in English without a translator. It holds no state between two slips.
@@ -68,12 +68,12 @@ final readonly class PagedMediaReturnSlips implements ReturnSlipRenderer
         $document->text(self::MARGIN, $y, $this->word('phil_commerce_returns.slip.title', $locale), 20, StandardFont::HelveticaBold);
         $y -= 2 * self::LEADING;
 
-        $facts = [
+        $facts = array_filter([
             'phil_commerce_returns.slip.number' => $slip->number,
             'phil_commerce_returns.slip.order' => $slip->orderNumber,
             'phil_commerce_returns.slip.return' => $slip->returnId,
             'phil_commerce_returns.slip.printed' => $slip->printedAt->format('Y-m-d'),
-        ];
+        ], static fn (?string $value): bool => null !== $value);
 
         if ($slip->label instanceof ReturnLabel) {
             $facts['phil_commerce_returns.slip.tracking'] = $slip->label->carrier.' '.$slip->label->tracking;

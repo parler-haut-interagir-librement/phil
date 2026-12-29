@@ -121,6 +121,16 @@ final class PagedMediaReturnSlipsTest extends TestCase
             PDF."\n"], $this->pages($pdf));
     }
 
+    public function testASlipWithoutAnOrderLeavesItsLineOut(): void
+    {
+        $slip = new ReturnSlip('RS-1', '0190', null, new DateTimeImmutable('2026-11-03 10:00:00'), [['line' => 'product:T', 'description' => 'Short', 'quantity' => 3, 'reason' => ReturnReason::WrongItem]], null);
+
+        [$page] = $this->pages(new PagedMediaReturnSlips()->render($slip));
+
+        self::assertStringNotContainsString('(Order)', $page);
+        self::assertStringContainsString("BT /F2 11 Tf 164 686 Td (RS-1) Tj ET\nBT /F1 11 Tf 54 670 Td (Return) Tj ET\nBT /F2 11 Tf 164 670 Td (0190) Tj ET", $page);
+    }
+
     /**
      * The description wraps in 352 points: a text of 351.3 stays on a line, one of 352.6 does not.
      */

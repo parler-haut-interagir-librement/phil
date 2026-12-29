@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af65622f90b2c9d0ee13ecb13f64fbe59191dfdb4687b366c2003649f823cc68 -->
+<!-- phil-dev source-sha256=5972fa6e252108e8ed462fdb3b5e194d210a385abd17aed6e3bbb62ecb43b6ed -->
 # Notes de crédit et bordereaux
 
 ## La note de crédit d'un retour
@@ -44,7 +44,7 @@ $pdf = $entityManager->wrapInTransaction(fn () => $slips->print($return->id, $cl
 
 Le bordereau va dans le colis d'un retour autorisé : son numéro, la commande et le retour, le transporteur de
 l'étiquette et son numéro de suivi quand il y en a une, puis la description, les unités et la raison de chaque ligne,
-et ce qu'il faut faire du bordereau.
+et ce qu'il faut faire du bordereau. Un retour sans reçu n'a pas de commande : son bordereau n'en nomme aucune.
 
 | Membre de `ReturnSlips` | Ce qu'il fait |
 |---|---|

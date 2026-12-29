@@ -41,7 +41,8 @@ $pdf = $entityManager->wrapInTransaction(fn () => $slips->print($return->id, $cl
 ```
 
 The slip goes in the parcel of an authorized return: its number, the order and the return, the label's carrier and
-tracking number when there is one, then each line's description, units and reason, and what to do with the slip.
+tracking number when there is one, then each line's description, units and reason, and what to do with the slip. A
+return without a receipt has no order: its slip names none.
 
 | Member of `ReturnSlips` | What it does |
 |---|---|

@@ -25,6 +25,9 @@ The next version is 0.6.0-alpha.
   against `ann`. Run its migration on MySQL and MariaDB.
 - Refuses `phil/commerce-catalog-bundle` before 0.4: on MySQL and MariaDB, the community copy of `Ann` was taken for
   one of `ann`. Run its migration on MySQL and MariaDB.
+- The slip of a return without a receipt no longer prints the customer's identifier as its order number: it prints no
+  order. **Breaking**: `ReturnSlip::$orderNumber` is `null` for such a return; a `ReturnSlipRenderer` of your own leaves
+  the order out.
 
 ### Changed
 
