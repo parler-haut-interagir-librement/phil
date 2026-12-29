@@ -54,7 +54,7 @@ final class Movement
         private readonly int $balanceAfterMinorUnits,
         #[ORM\Column(name: 'currency', length: 3, options: ['fixed' => true])]
         private readonly string $currencyCode,
-        #[ORM\Column(name: 'occurred_at')]
+        #[ORM\Column(name: 'occurred_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $occurredAt,
         #[ORM\Column(name: 'order_number', length: 64, nullable: true)]
         public readonly ?string $orderNumber,

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8806052eaa052403a784a0ec6caf6087d8c3863f4b37b232253aba63928a0474 -->
+<!-- phil-dev source-sha256=900d35ae0a1a3ac373a42d0fbcbb6754694cbddff46e6f06de16a2a535660506 -->
 # Valeur stockée
 
 Deux instruments gardent une valeur dans une devise : une **carte-cadeau**, connue par son code, au bénéfice de qui la
@@ -352,8 +352,8 @@ foreach ($storedValueLiability->at(new DateTimeImmutable('2026-11-30 23:59:59 Am
 | `instruments` | Combien d'instruments ont un solde autre que zéro |
 
 Chaque ligne additionne les soldes que laissent les mouvements jusqu'à ce moment, inclus : un rapport pour la fin d'un
-mois passé se lit de la même façon chaque fois qu'il est produit, quoi qu'on ait dépensé ou rechargé depuis. Une carte
-annulée ne porte rien. Les lignes viennent par devise, puis par sorte, puis par origine. Si la valeur d'une carte
+mois passé se lit de la même façon chaque fois qu'il est produit, quoi qu'on ait dépensé ou rechargé depuis. Les
+moments sont gardés en UTC : demandez dans le fuseau que vous voulez. Une carte annulée ne porte rien. Les lignes viennent par devise, puis par sorte, puis par origine. Si la valeur d'une carte
 passée son échéance reste due, et si les cartes données comptent au passif, relève de la loi et du comptable : le
 rapport montre les deux à part.
 

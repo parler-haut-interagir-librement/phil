@@ -31,6 +31,10 @@ The next version is 0.4.0-alpha.
   its courses, downloads and seats were not granted, nor its wish list counted. An order already paid that way is not
   announced afterwards: grant by hand what it bought. See
   [Paying with stored value](doc/stored-value.md#paying-with-stored-value).
+- The value held at a moment no longer depends on the time zone it is asked in: `occurred_at`, `opened_at` and
+  `issued_at` are written, compared and read in UTC. The schema does not change. **When PHP or your clock was not in
+  UTC**, convert the rows once: see [Moments in UTC](doc/installation.md#moments-in-utc). The expiry of a card does not
+  change.
 
 ## 0.3.1-alpha - 2026-12-26
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be653f8932ef789ce9b619572c2fce2207543be22b7ef9d034d5356f8d3c241f -->
+<!-- phil-dev source-sha256=e1ff40e7fcf86b384d422c557c742bff00971ee146117ef2012ddc8b4cb97636 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -33,6 +33,10 @@ La prochaine version est la 0.4.0-alpha.
   ne l'était jamais, si bien que ses cours, téléchargements et places n'étaient pas accordés, ni sa liste de souhaits
   comptée. Une commande déjà payée ainsi n'est pas annoncée après coup : accordez à la main ce qu'elle a acheté. Voir
   [Payer avec une valeur stockée](doc/fr/stored-value.md#payer-avec-la-valeur-stockée).
+- La valeur détenue à un moment ne dépend plus du fuseau dans lequel on la demande : `occurred_at`, `opened_at` et
+  `issued_at` sont écrits, comparés et relus en UTC. Le schéma ne change pas. **Si PHP ou votre horloge n'était pas en
+  UTC**, convertissez les lignes une fois : voir [Les moments en UTC](doc/fr/installation.md#les-moments-en-utc).
+  L'échéance d'une carte ne change pas.
 
 ## 0.3.1-alpha - 2026-12-26
 

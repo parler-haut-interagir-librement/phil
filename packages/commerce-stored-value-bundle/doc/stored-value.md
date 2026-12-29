@@ -336,7 +336,8 @@ foreach ($storedValueLiability->at(new DateTimeImmutable('2026-11-30 23:59:59 Am
 | `instruments` | How many instruments hold a balance other than zero |
 
 Each line sums the balances the movements up to that moment, included, leave: a report for the end of a past month
-reads the same whenever it is run, whatever was spent or loaded since. A voided card holds nothing. The lines come by
+reads the same whenever it is run, whatever was spent or loaded since. Moments are kept in UTC: ask in any time zone. A
+voided card holds nothing. The lines come by
 currency, then kind, then origin. Whether value on a card past its expiry stays owed, and whether given cards count as
 a liability, is the law's and the accountant's: the report shows both apart.
 

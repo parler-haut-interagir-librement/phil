@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceStoredValueBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use DateTimeInterface;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\ORM\Configuration;
 use Doctrine\ORM\EntityManager;
@@ -14,7 +15,9 @@ use Phil\CommerceStoredValueBundle\Application\InstrumentBalance;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\GiftCardOrigin;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\InstrumentKind;
 use Phil\CommerceStoredValueBundle\Domain\Instrument\MovementKind;
+use Phil\CommerceStoredValueBundle\Domain\Model\GiftCardBatch;
 use Phil\CommerceStoredValueBundle\Domain\Model\Instrument;
+use Phil\CommerceStoredValueBundle\Domain\Model\Movement;
 use Phil\CommerceStoredValueBundle\Domain\ValueObject\GiftCardCode;
 use Phil\CommerceStoredValueBundle\Infrastructure\Doctrine\DoctrineStoredValueRepository;
 use Phil\Money\Currency;
@@ -75,6 +78,50 @@ final class DoctrineStoredValueLedgerTest extends TestCase
         ], array_map(static fn (InstrumentBalance $held): array => [$held->kind, $held->origin, $held->expiresAt?->format('Y-m-d'), $held->balance->minorUnits, $held->balance->currency->code], $balances));
         self::assertSame([], $this->repository->balancesAt(new DateTimeImmutable('2026-11-03 09:59:59 UTC')));
         self::assertSame([300, 2_000, 2_000], array_map(static fn (InstrumentBalance $held): int => $held->balance->minorUnits, $this->sortedByAmount($this->repository->balancesAt(new DateTimeImmutable('2026-11-30 00:00:01 UTC')))), 'a second later, the second redemption counts');
+    }
+
+    /**
+     * The same moment asked in two time zones reads the same, and what moved at 02:00 UTC counts at 23:59:59 in Toronto,
+     * which is 04:59:59 UTC.
+     */
+    public function testTheTimeZoneAMomentIsAskedInDoesNotMoveIt(): void
+    {
+        $this->card('AAAA-BBBB-CCCC-DDDD', 5_000, 'CAD', new DateTimeImmutable('2026-12-01 02:00 UTC'));
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        foreach (['2026-11-30 23:59:59 America/Toronto' => 1, '2026-12-01 04:59:59 UTC' => 1, '2026-11-30 21:00:00 America/Toronto' => 1, '2026-11-30 20:59:59 America/Toronto' => 0, '2026-12-01 01:59:59 UTC' => 0] as $moment => $held) {
+            self::assertCount($held, $this->repository->balancesAt(new DateTimeImmutable($moment)), $moment);
+        }
+    }
+
+    /**
+     * The night the clocks go back, 01:30 comes twice: the moments, read back, are still an hour apart and in order.
+     */
+    public function testTheHourThatComesTwiceIsKeptApart(): void
+    {
+        $credit = Instrument::storeCredit('ada', Currency::of('CAD'), new DateTimeImmutable('2026-11-01T01:30:00-04:00'));
+        $this->entityManager->persist($credit);
+        $this->entityManager->persist($credit->credit(MovementKind::Granted, $this->cad(200), new DateTimeImmutable('2026-11-01T01:30:00-05:00')));
+        $this->entityManager->persist($credit->credit(MovementKind::Granted, $this->cad(100), new DateTimeImmutable('2026-11-01T01:30:00-04:00')));
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        self::assertSame(
+            [[100, '2026-11-01T05:30:00+00:00'], [200, '2026-11-01T06:30:00+00:00']],
+            array_map(static fn (Movement $movement): array => [$movement->amount->minorUnits, $movement->occurredAt->format(DateTimeInterface::ATOM)], $this->repository->movementsOf($credit->id)),
+        );
+        self::assertSame('2026-11-01T05:30:00+00:00', $this->repository->findInstrument($credit->id)?->openedAt->format(DateTimeInterface::ATOM));
+    }
+
+    public function testABatchKeepsItsMomentWhateverItsTimeZone(): void
+    {
+        $at = new DateTimeImmutable('2026-11-30 23:00 America/Toronto');
+        $batch = GiftCardBatch::issue('Salon 2026', 1, $at);
+        self::assertTrue($this->repository->addBatch($batch, [Instrument::giftCard(GiftCardCode::fromString('AAAA-BBBB-CCCC-DDDD'), $this->cad(1_000), $at, batch: $batch)]));
+        $this->entityManager->clear();
+
+        self::assertSame('2026-12-01T04:00:00+00:00', $this->repository->batchLabelled('Salon 2026')?->issuedAt->format(DateTimeInterface::ATOM));
     }
 
     /**

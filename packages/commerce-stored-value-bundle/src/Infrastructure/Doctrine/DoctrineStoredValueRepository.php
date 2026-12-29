@@ -7,6 +7,7 @@ namespace Phil\CommerceStoredValueBundle\Infrastructure\Doctrine;
 use DateTimeImmutable;
 use Doctrine\Common\EventManager;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
@@ -149,7 +150,7 @@ final readonly class DoctrineStoredValueRepository implements InstrumentReposito
             ->addGroupBy('i.expiresAt')
             ->having('SUM(m.amountMinorUnits) <> 0')
             ->orderBy('i.id', 'ASC')
-            ->setParameter('at', $at)
+            ->setParameter('at', $at, Types::DATETIME_UTC_IMMUTABLE)
             ->getQuery()
             ->getResult();
 

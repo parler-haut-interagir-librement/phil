@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b97ab3d06e3dcb8db273e3da2b99a48a6a006ca11b8d1f6320bc46402c4308f1 -->
+<!-- phil-dev source-sha256=c44fe4c1fe4c8547cbabd732570847dd605536ae38dafff3c06bcd7c273450c5 -->
 # Installation
 
 ## Prérequis
@@ -202,3 +202,32 @@ FROM phil_commerce_stored_value_movement m
     JOIN phil_commerce_order o ON o.number = m.order_number
 WHERE i.holder = o.customer AND CAST(i.holder AS BINARY) <> CAST(o.customer AS BINARY);
 ```
+
+### Les moments en UTC
+
+Jusqu'à la 0.3, `occurred_at`, `opened_at` et `issued_at` gardaient l'heure locale du moment donné, sans son fuseau. Ils
+sont désormais écrits, comparés et relus en UTC ; le type SQL est le même, et le schéma ne change pas. Si PHP et
+l'horloge de l'application étaient en UTC, il n'y a rien à faire. Sinon, convertissez les lignes une seule fois, dans
+une migration Doctrine de l'application, boutique fermée et avant que le nouveau code écrive quoi que ce soit, en
+donnant le fuseau dans lequel les moments étaient écrits — `America/Toronto` ici :
+
+```sql
+-- MySQL and MariaDB: named zones need the time zone tables (mysql_tzinfo_to_sql).
+UPDATE phil_commerce_stored_value_movement SET occurred_at = CONVERT_TZ(occurred_at, 'America/Toronto', 'UTC');
+UPDATE phil_commerce_stored_value_instrument SET opened_at = CONVERT_TZ(opened_at, 'America/Toronto', 'UTC');
+UPDATE phil_commerce_stored_value_batch SET issued_at = CONVERT_TZ(issued_at, 'America/Toronto', 'UTC');
+
+-- PostgreSQL
+UPDATE phil_commerce_stored_value_movement SET occurred_at = (occurred_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC';
+UPDATE phil_commerce_stored_value_instrument SET opened_at = (opened_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC';
+UPDATE phil_commerce_stored_value_batch SET issued_at = (issued_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC';
+```
+
+- **Sans les tables de fuseaux horaires, `CONVERT_TZ` rend `NULL`** : `SELECT CONVERT_TZ('2026-01-01',
+  'America/Toronto', 'UTC');` doit d'abord répondre une date.
+- **Jamais deux fois** : une seconde exécution déplace encore chaque moment.
+- La nuit où l'on recule les horloges, une heure se produit deux fois, et une heure locale enregistrée ne dit pas
+  laquelle c'était : une ligne de cette heure peut finir avec une heure d'écart.
+- Des lignes écrites dans deux fuseaux se distinguent par une condition que seule l'application connaît.
+
+`expires_at` n'est pas converti : le jour où une carte expire est celui qui lui a été donné.

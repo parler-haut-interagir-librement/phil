@@ -59,7 +59,7 @@ final class Instrument
         public readonly ?string $holder,
         #[ORM\Column(name: 'currency', length: 3, options: ['fixed' => true])]
         private readonly string $currencyCode,
-        #[ORM\Column(name: 'opened_at')]
+        #[ORM\Column(name: 'opened_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $openedAt,
         #[ORM\Column(name: 'expires_at', nullable: true)]
         public readonly ?DateTimeImmutable $expiresAt,
