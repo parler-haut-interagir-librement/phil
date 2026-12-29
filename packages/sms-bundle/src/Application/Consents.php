@@ -75,7 +75,7 @@ final readonly class Consents
 
         $record = new ConsentRecord($key, $status, $this->clock->now(), ConsentSource::Keyword, $sms->body, $digest, $sms->receivedAt);
 
-        if (self::statusAfter([...$this->store->history($key), $record]) !== $status) {
+        if ($this->statusAfter([...$this->store->history($key), $record]) !== $status) {
             return false;
         }
 
@@ -113,7 +113,7 @@ final readonly class Consents
 
         // Only a texted START may be the last record without giving the consent back.
         return ConsentStatus::OptedIn === $last?->status && $last->messageAt instanceof DateTimeImmutable
-            ? self::statusAfter($this->store->history($key))
+            ? $this->statusAfter($this->store->history($key))
             : $last->status ?? ConsentStatus::OptedIn;
     }
 
@@ -124,7 +124,7 @@ final readonly class Consents
      *
      * @param list<ConsentRecord> $records
      */
-    private static function statusAfter(array $records): ConsentStatus
+    private function statusAfter(array $records): ConsentStatus
     {
         $status = ConsentStatus::OptedIn;
         $lastWithdrawal = \PHP_INT_MIN;
@@ -151,7 +151,7 @@ final readonly class Consents
         $after = $this->store->history($record->phone);
 
         // Another process wrote meanwhile, and its listeners may have been told the opposite: this one tells its own.
-        $repeated = self::statusAfter($before) === $record->status && \count($after) === \count($before) + 1;
+        $repeated = $this->statusAfter($before) === $record->status && \count($after) === \count($before) + 1;
 
         if (ConsentStatus::OptedOut === $record->status) {
             $this->events?->dispatch(new RecipientOptedOut($record->phone, $record->source, $record->at, $repeated));
@@ -159,7 +159,7 @@ final readonly class Consents
             return !$repeated;
         }
 
-        if ($repeated || ConsentStatus::OptedIn !== self::statusAfter($after)) {
+        if ($repeated || ConsentStatus::OptedIn !== $this->statusAfter($after)) {
             return false;
         }
 
