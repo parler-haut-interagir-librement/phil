@@ -183,7 +183,7 @@ final class Payment
      */
     public function savedMethod(): ?SavedPaymentMethod
     {
-        return null === $this->savedCustomer || null === $this->savedMethod ? null : SavedPaymentMethod::of($this->method, $this->savedCustomer, $this->savedMethod);
+        return null !== $this->savedCustomer && null !== $this->savedMethod ? SavedPaymentMethod::of($this->method, $this->savedCustomer, $this->savedMethod) : null;
     }
 
     /**

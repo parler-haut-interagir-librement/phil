@@ -96,6 +96,12 @@ return [
                     '\\$basisPoints = \\(int\\) \\$this->basisPoints;',
                 ],
             ],
+            // A charge without the buyer keeps both references of its saved method, or neither.
+            'LogicalAnd' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*\\$this->savedCustomer && null !== \\$this->savedMethod.*',
+                ],
+            ],
             // A cart issue holds at most one method, the payment method of `PaymentMethodWithdrawn` or the delivery method
             // of `DeliveryMethodWithdrawn`, the other null: read in either order, the two give the same method.
             'Coalesce' => [

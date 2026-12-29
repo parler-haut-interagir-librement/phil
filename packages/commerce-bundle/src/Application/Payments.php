@@ -162,7 +162,8 @@ final readonly class Payments
 
         $saved = $payment->savedMethod();
 
-        if (!$payment->awaitsCharge() || !$saved instanceof SavedPaymentMethod) {
+        if (!$saved instanceof SavedPaymentMethod) {
+            // Kept only while the charge waits.
             return;
         }
 

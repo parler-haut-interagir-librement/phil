@@ -9,6 +9,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Driver\Exception as DriverException;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Exception\DeadlockException;
+use Doctrine\DBAL\Types\TypeRegistry;
 use Doctrine\ORM\Decorator\EntityManagerDecorator;
 use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
@@ -34,6 +35,8 @@ use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrinePaymentRepository;
 use Phil\CommerceBundle\Infrastructure\Doctrine\OffSessionCharges;
 use Phil\CommerceBundle\Infrastructure\Doctrine\RetriedTransaction;
+use Phil\CommerceBundle\Infrastructure\Doctrine\Type\AdjustmentsType;
+use Phil\CommerceBundle\Infrastructure\Doctrine\Type\OrderLinesType;
 use Phil\CommerceBundle\Infrastructure\Http\PaymentWebhookController;
 use Phil\CommerceBundle\Tests\Unit\Support\LedgerGateway;
 use Phil\Money\Currency;
@@ -66,6 +69,15 @@ final class OffSessionChargesTest extends TestCase
     {
         $configuration = ORMSetup::createAttributeMetadataConfig([], true);
         $configuration->enableNativeLazyObjects(true);
+
+        $types = $configuration->getTypeProvider();
+        self::assertInstanceOf(TypeRegistry::class, $types);
+
+        foreach ([OrderLinesType::NAME => OrderLinesType::class, AdjustmentsType::NAME => AdjustmentsType::class] as $name => $type) {
+            if (!$types->has($name)) {
+                $types->register($name, $type);
+            }
+        }
 
         $this->connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
         $this->entityManager = new EntityManager($this->connection, $configuration);
@@ -237,7 +249,8 @@ final class OffSessionChargesTest extends TestCase
         try {
             $this->charge();
             self::fail('The order was charged.');
-        } catch (OptimisticLockException) {
+        } catch (OptimisticLockException $optimisticLockException) {
+            self::assertSame('The optimistic lock failed, version 1 was expected, but is actually 2', $optimisticLockException->getMessage());
         }
 
         self::assertSame([], $this->stored());
@@ -296,6 +309,28 @@ final class OffSessionChargesTest extends TestCase
         $this->expectExceptionMessageIsOrContains('The order 9 is not found: nothing is charged.');
 
         $this->charges()->charge('9', $this->saved(), 'balance', new DateTimeImmutable(self::AT));
+    }
+
+    public function testAnOrderDeletedSinceItWasReadIsNotCharged(): void
+    {
+        self::assertNotNull($this->entityManager->find(Order::class, '2026-0001'));
+        $this->connection->executeStatement('DELETE FROM phil_commerce_order');
+
+        $this->expectException(PaymentRefused::class);
+        $this->expectExceptionMessageIsOrContains('The order 2026-0001 is not found: nothing is charged.');
+
+        $this->charge();
+    }
+
+    public function testAChargeWhoseOrderWasDeletedIsNotTakenUp(): void
+    {
+        $failure = $this->chargeAndFail('unreachable');
+        $this->connection->executeStatement('DELETE FROM phil_commerce_order');
+
+        $this->expectException(PaymentRefused::class);
+        $this->expectExceptionMessageIsOrContains('The order 2026-0001 is not found: nothing is charged.');
+
+        $this->charges()->finish($failure->paymentId);
     }
 
     public function testAnUnknownPaymentIsRefused(): void

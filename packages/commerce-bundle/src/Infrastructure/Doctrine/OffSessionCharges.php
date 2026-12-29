@@ -34,6 +34,9 @@ use Throwable;
  */
 final readonly class OffSessionCharges
 {
+    /** The charges `awaiting()` gives at most, unless told otherwise. */
+    private const int MAX_BATCH = 100;
+
     public function __construct(
         private RetriedTransaction $transaction,
         private Payments $payments,
@@ -91,7 +94,7 @@ final readonly class OffSessionCharges
      *
      * @return list<string> their identifiers
      */
-    public function awaiting(int $limit = 100): array
+    public function awaiting(int $limit = self::MAX_BATCH): array
     {
         /** @var list<string> */
         return $this->entityManager->createQuery(\sprintf('SELECT p.id FROM %s p WHERE p.state = :state AND p.chargeKey IS NOT NULL ORDER BY p.createdAt ASC, p.id ASC', Payment::class))
@@ -120,11 +123,15 @@ final readonly class OffSessionCharges
     private function lockedOrder(string $number): Order
     {
         $stored = $this->lock(Order::class, 'number', $number);
-        $order = $this->entityManager->find(Order::class, $number) ?? throw PaymentRefused::unknownOrder($number);
-        $held = $order->version();
+        // The entity manager may still hold an order deleted since.
+        $order = null === $stored ? null : $this->entityManager->find(Order::class, $number);
 
-        if ($stored !== $held) {
-            throw OptimisticLockException::lockFailedVersionMismatch($order, $held, $stored ?? 0);
+        if (!$order instanceof Order) {
+            throw PaymentRefused::unknownOrder($number);
+        }
+
+        if ($stored !== $order->version()) {
+            throw OptimisticLockException::lockFailedVersionMismatch($order, $order->version(), $stored);
         }
 
         return $order;

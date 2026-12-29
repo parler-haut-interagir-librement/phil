@@ -38,6 +38,8 @@ use RuntimeException;
  * the buyer.
  */
 #[CoversClass(Payments::class)]
+#[CoversClass(Payment::class)]
+#[CoversClass(ChargeRefused::class)]
 final class PaymentCapabilitiesTest extends TestCase
 {
     private InMemoryPayments $repository;
@@ -230,6 +232,27 @@ final class PaymentCapabilitiesTest extends TestCase
 
         $this->expectException(PaymentRefused::class);
         $payment->recognize('dd_other');
+    }
+
+    /**
+     * Only a charge that waits, of the notification's own method, and which no other payment's reference names.
+     */
+    public function testANotificationRecognizesNoOtherPayment(): void
+    {
+        $payments = new Payments([new LedgerGateway(), $this->offSession()], $this->repository);
+        $order = $this->order();
+        $debit = SavedPaymentMethod::of('sepa_debit', 'cus_1', 'pm_1');
+        $at = new DateTimeImmutable();
+        $card = $payments->prepareOffSessionCharge($order, $this->saved(), 'card', $at, $this->cad(100));
+        $asked = $payments->prepareOffSessionCharge($order, $debit, 'asked', $at, $this->cad(100));
+        $waiting = $payments->prepareOffSessionCharge($order, $debit, 'waiting', $at, $this->cad(100));
+        $asked->handOver(PaymentStart::of('dd_'.$waiting->id));
+
+        self::assertSame(NotificationOutcome::UnknownPayment, $payments->notify('sepa_debit', $card->id, [])[0], 'Another method.');
+        self::assertSame(NotificationOutcome::UnknownPayment, $payments->notify('sepa_debit', $asked->id, [])[0], 'Named by another reference.');
+        self::assertSame($asked, $payments->notify('sepa_debit', $waiting->id, [])[1], 'The reference wins.');
+        self::assertTrue($card->awaitsCharge());
+        self::assertTrue($waiting->awaitsCharge());
     }
 
     /**
