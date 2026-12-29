@@ -10,7 +10,6 @@ use Phil\Ddd\Bus\QueryBus;
 use Phil\Ddd\Identifier\Identifier;
 use Phil\DddBundle\Application\Attribute\AsCommandHandler;
 use Phil\DddBundle\Application\Attribute\AsQueryHandler;
-use Phil\DddBundle\Application\Maker\ContextName;
 use Phil\DddBundle\Infrastructure\Doctrine\IdentifierTypesPass;
 use Phil\DddBundle\Infrastructure\HttpKernel\IdentifierValueResolver;
 use Phil\DddBundle\Infrastructure\Maker\MakeDddCommand;
@@ -30,6 +29,7 @@ use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Processor;
 use Symfony\Component\Config\Resource\FileExistenceResource;
 use Symfony\Component\Config\Resource\GlobResource;
+use Symfony\Component\DependencyInjection\Container;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -107,7 +107,7 @@ final class PhilDddBundle extends AbstractBundle
         $assets = $this->contextFolders($builder, 'asset_mapper', 'assets');
 
         if ([] !== $assets) {
-            $builder->prependExtensionConfig('asset_mapper', ['paths' => array_map(ContextName::snakeCase(...), $assets)]);
+            $builder->prependExtensionConfig('asset_mapper', ['paths' => array_map(Container::underscore(...), $assets)]);
             $this->prependControllers($builder, array_keys($assets));
         }
     }

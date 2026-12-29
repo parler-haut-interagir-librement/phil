@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\DddBundle\Application\Maker;
 
 use InvalidArgumentException;
+use Symfony\Component\DependencyInjection\Container;
 
 /**
  * What the `make:ddd:*` commands write, in the layout of a bounded context:
@@ -117,7 +118,7 @@ final readonly class DddSkeleton
     {
         $this->name($context, 'context');
 
-        return ContextName::snakeCase($context);
+        return Container::underscore($context);
     }
 
     /**
@@ -281,7 +282,7 @@ final readonly class DddSkeleton
      */
     private function words(string $name): string
     {
-        return str_replace('_', ' ', ContextName::snakeCase($name));
+        return str_replace('_', ' ', Container::underscore($name));
     }
 
     /**
