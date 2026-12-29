@@ -14,6 +14,9 @@
 | `symfony/http-kernel` | ^8.2, optional | Only for the controller argument resolver of identifiers, registered when it is installed; versions below 8.2 are a declared `conflict` |
 | `symfony/serializer` | ^8.2, optional | Only for the identifier normaliser, registered when it is installed; versions below 8.2 are a declared `conflict` |
 | `symfony/translation` | ^8.2, optional | Only to add the translations folder of each context to the translator paths, through its `translation` extension |
+| `symfony/twig-bundle` | ^8.2, optional | Only to add the templates folder of each context to the Twig paths; versions of `twig/twig` below 3.32.1 are a declared `conflict` |
+| `symfony/asset-mapper` | ^8.2, optional | Only to add the assets folder of each context to the AssetMapper paths |
+| `symfony/stimulus-bundle` | ^3.9, optional | Only to add the controllers of each context to the Stimulus controller paths, with `symfony/asset-mapper` |
 | `symfony/maker-bundle` | ^1.68, optional, in `require-dev` | Only for the `make:ddd:*` commands, registered when it is installed; versions below 1.68 are a declared `conflict` |
 
 `Domain\` depends on `symfony/uid` alone. An application that restricts what its own `Domain` layer may import
@@ -107,6 +110,14 @@ Nothing to configure. With `symfony/translation`, each `src/<Context>/Infrastruc
 translator path, next to the application's `translations/`; its catalogs are in the domain named after the context
 (see [maker.md](maker.md#translations)). An application that lists these paths itself, or keeps its contexts
 elsewhere, sets `context_translations` (see [configuration.md](configuration.md#context-translations)).
+
+## Assets and templates of the contexts
+
+Nothing to configure either. With Twig, `src/<Context>/Infrastructure/templates/` is the namespace `@<Context>`; with
+AssetMapper, `src/<Context>/Infrastructure/assets/` is served under `<context>/`; with StimulusBundle as well, the
+controllers in `assets/controllers/<context>/` are identified as `<context>--<name>`. The application keeps its entry
+point in `assets/` and its layout in `templates/`. The options are `context_assets` and `context_templates` (see
+[configuration.md](configuration.md#context-assets-and-templates), which also has a note for Tailwind).
 
 ## Registering identifier column types
 

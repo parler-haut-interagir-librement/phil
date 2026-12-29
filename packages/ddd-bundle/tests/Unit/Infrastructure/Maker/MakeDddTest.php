@@ -122,6 +122,8 @@ final class MakeDddTest extends TestCase
         self::assertFileExists($this->directory.'/src/Catalog/Application/Handler/.gitignore');
         self::assertFileExists($this->directory.'/src/Catalog/Infrastructure/.gitignore');
         self::assertFileExists($this->directory.'/src/Catalog/Infrastructure/translations/.gitignore');
+        self::assertFileExists($this->directory.'/src/Catalog/Infrastructure/assets/controllers/catalog/.gitignore');
+        self::assertFileExists($this->directory.'/src/Catalog/Infrastructure/templates/.gitignore');
         self::assertStringStartsWith('# Catalog', (string) file_get_contents($this->directory.'/src/Catalog/README.md'));
         self::assertStringContainsString('Success!', $output);
         self::assertStringContainsString('Next: describe the context in src/Catalog/README.md. Its entities go in src/Catalog/Domain/Model, mapped', $output);
@@ -129,6 +131,9 @@ final class MakeDddTest extends TestCase
         self::assertStringContainsString('*RepositoryInterface, in Domain/Repository. Map Domain/Model in config/packages/doctrine.yaml, and add', $output);
         self::assertStringContainsString('"Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping and phil/ddd only.', $output);
         self::assertStringContainsString('Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.', $output);
+        self::assertStringContainsString('Its templates go in Infrastructure/templates/, named @Catalog/..., and its assets in Infrastructure/assets/, named', $output);
+        self::assertStringContainsString('catalog/..., with its Stimulus controllers in assets/controllers/catalog/: clear the cache once for Stimulus to see', $output);
+        self::assertStringContainsString('this new folder.', $output);
     }
 
     public function testMakeIdentifierWritesTheClassAloneAndShowsTheResourceInYaml(): void

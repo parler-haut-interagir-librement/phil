@@ -5,6 +5,23 @@
 What changes from one minor version of `phil/ddd-bundle` to the next, and what an application does about it. The
 [changelog](CHANGELOG.md) lists every change.
 
+## From 0.5 to 0.6
+
+### The assets and templates of the contexts are found
+
+Nothing changes for an application whose contexts have no `Infrastructure/assets/` and no `Infrastructure/templates/`.
+Otherwise, these folders become AssetMapper, Stimulus and Twig paths, under the name of the context, in
+snake_case for the assets (`@Ordering/show.html.twig`, `asset('ordering/images/logo.svg')`):
+
+- A path the application already declares, written as the same absolute path, keeps the namespace the application gives
+  it. Remove it to use the one of the bundle, or switch the bundle's off with `context_assets: false` or
+  `context_templates: false`.
+- The files of `assets/` become public.
+- Move the Stimulus controllers of a context from `assets/controllers/` to `assets/controllers/<context>/`: directly in
+  `controllers/`, their identifier does not carry the context.
+
+See [Context assets and templates](doc/configuration.md#context-assets-and-templates).
+
 ## From 0.4 to 0.5
 
 ### The core comes from phil/ddd

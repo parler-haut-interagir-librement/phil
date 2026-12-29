@@ -10,7 +10,7 @@ use Symfony\Component\Console\Input\InputInterface;
 
 /**
  * `make:ddd:context`: the three layers of a new bounded context, the `Model`, `ValueObject` and `Repository` folders of
- * its domain, the translations folder of its infrastructure, and its README.
+ * its domain, the `translations`, `assets` and `templates` folders of its infrastructure, and its README.
  *
  * ```console
  * $ bin/console make:ddd:context Catalog
@@ -58,13 +58,17 @@ final class MakeDddContext extends AbstractDddMaker
     protected function next(DddSkeleton $skeleton, InputInterface $input): array
     {
         $context = $this->argument($input, 'context');
+        $domain = $skeleton->translationDomain($context);
 
         return [
             \sprintf('Next: describe the context in src/%s/README.md. Its entities go in src/%s/Domain/Model, mapped', $context, $context),
             'by Doctrine attributes, its values in Domain/ValueObject, and the interfaces of its repositories, named',
             '*RepositoryInterface, in Domain/Repository. Map Domain/Model in config/packages/doctrine.yaml, and add',
             \sprintf('"%s" to the contexts of the Deptrac rules, whose Domain admits Doctrine\\ORM\\Mapping and phil/ddd only.', $context),
-            \sprintf('Its messages for people go in src/%s/Infrastructure/translations/, in the "%s" translation domain.', $context, $skeleton->translationDomain($context)),
+            \sprintf('Its messages for people go in src/%s/Infrastructure/translations/, in the "%s" translation domain.', $context, $domain),
+            \sprintf('Its templates go in Infrastructure/templates/, named @%s/..., and its assets in Infrastructure/assets/, named', $context),
+            \sprintf('%s/..., with its Stimulus controllers in assets/controllers/%s/: clear the cache once for Stimulus to see', $domain, $domain),
+            'this new folder.',
         ];
     }
 }

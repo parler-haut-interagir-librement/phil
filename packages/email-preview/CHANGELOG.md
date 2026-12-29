@@ -6,6 +6,13 @@ All notable changes to `phil/email-preview` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+### Changed
+
+- The development requirements ask for `egulias/email-validator` 4.0.7: up to 4.0.5, checking a long Unicode domain name
+  could use a lot of processor time (GHSA-8fc8-4g95-gg3h).
+
 ## 0.1.5-alpha - 2026-12-26
 
 ### Changed

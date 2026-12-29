@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SkeletonFile::class)]
 final class DddSkeletonTest extends TestCase
 {
-    public function testAContextIsItsThreeLayersItsDomainFoldersItsTranslationsAndItsReadme(): void
+    public function testAContextIsItsThreeLayersItsDomainFoldersWhatItDisplaysAndItsReadme(): void
     {
         $files = new DddSkeleton()->context('Catalog');
 
@@ -31,6 +31,9 @@ final class DddSkeletonTest extends TestCase
                 'src/Catalog/Application/Handler/.gitignore',
                 'src/Catalog/Infrastructure/.gitignore',
                 'src/Catalog/Infrastructure/translations/.gitignore',
+                'src/Catalog/Infrastructure/assets/.gitignore',
+                'src/Catalog/Infrastructure/assets/controllers/catalog/.gitignore',
+                'src/Catalog/Infrastructure/templates/.gitignore',
             ],
             array_map(static fn (SkeletonFile $file): string => $file->path, $files),
         );
@@ -89,6 +92,22 @@ final class DddSkeletonTest extends TestCase
 
         self::assertStringContainsString('in the `order_management` translation', $readme);
         self::assertStringContainsString('`order_management.en.yaml`, `order_management.fr.xlf`', $readme);
+    }
+
+    /**
+     * StimulusBundle turns `order_management/preview_controller.js` into `order-management--preview`.
+     */
+    public function testTheControllersOfAContextHaveAFolderOfItsName(): void
+    {
+        $files = new DddSkeleton()->context('OrderManagement');
+
+        self::assertContains(
+            'src/OrderManagement/Infrastructure/assets/controllers/order_management/.gitignore',
+            array_map(static fn (SkeletonFile $file): string => $file->path, $files),
+        );
+        self::assertStringContainsString('`show.html.twig` is `@OrderManagement/show.html.twig`', $files[0]->contents);
+        self::assertStringContainsString("`asset('order_management/images/logo.svg')`", $files[0]->contents);
+        self::assertStringContainsString('`order_management/preview_controller.js` is `order-management--preview`', $files[0]->contents);
     }
 
     /**

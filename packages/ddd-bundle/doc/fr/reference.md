@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c534377a49f8726b2809b5e731521e73816ec08dad60c931e579389d39a84a81 -->
+<!-- phil-dev source-sha256=a88d2f789efb4a9de206c0a1f03474062a8989baba7701db39208401008bd947 -->
 # Référence
 
 Chaque type public du bundle, par couche. Tous sont implémentés et testés, sauf si l'état dit autre chose.
@@ -36,7 +36,7 @@ phil/ddd, que le bundle exige : voir sa [référence](https://github.com/parler-
 
 | Type | Nature | Rôle | État |
 |---|---|---|---|
-| `PhilDddBundle` | `final class`, `AbstractBundle` | Alias de configuration `phil_ddd` ; câble l'adaptateur du bus de commandes, celui du bus de requêtes quand `query_bus` est défini, leurs alias, l'autoconfiguration des attributs de *handler*, le résolveur et le normaliseur des identifiants, et les commandes `make:ddd:*`, quand leurs paquets sont installés | Implémenté |
+| `PhilDddBundle` | `final class`, `AbstractBundle` | Alias de configuration `phil_ddd` ; câble l'adaptateur du bus de commandes, celui du bus de requêtes quand `query_bus` est défini, leurs alias, l'autoconfiguration des attributs de *handler*, le résolveur et le normaliseur des identifiants, les dossiers de traductions, d'assets et de gabarits des contextes, et les commandes `make:ddd:*`, quand leurs paquets sont installés | Implémenté |
 
 ## Pas encore dans le code
 

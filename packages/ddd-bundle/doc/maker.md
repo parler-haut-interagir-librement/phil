@@ -9,7 +9,7 @@ composer require --dev symfony/maker-bundle
 
 | Command | Arguments | Writes |
 |---|---|---|
-| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, and `Domain/`, `Domain/Model/`, `Domain/ValueObject/`, `Domain/Repository/`, `Application/`, `Application/Command/`, `Application/Handler/`, `Infrastructure/` and `Infrastructure/translations/`, each kept by an empty `.gitignore`; `Application/Query/` as well when `phil_ddd.query_bus` names a bus |
+| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, and `Domain/`, `Domain/Model/`, `Domain/ValueObject/`, `Domain/Repository/`, `Application/`, `Application/Command/`, `Application/Handler/`, `Infrastructure/`, `Infrastructure/translations/`, `Infrastructure/assets/`, `Infrastructure/assets/controllers/<context>/` and `Infrastructure/templates/`, each kept by an empty `.gitignore`; `Application/Query/` as well when `phil_ddd.query_bus` names a bus |
 | `make:ddd:identifier` | `<Context> <Name>` | `Domain/<Name>Id.php`, an `Identifier` |
 | `make:ddd:command` | `<Context> <Name>` | `Application/Command/<Name>Command.php`, a `Command`; `Application/Handler/<Name>Handler.php`, its `CommandHandler` |
 | `make:ddd:query` | `<Context> <Name>` | `Application/Query/<Name>Query.php`, a `Query`; `Application/Handler/<Name>Handler.php`, its `QueryHandler` |
@@ -46,8 +46,16 @@ src/
         ├── Doctrine/
         │   ├── DoctrineProductRepository.php
         │   └── Type/
-        └── translations/
-            └── catalog.en.yaml
+        ├── translations/
+        │   └── catalog.en.yaml
+        ├── assets/
+        │   ├── controllers/
+        │   │   └── catalog/
+        │   │       └── preview_controller.js
+        │   └── images/
+        │       └── logo.svg
+        └── templates/
+            └── show.html.twig
 ```
 
 `Domain/Model/Product.php`, `Domain/ValueObject/Price.php` and `Domain/Repository/ProductRepositoryInterface.php` are
@@ -231,6 +239,21 @@ translator paths, as soon as it exists: no `framework.translator.paths` to write
 [configuration.md](configuration.md#context-translations)). The domain and the application carry codes and keys, never
 a sentence for people; the infrastructure translates them (see [errors.md](errors.md#messages-for-people)).
 
+## Assets and templates
+
+What a context displays lives with it, under names that carry the context (see
+[configuration.md](configuration.md#context-assets-and-templates)):
+
+- **`Infrastructure/templates/`** is the Twig namespace of the context: `@Catalog/show.html.twig`.
+- **`Infrastructure/assets/`** is served under the name of the context in snake_case, as its translation domain:
+  `asset('catalog/images/logo.svg')`.
+- **`Infrastructure/assets/controllers/catalog/`** holds its Stimulus controllers: `preview_controller.js` is
+  `catalog--preview`, and `order_management/preview_controller.js` is `order-management--preview`. The folder repeats the
+  context, in snake_case as the translation domain, because StimulusBundle has no other prefix to give.
+
+What several contexts display lives in `Shared`, a context like the others here. The application keeps its entry point
+in `assets/` and its layout in `templates/`; it no longer needs a global `translations/`.
+
 ## Names
 
 - A context and a name are PascalCase ASCII words: a capital letter, then letters and digits. `Catalog`, `AddProduct`
@@ -275,6 +298,9 @@ $ bin/console make:ddd:context Catalog
  created: src/Catalog/Application/Handler/.gitignore
  created: src/Catalog/Infrastructure/.gitignore
  created: src/Catalog/Infrastructure/translations/.gitignore
+ created: src/Catalog/Infrastructure/assets/.gitignore
+ created: src/Catalog/Infrastructure/assets/controllers/catalog/.gitignore
+ created: src/Catalog/Infrastructure/templates/.gitignore
 
   Success!
 
@@ -283,6 +309,9 @@ $ bin/console make:ddd:context Catalog
  *RepositoryInterface, in Domain/Repository. Map Domain/Model in config/packages/doctrine.yaml, and add
  "Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping and phil/ddd only.
  Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.
+ Its templates go in Infrastructure/templates/, named @Catalog/..., and its assets in Infrastructure/assets/, named
+ catalog/..., with its Stimulus controllers in assets/controllers/catalog/: clear the cache once for Stimulus to see
+ this new folder.
 
 $ bin/console make:ddd:identifier Catalog Product
 

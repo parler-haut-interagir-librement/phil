@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d8afd81bee6bc74570f6dcb4500ddf0d2fee4caee2dd10f64a30f5be05fadc77 -->
+<!-- phil-dev source-sha256=d97453e3278e0652b8d7d75f533b5da28d92b9886556b112ddb55f87ace44805 -->
 # Commandes Maker
 
 Avec `symfony/maker-bundle` installé, le bundle ajoute cinq commandes qui écrivent le squelette d'un contexte délimité et
@@ -10,7 +10,7 @@ composer require --dev symfony/maker-bundle
 
 | Commande | Arguments | Écrit |
 |---|---|---|
-| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, et `Domain/`, `Domain/Model/`, `Domain/ValueObject/`, `Domain/Repository/`, `Application/`, `Application/Command/`, `Application/Handler/`, `Infrastructure/` et `Infrastructure/translations/`, chacun conservé par un `.gitignore` vide ; `Application/Query/` aussi quand `phil_ddd.query_bus` nomme un bus |
+| `make:ddd:context` | `<Context>` | `src/<Context>/README.md`, et `Domain/`, `Domain/Model/`, `Domain/ValueObject/`, `Domain/Repository/`, `Application/`, `Application/Command/`, `Application/Handler/`, `Infrastructure/`, `Infrastructure/translations/`, `Infrastructure/assets/`, `Infrastructure/assets/controllers/<context>/` et `Infrastructure/templates/`, chacun conservé par un `.gitignore` vide ; `Application/Query/` aussi quand `phil_ddd.query_bus` nomme un bus |
 | `make:ddd:identifier` | `<Context> <Name>` | `Domain/<Name>Id.php`, un `Identifier` |
 | `make:ddd:command` | `<Context> <Name>` | `Application/Command/<Name>Command.php`, une `Command` ; `Application/Handler/<Name>Handler.php`, son `CommandHandler` |
 | `make:ddd:query` | `<Context> <Name>` | `Application/Query/<Name>Query.php`, une `Query` ; `Application/Handler/<Name>Handler.php`, son `QueryHandler` |
@@ -47,8 +47,16 @@ src/
         ├── Doctrine/
         │   ├── DoctrineProductRepository.php
         │   └── Type/
-        └── translations/
-            └── catalog.en.yaml
+        ├── translations/
+        │   └── catalog.en.yaml
+        ├── assets/
+        │   ├── controllers/
+        │   │   └── catalog/
+        │   │       └── preview_controller.js
+        │   └── images/
+        │       └── logo.svg
+        └── templates/
+            └── show.html.twig
 ```
 
 `Domain/Model/Product.php`, `Domain/ValueObject/Price.php` et `Domain/Repository/ProductRepositoryInterface.php` vous
@@ -236,6 +244,21 @@ traducteur, dès qu'il existe : aucun `framework.translator.paths` à écrire (v
 clés, jamais une phrase destinée aux personnes ; l'infrastructure les traduit (voir
 [errors.md](errors.md#messages-destinés-aux-personnes)).
 
+## Assets et gabarits
+
+Ce qu'affiche un contexte vit avec lui, sous des noms qui portent le contexte (voir
+[configuration.md](configuration.md#assets-et-gabarits-des-contextes)) :
+
+- **`Infrastructure/templates/`** est l'espace de noms Twig du contexte : `@Catalog/show.html.twig`.
+- **`Infrastructure/assets/`** est servi sous le nom du contexte en snake_case, comme son domaine de traduction :
+  `asset('catalog/images/logo.svg')`.
+- **`Infrastructure/assets/controllers/catalog/`** contient ses contrôleurs Stimulus : `preview_controller.js` est
+  `catalog--preview`, et `order_management/preview_controller.js` est `order-management--preview`. Le dossier répète le
+  contexte, en snake_case comme le domaine de traduction, parce que StimulusBundle n'a pas d'autre préfixe à donner.
+
+Ce que plusieurs contextes affichent vit dans `Shared`, ici un contexte comme les autres. L'application garde son point
+d'entrée dans `assets/` et sa mise en page dans `templates/` ; elle n'a plus besoin d'un `translations/` global.
+
 ## Les noms
 
 - Un contexte et un nom sont des mots ASCII en PascalCase : une majuscule, puis des lettres et des chiffres. `Catalog`,
@@ -282,6 +305,9 @@ $ bin/console make:ddd:context Catalog
  created: src/Catalog/Application/Handler/.gitignore
  created: src/Catalog/Infrastructure/.gitignore
  created: src/Catalog/Infrastructure/translations/.gitignore
+ created: src/Catalog/Infrastructure/assets/.gitignore
+ created: src/Catalog/Infrastructure/assets/controllers/catalog/.gitignore
+ created: src/Catalog/Infrastructure/templates/.gitignore
 
   Success!
 
@@ -290,6 +316,9 @@ $ bin/console make:ddd:context Catalog
  *RepositoryInterface, in Domain/Repository. Map Domain/Model in config/packages/doctrine.yaml, and add
  "Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping and phil/ddd only.
  Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.
+ Its templates go in Infrastructure/templates/, named @Catalog/..., and its assets in Infrastructure/assets/, named
+ catalog/..., with its Stimulus controllers in assets/controllers/catalog/: clear the cache once for Stimulus to see
+ this new folder.
 
 $ bin/console make:ddd:identifier Catalog Product
 

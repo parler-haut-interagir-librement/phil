@@ -1,10 +1,27 @@
-<!-- phil-dev source-sha256=7e3debb7dd9c460368619c5ce907f2ca48c4358de79afadb52c32dc28f89e100 -->
+<!-- phil-dev source-sha256=f94dc25dcb2974143f97deb050ad48e9a7bbeb12c484e24b80ef22df8596a611 -->
 # Mise à niveau
 
 [English](UPGRADE.md)
 
 Ce qui change d'une version mineure de `phil/ddd-bundle` à la suivante, et ce qu'une application en fait. Le
 [journal des modifications](CHANGELOG.fr.md) énumère chaque changement.
+
+## De 0.5 à 0.6
+
+### Les assets et les gabarits des contextes sont trouvés
+
+Rien ne change pour une application dont les contextes n'ont ni `Infrastructure/assets/` ni
+`Infrastructure/templates/`. Sinon, ces dossiers deviennent des chemins d'AssetMapper, de Stimulus et de Twig, au nom du
+contexte, en snake_case pour les assets (`@Ordering/show.html.twig`, `asset('ordering/images/logo.svg')`) :
+
+- Un chemin que l'application déclare déjà, écrit comme le même chemin absolu, garde l'espace de noms que lui donne
+  l'application. Retirez-le pour prendre celui du bundle, ou éteignez l'ajout du bundle par `context_assets: false` ou
+  `context_templates: false`.
+- Les fichiers de `assets/` deviennent publics.
+- Déplacez les contrôleurs Stimulus d'un contexte de `assets/controllers/` à `assets/controllers/<context>/` :
+  directement dans `controllers/`, leur identifiant ne porte pas le contexte.
+
+Voir [Assets et gabarits des contextes](doc/fr/configuration.md#assets-et-gabarits-des-contextes).
 
 ## De 0.4 à 0.5
 

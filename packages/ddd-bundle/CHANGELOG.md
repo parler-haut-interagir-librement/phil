@@ -8,13 +8,26 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.5.2-alpha.
+The next version is 0.6.0-alpha.
 
-Tests only.
+A context holds everything it displays: its assets and its templates join its translations.
 
 ### Added
 
+- `context_templates`: with Twig, `src/<Context>/Infrastructure/templates/` is the Twig namespace `@<Context>`.
+- `context_assets`: with AssetMapper, `src/<Context>/Infrastructure/assets/` is served under `<context>/`; with
+  StimulusBundle as well, its `controllers/` is a controller path, and `controllers/ordering/preview_controller.js` is
+  `ordering--preview`. Both options are on by default, take the same keys as `context_translations`, and add nothing
+  without the package or the folder: see the [upgrade notes](UPGRADE.md).
+- `make:ddd:context` creates `assets/`, `assets/controllers/<context>/` and `templates/` in `Infrastructure/`, and the
+  README of the context says how their files are named.
 - Benchmarks of the identifier normalizer, of the controller argument resolver and of the writing of a binary column.
+
+### Changed
+
+- In debug, an empty `Infrastructure/translations/` folder that appears in a context rebuilds the container at once,
+  instead of waiting for its first catalog.
+- `twig/twig` below 3.32.1 is a declared `conflict`; Twig stays optional.
 
 ## 0.5.1-alpha - 2026-12-22
 
