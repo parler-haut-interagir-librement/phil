@@ -85,7 +85,9 @@ $subscriptions->paymentFailed($subscription, $order->number, $clock->now());
 qu'aucun argent ne soit prélevé pour rien : payé, la période est accordée — l'abonné garde ce qu'il a payé — et
 l'abonnement se termine à sa fin ; échoué, il se termine sur-le-champ. Le balayage ne met pas fin à un abonnement
 annulé tant qu'une commande est attendue. Une application qui ne veut aucun prélèvement annule le paiement de la
-commande par le noyau (`Payments::abandon()`, ou le processeur), puis appelle `paymentFailed()`.
+commande par le noyau (`Payments::abandon()`, ou le processeur), puis appelle `paymentFailed()`. Un prélèvement sans
+l'acheteur dont la réponse s'est perdue se reprend d'abord, par `OffSessionCharges::finish()` : `abandon()` le refuse,
+puisqu'il a peut-être pris l'argent.
 
 ## Événements
 

@@ -24,6 +24,8 @@ La prochaine version est la 0.5.0-alpha.
 
 ### Modifié
 
+- La documentation prélève le solde par `OffSessionCharges` de `phil/commerce-bundle`, une fois par clé, au lieu d'une
+  ligne à vous.
 - `phil:preorders:release` énumère les précommandes qui ont échoué et sort en erreur à la fin du passage, au lieu de
   laisser passer la première exception.
 - Un avis de sortie qui échoue ne retient que le solde de sa précommande.

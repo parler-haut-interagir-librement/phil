@@ -82,7 +82,8 @@ $subscriptions->paymentFailed($subscription, $order->number, $clock->now());
 money is captured for nothing: paid, the period is granted — the subscriber keeps what they paid for — and the
 subscription ends at its end; failed, it ends at once. The sweep does not end a cancelled subscription while an
 order is awaited. An application that wants no charge at all cancels the order's payment through the core
-(`Payments::abandon()`, or the processor), then calls `paymentFailed()`.
+(`Payments::abandon()`, or the processor), then calls `paymentFailed()`. A charge without the buyer whose answer was
+lost is taken up first, by `OffSessionCharges::finish()`: `abandon()` refuses it, since it may have taken the money.
 
 ## Events
 

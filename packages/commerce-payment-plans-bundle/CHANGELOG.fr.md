@@ -18,6 +18,8 @@ autre que par la casse ou les accents peut ouvrir son plan. Voir [Mise à niveau
 
 ### Sécurité
 
+- La documentation prélève les versements par `OffSessionCharges` de `phil/commerce-bundle` : la tâche qu'elle montrait
+  pouvait débiter la carte deux fois après une panne. Remplacez la vôtre.
 - Sur MySQL et MariaDB, la commande `a-1` ouvre son plan après `A-1`, et n'est plus cherchée à sa place : les tables ne
   fixaient aucune collation, si bien qu'elles ignoraient la casse et les accents. `PaymentPlanTables::configure()` prend
   la plateforme, que l'écouteur de schéma lui donne, et les numéros de commande prennent la collation `utf8mb4_bin`.
