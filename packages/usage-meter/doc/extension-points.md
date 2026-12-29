@@ -13,6 +13,7 @@ implementation and may be the application's.
 | `add(Counter $counter, int $amount, ?int $ceiling = null, ?string $key = null): Increment` | Adds atomically: under a ceiling, two increments at the same moment are both counted or one is refused, never lost; a key recorded once is never counted twice (`Increment::Duplicate`); a refused increment leaves neither its amount nor its key behind |
 | `total(string $subject, string $meter, DateTimeImmutable $from, DateTimeImmutable $before): int` | The sum of the counters that start in the window |
 | `purge(DateTimeImmutable $now): int` | Forgets the counters and keys that no window still reads; returns how many |
+| `forget(string $subject, ?string $meter = null, ?DateTimeImmutable $endedBy = null): int` | Forgets the counters and keys of a subject, on one meter or on all, or only those that stopped counting by `$endedBy`; returns how many |
 
 A store of the application's own — Redis, say — keeps the three promises of `add()`, or quotas stop being quotas, and
 the promise of `refund()`: never more back than a key counted, however often it is asked.

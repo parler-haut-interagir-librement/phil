@@ -57,4 +57,17 @@ interface UsageStore
      * @phpstan-impure
      */
     public function purge(DateTimeImmutable $now): int;
+
+    /**
+     * Forgets the counters of a subject, and their keys.
+     *
+     * @param string|null            $meter   the meter forgotten; null for every meter
+     * @param DateTimeImmutable|null $endedBy only those that stopped counting by then; null for all of them, those that
+     *                                        count now included, which leaves the subject a whole quota
+     *
+     * @return int how many counters and keys were forgotten
+     *
+     * @phpstan-impure
+     */
+    public function forget(string $subject, ?string $meter = null, ?DateTimeImmutable $endedBy = null): int;
 }

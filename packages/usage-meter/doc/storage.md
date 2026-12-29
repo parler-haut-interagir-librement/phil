@@ -128,3 +128,17 @@ HAVING COUNT(*) > 1;
 `UsageMeter::purge()` — or the store's `purge($now)` — forgets the counters, and their keys, that stopped counting:
 the end of a period, or the end of the window of a bucket. It returns how many rows went. Nothing breaks without it,
 but the tables grow by one row per subject, meter and period; a daily task keeps them small.
+
+## Erasing a subject
+
+The rows name their subject, often a person's account. Two calls erase them, keys included, on every meter or on
+the one a second argument names; each returns how many rows went:
+
+```php
+$meter->forget('account-1');        // everything: the account is closed
+$meter->forgetEnded('account-1');   // what no longer counts: the account may stay open
+```
+
+`forget()` leaves the subject a whole quota, which a person could ask for by an erasure if their account stays open:
+call it once the account can count nothing more. Otherwise `forgetEnded()` keeps the counters of the current windows;
+they name the subject until those windows end, and the daily purge then removes them.

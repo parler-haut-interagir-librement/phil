@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=0f00a2e3b4961816594f9e302d887d830a4cee3e8b631f8c7acda6eefedb0d0b -->
+<!-- phil-dev source-sha256=8d0096624d292d3f120fd93da4e6ca32d054da8997f1c9025d8a062ac430617e -->
 # Référence
 
 | Type | Nature | Rôle |
 |---|---|---|
-| `Phil\UsageMeter\UsageMeter` | `final readonly class` | La bibliothèque en un seul objet : `consume()`, `record()`, `usage()`, `allows()`, `limit()`, `purge()` |
+| `Phil\UsageMeter\UsageMeter` | `final readonly class` | La bibliothèque en un seul objet : `consume()`, `record()`, `usage()`, `allows()`, `limit()`, `purge()`, `forget()`, `forgetEnded()` |
 | `Phil\UsageMeter\Usage` | `final readonly class` | L'utilisation d'un compteur par un sujet dans la fenêtre courante |
 | `Phil\UsageMeter\Limit` | `final readonly class` | Un nombre entier à partir de zéro, ou aucune limite |
 | `Phil\UsageMeter\Meter` | `final readonly class` | Ce qui est compté, sa période et sa limite par défaut |

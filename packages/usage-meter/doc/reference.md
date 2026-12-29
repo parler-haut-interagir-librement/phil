@@ -2,7 +2,7 @@
 
 | Type | Kind | Role |
 |---|---|---|
-| `Phil\UsageMeter\UsageMeter` | `final readonly class` | The library in one object: `consume()`, `record()`, `usage()`, `allows()`, `limit()`, `purge()` |
+| `Phil\UsageMeter\UsageMeter` | `final readonly class` | The library in one object: `consume()`, `record()`, `usage()`, `allows()`, `limit()`, `purge()`, `forget()`, `forgetEnded()` |
 | `Phil\UsageMeter\Usage` | `final readonly class` | A subject's use of a meter in the current window |
 | `Phil\UsageMeter\Limit` | `final readonly class` | A whole number from zero, or no limit |
 | `Phil\UsageMeter\Meter` | `final readonly class` | What is counted, its period and its default limit |

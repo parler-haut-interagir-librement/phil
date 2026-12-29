@@ -23,6 +23,11 @@ PostgreSQL, there is nothing to run.
 - A subject or a key that differs from another by final spaces only, which `utf8mb4_bin` ignores, is never counted on
   it, read nor given back for it: `consume()` and `record()` throw `InvalidUsage` for the second of the two on MySQL and
   MariaDB.
+- The counters and the idempotency keys of one subject can be erased: only `purge()` removed them, by date, and they
+  kept the identifier of a person whose data had been erased. `UsageMeter::forget()` erases everything counted for a
+  subject, for an account that is closed; `UsageMeter::forgetEnded()` erases what no longer counts and keeps the rest
+  until its window ends, so that an account still open never gets its quota back by an erasure. **Breaking**:
+  `UsageStore` has a method more, `forget()`, which a store of your own implements.
 - Refuses `phil/commerce-subscription-bundle` before 0.6: on MySQL and MariaDB, the subscription of `Ann` was found
   for `ann`. Run its migration on MySQL and MariaDB.
 

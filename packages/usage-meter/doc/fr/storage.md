@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b563cb87732359192bf5cc266ac2f7030515b2dd4e5a3afbb15dcdb502a902d3 -->
+<!-- phil-dev source-sha256=0aa859fa6f430a8737c35ec9f430a419cb8dfa088bdbe84187ed967b26447ce5 -->
 # Stockage
 
 Un `UsageStore` garde les compteurs : un par sujet, compteur et début de compteur (une période, ou un compartiment
@@ -137,3 +137,17 @@ HAVING COUNT(*) > 1;
 la fin d'une période, ou la fin de la fenêtre d'un compartiment. Il retourne le nombre de lignes retirées. Rien ne
 casse sans elle, mais les tables grossissent d'une ligne par sujet, compteur et période ; une tâche quotidienne les
 garde petites.
+
+## Effacer un sujet
+
+Les lignes nomment leur sujet, souvent le compte d'une personne. Deux appels les effacent, clés comprises, pour tous les
+compteurs ou pour celui que nomme un second argument ; chacun retourne le nombre de lignes retirées :
+
+```php
+$meter->forget('account-1');        // everything: the account is closed
+$meter->forgetEnded('account-1');   // what no longer counts: the account may stay open
+```
+
+`forget()` laisse au sujet un quota entier, qu'une personne pourrait obtenir par une demande d'effacement si son compte
+reste ouvert : appelez-le quand le compte ne peut plus rien compter. Sinon, `forgetEnded()` garde les compteurs des
+fenêtres en cours ; ils nomment le sujet jusqu'à la fin de ces fenêtres, puis la purge quotidienne les retire.

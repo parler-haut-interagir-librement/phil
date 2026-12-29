@@ -136,6 +136,39 @@ final readonly class UsageMeter
         return $this->store->purge($this->clock->now());
     }
 
+    /**
+     * Forgets everything counted for the subject, when its account is closed.
+     *
+     * The subject has a whole quota again: an account that stays open takes `forgetEnded()`.
+     *
+     * @param string|null $meter the meter forgotten; null for every meter the store holds, those no longer declared
+     *                           included
+     *
+     * @return int how many counters and keys were forgotten
+     */
+    public function forget(string $subject, ?string $meter = null): int
+    {
+        return $this->store->forget($this->subject($subject), $this->meterName($meter));
+    }
+
+    /**
+     * Forgets what was counted for the subject in the windows that ended; what counts now stays until its window ends,
+     * so that an erasure never gives a quota back.
+     *
+     * @param string|null $meter the meter forgotten, as in `forget()`
+     *
+     * @return int how many counters and keys were forgotten
+     */
+    public function forgetEnded(string $subject, ?string $meter = null): int
+    {
+        return $this->store->forget($this->subject($subject), $this->meterName($meter), $this->clock->now());
+    }
+
+    private function meterName(?string $meter): ?string
+    {
+        return null === $meter ? null : $this->meters->get($meter)->name;
+    }
+
     private function windowOf(string $subject, Meter $meter): Window
     {
         return $meter->period->windowAt($this->clock->now(), $this->anchors?->anchorFor($subject, $meter));

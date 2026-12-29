@@ -110,6 +110,53 @@ abstract class UsageStoreTestCase extends TestCase
         self::assertSame(2, $store->purge(self::at(600)));
     }
 
+    public function testASubjectIsForgottenWithEverythingCountedForIt(): void
+    {
+        $store = $this->counted();
+
+        self::assertSame(6, $store->forget('account-1'));
+        self::assertSame(0, $store->total('account-1', 'exports', self::at(0), self::at(1000)));
+        self::assertSame(0, $store->total('account-1', 'imports', self::at(0), self::at(1000)));
+        self::assertSame(8, $store->total('account-2', 'exports', self::at(0), self::at(1000)), 'Another subject keeps its count.');
+        self::assertSame(0, $store->forget('account-1'));
+        self::assertSame(Increment::Recorded, $store->add($this->counter(100), 1, null, 'a'), 'The key is forgotten too.');
+        self::assertSame(3, $store->purge(self::at(1000)), 'The counter and the key just added, and the counter of the other.');
+    }
+
+    public function testWhatStillCountsForASubjectIsKept(): void
+    {
+        $store = $this->counted();
+
+        self::assertSame(0, $store->forget('account-1', null, self::at(499)));
+        self::assertSame(2, $store->forget('account-1', null, self::at(500)));
+        self::assertSame(2, $store->total('account-1', 'exports', self::at(0), self::at(1000)));
+        self::assertSame(4, $store->total('account-1', 'imports', self::at(0), self::at(1000)));
+        self::assertSame(Increment::Duplicate, $store->add(new Counter('account-1', 'exports', self::at(200), self::at(600)), 1, null, 'b'));
+        self::assertSame(8, $store->total('account-2', 'exports', self::at(0), self::at(1000)));
+    }
+
+    public function testOneMeterOfASubjectIsForgotten(): void
+    {
+        $store = $this->counted();
+
+        self::assertSame(0, $store->forget('account-1', 'imports', self::at(699)));
+        self::assertSame(2, $store->forget('account-1', 'imports'));
+        self::assertSame(0, $store->total('account-1', 'imports', self::at(0), self::at(1000)));
+        self::assertSame(3, $store->total('account-1', 'exports', self::at(0), self::at(1000)));
+        self::assertSame(0, $store->forget('account-1', 'unknown'));
+    }
+
+    private function counted(): UsageStore
+    {
+        $store = $this->store();
+        $store->add(new Counter('account-1', 'exports', self::at(100), self::at(500)), 1, null, 'a');
+        $store->add(new Counter('account-1', 'exports', self::at(200), self::at(600)), 2, null, 'b');
+        $store->add(new Counter('account-1', 'imports', self::at(200), self::at(700)), 4, null, 'c');
+        $store->add(new Counter('account-2', 'exports', self::at(100), self::at(500)), 8);
+
+        return $store;
+    }
+
     public function testARefundGivesBackWhatItsKeyCounted(): void
     {
         $store = $this->store();

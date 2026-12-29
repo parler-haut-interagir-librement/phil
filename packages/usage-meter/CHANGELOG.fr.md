@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b6c4a5234b3974d0cf3da4a606083b6ec0bbf46b3dc8088799b5cf26cef253f1 -->
+<!-- phil-dev source-sha256=4fa01b500a5c40eaae2ce184a3cd94fce631f0cec7759792315aa707d7f484b5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,11 @@ par des espaces finales. Les sujets qui partageaient un compteur sont séparés 
 - Un sujet ou une clé qui ne diffère d'un autre que par des espaces finales, que `utf8mb4_bin` ignore, n'est jamais
   compté, lu ni remboursé pour lui : `consume()` et `record()` lèvent `InvalidUsage` pour le second des deux sur MySQL
   et MariaDB.
+- Les compteurs et les clés d'idempotence d'un sujet peuvent être effacés : seul `purge()` les retirait, par date, et ils
+  gardaient l'identifiant d'une personne dont les données avaient été effacées. `UsageMeter::forget()` efface tout ce
+  qui est compté pour un sujet, pour un compte fermé ; `UsageMeter::forgetEnded()` efface ce qui ne compte plus et garde
+  le reste jusqu'à la fin de sa fenêtre, pour qu'un compte encore ouvert ne retrouve jamais son quota par un
+  effacement. **Rupture** : `UsageStore` a une méthode de plus, `forget()`, que votre propre stockage implémente.
 - Refuse `phil/commerce-subscription-bundle` avant la 0.6 : sur MySQL et MariaDB, l'abonnement de `Ann` était trouvé
   pour `ann`. Exécutez sa migration sur MySQL et MariaDB.
 

@@ -13,7 +13,7 @@ use Override;
  */
 final class InMemoryUsageStore implements UsageStore
 {
-    /** @var array<string, array<string, array<int, array{used: int, expires: int}>>> subject → meter → start → counter */
+    /** @var array<array-key, array<string, array<int, array{used: int, expires: int}>>> subject → meter → start → counter */
     private array $counters = [];
 
     /** @var array<string, array<string, array<string, array{start: int, amount: int, refunded: int, expires: int}>>> subject → meter → key → increment */
@@ -83,28 +83,49 @@ final class InMemoryUsageStore implements UsageStore
     {
         $forgotten = 0;
 
-        foreach ($this->counters as $subject => $meters) {
-            foreach ($meters as $meter => $counters) {
-                foreach ($counters as $start => $counter) {
-                    if ($counter['expires'] <= $now->getTimestamp()) {
-                        unset($this->counters[$subject][$meter][$start]);
-                        ++$forgotten;
-                    }
+        foreach (array_keys($this->counters) as $subject) {
+            // A subject made of digits only comes back from the array as an integer.
+            $forgotten += $this->forget((string) $subject, null, $now);
+        }
+
+        return $forgotten;
+    }
+
+    #[Override]
+    public function forget(string $subject, ?string $meter = null, ?DateTimeImmutable $endedBy = null): int
+    {
+        $forgotten = 0;
+
+        foreach ($this->ofMeter($this->counters[$subject] ?? [], $meter) as $name => $counters) {
+            foreach ($counters as $start => $counter) {
+                if (!$endedBy instanceof DateTimeImmutable || $counter['expires'] <= $endedBy->getTimestamp()) {
+                    unset($this->counters[$subject][$name][$start]);
+                    ++$forgotten;
                 }
             }
         }
 
-        foreach ($this->keys as $subject => $meters) {
-            foreach ($meters as $meter => $keys) {
-                foreach ($keys as $key => $increment) {
-                    if ($increment['expires'] <= $now->getTimestamp()) {
-                        unset($this->keys[$subject][$meter][$key]);
-                        ++$forgotten;
-                    }
+        foreach ($this->ofMeter($this->keys[$subject] ?? [], $meter) as $name => $keys) {
+            foreach ($keys as $key => $increment) {
+                if (!$endedBy instanceof DateTimeImmutable || $increment['expires'] <= $endedBy->getTimestamp()) {
+                    unset($this->keys[$subject][$name][$key]);
+                    ++$forgotten;
                 }
             }
         }
 
         return $forgotten;
+    }
+
+    /**
+     * @template T
+     *
+     * @param array<string, T> $meters
+     *
+     * @return array<string, T>
+     */
+    private function ofMeter(array $meters, ?string $meter): array
+    {
+        return null === $meter ? $meters : array_intersect_key($meters, array_flip([$meter]));
     }
 }

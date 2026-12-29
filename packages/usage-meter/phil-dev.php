@@ -64,7 +64,7 @@ return [
                     '\\$given = false === \\$increment \\? 0 : .*',
                 ],
             ],
-            // The number of rows deleted by the purge of `DbalUsageStore`: `executeStatement()` returns an integer or a
+            // The number of rows deleted by `purge()` and `forget()` of `DbalUsageStore`: `executeStatement()` returns an integer or a
             // numeric string that `+=` converts on its own; the cast only serves PHPStan's rules.
             'CastInt' => [
                 'ignoreSourceCodeByRegex' => [

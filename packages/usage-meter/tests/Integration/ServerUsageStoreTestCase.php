@@ -122,6 +122,8 @@ abstract class ServerUsageStoreTestCase extends UsageStoreTestCase
 
         self::assertSame($keepsOne ? 0 : 2, $store->total('ann ', 'm', self::at(0), self::at(10)));
         self::assertSame($keepsOne ? 3 : 4, $store->total('ann', 'm', self::at(0), self::at(10)));
+        self::assertSame($keepsOne ? 0 : 2, $store->forget('ann '), 'Its counter and its key, never those of the other.');
+        self::assertSame($keepsOne ? 3 : 4, $store->total('ann', 'm', self::at(0), self::at(10)));
     }
 
     /**
