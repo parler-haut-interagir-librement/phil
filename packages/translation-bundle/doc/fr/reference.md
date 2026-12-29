@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6ce5696811a91391e485b3b2416d7212af2745d041b336976a3dbf3d92c3a7c -->
+<!-- phil-dev source-sha256=2b7482e5160adf185d094d7921a2daa252d6a8c9d9348d8c7a6e62aedd1ce8bf -->
 # Référence
 
 | Type | Sorte | Rôle |
@@ -10,6 +10,7 @@
 | `Phil\TranslationBundle\Domain\Model\CommentRecord` | entité | Un commentaire sur un segment |
 | `Phil\TranslationBundle\Domain\Repository\Contract\CommentRepository` | interface | Le stockage des commentaires |
 | `Phil\TranslationBundle\Domain\Repository\SegmentRepository` | interface | Le stockage des segments |
+| `Phil\TranslationBundle\Domain\Repository\Contract\LockingSegmentRepository` | interface | Un stockage des segments qui retient une ligne pendant qu'elle est changée |
 | `Phil\TranslationBundle\Domain\Repository\TermRepository` | interface | Le stockage des termes |
 | `Phil\TranslationBundle\Domain\Exception\TranslationBundleException` | interface | Toute exception du bundle |
 | `Phil\TranslationBundle\Domain\Exception\InvalidRecord` | `final class` | Une ligne qui ne peut pas être construite ou changée |

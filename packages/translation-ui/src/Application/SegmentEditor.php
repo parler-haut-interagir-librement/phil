@@ -60,8 +60,7 @@ final readonly class SegmentEditor
         $this->assertAllowed($view, $action, $text);
 
         try {
-            $this->translations->prepare($document->reference, $document->source->content, $document->source->language, $language);
-            $segment = $this->change($view, $action, $text);
+            $segment = $this->change($view, $action, $text, $this->prepared($view));
         } catch (AlreadyChanged|NotFound|InvalidSegment) {
             // The text was read just above: someone else changed it since.
             throw SegmentRefused::changed();
@@ -70,6 +69,25 @@ final readonly class SegmentEditor
         $this->announce(new SegmentChanged($document->reference, $language, $segment, $action));
 
         return $segment;
+    }
+
+    /**
+     * What the store holds once the content is made ready, to compare again when the change is written: the text shown, or
+     * the one of the memory where nothing was translated yet.
+     *
+     * @throws SegmentRefused when it is another text
+     */
+    private function prepared(SegmentView $view): ShownSegment
+    {
+        $source = $view->document->source;
+        $segments = $this->translations->prepare($view->document->reference, $source->content, $source->language, $view->language)->segments;
+        $segment = array_find($segments, static fn (Segment $segment): bool => $segment->key === $view->segment->key);
+
+        if (!$segment instanceof Segment || ($segment->target !== $view->segment->target && (null !== $view->segment->target || SegmentState::Suggested !== $segment->state))) {
+            throw SegmentRefused::changed();
+        }
+
+        return ShownSegment::of($segment);
     }
 
     /**
@@ -112,49 +130,50 @@ final readonly class SegmentEditor
      * @throws NotFound
      * @throws InvalidSegment
      */
-    private function change(SegmentView $view, SegmentAction $action, string $text): Segment
+    private function change(SegmentView $view, SegmentAction $action, string $text, ShownSegment $shown): Segment
     {
         $isShown = $this->isShown($view, $text);
 
         return match ($action) {
-            SegmentAction::Save => $this->write($view, $text),
-            SegmentAction::Suggest => $this->suggest($view, $text),
-            SegmentAction::Approve => $this->approve($view, $text, $isShown),
-            SegmentAction::Confirm => $isShown ? $this->translations->confirm($view->document->reference, $view->language, $view->segment->key, ShownSegment::of($view->segment)) : $this->write($view, $text),
-            SegmentAction::Keep => $this->keep($view),
-            SegmentAction::Clear => $this->translations->clear($view->document->reference, $view->language, $view->segment->key),
+            SegmentAction::Save => $this->write($view, $text, $shown),
+            SegmentAction::Suggest => $this->suggest($view, $text, $shown),
+            SegmentAction::Approve => $this->approve($view, $text, $isShown, $shown),
+            SegmentAction::Confirm => $isShown ? $this->translations->confirm($view->document->reference, $view->language, $view->segment->key, $shown) : $this->write($view, $text, $shown),
+            SegmentAction::Keep => $this->keep($view, $shown),
+            SegmentAction::Clear => $this->translations->clear($view->document->reference, $view->language, $view->segment->key, $shown),
         };
     }
 
-    private function write(SegmentView $view, string $text): Segment
+    private function write(SegmentView $view, string $text, ShownSegment $shown): Segment
     {
+        $segment = $this->translations->translate($view->document->reference, $view->language, $view->segment->key, $text, $shown);
         $this->forgetKept($view, $text);
 
-        return $this->translations->translate($view->document->reference, $view->language, $view->segment->key, $text);
+        return $segment;
     }
 
-    private function suggest(SegmentView $view, string $text): Segment
+    private function suggest(SegmentView $view, string $text, ShownSegment $shown): Segment
     {
+        $segment = $this->translations->suggest($view->document->reference, $view->language, $view->segment->key, $text, $shown);
         $this->forgetKept($view, $text);
 
-        return $this->translations->suggest($view->document->reference, $view->language, $view->segment->key, $text);
+        return $segment;
     }
 
     /**
-     * Approves the text of the form: the one that was shown keeps its author, another one is first written.
+     * Approves the text of the form: the one that was shown keeps its author, another one is first written. What
+     * someone else writes in between is not approved.
      */
-    private function approve(SegmentView $view, string $text, bool $isShown): Segment
+    private function approve(SegmentView $view, string $text, bool $isShown, ShownSegment $shown): Segment
     {
-        if (!$isShown) {
-            $this->write($view, $text);
-        }
+        $approved = $isShown ? $shown : ShownSegment::of($this->write($view, $text, $shown));
 
-        return $this->translations->review($view->document->reference, $view->language, $view->segment->key, $isShown ? ShownSegment::of($view->segment) : null);
+        return $this->translations->review($view->document->reference, $view->language, $view->segment->key, $approved);
     }
 
-    private function keep(SegmentView $view): Segment
+    private function keep(SegmentView $view, ShownSegment $shown): Segment
     {
-        $segment = $this->translations->translate($view->document->reference, $view->language, $view->segment->key, $view->segment->source);
+        $segment = $this->translations->translate($view->document->reference, $view->language, $view->segment->key, $view->segment->source, $shown);
         $this->translations->dismiss($view->document->reference, $view->language, $view->segment->key, SameAsSource::NAME);
 
         return $segment;

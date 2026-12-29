@@ -41,9 +41,10 @@ and export are such `GET` requests.
 | `confirm($document, $language, $key)` | `translated` again, for a stale segment whose target still holds |
 | `clear($document, $language, $key)` | `untranslated` |
 
-`review()` and `confirm()` take as a last argument what the person read, a `ShownSegment`: made with
-`ShownSegment::of($segment)`, or from the two fingerprints a form carried. When the source or the target stored is
-another, they throw `SegmentChanged`, and nothing is written or learnt. Without it, they approve whatever is stored.
+Each takes as a last argument what the person read, a `ShownSegment`: made with `ShownSegment::of($segment)`, or from
+the two fingerprints a form carried. When the source or the target stored is another, it throws `SegmentChanged`, and
+nothing is written or learnt. Without it, `review()` and `confirm()` approve whatever is stored, and the others replace
+it. The Doctrine store holds the row meanwhile, so that no other text comes in between.
 
 Each returns the new `Segment`, throws `NotFound` for a key the document does not have, and lets `InvalidSegment`
 through for a change the segment cannot take. A target that becomes usable — translated, reviewed or confirmed — is

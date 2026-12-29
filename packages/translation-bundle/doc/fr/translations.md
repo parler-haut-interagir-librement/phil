@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51f4da16eac5d12486164431055bbfc4e77a3642a4f44d71e7bdae257513d59f -->
+<!-- phil-dev source-sha256=a4ef4fca8aee816cb9ae5ecda6f780693c7bfaf4e925dab730d701ac19d9b205 -->
 # Traduire des documents
 
 `Phil\TranslationBundle\Application\Translations` traduit les documents de l'application segment par segment, dans les
@@ -43,10 +43,11 @@ lire. La page et l'exportation de l'écran sont de telles requêtes `GET`.
 | `confirm($document, $language, $key)` | `translated` de nouveau, pour un segment périmé dont la cible tient toujours |
 | `clear($document, $language, $key)` | `untranslated` |
 
-`review()` et `confirm()` prennent comme dernier argument ce que la personne a lu, un `ShownSegment` : fait par
+Chacune prend comme dernier argument ce que la personne a lu, un `ShownSegment` : fait par
 `ShownSegment::of($segment)`, ou à partir des deux empreintes qu'un formulaire portait. Quand la source ou la cible
-enregistrée est une autre, elles lancent `SegmentChanged`, et rien n'est écrit ni appris. Sans lui, elles approuvent ce
-qui est enregistré, quel qu'il soit.
+enregistrée est une autre, elle lance `SegmentChanged`, et rien n'est écrit ni appris. Sans lui, `review()` et
+`confirm()` approuvent ce qui est enregistré, quel qu'il soit, et les autres le remplacent. Le stockage Doctrine retient
+la ligne pendant ce temps : aucun autre texte ne se glisse entre les deux.
 
 Chacune retourne le nouveau `Segment`, lance `NotFound` pour une clé que le document n'a pas, et laisse passer
 `InvalidSegment` pour un changement que le segment ne peut pas accepter. Une cible qui devient utilisable (traduite,

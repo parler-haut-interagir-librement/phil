@@ -54,10 +54,11 @@ named after it (`machine_translation.translator`). Optional, and off by default.
 
 ## Stores
 
-`SegmentRepository`, `TermRepository`, `Contract\CommentRepository` and `Phil\TranslationMemory\Memory\MemoryStore`
-are aliases of the stores
-`store` chooses — Doctrine, or memory for tests; an application points them at its own services, the memory store
-indexed on its languages, fingerprint and length. See [Storage](storage.md).
+`SegmentRepository`, `TermRepository`, `Contract\CommentRepository` and `Phil\TranslationMemory\Memory\MemoryStore` are
+aliases of the stores `store` chooses — Doctrine, or memory for tests; an application points them at its own services,
+the memory store indexed on its languages, fingerprint and length. A store of segments used by several people implements
+`Contract\LockingSegmentRepository`: a decision is then compared with the row that nobody else can write meanwhile. See
+[Storage](storage.md).
 
 ## Configuration
 

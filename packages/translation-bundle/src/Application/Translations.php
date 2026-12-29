@@ -13,6 +13,7 @@ use Phil\TranslationBundle\Application\Exception\NotFound;
 use Phil\TranslationBundle\Application\Exception\SegmentChanged;
 use Phil\TranslationBundle\Domain\Exception\InvalidRecord;
 use Phil\TranslationBundle\Domain\Model\SegmentRecord;
+use Phil\TranslationBundle\Domain\Repository\Contract\LockingSegmentRepository;
 use Phil\TranslationBundle\Domain\Repository\SegmentRepository;
 use Phil\TranslationMemory\Check\Checked;
 use Phil\TranslationMemory\Check\Checker;
@@ -152,21 +153,27 @@ final readonly class Translations
     }
 
     /**
+     * @param ?ShownSegment $shown what the translator read, compared with what is stored; `null` compares nothing
+     *
      * @throws NotFound
+     * @throws SegmentChanged when the source or the target is no longer the one shown
      * @throws InvalidSegment
      */
-    public function translate(string $document, LanguageTag $targetLanguage, string $key, string $target): Segment
+    public function translate(string $document, LanguageTag $targetLanguage, string $key, string $target, ?ShownSegment $shown = null): Segment
     {
-        return $this->change($document, $targetLanguage, $key, static fn (Segment $segment): Segment => $segment->translate($target), fn (): array => [$this->me(), null, false]);
+        return $this->change($document, $targetLanguage, $key, static fn (Segment $segment): Segment => $segment->translate($target), fn (): array => [$this->me(), null, false], $shown);
     }
 
     /**
+     * @param ?ShownSegment $shown what the translator read, compared with what is stored; `null` compares nothing
+     *
      * @throws NotFound
+     * @throws SegmentChanged when the source or the target is no longer the one shown
      * @throws InvalidSegment
      */
-    public function suggest(string $document, LanguageTag $targetLanguage, string $key, string $target): Segment
+    public function suggest(string $document, LanguageTag $targetLanguage, string $key, string $target, ?ShownSegment $shown = null): Segment
     {
-        return $this->change($document, $targetLanguage, $key, static fn (Segment $segment): Segment => $segment->suggest($target), fn (): array => [$this->me(), null, false]);
+        return $this->change($document, $targetLanguage, $key, static fn (Segment $segment): Segment => $segment->suggest($target), fn (): array => [$this->me(), null, false], $shown);
     }
 
     /**
@@ -194,11 +201,14 @@ final readonly class Translations
     }
 
     /**
+     * @param ?ShownSegment $shown what the translator read, compared with what is stored; `null` compares nothing
+     *
      * @throws NotFound
+     * @throws SegmentChanged when the source or the target is no longer the one shown
      */
-    public function clear(string $document, LanguageTag $targetLanguage, string $key): Segment
+    public function clear(string $document, LanguageTag $targetLanguage, string $key, ?ShownSegment $shown = null): Segment
     {
-        return $this->change($document, $targetLanguage, $key, static fn (Segment $segment): Segment => $segment->clear(), static fn (): array => [null, null, false]);
+        return $this->change($document, $targetLanguage, $key, static fn (Segment $segment): Segment => $segment->clear(), static fn (): array => [null, null, false], $shown);
     }
 
     /**
@@ -633,15 +643,39 @@ final readonly class Translations
      */
     private function change(string $document, LanguageTag $targetLanguage, string $key, Closure $change, Closure $attribution, ?ShownSegment $shown = null): Segment
     {
-        $record = $this->record($document, $targetLanguage, $key);
+        $write = function (?SegmentRecord $record) use ($document, $targetLanguage, $key, $change, $attribution, $shown): array {
+            $record ??= throw NotFound::segment($document, $targetLanguage->value, $key);
+
+            return [$this->write($record, $change, $attribution, $shown), $record->sourceLanguage()];
+        };
+
+        if ($this->segments instanceof LockingSegmentRepository) {
+            [$segment, $sourceLanguage] = $this->segments->locked($document, $targetLanguage, $key, $write);
+        } else {
+            $record = $this->record($document, $targetLanguage, $key);
+            [$segment, $sourceLanguage] = $write($record);
+            $this->segments->save($record);
+        }
+
+        $this->memory->learn($segment, $sourceLanguage, $targetLanguage, $document);
+
+        return $segment;
+    }
+
+    /**
+     * @param Closure(Segment): Segment                             $change
+     * @param Closure(SegmentRecord): array{?string, ?string, bool} $attribution
+     */
+    private function write(SegmentRecord $record, Closure $change, Closure $attribution, ?ShownSegment $shown): Segment
+    {
         $current = $record->segment();
 
         if ($shown instanceof ShownSegment) {
             $stored = ShownSegment::of($current);
 
             match (false) {
-                $stored->source === $shown->source => throw SegmentChanged::source($key),
-                $stored->target === $shown->target => throw SegmentChanged::target($key),
+                $stored->source === $shown->source => throw SegmentChanged::source($record->key()),
+                $stored->target === $shown->target => throw SegmentChanged::target($record->key()),
                 default => null,
             };
         }
@@ -650,9 +684,6 @@ final readonly class Translations
         [$translatedBy, $reviewedBy, $machine] = $attribution($record);
         $record->update($segment, $record->position(), $this->now());
         $record->attribute($translatedBy, $reviewedBy, $machine);
-
-        $this->segments->save($record);
-        $this->memory->learn($segment, $record->sourceLanguage(), $targetLanguage, $document);
 
         return $segment;
     }

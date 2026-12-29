@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ebcae9838bd857c6b41c6da4a713834b59974f0bff433543c85258ac0a46397 -->
+<!-- phil-dev source-sha256=880cb889fc3506693b7e1f20360f4fc8683329343de112483465106087c81b9e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,13 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.3.1-alpha.
 
+### Ajouté
+
+- `Translations::translate()`, `suggest()` et `clear()` prennent aussi un `ShownSegment`, comme `review()`.
+- `LockingSegmentRepository` : un stockage qui retient une ligne pendant qu'elle est changée. `DoctrineSegmentRepository`
+  en est un. Un stockage à vous qui n'en est pas un fonctionne comme avant, et deux décisions prises au même moment
+  peuvent être acceptées toutes les deux.
+
 ### Modifié
 
 - Exige `phil/translation-memory` 0.3, dont les correspondances perdent du score quand leur traduction n'a pas été
@@ -19,6 +26,9 @@ La prochaine version est la 0.3.1-alpha.
 
 ### Corrigé
 
+- Une décision est comparée à la ligne telle qu'elle est dans la base, retenue jusqu'à ce qu'elle soit écrite. Elle
+  l'était à ce que la requête avait lu avant : un texte enregistré entre-temps par quelqu'un d'autre pouvait être marqué
+  révisé sans avoir été lu, ou perdu.
 - Les pages n'ont plus de style écrit dans leur code, qu'une politique de sécurité du contenu stricte refusait : leur
   apparence vient de `public/translation.css`, que `assets:install` publie.
 - Les pages suivent le thème sombre de la personne, et une longue adresse se coupe au lieu d'élargir une page de 320

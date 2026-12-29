@@ -40,5 +40,11 @@ return [
             ],
         ],
     ],
+    'infection' => [
+        'mutators' => [
+            // Doctrine reads this hint with isset(): `false` refreshes the row as `true` does.
+            'TrueValue' => ['ignoreSourceCodeByRegex' => ['->setHint\\(Query::HINT_REFRESH, true\\)']],
+        ],
+    ],
     'docs' => ['public' => true],
 ];
