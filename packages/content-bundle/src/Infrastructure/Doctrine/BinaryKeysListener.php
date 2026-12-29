@@ -8,6 +8,7 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\Event\LoadClassMetadataEventArgs;
 use Phil\ContentBundle\Domain\Content\AbstractDimensionContent;
 use Phil\ContentBundle\Domain\Content\SingleRoot;
+use Phil\ContentBundle\Domain\Draft\ApprovedDraft;
 use Phil\ContentBundle\Domain\Draft\WorkingCopy;
 use Phil\ContentBundle\Domain\Routing\Route;
 
@@ -27,6 +28,7 @@ final readonly class BinaryKeysListener
     public const array FIELDS = [
         Route::class => ['resourceKey', 'resourceId', 'slug', 'locale'],
         SingleRoot::class => ['resourceKey', 'resourceId'],
+        ApprovedDraft::class => ['resourceKey', 'resourceId', 'locale'],
         WorkingCopy::class => ['resourceKey', 'resourceId', 'locale', 'author'],
     ];
 

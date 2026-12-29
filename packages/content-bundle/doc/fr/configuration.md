@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e2aa39dd877ce155360fca110dcac9e3f0947bde2e682d9e12adf5b9cb88e2db -->
+<!-- phil-dev source-sha256=470d98633b4cd479b589524e2b7c8624833f3abfa8c125aeca7b87f9d56da1d0 -->
 # Référence de la configuration
 
 La configuration du bundle se trouve sous `phil_content`. Chaque clé est facultative. Une configuration vide construit
@@ -333,7 +333,7 @@ Les services sont enregistrés sous leur nom de classe et sont privés, sauf les
 | `TemplateResolver` | toujours | `templates`, `default_template` |
 | `ResourceRoutes` | toujours | `routes` |
 | `ContentRoots`, `DimensionContentMappingListener`, les mappages des capacités | avec DoctrineBundle | `roots` |
-| `DoctrineDimensionContentRepository`, `DoctrineRouteRepository`, `DoctrineContentRootRepository`, `DoctrinePublishedRowRepository`, `DoctrineContentTransaction`, `DoctrineSingleRootRepository`, `ConstructorContentRootFactory`, avec des alias vers leurs ports | avec DoctrineBundle | `entity_manager`, `roots` |
+| `DoctrineDimensionContentRepository`, `DoctrineRouteRepository`, `DoctrineContentRootRepository`, `DoctrinePublishedRowRepository`, `DoctrineContentTransaction`, `DoctrineSingleRootRepository`, `DoctrineApprovedDraftRepository`, `ConstructorContentRootFactory`, avec des alias vers leurs ports | avec DoctrineBundle | `entity_manager`, `roots` |
 | les cinq commandes `phil:content:*` | avec DoctrineBundle | — |
 | `ContentController`, `ContentUrlGenerator`, `ContentExtension`, `ContentRuntime` | avec DoctrineBundle et TwigBundle | `routes`, `templates`, `default_template` |
 | `ContentUrlProvider`, `FeedController`, `PreviewController`, `PreviewLinks`, `phil:content:preview-link` | avec DoctrineBundle et TwigBundle | `routes`, `preview`, `feed_limit` |
@@ -341,9 +341,12 @@ Les services sont enregistrés sous leur nom de classe et sont privés, sauf les
 | `ContentArchive` | toujours | `archives` |
 | `VersionErasure` (public) | toujours ; il annonce avec un `event_dispatcher` | — |
 | `AuditVersionErasures` | avec `phil/audit-bundle` | `audit_segment` |
+| `AuthorPrivacy`, public | avec DoctrineBundle | — |
+| `ContentPrivacy` | avec DoctrineBundle et `phil/privacy-bundle` | — |
 | `PageEvents` | toujours ; il construit des événements avec un `event_dispatcher` et `CanonicalAddresses` | — |
 | `ContentCanonicalAddresses` (alias `CanonicalAddresses`), `ArchiveController` | avec DoctrineBundle et TwigBundle | `routes`, le mode débogage du noyau |
 | `DoctrineWorkingCopyRepository` (alias `WorkingCopyRepository`), `WorkingCopies` | avec DoctrineBundle | `entity_manager`, le `clock` du conteneur |
+| `ApprovedDrafts`, et `ApprovedDraftGuard` sur `workflow.phil_content_publication.guard.publish` | avec DoctrineBundle | — |
 | `PublicationReferences`, `PublicationSubjects`, `ScheduledTransitionsPublicationSchedule` (alias `PublicationSchedule`) | avec DoctrineBundle et `phil/scheduled-transitions-bundle` | `roots` |
 | `ContentDocumentProvider` | avec DoctrineBundle et `phil/search-bundle` | `search_index`, `roots`, `locales` |
 | `ContentAdminController`, `phil_content.editor_history` (un `ContentArchive` de chaque genre) | avec DoctrineBundle, TwigBundle et `admin.enabled` | `admin`, `roots` |

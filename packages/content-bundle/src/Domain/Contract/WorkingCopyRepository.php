@@ -31,6 +31,13 @@ interface WorkingCopyRepository
      */
     public function findAllOf(ContentReference $content): array;
 
+    /**
+     * Every autosave of an author, and every named draft they saved last, of any content.
+     *
+     * @return list<WorkingCopy>
+     */
+    public function findAllBy(string $author): array;
+
     public function add(WorkingCopy $copy): void;
 
     public function remove(WorkingCopy $copy): void;

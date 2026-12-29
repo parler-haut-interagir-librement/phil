@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=46c57df374d6394840e553eac5e245b4b84b331d9a40fdefb76d2a0865499597 -->
+<!-- phil-dev source-sha256=95234659d05381568e8973f75e2a007c2d46ef053db9c138b2b66f8a95757efc -->
 # Référence de l'API
 
 Chaque classe et interface du bundle, par couche. Tous les espaces de noms sont sous `Phil\ContentBundle`. « Port »
@@ -68,6 +68,7 @@ bundle. Chaque entrée ici est implémentée et testée ; ce qui n'est pas comme
 | Classe | Rôle |
 |---|---|
 | `WorkingCopy` | Entité de `phil_content_working_copy` : l'enregistrement automatique d'un auteur ou un brouillon nommé d'un contenu dans une locale |
+| `ApprovedDraft` | Entité de `phil_content_approved_draft` : la révision qu'une publication planifiée peut mettre en ligne |
 | `WorkingCopyId` | Identifiant UUIDv7 d'une copie de travail |
 
 ### `Domain\Contract`
@@ -75,6 +76,7 @@ bundle. Chaque entrée ici est implémentée et testée ; ce qui n'est pas comme
 | Interface | Genre | Rôle |
 |---|---|---|
 | `WorkingCopyRepository` | port | Les enregistrements automatiques par auteur, les brouillons nommés par nom, toutes les copies de travail d'un contenu |
+| `ApprovedDraftRepository` | port | Le brouillon approuvé pour la publication planifiée de chaque locale |
 | `SingleRootRepository` | port | La racine enregistrée de chaque genre unique, une seconde refusée par le magasin |
 
 ### `Domain\Repository`
@@ -97,6 +99,7 @@ Chaque classe implémente `Phil\Ddd\Exception\DomainError`.
 | `InvalidContent` | `InvalidArgumentException` | Une valeur de capacité, une référence, un slug, une URL ou un lien refusés ; une seconde racine d'un genre unique (`singleKindTaken()`) |
 | `ContentNotFound` | `RuntimeException` | Aucune ligne, racine, contenu en ligne, enregistrement automatique ou brouillon nommé là où il en faut un |
 | `SlugTaken` | `RuntimeException` | Le slug est l'adresse actuelle d'une autre racine (`by()`), ou a été pris par une autre publication entre la vérification et l'écriture (`meanwhile()`) |
+| `DraftChanged` | `RuntimeException` | Le brouillon n'est plus celui qu'a lu l'appelant ; rien n'a été écrit |
 | `TransitionRefused` | `RuntimeException` | Le workflow ne permet pas l'opération |
 
 ## Application
@@ -110,11 +113,13 @@ Chaque classe implémente `Phil\Ddd\Exception\DomainError`.
 | `Contract\PublicationSchedule` | port | Publier ou mettre hors ligne à un moment fixé |
 | `Exception\PublicationLosesContent` | exception | Une publication refusée pour ce que son corps perdrait en UJO, avec les pertes |
 | `Editing\WorkingCopies` | implémenté | L'enregistrement automatique privé de chaque auteur et les brouillons nommés d'un contenu |
+| `Editing\AuthorPrivacy` | implémenté | Les copies de travail d'un auteur, exportées et effacées |
 | `Editing\AuthorRawHtml` | implémenté | La permission d'écrire du HTML brut de l'auteur de la révision en cours : l'utilisateur au travail, ou l'auteur de la copie de travail appliquée |
 | `Publication\PageEvents` | implémenté | Les événements `PagePublished` et `PageRetired` de `phil/publishing`, lus sur la ligne en ligne |
 | `Publication\ContentArchive`, `Publication\ArchivedVersion` | implémenté, valeur | L'archive datée d'un genre, et une publication qu'elle contient |
 | `Publication\VersionErasure`, `Publication\VersionErased` | implémenté, événement | L'effacement d'une ancienne version, et son annonce |
 | `Publication\ScheduledPublication` | valeur | Une transition prévue pour un moment |
+| `Publication\ApprovedDrafts` | implémenté | Approuve le brouillon avec lequel une publication est planifiée, et y tient la publication |
 | `Content\ContentRootFactory` | port | Construit une nouvelle racine d'un genre |
 | `Persistence\ContentTransaction` | port | L'unité de travail d'une opération |
 | `Exception\WriteConflict` | exception | Un vidage refusé par une clé unique qu'une autre transaction a prise entre-temps |
@@ -129,6 +134,7 @@ Chaque classe implémente `Phil\Ddd\Exception\DomainError`.
 | `Merger\TemplateMerger`, `WorkflowMerger`, `SeoMerger`, `ExcerptMerger`, `LinkMerger`, `RoutableMerger`, `BodyMerger` | implémenté | Un fusionneur par capacité |
 | `Normalizer\TemplateNormalizer`, `WorkflowNormalizer`, `SeoNormalizer`, `ExcerptNormalizer`, `LinkNormalizer`, `RoutableNormalizer`, `BodyNormalizer` | implémenté | Un normaliseur par capacité |
 | `Editing\ContentEditor` | implémenté | Écrit des données soumises sur le brouillon d'une locale, en créant versions et lignes au besoin |
+| `Editing\DraftRevisions` | implémenté | La révision d'un brouillon, par laquelle est refusée une modification faite à partir d'un plus ancien |
 | `Publication\ContentWorkflow` | implémenté | La machine à états de `symfony/workflow` |
 | `Publication\ContentPublisher` | implémenté | Publier, dépublier, retirer un brouillon ; un corps publié en UJO |
 | `Publication\BodyConverter` | port | Le corps d'un brouillon converti en l'UJO qu'enregistre une ligne publiée |
@@ -162,6 +168,7 @@ Chaque classe implémente `Phil\Ddd\Exception\DomainError`.
 | `Mapping\TemplateCapabilityMapping`, `WorkflowCapabilityMapping`, `SeoCapabilityMapping`, `ExcerptCapabilityMapping`, `LinkCapabilityMapping`, `RoutableCapabilityMapping`, `BodyCapabilityMapping` | Les colonnes de chaque capacité |
 | `DoctrineWorkingCopyRepository` | Adaptateur de `WorkingCopyRepository` |
 | `DoctrineSingleRootRepository` | Adaptateur de `SingleRootRepository`, par des instructions de la connexion |
+| `DoctrineApprovedDraftRepository` | Adaptateur de `ApprovedDraftRepository`, par des instructions de la connexion |
 | `Type\LocaleType`, `StageType`, `VersionType` | Les types DBAL ; les identifiants utilisent l'`IdentifierType` de `phil/ddd-bundle` |
 
 ### `Infrastructure\Http`
@@ -181,6 +188,12 @@ Chaque classe implémente `Phil\Ddd\Exception\DomainError`.
 | Classe | Rôle |
 |---|---|
 | `ContentAdmin` | L'entrée de menu d'un tableau de bord EasyAdmin qui mène à l'administration |
+
+### `Infrastructure\Privacy`
+
+| Classe | Rôle |
+|---|---|
+| `ContentPrivacy` | Les copies de travail d'un auteur dans les demandes d'accès et d'effacement de `phil/privacy-bundle` |
 
 ### `Infrastructure\Scheduling`
 

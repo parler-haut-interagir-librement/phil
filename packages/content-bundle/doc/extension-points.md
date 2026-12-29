@@ -18,6 +18,7 @@ adapter: `DoctrineDimensionContentRepository`.
 | `latestVersion(ContentRoot $root, Stage $stage): ?Version` | the highest version that has at least one row of the root in the stage, localized or not; `null` when none |
 | `latestLocalizedVersion(ContentRoot $root, Stage $stage, Locale $locale): ?Version` | the highest version that has a row of the locale in the stage; `null` when none |
 | `findVersions(ContentRoot $root, Stage $stage, Locale $locale): list<DimensionContent>` | every row of the locale in the stage, one per version, the latest version first: a locale's history in one lookup |
+| `refresh(DimensionContent $row): void` | reads a stored row again, over what was loaded of it: a draft is compared as the store holds it now |
 | `add(DimensionContent $row): void` | stores a new row, written when the transaction flushes |
 | `remove(DimensionContent $row): void` | deletes a stored row when the transaction flushes |
 
@@ -51,6 +52,7 @@ locale (the second is kept by `RouteUpdater`, which retires the previous current
 | Method | Contract |
 |---|---|
 | `find(ContentReference $reference): ?ContentRoot` | the root the reference names, or `null` when none exists or the identifier cannot be one of its kind |
+| `lock(ContentRoot $root): void` | holds the root until the transaction ends: another transaction that locks it waits, so the drafts of a content are written one operation at a time |
 | `findAll(string $resourceKey): list<ContentRoot>` | every root of the kind |
 | `referenceOf(ContentRoot $root): ContentReference` | how the root is named outside the storage; throws `InvalidContent` when its identifier has no string form (or is not set yet) |
 | `add(ContentRoot $root): void` | stores a new root |
@@ -93,6 +95,16 @@ correlated `MAX` over the `(root_id, stage)` prefix of the unique index), then t
 
 Invariant: **all of an operation or nothing is kept**. An adapter of another store raises `WriteConflict` from
 `flush()` for a unique key refused, so that a publication racing another on one slug is a `SlugTaken`.
+
+### `ApprovedDraftRepository`
+
+`Phil\ContentBundle\Domain\Contract\ApprovedDraftRepository` — Doctrine adapter: `DoctrineApprovedDraftRepository`.
+
+| Method | Contract |
+|---|---|
+| `record(ApprovedDraft $approved): void` | keeps the approval in place of the one of the same content and locale, at once, in the caller's transaction |
+| `find(ContentReference $content, Locale $locale): ?ApprovedDraft` | the approval of the locale, as the store holds it |
+| `forget(ContentReference $content, ?Locale $locale = null): void` | forgets that of the locale, or every one of the content |
 
 ### `SingleRootRepository`
 
@@ -331,7 +343,8 @@ hosts — a site per tenant — aliases the port to its own service with `#[AsAl
 |---|---|---|
 | `Phil\ContentBundle\Application\Contract\PublicationSchedule` | `schedule(Publication, string $transition, DateTimeImmutable $at)`, `cancel(Publication, ?string $transition = null): int`, `pending(Publication): list<ScheduledPublication>` | `ScheduledTransitionsPublicationSchedule`, with `phil/scheduled-transitions-bundle` |
 
-An application with its own scheduler implements it, applying `publish` or `unpublish` through the
+An application with its own scheduler implements it, keeping with a planned `publish` the revision of the draft
+(`ContentManager::draftRevision()`) and applying `Publication::of(…)->approving($revision)`, or `unpublish`, through the
 `phil_content_publication` workflow when due ([publication.md](publication.md#scheduled-publication)).
 
 ## Working copies
@@ -340,9 +353,9 @@ An application with its own scheduler implements it, applying `publish` or `unpu
 
 | Port | Methods | Default adapter |
 |---|---|---|
-| `Phil\ContentBundle\Domain\Contract\WorkingCopyRepository` | `findAutosave(ContentReference, Locale, string $author)`, `findNamed(ContentReference, Locale, string $name)`, `findAllNamed(ContentReference, Locale)` by name, `findAllOf(ContentReference)`, `add()`, `remove()` | `DoctrineWorkingCopyRepository`, with DoctrineBundle |
+| `Phil\ContentBundle\Domain\Contract\WorkingCopyRepository` | `findAutosave(ContentReference, Locale, string $author)`, `findNamed(ContentReference, Locale, string $name)`, `findAllNamed(ContentReference, Locale)` by name, `findAllOf(ContentReference)`, `findAllBy(string $author)`, `add()`, `remove()` | `DoctrineWorkingCopyRepository`, with DoctrineBundle |
 
-It writes nothing itself: `WorkingCopies` and `ContentManager::delete()` run it inside a `ContentTransaction`.
+It writes nothing itself: `WorkingCopies`, `AuthorPrivacy`, `VersionErasure` and `ContentManager::delete()` run it inside a `ContentTransaction`.
 
 ## Search
 
@@ -395,11 +408,11 @@ When the container has an `event_dispatcher`, the workflow named `phil_content` 
 | Tag of normalizers | `phil_content.normalizer` (`PhilContentBundle::NORMALIZER_TAG`) |
 | Tag of capability mappings | `phil_content.capability_mapping` (`PhilContentBundle::CAPABILITY_MAPPING_TAG`), with DoctrineBundle |
 | Workflow names | `phil_content` (`ContentWorkflow::NAME`), the draft row's; `phil_content_publication` (`PublicationWorkflow::NAME`), a content in one locale's, service `phil_content.publication_workflow`, added to `workflow.registry` when there is one |
-| Services | every service under its class name ([configuration.md](configuration.md#services-and-conditions)); the ports `MarkupCompiler`, `HtmlPurifier`, `BodyConverter`, `ConversionLosses`, `CanonicalAddresses`, `PublicationSchedule`, `DimensionContentRepository`, `RouteRepository`, `ContentRootRepository`, `PublishedRowRepository`, `WorkingCopyRepository`, `SingleRootRepository`, `ContentTransaction` and `ContentRootFactory` are aliases |
-| Tags of other bundles | `phil_sitemap.url_provider` on `ContentUrlProvider`; `phil_scheduled_transitions.subject_resolver` on `PublicationSubjects`; `phil_search.provider` on `ContentDocumentProvider` — named by their strings, without depending on those bundles |
+| Services | every service under its class name ([configuration.md](configuration.md#services-and-conditions)); the ports `MarkupCompiler`, `HtmlPurifier`, `BodyConverter`, `ConversionLosses`, `CanonicalAddresses`, `PublicationSchedule`, `DimensionContentRepository`, `RouteRepository`, `ContentRootRepository`, `PublishedRowRepository`, `WorkingCopyRepository`, `SingleRootRepository`, `ApprovedDraftRepository`, `ContentTransaction` and `ContentRootFactory` are aliases |
+| Tags of other bundles | `phil_sitemap.url_provider` on `ContentUrlProvider`; `phil_scheduled_transitions.subject_resolver` on `PublicationSubjects`; `phil_search.provider` on `ContentDocumentProvider`; `phil_privacy.exporter` and `phil_privacy.eraser` on `ContentPrivacy` — named by their strings, without depending on those bundles |
 | Container services used | `clock`; when present, `event_dispatcher`; with TwigBundle, `twig`, `router`, `request_stack`; with the administration, `security.token_storage`, `security.authorization_checker`, `security.csrf.token_manager` |
 | DBAL types | `phil_content_locale`, `phil_content_stage`, `phil_content_version`, and the `IdentifierType` of `DimensionContentId`, `RouteId` and `WorkingCopyId`, each under the name of its class |
-| Tables | `phil_content_route`, `phil_content_working_copy` |
+| Tables | `phil_content_route`, `phil_content_working_copy`, `phil_content_approved_draft`, `phil_content_single_root` |
 | Doctrine listener | `DimensionContentMappingListener` on `loadClassMetadata` |
 | Console commands | `phil:content:create`, `phil:content:edit`, `phil:content:publish`, `phil:content:unpublish`, `phil:content:list`, `phil:content:preview-link` |
 | Twig functions | `content`, `content_single`, `content_archive`, `content_url`, `content_link_url`, `content_seo`, `content_schema` |

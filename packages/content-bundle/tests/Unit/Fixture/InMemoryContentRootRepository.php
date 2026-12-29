@@ -24,6 +24,13 @@ final class InMemoryContentRootRepository implements ContentRootRepository, Cont
     private array $roots = [];
 
     /**
+     * Every root locked, in order.
+     *
+     * @var list<ContentRoot>
+     */
+    public array $locked = [];
+
+    /**
      * @var list<ContentRoot>
      */
     private array $added = [];
@@ -45,6 +52,11 @@ final class InMemoryContentRootRepository implements ContentRootRepository, Cont
     public function find(ContentReference $reference): ?ContentRoot
     {
         return 'example' === $reference->resourceKey ? ($this->roots[(int) $reference->resourceId - 1] ?? null) : null;
+    }
+
+    public function lock(ContentRoot $root): void
+    {
+        $this->locked[] = $root;
     }
 
     public function findAll(string $resourceKey): array

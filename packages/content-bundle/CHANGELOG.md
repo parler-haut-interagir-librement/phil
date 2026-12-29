@@ -8,11 +8,27 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.5.3-alpha.
+The next version is 0.6.0-alpha.
+
+A new table, `phil_content_approved_draft`, to migrate before the new code serves requests
+([doc/storage.md](doc/storage.md#upgrading-from-052)).
+
+### Added
+
+- With `phil/privacy-bundle`, an author's autosaves and named drafts are in the export of their data. The erasure deletes
+  the autosaves and takes the author's name off the named drafts, which stay with the content. Without that bundle,
+  `Application\Editing\AuthorPrivacy` does the same from PHP.
 
 ### Changed
 
 - Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+- « Publish » in the administration saves and publishes in one transaction: a refused publication no longer saves the
+  draft; the page still keeps what was typed.
+- The persistence ports gain a method each: `ContentRootRepository::lock()` and `DimensionContentRepository::refresh()`.
+  An application that implements them adds it.
+- The event `VersionErased` has one more value, `copies`, before `erasedBy`; `phil/audit-bundle`'s trail records it.
+- The port `WorkingCopyRepository` gains `findAllBy()`: an application that implements it adds it.
+- `PublicationSchedule::schedule()` throws `ContentNotFound` for the publication of a content that does not exist.
 
 ### Fixed
 
@@ -20,6 +36,19 @@ The next version is 0.5.3-alpha.
   error 500.
 - With `phil/markup-bundle`, contents are published by its compiler, with the formats it adds, whatever the order of the
   bundles. Without it, published text goes through the application's `HtmlRenderer`, so highlighting and typography apply.
+
+### Security
+
+- Two people editing the same draft no longer erase each other's work in silence. The second one is refused, keeps what
+  they typed and sees what the draft says now; a name or a phone number the first one removed no longer comes back. From
+  PHP, `ContentManager::draftRevision()` gives the revision that `edit()`, `editAndPublish()`, `publish()` and
+  `removeDraft()` take. An application that replaced the editing template adds the hidden field `revision`.
+- Someone who may save a draft, and not publish it, no longer changes what a scheduled publication puts online: the
+  publication holds the draft it was scheduled with, and a draft changed since stays a draft. The editing page says so,
+  and scheduling again approves the draft as it is then. **Schedule again the publications planned before the upgrade**:
+  they have no approved draft. A `publish` planned through the `Scheduler` itself still puts the latest draft online.
+- Erasing a version (`VersionErasure`) also erases every autosave and named draft of the content, which could repeat what
+  had to go. **Erase again the versions erased before the upgrade**: the call now removes the copies left behind.
 
 ## 0.5.2-alpha - 2026-12-26
 

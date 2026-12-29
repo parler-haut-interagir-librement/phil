@@ -43,13 +43,7 @@ final class ContentAdminTest extends WebTestCase
     #[Override]
     protected function setUp(): void
     {
-        $this->client = self::createClient();
-        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
-        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
-        $schemaTool = new SchemaTool($entityManager);
-        $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
-        $schemaTool->dropSchema($metadata);
-        $schemaTool->createSchema($metadata);
+        $this->start();
     }
 
     public function testThePagesAskTheRole(): void
@@ -206,6 +200,86 @@ final class ContentAdminTest extends WebTestCase
         self::assertSame('Gardé', $crawler->filter('#phil-content-excerptTitle')->attr('value'));
     }
 
+    public function testTheSecondOfTwoEditorsIsWarnedAndKeepsWhatTheyTyped(): void
+    {
+        foreach (['Save the draft', 'Publish'] as $index => $button) {
+            $news = $this->contents()->create('news', 'fr', ['slug' => 'equipe-'.$index, 'excerptTitle' => 'Équipe', 'bodySource' => 'Appelez le 514-555-0199.']);
+            $this->signIn('bob');
+            $bobs = $this->client->request('GET', $this->page($news));
+            $this->signIn('alice');
+            $alices = $this->client->request('GET', $this->page($news));
+            $this->client->submit($alices->selectButton('Save the draft')->form(['content[bodySource]' => 'Écrivez-nous.']));
+            self::assertResponseRedirects($this->page($news).'?done=saved');
+
+            $this->signIn('bob');
+            $crawler = $this->client->submit($bobs->selectButton($button)->form(['content[excerptTitle]' => 'Notre équipe']));
+
+            self::assertResponseStatusCodeSame(422);
+            self::assertStringStartsWith('Someone changed this draft', $crawler->filter('[role=alert]')->text());
+            self::assertSame('Écrivez-nous.', $this->contents()->draft($news, 'fr')['bodySource'], "Alice's text stays.");
+            self::assertSame('Équipe', $this->contents()->draft($news, 'fr')['excerptTitle']);
+            self::assertSame('unpublished', $this->contents()->status($news)[0]->place);
+            self::assertSame('Notre équipe', $crawler->filter('#phil-content-excerptTitle')->attr('value'), 'What Bob typed stays in the form.');
+            self::assertSame('Appelez le 514-555-0199.', $crawler->filter('#phil-content-bodySource')->text());
+            self::assertSame(['Title', 'Text'], $crawler->filter('#phil-content-current dt')->each(static fn (Crawler $field): string => $field->text()));
+            self::assertSame(['Équipe', 'Écrivez-nous.'], $crawler->filter('#phil-content-current dd')->each(static fn (Crawler $value): string => $value->text()));
+
+            // Warned, Bob takes Alice's text and saves.
+            $this->client->submit($crawler->selectButton('Save the draft')->form(['content[bodySource]' => 'Écrivez-nous.']));
+            self::assertResponseRedirects($this->page($news).'?done=saved');
+            self::assertSame(['Notre équipe', 'Écrivez-nous.'], [$this->contents()->draft($news, 'fr')['excerptTitle'], $this->contents()->draft($news, 'fr')['bodySource']]);
+        }
+    }
+
+    public function testARefusalForAnotherReasonDoesNotHideAChangeMadeMeanwhile(): void
+    {
+        $news = $this->contents()->create('news', 'fr', ['slug' => 'equipe', 'excerptTitle' => 'Équipe']);
+        $this->signIn('alice');
+        $crawler = $this->client->request('GET', $this->page($news));
+        $crawler = $this->client->submit($crawler->selectButton('Save the draft')->form(['content[bodyFormat]' => 'textile', 'content[bodySource]' => 'Gardé']));
+        self::assertResponseStatusCodeSame(422);
+        self::assertCount(0, $crawler->filter('#phil-content-current'));
+        $this->contents()->edit($news, 'fr', ['excerptTitle' => 'Changé entre-temps']);
+
+        $this->client->submit($crawler->selectButton('Save the draft')->form(['content[bodyFormat]' => 'markdown']));
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame('Changé entre-temps', $this->contents()->draft($news, 'fr')['excerptTitle']);
+    }
+
+    public function testAnOldPageNeitherRestoresNorDiscardsOverANewerDraft(): void
+    {
+        $news = $this->contents()->create('news', 'fr', ['slug' => 'equipe', 'excerptTitle' => 'Équipe']);
+        $this->contents()->publish($news, 'fr');
+        $this->contents()->edit($news, 'fr', ['excerptTitle' => 'Modifiée']);
+        $this->copies()->saveNamed($news, 'fr', 'Court', 'bob', ['excerptTitle' => 'Court']);
+        $this->copies()->autosave($news, 'fr', 'alice', ['excerptTitle' => 'Automatique']);
+        $this->signIn('alice');
+        $crawler = $this->client->request('GET', $this->page($news));
+        $this->contents()->edit($news, 'fr', ['excerptTitle' => 'Plus récent']);
+
+        foreach (['Use it', 'Restore them', 'Discard the changes'] as $button) {
+            $this->client->submit($crawler->selectButton($button)->form());
+
+            self::assertResponseStatusCodeSame(422, $button);
+            self::assertSame('Plus récent', $this->contents()->draft($news, 'fr')['excerptTitle'], $button);
+        }
+
+        self::assertNotNull($this->copies()->autosaved($news, 'fr', 'alice'), 'The refused autosave is kept.');
+    }
+
+    public function testAFormWithoutItsRevisionIsRefused(): void
+    {
+        $news = $this->contents()->create('news', 'fr', ['slug' => 'equipe', 'excerptTitle' => 'Équipe']);
+        $this->signIn('alice');
+        $token = $this->client->request('GET', $this->page($news))->filter('input[name=_token]')->attr('value');
+
+        $this->client->request('POST', $this->page($news), ['_token' => $token, 'action' => 'save', 'content' => ['excerptTitle' => 'Sans révision']]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame('Équipe', $this->contents()->draft($news, 'fr')['excerptTitle']);
+    }
+
     public function testTheAutosaveIsKeptForItsAuthorAloneAndRestoredFromThePage(): void
     {
         $news = $this->contents()->create('news', 'fr', ['slug' => 'ouverture', 'excerptTitle' => 'Ouverture']);
@@ -286,6 +360,7 @@ final class ContentAdminTest extends WebTestCase
 
     public function testWithoutScheduleTheSchedulingFormIsNotShownAndRefused(): void
     {
+        $this->start('unscheduled');
         $news = $this->contents()->create('news', 'fr', ['slug' => 'ouverture']);
         $this->signIn('alice');
         $crawler = $this->client->request('GET', $this->page($news));
@@ -302,6 +377,21 @@ final class ContentAdminTest extends WebTestCase
 
         self::assertCount(1, $items);
         self::assertSame(ContentAdminController::LIST_ROUTE, $items[0]->getAsDto()->getRouteName());
+    }
+
+    /**
+     * @param string $environment `unscheduled` does without phil/scheduled-transitions-bundle
+     */
+    private function start(string $environment = 'test'): void
+    {
+        self::ensureKernelShutdown();
+        $this->client = self::createClient(['environment' => $environment]);
+        $entityManager = self::getContainer()->get('doctrine.orm.entity_manager');
+        self::assertInstanceOf(EntityManagerInterface::class, $entityManager);
+        $schemaTool = new SchemaTool($entityManager);
+        $metadata = $entityManager->getMetadataFactory()->getAllMetadata();
+        $schemaTool->dropSchema($metadata);
+        $schemaTool->createSchema($metadata);
     }
 
     /**

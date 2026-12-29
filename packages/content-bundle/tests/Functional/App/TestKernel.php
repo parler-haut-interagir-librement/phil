@@ -24,7 +24,8 @@ use Symfony\Component\Routing\Loader\Configurator\RoutingConfigurator;
  * An application as small as the bundle needs: FrameworkBundle, DoctrineBundle on SQLite — or on the server
  * `PHIL_CONTENT_TEST_DATABASE_URL` names, to run the same requests and commands on MySQL or PostgreSQL —, TwigBundle
  * (`config/bundles.php`), and two kinds of content mounted under `/{_locale}/news/{slug}` and `/{_locale}/{slug}`, the
- * second also on a route of its own, `/{_locale}/about`, with its slug as a default.
+ * second also on a route of its own, `/{_locale}/about`, with its slug as a default. The environment `unscheduled` does
+ * without `phil/scheduled-transitions-bundle`.
  */
 final class TestKernel extends Kernel
 {
@@ -51,8 +52,8 @@ final class TestKernel extends Kernel
     #[Override]
     public function getCacheDir(): string
     {
-        // One container per database: the URL is compiled into it.
-        return sys_get_temp_dir().'/phil-content-bundle-test/'.hash('xxh128', __DIR__.self::databaseUrl()).'/cache';
+        // One container per database and environment: the URL is compiled into it.
+        return sys_get_temp_dir().'/phil-content-bundle-test/'.hash('xxh128', __DIR__.self::databaseUrl()).'/cache/'.$this->environment;
     }
 
     #[Override]

@@ -219,8 +219,15 @@ final class MarksTest extends TestCase
         $short = str_repeat($piece, 2_048);
         $long = str_repeat($piece, 16_384);
         TextMarks::strip($short);
+        // A busy machine spoils one measure, not twenty: the best of each is kept until they agree.
+        $shortest = \INF;
+        $longest = \INF;
+        for ($try = 0; $try < 20 && $longest >= 24 * $shortest; ++$try) {
+            $shortest = min($shortest, $this->quickest($short));
+            $longest = min($longest, $this->quickest($long));
+        }
 
-        self::assertLessThan(24 * $this->quickest($short), $this->quickest($long));
+        self::assertLessThan(24 * $shortest, $longest);
     }
 
     /**

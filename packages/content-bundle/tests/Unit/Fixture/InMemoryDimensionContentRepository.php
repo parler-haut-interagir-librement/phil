@@ -42,6 +42,11 @@ final class InMemoryDimensionContentRepository implements DimensionContentReposi
     public array $lookups = [];
 
     /**
+     * @var list<string>
+     */
+    public array $refreshed = [];
+
+    /**
      * Stores rows at once, as a fixture.
      */
     public function store(DimensionContent ...$rows): void
@@ -49,6 +54,14 @@ final class InMemoryDimensionContentRepository implements DimensionContentReposi
         foreach ($rows as $row) {
             $this->rows[] = $row;
         }
+    }
+
+    /**
+     * The rows in memory are the stored ones: only which were read again is kept.
+     */
+    public function refresh(DimensionContent $row): void
+    {
+        $this->refreshed[] = $row->dimension()->toString();
     }
 
     public function add(DimensionContent $row): void

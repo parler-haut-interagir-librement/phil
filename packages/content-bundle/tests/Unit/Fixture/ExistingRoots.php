@@ -25,6 +25,11 @@ final class ExistingRoots implements ContentRootRepository
         return \in_array($reference->toString(), $this->deleted, true) ? null : new ExampleRoot();
     }
 
+    public function lock(ContentRoot $root): void
+    {
+        throw new LogicException('Not needed by the route table.');
+    }
+
     public function findAll(string $resourceKey): array
     {
         throw new LogicException('Not needed by the route table.');

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35cbe2d1d7cbe6ebdbc4fff7f63323184d5314f2a948b64174fe6a502aa8d5cf -->
+<!-- phil-dev source-sha256=4bfbcf69f7c020a86c8d3edd950cf8d0b3a309e1dcd8de8533e56974dc03f4ba -->
 # Publication et versions
 
 Les brouillons atteignent les lecteurs en étant **copiés** vers l'étape en ligne. Le workflow éditorial de chaque
@@ -203,9 +203,9 @@ if ($workflow->can($publication, 'publish')) {
 
 | Méthode | Fait |
 |---|---|
-| `schedule(Publication $publication, string $transition, DateTimeImmutable $at)` | planifie `publish` ou `unpublish` (`ScheduledPublication::PUBLISH`, `UNPUBLISH`) à `$at` ; une transition déjà planifiée passe à `$at` ; toute autre transition est une `InvalidContent` |
+| `schedule(Publication $publication, string $transition, DateTimeImmutable $at)` | planifie `publish` ou `unpublish` (`ScheduledPublication::PUBLISH`, `UNPUBLISH`) à `$at` ; une transition déjà planifiée passe à `$at` ; `publish` approuve le brouillon du moment ; toute autre transition est une `InvalidContent` |
 | `cancel(Publication $publication, ?string $transition = null): int` | annule une transition, ou les deux, et renvoie combien |
-| `pending(Publication $publication): list<ScheduledPublication>` | ce qui est planifié, le plus proche d'abord : chaque `transition` et `dueAt` |
+| `pending(Publication $publication): list<ScheduledPublication>` | ce qui est planifié, le plus proche d'abord : chaque `transition` et `dueAt`, et `draftChanged` quand un `publish` ne mettrait rien en ligne |
 
 Quand le noyau enregistre `phil/scheduled-transitions-bundle`, le bundle l'implémente avec
 `ScheduledTransitionsPublicationSchedule` sur le `Scheduler` de ce bundle, et enregistre `PublicationSubjects`, le
@@ -220,6 +220,22 @@ use Phil\ContentBundle\Application\Publication\Publication;
 
 $schedule->schedule(Publication::of($news, 'fr'), 'publish', new DateTimeImmutable('2026-12-01 08:00', new DateTimeZone('America/Toronto')));
 ```
+
+**Ce qui passe en ligne est le brouillon approuvé.** Planifier `publish` garde la révision du brouillon de ce moment
+([content-manager.md](content-manager.md#deux-rédacteurs-sur-un-même-brouillon)), dans la table
+`phil_content_approved_draft`. Quand le brouillon de la locale change ensuite — quelle que soit la personne, et une
+valeur partagée par les locales compte —, la publication est périmée à son échéance : ce que voient les lecteurs reste,
+le brouillon garde les changements, et l'administration le dit sur l'écran de modification. Planifier de nouveau
+approuve le brouillon tel qu'il est alors. Une personne qui peut enregistrer un brouillon sans pouvoir le publier ne
+choisit donc jamais ce qu'une planification met en ligne.
+
+- Un écran qui montre le brouillon avant de le planifier passe la révision montrée :
+  `Publication::of($news, 'fr')->approving($revision)`. `schedule()` lève `DraftChanged` quand le brouillon est devenu
+  un autre. Appliquée au workflow, une telle publication met cette révision en ligne ou est refusée.
+- Déplacer la transition, ou la faire entrer dans un lot, par le `Scheduler` garde l'approbation.
+- Un `publish` planifié par le `Scheduler` lui-même, sans `PublicationSchedule`, n'approuve rien : **le plus récent
+  brouillon passe en ligne**. Planifiez-le d'abord par `PublicationSchedule` quand des rédacteurs peuvent enregistrer
+  sans avoir le droit de publier.
 
 ## L'archive datée
 
@@ -262,14 +278,18 @@ par locale, et rend leur nombre.
 - Seulement une ancienne version servie à aucun lecteur : la dernière version, où les brouillons se modifient, et une
   version d'où une locale est en ligne sont refusées (`InvalidContent`). Révisez le contenu, publiez-le, puis effacez
   l'ancienne version. Ce qu'une version plus récente répète de la version effacée reste dans celle-là.
+- **Chaque enregistrement automatique et chaque brouillon nommé du contenu part avec elle**, de chaque auteur et dans
+  chaque locale : la version à partir de laquelle il a été écrit n'est pas connue, et il peut répéter ce qui doit partir.
+  Prévenez d'abord les rédacteurs : un écran de modification resté ouvert garde son texte, et l'enregistre de nouveau à
+  la prochaine frappe. Effacer de nouveau la même version le retire alors.
 - `by` et `request` — la demande à laquelle l'effacement répond, comme une demande d'effacement de
   `phil/privacy-bundle` — sont des lettres, chiffres, `.`, `_`, `:` ou `-`, 128 au plus, les identifiants que la piste
   d'audit accepte.
-- L'événement `VersionErased` — la référence, la version, les lignes retirées, qui et la demande ; jamais une valeur
-  des lignes — est émis dans la transaction de l'effacement. Avec `phil/audit-bundle` dans le noyau,
+- L'événement `VersionErased` — la référence, la version, les lignes et les copies de travail retirées, qui et la
+  demande ; jamais une de leurs valeurs — est émis dans la transaction de l'effacement. Avec `phil/audit-bundle` dans le noyau,
   `Infrastructure\Audit\AuditVersionErasures` l'inscrit à la piste sous l'action `content.version.erased`, le contenu
   pour sujet, et une piste qui refuse la ligne laisse la version comme elle était.
-- Une version déjà effacée ne retire rien, rend 0 et n'est plus annoncée.
+- Une version déjà effacée rend 0, et ne retire que les copies de travail gardées depuis ; sans aucune, rien n'est annoncé.
 
 ## Retirer un brouillon
 

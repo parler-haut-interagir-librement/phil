@@ -67,6 +67,7 @@ here is implemented and tested; what is not started is listed at the end.
 | Class | Role |
 |---|---|
 | `WorkingCopy` | Entity of `phil_content_working_copy`: an author's autosave or a named draft of a content in a locale |
+| `ApprovedDraft` | Entity of `phil_content_approved_draft`: the revision a scheduled publication may put online |
 | `WorkingCopyId` | UUIDv7 identifier of a working copy |
 
 ### `Domain\Contract`
@@ -74,6 +75,7 @@ here is implemented and tested; what is not started is listed at the end.
 | Interface | Kind | Role |
 |---|---|---|
 | `WorkingCopyRepository` | port | Autosaves by author, named drafts by name, every working copy of a content |
+| `ApprovedDraftRepository` | port | The draft approved for the scheduled publication of each locale |
 | `SingleRootRepository` | port | The recorded root of each single kind, a second one refused by the store |
 
 ### `Domain\Repository`
@@ -96,6 +98,7 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 | `InvalidContent` | `InvalidArgumentException` | A capability value, reference, slug, URL or link refused; a second root of a single kind (`singleKindTaken()`) |
 | `ContentNotFound` | `RuntimeException` | No row, root, live content, autosave or named draft where one is needed |
 | `SlugTaken` | `RuntimeException` | The slug is another root's current address (`by()`), or was taken by another publication between the check and the write (`meanwhile()`) |
+| `DraftChanged` | `RuntimeException` | The draft is no longer the one the caller read; nothing was written |
 | `TransitionRefused` | `RuntimeException` | The workflow does not allow the operation |
 
 ## Application
@@ -109,11 +112,13 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 | `Contract\PublicationSchedule` | port | Publishing or taking offline at a set moment |
 | `Exception\PublicationLosesContent` | exception | A publication refused for what its body would lose in UJO, with the losses |
 | `Editing\WorkingCopies` | implemented | The private autosave of each author and the named drafts of a content |
+| `Editing\AuthorPrivacy` | implemented | An author's working copies, exported and erased |
 | `Editing\AuthorRawHtml` | implemented | The raw HTML permission of the author of the revision being written: the user at work, or the author of the working copy being applied |
 | `Publication\PageEvents` | implemented | The `PagePublished` and `PageRetired` events of `phil/publishing`, read from the live row |
 | `Publication\ContentArchive`, `Publication\ArchivedVersion` | implemented, value | The dated archive of a kind, and one publication in it |
 | `Publication\VersionErasure`, `Publication\VersionErased` | implemented, event | The erasure of one older version, and its announcement |
 | `Publication\ScheduledPublication` | value | A transition planned for a moment |
+| `Publication\ApprovedDrafts` | implemented | Approves the draft a publication is scheduled with, and holds the publication to it |
 | `Content\ContentRootFactory` | port | Builds a new root of a kind |
 | `Persistence\ContentTransaction` | port | The unit of work of an operation |
 | `Exception\WriteConflict` | exception | A flush refused by a unique key another transaction took meanwhile |
@@ -128,6 +133,7 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 | `Merger\TemplateMerger`, `WorkflowMerger`, `SeoMerger`, `ExcerptMerger`, `LinkMerger`, `RoutableMerger`, `BodyMerger` | implemented | One merger per capability |
 | `Normalizer\TemplateNormalizer`, `WorkflowNormalizer`, `SeoNormalizer`, `ExcerptNormalizer`, `LinkNormalizer`, `RoutableNormalizer`, `BodyNormalizer` | implemented | One normalizer per capability |
 | `Editing\ContentEditor` | implemented | Writes submitted data onto the draft of a locale, forking and creating rows |
+| `Editing\DraftRevisions` | implemented | The revision of a draft, by which an edit made from an older one is refused |
 | `Publication\ContentWorkflow` | implemented | The `symfony/workflow` state machine |
 | `Publication\ContentPublisher` | implemented | Publish, unpublish, remove a draft; a published body in UJO |
 | `Publication\BodyConverter` | port | The body of a draft converted into the UJO a published row stores |
@@ -161,6 +167,7 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 | `Mapping\TemplateCapabilityMapping`, `WorkflowCapabilityMapping`, `SeoCapabilityMapping`, `ExcerptCapabilityMapping`, `LinkCapabilityMapping`, `RoutableCapabilityMapping`, `BodyCapabilityMapping` | The columns of each capability |
 | `DoctrineWorkingCopyRepository` | Adapter of `WorkingCopyRepository` |
 | `DoctrineSingleRootRepository` | Adapter of `SingleRootRepository`, by statements of the connection |
+| `DoctrineApprovedDraftRepository` | Adapter of `ApprovedDraftRepository`, by statements of the connection |
 | `Type\LocaleType`, `StageType`, `VersionType` | The DBAL types; the identifiers use the `IdentifierType` of `phil/ddd-bundle` |
 
 ### `Infrastructure\Http`
@@ -180,6 +187,12 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 | Class | Role |
 |---|---|
 | `ContentAdmin` | The menu item of an EasyAdmin dashboard that links to the administration |
+
+### `Infrastructure\Privacy`
+
+| Class | Role |
+|---|---|
+| `ContentPrivacy` | The working copies of an author in the access and erasure requests of `phil/privacy-bundle` |
 
 ### `Infrastructure\Scheduling`
 

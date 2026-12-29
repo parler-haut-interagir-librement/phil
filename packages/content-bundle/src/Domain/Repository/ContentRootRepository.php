@@ -20,6 +20,12 @@ interface ContentRootRepository
     public function find(ContentReference $reference): ?ContentRoot;
 
     /**
+     * Holds `$root`, stored already, until the caller's transaction ends: another transaction that locks it waits, so
+     * the drafts of a content are written and published one operation at a time.
+     */
+    public function lock(ContentRoot $root): void;
+
+    /**
      * Every root of one kind of content.
      *
      * @return list<ContentRoot>

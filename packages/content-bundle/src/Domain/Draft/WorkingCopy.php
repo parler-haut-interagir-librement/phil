@@ -23,10 +23,12 @@ use Phil\LocaleDimensions\Locale;
  * same validation as any edit. The data is the submitted data of the pipeline, 256 KiB of JSON at most.
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'phil_content_working_copy')]
+#[ORM\Table(name: self::TABLE)]
 #[ORM\Index(columns: ['resource_key', 'resource_id', 'locale'])]
 final class WorkingCopy
 {
+    public const string TABLE = 'phil_content_working_copy';
+
     public const int MAX_BYTES = 262_144;
 
     public const int MAX_NAME_LENGTH = 100;
@@ -103,6 +105,17 @@ final class WorkingCopy
     }
 
     /**
+     * Takes the author's name off a named draft, which stays with the content. An autosave keeps its author, by whom
+     * alone it is found: it is deleted instead.
+     */
+    public function forgetAuthor(): void
+    {
+        if (!$this->isAutosave()) {
+            $this->author = null;
+        }
+    }
+
+    /**
      * Records that its author holds the raw HTML permission: applying it writes its body as theirs. Saving it again
      * forgets it, until the new author is known to hold it too.
      */
@@ -134,6 +147,9 @@ final class WorkingCopy
         return $this->locale;
     }
 
+    /**
+     * The author of an autosave, or the editor who saved a named draft last; `null` once their data was erased.
+     */
     public function author(): ?string
     {
         return $this->author;

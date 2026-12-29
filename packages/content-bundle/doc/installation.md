@@ -42,6 +42,7 @@ kernel has (read from `kernel.bundles`):
 | `DoctrineBundle`, `TwigBundle` and `SecurityBundle` with the CSRF protection (`symfony/security-csrf`), with `admin.enabled` | the administration ([administration.md](administration.md)); `symfony/translation` for its labels, `easycorp/easyadmin-bundle` for its menu item |
 | `DoctrineBundle` and `PhilScheduledTransitionsBundle` (`phil/scheduled-transitions-bundle`) | the schedule of publications and the resolver of its workflow handler ([publication.md](publication.md#scheduled-publication)) |
 | `DoctrineBundle` and `PhilSearchBundle` (`phil/search-bundle`) | the search feed of the published contents ([search.md](search.md)) |
+| `DoctrineBundle` and `PhilPrivacyBundle` (`phil/privacy-bundle`) | an author's autosaves and named drafts in the export and the erasure of their data ([administration.md](administration.md#the-data-of-an-author)) |
 
 The controller and the Twig runtime use the `router` and `request_stack` services, and the commands run in
 `bin/console`: in practice, the rendering layer needs FrameworkBundle as well. When the container has an
@@ -115,8 +116,9 @@ bin/console doctrine:migrations:migrate
 
 The schema holds one table per row class (the application names it), with the columns of the dimension, the
 `root_id` join column, the unique constraint `(root_id, stage, version, locale_key)` and the columns of every
-capability the class implements; the route table, `phil_content_route`; and the table of working copies,
-`phil_content_working_copy`. The columns are listed in
+capability the class implements; the route table, `phil_content_route`; the table of working copies,
+`phil_content_working_copy`; that of the drafts approved for a scheduled publication, `phil_content_approved_draft`; and
+that of the single kinds, `phil_content_single_root`. The columns are listed in
 [storage.md](storage.md) and [capabilities.md](capabilities.md).
 
 The ORM mappings are prepended to the entity manager named `default` (`doctrine.orm.mappings`); see

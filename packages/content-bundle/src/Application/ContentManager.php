@@ -7,6 +7,7 @@ namespace Phil\ContentBundle\Application;
 use Phil\ContentBundle\Application\Content\ContentRootFactory;
 use Phil\ContentBundle\Application\Content\SingleKinds;
 use Phil\ContentBundle\Application\Editing\ContentEditor;
+use Phil\ContentBundle\Application\Editing\DraftRevisions;
 use Phil\ContentBundle\Application\Persistence\ContentTransaction;
 use Phil\ContentBundle\Application\Pipeline\ContentAggregator;
 use Phil\ContentBundle\Application\Pipeline\ContentNormalizer;
@@ -17,12 +18,14 @@ use Phil\ContentBundle\Application\Publication\PageEvents;
 use Phil\ContentBundle\Domain\Capability\RoutableCapable;
 use Phil\ContentBundle\Domain\Capability\WorkflowCapable;
 use Phil\ContentBundle\Domain\Content\ContentRoot;
+use Phil\ContentBundle\Domain\Contract\ApprovedDraftRepository;
 use Phil\ContentBundle\Domain\Contract\SingleRootRepository;
 use Phil\ContentBundle\Domain\Contract\WorkingCopyRepository;
 use Phil\ContentBundle\Domain\Dimension\DimensionKey;
 use Phil\ContentBundle\Domain\Dimension\DimensionLocales;
 use Phil\ContentBundle\Domain\Dimension\Stage;
 use Phil\ContentBundle\Domain\Exception\ContentNotFound;
+use Phil\ContentBundle\Domain\Exception\DraftChanged;
 use Phil\ContentBundle\Domain\Exception\InvalidContent;
 use Phil\ContentBundle\Domain\Exception\InvalidDimension;
 use Phil\ContentBundle\Domain\Repository\ContentRootRepository;
@@ -51,6 +54,9 @@ use Phil\LocaleDimensions\Version;
  * Every writing method runs in its own `ContentTransaction`, nested in the caller's when one is open, and
  * refuses a locale that `phil_content.locales` does not serve. Data uses the keys of the normalized form
  * (README, "Submitted data"); an absent key changes nothing, `null` clears.
+ *
+ * **Two editors of one draft**: a method given the `$revision` the caller read — `draftRevision()` — writes nothing and
+ * throws `DraftChanged` when the draft says something else by now. Without one, the last write wins.
  */
 final readonly class ContentManager
 {
@@ -64,6 +70,7 @@ final readonly class ContentManager
         private LiveContentReader $reader,
         private ContentAggregator $aggregator,
         private ContentNormalizer $normalizer,
+        private DraftRevisions $revisions,
         private DeclaredLocales $locales,
         private ContentTransaction $transaction,
         private RouteRepository $routes,
@@ -71,6 +78,7 @@ final readonly class ContentManager
         private ?SingleKinds $singles = null,
         private ?WorkingCopyRepository $workingCopies = null,
         private ?SingleRootRepository $singleRoots = null,
+        private ?ApprovedDraftRepository $approvedDrafts = null,
     ) {
     }
 
@@ -113,30 +121,56 @@ final readonly class ContentManager
      * Edits the draft of `$locale`, forking a frozen version first.
      *
      * @param array<string, mixed> $data
+     * @param string|null          $revision the revision the edit was made from, or `null` to write over any draft
      *
      * @throws DomainError
      */
-    public function edit(ContentReference $reference, Locale|string $locale, array $data): void
+    public function edit(ContentReference $reference, Locale|string $locale, array $data, ?string $revision = null): void
     {
         $locale = $this->served($locale);
 
-        $this->transaction->run(function () use ($reference, $locale, $data): void {
-            $this->editor->edit($this->root($reference), $reference, $locale, $data);
+        $this->write($reference, $locale, $revision, function (ContentRoot $root) use ($reference, $locale, $data): void {
+            $this->editor->edit($root, $reference, $locale, $data);
         });
+    }
+
+    /**
+     * Edits the draft of `$locale` and publishes it in one transaction, so that what goes online is what was submitted:
+     * a refused publication leaves the draft as it was.
+     *
+     * @param array<string, mixed> $data
+     * @param string|null          $revision the revision the edit was made from, or `null` to write over any draft
+     *
+     * @throws DomainError
+     */
+    public function editAndPublish(ContentReference $reference, Locale|string $locale, array $data, bool $acceptLosses = false, ?string $revision = null): void
+    {
+        $locale = $this->served($locale);
+
+        $this->write($reference, $locale, $revision, function (ContentRoot $root) use ($reference, $locale, $data, $acceptLosses): void {
+            $this->editor->edit($root, $reference, $locale, $data);
+            // The publisher finds the rows in the store.
+            $this->transaction->flush();
+            $this->publisher->publish($root, $locale, $acceptLosses);
+        });
+
+        $this->pages?->dispatch($this->pages->published($this->root($reference), $reference, $locale));
     }
 
     /**
      * Publishes the latest draft of `$locale`, then dispatches `PagePublished` when the content has an address there.
      * A draft whose body loses part of itself in UJO is refused unless `$acceptLosses`.
      *
+     * @param string|null $revision the revision that may go online, or `null` for any draft
+     *
      * @throws DomainError
      */
-    public function publish(ContentReference $reference, Locale|string $locale, bool $acceptLosses = false): void
+    public function publish(ContentReference $reference, Locale|string $locale, bool $acceptLosses = false, ?string $revision = null): void
     {
         $locale = $this->served($locale);
 
-        $this->transaction->run(function () use ($reference, $locale, $acceptLosses): void {
-            $this->publisher->publish($this->root($reference), $locale, $acceptLosses);
+        $this->write($reference, $locale, $revision, function (ContentRoot $root) use ($locale, $acceptLosses): void {
+            $this->publisher->publish($root, $locale, $acceptLosses);
         });
 
         $this->pages?->dispatch($this->pages->published($this->root($reference), $reference, $locale));
@@ -152,23 +186,38 @@ final readonly class ContentManager
         $locale = $this->served($locale);
         $retired = $this->pages?->retired($this->root($reference), $reference, $locale);
 
-        $this->transaction->run(function () use ($reference, $locale): void {
-            $this->publisher->unpublish($this->root($reference), $locale);
+        $this->write($reference, $locale, null, function (ContentRoot $root) use ($locale): void {
+            $this->publisher->unpublish($root, $locale);
         });
 
         $this->pages?->dispatch($retired);
     }
 
     /**
+     * Abandons the changes made to `$locale` since it was published.
+     *
+     * @param string|null $revision the revision of the changes to abandon, or `null` for any
+     *
      * @throws DomainError
      */
-    public function removeDraft(ContentReference $reference, Locale|string $locale): void
+    public function removeDraft(ContentReference $reference, Locale|string $locale, ?string $revision = null): void
     {
         $locale = $this->served($locale);
 
-        $this->transaction->run(function () use ($reference, $locale): void {
-            $this->publisher->removeDraft($this->root($reference), $locale);
+        $this->write($reference, $locale, $revision, function (ContentRoot $root) use ($locale): void {
+            $this->publisher->removeDraft($root, $locale);
         });
+    }
+
+    /**
+     * The revision of the draft of `$locale`, to give back to the method that writes over it. Read it before the draft:
+     * a change made between the two is then refused rather than lost.
+     *
+     * @throws DomainError
+     */
+    public function draftRevision(ContentReference $reference, Locale|string $locale): string
+    {
+        return $this->revisions->of($this->root($reference), $this->served($locale));
     }
 
     /**
@@ -182,8 +231,10 @@ final readonly class ContentManager
     {
         $retired = $this->pages?->retiredEverywhere($this->root($reference), $reference, $this->locales->all()) ?? [];
 
-        $this->transaction->run(function () use ($reference): void {
-            $root = $this->root($reference);
+        $root = $this->root($reference);
+
+        $this->transaction->run(function () use ($reference, $root): void {
+            $this->roots->lock($root);
 
             foreach ([Stage::Live, Stage::Draft] as $stage) {
                 $latest = $this->rows->latestVersion($root, $stage);
@@ -208,6 +259,8 @@ final readonly class ContentManager
                     $this->workingCopies->remove($copy);
                 }
             }
+
+            $this->approvedDrafts?->forget($reference);
 
             // One flush, at the end of the transaction: the rows, which point to the root, go first.
             $this->roots->remove($root);
@@ -324,6 +377,31 @@ final readonly class ContentManager
     public function exists(ContentReference $reference): bool
     {
         return $this->roots->find($reference) instanceof ContentRoot;
+    }
+
+    /**
+     * Runs a write of `$locale` with its root locked, once the draft is known to be the one the caller read.
+     *
+     * The root is found before the transaction opens: the lock is then its first statement, and MySQL, whose
+     * transactions read a snapshot taken at their first plain read, reads the rows as the previous holder left them.
+     *
+     * @param callable(ContentRoot): void $operation
+     *
+     * @throws DomainError
+     */
+    private function write(ContentReference $reference, Locale $locale, ?string $revision, callable $operation): void
+    {
+        $root = $this->root($reference);
+
+        $this->transaction->run(function () use ($root, $reference, $locale, $revision, $operation): void {
+            $this->roots->lock($root);
+
+            if (null !== $revision && !hash_equals($this->revisions->stored($root, $locale), $revision)) {
+                throw DraftChanged::since($reference, $locale);
+            }
+
+            $operation($root);
+        });
     }
 
     /**

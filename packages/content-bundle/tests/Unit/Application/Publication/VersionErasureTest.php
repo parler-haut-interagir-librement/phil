@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ContentBundle\Tests\Unit\Application\Publication;
 
+use ArrayObject;
 use Phil\AuditBundle\Application\AuditTrail;
 use Phil\ContentBundle\Application\Normalizer\ExcerptNormalizer;
 use Phil\ContentBundle\Application\Pipeline\ContentNormalizer;
@@ -12,12 +13,14 @@ use Phil\ContentBundle\Application\Publication\ContentArchive;
 use Phil\ContentBundle\Application\Publication\VersionErased;
 use Phil\ContentBundle\Application\Publication\VersionErasure;
 use Phil\ContentBundle\Domain\Dimension\Stage;
+use Phil\ContentBundle\Domain\Draft\WorkingCopy;
 use Phil\ContentBundle\Domain\Exception\ContentNotFound;
 use Phil\ContentBundle\Domain\Exception\InvalidContent;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\ContentBundle\Infrastructure\Audit\AuditVersionErasures;
 use Phil\ContentBundle\Tests\Unit\Fixture\AuditRows;
 use Phil\ContentBundle\Tests\Unit\Fixture\InMemoryContents;
+use Phil\ContentBundle\Tests\Unit\Fixture\InMemoryWorkingCopies;
 use Phil\ContentBundle\Tests\Unit\Fixture\JsonFields;
 use Phil\LocaleDimensions\Locale;
 use Phil\LocaleDimensions\Version;
@@ -57,7 +60,7 @@ final class VersionErasureTest extends TestCase
         self::assertSame($rows, $this->erasure($contents)->erase($reference, 2, 'mod', 'erasure-01'));
 
         self::assertSame($runs + 1, $contents->transaction->runs, 'One transaction.');
-        self::assertEquals([new VersionErased('example:1', 2, $rows, 'mod', 'erasure-01')], $events);
+        self::assertEquals([new VersionErased('example:1', 2, $rows, 0, 'mod', 'erasure-01')], $events);
         self::assertSame([3, 1], array_map(static fn (ArchivedVersion $published): int => $published->version, $archive->history($reference, $fr)));
         self::assertNotContains(self::SECRET, array_map(static fn (ArchivedVersion $published): string => print_r($published, true), $archive->history($reference, $fr)));
         self::assertSame([], $contents->rows->findAll($root, Stage::Draft, Version::of(2)));
@@ -78,6 +81,39 @@ final class VersionErasureTest extends TestCase
         self::assertGreaterThan(0, new VersionErasure($contents->roots, $contents->rows, $contents->transaction)->erase($reference, 1, 'mod'), 'Without a dispatcher, the erasure runs all the same.');
         self::assertCount(1, $events);
         self::assertSame([3], array_map(static fn (ArchivedVersion $published): int => $published->version, $archive->history($reference, $fr)));
+    }
+
+    public function testTheWorkingCopiesGoWithTheVersionAndThoseKeptSinceWithTheNextErasure(): void
+    {
+        [$contents, $reference] = $this->fourVersions();
+        $copies = new InMemoryWorkingCopies();
+        $other = ContentReference::of('example', '2');
+        $now = $contents->clock->now();
+        $copies->add(WorkingCopy::autosave($reference, Locale::fromString('en'), 'ada', ['excerptTitle' => self::SECRET], $now));
+        $copies->add(WorkingCopy::named($reference, Locale::fromString('fr'), 'longue', 'bob', ['excerptTitle' => self::SECRET], $now));
+        $copies->add(WorkingCopy::named($other, Locale::fromString('fr'), 'longue', 'bob', [], $now));
+
+        $erasure = new VersionErasure($contents->roots, $contents->rows, $contents->transaction, $contents->dispatcher, $copies);
+
+        /** @var ArrayObject<int, array{int, int}> $erased */
+        $erased = new ArrayObject();
+        $contents->dispatcher->addListener(VersionErased::class, static function (VersionErased $event) use ($erased, $copies, $reference): void {
+            self::assertSame([], $copies->findAllOf($reference));
+            $erased[] = [$event->rows, $event->copies];
+        });
+        $locked = \count($contents->roots->locked);
+
+        $rows = $erasure->erase($reference, 2, 'mod');
+        self::assertSame([[$rows, 2]], $erased->getArrayCopy());
+        self::assertCount($locked + 1, $contents->roots->locked);
+        self::assertCount(1, $copies->findAllOf($other));
+
+        $copies->add(WorkingCopy::autosave($reference, Locale::fromString('fr'), 'ada', ['excerptTitle' => self::SECRET], $now));
+        self::assertSame(0, $erasure->erase($reference, 2, 'mod'));
+        self::assertSame([[$rows, 2], [0, 1]], $erased->getArrayCopy(), 'A copy that was open during the erasure.');
+
+        self::assertSame(0, $erasure->erase($reference, 2, 'mod'));
+        self::assertCount(2, $erased);
     }
 
     public function testTheComparisonListsAddedAndRemovedFields(): void
@@ -143,13 +179,13 @@ final class VersionErasureTest extends TestCase
         $rows = new AuditRows();
         $audit = new AuditVersionErasures(new AuditTrail($rows, new JsonFields(), new MockClock('2026-12-02 11:00 UTC')), 'pages');
 
-        $audit(new VersionErased('example:1', 2, 2, 'mod', 'erasure-01'));
-        $audit(new VersionErased('example:1', 1, 1, 'mod'));
+        $audit(new VersionErased('example:1', 2, 2, 3, 'mod', 'erasure-01'));
+        $audit(new VersionErased('example:1', 1, 1, 0, 'mod'));
 
         $row = $rows->rows[0];
         self::assertSame(['pages', 'content.version.erased', 'mod', 'content', 'example:1'], [$row->segment, $row->facts->action, $row->facts->actor, $row->facts->subject?->type, $row->facts->subject?->id]);
-        self::assertSame('{"request":"erasure-01","rows":2,"version":2}', $row->payload);
-        self::assertSame('{"request":null,"rows":1,"version":1}', $rows->rows[1]->payload);
+        self::assertSame('{"copies":3,"request":"erasure-01","rows":2,"version":2}', $row->payload);
+        self::assertSame('{"copies":0,"request":null,"rows":1,"version":1}', $rows->rows[1]->payload);
         self::assertSame('content', new ReflectionParameter([AuditVersionErasures::class, '__construct'], 'segment')->getDefaultValue());
     }
 

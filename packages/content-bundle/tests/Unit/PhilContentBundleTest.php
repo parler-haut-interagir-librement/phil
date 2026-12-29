@@ -19,6 +19,7 @@ use Phil\ContentBundle\Application\DataMapper\LinkDataMapper;
 use Phil\ContentBundle\Application\DataMapper\RoutableDataMapper;
 use Phil\ContentBundle\Application\DataMapper\SeoDataMapper;
 use Phil\ContentBundle\Application\DataMapper\TemplateDataMapper;
+use Phil\ContentBundle\Application\Editing\AuthorPrivacy;
 use Phil\ContentBundle\Application\Editing\ContentEditor;
 use Phil\ContentBundle\Application\Editing\WorkingCopies;
 use Phil\ContentBundle\Application\Merger\BodyMerger;
@@ -42,6 +43,7 @@ use Phil\ContentBundle\Application\Pipeline\ContentNormalizer;
 use Phil\ContentBundle\Application\Pipeline\DataMapper;
 use Phil\ContentBundle\Application\Pipeline\Merger;
 use Phil\ContentBundle\Application\Pipeline\Normalizer;
+use Phil\ContentBundle\Application\Publication\ApprovedDrafts;
 use Phil\ContentBundle\Application\Publication\BodyConverter;
 use Phil\ContentBundle\Application\Publication\ContentArchive;
 use Phil\ContentBundle\Application\Publication\ContentPublisher;
@@ -59,6 +61,7 @@ use Phil\ContentBundle\Application\Rendering\TemplateResolver;
 use Phil\ContentBundle\Application\Routing\RouteResolver;
 use Phil\ContentBundle\Application\Routing\RouteUpdater;
 use Phil\ContentBundle\Domain\Content\DimensionContentId;
+use Phil\ContentBundle\Domain\Contract\ApprovedDraftRepository;
 use Phil\ContentBundle\Domain\Contract\SingleRootRepository;
 use Phil\ContentBundle\Domain\Contract\WorkingCopyRepository;
 use Phil\ContentBundle\Domain\Draft\WorkingCopyId;
@@ -78,6 +81,7 @@ use Phil\ContentBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ContentBundle\Infrastructure\Doctrine\ConstructorContentRootFactory;
 use Phil\ContentBundle\Infrastructure\Doctrine\ContentRoots;
 use Phil\ContentBundle\Infrastructure\Doctrine\DimensionContentMappingListener;
+use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineApprovedDraftRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineContentRootRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineContentTransaction;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineDimensionContentRepository;
@@ -109,6 +113,7 @@ use Phil\ContentBundle\Infrastructure\Markup\MarkupServices;
 use Phil\ContentBundle\Infrastructure\Markup\RawHtmlAuthorPass;
 use Phil\ContentBundle\Infrastructure\Markup\RawHtmlRole;
 use Phil\ContentBundle\Infrastructure\Markup\UjoBodyConverter;
+use Phil\ContentBundle\Infrastructure\Privacy\ContentPrivacy;
 use Phil\ContentBundle\Infrastructure\Scheduling\PublicationReferences;
 use Phil\ContentBundle\Infrastructure\Scheduling\PublicationSubjects;
 use Phil\ContentBundle\Infrastructure\Scheduling\ScheduledTransitionsPublicationSchedule;
@@ -118,6 +123,7 @@ use Phil\ContentBundle\Infrastructure\Security\ContentVoter;
 use Phil\ContentBundle\Infrastructure\Sitemap\ContentUrlProvider;
 use Phil\ContentBundle\Infrastructure\Twig\ContentExtension;
 use Phil\ContentBundle\Infrastructure\Twig\ContentRuntime;
+use Phil\ContentBundle\Infrastructure\Workflow\ApprovedDraftGuard;
 use Phil\ContentBundle\Infrastructure\Workflow\PublicationWorkflowPass;
 use Phil\ContentBundle\PhilContentBundle;
 use Phil\ContentBundle\Tests\Unit\Fixture\ExampleRoot;
@@ -577,6 +583,11 @@ final class PhilContentBundleTest extends TestCase
         self::assertSame(DoctrineWorkingCopyRepository::class, (string) $container->getAlias(WorkingCopyRepository::class));
         $this->assertReference('doctrine.orm.entity_manager', $container->getDefinition(DoctrineSingleRootRepository::class)->getArgument(0));
         self::assertSame(DoctrineSingleRootRepository::class, (string) $container->getAlias(SingleRootRepository::class));
+        $this->assertReference('doctrine.orm.entity_manager', $container->getDefinition(DoctrineApprovedDraftRepository::class)->getArgument(0));
+        self::assertSame(DoctrineApprovedDraftRepository::class, (string) $container->getAlias(ApprovedDraftRepository::class));
+        self::assertTrue($container->getDefinition(ApprovedDrafts::class)->isAutowired());
+        self::assertTrue($container->getDefinition(ApprovedDraftGuard::class)->isAutowired());
+        self::assertSame([['event' => 'workflow.phil_content_publication.guard.publish']], $container->getDefinition(ApprovedDraftGuard::class)->getTag('kernel.event_listener'));
         $workingCopies = $container->getDefinition(WorkingCopies::class);
         self::assertTrue($workingCopies->isAutowired());
         $this->assertReference('clock', $workingCopies->getArgument('$clock'));
@@ -641,6 +652,22 @@ final class PhilContentBundleTest extends TestCase
         self::assertTrue($container->getDefinition(ScheduledTransitionsPublicationSchedule::class)->isAutowired());
         $this->assertReference(ContentRoots::class, $container->getDefinition(PublicationReferences::class)->getArgument(0));
         self::assertFalse($this->loadWithDoctrine()->hasAlias(PublicationSchedule::class), 'Without the bundle, nothing is scheduled.');
+    }
+
+    public function testWithThePrivacyBundleTheWorkingCopiesOfAnAuthorAreExportedAndErased(): void
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', ['DoctrineBundle' => 'DoctrineBundle', 'PhilPrivacyBundle' => 'PhilPrivacyBundle']);
+        $this->load([], $container);
+
+        $privacy = $container->getDefinition(ContentPrivacy::class);
+        self::assertTrue($privacy->isAutowired());
+        self::assertSame([[[]], [[]]], [$privacy->getTag('phil_privacy.exporter'), $privacy->getTag('phil_privacy.eraser')]);
+
+        $without = $this->loadWithDoctrine();
+        self::assertFalse($without->hasDefinition(ContentPrivacy::class));
+        self::assertTrue($without->getDefinition(AuthorPrivacy::class)->isPublic(), 'An application answers the requests itself without the bundle.');
+        self::assertTrue($without->getDefinition(AuthorPrivacy::class)->isAutowired());
     }
 
     public function testWithTheSearchBundleThePublishedContentsAreFedToItsIndex(): void

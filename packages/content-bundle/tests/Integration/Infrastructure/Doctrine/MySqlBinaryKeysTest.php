@@ -15,6 +15,7 @@ use Doctrine\ORM\Mapping\ClassMetadata;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\ContentBundle\Domain\Content\SingleRoot;
+use Phil\ContentBundle\Domain\Draft\ApprovedDraft;
 use Phil\ContentBundle\Domain\Draft\WorkingCopy;
 use Phil\ContentBundle\Domain\Routing\Route;
 use Phil\ContentBundle\Infrastructure\Doctrine\BinaryKeysListener;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 final class MySqlBinaryKeysTest extends TestCase
 {
     private const array BINARY = [
+        'phil_content_approved_draft' => ['locale', 'resource_id', 'resource_key'],
         'phil_content_probe_article' => [],
         'phil_content_probe_article_dimension' => ['locale', 'locale_key', 'stage'],
         'phil_content_route' => ['locale', 'resource_id', 'resource_key', 'slug'],
@@ -133,7 +135,7 @@ final class MySqlBinaryKeysTest extends TestCase
      */
     private function classes(EntityManager $entityManager): array
     {
-        return array_map($entityManager->getClassMetadata(...), [Article::class, ArticleDimension::class, Route::class, SingleRoot::class, WorkingCopy::class]);
+        return array_map($entityManager->getClassMetadata(...), [Article::class, ArticleDimension::class, Route::class, SingleRoot::class, ApprovedDraft::class, WorkingCopy::class]);
     }
 
     private function createTables(Schema $schema): void

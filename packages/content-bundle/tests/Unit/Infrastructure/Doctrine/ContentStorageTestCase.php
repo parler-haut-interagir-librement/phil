@@ -25,6 +25,7 @@ use Phil\ContentBundle\Domain\Content\PublishedOrder;
 use Phil\ContentBundle\Domain\Content\SingleRoot;
 use Phil\ContentBundle\Domain\Dimension\DimensionKey;
 use Phil\ContentBundle\Domain\Dimension\Stage;
+use Phil\ContentBundle\Domain\Draft\ApprovedDraft;
 use Phil\ContentBundle\Domain\Exception\InvalidContent;
 use Phil\ContentBundle\Domain\Routing\Route;
 use Phil\ContentBundle\Domain\Routing\RouteId;
@@ -34,6 +35,7 @@ use Phil\ContentBundle\Domain\ValueObject\Link;
 use Phil\ContentBundle\Domain\ValueObject\PublishedRow;
 use Phil\ContentBundle\Domain\ValueObject\PublishedRowQuery;
 use Phil\ContentBundle\Infrastructure\Doctrine\ContentRoots;
+use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineApprovedDraftRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineContentRootRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineContentTransaction;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineDimensionContentRepository;
@@ -98,7 +100,7 @@ abstract class ContentStorageTestCase extends TestCase
         $this->repository = new DoctrineDimensionContentRepository($this->entityManager);
         $this->classes = array_map(
             $this->entityManager->getClassMetadata(...),
-            [Article::class, ArticleDimension::class, Page::class, PageDimension::class, Route::class, SingleRoot::class],
+            [Article::class, ArticleDimension::class, Page::class, PageDimension::class, Route::class, SingleRoot::class, ApprovedDraft::class],
         );
 
         $this->dropTables();
@@ -654,6 +656,34 @@ abstract class ContentStorageTestCase extends TestCase
         self::assertInstanceOf(SingleRoot::class, $kept);
         self::assertTrue($kept->root()->equals(ContentReference::of('home_page', '2')));
         self::assertSame(2, $this->rowCount(SingleRoot::TABLE));
+    }
+
+    public function testAContentHasOneApprovedDraftPerLocale(): void
+    {
+        $approvals = new DoctrineApprovedDraftRepository($this->entityManager);
+        $content = ContentReference::of('article', 'Doc-A');
+        $other = ContentReference::of('article', 'doc-a');
+        $french = Locale::fromString('fr');
+        $english = Locale::fromString('en');
+
+        self::assertNull($approvals->find($content, $french));
+
+        foreach ([[$content, $french, 'a'], [$content, $english, 'b'], [$other, $french, 'c'], [$content, $french, 'd']] as [$reference, $locale, $digit]) {
+            $approvals->record(ApprovedDraft::of($reference, $locale, str_repeat($digit, 64), 'transition-'.$digit));
+        }
+
+        self::assertSame(3, $this->rowCount(ApprovedDraft::TABLE), 'The last approval of a locale replaces the one before.');
+        $found = $approvals->find($content, $french);
+        self::assertEquals(ApprovedDraft::of($content, $french, str_repeat('d', 64), 'transition-d'), $found);
+        self::assertEquals($found, $this->entityManager->find(ApprovedDraft::class, ['resourceKey' => 'article', 'resourceId' => 'Doc-A', 'locale' => 'fr']));
+
+        $approvals->forget($content, $french);
+        self::assertNull($approvals->find($content, $french));
+        self::assertNotNull($approvals->find($content, $english));
+
+        $approvals->forget($content);
+        self::assertNull($approvals->find($content, $english));
+        self::assertSame(str_repeat('c', 64), $approvals->find($other, $french)?->revision, 'The approval of another content is left.');
     }
 
     public function testARootIsFoundBackByItsReference(): void

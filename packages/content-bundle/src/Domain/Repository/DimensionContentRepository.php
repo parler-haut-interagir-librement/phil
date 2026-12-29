@@ -57,6 +57,11 @@ interface DimensionContentRepository
     public function findVersions(ContentRoot $root, Stage $stage, Locale $locale): array;
 
     /**
+     * Reads a stored row again, over what was loaded of it; its changes not flushed yet are lost.
+     */
+    public function refresh(DimensionContent $row): void;
+
+    /**
      * Stores a new row; it is written when the caller's transaction flushes.
      */
     public function add(DimensionContent $row): void;

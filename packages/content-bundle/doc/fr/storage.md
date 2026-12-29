@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c682558e91667f0ac3a7373ead30b7052f1ae160d8ee5fd54e19fedde4379797 -->
+<!-- phil-dev source-sha256=005c86051e043ba59dbf6344e3349e52a74c9315484eaa36482c6e5a6f4a9205 -->
 # Stockage Doctrine
 
 Avec DoctrineBundle, le bundle enregistre les racines, les lignes et les routes par l'ORM. L'application écrit **deux
@@ -218,7 +218,7 @@ locale ([administration.md](administration.md#copies-de-travail)).
 | `id` | le type de `WorkingCopyId` | un UUIDv7 |
 | `resource_key`, `resource_id` | chaîne de 64 | le contenu, indexé avec `locale` |
 | `locale` | `phil_content_locale` | la locale du brouillon à côté duquel elle se trouve |
-| `author` | chaîne de 255, nullable | l'auteur d'un enregistrement automatique ; le rédacteur qui a enregistré en dernier un brouillon nommé |
+| `author` | chaîne de 255, nullable | l'auteur d'un enregistrement automatique ; le rédacteur qui a enregistré en dernier un brouillon nommé, `null` une fois ses données effacées |
 | `name` | chaîne de 100, nullable | le nom d'un brouillon nommé ; `null` pour un enregistrement automatique |
 | `data` | `json` | les données soumises, 256 Kio de JSON au plus |
 | `saved_at` | `datetime_immutable` | le moment de l'enregistrement, en UTC |
@@ -226,6 +226,33 @@ locale ([administration.md](administration.md#copies-de-travail)).
 
 `DoctrineWorkingCopyRepository` implémente son port, `Domain\Contract\WorkingCopyRepository` ; il n'écrit rien
 lui-même, dans la transaction de l'appelant.
+
+## Brouillons approuvés
+
+`Domain\Draft\ApprovedDraft`, associée à côté des copies de travail, garde ce qu'une publication planifiée peut mettre en
+ligne ([publication.md](publication.md#publication-planifiée)), une ligne par contenu et par locale :
+
+| Colonne | Type | Contient |
+|---|---|---|
+| `resource_key`, `resource_id`, `locale` | chaînes de 64, 64 et 12, la clé primaire | le contenu et la locale |
+| `revision` | chaîne de 64 | la révision du brouillon approuvé, une empreinte : rien de son texte |
+| `transition_id` | chaîne de 64 | la transition planifiée pour laquelle il a été approuvé |
+
+`DoctrineApprovedDraftRepository`, l'adaptateur de `Domain\Contract\ApprovedDraftRepository`, l'écrit par des
+instructions de la connexion. Supprimer le contenu, ou annuler sa publication, supprime la ligne.
+
+### Mise à niveau depuis 0.5.2
+
+La table `phil_content_approved_draft` est nouvelle, et aucune autre table ne change :
+
+```bash
+bin/console doctrine:migrations:diff
+bin/console doctrine:migrations:migrate
+```
+
+Migrez avant que le nouveau code serve des requêtes : planifier, supprimer et montrer une publication planifiée lisent
+la table. Les publications planifiées avant la mise à niveau n'ont pas de brouillon approuvé, et le plus récent passe
+donc encore en ligne pour elles : planifiez de nouveau chacune d'elles, une fois son brouillon relu.
 
 ## La racine d'un genre unique
 

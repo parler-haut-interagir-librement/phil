@@ -56,16 +56,24 @@ description and canonical URL, the text's format and the text, and the three SEO
 | Button | Does |
 |---|---|
 | Save the draft | `ContentManager::edit()`; the author's autosave is discarded |
-| Publish | saves, then `ContentManager::publish()`. A body the conversion into UJO does not keep whole is refused: the page lists what would be lost, and publishes once « publish anyway » is ticked |
+| Publish | `ContentManager::editAndPublish()`: saves and publishes, or does neither. A body the conversion into UJO does not keep whole is refused: the page lists what would be lost, and publishes once « publish anyway » is ticked |
 | Take offline | `ContentManager::unpublish()` |
 | Discard the changes | `ContentManager::removeDraft()` |
-| Schedule, cancel what is scheduled | `PublicationSchedule::schedule()` and `cancel()`, at a moment of `admin.timezone`; shown only when a schedule is installed |
+| Schedule, cancel what is scheduled | `PublicationSchedule::schedule()` and `cancel()`, at a moment of `admin.timezone`; shown only when a schedule is installed. A publication is approved with the draft shown: changed since, it is not scheduled |
 | Save as a named draft, use it, delete | `WorkingCopies::saveNamed()`, `applyNamed()`, `deleteNamed()` |
 | Restore them, discard them | `WorkingCopies::applyAutosave()` and `discardAutosave()` on the author's autosave |
 | Delete for good | `ContentManager::delete()`: every locale, version, working copy and address of the content; then the list |
 
 - **A refusal shows its reason** and keeps what was typed, answered 422: a slug taken, a value refused, a publication
   that loses content.
+- **Two people on one draft**: each form carries the `revision` of the draft it shows. When someone else changed the
+  draft since, to save, publish, discard the changes, use a named draft or restore an autosave is refused, answered 422,
+  and nothing is written. The page keeps what was typed, lists each field whose draft says something else, and takes the
+  new revision: saving again is then a choice. A template of the application that replaces
+  `@PhilContent/admin/edit.html.twig` keeps the hidden field `revision`; a form without it is refused the same way.
+- **What is scheduled** is listed for whoever may save or publish the content. A draft changed after its publication was
+  scheduled is not put online: the list says so, and someone who may publish schedules it again
+  ([publication.md](publication.md#scheduled-publication)).
 - **Every form carries a CSRF token** of the id `phil_content_admin`; a form without it is answered 400.
 - **Every page is answered `no-store`.**
 - **The author** is the user identifier of the security token; a request without a signed-in user is refused.
@@ -137,17 +145,36 @@ is stored in the table `phil_content_working_copy` ([storage.md](storage.md#work
 | `autosave(ContentReference, $locale, string $author, array $data): WorkingCopy` | keeps the author's autosave |
 | `autosaved(ContentReference, $locale, string $author): ?WorkingCopy` | the author's autosave |
 | `discardAutosave(ContentReference, $locale, string $author)` | removes it, if any |
-| `applyAutosave(ContentReference, $locale, string $author)` | writes it into the draft through `ContentManager::edit()`, then removes it |
+| `applyAutosave(ContentReference, $locale, string $author, ?string $revision = null)` | writes it into the draft through `ContentManager::edit()`, then removes it |
 | `saveNamed(ContentReference, $locale, string $name, string $author, array $data): WorkingCopy` | keeps a named draft |
 | `named(ContentReference, $locale): list<WorkingCopy>` | the named drafts, by name |
-| `applyNamed(ContentReference, $locale, string $name)` | writes a named draft into the draft |
+| `applyNamed(ContentReference, $locale, string $name, ?string $revision = null)` | writes a named draft into the draft |
 | `deleteNamed(ContentReference, $locale, string $name)` | removes it |
 
 - The data is the submitted data of the pipeline ([pipeline.md](pipeline.md#submitted-data)), 256 KiB of JSON at most;
-  it is validated when applied, as any edit.
+  it is validated when applied, as any edit. With a `$revision`, it is applied to that draft only
+  ([content-manager.md](content-manager.md#two-editors-of-one-draft)).
 - A content that does not exist, or a locale not served, is refused before anything is kept. A missing autosave or named
   draft is a `ContentNotFound`.
-- `ContentManager::delete()` removes the working copies of the content with it.
+- `ContentManager::delete()` removes the working copies of the content with it, and so does the erasure of one of its
+  versions ([publication.md](publication.md#erasing-one-version)).
+
+## The data of an author
+
+A working copy names its author, by the user identifier of the security token. With `phil/privacy-bundle` in the kernel,
+`Infrastructure\Privacy\ContentPrivacy` answers for the module `content` in its access and erasure requests:
+
+| Working copy | Export | Erasure |
+|---|---|---|
+| Autosave | content, locale, date and data | deleted: nobody else reads it |
+| Named draft they saved last | the same, and its name | stays with the content for its other editors, without their name |
+
+- **The subject of the request is that same user identifier.** An application whose requests name people otherwise — an
+  account number, when people sign in by email address — writes its own exporter and eraser over
+  `Application\Editing\AuthorPrivacy`: `export(string $author)` and `forget(string $author)`.
+- An identifier that changed leaves the older copies under the older identifier: ask for both.
+- What the text of a content says of a person is not found by their identifier: erase the version that says it
+  ([publication.md](publication.md#erasing-one-version)).
 
 ## The autosave controller
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2973cf9540abc84ae482a13142c64e98784a9ccf50e00eb64eebbd6d8b8f2ce3 -->
+<!-- phil-dev source-sha256=88156837fe61c87da807118a84844fb7754908e1ca27b6e680d592726eca386d -->
 # Administration et copies de travail
 
 L'administration modifie et publie les contenus depuis un tableau de bord. Ses écrans passent par les services
@@ -58,16 +58,25 @@ référencement — et ses boutons :
 | Bouton | Fait |
 |---|---|
 | Enregistrer le brouillon | `ContentManager::edit()` ; l'enregistrement automatique de l'auteur est écarté |
-| Publier | enregistre, puis `ContentManager::publish()`. Un corps que la conversion en UJO ne garde pas entier est refusé : l'écran liste ce qui serait perdu, et publie une fois « publier quand même » coché |
+| Publier | `ContentManager::editAndPublish()` : enregistre et publie, ou ne fait ni l'un ni l'autre. Un corps que la conversion en UJO ne garde pas entier est refusé : l'écran liste ce qui serait perdu, et publie une fois « publier quand même » coché |
 | Mettre hors ligne | `ContentManager::unpublish()` |
 | Écarter les modifications | `ContentManager::removeDraft()` |
-| Planifier, annuler ce qui est planifié | `PublicationSchedule::schedule()` et `cancel()`, à un moment de `admin.timezone` ; montrés seulement quand une planification est installée |
+| Planifier, annuler ce qui est planifié | `PublicationSchedule::schedule()` et `cancel()`, à un moment de `admin.timezone` ; montrés seulement quand une planification est installée. Une publication est approuvée avec le brouillon montré : s'il a changé depuis, elle n'est pas planifiée |
 | Enregistrer comme brouillon nommé, l'utiliser, le supprimer | `WorkingCopies::saveNamed()`, `applyNamed()`, `deleteNamed()` |
 | Les restaurer, les écarter | `WorkingCopies::applyAutosave()` et `discardAutosave()` sur l'enregistrement automatique de l'auteur |
 | Supprimer pour de bon | `ContentManager::delete()` : chaque locale, version, copie de travail et adresse du contenu ; puis la liste |
 
 - **Un refus montre sa raison** et garde ce qui a été saisi, avec la réponse 422 : un slug pris, une valeur refusée,
   une publication qui perd du contenu.
+- **Deux personnes sur un même brouillon** : chaque formulaire porte la `revision` du brouillon qu'il montre. Quand
+  quelqu'un d'autre a modifié le brouillon depuis, enregistrer, publier, écarter les modifications, utiliser un brouillon
+  nommé ou restaurer un enregistrement automatique est refusé, avec la réponse 422, et rien n'est écrit. L'écran garde ce
+  qui a été saisi, liste chaque champ dont le brouillon dit autre chose, et prend la nouvelle révision : enregistrer de
+  nouveau est alors un choix. Un gabarit de l'application qui remplace `@PhilContent/admin/edit.html.twig` garde le champ
+  caché `revision` ; un formulaire qui en est dépourvu est refusé de la même façon.
+- **Ce qui est planifié** est listé pour toute personne qui peut enregistrer ou publier le contenu. Un brouillon modifié
+  après la planification de sa publication n'est pas mis en ligne : la liste le dit, et une personne qui peut publier le
+  planifie de nouveau ([publication.md](publication.md#publication-planifiée)).
 - **Chaque formulaire porte un jeton CSRF** d'identifiant `phil_content_admin` ; un formulaire qui en est dépourvu reçoit
   la réponse 400.
 - **Chaque écran est servi `no-store`.**
@@ -142,17 +151,37 @@ seulement quand un rédacteur l'applique. Elle est stockée dans la table `phil_
 | `autosave(ContentReference, $locale, string $author, array $data): WorkingCopy` | garde l'enregistrement automatique de l'auteur |
 | `autosaved(ContentReference, $locale, string $author): ?WorkingCopy` | l'enregistrement automatique de l'auteur |
 | `discardAutosave(ContentReference, $locale, string $author)` | le retire, s'il y en a un |
-| `applyAutosave(ContentReference, $locale, string $author)` | l'écrit dans le brouillon par `ContentManager::edit()`, puis le retire |
+| `applyAutosave(ContentReference, $locale, string $author, ?string $revision = null)` | l'écrit dans le brouillon par `ContentManager::edit()`, puis le retire |
 | `saveNamed(ContentReference, $locale, string $name, string $author, array $data): WorkingCopy` | garde un brouillon nommé |
 | `named(ContentReference, $locale): list<WorkingCopy>` | les brouillons nommés, par nom |
-| `applyNamed(ContentReference, $locale, string $name)` | écrit un brouillon nommé dans le brouillon |
+| `applyNamed(ContentReference, $locale, string $name, ?string $revision = null)` | écrit un brouillon nommé dans le brouillon |
 | `deleteNamed(ContentReference, $locale, string $name)` | le retire |
 
 - Les données sont les données soumises du pipeline ([pipeline.md](pipeline.md#données-soumises)), 256 Kio de JSON au
-  plus ; elles sont validées à l'application, comme n'importe quelle modification.
+  plus ; elles sont validées à l'application, comme n'importe quelle modification. Avec une `$revision`, elles
+  s'appliquent à ce brouillon seulement ([content-manager.md](content-manager.md#deux-rédacteurs-sur-un-même-brouillon)).
 - Un contenu qui n'existe pas, ou une locale non servie, est refusé avant que rien ne soit gardé. Un enregistrement
   automatique ou un brouillon nommé absent donne une `ContentNotFound`.
-- `ContentManager::delete()` retire avec le contenu ses copies de travail.
+- `ContentManager::delete()` retire avec le contenu ses copies de travail, et l'effacement d'une de ses versions les
+  retire aussi ([publication.md](publication.md#effacer-une-version)).
+
+## Les données d'un auteur
+
+Une copie de travail nomme son auteur, par l'identifiant d'utilisateur du jeton de sécurité. Avec `phil/privacy-bundle`
+dans le noyau, `Infrastructure\Privacy\ContentPrivacy` répond pour le module `content` à ses demandes d'accès et
+d'effacement :
+
+| Copie de travail | Export | Effacement |
+|---|---|---|
+| Enregistrement automatique | contenu, locale, date et données | supprimé : personne d'autre ne le lit |
+| Brouillon nommé que la personne a enregistré en dernier | de même, avec son nom | reste avec le contenu pour ses autres rédacteurs, sans le nom de la personne |
+
+- **Le sujet de la demande est ce même identifiant d'utilisateur.** Une application dont les demandes nomment les
+  personnes autrement — un numéro de compte, quand on se connecte par adresse courriel — écrit son propre exportateur et
+  son propre effaceur sur `Application\Editing\AuthorPrivacy` : `export(string $author)` et `forget(string $author)`.
+- Un identifiant qui a changé laisse les anciennes copies sous l'ancien identifiant : demandez les deux.
+- Ce que le texte d'un contenu dit d'une personne ne se trouve pas par son identifiant : effacez la version qui le dit
+  ([publication.md](publication.md#effacer-une-version)).
 
 ## Le contrôleur d'enregistrement automatique
 

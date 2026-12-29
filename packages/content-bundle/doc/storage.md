@@ -212,7 +212,7 @@ reference to an unknown kind is a mistake of the caller's code or configuration,
 | `id` | the type of `WorkingCopyId` | a UUIDv7 |
 | `resource_key`, `resource_id` | string 64 | the content, indexed with `locale` |
 | `locale` | `phil_content_locale` | the locale of the draft it belongs beside |
-| `author` | string 255, nullable | the author of an autosave; the editor who saved a named draft last |
+| `author` | string 255, nullable | the author of an autosave; the editor who saved a named draft last, `null` once their data was erased |
 | `name` | string 100, nullable | the name of a named draft; `null` for an autosave |
 | `data` | `json` | the submitted data, 256 KiB of JSON at most |
 | `saved_at` | `datetime_immutable` | when it was saved, in UTC |
@@ -220,6 +220,33 @@ reference to an unknown kind is a mistake of the caller's code or configuration,
 
 `DoctrineWorkingCopyRepository` implements its port, `Domain\Contract\WorkingCopyRepository`; it writes nothing
 itself, inside the caller's transaction.
+
+## Approved drafts
+
+`Domain\Draft\ApprovedDraft`, mapped beside the working copies, keeps what a scheduled publication may put online
+([publication.md](publication.md#scheduled-publication)), one row per content and locale:
+
+| Column | Type | Holds |
+|---|---|---|
+| `resource_key`, `resource_id`, `locale` | string 64, 64 and 12, the primary key | the content and the locale |
+| `revision` | string 64 | the revision of the approved draft, a digest: none of its text |
+| `transition_id` | string 64 | the scheduled transition it was approved for |
+
+`DoctrineApprovedDraftRepository`, the adapter of `Domain\Contract\ApprovedDraftRepository`, writes it by statements of
+the connection. Deleting the content, or cancelling its publication, deletes the row.
+
+### Upgrading from 0.5.2
+
+The table `phil_content_approved_draft` is new, and no other table changes:
+
+```bash
+bin/console doctrine:migrations:diff
+bin/console doctrine:migrations:migrate
+```
+
+Migrate before the new code serves requests: scheduling, deleting and showing a scheduled publication read the table.
+The publications scheduled before the upgrade have no approved draft, so the latest draft still goes online for them:
+schedule each of them again, once its draft is read.
 
 ## The root of a single kind
 

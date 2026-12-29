@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1d5b092e89df4c055ff22d8272bab50b79bb5ea38d402fd0f65b9e0942bade8e -->
+<!-- phil-dev source-sha256=0fecf72fe14ecbec345033c41853e601e6d9688f00dac0ed3f0ee20cf60f65ec -->
 # Installation
 
 ## Prérequis
@@ -43,6 +43,7 @@ qu'a le noyau (lus dans `kernel.bundles`) :
 | `DoctrineBundle`, `TwigBundle` et `SecurityBundle` avec la protection CSRF (`symfony/security-csrf`), avec `admin.enabled` | l'administration ([administration.md](administration.md)) ; `symfony/translation` pour ses libellés, `easycorp/easyadmin-bundle` pour son entrée de menu |
 | `DoctrineBundle` et `PhilScheduledTransitionsBundle` (`phil/scheduled-transitions-bundle`) | la planification des publications et le résolveur de son gestionnaire de workflow ([publication.md](publication.md#publication-planifiée)) |
 | `DoctrineBundle` et `PhilSearchBundle` (`phil/search-bundle`) | l'alimentation de recherche des contenus publiés ([search.md](search.md)) |
+| `DoctrineBundle` et `PhilPrivacyBundle` (`phil/privacy-bundle`) | les enregistrements automatiques et les brouillons nommés d'un auteur dans l'export et l'effacement de ses données ([administration.md](administration.md#les-données-dun-auteur)) |
 
 Le contrôleur et le runtime Twig utilisent les services `router` et `request_stack`, et les commandes s'exécutent dans
 `bin/console` : en pratique, la couche de rendu a aussi besoin de FrameworkBundle. Quand le conteneur a un service
@@ -116,8 +117,9 @@ bin/console doctrine:migrations:migrate
 
 Le schéma contient une table par classe de ligne (l'application la nomme), avec les colonnes de la dimension, la
 colonne de jointure `root_id`, la contrainte d'unicité `(root_id, stage, version, locale_key)` et les colonnes de
-chaque capacité que la classe implémente ; la table de routes, `phil_content_route` ; et la table des copies de
-travail, `phil_content_working_copy`. Les colonnes sont listées dans
+chaque capacité que la classe implémente ; la table de routes, `phil_content_route` ; la table des copies de
+travail, `phil_content_working_copy` ; celle des brouillons approuvés pour une publication planifiée,
+`phil_content_approved_draft` ; et celle des genres uniques, `phil_content_single_root`. Les colonnes sont listées dans
 [storage.md](storage.md) et [capabilities.md](capabilities.md).
 
 Les mappages ORM sont ajoutés en tête du gestionnaire d'entités nommé `default` (`doctrine.orm.mappings`) ; voir

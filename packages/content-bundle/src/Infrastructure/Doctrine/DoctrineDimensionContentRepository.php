@@ -100,6 +100,12 @@ final readonly class DoctrineDimensionContentRepository implements DimensionCont
     }
 
     #[Override]
+    public function refresh(DimensionContent $row): void
+    {
+        $this->entityManager->refresh($row);
+    }
+
+    #[Override]
     public function add(DimensionContent $row): void
     {
         $this->entityManager->persist($row);

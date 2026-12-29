@@ -12,7 +12,7 @@ The next version is 0.4.2-alpha.
 
 ### Security
 
-- Requires `phil/content-bundle` 0.5.2-alpha, its latest security release; earlier versions are no longer accepted.
+- Requires `phil/content-bundle` 0.6.0-alpha, its latest security release; earlier versions are no longer accepted.
 
 - An access or erasure request of `phil/privacy-bundle` reaches the directory: only an application that called
   `Directory::eraseUser()` itself erased a user from it, and nothing exported what they wrote. When that bundle is

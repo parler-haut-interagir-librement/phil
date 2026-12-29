@@ -50,6 +50,12 @@ final readonly class DoctrineWorkingCopyRepository implements WorkingCopyReposit
     }
 
     #[Override]
+    public function findAllBy(string $author): array
+    {
+        return $this->repository()->findBy(['author' => $author], ['savedAt' => 'ASC', 'id' => 'ASC']);
+    }
+
+    #[Override]
     public function add(WorkingCopy $copy): void
     {
         $this->entityManager->persist($copy);

@@ -43,6 +43,12 @@ final class InMemoryWorkingCopies implements WorkingCopyRepository
     }
 
     #[Override]
+    public function findAllBy(string $author): array
+    {
+        return array_values(array_filter($this->kept, static fn (WorkingCopy $copy): bool => $author === $copy->author()));
+    }
+
+    #[Override]
     public function add(WorkingCopy $copy): void
     {
         $this->kept[] = $copy;

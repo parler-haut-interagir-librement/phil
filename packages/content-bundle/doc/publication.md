@@ -195,9 +195,9 @@ if ($workflow->can($publication, 'publish')) {
 
 | Method | Does |
 |---|---|
-| `schedule(Publication $publication, string $transition, DateTimeImmutable $at)` | plans `publish` or `unpublish` (`ScheduledPublication::PUBLISH`, `UNPUBLISH`) at `$at`; a transition already planned moves to `$at`; any other transition is an `InvalidContent` |
+| `schedule(Publication $publication, string $transition, DateTimeImmutable $at)` | plans `publish` or `unpublish` (`ScheduledPublication::PUBLISH`, `UNPUBLISH`) at `$at`; a transition already planned moves to `$at`; `publish` approves the draft of the moment; any other transition is an `InvalidContent` |
 | `cancel(Publication $publication, ?string $transition = null): int` | cancels one transition, or both, and returns how many |
-| `pending(Publication $publication): list<ScheduledPublication>` | what is planned, soonest first: each `transition` and `dueAt` |
+| `pending(Publication $publication): list<ScheduledPublication>` | what is planned, soonest first: each `transition` and `dueAt`, and `draftChanged` when a `publish` would put nothing online |
 
 When the kernel registers `phil/scheduled-transitions-bundle`, the bundle implements it with
 `ScheduledTransitionsPublicationSchedule` over that bundle's `Scheduler`, and registers `PublicationSubjects`, the
@@ -211,6 +211,20 @@ use Phil\ContentBundle\Application\Publication\Publication;
 
 $schedule->schedule(Publication::of($news, 'fr'), 'publish', new DateTimeImmutable('2026-12-01 08:00', new DateTimeZone('America/Toronto')));
 ```
+
+**What goes online is the draft that was approved.** Scheduling `publish` keeps the revision of the draft of that
+moment ([content-manager.md](content-manager.md#two-editors-of-one-draft)), in the table `phil_content_approved_draft`.
+When the draft of the locale changes afterwards — whoever changes it, and a value the locales share counts —, the
+publication is stale at its moment: what readers see stays, the draft keeps the changes, and the administration says so
+on the editing page. Scheduling again approves the draft as it is then. Someone who may save a draft, and not publish
+it, therefore never chooses what a schedule puts online.
+
+- A page that shows the draft before scheduling it passes the revision it showed:
+  `Publication::of($news, 'fr')->approving($revision)`. `schedule()` throws `DraftChanged` when the draft is another
+  one by now. Applied to the workflow, such a publication puts that revision online or is refused.
+- Moving the transition, or having it join a batch, through the `Scheduler` keeps the approval.
+- A `publish` planned through the `Scheduler` itself, without `PublicationSchedule`, approves nothing: **the latest draft
+  goes online**. Schedule it through `PublicationSchedule` first when editors may save without the right to publish.
 
 ## The dated archive
 
@@ -251,13 +265,16 @@ locale, and returns how many.
 - Only an older version that no reader is served: the latest version, where the drafts are edited, and a version a
   locale is live from are refused (`InvalidContent`). Revise the content, publish it, then erase the older version.
   Whatever a later version repeats of the erased one stays in that later version.
+- **Every autosave and named draft of the content goes with it**, of every author and in every locale: which version one
+  was written from is not known, and it may repeat what must go. Tell the editors first: an editing page left open keeps
+  its text, and saves it again as an autosave at the next keystroke. Erasing the same version again then removes it.
 - `by` and `request` — the request answered, such as an erasure request of `phil/privacy-bundle` — are letters,
   digits, `.`, `_`, `:` or `-`, 128 at most, the identifiers the audit trail accepts.
-- The `VersionErased` event — the reference, the version, the rows removed, who and the request; never a value of the
-  rows — is dispatched inside the erasure's transaction. With `phil/audit-bundle` in the kernel,
+- The `VersionErased` event — the reference, the version, the rows and the working copies removed, who and the request; never a
+  value of them — is dispatched inside the erasure's transaction. With `phil/audit-bundle` in the kernel,
   `Infrastructure\Audit\AuditVersionErasures` writes it to the trail under the action `content.version.erased`, the
   content as the subject, and a trail that refuses the row leaves the version as it was.
-- A version erased already removes nothing, returns 0 and is announced no more.
+- A version erased already returns 0, and removes only the working copies kept since; without any, nothing is announced.
 
 ## Removing a draft
 

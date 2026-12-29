@@ -329,7 +329,7 @@ them by class.
 | `TemplateResolver` | always | `templates`, `default_template` |
 | `ResourceRoutes` | always | `routes` |
 | `ContentRoots`, `DimensionContentMappingListener`, the capability mappings | with DoctrineBundle | `roots` |
-| `DoctrineDimensionContentRepository`, `DoctrineRouteRepository`, `DoctrineContentRootRepository`, `DoctrinePublishedRowRepository`, `DoctrineContentTransaction`, `DoctrineSingleRootRepository`, `ConstructorContentRootFactory`, aliased to their ports | with DoctrineBundle | `entity_manager`, `roots` |
+| `DoctrineDimensionContentRepository`, `DoctrineRouteRepository`, `DoctrineContentRootRepository`, `DoctrinePublishedRowRepository`, `DoctrineContentTransaction`, `DoctrineSingleRootRepository`, `DoctrineApprovedDraftRepository`, `ConstructorContentRootFactory`, aliased to their ports | with DoctrineBundle | `entity_manager`, `roots` |
 | the five `phil:content:*` commands | with DoctrineBundle | — |
 | `ContentController`, `ContentUrlGenerator`, `ContentExtension`, `ContentRuntime` | with DoctrineBundle and TwigBundle | `routes`, `templates`, `default_template` |
 | `ContentUrlProvider`, `FeedController`, `PreviewController`, `PreviewLinks`, `phil:content:preview-link` | with DoctrineBundle and TwigBundle | `routes`, `preview`, `feed_limit` |
@@ -337,9 +337,12 @@ them by class.
 | `ContentArchive` | always | `archives` |
 | `VersionErasure` (public) | always; it announces with an `event_dispatcher` | — |
 | `AuditVersionErasures` | with `phil/audit-bundle` | `audit_segment` |
+| `AuthorPrivacy`, public | with DoctrineBundle | — |
+| `ContentPrivacy` | with DoctrineBundle and `phil/privacy-bundle` | — |
 | `PageEvents` | always; it builds events with an `event_dispatcher` and `CanonicalAddresses` | — |
 | `ContentCanonicalAddresses` (alias `CanonicalAddresses`), `ArchiveController` | with DoctrineBundle and TwigBundle | `routes`, the kernel's debug mode |
 | `DoctrineWorkingCopyRepository` (alias `WorkingCopyRepository`), `WorkingCopies` | with DoctrineBundle | `entity_manager`, the container's `clock` |
+| `ApprovedDrafts`, and `ApprovedDraftGuard` on `workflow.phil_content_publication.guard.publish` | with DoctrineBundle | — |
 | `PublicationReferences`, `PublicationSubjects`, `ScheduledTransitionsPublicationSchedule` (alias `PublicationSchedule`) | with DoctrineBundle and `phil/scheduled-transitions-bundle` | `roots` |
 | `ContentDocumentProvider` | with DoctrineBundle and `phil/search-bundle` | `search_index`, `roots`, `locales` |
 | `ContentAdminController`, `phil_content.editor_history` (a `ContentArchive` of every kind) | with DoctrineBundle, TwigBundle and `admin.enabled` | `admin`, `roots` |
