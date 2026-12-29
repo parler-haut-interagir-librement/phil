@@ -33,6 +33,20 @@ final readonly class TerminalAdapters
     }
 
     /**
+     * Whether `named()` gives this very adapter for the name: two adapters may declare the same one.
+     */
+    public function isNamed(string $name, PaymentTerminal $adapter): bool
+    {
+        foreach ($this->adapters as $candidate) {
+            if ($candidate->name() === $name) {
+                return $candidate === $adapter;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * The first adapter that recognises the notification; it still verifies its signature when it reads it.
      *
      * @param array<string, list<string>> $headers

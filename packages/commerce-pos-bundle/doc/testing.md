@@ -11,6 +11,7 @@
 | `SavingsTest` | A game at 42.00 instead of 50.00 saves 8.00 a unit, the order unchanged |
 | `RegisterSale`, `SessionPayment`, `HeldSale`, `Layaway`, `ImportedSale` | Every rule, the life of a layaway |
 | `Registers`, `CashSessions`, `SessionReport` | One open session per register, one main register per location, PIN terminals at the main register only, the end-of-day report in full |
+| `TwoTerminalProcessorsTest` | Two processors at one register: neither settles, fails, refunds or sets aside the payment of the other, nor does a second account, an adapter of the same name, or anyone for a terminal that is gone or changed adapter |
 | `TerminalPayments`, `TerminalGateway`, `TerminalAdapters`, `FakePaymentTerminal`, `TerminalNotificationController` | A charge presented, captured and counted once, failed, cancelled, refunded; a device that fails; forged and unknown notifications; every answer |
 | `SalePresets`, `CustomerDisplay`, `TillDraws`, `CashDifferences` | Presets and the customer identified, the display without the person, dice entered once paid, the report's period and threshold |
 | `CashierSwitch` | Off by default, weak PINs refused, hashing and rehashing, the rate limit by register and user, a missing PIN read as a wrong one |

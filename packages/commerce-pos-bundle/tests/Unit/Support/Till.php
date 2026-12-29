@@ -16,6 +16,7 @@ use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommercePosBundle\Application\CashSessions;
 use Phil\CommercePosBundle\Application\Contract\OfflineSaleGate;
+use Phil\CommercePosBundle\Application\Contract\PaymentTerminal;
 use Phil\CommercePosBundle\Application\CustomerDisplay;
 use Phil\CommercePosBundle\Application\Layaways;
 use Phil\CommercePosBundle\Application\LineNotes;
@@ -84,10 +85,11 @@ final readonly class Till
     public QrPayments $qrPayments;
 
     /**
-     * @param list<OrderProcessor> $processors
-     * @param list<SellableStock>  $stocks
+     * @param list<OrderProcessor>  $processors
+     * @param list<SellableStock>   $stocks
+     * @param list<PaymentTerminal> $otherTerminals the adapters registered after the fake one
      */
-    public function __construct(array $processors = [], ?OfflineSaleGate $gate = null, array $stocks = [], ?OrderLifecycle $lifecycle = null, ?LoggerInterface $logger = null)
+    public function __construct(array $processors = [], ?OfflineSaleGate $gate = null, array $stocks = [], ?OrderLifecycle $lifecycle = null, ?LoggerInterface $logger = null, array $otherTerminals = [])
     {
         $this->pos = new InMemoryPos();
         $this->orders = new InMemoryOrders();
@@ -97,7 +99,7 @@ final readonly class Till
         $this->modifier = new OrderModifier([$shelf], [], $processors, options: new LineOptions([$shelf]), lifecycle: $lifecycle, stocks: $stocks);
         $this->gateway = new RegisterGateway(['debit', 'credit']);
         $this->terminal = new FakePaymentTerminal('a secret of sixteen bytes or more');
-        $this->adapters = new TerminalAdapters([$this->terminal]);
+        $this->adapters = new TerminalAdapters([$this->terminal, ...$otherTerminals]);
         $this->terminalGateway = new TerminalGateway($this->adapters, $this->pos, $this->pos);
         $this->payments = new Payments([$this->gateway, $this->terminalGateway, new PhoneGateway()], $this->paymentStore, $this->orders);
         $this->registers = new Registers($this->pos);

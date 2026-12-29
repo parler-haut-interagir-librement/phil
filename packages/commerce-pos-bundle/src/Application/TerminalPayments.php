@@ -7,6 +7,7 @@ namespace Phil\CommercePosBundle\Application;
 use DateTimeImmutable;
 use Phil\CommerceBundle\Application\NotificationOutcome;
 use Phil\CommerceBundle\Application\Payments;
+use Phil\CommerceBundle\Domain\Exception\InvalidNotification;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
 use Phil\CommercePosBundle\Domain\Exception\PosRefused;
@@ -88,15 +89,18 @@ final readonly class TerminalPayments
      * Applies a processor's notification through the core, then counts a captured payment in the session it was
      * taken in, once. A notification with a status the adapter does not know sets its payment aside for review, and
      * is refused, so that the processor stops sending it; a known status that moves the payment takes it off the review list.
+     * A payment never presented on a terminal is unknown here, whatever the core knows of it.
      *
      * @param array<string, list<string>> $headers the request's headers, names in lowercase
      *
      * @return array{NotificationOutcome, ?Payment}
+     *
+     * @throws InvalidNotification when the notification does not verify, or its payment is another adapter's
      */
     public function notify(string $payload, array $headers, DateTimeImmutable $at): array
     {
         try {
-            [$outcome, $payment] = $this->payments->notify($this->gateway->method(), $payload, $headers);
+            [$outcome, $payment, $notification] = $this->payments->notify($this->gateway->method(), $payload, $headers);
         } catch (UnknownTerminalStatus $unknownTerminalStatus) {
             $presented = $this->sales->findTerminalPayment($unknownTerminalStatus->payment);
 
@@ -107,6 +111,10 @@ final readonly class TerminalPayments
             $presented->flagUnknownStatus($unknownTerminalStatus->status, $at);
 
             return [NotificationOutcome::Refused, null];
+        }
+
+        if (TerminalGateway::NOT_PRESENTED === $notification->ignoredType) {
+            return [NotificationOutcome::UnknownPayment, null];
         }
 
         if (!$payment instanceof Payment) {

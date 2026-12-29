@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1526fc5ed79a8a76557dbb01f38d4eeade7226a883dce0ac4d4504a4bb35bb3f -->
+<!-- phil-dev source-sha256=65e769ac864fd309477a2c83f8c0fa98a0259415f611b6a82edd533260b3ba52 -->
 # L'explorateur de fichiers
 
 ## Routes
@@ -127,6 +127,9 @@ tableau de bord de la requête sur une page d'une interface d'administration Eas
 ailleurs. `collection` ouvre le sélecteur sur une collection ; une valeur qui n'est pas un identifiant est un échec de transformation, `This is not a medium.`. Le bundle
 ajoute son thème de formulaire, `@PhilMedia/form/media_picker.html.twig`, à ceux de Twig. Associez le champ à la
 contrainte `MediaFile` pour limiter ce qui peut être choisi : le sélecteur montre toutes les collections ouvertes à l'utilisateur.
+
+Quand l'explorateur répond par une erreur, redirige (vers une page de connexion, une fois la session terminée) ou ne
+peut pas être joint, la boîte de dialogue dit que les fichiers n'ont pas pu être listés, et ne montre rien de la réponse.
 
 Le champ interroge aussi l'accès de l'explorateur, l'attribut configuré sur le média : l'identifiant d'un média dont
 l'utilisateur ne peut pas se servir dans l'explorateur, écrit à la main dans le champ caché, est le même échec de

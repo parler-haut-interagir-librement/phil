@@ -122,6 +122,9 @@ identifier is a transformation failure, `This is not a medium.`. The bundle adds
 `@PhilMedia/form/media_picker.html.twig`, to Twig's. Pair the field with the `MediaFile` constraint to limit what may
 be chosen: the picker shows every collection open to the user.
 
+When the explorer answers an error, redirects — to a sign-in page, once the session has ended — or cannot be reached,
+the dialog says that the files could not be listed, and shows nothing of the answer.
+
 The field asks the explorer's access too, the configured attribute on the medium: an identifier of a medium the user
 may not use in the explorer, written into the hidden input by hand, is the same transformation failure, and the name
 and thumbnail of such a medium are never shown. The medium the record already held is kept, and shown, even when it

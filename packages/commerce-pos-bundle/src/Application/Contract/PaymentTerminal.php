@@ -7,6 +7,7 @@ namespace Phil\CommercePosBundle\Application\Contract;
 use Phil\CommerceBundle\Domain\Exception\InvalidNotification;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentNotification;
 use Phil\CommercePosBundle\Application\TerminalCharge;
+use Phil\CommercePosBundle\Domain\Exception\UnknownTerminalStatus;
 use Phil\Money\Money;
 
 /**
@@ -59,7 +60,8 @@ interface PaymentTerminal
      *
      * @param array<string, list<string>> $headers the request's headers, names in lowercase
      *
-     * @throws InvalidNotification when the signature does not verify or the body is not one of the processor's events
+     * @throws InvalidNotification   when the signature does not verify or the body is not one of the processor's events
+     * @throws UnknownTerminalStatus when the notification verifies, with a status the adapter does not know
      */
     public function read(string $payload, array $headers): PaymentNotification;
 }

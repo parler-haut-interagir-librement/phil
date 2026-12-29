@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=75570d9f2b3ea963b03bca7eb4f204af03416ae3f1b569d7d3ee2ae30aa34441 -->
+<!-- phil-dev source-sha256=252e0e6bb0356e3bdb09b66baa31de920f9d05cfc8317ee2ace11b1b93dfb1d7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,13 @@ Elle ajoute trois colonnes : les [notes de mise à niveau](UPGRADE.fr.md) donnen
 
 ### Sécurité
 
+- Avec deux processeurs de terminaux connectés, une notification signée par l'un pouvait marquer payé, échoué,
+  remboursé ou à vérifier un paiement pris sur un terminal de l'autre : seule la référence du paiement était regardée.
+  Le terminal du paiement doit maintenant nommer l'adaptateur qui a vérifié la notification ; toute autre est refusée
+  par `400` et ne change rien. De même pour un paiement dont le terminal a disparu ou a changé d'adaptateur ; un
+  terminal retiré règle encore ce qu'il a pris.
+- Un paiement de la méthode des terminaux qui n'a jamais été présenté sur un terminal n'est plus réglé par une
+  notification : la réponse est celle d'un paiement inconnu.
 - **Migration.** Sur MySQL et MariaDB, le NIP de `Ann` ne déverrouille plus la caisse pour `ann`, qui a le sien :
   `BinaryKeysListener` donne aux identifiants des personnes la collation `utf8mb4_bin`, et le dépôt distingue deux
   caissiers qui ne diffèrent que par une espace finale. Voir [Mise à niveau vers la

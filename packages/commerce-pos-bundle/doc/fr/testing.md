@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7234c16db0e7f88bc80ba1c4ff7b7f7ea8598db93e550d25a3aae0f2661ae200 -->
+<!-- phil-dev source-sha256=4dacbfb50b2f2ad62b9f9a4255f9c2e67668a27d0c6eb5be55a805166e7090de -->
 # Tests
 
 ## Comment le module est testé
@@ -12,6 +12,7 @@
 | `SavingsTest` | Un jeu à 42,00 $ au lieu de 50,00 $ économise 8,00 $ par unité, la commande inchangée |
 | `RegisterSale`, `SessionPayment`, `HeldSale`, `Layaway`, `ImportedSale` | Chaque règle, la vie d'une mise de côté |
 | `Registers`, `CashSessions`, `SessionReport` | Une seule session ouverte par caisse, une seule caisse principale par lieu, des terminaux à NIP seulement à la caisse principale, le rapport de fin de journée au complet |
+| `TwoTerminalProcessorsTest` | Deux processeurs à une caisse : aucun ne règle, ne fait échouer, ne rembourse ni ne met de côté le paiement de l'autre ; un deuxième compte ou un adaptateur du même nom non plus, ni personne pour un terminal disparu ou qui a changé d'adaptateur |
 | `TerminalPayments`, `TerminalGateway`, `TerminalAdapters`, `FakePaymentTerminal`, `TerminalNotificationController` | Un débit présenté, capturé et compté une seule fois, échoué, annulé, remboursé ; un appareil qui échoue ; des notifications falsifiées et inconnues ; chaque réponse |
 | `SalePresets`, `CustomerDisplay`, `TillDraws`, `CashDifferences` | Les préréglages et le client identifié, l'afficheur sans la personne, les dés saisis une fois payé, la période et le seuil du rapport |
 | `CashierSwitch` | Désactivé par défaut, NIP faibles refusés, empreinte et nouvelle empreinte, la limite de débit selon la caisse et l'utilisateur, un NIP manquant lu comme un mauvais |

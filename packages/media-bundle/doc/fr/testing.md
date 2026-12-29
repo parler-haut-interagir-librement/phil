@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d8982248b23d7be4997243b8697e4db8d4388f02908bb3c49dc7b24105ce02d -->
+<!-- phil-dev source-sha256=91630fe7251e8604e6169135748759eeaaf30a5b63400be0be8cc506ab7538d8 -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -63,7 +63,8 @@ La cible de fuzzing `tests/Fuzz/svg-purifier.php` nourrit le purificateur SVG de
 un élément SVG qui revient identique quand il est purifié de nouveau, ou lance `InvalidMedia`, et rien d'autre.
 
 `tests/js` lance les modules purs des contrôleurs sous l'exécuteur de tests de Node : les tailles de fichiers, le jeton
-CSRF soumis en double, et l'aperçu et la position qu'accepte le contrôleur `placeholder`. Les trois contrôleurs de
+CSRF soumis en double, l'aperçu et la position qu'accepte le contrôleur `placeholder`, et ce que montre le sélecteur
+quand sa liste ne peut pas être lue. Les trois contrôleurs de
 l'explorateur sont vérifiés à la main dans un navigateur : basculer la vue la garde après un rechargement ; déposer
 trois fichiers montre trois barres de progression, puis la liste qui les contient ; un fichier qui dépasse
 `max_upload_bytes` est refusé avant d'être envoyé ; le sélecteur s'ouvre dans une boîte de dialogue, y suit un lien de
@@ -72,7 +73,7 @@ n'a aucun test automatisé.
 
 ```sh
 vendor/bin/phpunit packages/media-bundle/tests
-node --test tests/js     # from packages/media-bundle
+node --import ./tests/js/register.mjs --test 'tests/js/*.test.mjs'     # from packages/media-bundle
 ```
 
 ## Bancs d'essai

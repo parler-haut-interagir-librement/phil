@@ -61,7 +61,8 @@ The fuzz target `tests/Fuzz/svg-purifier.php` feeds the SVG purifier with what n
 that comes back the same when purified again, or throws `InvalidMedia`, and nothing else.
 
 `tests/js` runs the controllers' pure modules under Node's test runner: file sizes, the double-submitted CSRF token,
-and the preview and position the `placeholder` controller accepts. The explorer's three controllers are checked by
+the preview and position the `placeholder` controller accepts, and what the picker shows when its listing cannot be
+read. The explorer's three controllers are checked by
 hand in a browser: switching the view keeps it after a reload; dropping three files shows three progress bars, then
 the listing with them; a file over `max_upload_bytes` is refused before it is sent; the picker opens in a dialog,
 follows a collection link inside it, and fills the field. How the `placeholder` controller paints and clears the
@@ -69,7 +70,7 @@ preview in a browser has no automated test.
 
 ```sh
 vendor/bin/phpunit packages/media-bundle/tests
-node --test tests/js     # from packages/media-bundle
+node --import ./tests/js/register.mjs --test 'tests/js/*.test.mjs'     # from packages/media-bundle
 ```
 
 ## Benchmarks
