@@ -11,6 +11,7 @@ use Phil\Reservation\Booking;
 use Phil\Reservation\BookingRequest;
 use Phil\Reservation\Decision;
 use Phil\Reservation\Interval;
+use Phil\ReservationBundle\Application\Contract\ResourceHours;
 use Phil\ReservationBundle\Application\Exception\NotFound;
 use Phil\ReservationBundle\Application\Exception\ReservationRefused;
 use Phil\ReservationBundle\Domain\Contract\ReservationRepository;
@@ -38,6 +39,7 @@ final readonly class Reservations
         private ReservationRepository $reservations,
         private ClockInterface $clock,
         private ?EventDispatcherInterface $events = null,
+        private ?ResourceHours $hours = null,
     ) {
     }
 
@@ -154,8 +156,8 @@ final readonly class Reservations
     public function slots(string $resourceId, DateTimeInterface $from, DateTimeInterface $until, int $minutes, int $quantity = 1, ?int $step = null, int $limit = 100): array
     {
         $resource = $this->resource($resourceId);
-        $bookable = $resource->bookable();
         $period = $this->interval($resource, $from, $until);
+        $bookable = $this->bookable($resource, $period);
         $now = $this->now();
 
         return $bookable->slots($period, $minutes, $this->bookings($resource, $bookable, $period, $now), $now, $quantity, $step, $limit);
@@ -209,9 +211,19 @@ final readonly class Reservations
      */
     private function decide(BookableResource $resource, Interval $interval, int $quantity, ?string $replacing, DateTimeImmutable $now, ?DateTimeImmutable $asked = null): Decision
     {
-        $bookable = $resource->bookable();
+        $bookable = $this->bookable($resource, $interval);
 
         return $bookable->check(new BookingRequest($interval, $asked ?? $now, $quantity, $replacing), $this->bookings($resource, $bookable, $interval, $now));
+    }
+
+    /**
+     * The resource with the hours it really has over a period.
+     */
+    private function bookable(BookableResource $resource, Interval $period): Bookable
+    {
+        $bookable = $resource->bookable();
+
+        return $this->hours instanceof ResourceHours ? $resource->bookable($this->hours->of($resource, $bookable->availability, $period)) : $bookable;
     }
 
     /**

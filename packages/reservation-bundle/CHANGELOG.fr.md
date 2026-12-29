@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c895a43269bb0042290a5788cb33884c6c2a5557ac96f3041a9f4f5a99d9adc -->
+<!-- phil-dev source-sha256=8b93a842089de66315b57dcf39934e7135ba34a7ab64e2ca965a97bf856b5e85 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/reservation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+### Ajouté
+
+- Le port `ResourceHours` : un service dont il est l'alias donne les heures qu'une ressource a vraiment — moins ses
+  absences, ses jours fériés —, et `Reservations` décide par elles `check()`, `hold()`, `book()`, `reschedule()`, une
+  retenue expirée et `slots()`, sous le verrou de la ressource pour chaque demande qui prend des unités. Sans lui, rien ne
+  change.
+- `BookableResource::bookable()` reçoit les heures par lesquelles décider, au lieu des siennes.
 
 ## 0.2.0-alpha - 2026-12-29
 

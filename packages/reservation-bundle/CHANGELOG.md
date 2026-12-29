@@ -6,6 +6,17 @@ All notable changes to `phil/reservation-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+### Added
+
+- The port `ResourceHours`: a service aliased to it gives the hours a resource really has — less its absences, its
+  holidays —, and `Reservations` decides `check()`, `hold()`, `book()`, `reschedule()`, an expired hold and `slots()` by
+  them, under the resource's lock for each request that takes units. Without one, nothing changes.
+- `BookableResource::bookable()` takes the hours to decide by, in place of its own.
+
 ## 0.2.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

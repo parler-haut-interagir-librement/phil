@@ -7,6 +7,7 @@ namespace Phil\ReservationBundle\Tests\Unit\Application;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeZone;
+use Phil\Reservation\Availability\AlwaysAvailable;
 use Phil\Reservation\Interval;
 use Phil\Reservation\Violation;
 use Phil\Reservation\ViolationCode;
@@ -21,6 +22,7 @@ use Phil\ReservationBundle\Domain\Event\ReservationRescheduled;
 use Phil\ReservationBundle\Domain\Exception\InvalidReservation;
 use Phil\ReservationBundle\Domain\Model\BookableResource;
 use Phil\ReservationBundle\Domain\Status\ReservationStatus;
+use Phil\ReservationBundle\Tests\Unit\Fixture\ClosedSpan;
 use Phil\ReservationBundle\Tests\Unit\Fixture\InMemoryReservations;
 use Phil\ReservationBundle\Tests\Unit\Fixture\InMemoryResources;
 use Phil\ReservationBundle\Tests\Unit\Fixture\RecordingEvents;
@@ -437,5 +439,55 @@ final class ReservationsTest extends TestCase
         $this->service(false)->cancel($reservation->id);
 
         self::assertSame([], $this->events->events);
+    }
+
+    public function testEveryRequestFollowsTheHoursTheResourceReallyHas(): void
+    {
+        $zone = new DateTimeZone('America/Toronto');
+        $hours = new ClosedSpan(new Interval($this->at('2026-11-10 00:00'), $this->at('2026-11-11 00:00')));
+        $service = new Reservations($this->resources, $this->reservations, $this->clock, $this->events, $hours);
+        $away = [$this->at('2026-11-10 19:00'), $this->at('2026-11-10 21:00')];
+        $kept = $service->book($this->table->id, $this->at('2026-11-12 19:00'), $this->at('2026-11-12 21:00'));
+
+        self::assertEquals([[$this->table->id, new Interval($this->at('2026-11-12 19:00'), $this->at('2026-11-12 21:00'))]], $hours->asked);
+        self::assertEquals([new AlwaysAvailable()], $hours->usual);
+        self::assertTrue($service->check($this->table->id, ...$away)->has(ViolationCode::Unavailable));
+
+        foreach ([
+            fn (): mixed => $service->hold($this->table->id, ...$away),
+            fn (): mixed => $service->book($this->table->id, ...$away),
+            static fn (): mixed => $service->reschedule($kept->id, ...$away),
+        ] as $request) {
+            try {
+                $request();
+                self::fail('The resource is away.');
+            } catch (ReservationRefused $reservationRefused) {
+                self::assertTrue($reservationRefused->decision->has(ViolationCode::Unavailable));
+            }
+        }
+
+        self::assertSame([], $service->slots($this->table->id, $this->at('2026-11-10 08:00'), $this->at('2026-11-10 12:00'), 60));
+        self::assertCount(4, $service->slots($this->table->id, $this->at('2026-11-12 08:00'), $this->at('2026-11-12 12:00'), 60));
+        self::assertSame($zone->getName(), $hours->asked[0][1]->start->getTimezone()->getName());
+    }
+
+    public function testAnExpiredHoldIsCheckedAgainWithTheHoursOfNow(): void
+    {
+        $hold = $this->service()->hold($this->table->id, $this->at('2026-11-10 19:00'), $this->at('2026-11-10 21:00'));
+        $closed = new ClosedSpan(new Interval($this->at('2026-11-10 00:00'), $this->at('2026-11-11 00:00')));
+        $service = new Reservations($this->resources, $this->reservations, $this->clock, null, $closed);
+        $this->clock->modify('2026-11-01 12:10');
+
+        $this->expectException(ReservationRefused::class);
+        $service->confirm($hold->id);
+    }
+
+    public function testAHoldStillValidIsConfirmedWhateverTheHours(): void
+    {
+        $hold = $this->service()->hold($this->table->id, $this->at('2026-11-10 19:00'), $this->at('2026-11-10 21:00'));
+        $closed = new ClosedSpan(new Interval($this->at('2026-11-10 00:00'), $this->at('2026-11-11 00:00')));
+
+        self::assertSame(ReservationStatus::Confirmed, new Reservations($this->resources, $this->reservations, $this->clock, null, $closed)->confirm($hold->id)->status());
+        self::assertSame([], $closed->asked);
     }
 }

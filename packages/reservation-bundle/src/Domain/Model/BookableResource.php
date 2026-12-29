@@ -9,6 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Phil\Reservation\Availability\AlwaysAvailable;
 use Phil\Reservation\Availability\WeeklyAvailability;
 use Phil\Reservation\Bookable;
+use Phil\Reservation\Contract\Availability;
 use Phil\Reservation\Exception\InvalidDefinition;
 use Phil\Reservation\ReminderSchedule;
 use Phil\Reservation\Rule\DurationLimits;
@@ -283,8 +284,10 @@ final class BookableResource
 
     /**
      * The resource as `phil/reservation` decides its bookings.
+     *
+     * @param ?Availability $availability the hours to decide by, in place of its own
      */
-    public function bookable(): Bookable
+    public function bookable(?Availability $availability = null): Bookable
     {
         $zone = $this->timezone();
 
@@ -292,7 +295,7 @@ final class BookableResource
             $this->capacity,
             $this->bufferBefore,
             $this->bufferAfter,
-            null === $this->hours ? new AlwaysAvailable() : new WeeklyAvailability($this->hours, $zone, $this->closedDays),
+            $availability ?? (null === $this->hours ? new AlwaysAvailable() : new WeeklyAvailability($this->hours, $zone, $this->closedDays)),
             $this->rules($this->minimumNotice, $this->maximumAdvance, $this->minimumDuration, $this->maximumDuration, $this->slotStep),
             $zone,
         );

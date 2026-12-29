@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4cbe21a63fa7cdbd966c2a11d9cf10036974daf2a1f4bb28c1bd4df574075fd5 -->
+<!-- phil-dev source-sha256=14ac7323a01e248f6339df6d51f8091cd0deddfe095944a3580fead1ee865d5a -->
 # Référence
 
 | Type | Rôle |
@@ -14,6 +14,7 @@
 | `Application\Reservations` | Vérifie, retient, réserve, confirme, déplace, annule, liste les créneaux, fait expirer les retenues |
 | `Application\Reminders` | Envoie les rappels dus |
 | `Application\ReservationDraft` | Ce que remplit le formulaire de réservation |
+| `Application\Contract\ResourceHours` | Le port des heures qu'une ressource a vraiment sur une période |
 | `Application\Contract\ReminderSender` | Le port qui envoie un rappel |
 | `Application\Message\SendReservationReminder` | Le message Messenger d'un rappel |
 | `Application\Exception\ReservationRefused` | Un refus, avec sa décision |

@@ -237,4 +237,18 @@ final class BookableResourceTest extends TestCase
         self::assertFalse($room->bookable()->check(new BookingRequest($asked, new DateTimeImmutable('2026-11-10 08:30', $zone)), [])->allowed());
         self::assertTrue($room->bookable()->check(new BookingRequest($asked, new DateTimeImmutable('2026-11-10 08:00', $zone)), [])->allowed());
     }
+
+    public function testTheBookableTakesTheHoursGivenInPlaceOfItsOwn(): void
+    {
+        $room = BookableResource::create('Salle', 2, 'America/Toronto');
+        $room->openOn([1 => [[540, 1020]]]);
+        $room->buffer(5, 10);
+
+        $hours = new AlwaysAvailable();
+        $bookable = $room->bookable($hours);
+
+        self::assertSame($hours, $bookable->availability);
+        self::assertSame([2, 5, 10], [$bookable->capacity, $bookable->bufferBefore, $bookable->bufferAfter]);
+        self::assertInstanceOf(WeeklyAvailability::class, $room->bookable()->availability);
+    }
 }

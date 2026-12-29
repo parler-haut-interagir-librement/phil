@@ -13,6 +13,7 @@
 | `Application\Reservations` | Checks, holds, books, confirms, moves, cancels, lists slots, expires holds |
 | `Application\Reminders` | Sends the reminders due |
 | `Application\ReservationDraft` | What the reservation form fills |
+| `Application\Contract\ResourceHours` | The port of the hours a resource really has over a period |
 | `Application\Contract\ReminderSender` | The port that sends a reminder |
 | `Application\Message\SendReservationReminder` | The Messenger message of a reminder |
 | `Application\Exception\ReservationRefused` | A refusal, with its decision |

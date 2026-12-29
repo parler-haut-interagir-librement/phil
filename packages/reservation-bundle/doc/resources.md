@@ -30,6 +30,13 @@ The hours follow `WeeklyAvailability` of `phil/reservation`: ranges that touch m
 
 `claims()` counts the requests that locked the resource's row; see [Reservations](reservations.md#the-lock).
 
+### The hours it really has
+
+A service aliased to `Application\Contract\ResourceHours` changes the hours a resource is booked by over a period: its
+absences, its holidays, the hours of a day of its own. `Reservations` asks it for every check, booking and slot, under the
+resource's lock for those that take units. A refusal keeps the reason `Unavailable`. Without such a service, the hours
+above are the only ones.
+
 ## Buffers between neighbours
 
 The buffers of two bookings add up: with fifteen minutes after each booking and fifteen before each, a booking that
