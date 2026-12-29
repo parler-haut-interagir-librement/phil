@@ -19,6 +19,7 @@ use Phil\ContentBundle\Application\DataMapper\LinkDataMapper;
 use Phil\ContentBundle\Application\DataMapper\RoutableDataMapper;
 use Phil\ContentBundle\Application\DataMapper\SeoDataMapper;
 use Phil\ContentBundle\Application\DataMapper\TemplateDataMapper;
+use Phil\ContentBundle\Application\Editing\AuthorPrivacy;
 use Phil\ContentBundle\Application\Editing\ContentEditor;
 use Phil\ContentBundle\Application\Editing\WorkingCopies;
 use Phil\ContentBundle\Application\Merger\BodyMerger;
@@ -112,6 +113,7 @@ use Phil\ContentBundle\Infrastructure\Markup\MarkupServices;
 use Phil\ContentBundle\Infrastructure\Markup\RawHtmlAuthorPass;
 use Phil\ContentBundle\Infrastructure\Markup\RawHtmlRole;
 use Phil\ContentBundle\Infrastructure\Markup\UjoBodyConverter;
+use Phil\ContentBundle\Infrastructure\Privacy\ContentPrivacy;
 use Phil\ContentBundle\Infrastructure\Scheduling\PublicationReferences;
 use Phil\ContentBundle\Infrastructure\Scheduling\PublicationSubjects;
 use Phil\ContentBundle\Infrastructure\Scheduling\ScheduledTransitionsPublicationSchedule;
@@ -650,6 +652,22 @@ final class PhilContentBundleTest extends TestCase
         self::assertTrue($container->getDefinition(ScheduledTransitionsPublicationSchedule::class)->isAutowired());
         $this->assertReference(ContentRoots::class, $container->getDefinition(PublicationReferences::class)->getArgument(0));
         self::assertFalse($this->loadWithDoctrine()->hasAlias(PublicationSchedule::class), 'Without the bundle, nothing is scheduled.');
+    }
+
+    public function testWithThePrivacyBundleTheWorkingCopiesOfAnAuthorAreExportedAndErased(): void
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', ['DoctrineBundle' => 'DoctrineBundle', 'PhilPrivacyBundle' => 'PhilPrivacyBundle']);
+        $this->load([], $container);
+
+        $privacy = $container->getDefinition(ContentPrivacy::class);
+        self::assertTrue($privacy->isAutowired());
+        self::assertSame([[[]], [[]]], [$privacy->getTag('phil_privacy.exporter'), $privacy->getTag('phil_privacy.eraser')]);
+
+        $without = $this->loadWithDoctrine();
+        self::assertFalse($without->hasDefinition(ContentPrivacy::class));
+        self::assertTrue($without->getDefinition(AuthorPrivacy::class)->isPublic(), 'An application answers the requests itself without the bundle.');
+        self::assertTrue($without->getDefinition(AuthorPrivacy::class)->isAutowired());
     }
 
     public function testWithTheSearchBundleThePublishedContentsAreFedToItsIndex(): void

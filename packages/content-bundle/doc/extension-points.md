@@ -353,9 +353,9 @@ An application with its own scheduler implements it, keeping with a planned `pub
 
 | Port | Methods | Default adapter |
 |---|---|---|
-| `Phil\ContentBundle\Domain\Contract\WorkingCopyRepository` | `findAutosave(ContentReference, Locale, string $author)`, `findNamed(ContentReference, Locale, string $name)`, `findAllNamed(ContentReference, Locale)` by name, `findAllOf(ContentReference)`, `add()`, `remove()` | `DoctrineWorkingCopyRepository`, with DoctrineBundle |
+| `Phil\ContentBundle\Domain\Contract\WorkingCopyRepository` | `findAutosave(ContentReference, Locale, string $author)`, `findNamed(ContentReference, Locale, string $name)`, `findAllNamed(ContentReference, Locale)` by name, `findAllOf(ContentReference)`, `findAllBy(string $author)`, `add()`, `remove()` | `DoctrineWorkingCopyRepository`, with DoctrineBundle |
 
-It writes nothing itself: `WorkingCopies` and `ContentManager::delete()` run it inside a `ContentTransaction`.
+It writes nothing itself: `WorkingCopies`, `AuthorPrivacy`, `VersionErasure` and `ContentManager::delete()` run it inside a `ContentTransaction`.
 
 ## Search
 
@@ -409,7 +409,7 @@ When the container has an `event_dispatcher`, the workflow named `phil_content` 
 | Tag of capability mappings | `phil_content.capability_mapping` (`PhilContentBundle::CAPABILITY_MAPPING_TAG`), with DoctrineBundle |
 | Workflow names | `phil_content` (`ContentWorkflow::NAME`), the draft row's; `phil_content_publication` (`PublicationWorkflow::NAME`), a content in one locale's, service `phil_content.publication_workflow`, added to `workflow.registry` when there is one |
 | Services | every service under its class name ([configuration.md](configuration.md#services-and-conditions)); the ports `MarkupCompiler`, `HtmlPurifier`, `BodyConverter`, `ConversionLosses`, `CanonicalAddresses`, `PublicationSchedule`, `DimensionContentRepository`, `RouteRepository`, `ContentRootRepository`, `PublishedRowRepository`, `WorkingCopyRepository`, `SingleRootRepository`, `ApprovedDraftRepository`, `ContentTransaction` and `ContentRootFactory` are aliases |
-| Tags of other bundles | `phil_sitemap.url_provider` on `ContentUrlProvider`; `phil_scheduled_transitions.subject_resolver` on `PublicationSubjects`; `phil_search.provider` on `ContentDocumentProvider` — named by their strings, without depending on those bundles |
+| Tags of other bundles | `phil_sitemap.url_provider` on `ContentUrlProvider`; `phil_scheduled_transitions.subject_resolver` on `PublicationSubjects`; `phil_search.provider` on `ContentDocumentProvider`; `phil_privacy.exporter` and `phil_privacy.eraser` on `ContentPrivacy` — named by their strings, without depending on those bundles |
 | Container services used | `clock`; when present, `event_dispatcher`; with TwigBundle, `twig`, `router`, `request_stack`; with the administration, `security.token_storage`, `security.authorization_checker`, `security.csrf.token_manager` |
 | DBAL types | `phil_content_locale`, `phil_content_stage`, `phil_content_version`, and the `IdentifierType` of `DimensionContentId`, `RouteId` and `WorkingCopyId`, each under the name of its class |
 | Tables | `phil_content_route`, `phil_content_working_copy`, `phil_content_approved_draft`, `phil_content_single_root` |

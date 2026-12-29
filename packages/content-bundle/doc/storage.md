@@ -212,7 +212,7 @@ reference to an unknown kind is a mistake of the caller's code or configuration,
 | `id` | the type of `WorkingCopyId` | a UUIDv7 |
 | `resource_key`, `resource_id` | string 64 | the content, indexed with `locale` |
 | `locale` | `phil_content_locale` | the locale of the draft it belongs beside |
-| `author` | string 255, nullable | the author of an autosave; the editor who saved a named draft last |
+| `author` | string 255, nullable | the author of an autosave; the editor who saved a named draft last, `null` once their data was erased |
 | `name` | string 100, nullable | the name of a named draft; `null` for an autosave |
 | `data` | `json` | the submitted data, 256 KiB of JSON at most |
 | `saved_at` | `datetime_immutable` | when it was saved, in UTC |

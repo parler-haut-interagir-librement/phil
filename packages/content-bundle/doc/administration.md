@@ -159,6 +159,23 @@ is stored in the table `phil_content_working_copy` ([storage.md](storage.md#work
 - `ContentManager::delete()` removes the working copies of the content with it, and so does the erasure of one of its
   versions ([publication.md](publication.md#erasing-one-version)).
 
+## The data of an author
+
+A working copy names its author, by the user identifier of the security token. With `phil/privacy-bundle` in the kernel,
+`Infrastructure\Privacy\ContentPrivacy` answers for the module `content` in its access and erasure requests:
+
+| Working copy | Export | Erasure |
+|---|---|---|
+| Autosave | content, locale, date and data | deleted: nobody else reads it |
+| Named draft they saved last | the same, and its name | stays with the content for its other editors, without their name |
+
+- **The subject of the request is that same user identifier.** An application whose requests name people otherwise — an
+  account number, when people sign in by email address — writes its own exporter and eraser over
+  `Application\Editing\AuthorPrivacy`: `export(string $author)` and `forget(string $author)`.
+- An identifier that changed leaves the older copies under the older identifier: ask for both.
+- What the text of a content says of a person is not found by their identifier: erase the version that says it
+  ([publication.md](publication.md#erasing-one-version)).
+
 ## The autosave controller
 
 The editing form carries the Stimulus controller `phil--content-bundle--autosave`, served from `assets/` by the

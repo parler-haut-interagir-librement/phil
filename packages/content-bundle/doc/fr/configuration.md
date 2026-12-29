@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6049c21c5276d6267f66d4c30c8000e76448a339565ae010684c970670030dac -->
+<!-- phil-dev source-sha256=470d98633b4cd479b589524e2b7c8624833f3abfa8c125aeca7b87f9d56da1d0 -->
 # Référence de la configuration
 
 La configuration du bundle se trouve sous `phil_content`. Chaque clé est facultative. Une configuration vide construit
@@ -341,6 +341,8 @@ Les services sont enregistrés sous leur nom de classe et sont privés, sauf les
 | `ContentArchive` | toujours | `archives` |
 | `VersionErasure` (public) | toujours ; il annonce avec un `event_dispatcher` | — |
 | `AuditVersionErasures` | avec `phil/audit-bundle` | `audit_segment` |
+| `AuthorPrivacy`, public | avec DoctrineBundle | — |
+| `ContentPrivacy` | avec DoctrineBundle et `phil/privacy-bundle` | — |
 | `PageEvents` | toujours ; il construit des événements avec un `event_dispatcher` et `CanonicalAddresses` | — |
 | `ContentCanonicalAddresses` (alias `CanonicalAddresses`), `ArchiveController` | avec DoctrineBundle et TwigBundle | `routes`, le mode débogage du noyau |
 | `DoctrineWorkingCopyRepository` (alias `WorkingCopyRepository`), `WorkingCopies` | avec DoctrineBundle | `entity_manager`, le `clock` du conteneur |

@@ -11,6 +11,9 @@ use Phil\ContentBundle\Domain\Exception\ContentNotFound;
 use Phil\ContentBundle\Domain\Exception\InvalidDimension;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\ContentBundle\Infrastructure\Doctrine\DoctrineWorkingCopyRepository;
+use Phil\PrivacyBundle\Application\SubjectErasure;
+use Phil\PrivacyBundle\Application\SubjectExport;
+use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 /**
@@ -117,6 +120,32 @@ final class WorkingCopiesTest extends FunctionalTestCase
         $this->entityManager()->clear();
 
         self::assertSame(1, $this->entityManager()->getRepository(WorkingCopy::class)->count([]));
+    }
+
+    public function testAnAuthorsWorkingCopiesAreInTheirAccessAndErasureRequests(): void
+    {
+        $copies = $this->copies();
+        $news = $this->contents()->create('news', 'fr', ['slug' => 'ouverture', 'excerptTitle' => 'Ouverture']);
+        $copies->autosave($news, 'fr', 'alice', ['excerptTitle' => 'Tapé par Alice']);
+        $copies->autosave($news, 'fr', 'Alice', ['excerptTitle' => 'Une autre personne']);
+        $copies->saveNamed($news, 'en', 'short', 'alice', ['excerptTitle' => 'Kept by Alice']);
+        $copies->saveNamed($news, 'fr', 'courte', 'bob', ['excerptTitle' => 'Gardé par Bob']);
+        $this->entityManager()->clear();
+
+        $export = $this->service(SubjectExport::class)->export(DataSubject::fromString('alice'))['content'] ?? [];
+        self::assertSame(['autosaves', 'named_drafts'], array_keys($export));
+        self::assertStringContainsString('Tapé par Alice', json_encode($export['autosaves'], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_UNICODE));
+        self::assertStringContainsString('Kept by Alice', json_encode($export['named_drafts'], \JSON_THROW_ON_ERROR));
+        self::assertStringNotContainsString('Bob', json_encode($export, \JSON_THROW_ON_ERROR));
+
+        $this->service(SubjectErasure::class)->erase(DataSubject::fromString('alice'));
+        $this->entityManager()->clear();
+
+        self::assertNull($copies->autosaved($news, 'fr', 'alice'));
+        self::assertNotNull($copies->autosaved($news, 'fr', 'Alice'), 'Identifiers compare byte by byte.');
+        self::assertSame([null, ['excerptTitle' => 'Kept by Alice']], [$copies->named($news, 'en')[0]->author(), $copies->named($news, 'en')[0]->data()], "The draft is the content's; its author is no longer named.");
+        self::assertSame('bob', $copies->named($news, 'fr')[0]->author());
+        self::assertSame([], $this->service(SubjectExport::class)->export(DataSubject::fromString('alice'))['content']);
     }
 
     public function testErasingAVersionErasesTheCopiesThatMayRepeatIt(): void

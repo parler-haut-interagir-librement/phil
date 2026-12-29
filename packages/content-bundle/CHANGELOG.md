@@ -13,6 +13,12 @@ The next version is 0.5.3-alpha.
 A new table, `phil_content_approved_draft`, to migrate before the new code serves requests
 ([doc/storage.md](doc/storage.md#upgrading-from-052)).
 
+### Added
+
+- With `phil/privacy-bundle`, an author's autosaves and named drafts are in the export of their data. The erasure deletes
+  the autosaves and takes the author's name off the named drafts, which stay with the content. Without that bundle,
+  `Application\Editing\AuthorPrivacy` does the same from PHP.
+
 ### Changed
 
 - Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
@@ -21,6 +27,7 @@ A new table, `phil_content_approved_draft`, to migrate before the new code serve
 - The persistence ports gain a method each: `ContentRootRepository::lock()` and `DimensionContentRepository::refresh()`.
   An application that implements them adds it.
 - The event `VersionErased` has one more value, `copies`, before `erasedBy`; `phil/audit-bundle`'s trail records it.
+- The port `WorkingCopyRepository` gains `findAllBy()`: an application that implements it adds it.
 - `PublicationSchedule::schedule()` throws `ContentNotFound` for the publication of a content that does not exist.
 
 ### Fixed

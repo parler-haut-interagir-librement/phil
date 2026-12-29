@@ -19,6 +19,7 @@ use Phil\ContentBundle\Application\DataMapper\LinkDataMapper;
 use Phil\ContentBundle\Application\DataMapper\RoutableDataMapper;
 use Phil\ContentBundle\Application\DataMapper\SeoDataMapper;
 use Phil\ContentBundle\Application\DataMapper\TemplateDataMapper;
+use Phil\ContentBundle\Application\Editing\AuthorPrivacy;
 use Phil\ContentBundle\Application\Editing\ContentEditor;
 use Phil\ContentBundle\Application\Editing\DraftRevisions;
 use Phil\ContentBundle\Application\Editing\WorkingCopies;
@@ -101,6 +102,7 @@ use Phil\ContentBundle\Infrastructure\Http\PreviewLinks;
 use Phil\ContentBundle\Infrastructure\Http\ResourceRoutes;
 use Phil\ContentBundle\Infrastructure\Markup\MarkupServices;
 use Phil\ContentBundle\Infrastructure\Markup\RawHtmlAuthorPass;
+use Phil\ContentBundle\Infrastructure\Privacy\ContentPrivacy;
 use Phil\ContentBundle\Infrastructure\Scheduling\PublicationReferences;
 use Phil\ContentBundle\Infrastructure\Scheduling\PublicationSubjects;
 use Phil\ContentBundle\Infrastructure\Scheduling\ScheduledTransitionsPublicationSchedule;
@@ -521,6 +523,14 @@ final class PhilContentBundle extends AbstractBundle
             $this->loadScheduling($container);
         }
 
+        if ($this->hasBundle($builder, 'PhilPrivacyBundle')) {
+            // The privacy bundle's tags are named by their strings, without depending on the bundle.
+            $services->set(ContentPrivacy::class)
+                ->autowire()
+                ->tag('phil_privacy.exporter')
+                ->tag('phil_privacy.eraser');
+        }
+
         if ($this->hasBundle($builder, 'PhilSearchBundle')) {
             // The search bundle's tag is named by its string, without depending on the bundle.
             $services->set(ContentDocumentProvider::class)
@@ -618,6 +628,7 @@ final class PhilContentBundle extends AbstractBundle
             ->autowire()
             ->tag('kernel.event_listener', ['event' => ApprovedDraftGuard::EVENT]);
 
+        $services->set(AuthorPrivacy::class)->autowire()->public();
         $services->set(WorkingCopies::class)
             ->autowire()
             ->arg('$clock', service('clock'));

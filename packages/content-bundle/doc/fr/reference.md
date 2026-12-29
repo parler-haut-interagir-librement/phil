@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=83c2c9fb7cbd31058ff6bce7849dd5d9f5c650b42be3b61630ecb33277fd28d6 -->
+<!-- phil-dev source-sha256=95234659d05381568e8973f75e2a007c2d46ef053db9c138b2b66f8a95757efc -->
 # Référence de l'API
 
 Chaque classe et interface du bundle, par couche. Tous les espaces de noms sont sous `Phil\ContentBundle`. « Port »
@@ -113,6 +113,7 @@ Chaque classe implémente `Phil\Ddd\Exception\DomainError`.
 | `Contract\PublicationSchedule` | port | Publier ou mettre hors ligne à un moment fixé |
 | `Exception\PublicationLosesContent` | exception | Une publication refusée pour ce que son corps perdrait en UJO, avec les pertes |
 | `Editing\WorkingCopies` | implémenté | L'enregistrement automatique privé de chaque auteur et les brouillons nommés d'un contenu |
+| `Editing\AuthorPrivacy` | implémenté | Les copies de travail d'un auteur, exportées et effacées |
 | `Editing\AuthorRawHtml` | implémenté | La permission d'écrire du HTML brut de l'auteur de la révision en cours : l'utilisateur au travail, ou l'auteur de la copie de travail appliquée |
 | `Publication\PageEvents` | implémenté | Les événements `PagePublished` et `PageRetired` de `phil/publishing`, lus sur la ligne en ligne |
 | `Publication\ContentArchive`, `Publication\ArchivedVersion` | implémenté, valeur | L'archive datée d'un genre, et une publication qu'elle contient |
@@ -187,6 +188,12 @@ Chaque classe implémente `Phil\Ddd\Exception\DomainError`.
 | Classe | Rôle |
 |---|---|
 | `ContentAdmin` | L'entrée de menu d'un tableau de bord EasyAdmin qui mène à l'administration |
+
+### `Infrastructure\Privacy`
+
+| Classe | Rôle |
+|---|---|
+| `ContentPrivacy` | Les copies de travail d'un auteur dans les demandes d'accès et d'effacement de `phil/privacy-bundle` |
 
 ### `Infrastructure\Scheduling`
 

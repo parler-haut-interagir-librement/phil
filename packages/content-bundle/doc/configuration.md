@@ -337,6 +337,8 @@ them by class.
 | `ContentArchive` | always | `archives` |
 | `VersionErasure` (public) | always; it announces with an `event_dispatcher` | — |
 | `AuditVersionErasures` | with `phil/audit-bundle` | `audit_segment` |
+| `AuthorPrivacy`, public | with DoctrineBundle | — |
+| `ContentPrivacy` | with DoctrineBundle and `phil/privacy-bundle` | — |
 | `PageEvents` | always; it builds events with an `event_dispatcher` and `CanonicalAddresses` | — |
 | `ContentCanonicalAddresses` (alias `CanonicalAddresses`), `ArchiveController` | with DoctrineBundle and TwigBundle | `routes`, the kernel's debug mode |
 | `DoctrineWorkingCopyRepository` (alias `WorkingCopyRepository`), `WorkingCopies` | with DoctrineBundle | `entity_manager`, the container's `clock` |

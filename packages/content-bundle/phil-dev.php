@@ -32,6 +32,8 @@ return [
                 'PhilLocaleDimensions',
                 'PhilMarkup',
                 'PhilMarkupAdapter',
+                'PhilPrivacyBundleDomain',
+                'PhilPrivacyBundleApplication',
                 'PhilPublishing',
                 'PhilSitemap',
                 'PhilSlug',

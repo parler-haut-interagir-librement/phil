@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=070826ecba19652d1ae6e6c09d9d562700ef1f1acdc8ba284e971d697f5d7955 -->
+<!-- phil-dev source-sha256=0fecf72fe14ecbec345033c41853e601e6d9688f00dac0ed3f0ee20cf60f65ec -->
 # Installation
 
 ## Prérequis
@@ -43,6 +43,7 @@ qu'a le noyau (lus dans `kernel.bundles`) :
 | `DoctrineBundle`, `TwigBundle` et `SecurityBundle` avec la protection CSRF (`symfony/security-csrf`), avec `admin.enabled` | l'administration ([administration.md](administration.md)) ; `symfony/translation` pour ses libellés, `easycorp/easyadmin-bundle` pour son entrée de menu |
 | `DoctrineBundle` et `PhilScheduledTransitionsBundle` (`phil/scheduled-transitions-bundle`) | la planification des publications et le résolveur de son gestionnaire de workflow ([publication.md](publication.md#publication-planifiée)) |
 | `DoctrineBundle` et `PhilSearchBundle` (`phil/search-bundle`) | l'alimentation de recherche des contenus publiés ([search.md](search.md)) |
+| `DoctrineBundle` et `PhilPrivacyBundle` (`phil/privacy-bundle`) | les enregistrements automatiques et les brouillons nommés d'un auteur dans l'export et l'effacement de ses données ([administration.md](administration.md#les-données-dun-auteur)) |
 
 Le contrôleur et le runtime Twig utilisent les services `router` et `request_stack`, et les commandes s'exécutent dans
 `bin/console` : en pratique, la couche de rendu a aussi besoin de FrameworkBundle. Quand le conteneur a un service

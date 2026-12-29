@@ -112,6 +112,7 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 | `Contract\PublicationSchedule` | port | Publishing or taking offline at a set moment |
 | `Exception\PublicationLosesContent` | exception | A publication refused for what its body would lose in UJO, with the losses |
 | `Editing\WorkingCopies` | implemented | The private autosave of each author and the named drafts of a content |
+| `Editing\AuthorPrivacy` | implemented | An author's working copies, exported and erased |
 | `Editing\AuthorRawHtml` | implemented | The raw HTML permission of the author of the revision being written: the user at work, or the author of the working copy being applied |
 | `Publication\PageEvents` | implemented | The `PagePublished` and `PageRetired` events of `phil/publishing`, read from the live row |
 | `Publication\ContentArchive`, `Publication\ArchivedVersion` | implemented, value | The dated archive of a kind, and one publication in it |
@@ -186,6 +187,12 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 | Class | Role |
 |---|---|
 | `ContentAdmin` | The menu item of an EasyAdmin dashboard that links to the administration |
+
+### `Infrastructure\Privacy`
+
+| Class | Role |
+|---|---|
+| `ContentPrivacy` | The working copies of an author in the access and erasure requests of `phil/privacy-bundle` |
 
 ### `Infrastructure\Scheduling`
 

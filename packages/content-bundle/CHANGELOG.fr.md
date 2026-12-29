@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff10b1a08544b2d1a391c6425132a866561f7d18422dee19991d5cfe3cff66e2 -->
+<!-- phil-dev source-sha256=5c8bb1d23ea5ad674f6e8f2bc1b6152d2597853210af25af95e05d0d0a7c887b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,12 @@ La prochaine version est la 0.5.3-alpha.
 Une nouvelle table, `phil_content_approved_draft`, à migrer avant que le nouveau code serve des requêtes
 ([doc/fr/storage.md](doc/fr/storage.md#mise-à-niveau-depuis-052)).
 
+### Ajouté
+
+- Avec `phil/privacy-bundle`, les enregistrements automatiques et les brouillons nommés d'un auteur sont dans l'export de
+  ses données. L'effacement supprime les enregistrements automatiques et retire le nom de l'auteur des brouillons nommés,
+  qui restent avec le contenu. Sans ce bundle, `Application\Editing\AuthorPrivacy` fait de même en PHP.
+
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
@@ -23,6 +29,7 @@ Une nouvelle table, `phil_content_approved_draft`, à migrer avant que le nouvea
   `DimensionContentRepository::refresh()`. Une application qui les implémente l'ajoute.
 - L'événement `VersionErased` a une valeur de plus, `copies`, avant `erasedBy` ; la piste de `phil/audit-bundle`
   l'inscrit.
+- Le port `WorkingCopyRepository` gagne `findAllBy()` : une application qui l'implémente l'ajoute.
 - `PublicationSchedule::schedule()` lève `ContentNotFound` pour la publication d'un contenu qui n'existe pas.
 
 ### Corrigé

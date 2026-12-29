@@ -109,7 +109,7 @@
                         <input type="hidden" name="_token" value="{{ csrf_token }}">
                         <input type="hidden" name="revision" value="{{ revision }}">
                         <input type="hidden" name="name" value="{{ copy.name }}">
-                        {{ copy.name }} — {{ copy.author }}, {{ copy.savedAt|date('Y-m-d H:i', timezone) }}
+                        {{ copy.name }} — {% if copy.author is not null %}{{ copy.author }}, {% endif %}{{ copy.savedAt|date('Y-m-d H:i', timezone) }}
                         <button type="submit" name="action" value="apply_named">{{ 'action.apply_named'|trans({}, 'phil_content') }}</button>
                         <button type="submit" name="action" value="delete_named">{{ 'action.delete_named'|trans({}, 'phil_content') }}</button>
                     </form>

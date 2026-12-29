@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f7c901c8f065c7d400dd6d2a2498002a7029a967d210f883650903f80ec053d -->
+<!-- phil-dev source-sha256=005c86051e043ba59dbf6344e3349e52a74c9315484eaa36482c6e5a6f4a9205 -->
 # Stockage Doctrine
 
 Avec DoctrineBundle, le bundle enregistre les racines, les lignes et les routes par l'ORM. L'application écrit **deux
@@ -218,7 +218,7 @@ locale ([administration.md](administration.md#copies-de-travail)).
 | `id` | le type de `WorkingCopyId` | un UUIDv7 |
 | `resource_key`, `resource_id` | chaîne de 64 | le contenu, indexé avec `locale` |
 | `locale` | `phil_content_locale` | la locale du brouillon à côté duquel elle se trouve |
-| `author` | chaîne de 255, nullable | l'auteur d'un enregistrement automatique ; le rédacteur qui a enregistré en dernier un brouillon nommé |
+| `author` | chaîne de 255, nullable | l'auteur d'un enregistrement automatique ; le rédacteur qui a enregistré en dernier un brouillon nommé, `null` une fois ses données effacées |
 | `name` | chaîne de 100, nullable | le nom d'un brouillon nommé ; `null` pour un enregistrement automatique |
 | `data` | `json` | les données soumises, 256 Kio de JSON au plus |
 | `saved_at` | `datetime_immutable` | le moment de l'enregistrement, en UTC |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=17540928900d3ba80482fdeda500d6f2d18640dd009958388d85276d60207f29 -->
+<!-- phil-dev source-sha256=33a4f349ce997d29a4d31f4f4aa026fa17c94803908eb28afdb67cab3203a035 -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace ou utilise. Chaque port a un adaptateur Doctrine enregistré quand le noyau a
@@ -362,9 +362,9 @@ brouillon (`ContentManager::draftRevision()`), et en appliquant `Publication::of
 
 | Port | Méthodes | Adaptateur par défaut |
 |---|---|---|
-| `Phil\ContentBundle\Domain\Contract\WorkingCopyRepository` | `findAutosave(ContentReference, Locale, string $author)`, `findNamed(ContentReference, Locale, string $name)`, `findAllNamed(ContentReference, Locale)` par nom, `findAllOf(ContentReference)`, `add()`, `remove()` | `DoctrineWorkingCopyRepository`, avec DoctrineBundle |
+| `Phil\ContentBundle\Domain\Contract\WorkingCopyRepository` | `findAutosave(ContentReference, Locale, string $author)`, `findNamed(ContentReference, Locale, string $name)`, `findAllNamed(ContentReference, Locale)` par nom, `findAllOf(ContentReference)`, `findAllBy(string $author)`, `add()`, `remove()` | `DoctrineWorkingCopyRepository`, avec DoctrineBundle |
 
-Il n'écrit rien lui-même : `WorkingCopies` et `ContentManager::delete()` l'exécutent dans une `ContentTransaction`.
+Il n'écrit rien lui-même : `WorkingCopies`, `AuthorPrivacy`, `VersionErasure` et `ContentManager::delete()` l'exécutent dans une `ContentTransaction`.
 
 ## Recherche
 
@@ -418,7 +418,7 @@ la ligne de brouillon localisée comme sujet. Une protection qui bloque fait lev
 | Étiquette des mappages de capacités | `phil_content.capability_mapping` (`PhilContentBundle::CAPABILITY_MAPPING_TAG`), avec DoctrineBundle |
 | Noms des workflows | `phil_content` (`ContentWorkflow::NAME`), celui de la ligne de brouillon ; `phil_content_publication` (`PublicationWorkflow::NAME`), celui d'un contenu dans une locale, service `phil_content.publication_workflow`, ajouté à `workflow.registry` quand il existe |
 | Services | chaque service sous son nom de classe ([configuration.md](configuration.md#services-et-conditions)) ; les ports `MarkupCompiler`, `HtmlPurifier`, `BodyConverter`, `ConversionLosses`, `CanonicalAddresses`, `PublicationSchedule`, `DimensionContentRepository`, `RouteRepository`, `ContentRootRepository`, `PublishedRowRepository`, `WorkingCopyRepository`, `SingleRootRepository`, `ApprovedDraftRepository`, `ContentTransaction` et `ContentRootFactory` sont des alias |
-| Étiquettes d'autres bundles | `phil_sitemap.url_provider` sur `ContentUrlProvider` ; `phil_scheduled_transitions.subject_resolver` sur `PublicationSubjects` ; `phil_search.provider` sur `ContentDocumentProvider` — nommées par leurs chaînes, sans dépendre de ces bundles |
+| Étiquettes d'autres bundles | `phil_sitemap.url_provider` sur `ContentUrlProvider` ; `phil_scheduled_transitions.subject_resolver` sur `PublicationSubjects` ; `phil_search.provider` sur `ContentDocumentProvider` ; `phil_privacy.exporter` et `phil_privacy.eraser` sur `ContentPrivacy` — nommées par leurs chaînes, sans dépendre de ces bundles |
 | Services du conteneur utilisés | `clock` ; s'il existe, `event_dispatcher` ; avec TwigBundle, `twig`, `router`, `request_stack` ; avec l'administration, `security.token_storage`, `security.authorization_checker`, `security.csrf.token_manager` |
 | Types DBAL | `phil_content_locale`, `phil_content_stage`, `phil_content_version`, et l'`IdentifierType` de `DimensionContentId`, `RouteId` et `WorkingCopyId`, chacun sous le nom de sa classe |
 | Tables | `phil_content_route`, `phil_content_working_copy`, `phil_content_approved_draft`, `phil_content_single_root` |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=48a1cd28c450aff67cc21d7da85e08197241eefa2500508d4447a2c606f5f59c -->
+<!-- phil-dev source-sha256=88156837fe61c87da807118a84844fb7754908e1ca27b6e680d592726eca386d -->
 # Administration et copies de travail
 
 L'administration modifie et publie les contenus depuis un tableau de bord. Ses écrans passent par les services
@@ -164,6 +164,24 @@ seulement quand un rédacteur l'applique. Elle est stockée dans la table `phil_
   automatique ou un brouillon nommé absent donne une `ContentNotFound`.
 - `ContentManager::delete()` retire avec le contenu ses copies de travail, et l'effacement d'une de ses versions les
   retire aussi ([publication.md](publication.md#effacer-une-version)).
+
+## Les données d'un auteur
+
+Une copie de travail nomme son auteur, par l'identifiant d'utilisateur du jeton de sécurité. Avec `phil/privacy-bundle`
+dans le noyau, `Infrastructure\Privacy\ContentPrivacy` répond pour le module `content` à ses demandes d'accès et
+d'effacement :
+
+| Copie de travail | Export | Effacement |
+|---|---|---|
+| Enregistrement automatique | contenu, locale, date et données | supprimé : personne d'autre ne le lit |
+| Brouillon nommé que la personne a enregistré en dernier | de même, avec son nom | reste avec le contenu pour ses autres rédacteurs, sans le nom de la personne |
+
+- **Le sujet de la demande est ce même identifiant d'utilisateur.** Une application dont les demandes nomment les
+  personnes autrement — un numéro de compte, quand on se connecte par adresse courriel — écrit son propre exportateur et
+  son propre effaceur sur `Application\Editing\AuthorPrivacy` : `export(string $author)` et `forget(string $author)`.
+- Un identifiant qui a changé laisse les anciennes copies sous l'ancien identifiant : demandez les deux.
+- Ce que le texte d'un contenu dit d'une personne ne se trouve pas par son identifiant : effacez la version qui le dit
+  ([publication.md](publication.md#effacer-une-version)).
 
 ## Le contrôleur d'enregistrement automatique
 
