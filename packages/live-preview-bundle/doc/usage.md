@@ -118,7 +118,8 @@ An editor of blocks listens to `locate` to select the block that was clicked.
 ## What a preview does not do
 
 - No script of the page runs: a carousel or a map stays as the server wrote it. A page of another site it embeds, such
-  as a video player, keeps its own scripts.
+  as a video player, keeps its own scripts. In the window of the preview, a click on it may lead that window elsewhere,
+  never the page of the form.
 - A `<turbo-stream>` is left out, and a `<turbo-frame>` shows what the server wrote in it, without loading its `src`.
   Any other custom element that the page of the form defines runs there with the code of that page.
 - Links and forms of the page do nothing.

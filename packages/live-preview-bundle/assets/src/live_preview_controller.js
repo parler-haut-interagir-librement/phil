@@ -268,6 +268,9 @@ export default class extends Controller {
             return;
         }
 
+        // A page of another site embedded there may lead the window elsewhere, and from there this page too. The panel still
+        // reaches the window by its own reference.
+        opened.opener = null;
         this.diagnosis?.abort();
         this.window = opened;
         this.showDetached(true);

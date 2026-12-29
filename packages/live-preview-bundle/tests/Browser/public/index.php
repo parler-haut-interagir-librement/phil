@@ -36,6 +36,16 @@ if (isset($files[$path])) {
     return;
 }
 
+// A page of another site, embedded in a preview: a click takes the whole window, then the one that opened it.
+if ('/elsewhere' === $path) {
+    header('Content-Type: text/html');
+    echo $request->query->has('taken')
+        ? '<!doctype html><title>Taken</title><script>if (window.opener) { opener.location = "/elsewhere?login"; }</script>'
+        : '<!doctype html><button onclick="top.location = \'/elsewhere?taken\'">Play</button>';
+
+    return;
+}
+
 $kernel = new TestKernel('browser', false);
 $kernel->boot();
 $response = $kernel->handle($request);

@@ -313,6 +313,29 @@ final class LivePreviewBrowserTest extends TestCase
         $this->windows(1);
     }
 
+    /**
+     * A page of another site embedded in the preview may lead its window elsewhere after a click, which the panel does not
+     * receive: from there, nothing reaches the page of the form.
+     */
+    public function testTheWindowHasNoLinkToThePageOfTheForm(): void
+    {
+        $this->edit(body: '<iframe src="http://elsewhere.localhost:'.self::PORT.'/elsewhere"></iframe>');
+        $this->button('Open in a window')->click();
+        [$form, $window] = $this->windows(2);
+        $this->chrome()->switchTo()->window($window);
+        $this->waitUntil('null !== document.querySelector("iframe")');
+
+        $this->chrome()->switchTo()->frame($this->element('iframe'));
+        $this->element('button')->click();
+        $this->chrome()->switchTo()->window($form);
+        usleep(1_500_000);
+
+        self::assertStringEndsWith(self::EDIT_PATH, $this->text('location.href'));
+        $this->type('article_title', '!');
+        $this->button('Bring back here')->click();
+        $this->waitForTitle('A saved title!');
+    }
+
     public function testAWindowTheBrowserBlocks(): void
     {
         $this->edit();
