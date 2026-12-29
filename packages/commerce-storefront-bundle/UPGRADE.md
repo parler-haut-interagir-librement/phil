@@ -73,6 +73,23 @@ SELECT p.customer, GROUP_CONCAT(DISTINCT CONVERT(p.customer USING utf8mb4) COLLA
 
 `utf8mb4_bin` ignores trailing spaces, so the list of a customer's orders compares the lengths too. An application's own
 query on `claimed_by` does the same when its identifiers may end with a space.
+### The stock of an order is reserved
+
+With `phil/commerce-logistics-bundle` 0.7 or later in the kernel, an order placed reserves its units, and gives them back
+when it is cancelled or expires. There is nothing to configure, but three things to check:
+
+- **An application that reserved the stock itself** may remove that code; left in place, it reserves nothing twice.
+- **An order nobody pays holds its units until it expires**, 24 hours by default: call the core's
+  `OrderExpiry::sweep()` on a schedule.
+- **Orders placed before the update hold nothing.** Reserve those still to ship, once each, with
+  `Stock::reserve($order, $now)`; one that throws `StockRefused` was sold beyond the stock.
+
+An application that keeps its stock elsewhere declares its own `Application\Contract\OrderStock`.
+
+### `UnitOfWork::transactional()`
+
+An application with its own `UnitOfWork` adds the method: it runs the callable in a transaction, commits what it changed
+and gives back what it returned.
 
 ## From 0.2 to 0.3
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c20def7b89fc629121335c8967df0d14a0002b68c2e7b27720698082cf620efd -->
+<!-- phil-dev source-sha256=2c71fe76909ed2088a474e6d8a3e47195c6a56e9de793ece570500a950486103 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,10 +21,25 @@ La prochaine version est la 0.7.0-alpha.
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 
+### Ajouté
+
+- `OrderReservations` réserve le stock d'une commande au moment où elle est passée, pour un module qui vend à plusieurs
+  acheteurs à la fois : `lock()` fait attendre les autres commandes des mêmes produits et relit leurs niveaux,
+  `reserve()` est celle de `Stock`. À partir de la 0.4, `phil/commerce-storefront-bundle` l'appelle sans réglage.
+- Le contrat `StockLocks`, que l'adaptateur Doctrine réalise. Une application qui enregistre le stock par ses propres
+  adaptateurs, sans DoctrineBundle, en déclare un.
+
 ### Modifié
 
 - Demande `doctrine/dbal` 4.6 par son nom, qui venait jusqu'ici avec l'ORM.
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- Une commande annulée, expirée sans paiement ou forcée à `cancelled` rend les unités qu'elle tient encore :
+  `CancelledOrderStock` écoute l'événement `OrderCancelled` du noyau. Une application qui appelait déjà
+  `Stock::release()` peut cesser ; l'appeler aussi ne change rien.
+
+### Corrigé
+
+- `Stock::reserve()` appelée deux fois avant un même flush ne réserve plus la commande deux fois.
 
 ## 0.6.2-alpha - 2026-12-26
 

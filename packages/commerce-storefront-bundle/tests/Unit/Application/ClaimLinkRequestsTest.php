@@ -177,6 +177,12 @@ final class ClaimLinkRequestsTest extends TestCase
             public function commit(): void
             {
             }
+
+            #[Override]
+            public function transactional(callable $work): mixed
+            {
+                return $work();
+            }
         };
 
         return new GuestClaims($links, $sender, $checkouts, $orders, $work, new MockClock());

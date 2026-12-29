@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d3cc3624d5b034a06230108d48232ed4ee9400e64a85f1e00046203b40cda63 -->
+<!-- phil-dev source-sha256=cd8a598f32287da8e528b8de06a7bbc033671d56147ec192626d4fc56dccf506 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -13,6 +13,7 @@ Créez un alias du port vers votre propre service, ou nommez-le dans la configur
 | `Application\Contract\CustomerAccounts` | `UserIdentifierAccounts` : l'identifiant de l'utilisateur tient lieu de client, aucune fiche n'est créée | Associer vos utilisateurs à vos clients, et créer une fiche de client quand un acheteur en demande une (option `customer_accounts`). |
 | `Application\Contract\CustomerGroups` | `NoCustomerGroups` : aucun groupe | Donner les groupes de clients de qui regarde, d'après son compte ou un lien d'invitation accepté pendant la visite, pour que les ventes réservées à un groupe s'ouvrent à ses membres. La commande est passée pour le groupe qu'elle porte : appelez aussi `OrderModifier::changeAudience()` sur le panier. |
 | `Application\Contract\DeliveryOptionSource` | `LogisticsDeliveryOptions` avec `phil/commerce-logistics-bundle`, `NoDeliveryOptions` sinon | Offrir vos propres méthodes de livraison (option `delivery_options`) ; un processeur de commande de votre cru facture celle qui est choisie. Une méthode choisie que la source ne donne plus arrête la commande à l'étape de livraison, même quand la liste est vide : quand il ne reste rien à livrer, retirez-la par `OrderModifier::chooseDeliveryMethod($order, null)`. |
+| `Application\Contract\OrderStock` | `LogisticsOrderStock` avec `phil/commerce-logistics-bundle`, aucun sinon | Réserver les unités d'une commande passée dans un stock tenu ailleurs : déclarez un service de ce nom. `lock()` s'exécute avant la dernière revue, `reserve()` après la passation, toutes deux dans sa transaction. |
 | `Application\Contract\TaxZones` | `ConfiguredTaxZones`, d'après `tax_zones` | Trouver autrement la zone de taxation d'une adresse. |
 | `Application\Contract\OrderNumbers` | `RandomOrderNumbers`, un préfixe et 80 bits aléatoires | Numéroter les commandes d'après votre propre séquence. |
 | `Application\Contract\CustomerOrders` | `DoctrineCustomerOrders` | Lire les commandes d'un client ailleurs. |

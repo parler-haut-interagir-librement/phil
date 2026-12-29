@@ -1,5 +1,4 @@
-<!-- phil-dev source-sha256=13d1ecca2379f345604e622058cef035944ff9a45e2b85f73cb619cf94495553 -->
-<!-- phil-dev source-sha256=0 -->
+<!-- phil-dev source-sha256=31873b8dad8dd20b7002e3829d671a735c115efd084236c9b0092371726cc07f -->
 # Mise à niveau
 
 [English](UPGRADE.md)
@@ -76,6 +75,24 @@ SELECT p.customer, GROUP_CONCAT(DISTINCT CONVERT(p.customer USING utf8mb4) COLLA
 
 `utf8mb4_bin` ignore les espaces finales : la liste des commandes d'un client compare donc aussi les longueurs. Une
 requête de l'application sur `claimed_by` fait de même si ses identifiants peuvent finir par une espace.
+### Le stock d'une commande est réservé
+
+Avec `phil/commerce-logistics-bundle` 0.7 ou plus récent dans le noyau, une commande passée réserve ses unités, et les
+rend quand elle est annulée ou qu'elle expire. Il n'y a rien à configurer, mais trois choses à vérifier :
+
+- **Une application qui réservait le stock elle-même** peut retirer ce code ; laissé en place, il ne réserve rien deux
+  fois.
+- **Une commande que personne ne paie tient ses unités jusqu'à son expiration**, 24 heures par défaut : appelez
+  `OrderExpiry::sweep()` du noyau à intervalle régulier.
+- **Les commandes passées avant la mise à jour ne tiennent rien.** Réservez celles qui restent à expédier, une fois
+  chacune, par `Stock::reserve($order, $now)` ; celle qui lève `StockRefused` a été vendue au-delà du stock.
+
+Une application qui tient son stock ailleurs déclare son propre `Application\Contract\OrderStock`.
+
+### `UnitOfWork::transactional()`
+
+Une application qui a son propre `UnitOfWork` ajoute la méthode : elle exécute l'appelable dans une transaction,
+enregistre ce qu'il a changé et rend ce qu'il a retourné.
 
 ## De la 0.2 à la 0.3
 

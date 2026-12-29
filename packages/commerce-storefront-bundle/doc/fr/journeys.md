@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=572443be2443b5afccf1dbb54be61569145879354b58b5eef96b2bd222b55c74 -->
+<!-- phil-dev source-sha256=aca15efe49a9c85a951b4cc1d317caf76603dc6fdac70b7b9260a15a2b1e622d -->
 # Parcours
 
 Chaque page de la vitrine, sous le préfixe avec lequel l'application importe les routes. Une page GET ne change rien ;
@@ -84,6 +84,12 @@ un SKU inconnu ou une quantité hors des bornes répond 422 avec une page qui le
    première soumission s'est arrêtée avant d'enregistrer un paiement, la même clé lance ce paiement, par la méthode avec
    laquelle la commande a été passée, à partir de 90 secondes après la passation : plus tôt, la première soumission
    attend peut-être encore le processeur, et l'acheteur arrive à la confirmation, qui offre de payer.
+
+   Avec `phil/commerce-logistics-bundle`, la passation réserve les unités de la commande dans la même transaction. Les
+   acheteurs d'un même produit qui passent leur commande au même moment sont servis l'un après l'autre, et une ligne que
+   les tablettes ne couvrent plus devient un problème de la révision. Les unités reviennent quand la commande est
+   annulée ou expire sans paiement : l'application appelle `OrderExpiry::sweep()` du noyau à intervalle
+   régulier.
 
    - Un *gateway* qui donne une redirection envoie l'acheteur à la page https du processeur.
    - Celui qui donne un secret client affiche `checkout/pay.html.twig`, qu'une application dont le processeur exécute

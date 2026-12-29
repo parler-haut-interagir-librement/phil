@@ -7,13 +7,16 @@ namespace Phil\CommerceLogisticsBundle\Tests\Unit;
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use LogicException;
 use Phil\CommerceBundle\Application\TaxOrderProcessor;
+use Phil\CommerceBundle\Domain\Event\OrderCancelled;
 use Phil\CommerceLogisticsBundle\Application\AnyDeliveryEligibility;
 use Phil\CommerceLogisticsBundle\Application\AnyShipmentAuthorization;
+use Phil\CommerceLogisticsBundle\Application\CancelledOrderStock;
 use Phil\CommerceLogisticsBundle\Application\Contract\DeliveryEligibility;
 use Phil\CommerceLogisticsBundle\Application\Contract\InventoryValuation;
 use Phil\CommerceLogisticsBundle\Application\Contract\LineShipping;
 use Phil\CommerceLogisticsBundle\Application\Contract\ShipmentAuthorization;
 use Phil\CommerceLogisticsBundle\Application\Contract\ShipmentForcing;
+use Phil\CommerceLogisticsBundle\Application\Contract\StockLocks;
 use Phil\CommerceLogisticsBundle\Application\Contract\StockOwnership;
 use Phil\CommerceLogisticsBundle\Application\ConventionStock;
 use Phil\CommerceLogisticsBundle\Application\Costing;
@@ -23,6 +26,7 @@ use Phil\CommerceLogisticsBundle\Application\DenyShipmentForcing;
 use Phil\CommerceLogisticsBundle\Application\EveryLineShipping;
 use Phil\CommerceLogisticsBundle\Application\InventoryValue;
 use Phil\CommerceLogisticsBundle\Application\LogisticsDocumentTypes;
+use Phil\CommerceLogisticsBundle\Application\OrderReservations;
 use Phil\CommerceLogisticsBundle\Application\PaidShipmentAuthorization;
 use Phil\CommerceLogisticsBundle\Application\Port\CarrierGateway;
 use Phil\CommerceLogisticsBundle\Application\Port\PrintOnDemand;
@@ -148,6 +152,10 @@ final class PhilCommerceLogisticsBundleTest extends TestCase
         $deferred = $container->getDefinition(DeferredStock::class);
         self::assertSame([[]], $deferred->getTag('phil_commerce.stock_commitments'));
         self::assertFalse($deferred->isPublic());
+
+        self::assertTrue($container->getDefinition(OrderReservations::class)->isPublic());
+        self::assertSame(DoctrineLogisticsRepository::class, (string) $container->getAlias(StockLocks::class));
+        self::assertSame([['event' => OrderCancelled::class]], $container->getDefinition(CancelledOrderStock::class)->getTag('kernel.event_listener'));
 
         $types = $container->getDefinition(LogisticsDocumentTypes::class);
         self::assertSame(['DN-', 'PS-', 8], $types->getArguments());

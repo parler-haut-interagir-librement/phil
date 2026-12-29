@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8c83dc04b1a21d1f20baff7a0c0a747c62f614ed2b75d3d31693c8c0502bb88a -->
+<!-- phil-dev source-sha256=81cc10ba13461f1cdf0920a035ee031a25dcc7931b69e10743ca754e46c265d5 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les espaces de noms se trouvent sous `Phil\CommerceStorefrontBundle`.
@@ -54,6 +54,7 @@ Chaque type public du paquet, avec son rôle. Les espaces de noms se trouvent so
 | `Infrastructure\Mailer\MailerClaimLinkSender` | Le courriel de revendication, par les transports de Symfony Mailer. |
 | `Infrastructure\Messenger\MessengerClaimLinkRequests` | Envoie `SendClaimLink` au bus que nomme `claims.bus`. |
 | `Infrastructure\Logistics\LogisticsDeliveryOptions` | Les méthodes de livraison de `phil/commerce-logistics-bundle`. |
+| `Infrastructure\Logistics\LogisticsOrderStock` | Le stock de `phil/commerce-logistics-bundle`, réservé quand une commande est passée. |
 | `Infrastructure\Console\SweepCartsCommand` | `phil:storefront:sweep`. |
 | `PhilCommerceStorefrontBundle` | Le bundle : sa configuration `phil_commerce_storefront` et ses services. |
 

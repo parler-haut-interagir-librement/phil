@@ -22,6 +22,8 @@ use Phil\CommerceCatalogBundle\Application\ProductTexts;
 use Phil\CommerceCatalogBundle\Application\ProductVariants;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
 use Phil\CommerceLogisticsBundle\Application\DeliveryOptions;
+use Phil\CommerceLogisticsBundle\Application\OrderReservations;
+use Phil\CommerceLogisticsBundle\PhilCommerceLogisticsBundle;
 use Phil\CommerceStorefrontBundle\Application\Carts;
 use Phil\CommerceStorefrontBundle\Application\CartSweeper;
 use Phil\CommerceStorefrontBundle\Application\Catalogue;
@@ -35,6 +37,7 @@ use Phil\CommerceStorefrontBundle\Application\Contract\CustomerGroups;
 use Phil\CommerceStorefrontBundle\Application\Contract\CustomerOrders;
 use Phil\CommerceStorefrontBundle\Application\Contract\DeliveryOptionSource;
 use Phil\CommerceStorefrontBundle\Application\Contract\OrderNumbers;
+use Phil\CommerceStorefrontBundle\Application\Contract\OrderStock;
 use Phil\CommerceStorefrontBundle\Application\Contract\TaxZones;
 use Phil\CommerceStorefrontBundle\Application\Contract\UnitOfWork;
 use Phil\CommerceStorefrontBundle\Application\CustomerOrderList;
@@ -73,6 +76,7 @@ use Phil\CommerceStorefrontBundle\Infrastructure\Http\PrivatePages;
 use Phil\CommerceStorefrontBundle\Infrastructure\Http\StorefrontContext;
 use Phil\CommerceStorefrontBundle\Infrastructure\Http\StorefrontGuard;
 use Phil\CommerceStorefrontBundle\Infrastructure\Logistics\LogisticsDeliveryOptions;
+use Phil\CommerceStorefrontBundle\Infrastructure\Logistics\LogisticsOrderStock;
 use Phil\CommerceStorefrontBundle\Infrastructure\Mailer\MailerClaimLinkSender;
 use Phil\CommerceStorefrontBundle\Infrastructure\Messenger\MessengerClaimLinkRequests;
 use Phil\CommerceStorefrontBundle\Infrastructure\Security\OrderVoter;
@@ -163,6 +167,7 @@ final class ServicesWiringTest extends TestCase
                 $clock,
                 [],
                 '@'.PaymentMethods::class,
+                '@?'.OrderStock::class,
             ], true, []],
             PaymentRetries::class => [['@'.PaymentLinks::class, '@'.Payments::class, '@'.CheckoutFlow::class, $unit, $clock], true, []],
             CustomerOrderList::class => [['@'.CustomerOrders::class, $orders, $checkouts], false, []],
@@ -267,6 +272,21 @@ final class ServicesWiringTest extends TestCase
         self::assertSame(LogisticsDeliveryOptions::class, (string) $container->getAlias(DeliveryOptionSource::class));
         self::assertSame(['@'.DeliveryOptions::class], $this->arguments($container->getDefinition(LogisticsDeliveryOptions::class)));
         self::assertFalse($container->getDefinition(LogisticsDeliveryOptions::class)->isPublic());
+    }
+
+    public function testTheStockOfTheShopIsReservedOnceTheKernelHasTheLogistics(): void
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.bundles', ['PhilCommerceLogisticsBundle' => PhilCommerceLogisticsBundle::class]);
+        $this->extension()->load([], $container);
+
+        self::assertSame(LogisticsOrderStock::class, (string) $container->getAlias(OrderStock::class));
+        self::assertSame(['@'.OrderReservations::class], $this->arguments($container->getDefinition(LogisticsOrderStock::class)));
+
+        $alone = new ContainerBuilder();
+        $alone->setParameter('kernel.bundles', []);
+        $this->extension()->load([], $alone);
+        self::assertFalse($alone->has(OrderStock::class));
     }
 
     public function testTheLogisticsGiveWayToTheServiceTheApplicationNames(): void

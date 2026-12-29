@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=071d11f91dc3b062c32c92cf27c8b8ca4bbac5219a8044d6f829131977ec3e2e -->
+<!-- phil-dev source-sha256=b7bb0c7571c2d7b0a1465c97665aa8c68c8f2faf4fc97579db14f6a189625fd1 -->
 # Stock
 
 Le stock est tenu par *SKU* et par emplacement — un entrepôt, l'arrière-boutique d'un magasin —, et chaque mouvement
@@ -135,6 +135,28 @@ $stock->ship($order->number, $clock->now());
   *SKU* sans politique, ou dont la politique interdit les commandes en attente, est refusé en cas de manque, comme
   avant.
 - Sans `StockPolicyRepository`, `allowBackorders()` lève une exception et aucun *SKU* n'est mis en attente.
+
+## Les commandes passées
+
+`phil/commerce-storefront-bundle` réserve chaque commande au moment où elle est passée, sans rien à configurer. Un module
+ou une application qui passe des commandes par lui-même le fait par `OrderReservations`, dans une seule transaction, pour
+que deux acheteurs ne prennent pas la même unité :
+
+```php
+$entityManager->wrapInTransaction(function () use ($order, $now): void {
+    $this->reservations->lock($order);
+    $this->orderModifier->place($order, $now);
+    $this->reservations->reserve($order, $now);
+});
+```
+
+`lock()` fait attendre les autres commandes de ces produits et relit les niveaux, pour que la revue faite par `place()`
+compte ce qui reste vraiment : un changement à l'un d'eux qui n'est pas encore enregistré est perdu. SQLite n'a pas de
+verrou de ligne ; là, la version du niveau refuse la seconde de deux commandes.
+
+**Les unités reviennent d'elles-mêmes** quand la commande est annulée, expire sans paiement ou est forcée à
+`cancelled` : `CancelledOrderStock` écoute l'événement `OrderCancelled` du noyau. Une commande impayée tient ses unités
+jusqu'à son expiration ; appelez donc `OrderExpiry::sweep()` du noyau à intervalle régulier.
 
 ## Les ventes payées plus tard
 

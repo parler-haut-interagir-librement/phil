@@ -68,6 +68,7 @@
         "symfony/mime": "^8.2.2",
         "symfony/panther": "^2.4",
         "symfony/polyfill-php86": "^1.43",
+        "symfony/process": "^8.2",
         "symfony/security-bundle": "^8.2.2",
         "symfony/stimulus-bundle": "^3.9",
         "symfony/stopwatch": "^8.2",
@@ -79,7 +80,7 @@
     },
     "suggest": {
         "phil/access-links": "For the one-time links that attach a guest's order to an account afterwards",
-        "phil/commerce-logistics-bundle": "For the delivery methods offered at checkout, and their charge",
+        "phil/commerce-logistics-bundle": "For the delivery methods offered at checkout, and their charge, and to reserve the stock of the orders placed (0.7 or later)",
         "phil/ux-kit-bundle": "For the stylesheet whose classes the templates use, through the Symfony UX Toolkit",
         "symfony/mailer": "For sending the claim links",
         "symfony/messenger": "For sending the claim links from a worker, by a message that holds the order's number only",

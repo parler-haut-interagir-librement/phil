@@ -5,7 +5,9 @@ declare(strict_types=1);
 use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use Phil\CommerceBundle\PhilCommerceBundle;
 use Phil\CommerceCatalogBundle\PhilCommerceCatalogBundle;
+use Phil\CommerceLogisticsBundle\PhilCommerceLogisticsBundle;
 use Phil\CommerceStorefrontBundle\PhilCommerceStorefrontBundle;
+use Phil\CommerceStorefrontBundle\Tests\Functional\App\TestKernel;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
@@ -25,5 +27,6 @@ return [
     LiveComponentBundle::class => ['all' => true],
     PhilCommerceBundle::class => ['all' => true],
     PhilCommerceCatalogBundle::class => ['all' => true],
+    PhilCommerceLogisticsBundle::class => [TestKernel::STOCKED => true],
     PhilCommerceStorefrontBundle::class => ['all' => true],
 ];

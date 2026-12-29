@@ -130,6 +130,28 @@ $stock->ship($order->number, $clock->now());
   or whose policy forbids backorders, is refused on a shortage as before.
 - Without a `StockPolicyRepository`, `allowBackorders()` throws and no SKU backorders.
 
+## Orders placed
+
+`phil/commerce-storefront-bundle` reserves each order as it is placed, with nothing to configure. A module or an
+application that places orders by itself does it through `OrderReservations`, in one transaction, so that two buyers
+cannot take the same unit:
+
+```php
+$entityManager->wrapInTransaction(function () use ($order, $now): void {
+    $this->reservations->lock($order);
+    $this->orderModifier->place($order, $now);
+    $this->reservations->reserve($order, $now);
+});
+```
+
+`lock()` makes the other orders for these products wait and reads the levels again, so that the review `place()` runs
+counts what is really left: a change to one of them that is not flushed yet is lost. SQLite has no row lock; there,
+the version of the level refuses the second of two orders.
+
+**The units come back by themselves** when the order is cancelled, expires unpaid or is forced to `cancelled`:
+`CancelledOrderStock` listens to the core's `OrderCancelled`. An unpaid order holds its units until it expires, so call
+the core's `OrderExpiry::sweep()` on a schedule.
+
 ## Sales paid later
 
 `DeferredStock` is the core's `StockCommitments`, tagged `phil_commerce.stock_commitments`: when the policy of a

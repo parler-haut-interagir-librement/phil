@@ -87,6 +87,10 @@ return [
             'UnwrapArrayMap' => [
                 'ignoreSourceCodeByRegex' => ['.*(return \\$rows;|array_map\\(static fn \\(array \\$row\\): array|setParameter\\(.kinds., (array_map\\(static fn \\(CostEntryKind|\\$kinds\\))).*'],
             ],
+            // Doctrine reads the refresh hint with isset(): false refreshes the row as true does.
+            'TrueValue' => [
+                'ignoreSourceCodeByRegex' => ['.*setHint\\(Query::HINT_REFRESH, true\\).*'],
+            ],
             'FalseValue' => [
                 'ignoreSourceCodeByRegex' => [
                     'if \\(true !== \\(\\$canadaPost\\[.enabled.\\] \\?\\? false\\)\\) \\{',
