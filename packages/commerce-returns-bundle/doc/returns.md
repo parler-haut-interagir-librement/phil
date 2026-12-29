@@ -43,7 +43,7 @@ At the counter, the same steps follow one another at once.
 | `askForInformation($id, $note, $at)` | From requested or authorized: the note says what the shop needs, in 1 to 255 characters; `provideInformation($id, $at)` makes it requested again |
 | `authorize()`, `reject()`, `cancel()` | A rejection says why; a return waiting for information may be rejected or cancelled |
 | `expire($now)` | Expires the returns authorized more than `expiry_days` ago whose goods never came, and frees their units; a scheduled task calls it; nothing when `expiry_days` is `null` |
-| `label($id, $at)` | Asks the `ReturnLabels` adapter for a carrier's label for an authorized return, and keeps its carrier, tracking number and file |
+| `label($id, $at, $replace)` | Asks the `ReturnLabels` adapter for a carrier's label for an authorized return, and keeps its carrier, tracking number and file |
 | `receive()`, then `refund()`, `credit()` or `exchange()` | See below |
 | `anonymize($id)` | Erases the note — a rejection, a question —, keeping what the accounts need |
 
@@ -277,6 +277,10 @@ A link of another shape, of another secret, of another address or past its expir
 customer's address — for the label of an authorized return. The `ReturnLabel` it gives back — a carrier and a tracking
 number in visible ASCII, and the adapter's own reference to the label's file — is kept on the return, `label()`, and
 printed on its slip. Without an adapter, `label()` is refused.
+
+Asked again, `label()` gives the same label; `replace: true` buys another, for a label lost or expired. Two requests at
+the very same moment may still buy two: have the adapter send the return's identifier as its idempotency key — and, for
+a replacement, that identifier with the tracking number of the label it replaces.
 
 ## Events
 

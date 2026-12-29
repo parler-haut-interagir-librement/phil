@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4be71ebdc4f61d7c3545b50af371cbc30bb52200b8bc8d85872fe57584f5b585 -->
+<!-- phil-dev source-sha256=ffd29dc6875f555a8264a4c6f0091eff1288e06e6a8111a445a5e1387b5ee002 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -42,6 +42,8 @@ La prochaine version est la 0.6.0-alpha.
   bien que ses cours, téléchargements et places n'étaient pas accordés. Une commande déjà payée ainsi n'est pas annoncée
   après coup : accordez à la main ce qu'elle a acheté, comme le disent les
   [notes de mise à niveau](UPGRADE.fr.md#commandes-quun-échange-a-payées-en-entier).
+- `Returns::label()` rend l'étiquette que le retour a déjà, au lieu d'en acheter une autre et de perdre le numéro de
+  suivi de la première. `replace: true` en demande une nouvelle.
 
 ## 0.5.0-alpha - 2026-12-26
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=031ea9065b84d25567c95e6fc92f7d9a47c205b4725877b332bd4852883403fc -->
+<!-- phil-dev source-sha256=0785b5de0af78e13992d198ccd2bb046670df42ea8d9757355dfe5c5e61d5c13 -->
 # Retours
 
 ## Le parcours d'un retour
@@ -45,7 +45,7 @@ Au comptoir, les mêmes étapes se suivent d'un coup.
 | `askForInformation($id, $note, $at)` | Depuis demandé ou autorisé : la note dit ce dont la boutique a besoin, en 1 à 255 caractères ; `provideInformation($id, $at)` le remet à l'état demandé |
 | `authorize()`, `reject()`, `cancel()` | Un refus dit pourquoi ; un retour en attente d'information peut être refusé ou annulé |
 | `expire($now)` | Fait expirer les retours autorisés depuis plus de `expiry_days` dont la marchandise n'est jamais venue, et libère leurs unités ; une tâche planifiée l'appelle ; rien quand `expiry_days` est `null` |
-| `label($id, $at)` | Demande à l'adaptateur `ReturnLabels` l'étiquette d'un transporteur pour un retour autorisé, et garde son transporteur, son numéro de suivi et son fichier |
+| `label($id, $at, $replace)` | Demande à l'adaptateur `ReturnLabels` l'étiquette d'un transporteur pour un retour autorisé, et garde son transporteur, son numéro de suivi et son fichier |
 | `receive()`, puis `refund()`, `credit()` ou `exchange()` | Voyez plus bas |
 | `anonymize($id)` | Efface la note — un refus, une question —, en gardant ce dont les comptes ont besoin |
 
@@ -292,6 +292,11 @@ Un lien d'une autre forme, d'un autre secret, d'un autre courriel ou expiré re�
 boutique et l'adresse du client — l'étiquette d'un retour autorisé. Le `ReturnLabel` qu'il rend — un transporteur et un
 numéro de suivi en ASCII visible, et la référence propre à l'adaptateur vers le fichier de l'étiquette — est gardé sur
 le retour, `label()`, et imprimé sur son bordereau. Sans adaptateur, `label()` est refusé.
+
+Demandée de nouveau, `label()` rend la même étiquette ; `replace: true` en achète une autre, si elle est perdue ou
+expirée. Deux demandes au même instant peuvent encore en acheter deux : faites envoyer à l'adaptateur l'identifiant du
+retour comme clé d'idempotence — et, pour un remplacement, cet identifiant suivi du numéro de suivi de l'étiquette
+remplacée.
 
 ## Événements
 

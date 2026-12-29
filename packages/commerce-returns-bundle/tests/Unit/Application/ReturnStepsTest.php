@@ -248,6 +248,33 @@ final class ReturnStepsTest extends TestCase
         $this->service()->label($return->id, $this->at);
     }
 
+    public function testALabelAskedAgainIsGivenBackUnlessReplaced(): void
+    {
+        $labels = new class implements ReturnLabels {
+            public int $bought = 0;
+
+            #[Override]
+            public function labelFor(ReturnRequest $return, DateTimeImmutable $at): ReturnLabel
+            {
+                return ReturnLabel::of('carrier', 'TRACK-'.++$this->bought);
+            }
+        };
+        $service = $this->service(labels: $labels);
+        $return = $service->request($this->order(), [$this->ask()], $this->at);
+        $service->authorize($return->id, $this->at);
+
+        self::assertSame(['TRACK-1', 'TRACK-1'], [$service->label($return->id, $this->at)->tracking, $service->label($return->id, $this->at)->tracking]);
+        self::assertSame(1, $labels->bought);
+        self::assertSame(['TRACK-2', 'TRACK-2'], [$service->label($return->id, $this->at, replace: true)->tracking, $return->label()?->tracking]);
+
+        $service->cancel($return->id, $this->at);
+
+        $this->expectException(ReturnRefused::class);
+        $this->expectExceptionMessageIsOrContains('is cancelled: only an authorized return gets a label or a slip.');
+
+        $service->label($return->id, $this->at);
+    }
+
     public function testTheDefaultPolicyGivesTheDeliveryBackWhenTheShopIsAtFault(): void
     {
         $order = $this->order(Adjustment::of(AdjustmentType::Shipping, 'Delivery', Money::of(1_000, Currency::of('CAD'))));

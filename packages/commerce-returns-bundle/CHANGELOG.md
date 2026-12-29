@@ -40,6 +40,8 @@ The next version is 0.6.0-alpha.
 - An order paid in full by an exchange is announced by `OrderPurchased`, once: it never was, so that its courses,
   downloads and seats were not granted. An order already paid that way is not announced afterwards: grant by hand what
   it bought, as the [upgrade notes](UPGRADE.md#orders-an-exchange-paid-in-full) say.
+- `Returns::label()` gives back the label the return already has, instead of buying another and losing the first one's
+  tracking number. `replace: true` asks for a new one.
 
 ## 0.5.0-alpha - 2026-12-26
 
