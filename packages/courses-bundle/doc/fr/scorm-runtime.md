@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bfae2edc2c375369292aab1c401faadf39ab91c6969656f9fb1a9bb86281fcbb -->
+<!-- phil-dev source-sha256=fdbe4d14cdc3d51c243c1d8e9c15f234e9d78277f756a3c2d7f95bdaceb457e2 -->
 # Environnement d'exécution SCORM
 
 Une activité SCORM s'exécute dans la plateforme : son contenu trouve l'API d'exécution de sa version, signale où en est
@@ -218,6 +218,7 @@ d'exécution : d'ici là, chaque SCO est une activité du cours.
 Les données de suivi appartiennent à l'apprenant : ses réponses aux interactions, ses commentaires, ce qu'il a écrit
 dans un formulaire du contenu. Avec phil/privacy-bundle installé, `ScormPrivacy` donne les tentatives d'un apprenant —
 ce que la plateforme a lu de chacune et ses données de suivi — dans une demande d'accès, et les supprime dans une demande
-d'effacement ; l'apprenant est l'identifiant stable sous lequel les cours le connaissent. L'exportation contient le temps que la plateforme a mesuré et la sortie `time-out` d'une tentative terminée par son
+d'effacement ; l'apprenant est l'identifiant stable sous lequel les cours le connaissent. Une validation d'une tentative
+effacée est refusée, même pendant l'effacement. L'exportation contient le temps que la plateforme a mesuré et la sortie `time-out` d'une tentative terminée par son
 temps. L'événement `ScormSessionEnded` ne porte que des identifiants. Les enregistrements cmi5 d'un apprenant ont leur
 propre module de vie privée : voir [cmi5](cmi5.md#vie-privée).

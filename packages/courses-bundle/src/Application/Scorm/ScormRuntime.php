@@ -80,36 +80,16 @@ final readonly class ScormRuntime
     /**
      * Opens a session of the activity for the learner.
      *
-     * @throws ActivityUnavailable when the activity does not name a version of SCORM
+     * @throws ActivityUnavailable when the activity does not name a version of SCORM, or an erasure took the attempt
+     *                             meanwhile
      */
     public function launch(Activity $activity, Enrollment $enrollment): ScormLaunch
     {
-        $version = $this->version($activity);
-        $limit = TimeLimit::of($activity, $version);
-        $now = $this->clock->now();
-        $latest = $this->attempts->latest($enrollment->id, $activity->id);
-
-        if ($latest instanceof ScormAttempt && AttemptState::Running === $latest->state) {
-            // A session closed without a word ran until its last commit.
-            $this->endSession($latest, new CmiData($latest->version, $latest->data), $enrollment, $activity, $this->late($limit, $latest, $latest->updatedAt), $latest->updatedAt);
+        try {
+            return $this->start($activity, $enrollment);
+        } catch (AttemptRefused) {
+            throw ActivityUnavailable::because("The learner's records were erased while the activity opened: launch it again.");
         }
-
-        if ($latest instanceof ScormAttempt && AttemptState::Ended !== $latest->state && $this->late($limit, $latest, $now)) {
-            $this->expire($latest, $enrollment, $activity);
-        }
-
-        [$attempt, $entry] = match ($latest?->state) {
-            AttemptState::Suspended => [$latest, Entry::Resume],
-            AttemptState::Paused => [$latest, Entry::Other],
-            null => [new ScormAttempt(ScormAttemptId::generate(), $enrollment->id, $activity->id, 1, $version, $now), Entry::AbInitio],
-            default => [new ScormAttempt(ScormAttemptId::generate(), $enrollment->id, $activity->id, $latest->number + 1, $version, $now), Entry::AbInitio],
-        };
-
-        $data = $this->begin($activity, $enrollment, $attempt, $limit, $entry, 'normal');
-        $session = $attempt->open($data->values(), $now);
-        $this->attempts->save($attempt);
-
-        return new ScormLaunch($attempt->id, $attempt->number, $this->tokens->issue($attempt->id, $session), $attempt->version, $data->values() + $this->targets($activity, $attempt->version), DataModel::describe($attempt->version), Entry::Resume === $entry, remaining: $limit?->remaining($attempt, $now));
     }
 
     /**
@@ -212,6 +192,41 @@ final readonly class ScormRuntime
         }
 
         return new CommitAnswer($errors, $this->tokens->issue($attempt->id, $session), remaining: $remaining);
+    }
+
+    /**
+     * @throws ActivityUnavailable when the activity does not name a version of SCORM
+     * @throws AttemptRefused      when an erasure took the attempt meanwhile
+     */
+    private function start(Activity $activity, Enrollment $enrollment): ScormLaunch
+    {
+        $version = $this->version($activity);
+        $limit = TimeLimit::of($activity, $version);
+        $now = $this->clock->now();
+        $latest = $this->attempts->latest($enrollment->id, $activity->id);
+
+        if ($latest instanceof ScormAttempt && AttemptState::Running === $latest->state) {
+            // A session closed without a word ran until its last commit.
+            $this->endSession($latest, new CmiData($latest->version, $latest->data), $enrollment, $activity, $this->late($limit, $latest, $latest->updatedAt), $latest->updatedAt);
+        }
+
+        if ($latest instanceof ScormAttempt && AttemptState::Ended !== $latest->state && $this->late($limit, $latest, $now)) {
+            $this->expire($latest, $enrollment, $activity);
+        }
+
+        $new = !$latest instanceof ScormAttempt || AttemptState::Ended === $latest->state;
+        [$attempt, $entry] = match ($latest?->state) {
+            AttemptState::Suspended => [$latest, Entry::Resume],
+            AttemptState::Paused => [$latest, Entry::Other],
+            null => [new ScormAttempt(ScormAttemptId::generate(), $enrollment->id, $activity->id, 1, $version, $now), Entry::AbInitio],
+            default => [new ScormAttempt(ScormAttemptId::generate(), $enrollment->id, $activity->id, $latest->number + 1, $version, $now), Entry::AbInitio],
+        };
+
+        $data = $this->begin($activity, $enrollment, $attempt, $limit, $entry, 'normal');
+        $session = $attempt->open($data->values(), $now);
+        $new ? $this->attempts->add($attempt) : $this->attempts->save($attempt);
+
+        return new ScormLaunch($attempt->id, $attempt->number, $this->tokens->issue($attempt->id, $session), $attempt->version, $data->values() + $this->targets($activity, $attempt->version), DataModel::describe($attempt->version), Entry::Resume === $entry, remaining: $limit?->remaining($attempt, $now));
     }
 
     /**

@@ -14,6 +14,14 @@ use Phil\CoursesBundle\Domain\ValueObject\LaunchSessionId;
  */
 interface LaunchSessionRepository
 {
+    /**
+     * Keeps a session that opens.
+     */
+    public function add(LaunchSession $session): void;
+
+    /**
+     * Keeps what changed in a session; one erased meanwhile stays erased.
+     */
     public function save(LaunchSession $session): void;
 
     public function find(LaunchSessionId $id): ?LaunchSession;

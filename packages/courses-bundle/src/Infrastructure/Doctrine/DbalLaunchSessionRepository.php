@@ -20,6 +20,13 @@ use Phil\CoursesBundle\Domain\ValueObject\LaunchSessionId;
  */
 final readonly class DbalLaunchSessionRepository implements LaunchSessionRepository
 {
+    private const array TYPES = [
+        'fetched' => Types::BOOLEAN,
+        'launched_at' => Types::DATETIME_UTC_IMMUTABLE,
+        'expires_at' => Types::DATETIME_UTC_IMMUTABLE,
+        'ended_at' => Types::DATETIME_UTC_IMMUTABLE,
+    ];
+
     private Rows $rows;
 
     public function __construct(
@@ -29,22 +36,15 @@ final readonly class DbalLaunchSessionRepository implements LaunchSessionReposit
     }
 
     #[Override]
+    public function add(LaunchSession $session): void
+    {
+        $this->connection->insert(CourseTables::SESSION, ['id' => $session->id->value] + $this->values($session), self::TYPES);
+    }
+
+    #[Override]
     public function save(LaunchSession $session): void
     {
-        $this->rows->put(CourseTables::SESSION, ['id' => $session->id->value], [
-            'enrollment_id' => $session->enrollment->value,
-            'activity_id' => $session->activity->value,
-            'fetched' => $session->fetched,
-            'state' => $session->state->value,
-            'launched_at' => $session->launchedAt,
-            'expires_at' => $session->expiresAt,
-            'ended_at' => $session->endedAt,
-        ], [
-            'fetched' => Types::BOOLEAN,
-            'launched_at' => Types::DATETIME_UTC_IMMUTABLE,
-            'expires_at' => Types::DATETIME_UTC_IMMUTABLE,
-            'ended_at' => Types::DATETIME_UTC_IMMUTABLE,
-        ]);
+        $this->connection->update(CourseTables::SESSION, $this->values($session), ['id' => $session->id->value], self::TYPES);
     }
 
     #[Override]
@@ -85,6 +85,22 @@ final readonly class DbalLaunchSessionRepository implements LaunchSessionReposit
         if ([] !== $enrollments) {
             $this->connection->executeStatement('DELETE FROM '.CourseTables::SESSION.' WHERE enrollment_id IN (?)', [$this->ids($enrollments)], [ArrayParameterType::STRING]);
         }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function values(LaunchSession $session): array
+    {
+        return [
+            'enrollment_id' => $session->enrollment->value,
+            'activity_id' => $session->activity->value,
+            'fetched' => $session->fetched,
+            'state' => $session->state->value,
+            'launched_at' => $session->launchedAt,
+            'expires_at' => $session->expiresAt,
+            'ended_at' => $session->endedAt,
+        ];
     }
 
     /**

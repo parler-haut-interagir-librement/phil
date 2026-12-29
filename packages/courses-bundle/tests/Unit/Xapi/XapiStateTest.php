@@ -187,7 +187,7 @@ final class XapiStateTest extends TestCase
     public function testAStoreOutOfReachAsksForTheStatementsAgain(): void
     {
         $unavailable = new class implements LearningRecordStore {
-            public function store(string $statementId, string $statement, string $registration): void
+            public function store(string $statementId, string $statement, string $registration, ?string $session = null): void
             {
                 throw RecordStoreUnavailable::status(503);
             }
@@ -197,7 +197,7 @@ final class XapiStateTest extends TestCase
                 return null;
             }
 
-            public function saveState(string $activityId, string $registration, string $stateId, string $document): void
+            public function saveState(string $activityId, string $registration, string $stateId, string $document, ?string $session = null): void
             {
             }
 

@@ -58,7 +58,7 @@ final class StoreSurvivorsTest extends TestCase
         $store->courseStore->saveModule(new Module(ModuleId::of('m'), $course->id, 'M', 0));
         $store->courseStore->saveActivity(new Activity(ActivityId::of('a'), $course->id, ModuleId::of('m'), 'A', 'page', 0, [], required: false));
         $store->enrollmentStore->saveProgress(new Progress(EnrollmentId::of('e'), ActivityId::of('a'), new DateTimeImmutable(self::MOMENT)));
-        $store->sessionStore->save(new LaunchSession(LaunchSessionId::of('s'), EnrollmentId::of('e'), ActivityId::of('a'), new DateTimeImmutable(self::MOMENT), new DateTimeImmutable(self::MOMENT)));
+        $store->sessionStore->add(new LaunchSession(LaunchSessionId::of('s'), EnrollmentId::of('e'), ActivityId::of('a'), new DateTimeImmutable(self::MOMENT), new DateTimeImmutable(self::MOMENT)));
 
         foreach ([CourseTables::COURSE => 'ordered', CourseTables::ACTIVITY => 'required', CourseTables::PROGRESS => 'completed', CourseTables::SESSION => 'fetched'] as $table => $column) {
             self::assertSame('integer', $store->connection->fetchOne('SELECT typeof('.$column.') FROM '.$table), $table.'.'.$column);
@@ -174,7 +174,7 @@ final class StoreSurvivorsTest extends TestCase
     public function testASessionJustLaunchedIsOpen(): void
     {
         $store = new Store();
-        $store->sessionStore->save(new LaunchSession(LaunchSessionId::of('s'), EnrollmentId::of('e'), ActivityId::of('a'), new DateTimeImmutable(self::MOMENT), new DateTimeImmutable(self::MOMENT)));
+        $store->sessionStore->add(new LaunchSession(LaunchSessionId::of('s'), EnrollmentId::of('e'), ActivityId::of('a'), new DateTimeImmutable(self::MOMENT), new DateTimeImmutable(self::MOMENT)));
 
         self::assertSame(['s'], array_map(static fn (LaunchSession $session): string => $session->id->value, $store->sessionStore->open(EnrollmentId::of('e'), ActivityId::of('a'))));
     }
@@ -220,7 +220,7 @@ final class StoreSurvivorsTest extends TestCase
         $store->enrollmentStore->save($enrollment);
         $store->enrollmentStore->saveProgress(new Progress($enrollment->id, ActivityId::of($id.'-a'), $moment));
         $store->retryStore->save(new RetryRequest(RetryRequestId::of($id.'-r'), $enrollment->id, ActivityId::of($id.'-a'), 'Reason', $moment));
-        $store->sessionStore->save(new LaunchSession(LaunchSessionId::of($id.'-s'), $enrollment->id, ActivityId::of($id.'-a'), $moment, $moment));
+        $store->sessionStore->add(new LaunchSession(LaunchSessionId::of($id.'-s'), $enrollment->id, ActivityId::of($id.'-a'), $moment, $moment));
 
         return $enrollment->id->value;
     }

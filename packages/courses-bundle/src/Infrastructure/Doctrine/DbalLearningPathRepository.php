@@ -102,14 +102,21 @@ final readonly class DbalLearningPathRepository implements LearningPathRepositor
     }
 
     #[Override]
-    public function saveEnrollment(PathEnrollment $enrollment): void
+    public function addEnrollment(PathEnrollment $enrollment): void
     {
-        $this->rows->put(CourseTables::PATH_ENROLLMENT, ['id' => $enrollment->id->value], [
+        $this->connection->insert(CourseTables::PATH_ENROLLMENT, [
+            'id' => $enrollment->id->value,
             'path_id' => $enrollment->path->value,
             'learner' => $enrollment->learner->value,
             'enrolled_at' => $enrollment->enrolledAt,
             'completed_at' => $enrollment->completedAt,
         ], ['enrolled_at' => Types::DATETIME_UTC_IMMUTABLE, 'completed_at' => Types::DATETIME_UTC_IMMUTABLE]);
+    }
+
+    #[Override]
+    public function saveEnrollment(PathEnrollment $enrollment): void
+    {
+        $this->connection->update(CourseTables::PATH_ENROLLMENT, ['completed_at' => $enrollment->completedAt], ['id' => $enrollment->id->value], ['completed_at' => Types::DATETIME_UTC_IMMUTABLE]);
     }
 
     #[Override]

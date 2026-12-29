@@ -92,7 +92,7 @@ final readonly class HttpLearningRecordStore implements LearningRecordStore
      * @throws RecordStoreUnavailable when the store does not keep the statement
      */
     #[Override]
-    public function store(string $statementId, string $statement, string $registration): void
+    public function store(string $statementId, string $statement, string $registration, ?string $session = null): void
     {
         try {
             $response = $this->client->send('PUT', $this->statements.'?statementId='.rawurlencode($statementId), $this->headers, $statement, new ReadRule('application/json', ['application/json']));
@@ -128,9 +128,9 @@ final readonly class HttpLearningRecordStore implements LearningRecordStore
      * Local: the store inside the bundle, never the remote store.
      */
     #[Override]
-    public function saveState(string $activityId, string $registration, string $stateId, string $document): void
+    public function saveState(string $activityId, string $registration, string $stateId, string $document, ?string $session = null): void
     {
-        $this->localStates->saveState($activityId, $registration, $stateId, $document);
+        $this->localStates->saveState($activityId, $registration, $stateId, $document, $session);
     }
 
     /**

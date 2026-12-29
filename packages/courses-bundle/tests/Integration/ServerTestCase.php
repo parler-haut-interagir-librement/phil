@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace Phil\CoursesBundle\Tests\Integration;
 
+use Closure;
 use DateTimeImmutable;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\DriverException;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Tools\DsnParser;
 use Doctrine\DBAL\Types\Types;
@@ -18,6 +21,9 @@ use Phil\CoursesBundle\Domain\Catalogue\OfferedCourse;
 use Phil\CoursesBundle\Domain\Cmi5\Cmi5Verb;
 use Phil\CoursesBundle\Domain\Cmi5\SessionState;
 use Phil\CoursesBundle\Domain\Course\CourseOrigin;
+use Phil\CoursesBundle\Domain\Exception\AttemptRefused;
+use Phil\CoursesBundle\Domain\Exception\CoursesException;
+use Phil\CoursesBundle\Domain\Exception\StatementRefused;
 use Phil\CoursesBundle\Domain\Model\Activity;
 use Phil\CoursesBundle\Domain\Model\Catalogue;
 use Phil\CoursesBundle\Domain\Model\PathEnrollment;
@@ -33,11 +39,14 @@ use Phil\CoursesBundle\Domain\ValueObject\Score;
 use Phil\CoursesBundle\Domain\ValueObject\ScormAttemptId;
 use Phil\CoursesBundle\Infrastructure\Doctrine\CourseTables;
 use Phil\CoursesBundle\Infrastructure\Privacy\Cmi5Privacy;
+use Phil\CoursesBundle\Infrastructure\Privacy\ScormPrivacy;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Packages;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Statements;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Store;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * The bundle's tables and queries on a real server, read from the environment: the tables created from
@@ -59,13 +68,7 @@ abstract class ServerTestCase extends TestCase
     #[Override]
     protected function setUp(): void
     {
-        $url = getenv($this->variable());
-
-        if (!\is_string($url) || '' === $url) {
-            self::markTestSkipped(\sprintf('Set %s to run this test against a real server.', $this->variable()));
-        }
-
-        $this->connection = DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url));
+        $this->connection = $this->connect();
         Store::drop($this->connection);
         Store::create($this->connection);
     }
@@ -222,6 +225,58 @@ abstract class ServerTestCase extends TestCase
         ]);
         self::assertSame(0, Store::count($this->connection, 'SELECT COUNT(*) FROM '.CourseTables::STATEMENT.' WHERE registration = ?', [$ada->registration]));
         self::assertCount(1, $store->sessionStore->ofEnrollments($eve->id, $ada->id));
+    }
+
+    /**
+     * @param 'attempt'|'document'|'statement' $kind
+     */
+    #[TestWith(['statement'])]
+    #[TestWith(['document'])]
+    #[TestWith(['attempt'])]
+    public function testAnErasureWaitsForAWriteThenDeletesIt(string $kind): void
+    {
+        [$write, $refusal] = $this->writer($kind);
+        $other = $this->impatient();
+
+        $this->connection->beginTransaction();
+        $write();
+        $this->assertWaits(fn () => $this->eraseAda(new Store($other)));
+        $this->connection->commit();
+
+        $this->eraseAda(new Store($other));
+        $this->assertNothingKept();
+        $other->close();
+
+        $this->expectException($refusal);
+        $write();
+    }
+
+    /**
+     * @param 'attempt'|'document'|'statement' $kind
+     */
+    #[TestWith(['statement'])]
+    #[TestWith(['document'])]
+    #[TestWith(['attempt'])]
+    public function testAWriteWaitsForAnErasureThenIsRefused(string $kind): void
+    {
+        [$write, $refusal] = $this->writer($kind);
+        $this->impatient($this->connection);
+        $other = $this->impatient();
+
+        $other->beginTransaction();
+        $this->eraseAda(new Store($other));
+        $this->assertWaits($write);
+        $other->commit();
+        $other->close();
+
+        try {
+            $write();
+            self::fail('The write went past the erasure.');
+        } catch (CoursesException $coursesException) {
+            self::assertInstanceOf($refusal, $coursesException);
+        }
+
+        $this->assertNothingKept();
     }
 
     public function testAScormAttemptKeepsItsTimeAndOpensForReview(): void
@@ -387,5 +442,84 @@ abstract class ServerTestCase extends TestCase
         self::assertSame([], CourseTables::upgrade($this->connection));
         $attempt = new Store($this->connection)->attemptStore->find(ScormAttemptId::of('01890000-0000-7000-8000-000000000001'));
         self::assertSame([0, null, AttemptState::Suspended], [$attempt?->elapsed, $attempt?->sessionOpenedAt, $attempt?->state]);
+    }
+
+    /**
+     * A launch of Ada's, and a write of it that can run again.
+     *
+     * @param 'attempt'|'document'|'statement' $kind
+     *
+     * @return array{Closure(): mixed, class-string<CoursesException>}
+     */
+    private function writer(string $kind): array
+    {
+        $store = new Store($this->connection);
+        $course = $store->courses->create('C');
+        $module = $store->courses->addModule($course->id, 'M');
+        $ada = $store->enrollments->enroll($course->id, LearnerId::of('ada'));
+
+        if ('attempt' === $kind) {
+            $launch = $store->scorm->launch($store->courses->addActivity($module->id, 'SCO', 'scorm', ['path' => 'a.html', 'scorm_version' => 'scorm12']), $ada);
+            $attempt = $store->attemptStore->find($launch->attempt) ?? self::fail('No attempt.');
+
+            return [static fn () => $store->attemptStore->save($attempt), AttemptRefused::class];
+        }
+
+        $unit = $store->courses->addActivity($module->id, 'Unit', 'cmi5', ['au_id' => 'https://example.org/au', 'url' => 'https://example.net/au/']);
+        $store->learning->launch($ada, $unit->id);
+        $session = $store->sessionStore->open($ada->id, $unit->id)[0]->id->value;
+
+        return ['document' === $kind
+            ? static fn () => $store->lrs->saveState('https://example.org/au', $ada->registration, 'bookmark', '{"page":1}', $session)
+            : static fn () => $store->lrs->store(Uuid::v4()->toRfc4122(), '{}', $ada->registration, $session), StatementRefused::class];
+    }
+
+    private function eraseAda(Store $store): void
+    {
+        $ada = DataSubject::fromString('ada');
+        new Cmi5Privacy($store->enrollmentStore, $store->sessionStore, $store->lrs, $store->lrs)->erase($ada);
+        new ScormPrivacy($store->enrollmentStore, $store->attemptStore)->erase($ada);
+    }
+
+    /**
+     * @param Closure(): mixed $blocked
+     */
+    private function assertWaits(Closure $blocked): void
+    {
+        try {
+            $blocked();
+            self::fail('Nothing was waited for.');
+        } catch (DriverException $driverException) {
+            self::assertContains($driverException->getSQLState(), ['55P03', 'HY000'], $driverException->getMessage());
+        }
+    }
+
+    private function assertNothingKept(): void
+    {
+        foreach ([CourseTables::SESSION, CourseTables::STATEMENT, CourseTables::STATE, CourseTables::SCORM_ATTEMPT, CourseTables::SCORM_DATA] as $table) {
+            self::assertSame(0, Store::count($this->connection, 'SELECT COUNT(*) FROM '.$table), $table);
+        }
+    }
+
+    /**
+     * A connection, a new one by default, that gives up on a lock soon.
+     */
+    private function impatient(?Connection $connection = null): Connection
+    {
+        $connection ??= $this->connect();
+        $connection->executeStatement($connection->getDatabasePlatform() instanceof PostgreSQLPlatform ? "SET lock_timeout = '300ms'" : 'SET innodb_lock_wait_timeout = 1');
+
+        return $connection;
+    }
+
+    private function connect(): Connection
+    {
+        $url = getenv($this->variable());
+
+        if (!\is_string($url) || '' === $url) {
+            self::markTestSkipped(\sprintf('Set %s to run this test against a real server.', $this->variable()));
+        }
+
+        return DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url));
     }
 }

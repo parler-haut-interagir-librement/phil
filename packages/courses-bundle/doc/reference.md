@@ -58,7 +58,7 @@
 | `Domain\Cmi5\Cmi5Verb`, `Cmi5Iri`, `SessionState` | The verbs, IRIs and session states of cmi5; the launch methods are phil/elearning-packages' `LaunchMethod` |
 | `Domain\Contract\CourseRepository`, `EnrollmentRepository`, `RetryRequestRepository`, `LaunchSessionRepository`, `ScormAttemptRepository`, `AssignmentRepository`, `TranscriptRepository`, `LearningPathRepository`, `EquivalenceRepository`, `CatalogueRepository` | The stores |
 | `Domain\Event\ScormSessionEnded` | A session of a SCORM activity ended, and whether its attempt did |
-| `Domain\Exception\AttemptRefused` | A commit refused: its token, its learner or its session is not the attempt's |
+| `Domain\Exception\AttemptRefused` | A commit refused: its token, its learner or its session is not the attempt's, or the attempt was erased |
 | `Domain\Event\*` | `LearnerEnrolled`, `ActivityProgressed`, `ActivitySatisfied`, `CourseCompleted`, `RetryRequested`, `RetryGranted`, `RetryRefused`, `RetryWaived`, `BlockSatisfied`, `CourseImported`, `StatementRecorded`, `TrainingAssigned`, `ObligationOverdue`, `ObligationRenewed`, `EnrollmentRenewed`, `CreditsGranted`, `LearnerEnrolledInPath`, `PathCompleted` |
 | `Domain\Exception\CoursesException` | What every failure of the bundle is |
 | `Domain\Exception\EnrollmentRefused` | An enrollment from a catalogue refused, and whether the course is bought instead |

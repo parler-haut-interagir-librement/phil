@@ -73,7 +73,7 @@ final readonly class XapiStatements
             $statement = XapiRules::check($statement, $context);
             $id = \is_string($statement['id'] ?? null) ? $statement['id'] : Uuid::v4()->toRfc4122();
             $statement['id'] = $id;
-            $this->store->store($id, (string) json_encode($statement, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_PRESERVE_ZERO_FRACTION), $context->registration);
+            $this->store->store($id, (string) json_encode($statement, \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE | \JSON_PRESERVE_ZERO_FRACTION), $context->registration, $session->id->value);
             $this->events?->dispatch(new StatementRecorded($id, $session->id->value, XapiOutcomes::verbOf($statement)));
             $outcome = XapiOutcomes::of($statement, $context);
 

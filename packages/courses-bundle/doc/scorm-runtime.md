@@ -210,6 +210,7 @@ comes, each SCO is an activity of the course.
 The tracking data is the learner's: their answers to the interactions, their comments, what they wrote in a form of
 the content. With phil/privacy-bundle installed, `ScormPrivacy` gives the attempts of a learner — what the platform read
 of each and its tracking data — in an access request, and deletes them in an erasure request; the learner is the
-stable identifier the courses know them by. The export holds the time the platform measured and the exit `time-out` of
+stable identifier the courses know them by. A commit of an erased attempt is refused, even one that runs while the
+erasure does. The export holds the time the platform measured and the exit `time-out` of
 an attempt ended by its time. The `ScormSessionEnded` event carries identifiers only. The cmi5 records of a learner
 have their own privacy module: see [cmi5](cmi5.md#privacy).

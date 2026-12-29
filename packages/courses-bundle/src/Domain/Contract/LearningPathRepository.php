@@ -43,6 +43,14 @@ interface LearningPathRepository
      */
     public function steps(LearningPathId $path): array;
 
+    /**
+     * Keeps a new enrollment in a path.
+     */
+    public function addEnrollment(PathEnrollment $enrollment): void;
+
+    /**
+     * Keeps the completion of an enrollment; one erased meanwhile stays erased.
+     */
     public function saveEnrollment(PathEnrollment $enrollment): void;
 
     public function enrollment(PathEnrollmentId $id): ?PathEnrollment;

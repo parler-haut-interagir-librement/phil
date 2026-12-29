@@ -10,6 +10,7 @@ use Doctrine\DBAL\Types\Types;
 use JsonException;
 use Override;
 use Phil\CoursesBundle\Domain\Contract\ScormAttemptRepository;
+use Phil\CoursesBundle\Domain\Exception\AttemptRefused;
 use Phil\CoursesBundle\Domain\Model\ScormAttempt;
 use Phil\CoursesBundle\Domain\Scorm\AttemptState;
 use Phil\CoursesBundle\Domain\ValueObject\ActivityId;
@@ -25,6 +26,18 @@ use Phil\ElearningPackages\Runtime\ScormVersion;
  */
 final readonly class DbalScormAttemptRepository implements ScormAttemptRepository
 {
+    private const array TYPES = [
+        'number' => Types::INTEGER,
+        'session' => Types::INTEGER,
+        'score' => Types::FLOAT,
+        'total_time' => Types::BIGINT,
+        'started_at' => Types::DATETIME_UTC_IMMUTABLE,
+        'updated_at' => Types::DATETIME_UTC_IMMUTABLE,
+        'ended_at' => Types::DATETIME_UTC_IMMUTABLE,
+        'elapsed' => Types::INTEGER,
+        'session_opened_at' => Types::DATETIME_UTC_IMMUTABLE,
+    ];
+
     private Rows $rows;
 
     public function __construct(
@@ -34,40 +47,24 @@ final readonly class DbalScormAttemptRepository implements ScormAttemptRepositor
     }
 
     #[Override]
+    public function add(ScormAttempt $attempt): void
+    {
+        $this->connection->transactional(function () use ($attempt): void {
+            $this->connection->insert(CourseTables::SCORM_ATTEMPT, ['id' => $attempt->id->value] + $this->values($attempt), self::TYPES);
+            $this->putData($attempt);
+        });
+    }
+
+    #[Override]
     public function save(ScormAttempt $attempt): void
     {
         $this->connection->transactional(function () use ($attempt): void {
-            $this->rows->put(CourseTables::SCORM_ATTEMPT, ['id' => $attempt->id->value], [
-                'enrollment_id' => $attempt->enrollment->value,
-                'activity_id' => $attempt->activity->value,
-                'number' => $attempt->number,
-                'version' => $attempt->version->value,
-                'state' => $attempt->state->value,
-                'session' => $attempt->session,
-                'completion' => $attempt->status->completion,
-                'success' => $attempt->status->success,
-                'score' => $attempt->status->score,
-                'total_time' => $attempt->totalTime->centiseconds,
-                'started_at' => $attempt->startedAt,
-                'updated_at' => $attempt->updatedAt,
-                'ended_at' => $attempt->endedAt,
-                'elapsed' => $attempt->elapsed,
-                'session_opened_at' => $attempt->sessionOpenedAt,
-            ], [
-                'number' => Types::INTEGER,
-                'session' => Types::INTEGER,
-                'score' => Types::FLOAT,
-                'total_time' => Types::BIGINT,
-                'started_at' => Types::DATETIME_UTC_IMMUTABLE,
-                'updated_at' => Types::DATETIME_UTC_IMMUTABLE,
-                'ended_at' => Types::DATETIME_UTC_IMMUTABLE,
-                'elapsed' => Types::INTEGER,
-                'session_opened_at' => Types::DATETIME_UTC_IMMUTABLE,
-            ]);
-            $this->rows->put(CourseTables::SCORM_DATA, ['attempt_id' => $attempt->id->value], [
-                'data' => json_encode((object) $attempt->data, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
-                'updated_at' => $attempt->updatedAt,
-            ], ['updated_at' => Types::DATETIME_UTC_IMMUTABLE]);
+            if (!$this->rows->lock(CourseTables::SCORM_ATTEMPT, $attempt->id->value)) {
+                throw AttemptRefused::because('The attempt was erased: nothing more is kept of it.');
+            }
+
+            $this->connection->update(CourseTables::SCORM_ATTEMPT, $this->values($attempt), ['id' => $attempt->id->value], self::TYPES);
+            $this->putData($attempt);
         });
     }
 
@@ -108,15 +105,47 @@ final readonly class DbalScormAttemptRepository implements ScormAttemptRepositor
             return;
         }
 
-        $ids = array_map(static fn (EnrollmentId $id): string => $id->value, $enrollments);
-        $this->connection->transactional(function () use ($ids): void {
-            $this->connection->executeStatement(
-                'DELETE FROM '.CourseTables::SCORM_DATA.' WHERE attempt_id IN (SELECT id FROM '.CourseTables::SCORM_ATTEMPT.' WHERE enrollment_id IN (?))',
-                [$ids],
-                [ArrayParameterType::STRING],
-            );
-            $this->connection->executeStatement('DELETE FROM '.CourseTables::SCORM_ATTEMPT.' WHERE enrollment_id IN (?)', [$ids], [ArrayParameterType::STRING]);
+        $enrolled = array_map(static fn (EnrollmentId $id): string => $id->value, $enrollments);
+        $this->connection->transactional(function () use ($enrolled): void {
+            // The attempts first, as a commit locks them: one that runs is waited for, and finds its attempt gone after.
+            $attempts = $this->connection->fetchFirstColumn('SELECT id FROM '.CourseTables::SCORM_ATTEMPT.' WHERE enrollment_id IN (?)'.$this->rows->forUpdate(), [$enrolled], [ArrayParameterType::STRING]);
+
+            foreach ([CourseTables::SCORM_DATA => 'attempt_id', CourseTables::SCORM_ATTEMPT => 'id'] as $table => $column) {
+                $this->connection->executeStatement('DELETE FROM '.$table.' WHERE '.$column.' IN (?)', [$attempts], [ArrayParameterType::STRING]);
+            }
         });
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function values(ScormAttempt $attempt): array
+    {
+        return [
+            'enrollment_id' => $attempt->enrollment->value,
+            'activity_id' => $attempt->activity->value,
+            'number' => $attempt->number,
+            'version' => $attempt->version->value,
+            'state' => $attempt->state->value,
+            'session' => $attempt->session,
+            'completion' => $attempt->status->completion,
+            'success' => $attempt->status->success,
+            'score' => $attempt->status->score,
+            'total_time' => $attempt->totalTime->centiseconds,
+            'started_at' => $attempt->startedAt,
+            'updated_at' => $attempt->updatedAt,
+            'ended_at' => $attempt->endedAt,
+            'elapsed' => $attempt->elapsed,
+            'session_opened_at' => $attempt->sessionOpenedAt,
+        ];
+    }
+
+    private function putData(ScormAttempt $attempt): void
+    {
+        $this->rows->put(CourseTables::SCORM_DATA, ['attempt_id' => $attempt->id->value], [
+            'data' => json_encode((object) $attempt->data, \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE),
+            'updated_at' => $attempt->updatedAt,
+        ], ['updated_at' => Types::DATETIME_UTC_IMMUTABLE]);
     }
 
     private function select(): string
