@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6ce0daf3b9d053ca422af09b92805df6903db7835f0370914ec7f59ce95ce9d3 -->
+<!-- phil-dev source-sha256=1feb83a3947ca63434c1badcb162f59dded548cc786cf71bdd728f50600572f6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,13 @@
 Tous les changements notables de `phil/email-preview` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+### Modifié
+
+- Les dépendances de développement demandent `egulias/email-validator` 4.0.7 : jusqu'à la version 4.0.5, vérifier un long
+  nom de domaine Unicode pouvait prendre beaucoup de temps de processeur (GHSA-8fc8-4g95-gg3h).
 
 ## 0.1.5-alpha - 2026-12-26
 
