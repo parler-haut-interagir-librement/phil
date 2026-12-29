@@ -216,6 +216,15 @@ final class GuestClaimsTest extends TestCase implements CheckoutRepository, Clai
     }
 
     #[Override]
+    public function transactional(callable $work): mixed
+    {
+        $result = $work();
+        $this->commit();
+
+        return $result;
+    }
+
+    #[Override]
     public function commit(): void
     {
         if ($this->commitFails) {

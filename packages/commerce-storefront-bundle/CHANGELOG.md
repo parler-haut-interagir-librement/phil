@@ -40,11 +40,8 @@ The [upgrade notes](UPGRADE.md) give the steps.
 
 - The port `Application\Contract\CustomerGroups` gives the groups of who looks at the shop, for the sales reserved to a
   group; `NoCustomerGroups`, the default, gives none. `StorefrontContext::shopper()` gives the shopper.
-
-### Fixed
-
-- A signed-in customer whom an audience names can place their order: the review ran before the order had its customer,
-  and always refused the reserved line.
+- The contract `OrderStock`, which `LogisticsOrderStock` implements for `phil/commerce-logistics-bundle`; a service of
+  this name in the application replaces it.
 
 ### Changed
 
@@ -55,6 +52,17 @@ The [upgrade notes](UPGRADE.md) give the steps.
 - The orders of an account are found by queries that each use an index, with the one `phil/commerce-bundle` 0.8 adds,
   instead of one that read the whole table.
 - Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+- **Break.** `UnitOfWork` gains `transactional()`: an application with its own implementation adds it.
+
+### Fixed
+
+- A signed-in customer whom an audience names can place their order: the review ran before the order had its customer,
+  and always refused the reserved line.
+- A store that also has `phil/commerce-logistics-bundle` no longer sells more than its shelves hold: an order placed
+  reserves its units in the transaction that stores it, without a setting. Buyers who place an order for the same
+  product at the same moment wait for each other, and the one left without stock goes back to the review page, where the
+  line says so. Backorders and products without tracked stock are sold as before, and so is everything in a store
+  without the logistics module.
 
 ## 0.3.0-alpha - 2026-12-26
 

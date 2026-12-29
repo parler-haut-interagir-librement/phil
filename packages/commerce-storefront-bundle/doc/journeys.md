@@ -80,6 +80,11 @@ a quantity out of bounds answers 422 with a page that says so.
    method the order was placed with, from 90 seconds after the placement on: earlier, the first submission may still be
    waiting for the processor, and the buyer lands on the confirmation, which offers to pay.
 
+   With `phil/commerce-logistics-bundle`, the placement reserves the units of the order in the same transaction. Buyers
+   of one product who place their orders at the same moment are served one after the other, and a line the shelves no
+   longer cover becomes an issue of the review. The units come back when the order is cancelled or expires unpaid:
+   the application calls the core's `OrderExpiry::sweep()` on a schedule.
+
    - A gateway that gives a redirect sends the buyer to the processor's https page.
    - One that gives a client secret renders `checkout/pay.html.twig`, which an application whose processor runs a
      script in the page overrides: the storefront loads no third-party script.

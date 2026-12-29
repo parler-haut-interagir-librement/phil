@@ -53,6 +53,7 @@ Every public type of the package, with its role. The namespaces are under `Phil\
 | `Infrastructure\Mailer\MailerClaimLinkSender` | The claim email, through Symfony Mailer's transports. |
 | `Infrastructure\Messenger\MessengerClaimLinkRequests` | Dispatches `SendClaimLink` to the bus `claims.bus` names. |
 | `Infrastructure\Logistics\LogisticsDeliveryOptions` | The delivery methods of `phil/commerce-logistics-bundle`. |
+| `Infrastructure\Logistics\LogisticsOrderStock` | The stock of `phil/commerce-logistics-bundle`, reserved as an order is placed. |
 | `Infrastructure\Console\SweepCartsCommand` | `phil:storefront:sweep`. |
 | `PhilCommerceStorefrontBundle` | The bundle: its configuration `phil_commerce_storefront` and its services. |
 

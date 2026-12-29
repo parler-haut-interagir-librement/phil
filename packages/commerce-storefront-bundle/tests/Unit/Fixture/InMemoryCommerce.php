@@ -182,6 +182,15 @@ final class InMemoryCommerce implements OrderRepository, PaymentLinkRepository, 
     }
 
     #[Override]
+    public function transactional(callable $work): mixed
+    {
+        $result = $work();
+        $this->commit();
+
+        return $result;
+    }
+
+    #[Override]
     public function now(): DateTimeImmutable
     {
         return $this->now;

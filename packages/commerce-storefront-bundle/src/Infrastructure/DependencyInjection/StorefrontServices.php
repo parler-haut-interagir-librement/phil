@@ -22,6 +22,7 @@ use Phil\CommerceCatalogBundle\Application\ProductTexts;
 use Phil\CommerceCatalogBundle\Application\ProductVariants;
 use Phil\CommerceCatalogBundle\Domain\Repository\ProductRepository;
 use Phil\CommerceLogisticsBundle\Application\DeliveryOptions;
+use Phil\CommerceLogisticsBundle\Application\OrderReservations;
 use Phil\CommerceStorefrontBundle\Application\Carts;
 use Phil\CommerceStorefrontBundle\Application\CartSweeper;
 use Phil\CommerceStorefrontBundle\Application\Catalogue;
@@ -35,6 +36,7 @@ use Phil\CommerceStorefrontBundle\Application\Contract\CustomerGroups;
 use Phil\CommerceStorefrontBundle\Application\Contract\CustomerOrders;
 use Phil\CommerceStorefrontBundle\Application\Contract\DeliveryOptionSource;
 use Phil\CommerceStorefrontBundle\Application\Contract\OrderNumbers;
+use Phil\CommerceStorefrontBundle\Application\Contract\OrderStock;
 use Phil\CommerceStorefrontBundle\Application\Contract\TaxZones;
 use Phil\CommerceStorefrontBundle\Application\Contract\UnitOfWork;
 use Phil\CommerceStorefrontBundle\Application\CustomerOrderList;
@@ -71,6 +73,7 @@ use Phil\CommerceStorefrontBundle\Infrastructure\Http\PrivatePages;
 use Phil\CommerceStorefrontBundle\Infrastructure\Http\StorefrontContext;
 use Phil\CommerceStorefrontBundle\Infrastructure\Http\StorefrontGuard;
 use Phil\CommerceStorefrontBundle\Infrastructure\Logistics\LogisticsDeliveryOptions;
+use Phil\CommerceStorefrontBundle\Infrastructure\Logistics\LogisticsOrderStock;
 use Phil\CommerceStorefrontBundle\Infrastructure\Mailer\MailerClaimLinkSender;
 use Phil\CommerceStorefrontBundle\Infrastructure\Messenger\MessengerClaimLinkRequests;
 use Phil\CommerceStorefrontBundle\Infrastructure\Security\OrderVoter;
@@ -134,6 +137,12 @@ final class StorefrontServices
             $services->alias(DeliveryOptionSource::class, NoDeliveryOptions::class);
         }
 
+        // An order placed holds its units without a setting; an application's own service of this name replaces it.
+        if (class_exists(OrderReservations::class) && self::isEnabled($builder, 'PhilCommerceLogisticsBundle')) {
+            $services->set(LogisticsOrderStock::class)->args([service(OrderReservations::class)]);
+            $services->alias(OrderStock::class, LogisticsOrderStock::class);
+        }
+
         $services->set(DisplayPrices::class)->args([
             tagged_iterator(PhilCommerceBundle::SELLABLE_RESOLVER_TAG),
             tagged_iterator(PhilCommerceBundle::UNIT_PRICE_RESOLVER_TAG),
@@ -170,6 +179,7 @@ final class StorefrontServices
             $clock,
             $config['payment_methods'],
             service(PaymentMethods::class),
+            service(OrderStock::class)->nullOnInvalid(),
         ])->public();
         $services->set(PaymentRetries::class)->args([
             service(PaymentLinks::class),
@@ -266,5 +276,16 @@ final class StorefrontServices
         $handler->tag('messenger.message_handler', ['bus' => $claims['bus'], 'handles' => SendClaimLink::class]);
         $services->set(MessengerClaimLinkRequests::class)->args([service($claims['bus'])]);
         $services->alias(ClaimLinkRequests::class, MessengerClaimLinkRequests::class);
+    }
+
+    /**
+     * Whether the kernel enables a bundle; read from the kernel's parameter, since the container an extension loads
+     * into knows no other extension.
+     */
+    private static function isEnabled(ContainerBuilder $builder, string $bundle): bool
+    {
+        $bundles = $builder->getParameterBag()->all()['kernel.bundles'] ?? null;
+
+        return \is_array($bundles) && isset($bundles[$bundle]);
     }
 }

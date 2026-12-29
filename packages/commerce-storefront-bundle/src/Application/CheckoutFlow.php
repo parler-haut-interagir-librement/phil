@@ -16,6 +16,7 @@ use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentStart;
 use Phil\CommerceStorefrontBundle\Application\Contract\CustomerAccounts;
 use Phil\CommerceStorefrontBundle\Application\Contract\DeliveryOptionSource;
+use Phil\CommerceStorefrontBundle\Application\Contract\OrderStock;
 use Phil\CommerceStorefrontBundle\Application\Contract\TaxZones;
 use Phil\CommerceStorefrontBundle\Application\Contract\UnitOfWork;
 use Phil\CommerceStorefrontBundle\Domain\Exception\ReviewOutdated;
@@ -70,6 +71,7 @@ final readonly class CheckoutFlow
         private ClockInterface $clock,
         private array $paymentMethods = [],
         private ?PaymentMethods $accepted = null,
+        private ?OrderStock $stock = null,
     ) {
     }
 
@@ -196,7 +198,7 @@ final readonly class CheckoutFlow
     }
 
     /**
-     * Places the order and starts its payment, once per idempotency key.
+     * Places the order, reserves its stock when a module keeps one, and starts its payment, once per idempotency key.
      *
      * @param string      $reviewed the fingerprint of what the buyer reviewed, as `fingerprint()` gave it to the page
      * @param string|null $customer the customer of the signed-in buyer, if any
@@ -244,18 +246,27 @@ final readonly class CheckoutFlow
 
         $active->order->assignCustomer($customer);
 
-        try {
-            $this->modifier->place($active->order, $now, $customer);
-        } catch (OrderLocked $orderLocked) {
-            $this->work->commit();
-
-            throw $orderLocked;
-        }
-
-        $checkout->place($idempotencyKey, $paymentMethod, $now);
-        $active->cart->touch($now);
         // The placement is committed before the processor is asked: a gateway that fails leaves a placed order to pay.
-        $this->work->commit();
+        $refused = $this->work->transactional(function () use ($active, $checkout, $idempotencyKey, $paymentMethod, $customer, $now): ?OrderLocked {
+            $this->stock?->lock($active->order);
+
+            try {
+                $this->modifier->place($active->order, $now, $customer);
+            } catch (OrderLocked $orderLocked) {
+                // Returned, not thrown: the issues left on the cart are committed for the review page.
+                return $orderLocked;
+            }
+
+            $this->stock?->reserve($active->order, $now);
+            $checkout->place($idempotencyKey, $paymentMethod, $now);
+            $active->cart->touch($now);
+
+            return null;
+        });
+
+        if ($refused instanceof OrderLocked) {
+            throw $refused;
+        }
 
         return new Placement($active->order->number, $this->startPayment($active->order, $paymentMethod, $now));
     }

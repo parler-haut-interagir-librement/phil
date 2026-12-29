@@ -23,4 +23,10 @@ final readonly class DoctrineUnitOfWork implements UnitOfWork
     {
         $this->entityManager->flush();
     }
+
+    #[Override]
+    public function transactional(callable $work): mixed
+    {
+        return $this->entityManager->wrapInTransaction(static fn (): mixed => $work());
+    }
 }

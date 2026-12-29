@@ -35,6 +35,9 @@ final class TestKernel extends Kernel
 
     public const string ASYNC = 'async';
 
+    /** The environment of a store that also has phil/commerce-logistics-bundle. */
+    public const string STOCKED = 'stocked';
+
     public function __construct(string $environment, bool $debug, private readonly ?string $databaseUrl = null)
     {
         parent::__construct($environment, $debug);

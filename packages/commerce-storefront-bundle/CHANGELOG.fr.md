@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=79b5f7a23b30fea89ada55176f4c21d9386f76da1a826636d169c3c64ab0ba92 -->
+<!-- phil-dev source-sha256=eaee8e277de464153733789cf15cfbf2dc825b80cee66f7d8fb749d047b73255 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -42,11 +42,8 @@ Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 - Le port `Application\Contract\CustomerGroups` donne les groupes de qui regarde la boutique, pour les ventes réservées
   à un groupe ; `NoCustomerGroups`, la valeur par défaut, n'en donne aucun. `StorefrontContext::shopper()` donne
   l'acheteur.
-
-### Corrigé
-
-- Un client connecté qu'une audience nomme peut passer sa commande : la revue avait lieu avant que la commande ait son
-  client, et refusait toujours la ligne réservée.
+- Le contrat `OrderStock`, que `LogisticsOrderStock` réalise pour `phil/commerce-logistics-bundle` ; un service de ce
+  nom dans l'application le remplace.
 
 ### Modifié
 
@@ -57,6 +54,17 @@ Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 - Les commandes d'un compte sont trouvées par des requêtes qui emploient chacune un index, avec celui qu'ajoute
   `phil/commerce-bundle` 0.8, au lieu d'une seule qui lisait toute la table.
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- **Rupture.** `UnitOfWork` gagne `transactional()` : une application qui a sa propre implémentation l'ajoute.
+
+### Corrigé
+
+- Un client connecté qu'une audience nomme peut passer sa commande : la revue avait lieu avant que la commande ait son
+  client, et refusait toujours la ligne réservée.
+- Une boutique qui a aussi `phil/commerce-logistics-bundle` ne vend plus au-delà de ce que ses tablettes contiennent :
+  une commande passée réserve ses unités dans la transaction qui l'enregistre, sans réglage. Les acheteurs qui passent
+  au même moment une commande du même produit s'attendent l'un l'autre, et celui qui n'a plus de stock retourne à la
+  page de révision, où la ligne le dit. Les ventes sans stock permises et les produits sans stock suivi se vendent comme
+  avant, de même que tout ce que vend une boutique sans le module de logistique.
 
 ## 0.3.0-alpha - 2026-12-26
 
