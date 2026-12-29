@@ -281,7 +281,7 @@ final readonly class DddSkeleton
      */
     private function words(string $name): string
     {
-        return strtolower(implode(' ', ContextName::words($name)));
+        return str_replace('_', ' ', ContextName::snakeCase($name));
     }
 
     /**
