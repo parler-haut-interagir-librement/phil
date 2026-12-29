@@ -12,6 +12,7 @@ use Phil\AccountingExportBundle\Application\Contract\JournalFormat;
  *
  * ```ledger
  * 2026/12/01 Payout po_1
+ *     ; entry: po_1
  *     Assets:Processor  114.98 CAD
  *     Income:Sales  -100.00 CAD
  * ```
@@ -32,6 +33,7 @@ final readonly class LedgerJournalFormat implements JournalFormat
         foreach ($entries as $entry) {
             // A ";" starts a comment in Ledger, which would cut the narration short.
             $text .= $entry->date->format('Y/m/d').' '.str_replace(';', ',', $entry->narration)."\n";
+            $text .= '    ; entry: '.$entry->reference."\n";
 
             foreach ($entry->postings as $posting) {
                 $text .= \sprintf('    %s  %s %s', $posting->account, $posting->amount->toDecimal(), $posting->amount->currency->code)."\n";

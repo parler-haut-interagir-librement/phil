@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=039d436f5a76a8a26a14da74e945af69a2f3ddfe65ce295fc32337f0814e835e -->
+<!-- phil-dev source-sha256=1d758f1f41bce65c5d6d37c2998eb35aca8fd39245ab7b7fb00c465593b87620 -->
 # Utilisation
 
 ## Les versements
@@ -30,6 +30,9 @@ $activity = ReceiptActivity::of($receipt);
 
 Son montant avant taxes est ce qui reste de son total — lignes, livraison, remises — une fois chaque taxe retirée,
 celles que les prix comprenaient aussi.
+
+Le jour d'un versement est écrit tel qu'il se lit dans le fuseau de sa date ; rien n'est converti. Donnez le jour du
+relevé bancaire.
 
 ## L'écriture d'un versement
 
@@ -63,12 +66,16 @@ bin/console phil:accounting:export 2026-12-01 2026-12-31 --format=csv > december
 ```
 
 La commande écrit les écritures seules sur sa sortie et ses erreurs sur la sortie d'erreur ; elle rend 1 quand une
-écriture est refusée, 2 quand un jour n'est pas écrit `YYYY-MM-DD`.
+écriture est refusée, 2 quand un jour n'est pas écrit `YYYY-MM-DD`. Elle donne à la source
+ses deux jours à minuit UTC.
+
+Une référence est unique dans un export : un versement donné deux fois est refusé. Deux exports dont les périodes se
+chevauchent ne sont pas comparés.
 
 ### Les formats
 
 | Nom | Ce qu'il écrit |
 |---|---|
 | `csv` | Une rangée par ligne d'écriture : `date,entry,account,debit,credit,currency,narration` ; une cellule qui commence comme une formule est écrite derrière un `'` |
-| `beancount` | Une transaction par écriture, à ajouter à un grand livre dont les comptes sont ouverts |
-| `ledger` | Une transaction par écriture, pour Ledger et hledger |
+| `beancount` | Une transaction par écriture, à ajouter à un grand livre dont les comptes sont ouverts ; sa métadonnée `entry` porte la référence du versement |
+| `ledger` | Une transaction par écriture, pour Ledger et hledger ; son étiquette `entry` porte la référence du versement |

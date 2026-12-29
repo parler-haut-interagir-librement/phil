@@ -23,6 +23,10 @@ final class ProcessorPayouts implements PayoutSource
 }
 ```
 
+Give each reference once: a payout given twice, after a pagination for instance, is refused. The day of a payout is
+written as it reads in the date's own timezone, and nothing is converted: give the day of the bank statement. The
+command gives `$from` and `$to` at midnight UTC.
+
 ## `JournalFormat`
 
 A format has a name of lowercase letters, digits and `-`, which `--format` asks for, and writes a list of entries.

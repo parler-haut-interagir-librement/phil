@@ -30,6 +30,10 @@ final readonly class JournalEntry
      */
     public static function of(DateTimeImmutable $date, string $reference, string $narration, array $postings): self
     {
+        if (1 !== preg_match('/^[^\p{Cc}]+$/uD', $reference)) {
+            throw InvalidEntry::because('The reference of an entry holds 1 character or more, without control characters.');
+        }
+
         if (\count($postings) < 2) {
             throw InvalidEntry::because(\sprintf('The entry "%s" has two postings or more.', $reference));
         }

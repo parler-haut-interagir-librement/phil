@@ -30,6 +30,9 @@ $activity = ReceiptActivity::of($receipt);
 Its amount before taxes is what is left of its total — lines, delivery, discounts — once each tax is taken out, those
 the prices included too.
 
+The day of a payout is written as it reads in the date's own timezone; nothing is converted. Give the day of the bank
+statement.
+
 ## The entry of a payout
 
 ```php
@@ -63,12 +66,15 @@ bin/console phil:accounting:export 2026-12-01 2026-12-31 --format=csv > december
 ```
 
 The command writes the entries alone to its output and its errors to the error output; it returns 1 when an entry is
-refused, 2 when a day is not written `YYYY-MM-DD`.
+refused, 2 when a day is not written `YYYY-MM-DD`. It gives the source its two days at midnight UTC.
+
+A reference is unique within an export: a payout given twice is refused. Two exports whose periods overlap are not
+compared.
 
 ### The formats
 
 | Name | What it writes |
 |---|---|
 | `csv` | One row per posting: `date,entry,account,debit,credit,currency,narration`; a cell that starts like a formula is written behind a `'` |
-| `beancount` | One transaction per entry, to append to a ledger whose accounts are opened |
-| `ledger` | One transaction per entry, for Ledger and hledger |
+| `beancount` | One transaction per entry, to append to a ledger whose accounts are opened; its `entry` metadata holds the payout's reference |
+| `ledger` | One transaction per entry, for Ledger and hledger; its `entry` tag holds the payout's reference |

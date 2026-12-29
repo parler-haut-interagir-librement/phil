@@ -25,7 +25,7 @@ final class ExportCommandTest extends TestCase
         $tester = $this->tester();
 
         self::assertSame(Command::SUCCESS, $tester->execute(['from' => '2026-12-02', 'to' => '2026-12-31', '--format' => 'ledger']));
-        self::assertSame("2026/12/02 Payout =po_2\n    Assets:Bank  25.00 CAD\n    Liabilities:GiftCards  -25.00 CAD\n\n", $tester->getDisplay());
+        self::assertSame("2026/12/02 Payout =po_2\n    ; entry: =po_2\n    Assets:Bank  25.00 CAD\n    Liabilities:GiftCards  -25.00 CAD\n\n", $tester->getDisplay());
     }
 
     public function testCsvByDefault(): void
