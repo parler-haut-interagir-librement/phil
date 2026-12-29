@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f808d611183d838e0c5c11ce3218fab9610075a03a69d0bf1649601bdd12bf5 -->
+<!-- phil-dev source-sha256=1e64db3ec8643b0e1b905da323fa69ad03258f31fd5dcb1af959714788a6f33c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,8 @@ La prochaine version est la 0.4.2-alpha.
 - Les dépendances de développement prennent `phil/commerce-pos-bundle` 0.6, la version mineure qu'ouvre sa branche
   principale, et aucune plus ancienne.
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- La documentation dit que le bundle prend un seul compte Stripe par application, et ne montre plus comment enregistrer
+  les lecteurs d'un deuxième compte.
 
 ## 0.4.1-alpha - 2026-12-26
 
