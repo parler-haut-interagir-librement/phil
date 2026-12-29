@@ -18,6 +18,7 @@ adapter: `DoctrineDimensionContentRepository`.
 | `latestVersion(ContentRoot $root, Stage $stage): ?Version` | the highest version that has at least one row of the root in the stage, localized or not; `null` when none |
 | `latestLocalizedVersion(ContentRoot $root, Stage $stage, Locale $locale): ?Version` | the highest version that has a row of the locale in the stage; `null` when none |
 | `findVersions(ContentRoot $root, Stage $stage, Locale $locale): list<DimensionContent>` | every row of the locale in the stage, one per version, the latest version first: a locale's history in one lookup |
+| `refresh(DimensionContent $row): void` | reads a stored row again, over what was loaded of it: a draft is compared as the store holds it now |
 | `add(DimensionContent $row): void` | stores a new row, written when the transaction flushes |
 | `remove(DimensionContent $row): void` | deletes a stored row when the transaction flushes |
 
@@ -51,6 +52,7 @@ locale (the second is kept by `RouteUpdater`, which retires the previous current
 | Method | Contract |
 |---|---|
 | `find(ContentReference $reference): ?ContentRoot` | the root the reference names, or `null` when none exists or the identifier cannot be one of its kind |
+| `lock(ContentRoot $root): void` | holds the root until the transaction ends: another transaction that locks it waits, so the drafts of a content are written one operation at a time |
 | `findAll(string $resourceKey): list<ContentRoot>` | every root of the kind |
 | `referenceOf(ContentRoot $root): ContentReference` | how the root is named outside the storage; throws `InvalidContent` when its identifier has no string form (or is not set yet) |
 | `add(ContentRoot $root): void` | stores a new root |

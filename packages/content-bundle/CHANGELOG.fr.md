@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=453c786561cd84b1c3648737ad3a1df5f45a3078fc27d5d7e6cdc0f3830ba6e5 -->
+<!-- phil-dev source-sha256=093cb7b9e1b15eb1a922316cde3688d1e0fef73b4a503a634fdabce0c9686e95 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,10 @@ La prochaine version est la 0.5.3-alpha.
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- « Publier », dans l'administration, enregistre et publie en une seule transaction : une publication refusée
+  n'enregistre plus le brouillon ; l'écran garde toujours ce qui a été saisi.
+- Les ports de persistance gagnent une méthode chacun : `ContentRootRepository::lock()` et
+  `DimensionContentRepository::refresh()`. Une application qui les implémente l'ajoute.
 
 ### Corrigé
 
@@ -22,6 +26,14 @@ La prochaine version est la 0.5.3-alpha.
 - Avec `phil/markup-bundle`, les contenus se publient par son compilateur, avec les formats qu'il ajoute, quel que soit
   l'ordre des bundles. Sans lui, le texte publié passe par le `HtmlRenderer` de l'application : la coloration et la
   typographie s'appliquent.
+
+### Sécurité
+
+- Deux personnes qui modifient le même brouillon n'effacent plus en silence le travail l'une de l'autre. La seconde est
+  refusée, garde ce qu'elle a saisi et voit ce que dit maintenant le brouillon ; un nom ou un numéro de téléphone retiré
+  par la première ne revient plus. En PHP, `ContentManager::draftRevision()` donne la révision que prennent `edit()`,
+  `editAndPublish()`, `publish()` et `removeDraft()`. Une application qui a remplacé le gabarit de modification y ajoute
+  le champ caché `revision`.
 
 ## 0.5.2-alpha - 2026-12-26
 

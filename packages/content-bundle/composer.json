@@ -62,6 +62,7 @@
         "symfony/event-dispatcher": "^8.2",
         "symfony/filesystem": "^8.2",
         "symfony/framework-bundle": "^8.2",
+        "symfony/process": "^8.2",
         "symfony/security-bundle": "^8.2.2",
         "symfony/security-core": "^8.2.2",
         "symfony/security-csrf": "^8.2",

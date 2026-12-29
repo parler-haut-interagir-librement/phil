@@ -39,12 +39,14 @@ A locale is a `Locale` or its string form. Data uses the keys of the normalized 
 | Method | Returns | Does |
 |---|---|---|
 | `create(string $resourceKey, Locale\|string $locale, array $data = [])` | `ContentReference` | builds a root through `ContentRootFactory`, flushes it (a database-generated identifier exists only then), and writes its first draft in the locale, version 1, `unpublished` |
-| `edit(ContentReference, Locale\|string, array $data)` | `void` | edits the draft of the locale, forking a frozen version first ([publication.md](publication.md#editing)) |
-| `publish(ContentReference, Locale\|string, bool $acceptLosses = false)` | `void` | publishes the locale, then dispatches `PagePublished`; a body that loses content in UJO is refused unless `$acceptLosses` ([publication.md](publication.md#a-publication-that-loses-content-is-refused)) |
+| `edit(ContentReference, Locale\|string, array $data, ?string $revision = null)` | `void` | edits the draft of the locale, forking a frozen version first ([publication.md](publication.md#editing)) |
+| `editAndPublish(ContentReference, Locale\|string, array $data, bool $acceptLosses = false, ?string $revision = null)` | `void` | edits, then publishes, in one transaction: what goes online is what was given, and a refusal leaves the draft as it was |
+| `publish(ContentReference, Locale\|string, bool $acceptLosses = false, ?string $revision = null)` | `void` | publishes the locale, then dispatches `PagePublished`; a body that loses content in UJO is refused unless `$acceptLosses` ([publication.md](publication.md#a-publication-that-loses-content-is-refused)) |
 | `unpublish(ContentReference, Locale\|string)` | `void` | takes the locale offline, then dispatches `PageRetired`; its route stays |
-| `removeDraft(ContentReference, Locale\|string)` | `void` | puts back the draft the locale was last published from |
+| `removeDraft(ContentReference, Locale\|string, ?string $revision = null)` | `void` | puts back the draft the locale was last published from |
 | `delete(ContentReference)` | `void` | removes every row of the root in both stages and every version, its working copies, every route of it, current and history, then the root: its addresses are free again; dispatches `PageRetired` for each locale that was live |
 | `draft(ContentReference, Locale\|string)` | `array<string, mixed>` | the latest draft of the locale, merged over its shared row and normalized |
+| `draftRevision(ContentReference, Locale\|string)` | `string` | the revision of that draft, to give back to the method that writes over it |
 | `live(ContentReference, Locale\|string)` | `array<string, mixed>` | what a reader of the locale is served, along its declared fallback chain, normalized |
 | `list(string $resourceKey)` | `list<ContentReference>` | every root of the kind |
 | `status(ContentReference)` | `list<ContentStatus>` | one status per locale of the latest draft version, ordered by locale; empty for a root without draft |
@@ -55,6 +57,29 @@ A locale is a `Locale` or its string form. Data uses the keys of the normalized 
 `ContentStatus` is a readonly value with public `reference`, `locale` (string), `draftVersion` (int), `place`
 (`?string`), `slug` (`?string`) and `liveVersion` (`?int`, the version readers of the locale are served).
 
+### Two editors of one draft
+
+A caller that shows a draft and writes it back later — a form, an API — reads its revision first, then the draft, and
+gives the revision back:
+
+```php
+$revision = $contents->draftRevision($news, 'fr');
+$draft = $contents->draft($news, 'fr');
+
+// In the request that saves the form:
+$contents->edit($news, 'fr', $submitted, $revision);
+```
+
+- When the draft says something else by now, nothing is written and `DraftChanged` is thrown.
+- The revision is a digest of the normalized values of the shared and the localized draft rows. The place, the
+  version and the publication date are not part of it: saving or publishing the same text keeps the revision. A value
+  shared by the locales is, so an edit of it in another locale counts.
+- The comparison and the write hold a lock on the root, in one transaction. MySQL, MariaDB and PostgreSQL make the second
+  request wait for the first; SQLite has no row lock.
+- Called inside a transaction already open, the methods compare with what that transaction sees: on MySQL, open it
+  after nothing was read in it, or compare before opening it.
+- Without a revision, the last write wins: a migration or a command needs none.
+
 ### Errors
 
 Every method that takes a locale refuses one that `phil_content.locales` does not serve, or that is malformed,
@@ -64,6 +89,7 @@ with `InvalidDimension`. The refusals of the domain all implement `Phil\Ddd\Exce
 |---|---|
 | `InvalidDimension` | a locale malformed or not served |
 | `InvalidContent` | a submitted value refused, a malformed reference, a second root of a single kind, found before the creation or refused by the store when another creation recorded it meanwhile |
+| `DraftChanged` | the draft is no longer the one of the `$revision` given |
 | `PublicationLosesContent` | publishing would lose part of the body in UJO, and the losses were not accepted |
 | `ContentNotFound` | no root for the reference; no draft or no live row where one is needed; nothing published along the chain |
 | `SlugTaken` | the slug is the current address of another root of the same kind in the locale, found before the route is written or refused by the store when another publication took it meanwhile |

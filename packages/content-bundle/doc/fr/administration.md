@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2973cf9540abc84ae482a13142c64e98784a9ccf50e00eb64eebbd6d8b8f2ce3 -->
+<!-- phil-dev source-sha256=595c18aec25d77b9b5f6e8ed41066236469d1036c1c7b69ed67ea24132cbf7c6 -->
 # Administration et copies de travail
 
 L'administration modifie et publie les contenus depuis un tableau de bord. Ses écrans passent par les services
@@ -58,7 +58,7 @@ référencement — et ses boutons :
 | Bouton | Fait |
 |---|---|
 | Enregistrer le brouillon | `ContentManager::edit()` ; l'enregistrement automatique de l'auteur est écarté |
-| Publier | enregistre, puis `ContentManager::publish()`. Un corps que la conversion en UJO ne garde pas entier est refusé : l'écran liste ce qui serait perdu, et publie une fois « publier quand même » coché |
+| Publier | `ContentManager::editAndPublish()` : enregistre et publie, ou ne fait ni l'un ni l'autre. Un corps que la conversion en UJO ne garde pas entier est refusé : l'écran liste ce qui serait perdu, et publie une fois « publier quand même » coché |
 | Mettre hors ligne | `ContentManager::unpublish()` |
 | Écarter les modifications | `ContentManager::removeDraft()` |
 | Planifier, annuler ce qui est planifié | `PublicationSchedule::schedule()` et `cancel()`, à un moment de `admin.timezone` ; montrés seulement quand une planification est installée |
@@ -68,6 +68,12 @@ référencement — et ses boutons :
 
 - **Un refus montre sa raison** et garde ce qui a été saisi, avec la réponse 422 : un slug pris, une valeur refusée,
   une publication qui perd du contenu.
+- **Deux personnes sur un même brouillon** : chaque formulaire porte la `revision` du brouillon qu'il montre. Quand
+  quelqu'un d'autre a modifié le brouillon depuis, enregistrer, publier, écarter les modifications, utiliser un brouillon
+  nommé ou restaurer un enregistrement automatique est refusé, avec la réponse 422, et rien n'est écrit. L'écran garde ce
+  qui a été saisi, liste chaque champ dont le brouillon dit autre chose, et prend la nouvelle révision : enregistrer de
+  nouveau est alors un choix. Un gabarit de l'application qui remplace `@PhilContent/admin/edit.html.twig` garde le champ
+  caché `revision` ; un formulaire qui en est dépourvu est refusé de la même façon.
 - **Chaque formulaire porte un jeton CSRF** d'identifiant `phil_content_admin` ; un formulaire qui en est dépourvu reçoit
   la réponse 400.
 - **Chaque écran est servi `no-store`.**
@@ -142,14 +148,15 @@ seulement quand un rédacteur l'applique. Elle est stockée dans la table `phil_
 | `autosave(ContentReference, $locale, string $author, array $data): WorkingCopy` | garde l'enregistrement automatique de l'auteur |
 | `autosaved(ContentReference, $locale, string $author): ?WorkingCopy` | l'enregistrement automatique de l'auteur |
 | `discardAutosave(ContentReference, $locale, string $author)` | le retire, s'il y en a un |
-| `applyAutosave(ContentReference, $locale, string $author)` | l'écrit dans le brouillon par `ContentManager::edit()`, puis le retire |
+| `applyAutosave(ContentReference, $locale, string $author, ?string $revision = null)` | l'écrit dans le brouillon par `ContentManager::edit()`, puis le retire |
 | `saveNamed(ContentReference, $locale, string $name, string $author, array $data): WorkingCopy` | garde un brouillon nommé |
 | `named(ContentReference, $locale): list<WorkingCopy>` | les brouillons nommés, par nom |
-| `applyNamed(ContentReference, $locale, string $name)` | écrit un brouillon nommé dans le brouillon |
+| `applyNamed(ContentReference, $locale, string $name, ?string $revision = null)` | écrit un brouillon nommé dans le brouillon |
 | `deleteNamed(ContentReference, $locale, string $name)` | le retire |
 
 - Les données sont les données soumises du pipeline ([pipeline.md](pipeline.md#données-soumises)), 256 Kio de JSON au
-  plus ; elles sont validées à l'application, comme n'importe quelle modification.
+  plus ; elles sont validées à l'application, comme n'importe quelle modification. Avec une `$revision`, elles
+  s'appliquent à ce brouillon seulement ([content-manager.md](content-manager.md#deux-rédacteurs-sur-un-même-brouillon)).
 - Un contenu qui n'existe pas, ou une locale non servie, est refusé avant que rien ne soit gardé. Un enregistrement
   automatique ou un brouillon nommé absent donne une `ContentNotFound`.
 - `ContentManager::delete()` retire avec le contenu ses copies de travail.

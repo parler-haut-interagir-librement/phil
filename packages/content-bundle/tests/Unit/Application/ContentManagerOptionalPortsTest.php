@@ -40,6 +40,10 @@ final class ContentManagerOptionalPortsTest extends TestCase
         $manager->publish($reference, 'fr');
         self::assertSame('published', $manager->status($reference)[0]->place);
 
+        $manager->editAndPublish($reference, 'en', ['excerptTitle' => 'Opening']);
+        self::assertSame('Opening', $manager->live($reference, 'en')['excerptTitle'], 'A locale without a draft until then.');
+
+        $manager->unpublish($reference, 'en');
         $manager->unpublish($reference, 'fr');
         self::assertSame('unpublished', $manager->status($reference)[0]->place);
 

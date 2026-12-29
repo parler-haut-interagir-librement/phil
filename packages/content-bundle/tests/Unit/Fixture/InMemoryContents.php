@@ -17,6 +17,7 @@ use Phil\ContentBundle\Application\DataMapper\SeoDataMapper;
 use Phil\ContentBundle\Application\DataMapper\TemplateDataMapper;
 use Phil\ContentBundle\Application\Editing\AuthorRawHtml;
 use Phil\ContentBundle\Application\Editing\ContentEditor;
+use Phil\ContentBundle\Application\Editing\DraftRevisions;
 use Phil\ContentBundle\Application\Merger\BodyMerger;
 use Phil\ContentBundle\Application\Merger\ExcerptMerger;
 use Phil\ContentBundle\Application\Merger\LinkMerger;
@@ -75,6 +76,8 @@ final readonly class InMemoryContents
     public ContentWorkflow $workflow;
 
     public ContentVersions $versions;
+
+    public DraftRevisions $revisions;
 
     public ContentPublisher $publisher;
 
@@ -143,6 +146,7 @@ final readonly class InMemoryContents
         $normalizer = $this->normalizer;
 
         $this->versions = new ContentVersions($this->rows, $copier, $this->transaction);
+        $this->revisions = new DraftRevisions($this->versions, $this->rows, $normalizer, $this->transaction);
         $this->rawHtml = $rawHtml instanceof RawHtmlPermission ? new AuthorRawHtml($rawHtml) : null;
         $converter = new UjoBodyConverter($compiler instanceof DefaultCompiler ? $compiler : new DefaultCompiler(), $purifier, rawHtml: $rawHtml instanceof RawHtmlPermission);
         $this->publisher = new ContentPublisher($this->rows, $this->roots, $this->versions, $copier, $this->workflow, $routeUpdater, $this->transaction, $normalizer, $converter, $this->clock, $converter);
@@ -170,6 +174,7 @@ final readonly class InMemoryContents
             $this->reader,
             $aggregator,
             $normalizer,
+            $this->revisions,
             $this->locales,
             $this->transaction,
             $this->routes,
@@ -195,6 +200,7 @@ final readonly class InMemoryContents
             $this->reader,
             $this->aggregator,
             $this->normalizer,
+            $this->revisions,
             $this->locales,
             $this->transaction,
             $this->routes,

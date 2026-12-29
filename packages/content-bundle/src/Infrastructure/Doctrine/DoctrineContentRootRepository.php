@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ContentBundle\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Phil\ContentBundle\Domain\Content\ContentRoot;
@@ -37,6 +38,15 @@ final readonly class DoctrineContentRootRepository implements ContentRootReposit
         $identifier = new RootIdentifiers($this->entityManager)->fromString($class, $reference->resourceId);
 
         return null === $identifier ? null : $this->entityManager->find($class, $identifier);
+    }
+
+    /**
+     * A row lock on MySQL, MariaDB and PostgreSQL; SQLite has none, and lets one transaction write at a time.
+     */
+    #[Override]
+    public function lock(ContentRoot $root): void
+    {
+        $this->entityManager->lock($root, LockMode::PESSIMISTIC_WRITE);
     }
 
     /**

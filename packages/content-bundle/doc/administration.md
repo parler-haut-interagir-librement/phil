@@ -56,7 +56,7 @@ description and canonical URL, the text's format and the text, and the three SEO
 | Button | Does |
 |---|---|
 | Save the draft | `ContentManager::edit()`; the author's autosave is discarded |
-| Publish | saves, then `ContentManager::publish()`. A body the conversion into UJO does not keep whole is refused: the page lists what would be lost, and publishes once « publish anyway » is ticked |
+| Publish | `ContentManager::editAndPublish()`: saves and publishes, or does neither. A body the conversion into UJO does not keep whole is refused: the page lists what would be lost, and publishes once « publish anyway » is ticked |
 | Take offline | `ContentManager::unpublish()` |
 | Discard the changes | `ContentManager::removeDraft()` |
 | Schedule, cancel what is scheduled | `PublicationSchedule::schedule()` and `cancel()`, at a moment of `admin.timezone`; shown only when a schedule is installed |
@@ -66,6 +66,11 @@ description and canonical URL, the text's format and the text, and the three SEO
 
 - **A refusal shows its reason** and keeps what was typed, answered 422: a slug taken, a value refused, a publication
   that loses content.
+- **Two people on one draft**: each form carries the `revision` of the draft it shows. When someone else changed the
+  draft since, to save, publish, discard the changes, use a named draft or restore an autosave is refused, answered 422,
+  and nothing is written. The page keeps what was typed, lists each field whose draft says something else, and takes the
+  new revision: saving again is then a choice. A template of the application that replaces
+  `@PhilContent/admin/edit.html.twig` keeps the hidden field `revision`; a form without it is refused the same way.
 - **Every form carries a CSRF token** of the id `phil_content_admin`; a form without it is answered 400.
 - **Every page is answered `no-store`.**
 - **The author** is the user identifier of the security token; a request without a signed-in user is refused.
@@ -137,14 +142,15 @@ is stored in the table `phil_content_working_copy` ([storage.md](storage.md#work
 | `autosave(ContentReference, $locale, string $author, array $data): WorkingCopy` | keeps the author's autosave |
 | `autosaved(ContentReference, $locale, string $author): ?WorkingCopy` | the author's autosave |
 | `discardAutosave(ContentReference, $locale, string $author)` | removes it, if any |
-| `applyAutosave(ContentReference, $locale, string $author)` | writes it into the draft through `ContentManager::edit()`, then removes it |
+| `applyAutosave(ContentReference, $locale, string $author, ?string $revision = null)` | writes it into the draft through `ContentManager::edit()`, then removes it |
 | `saveNamed(ContentReference, $locale, string $name, string $author, array $data): WorkingCopy` | keeps a named draft |
 | `named(ContentReference, $locale): list<WorkingCopy>` | the named drafts, by name |
-| `applyNamed(ContentReference, $locale, string $name)` | writes a named draft into the draft |
+| `applyNamed(ContentReference, $locale, string $name, ?string $revision = null)` | writes a named draft into the draft |
 | `deleteNamed(ContentReference, $locale, string $name)` | removes it |
 
 - The data is the submitted data of the pipeline ([pipeline.md](pipeline.md#submitted-data)), 256 KiB of JSON at most;
-  it is validated when applied, as any edit.
+  it is validated when applied, as any edit. With a `$revision`, it is applied to that draft only
+  ([content-manager.md](content-manager.md#two-editors-of-one-draft)).
 - A content that does not exist, or a locale not served, is refused before anything is kept. A missing autosave or named
   draft is a `ContentNotFound`.
 - `ContentManager::delete()` removes the working copies of the content with it.

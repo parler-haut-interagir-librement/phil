@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=563e9df32bf7ada68f91e44912bcb52b81d3f327e1f67b5366ff48cc0bdc7174 -->
+<!-- phil-dev source-sha256=a890678cd059ed05e16728564f03b82785aba5194fbf884361ead45f8e5b4dc1 -->
 # Points d'extension
 
 Ce qu'une application implémente, remplace ou utilise. Chaque port a un adaptateur Doctrine enregistré quand le noyau a
@@ -19,6 +19,7 @@ Adaptateur Doctrine : `DoctrineDimensionContentRepository`.
 | `latestVersion(ContentRoot $root, Stage $stage): ?Version` | la plus haute version qui a au moins une ligne de la racine dans l'étape, localisée ou non ; `null` s'il n'y en a aucune |
 | `latestLocalizedVersion(ContentRoot $root, Stage $stage, Locale $locale): ?Version` | la plus haute version qui a une ligne de la locale dans l'étape ; `null` s'il n'y en a aucune |
 | `findVersions(ContentRoot $root, Stage $stage, Locale $locale): list<DimensionContent>` | chaque ligne de la locale dans l'étape, une par version, la plus récente d'abord : l'historique d'une locale en une seule recherche |
+| `refresh(DimensionContent $row): void` | relit une ligne enregistrée, par-dessus ce qui en était chargé : un brouillon est comparé tel que le stockage le garde maintenant |
 | `add(DimensionContent $row): void` | enregistre une nouvelle ligne, écrite quand la transaction vide vers la base |
 | `remove(DimensionContent $row): void` | supprime une ligne enregistrée quand la transaction vide vers la base |
 
@@ -53,6 +54,7 @@ locale (la seconde est respectée par `RouteUpdater`, qui retire la route actuel
 | Méthode | Contrat |
 |---|---|
 | `find(ContentReference $reference): ?ContentRoot` | la racine que nomme la référence, ou `null` quand aucune n'existe ou que l'identifiant ne peut pas être un identifiant de son genre |
+| `lock(ContentRoot $root): void` | retient la racine jusqu'à la fin de la transaction : une autre transaction qui la verrouille attend, et les brouillons d'un contenu s'écrivent une opération à la fois |
 | `findAll(string $resourceKey): list<ContentRoot>` | chaque racine du genre |
 | `referenceOf(ContentRoot $root): ContentReference` | le nom de la racine hors du stockage ; lève `InvalidContent` quand son identifiant n'a pas de forme en chaîne (ou n'est pas encore défini) |
 | `add(ContentRoot $root): void` | enregistre une nouvelle racine |

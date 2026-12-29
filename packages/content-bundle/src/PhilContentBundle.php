@@ -20,6 +20,7 @@ use Phil\ContentBundle\Application\DataMapper\RoutableDataMapper;
 use Phil\ContentBundle\Application\DataMapper\SeoDataMapper;
 use Phil\ContentBundle\Application\DataMapper\TemplateDataMapper;
 use Phil\ContentBundle\Application\Editing\ContentEditor;
+use Phil\ContentBundle\Application\Editing\DraftRevisions;
 use Phil\ContentBundle\Application\Editing\WorkingCopies;
 use Phil\ContentBundle\Application\Merger\BodyMerger;
 use Phil\ContentBundle\Application\Merger\ExcerptMerger;
@@ -547,7 +548,7 @@ final class PhilContentBundle extends AbstractBundle
         $services->set(DimensionContentCopier::class)
             ->args([tagged_iterator(self::MERGER_TAG)]);
 
-        foreach ([ContentVersions::class, LiveContentReader::class, PublishedContents::class, RouteUpdater::class, RouteResolver::class, ContentEditor::class, ContentManager::class] as $service) {
+        foreach ([ContentVersions::class, LiveContentReader::class, PublishedContents::class, RouteUpdater::class, RouteResolver::class, ContentEditor::class, DraftRevisions::class, ContentManager::class] as $service) {
             $services->set($service)->autowire();
         }
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=46c57df374d6394840e553eac5e245b4b84b331d9a40fdefb76d2a0865499597 -->
+<!-- phil-dev source-sha256=80e33be888e7f4d76114f027d8278facde4775c1a4d1d39038b87eb5ccbab6f3 -->
 # Référence de l'API
 
 Chaque classe et interface du bundle, par couche. Tous les espaces de noms sont sous `Phil\ContentBundle`. « Port »
@@ -97,6 +97,7 @@ Chaque classe implémente `Phil\Ddd\Exception\DomainError`.
 | `InvalidContent` | `InvalidArgumentException` | Une valeur de capacité, une référence, un slug, une URL ou un lien refusés ; une seconde racine d'un genre unique (`singleKindTaken()`) |
 | `ContentNotFound` | `RuntimeException` | Aucune ligne, racine, contenu en ligne, enregistrement automatique ou brouillon nommé là où il en faut un |
 | `SlugTaken` | `RuntimeException` | Le slug est l'adresse actuelle d'une autre racine (`by()`), ou a été pris par une autre publication entre la vérification et l'écriture (`meanwhile()`) |
+| `DraftChanged` | `RuntimeException` | Le brouillon n'est plus celui qu'a lu l'appelant ; rien n'a été écrit |
 | `TransitionRefused` | `RuntimeException` | Le workflow ne permet pas l'opération |
 
 ## Application
@@ -129,6 +130,7 @@ Chaque classe implémente `Phil\Ddd\Exception\DomainError`.
 | `Merger\TemplateMerger`, `WorkflowMerger`, `SeoMerger`, `ExcerptMerger`, `LinkMerger`, `RoutableMerger`, `BodyMerger` | implémenté | Un fusionneur par capacité |
 | `Normalizer\TemplateNormalizer`, `WorkflowNormalizer`, `SeoNormalizer`, `ExcerptNormalizer`, `LinkNormalizer`, `RoutableNormalizer`, `BodyNormalizer` | implémenté | Un normaliseur par capacité |
 | `Editing\ContentEditor` | implémenté | Écrit des données soumises sur le brouillon d'une locale, en créant versions et lignes au besoin |
+| `Editing\DraftRevisions` | implémenté | La révision d'un brouillon, par laquelle est refusée une modification faite à partir d'un plus ancien |
 | `Publication\ContentWorkflow` | implémenté | La machine à états de `symfony/workflow` |
 | `Publication\ContentPublisher` | implémenté | Publier, dépublier, retirer un brouillon ; un corps publié en UJO |
 | `Publication\BodyConverter` | port | Le corps d'un brouillon converti en l'UJO qu'enregistre une ligne publiée |

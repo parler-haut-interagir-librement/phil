@@ -16,6 +16,7 @@ use Phil\ContentBundle\Application\Publication\ContentArchive;
 use Phil\ContentBundle\Application\Publication\ConversionLoss;
 use Phil\ContentBundle\Application\Publication\Publication;
 use Phil\ContentBundle\Domain\Exception\ContentNotFound;
+use Phil\ContentBundle\Domain\Exception\DraftChanged;
 use Phil\ContentBundle\Domain\Exception\InvalidContent;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\ContentBundle\Infrastructure\Security\ContentPermission;
@@ -43,7 +44,9 @@ use Twig\Environment;
  * - **The editing page** of one content in one locale edits the draft's fields — those its capabilities give —,
  *   publishes it, takes it offline, discards its pending changes, schedules its publication when a schedule is
  *   installed, keeps and applies named drafts, and restores the author's autosave. A publication that loses content
- *   is refused with the list of what it loses, until the editor ticks « accept the losses ».
+ *   is refused with the list of what it loses, until the editor ticks « accept the losses ». Its forms carry the
+ *   revision of the draft they show: when someone else changed it meanwhile, nothing is written, and the page keeps what
+ *   was typed beside what the draft says now.
  * - **The autosave** endpoint keeps what the editing form holds for its author alone; the page's Stimulus controller
  *   posts it once the typing stops.
  *
@@ -193,13 +196,13 @@ final readonly class ContentAdminController
         }
 
         $data = $this->submitted($request);
+        // A form without its revision is refused as one that is out of date.
+        $revision = $request->request->getString('revision');
 
         try {
-            $done = $this->apply($action, $content, $locale, $data, $request);
-        } catch (PublicationLosesContent $publicationLosesContent) {
-            return $this->page($content, $locale, $data, $publicationLosesContent, null, Response::HTTP_UNPROCESSABLE_ENTITY);
+            $done = $this->apply($action, $content, $locale, $data, $revision, $request);
         } catch (DomainError $domainError) {
-            return $this->page($content, $locale, $data, $domainError, null, Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->page($content, $locale, $data, $domainError, null, Response::HTTP_UNPROCESSABLE_ENTITY, $revision);
         }
 
         return $this->seeOther(self::EDIT_ROUTE, ['reference' => $content->toString(), 'locale' => $locale, 'done' => $done]);
@@ -263,21 +266,20 @@ final readonly class ContentAdminController
      *
      * @throws DomainError
      */
-    private function apply(string $action, ContentReference $content, string $locale, array $data, Request $request): string
+    private function apply(string $action, ContentReference $content, string $locale, array $data, string $revision, Request $request): string
     {
         $author = $this->author();
         $name = trim($request->request->getString('name'));
 
         switch ($action) {
             case 'save':
-                $this->contents->edit($content, $locale, $data);
+                $this->contents->edit($content, $locale, $data, $revision);
                 $this->copies->discardAutosave($content, $locale, $author);
 
                 return 'saved';
             case 'publish':
-                $this->contents->edit($content, $locale, $data);
+                $this->contents->editAndPublish($content, $locale, $data, '1' === $request->request->getString('accept_losses'), $revision);
                 $this->copies->discardAutosave($content, $locale, $author);
-                $this->contents->publish($content, $locale, '1' === $request->request->getString('accept_losses'));
 
                 return 'published';
             case 'unpublish':
@@ -285,7 +287,7 @@ final readonly class ContentAdminController
 
                 return 'unpublished';
             case 'remove_draft':
-                $this->contents->removeDraft($content, $locale);
+                $this->contents->removeDraft($content, $locale, $revision);
 
                 return 'draft_removed';
             case 'schedule':
@@ -301,7 +303,7 @@ final readonly class ContentAdminController
 
                 return 'named_saved';
             case 'apply_named':
-                $this->copies->applyNamed($content, $locale, $name);
+                $this->copies->applyNamed($content, $locale, $name, $revision);
 
                 return 'named_applied';
             case 'delete_named':
@@ -309,7 +311,7 @@ final readonly class ContentAdminController
 
                 return 'named_deleted';
             case 'apply_autosave':
-                $this->copies->applyAutosave($content, $locale, $author);
+                $this->copies->applyAutosave($content, $locale, $author, $revision);
 
                 return 'autosave_applied';
             case 'discard_autosave':
@@ -324,16 +326,25 @@ final readonly class ContentAdminController
     /**
      * The editing page: the draft, or what was submitted when it was refused, with the reason.
      *
+     * A refused form keeps the revision it was made from, so that a change made meanwhile is still noticed the next
+     * time; once its author is warned of that change, it takes the revision of the draft shown beside it.
+     *
      * @param array<string, mixed>|null $submitted
      */
-    private function page(ContentReference $content, string $locale, ?array $submitted, ?DomainError $error, ?string $done, int $status = Response::HTTP_OK): Response
+    private function page(ContentReference $content, string $locale, ?array $submitted, ?DomainError $error, ?string $done, int $status = Response::HTTP_OK, ?string $revision = null): Response
     {
+        $stale = $error instanceof DraftChanged;
+
+        try {
+            $current = $this->contents->draftRevision($content, $locale);
+        } catch (DomainError $domainError) {
+            throw new NotFoundHttpException($domainError->getMessage(), $domainError);
+        }
+
         try {
             $draft = $this->contents->draft($content, $locale);
         } catch (ContentNotFound) {
             $draft = [];
-        } catch (DomainError $domainError) {
-            throw new NotFoundHttpException($domainError->getMessage(), $domainError);
         }
 
         $values = [...$draft, ...$submitted ?? []];
@@ -351,6 +362,9 @@ final readonly class ContentAdminController
             'losses' => $error instanceof PublicationLosesContent ? $error->losses : $losses,
             'refusal' => $refusal === $error?->getMessage() ? null : $refusal,
             'error' => $error?->getMessage(),
+            'stale' => $stale,
+            'current' => $stale ? array_filter($draft, static fn (mixed $value, string $field): bool => \array_key_exists($field, $submitted ?? []) && $submitted[$field] !== $value, \ARRAY_FILTER_USE_BOTH) : [],
+            'revision' => $stale ? $current : $revision ?? $current,
             'done' => '' === $done ? null : $done,
             'named' => $this->copies->named($content, $locale),
             'autosaved' => $this->copies->autosaved($content, $locale, $this->author()),

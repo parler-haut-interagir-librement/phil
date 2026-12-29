@@ -13,6 +13,10 @@ The next version is 0.5.3-alpha.
 ### Changed
 
 - Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+- « Publish » in the administration saves and publishes in one transaction: a refused publication no longer saves the
+  draft; the page still keeps what was typed.
+- The persistence ports gain a method each: `ContentRootRepository::lock()` and `DimensionContentRepository::refresh()`.
+  An application that implements them adds it.
 
 ### Fixed
 
@@ -20,6 +24,13 @@ The next version is 0.5.3-alpha.
   error 500.
 - With `phil/markup-bundle`, contents are published by its compiler, with the formats it adds, whatever the order of the
   bundles. Without it, published text goes through the application's `HtmlRenderer`, so highlighting and typography apply.
+
+### Security
+
+- Two people editing the same draft no longer erase each other's work in silence. The second one is refused, keeps what
+  they typed and sees what the draft says now; a name or a phone number the first one removed no longer comes back. From
+  PHP, `ContentManager::draftRevision()` gives the revision that `edit()`, `editAndPublish()`, `publish()` and
+  `removeDraft()` take. An application that replaced the editing template adds the hidden field `revision`.
 
 ## 0.5.2-alpha - 2026-12-26
 

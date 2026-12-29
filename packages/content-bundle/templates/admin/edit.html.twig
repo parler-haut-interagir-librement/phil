@@ -10,7 +10,22 @@
     </p>
 
     {% if done %}<p role="status">{{ ('done.' ~ done)|trans({}, 'phil_content') }}</p>{% endif %}
-    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    {% if stale %}
+        <p role="alert">{{ 'admin.stale'|trans({}, 'phil_content') }}{% if current is not empty %} {{ 'admin.stale_form'|trans({}, 'phil_content') }}{% endif %}</p>
+        {% if current is not empty %}
+            <section aria-labelledby="phil-content-current-title">
+                <h2 id="phil-content-current-title">{{ 'admin.current'|trans({}, 'phil_content') }}</h2>
+                <dl id="phil-content-current">
+                    {% for field, value in current %}
+                        <dt>{{ ('field.' ~ field)|trans({}, 'phil_content') }}</dt>
+                        <dd style="white-space: pre-wrap">{{ value is same as(true) ? 'admin.yes'|trans({}, 'phil_content') : value is same as(false) ? 'admin.no'|trans({}, 'phil_content') : value ?? '–' }}</dd>
+                    {% endfor %}
+                </dl>
+            </section>
+        {% endif %}
+    {% elseif error %}
+        <p role="alert">{{ error }}</p>
+    {% endif %}
 
     <ul>
         {% for status in statuses %}
@@ -23,6 +38,7 @@
             <h2 id="phil-content-autosave">{{ 'admin.autosave'|trans({}, 'phil_content') }}</h2>
             <p>{{ 'admin.autosaved_at'|trans({'%at%': autosaved.savedAt|date('Y-m-d H:i', timezone)}, 'phil_content') }}</p>
             <input type="hidden" name="_token" value="{{ csrf_token }}">
+            <input type="hidden" name="revision" value="{{ revision }}">
             <button type="submit" name="action" value="apply_autosave">{{ 'action.apply_autosave'|trans({}, 'phil_content') }}</button>
             <button type="submit" name="action" value="discard_autosave">{{ 'action.discard_autosave'|trans({}, 'phil_content') }}</button>
         </form>
@@ -33,6 +49,7 @@
           data-phil--content-bundle--autosave-url-value="{{ path('phil_content_admin_autosave', {reference: reference.toString, locale: locale}) }}"
           data-action="input->phil--content-bundle--autosave#schedule">
         <input type="hidden" name="_token" value="{{ csrf_token }}">
+        <input type="hidden" name="revision" value="{{ revision }}">
 
         {% for field in text_fields %}
             <p>
@@ -90,6 +107,7 @@
                 <li>
                     <form method="post">
                         <input type="hidden" name="_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="revision" value="{{ revision }}">
                         <input type="hidden" name="name" value="{{ copy.name }}">
                         {{ copy.name }} — {{ copy.author }}, {{ copy.savedAt|date('Y-m-d H:i', timezone) }}
                         <button type="submit" name="action" value="apply_named">{{ 'action.apply_named'|trans({}, 'phil_content') }}</button>

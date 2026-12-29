@@ -125,6 +125,7 @@ final class ContentPermissionsTest extends WebTestCase
         self::assertCount(0, $crawler->selectButton('Take offline'));
         self::assertCount(0, $crawler->filter('#phil-content-delete'));
         $token = $crawler->filter('input[name=_token]')->attr('value');
+        $revision = $crawler->filter('input[name=revision]')->attr('value');
 
         foreach (['publish', 'unpublish', 'schedule', 'cancel_schedule', 'delete'] as $action) {
             $this->client->request('POST', $this->page($page), ['_token' => $token, 'action' => $action, 'transition' => 'publish', 'at' => '2026-12-01T08:00']);
@@ -135,7 +136,7 @@ final class ContentPermissionsTest extends WebTestCase
         self::assertTrue($this->contents()->exists($page));
         self::assertSame('published', $this->contents()->status($page)[0]->place);
 
-        $this->client->request('POST', $this->page($page), ['_token' => $token, 'action' => 'save', 'content' => ['bodySource' => 'Qui sommes-nous']]);
+        $this->client->request('POST', $this->page($page), ['_token' => $token, 'revision' => $revision, 'action' => 'save', 'content' => ['bodySource' => 'Qui sommes-nous']]);
         self::assertResponseRedirects($this->page($page).'?done=saved');
         self::assertSame('Qui sommes-nous', $this->contents()->draft($page, 'fr')['bodySource']);
 

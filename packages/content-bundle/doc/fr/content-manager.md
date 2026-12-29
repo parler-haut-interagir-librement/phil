@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb0cd0f7186cbe4d359db20f35d1d2e2edb8c65aa48cb43e32e008001b81f637 -->
+<!-- phil-dev source-sha256=46b29b0398dc0067e1b5dbb9b44c44f09430996f04aee3d6fb3251f4c7cefde4 -->
 # Écrire du contenu depuis PHP et depuis les migrations
 
 `Phil\ContentBundle\Application\ContentManager` est l'interface PHP du bundle : ce qu'appellent les commandes de
@@ -40,12 +40,14 @@ Une locale est une `Locale` ou sa forme en chaîne. Les données utilisent les c
 | Méthode | Renvoie | Ce qu'elle fait |
 |---|---|---|
 | `create(string $resourceKey, Locale\|string $locale, array $data = [])` | `ContentReference` | construit une racine par `ContentRootFactory`, la vide vers la base (un identifiant généré par la base de données n'existe qu'à ce moment) et écrit son premier brouillon dans la locale, version 1, `unpublished` |
-| `edit(ContentReference, Locale\|string, array $data)` | `void` | modifie le brouillon de la locale, en créant d'abord une nouvelle version si la version est figée ([publication.md](publication.md#modifier)) |
-| `publish(ContentReference, Locale\|string)` | `void` | publie la locale |
+| `edit(ContentReference, Locale\|string, array $data, ?string $revision = null)` | `void` | modifie le brouillon de la locale, en créant d'abord une nouvelle version si la version est figée ([publication.md](publication.md#modifier)) |
+| `editAndPublish(ContentReference, Locale\|string, array $data, bool $acceptLosses = false, ?string $revision = null)` | `void` | modifie, puis publie, en une seule transaction : ce qui passe en ligne est ce qui a été donné, et un refus laisse le brouillon tel qu'il était |
+| `publish(ContentReference, Locale\|string, bool $acceptLosses = false, ?string $revision = null)` | `void` | publie la locale, puis répartit `PagePublished` ; un corps qui perd du contenu en UJO est refusé sans `$acceptLosses` |
 | `unpublish(ContentReference, Locale\|string)` | `void` | met la locale hors ligne ; sa route reste |
-| `removeDraft(ContentReference, Locale\|string)` | `void` | remet le brouillon à partir duquel la locale a été publiée en dernier |
+| `removeDraft(ContentReference, Locale\|string, ?string $revision = null)` | `void` | remet le brouillon à partir duquel la locale a été publiée en dernier |
 | `delete(ContentReference)` | `void` | retire chaque ligne de la racine dans les deux étapes et toutes les versions, ses copies de travail, chacune de ses routes, actuelles et historiques, puis la racine : ses adresses redeviennent libres ; répartit `PageRetired` pour chaque locale qui était en ligne |
 | `draft(ContentReference, Locale\|string)` | `array<string, mixed>` | le dernier brouillon de la locale, fusionné par-dessus sa ligne partagée et normalisé |
+| `draftRevision(ContentReference, Locale\|string)` | `string` | la révision de ce brouillon, à redonner à la méthode qui écrit par-dessus |
 | `live(ContentReference, Locale\|string)` | `array<string, mixed>` | ce qui est servi à un lecteur de la locale, le long de sa chaîne de repli déclarée, normalisé |
 | `list(string $resourceKey)` | `list<ContentReference>` | chaque racine du genre |
 | `status(ContentReference)` | `list<ContentStatus>` | un état par locale de la dernière version de brouillon, trié par locale ; vide pour une racine sans brouillon |
@@ -57,6 +59,29 @@ Une locale est une `Locale` ou sa forme en chaîne. Les données utilisent les c
 `draftVersion` (entier), `place` (`?string`), `slug` (`?string`) et `liveVersion` (`?int`, la version servie aux
 lecteurs de la locale).
 
+### Deux rédacteurs sur un même brouillon
+
+Un appelant qui montre un brouillon et le réécrit plus tard — un formulaire, une API — lit d'abord sa révision, puis le
+brouillon, et redonne la révision :
+
+```php
+$revision = $contents->draftRevision($news, 'fr');
+$draft = $contents->draft($news, 'fr');
+
+// Dans la requête qui enregistre le formulaire :
+$contents->edit($news, 'fr', $submitted, $revision);
+```
+
+- Quand le brouillon dit maintenant autre chose, rien n'est écrit et `DraftChanged` est levée.
+- La révision est une empreinte des valeurs normalisées des lignes de brouillon partagée et localisée. L'état, la version
+  et la date de publication n'en font pas partie : enregistrer ou publier le même texte garde la révision. Une valeur
+  partagée par les locales en fait partie : la modifier dans une autre locale compte.
+- La comparaison et l'écriture tiennent un verrou sur la racine, dans une seule transaction. MySQL, MariaDB et
+  PostgreSQL font attendre la seconde requête ; SQLite n'a pas de verrou de ligne.
+- Appelées dans une transaction déjà ouverte, les méthodes comparent avec ce que voit cette transaction : sur MySQL,
+  ouvrez-la sans rien y lire avant, ou comparez avant de l'ouvrir.
+- Sans révision, la dernière écriture l'emporte : une migration ou une commande n'en a pas besoin.
+
 ### Les erreurs
 
 Chaque méthode qui prend une locale refuse, par `InvalidDimension`, une locale que `phil_content.locales` ne sert pas
@@ -66,6 +91,7 @@ ou qui est mal formée. Les refus du domaine implémentent tous `Phil\Ddd\Except
 |---|---|
 | `InvalidDimension` | une locale mal formée ou non servie |
 | `InvalidContent` | une valeur soumise refusée, une référence mal formée, une seconde racine d'un genre unique, trouvée avant la création ou refusée par le magasin quand une autre création l'a enregistrée entre-temps |
+| `DraftChanged` | le brouillon n'est plus celui de la `$revision` donnée |
 | `PublicationLosesContent` | la publication ferait perdre une partie du corps en UJO, et les pertes n'ont pas été acceptées |
 | `ContentNotFound` | aucune racine pour la référence ; aucun brouillon ou aucune ligne en ligne là où il en faut une ; rien de publié le long de la chaîne |
 | `SlugTaken` | le slug est l'adresse actuelle d'une autre racine du même genre dans la locale, trouvée avant l'écriture de la route ou refusée par le magasin quand une autre publication l'a pris entre-temps |

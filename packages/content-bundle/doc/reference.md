@@ -96,6 +96,7 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 | `InvalidContent` | `InvalidArgumentException` | A capability value, reference, slug, URL or link refused; a second root of a single kind (`singleKindTaken()`) |
 | `ContentNotFound` | `RuntimeException` | No row, root, live content, autosave or named draft where one is needed |
 | `SlugTaken` | `RuntimeException` | The slug is another root's current address (`by()`), or was taken by another publication between the check and the write (`meanwhile()`) |
+| `DraftChanged` | `RuntimeException` | The draft is no longer the one the caller read; nothing was written |
 | `TransitionRefused` | `RuntimeException` | The workflow does not allow the operation |
 
 ## Application
@@ -128,6 +129,7 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 | `Merger\TemplateMerger`, `WorkflowMerger`, `SeoMerger`, `ExcerptMerger`, `LinkMerger`, `RoutableMerger`, `BodyMerger` | implemented | One merger per capability |
 | `Normalizer\TemplateNormalizer`, `WorkflowNormalizer`, `SeoNormalizer`, `ExcerptNormalizer`, `LinkNormalizer`, `RoutableNormalizer`, `BodyNormalizer` | implemented | One normalizer per capability |
 | `Editing\ContentEditor` | implemented | Writes submitted data onto the draft of a locale, forking and creating rows |
+| `Editing\DraftRevisions` | implemented | The revision of a draft, by which an edit made from an older one is refused |
 | `Publication\ContentWorkflow` | implemented | The `symfony/workflow` state machine |
 | `Publication\ContentPublisher` | implemented | Publish, unpublish, remove a draft; a published body in UJO |
 | `Publication\BodyConverter` | port | The body of a draft converted into the UJO a published row stores |

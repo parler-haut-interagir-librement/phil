@@ -133,15 +133,19 @@ final readonly class WorkingCopies
     /**
      * Writes the author's autosave into the draft, then removes it.
      *
+     * @param string|null $revision the revision of the draft it replaces, or `null` for any
+     *
      * @throws ContentNotFound when the author has no autosave
      * @throws DomainError     when the edit is refused
      */
-    public function applyAutosave(ContentReference $content, Locale|string $locale, string $author): void
+    public function applyAutosave(ContentReference $content, Locale|string $locale, string $author, ?string $revision = null): void
     {
-        $this->transaction->run(function () use ($content, $locale, $author): void {
-            $copy = $this->autosaved($content, $locale, $author) ?? throw ContentNotFound::autosave($content, $author);
+        // The content and the copy are read before the transaction, whose first statement must be the lock of the root
+        // that `ContentManager::edit()` takes.
+        $copy = $this->autosaved($content, $this->locale($content, $locale), $author) ?? throw ContentNotFound::autosave($content, $author);
 
-            $this->write($content, $copy);
+        $this->transaction->run(function () use ($content, $copy, $revision): void {
+            $this->write($content, $copy, $revision);
             $this->copies->remove($copy);
         });
     }
@@ -149,15 +153,14 @@ final readonly class WorkingCopies
     /**
      * Writes a named draft into the draft; the named draft stays.
      *
+     * @param string|null $revision the revision of the draft it replaces, or `null` for any
+     *
      * @throws ContentNotFound when no draft has that name
      * @throws DomainError     when the edit is refused
      */
-    public function applyNamed(ContentReference $content, Locale|string $locale, string $name): void
+    public function applyNamed(ContentReference $content, Locale|string $locale, string $name, ?string $revision = null): void
     {
-        $this->transaction->run(function () use ($content, $locale, $name): void {
-            $copy = $this->findNamed($content, $locale, $name);
-            $this->write($content, $copy);
-        });
+        $this->write($content, $this->findNamed($content, $locale, $name), $revision);
     }
 
     /**
@@ -178,10 +181,10 @@ final readonly class WorkingCopies
      *
      * @throws DomainError
      */
-    private function write(ContentReference $content, WorkingCopy $copy): void
+    private function write(ContentReference $content, WorkingCopy $copy, ?string $revision): void
     {
-        $edit = function () use ($content, $copy): null {
-            $this->contents->edit($content, $copy->locale(), $copy->data());
+        $edit = function () use ($content, $copy, $revision): null {
+            $this->contents->edit($content, $copy->locale(), $copy->data(), $revision);
 
             return null;
         };

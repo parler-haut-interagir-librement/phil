@@ -190,6 +190,23 @@ final class PageEventsTest extends TestCase
         self::assertCount(1, $this->recorder->events());
     }
 
+    public function testEditingAndPublishingAtOnceDispatchesThePageAndRefusesLossesUnlessToldOtherwise(): void
+    {
+        $manager = $this->contents->manager;
+        $reference = $manager->create('example', 'fr', ['slug' => 'ouverture']);
+        $lossy = ['slug' => 'opening', 'bodyFormat' => 'html', 'bodySource' => '<p>a<object>x</object></p>'];
+
+        try {
+            $manager->editAndPublish($reference, 'en', $lossy);
+            self::fail('The publication is refused.');
+        } catch (PublicationLosesContent) {
+            self::assertNull($manager->status($reference)[0]->liveVersion);
+        }
+
+        $manager->editAndPublish($reference, 'en', $lossy, true);
+        self::assertSame(['https://example.org/en/opening'], array_map(static fn (PagePublished|PageRetired $event): string => $event->canonicalUrl->toString(), $this->recorder->events()));
+    }
+
     public function testThePublisherRefusesLossesUnlessToldOtherwise(): void
     {
         $reference = $this->contents->manager->create('example', 'fr', ['slug' => 'pertes', 'bodyFormat' => 'html', 'bodySource' => '<p>a<object>x</object></p>']);
