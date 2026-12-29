@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=838ee678c3a0d3ca4f68c7d60298f478b71b4a4ac9f1f4df49b81e5dea41811a -->
+<!-- phil-dev source-sha256=1405b4417830f02a6f334434d3b415b4b562a7b4b4e670cce33733f9ffe23a70 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,10 @@ La prochaine version est la 0.6.0-alpha.
   `Ann` comptaient contre `ann`. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/commerce-catalog-bundle` avant la 0.4 : sur MySQL et MariaDB, l'exemplaire communautaire de `Ann` était
   pris pour celui de `ann`. Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ### Corrigé
 

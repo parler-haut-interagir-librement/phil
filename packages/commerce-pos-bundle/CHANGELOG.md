@@ -56,6 +56,7 @@ It adds three columns: the [upgrade notes](UPGRADE.md) give the migration.
   them; only an application that builds these services itself changes its call.
 - `RegisterCheckout::start()` puts the cart in the tax zone of the session. A cart without a zone, which was sold without
   tax, is now taxed in the zone of its register's channel.
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
 
 ### Fixed
 

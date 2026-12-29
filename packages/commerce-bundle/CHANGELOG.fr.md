@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b0407dafe2375dd5120543ea23cdb1b6319ae057c99a220d16da26a7d74d30e9 -->
+<!-- phil-dev source-sha256=1e7e48cc7cdb725c6b875817f5d11a27a28dbd5849bdd828dff755ab2182e18e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -49,6 +49,7 @@ clients à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
 - **Migration.** Un index sur le client et la date de commande : trouver les commandes d'un client ne lit plus toute la
   table.
 - Le reçu PDF nomme l'article visé par un ajustement. Le libellé `adjustment_on_line` (`%s: %s`) en donne la forme.
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ### Corrigé
 

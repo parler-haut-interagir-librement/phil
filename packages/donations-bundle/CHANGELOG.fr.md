@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00fa5f740bd89be8090bd27f493293ba8d19f212544127f6263a82b10a8a01eb -->
+<!-- phil-dev source-sha256=941d801d8334e7c760b3a2b9f2105c484bdbf94cac4bcc03035608aa640bea78 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,10 @@ La prochaine version est la 0.1.1-alpha.
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/commerce-subscription-bundle` avant la 0.6 : sur MySQL et MariaDB, l'abonnement de `Ann` était trouvé
   pour `ann`. Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ## 0.1.0-alpha - 2026-12-26
 

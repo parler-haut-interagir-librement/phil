@@ -45,6 +45,7 @@ index. With `refunds.single_step: true`, replace your calls to `Refunds::grant()
 - **Migration.** An index on the customer and the moment placed: finding a customer's orders no longer reads the whole
   table.
 - The PDF receipt names the item an adjustment applies to. The label `adjustment_on_line` (`%s: %s`) says how.
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
 
 ### Fixed
 

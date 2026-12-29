@@ -54,6 +54,7 @@ The [upgrade notes](UPGRADE.md) give the steps.
 - Requires `doctrine/dbal` 4.6 by its name, which came with the ORM until now.
 - The orders of an account are found by queries that each use an index, with the one `phil/commerce-bundle` 0.8 adds,
   instead of one that read the whole table.
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
 
 ## 0.3.0-alpha - 2026-12-26
 

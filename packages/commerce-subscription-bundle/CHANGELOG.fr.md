@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7335fbe29aeb4c3bdb2b7957dc96c1762816ce039081d89991ce281a62b8c416 -->
+<!-- phil-dev source-sha256=45e3be9582fd7e2a2c3ad75eb0549a88a26767c42f5151192be638cb2b9ea377 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,10 @@ La prochaine version est la 0.6.0-alpha.
   `order_number` et `awaited_order` prennent la même collation, dans la même migration.
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ### Corrigé
 

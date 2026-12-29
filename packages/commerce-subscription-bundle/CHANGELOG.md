@@ -21,6 +21,10 @@ The next version is 0.6.0-alpha.
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+
 ### Fixed
 
 - The tables can be created on MySQL, which refused the default of the JSON column `dunning` (error 1101):

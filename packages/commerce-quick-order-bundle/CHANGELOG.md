@@ -32,6 +32,7 @@ The next version is 0.2.0-alpha.
 - `ShoppingLists::copy()` receives the cart of the buyer asking before the date, and `ShoppingLists` a `BuyerAdmission`
   as its last argument: every call to `copy()` adds the cart, and an application that builds the service by hand gives it
   the same `CatalogAdmission` as `QuickOrder`; without one, nothing is reserved.
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
 
 ## 0.1.1-alpha - 2026-12-26
 

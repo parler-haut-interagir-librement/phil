@@ -20,6 +20,10 @@ The next version is 0.4.1-alpha.
   MariaDB, the reservations and shipments of the order `A-1` were taken for those of `a-1`. Run its migration on MySQL
   and MariaDB.
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+
 ## 0.4.0-alpha - 2026-12-26
 
 ### Changed

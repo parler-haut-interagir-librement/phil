@@ -26,6 +26,7 @@ The next version is 0.5.0-alpha.
 - `phil:preorders:release` lists the pre-orders that failed and exits with an error at the end of the run, instead of
   letting the first exception through.
 - A release notice that fails holds back the balance of its own pre-order only.
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
 
 ### Fixed
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=423a48a27b674ea8aab73b670aca2ce626e3399ff33d620d97facf15d923d176 -->
+<!-- phil-dev source-sha256=a5659d428829eb0270d29be000ecd4c718533e5db45a7b3a2fb3d123cd68fa7c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,10 @@ La prochaine version est la 0.4.1-alpha.
   plus récent en mode *worker* : ses notes énumèrent six failles, trois moyennes et trois basses, dont une dans le mode
   *worker*, sur les systèmes de fichiers qui ignorent la casse. La page nomme les deux qui s'évitent à l'installation,
   sans correctif dans le code.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ## 0.4.0-alpha - 2026-12-26
 

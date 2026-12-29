@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=56772519945487b04e9c4d176e2e1dfe9060e8d8d2a203264193ce921b8cc690 -->
+<!-- phil-dev source-sha256=61476e9691ce521e46f3749427d122831e1a98d4f80d12be410883f5dafd6b7d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,7 @@ La prochaine version est la 0.5.0-alpha.
 - `phil:preorders:release` énumère les précommandes qui ont échoué et sort en erreur à la fin du passage, au lieu de
   laisser passer la première exception.
 - Un avis de sortie qui échoue ne retient que le solde de sa précommande.
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ### Corrigé
 

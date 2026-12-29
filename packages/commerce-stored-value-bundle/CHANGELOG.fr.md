@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=37b93a644c30e5783383e80dad531bc19489e0beee0b6c93f9705e60762444c4 -->
+<!-- phil-dev source-sha256=be653f8932ef789ce9b619572c2fce2207543be22b7ef9d034d5356f8d3c241f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -22,6 +22,10 @@ La prochaine version est la 0.4.0-alpha.
   par la casse : `order_number` et `idempotency_key` prennent la même collation, dans la même migration.
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ### Corrigé
 

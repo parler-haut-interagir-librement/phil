@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f4e445f265840a1901740c27a0856287f515fdb7bcc4ebfe3c5da32f0678d649 -->
+<!-- phil-dev source-sha256=ae593f9eada7e3d9c1e7334909da0162f65c30078e58b280364203507019f312 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,7 @@ La prochaine version est la 0.2.2-alpha.
 
 - Le guide d'installation dit de donner la plateforme de la connexion à `InvoicingTables::configure()`, sans laquelle les
   numéros et les références gardent la collation par défaut de MySQL et MariaDB.
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ### Corrigé
 

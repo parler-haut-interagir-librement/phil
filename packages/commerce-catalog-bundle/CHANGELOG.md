@@ -31,6 +31,7 @@ The next version is 0.4.0-alpha.
 
 - The development requirements take `phil/custom-fields` 0.2 and `phil/custom-fields-bundle` 0.2, the minor versions
   their main branches open.
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
 
 ## 0.3.2-alpha - 2026-12-26
 

@@ -16,6 +16,10 @@ The next version is 0.4.1-alpha.
   mode: its notes list six flaws, three medium and three low, one of them in worker mode, on file systems that ignore
   case. The page names the two that the installation avoids, which have no fix in the code.
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+
 ## 0.4.0-alpha - 2026-12-26
 
 ### Changed

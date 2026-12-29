@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06621bbcc45cbe513198c889abd96d17229a34f1964372af88fbc20c150621aa -->
+<!-- phil-dev source-sha256=3abf7a6f2c3dda9031f2115a419552551fd1d4089fcc3f7eb77aa190b9d8d82a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,10 @@ La prochaine version est la 0.9.1-alpha.
   et à la connexion, de même qu'une réponse avec un `topOrigin`, le signe d'un cadre d'une autre origine.
 - Une connexion est refusée quand la possibilité d'être sauvegardée de la clé d'accès n'est plus celle notée à son
   enregistrement. `RelyingParty::verifyAssertion()` la reçoit, en dernier et facultatif.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ## 0.9.0-alpha - 2026-12-26
 

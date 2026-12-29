@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e52f2e69eb31cba3415601854f3ed90555f9c4c938fa59104790728040f6c679 -->
+<!-- phil-dev source-sha256=c20def7b89fc629121335c8967df0d14a0002b68c2e7b27720698082cf620efd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,7 @@ La prochaine version est la 0.7.0-alpha.
 ### Modifié
 
 - Demande `doctrine/dbal` 4.6 par son nom, qui venait jusqu'ici avec l'ORM.
+- Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
 
 ## 0.6.2-alpha - 2026-12-26
 

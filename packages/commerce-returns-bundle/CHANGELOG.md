@@ -26,6 +26,10 @@ The next version is 0.6.0-alpha.
 - Refuses `phil/commerce-catalog-bundle` before 0.4: on MySQL and MariaDB, the community copy of `Ann` was taken for
   one of `ann`. Run its migration on MySQL and MariaDB.
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+
 ### Fixed
 
 - A return and its credit note are stored on MySQL and MariaDB: the column `lines`, a reserved word there, is quoted,
