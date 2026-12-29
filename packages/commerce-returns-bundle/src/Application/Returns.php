@@ -253,9 +253,12 @@ final readonly class Returns
     }
 
     /**
-     * Asks the carrier adapter for the label that sends an authorized return's goods back, and keeps it.
+     * Asks the carrier adapter for the label that sends an authorized return's goods back, and keeps it. Asked again, it
+     * gives the label kept.
+     *
+     * @param bool $replace whether to buy another label, for one lost or expired
      */
-    public function label(string $id, DateTimeImmutable $at): ReturnLabel
+    public function label(string $id, DateTimeImmutable $at, bool $replace = false): ReturnLabel
     {
         if (!$this->labels instanceof ReturnLabels) {
             throw ReturnRefused::noLabels();
@@ -265,6 +268,12 @@ final readonly class Returns
 
         if (ReturnState::Authorized !== $return->state()) {
             throw ReturnRefused::notAuthorized($return->id, $return->state());
+        }
+
+        $kept = $return->label();
+
+        if ($kept instanceof ReturnLabel && !$replace) {
+            return $kept;
         }
 
         $label = $this->labels->labelFor($return, $at);
@@ -366,7 +375,7 @@ final readonly class Returns
 
         if ($applied->isPositive()) {
             [$payment] = $this->payments->start($order, ReturnsGateway::EXCHANGE, $at, $applied);
-            $payment->apply(PaymentNotification::of(Uuid::v7()->toRfc4122(), $payment->id, PaymentEvent::Captured));
+            $this->payments->complete($order, $payment, PaymentNotification::of(Uuid::v7()->toRfc4122(), $payment->id, PaymentEvent::Captured), $at);
         }
 
         [$refunds, $shortfall, $failures] = $this->refundTo($return, $value->subtract($applied));

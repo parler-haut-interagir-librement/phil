@@ -26,4 +26,16 @@ final class StoredValueStoreCreditTest extends TestCase
         self::assertSame(1_500, $credits->balance('ada', Currency::of('CAD'))->minorUnits);
         self::assertSame(['Return r-1', 'A-1'], [$instruments->movements[0]->note, $instruments->movements[0]->orderNumber]);
     }
+
+    /**
+     * The key such a return is kept under holds the customer's identifier.
+     */
+    public function testTheCreditOfAReturnWithoutAReceiptNamesNoOrder(): void
+    {
+        $instruments = new InMemoryInstruments();
+
+        new StoredValueStoreCredit(new StoreCredits($instruments))->grant('ada', Money::of(1_500, Currency::of('CAD')), new DateTimeImmutable(), 'Return r-1', 'no-receipt:ada');
+
+        self::assertSame(['Return r-1', null], [$instruments->movements[0]->note, $instruments->movements[0]->orderNumber]);
+    }
 }

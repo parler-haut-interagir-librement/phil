@@ -27,6 +27,7 @@ Every public type of the module.
 | `Application\InstrumentBalance` | `final readonly class` | One instrument's balance at a moment, its kind, origin and expiry |
 | `Application\Contract\StoredValueLedger` | interface | The balances of the instruments at a moment |
 | `Application\Contract\GiftCardBatchRepository` | interface | Batches of gift cards, their labels unique, and their cards |
+| `Application\Contract\StoreCreditRecords` | interface | The store credits of a customer, read and erased for their data requests |
 | `Application\StoreCredits` | `final readonly class` | Granting credit, balances |
 | `Application\StoredValuePayments` | `final readonly class` | Paying with a card or credit |
 | `Application\GiftCardSellables` | `final readonly class`, the core's `SellableResolver` | The sellable type `gift_card` |
@@ -36,6 +37,7 @@ Every public type of the module.
 | `Infrastructure\Mailer\MailerGiftCardCodeSender` | `final readonly class` | The code of a card by Symfony Mailer, in English or in French, sealed until sent |
 | `Infrastructure\Mailer\GiftCardCodeSeal` | `final readonly class` | Seals a code for its recipient, `pcsv.v1.xchacha20poly1305.`, and opens it |
 | `Infrastructure\Mailer\GiftCardCodeUnsealer` | `final readonly class`, listener of `MessageEvent` | Opens the sealed code in the transport that sends the email |
+| `Infrastructure\Privacy\StoreCreditPrivacy` | `final readonly class`, `PersonalDataExporter` and `PersonalDataEraser` of `phil/privacy-bundle` | A customer's store credit in the export and the erasure of their data |
 | `Infrastructure\Pdf\GiftCardPdf` | `final readonly class` | A card just issued as a PDF the size of a payment card |
 
 See [scope.md](scope.md) for what is not started.

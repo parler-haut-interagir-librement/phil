@@ -7,6 +7,7 @@ namespace Phil\CommerceReturnsBundle\Tests\Unit\Application;
 use DateTimeImmutable;
 use Phil\CommerceBundle\Application\Payments;
 use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
+use Phil\CommerceBundle\Domain\Event\OrderPurchased;
 use Phil\CommerceBundle\Domain\Exception\InvalidNotification;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
@@ -32,6 +33,7 @@ use Phil\CommerceReturnsBundle\Domain\Rma\ReturnState;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnLine;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnPolicy;
 use Phil\CommerceReturnsBundle\Tests\Unit\Support\CardGateway;
+use Phil\CommerceReturnsBundle\Tests\Unit\Support\Events;
 use Phil\CommerceReturnsBundle\Tests\Unit\Support\InMemoryOrders;
 use Phil\CommerceReturnsBundle\Tests\Unit\Support\InMemoryPayments;
 use Phil\CommerceReturnsBundle\Tests\Unit\Support\InMemoryReturns;
@@ -56,6 +58,8 @@ final class ReturnsTest extends TestCase
 
     private Payments $payments;
 
+    private Events $purchases;
+
     private Recorders $recorders;
 
     private DateTimeImmutable $at;
@@ -66,7 +70,8 @@ final class ReturnsTest extends TestCase
         $this->returns = new InMemoryReturns();
         $paymentStore = new InMemoryPayments();
         $this->card = new CardGateway();
-        $this->payments = new Payments([$this->card, new ReturnsGateway()], $paymentStore);
+        $this->purchases = new Events();
+        $this->payments = new Payments([$this->card, new ReturnsGateway()], $paymentStore, dispatcher: $this->purchases);
         $this->recorders = new Recorders();
         $this->at = new DateTimeImmutable('2026-11-03 10:00:00');
     }
@@ -354,6 +359,47 @@ final class ReturnsTest extends TestCase
 
         self::assertNull($settlement->exchange);
         self::assertSame(2_355, $settlement->refunded()->minorUnits);
+    }
+
+    public function testAnExchangeThatPaysTheNewOrderInFullAnnouncesItOnce(): void
+    {
+        $return = $this->received();
+        $new = $this->placed('B-1', 2_000);
+
+        $this->service()->exchange($return->id, $new, $this->at);
+
+        self::assertEquals([new OrderPurchased('B-1', $new->channel(), $new->customer(), $new->total(), $this->at)], $this->purchases->dispatched);
+    }
+
+    public function testAnExchangeThatLeavesARestToPayAnnouncesNothing(): void
+    {
+        $return = $this->received();
+
+        $this->service()->exchange($return->id, $this->placed('B-1', 5_000), $this->at);
+
+        self::assertSame([], $this->purchases->dispatched);
+    }
+
+    public function testAnExchangeThatCompletesACardPaymentAnnouncesTheOrderOnce(): void
+    {
+        $return = $this->received();
+        $new = $this->placed('B-1', 3_000);
+        $this->pay($new, 1_000);
+
+        $this->service()->exchange($return->id, $new, $this->at);
+
+        self::assertSame(['B-1'], array_map(static fn (object $event): ?string => $event instanceof OrderPurchased ? $event->orderNumber : null, $this->purchases->dispatched));
+    }
+
+    public function testAnExchangeWithAnOrderAlreadyPaidAnnouncesNothing(): void
+    {
+        $return = $this->received();
+        $new = $this->placed('B-1', 1_000);
+        $this->pay($new, 1_000);
+
+        $this->service()->exchange($return->id, $new, $this->at);
+
+        self::assertSame([], $this->purchases->dispatched);
     }
 
     public function testAnExchangeNeedsAPlacedOrderInTheSameCurrency(): void

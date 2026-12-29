@@ -8,6 +8,7 @@ use Doctrine\Bundle\DoctrineBundle\DoctrineBundle;
 use LogicException;
 use Phil\CommerceStoredValueBundle\Application\Contract\GiftCardBatchRepository;
 use Phil\CommerceStoredValueBundle\Application\Contract\GiftCardCodeSender;
+use Phil\CommerceStoredValueBundle\Application\Contract\StoreCreditRecords;
 use Phil\CommerceStoredValueBundle\Application\Contract\StoredValueLedger;
 use Phil\CommerceStoredValueBundle\Application\GiftCardBatches;
 use Phil\CommerceStoredValueBundle\Application\GiftCardCodes;
@@ -23,6 +24,7 @@ use Phil\CommerceStoredValueBundle\Infrastructure\Doctrine\DoctrineStoredValueRe
 use Phil\CommerceStoredValueBundle\Infrastructure\Mailer\GiftCardCodeSeal;
 use Phil\CommerceStoredValueBundle\Infrastructure\Mailer\GiftCardCodeUnsealer;
 use Phil\CommerceStoredValueBundle\Infrastructure\Mailer\MailerGiftCardCodeSender;
+use Phil\CommerceStoredValueBundle\Infrastructure\Privacy\StoreCreditPrivacy;
 use Phil\CommerceStoredValueBundle\PhilCommerceStoredValueBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -111,6 +113,17 @@ final class PhilCommerceStoredValueBundleTest extends TestCase
         self::assertSame('doctrine.orm.entity_manager', (string) $argument);
     }
 
+    public function testTheStoreCreditIsPartOfThePrivacyRequests(): void
+    {
+        $container = $this->load([]);
+        $privacy = $container->getDefinition(StoreCreditPrivacy::class);
+
+        self::assertTrue($privacy->isAutowired());
+        self::assertSame([[]], $privacy->getTag('phil_privacy.exporter'));
+        self::assertSame([[]], $privacy->getTag('phil_privacy.eraser'));
+        self::assertSame(DoctrineStoredValueRepository::class, (string) $container->getAlias(StoreCreditRecords::class));
+    }
+
     public function testCodesAreMailedOnlyWhenEnabled(): void
     {
         $container = $this->load([]);
@@ -184,7 +197,7 @@ final class PhilCommerceStoredValueBundleTest extends TestCase
 
         self::assertTrue($container->hasDefinition(GiftCardSellables::class));
 
-        foreach ([GiftCards::class, GiftCardBatches::class, StoreCredits::class, StoredValuePayments::class, StoredValueLiability::class, StoredValueGateway::class, DoctrineStoredValueRepository::class] as $service) {
+        foreach ([GiftCards::class, GiftCardBatches::class, StoreCredits::class, StoredValuePayments::class, StoredValueLiability::class, StoredValueGateway::class, DoctrineStoredValueRepository::class, StoreCreditPrivacy::class] as $service) {
             self::assertFalse($container->hasDefinition($service), $service);
         }
 

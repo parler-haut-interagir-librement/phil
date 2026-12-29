@@ -21,6 +21,7 @@ use Phil\CommerceReturnsBundle\Domain\Exception\ReturnRefused;
 use Phil\CommerceReturnsBundle\Domain\Model\ReturnRequest;
 use Phil\CommerceReturnsBundle\Domain\Rma\ReturnReason;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnLabel;
+use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnLine;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnSlip;
 use Phil\CommerceReturnsBundle\Tests\Unit\Support\Documents;
 use Phil\CommerceReturnsBundle\Tests\Unit\Support\InMemoryOrders;
@@ -79,6 +80,23 @@ final class ReturnSlipsTest extends TestCase
 
         self::assertSame('RS-00000001', $slips->slipFor($return->id, $this->at)->number, 'A later print keeps the number.');
         self::assertSame(['return_slip' => 1], $this->documents->sequences);
+    }
+
+    /**
+     * The key a return without a receipt is kept under holds the customer's identifier: the slip travels in a parcel.
+     */
+    public function testTheSlipOfAReturnWithoutAReceiptNamesNoOrder(): void
+    {
+        $cad = Currency::of('CAD');
+        $return = ReturnRequest::request(ReturnRequest::RECEIPTLESS.'ada@example.org', $cad, [ReturnLine::of('product:TEA', 1, ReturnReason::Defective, 500, 1)], 0, $this->at);
+        $return->authorize($this->at);
+
+        $this->returns->addReturn($return);
+
+        $slip = $this->slips()->slipFor($return->id, $this->at);
+
+        self::assertNull($slip->orderNumber);
+        self::assertSame(['product:TEA'], array_column($slip->lines, 'description'));
     }
 
     public function testOnlyAnAuthorizedReturnHasASlip(): void

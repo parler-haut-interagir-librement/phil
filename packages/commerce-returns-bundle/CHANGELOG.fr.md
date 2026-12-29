@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1405b4417830f02a6f334434d3b415b4b562a7b4b4e670cce33733f9ffe23a70 -->
+<!-- phil-dev source-sha256=3fdaa576eb4a5240256986be9a77fdc08661d09ad53df8c6cf6079300d97d119 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,15 +26,29 @@ La prochaine version est la 0.6.0-alpha.
   `Ann` comptaient contre `ann`. Exécutez sa migration sur MySQL et MariaDB.
 - Refuse `phil/commerce-catalog-bundle` avant la 0.4 : sur MySQL et MariaDB, l'exemplaire communautaire de `Ann` était
   pris pour celui de `ann`. Exécutez sa migration sur MySQL et MariaDB.
+- Le bordereau d'un retour sans reçu n'imprime plus l'identifiant du client comme numéro de commande : il n'imprime
+  aucune commande. **Rupture** : `ReturnSlip::$orderNumber` vaut `null` pour un tel retour ; un `ReturnSlipRenderer` à
+  vous omet alors la commande.
+- Le crédit en magasin d'un retour sans reçu ne garde plus l'identifiant du client comme numéro de commande.
 
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- La documentation dit comment s'arrondissent les frais de remise en stock, et comment rendre ce qu'un échange sans reçu
+  ne prend pas.
 
 ### Corrigé
 
 - Un retour et sa note de crédit s'enregistrent sur MySQL et MariaDB : la colonne `lines`, un mot réservé là-bas, est
   mise entre guillemets, et ne casse plus chaque `INSERT` et chaque `UPDATE`.
+- Une commande payée en entier par un échange est annoncée par `OrderPurchased`, une fois : elle ne l'était jamais, si
+  bien que ses cours, téléchargements et places n'étaient pas accordés. Une commande déjà payée ainsi n'est pas annoncée
+  après coup : accordez à la main ce qu'elle a acheté, comme le disent les
+  [notes de mise à niveau](UPGRADE.fr.md#commandes-quun-échange-a-payées-en-entier).
+- `Returns::label()` rend l'étiquette que le retour a déjà, au lieu d'en acheter une autre et de perdre le numéro de
+  suivi de la première. `replace: true` en demande une nouvelle.
+- Une longue raison passe à la ligne dans sa colonne sur le bordereau de retour, au lieu de sortir de la page, comme le
+  faisait « Non conforme à la description ».
 
 ## 0.5.0-alpha - 2026-12-26
 

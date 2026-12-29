@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c28838950789fa76752b8c3a251e3d9979cb9a18effbb6ebb8f4d61046592ac2 -->
+<!-- phil-dev source-sha256=df269995a2978ad7b0f0af3bcff10cf868c8a961cea23c423ce34e07fb74e9f1 -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application implémente, configure ou utilise. Les
@@ -59,6 +59,17 @@ leurs étiquettes uniques, et trouve leurs cartes :
 | `addBatch(GiftCardBatch $batch, array $cards): bool` | Stocke d'un coup, tout ou rien, le lot et ses cartes avec leurs mouvements `Issued` ; renvoie `false`, sans rien stocker, quand un lot de même étiquette est déjà stocké — une vérification que le stockage rend atomique, par une contrainte unique ou un verrou, jamais en lisant d'abord |
 | `batchLabelled(string $label): ?GiftCardBatch` | Le lot stocké sous l'étiquette, s'il y en a un |
 | `cardsInBatch(GiftCardBatch $batch): list<Instrument>` | Les cartes-cadeaux du lot, quel que soit leur état, de la plus ancienne à la plus récente |
+
+`StoreCreditRecords` est un alias public du même adaptateur ; un stockage propre à l'application répond par lui aux
+demandes d'accès et d'effacement d'un client :
+
+| Méthode | Contrat |
+|---|---|
+| `storeCreditsOf(string $holder): list<Instrument>` | Les crédits en magasin d'un client, un par devise, par devise |
+| `eraseHolder(string $holder): void` | Remplace le client par un pseudonyme aléatoire, le même sur chacun de ses crédits, et vide les notes de leurs mouvements et les numéros de commande qui commencent par `no-receipt:` ; les soldes restent |
+
+Avec `phil/privacy-bundle`, `StoreCreditPrivacy` porte les étiquettes `phil_privacy.exporter` et `phil_privacy.eraser` —
+voir [Données personnelles](stored-value.md#données-personnelles).
 
 ## Configuration
 

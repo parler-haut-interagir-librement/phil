@@ -47,6 +47,7 @@ use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnSlip;
 use Phil\CommerceReturnsBundle\Infrastructure\Doctrine\DoctrineReturnRepository;
 use Phil\CommerceReturnsBundle\PhilCommerceReturnsBundle;
 use Phil\CommerceReturnsBundle\Tests\Functional\App\TestKernel;
+use Phil\CommerceReturnsBundle\Tests\Functional\App\ToldPurchases;
 use Phil\CommerceReturnsBundle\Tests\Functional\App\ToldReturns;
 use Phil\CommerceStoredValueBundle\Application\StoreCredits;
 use Phil\Money\Currency;
@@ -141,6 +142,40 @@ final class ReturnFlowTest extends KernelTestCase
         self::assertSame(2_000, $settlement->credited->minorUnits);
         [$stored] = $this->service(ReturnRepository::class, ReturnRepository::class)->returnsOf('no-receipt:ada');
         self::assertSame([true, ReturnReason::Damaged, 'scratched_disc'], [$stored->isReceiptless(), $stored->lines()[0]->reason, $stored->lines()[0]->shopReason]);
+    }
+
+    /**
+     * The payment of the exchange counts before it is written: the order is announced within its unit of work.
+     */
+    public function testAnExchangeThatPaysAnOrderInFullAnnouncesItBeforeTheFlush(): void
+    {
+        $entityManager = $this->service('doctrine.orm.entity_manager', EntityManagerInterface::class);
+        new SchemaTool($entityManager)->createSchema($entityManager->getMetadataFactory()->getAllMetadata());
+        $told = $this->service(ToldPurchases::class, ToldPurchases::class);
+        $at = new DateTimeImmutable('2026-12-28 10:00:00');
+        $returns = $this->service(Returns::class, Returns::class);
+        $orders = $this->service(OrderRepository::class, OrderRepository::class);
+        [$bought, $new] = array_map(static function (string $number) use ($orders, $at): Order {
+            $order = Order::open($number, Currency::of('CAD'));
+            $order->add(Sellable::of(SellableReference::of('product', 'TEA'), 'Tea', Money::of(500, Currency::of('CAD')), 'standard'), 1, Money::of(500, Currency::of('CAD')));
+            $order->place($at);
+
+            $orders->add($order);
+
+            return $order;
+        }, ['A-1', 'B-1']);
+        $return = $returns->request($bought, [['line' => 'product:TEA', 'quantity' => 1, 'reason' => ReturnReason::Defective]], $at);
+        $entityManager->flush();
+        $returns->authorize($return->id, $at);
+        $returns->receive($return->id, ['product:TEA' => ItemCondition::Damaged], $at);
+
+        $returns->exchange($return->id, $new, $at);
+
+        self::assertSame(['B-1'], $told->orderNumbers);
+
+        $entityManager->flush();
+
+        self::assertSame(['B-1'], $told->orderNumbers);
     }
 
     /**

@@ -41,7 +41,8 @@ $pdf = $entityManager->wrapInTransaction(fn () => $slips->print($return->id, $cl
 ```
 
 The slip goes in the parcel of an authorized return: its number, the order and the return, the label's carrier and
-tracking number when there is one, then each line's description, units and reason, and what to do with the slip.
+tracking number when there is one, then each line's description, units and reason, and what to do with the slip. A
+return without a receipt has no order: its slip names none.
 
 | Member of `ReturnSlips` | What it does |
 |---|---|
@@ -53,7 +54,8 @@ The series `return_slip` is declared to the core's register by `ReturnDocumentTy
 print runs inside a transaction.
 
 `PagedMediaReturnSlips` draws the slip with the native writer of `phil/paged-media` when it is installed: a Letter page,
-more when the lines need them, in Helvetica. Its words are the keys `phil_commerce_returns.slip.*` and
+more when the lines need them, in Helvetica. Descriptions and reasons wrap in their columns. Its
+words are the keys `phil_commerce_returns.slip.*` and
 `phil_commerce_returns.reason.*` of the domain `phil_commerce_returns`, translated in English and French in
 `translations/`; without a translator, it writes English. An application draws its own slip by aliasing
 `ReturnSlipRenderer` to its service; without any renderer, `ReturnSlips` is not registered.

@@ -477,6 +477,17 @@ final class StoredValueTest extends TestCase
         self::assertSame([], $this->cards()->voidFor('A-9', $this->at));
     }
 
+    public function testVoidingTheCardsOfAnOrderTakesAwayWhatWasLoadedSince(): void
+    {
+        $issued = $this->cards()->issue($this->cad(5_000), $this->at, null, 'A-1');
+        $this->cards()->load($issued->code->toString(), $this->cad(1_000), $this->at, 'Top-up');
+
+        $this->cards()->voidFor('A-1', $this->at);
+
+        $movements = $this->instruments->movementsOf($issued->card->id);
+        self::assertSame([MovementKind::Voided, -6_000], [$movements[2]->kind, $movements[2]->amount->minorUnits]);
+    }
+
     public function testEveryActiveCardOfACancelledOrderIsVoided(): void
     {
         $order = $this->order([['gift_card', 'CAD:5000', 2, 5_000]]);

@@ -13,7 +13,8 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * One line of a balance's history: why it moved, by how much — positive when added —, what it came to, and the order
- * and the payment it concerns. A movement is never changed nor removed.
+ * and the payment it concerns. A movement is never changed nor removed, except for what names the customer, cleared when
+ * they are erased: the note, and the order number of a return without a receipt.
  *
  * Two unique constraints keep value from being created twice: a card an order issued is issued under its rank among
  * the order's cards, once per order; a movement recorded under an idempotency key is recorded once per instrument.
@@ -54,7 +55,7 @@ final class Movement
         private readonly int $balanceAfterMinorUnits,
         #[ORM\Column(name: 'currency', length: 3, options: ['fixed' => true])]
         private readonly string $currencyCode,
-        #[ORM\Column(name: 'occurred_at')]
+        #[ORM\Column(name: 'occurred_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $occurredAt,
         #[ORM\Column(name: 'order_number', length: 64, nullable: true)]
         public readonly ?string $orderNumber,

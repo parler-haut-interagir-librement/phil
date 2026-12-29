@@ -7,6 +7,7 @@ namespace Phil\CommerceReturnsBundle\Infrastructure\StoredValue;
 use DateTimeImmutable;
 use Override;
 use Phil\CommerceReturnsBundle\Application\Port\StoreCreditGranter;
+use Phil\CommerceReturnsBundle\Domain\Model\ReturnRequest;
 use Phil\CommerceStoredValueBundle\Application\StoreCredits;
 use Phil\Money\Money;
 
@@ -23,6 +24,7 @@ final readonly class StoredValueStoreCredit implements StoreCreditGranter
     #[Override]
     public function grant(string $customer, Money $amount, DateTimeImmutable $at, string $note, string $orderNumber): void
     {
-        $this->storeCredits->grant($customer, $amount, $at, $note, $orderNumber);
+        // Without a receipt, the key in place of an order number holds the customer's identifier.
+        $this->storeCredits->grant($customer, $amount, $at, $note, str_starts_with($orderNumber, ReturnRequest::RECEIPTLESS) ? null : $orderNumber);
     }
 }

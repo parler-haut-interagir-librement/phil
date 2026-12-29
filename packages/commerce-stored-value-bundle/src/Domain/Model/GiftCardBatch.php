@@ -30,7 +30,7 @@ final class GiftCardBatch
         public readonly string $id,
         #[ORM\Column(name: 'label', length: self::LABEL_LENGTH)]
         public readonly string $label,
-        #[ORM\Column(name: 'issued_at')]
+        #[ORM\Column(name: 'issued_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $issuedAt,
         #[ORM\Column(name: 'card_count')]
         public readonly int $cardCount,

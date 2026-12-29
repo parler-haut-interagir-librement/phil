@@ -43,7 +43,7 @@ At the counter, the same steps follow one another at once.
 | `askForInformation($id, $note, $at)` | From requested or authorized: the note says what the shop needs, in 1 to 255 characters; `provideInformation($id, $at)` makes it requested again |
 | `authorize()`, `reject()`, `cancel()` | A rejection says why; a return waiting for information may be rejected or cancelled |
 | `expire($now)` | Expires the returns authorized more than `expiry_days` ago whose goods never came, and frees their units; a scheduled task calls it; nothing when `expiry_days` is `null` |
-| `label($id, $at)` | Asks the `ReturnLabels` adapter for a carrier's label for an authorized return, and keeps its carrier, tracking number and file |
+| `label($id, $at, $replace)` | Asks the `ReturnLabels` adapter for a carrier's label for an authorized return, and keeps its carrier, tracking number and file |
 | `receive()`, then `refund()`, `credit()` or `exchange()` | See below |
 | `anonymize($id)` | Erases the note — a rejection, a question —, keeping what the accounts need |
 
@@ -64,7 +64,8 @@ delivery follows [its own rule](#the-delivery).
 
 The restocking fee, `restocking_fee` parts per million, is kept on the lines whose reason is not the shop's fault —
 `ChangedMind`, `Other`; never on `Defective`, `Damaged`, `WrongItem` or `NotAsDescribed`. A unit received `Missing`
-is worth nothing.
+is worth nothing. The fee is rounded to the nearest minor unit on each line of each return: 3 units worth 10.05 at 10 %
+give back 9.04 in one return, and 9.03 in three.
 
 ### Sets
 
@@ -159,7 +160,8 @@ phil_commerce_returns:
 | `exchange()` | The value pays a placed order in the same currency, as a payment of the core of method `exchange`; what that order does not take is refunded |
 
 `Settlement` tells the value, each refund and its payment, the shortfall, the credit, the exchange payment, and the
-refunds that failed. Refunds go through the core's `Payments::refund()`, each under the idempotency key
+refunds that failed. The exchange that pays the new order in full announces it, as a processor's payment does: the core
+dispatches `OrderPurchased` once. Refunds go through the core's `Payments::refund()`, each under the idempotency key
 `<return id>:<payment id>`, the same on every try, so that a processor asked again refunds once: a processor's refund
 is recorded when its notification comes.
 
@@ -229,7 +231,8 @@ $return = $returns->requestWithoutReceipt($customer, Currency::of('CAD'), [
   are locked before they are counted, as an order's are, so that two asked at once never both pass the bound.
 - **No money leaves the till by default**: with `credit_or_exchange`, `refund()` is refused and the return is settled
   by `credit()` or `exchange()`; with `refund`, `refund()` finds no payment to take it back, and the whole value is the
-  settlement's shortfall, which the till pays out. What an exchange does not take is the shortfall as well.
+  settlement's shortfall, which the till pays out. What an exchange does not take is the shortfall as well: with
+  `credit_or_exchange`, give it back as store credit, with `StoreCredits::grant()`, never as money.
 
 Such a return is kept under the order number `no-receipt:` and the customer's identifier, 1 to 53 visible characters:
 `ReturnRepository::returnsOf('no-receipt:'.$customer)` lists them, and `ReturnRequest::isReceiptless()` tells them. It
@@ -276,6 +279,10 @@ A link of another shape, of another secret, of another address or past its expir
 customer's address — for the label of an authorized return. The `ReturnLabel` it gives back — a carrier and a tracking
 number in visible ASCII, and the adapter's own reference to the label's file — is kept on the return, `label()`, and
 printed on its slip. Without an adapter, `label()` is refused.
+
+Asked again, `label()` gives the same label; `replace: true` buys another, for a label lost or expired. Two requests at
+the very same moment may still buy two: have the adapter send the return's identifier as its idempotency key — and, for
+a replacement, that identifier with the tracking number of the label it replaces.
 
 ## Events
 

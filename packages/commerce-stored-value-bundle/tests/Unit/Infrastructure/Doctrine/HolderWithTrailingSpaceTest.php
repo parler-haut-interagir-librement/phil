@@ -30,6 +30,7 @@ final class HolderWithTrailingSpaceTest extends TestCase
         $entityManager = $this->entityManager();
         $credit = Instrument::storeCredit('ann', Currency::of('CAD'), new DateTimeImmutable('2026-12-01'));
         $entityManager->persist(Instrument::storeCredit('zoe', Currency::of('CAD'), new DateTimeImmutable('2026-12-01')));
+        $entityManager->persist(Instrument::storeCredit('ann ', Currency::of('AUD'), new DateTimeImmutable('2026-12-01')));
         $entityManager->persist(Instrument::storeCredit('ann', Currency::of('USD'), new DateTimeImmutable('2026-12-01')));
         $entityManager->flush();
         $entityManager->persist($credit);
@@ -40,6 +41,11 @@ final class HolderWithTrailingSpaceTest extends TestCase
         self::assertSame($credit, $repository->findStoreCredit('ann', 'CAD'));
         self::assertNull($repository->findStoreCredit('ann ', 'CAD'));
         self::assertNull($repository->findStoreCredit('nobody', 'CAD'));
+        self::assertSame(['CAD', 'USD'], array_map(static fn (Instrument $found): string => $found->balance->currency->code, $repository->storeCreditsOf('ann')));
+
+        $repository->eraseHolder('ann ');
+        self::assertSame('ann', $credit->holder);
+        self::assertSame([], $repository->storeCreditsOf('ann '));
     }
 
     private function entityManager(): EntityManager

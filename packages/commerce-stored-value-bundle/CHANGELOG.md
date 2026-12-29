@@ -10,6 +10,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.0-alpha.
 
+### Added
+
+- With `phil/privacy-bundle` 0.6.4 or later, a customer's store credit is part of their access and erasure requests. The
+  export gives the balances and their movements. The erasure replaces the customer by a random pseudonym and clears the
+  notes; the balance stays in the accounts, and nobody can spend it any more. See
+  [Personal data](doc/stored-value.md#personal-data).
+- The port `StoreCreditRecords`, which reads and erases the store credits of a customer.
+
 ### Security
 
 - **Migration.** On MySQL and MariaDB, `ann` no longer sees nor spends the store credit of `Ann`, and has a credit of
@@ -24,6 +32,7 @@ The next version is 0.4.0-alpha.
 ### Changed
 
 - Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+- The documentation warns that voiding the cards of a cancelled order also takes away what was loaded on them since.
 
 ### Fixed
 
@@ -31,6 +40,10 @@ The next version is 0.4.0-alpha.
   its courses, downloads and seats were not granted, nor its wish list counted. An order already paid that way is not
   announced afterwards: grant by hand what it bought. See
   [Paying with stored value](doc/stored-value.md#paying-with-stored-value).
+- The value held at a moment no longer depends on the time zone it is asked in: `occurred_at`, `opened_at` and
+  `issued_at` are written, compared and read in UTC. The schema does not change. **When PHP or your clock was not in
+  UTC**, convert the rows once: see [Moments in UTC](doc/installation.md#moments-in-utc). The expiry of a card does not
+  change.
 
 ## 0.3.1-alpha - 2026-12-26
 

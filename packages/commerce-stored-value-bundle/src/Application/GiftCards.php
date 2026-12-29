@@ -143,7 +143,8 @@ final readonly class GiftCards
     /**
      * Voids the cards an order issued that are still active: the order was cancelled. What they held is taken away,
      * each in a `Voided` movement; what they already spent is gone, and the application deducts it from what it
-     * refunds of the order.
+     * refunds of the order. What was loaded on them since, paid for apart, is taken away too: the application reads
+     * their `Loaded` movements first, and refunds what is left of them.
      *
      * @return list<Instrument> the cards voided now
      */

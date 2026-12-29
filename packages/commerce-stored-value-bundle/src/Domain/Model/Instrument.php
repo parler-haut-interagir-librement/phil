@@ -56,10 +56,10 @@ final class Instrument
         #[ORM\Column(name: 'last_four', length: 4, nullable: true, options: ['fixed' => true])]
         public readonly ?string $lastFour,
         #[ORM\Column(name: 'holder', length: 255, nullable: true)]
-        public readonly ?string $holder,
+        public private(set) ?string $holder,
         #[ORM\Column(name: 'currency', length: 3, options: ['fixed' => true])]
         private readonly string $currencyCode,
-        #[ORM\Column(name: 'opened_at')]
+        #[ORM\Column(name: 'opened_at', type: 'datetime_utc_immutable')]
         public readonly DateTimeImmutable $openedAt,
         #[ORM\Column(name: 'expires_at', nullable: true)]
         public readonly ?DateTimeImmutable $expiresAt,
@@ -114,6 +114,20 @@ final class Instrument
         }
 
         return new self(Uuid::v7()->toRfc4122(), InstrumentKind::StoreCredit, null, null, $holder, $currency->code, $at, null);
+    }
+
+    /**
+     * Replaces the customer of an erasure request by a pseudonym; the balance stays, and nobody can spend it any more.
+     *
+     * @throws InvalidValue on a gift card, which has no holder
+     */
+    public function pseudonymize(string $pseudonym): void
+    {
+        if (InstrumentKind::StoreCredit !== $this->kind) {
+            throw InvalidValue::because('Only a store credit has a holder to replace by a pseudonym.');
+        }
+
+        $this->holder = $pseudonym;
     }
 
     public function isActive(): bool

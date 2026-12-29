@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af65622f90b2c9d0ee13ecb13f64fbe59191dfdb4687b366c2003649f823cc68 -->
+<!-- phil-dev source-sha256=c7b356f9ac4d907abe7ec12e0272817af99eddca7443aa6c891fdd8d1faebc0c -->
 # Notes de crédit et bordereaux
 
 ## La note de crédit d'un retour
@@ -44,7 +44,7 @@ $pdf = $entityManager->wrapInTransaction(fn () => $slips->print($return->id, $cl
 
 Le bordereau va dans le colis d'un retour autorisé : son numéro, la commande et le retour, le transporteur de
 l'étiquette et son numéro de suivi quand il y en a une, puis la description, les unités et la raison de chaque ligne,
-et ce qu'il faut faire du bordereau.
+et ce qu'il faut faire du bordereau. Un retour sans reçu n'a pas de commande : son bordereau n'en nomme aucune.
 
 | Membre de `ReturnSlips` | Ce qu'il fait |
 |---|---|
@@ -56,7 +56,8 @@ La série `return_slip` est déclarée au registre du noyau par `ReturnDocumentT
 impression s'exécute dans une transaction.
 
 `PagedMediaReturnSlips` produit le bordereau avec l'écrivain natif de `phil/paged-media` quand il est installé : une
-page Letter, davantage quand les lignes l'exigent, en Helvetica. Ses mots sont les clés `phil_commerce_returns.slip.*`
+page Letter, davantage quand les lignes l'exigent, en Helvetica. Les descriptions et les raisons passent à la ligne dans
+leur colonne. Ses mots sont les clés `phil_commerce_returns.slip.*`
 et `phil_commerce_returns.reason.*` du domaine `phil_commerce_returns`, traduites en anglais et en français dans
 `translations/` ; sans traducteur, il écrit en anglais. Une application produit son propre bordereau en faisant
 pointer `ReturnSlipRenderer` vers son service ; sans moteur de rendu, `ReturnSlips` n'est pas enregistré.

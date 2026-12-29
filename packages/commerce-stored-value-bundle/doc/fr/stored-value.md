@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8806052eaa052403a784a0ec6caf6087d8c3863f4b37b232253aba63928a0474 -->
+<!-- phil-dev source-sha256=e44a2ac7aed4e99d9a2b77db95b2902edc67567f05ef962458b836d0e909c4e8 -->
 # Valeur stockée
 
 Deux instruments gardent une valeur dans une devise : une **carte-cadeau**, connue par son code, au bénéfice de qui la
@@ -47,6 +47,10 @@ $giftCards->voidFor($order->number, $clock->now(), 'Order cancelled');   // befo
 `voidFor()` annule les cartes encore actives de la commande et les retourne ; chacune perd ce qu'elle contenait, dans un
 mouvement `Voided`. Ce qu'une carte a déjà dépensé est parti : ses mouvements disent combien, et l'application le
 déduit de ce qu'elle rembourse de la commande.
+
+**Une recharge part avec la carte** : la valeur ajoutée depuis, payée à part, est perdue aussi, et rembourser la
+commande ne la rend pas. Avant d'annuler, lisez les mouvements `Loaded` de chaque carte avec
+`InstrumentRepository::movementsOf()`, et remboursez ce qu'il en reste.
 
 ### En donner une, en recharger une, en annuler une
 
@@ -211,6 +215,23 @@ $storeCredits->balance('customer-42', Currency::of('CAD'));
 Un solde par client et par devise, ouvert la première fois qu'un crédit est accordé. Un client est nommé par ce que
 l'application utilise — un compte, un locataire, un courriel.
 
+### Données personnelles
+
+Avec `phil/privacy-bundle` 0.6.4 ou plus récent installé, le crédit en magasin d'un client fait partie de ses demandes
+d'accès et d'effacement, sous le module `commerce.store_credit` :
+
+- **L'export** donne chaque solde, le moment de son ouverture, s'il est actif, et ses mouvements.
+- **L'effacement** remplace le client par un pseudonyme aléatoire, le même dans chaque devise, et vide les notes des
+  mouvements, ainsi que le numéro de commande d'un retour sans reçu, qui nommait le client. Le solde reste dans les
+  comptes, et personne ne peut plus le dépenser. Un remboursement d'une commande qu'il a payée y revient encore.
+
+Dites au client ce qui lui reste avant l'effacement : on ne pourra plus le lui rendre ensuite. Le crédit est trouvé quand
+son titulaire porte l'identifiant qu'emploient vos demandes ; une application qui nomme ses titulaires autrement, par une
+adresse courriel par exemple, écrit son propre exportateur et son propre effaceur.
+
+Une carte-cadeau n'a pas de titulaire : le module garde l'empreinte de son code, jamais qui la détient. Les notes écrites
+sur une carte ne sont pas vidées : n'y nommez personne.
+
 ## Payer avec la valeur stockée
 
 ```php
@@ -352,10 +373,10 @@ foreach ($storedValueLiability->at(new DateTimeImmutable('2026-11-30 23:59:59 Am
 | `instruments` | Combien d'instruments ont un solde autre que zéro |
 
 Chaque ligne additionne les soldes que laissent les mouvements jusqu'à ce moment, inclus : un rapport pour la fin d'un
-mois passé se lit de la même façon chaque fois qu'il est produit, quoi qu'on ait dépensé ou rechargé depuis. Une carte
-annulée ne porte rien. Les lignes viennent par devise, puis par sorte, puis par origine. Si la valeur d'une carte
-passée son échéance reste due, et si les cartes données comptent au passif, relève de la loi et du comptable : le
-rapport montre les deux à part.
+mois passé se lit de la même façon chaque fois qu'il est produit, quoi qu'on ait dépensé ou rechargé depuis. Les
+moments sont gardés en UTC : demandez dans le fuseau que vous voulez. Une carte annulée ne porte rien. Les lignes
+viennent par devise, puis par sorte, puis par origine. Si la valeur d'une carte passée son échéance reste due, et si les
+cartes données comptent au passif, relève de la loi et du comptable : le rapport montre les deux à part.
 
 `Application\Contract\StoredValueLedger` lit les soldes ; `DoctrineStoredValueRepository` l'implémente par une seule
 requête groupée par instrument.
@@ -364,4 +385,5 @@ requête groupée par instrument.
 
 Chaque changement est un mouvement : émis, rechargé, accordé, utilisé, restitué, annulé — son montant, positif quand il
 est ajouté, le solde qu'il a laissé, la commande et le paiement qu'il concerne, une note. Les mouvements ne sont jamais
-modifiés ni retirés ; `InstrumentRepository::movementsOf()` liste ceux d'un instrument.
+modifiés ni retirés, sauf la note, vidée quand le client est effacé, et le numéro de commande d'un retour sans reçu, vidé
+avec elle ; `InstrumentRepository::movementsOf()` liste ceux d'un instrument.

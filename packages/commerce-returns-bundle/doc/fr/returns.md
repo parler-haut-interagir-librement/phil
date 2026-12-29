@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bf2e1359ffe1e1c466e82f6ca864b1a869549ca9d4e4d5424858643d972a8e98 -->
+<!-- phil-dev source-sha256=5a70302210d71d0362ecc631313bba96c538fd1e3fabdc61782546e4235ef165 -->
 # Retours
 
 ## Le parcours d'un retour
@@ -45,7 +45,7 @@ Au comptoir, les mêmes étapes se suivent d'un coup.
 | `askForInformation($id, $note, $at)` | Depuis demandé ou autorisé : la note dit ce dont la boutique a besoin, en 1 à 255 caractères ; `provideInformation($id, $at)` le remet à l'état demandé |
 | `authorize()`, `reject()`, `cancel()` | Un refus dit pourquoi ; un retour en attente d'information peut être refusé ou annulé |
 | `expire($now)` | Fait expirer les retours autorisés depuis plus de `expiry_days` dont la marchandise n'est jamais venue, et libère leurs unités ; une tâche planifiée l'appelle ; rien quand `expiry_days` est `null` |
-| `label($id, $at)` | Demande à l'adaptateur `ReturnLabels` l'étiquette d'un transporteur pour un retour autorisé, et garde son transporteur, son numéro de suivi et son fichier |
+| `label($id, $at, $replace)` | Demande à l'adaptateur `ReturnLabels` l'étiquette d'un transporteur pour un retour autorisé, et garde son transporteur, son numéro de suivi et son fichier |
 | `receive()`, puis `refund()`, `credit()` ou `exchange()` | Voyez plus bas |
 | `anonymize($id)` | Efface la note — un refus, une question —, en gardant ce dont les comptes ont besoin |
 
@@ -67,7 +67,8 @@ règle](#la-livraison).
 
 Les frais de remise en stock, `restocking_fee` parties par million, sont retenus sur les lignes dont la raison n'est pas
 la faute de la boutique — `ChangedMind`, `Other` ; jamais sur `Defective`, `Damaged`, `WrongItem` ou `NotAsDescribed`.
-Une unité reçue `Missing` ne vaut rien.
+Une unité reçue `Missing` ne vaut rien. Les frais sont arrondis à l'unité mineure la plus proche sur chaque ligne de
+chaque retour : 3 unités valant 10,05 à 10 % rendent 9,04 en un seul retour, et 9,03 en trois.
 
 ### Les ensembles
 
@@ -168,7 +169,8 @@ phil_commerce_returns:
 | `exchange()` | La valeur paie une commande passée dans la même devise, comme un paiement du noyau de méthode `exchange` ; ce que cette commande ne prend pas est remboursé |
 
 `Settlement` donne la valeur, chaque remboursement et son paiement, le manque, le crédit, le paiement d'échange et les
-remboursements qui ont échoué. Les remboursements passent par `Payments::refund()` du noyau, chacun sous la clé
+remboursements qui ont échoué. L'échange qui paie la nouvelle commande en entier l'annonce, comme le paiement d'un
+processeur : le noyau envoie `OrderPurchased` une fois. Les remboursements passent par `Payments::refund()` du noyau, chacun sous la clé
 d'idempotence `<id du retour>:<id du paiement>`, la même à chaque essai, pour qu'un processeur sollicité de nouveau ne
 rembourse qu'une fois : le remboursement d'un processeur est enregistré quand arrive sa notification.
 
@@ -242,7 +244,8 @@ $return = $returns->requestWithoutReceipt($customer, Currency::of('CAD'), [
   d'être comptés, comme ceux d'une commande, pour que deux demandés en même temps ne passent jamais tous deux la borne.
 - **Aucun argent ne sort de la caisse par défaut** : en `credit_or_exchange`, `refund()` est refusé et le retour se
   règle par `credit()` ou `exchange()` ; en `refund`, `refund()` ne trouve aucun paiement pour le reprendre, et toute la
-  valeur est le manque du règlement, que la caisse paie. Ce qu'un échange ne prend pas est aussi le manque.
+  valeur est le manque du règlement, que la caisse paie. Ce qu'un échange ne prend pas est aussi le manque : en
+  `credit_or_exchange`, rendez-le en crédit en magasin, avec `StoreCredits::grant()`, jamais en argent.
 
 Un tel retour est gardé sous le numéro de commande `no-receipt:` suivi de l'identifiant du client, de 1 à 53 caractères
 visibles : `ReturnRepository::returnsOf('no-receipt:'.$customer)` les liste, et `ReturnRequest::isReceiptless()` les
@@ -291,6 +294,11 @@ Un lien d'une autre forme, d'un autre secret, d'un autre courriel ou expiré re�
 boutique et l'adresse du client — l'étiquette d'un retour autorisé. Le `ReturnLabel` qu'il rend — un transporteur et un
 numéro de suivi en ASCII visible, et la référence propre à l'adaptateur vers le fichier de l'étiquette — est gardé sur
 le retour, `label()`, et imprimé sur son bordereau. Sans adaptateur, `label()` est refusé.
+
+Demandée de nouveau, `label()` rend la même étiquette ; `replace: true` en achète une autre, si elle est perdue ou
+expirée. Deux demandes au même instant peuvent encore en acheter deux : faites envoyer à l'adaptateur l'identifiant du
+retour comme clé d'idempotence — et, pour un remplacement, cet identifiant suivi du numéro de suivi de l'étiquette
+remplacée.
 
 ## Événements
 

@@ -38,7 +38,7 @@ final class MappingTest extends TestCase
             'lastFour' => ['last_four', 'string', 4, true, true],
             'holder' => ['holder', 'string', 255, true, null],
             'currencyCode' => ['currency', 'string', 3, false, true],
-            'openedAt' => ['opened_at', 'datetime_immutable', null, false, null],
+            'openedAt' => ['opened_at', 'datetime_utc_immutable', null, false, null],
             'expiresAt' => ['expires_at', 'datetime_immutable', null, true, null],
             'origin' => ['origin', 'string', 16, true, null],
             'specificService' => ['specific_service', 'boolean', null, false, null],
@@ -64,7 +64,7 @@ final class MappingTest extends TestCase
             'amountMinorUnits' => ['amount', 'bigint', null, false, null],
             'balanceAfterMinorUnits' => ['balance_after', 'bigint', null, false, null],
             'currencyCode' => ['currency', 'string', 3, false, true],
-            'occurredAt' => ['occurred_at', 'datetime_immutable', null, false, null],
+            'occurredAt' => ['occurred_at', 'datetime_utc_immutable', null, false, null],
             'orderNumber' => ['order_number', 'string', 64, true, null],
             'payment' => ['payment', 'string', 36, true, true],
             'note' => ['note', 'string', 255, true, null],
@@ -91,7 +91,7 @@ final class MappingTest extends TestCase
         self::assertSame(['phil_commerce_stored_value_batch', ['id'], [
             'id' => ['id', 'string', 36, false, true],
             'label' => ['label', 'string', 64, false, null],
-            'issuedAt' => ['issued_at', 'datetime_immutable', null, false, null],
+            'issuedAt' => ['issued_at', 'datetime_utc_immutable', null, false, null],
             'cardCount' => ['card_count', 'integer', null, false, null],
         ]], $this->table(GiftCardBatch::class));
         self::assertSame(['phil_commerce_stored_value_batch_label' => ['columns' => ['label']]], $this->metadata(GiftCardBatch::class)->table['uniqueConstraints'] ?? []);

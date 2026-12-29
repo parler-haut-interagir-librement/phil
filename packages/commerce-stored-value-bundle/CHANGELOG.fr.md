@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be653f8932ef789ce9b619572c2fce2207543be22b7ef9d034d5356f8d3c241f -->
+<!-- phil-dev source-sha256=549634d6b88a2bee4e09c4e8b4f3558dfde5267cdafd1b3eb34408ccd65fe024 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,14 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.4.0-alpha.
+
+### Ajouté
+
+- Avec `phil/privacy-bundle` 0.6.4 ou plus récent, le crédit en magasin d'un client fait partie de ses demandes d'accès
+  et d'effacement. L'export donne les soldes et leurs mouvements. L'effacement remplace le client par un pseudonyme
+  aléatoire et vide les notes ; le solde reste dans les comptes, et personne ne peut plus le dépenser. Voir
+  [Données personnelles](doc/fr/stored-value.md#données-personnelles).
+- Le port `StoreCreditRecords`, qui lit et efface les crédits en magasin d'un client.
 
 ### Sécurité
 
@@ -26,6 +34,7 @@ La prochaine version est la 0.4.0-alpha.
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- La documentation prévient qu'annuler les cartes d'une commande annulée retire aussi ce qu'on y a chargé depuis.
 
 ### Corrigé
 
@@ -33,6 +42,10 @@ La prochaine version est la 0.4.0-alpha.
   ne l'était jamais, si bien que ses cours, téléchargements et places n'étaient pas accordés, ni sa liste de souhaits
   comptée. Une commande déjà payée ainsi n'est pas annoncée après coup : accordez à la main ce qu'elle a acheté. Voir
   [Payer avec une valeur stockée](doc/fr/stored-value.md#payer-avec-la-valeur-stockée).
+- La valeur détenue à un moment ne dépend plus du fuseau dans lequel on la demande : `occurred_at`, `opened_at` et
+  `issued_at` sont écrits, comparés et relus en UTC. Le schéma ne change pas. **Si PHP ou votre horloge n'était pas en
+  UTC**, convertissez les lignes une fois : voir [Les moments en UTC](doc/fr/installation.md#les-moments-en-utc).
+  L'échéance d'une carte ne change pas.
 
 ## 0.3.1-alpha - 2026-12-26
 

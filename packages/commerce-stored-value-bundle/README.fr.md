@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=84845a3cd27feedf28109e8916c899dcb164ec885dada6a12930c02f0d64c453 -->
+<!-- phil-dev source-sha256=50c12886c225d02fef479f4420aaab3ad73bf58649e2c0754e2ae129648767fe -->
 # phil/commerce-stored-value-bundle
 
 **Des cartes-cadeaux numériques et du crédit en magasin, vendus, rechargés et dépensés comme paiements d'une
@@ -41,6 +41,7 @@ qu'une personne tape, et n'est enregistré que sous forme d'empreinte et de ses 
 | La valeur créée une seule fois : les cartes d'une commande sous des rangs uniques, les recharges et les octrois sous des clés d'idempotence | Implémenté et testé |
 | Le code envoyé par courriel à l'acheteur ou à la personne à qui la carte est destinée, par Symfony Mailer ou l'expéditeur propre à l'application | Implémenté et testé |
 | La valeur portée à un moment, par devise, sorte et origine | Implémenté et testé |
+| Le crédit en magasin d'un client dans l'export et l'effacement de ses données, avec `phil/privacy-bundle` | Implémenté et testé |
 | Les cartes physiques, la limite de débit | Relèvent de l'application |
 
 ## Documentation

@@ -51,7 +51,10 @@ final readonly class ReturnSlips
             $return->numberSlip($number);
         }
 
-        return new ReturnSlip($number, $return->id, $return->orderNumber, $at, $this->lines($return), $return->label());
+        // Without a receipt, the key in place of an order number holds the customer's identifier.
+        $orderNumber = $return->isReceiptless() ? null : $return->orderNumber;
+
+        return new ReturnSlip($number, $return->id, $orderNumber, $at, $this->lines($return, $orderNumber), $return->label());
     }
 
     /**
@@ -67,9 +70,9 @@ final readonly class ReturnSlips
     /**
      * @return list<array{line: string, description: string, quantity: int, reason: ReturnReason, shop_reason?: ?string}>
      */
-    private function lines(ReturnRequest $return): array
+    private function lines(ReturnRequest $return, ?string $orderNumber): array
     {
-        $order = $this->orders->find($return->orderNumber);
+        $order = null === $orderNumber ? null : $this->orders->find($orderNumber);
         $descriptions = [];
 
         if ($order instanceof Order) {

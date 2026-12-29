@@ -17,7 +17,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * `ReturnSlipRenderer` on the native writer of `phil/paged-media`: a Letter page — more when the lines need them —
- * with the slip's number, the order and the return, the tracking number of the label, then each line's description,
+ * with the slip's number, the order — when there is one — and the return, the tracking number of the label, then each line's description,
  * units and reason, and what to do with the slip. Its words are the keys `phil_commerce_returns.slip.*`,
  * `phil_commerce_returns.reason.*` and the shop's `phil_commerce_returns.shop_reason.*` of the domain
  * `phil_commerce_returns`, in the locale given, or in English without a translator. It holds no state between two slips.
@@ -68,12 +68,12 @@ final readonly class PagedMediaReturnSlips implements ReturnSlipRenderer
         $document->text(self::MARGIN, $y, $this->word('phil_commerce_returns.slip.title', $locale), 20, StandardFont::HelveticaBold);
         $y -= 2 * self::LEADING;
 
-        $facts = [
+        $facts = array_filter([
             'phil_commerce_returns.slip.number' => $slip->number,
             'phil_commerce_returns.slip.order' => $slip->orderNumber,
             'phil_commerce_returns.slip.return' => $slip->returnId,
             'phil_commerce_returns.slip.printed' => $slip->printedAt->format('Y-m-d'),
-        ];
+        ], static fn (?string $value): bool => null !== $value);
 
         if ($slip->label instanceof ReturnLabel) {
             $facts['phil_commerce_returns.slip.tracking'] = $slip->label->carrier.' '.$slip->label->tracking;
@@ -92,19 +92,25 @@ final readonly class PagedMediaReturnSlips implements ReturnSlipRenderer
 
         foreach ($slip->lines as $line) {
             $wrapped = Document::wrap($line['description'], $width, self::SIZE);
+            $reasons = Document::wrap($this->reason($line['reason'], $line['shop_reason'] ?? null, $locale), $right - $quantityAt - 50, self::SIZE);
+            $rows = max(\count($wrapped), \count($reasons));
 
-            if ($y - \count($wrapped) * self::LEADING < self::MARGIN + 2 * self::LEADING) {
+            if ($y - $rows * self::LEADING < self::MARGIN + 2 * self::LEADING) {
                 $document->addPage();
                 $y = $this->header($document, $page->height - self::MARGIN - self::SIZE, $right, $locale);
             }
 
             $document->textRight($quantityAt + 30, $y, (string) $line['quantity'], self::SIZE);
-            $document->text($quantityAt + 50, $y, $this->reason($line['reason'], $line['shop_reason'] ?? null, $locale), self::SIZE);
 
-            foreach ($wrapped as $text) {
-                $document->text(self::MARGIN, $y, $text, self::SIZE);
-                $y -= self::LEADING;
+            foreach ($reasons as $i => $text) {
+                $document->text($quantityAt + 50, $y - $i * self::LEADING, $text, self::SIZE);
             }
+
+            foreach ($wrapped as $i => $text) {
+                $document->text(self::MARGIN, $y - $i * self::LEADING, $text, self::SIZE);
+            }
+
+            $y -= $rows * self::LEADING;
         }
 
         $document->text(self::MARGIN, max(self::MARGIN, $y - self::LEADING), $this->word('phil_commerce_returns.slip.instructions', $locale), self::SIZE);

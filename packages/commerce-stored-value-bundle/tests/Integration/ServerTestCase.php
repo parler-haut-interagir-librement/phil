@@ -233,6 +233,22 @@ abstract class ServerTestCase extends TestCase
         self::assertNull($repository->movementUnderKey($card->id, 'return-1'));
     }
 
+    public function testTheMomentsAreKeptAndAskedInUtc(): void
+    {
+        $credit = Instrument::storeCredit('ada', Currency::of('CAD'), new DateTimeImmutable('2026-11-30 21:00 America/Toronto'));
+        $repository = $this->server->repository();
+        $repository->addInstrument($credit);
+        $repository->addMovement($credit->credit(MovementKind::Granted, $this->cad(100), new DateTimeImmutable('2026-11-30 21:00 America/Toronto')));
+
+        $this->server->entityManager->flush();
+        $this->server->entityManager->clear();
+
+        self::assertCount(1, $repository->balancesAt(new DateTimeImmutable('2026-12-01 02:00 UTC')));
+        self::assertCount(1, $repository->balancesAt(new DateTimeImmutable('2026-11-30 23:59:59 America/Toronto')));
+        self::assertSame([], $repository->balancesAt(new DateTimeImmutable('2026-11-30 20:59:59 America/Toronto')));
+        self::assertSame('2026-12-01 02:00 +00:00', $repository->findInstrument($credit->id)?->openedAt->format('Y-m-d H:i P'));
+    }
+
     private function stale(Server $server): InstrumentsView
     {
         return new class($server->repository()) extends InstrumentsView {

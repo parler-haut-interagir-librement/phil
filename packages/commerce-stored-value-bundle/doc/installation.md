@@ -198,3 +198,32 @@ FROM phil_commerce_stored_value_movement m
     JOIN phil_commerce_order o ON o.number = m.order_number
 WHERE i.holder = o.customer AND CAST(i.holder AS BINARY) <> CAST(o.customer AS BINARY);
 ```
+
+### Moments in UTC
+
+Until 0.3, `occurred_at`, `opened_at` and `issued_at` held the local time of the moment given, without its zone. They
+are written, compared and read in UTC from now on; the SQL type is the same, and the schema does not change. When PHP
+and the application's clock were in UTC, there is nothing to do. Otherwise, convert the rows once, in a Doctrine
+migration of the application, with the shop closed and before the new code writes anything, giving the zone the moments
+were written in — `America/Toronto` here:
+
+```sql
+-- MySQL and MariaDB: named zones need the time zone tables (mysql_tzinfo_to_sql).
+UPDATE phil_commerce_stored_value_movement SET occurred_at = CONVERT_TZ(occurred_at, 'America/Toronto', 'UTC');
+UPDATE phil_commerce_stored_value_instrument SET opened_at = CONVERT_TZ(opened_at, 'America/Toronto', 'UTC');
+UPDATE phil_commerce_stored_value_batch SET issued_at = CONVERT_TZ(issued_at, 'America/Toronto', 'UTC');
+
+-- PostgreSQL
+UPDATE phil_commerce_stored_value_movement SET occurred_at = (occurred_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC';
+UPDATE phil_commerce_stored_value_instrument SET opened_at = (opened_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC';
+UPDATE phil_commerce_stored_value_batch SET issued_at = (issued_at AT TIME ZONE 'America/Toronto') AT TIME ZONE 'UTC';
+```
+
+- **Without the time zone tables, `CONVERT_TZ` gives `NULL`**: `SELECT CONVERT_TZ('2026-01-01', 'America/Toronto',
+  'UTC');` must answer a date first.
+- **Never twice**: a second run moves every moment again.
+- The night the clocks go back, an hour comes twice, and a stored local time does not say which one it was: a row of
+  that hour may end an hour off.
+- Rows written in two zones are told apart by a condition only the application knows.
+
+`expires_at` is not converted: the day a card expires is the one it was given.
