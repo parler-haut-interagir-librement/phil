@@ -63,10 +63,14 @@ final readonly class AccountingExporter
         $entries = [];
 
         foreach ($this->source->payouts($from, $to) as $payout) {
-            $entries[] = $this->entryFor($payout);
+            if (isset($entries[$payout->reference])) {
+                throw InvalidEntry::because(\sprintf('The payout "%s" is given twice.', $payout->reference));
+            }
+
+            $entries[$payout->reference] = $this->entryFor($payout);
         }
 
-        return $entries;
+        return array_values($entries);
     }
 
     public function entryFor(Payout $payout): JournalEntry

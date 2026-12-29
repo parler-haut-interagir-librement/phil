@@ -24,6 +24,7 @@ use Phil\InvoicingBundle\Infrastructure\Doctrine\InvoicingSchemaListener;
 use Phil\InvoicingBundle\Infrastructure\Memory\ImmediateTransactions;
 use Phil\InvoicingBundle\Infrastructure\Memory\InMemoryInvoiceRepository;
 use Phil\InvoicingBundle\Infrastructure\Memory\SequentialInvoiceNumbers;
+use Phil\InvoicingBundle\Infrastructure\Privacy\InvoicingPrivacy;
 use Phil\InvoicingBundle\PhilInvoicingBundle;
 use Phil\InvoicingBundle\Tests\Fixture\RecordingSender;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -79,6 +80,16 @@ final class PhilInvoicingBundleTest extends TestCase
         self::assertSame([ReminderPolicy::class, 'of'], $container->getDefinition('phil_invoicing.reminders')->getFactory());
         self::assertEquals([new Reference(InvoiceDesk::class)], $container->getDefinition(RemindCommand::class)->getArguments());
         self::assertSame([['command' => 'phil:invoicing:remind', 'description' => 'Sends each overdue invoice the reminder it is due']], $container->getDefinition(RemindCommand::class)->getTag('console.command'));
+    }
+
+    public function testTheInvoicesAreInThePersonalDataOfACustomerInBothStores(): void
+    {
+        foreach (['doctrine', 'memory'] as $store) {
+            $definition = $this->load([['store' => $store]])->getDefinition(InvoicingPrivacy::class);
+
+            self::assertEquals([new Reference(InvoiceRepository::class), new Reference(InvoiceDesk::class)], $definition->getArguments());
+            self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $definition->getTags());
+        }
     }
 
     public function testTheMemoryStoreAndTheOtherOptions(): void

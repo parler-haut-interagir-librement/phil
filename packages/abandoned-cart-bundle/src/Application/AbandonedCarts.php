@@ -232,9 +232,25 @@ final readonly class AbandonedCarts
             OrderState::Cancelled === $order?->state() => WatchEnd::Cancelled,
             OrderState::Cart !== $order?->state() => WatchEnd::NotACart,
             $order->isEmpty() => WatchEnd::Emptied,
-            !$this->consents->allows($watched->address) => WatchEnd::ConsentWithdrawn,
+            !$this->consentHolds($watched) => WatchEnd::ConsentWithdrawn,
             default => null,
         };
+    }
+
+    /**
+     * A consent given again covers the carts watched from then on, not those left before the withdrawal.
+     */
+    private function consentHolds(WatchedCart $watched): bool
+    {
+        $history = $this->consents->history($watched->address);
+
+        foreach ($history as $record) {
+            if (!$record->given && $record->at >= $watched->lastActivityAt) {
+                return false;
+            }
+        }
+
+        return true === array_last($history)?->given;
     }
 
     private function remind(WatchedCart $watched, DateTimeImmutable $at): bool

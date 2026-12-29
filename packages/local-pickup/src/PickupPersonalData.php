@@ -30,6 +30,8 @@ final readonly class PickupPersonalData
     }
 
     /**
+     * What is kept of the customer. The staff and the station of a hand-over are left out: they point to an employee.
+     *
      * @return array{pickups?: list<array<string, mixed>>, hand_overs?: list<array<string, mixed>>}
      */
     public function export(string $customer): array
@@ -46,6 +48,13 @@ final readonly class PickupPersonalData
                 'slot' => $pickup->slot->start->format(DateTimeInterface::ATOM),
                 'state' => $pickup->state->value,
                 'collector' => $pickup->collector,
+                'service' => $pickup->service->value,
+                'placed_at' => $pickup->placedAt->format(DateTimeInterface::ATOM),
+                'ready_at' => $pickup->readyAt?->format(DateTimeInterface::ATOM),
+                'hold_until' => $pickup->holdUntil?->format(DateTimeInterface::ATOM),
+                'arrived_at' => $pickup->arrivedAt?->format(DateTimeInterface::ATOM),
+                'arrival' => $pickup->arrival?->value,
+                'ended_at' => $pickup->endedAt?->format(DateTimeInterface::ATOM),
             ], $pickups);
         }
 
@@ -54,6 +63,8 @@ final readonly class PickupPersonalData
                 'order' => $entry->order,
                 'at' => $entry->at->format(DateTimeInterface::ATOM),
                 'collector' => $entry->collector,
+                'point' => $entry->point,
+                'designated' => $entry->designated,
             ], $handOvers);
         }
 

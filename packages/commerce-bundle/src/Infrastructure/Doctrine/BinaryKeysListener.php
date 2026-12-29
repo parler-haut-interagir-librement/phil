@@ -34,7 +34,7 @@ final readonly class BinaryKeysListener
     public const array FIELDS = [
         WishList::class => ['id', 'owner'],
         Order::class => ['number', 'customer'],
-        Payment::class => ['method', 'externalReference', 'orderNumber'],
+        Payment::class => ['method', 'externalReference', 'orderNumber', 'chargeKey'],
         Receipt::class => ['orderNumber'],
         Quote::class => ['orderNumber', 'customer'],
         Refund::class => ['orderNumber', 'grantedBy', 'executedBy'],

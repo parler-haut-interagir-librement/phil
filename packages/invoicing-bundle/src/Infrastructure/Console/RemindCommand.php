@@ -24,7 +24,7 @@ final readonly class RemindCommand
 
     public function __invoke(
         OutputInterface $output,
-        #[Option(description: 'How many invoices at most, 1 to 500.')]
+        #[Option(description: 'How many reminders at most, 1 to 500.')]
         int $limit = InvoiceDesk::RUN_LIMIT,
     ): int {
         if ($limit < 1) {

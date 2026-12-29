@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7683f601053fc969cef70fbcac4a34ad2dba2c7e8684c1ca667b7fc4097084f8 -->
+<!-- phil-dev source-sha256=3f6cd2bcb985a5422d20e31c088385a60772f92811c48149e2017e7603141d0c -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -23,6 +23,10 @@ final class ProcessorPayouts implements PayoutSource
     }
 }
 ```
+
+Donnez chaque référence une seule fois : un versement donné deux fois, après une pagination par exemple, est refusé. Le
+jour d'un versement est écrit tel qu'il se lit dans le fuseau de sa date, et rien n'est converti : donnez le jour du
+relevé bancaire. La commande donne `$from` et `$to` à minuit UTC.
 
 ## `JournalFormat`
 

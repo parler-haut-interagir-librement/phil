@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace Phil\InvoicingBundle\Tests\Fixture;
 
+use Closure;
 use Override;
 use Phil\InvoicingBundle\Application\Port\InvoiceSender;
 use Phil\InvoicingBundle\Domain\Exception\InvoiceNotSent;
 use Phil\InvoicingBundle\Domain\Model\Invoice;
 
 /**
- * Records what it sends, and fails for the invoice numbers it is told to.
+ * Records what it sends, and fails for the invoice numbers it is told to. Given a closure, it calls it once a reminder is
+ * sent, before it is recorded.
  */
 final class RecordingSender implements InvoiceSender
 {
@@ -20,11 +22,16 @@ final class RecordingSender implements InvoiceSender
     /** @var list<string> number and step */
     public array $reminded = [];
 
+    /** @var list<Invoice> */
+    public array $invoices = [];
+
     /**
-     * @param list<string> $failing
+     * @param list<string>                $failing
+     * @param Closure(Invoice): void|null $onRemind
      */
     public function __construct(
         private readonly array $failing = [],
+        public ?Closure $onRemind = null,
     ) {
     }
 
@@ -42,5 +49,7 @@ final class RecordingSender implements InvoiceSender
         }
 
         $this->reminded[] = $invoice->number().' #'.$step;
+        $this->invoices[] = $invoice;
+        ($this->onRemind ?? static fn (): null => null)($invoice);
     }
 }

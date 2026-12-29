@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0a04c1bc412982d4089be9f44c0ed36d8fead0de44d0889249c9fab33b6a07f8 -->
+<!-- phil-dev source-sha256=bb5fa906583d89475cbc0d6837831c941c6ecff9165c1703b9b35f6b52547418 -->
 # Avec le module de logistique
 
 Le bundle répartit par propriétaire le stock que tient `phil/commerce-logistics-bundle`, et ne le déplace que par les
@@ -79,11 +79,13 @@ $bus->dispatch(new RecordShipment($order->number));
 
 `LogisticsShippedUnits` lit les réservations de la commande : chacune détient un SKU à un emplacement, et compte les
 unités qui en sont parties, celles qui sont revenues depuis comprises. `ShippedOrders` vend, au grand livre et sous le
-numéro de la commande, les unités expédiées de chaque emplacement et pas encore écrites, au prix unitaire des lignes de
-produits de la commande dans leur ordre — deux lignes configurées d'un même produit partagent son SKU et peuvent différer
-de prix. Un second appel n'écrit que ce qui a été expédié depuis : après une expédition partielle, deux expéditions
+numéro de la commande, les unités expédiées de chaque emplacement et pas encore écrites, au prix payé des lignes de
+produits de la commande, dans leur ordre — deux lignes configurées d'un même produit partagent son SKU et peuvent
+différer de prix. Un second appel n'écrit que ce qui a été expédié depuis : après une expédition partielle, deux expéditions
 avant un même `flush`, un message après l'événement, ou une nouvelle tentative d'un `flush` échoué, rien n'est écrit
 deux fois. Plus d'unités expédiées que la commande n'en contient d'un SKU sont refusées.
 
-Le prix est le prix unitaire de la ligne, avant les ajustements de la commande : un rabais sur toute la commande ne
-diminue pas la marge de chaque unité.
+Le prix est ce que la ligne a été payée, options, promotions et rabais compris, sans la livraison ni la taxe ajoutée,
+réparti au cent près entre ses unités. Un rabais que le noyau ou le module de promotions donne à toute la commande est
+sur ses lignes, et compte donc ; un ajustement que l'application ajoute à la commande sans ligne n'est pas réparti.
+Dans une commande dont les prix comprennent la taxe, le prix contient cette taxe.

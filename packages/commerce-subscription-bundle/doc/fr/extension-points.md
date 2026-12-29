@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7d488e8e960006ed140df712f4b9391314b8374d00bef068b6f5348af5460a5 -->
+<!-- phil-dev source-sha256=70ae0635d32f57150b8251dfa37dca72527f987b60acc0dc29d6bde06e300915 -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application configure ou utilise. Les ports du
@@ -43,7 +43,7 @@ déclare son propre service sous l'interface.
 `OfferRepository`, `SubscriptionRepository`, `GiftRepository`, `SeatRepository`, `DeliveryAddressRepository` et
 `PriceIncreaseRepository` sont des alias publics de leurs adaptateurs Doctrine ; un stockage propre à l'application
 garde `findByCodes()` et `forSubscribers()` capables de lire plusieurs rangées d'un coup, les balayages —
-`periodOverBy()`, `pendingWithoutOrder()`, `pendingCreatedBefore()` — bornés par leur limite, `findByCodeHash()` sur un
+`periodOverBy()`, `pendingWithoutOrder()`, `pendingCreatedBefore()`, `unpaidSince()` — bornés par leur limite, `findByCodeHash()` sur un
 index, `holdsSeat()` qui compte les places attribuées avant celle du membre plutôt que de les lire, et
 `DeliveryAddressRepository::erase()` et `purge()` idempotents, qui écrivent sur-le-champ, chaque lot de purge étant
 borné par sa limite, et `PriceIncreaseRepository::awaitingPriceNotice()` borné par sa limite.
@@ -60,6 +60,8 @@ abonne avec `#[AsEventListener]`.
 |---|---|
 | `payment_attempts` | Combien de paiements échoués d'un renouvellement mettent fin à un abonnement |
 | `abandon_pending_after_days` | Combien de jours une première période impayée reste en attente avant que le balayage y mette fin |
+| `unpaid_after_days` | Combien de jours un renouvellement ou un changement de palier impayé attend avant que le balayage l'abandonne |
+| `end_past_due_after_days` | Combien de jours un abonnement reste en souffrance avant que le balayage y mette fin |
 | `immediate_downgrades` | Si un changement sur-le-champ vers un palier inférieur est calculé au prorata maintenant plutôt qu'au renouvellement suivant |
 | `gift_redeem_within_days` | Combien de jours le code d'un cadeau permet de l'échanger |
 | `price_increases` | Combien de jours d'avance une hausse de prix est annoncée, et combien de temps elle peut être refusée |

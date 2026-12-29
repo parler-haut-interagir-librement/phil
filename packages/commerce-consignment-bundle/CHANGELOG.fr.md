@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a205d2afa91371968bbbd1873b6061f1f47b14700390945d771ff3e4d6daedf4 -->
+<!-- phil-dev source-sha256=fe484f20699417c0b3f1081d03836d0bbde877d3c1c864ab044051e7dc168407 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.1-alpha.
+La prochaine version est la 0.5.0-alpha.
 
 ### Sécurité
 
@@ -23,7 +23,11 @@ La prochaine version est la 0.4.1-alpha.
 
 ### Modifié
 
+- **Rupture.** La part d'un déposant, et la marge d'une vente qu'écrit `ShippedOrders`, se calculent sur le prix payé de
+  la ligne, options, promotions et rabais compris, avant la taxe ajoutée : elles se calculaient sur le prix unitaire
+  d'avant. Les ventes déjà écrites gardent leurs montants. Payez d'abord ce qui est dû si l'ancienne part a été promise.
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- Testé avec `phil/invoicing-bundle` 0.3 ; le pont fonctionne toujours avec la 0.2.
 
 ## 0.4.0-alpha - 2026-12-26
 

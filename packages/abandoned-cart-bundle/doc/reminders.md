@@ -59,7 +59,8 @@ cart, so that a sweep that died lets the next one start. For each cart, in this 
 1. A cart left longer than the window is ended as `Stale`: a reminder that late would not be about a cart in mind.
 2. The order is read again: cancelled ends the watch as `Cancelled`; gone, quoted or placed as `NotACart`; without
    any line as `Emptied`.
-3. The consent is read again: withdrawn ends the watch as `ConsentWithdrawn`.
+3. The consent is read again: withdrawn since the cart was last touched, it ends the watch as
+   `ConsentWithdrawn`, even when a new consent followed.
 4. Otherwise the cart is marked reminded, with the hashes of two new tokens, then handed to the sender.
 
 The cart is marked before it is sent, so that a failure or a crash never leads to a second reminder. A sender that
@@ -112,7 +113,9 @@ once until it expires, because mail filters often open a link before the custome
 `unsubscribe($token, $now)` withdraws the address's consent at once — the Act gives ten business days at most — and
 records it as `ConsentSource::Unsubscribe`, every time it is followed. It works until the reminded cart is purged, even
 once the cart is bought. Route it as a POST, behind a confirmation page or as the one-click POST of RFC 8058, so that a
-mail filter that opens the link does not unsubscribe. The other open carts of the address end at their sweep.
+mail filter that opens the link does not unsubscribe. The other open carts of the address end at their sweep. A new
+consent does not keep them; only a cart watched again after the withdrawal, before its sweep, is still reminded. An
+ended watch does not start again.
 
 ## The purge
 

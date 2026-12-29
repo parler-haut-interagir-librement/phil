@@ -12,7 +12,7 @@ use Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeApi;
 use Phil\CommerceStripeBundle\Infrastructure\Stripe\StripeIds;
 
 /**
- * Saves a buyer's payment method with Stripe, for `Payments::chargeOffSession()` to charge later without them — the
+ * Saves a buyer's payment method with Stripe, for `OffSessionCharges::charge()` to charge later without them — the
  * balance of a campaign, an instalment.
  *
  * 1. `customer()` creates the Stripe customer of one of the application's customers, once: Stripe holds the methods

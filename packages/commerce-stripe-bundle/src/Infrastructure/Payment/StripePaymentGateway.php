@@ -10,6 +10,7 @@ use Override;
 use Phil\CommerceBundle\Application\Port\CapturingGateway;
 use Phil\CommerceBundle\Application\Port\DeclaresCapabilities;
 use Phil\CommerceBundle\Application\Port\OffSessionGateway;
+use Phil\CommerceBundle\Domain\Exception\ChargeRefused;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
 use Phil\CommerceBundle\Domain\Payment\GatewayCapability;
@@ -40,7 +41,9 @@ use Phil\Money\Money;
  * - **Charged without the buyer** with a method saved by `StripeSavedMethods`: `chargeOffSession()` creates and
  *   confirms a PaymentIntent with `off_session`, for the customer and the payment method saved; a card the bank
  *   declines, or one that asks for authentication, still names the PaymentIntent, and its `payment_intent.payment_failed`
- *   fails the payment, which no buyer is there to try again. Not with a hosted Checkout, whose notifications name sessions.
+ *   fails the payment, which no buyer is there to try again. One whose answer was lost is found again among the
+ *   customer's PaymentIntents, even once Stripe forgot its idempotency key, or by its notification, whose metadata repeat
+ *   the payment's id. Not with a hosted Checkout, whose notifications name sessions.
  *
  * Its capabilities follow its configuration: refunds, whole or partial, always; a capture later, whole or partial,
  * with `manual_capture`; a charge without the buyer without a hosted Checkout.
@@ -151,7 +154,8 @@ final readonly class StripePaymentGateway implements CapturingGateway, OffSessio
     }
 
     /**
-     * @throws StripeException when Stripe cannot be reached, or refuses the charge without creating its PaymentIntent
+     * @throws ChargeRefused   when Stripe refuses the charge without creating its PaymentIntent
+     * @throws StripeException when Stripe cannot be reached, or its answer does not tell whether it charged
      */
     #[Override]
     public function chargeOffSession(Payment $payment, Order $order, SavedPaymentMethod $saved): PaymentStart
@@ -160,14 +164,20 @@ final readonly class StripePaymentGateway implements CapturingGateway, OffSessio
             throw new LogicException('A gateway of hosted Checkout pages reads the notifications of sessions: it charges no saved method.');
         }
 
-        $capture = $this->manualCapture ? ['capture_method' => 'manual'] : [];
+        try {
+            $charged = [
+                ...StripeAmount::fields($payment->amount),
+                ...($this->manualCapture ? ['capture_method' => 'manual'] : []),
+                'customer' => StripeIds::check($saved->customerReference, 'cus_'),
+                'payment_method' => StripeIds::check($saved->methodReference, 'pm_'),
+            ];
+        } catch (InvalidArgumentException $invalidArgumentException) {
+            throw ChargeRefused::because($invalidArgumentException);
+        }
 
         try {
             $intent = $this->api->post('/v1/payment_intents', [
-                ...StripeAmount::fields($payment->amount),
-                ...$capture,
-                'customer' => StripeIds::check($saved->customerReference, 'cus_'),
-                'payment_method' => StripeIds::check($saved->methodReference, 'pm_'),
+                ...$charged,
                 'payment_method_types' => [$payment->method],
                 'off_session' => 'true',
                 'confirm' => 'true',
@@ -176,13 +186,53 @@ final readonly class StripePaymentGateway implements CapturingGateway, OffSessio
         } catch (StripeRequestFailed $stripeRequestFailed) {
             // Declined by the bank or held for authentication: the PaymentIntent exists, and its webhook fails the payment.
             if (null === $stripeRequestFailed->paymentIntent) {
-                throw $stripeRequestFailed;
+                throw $stripeRequestFailed->createdNothing() ? ChargeRefused::because($stripeRequestFailed) : $stripeRequestFailed;
             }
 
             return PaymentStart::of($stripeRequestFailed->paymentIntent);
         }
 
         return PaymentStart::of($intent->id('id', 'pi_') ?? throw StripeRequestFailed::unexpected('POST', '/v1/payment_intents', 'no PaymentIntent'));
+    }
+
+    /**
+     * Reads the customer's PaymentIntents by the list, which holds one as soon as it is created; Stripe's search may
+     * miss it for a minute.
+     *
+     * @throws StripeException when Stripe cannot be reached or does not answer with a list
+     */
+    #[Override]
+    public function findOffSessionCharge(Payment $payment, SavedPaymentMethod $saved): ?PaymentStart
+    {
+        if (!StripeIds::is($saved->customerReference, 'cus_')) {
+            // Never asked: `chargeOffSession()` refuses such a reference.
+            return null;
+        }
+
+        $after = [];
+
+        do {
+            // 25 a page, so that the largest metadata stay below the size StripeApi reads.
+            $page = $this->api->get('/v1/payment_intents', ['customer' => $saved->customerReference, 'limit' => 25, ...$after]);
+
+            if ('list' !== $page->string('object')) {
+                throw StripeRequestFailed::unexpected('GET', '/v1/payment_intents', 'no list');
+            }
+
+            $last = null;
+
+            foreach ($page->data() as $intent) {
+                $last = $intent->id('id', 'pi_') ?? throw StripeRequestFailed::unexpected('GET', '/v1/payment_intents', 'no PaymentIntent');
+
+                if ($payment->id === $intent->object('metadata')->string('phil_payment')) {
+                    return PaymentStart::of($last);
+                }
+            }
+
+            $after = null === $last ? [] : ['starting_after' => $last];
+        } while (true === $page->bool('has_more') && [] !== $after);
+
+        return null;
     }
 
     #[Override]
@@ -241,7 +291,7 @@ final readonly class StripePaymentGateway implements CapturingGateway, OffSessio
         // Every id read is a Stripe id of 251 characters at most, and every type 163 characters, which a notification holds.
         return null === $reference
             ? PaymentNotification::ignored($reading->id, $reading->type)
-            : PaymentNotification::of($reading->id, $reference, $reading->event, $reading->amount);
+            : PaymentNotification::of($reading->id, $reference, $reading->event, $reading->amount, $reading->object->object('metadata')->string('phil_payment'));
     }
 
     /**

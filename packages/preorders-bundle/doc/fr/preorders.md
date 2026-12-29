@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d2e1a5e31dc8883cc687df2208b0caa5e5bf955cd3bb8351b37821e4064960d9 -->
+<!-- phil-dev source-sha256=489cc177f15227c37e831290ace834e2f02ddd55984a272b74e700977ac9aeaa -->
 # Précommandes
 
 Une sortie, c'est ce qui paraît plus tard : un livre, un paquet de cartes, la deuxième édition d'un jeu. D'ici là, on
@@ -222,11 +222,9 @@ ou quand une file prend plus de temps que `notice_retry`. **Débitez une fois pa
 commande est le même à chaque essai, contrairement à une clé tirée à chaque événement ou faite de l'heure.
 `BalanceCharges`, une classe à vous, la remet au processeur comme clé d'idempotence.
 
-`Payments::chargeOffSession()` de phil/commerce-bundle ne prend pas de telle clé : chaque appel crée un autre paiement,
-sous une autre clé. Avant de l'appeler, validez en base une ligne à vous, unique par cette clé. Quand la ligne est déjà
-là, ne débitez pas : cherchez chez le processeur le débit de cette commande, comme sa documentation le demande après un
-échec, puis confirmez, ou débitez s'il n'y en a pas. Les processeurs oublient aussi leurs clés après un temps, 24 heures
-pour certains : la ligne protège l'acheteur au-delà.
+`OffSessionCharges::charge()` de phil/commerce-bundle prend cette clé et prélève une seule fois sous elle : rappelée,
+elle reprend le prélèvement interrompu, même une fois que le processeur a oublié sa propre clé, 24 heures plus tard pour
+certains. Elle s'exécute hors de toute transaction.
 
 Une carte que la banque refuse n'est pas un écouteur qui échoue : confirmez la précommande, et demandez à l'acheteur un
 autre moyen de payer. Avec Messenger, c'est le gestionnaire du message qui débite et confirme, et non l'écouteur qui le

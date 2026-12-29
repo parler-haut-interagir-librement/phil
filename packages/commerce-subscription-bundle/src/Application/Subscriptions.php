@@ -7,6 +7,9 @@ namespace Phil\CommerceSubscriptionBundle\Application;
 use DateTimeImmutable;
 use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Domain\Model\Order;
+use Phil\CommerceBundle\Domain\Model\Payment;
+use Phil\CommerceBundle\Domain\Payment\PaymentState;
+use Phil\CommerceBundle\Domain\Repository\PaymentRepository;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceSubscriptionBundle\Domain\Event\SubscriptionEvent;
@@ -46,10 +49,15 @@ final readonly class Subscriptions
     private const int ONE_PERIOD = 1;
 
     /**
-     * @param int  $abandonPendingAfterDays how long a subscription whose first period was never paid stays pending
-     *                                      before the sweep ends it
-     * @param bool $immediateDowngrades     whether `changeNow()` changes to a lower tier at once too, rather than at
-     *                                      the next renewal
+     * @param int                    $abandonPendingAfterDays how long a subscription whose first period was never paid stays pending
+     *                                                        before the sweep ends it
+     * @param bool                   $immediateDowngrades     whether `changeNow()` changes to a lower tier at once too, rather than at
+     *                                                        the next renewal
+     * @param PaymentRepository|null $payments                the payments of the core: with them, the sweep never gives up an order
+     *                                                        whose payment holds money or may still take it
+     * @param int                    $unpaidAfterDays         how long a renewal or a change of tier awaits its payment before the sweep
+     *                                                        counts it as failed
+     * @param int                    $endPastDueAfterDays     how long a subscription stays past due before the sweep ends it
      */
     public function __construct(
         private OfferRepository $offers,
@@ -61,6 +69,9 @@ final readonly class Subscriptions
         private bool $immediateDowngrades = false,
         private ?DeliveryAddresses $addresses = null,
         private ?EventDispatcherInterface $dispatcher = null,
+        private ?PaymentRepository $payments = null,
+        private int $unpaidAfterDays = 7,
+        private int $endPastDueAfterDays = 30,
     ) {
     }
 
@@ -190,11 +201,16 @@ final readonly class Subscriptions
     }
 
     /**
-     * Ends the subscriptions pending for longer than the configured days, those cancelled at the end of a period now
-     * over, renews the free ones, and returns those whose next period must be ordered.
+     * Gives up the orders left unpaid for longer than the configured days, ends the subscriptions past due or pending
+     * for too long and those cancelled at the end of a period now over, renews the free ones, and returns those whose
+     * next period must be ordered.
+     *
+     * An unpaid order counts as a failed payment, told by `SubscriptionPaymentFailed`: the renewal falls past due, its
+     * order still awaited, and a change of tier is dropped. An order whose payment holds money, or whose charge
+     * without the buyer has no outcome yet, is left as it is, and handed to `$refused`.
      *
      * One subscription the sweep cannot handle — its offer gone, a state it refuses — never stops the others: it is
-     * handed to `$refused`, when given, and skipped. `$limit` caps each of the three reads, for a sweep run in
+     * handed to `$refused`, when given, and skipped. `$limit` caps each of the four kinds, for a sweep run in
      * batches; what is left is read by the next run.
      *
      * @param (callable(Subscription, SubscriptionRefused): void)|null $refused
@@ -204,9 +220,13 @@ final readonly class Subscriptions
     public function sweep(DateTimeImmutable $at, ?callable $refused = null, ?int $limit = null): array
     {
         $due = [];
+        $this->giveUpUnpaid($at, $refused, $limit);
 
         foreach ($this->subscriptions->pendingCreatedBefore($at->modify(\sprintf('-%d days', $this->abandonPendingAfterDays)), $limit) as $subscription) {
-            $this->attempt($subscription, $refused, $at, static fn () => $subscription->abandon($at), SubscriptionEnding::Abandoned);
+            $this->attempt($subscription, $refused, $at, function () use ($subscription, $at): void {
+                $this->refuseWhenMoneyMayCome($subscription);
+                $subscription->abandon($at);
+            }, SubscriptionEnding::Abandoned);
         }
 
         foreach ($this->subscriptions->periodOverBy($at, $limit) as $subscription) {
@@ -237,17 +257,72 @@ final readonly class Subscriptions
     }
 
     /**
+     * Reads on until `$limit` subscriptions are given up: one refused at every sweep would otherwise keep its place in
+     * the batch, and those behind it their access.
+     *
+     * @param (callable(Subscription, SubscriptionRefused): void)|null $refused
+     */
+    private function giveUpUnpaid(DateTimeImmutable $at, ?callable $refused, ?int $limit): void
+    {
+        $unpaidBefore = $at->modify(\sprintf('-%d days', $this->unpaidAfterDays));
+        $pastDueBefore = $at->modify(\sprintf('-%d days', $this->endPastDueAfterDays));
+        $givenUp = 0;
+        $lastId = null;
+
+        do {
+            $unpaid = $this->subscriptions->unpaidSince($unpaidBefore, $pastDueBefore, $limit, $lastId);
+
+            foreach ($unpaid as $subscription) {
+                $lastId = $subscription->id;
+                $orderNumber = $subscription->awaitedOrder();
+                $done = false;
+
+                $this->attempt($subscription, $refused, $at, function () use ($subscription, $at, &$done): void {
+                    $this->refuseWhenMoneyMayCome($subscription);
+                    $done = $subscription->giveUpPayment($this->paymentAttempts, $at);
+                }, SubscriptionEnding::PaymentFailed, $orderNumber);
+
+                if ($done && ++$givenUp === $limit) {
+                    return;
+                }
+            }
+        } while (null !== $limit && [] !== $unpaid);
+    }
+
+    /**
+     * A payment page left behind stays processing for ever, and does not count: only a charge without the buyer does.
+     */
+    private function refuseWhenMoneyMayCome(Subscription $subscription): void
+    {
+        $orderNumber = $subscription->awaitedOrder();
+
+        if (null === $orderNumber) {
+            return;
+        }
+
+        $payments = $this->payments?->forOrder($orderNumber) ?? [];
+
+        if (array_any($payments, static fn (Payment $payment): bool => \in_array($payment->state(), [PaymentState::Authorized, PaymentState::Completed, PaymentState::Disputed], true))) {
+            throw SubscriptionRefused::paymentNotReported($subscription->id, $orderNumber);
+        }
+
+        if (array_any($payments, static fn (Payment $payment): bool => null !== $payment->chargeKey() && \in_array($payment->state(), [PaymentState::New, PaymentState::Processing], true))) {
+            throw SubscriptionRefused::chargeUnderWay($subscription->id, $orderNumber);
+        }
+    }
+
+    /**
      * @param (callable(Subscription, SubscriptionRefused): void)|null $refused
      * @param callable(): mixed                                        $step
      */
-    private function attempt(Subscription $subscription, ?callable $refused, DateTimeImmutable $at, callable $step, SubscriptionEnding $ending): void
+    private function attempt(Subscription $subscription, ?callable $refused, DateTimeImmutable $at, callable $step, SubscriptionEnding $ending, ?string $orderNumber = null): void
     {
         $before = SubscriptionFacts::before($subscription);
 
         try {
             $step();
             $this->changed($subscription);
-            $this->tell($before->since($subscription, $at, null, $ending));
+            $this->tell($before->since($subscription, $at, $orderNumber, $ending));
         } catch (SubscriptionRefused $subscriptionRefused) {
             if (null !== $refused) {
                 $refused($subscription, $subscriptionRefused);

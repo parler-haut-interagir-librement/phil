@@ -24,7 +24,7 @@ use Phil\Tax\TaxRate;
 /**
  * An invoice as one JSON document, the way the stores keep it: amounts in minor units, days as `Y-m-d`, rates in parts
  * per million, never a float. A line sold for no one else has no `beneficiary` key, as in the documents written before
- * lines had one.
+ * lines had one, and `forgets_email_once_settled` is there only while an erasure waits for the invoice to be settled.
  *
  * A document is read strictly: a key missing, a value of the wrong type or an invoice its own rules refuse throws
  * InvalidInvoice, and nothing else.
@@ -68,7 +68,7 @@ final class InvoiceDocument
             'discount_taken' => $invoice->discountTaken()?->minorUnits,
             'reminders' => array_map(static fn (DateTimeImmutable $day): string => $day->format(self::DAY), $invoice->reminders()),
             'void_reason' => $invoice->voidReason(),
-        ], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
+        ] + ($invoice->forgetsEmailOnceSettled() ? ['forgets_email_once_settled' => true] : []), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
     }
 
     public static function decode(string $id, string $document): Invoice
@@ -118,6 +118,7 @@ final class InvoiceDocument
             null === $discount ? null : Money::of($discount, $currency),
             array_map(self::day(...), $data->strings('reminders')),
             $data->optionalString('void_reason'),
+            $data->optionalBool('forgets_email_once_settled'),
         );
     }
 

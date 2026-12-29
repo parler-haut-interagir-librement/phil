@@ -276,7 +276,8 @@ final class Product implements Translatable
         if ($family->hasTwoLevels()) {
             $firstLevel = array_intersect_key($values, array_flip($family->firstLevelAxes()));
 
-            if (!$subFamily instanceof self || !$subFamily->subFamily || $subFamily->family !== $family->sku || $subFamily->options !== $firstLevel) {
+            // MySQL reorders the keys of a JSON object: the options are compared whatever their order.
+            if (!$subFamily instanceof self || !$subFamily->subFamily || $subFamily->family !== $family->sku || \count($subFamily->options) !== \count($firstLevel) || [] !== array_diff_assoc($firstLevel, $subFamily->options)) {
                 throw InvalidValue::because(\sprintf('A variant of %s, a family on two levels, belongs to the sub-family of its values %s.', $family->sku, implode(' / ', $firstLevel)));
             }
         } elseif ($subFamily instanceof self) {

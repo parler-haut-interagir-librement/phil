@@ -44,5 +44,14 @@ interface SubscriptionRepository
      */
     public function pendingCreatedBefore(DateTimeImmutable $before, ?int $limit = null): array;
 
+    /**
+     * @param string|null $afterId reads on from there, for a sweep run in batches
+     *
+     * @return list<Subscription> the trialing and active subscriptions whose awaited order has been unpaid since
+     *                            `$unpaidBefore` or earlier, the past due ones since `$pastDueBefore` or earlier, and
+     *                            those stored without that moment, by identifier; at most `$limit`
+     */
+    public function unpaidSince(DateTimeImmutable $unpaidBefore, DateTimeImmutable $pastDueBefore, ?int $limit = null, ?string $afterId = null): array;
+
     public function add(Subscription $subscription): void;
 }

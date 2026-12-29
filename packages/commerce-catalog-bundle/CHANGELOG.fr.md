@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b041304fe90f26c386826d95854b820994d3a7c6c7b3b77e0089b5c32eeec3b -->
+<!-- phil-dev source-sha256=964bda21570530ca94ea41cbbd3cf7608cd0183ffda1c2f540c2bb2ff1dfecc3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -34,6 +34,15 @@ La prochaine version est la 0.4.0-alpha.
 - Les dépendances de développement prennent `phil/custom-fields` 0.2 et `phil/custom-fields-bundle` 0.2, les versions
   mineures qu'ouvrent leurs branches principales.
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- Exige `phil/barcode` 0.2 ; la 0.1 n'est plus acceptée.
+
+### Corrigé
+
+- Sous MySQL, une variante est acceptée dans sa sous-famille quel que soit l'ordre dans lequel le serveur garde les
+  options : elle était refusée quand deux options du premier niveau revenaient dans un autre ordre.
+- Les données schema.org d'un produit qu'on ne peut pas commander disent `OutOfStock`, comme le flux marchand : elles
+  disaient `InStock`. `ProductSchema::of()` prend l'offre du canal dans `offer` ; sans elle, celle du produit est lue.
+- Deux flux de même taille publiés dans la même seconde ont des `ETag` différents : un lecteur gardait le premier.
 
 ## 0.3.2-alpha - 2026-12-26
 

@@ -424,6 +424,87 @@ final class InvoiceTest extends TestCase
         Invoice::draft('', Customer::of('C-1', 'Ann'), Currency::of('CAD'));
     }
 
+    public function testASettledInvoiceForgetsItsEmailAddressAtOnce(): void
+    {
+        $paid = $this->issuedWithAnEmail();
+        $paid->recordPayment($this->payment('p1', 11_498, '2026-12-02'));
+
+        $void = $this->issuedWithAnEmail();
+        $void->void('Typed twice');
+
+        $draft = Invoice::draft('I-1', Customer::of('C-1', 'Ann', 'ann@example.org'), Currency::of('CAD'));
+
+        foreach ([$paid, $void, $draft] as $invoice) {
+            self::assertSame('ann@example.org', $invoice->customer->email);
+            $invoice->forgetEmail();
+            self::assertSame('Ann', $invoice->customer->name);
+            self::assertNull($invoice->customer->email);
+            self::assertFalse($invoice->forgetsEmailOnceSettled());
+        }
+    }
+
+    public function testAnInvoiceOwedForgetsItsEmailAddressOncePaid(): void
+    {
+        $invoice = $this->issuedWithAnEmail();
+        $invoice->forgetEmail();
+        $invoice->recordPayment($this->payment('p1', 1_000, '2026-12-02'));
+
+        self::assertTrue($invoice->forgetsEmailOnceSettled());
+        self::assertSame('ann@example.org', $invoice->customer->email, 'Its reminders still go out.');
+
+        $invoice->recordPayment($this->payment('p2', 10_498, '2026-12-02'));
+
+        self::assertFalse($invoice->forgetsEmailOnceSettled());
+        self::assertEquals(Customer::of('C-1', 'Ann', null, ['1 Main Street']), $invoice->customer);
+    }
+
+    public function testAnInvoiceOwedForgetsItsEmailAddressOnceVoid(): void
+    {
+        $invoice = $this->issuedWithAnEmail();
+        $invoice->forgetEmail();
+        $invoice->void('Typed twice');
+
+        self::assertNull($invoice->customer->email);
+        self::assertFalse($invoice->forgetsEmailOnceSettled());
+    }
+
+    public function testARestoredInvoiceForgetsItsEmailAddressOnceSettledWhenItWasAsked(): void
+    {
+        $issued = $this->issuedWithAnEmail();
+        $stored = [$issued->id, $issued->customer, $issued->currency, InvoiceStatus::Open, $issued->lines(), 'INV-00000001', $issued->issuedOn(), $issued->terms()];
+
+        self::assertFalse(Invoice::restore(...$stored)->forgetsEmailOnceSettled());
+
+        $asked = Invoice::restore(...$stored, forgetsEmailOnceSettled: true);
+        self::assertTrue($asked->forgetsEmailOnceSettled());
+        self::assertSame('ann@example.org', $asked->customer->email);
+    }
+
+    public function testWithoutAnErasureTheEmailAddressStays(): void
+    {
+        $invoice = $this->issuedWithAnEmail();
+        $invoice->recordPayment($this->payment('p1', 11_498, '2026-12-02'));
+
+        self::assertSame('ann@example.org', $invoice->customer->email);
+    }
+
+    public function testAnInvoiceWithoutAnEmailAddressHasNoneToForget(): void
+    {
+        $invoice = $this->issued();
+        $invoice->forgetEmail();
+
+        self::assertFalse($invoice->forgetsEmailOnceSettled());
+    }
+
+    private function issuedWithAnEmail(): Invoice
+    {
+        $invoice = Invoice::draft('I-1', Customer::of('C-1', 'Ann', 'ann@example.org', ['1 Main Street']), Currency::of('CAD'));
+        $invoice->addLine($this->line('Consulting', 10_000));
+        $invoice->issue('INV-00000001', new DateTimeImmutable('2026-12-01'), PaymentTerms::net(30));
+
+        return $invoice;
+    }
+
     private function draft(): Invoice
     {
         return Invoice::draft('I-1', Customer::of('C-1', 'Ann'), Currency::of('CAD'));

@@ -77,7 +77,7 @@ holder of a gift paid for several periods.
 - The subscription keeps its tier and its features until the order is paid. `pendingChange()` returns the
   `ImmediateChange`: the tier changed to, the moment, the seconds left and the credit.
 - Its renewal is not ordered, and no other change is taken, while the order is awaited.
-- A failed payment gives the change up: the subscription stays as it was, never past due, and its credit carried over
+- A failed payment, or none for `unpaid_after_days`, gives the change up: the subscription stays as it was, never past due, and its credit carried over
   is kept.
 - An order that cannot be placed gives the change up before anything is awaited.
 

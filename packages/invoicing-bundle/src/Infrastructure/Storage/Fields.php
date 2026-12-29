@@ -51,6 +51,13 @@ final readonly class Fields
         return null === $value || \is_int($value) ? $value : throw $this->wrong($key, 'an integer or null');
     }
 
+    public function optionalBool(string $key): bool
+    {
+        $value = $this->data[$key] ?? false;
+
+        return \is_bool($value) ? $value : throw $this->wrong($key, 'a boolean');
+    }
+
     public function fields(string $key): self
     {
         return new self($this->data[$key] ?? null, $this->path.'.'.$key);

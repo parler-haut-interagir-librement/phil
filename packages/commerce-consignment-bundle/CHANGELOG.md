@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.4.1-alpha.
+The next version is 0.5.0-alpha.
 
 ### Security
 
@@ -22,7 +22,11 @@ The next version is 0.4.1-alpha.
 
 ### Changed
 
+- **Break.** A consignor's share, and the margin of a sale `ShippedOrders` writes, are computed on the price paid for
+  the line, its options, promotions and discounts included, before added tax: they were computed on the unit price
+  before them. Sales already written keep their amounts. Pay what is owed first when the former share was promised.
 - Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+- Tested with `phil/invoicing-bundle` 0.3; the bridge still works with 0.2.
 
 ## 0.4.0-alpha - 2026-12-26
 

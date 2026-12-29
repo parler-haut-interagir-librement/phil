@@ -39,6 +39,8 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `ValueObject\OrderPayments` | `final readonly class` | An order's payments summed | Implemented and tested |
 | `Repository\PaymentRepository` | interface | Finds and stores payments | Implemented by `DoctrinePaymentRepository` |
 | `Exception\PaymentRefused` | `final class`, `DomainError` | A payment that cannot be started, refunded or moved | Implemented and tested |
+| `Exception\ChargeNotConfirmed` | `final class` | A charge without the buyer stored whose outcome is unknown, with its `paymentId`, to take up again | Implemented and tested |
+| `Exception\ChargeRefused` | `final class` | A charge without the buyer the processor refused, taking nothing | Thrown by an `OffSessionGateway` |
 | `Exception\RefundNotExecuted` | `final class` | A refund granted and stored whose execution failed, with its `refundId`, to take up again | Implemented and tested |
 | `Model\Receipt` | `final class`, Doctrine entity | A receipt or a credit note, never edited | Implemented and tested |
 | `Receipt\DocumentKind` | string-backed enum | `Receipt`, `CreditNote` | Implemented and tested |
@@ -152,6 +154,7 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `Doctrine\DoctrineDocumentNumbering` | `final readonly class`, `DocumentNumbering` | A row per series, locked until the transaction ends | Implemented and tested |
 | `Doctrine\DoctrinePaymentLock` | `final readonly class`, `PaymentLock` | The payment's row locked until the transaction ends, its version checked, its refunds read by a locking read | Implemented and tested |
 | `Doctrine\RetriedTransaction` | `final readonly class` | An operation that begins with a lock, in a transaction of its own, run again when the lock is lost, five times at most | Implemented and tested |
+| `Doctrine\OffSessionCharges` | `final readonly class` | A charge without the buyer committed, then asked, once per key; `finish()` takes up one that was interrupted | Implemented and tested |
 | `Doctrine\SingleStepRefunds` | `final readonly class` | A refund granted and committed, then executed, by one person; `finish()` takes up one that was interrupted | Implemented and tested |
 | `Doctrine\Entity\DocumentSequence` | `final class`, Doctrine entity | The last number of a series | Implemented and tested |
 | `Privacy\WishListPrivacy` | `final readonly class` | The wish lists of a member in the requests of phil/privacy-bundle, module `commerce.wish_lists` | Implemented and tested |

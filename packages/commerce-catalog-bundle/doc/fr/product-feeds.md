@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b2d320a7168d769e626f58c226fec486578cb141d59083a94bd8e00d1fa62112 -->
+<!-- phil-dev source-sha256=8a84b70b1abf4b57233273306f7aa3be3a48ea1e3408f1e0f2b11085fe396cb0 -->
 # Flux de produits
 
 Avec `phil/product-feeds` installé, le module publie son catalogue comme des fichiers de flux que les comparateurs et
@@ -105,8 +105,8 @@ phil_commerce_catalog:
 
 `GET /product-feeds/google` répond le fichier du flux `google` avec son type de média — `application/rss+xml` ou
 `text/tab-separated-values` —, `X-Content-Type-Options: nosniff`, sa date `Last-Modified` et une étiquette d'entité faite
-de son heure et de sa taille, jamais de son contenu. Les caches le gardent public pendant le `max_age` du flux, une
-heure par défaut ; un lecteur qui renvoie l'étiquette ou la date reçoit `304 Not Modified`. Un flux non déclaré, ou pas
+de son numéro, de son heure et de sa taille, jamais de son contenu : des serveurs qui écrivent chacun leur copie en
+donnent des différentes. Les caches le gardent public pendant le `max_age` du flux, une heure par défaut ; un lecteur qui renvoie l'étiquette ou la date reçoit `304 Not Modified`. Un flux non déclaré, ou pas
 encore publié, est introuvable. Seul le nom du flux vient de l'adresse : le fichier est celui que nomme `path`.
 
 ## Ce qui n'est pas écrit

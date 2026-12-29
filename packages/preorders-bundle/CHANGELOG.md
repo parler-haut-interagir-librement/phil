@@ -23,6 +23,8 @@ The next version is 0.5.0-alpha.
 
 ### Changed
 
+- The documentation charges the balance through `OffSessionCharges` of `phil/commerce-bundle`, once per key, instead of
+  a row of your own.
 - `phil:preorders:release` lists the pre-orders that failed and exits with an error at the end of the run, instead of
   letting the first exception through.
 - A release notice that fails holds back the balance of its own pre-order only.

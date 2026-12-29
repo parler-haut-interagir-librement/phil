@@ -8,6 +8,7 @@ $result = $exports->export($period, 'postcard', 'staff-7', $now);
 
 $result->record->rows;            // how many rows the file holds
 $result->record->withoutAddress;  // how many members were left out for want of an address
+$result->record->incompleteAddresses;  // how many rows have an address that lacks a field, or a name
 $result->token;                   // the token of the download link
 ```
 
@@ -34,6 +35,9 @@ and holds what the label needs and nothing more.
 - **Done deliverables are left out**: an export lists what remains, so that an export made after part of a period was
   shipped holds the rest only.
 - **A member without an address is left out** and counted in `withoutAddress`; nothing else is said about them.
+- **An incomplete address stays in the file** and is counted in `incompleteAddresses`: it lacks a field its country
+  needs, or a name, or its postal code is not its country's. Show this number, and check it before sending the file to
+  the shipper.
 - **Bounded**: the members are read by pages of 500, the file written as it goes, and an export holds 50,000 rows at
   most by default (`$maxRows`).
 
@@ -51,8 +55,8 @@ its subscriptions: nothing is left to write.
 ## The journal
 
 Each export is recorded through `Contract\ExportJournal` as an `ExportRecord`: its identifier (a UUID v7), the period
-and the benefit, **who asked for it and when**, **how many rows**, how many members had no address, until when its file
-is kept, and when the file was erased. The record outlives its file, as the trace of what left for a shipper.
+and the benefit, **who asked for it and when**, **how many rows**, how many members had no address, how many rows have an
+incomplete one, until when its file is kept, and when the file was erased. The record outlives its file, as the trace of what left for a shipper.
 
 The record is reserved before the file is written, no row counted, then replaced once the file is written: an
 implementation of the journal replaces a record of the same identifier. A file whose export stopped halfway thus

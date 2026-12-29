@@ -8,6 +8,7 @@ use Override;
 use Phil\CommerceBundle\Application\Port\PaymentAttemptStateStore;
 use Phil\CommerceBundle\Domain\Service\PaymentAttemptLimiter;
 use Phil\CommerceBundle\Domain\ValueObject\PaymentAttemptPolicy;
+use Phil\CommerceBundle\Tests\Unit\Support\LedgerGateway;
 use Psr\Log\NullLogger;
 use Symfony\Bundle\FrameworkBundle\Kernel\MicroKernelTrait;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
@@ -104,6 +105,7 @@ final class TestKernel extends Kernel
         $services->set(InMemoryDrawer::class);
         $services->set(WholesalePrices::class);
         $services->set(TestGateway::class);
+        $services->set(LedgerGateway::class)->public();
         $services->set(HeldStock::class)->public();
         $services->set(PaidInInstalments::class)->autowire()->public();
         $services->set(HeardEvents::class)->public();

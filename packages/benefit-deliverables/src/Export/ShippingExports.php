@@ -9,6 +9,9 @@ use DateTimeImmutable;
 use Generator;
 use Phil\Address\Address;
 use Phil\Address\AddressField;
+use Phil\Address\AddressValidator;
+use Phil\Address\AddressViolation;
+use Phil\Address\Violation;
 use Phil\BenefitDeliverables\Checklist;
 use Phil\BenefitDeliverables\ChecklistItem;
 use Phil\BenefitDeliverables\Contract\DeliveryAddressProvider;
@@ -36,7 +39,7 @@ use Throwable;
  * - **Guarded**: the file is written by `phil/spreadsheet`, which keeps as text a value a spreadsheet would run as a
  *   formula.
  * - **Journaled**: each export is recorded, who asked for it, when, how many rows, how many members were left out for
- *   want of an address.
+ *   want of an address, how many rows have an incomplete one: those rows stay in the file.
  * - **Short-lived**: the link and the file expire after `$ttlSeconds`; `purge()` erases the files expired, the records
  *   staying as the trace. The record is reserved before the file is written, so that a file whose export stopped
  *   halfway expires all the same, and `purge()` erases as well any file older than a day, or the threshold given.
@@ -121,7 +124,7 @@ final readonly class ShippingExports
             throw $throwable;
         }
 
-        $record = new ExportRecord($id, $period, $benefit, $requestedBy, $at, $expiresAt, $counts->rows, $counts->withoutAddress);
+        $record = new ExportRecord($id, $period, $benefit, $requestedBy, $at, $expiresAt, $counts->rows, $counts->withoutAddress, incompleteAddresses: $counts->incompleteAddresses);
         $this->journal->record($record);
 
         return new ExportResult($record, $this->links->sign($id, $expiresAt));
@@ -218,17 +221,25 @@ final readonly class ShippingExports
                     throw ExportRefused::tooManyRows($this->maxRows);
                 }
 
-                yield $this->row($address, $item);
+                $recipient = $this->recipient($address);
+
+                if ('' === $recipient || $this->lacksAField($address)) {
+                    ++$counts->incompleteAddresses;
+                }
+
+                yield $this->row($recipient, $address, $item);
             }
 
             $after = $page->next;
         } while (null !== $after);
     }
 
-    /**
-     * @return list<string>
-     */
-    private function row(Address $address, ChecklistItem $item): array
+    private function lacksAField(Address $address): bool
+    {
+        return array_any(AddressValidator::violations($address), static fn (AddressViolation $violation): bool => \in_array($violation->violation, [Violation::Missing, Violation::InvalidPostalCode], true));
+    }
+
+    private function recipient(Address $address): string
     {
         $person = implode(' ', array_filter([
             $address->get(AddressField::GivenName),
@@ -236,8 +247,16 @@ final readonly class ShippingExports
             $address->get(AddressField::FamilyName),
         ], static fn (?string $part): bool => null !== $part));
 
+        return '' !== $person ? $person : ($address->get(AddressField::Organization) ?? '');
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function row(string $recipient, Address $address, ChecklistItem $item): array
+    {
         return [
-            '' !== $person ? $person : ($address->get(AddressField::Organization) ?? ''),
+            $recipient,
             $address->get(AddressField::AddressLine1) ?? '',
             $address->get(AddressField::AddressLine2) ?? '',
             $address->get(AddressField::AddressLine3) ?? '',

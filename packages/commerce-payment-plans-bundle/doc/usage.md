@@ -49,24 +49,29 @@ A scheduled task charges the plans due from the buyer's stored payment method, o
 plan stays due:
 
 ```php
+foreach ($charges->awaiting() as $paymentId) {
+    $charges->finish($paymentId); // a charge the last run left without an answer
+}
+
 foreach ($paymentPlans->due($now) as $plan) {
     $order = $orders->find($plan->orderNumber);
     $amount = $paymentPlans->amountToCharge($order, $now);
 
     if ($amount->isPositive()) {
-        $payments->chargeOffSession($order, $savedMethod, $now, $amount);
-        $entityManager->flush();
+        $charges->charge($order->number, $savedMethod, 'plan-'.$now->format('Y-m-d'), $now, $amount);
     }
 }
 ```
 
-`amountToCharge()` leaves out the payments stored that the processor has not settled yet, so that a task run again before
-its notification charges nothing twice. **It cannot leave out a charge that was not stored**: when `chargeOffSession()`
-throws, or when the flush fails, the money may be taken and the next run would charge it again. Keep that order out of
-the task until someone looked for the charge at the processor, do not let the task be retried on its own, and run it
-once at a time. The outcome comes with that notification: call `recordPayments($order, $now)` when the payment is
-captured, `recordDecline($order->number, $now)` when it failed. Do not charge a plan one of whose payments is disputed
-with the bank before a person has looked at it.
+`$charges` is `OffSessionCharges` of phil/commerce-bundle, which commits each payment before the processor is asked, and
+charges once per key. `amountToCharge()` leaves out the payments the processor has not settled yet, one whose answer was
+lost among them: a task run again charges nothing twice, and the next run takes that charge up. Run the task outside
+any transaction. An exception closes the entity manager: hand each order to a message of its own, so that one does not
+hold the others back.
+
+The outcome comes with the processor's notification: call `recordPayments($order, $now)` when the payment is captured,
+`recordDecline($order->number, $now)` when it failed, or when `charge()` or `finish()` gives it back failed. Do not
+charge a plan one of whose payments is disputed with the bank before a person has looked at it.
 
 `recordPayments()` reads what the order's payments hold: each instalment they now cover is paid, and the plan is
 completed once they cover the total, settling the deferred sale so that `DeferredSales::mayFulfil()` lets the goods

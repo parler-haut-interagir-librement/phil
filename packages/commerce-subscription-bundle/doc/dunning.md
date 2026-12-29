@@ -22,11 +22,13 @@ $offer->changeDunning([
 
 - **Days are whole days since the first failure** of the renewal, 0 to 365; each stage starts later than the one
   before, at most ten stages per offer. Before the first stage, every feature is kept.
-- **The first failure starts the count**: `Subscription::pastDueSince()` is the moment of the first failed payment of
+- **The first failure starts the count**, an order [left unpaid](subscriptions.md#an-order-left-unpaid) for
+  `unpaid_after_days` included: `Subscription::pastDueSince()` is the moment of the first failed payment of
   the renewal, and `daysPastDue($at)` the whole days since; a period paid clears it, and the next failure starts a new
   count.
 - **The retries and the end are unchanged**: the subscription stays past due until a payment succeeds or the last
-  attempt of `payment_attempts` fails, then ends; the stages only decide what `FeatureAccess` grants meanwhile.
+  attempt of `payment_attempts` fails, or for `end_past_due_after_days` (30 by default), then ends — a stage that starts
+  later is never reached; the stages only decide what `FeatureAccess` grants meanwhile.
 - **`FeatureAccess` reads the moment from the clock** — the container's `clock` service when there is one, the system
   time otherwise — and keeps a subscriber's features until it is reset, as for every other change
   ([features.md](features.md)); a long-running worker resets it for each request or message.

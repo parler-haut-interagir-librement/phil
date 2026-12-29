@@ -70,6 +70,16 @@ final class PaymentRefused extends DomainException implements DomainError
         return new self(\sprintf('The payment %s is %s: only a new or processing payment is abandoned.', $paymentId, $state->value));
     }
 
+    public static function awaitsCharge(string $paymentId): self
+    {
+        return new self(\sprintf('The payment %s may have been charged without its answer stored: take the charge up again rather than abandoning it.', $paymentId));
+    }
+
+    public static function chargeKeyTaken(string $orderNumber, string $chargeKey): self
+    {
+        return new self(\sprintf('The key "%s" already names a charge of the order %s for another method or amount.', $chargeKey, $orderNumber));
+    }
+
     public static function currency(string $paymentId, string $expected, string $given): self
     {
         return new self(\sprintf('The payment %s is in %s: a notification in %s does not apply to it.', $paymentId, $expected, $given));
@@ -93,6 +103,16 @@ final class PaymentRefused extends DomainException implements DomainError
     public static function unknownPayment(string $paymentId): self
     {
         return new self(\sprintf('The payment %s is not found: nothing is refunded.', $paymentId));
+    }
+
+    public static function unknownCharge(string $paymentId): self
+    {
+        return new self(\sprintf('The payment %s is not found: nothing is charged.', $paymentId));
+    }
+
+    public static function unknownOrder(string $orderNumber): self
+    {
+        return new self(\sprintf('The order %s is not found: nothing is charged.', $orderNumber));
     }
 
     public static function unknownRefund(string $refundId): self

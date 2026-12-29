@@ -120,6 +120,12 @@ final class FeatureLimitsTest extends TestCase
                 }
 
                 #[Override]
+                public function unpaidSince(DateTimeImmutable $unpaidBefore, DateTimeImmutable $pastDueBefore, ?int $limit = null, ?string $afterId = null): array
+                {
+                    return [];
+                }
+
+                #[Override]
                 public function add(Subscription $subscription): void
                 {
                 }

@@ -22,6 +22,7 @@ final readonly class PaymentNotification
 
     /**
      * @param string|null $externalReference the processor's reference of the payment; null for an ignored notification only
+     * @param string|null $paymentId         the store's own identifier of the payment, when the processor repeats it
      * @param string|null $ignoredType       the processor's type of an ignored event; null for every other notification
      */
     private function __construct(
@@ -30,14 +31,17 @@ final readonly class PaymentNotification
         public PaymentEvent $event,
         public ?Money $amount,
         public ?string $ignoredType = null,
+        public ?string $paymentId = null,
     ) {
     }
 
     /**
-     * @param Money|null $amount the amount refunded, for a refund; the amount captured, for a capture that may have taken
-     *                           less than was authorized — a capture without it took the whole payment
+     * @param Money|null  $amount    the amount refunded, for a refund; the amount captured, for a capture that may have
+     *                               taken less than was authorized — a capture without it took the whole payment
+     * @param string|null $paymentId the identifier of the payment the gateway gave the processor, when the notification
+     *                               repeats it: it finds a charge without the buyer whose answer was lost
      */
-    public static function of(string $id, string $externalReference, PaymentEvent $event, ?Money $amount = null): self
+    public static function of(string $id, string $externalReference, PaymentEvent $event, ?Money $amount = null, ?string $paymentId = null): self
     {
         if (1 !== preg_match(self::VISIBLE_ASCII, $id) || 1 !== preg_match(self::VISIBLE_ASCII, $externalReference)) {
             throw InvalidValue::because('A notification id and a payment reference are 1 to 255 visible ASCII characters.');
@@ -53,7 +57,7 @@ final readonly class PaymentNotification
             throw InvalidValue::because('A refund notification carries the amount refunded, a capture notification may carry the amount captured, and no other notification carries an amount.');
         }
 
-        return new self($id, $externalReference, $event, $amount);
+        return new self($id, $externalReference, $event, $amount, paymentId: $paymentId);
     }
 
     /**

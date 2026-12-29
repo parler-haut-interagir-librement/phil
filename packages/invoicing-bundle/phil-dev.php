@@ -9,13 +9,18 @@ declare(strict_types=1);
 return [
     'paths' => ['src', 'tests'],
     'phpstan' => [
-        // The fuzz target runs inside nikic/php-fuzzer, which gives it `$config`; PHPStan knows neither.
-        'excludePaths' => ['tests/Fuzz/*'],
+        // The fuzz target runs inside nikic/php-fuzzer, which gives it `$config`; PHPStan knows neither. The
+        // second change of the server tests runs in its own process, outside the autoloaded suite.
+        'excludePaths' => ['tests/Fuzz/*', 'tests/Integration/change-invoice.php'],
     ],
     'infection' => [
         'mutators' => [
-            // An invoice is issued with its date and its terms at once: once the date is there, so are the terms.
-            'NullSafeMethodCall' => ['ignoreSourceCodeByRegex' => ['.*\\$this->terms\\?->(dueOn|discountUntil)\\(\\$this->issuedOn\\).*']],
+            // An invoice is issued with its date and its terms at once: once the date is there, so are the terms; and an
+            // overdue invoice, after which the next page starts, has its due date.
+            'NullSafeMethodCall' => ['ignoreSourceCodeByRegex' => [
+                '.*\\$this->terms\\?->(dueOn|discountUntil)\\(\\$this->issuedOn\\).*',
+                '.*\\$after->dueOn\\(\\)\\?->format\\(.*',
+            ]],
             // SQLite, the database of the tests, counts the rows an update matches; MySQL counts those it changed,
             // none when an invoice is saved unchanged, and the lookup then keeps it from being inserted twice.
             'LogicalAnd' => ['ignoreSourceCodeByRegex' => ['.*0 === \\$this->connection->update\\(.*']],

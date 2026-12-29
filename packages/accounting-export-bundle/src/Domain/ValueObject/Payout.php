@@ -13,6 +13,9 @@ use Phil\Money\Money;
  * One deposit of the payment processor into the bank, with the activity it settles: the sales and refunds it nets, the
  * fees it kept, the gift cards it sold. What the bank statement shows is the deposit; the entry of the payout explains
  * it, so that the bank reconciliation matches one line to one entry.
+ *
+ * The day of the deposit is written as it reads in the date's own timezone, never converted: give the day of the bank
+ * statement.
  */
 final readonly class Payout
 {

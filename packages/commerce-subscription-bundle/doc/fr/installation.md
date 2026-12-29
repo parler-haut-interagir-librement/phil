@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=49ba09162bb2817f7f89176fc743e10e75d659c7f9fe2fbcd035e34c35e4e57b -->
+<!-- phil-dev source-sha256=99a7ffd98a649749d5d8729df8b3535e5803e053cd085d50d8e8c7fde932f2d5 -->
 # Installation
 
 ## Prérequis
@@ -50,6 +50,12 @@ sans lui, il n'enregistre rien, et l'application déclare les services avec ses 
 
 ## Mise à niveau vers la 0.6
 
+La migration ajoute la colonne `unpaid_since` à `phil_commerce_subscription` sur toutes les bases ; elle est vide dans
+les lignes déjà là. Les paiements qu'elles attendent commencent leur délai au premier `sweep()` après la mise à
+jour, personne n'est donc coupé d'un coup : en souffrance `unpaid_after_days` plus tard, terminé
+`end_past_due_after_days` après. Un abonnement déjà en souffrance depuis plus de
+`end_past_due_after_days` se termine dès ce premier balayage.
+
 Sur MySQL et MariaDB, ces colonnes prennent la collation `utf8mb4_bin`, comme les numéros de commande et les clients
 de `phil/commerce-bundle` 0.8 :
 
@@ -62,7 +68,8 @@ de `phil/commerce-bundle` 0.8 :
 
 `doctrine:migrations:diff` écrit une seule migration pour ce module et `phil/commerce-bundle` ; exécutez-la avec
 `doctrine:migrations:migrate`. Chaque ligne est gardée. Le serveur réécrit les tables et retient les écritures pendant
-ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, le diff est vide.
+ce temps : choisissez un moment calme pour les grandes. Sur PostgreSQL et SQLite, le diff ne
+contient que `unpaid_since`.
 
 L'ancienne collation prenait `a-1` pour `A-1` : une ligne écrite sous une autre casse que sa commande était trouvée
 avec elle, et ne l'est plus après la migration. Listez ces lignes **avant** la migration, et écrivez-y le numéro exact

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aca15efe49a9c85a951b4cc1d317caf76603dc6fdac70b7b9260a15a2b1e622d -->
+<!-- phil-dev source-sha256=4c6a2d90424acd70856ec69cc261f8f60c1df48064c12a7da0db726ac5c88da6 -->
 # Parcours
 
 Chaque page de la vitrine, sous le préfixe avec lequel l'application importe les routes. Une page GET ne change rien ;
@@ -40,7 +40,8 @@ l'acheteur : elle part avec `Cache-Control: private, no-store`. Voyez
 [Ventes réservées](https://github.com/parler-haut-interagir-librement/commerce-catalog-bundle/blob/main/doc/fr/reserved-sales.md).
 
 La page porte le `Product` de schema.org du produit dans un `<script type="application/ld+json">`, sans jeton et sans
-offre quand le prix est caché ou que le produit est une famille.
+offre quand le prix est caché ou que le produit est une famille. Un produit que le canal ne laisse pas commander est
+`OutOfStock`.
 
 ## Panier — `GET /cart`, `POST /cart/add`, `POST /cart/update`
 

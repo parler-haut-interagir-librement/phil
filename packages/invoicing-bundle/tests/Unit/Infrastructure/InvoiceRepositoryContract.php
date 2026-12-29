@@ -89,6 +89,51 @@ abstract class InvoiceRepositoryContract extends TestCase
         self::assertSame(['I-2', 'I-0'], $ids($repository->overdue(new DateTimeImmutable('2027-06-01'), 2)));
     }
 
+    public function testAnInvoiceIsFoundForAChange(): void
+    {
+        $repository = $this->repository();
+        $invoice = $this->invoice('I-1', 'C-1', 'INV-1', '2026-12-01');
+        $repository->save($invoice);
+        $repository->save($this->invoice('I-2', 'C-1', null, null));
+
+        self::assertEquals($invoice, $repository->findForChange('I-1'));
+        self::assertNull($repository->findForChange('I-3'));
+    }
+
+    public function testThePageOfTheOverdueAfterAnInvoice(): void
+    {
+        $repository = $this->repository();
+        $repository->save($this->invoice('7', 'C-1', 'INV-7', '2026-11-02'));
+        $repository->save($this->invoice('9', 'C-1', 'INV-9', '2026-11-01'));
+        $repository->save($this->invoice('10', 'C-1', 'INV-10', '2026-11-01'));
+        $repository->save($this->invoice('80', 'C-1', 'INV-80', '2026-10-01'));
+
+        $on = new DateTimeImmutable('2027-01-01');
+        $read = [];
+        $after = null;
+
+        while ([] !== $page = $repository->overdue($on, 1, $after)) {
+            $after = $page[0];
+            $read[] = $after->id;
+        }
+
+        self::assertSame(['80', '10', '9', '7'], $read, 'By due date, then by identifier as text.');
+        self::assertSame(['80', '10', '9', '7'], array_map(static fn (Invoice $invoice): string => $invoice->id, $repository->overdue($on, 10)));
+        self::assertSame([], $repository->overdue(new DateTimeImmutable('2026-12-01'), 10, $after));
+    }
+
+    public function testARemovedInvoiceIsGoneAndTheOthersStay(): void
+    {
+        $repository = $this->repository();
+        $repository->save($this->invoice('I-1', 'C-1', null, null));
+        $repository->save($this->invoice('I-2', 'C-1', null, null));
+        $repository->remove('I-1');
+        $repository->remove('I-3');
+
+        self::assertNull($repository->find('I-1'));
+        self::assertNotNull($repository->find('I-2'));
+    }
+
     protected function invoice(string $id, string $customer, ?string $number, ?string $issuedOn): Invoice
     {
         $invoice = Invoice::draft($id, Customer::of($customer, 'Ann', 'ann@example.org', ['1 Main Street']), Currency::of('CAD'));

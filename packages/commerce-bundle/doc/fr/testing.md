@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4218c97dc41fc6a43ff1adc56efe17c699af8fd0cf1d5964005e00f5605ec38a -->
+<!-- phil-dev source-sha256=a14c9de4d26292eaa1141a3efe6b0a0da562f2299ac00b9db81bcda6d2ccbdce -->
 # Tests
 
 ## Comment le bundle est testé
@@ -38,6 +38,7 @@ chaque heure est passée en argument.
 | `Payments` qui annonce, paiements hors ligne | `OrderPurchased` une fois par commande payée en entier, à l'horloge de l'application, jamais pour une notification refusée ; paiements hors ligne déclarés puis confirmés, jamais abandonnés comme périmés, remboursés sans passerelle |
 | `WishList`, `WishLists`, `PaymentLink`, `PaymentLinks` | Des jetons montrés une fois et gardés hachés, une liste où l'on achète et comptée sur `OrderPurchased`, des liens qui ouvrent leur commande jusqu'à ce qu'ils expirent, soient révoqués ou que la commande soit payée |
 | `OrderChange`, `OrderChanges`, `OrderExpiry`, `Refund`, `Refunds` | Des changements préparés, confirmés, versionnés et refusés sur une révision plus ancienne ou après un reçu ; le balayage par canal, borné, avec ou sans le workflow ; des remboursements accordés puis exécutés, jamais au-delà de ce qui reste, comptés à partir des remboursements que lit le verrou après que l'état du paiement a été relu, `OrderRefunded` une fois par remboursement exécuté, avec le canal et le client de la commande ou sans eux quand la commande est introuvable |
+| `OffSessionCharges`, `ChargeNotConfirmed` | Un seul débit quand la réponse, la validation ou le processus se perd, quand le processeur a oublié sa clé, et avec deux workers en même temps sur MySQL et PostgreSQL |
 | `SingleStepRefunds`, `RefundNotExecuted` | Une seule clé d'idempotence quand la validation ou le processeur échoue, un remboursement exécuté jamais redemandé, rien dans une transaction ouverte |
 | `UnknownShipments` | Aucune commande ni ligne connue comme partie |
 | `ReceiptPdf` | Un reçu et une note de crédit imprimés, les longues lignes et les longs reçus sur plusieurs pages, les options sous leur ligne, les polices intégrées, PDF/A |

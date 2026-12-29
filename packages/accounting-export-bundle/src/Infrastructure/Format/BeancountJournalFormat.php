@@ -14,6 +14,7 @@ use Phil\AccountingExportBundle\Domain\ValueObject\Account;
  *
  * ```beancount
  * 2026-12-01 * "Payout po_1"
+ *   entry: "po_1"
  *   Assets:Processor  114.98 CAD
  *   Income:Sales  -100.00 CAD
  * ```
@@ -37,7 +38,8 @@ final readonly class BeancountJournalFormat implements JournalFormat
         $text = '';
 
         foreach ($entries as $entry) {
-            $text .= \sprintf('%s * "%s"', $entry->date->format('Y-m-d'), addcslashes($entry->narration, '"\\'))."\n";
+            $text .= \sprintf('%s * "%s"', $entry->date->format('Y-m-d'), $this->quoted($entry->narration))."\n";
+            $text .= \sprintf('  entry: "%s"', $this->quoted($entry->reference))."\n";
 
             foreach ($entry->postings as $posting) {
                 $text .= \sprintf('  %s  %s %s', $this->account($posting->account), $posting->amount->toDecimal(), $posting->amount->currency->code)."\n";
@@ -47,6 +49,11 @@ final readonly class BeancountJournalFormat implements JournalFormat
         }
 
         return $text;
+    }
+
+    private function quoted(string $text): string
+    {
+        return addcslashes($text, '"\\');
     }
 
     private function account(Account $account): string

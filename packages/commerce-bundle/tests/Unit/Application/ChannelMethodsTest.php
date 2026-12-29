@@ -290,7 +290,7 @@ final class ChannelMethodsTest extends TestCase
         $order = $this->placed('booth');
 
         try {
-            $payments->chargeOffSession($order, SavedPaymentMethod::of('card', 'cus_1', 'pm_1'), new DateTimeImmutable());
+            $payments->prepareOffSessionCharge($order, SavedPaymentMethod::of('card', 'cus_1', 'pm_1'), 'balance', new DateTimeImmutable());
             self::fail('A saved method the channel refuses was charged.');
         } catch (PaymentRefused $paymentRefused) {
             self::assertSame('The payment method "card" is not accepted through booth.', $paymentRefused->getMessage());
@@ -301,7 +301,7 @@ final class ChannelMethodsTest extends TestCase
         self::assertSame(0, $order->paymentsStarted());
 
         $booth->acceptPaymentsBy(['cash', 'card']);
-        self::assertSame('card', $payments->chargeOffSession($order, SavedPaymentMethod::of('card', 'cus_1', 'pm_1'), new DateTimeImmutable())->method);
+        self::assertSame('card', $payments->prepareOffSessionCharge($order, SavedPaymentMethod::of('card', 'cus_1', 'pm_1'), 'balance', new DateTimeImmutable())->method);
     }
 
     public function testAChannelIssuesItsReceiptsUnderItsOwnName(): void

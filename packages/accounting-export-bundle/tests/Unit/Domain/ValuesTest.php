@@ -246,6 +246,18 @@ final class ValuesTest extends TestCase
         JournalEntry::of(new DateTimeImmutable(), 'e', $narration, [$this->posting('A', 1), $this->posting('B', -1)]);
     }
 
+    #[TestWith([''])]
+    #[TestWith(["po_1\n"])]
+    #[TestWith(["po\t1"])]
+    #[TestWith(["\xFF"])]
+    public function testAReferenceIsRefused(string $reference): void
+    {
+        $this->expectException(InvalidEntry::class);
+        $this->expectExceptionMessageIs('The reference of an entry holds 1 character or more, without control characters.');
+
+        JournalEntry::of(new DateTimeImmutable(), $reference, 'Narration', [$this->posting('A', 1), $this->posting('B', -1)]);
+    }
+
     public function testANarrationOfUpTo500Characters(): void
     {
         self::assertSame(500, mb_strlen(JournalEntry::of(new DateTimeImmutable(), 'e', str_repeat('é', 500), [$this->posting('A', 1), $this->posting('B', -1)])->narration));

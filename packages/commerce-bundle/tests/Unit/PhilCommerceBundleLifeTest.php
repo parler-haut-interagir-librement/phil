@@ -38,6 +38,7 @@ use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrinePaymentLinkRepository;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrinePaymentLock;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineRefundRepository;
 use Phil\CommerceBundle\Infrastructure\Doctrine\DoctrineWishListRepository;
+use Phil\CommerceBundle\Infrastructure\Doctrine\OffSessionCharges;
 use Phil\CommerceBundle\Infrastructure\Doctrine\RetriedTransaction;
 use Phil\CommerceBundle\Infrastructure\Doctrine\SingleStepRefunds;
 use Phil\CommerceBundle\Infrastructure\Privacy\WishListPrivacy;
@@ -266,6 +267,7 @@ final class PhilCommerceBundleLifeTest extends TestCase
 
         self::assertTrue($container->getDefinition(RetriedTransaction::class)->isPublic());
         self::assertTrue($container->getDefinition(SingleStepRefunds::class)->isPublic());
+        self::assertTrue($container->getDefinition(OffSessionCharges::class)->isPublic());
         self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
     }
 

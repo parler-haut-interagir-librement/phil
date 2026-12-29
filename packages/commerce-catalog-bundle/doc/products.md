@@ -236,13 +236,13 @@ information no longer readable reads as none.
 ## schema.org
 
 ```php
-$data = ProductSchema::of($product, $productUrl, $priceForTheVisitor, $nameInThePagesLocale, $variants->attributesOf($product), $struck);
+$data = ProductSchema::of($product, $productUrl, $priceForTheVisitor, $nameInThePagesLocale, $variants->attributesOf($product), $struck, $access->offerTo($product, $channel, $shopper));
 // all optional but the product
 ```
 
 A `Product` — name, SKU, page, each attribute given (its own by default) and each option of a variant as a
 `PropertyValue`, the family of a variant as `inProductGroupWithID` — with its `Offer`: the price given (from a price
 book or after a promotion), else the base price, as `price` and `priceCurrency` from `phil/money`, and `availability`
-`InStock`, or `Discontinued` once the product is withdrawn, and the price struck through, from `StruckPrices`, as a
-`StrikethroughPrice` ([Struck prices](struck-prices.md#schemaorg)). The application prints it as JSON-LD with
-`JSON_HEX_TAG`.
+`InStock`, `OutOfStock` when it cannot be ordered, or `Discontinued` once the product is withdrawn, and the price struck
+through, from `StruckPrices`, as a `StrikethroughPrice` ([Struck prices](struck-prices.md#schemaorg)). Pass the channel's
+offer as `offer`; without it, the product's own is read. The application prints it as JSON-LD with `JSON_HEX_TAG`.

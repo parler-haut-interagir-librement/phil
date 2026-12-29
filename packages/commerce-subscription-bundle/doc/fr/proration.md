@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=65cc7388f5d32d7fe9c262eecf775fe41afe00ae15c2dfe45fe500947b9da913 -->
+<!-- phil-dev source-sha256=df118334201106028bad5f4b9d36f3230fd7edce05ae5aa8c006f9f8e04f12e8 -->
 # Changer de palier sur-le-champ
 
 `Subscriptions::changeTo()` change de palier au renouvellement suivant. `Subscriptions::changeNow()` le change
@@ -79,7 +79,7 @@ a reçu un cadeau payé pour plusieurs périodes.
 - L'abonnement garde son palier et ses fonctionnalités jusqu'au paiement de la commande. `pendingChange()` retourne
   l'`ImmediateChange` : le palier choisi, le moment, les secondes qui restent et le crédit.
 - Son renouvellement n'est pas commandé, et aucun autre changement n'est accepté, tant que la commande est attendue.
-- Un paiement échoué abandonne le changement : l'abonnement reste tel qu'il était, jamais en souffrance, et son crédit
+- Un paiement échoué, ou jamais venu pendant `unpaid_after_days`, abandonne le changement : l'abonnement reste tel qu'il était, jamais en souffrance, et son crédit
   reporté est gardé.
 - Une commande qui ne peut pas être passée abandonne le changement avant que quoi que ce soit soit attendu.
 

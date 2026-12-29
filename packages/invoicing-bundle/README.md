@@ -28,6 +28,7 @@ past the due date —, through the sender the application names. A reminder that
 | Numbers from the document register of phil/commerce-bundle, series `invoice` | Implemented and tested |
 | Invoices kept by Doctrine DBAL, or in memory | Implemented and tested |
 | `phil:invoicing:remind`, the daily reminders | Implemented and tested |
+| A customer's invoices in their access and erasure requests, with phil/privacy-bundle | Implemented and tested |
 | The PDF of an invoice and its email, by the application through `InvoiceSender` | Planned |
 | A payment link for the balance, Factur-X, recurring invoices | Planned |
 
@@ -37,7 +38,7 @@ past the due date —, through the sender the application names. A reminder that
 |---|---|
 | [Installation](doc/installation.md) | Requirements, installing, and the table to migrate. |
 | [Configuration](doc/configuration.md) | Every option, with an example. |
-| [Usage](doc/usage.md) | Drafting, issuing, payments, discounts, voids and reminders. |
+| [Usage](doc/usage.md) | Drafting, issuing, payments, discounts, voids, reminders and personal data. |
 | [Extension points](doc/extension-points.md) | The services to replace, the tags to add to, and when they are stable. |
 | [Testing](doc/testing.md) | The bundle's tests, its fuzz target and its mutation bar. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |

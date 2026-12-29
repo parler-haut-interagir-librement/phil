@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e55197c7d5cc30fa62c99c921ca5e6d69382c6058b2bbf64cba6f12f228fb07 -->
+<!-- phil-dev source-sha256=cac538b081e159304d5b4e63dac57693b884e1ec201b5088aefa7984b6cc3390 -->
 # Paiements
 
 Une commande passée est payée par un ou plusieurs paiements, chacun par un mode dont la passerelle parle à un
@@ -14,13 +14,14 @@ notification vérifiée par sa passerelle le dit, jamais quand l'acheteur revien
 | `Domain\ValueObject\PaymentStart` | Ce avec quoi l'acheteur continue : la référence du processeur, une page ou un secret client |
 | `Domain\ValueObject\OrderPayments` | Les paiements d'une commande additionnés : capturé, rendu, net, à payer, état |
 | `Domain\Payment\OrderPaymentState` | `Unpaid`, `PartiallyPaid`, `Paid`, `PartiallyRefunded`, `Refunded` |
-| `Application\Payments` | Commence les paiements, prélève sans l'acheteur les moyens enregistrés, abandonne ceux que l'acheteur a laissés, applique les notifications, demande les captures et les remboursements, additionne une commande |
+| `Application\Payments` | Commence les paiements, prépare et demande les prélèvements sans l'acheteur, abandonne ceux que l'acheteur a laissés, applique les notifications, demande les captures et les remboursements, additionne une commande |
 | `Application\Port\PaymentGateway` | Port : un processeur, implémenté par l'application ou par un paquet par processeur |
 | `Application\Port\CapturingGateway` | Port : un processeur dont les paiements sont autorisés d'abord et capturés plus tard, en partie ou en entier |
 | `Application\Port\OffSessionGateway` | Port : un processeur qui prélève un moyen de paiement que l'acheteur a enregistré, sans lui |
 | `Application\Port\DeclaresCapabilities` | Port : ce que peut faire le processeur d'une passerelle, tel qu'il est configuré |
 | `Domain\ValueObject\SavedPaymentMethod` | Un moyen enregistré chez le processeur : le moyen et les références du processeur pour le client et pour le moyen de paiement |
 | `Domain\ValueObject\GatewayCapabilities` | Les cas de `GatewayCapability` que déclare une passerelle : `Refund`, `PartialRefund`, `DelayedCapture`, `PartialCapture`, `OffSessionCharge` |
+| `Infrastructure\Doctrine\OffSessionCharges` | Prélève sans l'acheteur un moyen enregistré, une fois par clé, et reprend un prélèvement interrompu |
 | `Infrastructure\Http\PaymentWebhookController` | Reçoit les notifications des processeurs |
 
 ## Payer une commande
@@ -178,37 +179,64 @@ versement à sa date : l'acheteur a enregistré un moyen de paiement chez le pro
 n'est pas là quand ils sont faits. La passerelle d'un tel processeur implémente `OffSessionGateway`, une
 `PaymentGateway` avec une méthode de plus.
 
-`Payments::chargeOffSession(Order $order, SavedPaymentMethod $saved, DateTimeImmutable $at, ?Money $amount = null)`
-crée un paiement de la commande passée, pour ce qui reste à payer ou une part, et demande à la passerelle du moyen
-enregistré de le prélever. Elle refuse, par `PaymentRefused`, une commande qui n'est pas passée, un moyen que son canal
-n'accepte pas, un montant hors de ce qui reste, une passerelle qui n'est pas une `OffSessionGateway` et une qui ne déclare pas `OffSessionCharge`. Le
-paiement est en traitement, **son état venant des notifications du processeur** comme pour tout autre : une carte que
-la banque refuse, ou qui demande à l'acheteur de s'authentifier, fait échouer le paiement et libère sa part de la
-commande.
+**`OffSessionCharges::charge()` le prélève une seule fois, même appelée plusieurs fois.** Elle valide en base un
+paiement de la commande passée, pour ce qui reste à payer ou une part, puis demande à la passerelle du moyen enregistré
+de le prélever. Elle refuse, par `PaymentRefused` et avant de rien stocker, une commande qui n'est pas passée, un moyen
+que son canal n'accepte pas, un montant hors de ce qui reste, une passerelle qui n'est pas une `OffSessionGateway` et
+une qui ne déclare pas `OffSessionCharge`. Le paiement est ensuite en traitement, **son état venant des notifications du
+processeur** comme pour tout autre : une carte que la banque refuse, ou qui demande à l'acheteur de s'authentifier, fait
+échouer le paiement et libère sa part de la commande. Quand le processeur refuse aussitôt le prélèvement sans rien
+prendre — un client inconnu —, le paiement revient `Failed`, et aucune notification ne suit.
 
 Un `SavedPaymentMethod` tient le moyen et les références du processeur pour le client et pour le moyen de paiement —
 jamais un numéro de carte. L'application le garde avec le consentement de l'acheteur : ce qui est prélevé, quand, et
 comment le retirer.
 
 ```php
+use Phil\CommerceBundle\Domain\Exception\ChargeNotConfirmed;
+use Phil\CommerceBundle\Infrastructure\Doctrine\OffSessionCharges;
+
+// $charges: OffSessionCharges, from the container
 $saved = SavedPaymentMethod::of('card', $buyer->stripeCustomer, $buyer->stripePaymentMethod);
-$payment = $payments->chargeOffSession($order, $saved, $clock->now());
-$entityManager->flush();
+
+try {
+    $payment = $charges->charge($order->number, $saved, 'balance', $clock->now());
+} catch (ChargeNotConfirmed $notConfirmed) {
+    // stored, its outcome unknown; later, the same call, or:
+    $payment = $charges->finish($notConfirmed->paymentId);
+}
 ```
 
-**Ne relancez pas un prélèvement automatiquement après un échec : l'acheteur pourrait payer deux fois.** Le paiement est
-stocké après la réponse du processeur. Quand la passerelle lève une exception, parce que la réponse s'est perdue par
-exemple, ou quand le commit échoue, l'argent est peut-être pris sans qu'aucun paiement le dise. Un second appel crée un
-autre paiement, sous une autre clé d'idempotence, que le processeur prend pour un nouveau prélèvement.
+### La clé d'un prélèvement
 
-- Après une exception ou un commit raté, cherchez chez le processeur un prélèvement de cette commande, et ne relancez
-  que s'il n'y en a pas. D'ici là, gardez la commande hors de la tâche planifiée.
-- Avec Messenger, ne laissez pas reprendre le message qui prélève : levez `UnrecoverableMessageHandlingException`, ou
-  ne donnez aucune reprise à son transport.
-- Prélevez une commande par un seul worker à la fois, sous un verrou : deux appels simultanés atteignent tous deux le
-  processeur, et seul le commit du second est refusé.
-- La notification d'un prélèvement qui n'a pas été stocké ne trouve aucun paiement (`UnknownPayment`, réponse 404) :
-  surveillez-la.
+`'balance'` est la clé du prélèvement dans sa commande, de 1 à 255 caractères ASCII visibles : `instalment-3`,
+`renewal-2027-01`. **Donnez la même clé à chaque essai**, jamais une clé faite de l'heure de l'essai. Une clé déjà
+employée rend le paiement qu'elle a nommé, quel que soit son état, et ne prélève rien de plus ; pour un autre moyen ou
+un autre montant, elle est refusée. Après un refus de la banque, une nouvelle clé fait un nouveau prélèvement. Tant
+qu'un prélèvement attend, c'est le moyen enregistré donné en premier qui est prélevé.
+
+### Après un échec
+
+- **Rappelez `charge()` avec la même clé, ou `finish()`**, après une exception, un commit raté ou un processus arrêté :
+  Messenger peut reprendre le message. La passerelle lit d'abord ce que le processeur tient déjà pour ce paiement, et ne
+  prélève que s'il n'y a rien, même une fois que le processeur a oublié sa clé d'idempotence.
+- **Une notification qui arrive entre-temps s'applique** : la passerelle y lit l'identifiant du paiement, quand le
+  processeur le répète, si bien qu'un prélèvement dont la réponse s'est perdue se termine quand même.
+- **Planifiez le reste** : `awaiting()` donne les paiements dont le résultat est inconnu, du plus ancien au plus récent,
+  à remettre à `finish()`. D'ici là, ils tiennent leur part de la commande, `abandon()` les refuse et `abandonStale()`
+  n'y touche pas.
+- **Une commande annulée entre-temps n'est pas prélevée** : `finish()` fait échouer son paiement, sauf si le processeur
+  l'a déjà prélevé ; remboursez-le alors.
+- **Deux workers en même temps prélèvent une seule fois** : le second attend le verrou du premier, puis trouve son
+  paiement.
+- **Appelez les deux méthodes hors de toute transaction** : elles lèvent une `LogicException` dans une transaction, qui
+  pourrait annuler le paiement avec sa clé. Un échec ferme le gestionnaire d'entités, comme le fait Doctrine : continuez
+  dans un autre message, ou après `ManagerRegistry::resetManager()`.
+- **`OptimisticLockException` dit que la commande a changé** depuis que le gestionnaire d'entités l'a lue : rien n'a été
+  stocké ni prélevé, rappelez.
+
+`Payments::prepareOffSessionCharge()` et `chargeOffSession()` sont les deux étapes, pour une application sans
+`OffSessionCharges` : la première doit être validée en base avant la seconde.
 
 ## Ce que peut faire une passerelle
 
@@ -223,7 +251,7 @@ implémentant `DeclaresCapabilities`, dont `capabilities()` répond une `Gateway
 | `PartialRefund` | `refund()` de moins que le paiement, ou plusieurs remboursements d'un paiement |
 | `DelayedCapture` | `capture()` |
 | `PartialCapture` | `capture()` de moins que l'autorisé |
-| `OffSessionCharge` | `chargeOffSession()` |
+| `OffSessionCharge` | `prepareOffSessionCharge()` et `chargeOffSession()`, qu'appelle `OffSessionCharges` |
 
 **Ce qu'une passerelle ne déclare pas est refusé avant de lui être demandé**, par `PaymentRefused::notDeclared()`. Une
 passerelle qui ne déclare rien est lue par ses ports : un remboursement, entier ou partiel, pour toutes ; une capture
@@ -306,6 +334,8 @@ Avec DoctrineBundle, un paiement est une rangée de `phil_commerce_payment`, ave
 | `external_reference` | `VARCHAR(255)`, nullable ; unique avec `method` | La référence du processeur |
 | `applied_notifications` | JSON | Les identifiants des notifications appliquées |
 | `offline` | `BOOLEAN`, `false` par défaut | Si le paiement se fait hors ligne |
+| `charge_key` | `VARCHAR(255)`, nullable ; unique avec `order_number` | La clé que l'application donne à un prélèvement sans l'acheteur |
+| `saved_customer`, `saved_method` | `VARCHAR(255)`, nullable | Les références du moyen enregistré chez le processeur, seulement tant que son prélèvement attend |
 | `created_at` | `DATETIME` | Quand le paiement a été créé |
 | `version` | `INTEGER` | Avancée par chaque écriture ; deux notifications appliquées en même temps ne peuvent pas l'emporter toutes les deux |
 
@@ -329,7 +359,7 @@ plateformes.
 | `phil_commerce_quote` | `order_number`, `customer` |
 | `phil_commerce_receipt` | `order_number` |
 | `phil_commerce_refund` | `order_number`, `granted_by`, `executed_by` |
-| `phil_commerce_payment` | `method`, `external_reference`, `order_number` |
+| `phil_commerce_payment` | `method`, `external_reference`, `order_number`, `charge_key` |
 | `phil_commerce_wish_list` | `id`, `owner` |
 
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin`, selon la
@@ -352,9 +382,15 @@ MariaDB : `a-1` trouvait la commande `A-1`, une commande numérotée `a-1` étai
 sur les commandes de `ann` rendait aussi celles de `Ann`. `doctrine:migrations:diff`
 écrit la migration qui amène les colonnes ci-dessus à `utf8mb4_bin` ; exécutez-la avec `doctrine:migrations:migrate`. Le
 serveur réécrit les tables et retient les écritures pendant ce temps : choisissez un moment calme pour les grandes.
-Chaque ligne est gardée. La migration ajoute aussi un index à `phil_commerce_order`, sur `customer` et `placed_at` :
-sur PostgreSQL et SQLite, elle ne fait que cela. Sur une grande table PostgreSQL, écrivez-le
-`CREATE INDEX CONCURRENTLY`, dans une migration dont `isTransactional()` donne `false`.
+Chaque ligne est gardée. Sur toutes les plateformes, la migration ajoute aussi un index à `phil_commerce_order`, sur
+`customer` et `placed_at`, et les colonnes `charge_key`, `saved_customer` et `saved_method` à `phil_commerce_payment`,
+avec un index unique. Sur une grande table PostgreSQL, écrivez les index `CREATE INDEX CONCURRENTLY`, dans une migration
+dont `isTransactional()` donne `false`.
+
+**Remplacez chaque appel à `Payments::chargeOffSession($order, $saved, $now, $amount)`** et le flush qui suivait par
+`OffSessionCharges::charge($order->number, $saved, $key, $now, $amount)`, hors de toute transaction. Une passerelle à
+vous qui prélève sans l'acheteur implémente `findOffSessionCharge()`, lève `ChargeRefused` quand le processeur n'a
+certainement rien pris, et donne à `PaymentNotification::of()` l'identifiant du paiement quand le processeur le répète.
 
 La migration couvre aussi `phil/commerce-storefront-bundle` 0.4, dont les passages à la caisse sont joints aux commandes
 : exécutez les deux ensemble, puisqu'une comparaison entre deux collations renonce à l'index. Les modules qui gardent

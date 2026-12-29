@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=11c2b3084c3bb8503526e5867f784152efe3f6974f3efea37f9d77ee5a22f744 -->
+<!-- phil-dev source-sha256=eb71d278ffbfe91e721c8e332e0c2d951ddbfe03dc92a6d0082b4a2d8d554059 -->
 # La relance
 
 Tant qu'un renouvellement est en souffrance — son paiement a échoué et est retenté —, les étapes de relance de l'offre
@@ -25,11 +25,13 @@ $offer->changeDunning([
 - **Les jours sont des jours entiers depuis le premier échec** du renouvellement, de 0 à 365 ; chaque étape commence
   plus tard que la précédente, au plus dix étapes par offre. Avant la première étape, toutes les fonctionnalités sont
   gardées.
-- **Le premier échec lance le compte** : `Subscription::pastDueSince()` est le moment du premier paiement échoué du
+- **Le premier échec lance le compte**, une commande
+  [laissée sans paiement](subscriptions.md#une-commande-laissée-sans-paiement) pendant `unpaid_after_days` comprise : `Subscription::pastDueSince()` est le moment du premier paiement échoué du
   renouvellement, et `daysPastDue($at)` les jours entiers depuis ; une période payée l'efface, et l'échec suivant lance
   un nouveau compte.
 - **Les nouvelles tentatives et la fin ne changent pas** : l'abonnement reste en souffrance jusqu'à ce qu'un paiement
-  réussisse ou que la dernière tentative de `payment_attempts` échoue, puis il se termine ; les étapes ne décident que
+  réussisse, que la dernière tentative de `payment_attempts` échoue ou que `end_past_due_after_days` (30 par défaut)
+  soient passés, puis il se termine — une étape qui commence plus tard n'est jamais atteinte ; les étapes ne décident que
   de ce que `FeatureAccess` accorde entre-temps.
 - **`FeatureAccess` lit le moment sur l'horloge** — le service `clock` du conteneur quand il y en a un, l'heure du
   système sinon — et garde les fonctionnalités d'un abonné jusqu'à une remise à zéro, comme pour tout autre changement

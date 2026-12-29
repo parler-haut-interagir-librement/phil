@@ -10,7 +10,7 @@ use Phil\BenefitDeliverables\Period;
 
 /**
  * The trace of one shipping export: who asked for it and when, which period and benefit, where it stands, how many rows
- * it holds, how many members were left out for want of an address, until when its file is kept, and when the file was
+ * it holds, how many members were left out for want of an address and how many rows have an incomplete one, until when its file is kept, and when the file was
  * erased.
  */
 final readonly class ExportRecord
@@ -19,8 +19,10 @@ final readonly class ExportRecord
     public const string ID = '(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|[0-9a-f]{32})';
 
     /**
-     * @param string $id          a lower-case UUID, or 32 lower-case hexadecimal digits
-     * @param string $requestedBy the identifier of the person on the team who asked for it
+     * @param string $id                  a lower-case UUID, or 32 lower-case hexadecimal digits
+     * @param string $requestedBy         the identifier of the person on the team who asked for it
+     * @param int    $incompleteAddresses the rows whose address lacks a field its country needs, or a name, or has a
+     *                                    postal code that is not its country's
      */
     public function __construct(
         public string $id,
@@ -33,6 +35,7 @@ final readonly class ExportRecord
         public int $withoutAddress,
         public ?DateTimeImmutable $fileErasedAt = null,
         public ExportStatus $status = ExportStatus::Written,
+        public int $incompleteAddresses = 0,
     ) {
         if (!self::isId($id)) {
             throw InvalidDeliverable::because('An export is identified by a lower-case UUID, or 32 lower-case hexadecimal digits.');
@@ -42,7 +45,7 @@ final readonly class ExportRecord
             throw InvalidDeliverable::because('Who asked for an export is named by 1 to 255 characters.');
         }
 
-        if ($rows < 0 || $withoutAddress < 0) {
+        if ($rows < 0 || $withoutAddress < 0 || $incompleteAddresses < 0) {
             throw InvalidDeliverable::because('An export counts zero rows or more.');
         }
 
@@ -50,7 +53,7 @@ final readonly class ExportRecord
             throw InvalidDeliverable::because('An export expires after it was made.');
         }
 
-        if (ExportStatus::Written !== $status && (0 !== $rows || 0 !== $withoutAddress)) {
+        if (ExportStatus::Written !== $status && (0 !== $rows || 0 !== $withoutAddress || 0 !== $incompleteAddresses)) {
             throw InvalidDeliverable::because('Only a written export counts its rows.');
         }
 
@@ -75,7 +78,7 @@ final readonly class ExportRecord
             return $this;
         }
 
-        return new self($this->id, $this->period, $this->benefit, $this->requestedBy, $this->createdAt, $this->expiresAt, $this->rows, $this->withoutAddress, $at, $this->status);
+        return new self($this->id, $this->period, $this->benefit, $this->requestedBy, $this->createdAt, $this->expiresAt, $this->rows, $this->withoutAddress, $at, $this->status, $this->incompleteAddresses);
     }
 
     /**

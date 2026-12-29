@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=10061198d2af787567fd2d95930cc48b53c7d07bb16fe34aa0b3d3e8e3191a6d -->
+<!-- phil-dev source-sha256=4572a87d131f5a1a40bdd9c54abf830012d71d23b00dbadd9450fe9a99f05fb8 -->
 # Utilisation
 
 Chaque méthode reçoit le moment où elle agit : aucune classe ne lit l'horloge.
@@ -52,25 +52,29 @@ Une tâche planifiée prélève les plans dus sur le moyen de paiement enregistr
 puisqu'un plan refusé reste dû :
 
 ```php
+foreach ($charges->awaiting() as $paymentId) {
+    $charges->finish($paymentId); // a charge the last run left without an answer
+}
+
 foreach ($paymentPlans->due($now) as $plan) {
     $order = $orders->find($plan->orderNumber);
     $amount = $paymentPlans->amountToCharge($order, $now);
 
     if ($amount->isPositive()) {
-        $payments->chargeOffSession($order, $savedMethod, $now, $amount);
-        $entityManager->flush();
+        $charges->charge($order->number, $savedMethod, 'plan-'.$now->format('Y-m-d'), $now, $amount);
     }
 }
 ```
 
-`amountToCharge()` retranche les paiements stockés que le processeur n'a pas encore réglés : une tâche relancée avant sa
-notification ne prélève rien deux fois. **Elle ne peut pas retrancher un prélèvement qui n'a pas été stocké** : quand
-`chargeOffSession()` lève une exception, ou quand le flush échoue, l'argent est peut-être pris, et le passage suivant le
-prélèverait encore. Gardez cette commande hors de la tâche tant que personne n'a cherché le prélèvement chez le
-processeur, ne laissez pas la tâche se relancer d'elle-même, et n'en permettez qu'un passage à la fois. Le résultat
-arrive avec cette notification : appelez `recordPayments($order, $now)` quand le paiement est encaissé,
-`recordDecline($order->number, $now)` quand il a échoué. Ne prélevez pas un plan dont un paiement est contesté auprès de
-la banque avant qu'une personne l'ait regardé.
+`$charges` est `OffSessionCharges` de phil/commerce-bundle, qui valide chaque paiement en base avant l'appel au
+processeur, et prélève une fois par clé. `amountToCharge()` retranche les paiements que le processeur n'a pas encore
+réglés, dont celui dont la réponse s'est perdue : une tâche relancée ne prélève rien deux fois, et le passage suivant
+reprend ce prélèvement. Exécutez la tâche hors de toute transaction. Une exception ferme le gestionnaire d'entités :
+confiez chaque commande à un message à elle, pour qu'une seule ne retienne pas les autres.
+
+Le résultat arrive avec la notification du processeur : appelez `recordPayments($order, $now)` quand le paiement est
+encaissé, `recordDecline($order->number, $now)` quand il a échoué, ou quand `charge()` ou `finish()` le rend échoué. Ne
+prélevez pas un plan dont un paiement est contesté auprès de la banque avant qu'une personne l'ait regardé.
 
 `recordPayments()` lit ce que contiennent les paiements de la commande : chaque versement qu'ils couvrent désormais est
 payé, et le plan prend fin quand ils couvrent le total, soldant la vente différée pour que `DeferredSales::mayFulfil()`

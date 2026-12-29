@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=45e3be9582fd7e2a2c3ad75eb0549a88a26767c42f5151192be638cb2b9ea377 -->
+<!-- phil-dev source-sha256=2f88e9a070ead31cdaf5d949099d674b3abdcb8526fa2cd9538401355217e39c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,15 @@ La prochaine version est la 0.6.0-alpha.
 
 ### Sécurité
 
+- **Migration.** Une commande laissée sans paiement ne garde plus l'accès ouvert sans fin : un abonné qui quittait la
+  page de paiement d'un renouvellement, ou d'un changement de palier demandé la veille, restait actif sans jamais payer.
+  `sweep()` compte maintenant un renouvellement impayé depuis `unpaid_after_days` (7 par défaut) comme un paiement
+  échoué — l'abonnement passe en souffrance, ce que dit `SubscriptionPaymentFailed` —, abandonne un changement de palier
+  impayé depuis aussi longtemps, et met fin à un abonnement en souffrance depuis `end_past_due_after_days` (30 par
+  défaut). La colonne `unpaid_since` s'ajoute ; les abonnements qui attendaient déjà commencent leur délai au premier
+  balayage, et ceux en souffrance depuis plus de `end_past_due_after_days` s'y terminent. Un abonnement, même en
+  attente, dont le paiement tient de l'argent, ou dont le prélèvement sans l'acheteur n'a pas encore de résultat, n'est
+  jamais terminé. Voir [Une commande laissée sans paiement](doc/fr/subscriptions.md#une-commande-laissée-sans-paiement).
 - **Migration.** Sur MySQL et MariaDB, `ann` n'a plus l'abonnement de `Ann`, ni sa place, et effacer les adresses de
   livraison de l'une n'efface plus celles de l'autre : `BinaryKeysListener` donne aux identifiants des personnes la
   collation `utf8mb4_bin`, et les dépôts distinguent deux abonnés qui ne diffèrent que par une espace finale. Voir
@@ -24,7 +33,10 @@ La prochaine version est la 0.6.0-alpha.
 
 ### Modifié
 
+- `SubscriptionRepository` gagne `unpaidSince()`, qu'un dépôt propre à l'application doit réaliser.
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- Les dépendances de développement acceptent `phil/benefit-deliverables` 0.3, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.2.
 
 ### Corrigé
 

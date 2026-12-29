@@ -17,6 +17,8 @@ is nothing to run.
 
 ### Security
 
+- The documentation charges the instalments through `OffSessionCharges` of `phil/commerce-bundle`: the task it showed
+  could debit the card twice after a failure. Replace yours.
 - On MySQL and MariaDB, the order `a-1` opens its plan after `A-1`, and is no longer looked up as it: the tables set no
   collation, so that they folded case and accents. `PaymentPlanTables::configure()` takes the platform, which the schema
   listener gives it, and the order numbers take the `utf8mb4_bin` collation.

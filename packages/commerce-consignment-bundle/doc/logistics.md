@@ -74,10 +74,12 @@ $bus->dispatch(new RecordShipment($order->number));
 
 `LogisticsShippedUnits` reads the order's reservations: each holds a SKU at a location, and counts the units that left
 with it, those that came back since included. `ShippedOrders` sells, in the ledger and under the order's number, the
-units shipped from each location and not written yet, at the unit price of the order's product lines in their order —
+units shipped from each location and not written yet, at the price paid for the order's product lines, in their order —
 two configured lines of one product share its SKU and may differ in price. A second call writes only what shipped
 since: after a partial shipment, two shipments before one flush, a message after the event, or a retry of a failed
 flush, nothing is written twice. More units shipped than the order holds of a SKU are refused.
 
-The price is the line's unit price, before the order's adjustments: a discount on the whole order does not lower the
-margin of each unit.
+The price is what the line was paid, its options, promotions and discounts included, without shipping nor added tax,
+split to the cent over its units. A discount the core or the promotions module gives the whole order is on its lines,
+and so counts; an adjustment the application adds to the order without a line is not split. In an order whose prices
+include the tax, the price holds that tax.

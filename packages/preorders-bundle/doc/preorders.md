@@ -210,11 +210,9 @@ its order number names the payment: `preorder-billed-` followed by the order num
 key drawn at each event or made from the time. `BalanceCharges`, a class of yours, hands it to the processor as its
 idempotency key.
 
-`Payments::chargeOffSession()` of phil/commerce-bundle takes no such key: each call creates another payment, under
-another key. Before calling it, commit a row of your own, unique by this key. When the row is already there, do not
-charge: look at the processor for the charge of that order, as its documentation asks after a failure, then confirm, or
-charge if there is none. Processors also forget their keys after a while, 24 hours for some: the row protects the buyer
-beyond that.
+`OffSessionCharges::charge()` of phil/commerce-bundle takes this key and charges once under it: called again, it takes
+up the charge that was interrupted, even once the processor forgot its own key, 24 hours later for some. It runs outside
+any transaction.
 
 A card the bank declines is not a listener that fails: confirm the pre-order, and ask the buyer for another way to pay.
 With Messenger, the handler of the message charges and confirms, not the listener that queues it.

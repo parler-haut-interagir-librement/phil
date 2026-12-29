@@ -61,15 +61,6 @@ final class FormatsTest extends TestCase
         self::assertSame($cell, CsvJournalFormat::cell($value));
     }
 
-    public function testACellWithABreakIsQuoted(): void
-    {
-        $line = "date,entry,account,debit,credit,currency,narration\r\n";
-        $rows = new CsvJournalFormat()->write([JournalEntry::of(new DateTimeImmutable('2026-12-01'), "a\rb", 'N', [$this->posting('A', 1, 'CAD'), $this->posting('B', -1, 'CAD')])]);
-
-        self::assertStringStartsWith($line."2026-12-01,\"a\rb\",A,0.01,,CAD,N\r\n", $rows);
-        self::assertStringContainsString(",\"a\nb\",", new CsvJournalFormat()->write([JournalEntry::of(new DateTimeImmutable('2026-12-01'), "a\nb", 'N', [$this->posting('A', 1, 'CAD'), $this->posting('B', -1, 'CAD')])]));
-    }
-
     public function testBeancount(): void
     {
         $format = new BeancountJournalFormat();
@@ -77,16 +68,18 @@ final class FormatsTest extends TestCase
         self::assertSame('beancount', $format->name());
         self::assertSame(
             "2026-12-01 * \"Payout po_1\"\n"
+            ."  entry: \"po_1\"\n"
             ."  Assets:Bank  101.50 CAD\n"
             ."  Income:Sales  -100.00 CAD\n"
             ."  Expenses:Fees  3.50 CAD\n"
             ."  Liabilities:GST  -5.00 CAD\n"
             ."\n"
             ."2026-12-02 * \"A \\\"quote\\\" and a \\\\\"\n"
+            ."  entry: \"e\\\"\\\\\"\n"
             ."  Equity:Opening  1 JPY\n"
             ."  Assets:Cash  -1 JPY\n"
             ."\n",
-            $format->write([$this->entry(), JournalEntry::of(new DateTimeImmutable('2026-12-02'), 'e', 'A "quote" and a \\', [$this->posting('Equity:Opening', 1, 'JPY'), $this->posting('Assets:Cash', -1, 'JPY')])]),
+            $format->write([$this->entry(), JournalEntry::of(new DateTimeImmutable('2026-12-02'), 'e"\\', 'A "quote" and a \\', [$this->posting('Equity:Opening', 1, 'JPY'), $this->posting('Assets:Cash', -1, 'JPY')])]),
         );
         self::assertSame('', $format->write([]));
     }
@@ -106,18 +99,20 @@ final class FormatsTest extends TestCase
         self::assertSame('ledger', $format->name());
         self::assertSame(
             "2026/12/01 Payout po_1\n"
+            ."    ; entry: po_1\n"
             ."    Assets:Bank  101.50 CAD\n"
             ."    Income:Sales  -100.00 CAD\n"
             ."    Expenses:Fees  3.50 CAD\n"
             ."    Liabilities:GST  -5.00 CAD\n"
             ."\n"
             ."2026/12/02 Le \"dépôt\", enfin\n"
+            ."    ; entry: =HYPERLINK(1)\n"
             ."    4000  1 JPY\n"
             ."    4100  -1 JPY\n"
             ."\n",
             $format->write([$this->entry(), $this->hostile()]),
         );
-        self::assertStringStartsWith('2026/12/02 Deposit, then a comment', $format->write([JournalEntry::of(new DateTimeImmutable('2026-12-02'), 'e', 'Deposit; then a comment', [$this->posting('A', 1, 'CAD'), $this->posting('B', -1, 'CAD')])]));
+        self::assertStringStartsWith("2026/12/02 Deposit, then a comment\n    ; entry: a;b,c\n", $format->write([JournalEntry::of(new DateTimeImmutable('2026-12-02'), 'a;b,c', 'Deposit; then a comment', [$this->posting('A', 1, 'CAD'), $this->posting('B', -1, 'CAD')])]));
         self::assertSame('', $format->write([]));
     }
 

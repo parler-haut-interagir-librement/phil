@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae593f9eada7e3d9c1e7334909da0162f65c30078e58b280364203507019f312 -->
+<!-- phil-dev source-sha256=6e7bdee87a33de8d1aa8b527112c0ea3f59a1d4eebc0405d541b3d0dc04590e1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,12 +9,23 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.2.2-alpha.
+La prochaine version est la 0.3.0-alpha.
 
 ### Sécurité
 
 - Demande `phil/commerce-bundle` 0.8, et n'accepte plus les versions antérieures, où MySQL et MariaDB prenaient l'une pour
   l'autre deux commandes dont les numéros diffèrent par la casse. Exécutez sa migration sur MySQL et MariaDB.
+
+### Ajouté
+
+- Avec `phil/privacy-bundle` 0.6.4 ou plus récent, les factures d'un client font partie de ses demandes d'accès et
+  d'effacement. L'export donne chaque facture avec ses lignes et ses paiements. L'effacement supprime les brouillons,
+  vide l'adresse courriel des factures payées ou annulées, et garde les factures émises, pour la comptabilité. Une
+  facture encore due garde son adresse courriel pour ses relances jusqu'à son paiement ou son annulation, qui la vide.
+  Retirez votre propre exporteur des factures, sinon elles sortent deux fois. **Rupture** pour une application qui a son
+  propre `InvoiceRepository` : ajoutez `remove()`.
+- `InvoiceDesk::forgetCustomer()`, `Invoice::forgetEmail()`, `Invoice::forgetsEmailOnceSettled()` et
+  `Customer::withoutEmail()`, qu'emploie l'effacement.
 
 ### Modifié
 
@@ -28,6 +39,20 @@ La prochaine version est la 0.2.2-alpha.
   première, que l'index unique refusait, et restait un brouillon. Le compteur est enregistré par `phil/commerce-bundle`
   0.8.0-alpha : mettez les deux à jour. Une série dont le compteur était resté en arrière continue après les factures
   déjà émises, sans migration.
+- Deux changements d'une même facture au même moment ne s'écrasent plus : `InvoiceDesk` verrouille la facture avant de la
+  lire. De deux paiements reçus en même temps, seul le second restait, et le client était relancé pour une somme payée.
+  **Rupture** pour une application qui a son propre `InvoiceRepository` : ajoutez `findForChange()`, qui verrouille la
+  ligne jusqu'à la fin de la transaction.
+- Un changement que la base abandonne au profit d'un autre, fichier SQLite verrouillé ou interblocage, est relancé
+  jusqu'à cinq fois, puis refusé par la nouvelle exception `InvoiceBusy`. L'erreur brute de la base arrivait à
+  l'application. Votre propre `InvoiceTransactions` peut faire de même.
+- Les factures qui ont reçu toutes leurs relances n'empêchent plus celles des autres : une exécution lit toutes les
+  factures en retard, page par page, et sa limite compte les relances tentées. Au-delà de 500 vieilles factures impayées,
+  aucune nouvelle n'était relancée, sans que rien le dise. La première exécution peut en envoyer beaucoup d'un coup :
+  commencez par `phil:invoicing:remind --limit=20`. **Rupture** pour une application qui a son propre
+  `InvoiceRepository` : `overdue()` reçoit la facture après laquelle commencer.
+- Une facture payée ou annulée pendant l'envoi des relances n'est plus relancée et n'arrête plus l'exécution : chaque
+  facture est relue juste avant sa relance.
 
 ## 0.2.1-alpha - 2026-12-26
 

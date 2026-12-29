@@ -38,3 +38,17 @@ and the email in the application's own words and templates.
 The numbers of the `doctrine` store come from the document register of phil/commerce-bundle, series `invoice`, which
 `InvoiceDocumentTypes` declares with the tag `phil_commerce.document_types`. A number of your own is taken inside the
 transaction that saves the invoice, and given back if it rolls back.
+
+## `InvoiceRepository`
+
+Four of its methods hold what `InvoiceDesk` promises:
+
+- `findForChange()` locks the invoice for writing until the transaction ends, `SELECT … FOR UPDATE` in SQL: without the
+  lock, one of two payments received at once is lost.
+- `overdue()` gives the invoices that follow the one it is given, by due date then identifier, so that a reminder run
+  reads them all, a page after the other.
+- `ofCustomer()` compares the reference byte by byte.
+- `remove()` deletes a draft, for an erasure request; it does nothing without an invoice of that identifier.
+
+An `InvoiceTransactions` of your store may run a change again when the store gives it up: the change reads the invoice
+anew and sends nothing.

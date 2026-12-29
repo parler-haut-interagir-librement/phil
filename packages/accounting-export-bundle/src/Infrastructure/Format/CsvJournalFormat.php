@@ -68,7 +68,7 @@ final readonly class CsvJournalFormat implements JournalFormat
         return implode(',', array_map(static function (string $cell): string {
             $cell = self::cell($cell);
 
-            return 1 === preg_match('/[",\r\n]/', $cell) ? '"'.str_replace('"', '""', $cell).'"' : $cell;
+            return 1 === preg_match('/[",]/', $cell) ? '"'.str_replace('"', '""', $cell).'"' : $cell;
         }, $cells))."\r\n";
     }
 }

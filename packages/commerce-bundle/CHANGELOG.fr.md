@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1e7e48cc7cdb725c6b875817f5d11a27a28dbd5849bdd828dff755ab2182e18e -->
+<!-- phil-dev source-sha256=552e15f4a8edfb718195d75e5a318debc7d29c78256468e16474da6180a58598 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,12 +14,19 @@ La prochaine version est la 0.8.0-alpha.
 **À la mise à niveau** : sur MySQL et MariaDB, listez les lignes que l'ancienne collation avait confondues, puis
 exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui amène les numéros de commande et les
 clients à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
-0.7](doc/fr/payments.md#mise-à-niveau-depuis-07). Sur PostgreSQL, la migration ajoute seulement un index. Avec
+0.7](doc/fr/payments.md#mise-à-niveau-depuis-07). Sur PostgreSQL, la migration ajoute seulement
+deux index et trois colonnes. Remplacez vos appels à `Payments::chargeOffSession()`. Avec
 `refunds.single_step: true`, remplacez vos appels à `Refunds::grant()`, qui n'envoie plus l'argent : voir
 [Remboursements](doc/fr/refunds.md#mise-à-niveau-depuis-07).
 
 ### Sécurité
 
+- **Rupture.** Un prélèvement sans l'acheteur, relancé après une panne, pouvait débiter la carte deux fois : le paiement
+  était enregistré après la réponse du processeur, et un nouvel essai prenait une autre clé.
+  `OffSessionCharges::charge()` valide le paiement en base, puis appelle le processeur ; rappelée avec la même clé, ou
+  par `finish()`, elle reprend le prélèvement interrompu. Remplacez vos appels à `Payments::chargeOffSession()`, qui
+  demande maintenant un paiement préparé par `prepareOffSessionCharge()` et validé en base. Voir [Mise à niveau depuis
+  0.7](doc/fr/payments.md#mise-à-niveau-depuis-07).
 - **Rupture, avec `refunds.single_step`.** Un remboursement pouvait partir deux fois quand sa validation échouait : le
   processeur était appelé avant l'enregistrement, et un nouvel essai prenait une autre clé. `Refunds::grant()` accorde
   seulement ; `SingleStepRefunds::refund()` enregistre le remboursement, puis appelle le processeur, et `finish()`
@@ -36,6 +43,15 @@ clients à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
 
 ### Ajouté
 
+- **Migration.** `charge_key`, `saved_customer` et `saved_method` dans `phil_commerce_payment`, la clé étant unique dans
+  sa commande.
+- `OffSessionCharges`, avec `awaiting()` pour les prélèvements dont le résultat est inconnu ; `ChargeNotConfirmed`, qui
+  nomme le paiement à reprendre. Voir [Prélever un moyen enregistré sans
+  l'acheteur](doc/fr/payments.md#prélever-un-moyen-enregistré-sans-lacheteur).
+- **Rupture pour vos propres passerelles.** `OffSessionGateway::findOffSessionCharge()` lit ce que le processeur tient
+  déjà pour un paiement, et `ChargeRefused` dit qu'il n'a rien pris.
+- `PaymentNotification` peut porter l'identifiant que la boutique donne au paiement : la notification d'un prélèvement
+  dont la réponse s'est perdue le termine.
 - `SingleStepRefunds`, un remboursement accordé et exécuté par une seule personne, et `RefundNotExecuted`, qui nomme le
   remboursement à reprendre. Voir [En une étape](doc/fr/refunds.md#en-une-étape).
 - `RetriedTransaction`, une opération qui commence par un verrou, validée dans une transaction à elle et relancée, cinq
@@ -46,6 +62,8 @@ clients à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis
 
 ### Modifié
 
+- `Payments::abandonStale()` laisse les prélèvements sans l'acheteur, et `abandon()` refuse celui dont le résultat est
+  inconnu : abandonné, il pourrait être prélevé de nouveau.
 - **Migration.** Un index sur le client et la date de commande : trouver les commandes d'un client ne lit plus toute la
   table.
 - Le reçu PDF nomme l'article visé par un ajustement. Le libellé `adjustment_on_line` (`%s: %s`) en donne la forme.

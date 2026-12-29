@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\CommerceStorefrontBundle\Tests\Functional;
 
+use Phil\CommerceBundle\Domain\Channel\Offer;
+use Phil\CommerceBundle\Domain\Channel\Visibility;
+use Phil\CommerceCatalogBundle\Domain\Model\Product;
 use Phil\CommerceStorefrontBundle\Application\Catalogue;
 use Phil\CommerceStorefrontBundle\Application\DisplayPrices;
 use Phil\CommerceStorefrontBundle\Application\ProductDetails;
@@ -92,6 +95,18 @@ final class CatalogueTest extends StorefrontTestCase
 
         self::assertCount(0, $page->filter('form.phil-storefront__add'));
         self::assertSelectorTextContains('.isBadge', 'Unavailable');
+        self::assertSame('https://schema.org/OutOfStock', $this->availability($page));
+    }
+
+    public function testTheVariantOfAFamilyNotOrderableIsOutOfStockInTheSchema(): void
+    {
+        self::assertSame('https://schema.org/InStock', $this->availability($this->client->request('GET', '/shop/products/SHIRT-M')));
+
+        $entityManager = $this->entityManager();
+        $entityManager->find(Product::class, 'SHIRT')?->changeOffer(Offer::of(Visibility::Listed, false));
+        $entityManager->flush();
+
+        self::assertSame('https://schema.org/OutOfStock', $this->availability($this->client->request('GET', '/shop/products/SHIRT-M')));
     }
 
     public function testAnUnlistedProductHasAPageButAHiddenOneDoesNot(): void
@@ -112,5 +127,14 @@ final class CatalogueTest extends StorefrontTestCase
 
         self::assertStringNotContainsString('no-store', (string) $this->client->getResponse()->headers->get('Cache-Control'));
         self::assertSame([], $this->client->getResponse()->headers->getCookies());
+    }
+
+    private function availability(Crawler $page): mixed
+    {
+        $schema = json_decode($page->filter('script[type="application/ld+json"]')->text(), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertIsArray($schema);
+        self::assertIsArray($schema['offers']);
+
+        return $schema['offers']['availability'];
     }
 }

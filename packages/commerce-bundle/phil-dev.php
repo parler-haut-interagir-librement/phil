@@ -18,7 +18,7 @@ return [
     'phpstan' => [
         // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither. The second
         // clerk of the concurrent refunds runs in its own process, outside the autoloaded suite.
-        'excludePaths' => ['tests/Fuzz/*', 'tests/Integration/grant-refund.php'],
+        'excludePaths' => ['tests/Fuzz/*', 'tests/Integration/charge-saved.php', 'tests/Integration/grant-refund.php'],
         // La dette de phil/dev-tools v2 : ce que ses règles relèvent et qui reste à corriger.
         'ignoreErrors' => [
             // à corriger : déplacer les interfaces dans un espace de noms Contract (rupture de l’API publique).
@@ -94,6 +94,12 @@ return [
                 'ignoreSourceCodeByRegex' => [
                     '\\$share = \\(int\\) \\$this->basisPoints;',
                     '\\$basisPoints = \\(int\\) \\$this->basisPoints;',
+                ],
+            ],
+            // A charge without the buyer keeps both references of its saved method, or neither.
+            'LogicalAnd' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*\\$this->savedCustomer && null !== \\$this->savedMethod.*',
                 ],
             ],
             // A cart issue holds at most one method, the payment method of `PaymentMethodWithdrawn` or the delivery method

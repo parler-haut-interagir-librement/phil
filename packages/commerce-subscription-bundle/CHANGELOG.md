@@ -12,6 +12,14 @@ The next version is 0.6.0-alpha.
 
 ### Security
 
+- **Migration.** An order left unpaid no longer keeps the access open for ever: a subscriber who left the payment page
+  of a renewal, or of a change of tier asked the day before, stayed active without ever paying. `sweep()` now counts a
+  renewal unpaid for `unpaid_after_days` (7 by default) as a failed payment — the subscription falls past due, told by
+  `SubscriptionPaymentFailed` —, drops a change of tier left unpaid as long, and ends a subscription past due for
+  `end_past_due_after_days` (30 by default). The column `unpaid_since` is added; the subscriptions already waiting
+  start their delay at the first sweep, and those past due for longer than `end_past_due_after_days` end at it. A
+  subscription, pending ones included, whose payment holds money, or whose charge without the buyer has no outcome yet,
+  is never ended over. See [An order left unpaid](doc/subscriptions.md#an-order-left-unpaid).
 - **Migration.** On MySQL and MariaDB, `ann` no longer holds the subscription of `Ann`, nor her seat, and erasing the
   delivery addresses of one no longer erases those of the other: `BinaryKeysListener` gives the identifiers of people
   the `utf8mb4_bin` collation, and the repositories tell apart two subscribers that differ by a trailing space. See
@@ -23,7 +31,10 @@ The next version is 0.6.0-alpha.
 
 ### Changed
 
+- `SubscriptionRepository` gains `unpaidSince()`, which a repository of the application's own implements.
 - Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.
+- The development requirements accept `phil/benefit-deliverables` 0.3, the minor version its main branch opens, as well
+  as 0.2.
 
 ### Fixed
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=961487eb10905b2bb7c52e6d330c935917162100f67f28ff3e7e8e32254ae49d -->
+<!-- phil-dev source-sha256=03bcb38f62a2901e3fb6ab4c52e81a2c3ac2fadbd71f2d6fcd658b06c221ec49 -->
 # Exports de livraison
 
 `ShippingExports` écrit, pour un avantage qui expédie un objet, le fichier dont un livreur a besoin pour envoyer les
@@ -9,6 +9,7 @@ $result = $exports->export($period, 'postcard', 'staff-7', $now);
 
 $result->record->rows;            // how many rows the file holds
 $result->record->withoutAddress;  // how many members were left out for want of an address
+$result->record->incompleteAddresses;  // how many rows have an address that lacks a field, or a name
 $result->token;                   // the token of the download link
 ```
 
@@ -36,6 +37,9 @@ tiers, et ne contient que ce dont l'étiquette a besoin, rien de plus.
 - **Les éléments livrés sont écartés** : un export liste ce qui reste, de sorte qu'un export fait après l'expédition
   d'une partie de la période ne contient que le reste.
 - **Un membre sans adresse est écarté** et compté dans `withoutAddress` ; rien d'autre n'est dit à son sujet.
+- **Une adresse incomplète reste dans le fichier** et est comptée dans `incompleteAddresses` : il lui manque un champ que
+  son pays demande, ou un nom, ou son code postal n'est pas de son pays. Affichez ce nombre, et vérifiez-le avant
+  d'envoyer le fichier au transporteur.
 - **Borné** : les membres sont lus par pages de 500, le fichier est écrit au fur et à mesure, et un export contient au
   plus 50 000 lignes par défaut (`$maxRows`).
 
@@ -54,7 +58,7 @@ de ses abonnements : il ne reste rien à écrire.
 
 Chaque export est consigné par `Contract\ExportJournal` sous la forme d'un `ExportRecord` : son identifiant (un UUID
 v7), la période et l'avantage, **qui l'a demandé et quand**, **combien de lignes**, combien de membres n'avaient pas
-d'adresse, jusqu'à quand son fichier est gardé, et quand le fichier a été effacé. L'enregistrement survit à son fichier,
+d'adresse, combien de lignes en ont une incomplète, jusqu'à quand son fichier est gardé, et quand le fichier a été effacé. L'enregistrement survit à son fichier,
 comme la trace de ce qui est parti chez un livreur.
 
 L'enregistrement est réservé avant l'écriture du fichier, sans ligne comptée, puis remplacé une fois le fichier écrit :

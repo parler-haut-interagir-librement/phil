@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c7703bbc7a5320e503dcc1ccbbc278f23a2ee364fcefec33f4ed8278a91e9c70 -->
+<!-- phil-dev source-sha256=bc516cac0cef3fe184d8c698b92f68107891c3501a93433da063fe4c189a4b51 -->
 <!-- phil-dev source-sha256=0000 -->
 # Paiements en ligne
 
@@ -78,23 +78,25 @@ $saved = $savedMethods->saved($setupIntent);                  // a SavedPaymentM
 
 `customer()` donne à Stripe la référence propre à l'application pour l'acheteur dans la métadonnée `phil_customer`, et
 rien d'autre ; elle refuse un courriel ou tout ce qui n'est pas 1 à 64 lettres, chiffres, `_`, `.`, `:` ou `-`. Puis
-`Payments::chargeOffSession($order, $saved, $now)` la prélève :
+`OffSessionCharges::charge($order->number, $saved, $key, $now)` de phil/commerce-bundle la prélève :
 
 | Requête | Valeur |
 |---|---|
 | `POST /v1/payment_intents` | `customer`, `payment_method`, `off_session=true`, `confirm=true`, et `capture_method=manual` avec `online.manual_capture` |
 | `metadata` | `phil_payment`, `phil_order`, `phil_channel` et `phil_off_session=true` |
-| En-tête `Idempotency-Key` | `phil-payment-<id du paiement>` : Stripe prélève ce paiement une seule fois. Un autre appel de `Payments::chargeOffSession()` crée un autre paiement, sous une autre clé |
+| En-tête `Idempotency-Key` | `phil-payment-<id du paiement>` : Stripe prélève ce paiement une seule fois |
 
 **Une carte que la banque refuse, ou qui demande à l'acheteur de s'authentifier**, reçoit de Stripe un 402 et le
 PaymentIntent qu'il a créé : le paiement est nommé par lui, et son `payment_intent.payment_failed` fait échouer le
 paiement, ce qui libère sa part de la commande. L'application demande alors à l'acheteur de revenir payer. Un refus
-sans PaymentIntent — un client inconnu — lève `StripeRequestFailed`, et aucun paiement n'est stocké.
+sans PaymentIntent — un client inconnu — ne prend rien : le paiement revient échoué aussitôt.
 
-**Après `StripeUnreachable`, ne relancez pas le prélèvement automatiquement** : Stripe a peut-être débité la carte, aucun
-paiement n'est stocké, et un second appel la débiterait encore. Cherchez d'abord dans Stripe un PaymentIntent dont la
-métadonnée `phil_order` est le numéro de la commande ; la documentation de `phil/commerce-bundle` sur les paiements donne
-les autres précautions.
+**Après tout autre échec, dont `StripeUnreachable`, rappelez `charge()` avec la même clé**, ou `finish()` : Stripe a
+peut-être débité la carte. La passerelle liste d'abord les PaymentIntent du client (`GET
+/v1/payment_intents?customer=…`), et prend celui dont la métadonnée `phil_payment` est le paiement ; elle ne prélève,
+sous la même `Idempotency-Key`, que s'il n'y en a pas. Stripe oublie une clé après 24 heures, jamais un PaymentIntent.
+Le `payment_intent.succeeded` d'un prélèvement dont la réponse s'est perdue termine aussi son paiement, par la même
+métadonnée.
 
 Un Checkout hébergé lit les notifications des sessions, pas des PaymentIntent : avec `checkout`, la passerelle ne
 déclare pas le prélèvement, et `Payments` le refuse.
@@ -147,4 +149,4 @@ un délai dépassé, une panne ou par un deuxième worker est fait une seule foi
 | `InvalidArgumentException` | Un paiement en `ISK` ou `UGX`, un remboursement ou une capture dans une autre devise, une référence de l'autre mode, une capture manuelle avec une page Checkout hébergée |
 | `LogicException` | Un remboursement ou une capture d'un paiement que Stripe n'a jamais pris |
 | `Stripe\Exception\StripeRequestFailed` | Stripe a refusé la requête — une carte refusée, une clé d'idempotence réutilisée avec d'autres paramètres — ou répondu autre chose ; son statut, son type, son code et l'identifiant de la requête |
-| `Stripe\Exception\StripeUnreachable` | Stripe n'a pas répondu en 30 secondes de silence ou en une minute au total ; on ne sait pas si la requête a été appliquée. Un remboursement ou une capture redemandés dans les 24 heures gardent leur clé et sont faits une fois ; un prélèvement sans l'acheteur ne la garde pas, et peut être fait deux fois |
+| `Stripe\Exception\StripeUnreachable` | Stripe n'a pas répondu en 30 secondes de silence ou en une minute au total ; on ne sait pas si la requête a été appliquée. Un remboursement ou une capture redemandés dans les 24 heures gardent leur clé et sont faits une fois ; un prélèvement sans l'acheteur aussi, redemandé avec sa clé ou repris par `finish()` |

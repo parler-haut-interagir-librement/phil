@@ -12,6 +12,10 @@ The next version is 0.4.2-alpha.
 
 ### Security
 
+- A charge without the buyer whose answer was lost no longer debits the card twice when it is tried again: the gateway
+  first looks for it among the customer's PaymentIntents, and its notification finds the payment by its metadata.
+  Replace your calls to `Payments::chargeOffSession()` by `OffSessionCharges::charge()` of `phil/commerce-bundle`. See
+  [Charging a saved method](doc/online.md).
 - Requires `phil/commerce-bundle` 0.8, and no longer accepts the versions before it, where MySQL and MariaDB took two
   orders whose numbers differ by case for one. Run its migration on MySQL and MariaDB.
 - Refuses `phil/commerce-pos-bundle` before 0.6: on MySQL and MariaDB, the PIN of `Ann` opened the register for `ann`.
@@ -19,6 +23,8 @@ The next version is 0.4.2-alpha.
 
 ### Changed
 
+- A charge that Stripe refuses without creating a PaymentIntent, or a reference that is not Stripe's, throws
+  `ChargeRefused`, which fails the payment, instead of `StripeRequestFailed` or `InvalidArgumentException`.
 - The development requirements take `phil/commerce-pos-bundle` 0.6, the minor version its main branch opens, and no
   earlier one.
 - Accepts `phil/ddd-bundle` 0.6, the minor version its main branch opens, as well as 0.5.

@@ -4,7 +4,7 @@ Every public type of the module.
 
 | Type | Kind | Role |
 |---|---|---|
-| `PhilCommerceSubscriptionBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_subscription`; `payment_attempts`, `abandon_pending_after_days`, `immediate_downgrades`, `gift_redeem_within_days`, `price_increases`, `delivery_addresses`; refuses to load without `PhilCommerceBundle` |
+| `PhilCommerceSubscriptionBundle` | `final class`, `AbstractBundle` | Alias `phil_commerce_subscription`; `payment_attempts`, `abandon_pending_after_days`, `unpaid_after_days`, `end_past_due_after_days`, `immediate_downgrades`, `gift_redeem_within_days`, `price_increases`, `delivery_addresses`; refuses to load without `PhilCommerceBundle` |
 | `Domain\Model\Offer` | `final class`, Doctrine entity | A tier of a family: price, period, trial, tax category, features, seats |
 | `Domain\Model\Subscription` | `final class`, Doctrine entity | A subscriber's subscription: state, periods, awaited order, immediate change, credit carried over, payer, price kept through an increase |
 | `Domain\Model\Gift` | `final class`, Doctrine entity | A subscription offered to someone else, redeemed by a code |
@@ -29,7 +29,7 @@ Every public type of the module.
 | `Domain\Exception\SubscriptionRefused` | `final class`, `DomainError` | A subscription that cannot start, renew, change or end as asked, a seat refused, or a delivery address without the telephone number its carrier asks for |
 | `Domain\Exception\GiftRefused` | `final class`, `DomainError` | A gift that cannot be bought, paid, redeemed or cancelled as asked |
 | `Domain\Repository\OfferRepository` | interface | Finds and stores offers |
-| `Domain\Repository\SubscriptionRepository` | interface | Finds and stores subscriptions; those of many subscribers at once, those over their period, the pending ones to order, the pending ones to abandon |
+| `Domain\Repository\SubscriptionRepository` | interface | Finds and stores subscriptions; those of many subscribers at once, those over their period, the pending ones to order, the pending ones to abandon, the unpaid ones to give up |
 | `Domain\Repository\GiftRepository` | interface | Finds gifts, by id or by the SHA-256 of their code, and stores them |
 | `Domain\Repository\SeatRepository` | interface | Finds, counts, stores and removes seats; whether a member holds one of the first |
 | `Application\Contract\OrganizationMembership` | interface | The organizations a member belongs to, implemented by the application |

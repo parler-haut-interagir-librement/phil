@@ -469,6 +469,26 @@ abstract class ProductListingTestCase extends TestCase
         self::assertSame(['X-TEE'], $this->skus($this->listing->pageFor(Shopper::of(null, ['club']), null, 'SHIRT-S', 20)));
     }
 
+    /**
+     * MySQL keeps the keys of a JSON object by length, then by bytes, not in the order they were written.
+     */
+    public function testAStoredSubFamilyTakesAVariant(): void
+    {
+        $tee = $this->product('X-TEE', [], 'T-shirt');
+        $tee->defineAxes(['material', 'colour', 'size'], ['material', 'colour']);
+
+        $this->entityManager->persist($tee);
+        $this->entityManager->persist(Product::subFamily($tee, 'X-TEE-WOOL', ['material' => 'wool', 'colour' => 'red']));
+        $this->entityManager->flush();
+        $this->entityManager->clear();
+
+        $stored = $this->entityManager->find(Product::class, 'X-TEE');
+        $wool = $this->entityManager->find(Product::class, 'X-TEE-WOOL');
+        self::assertNotNull($stored);
+
+        self::assertSame('X-TEE-WOOL', Product::variant($stored, 'X-TEE-WOOL-M', ['material' => 'wool', 'colour' => 'red', 'size' => 'M'], subFamily: $wool)->parentSku());
+    }
+
     public function testAReservedProductWhoseAudienceIsUnreadableIsListedToNobody(): void
     {
         $this->store('A-DICE', 'audience', '{"groups":"club"}');

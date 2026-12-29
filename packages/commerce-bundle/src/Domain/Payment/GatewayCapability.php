@@ -20,6 +20,6 @@ enum GatewayCapability: string
     /** A capture of less than what was authorized, the processor releasing the rest. */
     case PartialCapture = 'partial_capture';
 
-    /** Charging a payment method the buyer saved, without them, by `Payments::chargeOffSession()`. */
+    /** Charging a payment method the buyer saved, without them, by `OffSessionCharges::charge()`. */
     case OffSessionCharge = 'off_session_charge';
 }

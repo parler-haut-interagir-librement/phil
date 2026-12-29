@@ -86,6 +86,18 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
                     ->min(1)
                     ->max(365)
                 ->end()
+                ->integerNode('unpaid_after_days')
+                    ->info('How many days a renewal or a change of tier awaits its payment before the sweep counts it as failed: the renewal falls past due, the change is dropped.')
+                    ->defaultValue(7)
+                    ->min(1)
+                    ->max(60)
+                ->end()
+                ->integerNode('end_past_due_after_days')
+                    ->info('How many days a subscription stays past due before the sweep ends it, whatever the payment attempts left.')
+                    ->defaultValue(30)
+                    ->min(1)
+                    ->max(365)
+                ->end()
                 ->booleanNode('immediate_downgrades')
                     ->info('Whether a change to a lower tier asked at once takes effect at once, prorated, rather than at the next renewal.')
                     ->defaultFalse()
@@ -193,7 +205,7 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{payment_attempts: int, abandon_pending_after_days: int, immediate_downgrades: bool, gift_redeem_within_days: int, price_increases: array{minimum_notice_days: int, maximum_notice_days: int, refusal_days: int}, delivery_addresses: array{retention_days: int, phone_required_methods: list<string>, purge_batch: int, schedule: array{enabled: bool, frequency: string}, lock_factory: ?string}} $config */
+        /** @var array{payment_attempts: int, abandon_pending_after_days: int, unpaid_after_days: int, end_past_due_after_days: int, immediate_downgrades: bool, gift_redeem_within_days: int, price_increases: array{minimum_notice_days: int, maximum_notice_days: int, refusal_days: int}, delivery_addresses: array{retention_days: int, phone_required_methods: list<string>, purge_batch: int, schedule: array{enabled: bool, frequency: string}, lock_factory: ?string}} $config */
         $services = $container->services();
 
         // Every service reads a repository: Doctrine's, below. An application storing the module's data otherwise
@@ -208,6 +220,8 @@ final class PhilCommerceSubscriptionBundle extends AbstractBundle
             ->autowire()
             ->arg('$paymentAttempts', $config['payment_attempts'])
             ->arg('$abandonPendingAfterDays', $config['abandon_pending_after_days'])
+            ->arg('$unpaidAfterDays', $config['unpaid_after_days'])
+            ->arg('$endPastDueAfterDays', $config['end_past_due_after_days'])
             ->arg('$access', service(FeatureAccess::class))
             ->arg('$immediateDowngrades', $config['immediate_downgrades'])
             ->arg('$addresses', service(DeliveryAddresses::class))

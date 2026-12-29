@@ -86,7 +86,7 @@ final readonly class ProductDetails
 
         $attributes = $this->variants->attributesOf($product);
         $name = $names->name($product);
-        $schema = ProductSchema::of($product, $url, $price, $name, $attributes);
+        $schema = ProductSchema::of($product, $url, $price, $name, $attributes, offer: $offer);
 
         // A price the channel hides, or a family's own, which no buyer pays, is not published in the schema either.
         if (!$price instanceof Money) {

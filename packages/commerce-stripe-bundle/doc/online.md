@@ -75,22 +75,24 @@ $saved = $savedMethods->saved($setupIntent);                  // a SavedPaymentM
 
 `customer()` gives Stripe the application's own reference of the buyer in the metadata `phil_customer`, and nothing
 else; it refuses an email or anything but 1 to 64 letters, digits, `_`, `.`, `:` or `-`. Then
-`Payments::chargeOffSession($order, $saved, $now)` charges it:
+`OffSessionCharges::charge($order->number, $saved, $key, $now)` of phil/commerce-bundle charges it:
 
 | Request | Value |
 |---|---|
 | `POST /v1/payment_intents` | `customer`, `payment_method`, `off_session=true`, `confirm=true`, and `capture_method=manual` with `online.manual_capture` |
 | `metadata` | `phil_payment`, `phil_order`, `phil_channel` and `phil_off_session=true` |
-| `Idempotency-Key` header | `phil-payment-<payment id>`: Stripe charges that payment once. Another call of `Payments::chargeOffSession()` creates another payment, under another key |
+| `Idempotency-Key` header | `phil-payment-<payment id>`: Stripe charges that payment once |
 
 **A card the bank declines, or one that asks the buyer to authenticate**, is answered by Stripe with a 402 and the
 PaymentIntent it created: the payment is named by it, and its `payment_intent.payment_failed` fails the payment, which
 frees its share of the order. The application then asks the buyer to come back and pay. A refusal without a
-PaymentIntent — an unknown customer — throws `StripeRequestFailed`, and no payment is stored.
+PaymentIntent — an unknown customer — takes nothing: the payment comes back failed at once.
 
-**After `StripeUnreachable`, do not charge again on your own**: Stripe may have charged the card, no payment is stored,
-and a second call would charge it once more. Look first in Stripe for a PaymentIntent whose metadata `phil_order` is the
-order's number; the documentation of `phil/commerce-bundle` on payments lists the other precautions.
+**After any other failure, `StripeUnreachable` among them, call `charge()` again with the same key**, or `finish()`:
+Stripe may have charged the card. The gateway first lists the customer's PaymentIntents (`GET
+/v1/payment_intents?customer=…`), and takes the one whose metadata `phil_payment` is the payment; it charges, under the
+same `Idempotency-Key`, only when there is none. Stripe forgets a key after 24 hours, never a PaymentIntent. The
+`payment_intent.succeeded` of a charge whose answer was lost completes its payment too, by the same metadata.
 
 A hosted Checkout reads the notifications of sessions, not of PaymentIntents: with `checkout`, the gateway does not
 declare the charge, and `Payments` refuses it.
@@ -142,4 +144,4 @@ recorded when Stripe's `refund.created` or `refund.updated` notification says it
 | `InvalidArgumentException` | A payment in `ISK` or `UGX`, a refund or a capture in another currency, a reference of the other mode, a manual capture with a hosted Checkout |
 | `LogicException` | A refund or a capture of a payment Stripe never took |
 | `Stripe\Exception\StripeRequestFailed` | Stripe refused the request — a card declined, an idempotency key reused with other parameters — or answered with something else; its status, type, code and request id |
-| `Stripe\Exception\StripeUnreachable` | Stripe did not answer within 30 seconds of silence or a minute in all; whether the request was applied is unknown. A refund or a capture asked again within 24 hours keeps its key, and is made once; a charge without the buyer does not, and may be made twice |
+| `Stripe\Exception\StripeUnreachable` | Stripe did not answer within 30 seconds of silence or a minute in all; whether the request was applied is unknown. A refund or a capture asked again within 24 hours keeps its key, and is made once; so is a charge without the buyer, asked again with its key or taken up by `finish()` |

@@ -79,6 +79,7 @@ final class MappingTest extends TestCase
             'periodEnd' => ['period_end', 'datetime_utc_immutable', null, true, null],
             'cancelAtPeriodEnd' => ['cancel_at_period_end', 'boolean', null, false, null],
             'awaitedOrder' => ['awaited_order', 'string', 64, true, null],
+            'unpaidSince' => ['unpaid_since', 'datetime_utc_immutable', null, true, null],
             'failedPayments' => ['failed_payments', 'smallint', null, false, null],
             'pastDueSince' => ['past_due_since', 'datetime_utc_immutable', null, true, null],
             'endedAt' => ['ended_at', 'datetime_utc_immutable', null, true, null],

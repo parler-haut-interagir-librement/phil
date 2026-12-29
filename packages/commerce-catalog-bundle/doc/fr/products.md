@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2c5668438a421b08fe0783b589d657d110711fb34eb471f9821da5585cbfddd5 -->
+<!-- phil-dev source-sha256=e3c4145828160815806b85c06f5a737b77f628c677dedfc6f8ee12cbe46460a0 -->
 # Produits
 
 Un produit est nommé par son *SKU* (unité de gestion de stock, ou *UGS*) et vendu au noyau sous le type de référence
@@ -238,13 +238,14 @@ pas. Des informations enregistrées devenues illisibles se lisent comme aucune.
 ## schema.org
 
 ```php
-$data = ProductSchema::of($product, $productUrl, $priceForTheVisitor, $nameInThePagesLocale, $variants->attributesOf($product), $struck);
+$data = ProductSchema::of($product, $productUrl, $priceForTheVisitor, $nameInThePagesLocale, $variants->attributesOf($product), $struck, $access->offerTo($product, $channel, $shopper));
 // all optional but the product
 ```
 
 Un `Product` — nom, *SKU*, page, chaque attribut donné (les siens par défaut) et chaque option d'une variante comme une
 `PropertyValue`, la famille d'une variante comme `inProductGroupWithID` — avec son `Offer` : le prix donné (d'une grille
 de prix ou après une promotion), sinon le prix de base, comme `price` et `priceCurrency` de `phil/money`, et
-`availability` à `InStock`, ou à `Discontinued` une fois le produit retiré, et le prix barré, venu de `StruckPrices`,
-comme un `StrikethroughPrice` ([Prix barrés](struck-prices.md#schemaorg)). L'application l'imprime en JSON-LD avec
-`JSON_HEX_TAG`.
+`availability` à `InStock`, à `OutOfStock` quand on ne peut pas le commander, ou à `Discontinued` une fois le produit
+retiré, et le prix barré, venu de `StruckPrices`, comme un `StrikethroughPrice`
+([Prix barrés](struck-prices.md#schemaorg)). Passez l'offre du canal dans `offer` ; sans elle, celle du produit est lue.
+L'application l'imprime en JSON-LD avec `JSON_HEX_TAG`.

@@ -49,6 +49,11 @@ adapters; without it, it registers nothing, and the application declares the ser
 
 ## Upgrading to 0.6
 
+The migration adds the column `unpaid_since` to `phil_commerce_subscription` on every database; it is empty in the rows
+already there. The payments they await start their delay at the first `sweep()` after the update, so nobody is cut off
+at once: past due `unpaid_after_days` later, ended `end_past_due_after_days` after that. A subscription
+already past due for longer than `end_past_due_after_days` ends at that first sweep.
+
 On MySQL and MariaDB, these columns take the `utf8mb4_bin` collation, as the order numbers and the customers of
 `phil/commerce-bundle` 0.8 do:
 
@@ -61,7 +66,7 @@ On MySQL and MariaDB, these columns take the `utf8mb4_bin` collation, as the ord
 
 `doctrine:migrations:diff` writes one migration for this module and `phil/commerce-bundle`; run it with
 `doctrine:migrations:migrate`. Every row is kept. The server rewrites the tables and holds the writes meanwhile:
-choose a quiet moment for large ones. On PostgreSQL and SQLite the diff is empty.
+choose a quiet moment for large ones. On PostgreSQL and SQLite the diff holds only `unpaid_since`.
 
 The old collation took `a-1` for `A-1`: a row written under another case than its order's was found with it, and no
 longer is after the migration. List those rows **before** the migration, and write the order's exact number in them.

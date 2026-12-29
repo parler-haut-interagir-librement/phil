@@ -26,6 +26,9 @@ use Phil\Money\Money;
  * **The balance is what is still owed.** Each payment lowers it and is refused above it; the payment that brings it to
  * zero settles the invoice. Within the period of an early payment discount, a payment of the balance less the discount
  * settles it too, and the discount is recorded as taken.
+ *
+ * **The email address is the only part of an issued invoice an erasure clears**: it serves to send and to remind, and the
+ * accounts do without it.
  */
 final class Invoice
 {
@@ -54,9 +57,11 @@ final class Invoice
 
     private ?string $voidReason = null;
 
+    private bool $forgetsEmailOnceSettled = false;
+
     private function __construct(
         public readonly string $id,
-        public readonly Customer $customer,
+        public private(set) Customer $customer,
         public readonly Currency $currency,
     ) {
     }
@@ -86,6 +91,7 @@ final class Invoice
         ?Money $discountTaken = null,
         array $reminders = [],
         ?string $voidReason = null,
+        bool $forgetsEmailOnceSettled = false,
     ): self {
         $invoice = self::draft($id, $customer, $currency);
 
@@ -116,6 +122,10 @@ final class Invoice
 
         if ($invoice->status !== $status) {
             throw InvalidInvoice::because(\sprintf('An invoice stored as %s reads back as %s.', $status->value, $invoice->status->value));
+        }
+
+        if ($forgetsEmailOnceSettled) {
+            $invoice->forgetEmail();
         }
 
         return $invoice;
@@ -192,6 +202,28 @@ final class Invoice
 
         $this->voidReason = Text::printable($reason, 500, 'The reason of a void');
         $this->status = InvoiceStatus::Void;
+        $this->forgetEmailIfAsked();
+    }
+
+    /**
+     * Clears the customer's email address, for an erasure request: now, or, while the invoice is owed and its reminders
+     * need it, once it is paid or voided.
+     */
+    public function forgetEmail(): void
+    {
+        $this->forgetsEmailOnceSettled = InvoiceStatus::Open === $this->status && null !== $this->customer->email;
+
+        if (!$this->forgetsEmailOnceSettled) {
+            $this->customer = $this->customer->withoutEmail();
+        }
+    }
+
+    /**
+     * Whether the email address is kept only until the invoice is paid or voided.
+     */
+    public function forgetsEmailOnceSettled(): bool
+    {
+        return $this->forgetsEmailOnceSettled;
     }
 
     public function recordReminder(DateTimeImmutable $on): void
@@ -369,6 +401,17 @@ final class Invoice
         } elseif ($discount->isPositive() && $payment->amount->equals($balance->subtract($discount))) {
             $this->discountTaken = $discount;
             $this->status = InvoiceStatus::Paid;
+        }
+
+        if (InvoiceStatus::Paid === $this->status) {
+            $this->forgetEmailIfAsked();
+        }
+    }
+
+    private function forgetEmailIfAsked(): void
+    {
+        if ($this->forgetsEmailOnceSettled) {
+            $this->forgetEmail();
         }
     }
 

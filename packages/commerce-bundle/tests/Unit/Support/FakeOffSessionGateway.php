@@ -7,6 +7,7 @@ namespace Phil\CommerceBundle\Tests\Unit\Support;
 use Override;
 use Phil\CommerceBundle\Application\Port\DeclaresCapabilities;
 use Phil\CommerceBundle\Application\Port\OffSessionGateway;
+use Phil\CommerceBundle\Domain\Exception\ChargeRefused;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
 use Phil\CommerceBundle\Domain\ValueObject\GatewayCapabilities;
@@ -24,6 +25,11 @@ final class FakeOffSessionGateway implements OffSessionGateway, DeclaresCapabili
     /** @var list<array{string, string, string}> the payment, the customer and the method of each charge asked */
     public array $charges = [];
 
+    /** What the processor answers when asked for a charge whose answer was lost. */
+    public ?PaymentStart $found = null;
+
+    public ?ChargeRefused $refusal = null;
+
     public readonly FakeGateway $processor;
 
     public function __construct(
@@ -38,7 +44,13 @@ final class FakeOffSessionGateway implements OffSessionGateway, DeclaresCapabili
     {
         $this->charges[] = [$payment->id, $saved->customerReference, $saved->methodReference];
 
-        return PaymentStart::of('off-'.\count($this->charges));
+        return $this->refusal instanceof ChargeRefused ? throw $this->refusal : PaymentStart::of('off-'.\count($this->charges));
+    }
+
+    #[Override]
+    public function findOffSessionCharge(Payment $payment, SavedPaymentMethod $saved): ?PaymentStart
+    {
+        return $this->found;
     }
 
     #[Override]

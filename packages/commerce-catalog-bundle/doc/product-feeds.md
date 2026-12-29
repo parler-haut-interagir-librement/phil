@@ -102,7 +102,7 @@ phil_commerce_catalog:
 
 `GET /product-feeds/google` answers the file of the feed `google` with its media type — `application/rss+xml` or
 `text/tab-separated-values` —, `X-Content-Type-Options: nosniff`, its `Last-Modified` date and an entity tag made of
-its time and size, never of its content. Caches keep it public for the feed's `max_age`, an hour by default; a reader
+its number, time and size, never of its content: servers that each write their own copy give different ones. Caches keep it public for the feed's `max_age`, an hour by default; a reader
 that sends the tag or the date back is answered `304 Not Modified`. A feed not declared, or not yet published, is not
 found. Only the feed's name comes from the address: the file is the one `path` names.
 

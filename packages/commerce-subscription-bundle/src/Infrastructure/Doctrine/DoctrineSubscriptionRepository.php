@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommerceSubscriptionBundle\Infrastructure\Doctrine;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Phil\CommerceSubscriptionBundle\Domain\Model\Subscription;
@@ -14,7 +15,7 @@ use Phil\CommerceSubscriptionBundle\Domain\Subscription\SubscriptionState;
 /**
  * `SubscriptionRepository` on the Doctrine ORM: a subscription is one row of `phil_commerce_subscription`. Each read
  * of the sweep is a query of its own on the index `(state, period_end)`: the subscriptions over their period, the
- * pending ones to order, the pending ones to abandon.
+ * pending ones to order, the pending ones to abandon, the unpaid ones to give up.
  */
 final readonly class DoctrineSubscriptionRepository implements SubscriptionRepository
 {
@@ -102,6 +103,29 @@ final readonly class DoctrineSubscriptionRepository implements SubscriptionRepos
             ->setParameter('before', $before)
             ->orderBy('s.createdAt', 'ASC')
             ->addOrderBy('s.id', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function unpaidSince(DateTimeImmutable $unpaidBefore, DateTimeImmutable $pastDueBefore, ?int $limit = null, ?string $afterId = null): array
+    {
+        /** @var list<Subscription> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('s')
+            ->from(Subscription::class, 's')
+            ->where('s.id > :after')
+            ->andWhere('s.awaitedOrder IS NOT NULL')
+            // Without either moment, the row predates `unpaid_since` or `past_due_since`: its wait is yet to start.
+            ->andWhere('(s.state IN (:running) AND (s.unpaidSince IS NULL OR s.unpaidSince <= :unpaidBefore))
+                OR (s.state = :pastDue AND (s.pastDueSince IS NULL OR s.pastDueSince <= :pastDueBefore))')
+            ->setParameter('after', $afterId ?? '')
+            ->setParameter('running', [SubscriptionState::Trialing, SubscriptionState::Active])
+            ->setParameter('pastDue', SubscriptionState::PastDue)
+            ->setParameter('unpaidBefore', $unpaidBefore, Types::DATETIME_UTC_IMMUTABLE)
+            ->setParameter('pastDueBefore', $pastDueBefore, Types::DATETIME_UTC_IMMUTABLE)
+            ->orderBy('s.id', 'ASC')
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();

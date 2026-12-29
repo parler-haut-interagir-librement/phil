@@ -72,6 +72,10 @@ final class Subscription
     #[ORM\Column(name: 'awaited_order', length: 64, nullable: true)]
     private ?string $awaitedOrder = null;
 
+    /** Since when the awaited order is unpaid. */
+    #[ORM\Column(name: 'unpaid_since', type: 'datetime_utc_immutable', nullable: true)]
+    private ?DateTimeImmutable $unpaidSince = null;
+
     #[ORM\Column(name: 'failed_payments', type: 'smallint')]
     private int $failedPayments = 0;
 
@@ -566,6 +570,7 @@ final class Subscription
         }
 
         $this->awaitedOrder = $orderNumber;
+        $this->unpaidSince = $at;
         $this->awaitedAmount = $amount instanceof Money ? $this->amount($amount) : 0;
         $this->awaitedCredit = $credit instanceof Money ? min($this->amount($credit), $this->carriedCredit) : 0;
     }
@@ -624,6 +629,7 @@ final class Subscription
         }
 
         $this->awaitedOrder = $orderNumber;
+        $this->unpaidSince = $this->changeAt;
         $this->awaitedAmount = $this->amount($amount);
         $this->awaitedCredit = min($this->amount($credit), $this->changeCredit + $this->carriedCredit);
     }
@@ -667,6 +673,7 @@ final class Subscription
         $this->nextOfferCode = null;
         $this->dropKeptPriceOfAnotherTier();
         $this->awaitedOrder = null;
+        $this->unpaidSince = null;
         $this->failedPayments = 0;
         $this->periodAmount = $this->awaitedAmount;
 
@@ -707,6 +714,7 @@ final class Subscription
     public function paymentFailed(string $orderNumber, int $attempts, DateTimeImmutable $at): void
     {
         $this->checkAwaited($orderNumber);
+        $this->unpaidSince = null;
 
         if ($this->changeAt instanceof DateTimeImmutable) {
             $this->awaitedOrder = null;
@@ -727,6 +735,50 @@ final class Subscription
         if ($this->failedPayments >= $attempts || $this->cancelAtPeriodEnd) {
             $this->end($at);
         }
+    }
+
+    /**
+     * Since when the subscription keeps its access without the payment it owes: its order awaited while trialing or
+     * active, or its renewal past due. `null` when it owes nothing, or when it was stored without that moment.
+     */
+    public function unpaidSince(): ?DateTimeImmutable
+    {
+        return match ($this->state) {
+            SubscriptionState::Trialing, SubscriptionState::Active => $this->unpaidSince,
+            SubscriptionState::PastDue => $this->pastDueSince,
+            default => null,
+        };
+    }
+
+    /**
+     * Gives up a payment that never came. A change of tier is dropped and the subscription stays as it was; a trial or
+     * a renewal counts one failed payment, as `paymentFailed()` does; one already past due ends.
+     *
+     * A subscription stored without the moment its wait began starts to wait at `$at`, and `false` is returned.
+     */
+    public function giveUpPayment(int $attempts, DateTimeImmutable $at): bool
+    {
+        if (null === $this->awaitedOrder || SubscriptionState::Pending === $this->state) {
+            throw SubscriptionRefused::state($this->id, $this->state, 'give up a payment it does not await');
+        }
+
+        if (!$this->unpaidSince() instanceof DateTimeImmutable) {
+            if (SubscriptionState::PastDue === $this->state) {
+                $this->pastDueSince = $at;
+            } else {
+                $this->unpaidSince = $at;
+            }
+
+            return false;
+        }
+
+        if (SubscriptionState::PastDue === $this->state) {
+            $this->end($at);
+        } else {
+            $this->paymentFailed($this->awaitedOrder, $attempts, $at);
+        }
+
+        return true;
     }
 
     /**
@@ -895,6 +947,7 @@ final class Subscription
         $this->state = SubscriptionState::Ended;
         $this->endedAt = $at;
         $this->awaitedOrder = null;
+        $this->unpaidSince = null;
         $this->cancelAtPeriodEnd = false;
         $this->clearChange();
     }

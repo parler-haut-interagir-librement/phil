@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68d33f4c18b8c32ba7ea6bd2e4911ac08926e76161e2fd82116680cfa0e36e0b -->
+<!-- phil-dev source-sha256=dd8f0c0074d85b1d18155cd0991536b6ca84a24cc745f1401d4fd1f9e6d00f96 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,6 +19,14 @@ La prochaine version est la 0.1.4-alpha.
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.5.
+- `JournalEntry::of()` refuse une référence vide ou qui contient un caractère de contrôle : un saut de ligne aurait
+  cassé les journaux Ledger et Beancount.
+
+### Corrigé
+
+- Un versement donné deux fois par sa source est refusé, avec sa référence : il était écrit deux fois.
+- Les journaux Ledger et Beancount écrivent la référence de chaque écriture, en métadonnée `entry`. Le texte exporté
+  change : un import qui le compare voit une ligne de plus par écriture.
 
 ## 0.1.3-alpha - 2026-12-26
 

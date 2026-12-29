@@ -23,6 +23,45 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SubscriptionRefused::class)]
 final class SubscriptionTest extends TestCase
 {
+    /**
+     * Only an access kept without its payment is unpaid; a payment not awaited, or the first one, is not given up.
+     */
+    public function testOnlyAnAccessKeptWithoutPaymentIsUnpaid(): void
+    {
+        $at = new DateTimeImmutable('2026-01-01 00:00 UTC');
+        $subscription = Subscription::start(Offers::team(), 'account-1', $at);
+        $this->assertNoPaymentToGiveUp($subscription, $at);
+        $subscription->awaitPayment('O-1', $at);
+        self::assertNull($subscription->unpaidSince());
+        $this->assertNoPaymentToGiveUp($subscription, $at);
+
+        $subscription->paid('O-1', Offers::team()->period, $at);
+        self::assertNull($subscription->unpaidSince());
+        $this->assertNoPaymentToGiveUp($subscription, $at);
+
+        $renewal = new DateTimeImmutable('2027-01-01 00:00 UTC');
+        $subscription->awaitPayment('O-2', $renewal);
+        self::assertEquals($renewal, $subscription->unpaidSince());
+
+        $failure = new DateTimeImmutable('2027-01-03 00:00 UTC');
+        $subscription->paymentFailed('O-2', 3, $failure);
+        self::assertEquals($failure, $subscription->unpaidSince());
+
+        self::assertTrue($subscription->giveUpPayment(3, $failure));
+        self::assertNull($subscription->unpaidSince());
+        $this->assertNoPaymentToGiveUp($subscription, $failure);
+    }
+
+    private function assertNoPaymentToGiveUp(Subscription $subscription, DateTimeImmutable $at): void
+    {
+        try {
+            $subscription->giveUpPayment(3, $at);
+            self::fail('A payment was given up.');
+        } catch (SubscriptionRefused $subscriptionRefused) {
+            self::assertStringContainsString('give up a payment it does not await', $subscriptionRefused->getMessage());
+        }
+    }
+
     public function testAPaidOfferWithoutTrialWaitsForItsFirstPayment(): void
     {
         $at = $this->at('2026-01-31');
