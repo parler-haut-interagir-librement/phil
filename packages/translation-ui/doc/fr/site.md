@@ -45,12 +45,13 @@ ordinaires.
   `PageModeCache`, comme ci-dessous, ou passez outre quand `PageMode::isOn()`. Sinon, les liens de ce qu'il garde
   manqueraient ou mèneraient à un autre texte ; les autres visiteurs ne les voient jamais.
 - Un PDF, un classeur ou un courriel fabriqué pendant l'affichage d'une telle page garde les caractères invisibles.
-  Fabriquez-les ailleurs, ou cachez d'abord les liens.
+  Fabriquez-les ailleurs, ou cachez d'abord les liens. Un flux d'événements (`text/event-stream`) les garde aussi : il
+  est envoyé tel quel, pour qu'aucun événement n'attende.
 - Au plus 5 000 textes sont marqués dans une page.
 - Un message qui est lui-même une adresse, comme `https://example.org/fr`, n'est pas marqué et n'a pas de lien : ce qui
   l'affiche doit pouvoir la contrôler. Traduisez-le depuis la liste des messages.
 - Une adresse dans laquelle quelqu'un a écrit un de ces caractères invisibles ne se recolle pas quand ils sont retirés :
-  U+FFFD prend leur place, et l'adresse ne mène nulle part.
+  U+FFFD prend leur place, et l'adresse ne mène nulle part. Plus de seize à la suite laissent U+FFFD dans tout texte.
 
 ## Votre propre cache
 

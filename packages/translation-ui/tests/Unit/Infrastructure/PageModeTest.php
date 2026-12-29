@@ -297,6 +297,7 @@ final class PageModeTest extends TestCase
         yield 'a script' => ['application/javascript', true];
         yield 'CSV' => ['text/csv', true];
         yield 'an image' => ['image/png', false];
+        yield 'events' => ['text/event-stream; charset=UTF-8', false];
         yield 'a PDF' => ['application/pdf', false];
         yield 'an archive' => ['application/octet-stream', false];
         yield 'a type that looks like one' => ['application/jsonish', false];
@@ -368,7 +369,7 @@ final class PageModeTest extends TestCase
      */
     public function testAnAddressIsNotMadeAcrossTwoPieces(): void
     {
-        foreach (['<a href="java%F4%8F%BF%B0script:alert(1)">' => '<a href="java%EF%BF%BDscript:alert(1)">', '</scr'.TextMarks::OPEN.'ipt>' => "</scr\u{FFFD}ipt>"] as $html => $expected) {
+        foreach (['<a href="java%F4%8F%BF%B0script:alert(1)">' => '<a href="java%EF%BF%BDscript:alert(1)">', '</scr'.TextMarks::OPEN.'ipt>' => "</scr\u{FFFD}ipt>", '<a href="'.TextMarks::OPEN.' javascript:alert(1)">' => "<a href=\"\u{FFFD} javascript:alert(1)\">", '<a href="%F4%8F%BF%B0  //evil.example">' => '<a href="%EF%BF%BD  //evil.example">', '<a href="&#x10FFF0;&#32; https://evil.example">' => '<a href="&#xFFFD;&#32; https://evil.example">'] as $html => $expected) {
             for ($cut = 0; $cut <= \strlen($html); ++$cut) {
                 $marks = new StreamedMarks();
 
@@ -417,6 +418,31 @@ final class PageModeTest extends TestCase
         self::assertSame(TextMarks::wrap(1, 'x'), $this->sent($visitor));
         self::assertEquals($callback, $visitor->getCallback());
         self::assertSame(2, $this->mode->asked, 'the mode is asked before the session closes');
+    }
+
+    /**
+     * Held up to its last word, an event would reach the page with the next one only.
+     */
+    public function testAnEventIsSentAtOnce(): void
+    {
+        $response = new StreamedResponse(static function (): void {
+            foreach (['un', 'deux'] as $event) {
+                echo 'data: ', $event, "\n\n";
+                ob_flush();
+            }
+        }, headers: ['Content-Type' => 'text/event-stream']);
+        $this->respond($response);
+
+        $pieces = [];
+        ob_start(static function (string $piece) use (&$pieces): string {
+            $pieces[] = $piece;
+
+            return '';
+        });
+        ($response->getCallback() ?? self::fail('No writer.'))();
+        ob_end_clean();
+
+        self::assertSame(["data: un\n\n", "data: deux\n\n"], \array_slice($pieces, 0, 2));
     }
 
     public function testAnAnswerWithoutWriterIsLeftAlone(): void

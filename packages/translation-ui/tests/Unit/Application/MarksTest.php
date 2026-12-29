@@ -124,6 +124,25 @@ final class MarksTest extends TestCase
         yield 'the second image of a set' => ['<img srcset="/a.png 1x, java'.$mark.'script:b 2x">', \sprintf('<img srcset="/a.png 1x, java%sscript:b 2x">', $gone)];
         yield 'a style' => ['<p style="background:u'.$mark.'rl(/a.png)">', \sprintf('<p style="background:u%srl(/a.png)">', $gone)];
         yield 'a style in simple quotes' => ["<p style='width:expr".$mark."ession(1)'>", \sprintf("<p style='width:expr%session(1)'>", $gone)];
+        foreach (['a space' => ' ', 'a null byte' => "\0", 'a control character' => "\x1F", 'a line break' => "\n", 'spaces' => str_repeat(' ', 40), 'a decimal reference' => '&#32;', 'a longer one' => '&#00031;', 'one without its end' => '&#32', 'a hexadecimal one' => '&#x20;', 'a control character as a reference' => '&#x1f;', 'a hexadecimal one without its end' => '&#x01', 'a name' => '&NewLine;'] as $name => $blank) {
+            yield $name.' before a script' => ['<a href="'.$mark.$blank.'javascript:alert(1)">', \sprintf('<a href="%s%sjavascript:alert(1)">', $gone, $blank)];
+            yield $name.' before another site' => ['<a href="'.$mark.$blank.'https://evil.example">', \sprintf('<a href="%s%shttps://evil.example">', $gone, $blank)];
+            yield $name.' before the slashes' => ['<a href="'.$mark.$blank.'//evil.example">', \sprintf('<a href="%s%s//evil.example">', $gone, $blank)];
+        }
+
+        yield 'references without their end' => ['<a href="java'.$mark.'&#9script&#58alert(1)">', \sprintf('<a href="java%s&#9script&#58alert(1)">', $gone)];
+        yield 'slashes without their end' => ['<a href="&#47'.$mark.'&#x2Fwww.example">', \sprintf('<a href="&#47%s&#x2Fwww.example">', $gone)];
+        yield 'a space, then a script spaced out' => ['<a href="'.$mark.' javascript: alert(1)">', \sprintf('<a href="%s javascript: alert(1)">', $gone)];
+        yield 'a space on both sides' => ['<a href=" '.$mark.' javascript:alert(1)">', \sprintf('<a href=" %s javascript:alert(1)">', $gone)];
+        yield 'a space between two marks' => ['<a href="'.$mark.' '.$mark.' vb'.$mark.'script:a">', \sprintf('<a href="%1$s %1$s vb%1$sscript:a">', $gone)];
+        yield 'a space, without quotes' => ['<a href='.$mark.'&#32;javascript:alert(1)>', \sprintf('<a href=%s&#32;javascript:alert(1)>', $gone)];
+        yield 'a space, in simple quotes' => ["<a href='".$mark." javascript:alert(1)'>", \sprintf("<a href='%s javascript:alert(1)'>", $gone)];
+        yield 'a space, in an address alone' => [$mark.' javascript:alert(1)', $gone.' javascript:alert(1)'];
+        yield 'a space, in a feed' => ['<link>'.$mark.' https://evil.example</link>', \sprintf('<link>%s https://evil.example</link>', $gone)];
+        yield 'a space, in the second value of a drawing' => ['<animate values="/a; '.$mark.' javascript:b"/>', \sprintf('<animate values="/a; %s javascript:b"/>', $gone)];
+        yield 'a space, in JSON' => ['{"url":"\udbff\udff0\u0020javascript:alert(1)"}', '{"url":"\ufffd\u0020javascript:alert(1)"}'];
+        yield 'a space, in a page inside JSON' => ['"\u003Ca href=\u0022\udbff\udff0 javascript:b\u0022\u003E"', '"\u003Ca href=\u0022\ufffd javascript:b\u0022\u003E"'];
+        yield 'a space, in the bytes of an address' => ['<a href="%F4%8F%BF%B0 javascript:alert(1)">', '<a href="%EF%BF%BD javascript:alert(1)">'];
         yield 'a drawing' => ['<svg><animate attributeName="href" values="/a;java'.$mark.'script:b"/></svg>', \sprintf('<svg><animate attributeName="href" values="/a;java%sscript:b"/></svg>', $gone)];
         yield 'a tag' => ['<scr'.$mark.'ipt>', \sprintf('<scr%sipt>', $gone)];
         yield 'the start of a tag' => ['<'.$mark.'script>', \sprintf('<%sscript>', $gone)];
@@ -152,6 +171,12 @@ final class MarksTest extends TestCase
         yield 'an hour' => ['<a title="'.TextMarks::wrap(1, '12:30').'">', '<a title="12:30">'];
         yield 'lines of a file' => [TextMarks::wrap(1, 'Nom:')."\r\n42", "Nom:\r\n42"];
         yield 'JSON' => ['{"a":"'.TextMarks::wrap(1, 'Nom:').'\n","'.TextMarks::wrap(2, 'b').'":1}', '{"a":"Nom:\n","b":1}'];
+        yield 'an hour on another line, in JSON' => ['"'.TextMarks::wrap(1, '5').'\n'.TextMarks::wrap(2, '12').':30"', '"5\n12:30"'];
+        yield 'an address after a text' => ['<a title="'.TextMarks::wrap(1, 'Voir').' https://example.org">', '<a title="Voir https://example.org">'];
+        yield 'a comment after a text' => ['"'.TextMarks::wrap(1, 'x').'" // y', '"x" // y'];
+        yield 'a text that starts with a space' => ['<p>'.TextMarks::wrap(1, ' et ').'</p>', '<p> et </p>'];
+        yield 'a label that starts with a space' => ['<p>'.TextMarks::wrap(1, ' Prix : 5').'</p>', '<p> Prix : 5</p>'];
+        yield 'an hour after a space' => ['<p>'.TextMarks::wrap(1, ' 12:30').'</p>', '<p> 12:30</p>'];
         yield 'a text in an address' => ['<a href="https://example.org/'.rawurlencode(TextMarks::wrap(1, 'été')).'?q='.rawurlencode(TextMarks::wrap(2, 'a:b')).'">', '<a href="https://example.org/%C3%A9t%C3%A9?q=a%3Ab">'];
         yield 'two texts and a slash' => ['<a title="'.TextMarks::wrap(1, 'un').'/'.TextMarks::wrap(2, 'deux').'">', '<a title="un/deux">'];
         yield 'an address read by a person' => ['&lt;'.TextMarks::wrap(1, 'nom').'&gt;', '&lt;nom&gt;'];
@@ -183,6 +208,86 @@ final class MarksTest extends TestCase
 
         self::assertFalse(TextMarks::isIn(TextMarks::strip($text)));
         self::assertLessThan(2_000_000_000, hrtime(true) - $start);
+    }
+
+    /**
+     * Eight times the text, about eight times the time: a time that grew with the square would be 64 times longer.
+     */
+    #[DataProvider('repeated')]
+    public function testTheTimeFollowsTheLength(string $piece): void
+    {
+        $short = str_repeat($piece, 2_048);
+        $long = str_repeat($piece, 16_384);
+        TextMarks::strip($short);
+
+        self::assertLessThan(24 * $this->quickest($short), $this->quickest($long));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function repeated(): iterable
+    {
+        foreach (['raw' => TextMarks::OPEN, 'in an address' => '%F4%8F%BF%B0', 'a reference' => '&#x10FFF0;', 'JSON' => '\\udbff\\udff0'] as $form => $mark) {
+            yield 'marks, '.$form => [$mark];
+            yield 'marks and tabs, '.$form => [$mark."\t"];
+            yield 'letters and marks, '.$form => ['a'.$mark];
+            yield 'marks and digits, '.$form => [$mark.'5'];
+            yield 'letters, tabs and marks, '.$form => ["a\t".$mark];
+            yield 'marks and spaces, '.$form => [$mark.' '];
+            yield 'quotes, marks and spaces, '.$form => ['"'.$mark.' '];
+            yield 'marks and spaces as references, '.$form => ['&#32;'.$mark];
+            yield 'letters, marks and tabs as references, '.$form => ['&Tab;'.$mark.'a'];
+            yield 'slashes and marks, '.$form => ['/'.$mark];
+        }
+    }
+
+    /**
+     * Sixteen marks in a row leave without a trace; a longer run is never one of a page.
+     */
+    public function testALongRunOfMarksLeavesATrace(): void
+    {
+        $mark = TextMarks::OPEN;
+
+        self::assertSame('ab', TextMarks::strip('a'.str_repeat($mark, 16).'b'));
+        self::assertSame("a\u{FFFD}b", TextMarks::strip('a'.str_repeat($mark, 17).'b'));
+        self::assertSame("a\t\t\tb", TextMarks::strip('a'.str_repeat($mark, 5)."\t".str_repeat($mark, 5)."\t".str_repeat($mark, 6)."\tb"));
+        self::assertSame("a\u{FFFD}\t\u{FFFD}b", TextMarks::strip('a'.str_repeat($mark, 8)."\t".str_repeat($mark, 9).'b'));
+        self::assertSame('a%EF%BF%BDb', TextMarks::strip('a'.str_repeat('%F4%8F%BF%B0', 17).'b'));
+        // Two texts far apart, and a column of texts, are ordinary.
+        self::assertSame("un\n".str_repeat(' ', 200).'deux', TextMarks::strip(TextMarks::wrap(4999, 'un')."\n".str_repeat(' ', 200).TextMarks::wrap(5000, 'deux')));
+        self::assertSame(str_repeat("nom\n", 5_000), TextMarks::strip(str_repeat(TextMarks::wrap(4999, 'nom')."\n", 5_000)));
+    }
+
+    /**
+     * However many marks hide it, and wherever they are.
+     */
+    public function testNoNumberOfMarksHidesAScript(): void
+    {
+        foreach ([TextMarks::OPEN, TextMarks::OPEN."\t", '%F4%8F%BF%B0', '&#x10FFF0;'] as $mark) {
+            foreach ([1, 15, 16, 17, 40, 5_000] as $times) {
+                $run = str_repeat($mark, $times);
+
+                foreach ([$run.'javascript:alert(1)', 'java'.$run.'script:alert(1)', 'javascript'.$run.':alert(1)', implode($run, str_split('javascript')).':alert(1)'] as $address) {
+                    $stripped = TextMarks::strip('<a href="'.$address.'">');
+
+                    self::assertFalse(TextMarks::isIn($stripped));
+                    self::assertStringNotContainsString('="javascript:', str_replace("\t", '', $stripped));
+                    self::assertMatchesRegularExpression('/\x{FFFD}|%EF%BF%BD|&#xFFFD;/u', $stripped);
+                }
+            }
+        }
+    }
+
+    /**
+     * Each letter after a mark may start a scheme.
+     */
+    public function testALongSchemeIsReadWhole(): void
+    {
+        self::assertSame(str_repeat("a\u{FFFD}", 2_000).':b', TextMarks::strip(str_repeat('a'.TextMarks::OPEN, 2_000).':b'));
+        // The marks before its first letter are those of another text.
+        self::assertSame("5\u{FFFD}\na\u{FFFD}:b c", TextMarks::strip(TextMarks::OPEN.'5'.TextMarks::OPEN."\na".TextMarks::OPEN.':b c'));
+        self::assertSame('12:30', TextMarks::strip('12'.TextMarks::OPEN.':'.TextMarks::OPEN.'30'));
     }
 
     public function testATextAlreadyMarkedIsMarkedOnce(): void
@@ -336,6 +441,16 @@ final class MarksTest extends TestCase
     private function translations(World $world, PageMarks $marks, Mode $mode): PageTranslations
     {
         return new PageTranslations($world->translations, $world->segmenter, $marks, $mode, $world->policy, $world->site, new SiteLanguages(['fr', 'fr-CA', 'en', 'de']));
+    }
+
+    private function quickest(string $text): float
+    {
+        return min(array_map(static function () use ($text): float {
+            $start = microtime(true);
+            TextMarks::strip($text);
+
+            return microtime(true) - $start;
+        }, range(1, 3)));
     }
 
     /**

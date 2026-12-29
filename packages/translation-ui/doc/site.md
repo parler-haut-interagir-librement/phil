@@ -42,12 +42,13 @@ Load the style sheet of the package in the pages of the site too, or the links a
   `PageModeCache`, as below, or skip it when `PageMode::isOn()`. Otherwise the links of what it keeps would be missing
   or lead to another text; the other visitors never see them.
 - A PDF, a spreadsheet or an email made while such a page is drawn keeps the invisible characters. Make them
-  elsewhere, or hide the links first.
+  elsewhere, or hide the links first. So does an event stream (`text/event-stream`), sent as it is so that no event
+  waits.
 - At most 5,000 texts are marked in a page.
 - A message that is itself an address, such as `https://example.org/fr`, is not marked and has no link: whatever draws it
   must be able to check it. Translate it from the list of the messages.
 - An address in which someone wrote one of these invisible characters is not made whole when they are removed: U+FFFD
-  takes their place, and the address leads nowhere.
+  takes their place, and the address leads nowhere. More than sixteen of them in a row leave U+FFFD in any text.
 
 ## Your own cache
 
