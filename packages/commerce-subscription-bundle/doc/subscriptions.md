@@ -85,7 +85,11 @@ The sweep bounds that wait, so schedule it at least once a day.
 - **A transfer follows the same delays.** One that arrives after its change of tier was dropped, or after the
   subscription ended, is refused by `paid()`: refund it through the core.
 - **Money captured or held is never dropped**: the sweep leaves the subscription as it is and hands `refused` a
-  `SubscriptionRefused`, since the application never called `paid()`.
+  `SubscriptionRefused`, since the application never called `paid()`. The first period of a subscription follows the
+  same rule.
+- **A charge without the buyer is waited for** until its outcome is known: the bank still settles it, or its answer was
+  lost. The sweep hands `refused` a `SubscriptionRefused` meanwhile; `OffSessionCharges::finish()` takes up the one whose
+  answer was lost.
 
 ## Periods
 

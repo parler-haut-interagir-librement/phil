@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5db3794a433ff4b0f7019f0b316dc6a5466db311c8e23b53d621f8e9df5e574c -->
+<!-- phil-dev source-sha256=2f88e9a070ead31cdaf5d949099d674b3abdcb8526fa2cd9538401355217e39c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,7 +19,9 @@ La prochaine version est la 0.6.0-alpha.
   échoué — l'abonnement passe en souffrance, ce que dit `SubscriptionPaymentFailed` —, abandonne un changement de palier
   impayé depuis aussi longtemps, et met fin à un abonnement en souffrance depuis `end_past_due_after_days` (30 par
   défaut). La colonne `unpaid_since` s'ajoute ; les abonnements qui attendaient déjà commencent leur délai au premier
-  balayage. Voir [Une commande laissée sans paiement](doc/fr/subscriptions.md#une-commande-laissée-sans-paiement).
+  balayage, et ceux en souffrance depuis plus de `end_past_due_after_days` s'y terminent. Un abonnement, même en
+  attente, dont le paiement tient de l'argent, ou dont le prélèvement sans l'acheteur n'a pas encore de résultat, n'est
+  jamais terminé. Voir [Une commande laissée sans paiement](doc/fr/subscriptions.md#une-commande-laissée-sans-paiement).
 - **Migration.** Sur MySQL et MariaDB, `ann` n'a plus l'abonnement de `Ann`, ni sa place, et effacer les adresses de
   livraison de l'une n'efface plus celles de l'autre : `BinaryKeysListener` donne aux identifiants des personnes la
   collation `utf8mb4_bin`, et les dépôts distinguent deux abonnés qui ne diffèrent que par une espace finale. Voir

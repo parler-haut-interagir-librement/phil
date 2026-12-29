@@ -54,7 +54,7 @@ final readonly class Subscriptions
      * @param bool                   $immediateDowngrades     whether `changeNow()` changes to a lower tier at once too, rather than at
      *                                                        the next renewal
      * @param PaymentRepository|null $payments                the payments of the core: with them, the sweep never gives up an order
-     *                                                        whose payment holds money
+     *                                                        whose payment holds money or may still take it
      * @param int                    $unpaidAfterDays         how long a renewal or a change of tier awaits its payment before the sweep
      *                                                        counts it as failed
      * @param int                    $endPastDueAfterDays     how long a subscription stays past due before the sweep ends it
@@ -206,8 +206,8 @@ final readonly class Subscriptions
      * next period must be ordered.
      *
      * An unpaid order counts as a failed payment, told by `SubscriptionPaymentFailed`: the renewal falls past due, its
-     * order still awaited, and a change of tier is dropped. An order whose payment holds money is left as it is, and
-     * handed to `$refused`: the application never told it with `paid()`.
+     * order still awaited, and a change of tier is dropped. An order whose payment holds money, or whose charge
+     * without the buyer has no outcome yet, is left as it is, and handed to `$refused`.
      *
      * One subscription the sweep cannot handle — its offer gone, a state it refuses — never stops the others: it is
      * handed to `$refused`, when given, and skipped. `$limit` caps each of the four kinds, for a sweep run in
@@ -223,7 +223,10 @@ final readonly class Subscriptions
         $this->giveUpUnpaid($at, $refused, $limit);
 
         foreach ($this->subscriptions->pendingCreatedBefore($at->modify(\sprintf('-%d days', $this->abandonPendingAfterDays)), $limit) as $subscription) {
-            $this->attempt($subscription, $refused, $at, static fn () => $subscription->abandon($at), SubscriptionEnding::Abandoned);
+            $this->attempt($subscription, $refused, $at, function () use ($subscription, $at): void {
+                $this->refuseWhenMoneyMayCome($subscription);
+                $subscription->abandon($at);
+            }, SubscriptionEnding::Abandoned);
         }
 
         foreach ($this->subscriptions->periodOverBy($at, $limit) as $subscription) {
@@ -274,11 +277,8 @@ final readonly class Subscriptions
                 $orderNumber = $subscription->awaitedOrder();
                 $done = false;
 
-                $this->attempt($subscription, $refused, $at, function () use ($subscription, $orderNumber, $at, &$done): void {
-                    if (null !== $orderNumber && $this->holdsMoney($orderNumber)) {
-                        throw SubscriptionRefused::paymentNotReported($subscription->id, $orderNumber);
-                    }
-
+                $this->attempt($subscription, $refused, $at, function () use ($subscription, $at, &$done): void {
+                    $this->refuseWhenMoneyMayCome($subscription);
                     $done = $subscription->giveUpPayment($this->paymentAttempts, $at);
                 }, SubscriptionEnding::PaymentFailed, $orderNumber);
 
@@ -289,12 +289,26 @@ final readonly class Subscriptions
         } while (null !== $limit && [] !== $unpaid);
     }
 
-    private function holdsMoney(string $orderNumber): bool
+    /**
+     * A payment page left behind stays processing for ever, and does not count: only a charge without the buyer does.
+     */
+    private function refuseWhenMoneyMayCome(Subscription $subscription): void
     {
-        return array_any(
-            $this->payments?->forOrder($orderNumber) ?? [],
-            static fn (Payment $payment): bool => \in_array($payment->state(), [PaymentState::Authorized, PaymentState::Completed, PaymentState::Disputed], true),
-        );
+        $orderNumber = $subscription->awaitedOrder();
+
+        if (null === $orderNumber) {
+            return;
+        }
+
+        $payments = $this->payments?->forOrder($orderNumber) ?? [];
+
+        if (array_any($payments, static fn (Payment $payment): bool => \in_array($payment->state(), [PaymentState::Authorized, PaymentState::Completed, PaymentState::Disputed], true))) {
+            throw SubscriptionRefused::paymentNotReported($subscription->id, $orderNumber);
+        }
+
+        if (array_any($payments, static fn (Payment $payment): bool => null !== $payment->chargeKey() && \in_array($payment->state(), [PaymentState::New, PaymentState::Processing], true))) {
+            throw SubscriptionRefused::chargeUnderWay($subscription->id, $orderNumber);
+        }
     }
 
     /**

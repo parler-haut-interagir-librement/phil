@@ -9,6 +9,7 @@ use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
 use Phil\CommerceBundle\Domain\Payment\PaymentState;
+use Phil\CommerceBundle\Domain\ValueObject\SavedPaymentMethod;
 use Phil\CommerceSubscriptionBundle\Application\FeatureAccess;
 use Phil\CommerceSubscriptionBundle\Application\OfferSellables;
 use Phil\CommerceSubscriptionBundle\Application\Subscriptions;
@@ -243,6 +244,45 @@ final class UnpaidSubscriptionsTest extends TestCase
     }
 
     /**
+     * A charge without the buyer whose answer was lost, or which the bank still settles, may take the money after the
+     * sweep: the subscription waits for its outcome, past due or not.
+     */
+    #[TestWith([PaymentState::New])]
+    #[TestWith([PaymentState::Processing])]
+    public function testAChargeUnderWayIsNeverGivenUp(PaymentState $state): void
+    {
+        $subscription = $this->renewing('a');
+        $this->sweep('2026-02-08');
+        $charge = $this->charge('R-a', $state);
+
+        $this->sweep('2026-03-10');
+
+        $this->assertState(SubscriptionState::PastDue, $subscription);
+        self::assertSame([[$subscription->id, \sprintf('The order R-a of the subscription %s has a charge without the buyer whose outcome is not known yet.', $subscription->id)]], $this->refusals);
+
+        new ReflectionProperty(Payment::class, 'state')->setValue($charge, PaymentState::Failed);
+        $this->sweep('2026-03-11');
+        $this->assertState(SubscriptionState::Ended, $subscription);
+    }
+
+    /**
+     * The first period of a subscription follows the same rule: paid and never told, it is not abandoned.
+     */
+    public function testAPendingSubscriptionWhosePaymentHoldsMoneyIsNotAbandoned(): void
+    {
+        $subscription = $this->subscriptions->subscribe('a', 'basic', $this->at('2026-01-01'));
+        $this->subscriptions->order($subscription, 'F-a', null, $this->at('2026-01-01'));
+        $this->transfer('F-a')->confirmReceived();
+
+        $this->sweep('2026-01-20');
+
+        $this->assertState(SubscriptionState::Pending, $subscription);
+        self::assertCount(1, $this->refusals);
+        $this->subscriptions->paid($subscription, 'F-a', $this->at('2026-01-20'));
+        $this->assertState(SubscriptionState::Active, $subscription);
+    }
+
+    /**
      * A transfer that has not arrived follows the same delays, and so does a payment refunded in full.
      */
     #[TestWith([false])]
@@ -396,6 +436,15 @@ final class UnpaidSubscriptionsTest extends TestCase
         $this->payments->add($payment);
 
         return $payment;
+    }
+
+    private function charge(string $orderNumber, PaymentState $state): Payment
+    {
+        $charge = Payment::createOffSession(Order::open($orderNumber, Currency::of('CAD')), SavedPaymentMethod::of('stripe', 'cus_1', 'pm_1'), 'retry-1', Money::of(500, Currency::of('CAD')), $this->at('2026-03-09'));
+        new ReflectionProperty(Payment::class, 'state')->setValue($charge, $state);
+        $this->payments->add($charge);
+
+        return $charge;
     }
 
     /**

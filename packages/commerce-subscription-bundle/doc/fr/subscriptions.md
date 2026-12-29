@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=adcb088863a386444aab488c286690a78bc82d29de85461356f6a1b2f4a8e779 -->
+<!-- phil-dev source-sha256=8e11959c95ee0e06975bdad76e7311204d2fd1cb6397a137be3da46e5c44bb25 -->
 # Abonnements
 
 Un abonnement lie un abonné à une offre. **Chaque période est payée par une commande du noyau** : le module passe la
@@ -90,7 +90,11 @@ appelée. Le balayage borne cette attente ; planifiez-le donc au moins une fois 
 - **Un virement suit les mêmes délais.** Celui qui arrive après l'abandon de son changement de palier, ou après la fin
   de l'abonnement, est refusé par `paid()` : remboursez-le par le noyau.
 - **De l'argent prélevé ou retenu n'est jamais abandonné** : le balayage laisse l'abonnement tel quel et passe un
-  `SubscriptionRefused` à `refused`, puisque l'application n'a jamais appelé `paid()`.
+  `SubscriptionRefused` à `refused`, puisque l'application n'a jamais appelé `paid()`. La première période d'un
+  abonnement suit la même règle.
+- **Un prélèvement sans l'acheteur est attendu** jusqu'à ce que son résultat soit connu : la banque le règle encore, ou
+  sa réponse s'est perdue. D'ici là, le balayage passe un `SubscriptionRefused` à `refused` ;
+  `OffSessionCharges::finish()` reprend celui dont la réponse s'est perdue.
 
 ## Périodes
 

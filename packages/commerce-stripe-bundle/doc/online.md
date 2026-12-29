@@ -144,4 +144,4 @@ recorded when Stripe's `refund.created` or `refund.updated` notification says it
 | `InvalidArgumentException` | A payment in `ISK` or `UGX`, a refund or a capture in another currency, a reference of the other mode, a manual capture with a hosted Checkout |
 | `LogicException` | A refund or a capture of a payment Stripe never took |
 | `Stripe\Exception\StripeRequestFailed` | Stripe refused the request — a card declined, an idempotency key reused with other parameters — or answered with something else; its status, type, code and request id |
-| `Stripe\Exception\StripeUnreachable` | Stripe did not answer within 30 seconds of silence or a minute in all; whether the request was applied is unknown. A refund or a capture asked again within 24 hours keeps its key, and is made once; a charge without the buyer does not, and may be made twice |
+| `Stripe\Exception\StripeUnreachable` | Stripe did not answer within 30 seconds of silence or a minute in all; whether the request was applied is unknown. A refund or a capture asked again within 24 hours keeps its key, and is made once; so is a charge without the buyer, asked again with its key or taken up by `finish()` |

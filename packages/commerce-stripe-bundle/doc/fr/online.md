@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b3f5c0b4ad644132f833e7c06f8bcf73a8964e04e5a82060e603fb21c6ace8ea -->
+<!-- phil-dev source-sha256=bc516cac0cef3fe184d8c698b92f68107891c3501a93433da063fe4c189a4b51 -->
 <!-- phil-dev source-sha256=0000 -->
 # Paiements en ligne
 
@@ -149,4 +149,4 @@ un délai dépassé, une panne ou par un deuxième worker est fait une seule foi
 | `InvalidArgumentException` | Un paiement en `ISK` ou `UGX`, un remboursement ou une capture dans une autre devise, une référence de l'autre mode, une capture manuelle avec une page Checkout hébergée |
 | `LogicException` | Un remboursement ou une capture d'un paiement que Stripe n'a jamais pris |
 | `Stripe\Exception\StripeRequestFailed` | Stripe a refusé la requête — une carte refusée, une clé d'idempotence réutilisée avec d'autres paramètres — ou répondu autre chose ; son statut, son type, son code et l'identifiant de la requête |
-| `Stripe\Exception\StripeUnreachable` | Stripe n'a pas répondu en 30 secondes de silence ou en une minute au total ; on ne sait pas si la requête a été appliquée. Un remboursement ou une capture redemandés dans les 24 heures gardent leur clé et sont faits une fois ; un prélèvement sans l'acheteur ne la garde pas, et peut être fait deux fois |
+| `Stripe\Exception\StripeUnreachable` | Stripe n'a pas répondu en 30 secondes de silence ou en une minute au total ; on ne sait pas si la requête a été appliquée. Un remboursement ou une capture redemandés dans les 24 heures gardent leur clé et sont faits une fois ; un prélèvement sans l'acheteur aussi, redemandé avec sa clé ou repris par `finish()` |
