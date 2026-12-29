@@ -20,7 +20,8 @@ The next version is 0.1.0-alpha.
   time.
 - `Reminders`: `ReviewReminder` before a verification lapses, then once it has, each sent once; one
   that fails five times, or the number you give, is given up on, and the panel of the reviewer says so.
-- `ExpiryPlanner`: an embargo, and an expiry date with an action of its own.
+- `ExpiryPlanner`: an embargo, and an expiry date with an action of its own. `ExpiryAccess` is asked about the very
+  operation, action and target, so that a date publishes or deletes nothing for someone who may not.
 - `Visibility`: whether the dates of a content let the public read it, and a preview just before and at each date.
 - `Expiration`, `MarkExpired`, `UnpublishContent`, `MoveToSection`, `ApplyTransition`, `TrashContent` and the
   `ExpiryAction` port.

@@ -7,13 +7,14 @@ namespace Phil\ContentExpiry\Tests\Unit\Fixture;
 use Override;
 use Phil\ContentBundle\Application\Publication\Publication;
 use Phil\ContentExpiry\Contract\ExpiryAccess;
+use Phil\ContentExpiry\Contract\PlanOperation;
 
 /**
  * Ada may do everything but in the languages refused; a reviewer verifies what they answer for.
  */
 final class Rights implements ExpiryAccess
 {
-    /** @var list<string> */
+    /** @var list<string> the languages, or the questions about a plan, answered no */
     public array $refused = [];
 
     /** @var list<string> each question asked */
@@ -27,11 +28,15 @@ final class Rights implements ExpiryAccess
         return ('ada' === $actor || $actor === $reviewer) && !\in_array($publication->locale->value, $this->refused, true);
     }
 
+    /**
+     * Bob may name who answers for a content, and nothing else.
+     */
     #[Override]
-    public function mayPlan(string $actor, Publication $publication): bool
+    public function mayPlan(string $actor, Publication $publication, PlanOperation $operation, ?string $action, ?string $target): bool
     {
-        $this->asked[] = 'plan '.$publication->locale->value;
+        $question = implode(' ', array_filter([$operation->value, $publication->locale->value, $action, $target], is_string(...)));
+        $this->asked[] = $question;
 
-        return 'ada' === $actor && !\in_array($publication->locale->value, $this->refused, true);
+        return ('ada' === $actor || ('bob' === $actor && PlanOperation::Assign === $operation)) && !\in_array($question, $this->refused, true) && !\in_array($publication->locale->value, $this->refused, true);
     }
 }

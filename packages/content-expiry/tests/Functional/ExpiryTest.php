@@ -8,8 +8,10 @@ use Phil\AuditBundle\Domain\Chain\AuditRow;
 use Phil\AuditBundle\Domain\Contract\AuditRowRepository;
 use Phil\ContentBundle\Application\Publication\Publication;
 use Phil\ContentExpiry\Event\ExpiryBlocked;
+use Phil\ContentExpiry\Exception\AccessDenied;
 use Phil\ContentExpiry\Expiration;
 use Phil\ContentExpiry\MissedDates;
+use Phil\ContentExpiry\Record\ExpiryRecord;
 use Phil\ContentExpiry\Reviews;
 use Phil\TrashBundle\Application\Trash;
 use Phil\TrashBundle\Domain\Model\TrashItem;
@@ -58,6 +60,32 @@ final class ExpiryTest extends ExpiryTestCase
         self::assertSame(1, $this->runAt('+1 minute')->applied);
         self::assertSame('archives', $this->contents()->live($article, 'en')['section']);
         self::assertNull($this->record($page)->blockedReason);
+    }
+
+    /**
+     * Bob may name who answers for an article, but neither publish nor delete: a date does not do it for him.
+     */
+    public function testADateGivesNobodyTheRightToPublishOrDelete(): void
+    {
+        $draft = Publication::of($this->written('procedure', 'en'), 'en');
+        $page = Publication::of($this->online('article', 'en'), 'en');
+        $this->service(Reviews::class)->assign('bob', $page, 'bob');
+
+        foreach ([
+            fn (): ExpiryRecord => $this->planner()->embargo('bob', $draft, self::at('2027-03-10 UTC')),
+            fn (): ExpiryRecord => $this->planner()->expireAt('bob', $page, self::at('2027-03-10 UTC'), 'trash'),
+            fn (): ExpiryRecord => $this->planner()->expireAt('bob', $page, self::at('2027-03-10 UTC'), 'move', 'archives'),
+        ] as $plan) {
+            try {
+                $plan();
+                self::fail('Bob planned it.');
+            } catch (AccessDenied) {
+                // Nothing is planned: the schedule has nothing to apply, below.
+            }
+        }
+
+        $report = $this->runAt('2027-03-11 UTC');
+        self::assertSame([0, 0], [$report->applied, $report->failed]);
     }
 
     /**

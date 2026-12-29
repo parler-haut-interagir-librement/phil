@@ -13,6 +13,7 @@ use Phil\ContentExpiry\Contract\ContentInspector;
 use Phil\ContentExpiry\Contract\ExpiryAccess;
 use Phil\ContentExpiry\Contract\ExpirySchedule;
 use Phil\ContentExpiry\Contract\ExpiryStore;
+use Phil\ContentExpiry\Contract\PlanOperation;
 use Phil\ContentExpiry\Event\ExpiryPlanned;
 use Phil\ContentExpiry\Exception\AccessDenied;
 use Phil\ContentExpiry\Exception\ActionRefused;
@@ -116,7 +117,9 @@ final readonly class ExpiryPlanner
      */
     public function embargo(string $actor, Publication $publication, DateTimeInterface $until): ExpiryRecord
     {
-        [$record, $facts] = $this->planned($actor, $publication);
+        $this->assertAllowed($actor, $publication, PlanOperation::Embargo);
+        $facts = $this->facts($publication);
+        $record = $this->records->open($publication, $this->clock->now());
 
         if ($facts->isOnline()) {
             throw InvalidExpiry::because('A content already online cannot be put under embargo: take it offline first.');
@@ -142,7 +145,9 @@ final readonly class ExpiryPlanner
      */
     public function liftEmbargo(string $actor, Publication $publication): ExpiryRecord
     {
-        [$record] = $this->planned($actor, $publication);
+        $this->assertAllowed($actor, $publication, PlanOperation::LiftEmbargo);
+        $this->facts($publication);
+        $record = $this->records->open($publication, $this->clock->now());
 
         if (!$record->visibleFrom instanceof DateTimeImmutable) {
             return $record;
@@ -152,7 +157,8 @@ final readonly class ExpiryPlanner
     }
 
     /**
-     * Makes a content expire at a date, with an action of its own or the one of its kind.
+     * Makes a content expire at a date, with an action of its own or the one of its kind. To replace another action, or its
+     * target, the person must be allowed to give it up too.
      *
      * @throws AccessDenied
      * @throws ContentGone
@@ -163,11 +169,18 @@ final readonly class ExpiryPlanner
      */
     public function expireAt(string $actor, Publication $publication, DateTimeInterface $at, ?string $action = null, ?string $target = null): ExpiryRecord
     {
-        [$record, $facts] = $this->planned($actor, $publication);
-        $this->assertWritten($facts);
         $rule = $this->rules->for($publication->reference->resourceKey);
         $target = Text::target($target) ?? (null === $action || $action === $rule->action ? $rule->target : null);
         $action = $this->actions->get($action ?? $rule->action)->name();
+        $this->assertAllowed($actor, $publication, PlanOperation::Expire, $action, $target);
+        $facts = $this->facts($publication);
+        $record = $this->records->open($publication, $this->clock->now());
+
+        if ($record->expiresAt instanceof DateTimeImmutable && [$record->action, $record->target] !== [$action, $target]) {
+            $this->assertAllowed($actor, $publication, PlanOperation::Keep, $record->action, $record->target);
+        }
+
+        $this->assertWritten($facts);
         $at = $this->future($at);
 
         if ($record->visibleFrom instanceof DateTimeImmutable && $at <= $record->visibleFrom) {
@@ -187,7 +200,9 @@ final readonly class ExpiryPlanner
      */
     public function keep(string $actor, Publication $publication): ExpiryRecord
     {
-        [$record, $facts] = $this->planned($actor, $publication);
+        $record = $this->records->open($publication, $this->clock->now());
+        $this->assertAllowed($actor, $publication, PlanOperation::Keep, $record->action, $record->target);
+        $facts = $this->facts($publication);
 
         if (!$record->expiresAt instanceof DateTimeImmutable && !$record->removedExpiresAt instanceof DateTimeImmutable) {
             return $record;
@@ -196,18 +211,11 @@ final readonly class ExpiryPlanner
         return $this->write($actor, $this->followed($record, $facts)->expiring(null, null, null), fn () => $this->schedule->cancel($publication, ExpirySchedule::EXPIRE));
     }
 
-    /**
-     * @return array{ExpiryRecord, ContentFacts}
-     */
-    private function planned(string $actor, Publication $publication): array
+    private function assertAllowed(string $actor, Publication $publication, PlanOperation $operation, ?string $action = null, ?string $target = null): void
     {
-        if (!$this->access->mayPlan(Text::actor($actor), $publication)) {
-            throw AccessDenied::to('plan', Text::name($publication));
+        if (!$this->access->mayPlan(Text::actor($actor), $publication, $operation, $action, $target)) {
+            throw AccessDenied::to($operation->value, Text::name($publication));
         }
-
-        $facts = $this->facts($publication);
-
-        return [$this->records->open($publication, $this->clock->now()), $facts];
     }
 
     /**

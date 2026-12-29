@@ -9,11 +9,16 @@ namespace App\Content;
 
 use Override;
 use Phil\ContentBundle\Application\Publication\Publication;
+use Phil\ContentBundle\Infrastructure\Security\ContentPermission;
+use Phil\ContentExpiry\Action\TrashContent;
 use Phil\ContentExpiry\Contract\ExpiryAccess;
+use Phil\ContentExpiry\Contract\PlanOperation;
 use Symfony\Bundle\SecurityBundle\Security;
 
 final readonly class SymfonyExpiryAccess implements ExpiryAccess
 {
+    private const array SECTIONS = ['news', 'archives'];
+
     public function __construct(private Security $security)
     {
     }
@@ -21,16 +26,36 @@ final readonly class SymfonyExpiryAccess implements ExpiryAccess
     #[Override]
     public function mayVerify(string $actor, Publication $publication, ?string $reviewer): bool
     {
-        return $actor === $reviewer || $this->security->isGranted('ROLE_EDITOR');
+        return $actor === $reviewer || $this->security->isGranted(ContentPermission::Publish->value, $publication->reference);
     }
 
     #[Override]
-    public function mayPlan(string $actor, Publication $publication): bool
+    public function mayPlan(string $actor, Publication $publication, PlanOperation $operation, ?string $action, ?string $target): bool
     {
-        return $this->security->isGranted('ROLE_EDITOR');
+        $right = match (true) {
+            PlanOperation::Assign === $operation => ContentPermission::Save,
+            TrashContent::NAME === $action => ContentPermission::Delete,
+            default => ContentPermission::Publish,
+        };
+
+        return $this->security->isGranted($right->value, $publication->reference)
+            && (PlanOperation::Expire !== $operation || null === $target || \in_array($target, self::SECTIONS, true));
     }
 }
 ```
+
+A date does at its hour what the person could not do by hand: nobody is signed in then, and no right is asked again. So
+`mayPlan()` receives the operation, and the action and its target:
+
+| Operation | When | Right to ask for |
+|---|---|---|
+| `Assign` | `Reviews::assign()` | To edit the content |
+| `Embargo`, `LiftEmbargo` | `ExpiryPlanner::embargo()`, `liftEmbargo()` | To publish it |
+| `Expire` | `ExpiryPlanner::expireAt()`, with the action that will be applied | To delete it for `trash`, to publish it for the others |
+| `Keep` | `ExpiryPlanner::keep()`, or `expireAt()` in place of another action or target, with the one given up | The same |
+
+The library checks that the application offers the action, but knows nothing of the target: compare it with the sections
+this person may use, here `SECTIONS`.
 
 A person is a stable identifier — a UUID —, never an email address.
 

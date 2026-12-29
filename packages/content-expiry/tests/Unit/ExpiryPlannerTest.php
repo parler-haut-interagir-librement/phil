@@ -382,18 +382,20 @@ final class ExpiryPlannerTest extends TestCase
         $page = World::page();
         $at = World::at('2027-04-01');
         $acts = [
-            static fn (string $actor): ExpiryRecord => $world->planner->embargo($actor, $page, $at),
-            static fn (string $actor): ExpiryRecord => $world->planner->liftEmbargo($actor, $page),
-            static fn (string $actor): ExpiryRecord => $world->planner->expireAt($actor, $page, $at),
-            static fn (string $actor): ExpiryRecord => $world->planner->keep($actor, $page),
+            'embargo' => static fn (string $actor): ExpiryRecord => $world->planner->embargo($actor, $page, $at),
+            'lift_embargo' => static fn (string $actor): ExpiryRecord => $world->planner->liftEmbargo($actor, $page),
+            'expire' => static fn (string $actor): ExpiryRecord => $world->planner->expireAt($actor, $page, $at),
+            'keep' => static fn (string $actor): ExpiryRecord => $world->planner->keep($actor, $page),
         ];
 
-        foreach ($acts as $act) {
-            try {
-                $act('eve');
-                self::fail('Eve may not plan.');
-            } catch (AccessDenied $accessDenied) {
-                self::assertSame('Not allowed to plan page:1@en.', $accessDenied->getMessage());
+        foreach ($acts as $operation => $act) {
+            foreach (['eve', 'bob'] as $actor) {
+                try {
+                    $act($actor);
+                    self::fail($actor.' may not plan.');
+                } catch (AccessDenied $accessDenied) {
+                    self::assertSame('Not allowed to '.$operation.' page:1@en.', $accessDenied->getMessage());
+                }
             }
 
             try {
@@ -428,6 +430,53 @@ final class ExpiryPlannerTest extends TestCase
         // Without a logger, it is silent.
         $planner = new ExpiryPlanner($world->store, $world->site, $world->plans, $world->rights, $world->rules, $world->actions, $world->clock, $world->announced);
         self::assertNull($planner->liftEmbargo('ada', $page)->visibleFrom);
+    }
+
+    /**
+     * The application is asked about the very action and target that will be applied, those of the kind included.
+     */
+    public function testTheRightIsAskedForWhatIsPlanned(): void
+    {
+        $world = new World(new ExpiryRule('page', action: 'move', target: 'archives'));
+        $page = $world->draft();
+        $at = World::at('2027-04-01');
+
+        $world->reviews->assign('bob', $page, 'bob');
+        $world->planner->embargo('ada', $page, World::at('2027-03-15'));
+        $world->planner->liftEmbargo('ada', $page);
+        $world->planner->expireAt('ada', $page, $at);
+        $world->planner->expireAt('ada', $page, World::at('2027-05-01'));
+        $world->planner->expireAt('ada', $page, $at, 'move', 'news');
+        $world->planner->expireAt('ada', $page, $at, 'unpublish');
+        $world->planner->keep('ada', $page);
+
+        self::assertSame([
+            'assign en',
+            'embargo en',
+            'lift_embargo en',
+            'expire en move archives',
+            'expire en move archives',
+            'expire en move news', 'keep en move archives',
+            'expire en unpublish', 'keep en move news',
+            'keep en unpublish',
+        ], $world->rights->asked);
+    }
+
+    #[TestWith(['expire en unpublish'])]
+    #[TestWith(['keep en move archives'])]
+    public function testAnActionTheyMayNotSetOrReplaceStaysAsItIs(string $refused): void
+    {
+        $world = new World();
+        $page = $world->online();
+        $before = $world->planner->expireAt('ada', $page, World::at('2027-04-01'), 'move', 'archives');
+        $world->rights->refused = [$refused];
+
+        try {
+            $world->planner->expireAt('ada', $page, World::at('2027-05-01'), 'unpublish');
+            self::fail('The action was replaced.');
+        } catch (AccessDenied) {
+            self::assertEquals($before, $world->record());
+        }
     }
 
     /**

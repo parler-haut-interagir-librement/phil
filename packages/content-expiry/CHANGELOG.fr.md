@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd4f3746e57d91ba225809597e8960eddda7e1b26abc5a614c905206f74c9a83 -->
+<!-- phil-dev source-sha256=2b2d224d882b3d76ccd2e5c272d44f9b7a6b5d6c6d2d3b6ac982aa564aba8479 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,7 +21,8 @@ La prochaine version est 0.1.0-alpha.
   la fois.
 - `Reminders` : `ReviewReminder` avant la fin d'une vérification, puis quand elle est échue, chacun envoyé une fois ;
   celui qui échoue cinq fois, ou le nombre que vous donnez, est abandonné, et le panneau du responsable le dit.
-- `ExpiryPlanner` : un embargo, et une date d'expiration avec sa propre action.
+- `ExpiryPlanner` : un embargo, et une date d'expiration avec sa propre action. `ExpiryAccess` est interrogé sur
+  l'opération, l'action et la cible mêmes : une date ne publie et ne supprime rien pour qui n'en a pas le droit.
 - `Visibility` : si les dates d'un contenu laissent le public le lire, et un aperçu juste avant chaque date et à cette
   date.
 - `Expiration`, `MarkExpired`, `UnpublishContent`, `MoveToSection`, `ApplyTransition`, `TrashContent` et le port

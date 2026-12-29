@@ -50,6 +50,7 @@ Every public type of the package, with its role.
 | Type | Role |
 |---|---|
 | `Contract\ExpiryAccess` | Who may verify and who may plan |
+| `Contract\PlanOperation` | What a person asks to plan |
 | `Contract\ExpiryAction` | What happens at an expiry date |
 | `Contract\ExpirySchedule` | Plans a transition at a date |
 | `Contract\ExpiryStore` | Keeps the records |

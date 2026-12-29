@@ -10,6 +10,7 @@ use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\ContentExpiry\Contract\ContentInspector;
 use Phil\ContentExpiry\Contract\ExpiryAccess;
 use Phil\ContentExpiry\Contract\ExpiryStore;
+use Phil\ContentExpiry\Contract\PlanOperation;
 use Phil\ContentExpiry\Event\ContentVerified;
 use Phil\ContentExpiry\Exception\AccessDenied;
 use Phil\ContentExpiry\Exception\ContentChanged;
@@ -61,8 +62,8 @@ final readonly class Reviews
      */
     public function assign(string $actor, Publication $publication, ?string $reviewer, ?int $everyDays = null): ExpiryRecord
     {
-        if (!$this->access->mayPlan(Text::actor($actor), $publication)) {
-            throw AccessDenied::to('assign', Text::name($publication));
+        if (!$this->access->mayPlan(Text::actor($actor), $publication, PlanOperation::Assign, null, null)) {
+            throw AccessDenied::to(PlanOperation::Assign->value, Text::name($publication));
         }
 
         $reviewer = null === $reviewer ? null : Text::actor($reviewer);
