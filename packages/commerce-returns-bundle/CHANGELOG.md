@@ -42,6 +42,8 @@ The next version is 0.6.0-alpha.
   it bought, as the [upgrade notes](UPGRADE.md#orders-an-exchange-paid-in-full) say.
 - `Returns::label()` gives back the label the return already has, instead of buying another and losing the first one's
   tracking number. `replace: true` asks for a new one.
+- A long reason wraps in its column on the return slip, instead of running off the page — in French, "Non conforme à la
+  description" did.
 
 ## 0.5.0-alpha - 2026-12-26
 

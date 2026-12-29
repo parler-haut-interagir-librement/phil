@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ffd29dc6875f555a8264a4c6f0091eff1288e06e6a8111a445a5e1387b5ee002 -->
+<!-- phil-dev source-sha256=7a1d5666e52092b95815eae6d545896d3aa7d6eda94354e349952c4ceda5da77 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -44,6 +44,8 @@ La prochaine version est la 0.6.0-alpha.
   [notes de mise à niveau](UPGRADE.fr.md#commandes-quun-échange-a-payées-en-entier).
 - `Returns::label()` rend l'étiquette que le retour a déjà, au lieu d'en acheter une autre et de perdre le numéro de
   suivi de la première. `replace: true` en demande une nouvelle.
+- Une longue raison passe à la ligne dans sa colonne sur le bordereau de retour, au lieu de sortir de la page, comme le
+  faisait « Non conforme à la description ».
 
 ## 0.5.0-alpha - 2026-12-26
 

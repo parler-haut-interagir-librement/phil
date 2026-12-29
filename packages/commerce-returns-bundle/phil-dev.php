@@ -52,7 +52,7 @@ return [
             // the 86 points that stay free at the foot, so that `<` and `<=` break the page at the same lines.
             'LessThan' => [
                 'ignoreSourceCodeByRegex' => [
-                    'if \\(\\$y - \\\\count\\(\\$wrapped\\) \\* self::LEADING < self::MARGIN \\+ 2 \\* self::LEADING\\) \\{',
+                    'if \\(\\$y - \\$rows \\* self::LEADING < self::MARGIN \\+ 2 \\* self::LEADING\\) \\{',
                 ],
             ],
             // An expiry the token's pattern read is digits from 1 to 9 first: compared to the time as a string, PHP

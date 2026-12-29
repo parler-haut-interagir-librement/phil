@@ -92,19 +92,25 @@ final readonly class PagedMediaReturnSlips implements ReturnSlipRenderer
 
         foreach ($slip->lines as $line) {
             $wrapped = Document::wrap($line['description'], $width, self::SIZE);
+            $reasons = Document::wrap($this->reason($line['reason'], $line['shop_reason'] ?? null, $locale), $right - $quantityAt - 50, self::SIZE);
+            $rows = max(\count($wrapped), \count($reasons));
 
-            if ($y - \count($wrapped) * self::LEADING < self::MARGIN + 2 * self::LEADING) {
+            if ($y - $rows * self::LEADING < self::MARGIN + 2 * self::LEADING) {
                 $document->addPage();
                 $y = $this->header($document, $page->height - self::MARGIN - self::SIZE, $right, $locale);
             }
 
             $document->textRight($quantityAt + 30, $y, (string) $line['quantity'], self::SIZE);
-            $document->text($quantityAt + 50, $y, $this->reason($line['reason'], $line['shop_reason'] ?? null, $locale), self::SIZE);
 
-            foreach ($wrapped as $text) {
-                $document->text(self::MARGIN, $y, $text, self::SIZE);
-                $y -= self::LEADING;
+            foreach ($reasons as $i => $text) {
+                $document->text($quantityAt + 50, $y - $i * self::LEADING, $text, self::SIZE);
             }
+
+            foreach ($wrapped as $i => $text) {
+                $document->text(self::MARGIN, $y - $i * self::LEADING, $text, self::SIZE);
+            }
+
+            $y -= $rows * self::LEADING;
         }
 
         $document->text(self::MARGIN, max(self::MARGIN, $y - self::LEADING), $this->word('phil_commerce_returns.slip.instructions', $locale), self::SIZE);

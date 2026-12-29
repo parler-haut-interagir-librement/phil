@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5972fa6e252108e8ed462fdb3b5e194d210a385abd17aed6e3bbb62ecb43b6ed -->
+<!-- phil-dev source-sha256=c7b356f9ac4d907abe7ec12e0272817af99eddca7443aa6c891fdd8d1faebc0c -->
 # Notes de crédit et bordereaux
 
 ## La note de crédit d'un retour
@@ -56,7 +56,8 @@ La série `return_slip` est déclarée au registre du noyau par `ReturnDocumentT
 impression s'exécute dans une transaction.
 
 `PagedMediaReturnSlips` produit le bordereau avec l'écrivain natif de `phil/paged-media` quand il est installé : une
-page Letter, davantage quand les lignes l'exigent, en Helvetica. Ses mots sont les clés `phil_commerce_returns.slip.*`
+page Letter, davantage quand les lignes l'exigent, en Helvetica. Les descriptions et les raisons passent à la ligne dans
+leur colonne. Ses mots sont les clés `phil_commerce_returns.slip.*`
 et `phil_commerce_returns.reason.*` du domaine `phil_commerce_returns`, traduites en anglais et en français dans
 `translations/` ; sans traducteur, il écrit en anglais. Une application produit son propre bordereau en faisant
 pointer `ReturnSlipRenderer` vers son service ; sans moteur de rendu, `ReturnSlips` n'est pas enregistré.
