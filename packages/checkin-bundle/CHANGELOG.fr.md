@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9c44d7314823771c58fc6f1ede44aa0f425946e313c790d2fba985956c75db3c -->
+<!-- phil-dev source-sha256=eb8ca2166b1f40a070548ee2fade4c6606b09aa79c09342a85421660b357d1f7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.5.1-alpha.
+La prochaine version est la 0.6.0-alpha.
 
 ### Ajouté
 
@@ -22,7 +22,7 @@ La prochaine version est la 0.5.1-alpha.
 
 ### Modifié
 
-- Demande `phil/checkin` 0.3.2, qui dit quand une présence est à vérifier.
+- Demande `phil/checkin` 0.4, qui dit quand une présence est à vérifier.
 
 ### Corrigé
 

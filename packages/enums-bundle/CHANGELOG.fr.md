@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5bd4bed6f11e7ed39c107f3ce9e7ee12b496d33fb2bc95a0ab53dc60cfe3fed2 -->
+<!-- phil-dev source-sha256=70a28d90399a9b0b436e3dfe79dfebca49a3378c0bc2c63a84355d0d89a4c7ee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,12 @@ Tous les changements notables de `phil/enums-bundle` sont consignés dans ce fic
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Sécurité
 

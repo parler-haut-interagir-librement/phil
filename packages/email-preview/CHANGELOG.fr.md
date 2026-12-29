@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1feb83a3947ca63434c1badcb162f59dded548cc786cf71bdd728f50600572f6 -->
+<!-- phil-dev source-sha256=608eb2c3238b655ed3cb9e031807434a38ccf48847386d1e61015e3ac7118bfc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,17 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
+La prochaine version est la 0.1.6-alpha.
+
 ### Modifié
 
 - Les dépendances de développement demandent `egulias/email-validator` 4.0.7 : jusqu'à la version 4.0.5, vérifier un long
   nom de domaine Unicode pouvait prendre beaucoup de temps de processeur (GHSA-8fc8-4g95-gg3h).
+
+### Sécurité
+
+- Exige `phil/email-templates-bundle` 0.4.1-alpha, sa dernière version de sécurité ; les versions plus anciennes ne sont
+  plus acceptées.
 
 ## 0.1.5-alpha - 2026-12-26
 

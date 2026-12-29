@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=622310b8d4af75bea2094e29ca1006386bfc0f89ae51bcd63304fe241d98a003 -->
+<!-- phil-dev source-sha256=5386b15fda1ad370f922ab58c5b604f23170f6789d3f65f22dfe5afd6fb5d016 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -28,6 +28,8 @@ La prochaine version est la 0.4.0-alpha.
 - **Rupture.** `StoredCredential` prend tous ses arguments : `$signCount` et `$userHandle` perdent leur valeur par
   défaut, et `$backupEligible` n'en a pas. Un argument oublié désactivait sa vérification sans rien dire ; null dit que
   l'application ne connaît pas la valeur. Voir [Mise à niveau](doc/fr/upgrading.md#de-la-03-à-la-04).
+- Les dépendances de développement prennent `phil/webauthn-fixtures` 0.2, la version mineure publiée avec lui, et aucune
+  plus ancienne.
 
 ## 0.3.0-alpha - 2026-12-26
 

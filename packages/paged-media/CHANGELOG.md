@@ -14,6 +14,7 @@ The next version is 0.2.2-alpha.
 
 - The documentation asks for Gotenberg 9.13.0 at least: before it, a crafted document could make the server call
   addresses of its choice. Update your server.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

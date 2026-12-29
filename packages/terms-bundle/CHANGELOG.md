@@ -42,6 +42,7 @@ own. See [Upgrading from 0.6](doc/installation.md#upgrading-from-06). On Postgre
 
 - The development requirements take `phil/notifications-bundle` 0.9, the minor version released with it, and no
   earlier one.
+- The development requirements name `phil/webauthn-fixtures`, which the tests use.
 
 ## 0.6.1-alpha - 2026-12-26
 

@@ -23,6 +23,7 @@ On PostgreSQL, there is nothing to run.
 ### Changed
 
 - Requires `doctrine/dbal` 4.6 or later, which `doctrine/orm` installed already.
+- The development requirements take `phil/edit-lock-bundle` 0.4, the minor version released with it, and no earlier one.
 
 ### Security
 

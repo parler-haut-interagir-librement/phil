@@ -19,6 +19,8 @@ On PostgreSQL, there is nothing to run.
 - `doctrine/dbal` moves from the development requirements to the requirements: the listener of the keys reads its
   platforms. The ORM already installs it.
 - The development requirements accept `phil/ujo` 0.4, the minor version its main branch opens, as well as 0.3.
+- The development requirements take `phil/paged-media-bundle` 0.4, the minor version released with it, and no earlier
+  one.
 
 ### Security
 

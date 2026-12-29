@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=32f59cf224c43e0f3f2421b07f9fe58e75d99ffafd7808732c7fa270cf28d83f -->
+<!-- phil-dev source-sha256=e4ec7d60500f20c153cff3c515e969a89236577ec2ca882c91d702fe63745bd4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,7 @@ a rien à exécuter.
 
 - `doctrine/dbal` passe des dépendances de développement aux dépendances : l'écouteur des clés lit ses plateformes.
   L'ORM l'installe déjà.
+- Les dépendances de développement acceptent `phil/reputation` 0.2 en plus de la 0.1.
 
 ### Sécurité
 

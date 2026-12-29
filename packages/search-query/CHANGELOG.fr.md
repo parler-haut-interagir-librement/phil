@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e9912ab5b2999d5630b8113340c87efa583f0d972eff4fcad700a0793fc07e4 -->
+<!-- phil-dev source-sha256=56b1bc72cd77dc9fe688920dff70820b42f847b0b6b9463933a3000d12121d35 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/search-query` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Unreleased
-
-La prochaine version est 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-29
 
 ### Ajouté
 

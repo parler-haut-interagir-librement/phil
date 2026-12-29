@@ -17,6 +17,10 @@ The next version is 0.2.0-alpha.
   frame, a `topOrigin`, a credential identifier of 1023 bytes and the attestation formats. The data is under the W3C
   Software and Document License, in `resources/w3c`.
 
+### Changed
+
+- The development requirements take `phil/webauthn` 0.2, the minor version released with it, and no earlier one.
+
 ## 0.1.0-alpha - 2026-12-11
 
 ### Added

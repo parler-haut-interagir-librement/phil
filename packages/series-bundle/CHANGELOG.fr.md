@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2253ff55bfa926faba1bc7694af6d7d2214e6113a714afcd09081ff5b1e7eed9 -->
+<!-- phil-dev source-sha256=7bd977070347d1ce50f350fa5333390653424d72abeadfd77f9c4a993dfd0bbf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -26,6 +26,7 @@ a rien à exécuter.
   L'ORM l'installe déjà.
 - Les dépendances de développement prennent `phil/notifications-bundle` 0.9, la version mineure qui sort avec lui, et
   aucune plus ancienne.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

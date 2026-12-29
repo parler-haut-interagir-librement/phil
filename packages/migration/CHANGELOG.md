@@ -13,6 +13,7 @@ The next version is 0.1.2-alpha.
 ### Changed
 
 - The development requirements ask for the latest minor of each dependency (`doctrine/dbal` 4.6).
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

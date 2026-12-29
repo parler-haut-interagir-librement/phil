@@ -41,7 +41,7 @@
         "phil/audit-bundle": "^0.4.2@dev",
         "phil/bench": "^0.1@dev",
         "phil/content-access": "^0.1@dev",
-        "phil/edit-lock-bundle": "^0.3@dev",
+        "phil/edit-lock-bundle": "^0.4@dev",
         "phil/page-protection": "^0.1@dev",
         "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phil/rules": "^0.1@dev",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8dfb971f97de1ded7d095d4197e2563b3863d5dee0fe883703ae3a33442c8933 -->
+<!-- phil-dev source-sha256=0ebebe382fed96492e766ea81c1ac6bb2b891453e647d155cb5e515f5e623b3d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,8 @@ qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à nivea
 ### Modifié
 
 - Demande `doctrine/dbal` 4.6 ou plus récent, que `doctrine/orm` installait déjà.
+- Les dépendances de développement prennent `phil/edit-lock-bundle` 0.4, la version mineure publiée avec lui, et aucune
+  plus ancienne.
 
 ### Sécurité
 

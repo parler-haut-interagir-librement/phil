@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a19ea78ebaa3dd8dccc4500658ed0f235c807052e95a2ecadfebf043b725b474 -->
+<!-- phil-dev source-sha256=b79813be4bc40f01850ec597f20b321656010d2232d5b9e849af5ed4dec21fd6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,7 @@ La prochaine version est la 0.1.2-alpha.
 ### Modifié
 
 - Les prérequis de développement demandent la dernière mineure de chaque dépendance (`doctrine/dbal` 4.6).
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

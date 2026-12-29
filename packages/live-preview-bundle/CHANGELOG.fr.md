@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=33f62c2376958a8f832488f16d39c26cc32ff3dc914589b4874520d38c8099d1 -->
+<!-- phil-dev source-sha256=01c699daf4bd89273f6fd04376276189884a1d9024a5936d0e89a4b2ad7ae7ed -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,9 +8,7 @@ Tous les changements notables de `phil/live-preview-bundle` seront consignés da
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/). Jusqu'au lancement
 public du paquet, scindé vers son dépôt public, ce fichier garde une seule section « Ajouté » qui décrit l'état actuel.
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-29
 
 ### Ajouté
 

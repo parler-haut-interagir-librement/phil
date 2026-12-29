@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=de4696b8ca29d081d99752efd6bcdef563003b2abfb76a2992f64ad5eaaec79d -->
+<!-- phil-dev source-sha256=09ffa135175796481c578317719f1bcc97b24c9b742944f5b85f1378268e485c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/editorial-calendar-bundle` seront consign
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Unreleased
-
-La prochaine version est 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-29
 
 ### Ajouté
 

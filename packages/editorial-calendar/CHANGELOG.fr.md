@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0534c1db34c0ddb217e808ae66c117b5b94ad0ee05a62617a18934fb32daa31b -->
+<!-- phil-dev source-sha256=25c4ddb2b69aa342efe019b6bf5c97adadf561ed273ab714dbf772ac134bd6f8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,13 @@ Tous les changements notables de `phil/editorial-calendar` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Unreleased
+## Non publié
 
 La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

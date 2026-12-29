@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d170805dd5f4746dd9f7a8cf078d37fd3aa1780049837822c12253b28428b19a -->
+<!-- phil-dev source-sha256=740dfdaa73816f28a3441744edbae67a9123bf306e802ca095e481842b459a63 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,8 @@ La prochaine version est la 0.1.6-alpha.
 
 - La documentation dit que les [formules d'un diagramme Mermaid](doc/fr/diagrams.md#les-formules-dans-un-diagramme), entre
   `$$` et `$$`, ne s'affichent pas dans un document.
+- Les dépendances de développement prennent `phil/block-editor-bundle` 0.2, la version mineure publiée avec lui, et
+  aucune plus ancienne.
 
 ## 0.1.5-alpha - 2026-12-26
 

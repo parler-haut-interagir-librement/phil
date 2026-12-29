@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.1-alpha.
 
+### Changed
+
+- Requires `phil/paged-media-bundle` 0.4, the minor version released with it, and no earlier one.
+
 ### Fixed
 
 - The pages have no inline style any more, which a strict content security policy refused: their look comes from

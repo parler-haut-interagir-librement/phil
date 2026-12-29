@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=91d36eb44697e6f80cd154091725986249d6b4a9b9d93e598e32d031f6ed6a62 -->
+<!-- phil-dev source-sha256=2784377f0f214f042c77d086810324e9fa823a6148f6cf88385b1aeb9ab721ad -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,7 @@ La prochaine version est la 0.2.1-alpha.
 ### Modifié
 
 - L'aperçu ne vérifie pas les liens d'un élément gardé ou relié : [la documentation](doc/fr/transfers.md) le dit.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=841c0ce37198e49b4240a2c274df9015796c8581b8d13e979e4e9a90a8569e9b -->
+<!-- phil-dev source-sha256=899589e5a8a9587ae18cbe69a21f3b855edd213b0e456181c4d30e6a2eb6462c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/translation-ui` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-29
 
 ### Ajouté
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=671a7e3f7755200b38557a04d34781396b7e21222fcef64f87644437679c52ee -->
+<!-- phil-dev source-sha256=cfe6ce857aa4c7af2dcd7124e0cdca69e993928badce3d041571fb5e1eb329c6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,8 @@ qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à nivea
   L'ORM l'installe déjà.
 - Les dépendances de développement acceptent `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi
   que 0.3.
+- Les dépendances de développement prennent `phil/paged-media-bundle` 0.4, la version mineure publiée avec lui, et
+  aucune plus ancienne.
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6bb6ea4c676420a71c802759dd7d1196ed4764d4fce4c579d165d03327ccbae7 -->
+<!-- phil-dev source-sha256=404915e0294e67af3d7f67081da756a626dcfebd1a3e2d46f82f15d6f8a1c623 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,9 +8,7 @@ Tous les changements notables de `phil/spaces-bundle` sont consignés dans ce fi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/). Jusqu'au lancement public
 du paquet, scindé vers son dépôt public, ce fichier garde une seule section « Ajouté » qui décrit l'état actuel.
 
-## Non publié
-
-La prochaine version est la 0.1.0-alpha.
+## 0.1.0-alpha - 2026-12-29
 
 ### Ajouté
 

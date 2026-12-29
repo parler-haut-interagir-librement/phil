@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.2-alpha.
 
+### Changed
+
+- The development requirements take `phil/block-editor-bundle` 0.2, the minor version released with it, and no earlier
+  one.
+
 ### Security
 
 - Requires `phil/notifications-bundle` 0.9.0-alpha, its latest security release; earlier versions are no longer
