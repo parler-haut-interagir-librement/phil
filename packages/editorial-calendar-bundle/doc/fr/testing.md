@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=886e6baaa29d545fb4c1f940cc3d7b8f97485960c87cf53920bce584bdb76b14 -->
+<!-- phil-dev source-sha256=b6b1dc9d11825120a9344e6a1cb6f93501a16467f54d5012a8fd75f909fafc2b -->
 # Tests
 
 ## Les tests du paquet
@@ -18,7 +18,7 @@ adresses secrètes de comptes désactivés ou sans le droit, et le nombre de req
 
 La suite d'intégration, sous `tests/Integration`, exécute le stockage sur MySQL 8.4 et PostgreSQL 17, avec plusieurs
 processus qui publient, modifient ou joignent le même lot au même instant. Elle lit ses serveurs dans
-`PHIL_TEST_MYSQL_URL` et `PHIL_TEST_POSTGRESQL_URL`, et est ignorée sans eux.
+`PHIL_TEST_MYSQL_URL`, qui peut nommer un serveur MariaDB, et `PHIL_TEST_POSTGRESQL_URL`, et est ignorée sans eux.
 
 La suite de navigateur, sous `tests/Browser`, ouvre chaque page dans un Chrome sans fenêtre de 320 pixels de large avec
 axe-core, et déplace un élément avec les événements d'un glissement. Elle est ignorée sans chromedriver. Un glissement

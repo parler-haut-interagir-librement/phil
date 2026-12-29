@@ -17,7 +17,7 @@ of accounts disabled or without the right, and the number of queries.
 
 The integration suite, under `tests/Integration`, runs the storage on MySQL 8.4 and PostgreSQL 17, with several
 processes that publish, change or join the same batch at the same instant. It reads its servers from
-`PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them.
+`PHIL_TEST_MYSQL_URL`, which may name a MariaDB server, and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them.
 
 The browser suite, under `tests/Browser`, opens every page in a headless Chrome 320 pixels wide with axe-core, and moves
 an item with the events of a drag. It is skipped without chromedriver. A drag by a real pointer, and a screen reader,

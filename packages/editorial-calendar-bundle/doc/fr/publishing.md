@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=36cebabe3476b8a6f51cd44201624509cc29540477e47bb7d5e2b3f652be153f -->
+<!-- phil-dev source-sha256=871daed0477b6918ff3525d41b61fe7fb230c292296ae3f890a412e3d8ae2c5b -->
 # Publier
 
 ## Le service qui publie
@@ -52,8 +52,12 @@ sort tout seul.
 - Un élément sort seul quand il est planifié, que son moment est venu et qu'il n'est dans aucun lot.
 - Un lot sort quand son moment est venu et que **chaque** élément est planifié. Un seul élément qui n'est que prêt le
   retient, et le calendrier le montre en retard.
-- Deux commandes en même temps ne publient jamais le même élément deux fois sous MySQL et PostgreSQL, qui verrouillent
-  sa rangée. SQLite ne verrouille aucune rangée : n'y lancez qu'une commande à la fois.
+- Deux commandes en même temps ne publient jamais le même élément deux fois sous MySQL, MariaDB et PostgreSQL, qui
+  verrouillent sa rangée. SQLite ne verrouille aucune rangée : n'y lancez qu'une commande à la fois.
+- Quand un autre changement fait refuser ce verrou par la base de données, comme MariaDB avec son erreur 1020, « Record
+  has changed since last read », l'élément ou le lot est relu et la publication continue, sans compter d'échec. Le
+  service de publication n'est appelé qu'une fois le verrou obtenu, jamais deux fois pour une même tentative. Dans une
+  transaction ouverte par votre code, la `DeadlockException` de DBAL vous parvient : recommencez votre transaction.
 
 ## Les échecs
 

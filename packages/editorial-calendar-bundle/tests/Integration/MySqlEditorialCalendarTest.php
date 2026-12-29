@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\CoversNamespace;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
- * The calendar on MySQL 8.4, read from `PHIL_TEST_MYSQL_URL`.
+ * The calendar on MySQL 8.4, or MariaDB, read from `PHIL_TEST_MYSQL_URL`.
  */
 #[CoversNamespace('Phil\EditorialCalendarBundle')]
 #[Group('mysql')]

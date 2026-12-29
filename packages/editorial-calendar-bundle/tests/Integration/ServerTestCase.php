@@ -249,6 +249,20 @@ abstract class ServerTestCase extends TestCase
     }
 
     /**
+     * More people than an operation has attempts, all of whom have a change to save: nobody is turned away.
+     */
+    public function testManyItemsLeaveTheirBatchAtOnce(): void
+    {
+        $world = $this->world();
+        $items = array_map(static fn (int $number): EditorialItem => $world->item('Item '.$number, ItemState::Ready), range(1, 8));
+        $batch = $world->batch('Batch', null, ...$items)->id;
+
+        self::assertSame(array_fill(0, 8, 'done'), $this->race(array_map(static fn (EditorialItem $item): array => ['leave', $item->id, '-'], $items)));
+        $world->entityManager->clear();
+        self::assertNull($world->calendar->batch($batch));
+    }
+
+    /**
      * An item read here, changed by another process, then changed here: it is read again under its lock.
      */
     public function testAnItemAlreadyReadIsReadAgainUnderItsLock(): void

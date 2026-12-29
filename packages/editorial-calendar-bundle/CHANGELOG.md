@@ -30,4 +30,7 @@ The next version is 0.1.0-alpha.
 - Export and erasure with `phil/privacy-bundle`.
 - Authors, sections, contents and accounts in `utf8mb4_bin` on MySQL and MariaDB, so that `ann` never has the items of
   `Ann`.
+- Changes made at the same instant wait for each other on MySQL, MariaDB and PostgreSQL. A lock refused before the
+  change began, as MariaDB does from 11.6.2 on with its error 1020, has the rows read again, five times at most; the
+  change itself and its publisher never run twice.
 - The Flex recipe, in `recipe/0.1`.

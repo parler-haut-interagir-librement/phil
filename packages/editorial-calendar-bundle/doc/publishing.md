@@ -49,8 +49,12 @@ Without a publisher, `Publish now` only records that a person published the cont
 - An item goes out alone when it is scheduled, its moment has come, and it is in no batch.
 - A batch goes out when its moment has come and **every** item is scheduled. One item that is only ready holds it back,
   and the calendar shows it late.
-- Two commands at once never publish the same item twice on MySQL and PostgreSQL, which lock its row. SQLite locks no
-  row: run one command at a time there.
+- Two commands at once never publish the same item twice on MySQL, MariaDB and PostgreSQL, which lock its row. SQLite
+  locks no row: run one command at a time there.
+- When another change makes the database refuse that lock, as MariaDB does with its error 1020, "Record has changed since
+  last read", the item or the batch is read again and the publication goes on, without counting a failure. The publisher
+  is called only once the lock is held, never twice for one attempt. Inside a transaction that your code opened, the
+  `DeadlockException` of DBAL reaches you: begin your transaction again.
 
 ## Failures
 
