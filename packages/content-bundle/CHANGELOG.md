@@ -20,6 +20,7 @@ A new table, `phil_content_approved_draft`, to migrate before the new code serve
   draft; the page still keeps what was typed.
 - The persistence ports gain a method each: `ContentRootRepository::lock()` and `DimensionContentRepository::refresh()`.
   An application that implements them adds it.
+- The event `VersionErased` has one more value, `copies`, before `erasedBy`; `phil/audit-bundle`'s trail records it.
 - `PublicationSchedule::schedule()` throws `ContentNotFound` for the publication of a content that does not exist.
 
 ### Fixed
@@ -39,6 +40,8 @@ A new table, `phil_content_approved_draft`, to migrate before the new code serve
   publication holds the draft it was scheduled with, and a draft changed since stays a draft. The editing page says so,
   and scheduling again approves the draft as it is then. **Schedule again the publications planned before the upgrade**:
   they have no approved draft. A `publish` planned through the `Scheduler` itself still puts the latest draft online.
+- Erasing a version (`VersionErasure`) also erases every autosave and named draft of the content, which could repeat what
+  had to go. **Erase again the versions erased before the upgrade**: the call now removes the copies left behind.
 
 ## 0.5.2-alpha - 2026-12-26
 

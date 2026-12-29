@@ -156,7 +156,8 @@ is stored in the table `phil_content_working_copy` ([storage.md](storage.md#work
   ([content-manager.md](content-manager.md#two-editors-of-one-draft)).
 - A content that does not exist, or a locale not served, is refused before anything is kept. A missing autosave or named
   draft is a `ContentNotFound`.
-- `ContentManager::delete()` removes the working copies of the content with it.
+- `ContentManager::delete()` removes the working copies of the content with it, and so does the erasure of one of its
+  versions ([publication.md](publication.md#erasing-one-version)).
 
 ## The autosave controller
 

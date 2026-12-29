@@ -6,6 +6,7 @@ namespace Phil\ContentBundle\Application\Publication;
 
 use Phil\ContentBundle\Application\Persistence\ContentTransaction;
 use Phil\ContentBundle\Domain\Content\ContentRoot;
+use Phil\ContentBundle\Domain\Contract\WorkingCopyRepository;
 use Phil\ContentBundle\Domain\Dimension\Stage;
 use Phil\ContentBundle\Domain\Exception\ContentNotFound;
 use Phil\ContentBundle\Domain\Exception\InvalidContent;
@@ -24,7 +25,9 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  * - **Only an older version, served to no reader.** The latest version is where the drafts are edited, and a live
  *   locale is read from the version it was published from: revise the content, publish it, then erase the older
  *   version. Whatever a later version repeats of the erased one stays in that later version.
- * - **Once.** A version erased already removes nothing and is announced no more.
+ * - **The working copies go too.** Which version an autosave or a named draft was written from is not known, so the
+ *   erasure removes every one of the content, of every author and in every locale.
+ * - **Once.** A version erased already removes only the working copies kept since; without any, nothing is announced.
  * - **Traced without what was erased.** The `VersionErased` event carries identifiers only, and is dispatched inside
  *   the erasure's transaction, so that a trail that fails to record it leaves the version as it was.
  */
@@ -38,6 +41,7 @@ final readonly class VersionErasure
         private DimensionContentRepository $rows,
         private ContentTransaction $transaction,
         private ?EventDispatcherInterface $dispatcher = null,
+        private ?WorkingCopyRepository $workingCopies = null,
     ) {
     }
 
@@ -45,7 +49,7 @@ final readonly class VersionErasure
      * @param string      $by      who erases, as the application identifies its members
      * @param string|null $request the request the erasure answers, such as an erasure request of phil/privacy-bundle
      *
-     * @return int how many draft rows were removed; 0 when the version was erased already
+     * @return int how many draft rows were removed, the working copies aside; 0 when the version was erased already
      *
      * @throws ContentNotFound when the content or the version does not exist
      * @throws InvalidContent  when the version is the latest or is live, or an identifier is not one
@@ -65,22 +69,28 @@ final readonly class VersionErasure
             throw InvalidContent::because(\sprintf('A locale is live from version %d: publish a later version first, then erase it.', $version));
         }
 
-        $rows = $this->rows->findAll($root, Stage::Draft, $erased);
+        return $this->transaction->run(function () use ($root, $erased, $reference, $by, $request): int {
+            $this->roots->lock($root);
+            $rows = $this->rows->findAll($root, Stage::Draft, $erased);
+            $copies = [];
 
-        if ([] === $rows) {
-            return 0;
-        }
-
-        $this->transaction->run(function () use ($rows, $reference, $version, $by, $request): void {
             foreach ($rows as $row) {
                 $this->rows->remove($row);
             }
 
-            $this->transaction->flush();
-            $this->dispatcher?->dispatch(new VersionErased($reference->toString(), $version, \count($rows), $by, $request));
-        });
+            if ($this->workingCopies instanceof WorkingCopyRepository) {
+                foreach ($copies = $this->workingCopies->findAllOf($reference) as $copy) {
+                    $this->workingCopies->remove($copy);
+                }
+            }
 
-        return \count($rows);
+            if ([] !== $rows || [] !== $copies) {
+                $this->transaction->flush();
+                $this->dispatcher?->dispatch(new VersionErased($reference->toString(), $erased->number, \count($rows), \count($copies), $by, $request));
+            }
+
+            return \count($rows);
+        });
     }
 
     /**

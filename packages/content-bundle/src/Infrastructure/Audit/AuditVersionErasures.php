@@ -11,7 +11,7 @@ use Phil\ContentBundle\Application\Publication\VersionErased;
 
 /**
  * Writes each erased version to the trail of phil/audit-bundle: the content as the subject, who erased as the actor,
- * the version, the rows removed and the request answered. Never a value of the erased rows: the trail would keep what
+ * the version, the rows and the working copies removed, and the request answered. Never a value of the erased rows: the trail would keep what
  * the erasure took away.
  */
 final readonly class AuditVersionErasures
@@ -30,7 +30,7 @@ final readonly class AuditVersionErasures
     {
         $this->trail->record(
             $this->segment,
-            ['version' => $event->version, 'rows' => $event->rows, 'request' => $event->request],
+            ['version' => $event->version, 'rows' => $event->rows, 'copies' => $event->copies, 'request' => $event->request],
             Facts::of(self::ACTION, $event->erasedBy, Subject::of(self::SUBJECT, $event->reference)),
         );
     }

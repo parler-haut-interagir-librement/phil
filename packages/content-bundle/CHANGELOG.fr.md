@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03483dfb07e83ed131fbb21e5e98106353c9779eae0621da8af4da3e83feb956 -->
+<!-- phil-dev source-sha256=ff10b1a08544b2d1a391c6425132a866561f7d18422dee19991d5cfe3cff66e2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,8 @@ Une nouvelle table, `phil_content_approved_draft`, à migrer avant que le nouvea
   n'enregistre plus le brouillon ; l'écran garde toujours ce qui a été saisi.
 - Les ports de persistance gagnent une méthode chacun : `ContentRootRepository::lock()` et
   `DimensionContentRepository::refresh()`. Une application qui les implémente l'ajoute.
+- L'événement `VersionErased` a une valeur de plus, `copies`, avant `erasedBy` ; la piste de `phil/audit-bundle`
+  l'inscrit.
 - `PublicationSchedule::schedule()` lève `ContentNotFound` pour la publication d'un contenu qui n'existe pas.
 
 ### Corrigé
@@ -43,6 +45,9 @@ Une nouvelle table, `phil_content_approved_draft`, à migrer avant que le nouvea
   un brouillon. L'écran de modification le dit, et planifier de nouveau approuve le brouillon tel qu'il est alors.
   **Planifiez de nouveau les publications prévues avant la mise à niveau** : elles n'ont pas de brouillon approuvé. Un
   `publish` planifié par le `Scheduler` lui-même met encore en ligne le plus récent brouillon.
+- Effacer une version (`VersionErasure`) efface aussi chaque enregistrement automatique et chaque brouillon nommé du
+  contenu, qui pouvait répéter ce qui devait partir. **Effacez de nouveau les versions effacées avant la mise à niveau** :
+  l'appel retire maintenant les copies restées en place.
 
 ## 0.5.2-alpha - 2026-12-26
 

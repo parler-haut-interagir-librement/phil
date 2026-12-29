@@ -265,13 +265,16 @@ locale, and returns how many.
 - Only an older version that no reader is served: the latest version, where the drafts are edited, and a version a
   locale is live from are refused (`InvalidContent`). Revise the content, publish it, then erase the older version.
   Whatever a later version repeats of the erased one stays in that later version.
+- **Every autosave and named draft of the content goes with it**, of every author and in every locale: which version one
+  was written from is not known, and it may repeat what must go. Tell the editors first: an editing page left open keeps
+  its text, and saves it again as an autosave at the next keystroke. Erasing the same version again then removes it.
 - `by` and `request` — the request answered, such as an erasure request of `phil/privacy-bundle` — are letters,
   digits, `.`, `_`, `:` or `-`, 128 at most, the identifiers the audit trail accepts.
-- The `VersionErased` event — the reference, the version, the rows removed, who and the request; never a value of the
-  rows — is dispatched inside the erasure's transaction. With `phil/audit-bundle` in the kernel,
+- The `VersionErased` event — the reference, the version, the rows and the working copies removed, who and the request; never a
+  value of them — is dispatched inside the erasure's transaction. With `phil/audit-bundle` in the kernel,
   `Infrastructure\Audit\AuditVersionErasures` writes it to the trail under the action `content.version.erased`, the
   content as the subject, and a trail that refuses the row leaves the version as it was.
-- A version erased already removes nothing, returns 0 and is announced no more.
+- A version erased already returns 0, and removes only the working copies kept since; without any, nothing is announced.
 
 ## Removing a draft
 

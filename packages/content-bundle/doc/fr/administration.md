@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2319dc2e3e378a0bb9572ba8426d7da9cbf24b5d5292cb79f87f2fdf6d77bd8a -->
+<!-- phil-dev source-sha256=48a1cd28c450aff67cc21d7da85e08197241eefa2500508d4447a2c606f5f59c -->
 # Administration et copies de travail
 
 L'administration modifie et publie les contenus depuis un tableau de bord. Ses écrans passent par les services
@@ -162,7 +162,8 @@ seulement quand un rédacteur l'applique. Elle est stockée dans la table `phil_
   s'appliquent à ce brouillon seulement ([content-manager.md](content-manager.md#deux-rédacteurs-sur-un-même-brouillon)).
 - Un contenu qui n'existe pas, ou une locale non servie, est refusé avant que rien ne soit gardé. Un enregistrement
   automatique ou un brouillon nommé absent donne une `ContentNotFound`.
-- `ContentManager::delete()` retire avec le contenu ses copies de travail.
+- `ContentManager::delete()` retire avec le contenu ses copies de travail, et l'effacement d'une de ses versions les
+  retire aussi ([publication.md](publication.md#effacer-une-version)).
 
 ## Le contrôleur d'enregistrement automatique
 

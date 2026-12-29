@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c51816d0a487d7e5bac2b322784d1468703067019a42f035abf7d3732154bf6 -->
+<!-- phil-dev source-sha256=4bfbcf69f7c020a86c8d3edd950cf8d0b3a309e1dcd8de8533e56974dc03f4ba -->
 # Publication et versions
 
 Les brouillons atteignent les lecteurs en étant **copiés** vers l'étape en ligne. Le workflow éditorial de chaque
@@ -278,14 +278,18 @@ par locale, et rend leur nombre.
 - Seulement une ancienne version servie à aucun lecteur : la dernière version, où les brouillons se modifient, et une
   version d'où une locale est en ligne sont refusées (`InvalidContent`). Révisez le contenu, publiez-le, puis effacez
   l'ancienne version. Ce qu'une version plus récente répète de la version effacée reste dans celle-là.
+- **Chaque enregistrement automatique et chaque brouillon nommé du contenu part avec elle**, de chaque auteur et dans
+  chaque locale : la version à partir de laquelle il a été écrit n'est pas connue, et il peut répéter ce qui doit partir.
+  Prévenez d'abord les rédacteurs : un écran de modification resté ouvert garde son texte, et l'enregistre de nouveau à
+  la prochaine frappe. Effacer de nouveau la même version le retire alors.
 - `by` et `request` — la demande à laquelle l'effacement répond, comme une demande d'effacement de
   `phil/privacy-bundle` — sont des lettres, chiffres, `.`, `_`, `:` ou `-`, 128 au plus, les identifiants que la piste
   d'audit accepte.
-- L'événement `VersionErased` — la référence, la version, les lignes retirées, qui et la demande ; jamais une valeur
-  des lignes — est émis dans la transaction de l'effacement. Avec `phil/audit-bundle` dans le noyau,
+- L'événement `VersionErased` — la référence, la version, les lignes et les copies de travail retirées, qui et la
+  demande ; jamais une de leurs valeurs — est émis dans la transaction de l'effacement. Avec `phil/audit-bundle` dans le noyau,
   `Infrastructure\Audit\AuditVersionErasures` l'inscrit à la piste sous l'action `content.version.erased`, le contenu
   pour sujet, et une piste qui refuse la ligne laisse la version comme elle était.
-- Une version déjà effacée ne retire rien, rend 0 et n'est plus annoncée.
+- Une version déjà effacée rend 0, et ne retire que les copies de travail gardées depuis ; sans aucune, rien n'est annoncé.
 
 ## Retirer un brouillon
 

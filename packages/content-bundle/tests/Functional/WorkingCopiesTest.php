@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ContentBundle\Tests\Functional;
 
 use Phil\ContentBundle\Application\Editing\WorkingCopies;
+use Phil\ContentBundle\Application\Publication\VersionErasure;
 use Phil\ContentBundle\Domain\Draft\WorkingCopy;
 use Phil\ContentBundle\Domain\Exception\ContentNotFound;
 use Phil\ContentBundle\Domain\Exception\InvalidDimension;
@@ -116,6 +117,31 @@ final class WorkingCopiesTest extends FunctionalTestCase
         $this->entityManager()->clear();
 
         self::assertSame(1, $this->entityManager()->getRepository(WorkingCopy::class)->count([]));
+    }
+
+    public function testErasingAVersionErasesTheCopiesThatMayRepeatIt(): void
+    {
+        $copies = $this->service(WorkingCopies::class);
+        $news = $this->contents()->create('news', 'fr', ['slug' => 'ouverture', 'excerptTitle' => 'Ada, 514-555-0199']);
+        $other = $this->contents()->create('news', 'fr', ['slug' => 'autre']);
+
+        foreach ([$news, $other] as $content) {
+            $copies->saveNamed($content, 'fr', 'longue', 'alice', ['excerptTitle' => 'Ada, 514-555-0199']);
+            $copies->autosave($content, 'en', 'bob', ['excerptTitle' => 'Ada, 514-555-0199']);
+        }
+
+        $this->contents()->publish($news, 'fr');
+        $this->contents()->edit($news, 'fr', ['excerptTitle' => 'Ouverture']);
+        $this->contents()->publish($news, 'fr');
+        $this->contents()->edit($news, 'fr', ['excerptTitle' => 'Grande ouverture']);
+
+        self::assertGreaterThan(0, $this->service(VersionErasure::class)->erase($news, 1, 'dora'));
+
+        $this->entityManager()->clear();
+        self::assertSame([], $copies->named($news, 'fr'));
+        self::assertNull($copies->autosaved($news, 'en', 'bob'));
+        self::assertCount(1, $copies->named($other, 'fr'), 'The copies of another content stay.');
+        self::assertNotNull($copies->autosaved($other, 'en', 'bob'));
     }
 
     private function copies(): WorkingCopies
