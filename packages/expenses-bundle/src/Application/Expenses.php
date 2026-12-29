@@ -38,7 +38,8 @@ use Symfony\Component\Uid\Uuid;
 /**
  * What happens to a claim: its requester writes it under the policy and submits it; reviewers other than its
  * requester approve, reject or return it; someone other than its requester pays it. Each change is staged in the
- * repository and written in the claim's journal, its event dispatched; the application flushes.
+ * repository and written in the claim's journal, its event dispatched; the application flushes. When another request
+ * changed the claim since it was read, the flush throws Doctrine's `OptimisticLockException` and writes nothing.
  *
  * Who may review or pay is the application's to decide, by its roles; the bundle refuses only what no role allows:
  * acting on one's own claim, and giving both approvals of one claim.
@@ -142,6 +143,7 @@ final readonly class Expenses
 
         $receipt = Receipt::of(Uuid::v7()->toRfc4122(), $claim->id, $line, $file, $at);
         $this->claims->addReceipt($receipt);
+        $claim->receiptsChanged();
 
         return $receipt;
     }
@@ -153,6 +155,7 @@ final readonly class Expenses
         foreach ($this->claims->receiptsOf($claim->id) as $receipt) {
             if ($receipt->id === $receiptId) {
                 $this->claims->removeReceipt($receipt);
+                $claim->receiptsChanged();
 
                 return $claim;
             }

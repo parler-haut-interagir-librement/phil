@@ -94,6 +94,17 @@ final class DoctrineExpenseRepositoryTest extends TestCase
         self::assertSame([], $this->repository->receiptsOf($claim->id));
     }
 
+    public function testTheClaimCountsTheChangesOfItsReceipts(): void
+    {
+        $claim = $this->expenses->draft(ClaimKind::Reimbursement, 'ada', 'Trip', null, Policies::at('2026-03-01'));
+        $receipt = $this->expenses->attachReceipt($claim->id, 'ada', null, Policies::receipt(), Policies::at('2026-03-01'));
+        $this->entityManager->flush();
+        $this->expenses->detachReceipt($claim->id, 'ada', $receipt->id);
+        $this->entityManager->flush();
+
+        self::assertSame([[2, 2]], $this->entityManager->getConnection()->fetchAllNumeric('SELECT receipt_changes, version FROM phil_expense_claim'));
+    }
+
     public function testTheReceiptsAreReadInTheOrderTheyWereAttached(): void
     {
         $claim = $this->expenses->draft(ClaimKind::Reimbursement, 'ada', 'Trip', null, Policies::at('2026-03-01'));
@@ -154,7 +165,9 @@ final class DoctrineExpenseRepositoryTest extends TestCase
             'occurrences' => ['occurrences', null, false],
             'nextOccurrence' => ['next_occurrence', null, true],
             'lineCount' => ['line_count', null, false],
+            'receiptChanges' => ['receipt_changes', null, false],
             'journalLength' => ['journal_length', null, false],
+            'version' => ['version', null, false],
         ]), $this->columns(ExpenseClaim::class));
         self::assertSame($this->sorted([
             'claimId' => ['claim_id', 36, false],

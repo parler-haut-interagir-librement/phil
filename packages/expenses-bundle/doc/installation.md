@@ -40,10 +40,24 @@ columns keep the default.
 
 ### Upgrading from 0.1
 
-Until 0.2, these columns kept the default collation of the connection on MySQL and MariaDB. `doctrine:migrations:diff`
-writes the migration that brings them to `utf8mb4_bin`; run it with `doctrine:migrations:migrate`. It was tried on MySQL
-8.4 and MariaDB 11.8. The server rewrites the tables and holds the writes meanwhile: choose a quiet moment for large
-ones. Every row is kept. On PostgreSQL and SQLite the diff has nothing to write.
+Run the migration that `doctrine:migrations:diff` writes **before** the new code answers: the ORM reads the new columns
+on every page. Every row is kept.
+
+**On every platform**, it adds the version of the claims and the count of the changes of their receipts:
+
+```sql
+ALTER TABLE phil_expense_claim ADD receipt_changes INT DEFAULT 0 NOT NULL;
+ALTER TABLE phil_expense_claim ADD version INT DEFAULT 1 NOT NULL;
+```
+
+From then on, a flush may throw `OptimisticLockException`: see [Two requests at once](expenses.md#two-requests-at-once).
+Before it, a line could join a claim while it was submitted. To find such claims, look among those `submitted` or
+`approved` with `required_approvals` at 1 for a `total` above your `second_approval_above`, and return them to their
+requester when they are not approved yet.
+
+**On MySQL and MariaDB**, the columns of the table above kept the default collation of the connection until 0.2. The
+migration brings them to `utf8mb4_bin`; it was tried on MySQL 8.4 and MariaDB 11.8. The server rewrites the tables and
+holds the writes meanwhile: choose a quiet moment for large ones.
 
 **What the collation had already confused stays to be repaired.** An export of the data of `ann` made before the
 migration also held the claims of `Ann`, with their lines and receipts: if it was handed over, treat it as a disclosure.

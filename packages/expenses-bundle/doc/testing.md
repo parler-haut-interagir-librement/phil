@@ -14,8 +14,8 @@ public ledger, and runs the daily command. In the monorepo, Infection holds the 
 
 The integration suite, under `tests/Integration`, runs the Doctrine stores on MySQL 8.4 and PostgreSQL 17, at
 `PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL`, and is skipped without them: the tables of the version before are
-migrated with their rows, the next migration has nothing to do, and two identifiers that differ by case, accents or a
-final space are never mixed.
+migrated with their rows, the next migration has nothing to do, two identifiers that differ by case, accents or a
+final space are never mixed, and of two connections that submit and change one draft, only the first writes.
 
 The fuzz target `expense-distance` reads any bytes as a distance: refused, or read back as the same decimal of one
 place. The fuzz target `expense-receipt-name` gives any bytes as a receipt's name: refused, or valid UTF-8, trimmed,

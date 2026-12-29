@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=793a29ddf5364bcb59f05171eeba1fb6e08be8be5a16d9c42ce4bd50fbb05fad -->
+<!-- phil-dev source-sha256=ac0ae80b7fcf2b83179e485da076069bafd85400aac75853de6c7579eef08ca8 -->
 # Notes de frais
 
 ## Une note de frais
@@ -18,6 +18,17 @@ Seul son demandeur la change, et seulement en brouillon :
 | Joindre un reçu | `attachReceipt()` sur une ligne, ou sur toute la note si la ligne est `null`, comme une facture |
 | La vérifier | `check()` : chaque `PolicyViolation`, aucune si elle peut être soumise |
 | La soumettre | `submit()`, refusé avec chaque manquement si elle contrevient à la politique |
+
+### Deux requêtes à la fois
+
+Une note a une version, que chaque changement de la note, de ses lignes ou de ses reçus fait avancer. De deux requêtes
+qui ont lu la même note — l'une la soumet pendant que l'autre ajoute une ligne —, la première à valider l'emporte ; le
+`flush` de la seconde lève l'`OptimisticLockException` de Doctrine et n'écrit rien. Attrapez-la autour du `flush`, et
+montrez de nouveau la note telle qu'elle est maintenant : ce que la politique a vérifié est toujours ce que lisent les
+réviseurs. Les événements de la requête refusée sont déjà partis : envoyez les courriels après le `flush`.
+
+La commande quotidienne valide tous ses brouillons ensemble : quand quelqu'un change une de ces notes à ce moment, elle
+échoue et n'en rédige aucun. Relancez-la : les notes sont toujours dues.
 
 ## La politique
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c5371e10b0cf47df06c3f55c26c5fa9cba76f6b8c606eea74bc4577d87151e0a -->
+<!-- phil-dev source-sha256=aab15d76817743e85f73a004d78a293ab37a36eccb809d6f5efba24ba1f16c12 -->
 # Installation
 
 ```sh
@@ -41,11 +41,24 @@ octets : leurs colonnes gardent la valeur par défaut.
 
 ### Mise à niveau depuis 0.1
 
-Avant la 0.2, ces colonnes gardaient la collation par défaut de la connexion sur MySQL et MariaDB.
-`doctrine:migrations:diff` écrit la migration qui les amène à `utf8mb4_bin` ; exécutez-la avec
-`doctrine:migrations:migrate`. Elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit les tables et
-retient les écritures pendant ce temps : choisissez un moment calme pour les grandes. Chaque ligne est gardée. Sur
-PostgreSQL et SQLite, le diff n'a rien à écrire.
+Exécutez la migration que `doctrine:migrations:diff` écrit **avant** que le nouveau code réponde : l'ORM lit les
+nouvelles colonnes à chaque page. Chaque ligne est gardée.
+
+**Sur toutes les plateformes**, elle ajoute la version des notes et le compte des changements de leurs reçus :
+
+```sql
+ALTER TABLE phil_expense_claim ADD receipt_changes INT DEFAULT 0 NOT NULL;
+ALTER TABLE phil_expense_claim ADD version INT DEFAULT 1 NOT NULL;
+```
+
+À partir de là, un `flush` peut lever `OptimisticLockException` : voir [Deux requêtes à la
+fois](expenses.md#deux-requêtes-à-la-fois). Avant, une ligne pouvait se joindre à une note pendant sa soumission. Pour
+trouver ces notes, cherchez parmi celles au statut `submitted` ou `approved` avec `required_approvals` à 1 un `total`
+au-dessus de votre `second_approval_above`, et renvoyez à leur demandeur celles qui ne sont pas encore approuvées.
+
+**Sur MySQL et MariaDB**, les colonnes du tableau ci-dessus gardaient la collation par défaut de la connexion avant
+la 0.2. La migration les amène à `utf8mb4_bin` ; elle a été essayée sur MySQL 8.4 et MariaDB 11.8. Le serveur réécrit les
+tables et retient les écritures pendant ce temps : choisissez un moment calme pour les grandes.
 
 **Ce que la collation avait déjà confondu reste à réparer.** Un export des données d'`ann` fait avant la migration
 contenait aussi les demandes d'`Ann`, avec leurs lignes et leurs reçus : s'il a été remis, traitez-le comme une

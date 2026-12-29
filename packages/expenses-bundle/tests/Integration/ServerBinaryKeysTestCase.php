@@ -47,6 +47,10 @@ abstract class ServerBinaryKeysTestCase extends TestCase
         $rows = $read();
         self::assertNotContains([], $rows);
 
+        foreach (['version', 'receipt_changes'] as $column) {
+            $connection->executeStatement('ALTER TABLE phil_expense_claim DROP COLUMN '.$column);
+        }
+
         $entityManager = $this->entityManager(new BinaryKeysListener());
         $manager = $connection->createSchemaManager();
 
@@ -56,7 +60,8 @@ abstract class ServerBinaryKeysTestCase extends TestCase
             self::assertTrue($manager->createComparator()->compareTables($manager->introspectTableByUnquotedName($name), $table)->isEmpty(), $name);
         }
 
-        self::assertEqualsCanonicalizing($rows, $read());
+        // The columns added take the values a new claim has: 1 for the version, 0 for the changes of receipts.
+        self::assertEquals($this->sorted($rows), $this->sorted($read()));
 
         $expenses = new DoctrineExpenseRepository($entityManager);
 
@@ -70,6 +75,20 @@ abstract class ServerBinaryKeysTestCase extends TestCase
 
         self::assertSame(['018f0000-0000-7000-8000-00000000000a'], array_map(static fn (ExpenseClaim $claim): string => $claim->id, $expenses->ofRequester('Ann')));
         self::assertSame(['018f0000-0000-7000-8000-00000000000b'], array_map(static fn (ExpenseClaim $claim): string => $claim->id, $expenses->ofRequester('ann')));
+    }
+
+    /**
+     * @param list<list<array<string, mixed>>> $tables
+     *
+     * @return list<list<array<string, mixed>>> each row by column name, wherever the migration added its columns
+     */
+    private function sorted(array $tables): array
+    {
+        return array_map(static fn (array $rows): array => array_map(static function (array $row): array {
+            ksort($row);
+
+            return $row;
+        }, $rows), $tables);
     }
 
     private function claim(string $id, string $requester): ExpenseClaim
