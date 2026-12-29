@@ -7,6 +7,7 @@ namespace Phil\CarpoolBundle\Tests\Browser;
 use DateTimeImmutable;
 use DateTimeZone;
 use Facebook\WebDriver\Chrome\ChromeOptions;
+use Facebook\WebDriver\Remote\RemoteWebDriver;
 use Facebook\WebDriver\WebDriverBy;
 use Facebook\WebDriver\WebDriverDimension;
 use Facebook\WebDriver\WebDriverKeys;
@@ -122,7 +123,10 @@ final class CarpoolBrowserTest extends TestCase
      */
     private function open(string $member, string $path): void
     {
-        $this->browser()->request('GET', 'http://'.$member.':x@'.self::HOST.':'.self::PORT.$path);
+        // Chrome keeps the first member it signed in with, whoever the address names next.
+        $this->cdp('Network.enable', []);
+        $this->cdp('Network.setExtraHTTPHeaders', ['headers' => ['Authorization' => 'Basic '.base64_encode($member.':x')]]);
+        $this->browser()->request('GET', 'http://'.self::HOST.':'.self::PORT.$path);
         $this->browser()->waitFor('main');
     }
 
@@ -161,17 +165,21 @@ final class CarpoolBrowserTest extends TestCase
         $options = new ChromeOptions();
         $options->addArguments(['--headless=new', '--window-size='.self::WIDTH.',800', '--disable-gpu', '--no-sandbox']);
         // The pages run no script of their own, and answer in English whatever the language of the system.
-        $options->setExperimentalOption('prefs', ['intl.accept_languages' => 'en', 'profile.managed_default_content_settings.javascript' => 2]);
+        $options->setExperimentalOption('prefs', ['intl.accept_languages' => 'en']);
 
         try {
-            $this->browser = Client::createChromeClient(null, null, ['port' => self::DRIVER_PORT, 'capabilities' => [ChromeOptions::CAPABILITY => $options]], 'http://'.self::HOST.':'.self::PORT);
-            $this->browser->manage()->window()->setSize(new WebDriverDimension(self::WIDTH, 800));
+            $browser = Client::createChromeClient(null, null, ['port' => self::DRIVER_PORT, 'capabilities' => [ChromeOptions::CAPABILITY => $options]], 'http://'.self::HOST.':'.self::PORT);
+            $browser->manage()->window()->setSize(new WebDriverDimension(self::WIDTH, 800));
+            $this->browser = $browser;
+            $this->runScripts(false);
+            // axe-core measures contrast on white when a page leaves its background to the browser: false in dark mode.
+            $this->cdp('Emulation.setEmulatedMedia', ['features' => [['name' => 'prefers-color-scheme', 'value' => 'light']]]);
         } catch (Throwable $throwable) {
             $this->browser = null;
             self::markTestSkipped('No Chrome session starts: '.strtok($throwable->getMessage(), "\n"));
         }
 
-        return $this->browser;
+        return $browser;
     }
 
     /**
@@ -188,9 +196,27 @@ final class CarpoolBrowserTest extends TestCase
             return;
         }
 
+        // axe-core waits on timers, which a page without JavaScript never fires.
+        $this->runScripts(true);
         $this->browser()->executeScript((string) file_get_contents($axe));
         $this->browser()->manage()->timeouts()->setScriptTimeout(30);
         $violations = $this->browser()->executeAsyncScript('const done = arguments[arguments.length - 1]; axe.run(document, {runOnly: {type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]}}).then((result) => done(result.violations.map((violation) => violation.id + ": " + violation.nodes.map((node) => node.target.join(" ")).join(", "))), (error) => done(["axe: " + error]));');
+        $this->runScripts(false);
         self::assertSame([], $violations);
+    }
+
+    private function runScripts(bool $run): void
+    {
+        $this->cdp('Emulation.setScriptExecutionDisabled', ['value' => !$run]);
+    }
+
+    /**
+     * @param array<string, mixed> $parameters
+     */
+    private function cdp(string $command, array $parameters): void
+    {
+        $driver = $this->browser()->getWebDriver();
+        self::assertInstanceOf(RemoteWebDriver::class, $driver);
+        $driver->executeCustomCommand('/session/:sessionId/goog/cdp/execute', 'POST', ['cmd' => $command, 'params' => (object) $parameters]);
     }
 }
