@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e94c6ab1353e4e08a07723dc457f7b5981012a6e1f709a0de939c3c30187aa83 -->
+<!-- phil-dev source-sha256=c85387c82d9441715e2b3592701b167c1d4ebffae3014f7b661ab65d3070f649 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/webauthn-fixtures` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 ### Ajouté
 

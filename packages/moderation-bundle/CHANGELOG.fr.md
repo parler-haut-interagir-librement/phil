@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9895d5b524a96d0a2d5fa140d41452310ee3b303acf8eecf748d2ba30cfe35c1 -->
+<!-- phil-dev source-sha256=9726a6db78b4f1174dc12e78021307861f97fc3a8980738c3fadb1d0e97bdb3c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/moderation-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; un membre sorti du bac à sable par l'approbation d'un autre y

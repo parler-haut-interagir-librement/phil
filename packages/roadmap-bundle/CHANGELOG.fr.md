@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=64e2fb68031ae2e43c75124edc1b4a7003c4a591130837585d12ad10ad06eca0 -->
+<!-- phil-dev source-sha256=232dd52ff58a80f4dcf541a2d752acc56ee223ebea145ed00c798433577976fc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/roadmap-bundle` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis

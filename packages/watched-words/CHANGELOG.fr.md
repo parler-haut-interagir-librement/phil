@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e672607b1409c2f78b4ccb7f6246e881302d16ca709bdbdc38d83366ec959fd7 -->
+<!-- phil-dev source-sha256=7873f91a1128184f2a2f6ac0367d0f2e43972d84c15cbc8c464a446a2702a6af -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/watched-words` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 ### Ajouté
 

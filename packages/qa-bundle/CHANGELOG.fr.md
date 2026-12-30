@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e4ec7d60500f20c153cff3c515e969a89236577ec2ca882c91d702fe63745bd4 -->
+<!-- phil-dev source-sha256=03f7bf39e595daa44bf64141ed1a6c1757931962b81c7275fab005cdbb26fe76 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/qa-bundle` seront consignés dans ce fich
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des

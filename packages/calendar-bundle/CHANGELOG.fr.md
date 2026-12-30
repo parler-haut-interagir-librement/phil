@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7138d361c127dd73ad96c8b1b2e70d42eace40e8fd6483876c31705c5f4155c5 -->
+<!-- phil-dev source-sha256=3f86b6bc3f56e2dbdb83d53a74d36ce83623148cf84cabe22d4b987ba378caa2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/calendar-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des

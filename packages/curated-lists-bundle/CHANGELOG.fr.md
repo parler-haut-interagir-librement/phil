@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81c9499f7fa4c8aa8e6f54989cc833083ef7e33d04f504bc96e5e0c4e228104e -->
+<!-- phil-dev source-sha256=a46630676922115870ac7347e125233a1a7751120435e63195d4ae8f6c035e50 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/curated-lists-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 ### Ajouté
 

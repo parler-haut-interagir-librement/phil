@@ -6,9 +6,7 @@ All notable changes to `phil/commerce-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.8.0-alpha.
+## 0.8.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, list the rows the old collation had confused, then run the migration that the
 next `doctrine:migrations:diff` writes, which brings the order numbers and the customers to `utf8mb4_bin` and keeps

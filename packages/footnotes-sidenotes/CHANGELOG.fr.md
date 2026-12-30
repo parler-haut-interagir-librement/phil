@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc764c6f5fdb480e6e448ca6907e19565b673f2bd9876bc1f53f53bb9707e29d -->
+<!-- phil-dev source-sha256=31965e0258e726040b025ccfc9b131e600bdf4f8785e0210cdf14758885b05e9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/footnotes-sidenotes` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 ### Ajouté
 

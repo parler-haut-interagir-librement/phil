@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7fd85129299f06c568ca1b814d72a3153ac048cb55569c35cb8f6a750534be78 -->
+<!-- phil-dev source-sha256=1dea6c0a72edadfd30832e30b958bf0b0d665d6623806012361da241e755789a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/short-link-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 ### Ajouté
 

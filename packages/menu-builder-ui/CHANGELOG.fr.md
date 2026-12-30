@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b43e7fe738ae525403a5675f10e4ce41310c022757f15e1dbb04e4ad7f0ac8fe -->
+<!-- phil-dev source-sha256=ed5c6f43521fc444ed36cc43ced0d91d47cc5edf0e7c48471b8cbf43200c271c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/menu-builder-ui` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis

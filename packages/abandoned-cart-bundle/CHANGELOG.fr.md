@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e36832bb26c000b25675994aa20adaca9678ea7ad74ce5b6b0d9e11eed336d5 -->
+<!-- phil-dev source-sha256=eb2462667b81e149f376415f7faf042b94212ec7ad7c3dd249c75adf0224e7dc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/abandoned-cart-bundle` seront consignés 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.5-alpha.
+## 0.1.5-alpha - 2026-12-29
 
 ### Sécurité
 

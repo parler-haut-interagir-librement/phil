@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68a50eebcc4d1928f1fcd36d0a7eb3ceef7ccd608f397b0879cd688bf5b74b40 -->
+<!-- phil-dev source-sha256=03a263ed209c238bf096cf6a2ceeea656936e1ba7adfd644e7dc1b09421d479f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/profiles-bundle` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des

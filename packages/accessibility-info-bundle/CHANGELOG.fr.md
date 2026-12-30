@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b315302691ebcebc28872fdbdd3b076f4153e9ad2c1249857e1c733d88c6e531 -->
+<!-- phil-dev source-sha256=f4d7820a95328d9bfea3a76c025bb2aad2c5f27e6112f420ef60a9a4d9653de9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/accessibility-info-bundle` sont consigné
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux participants ne diffèrent que par des

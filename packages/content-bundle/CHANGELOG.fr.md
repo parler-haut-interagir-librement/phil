@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f50e9996a6e0010c89ed72c67bb33586f2ca2792d01d0ea9a473d048d856bade -->
+<!-- phil-dev source-sha256=334592bcef8c55539e7b16e741f1d4d9316c7ca42702a42fbfefa7ff8392b040 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/content-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2026-12-29
 
 Une nouvelle table, `phil_content_approved_draft`, à migrer avant que le nouveau code serve des requêtes
 ([doc/fr/storage.md](doc/fr/storage.md#mise-à-niveau-depuis-052)).

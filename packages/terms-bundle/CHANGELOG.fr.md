@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a1b7b1877aa81d88d7b166319177baad99b4f553ac080d8a118118287855738b -->
+<!-- phil-dev source-sha256=f97c8b8779cd65a665f398d30d8b5a91cb79dc336d6b1fdefefe0fe257b60413 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/terms-bundle` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.7.0-alpha.
+## 0.7.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; un membre que l'acceptation d'un autre laissait passer se

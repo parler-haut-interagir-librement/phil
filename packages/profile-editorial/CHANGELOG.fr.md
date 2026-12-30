@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a968763ab674c799d98eb6904dd781984e36ac30dbe4de854c59d9f03f876021 -->
+<!-- phil-dev source-sha256=31f7b714fcf48294bd83760519d4745197b2065686c2754673a508da18ea0b0b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/profile-editorial` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.5-alpha.
+## 0.1.5-alpha - 2026-12-29
 
 ### Sécurité
 

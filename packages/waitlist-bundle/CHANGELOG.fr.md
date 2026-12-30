@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=746ad00acfe9e6f3db0dbde1f345f7fb93beb62a31c705b8b9c8b2d26c51efce -->
+<!-- phil-dev source-sha256=af9763a480fedabe750d454e525c8e8202070bc06b5c9be0024cca07e201ccb6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/waitlist-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis

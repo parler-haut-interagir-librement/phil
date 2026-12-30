@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4fa01b500a5c40eaae2ce184a3cd94fce631f0cec7759792315aa707d7f484b5 -->
+<!-- phil-dev source-sha256=bc11327c8b3bc4a14bd72bc1a4b6c89106f0d6be3fa738f7764e96cda9af8539 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/usage-meter` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux sujets ou deux clés ne diffèrent que

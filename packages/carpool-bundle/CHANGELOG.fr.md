@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a1fd8bc7e4acb80edc3afb1ed1ced98a23b8d7acbc3f904f5e7d8747c3468a2c -->
+<!-- phil-dev source-sha256=d0f32a8508bee355d01fc18a429593fd0a1274215d90c44e033e166c1b84a854 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/carpool-bundle` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis

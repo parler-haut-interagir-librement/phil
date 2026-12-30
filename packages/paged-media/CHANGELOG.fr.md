@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f0eadb7a7e0b5e2cf60cd562d924f409b70ee3ea1c651a1fbe3e9fc26c0ab3b0 -->
+<!-- phil-dev source-sha256=465606622b7e20dffde75068202a83a570580c36fb7334cc474dd8c11807412f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/paged-media` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.2-alpha.
+## 0.2.2-alpha - 2026-12-29
 
 ### Modifié
 

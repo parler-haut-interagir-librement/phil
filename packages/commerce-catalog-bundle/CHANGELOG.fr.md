@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=964bda21570530ca94ea41cbbd3cf7608cd0183ffda1c2f540c2bb2ff1dfecc3 -->
+<!-- phil-dev source-sha256=8fd68c08d6c194022963b0c9c0be56e4256ba854d2c3030a48d96ff13a4dd99c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-catalog-bundle` sont consignés 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-29
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ef801b0e1841768f3fd3ab1665abcaee83ab62dd0e6e4b1fda7cdfef9e040fe2 -->
+<!-- phil-dev source-sha256=62f5af725a4cde41000d33217aee3991c50066bb9d2a4517adedbedd3bf6323d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/ideas-bundle` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des

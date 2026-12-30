@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac3c719c9193ce57e087f4f715024f593c9fc9e12921891846ae25983f8eb0da -->
+<!-- phil-dev source-sha256=39e7ea11074f231d171fe985821a67214de19db7b95e3807e382c0056b81e3b7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/courses-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.10.0-alpha.
+## 0.10.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 ou les instructions de `CourseTables::upgrade()`, qui amènent les identifiants à `utf8mb4_bin` et gardent chaque ligne ;

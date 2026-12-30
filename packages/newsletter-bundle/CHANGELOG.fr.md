@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ef1e9ecfa07d7c12c39eda572ad93b5c7aace06003a6e5feda85a29cf9df414 -->
+<!-- phil-dev source-sha256=278ce8aeb1d9a17c65d09528de06de5bddb79cd1b287f25007684569282a1960 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/newsletter-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.10.0-alpha.
+## 0.10.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; une personne dont l'adresse a été prise pour une autre doit

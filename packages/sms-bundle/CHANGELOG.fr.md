@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7c54ce1c9b5e4dd61152b0924b9a977332334dc7f30f4448cde5fa4a73d8ec74 -->
+<!-- phil-dev source-sha256=fa7d6193e14b264afa61133cfc5caf8d11194a5b72a1fb9a302769269bb1a2c2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/sms-bundle` seront consignés dans ce fic
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 **À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit **avant** que le nouveau
 code réponde. Elle ajoute deux colonnes à `phil_sms_consent` et garde chaque ligne. Voir

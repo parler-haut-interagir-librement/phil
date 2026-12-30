@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5378efcfaab65d84b53264e7eb82ae770124bd9a5b3425519dc90cd73b706636 -->
+<!-- phil-dev source-sha256=34948f78d4eb6337d57f41b96e3ca260b313acc853316805b0d4f22db56f3dcf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/epub-bundle` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.6-alpha.
+## 0.1.6-alpha - 2026-12-29
 
 ### Sécurité
 

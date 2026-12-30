@@ -6,9 +6,7 @@ All notable changes to `phil/notifications-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.9.0-alpha.
+## 0.9.0-alpha - 2026-12-29
 
 See [Upgrading from 0.8](doc/installation.md#upgrading-from-08).
 

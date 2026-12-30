@@ -6,9 +6,7 @@ All notable changes to `phil/commerce-product-template-bundle` will be documente
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.2-alpha.
+## 0.2.2-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, list the rows the old collation had confused, then run the migration that
 the next `doctrine:migrations:diff` writes, which brings the codes, the identifiers of groups and the SKUs to

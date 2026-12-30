@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e0a2681a8971089945e7e7e1facd85540bed5d1f5eda9b2bd5fa030bed2e799 -->
+<!-- phil-dev source-sha256=3d034ba07192c0202bbcee2cfb85eae5a85d3a440e42c98a6eadf5c1039acf22 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/content-templates` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-29
 
 ### Corrigé
 

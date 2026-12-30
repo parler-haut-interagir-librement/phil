@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cfe6ce857aa4c7af2dcd7124e0cdca69e993928badce3d041571fb5e1eb329c6 -->
+<!-- phil-dev source-sha256=c8d833299505daf4f2655cb01cbdccef05737deef15360ba99d5e8e01b75d391 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/licensing-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis

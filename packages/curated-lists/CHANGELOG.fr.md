@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7f599583855e0640cc8a1742fb150a6be07e3173f46d238bc753cb93f6781df7 -->
+<!-- phil-dev source-sha256=1f85c08c65260a7412a7394acc7563d8595f3de03d5795e52bf0dbe607d4e600 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/curated-lists` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 ### Ajouté
 

@@ -6,9 +6,7 @@ All notable changes to `phil/sms-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 **When upgrading**: run the migration that the next `doctrine:migrations:diff` writes **before** the new code answers. It
 adds two columns to `phil_sms_consent` and keeps every row. See

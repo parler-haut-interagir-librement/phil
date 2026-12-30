@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=15a8e95179b44acb1269ef042435b063924e5b5b3f99913225f62d5aba688d8a -->
+<!-- phil-dev source-sha256=3056e0732226a15898db7fc8b920018957f6908eb262f5b8d82b4517e2887c7c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/reactions-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des

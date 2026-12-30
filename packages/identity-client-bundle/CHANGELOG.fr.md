@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aeb03b842e66d564c72cee34a1a6abd56d8ed919e273db6bcc34305bc876448b -->
+<!-- phil-dev source-sha256=0a34d80b01779cd3b4e2dd27fc176e869fb0085e88b185cfc619cc33d05fad47 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/identity-client-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-29
 
 ### Sécurité
 

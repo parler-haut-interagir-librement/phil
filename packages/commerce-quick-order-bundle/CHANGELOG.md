@@ -6,9 +6,7 @@ All notable changes to `phil/commerce-quick-order-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 ### Security
 

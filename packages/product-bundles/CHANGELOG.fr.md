@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b76b7328c670c5d5049148b1263188e06f0d5e24b0aaa5a19c9ca4cac639312 -->
+<!-- phil-dev source-sha256=e5f9ca8cf4dbd8d4d4cddf24d9748298053f0ee9dbc3546c707e4edebfcb84fb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/product-bundles` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-29
 
 ### Sécurité
 

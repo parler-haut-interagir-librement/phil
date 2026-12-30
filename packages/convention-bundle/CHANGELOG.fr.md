@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb66e29f58d44e1e299aab9171f492d4ec7697b318fe3eedb9cff2222146b350 -->
+<!-- phil-dev source-sha256=119365823ef4b3019c12ba1baa0272e6dc1ec94bb0859e65f54caa8bc0aa71c5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/convention-bundle` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2026-12-29
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c535078c0a3791b6d14622177630b1d7275d99f20ae70462b676b239ed883a5a -->
+<!-- phil-dev source-sha256=3a6339c1a23a66377fb9fe0e1eef8eb718e0f45abaec1bbbde0214c55fb801f9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/expenses-bundle` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit **avant** que le nouveau
 code réponde. Elle ajoute deux colonnes à `phil_expense_claim`, amène les clés à `utf8mb4_bin` sur MySQL et MariaDB, et

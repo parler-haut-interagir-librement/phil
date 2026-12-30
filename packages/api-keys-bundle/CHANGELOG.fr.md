@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6bb5347f3b1986814d6b91adfacf6748c18c5c9d1422dcaee578514323842e45 -->
+<!-- phil-dev source-sha256=389f5952eb2b732749cb267b9de3d6176a7928eacf3a2abd55a977a0e3d5c609 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/api-keys-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [De 0.4 à 0.5](doc/fr/upgrading.md#de-04-à-05). Sur

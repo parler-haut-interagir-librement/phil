@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7b8aab56fc7d8f8e73659407493f7e3067ff8c708be2993b1eabe4820ac87ade -->
+<!-- phil-dev source-sha256=3c162aac7e3773207c2818951ed764319a8cd76784d573f7f36b2ae540ce617a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/stockroom-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-29
 
 **À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où les index sont déjà là sous les mêmes noms. Si une
 migration qui les retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les

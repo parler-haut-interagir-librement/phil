@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=166ff3525643f8c1e404dcc63e42d7dcaea91dc79fc3cb4719bfba333e1520bb -->
+<!-- phil-dev source-sha256=aa2e21479516558cb6c9cf9589c6ebc3d904d27dda0cf45590efe6a6849b213c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/inbound-mail-bundle` seront consignés da
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-29
 
 ### Sécurité
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=99be0f31d33ac908920a2258cf18a2bc3036f10a58a408018beff2e3b0b3fe49 -->
+<!-- phil-dev source-sha256=daa3e1f26a5ebd5e86ddc7be9eb25723f757ca944a511247094b210ac7c0b397 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/forum-bundle` seront consignés dans ce f
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des

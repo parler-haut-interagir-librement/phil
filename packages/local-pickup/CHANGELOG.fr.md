@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5313874086a5b561a4e02a3db34e0d6b1fa1b1923613d27cf35080ecac3ab860 -->
+<!-- phil-dev source-sha256=0921698f53dc3887247e909b1fe952614dcf2a86818b6cc175da88d9eb5fab24 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/local-pickup` sont consignés dans ce fic
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.5-alpha.
+## 0.1.5-alpha - 2026-12-29
 
 ### Sécurité
 

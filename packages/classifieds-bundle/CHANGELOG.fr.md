@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5ff617263a9964be0eeb4d38d93b07be2d999629bbf83f1bc7caa6d0c88eb0cf -->
+<!-- phil-dev source-sha256=4bf0b2d2358959a26fbc2fd13c3a467a58c22b3fac35e665260016757ce30d92 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/classifieds-bundle` seront consignés dan
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-29
 
 ### Sécurité
 

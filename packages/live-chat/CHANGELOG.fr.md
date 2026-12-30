@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1ffa0b7e23a27778a7bff12851453e7b5011a25f329d4c81a130a20473d65e77 -->
+<!-- phil-dev source-sha256=297034436e4fb86d166ebef27df5ceea568893cbfd4e109d6603472c5adc43f7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/live-chat` seront consignés dans ce fich
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.3-alpha.
+## 0.1.3-alpha - 2026-12-29
 
 ### Sécurité
 

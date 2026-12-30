@@ -6,9 +6,7 @@ All notable changes to `phil/stockroom-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-29
 
 **When upgrading**: nothing to run on MySQL or PostgreSQL, where the indexes are already there under the same names. If
 a migration that dropped them ran on MySQL, remove the duplicates written since, then the next diff adds them back. On

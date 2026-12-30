@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=127e5f02dbafeb233a675d1adf15017cc3a6e0ff3f6585331fa425d2e8b00228 -->
+<!-- phil-dev source-sha256=cdb5efda32f334194a3882eabb55530bbb98220c46b370ee2161fc06088779b3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/newsletter-archive-bundle` sont consigné
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.6-alpha.
+## 0.1.6-alpha - 2026-12-29
 
 **À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où les index sont déjà là sous les mêmes noms. Si une
 migration qui les retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les

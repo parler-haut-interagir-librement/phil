@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4c7ca499bec71ed68791d3594c2fbcce9539bb934843f16914925791ed6b4c8c -->
+<!-- phil-dev source-sha256=9787932284749bb91b18449da2a6c419091c1771a4dc0fe47bb1de794f6739a3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/guardian-consent-bundle` seront consigné
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis

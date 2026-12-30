@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3438ea525bcff07a8ee63d9e98b67621edbc0a9d9b6aa20b65410174251224bd -->
+<!-- phil-dev source-sha256=352edab6c906484436c6bc84f1494ecc54960a0a89580c46c9653ea8f9de5b9f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/content-transfer-bundle` sont consignés 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **À la mise à niveau** : le premier passage de `phil:content-transfer:purge` efface tous les paquets de plus de 90
 jours. Importez d'abord ceux dont vous avez encore besoin, ou montez `import.retention_days`.

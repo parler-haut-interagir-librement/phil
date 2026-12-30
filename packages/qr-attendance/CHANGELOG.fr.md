@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e9a38dd25a6ad10a5d4a8700155dc9cbc7712aff1a5ea213eac714c86b8d25d5 -->
+<!-- phil-dev source-sha256=5858c352b9398edee2b9354d6f7ab260b2ca9e7803650bc09f8c737696629aeb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/qr-attendance` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.3-alpha.
+## 0.1.3-alpha - 2026-12-29
 
 ### Modifié
 

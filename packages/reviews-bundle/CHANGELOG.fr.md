@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=79a2147d1a97c85eb2b2d8f6ca099b1641890beac574e35911ae047af16eda05 -->
+<!-- phil-dev source-sha256=38f61750a437f754a121a614fc0f09e3b190c32579b18fac4ed1f553a917ce8e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/reviews-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; un membre refusé comme doublon peut écrire son avis, et

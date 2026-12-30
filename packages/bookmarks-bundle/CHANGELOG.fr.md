@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cdfcbbbe4ed7b8cbb27a03b97914eba5fdef258309e5b8eeecf41c82dac12c26 -->
+<!-- phil-dev source-sha256=58e70f59f12512460613c19a222a3080282a2c165826cccb33dcfe8403f0b69f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/bookmarks-bundle` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des

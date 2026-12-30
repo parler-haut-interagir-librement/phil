@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=552e15f4a8edfb718195d75e5a318debc7d29c78256468e16474da6180a58598 -->
+<!-- phil-dev source-sha256=37c4bd4834d51b65208f3896bc2b7173592be4a802a13b1437b9018fd67c020b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-bundle` sont consignés dans ce 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.8.0-alpha.
+## 0.8.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, listez les lignes que l'ancienne collation avait confondues, puis
 exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui amène les numéros de commande et les

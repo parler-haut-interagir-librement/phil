@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e581aaf1a79660ce63eade02b3ffa6ac2a5fa937b8449c9638168e26d50d94f -->
+<!-- phil-dev source-sha256=3f6c0cc78901043a77c38ab54bf980d183c2a6780f34c01f3078f62226b74a7c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-payment-plans-bundle` seront con
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; une commande refusée parce que son numéro ne diffère d'un

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fece7fa929dd82c7c1db4e57f158ca5f12f62265a5580a98377b366a13b1e45c -->
+<!-- phil-dev source-sha256=218474aa44746bc08d60b636085a39e63c11bbb50785936e20766f508c53a06f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/custom-fields` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 ### Ajouté
 

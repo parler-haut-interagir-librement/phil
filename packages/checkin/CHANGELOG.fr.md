@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7429b0c253b830cb461c5252ad8b2e78aa46b4f64e5901c3b01e94829f2382fe -->
+<!-- phil-dev source-sha256=d7e682d642e6991727c7b5e9ac842bb538d8f4b2738ddd2411ffa89cfd6f0067 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/checkin` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-29
 
 ### Ajouté
 

@@ -6,9 +6,7 @@ All notable changes to `phil/courses-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.10.0-alpha.
+## 0.10.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, or the
 statements of `CourseTables::upgrade()`, which bring the identifiers to `utf8mb4_bin` and keep every row; it stops if

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=25c4ddb2b69aa342efe019b6bf5c97adadf561ed273ab714dbf772ac134bd6f8 -->
+<!-- phil-dev source-sha256=8673555e84b70cf50fc83cc2c8a15b8f8c5ac8047ca5bc3ec04cc34f4d235c72 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/editorial-calendar` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-29
 
 ### Modifié
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e99eb9b79768e921da44b9f957e6e3905eaad35eb4bddbbc4ff0a624bb75b20 -->
+<!-- phil-dev source-sha256=fb2f29ed5a94f4dde5586de0fb9978f182e1930d034fb7573a8a2cfe55353099 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/contracts-bundle` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis

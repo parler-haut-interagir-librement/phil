@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=789c0b2eca9fa273a82cb37fced95b7f06fa6ca7f1a3de4311a9d4be10ef5377 -->
+<!-- phil-dev source-sha256=2c471719b13814db5642430963b99f647c6108387d9ad0ef1634e9f858cb24d8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/gallery-bundle` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis

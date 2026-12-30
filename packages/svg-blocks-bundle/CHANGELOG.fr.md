@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=740dfdaa73816f28a3441744edbae67a9123bf306e802ca095e481842b459a63 -->
+<!-- phil-dev source-sha256=a1f76d13c81ed1ad672d5cb36fea331dd01d9f52c45772180fe02c660cfc69ee -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/svg-blocks-bundle` sont consignés dans c
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.6-alpha.
+## 0.1.6-alpha - 2026-12-29
 
 ### Sécurité
 

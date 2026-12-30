@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=60ffac49e22f2ce576b67d0b7b05ffe01df17d0d5ddabca260aeb0a1c1da7108 -->
+<!-- phil-dev source-sha256=3b7fdcefd584a97c7b50fbab8ae3343ff0ee86caabd3b7ec4a270f45255bba51 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/virtual-queue` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 ### Ajouté
 

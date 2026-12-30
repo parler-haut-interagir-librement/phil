@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e52d250f50df0fa4d75f6d1ce7f944bb982cf301e86b84bf72bf60483c433235 -->
+<!-- phil-dev source-sha256=eb7112f6a8b1da8204fa8022940dea2f506dde1a1b993e16d36a5b9c898dd57a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/participant-safety-info` sont consignés 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 Voir [Mise à niveau](UPGRADE.fr.md).
 

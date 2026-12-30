@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=005bb38632a0d62e47b84b108334eade880396fadd1cdfbdea80a9a16ed64f4e -->
+<!-- phil-dev source-sha256=00c47748d01ddeeec9a3840c2598576785eef65b8161f38d0f0d18f8d5da6622 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/slug-bundle` sont consignés dans ce fich
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; une requête trouve les sujets dont l'historique a été réécrit

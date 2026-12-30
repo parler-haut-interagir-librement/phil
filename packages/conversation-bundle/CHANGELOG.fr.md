@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4260cc99d1a0577245d54ba07c80e24d2d96a34355404e3b9777bbe80c1ccdf8 -->
+<!-- phil-dev source-sha256=b7956824fb84052888603e020cc207f0faaab8d9d888370bfd6ac159bdcd0973 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/conversation-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.1-alpha.
+## 0.3.1-alpha - 2026-12-29
 
 **À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où les index sont déjà là sous les mêmes noms. Si une
 migration qui les retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les

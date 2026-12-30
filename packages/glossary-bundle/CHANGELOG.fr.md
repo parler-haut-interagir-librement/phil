@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d721a26e624ec40ff95624f292a160057d865f987411a7834001ac80e370dace -->
+<!-- phil-dev source-sha256=5c6aed025a689dc4b365218ecdd68c44af878f4eddfa4ceb38c71d106ee4cacf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/glossary-bundle` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.4-alpha.
+## 0.1.4-alpha - 2026-12-29
 
 ### Modifié
 

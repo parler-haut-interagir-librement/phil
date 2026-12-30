@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5652abce973104e1bc258b454c7cb4379288a0ccccdacf1d2e04c44fba99f8e7 -->
+<!-- phil-dev source-sha256=27928e8160de3bf4a36bae01579806f96a3edbeed92e6db30084c283a7cfaf20 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/commerce-paypal-bundle` seront consignés
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.2-alpha.
+## 0.1.2-alpha - 2026-12-29
 
 ### Sécurité
 

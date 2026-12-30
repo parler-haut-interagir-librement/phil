@@ -6,9 +6,7 @@ All notable changes to `phil/content-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.6.0-alpha.
+## 0.6.0-alpha - 2026-12-29
 
 A new table, `phil_content_approved_draft`, to migrate before the new code serves requests
 ([doc/storage.md](doc/storage.md#upgrading-from-052)).

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c92c9ca0380d3e50ba00b2dd9bfdf84166fe066eb2086f44c8ca2902badf3ef3 -->
+<!-- phil-dev source-sha256=e80de55b07813a8d5d08e01366be4cf87e8f13627f9e0b4bb4194f2030cc13a9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/scheduling-poll-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis

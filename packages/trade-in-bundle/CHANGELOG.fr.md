@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a71286d161269f8740c677a94afcbeb5cc5d1ea77ff9775ae0831efd21734750 -->
+<!-- phil-dev source-sha256=b13984c348395e6f02daf7ede2328fd828e2e9d019e86d460f98fd3b46e98b8a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/trade-in-bundle` seront consignés dans c
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.4-alpha.
+## 0.1.4-alpha - 2026-12-29
 
 ### Sécurité
 

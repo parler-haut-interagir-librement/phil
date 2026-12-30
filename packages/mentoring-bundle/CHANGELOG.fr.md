@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f91142f4bffcf902229128ce50ec66ebf704e867c1a5e6d5a54aeefbded64d2e -->
+<!-- phil-dev source-sha256=5a971f8571a7d456fc4f27ccf384938553b27849395328cd94b36e44e735db8d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/mentoring-bundle` seront consignés dans 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.0-alpha.
+## 0.3.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des

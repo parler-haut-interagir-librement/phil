@@ -6,9 +6,7 @@ All notable changes to `phil/expenses-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **When upgrading**: run the migration that the next `doctrine:migrations:diff` writes **before** the new code answers.
 It adds two columns to `phil_expense_claim`, brings the keys to `utf8mb4_bin` on MySQL and MariaDB, and keeps every row.

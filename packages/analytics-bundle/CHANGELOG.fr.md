@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=01a0d8a46d788c2d28959f749f33df8e9825249d31bdeae17a9c7d5b323ba8c9 -->
+<!-- phil-dev source-sha256=5a61acbf32761b170bc3a339e739759da111bd7e7935360347261304eb7edadd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/analytics-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.2-alpha.
+## 0.4.2-alpha - 2026-12-29
 
 ### Modifié
 

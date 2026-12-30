@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=782a83823261fc3d7b688242e4d8a3826f28c86eb8bbe6efd1ae42bba62d0e0d -->
+<!-- phil-dev source-sha256=e7b9257b1923d6f55b80301858680eae44352757c469aeebee7e3cd762fda5fe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/podcast-bundle` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-29
 
 ### Corrigé
 

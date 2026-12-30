@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a015643625cac81c96a57081fc197e6650aa1d3e0c1185f46ad806ed4c93dd8 -->
+<!-- phil-dev source-sha256=920f4aa02f8e5d9bab5479194dc840cf016d560eb5e277fa6fe1f749c7a12b5e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/ai-bundle` sont consignés dans ce fichie
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **À la mise à niveau** : `JournalRepository` a une méthode de plus, `finish()`, que votre propre journal implémente, et
 `Outcome` un cas de plus, `Running`, qu'un `match` sur lui traite. Aucune migration.

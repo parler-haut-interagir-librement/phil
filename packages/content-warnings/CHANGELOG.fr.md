@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9897a61523d1739dc23e0ad1e5bf464de59cf4c748ee4bfe44a1335f7f5d57c -->
+<!-- phil-dev source-sha256=2261486632bf3d174d0c8ac18ee2752753fc340a38dadeb5851bbfa58da34cf1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/content-warnings` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.1-alpha.
+## 0.1.1-alpha - 2026-12-29
 
 ### Modifié
 

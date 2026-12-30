@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6672885fd26e45b971cdb47533b0d9569a9fb79f0ea39d75245ea12b3647c928 -->
+<!-- phil-dev source-sha256=3c6cff1be8300c6f6b96f24f81ab46a2e975341fc2e2b9ce864478bc13208da6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/paged-media-bundle` sont consignés dans 
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.4.0-alpha.
+## 0.4.0-alpha - 2026-12-29
 
 ### Ajouté
 

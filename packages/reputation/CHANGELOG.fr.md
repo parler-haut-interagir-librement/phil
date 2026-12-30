@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eae0ebdd5b6bee87a92b1e456e7deb7584eb1cb10b3295922516fc9be91b6312 -->
+<!-- phil-dev source-sha256=6dc011c33fd574c7fc0e450bcc768cd7b90f80c81fd699e15d543a6cc5ab3cf1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/reputation` seront consignés dans ce fic
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 ### Ajouté
 

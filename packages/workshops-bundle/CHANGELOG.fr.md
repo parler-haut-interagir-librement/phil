@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5944cea1bfdd385fd96e78cb10a1f7f5e63dc1ea8866e16380a8f15c39ec0730 -->
+<!-- phil-dev source-sha256=510bfd3743f84f6a5786da15f3665c642f667b3bb8aa57ba2f6f6609a0340d22 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/workshops-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis

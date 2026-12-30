@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c2e1c496750a94e7bd30e57e85a124cd8e29ff775a6821f6999eb5712e91a90e -->
+<!-- phil-dev source-sha256=5250c52af69f48c0aa97927e4b611651d687addd4aa53e2c4c4a3845fa584f05 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/external-entitlements` seront consignés 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.1-alpha.
+## 0.2.1-alpha - 2026-12-29
 
 ### Corrigé
 

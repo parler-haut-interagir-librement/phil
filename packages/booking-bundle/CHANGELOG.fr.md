@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c1d3510ea44467db767a4c57373cb555f99a95f8ede871bf7fce9d00cc5cf158 -->
+<!-- phil-dev source-sha256=06e3bf600655e1e684cffbfbbbb8f729ccdad12fc7ffc14ed47cbdaf3f7b678a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/booking-bundle` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des

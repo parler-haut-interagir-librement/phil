@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b71d347af8579f91fc686d5b1715d277e64d7b8a8010258d51c7fbb242543d46 -->
+<!-- phil-dev source-sha256=d541d90bd70c11dd7762d2abca95b5b861066de352f92556595275815711d44e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/groups-bundle` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne ; elle s'arrête si deux d'entre elles ne diffèrent que par des

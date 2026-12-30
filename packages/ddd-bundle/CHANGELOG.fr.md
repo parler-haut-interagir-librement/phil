@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9f6cedcbdf3aa2ad41cbc62b173001b2e21f42d68884262f52b09b607249e78a -->
+<!-- phil-dev source-sha256=b79ff404c0c862a30ea3617187585626aee8d11b1d28b7f40d6d719993fbf370 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/ddd-bundle` sont consignés dans ce fichi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.6.0-alpha.
+## 0.6.0-alpha - 2026-12-29
 
 Un contexte contient tout ce qu'il affiche : ses assets et ses gabarits rejoignent ses traductions.
 

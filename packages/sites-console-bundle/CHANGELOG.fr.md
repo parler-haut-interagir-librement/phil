@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bfe5eff8dd60acb860f8dcef8cdaaa0490bb6f4049ef8db8f56864bae1c822a3 -->
+<!-- phil-dev source-sha256=eca9f19a11763766a3e018e19cadc263d40fd553e80e91355a48a44176e16080 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/sites-console-bundle` sont consignés dan
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis

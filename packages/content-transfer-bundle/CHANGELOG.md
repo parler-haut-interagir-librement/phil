@@ -6,9 +6,7 @@ All notable changes to `phil/content-transfer-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **When upgrading**: the first run of `phil:content-transfer:purge` deletes every package older than 90 days. Import
 those you still need first, or raise `import.retention_days`.

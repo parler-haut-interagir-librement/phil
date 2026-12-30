@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0ebebe382fed96492e766ea81c1ac6bb2b891453e647d155cb5e515f5e623b3d -->
+<!-- phil-dev source-sha256=a27557f6f3c386ec18d78963b969b4a64643e59fd21677b875b067484a87e4e5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/wiki-bundle` seront consignés dans ce fi
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.5.0-alpha.
+## 0.5.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis

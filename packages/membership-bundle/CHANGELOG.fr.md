@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=303f4ff22c568ffec2bf7a59afa912c7cdd91561c0766251e1177a4c73372547 -->
+<!-- phil-dev source-sha256=46ec167bd1c7cdb002a13c6d48972d219105618a06935e8b5d098128031725e9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/membership-bundle` seront consignés dans
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,
 qui amène les clés à `utf8mb4_bin` et garde chaque ligne. Voir [Mise à niveau depuis

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a4e364a0b51a13d7b9a3b0bf56dc3f6c8dc5caa203bc4c36c2b0f46ab11ea47a -->
+<!-- phil-dev source-sha256=192b84efba5ed496c504c032d1fa6169e7afd20fd47a37d2e532c1293ccfc2d3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/outbox-bundle` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.3.1-alpha.
+## 0.3.1-alpha - 2026-12-29
 
 **À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où les index sont déjà là sous les mêmes noms. Si une
 migration qui les retirait a été exécutée sur MySQL, supprimez les doublons écrits depuis, puis le prochain diff les
