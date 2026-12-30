@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c1585df4cfe07dac60a71b56db391a86757f40a299967f897806e08afcc36705 -->
+<!-- phil-dev source-sha256=ff05f84c7c26cbc0a7ffae6f8eed3fc16b3bd65a65b90e51d253e2ceb53ddd25 -->
 # Commande rapide
 
 `QuickOrder` remplit un panier à partir de beaucoup de lignes d'un coup. Chaque opération se fait en deux temps : un
@@ -35,7 +35,7 @@ Chaque `QuickOrderLine` garde le numéro de la ligne dans le texte, son code, la
 | `Ambiguous` | Plusieurs articles répondent : `candidates` les énumère, pour que l'acheteur en choisisse un. |
 | `Unknown` | Rien ne répond au code, le catalogue ne le vend plus, ou sa vente est réservée à d'autres. |
 | `Unavailable` | L'article existe mais le canal du panier ne le vend pas maintenant. |
-| `QuantityRefused` | La quantité n'est pas de 1 à 9 999 unités, ou le panier en contiendrait plus de 9 999. |
+| `QuantityRefused` | La quantité n'est pas de 1 à 9 999 unités, ou le panier en contiendrait plus de 9 999, ou plus qu'une commande ne peut en contenir de cet article. |
 | `Unreadable` | La ligne n'est ni `code` ni `code quantité` ; son texte n'est pas gardé, seulement son numéro. |
 | `NeedsOptions` | L'article prend des valeurs d'options : l'acheteur l'ajoute depuis sa page. |
 

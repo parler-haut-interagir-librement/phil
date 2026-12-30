@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6461a8d9d786e6abc9c8f70b5b75629783362d184fc8aa5aae80860ace9b3f9d -->
+<!-- phil-dev source-sha256=bd919a53537439ac5f70c114735805c2359d3c35a2a188b8e94f5bfaa9166d19 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/commerce-quick-order-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Ajouté
+
+- Une ligne qui porterait le panier au-dessus des unités qu'une commande peut contenir d'un article,
+  `Sellable::$maxQuantity`, est `QuantityRefused`, dans l'aperçu et à l'application du collage.
+
+### Modifié
+
+- Exige `phil/commerce-bundle` 0.8.1, qui pose cette limite.
 
 ## 0.2.0-alpha - 2026-12-29
 

@@ -33,6 +33,9 @@ final class Catalogue implements SellableResolver, SellableAvailability, Sellabl
     /** @var array<string, true> */
     private array $optioned = [];
 
+    /** @var array<string, int> the units an order holds at most */
+    private array $limits = [];
+
     /** @var array<string, int> */
     private array $resolvesLeft = [];
 
@@ -47,6 +50,11 @@ final class Catalogue implements SellableResolver, SellableAvailability, Sellabl
     public static function price(): Money
     {
         return Money::of(1_000, Currency::of('CAD'));
+    }
+
+    public function limit(string $sku, int $units): void
+    {
+        $this->limits[$sku] = $units;
     }
 
     public function sell(string $sku, ?string $description = null): SellableReference
@@ -96,7 +104,9 @@ final class Catalogue implements SellableResolver, SellableAvailability, Sellabl
             return null;
         }
 
-        return Sellable::of($reference, $description, self::price(), 'goods');
+        $sellable = Sellable::of($reference, $description, self::price(), 'goods');
+
+        return isset($this->limits[$reference->id]) ? $sellable->withMaxQuantity($this->limits[$reference->id]) : $sellable;
     }
 
     #[Override]

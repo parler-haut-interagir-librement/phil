@@ -10,6 +10,7 @@ use Phil\CommerceBundle\Application\Port\SellableResolver;
 use Phil\CommerceBundle\Application\SellableOffers;
 use Phil\CommerceBundle\Domain\Exception\InvalidConfiguration;
 use Phil\CommerceBundle\Domain\Exception\NotSoldThere;
+use Phil\CommerceBundle\Domain\Exception\QuantityRefused;
 use Phil\CommerceBundle\Domain\Exception\UnknownSellable;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Order\OrderState;
@@ -282,7 +283,7 @@ final readonly class QuickOrder
             $asked = array_sum(array_map(static fn (int $index): int => $wanted[$index]->quantity ?? 0, $indexes));
             $inCart = $cart->line($sellable->reference)->quantity ?? 0;
             $resulting = $mode->resulting($inCart, $asked);
-            $fits = Quantity::isValid($resulting);
+            $fits = Quantity::isValid($resulting) && $resulting <= ($sellable->maxQuantity ?? $resulting);
 
             foreach ($indexes as $index) {
                 $line = $wanted[$index];
@@ -358,6 +359,8 @@ final readonly class QuickOrder
             return [LineOutcome::Refused, LineStatus::NeedsOptions];
         } catch (UnknownSellable) {
             return [LineOutcome::Refused, LineStatus::Unknown];
+        } catch (QuantityRefused) {
+            return [LineOutcome::Refused, LineStatus::QuantityRefused];
         } catch (NotSoldThere) {
             return [LineOutcome::Refused, LineStatus::Unavailable];
         }
