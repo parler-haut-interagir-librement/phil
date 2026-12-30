@@ -7,6 +7,7 @@ namespace Phil\WorkshopsBundle\Infrastructure\Doctrine;
 use Closure;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
+use Phil\WorkshopsBundle\Domain\Contract\ParticipantRegistrations;
 use Phil\WorkshopsBundle\Domain\Contract\RegistrationRepository;
 use Phil\WorkshopsBundle\Domain\Model\Registration;
 use Phil\WorkshopsBundle\Domain\Model\WorkshopSession;
@@ -21,7 +22,7 @@ use Throwable;
  * leaves the entity manager open. A participant is compared with the length of the identifier too: `utf8mb4_bin`
  * ignores final spaces, which PHP does not.
  */
-final readonly class DoctrineRegistrationRepository implements RegistrationRepository
+final readonly class DoctrineRegistrationRepository implements RegistrationRepository, ParticipantRegistrations
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -91,6 +92,28 @@ final readonly class DoctrineRegistrationRepository implements RegistrationRepos
 
         /** @var list<Registration> */
         return $query->getQuery()->getResult();
+    }
+
+    #[Override]
+    public function ofParticipant(string $participant): array
+    {
+        /** @var list<Registration> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('r')
+            ->from(Registration::class, 'r')
+            ->where('r.participant = :participant AND LENGTH(r.participant) = LENGTH(:participant)')
+            ->orderBy('r.createdAt', SortDirection::Ascending)
+            ->addOrderBy('r.id', SortDirection::Ascending)
+            ->setParameter('participant', $participant)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function saveAll(array $registrations): void
+    {
+        array_walk($registrations, $this->entityManager->persist(...));
+        $this->entityManager->flush();
     }
 
     #[Override]

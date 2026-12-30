@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0e7cf1a612980d0eab9fe43f81d69067d72b9a881c0e74ebabe501b3acfb5418 -->
+<!-- phil-dev source-sha256=2d83656cecd3f2e8004d0b70308e44c70b2da34779cef4bc707e7e0ff035bdf9 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -16,6 +16,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | Ce qu'un atelier ou une séance ajoute | Les tables propres à l'application, par les identifiants de l'atelier et de la séance |
 | Les places par inscription, la liste d'attente activée ou non | Les options `max_seats` et `waitlist` |
 | L'horloge | Le service `clock` : le bundle ne lit jamais l'heure lui-même |
+| Les demandes d'accès et d'effacement | Installez phil/privacy-bundle ; donnez aussi un alias à `Domain\Contract\ParticipantRegistrations` quand les inscriptions sont gardées ailleurs |
 
 `SeatClaims` décide d'après ce que contient la liste d'attente et ne lit rien des inscriptions de la séance :
 `Workshops` compte lui-même les places prises, et donne à une nouvelle inscription les places libres moins celles

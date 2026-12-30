@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7b78b0682f25a7f2b93d379bcd34bfbc9f66f14429d19f7d98b4049ee38664e -->
+<!-- phil-dev source-sha256=0f1b458a2dde8e63db8c050e2b54a4c37690950ea3b58d34d7cce8c64f8eb729 -->
 # Référence
 
 | Type | Rôle |
@@ -28,6 +28,8 @@
 | `Integration\Waitlist\SessionWaitlists` | La liste d'attente de chaque séance dans phil/waitlist-bundle : joindre, accepter une offre, équilibrer, fermer |
 | `Integration\Waitlist\WaitlistSeatClaims` | `SeatClaims` lu depuis la liste d'attente de la séance |
 | `Integration\Waitlist\SessionWaitlistListener` | Équilibre la liste d'une séance quand des places se libèrent ou qu'une inscription la quitte, la ferme quand la séance est annulée |
+| `Domain\Contract\ParticipantRegistrations` | Le port de toutes les inscriptions d'un participant, pour ses demandes |
+| `Integration\Privacy\WorkshopsPrivacy` | L'export et l'effacement des inscriptions d'un participant, enregistré quand phil/privacy-bundle est installé |
 
 | Service | Public | Arguments |
 |---|---|---|

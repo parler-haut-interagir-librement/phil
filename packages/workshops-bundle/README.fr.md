@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d118e31d7f68ced6c36d3942bc8dcfd457d4d91d29b56f13cc9e74a924273e35 -->
+<!-- phil-dev source-sha256=5a4d90b5a1885845b7ed2b6c589e6fd13adbcd12ff7735960dddb8a4b6d2ca95 -->
 # phil/workshops-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/workshops-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/workshops-bundle)
@@ -30,6 +30,7 @@ leurs adresses. Ce qu'un atelier ajoute — une description, un prix, le matéri
 | `Workshops` : planifier, déplacer, redimensionner, annuler une séance ; s'inscrire et annuler sous le verrou de la séance | Implémenté et testé |
 | Une liste d'attente par séance avec phil/waitlist-bundle, `SessionWaitlists` et le port `SeatClaims` | Implémenté et testé sur SQLite |
 | Les refus et les statuts en anglais et en français | Implémenté et testé |
+| Les inscriptions d'un participant dans l'export et l'effacement de ses données, avec phil/privacy-bundle | Implémenté et testé |
 
 ## Documentation
 

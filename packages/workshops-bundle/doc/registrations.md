@@ -139,6 +139,18 @@ transaction back.
 transaction: always in that order, so that two requests never wait for each other. The events of the list that a call
 causes, such as `PlaceOffered`, go out inside that transaction, before it commits.
 
+## Personal data
+
+With phil/privacy-bundle 0.6.4 or later, `WorkshopsPrivacy` takes part in a participant's requests as the module
+`workshops`; there is nothing to configure. The data subject is the identifier given to `register()`, compared byte by
+byte: `ann` is not `Ann`.
+
+The export gives each registration: the workshop, the session, the seats, the status and its dates. The erasure cancels
+the registrations to the sessions that have not started, through `Workshops::cancel()`: `RegistrationCancelled` is
+dispatched, and the waiting list offers the seats. It then replaces the participant by a random pseudonym on every
+registration, so that the attendance of past sessions still adds up. A participant's place on a waiting list belongs to
+phil/waitlist-bundle, which answers for it.
+
 ## Events
 
 Each change dispatches an event once it is saved, through the `event_dispatcher` service when there is one. Each

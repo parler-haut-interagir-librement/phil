@@ -8,6 +8,7 @@ use Phil\WaitlistBundle\Application\Waitlists;
 use Phil\WaitlistBundle\Domain\Event\EntryLeft;
 use Phil\WorkshopsBundle\Application\Contract\SeatClaims;
 use Phil\WorkshopsBundle\Application\Workshops;
+use Phil\WorkshopsBundle\Domain\Contract\ParticipantRegistrations;
 use Phil\WorkshopsBundle\Domain\Contract\RegistrationRepository;
 use Phil\WorkshopsBundle\Domain\Contract\SessionRepository;
 use Phil\WorkshopsBundle\Domain\Contract\WorkshopRepository;
@@ -19,6 +20,7 @@ use Phil\WorkshopsBundle\Infrastructure\Doctrine\DoctrineRegistrationRepository;
 use Phil\WorkshopsBundle\Infrastructure\Doctrine\DoctrineSessionRepository;
 use Phil\WorkshopsBundle\Infrastructure\Doctrine\DoctrineWorkshopRepository;
 use Phil\WorkshopsBundle\Infrastructure\Translation\RefusalMessages;
+use Phil\WorkshopsBundle\Integration\Privacy\WorkshopsPrivacy;
 use Phil\WorkshopsBundle\Integration\Waitlist\SessionWaitlistListener;
 use Phil\WorkshopsBundle\Integration\Waitlist\SessionWaitlists;
 use Phil\WorkshopsBundle\Integration\Waitlist\WaitlistSeatClaims;
@@ -41,9 +43,9 @@ final class PhilWorkshopsBundleTest extends TestCase
         $container = $this->load([['max_seats' => 4, 'waitlist' => false]]);
 
         self::assertSame('phil_workshops', $this->extension()->getAlias());
-        self::assertSame(['service_container', DoctrineWorkshopRepository::class, DoctrineSessionRepository::class, DoctrineRegistrationRepository::class, BinaryKeysListener::class, Workshops::class, RefusalMessages::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', DoctrineWorkshopRepository::class, DoctrineSessionRepository::class, DoctrineRegistrationRepository::class, BinaryKeysListener::class, Workshops::class, RefusalMessages::class, WorkshopsPrivacy::class], array_keys($container->getDefinitions()));
 
-        foreach ([WorkshopRepository::class => DoctrineWorkshopRepository::class, SessionRepository::class => DoctrineSessionRepository::class, RegistrationRepository::class => DoctrineRegistrationRepository::class] as $port => $adapter) {
+        foreach ([WorkshopRepository::class => DoctrineWorkshopRepository::class, SessionRepository::class => DoctrineSessionRepository::class, RegistrationRepository::class => DoctrineRegistrationRepository::class, ParticipantRegistrations::class => DoctrineRegistrationRepository::class] as $port => $adapter) {
             self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition($adapter)->getArguments());
             self::assertSame($adapter, (string) $container->getAlias($port));
             self::assertTrue($container->getAlias($port)->isPublic());
@@ -63,6 +65,14 @@ final class PhilWorkshopsBundleTest extends TestCase
         self::assertTrue($container->getDefinition(Workshops::class)->isPublic());
         self::assertEquals([new Reference('translator')], $container->getDefinition(RefusalMessages::class)->getArguments());
         self::assertTrue($container->getDefinition(RefusalMessages::class)->isPublic());
+    }
+
+    public function testTheRegistrationsAreInTheRequestsOfPrivacyBundle(): void
+    {
+        $definition = $this->load([[]])->getDefinition(WorkshopsPrivacy::class);
+
+        self::assertEquals([new Reference(ParticipantRegistrations::class), new Reference(Workshops::class), new Reference('clock')], $definition->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $definition->getTags());
     }
 
     public function testTheDefaults(): void
