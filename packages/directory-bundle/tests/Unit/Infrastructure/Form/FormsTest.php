@@ -66,9 +66,10 @@ final class FormsTest extends TestCase
         $form->submit(['related' => ['played_at' => ['b'], 'heard_on' => 'c']]);
         self::assertSame(['played_at' => ['b'], 'heard_on' => ['c']], $related->getData());
 
-        $emptied = $this->forms()->create(ListingType::class, null, ['relations' => $relations]);
+        $emptied = $this->forms()->create(ListingType::class, ['related' => ['heard_on' => []]], ['relations' => $relations]);
+        self::assertNull($emptied->get('related')->get('heard_on')->getNormData());
         $emptied->submit(['related' => ['heard_on' => '']]);
-        self::assertSame(['played_at' => [], 'heard_on' => []], $emptied->get('related')->getData());
+        self::assertSame(['heard_on' => [], 'played_at' => []], $emptied->get('related')->getData());
 
         $this->expectException(InvalidOptionsException::class);
         $this->forms()->create(ListingType::class, null, ['relations' => 'none']);
@@ -174,7 +175,7 @@ final class FormsTest extends TestCase
         $fields = [];
 
         foreach ($form->all() as $name => $field) {
-            $fields[(string) $name] = [$field->getConfig()->getOption('label'), $field->isRequired(), $field->getConfig()->getOption('attr')];
+            $fields[(string) $name] = [$field->getConfig()->getOption('label'), $field->getConfig()->getRequired(), $field->getConfig()->getOption('attr')];
         }
 
         return $fields;

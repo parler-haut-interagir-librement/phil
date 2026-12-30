@@ -77,10 +77,10 @@ final class ListingType extends AbstractType
         foreach ($relations as $relation) {
             $field = $builder->create($relation['key'], ChoiceType::class, [
                 'label' => $relation['title'],
+                // The choices, listings of the site, follow it.
                 'translation_domain' => false,
                 'choices' => array_keys($relation['choices']),
                 'choice_label' => static fn (string $id): string => $relation['choices'][$id] ?? $id,
-                'choice_translation_domain' => false,
                 'multiple' => $relation['multiple'],
                 'required' => false,
             ]);
