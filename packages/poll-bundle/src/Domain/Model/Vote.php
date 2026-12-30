@@ -14,7 +14,8 @@ use Phil\Resource\ResourceReference;
  *
  * A named ballot carries its voter and the instant it was cast or last changed; a voter has at most one per poll. An
  * anonymous ballot carries neither: only the hash of the receipt given to its voter, by which they may change it, and
- * nothing that ties it to them — its identifier is random and it has no time.
+ * nothing that ties it to them — its identifier is random and it has no time. The ballot of an erased account carries
+ * its choices alone.
  *
  * The unique constraint on the poll and the voter also serves as the index of the ballots of a poll.
  */
@@ -36,7 +37,7 @@ final class Vote
         #[ORM\Column(name: 'poll', length: 36)]
         public readonly string $poll,
         #[ORM\Column(name: 'voter', length: 320, nullable: true)]
-        private readonly ?string $voter,
+        private ?string $voter,
         #[ORM\Column(name: 'receipt', length: 64, nullable: true)]
         private readonly ?string $receipt,
         #[ORM\Column(name: 'choices', type: 'json')]
@@ -100,6 +101,15 @@ final class Vote
         if (null !== $this->voter) {
             $this->castAt = self::second($now);
         }
+    }
+
+    /**
+     * Takes the voter off, with the instant, as their account is erased: the ballot still counts.
+     */
+    public function forgetVoter(): void
+    {
+        $this->voter = null;
+        $this->castAt = null;
     }
 
     private static function second(DateTimeImmutable $moment): DateTimeImmutable

@@ -34,6 +34,8 @@
 | `Phil\PollBundle\Infrastructure\Memory\InMemoryPollRepository`, `InMemoryVoteRepository` | `final class` | The in-memory stores, emptied between requests |
 | `Phil\PollBundle\Infrastructure\Twig\PollTwig` | `final readonly class` | The functions `phil_poll_ballot()`, `phil_poll_results()` and `phil_poll_kit()` |
 | `Phil\PollBundle\Infrastructure\DependencyInjection\PollServices` | `final class` | The services, and the tag `phil_poll.counting_method` |
+| `Phil\PollBundle\Domain\Contract\VoterRecords`, `CreatorPolls` | interface | The ballots and participations of a member, and the polls they created, for their requests |
+| `Phil\PollBundle\Infrastructure\Privacy\PollPrivacy` | `final readonly class` | Their export and their erasure, registered when phil/privacy-bundle is installed |
 
 | Template, script | Role |
 |---|---|

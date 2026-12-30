@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d78e72f6a1df2bb9cea293ab4f73a90023bf0488ff6135aaf9da0bd3bfe8b75b -->
+<!-- phil-dev source-sha256=129adf71180875ae25baffb6b765a4674b0dc4fb639ef76de8e44d980d4b9078 -->
 # phil/poll-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/poll-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/poll-bundle)
@@ -62,6 +62,7 @@ l'application en nomme un.
 | Les événements qui nomment le sondage : créé, bulletin déposé, modifié, retiré, fermé, supprimé | Implémenté et testé |
 | Les routes et les contrôleurs pour voter | Hors du bundle : les bundles qui reposent sur lui et l'application gardent les leurs |
 | Les notes, le jugement majoritaire ; les nuages de mots et les remue-méninges, des textes libres qui appellent la modération | Pas commencé : construits quand un site les demande |
+| Les bulletins et les sondages d'un membre dans l'export et l'effacement de ses données, avec phil/privacy-bundle | Implémenté et testé |
 
 ## Documentation
 

@@ -8,6 +8,7 @@ use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Phil\Poll\Ballot;
+use Phil\PollBundle\Domain\Contract\VoterRecords;
 use Phil\PollBundle\Domain\Exception\AlreadyVoted;
 use Phil\PollBundle\Domain\Model\Participation;
 use Phil\PollBundle\Domain\Model\Vote;
@@ -25,7 +26,7 @@ use UnexpectedValueException;
  * The ballots of a count are read with a plain query, row by row, without hydrating an entity each. The ballots and
  * participations of a deleted poll are removed by two queries, and the ones the entity manager holds are detached.
  */
-final readonly class DoctrineVoteRepository implements VoteRepository
+final readonly class DoctrineVoteRepository implements VoteRepository, VoterRecords
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -84,6 +85,52 @@ final readonly class DoctrineVoteRepository implements VoteRepository
     {
         $this->entityManager->remove($vote);
         $this->entityManager->flush();
+    }
+
+    #[Override]
+    public function votesOf(ResourceReference $voter): array
+    {
+        /** @var list<Vote> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('v')
+            ->from(Vote::class, 'v')
+            // `utf8mb4_bin` ignores the final spaces of a voter, which PHP does not.
+            ->where('v.voter = :voter AND LENGTH(v.voter) = LENGTH(:voter)')
+            ->orderBy('v.poll')
+            ->setParameter('voter', $voter->toString())
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function participationsOf(ResourceReference $voter): array
+    {
+        /** @var list<string> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('p.poll')
+            ->from(Participation::class, 'p')
+            ->where('p.voter = :voter AND LENGTH(p.voter) = LENGTH(:voter)')
+            ->orderBy('p.poll')
+            ->setParameter('voter', $voter->toString())
+            ->getQuery()
+            ->getSingleColumnResult();
+    }
+
+    #[Override]
+    public function forgetVoter(ResourceReference $voter): void
+    {
+        $this->entityManager->wrapInTransaction(function () use ($voter): void {
+            foreach ($this->votesOf($voter) as $vote) {
+                $vote->forgetVoter();
+            }
+
+            $this->entityManager->createQueryBuilder()
+                ->delete(Participation::class, 'p')
+                ->where('p.voter = :voter AND LENGTH(p.voter) = LENGTH(:voter)')
+                ->setParameter('voter', $voter->toString())
+                ->getQuery()
+                ->execute();
+        });
     }
 
     #[Override]

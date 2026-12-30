@@ -7,6 +7,8 @@ namespace Phil\PollBundle\Tests\Unit\Infrastructure;
 use DateTimeImmutable;
 use Phil\Poll\Ballot;
 use Phil\Poll\PollRules;
+use Phil\PollBundle\Domain\Contract\CreatorPolls;
+use Phil\PollBundle\Domain\Contract\VoterRecords;
 use Phil\PollBundle\Domain\Exception\AlreadyVoted;
 use Phil\PollBundle\Domain\Model\Participation;
 use Phil\PollBundle\Domain\Model\Poll;
@@ -222,6 +224,41 @@ abstract class RepositoryTestCase extends TestCase
 
         self::assertSame([0, false, 1, true], [$votes->count('p1'), $votes->hasParticipated('p1', $ada), $votes->count('p2'), $votes->hasParticipated('p2', $ada)]);
         self::assertSame([['a']], array_map(static fn (Ballot $ballot): array => $ballot->choices, iterator_to_array($votes->ballots('p2'), false)));
+    }
+
+    public function testAVoterAndACreatorAreForgotten(): void
+    {
+        [$polls, $votes] = $this->stores();
+        self::assertInstanceOf(CreatorPolls::class, $polls);
+        self::assertInstanceOf(VoterRecords::class, $votes);
+        [$ada, $bob, $gone] = [ResourceReference::of('user', 'ada'), ResourceReference::of('user', 'bob'), ResourceReference::of('member', 'gone')];
+
+        foreach (['p2' => 9, 'p1' => 10, 'p0' => 10] as $id => $hour) {
+            $polls->save($this->poll($id, \sprintf('2026-11-08 %02d:00:00', $hour), null));
+        }
+
+        foreach (['p2', 'p1'] as $poll) {
+            $votes->add(Vote::named($poll.'-ada', $poll, $ada, Ballot::of(['a']), new DateTimeImmutable('2026-11-08 10:00:00 UTC')));
+            $votes->add(Vote::named($poll.'-bob', $poll, $bob, Ballot::of(['b']), new DateTimeImmutable('2026-11-08 10:00:00 UTC')));
+        }
+
+        foreach (['p4', 'p3'] as $poll) {
+            $votes->add(Vote::anonymous($poll.'-x', $poll, hash('sha256', $poll.'x'), Ballot::of(['a'])), Participation::of($poll, $ada));
+            $votes->add(Vote::anonymous($poll.'-y', $poll, hash('sha256', $poll.'y'), Ballot::of(['a'])), Participation::of($poll, $bob));
+        }
+
+        self::assertSame(['p2', 'p0', 'p1'], array_map(static fn (Poll $poll): string => $poll->id, $polls->createdBy($ada)));
+        self::assertSame(['p1-ada', 'p2-ada'], array_map(static fn (Vote $vote): string => $vote->id, $votes->votesOf($ada)));
+        self::assertSame(['p3', 'p4'], $votes->participationsOf($ada));
+
+        $votes->forgetVoter($ada);
+        $polls->reassign($ada, $gone);
+
+        self::assertSame([[], [], []], [$polls->createdBy($ada), $votes->votesOf($ada), $votes->participationsOf($ada)]);
+        self::assertCount(3, $polls->createdBy($gone));
+        self::assertSame([2, 2, null], [$votes->count('p1'), $votes->count('p2'), $votes->ofVoter('p1', $ada)]);
+        self::assertCount(2, $votes->votesOf($bob));
+        self::assertSame(['p3', 'p4'], $votes->participationsOf($bob));
     }
 
     protected function poll(string $id, string $createdAt, ?ResourceReference $subject): Poll

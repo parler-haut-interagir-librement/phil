@@ -79,7 +79,7 @@ final class Poll
         #[ORM\Column(name: 'subject', length: 320, nullable: true)]
         private readonly ?string $subject,
         #[ORM\Column(name: 'created_by', length: 320)]
-        private readonly string $createdBy,
+        private string $createdBy,
         #[ORM\Column(name: 'created_at')]
         private readonly DateTimeImmutable $createdAt,
     ) {
@@ -224,6 +224,14 @@ final class Poll
     public function isCreatedBy(ResourceReference $actor): bool
     {
         return $this->createdBy === $actor->toString();
+    }
+
+    /**
+     * Gives the poll to another creator, as the account of the first is erased.
+     */
+    public function reassign(ResourceReference $creator): void
+    {
+        $this->createdBy = $creator->toString();
     }
 
     public function createdAt(): DateTimeImmutable

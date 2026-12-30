@@ -59,4 +59,13 @@ final class VoteTest extends TestCase
         self::assertSame('user:ada', $participation->voter()->toString());
         self::assertSame('A ballot was already cast by this voter in the poll "p1".', AlreadyVoted::in('p1')->getMessage());
     }
+
+    public function testTheBallotOfAnErasedAccountKeepsItsChoicesAlone(): void
+    {
+        $vote = Vote::named('v1', 'p1', ResourceReference::of('user', 'ada'), Ballot::of(['a']), new DateTimeImmutable('2026-11-08 10:00:00 UTC'));
+
+        $vote->forgetVoter();
+
+        self::assertSame([null, null, true, ['a']], [$vote->voter(), $vote->castAt(), $vote->isAnonymous(), $vote->ballot()->choices]);
+    }
 }

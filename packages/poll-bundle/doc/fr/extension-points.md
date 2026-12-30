@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=576d966237c7799ff4fade7e32e17aaac2931cbcfec092072ddb98e1594cf53b -->
+<!-- phil-dev source-sha256=ae318868fd1e8a6911b99a6ef901c2632b78829d06f3ac3eee33d8dbc65e14e6 -->
 # Points d'extension
 
 ## `PollPolicy`
@@ -82,6 +82,10 @@ vérifie que le sondage est ouvert à `$at` sur le sondage tel qu'il est mainten
 lu plus tôt —, exécute `$write`, puis augmente la révision, le tout ou rien, et empêche une fermeture de valider entre
 la vérification et l'écriture. Un `UPDATE` conditionnel dont on compte les lignes touchées, ou un verrou sur la ligne du
 sondage, y arrive ; renvoyer `false` sans appeler `$write` est le refus.
+
+`VoterRecords` et `CreatorPolls`, dans `Phil\PollBundle\Domain\Contract`, sont les ports des demandes d'accès et
+d'effacement, que les stockages du bundle implémentent ; une application qui remplace un stockage leur donne aussi un
+alias.
 
 ### Mise à niveau d'un stockage depuis la version 0.2
 

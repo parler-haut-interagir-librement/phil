@@ -10,6 +10,8 @@ phil_poll:
         pool: null           # a cache pool, such as "cache.app"; no count is kept when null
         lifetime: 3600       # the seconds a count is kept at most
     kit_subdirectory: null   # where the recipes of the kit are; the subdirectory of "ux_toolkit" when null
+    privacy:
+        account_kind: user   # the kind of the members when the data subjects are bare identifiers
 ```
 
 | Option | Default | What it does |
@@ -20,6 +22,7 @@ phil_poll:
 | `results_cache.pool` | `null` | The cache pool, a `Symfony\Contracts\Cache\CacheInterface`, where counts are kept until the poll next changes; none by default, every count reading every ballot. |
 | `results_cache.lifetime` | `3600` | The seconds a count is kept at most, 1 or more. |
 | `kit_subdirectory` | `null` | The subdirectory of the components directory holding the recipes of the kit, `ui` for `ui:Field`; the subdirectory of the `ux_toolkit` configuration when null, none without it. To set in an environment where the Toolkit is not enabled. |
+| `privacy.account_kind` | `user` | The kind of the references of the members when the data subjects of phil/privacy-bundle are named by their identifier alone, `42` for `user:42`. |
 
 ## The services
 

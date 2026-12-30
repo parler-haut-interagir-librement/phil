@@ -6,6 +6,7 @@ namespace Phil\PollBundle\Infrastructure\Memory;
 
 use DateTimeImmutable;
 use Override;
+use Phil\PollBundle\Domain\Contract\CreatorPolls;
 use Phil\PollBundle\Domain\Model\Poll;
 use Phil\PollBundle\Domain\Repository\PollRepository;
 use Phil\Resource\ResourceReference;
@@ -16,7 +17,7 @@ use Symfony\Contracts\Service\ResetInterface;
  * two requests, under PHP-FPM as in a worker, so that nothing a request writes reaches the next one. A test that reads
  * what an earlier request wrote uses the Doctrine store on SQLite.
  */
-final class InMemoryPollRepository implements PollRepository, ResetInterface
+final class InMemoryPollRepository implements PollRepository, CreatorPolls, ResetInterface
 {
     /** @var array<string, Poll> */
     private array $polls = [];
@@ -33,10 +34,21 @@ final class InMemoryPollRepository implements PollRepository, ResetInterface
     #[Override]
     public function ofSubject(ResourceReference $subject): array
     {
-        $polls = array_filter($this->polls, static fn (Poll $poll): bool => $poll->subject()?->equals($subject) ?? false);
-        usort($polls, static fn (Poll $a, Poll $b): int => [$a->createdAt()->getTimestamp(), $a->id] <=> [$b->createdAt()->getTimestamp(), $b->id]);
+        return $this->oldestFirst(array_filter($this->polls, static fn (Poll $poll): bool => $poll->subject()?->equals($subject) ?? false));
+    }
 
-        return $polls;
+    #[Override]
+    public function createdBy(ResourceReference $creator): array
+    {
+        return $this->oldestFirst(array_filter($this->polls, static fn (Poll $poll): bool => $poll->createdBy()->equals($creator)));
+    }
+
+    #[Override]
+    public function reassign(ResourceReference $creator, ResourceReference $replacement): void
+    {
+        foreach ($this->createdBy($creator) as $poll) {
+            $poll->reassign($replacement);
+        }
     }
 
     #[Override]
@@ -86,5 +98,17 @@ final class InMemoryPollRepository implements PollRepository, ResetInterface
     {
         $this->polls = [];
         $this->revisions = [];
+    }
+
+    /**
+     * @param array<string, Poll> $polls
+     *
+     * @return list<Poll>
+     */
+    private function oldestFirst(array $polls): array
+    {
+        usort($polls, static fn (Poll $a, Poll $b): int => [$a->createdAt()->getTimestamp(), $a->id] <=> [$b->createdAt()->getTimestamp(), $b->id]);
+
+        return $polls;
     }
 }

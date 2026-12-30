@@ -9,6 +9,7 @@ use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
+use Phil\PollBundle\Domain\Contract\CreatorPolls;
 use Phil\PollBundle\Domain\Model\Poll;
 use Phil\PollBundle\Domain\Repository\PollRepository;
 use Phil\Resource\ResourceReference;
@@ -25,7 +26,7 @@ use Throwable;
  * The transaction is the connection's, not `wrapInTransaction()`'s: a refusal raised before anything is flushed, a
  * ballot already cast, leaves the entity manager open.
  */
-final readonly class DoctrinePollRepository implements PollRepository
+final readonly class DoctrinePollRepository implements PollRepository, CreatorPolls
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -42,6 +43,25 @@ final readonly class DoctrinePollRepository implements PollRepository
     public function ofSubject(ResourceReference $subject): array
     {
         return $this->entityManager->getRepository(Poll::class)->findBy(['subject' => $subject->toString()], ['createdAt' => 'ASC', 'id' => 'ASC']);
+    }
+
+    #[Override]
+    public function createdBy(ResourceReference $creator): array
+    {
+        // The column keeps the collation of the database, which may take `Ann` for `ann`.
+        $polls = $this->entityManager->getRepository(Poll::class)->findBy(['createdBy' => $creator->toString()], ['createdAt' => 'ASC', 'id' => 'ASC']);
+
+        return array_values(array_filter($polls, static fn (Poll $poll): bool => $poll->createdBy()->equals($creator)));
+    }
+
+    #[Override]
+    public function reassign(ResourceReference $creator, ResourceReference $replacement): void
+    {
+        foreach ($this->createdBy($creator) as $poll) {
+            $poll->reassign($replacement);
+        }
+
+        $this->entityManager->flush();
     }
 
     #[Override]

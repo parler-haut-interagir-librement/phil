@@ -6,6 +6,26 @@ All notable changes to `phil/poll-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.2-alpha.
+
+**When upgrading:** if the application registered an exporter or an eraser of its own under the module name `polls`,
+remove it: phil/privacy-bundle refuses two modules of one name.
+
+### Security
+
+- With `phil/privacy-bundle` 0.6.4 or later, the ballots of a member, their participations in anonymous polls and the
+  polls they created are part of their access and erasure requests; they were missing from both, and an erasure reported
+  done left their reference beside their choices. The erasure takes the member off their ballots, which still count,
+  deletes their participations and gives their polls to `member:deleted-member`. See [Personal
+  data](doc/anonymity.md#personal-data).
+
+### Added
+
+- The option `privacy.account_kind`, `user` by default, for an application whose data subjects are bare identifiers, and
+  the ports `VoterRecords` and `CreatorPolls`, which both stores implement.
+
 ## 0.5.1-alpha - 2026-12-26
 
 ### Changed

@@ -16,6 +16,12 @@ return [
     ],
     'infection' => [
         'mutators' => [
+            // The build of the parent is empty.
+            'MethodCallRemoval' => ['ignoreSourceCodeByRegex' => ['.*parent::build\\(\\$container\\);.*']],
+            // The PHP filter keeps the polls of the creator only: the criterion spares reading the others.
+            'ArrayItemRemoval' => ['ignoreSourceCodeByRegex' => ['.*findBy\\(\\[\'createdBy\' => \\$creator->toString\\(\\)\\].*']],
+            // A named ballot holds the time it was cast: the null-safe call only serves the type of the getter.
+            'NullSafeMethodCall' => ['ignoreSourceCodeByRegex' => ['.*\\$vote->castAt\\(\\)\\?->format\\(.*']],
             // ⌈a × b ÷ c⌉ keeps a remainder below c; a remainder equal to c would only move a unit from the quotient to
             // the final rounding up, and a starts at bit 29 because it is at most a billion: both are equivalent mutants.
             'IncrementInteger' => [
