@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c6360f63c7721ae85e362195fef1bb44e704287a98c830f284cd1bc6420adca7 -->
+<!-- phil-dev source-sha256=0b0bc4ee6db2a488741ef28c2c505fb229a4a3c9934a1264afbd298ac4044c1b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,8 +15,8 @@ Développement seulement.
 
 ### Modifié
 
-- Les dépendances de développement acceptent `phil/forms-bundle` 0.5, la version mineure qu'ouvre sa branche principale,
-  ainsi que 0.4.
+- Les dépendances de développement acceptent `phil/forms-bundle` 0.6, la version mineure qu'ouvre sa branche principale,
+  ainsi que 0.4 et 0.5.
 - Les dépendances de développement exigent Symfony UX 3.9 (`symfony/stimulus-bundle`), pour son durcissement des
   requêtes auxquelles les composants répondent.
 - Les dépendances de développement acceptent `phil/forms-bundle` 0.3, la version mineure de sa branche principale et
