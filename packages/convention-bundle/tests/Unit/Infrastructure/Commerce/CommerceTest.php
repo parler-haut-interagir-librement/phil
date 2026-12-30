@@ -30,6 +30,7 @@ use Symfony\Component\Clock\MockClock;
 #[CoversClass(SessionSellables::class)]
 #[CoversClass(SessionPurchases::class)]
 #[CoversClass(SessionRefunds::class)]
+#[CoversClass(Programme::class)]
 final class CommerceTest extends TestCase implements OrderRepository
 {
     private Programme $programme;

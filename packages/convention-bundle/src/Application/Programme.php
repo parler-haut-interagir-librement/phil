@@ -271,7 +271,7 @@ final readonly class Programme
             return [];
         }
 
-        $sessions = array_values(array_unique(array_map(static fn (SignUp $signUp): string => 'session.'.$signUp->session, $paid)));
+        $sessions = array_map(static fn (SignUp $signUp): string => 'session.'.$signUp->session, $paid);
         // One order for everyone, so that two refunds never wait on each other.
         sort($sessions);
 
