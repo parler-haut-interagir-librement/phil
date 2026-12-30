@@ -23,7 +23,7 @@
         <button class="isButton isOutline" type="submit">{{ 'storefront.checkout.acknowledge'|trans }}</button>
     </form>
     {% endif %}
-    {% if issues|filter(issue => issue.kind == 'unavailable') is not empty %}
+    {% if issues|filter(issue => issue.kind in ['unavailable', 'quantity_above_limit']) is not empty %}
     <p><a href="{{ path('phil_commerce_storefront_cart') }}">{{ 'storefront.checkout.edit_cart'|trans }}</a></p>
     {% endif %}
 </section>
