@@ -12,6 +12,7 @@ change them, and its CHANGELOG says how.
 | Keep the questions elsewhere than Doctrine | Alias `Phil\QaBundle\Domain\Contract\QuestionRepositoryInterface` to your own service. |
 | React to a change | Listen to `QuestionAsked`, `QuestionClosed`, `QuestionReopened`, `QuestionDeleted`, `AnswerPosted`, `AnswerDeleted`, `AnswerAccepted`, `AnswerUnaccepted` or `AcceptanceReminderDue`; each carries identifiers only, so a listener reads the rest from the services. |
 | Render the pages | Render `@PhilQa/questions.html.twig` and `question.html.twig` from your controllers, see [Templates](templates.md), or read `QaPages::questions()`, `page()` and `votedBy()` in your own templates, and `QaPageJsonLd` for the structured data. |
+| Answer the access and erasure requests | Install phil/privacy-bundle; alias `Phil\QaBundle\Domain\Contract\AuthoredPostsInterface` too when the posts are kept elsewhere. |
 
 The values of `CloseReason`, `QuestionSort`, `AnswerSort`, `QaAction` and `RecognitionReason`, the subjects
 `qa:question:<id>` and `qa:answer:<id>` of the recognitions, and the names of the tables are part of the behaviour the

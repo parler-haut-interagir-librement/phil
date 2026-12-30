@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\QaBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use Phil\QaBundle\Domain\Contract\AuthoredPostsInterface;
 use Phil\QaBundle\Domain\Contract\QuestionRepositoryInterface;
 use Phil\QaBundle\Domain\Enum\CloseReason;
 use Phil\QaBundle\Domain\Enum\PostKind;
@@ -340,6 +341,24 @@ abstract class RepositoryContract extends TestCase
         self::assertSame('cy', $this->store()->findAnswer(self::A2)?->author());
         self::assertNull($this->store()->find(self::Q3)?->acceptedBy());
         self::assertSame(0, $this->store()->reassign('nobody', 'ghost'));
+    }
+
+    public function testThePostsOfAnAuthor(): void
+    {
+        $this->question(self::Q3, '2026-12-01 11:00', 'course-2');
+        $this->question(self::Q2, '2026-12-01 10:00');
+        $this->question(self::Q1, '2026-12-01 10:00');
+        $this->question('01JKQ00000000000000000000D', '2026-12-01 09:00', author: 'bob');
+        $this->answer(self::A2, self::Q1, 'ana', '2026-12-01 12:00');
+        $this->answer(self::A1, self::Q2, 'ana', '2026-12-01 12:00');
+        $this->answer('01JKA00000000000000000000C', self::Q3, 'bob', '2026-12-01 11:30');
+        $this->refresh();
+        $store = $this->store();
+        self::assertInstanceOf(AuthoredPostsInterface::class, $store);
+
+        self::assertSame([self::Q1, self::Q2, self::Q3], self::ids($store->questionsBy('ana')));
+        self::assertSame([self::A1, self::A2], self::ids($store->answersBy('ana')));
+        self::assertSame([[], []], [$store->questionsBy('Ana'), $store->answersBy('Ana')]);
     }
 
     public function testRowsOfTheSameInstantFallToTheIdentifier(): void

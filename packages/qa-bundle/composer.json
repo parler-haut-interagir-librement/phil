@@ -34,6 +34,7 @@
     },
     "require-dev": {
         "phil/bench": "^0.1@dev",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phil/reputation": "^0.1@dev || ^0.2@dev",
         "phil/user-blocks": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
@@ -43,9 +44,11 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "phil/privacy-bundle": "<0.6.4",
         "twig/twig": "<3.32.1"
     },
     "suggest": {
+        "phil/privacy-bundle": "For a member's questions, answers and votes in the export and the erasure of their data",
         "phil/reputation": "Recognizes the authors of upvoted and accepted posts in a reputation, through phil_qa.reputation.",
         "phil/user-blocks": "Refuses the answers and votes between two members one of whom blocks the other, through phil_qa.user_blocks."
     },

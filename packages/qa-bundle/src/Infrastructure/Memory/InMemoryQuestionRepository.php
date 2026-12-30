@@ -6,6 +6,7 @@ namespace Phil\QaBundle\Infrastructure\Memory;
 
 use DateTimeImmutable;
 use Override;
+use Phil\QaBundle\Domain\Contract\AuthoredPostsInterface;
 use Phil\QaBundle\Domain\Contract\QuestionRepositoryInterface;
 use Phil\QaBundle\Domain\Enum\QuestionSort;
 use Phil\QaBundle\Domain\Model\Answer;
@@ -15,7 +16,7 @@ use Phil\QaBundle\Domain\Model\Vote;
 /**
  * The questions, answers and votes in memory, for tests and scripts; nothing outlives the process.
  */
-final class InMemoryQuestionRepository implements QuestionRepositoryInterface
+final class InMemoryQuestionRepository implements QuestionRepositoryInterface, AuthoredPostsInterface
 {
     /** @var array<string, Question> */
     private array $questions = [];
@@ -205,6 +206,33 @@ final class InMemoryQuestionRepository implements QuestionRepositoryInterface
         }
 
         return $changed;
+    }
+
+    #[Override]
+    public function questionsBy(string $author): array
+    {
+        return $this->postsBy($this->questions, $author);
+    }
+
+    #[Override]
+    public function answersBy(string $author): array
+    {
+        return $this->postsBy($this->answers, $author);
+    }
+
+    /**
+     * @template T of Question|Answer
+     *
+     * @param array<string, T> $posts
+     *
+     * @return list<T>
+     */
+    private function postsBy(array $posts, string $author): array
+    {
+        $posts = array_filter($posts, static fn (Question|Answer $post): bool => $post->author() === $author);
+        usort($posts, static fn (Question|Answer $a, Question|Answer $b): int => [$a->createdAt(), $a->id()] <=> [$b->createdAt(), $b->id()]);
+
+        return $posts;
     }
 
     private function key(string $postId, string $voter): string

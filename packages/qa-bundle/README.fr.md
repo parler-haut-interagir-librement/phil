@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=79b9c36d51ad75f46df47a3291a7399385ed686e5859e1daa24ad023874f2678 -->
+<!-- phil-dev source-sha256=73f0edf7d2f36810740b20f6ada9b58307d2c78a3cbc3f052a4931aab18356d2 -->
 # phil/qa-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/qa-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/qa-bundle)
@@ -48,6 +48,7 @@ acceptée, puis les autres par votes.
 | Intégrations de `phil/reputation` et de `phil/user-blocks` | Implémenté et testé |
 | Gabarits Twig de la liste et de la page, en anglais et en français | Implémenté et testé |
 | Magasins Doctrine et mémoire ; la configuration du bundle `phil_qa` | Implémenté et testé |
+| Les questions, les réponses et les votes d'un membre dans l'export et l'effacement de ses données, avec phil/privacy-bundle | Implémenté et testé |
 
 ## Documentation
 

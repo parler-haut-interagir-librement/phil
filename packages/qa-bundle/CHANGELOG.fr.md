@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=03f7bf39e595daa44bf64141ed1a6c1757931962b81c7275fab005cdbb26fe76 -->
+<!-- phil-dev source-sha256=97c5ca8978a796c8a19e0092968db52617fd078cf2f7115a2cbf93d9eae4f094 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `phil/qa-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+**À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
+`qa`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.
+
+### Sécurité
+
+- Avec `phil/privacy-bundle` 0.6.4 ou plus récent, les questions, les réponses et les votes d'un membre font partie de
+  ses demandes d'accès et d'effacement ; ils manquaient aux deux, et un effacement déclaré fait les laissait à moins que
+  l'application n'appelle elle-même `QaMaintenance::forgetMember()`. Voir [Données
+  personnelles](doc/fr/questions-and-answers.md#données-personnelles).
+
+### Ajouté
+
+- Le port `AuthoredPostsInterface`, qui lit toutes les questions et les réponses d'un membre.
 
 ## 0.4.0-alpha - 2026-12-29
 
