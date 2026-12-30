@@ -41,4 +41,9 @@ return [
     'post.hidden_notice' => 'A moderator hid this reply: only the moderators see it.',
     'post.in_reply' => 'In reply to this post',
     'post.in_reply_elsewhere' => 'In reply to a post on another page',
+    'history.title' => 'Former texts',
+    'history.back' => 'Back to the post',
+    'history.version' => 'Version {number}',
+    'history.replaced' => 'replaced on',
+    'history.empty' => 'This post has no former text.',
 ];

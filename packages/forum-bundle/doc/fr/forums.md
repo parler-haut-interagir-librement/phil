@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=09addbc017188c47e89bef76f3e0abff960e292bcb80eea466d56bc673ee3bff -->
+<!-- phil-dev source-sha256=9e631437122544e2c11721eb93ef84dda65680e97b9174627c079e05be646493 -->
 # Utiliser les forums
 
 Chaque partie d'un forum a son propre service, public dans le conteneur. Les services prennent des identifiants de
@@ -13,7 +13,7 @@ changer — et les vérifient. Les fils et les réponses sont nommés par des UL
 | `Votes` | Vote pour un fil ou une réponse, et retire le vote |
 | `Splits` | Fusionne un fil dans un autre, scinde des réponses vers un nouveau fil |
 | `ReadMarks` | Marque des fils comme lus, et dit ce qui est nouveau depuis |
-| `ForumPages` | Liste les fils d'un forum, parcourt un fil, trouve où vit maintenant une réponse |
+| `ForumPages` | Liste les fils d'un forum, parcourt un fil, donne les anciens textes d'un message, trouve où vit maintenant une réponse |
 | `ForumMaintenance` | Exécute les minuteries, archive les fils inactifs, rafraîchit les clés Hot, oublie un membre effacé |
 
 Chaque refus est une exception qui implémente `Domain\Exception\ForumExceptionInterface`, avec un message destiné au
@@ -76,6 +76,31 @@ $replies->delete($first->id(), 'tutor-7');
 Un fil contient au plus 10 000 réponses. L'auteur révise une réponse tant que le fil accepte des réponses ; un
 modérateur à tout moment. Supprimer une réponse retire ses votes ; les réponses qui lui répondaient gardent son
 identifiant comme parent.
+
+## Anciens textes
+
+Chaque révision d'un fil ou d'une réponse garde le texte qu'elle remplace, avec son auteur et sa date. Une révision qui
+ne change aucun texte ne garde rien, et deux révisions au même moment n'en perdent aucun.
+
+```php
+$formerTexts = $pages->history($replyId, viewer: 'member-9', limit: 50);   // the latest first
+$formerTexts[0]->body;         // the text, with title and link for a thread
+$formerTexts[0]->author;       // who wrote it: the author, or a moderator
+$formerTexts[0]->writtenAt;    // null for the text posted first
+$formerTexts[0]->replacedAt;
+```
+
+- **Seuls l'auteur et les modérateurs les lisent** ; toute autre personne est refusée avec `ActionNotAllowed`. Ceux
+  d'un message qu'un modérateur a masqué, ou d'un message dans un fil masqué, sont pour les modérateurs seulement : pour
+  son auteur, le message est introuvable.
+- **Une correction ne laisse rien**, ni ancien texte ni date de modification, quand son auteur la fait dans les cinq
+  minutes qui suivent la publication, que personne d'autre n'a répondu et que le message n'a jamais été modifié.
+  `correction_seconds` règle la durée, `0` pour garder chaque révision. La réponse d'une autre personne dans le fil
+  répond à son ouverture ; une réponse à une réponse répond à celle-ci. La révision d'un modérateur est toujours gardée.
+- Ils durent autant que leur message : supprimés avec lui, déplacés avec lui par une fusion ou une scission, et effacés
+  avec le compte de son auteur.
+
+`editedAt()` et `editedBy()` du message disent quand son texte a changé la dernière fois et qui l'a changé.
 
 ## Votes
 
@@ -192,10 +217,15 @@ premières parties, ou une seule avec `--timers`, `--archive` ou `--keys`.
 | `runTimers()` | Applique les minuteries échues, la plus ancienne d'abord |
 | `archiveInactive()` | Archive les fils sans activité depuis le nombre de jours que fixe leur forum, forum après forum |
 | `refreshKeys()` | Recalcule les clés Hot gardées tant qu'elles s'atténuent, la plus ancienne d'abord |
-| `forgetMember()` | Oublie un membre effacé : ses votes partent avec les comptes qu'ils ont donnés, ses marques de lecture partent, et ses fils et ses réponses passent à `stand_in` |
+| `forgetMember()` | Oublie un membre effacé : ses votes partent avec les comptes qu'ils ont donnés, ses marques de lecture partent, et ses fils et ses réponses passent à `stand_in`, sans leurs anciens textes |
+| `exportMember()` | Donne ce qu'un membre a écrit, messages masqués compris, avec leurs anciens textes : la réponse à une demande d'accès |
 
 L'application appelle `forgetMember()` depuis son propre effacement d'un compte, puis supprime ou réécrit les textes si
 ses règles l'exigent.
+
+Avec `privacy: true`, `ForumPrivacy` répond aux demandes d'effacement et d'accès de `phil/privacy-bundle` par ces deux
+méthodes, comme module `forum`. Un ancien texte écrit par un modérateur est indiqué comme n'étant pas du membre ; le
+modérateur n'est pas nommé.
 
 ## Événements
 

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\CommentsBundle\Application;
 
 use Closure;
+use DateTimeImmutable;
 use Phil\CommentsBundle\Application\Event\CommentDeleted;
 use Phil\CommentsBundle\Application\Event\CommentWritten;
 use Phil\CommentsBundle\Application\Exception\CommentRefused;
@@ -18,6 +19,9 @@ use Phil\CommentsBundle\Domain\Model\Thread;
 use Phil\CommentsBundle\Domain\Repository\CommentRepository;
 use Phil\CommentsBundle\Domain\Repository\ThreadRepository;
 use Phil\CommentsBundle\Domain\ValueObject\Anchor;
+use Phil\CommentsBundle\Domain\ValueObject\FormerText;
+use Phil\DoctrineBehaviours\CorrectionWindow;
+use Phil\DoctrineBehaviours\Versions;
 use Phil\Resource\ResourceReference;
 use Phil\Ujo\Document;
 use Psr\Clock\ClockInterface;
@@ -47,6 +51,7 @@ final readonly class Comments
         ?Closure $ids = null,
         private ?EventDispatcherInterface $events = null,
         private Interactions $interactions = new AllInteractions(),
+        private CorrectionWindow $corrections = new CorrectionWindow(),
     ) {
         $this->ids = $ids ?? static fn (): string => Uuid::v7()->toRfc4122();
     }
@@ -122,7 +127,8 @@ final readonly class Comments
     }
 
     /**
-     * Edits a comment, the author's own or one the policy lets them moderate.
+     * Edits a comment, the author's own or one the policy lets them moderate, and keeps the text it had, unless the
+     * author corrects it soon after writing it and nobody else commented after them.
      *
      * @throws NotFound       when there is no such comment
      * @throws CommentRefused when it is someone else's and the author may not moderate it
@@ -131,11 +137,42 @@ final readonly class Comments
     public function edit(string $comment, ResourceReference $author, string $body): Discussion
     {
         [$found, $thread] = $this->mine($comment, $author, 'edit this comment');
-        $found->edit($body, $this->clock->now());
-        $this->comments->save($found);
+        $now = $this->clock->now();
+        $edited = $this->comments->edit($found, function () use ($found, $author, $body, $now): bool {
+            $correction = $this->isCorrection($found, $author, $now);
+
+            return $found->edit($body, $author, $now, $correction) && !$correction;
+        });
+
+        if (!$edited) {
+            throw NotFound::comment($comment);
+        }
+
         $this->events?->dispatch(new CommentWritten($found, $thread, true));
 
         return $this->discussion($thread);
+    }
+
+    /**
+     * The former texts of a comment, the latest first: for its author, while they may read the comments of its
+     * resource, and for those the policy lets moderate it.
+     *
+     * @param positive-int $limit
+     *
+     * @return list<FormerText>
+     *
+     * @throws NotFound       when there is no such comment
+     * @throws CommentRefused when the reader neither wrote it nor may moderate it
+     */
+    public function history(string $comment, ResourceReference $reader, int $limit = Versions::DEFAULT_LIST_LIMIT): array
+    {
+        $found = $this->comments->get($comment) ?? throw NotFound::comment($comment);
+
+        if ((!$found->isBy($reader) || !$this->policy->mayRead($reader, $this->thread($found->thread)->subject())) && !$this->policy->mayModerate($reader, $found)) {
+            throw CommentRefused::because('read the former texts of this comment');
+        }
+
+        return $this->comments->formerTexts($found, $limit);
     }
 
     /**
@@ -329,6 +366,22 @@ final readonly class Comments
         $this->events?->dispatch(new CommentWritten($comment, $thread));
 
         return new Discussion($thread, [$comment]);
+    }
+
+    private function isCorrection(Comment $comment, ResourceReference $by, DateTimeImmutable $now): bool
+    {
+        if (!$comment->isBy($by) || $comment->editedAt() instanceof DateTimeImmutable || !$this->corrections->covers($comment->createdAt(), $now)) {
+            return false;
+        }
+
+        $answered = false;
+
+        foreach ($this->comments->ofThreads([$comment->thread]) as $other) {
+            // Only what comes after the comment answers it.
+            $answered = $other->id !== $comment->id && ($answered || !$other->isBy($by));
+        }
+
+        return !$answered;
     }
 
     private function discussion(Thread $thread): Discussion

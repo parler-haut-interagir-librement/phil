@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a10ef70c46778d748029da3293b8c45c0105488e9a8340e6e00c240b661ef8ac -->
+<!-- phil-dev source-sha256=3e0096ca3c9615ceb94c8cb776b3af592a14fb8d79acd683161d262b5cc5e0d4 -->
 # Référence
 
 ## Domaine
@@ -7,6 +7,7 @@
 |---|---|
 | `Domain\ValueObject\Anchor` | Où se trouve un passage — bloc, champ, positions des caractères — et ce qu'il dit, avec son contexte |
 | `Domain\ValueObject\Suggestion` | Le remplacement que propose un fil, et où en est la décision à son sujet |
+| `Domain\ValueObject\FormerText` | Un texte qu'une modification a remplacé : son numéro, son auteur, quand il a été écrit et remplacé |
 | `Domain\ValueObject\Member` | La référence d'un auteur ou d'un acteur telle qu'elle est gardée : un identifiant stable, jamais une adresse de courriel |
 | `Domain\Anchoring\Passage` | Un texte où les passages sont cherchés : un champ d'un bloc, ou un texte simple |
 | `Domain\Anchoring\Reanchoring` | Retrouve un passage dans des textes qui ont changé |
@@ -23,6 +24,7 @@
 | Classe | Rôle |
 |---|---|
 | `Application\Comments` | Les fils ouverts sur des passages et sur la page, répondus, modifiés, supprimés, résolus, rouverts, décidés, appliqués et réancrés |
+| `Application\MemberComments` | Ce qu'un membre a écrit, exporté ou cédé |
 | `Application\Event\CommentWritten`, `CommentDeleted` | Un commentaire écrit ou modifié, un commentaire supprimé, signalés au répartiteur d'événements |
 | `Application\Discussion` | Un fil avec ses commentaires |
 | `Application\UjoPassages` | Les textes d'un document UJO, et un passage qui y est remplacé |
@@ -39,6 +41,7 @@
 | `Infrastructure\Doctrine\DoctrineThreadRepository`, `DoctrineCommentRepository` | Les stockages sur le gestionnaire d'entités |
 | `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM |
 | `Infrastructure\Memory\InMemoryThreadRepository`, `InMemoryCommentRepository` | Les stockages en mémoire, pour les tests, vidés entre deux requêtes (`kernel.reset`) |
+| `Infrastructure\Privacy\CommentsPrivacy` | Le module `comments` des demandes de `phil/privacy-bundle` |
 | `Infrastructure\Http\CommentsController` | Les points de terminaison |
 | `Infrastructure\Http\CommentsRequest` | Si une requête vient du contrôleur de ce site : son en-tête, le `Sec-Fetch-Site` du navigateur et le jeton CSRF sans état `phil_comments` sauf pour une méthode sûre ; le nom du témoin du jeton |
 | `Infrastructure\Http\DiscussionJson` | Un fil tel que les points de terminaison le répondent, pour une personne qui consulte |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb21a0f3d08f30c3bdac674939a6576d74c43ee90ea2a46ac5e68d30d5f14bd5 -->
+<!-- phil-dev source-sha256=b1c56e0e8d715109994cad5f31c0dbc0455240e06a9e934478465271a61a8509 -->
 # Points de terminaison
 
 Importés de `config/routes.php` sous le préfixe de l'application, ici `/_comments`. Chaque point de terminaison ne
@@ -28,6 +28,7 @@ l'application a configuré son fournisseur d'auteurs et sa politique. Les corps 
 | `phil_comments_accept` | `POST /threads/{thread}/accept` | — | `200 {"thread"}` |
 | `phil_comments_reject` | `POST /threads/{thread}/reject` | — | `200 {"thread"}` |
 | `phil_comments_edit` | `POST /comments/{comment}/edit` | `{"body"}` | `200 {"thread"}` |
+| `phil_comments_history` | `GET /comments/{comment}/history` | — | `200 {"history": [ancien texte, …]}`, le plus récent d'abord, 50 au plus |
 | `phil_comments_delete` | `POST /comments/{comment}/delete` | — | `200 {"thread"}`, `{"thread": null}` quand le fil est parti avec son dernier commentaire |
 
 Les formulaires simples des commentaires sur une page envoient à une route de plus, importée de
@@ -65,6 +66,16 @@ pour un fil orphelin, dont le passage n'a été trouvé nulle part à la derniè
 
 `may` dit ce que la personne qui consulte peut faire, selon la politique : résoudre et rouvrir, décider de la
 suggestion, répondre ; sur un commentaire, le modifier et le supprimer.
+
+## Un ancien texte
+
+```json
+{"number": 1, "author": {"ref": "user:ada", "name": "Ada"}, "body": "A dgo?", "writtenAt": null, "replacedAt": "2026-11-06T11:00:00+00:00"}
+```
+
+`writtenAt` est `null` pour le texte publié en premier, qui a la date du commentaire. La réponse est pour l'auteur du
+commentaire et les modérateurs seulement, `403 refused` pour toute autre personne ; voir
+[Anciens textes](threads.md#anciens-textes).
 
 ## Erreurs
 

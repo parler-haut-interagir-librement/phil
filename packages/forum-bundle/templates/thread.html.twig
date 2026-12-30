@@ -8,6 +8,8 @@
       names           the names shown for member identifiers; the identifier when absent
       previous_url    the address of the previous page of replies, when there is one
       next_url        the address of the next page of replies, when there is one
+      history_urls    the address of the former texts of a post, by its identifier, for the posts whose history the
+                      reader may read: its author and the moderators; the mention "edited" links to it. None by default
       layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
     The application overrides "post_body" to render a body in its own format, from the "post" variable: by default the
     body shows as plain text. It puts its vote, reply and moderation forms, with their CSRF tokens, in "post_actions"
@@ -21,6 +23,7 @@
 {% set thread = page.thread %}
 {% set names = names|default({}) %}
 {% set voted = voted|default([]) %}
+{% set history_urls = history_urls|default({}) %}
 {% set on_page = [thread.id] %}
 {% for each in page.posts %}{% set on_page = on_page|merge([each.id]) %}{% endfor %}
 
@@ -51,7 +54,7 @@
             {{ 'post.votes'|trans({count: thread.upvotes}) }}{% if thread.id in voted %} · {{ 'post.voted'|trans }}{% endif %}
             · {{ names[thread.author]|default(thread.author) }},
             <time datetime="{{ thread.createdAt|date('Y-m-d\\TH:i:sP') }}">{{ thread.createdAt|date('Y-m-d') }}</time>
-            {% if thread.editedAt is not null %}· {{ 'post.edited'|trans }}{% endif %}
+            {% if thread.editedAt is not null %}· {% if history_urls[thread.id] is defined %}<a href="{{ history_urls[thread.id] }}">{{ 'post.edited'|trans }}</a>{% else %}{{ 'post.edited'|trans }}{% endif %}{% endif %}
         </p>
         {% block thread_actions %}{% endblock %}
     </article>
@@ -92,7 +95,7 @@
                     {{ 'post.votes'|trans({count: post.upvotes}) }}{% if post.id in voted %} · {{ 'post.voted'|trans }}{% endif %}
                     · {{ names[post.author]|default(post.author) }},
                     <time datetime="{{ post.createdAt|date('Y-m-d\\TH:i:sP') }}">{{ post.createdAt|date('Y-m-d') }}</time>
-                    {% if post.editedAt is not null %}· {{ 'post.edited'|trans }}{% endif %}
+                    {% if post.editedAt is not null %}· {% if history_urls[post.id] is defined %}<a href="{{ history_urls[post.id] }}">{{ 'post.edited'|trans }}</a>{% else %}{{ 'post.edited'|trans }}{% endif %}{% endif %}
                 </p>
                 {% block post_actions %}{% endblock %}
             </article>

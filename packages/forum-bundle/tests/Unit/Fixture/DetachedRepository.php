@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ForumBundle\Tests\Unit\Fixture;
 
+use Closure;
 use DateTimeImmutable;
 use Override;
 use Phil\ForumBundle\Domain\Contract\ForumRepositoryInterface;
@@ -430,6 +431,59 @@ final class DetachedRepository implements ForumRepositoryInterface
         $this->record('removeReadMarksOf', \func_get_args());
 
         return $this->inner->removeReadMarksOf($member);
+    }
+
+    #[Override]
+    public function revise(Post|Thread $post, Closure $change): void
+    {
+        $this->calls[] = ['revise', [$this->copy($post)]];
+
+        $this->inner->revise($post, $change);
+
+        if ($post instanceof Post) {
+            $this->inner->savePost($this->copy($post));
+        } else {
+            $this->inner->save($this->copy($post));
+        }
+    }
+
+    #[Override]
+    public function isAnswered(Post|Thread $post): bool
+    {
+        $this->record('isAnswered', \func_get_args());
+
+        return $this->inner->isAnswered($post);
+    }
+
+    #[Override]
+    public function formerTexts(Post|Thread $post, int $limit): array
+    {
+        $this->record('formerTexts', \func_get_args());
+
+        return $this->inner->formerTexts($post, $limit);
+    }
+
+    #[Override]
+    public function moveFormerTexts(Post|Thread $from, Post|Thread $to): void
+    {
+        $this->record('moveFormerTexts', \func_get_args());
+
+        $this->inner->moveFormerTexts($from, $to);
+
+        // A flush writes what is managed only: the number of a post never saved is not kept.
+        if ($to instanceof Post && $this->inner->findPost($to->id()) instanceof Post) {
+            $this->inner->savePost($this->copy($to));
+        } elseif ($to instanceof Thread && $this->inner->find($to->id()) instanceof Thread) {
+            $this->inner->save($this->copy($to));
+        }
+    }
+
+    #[Override]
+    public function writtenBy(string $author): array
+    {
+        $this->record('writtenBy', \func_get_args());
+
+        return $this->inner->writtenBy($author);
     }
 
     #[Override]

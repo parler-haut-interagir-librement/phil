@@ -6,6 +6,33 @@ All notable changes to `phil/comments-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha.
+
+**When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, which adds `edited_by` and the
+number of the text to the comments, and the table `phil_record_version`; every row is kept. See
+[Upgrading from 0.4](doc/installation.md#upgrading-from-04).
+
+### Added
+
+- Each edit of a comment keeps the text it replaces, with its author and its date; it was lost, only the date of the
+  edit remained. `Comments::history()` and the endpoint `GET /comments/{comment}/history` give the former texts to the
+  author and the moderators only.
+- A correction by the author within five minutes, before anyone else commented, leaves neither a former text nor the
+  mention of an edit; `correction_seconds` sets the time.
+- `Comment::editedBy()` names who last changed the text.
+- `MemberComments` exports what a member wrote, former texts included, and hands it over to `stand_in` when their
+  account is erased; `privacy: true` registers `CommentsPrivacy`, which answers the erasure and access requests of
+  `phil/privacy-bundle`. The comments were missing from both.
+
+### Changed
+
+- **Break**: `Comment::edit()` takes who edits, and tells whether the text changed. A `CommentRepository` of the
+  application adds `edit()`, `formerTexts()`, `by()` and `reassign()`, and deletes the former texts in `remove()`; a
+  `ThreadRepository` adds `by()` and `reassign()`.
+- Requires `phil/doctrine-behaviours`, whose versions hold the former texts.
+
 ## 0.4.1-alpha - 2026-12-26
 
 ### Changed

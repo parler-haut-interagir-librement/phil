@@ -13,9 +13,9 @@ Every public type of the package, with its role. The services marked public can 
 | `Application\Votes` | Public. Votes and withdraws votes. |
 | `Application\Splits` | Public. Merges threads and splits replies off. |
 | `Application\ReadMarks` | Public. The read marks: unread threads, unread count, first unread reply. |
-| `Application\ForumPages` | Public. Listings of a forum, pages of a thread, where a reply lives now. |
+| `Application\ForumPages` | Public. Listings of a forum, pages of a thread, former texts of a post, where a reply lives now. |
 | `Application\ThreadPage` | A page of a thread: the thread, its replies, the sort, whether a merge redirected. |
-| `Application\ForumMaintenance` | Public. Timers, archiving, Hot keys, forgetting an erased member. |
+| `Application\ForumMaintenance` | Public. Timers, archiving, Hot keys, forgetting an erased member, exporting what a member wrote. |
 | `Application\PostingRules` | The limits of new accounts, the slow mode and the blocks, checked before a post. |
 | `Application\Board` | Internal. What the services share: lookups, paths, rights, counts, Hot keys. |
 | `Infrastructure\Console\MaintainCommand` | The command `phil:forum:maintain`, with symfony/console. |
@@ -32,6 +32,7 @@ Every public type of the package, with its role. The services marked public can 
 | `Application\Contract\InteractionsInterface` | Whether a member may reply to another. |
 | `Infrastructure\Defaults\AllInteractions` | The default: everyone may reply to everyone. |
 | `Integration\UserBlocks\UserBlocksInteractions` | The blocks of phil/user-blocks. |
+| `Integration\Privacy\ForumPrivacy` | The module `forum` of the requests of phil/privacy-bundle. |
 | `Domain\Contract\ForumRepositoryInterface` | Where forums, threads, replies, votes and read marks are kept. |
 | `Infrastructure\Doctrine\DoctrineForumRepository` | The Doctrine ORM store, bounded queries on indexed columns. |
 | `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers of members and of their subjects in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
@@ -46,6 +47,7 @@ Every public type of the package, with its role. The services marked public can 
 | `Domain\Model\Forum` | A forum: key, parent, title, description, tags, slow mode, archiving delay. |
 | `Domain\Model\Thread` | A thread: link, text or both, tags, counts, Hot key, pin, closing, archiving, visibility, timer, merge target. |
 | `Domain\Model\Post` | A reply: its thread, its author, its text, the post it answers, its visibility and votes. |
+| `Domain\FormerText` | A text a revision replaced: its number, its author, when it was written and replaced. |
 | `Domain\Model\Vote` | One member's vote for a thread or a reply. |
 | `Domain\Model\ReadMark` | How far a member read a thread. |
 | `Domain\Identifier` | The checks and limits of every value: keys, members, titles, texts, links, tags, pages. |

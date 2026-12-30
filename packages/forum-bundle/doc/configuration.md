@@ -23,6 +23,8 @@ phil_forum:
     user_blocks: Phil\UserBlocks\UserBlocks
     moderation: true
     stand_in: deleted-member
+    correction_seconds: 300
+    privacy: true
 ```
 
 | Option | Default | What it does |
@@ -43,6 +45,8 @@ phil_forum:
 | `user_blocks` | `null` | The service, a `Phil\UserBlocks\UserBlocks`, whose blocks refuse replies between two members. |
 | `moderation` | `false` | Registers the threads and replies as targets of phil/moderation-bundle: `forum.thread` and `forum.post`. |
 | `stand_in` | `deleted-member` | The member the threads and replies of an erased account are given to. |
+| `correction_seconds` | `300` | The seconds after a post during which its author corrects it without leaving a former text nor the mention of an edit, 0 to 86,400; `0` keeps every revision. See [Former texts](forums.md#former-texts). |
+| `privacy` | `false` | Registers `ForumPrivacy`, the forums' part of the erasure and access requests of `phil/privacy-bundle`. |
 
 The moderators of a forum skip the limits of new accounts, the slow mode and the closing of a thread.
 

@@ -51,10 +51,13 @@ final readonly class Splits
 
         $opening = new Post($from->id(), $into->id(), $from->author(), trim(($from->link() ?? '')."\n\n".($from->body() ?? '')), null, $from->createdAt());
         $opening->show($from->visibility());
+        $opening->carryEdit($from);
 
         $this->board->repository->moveAll($from->id(), $into->id());
         $opening->countVotes($this->board->repository->countVotes($from->id()));
         $this->board->repository->savePost($opening);
+        $this->board->repository->moveFormerTexts($from, $opening);
+
         $from->mergeInto($into->id());
         $this->board->repository->save($from);
         $this->board->repository->retarget($from->id(), $into->id());
@@ -91,8 +94,10 @@ final readonly class Splits
         $thread = new Thread($first->id(), $forum->key(), $first->author(), $title, null, $first->body(), [], $first->createdAt());
         $thread->show($first->visibility());
         $thread->countVotes($first->upvotes());
+        $thread->carryEdit($first);
 
         $this->board->repository->save($thread);
+        $this->board->repository->moveFormerTexts($first, $thread);
         $this->board->repository->moveVotes(array_merge([$first->id()], array_map(static fn (Post $post): string => $post->id(), $posts)), $thread->id());
         $this->board->repository->removePost($first, keepVotes: true);
 

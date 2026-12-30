@@ -12,6 +12,7 @@ use Doctrine\ORM\Events;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Phil\ForumBundle\Infrastructure\Doctrine\BinaryKeysListener;
+use Phil\ForumBundle\Tests\Unit\Fixture\DoctrineStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -27,10 +28,11 @@ final class BinaryKeysListenerTest extends TestCase
         foreach (['8.4.0', '11.8.0-MariaDB'] as $version) {
             self::assertSame([
                 'phil_forum_forum' => ['forum_key', 'parent_key'],
-                'phil_forum_post' => ['author'],
+                'phil_forum_post' => ['author', 'edited_by'],
                 'phil_forum_read_mark' => ['member'],
-                'phil_forum_thread' => ['author', 'forum_key'],
+                'phil_forum_thread' => ['author', 'edited_by', 'forum_key'],
                 'phil_forum_vote' => ['voter'],
+                'phil_record_version' => ['created_by', 'subject_id', 'subject_table', 'updated_by'],
             ], $this->binaryColumns($this->schema(DriverManager::getConnection(['driver' => 'pdo_mysql', 'serverVersion' => $version]))), $version);
         }
     }
@@ -46,7 +48,7 @@ final class BinaryKeysListenerTest extends TestCase
 
     private function schema(Connection $connection): Schema
     {
-        $config = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 4).'/src/Domain/Model'], true);
+        $config = ORMSetup::createAttributeMetadataConfig(DoctrineStore::paths(), true);
         $config->enableNativeLazyObjects(true);
 
         $entityManager = new EntityManager($connection, $config);

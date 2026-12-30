@@ -1,5 +1,14 @@
-<!-- phil-dev source-sha256=7a1d952daff01b5f19d080d8f1c32c4c8a3a76ba3a851281fd6c25ab49ce414e -->
+<!-- phil-dev source-sha256=ce8b9187c478dabe5f947310ee208c0a8fbb51cf923b0836bb242659adad6c6a -->
 # Mises à niveau
+
+## De 0.4 à 0.5
+
+### L'auteur d'une version
+
+`created_by` et `updated_by` de `phil_record_version` contiennent 320 caractères au lieu de 255, pour qu'une version
+puisse nommer l'auteur du texte qu'elle garde, même par une référence de `phil/resource`. `doctrine:migrations:diff`
+écrit la migration qui les élargit, sur toutes les plateformes sauf SQLite ; chaque ligne est gardée. Rien d'autre ne
+change : `freeze()`, `restore()` et l'écouteur fonctionnent comme avant.
 
 ## De 0.3 à 0.4
 

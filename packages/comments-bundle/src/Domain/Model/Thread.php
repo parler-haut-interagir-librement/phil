@@ -73,7 +73,7 @@ final class Thread
         private readonly string $subject,
         ?Anchor $anchor,
         #[ORM\Column(name: 'author', length: 320)]
-        private readonly string $author,
+        private string $author,
         #[ORM\Column(name: 'created_at')]
         private readonly DateTimeImmutable $createdAt,
         #[ORM\Column(name: 'suggestion', type: 'text', nullable: true)]
@@ -169,6 +169,25 @@ final class Thread
     public function resolvedAt(): ?DateTimeImmutable
     {
         return $this->resolvedAt;
+    }
+
+    /**
+     * Gives the thread of an erased member to a stand-in, and tells whether they opened it; what they resolved goes to
+     * the stand-in too.
+     */
+    public function forget(ResourceReference $member, ResourceReference $standIn): bool
+    {
+        if ($this->resolvedBy === $member->toString()) {
+            $this->resolvedBy = $standIn->toString();
+        }
+
+        if (!$this->isBy($member)) {
+            return false;
+        }
+
+        $this->author = $standIn->toString();
+
+        return true;
     }
 
     /**

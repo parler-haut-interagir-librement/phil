@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c592f45918d3415930d1d6ba072cac8c09ef52a1a3d453af03a986bf833a0c9d -->
+<!-- phil-dev source-sha256=a48a8fe3c34d532ed6b99c6345b362e1b1441966a5fcdabf923e052cd44e1ae5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.4.1-alpha.
+
+### Modifié
+
+- Accepte `phil/doctrine-behaviours` 0.5, la version mineure qu'ouvre sa branche principale, en plus de 0.4.
 
 ### Corrigé
 

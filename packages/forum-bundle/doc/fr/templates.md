@@ -1,7 +1,7 @@
-<!-- phil-dev source-sha256=51fb0833576efcce6e73c36546f7ff5dc956f946702cb65fa0e20b205524429d -->
+<!-- phil-dev source-sha256=662461d0c8b48767287be1ea33dfca3dceebdefdfc06c3a09e1bc998b2b03cbe -->
 # Gabarits
 
-Le bundle livre deux gabarits Twig et leurs messages anglais et français, dans le domaine `phil_forum`. Il n'a ni route
+Le bundle livre trois gabarits Twig et leurs messages anglais et français, dans le domaine `phil_forum`. Il n'a ni route
 ni contrôleur : l'application affiche les gabarits depuis ses propres contrôleurs, qui lisent `ForumPages`, et met ses
 propres formulaires, avec leurs jetons CSRF, dans les blocs que les gabarits laissent vides. TwigBundle trouve les
 gabarits sous `@PhilForum`.
@@ -60,6 +60,7 @@ return $this->render('@PhilForum/thread.html.twig', [
 |---|---|
 | `page` | La `ThreadPage`. Requise. |
 | `voted` | Les messages pour lesquels le lecteur a voté, de `ForumPages::votedBy()` ; aucun par défaut. |
+| `history_urls` | Les adresses des anciens textes, par identifiant du message ; sa mention *modifié* devient un lien. Aucune par défaut : donnez celles des messages dont le lecteur peut lire les anciens textes. |
 | `sort_urls` | L'adresse de chaque ordre des réponses, par la valeur de son `PostSort` ; aucune par défaut. |
 | `forum_url` | L'adresse du forum du fil, pour un lien de retour ; aucune par défaut. |
 | `names` | Les noms affichés pour les identifiants des membres ; l'identifiant en leur absence. |
@@ -91,6 +92,24 @@ L'application remplace quatre blocs, qui lisent le message dans la variable `pos
 
 `post_body` s'affiche pour le fil quand il a un corps et pour chaque réponse ; `thread_actions` une fois, sous le fil ;
 `post_actions` sous chaque réponse. `reply_form` ne s'affiche que tant que le fil n'est ni fermé ni archivé.
+
+## Les anciens textes d'un message
+
+```php
+return $this->render('@PhilForum/history.html.twig', [
+    'former_texts' => $pages->history($id, $member),
+    'thread_url' => $this->generateUrl('forum_thread', ['id' => $id]),
+    'names' => $names->of(...),
+]);
+```
+
+| Variable | Ce qu'elle contient |
+|---|---|
+| `former_texts` | Les textes de `ForumPages::history()`, qui refuse toute personne sauf l'auteur et les modérateurs. Requise. |
+| `post` | Le message, pour la date du texte publié en premier ; sans lui, ce texte n'a pas de date. |
+| `thread_url` | L'adresse du message, pour un lien de retour ; aucune par défaut. |
+| `names` | Les noms affichés pour les identifiants des membres ; l'identifiant en leur absence. |
+| `layout` | Un gabarit de base qui définit les blocs `head`, `title` et `content` ; `@PhilForum/layout.html.twig` par défaut. |
 
 ## Les messages
 

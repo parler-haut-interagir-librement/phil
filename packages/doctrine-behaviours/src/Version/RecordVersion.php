@@ -17,11 +17,20 @@ use Phil\DoctrineBehaviours\Contract\Blameable;
  * it. A record is designated by its root table and its identifier, which last through a rename of its class.
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'phil_record_version')]
+#[ORM\AttributeOverrides([
+    new ORM\AttributeOverride(name: 'createdBy', column: new ORM\Column(name: 'created_by', type: Types::STRING, length: self::MAX_AUTHOR_LENGTH, nullable: true)),
+    new ORM\AttributeOverride(name: 'updatedBy', column: new ORM\Column(name: 'updated_by', type: Types::STRING, length: self::MAX_AUTHOR_LENGTH, nullable: true)),
+])]
+#[ORM\Table(name: self::TABLE)]
 #[ORM\UniqueConstraint(name: 'phil_record_version_number', columns: ['subject_table', 'subject_id', 'version_number'])]
 class RecordVersion implements Blameable
 {
     use BlameableEntity;
+
+    public const string TABLE = 'phil_record_version';
+
+    /** Room for a reference to a resource, `member:…`, as well as for a plain identifier. */
+    public const int MAX_AUTHOR_LENGTH = 320;
 
     #[ORM\Id]
     #[ORM\GeneratedValue]

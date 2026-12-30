@@ -12,6 +12,7 @@ use Doctrine\ORM\Events;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Phil\CommentsBundle\Infrastructure\Doctrine\BinaryKeysListener;
+use Phil\CommentsBundle\Tests\Unit\Fixture\DoctrineStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -26,8 +27,9 @@ final class BinaryKeysListenerTest extends TestCase
     {
         foreach (['8.4.0', '11.4.0-MariaDB'] as $version) {
             self::assertSame([
-                'phil_comment' => ['author', 'id', 'thread'],
+                'phil_comment' => ['author', 'edited_by', 'id', 'thread'],
                 'phil_comment_thread' => ['author', 'id', 'resolved_by', 'subject'],
+                'phil_record_version' => ['created_by', 'subject_id', 'subject_table', 'updated_by'],
             ], $this->binaryColumns($this->schema(DriverManager::getConnection(['driver' => 'pdo_mysql', 'serverVersion' => $version]))), $version);
         }
     }
@@ -45,7 +47,7 @@ final class BinaryKeysListenerTest extends TestCase
 
     private function schema(Connection $connection): Schema
     {
-        $config = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 4).'/src/Domain/Model'], true);
+        $config = ORMSetup::createAttributeMetadataConfig(DoctrineStore::paths(), true);
         $config->enableNativeLazyObjects(true);
 
         $entityManager = new EntityManager($connection, $config);

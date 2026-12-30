@@ -10,6 +10,7 @@ use Phil\CommentsBundle\Application\AuthorDirectory;
 use Phil\CommentsBundle\Application\CommentPolicy;
 use Phil\CommentsBundle\Application\Discussion;
 use Phil\CommentsBundle\Domain\Model\Comment;
+use Phil\CommentsBundle\Domain\ValueObject\FormerText;
 use Phil\Resource\ResourceReference;
 
 /**
@@ -59,6 +60,22 @@ final readonly class DiscussionJson
                 'may' => ($comment->isBy($viewer) && $mayComment) || $this->policy->mayModerate($viewer, $comment),
             ], $discussion->comments),
         ];
+    }
+
+    /**
+     * @param list<FormerText> $formerTexts
+     *
+     * @return list<array{number: int, author: ?array{ref: string, name: string}, body: string, writtenAt: ?string, replacedAt: string}>
+     */
+    public function history(array $formerTexts): array
+    {
+        return array_map(fn (FormerText $former): array => [
+            'number' => $former->number,
+            'author' => $former->author instanceof ResourceReference ? $this->author($former->author) : null,
+            'body' => $former->body,
+            'writtenAt' => $this->time($former->writtenAt),
+            'replacedAt' => $this->time($former->replacedAt),
+        ], $formerTexts);
     }
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f86b6bc3f56e2dbdb83d53a74d36ce83623148cf84cabe22d4b987ba378caa2 -->
+<!-- phil-dev source-sha256=0713ce172bbfd3de0445fe40a573ca32c35cc33e79be5f2277b8f7334533e830 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/calendar-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.1-alpha.
+
+### Modifié
+
+- Accepte `phil/doctrine-behaviours` 0.5, la version mineure qu'ouvre sa branche principale, en plus de 0.4.
 
 ## 0.5.0-alpha - 2026-12-29
 

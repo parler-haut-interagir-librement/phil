@@ -6,6 +6,27 @@ All notable changes to `phil/doctrine-behaviours` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.0-alpha.
+
+**When upgrading**: with versions in use, run the migration that the next `doctrine:migrations:diff` writes, which
+widens `created_by` and `updated_by` of `phil_record_version` to 320 characters and keeps every row. See
+[Upgrading](doc/upgrading.md#from-04-to-05).
+
+### Added
+
+- `Versions::revise()` edits a record in place and keeps what it held: the row is locked and read again, so that two
+  edits at the same moment lose no text, and a change that leaves the state as it was keeps nothing.
+- `Contract\AttributedVersion` names the author of the state of a record, whom the version that keeps it then carries.
+- `Versions::move()` gives the versions of a record to the one that replaces it.
+- `VersionStore` reads, deletes and hands over the versions of many records at once.
+- `CorrectionWindow` tells whether a correction comes soon enough after a publication to leave no version.
+
+### Changed
+
+- `created_by` and `updated_by` of `RecordVersion` hold 320 characters, the length of a `phil/resource` reference.
+
 ## 0.4.1-alpha - 2026-12-18
 
 ### Security

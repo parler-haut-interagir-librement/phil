@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ForumBundle\Application;
 
 use DateTimeImmutable;
+use Phil\DoctrineBehaviours\CorrectionWindow;
 use Phil\ForumBundle\Application\Contract\ForumPolicyInterface;
 use Phil\ForumBundle\Domain\Contract\ForumRepositoryInterface;
 use Phil\ForumBundle\Domain\Enum\ForumAction;
@@ -35,6 +36,7 @@ final readonly class Board
         public ForumRepositoryInterface $repository,
         public ForumPolicyInterface $policy,
         private Ranker $ranker,
+        private CorrectionWindow $corrections = new CorrectionWindow(),
     ) {
     }
 
@@ -133,6 +135,18 @@ final readonly class Board
         if ($author !== $member && !$this->moderates($member, $forum)) {
             throw ActionNotAllowed::because(\sprintf('Only its author or a moderator %s.', $what));
         }
+    }
+
+    /**
+     * Whether a revision is a correction that leaves neither a former text nor a mention: by the author, soon after
+     * the publication, of a post nobody revised nor replied to.
+     */
+    public function isCorrection(Post|Thread $post, string $by, DateTimeImmutable $now): bool
+    {
+        return $post->author() === $by
+            && !$post->editedAt() instanceof DateTimeImmutable
+            && $this->corrections->covers($post->createdAt(), $now)
+            && !$this->repository->isAnswered($post);
     }
 
     /**

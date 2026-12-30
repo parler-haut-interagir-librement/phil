@@ -6,9 +6,11 @@ namespace Phil\ForumBundle\Tests\Unit\Domain;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Phil\DoctrineBehaviours\Version\RecordVersion;
 use Phil\ForumBundle\Domain\Enum\TimerAction;
 use Phil\ForumBundle\Domain\Enum\Visibility;
 use Phil\ForumBundle\Domain\Exception\InvalidForum;
+use Phil\ForumBundle\Domain\FormerText;
 use Phil\ForumBundle\Domain\Model\Forum;
 use Phil\ForumBundle\Domain\Model\Post;
 use Phil\ForumBundle\Domain\Model\ReadMark;
@@ -88,9 +90,9 @@ final class ModelTest extends TestCase
         self::assertEquals(self::at('2026-12-01 10:00'), $thread->keyRefreshUntil());
         self::assertEquals(self::at('2026-12-01 10:00'), $thread->keyRefreshedAt());
 
-        $thread->revise('Revised', 'https://example.org', null, []);
+        $thread->revise('Revised', 'https://example.org', null, [], 'ana', self::at('2026-12-01 10:30'));
         self::assertSame(['https://example.org/', null], [$thread->link(), $thread->body()]);
-        self::assertNull($thread->editedAt());
+        self::assertEquals(self::at('2026-12-01 10:30'), $thread->editedAt());
 
         $thread->countReplies(-2, self::at('2026-12-01 09:00'));
         self::assertSame(0, $thread->replyCount());
@@ -135,14 +137,25 @@ final class ModelTest extends TestCase
         self::assertThrown(InvalidForum::class, 'A member', static fn (): bool => $thread->forget('ghost', 'a@b'));
     }
 
-    public function testAnEditIsDatedOnlyWhenAnInstantIsGiven(): void
+    public function testARevisionIsMentionedUnlessItIsQuietOrChangesNoText(): void
     {
         $thread = new Thread(self::T1, 'general', 'ana', 'A thread', null, 'Text.', [], self::at('2026-12-01 10:00'));
 
-        $thread->revise('Revised', null, 'Text.', [], self::at('2026-12-01 11:00'));
+        $thread->revise('Revised', null, 'Text.', [], 'ana', self::at('2026-12-01 11:00'));
         self::assertEquals(self::at('2026-12-01 11:00'), $thread->editedAt());
-        $thread->revise('Revised again', null, 'Text.', []);
+        self::assertTrue($thread->revise('Revised again', null, 'Text.', [], 'mod', self::at('2026-12-01 11:30'), true));
         self::assertEquals(self::at('2026-12-01 11:00'), $thread->editedAt());
+        self::assertSame(['Revised again', 'ana'], [$thread->title(), $thread->editedBy()]);
+
+        self::assertFalse($thread->revise('Revised again', null, 'Text.', ['help'], 'mod', self::at('2026-12-01 12:00')));
+        self::assertSame([['help'], 'ana'], [$thread->tags(), $thread->editedBy()]);
+
+        self::assertTrue($thread->revise('Revised again', 'https://example.org/', 'Text.', [], 'mod', self::at('2026-12-01 12:00')));
+        self::assertTrue($thread->revise('Revised again', 'https://example.org/', null, [], 'mod', self::at('2026-12-01 12:00')));
+        self::assertSame('mod', $thread->editedBy());
+        self::assertThrown(InvalidForum::class, 'A member', static fn (): bool => $thread->revise('Other', null, 'Text.', [], '', self::at('2026-12-01')));
+        self::assertThrown(InvalidForum::class, 'title', static fn (): bool => $thread->revise('', null, 'Other.', ['news'], 'ana', self::at('2026-12-01')));
+        self::assertSame(['Revised again', null, []], [$thread->title(), $thread->body(), $thread->tags()]);
     }
 
     public function testTheTimerIsClearedAndTheInstantsKeepTheirZone(): void
@@ -211,17 +224,23 @@ final class ModelTest extends TestCase
         self::assertSame([self::P1, self::T1, 'bob', 'Reply.', '01JKP00000000000000000000B', 0, Visibility::Visible, false, null], [$post->id(), $post->threadId(), $post->author(), $post->body(), $post->parentId(), $post->upvotes(), $post->visibility(), $post->isHidden(), $post->editedAt()]);
         self::assertEquals(self::at('2026-12-01 11:00'), $post->createdAt());
 
-        $post->revise('Revised.', self::at('2026-12-01 12:00'));
+        $post->revise('Revised.', 'mod', self::at('2026-12-01 12:00'));
         $post->moveTo('01JKT00000000000000000000B');
         $post->countVotes(-3);
         $post->show(Visibility::Hidden);
         self::assertSame(['Revised.', '01JKT00000000000000000000B', 0, true], [$post->body(), $post->threadId(), $post->upvotes(), $post->isHidden()]);
         self::assertEquals(self::at('2026-12-01 12:00'), $post->editedAt());
+        self::assertFalse($post->revise(' Revised. ', 'bob', self::at('2026-12-01 13:00')));
+        self::assertTrue($post->revise('Quiet.', 'bob', self::at('2026-12-01 13:00'), true));
+        self::assertEquals([self::at('2026-12-01 12:00'), 'mod'], [$post->editedAt(), $post->editedBy()]);
         self::assertFalse($post->forget('ana', 'ghost'));
+        self::assertSame('mod', $post->versionAuthor());
+        self::assertFalse($post->forget('mod', 'ghost'));
+        self::assertSame(['bob', 'ghost'], [$post->author(), $post->editedBy()]);
         self::assertTrue($post->forget('bob', 'ghost'));
         self::assertSame('ghost', $post->author());
         self::assertThrown(InvalidForum::class, 'post identifier', static fn (): Post => new Post(self::P1, self::T1, 'bob', 'Reply.', 'bad', self::at('2026-12-01')));
-        self::assertThrown(InvalidForum::class, 'A body is not empty.', static fn () => $post->revise(' ', self::at('2026-12-01')));
+        self::assertThrown(InvalidForum::class, 'A body is not empty.', static fn (): bool => $post->revise(' ', 'mod', self::at('2026-12-01')));
     }
 
     public function testAVoteAndAReadMark(): void
@@ -238,5 +257,40 @@ final class ModelTest extends TestCase
         self::assertSame([self::T1, 'cy'], [$mark->threadId(), $mark->member()]);
         self::assertThrown(InvalidForum::class, 'A member', static fn (): ReadMark => new ReadMark(self::T1, 'a@b', self::at('2026-12-01')));
         self::assertThrown(InvalidForum::class, 'A member', static fn (): Vote => new Vote(self::P1, self::T1, '', self::at('2026-12-01')));
+    }
+
+    public function testAVersionKeepsTheTextWithItsAuthorAndItsDate(): void
+    {
+        $post = new Post(self::P1, self::T1, 'bob', 'Reply.', null, self::at('2026-12-01 11:00'));
+        self::assertSame([self::P1, 'bob', ['body' => 'Reply.', 'editedAt' => null]], [$post->versionSubjectId(), $post->versionAuthor(), $post->versionedState()]);
+
+        $post->revise('Revised.', 'mod', new DateTimeImmutable('2026-12-01 07:00:00 -05:00'));
+        self::assertSame(['mod', ['body' => 'Revised.', 'editedAt' => '2026-12-01T12:00:00+00:00']], [$post->versionAuthor(), $post->versionedState()]);
+        $post->applyVersionedState(['body' => 'Reply.']);
+        self::assertSame('Reply.', $post->body());
+        $post->applyVersionedState([]);
+        self::assertSame('Reply.', $post->body());
+
+        $thread = new Thread(self::T1, 'general', 'ana', 'A thread', 'https://example.org/', 'Text.', ['help'], self::at('2026-12-01 10:00'));
+        $state = ['title' => 'A thread', 'link' => 'https://example.org/', 'body' => 'Text.', 'editedAt' => null];
+        self::assertSame([self::T1, 'ana', $state], [$thread->versionSubjectId(), $thread->versionAuthor(), $thread->versionedState()]);
+
+        $thread->revise('Other', null, 'Other.', ['help'], 'mod', new DateTimeImmutable('2026-12-01 07:00:00 -05:00'));
+        self::assertSame(['mod', '2026-12-01T12:00:00+00:00'], [$thread->versionAuthor(), $thread->versionedState()['editedAt']]);
+        self::assertFalse($thread->forget('mod', 'ghost'));
+        self::assertSame(['ana', 'ghost'], [$thread->author(), $thread->editedBy()]);
+        $thread->applyVersionedState($state);
+        self::assertSame(['A thread', 'https://example.org/', 'Text.', ['help']], [$thread->title(), $thread->link(), $thread->body(), $thread->tags()]);
+        $thread->applyVersionedState(['body' => 'Only text.']);
+        self::assertSame(['A thread', null, 'Only text.'], [$thread->title(), $thread->link(), $thread->body()]);
+    }
+
+    public function testAFormerTextReadsAVersion(): void
+    {
+        $version = new RecordVersion(Thread::TABLE, self::T1, 3, ['title' => 'T', 'link' => null, 'body' => 'B', 'editedAt' => '2026-12-01T12:00:00+00:00'], self::at('2026-12-02 10:00'));
+        $version->blameCreated('mod');
+
+        self::assertEquals(new FormerText(3, 'mod', 'T', null, 'B', self::at('2026-12-01 12:00'), self::at('2026-12-02 10:00')), FormerText::of($version));
+        self::assertEquals(new FormerText(1, null, null, 'https://example.org/', null, null, self::at('2026-12-02 10:00')), FormerText::of(new RecordVersion(Thread::TABLE, self::T1, 1, ['link' => 'https://example.org/'], self::at('2026-12-02 10:00'))));
     }
 }

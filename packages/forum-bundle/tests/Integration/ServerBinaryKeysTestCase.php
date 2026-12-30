@@ -21,6 +21,7 @@ use Phil\ForumBundle\Domain\Model\Thread;
 use Phil\ForumBundle\Domain\Model\Vote;
 use Phil\ForumBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ForumBundle\Infrastructure\Doctrine\DoctrineForumRepository;
+use Phil\ForumBundle\Tests\Unit\Fixture\DoctrineStore;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -63,7 +64,7 @@ abstract class ServerBinaryKeysTestCase extends TestCase
 
         self::assertEqualsCanonicalizing($rows, $read());
 
-        $forum = new DoctrineForumRepository($entityManager);
+        $forum = DoctrineStore::of($entityManager);
         $at = $this->at('2026-12-01');
 
         foreach (['ann', 'ánn', 'Ann '] as $member) {
@@ -136,7 +137,7 @@ abstract class ServerBinaryKeysTestCase extends TestCase
         }
 
         $this->connection ??= DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url));
-        $config = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 2).'/src/Domain/Model'], true);
+        $config = ORMSetup::createAttributeMetadataConfig(DoctrineStore::paths(), true);
         $config->enableNativeLazyObjects(true);
 
         $entityManager = new EntityManager($this->connection, $config);

@@ -43,6 +43,7 @@ such as `FixedBlame` for a command that acts for a known account, or a test.
 | `Contract\Sluggable`, `SluggableEntity`, `ScopedSluggableEntity`, `SlugListener`, scopes | Implemented and tested |
 | `Contract\Translatable`, `Contract\Translation`, `TranslationEntity`, `TranslationListener`, `Translations` | Implemented and tested |
 | `Versionable`, `VersionableEntity`, `VersionListener`, `Versions`, `RecordVersion`, `VersionRestoreGuard` | Implemented and tested |
+| `AttributedVersion`, `Versions::revise()`, `VersionStore`, `CorrectionWindow`: a text edited in place, its former texts kept | Implemented and tested |
 | `PersonalFields`, `PersonalFieldPolicy`, `VersionCipher`, `VersionEraser`: personal fields left out, sealed or redacted | Implemented and tested |
 | `BinaryKeysListener`: the keys compared byte by byte on MySQL and MariaDB | Implemented and tested |
 | `DatedIdentifiable`, `DatedIdentifierEntity`, `DatedIdentifierListener` | Implemented and tested |

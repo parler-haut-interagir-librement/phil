@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f89c9df31eeae0a075dda28a8dc38758e9f0a61cbddd8fc61f6a47f50dab199e -->
+<!-- phil-dev source-sha256=e3acf020f3f04e47b5a3a181eba54d4df3bc97de21ef1348409a2c1586bd6397 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure ou utilise. Les auteurs et les sujets sont des références de
@@ -59,8 +59,8 @@ mémoire pour les tests, vidée entre deux requêtes ; une application les fait 
 
 | Port | Méthodes |
 |---|---|
-| `ThreadRepository` | `get()`, `ofSubject()` — les fils du sujet —, `save()`, `decide()` — une décision gardée seulement tant que la suggestion stockée est en attente, `SuggestionDecided` sinon —, `remove()` |
-| `CommentRepository` | `get()`, `ofThreads()` — les commentaires d'une liste de fils, lus d'un coup —, `save()`, `remove()` |
+| `ThreadRepository` | `get()`, `ofSubject()` — les fils du sujet —, `save()`, `decide()` — une décision gardée seulement tant que la suggestion stockée est en attente, `SuggestionDecided` sinon —, `remove()`, `by()`, `reassign()` |
+| `CommentRepository` | `get()`, `ofThreads()` — les commentaires d'une liste de fils, lus d'un coup —, `save()`, `edit()` — un changement du texte qui garde l'ancien, `false` quand le commentaire n'existe plus —, `formerTexts()`, `remove()`, `by()`, `reassign()` |
 
 ## Les événements
 

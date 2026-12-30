@@ -9,6 +9,9 @@ use Phil\ForumBundle\Domain\Contract\ForumRepositoryInterface;
 use Phil\ForumBundle\Domain\Enum\ThreadSort;
 use Phil\ForumBundle\Domain\Enum\TimerAction;
 use Phil\ForumBundle\Domain\Enum\Visibility;
+use Phil\ForumBundle\Domain\Exception\PostNotFound;
+use Phil\ForumBundle\Domain\Exception\ThreadNotFound;
+use Phil\ForumBundle\Domain\FormerText;
 use Phil\ForumBundle\Domain\Model\Forum;
 use Phil\ForumBundle\Domain\Model\Post;
 use Phil\ForumBundle\Domain\Model\ReadMark;
@@ -130,14 +133,14 @@ abstract class RepositoryContract extends TestCase
         $thread->slowDown(45);
         $thread->schedule(TimerAction::Open, $this->at('2026-12-05 10:00'));
         $thread->rekey(1.5, $this->at('2026-12-01 12:00'), $this->at('2026-12-20 00:00'));
-        $thread->revise('A full thread', 'https://example.org/', 'Text.', ['help'], $this->at('2026-12-01 13:00'));
+        $thread->revise('A full thread', 'https://example.org/', 'Text, revised.', ['help'], 'ana', $this->at('2026-12-01 13:00'));
         $this->store()->save($thread);
         $this->refresh();
 
         $found = $this->store()->find(self::T1);
         self::assertInstanceOf(Thread::class, $found);
         self::assertSame(
-            ['general', 'ana', 'A full thread', 'https://example.org/', 'Text.', ['help'], 4, 3, true, true, true, 45, TimerAction::Open, null, 1.5],
+            ['general', 'ana', 'A full thread', 'https://example.org/', 'Text, revised.', ['help'], 4, 3, true, true, true, 45, TimerAction::Open, null, 1.5],
             [$found->forum(), $found->author(), $found->title(), $found->link(), $found->body(), $found->tags(), $found->replyCount(), $found->upvotes(), $found->isPinned(), $found->isClosed(), $found->isHidden(), $found->slowMode(), $found->timerAction(), $found->mergedInto(), $found->hotKey()],
         );
         self::assertSame(
@@ -241,7 +244,7 @@ abstract class RepositoryContract extends TestCase
         $this->thread(self::T1, '2026-12-01 10:00');
         $first = new Post(self::P1, self::T1, 'bob', 'First.', null, $this->at('2026-12-01 11:00'));
         $first->countVotes(2);
-        $first->revise('First, revised.', $this->at('2026-12-01 11:30'));
+        $first->revise('First, revised.', 'ana', $this->at('2026-12-01 11:30'));
         $this->store()->savePost($first);
         $this->store()->savePost(new Post(self::P2, self::T1, 'cy', 'Second.', self::P1, $this->at('2026-12-01 12:00')));
         $hidden = new Post(self::P3, self::T1, 'bob', 'Hidden.', null, $this->at('2026-12-01 13:00'));
@@ -508,5 +511,145 @@ abstract class RepositoryContract extends TestCase
 
         self::assertSame(4, $this->store()->reassign('gone', 'ghost'));
         self::assertSame(0, $this->store()->reassign('gone', 'ghost'));
+    }
+
+    public function testARevisionKeepsTheTextItReplacesWhenAsked(): void
+    {
+        $thread = $this->thread(self::T1, '2026-12-01 10:00');
+        $post = new Post(self::P1, self::T1, 'bob', 'One.', null, $this->at('2026-12-01 10:30'));
+        $this->store()->savePost($post);
+
+        foreach ([['Two.', 'mod', '2026-12-01 11:00', true], ['Three.', 'bob', '2026-12-01 12:00', true], ['Four.', 'bob', '2026-12-01 13:00', false], ['Four.', 'bob', '2026-12-01 14:00', true]] as [$body, $by, $at, $keep]) {
+            $this->store()->revise($post, fn (): bool => $post->revise($body, $by, $this->at($at), !$keep) && $keep);
+        }
+
+        $this->store()->revise($thread, fn (): bool => $thread->revise('Another title', null, 'Text.', [], 'ana', $this->at('2026-12-01 15:00')));
+        $this->refresh();
+
+        $post = $this->store()->findPost(self::P1);
+        self::assertInstanceOf(Post::class, $post);
+        self::assertSame(['Four.', 'bob', 3], [$post->body(), $post->editedBy(), $post->versionNumber()]);
+        self::assertSame([[2, 'mod', 'Two.', '2026-12-01 11:00'], [1, 'bob', 'One.', null]], array_map(static fn (FormerText $text): array => [$text->number, $text->author, $text->body, $text->writtenAt?->format('Y-m-d H:i')], $this->store()->formerTexts($post, 50)));
+        self::assertSame([[2], [2]], [array_column($this->store()->formerTexts($post, 1), 'number'), array_column($this->store()->formerTexts($post, 0), 'number')]);
+        self::assertGreaterThan($post->createdAt(), $this->store()->formerTexts($post, 1)[0]->replacedAt);
+
+        $thread = $this->store()->find(self::T1);
+        self::assertInstanceOf(Thread::class, $thread);
+        self::assertSame([['A thread of 2026-12-01 10:00', null, 'Text.', 'ana']], array_map(static fn (FormerText $text): array => [$text->title, $text->link, $text->body, $text->author], $this->store()->formerTexts($thread, 50)));
+    }
+
+    public function testAPostIsAnsweredBySomeoneElseOnly(): void
+    {
+        $thread = $this->thread(self::T1, '2026-12-01 10:00');
+        $this->thread(self::T2, '2026-12-01 10:00');
+        $post = new Post(self::P1, self::T1, 'ana', 'One.', null, $this->at('2026-12-01 10:30'));
+        $this->store()->savePost($post);
+        $this->store()->savePost(new Post(self::P2, self::T1, 'ana', 'Two.', self::P1, $this->at('2026-12-01 10:31')));
+        $this->store()->savePost(new Post('01JKP00000000000000000000D', self::T2, 'bob', 'Elsewhere.', null, $this->at('2026-12-01 10:31')));
+        self::assertSame([false, false], [$this->store()->isAnswered($thread), $this->store()->isAnswered($post)]);
+
+        $this->store()->savePost(new Post(self::P3, self::T1, 'bob', 'Three.', self::P2, $this->at('2026-12-01 10:32')));
+        self::assertSame([true, false], [$this->store()->isAnswered($thread), $this->store()->isAnswered($post)]);
+
+        $this->store()->savePost(new Post('01JKP00000000000000000000E', self::T1, 'bob', 'Four.', self::P1, $this->at('2026-12-01 10:33')));
+        self::assertTrue($this->store()->isAnswered($post));
+    }
+
+    public function testTheFormerTextsGoWithTheirPost(): void
+    {
+        [$thread, $post] = $this->revised(self::T1, self::P1);
+        [$otherThread, $otherPost] = $this->revised(self::T2, self::P2);
+
+        $this->store()->remove($thread);
+        self::assertSame([[], [], 1, 1], [$this->store()->formerTexts($thread, 9), $this->store()->formerTexts($post, 9), \count($this->store()->formerTexts($otherThread, 9)), \count($this->store()->formerTexts($otherPost, 9))]);
+
+        $this->store()->removePost($otherPost);
+        self::assertSame([[], 1], [$this->store()->formerTexts($otherPost, 9), \count($this->store()->formerTexts($otherThread, 9))]);
+    }
+
+    public function testTheFormerTextsMoveToThePostThatReplacesAnother(): void
+    {
+        [$thread, $post] = $this->revised(self::T1, self::P1);
+        $opened = new Thread(self::P1, 'general', 'bob', 'Split off', null, 'Two.', [], $this->at('2026-12-01 10:30'));
+        $this->store()->save($opened);
+        $this->store()->moveFormerTexts($post, $opened);
+        $this->store()->removePost($post);
+
+        $this->store()->revise($opened, fn (): bool => $opened->revise('Split off', null, 'Three.', [], 'bob', $this->at('2026-12-01 12:00')));
+        $this->refresh();
+
+        $opened = $this->store()->find(self::P1);
+        self::assertInstanceOf(Thread::class, $opened);
+        self::assertSame([[2, 'Two.'], [1, 'One.']], array_map(static fn (FormerText $text): array => [$text->number, $text->body], $this->store()->formerTexts($opened, 9)));
+        self::assertCount(1, $this->store()->formerTexts($thread, 9));
+    }
+
+    public function testWhatAnAuthorWroteAndItsHandingOver(): void
+    {
+        [, $post] = $this->revised(self::T1, self::P1, 'ana');
+        $other = new Post(self::P2, self::T1, 'cy', 'By cy.', null, $this->at('2026-12-01 10:40'));
+        $this->store()->savePost($other);
+
+        foreach (['By ana.', 'By cy again.'] as $index => $body) {
+            $this->store()->revise($other, fn (): bool => $other->revise($body, ['ana', 'cy'][$index], $this->at('2026-12-01 11:0'.$index)));
+        }
+
+        $this->store()->revise($post, fn (): bool => $post->revise('By a moderator.', 'mod', $this->at('2026-12-01 12:00')));
+        $this->store()->savePost(new Post(self::P3, self::T1, 'ana', 'Later, of a lower identifier.', null, $this->at('2026-12-01 10:50')));
+        $this->store()->savePost(new Post('01JKP0000000000000000000ZA', self::T1, 'ana', 'Earlier.', null, $this->at('2026-12-01 10:20')));
+        $this->store()->savePost(new Post('01JKP0000000000000000000ZB', self::T1, 'ana', 'At the same time.', null, $this->at('2026-12-01 10:20')));
+        $this->refresh();
+
+        self::assertSame(
+            [[self::T1, ['A thread of 2026-12-01 10:00']], ['01JKP0000000000000000000ZA', []], ['01JKP0000000000000000000ZB', []], [self::P1, [null, null]], [self::P3, []]],
+            array_map(static fn (array $written): array => [$written[0]->id(), array_column($written[1], 'title')], $this->store()->writtenBy('ana')),
+        );
+        self::assertSame([], $this->store()->writtenBy('Ana'));
+
+        self::assertSame(5, $this->store()->reassign('ana', 'ghost'));
+        $this->refresh();
+
+        self::assertSame([], $this->store()->writtenBy('ana'));
+        self::assertSame([[], [], [], [], []], array_column($this->store()->writtenBy('ghost'), 1));
+        $other = $this->store()->findPost(self::P2);
+        self::assertInstanceOf(Post::class, $other);
+        self::assertSame([['ghost', 'By ana.'], ['cy', 'By cy.']], array_map(static fn (FormerText $text): array => [$text->author, $text->body], $this->store()->formerTexts($other, 9)));
+        self::assertSame(0, $this->store()->reassign('mod', 'ghost'));
+        $this->refresh();
+        self::assertSame('ghost', $this->store()->findPost(self::P1)?->editedBy());
+    }
+
+    /**
+     * A thread of `ana` and a reply of the author, each revised once.
+     *
+     * @return array{Thread, Post}
+     */
+    private function revised(string $threadId, string $postId, string $author = 'bob'): array
+    {
+        $thread = $this->thread($threadId, '2026-12-01 10:00');
+        $post = new Post($postId, $threadId, $author, 'One.', null, $this->at('2026-12-01 10:30'));
+        $this->store()->savePost($post);
+        $this->store()->revise($thread, fn (): bool => $thread->revise('Another title', null, 'Text.', [], 'ana', $this->at('2026-12-01 11:00')));
+        $this->store()->revise($post, fn (): bool => $post->revise('Two.', $author, $this->at('2026-12-01 11:00')));
+
+        return [$thread, $post];
+    }
+
+    public function testAPostDeletedMeanwhileIsNotRevised(): void
+    {
+        $thread = $this->thread(self::T1, '2026-12-01 10:00');
+        $post = new Post(self::P1, self::T1, 'bob', 'Text.', null, $this->at('2026-12-01 10:00'));
+        $this->store()->savePost($post);
+        $this->store()->removePost($post);
+        $this->store()->remove($thread);
+
+        foreach ([[$post, PostNotFound::class], [$thread, ThreadNotFound::class]] as [$gone, $exception]) {
+            try {
+                $this->store()->revise($gone, static fn (): bool => self::fail('Nothing is left to change.'));
+                self::fail('A post deleted meanwhile is not found.');
+            } catch (PostNotFound|ThreadNotFound $notFound) {
+                self::assertInstanceOf($exception, $notFound);
+            }
+        }
     }
 }

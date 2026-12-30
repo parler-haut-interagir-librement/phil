@@ -41,4 +41,9 @@ return [
     'post.hidden_notice' => 'Une personne de la modération a masqué cette réponse : seule la modération la voit.',
     'post.in_reply' => 'En réponse à ce message',
     'post.in_reply_elsewhere' => 'En réponse à un message d’une autre page',
+    'history.title' => 'Anciens textes',
+    'history.back' => 'Retour au message',
+    'history.version' => 'Version {number}',
+    'history.replaced' => 'remplacé le',
+    'history.empty' => 'Ce message n’a pas d’ancien texte.',
 ];

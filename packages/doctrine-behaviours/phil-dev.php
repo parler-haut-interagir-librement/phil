@@ -38,6 +38,12 @@ return [
     ],
     'infection' => [
         'mutators' => [
+            'UnwrapArrayChunk' => [
+                'ignoreSourceCodeByRegex' => [
+                    // One query per record finds the same versions as one per batch, only slower.
+                    '.*foreach \\(array_chunk\\(\\$subjectIds, self::BATCH\\) as \\$ids\\).*',
+                ],
+            ],
             // The number of rows `executeStatement()` returns in `BlameEraser` and `OwnerEraser` is an integer or a numeric string that
             // `+=` converts; the depth of a node of `Tree` is only null when its path is, a case that returns `[]` just
             // before, and `null + 1` is 1 anyway. Both casts only serve PHPStan's strict rules. The count of
@@ -71,6 +77,8 @@ return [
             // The ids a write returns are the keys of what it rewrote: `isset()` and `count()` read the keys, never the value.
             'TrueValue' => [
                 'ignoreSourceCodeByRegex' => [
+                    // Doctrine only looks whether the hint is there.
+                    '.*->setHint\\(Query::HINT_REFRESH, true\\).*',
                     '.*\\$ids\\[\\$id\\] = true;.*',
                 ],
             ],
@@ -81,12 +89,16 @@ return [
             ],
             'DecrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
+                    // Doctrine counts the rows it writes as an integer; the zero is for the type only.
+                    '.*return \\\\is_int\\(\\$written\\) \\? \\$written : 0;.*',
                     '.*\\$last = 0;.*',
                     '.*array_fill\\(0, \\$placeholders, \\$who\\).*',
                 ],
             ],
             'IncrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
+                    // Doctrine counts the rows it writes as an integer; the zero is for the type only.
+                    '.*return \\\\is_int\\(\\$written\\) \\? \\$written : 0;.*',
                     '.*array_fill\\(0, \\$placeholders, \\$who\\).*',
                 ],
             ],

@@ -1,6 +1,6 @@
 # Templates
 
-The bundle ships two Twig templates and their English and French messages, in the `phil_forum` domain. It has no route
+The bundle ships three Twig templates and their English and French messages, in the `phil_forum` domain. It has no route
 and no controller: the application renders the templates from its own controllers, which read `ForumPages`, and puts
 its own forms, with their CSRF tokens, in the blocks the templates leave empty. TwigBundle finds the templates under
 `@PhilForum`.
@@ -58,6 +58,7 @@ return $this->render('@PhilForum/thread.html.twig', [
 |---|---|
 | `page` | The `ThreadPage`. Required. |
 | `voted` | The posts the reader voted for, from `ForumPages::votedBy()`; none by default. |
+| `history_urls` | The addresses of the former texts, by the identifier of the post; its mention *edited* becomes a link. None by default: give those of the posts whose former texts the reader may read. |
 | `sort_urls` | The address of each order of the replies, by the value of its `PostSort`; none by default. |
 | `forum_url` | The address of the thread's forum, for a link back; none by default. |
 | `names` | The names shown for member identifiers; the identifier when absent. |
@@ -89,6 +90,24 @@ application overrides four blocks, which read the post from the `post` variable:
 
 `post_body` renders for the thread when it has a body and for each reply; `thread_actions` once, under the thread;
 `post_actions` under each reply. `reply_form` renders only while the thread is neither closed nor archived.
+
+## The former texts of a post
+
+```php
+return $this->render('@PhilForum/history.html.twig', [
+    'former_texts' => $pages->history($id, $member),
+    'thread_url' => $this->generateUrl('forum_thread', ['id' => $id]),
+    'names' => $names->of(...),
+]);
+```
+
+| Variable | What it holds |
+|---|---|
+| `former_texts` | The texts from `ForumPages::history()`, which refuses anyone but the author and the moderators. Required. |
+| `post` | The post, for the date of the text posted first; that text has no date without it. |
+| `thread_url` | The address of the post, for a link back; none by default. |
+| `names` | The names shown for member identifiers; the identifier when absent. |
+| `layout` | A layout defining the `head`, `title` and `content` blocks; `@PhilForum/layout.html.twig` by default. |
 
 ## Messages
 

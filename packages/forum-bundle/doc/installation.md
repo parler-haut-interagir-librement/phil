@@ -22,6 +22,7 @@ Each part is wired when the configuration names it or its package is installed, 
 | `phil/trust-levels` | The new accounts are the members whose level does not open a privilege | `newcomers.trust_levels` |
 | `phil/user-blocks` | A member who blocks another takes no reply from them | `user_blocks` |
 | `phil/moderation-bundle` | Reports on threads and replies go to its queue; its decisions hide, show or delete them | `moderation: true` |
+| `phil/privacy-bundle` | The erasure and access requests reach what a member wrote, former texts included | `privacy: true` |
 | `symfony/console` | The command `phil:forum:maintain` | none: installed is enough |
 
 A forgotten package fails the container build with the `composer require` line to run.
@@ -29,7 +30,8 @@ A forgotten package fails the container build with the `composer require` line t
 ## The tables
 
 With the default `doctrine` store, the bundle maps its entities on the entity manager named by `entity_manager`
-(`default`), from attributes, in five tables:
+(`default`), from attributes, in five tables, and the versions of
+`phil/doctrine-behaviours`, where the former texts of the posts are:
 
 | Table | What it holds |
 |---|---|
@@ -38,6 +40,7 @@ With the default `doctrine` store, the bundle maps its entities on the entity ma
 | `phil_forum_post` | The replies: thread, author, text, the post answered, visibility, votes |
 | `phil_forum_vote` | One row per member and voted thread or reply |
 | `phil_forum_read_mark` | One row per member and thread read |
+| `phil_record_version` | One row per former text, shared with the other packages that keep versions |
 
 Generate the migration as for the application's own entities:
 
@@ -60,14 +63,22 @@ MariaDB; the mapping itself stays the same on every platform.
 | Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
 |---|---|
 | `phil_forum_forum` | `forum_key`, `parent_key` |
-| `phil_forum_post` | `author` |
+| `phil_forum_post` | `author`, `edited_by` |
 | `phil_forum_read_mark` | `member` |
-| `phil_forum_thread` | `forum_key`, `author` |
+| `phil_forum_thread` | `forum_key`, `author`, `edited_by` |
 | `phil_forum_vote` | `voter` |
+| `phil_record_version` | `subject_table`, `subject_id`, `created_by`, `updated_by` |
 
 On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation: the default
 collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL and SQLite already compare bytes: their
 columns keep the default.
+
+### Upgrading from 0.3
+
+`doctrine:migrations:diff` writes the migration that adds `edited_by`, `version_number` and `version_frozen` to
+`phil_forum_thread` and `phil_forum_post`, and the table `phil_record_version` unless another package already brought
+it. Run it with `doctrine:migrations:migrate` before the new code answers. Every row is kept, and the text a post holds
+becomes its first former text at its next revision. The texts that earlier versions replaced were never kept.
 
 ### Upgrading from 0.2
 

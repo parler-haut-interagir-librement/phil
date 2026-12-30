@@ -1,10 +1,11 @@
-<!-- phil-dev source-sha256=f33c01c486304f5a5956cb9f9665dcc790d1c3b73532f099eca25a66f407e5d7 -->
+<!-- phil-dev source-sha256=a422576223bc341b52c061cdc5a26ea4d4c45441751a54063b6a02fb87c83215 -->
 # Versions
 
 | Type | Genre | Rôle |
 |---|---|---|
 | `Contract\Versionable` | interface | Le numéro, l'indicateur de version figée, ce que garde une version |
 | `VersionableEntity` | trait | Les colonnes `version_number` et `version_frozen` |
+| `Contract\AttributedVersion` | interface | Un `Versionable` qui nomme l'auteur de l'état qu'il porte |
 | `VersionListener` | écouteur : `onFlush` | Crée la version suivante d'un enregistrement figé quand un champ versionné change |
 | `Versions` | service | Liste, fige, revient en arrière |
 | `Version\RecordVersion` | entité | Une version figée, dans la table `phil_record_version`, son `frozen_at` et son `redacted_at` de type `datetime_utc_immutable` |
@@ -15,6 +16,8 @@
 | `PersonalFieldPolicy` | énumération | Ce qu'une version garde des champs personnels : `Exclude`, `Encrypt` ou `Keep` |
 | `Contract\VersionCipher` | interface | Scelle et ouvre les champs personnels sous `Encrypt` |
 | `VersionEraser` | service | Retire les champs personnels des versions d'une personne, d'un enregistrement, ou de toutes les versions |
+| `VersionStore` | service | Lit, supprime et cède les versions de plusieurs enregistrements d'une classe |
+| `CorrectionWindow` | objet-valeur | Les secondes qui suivent une publication pendant lesquelles une correction ne laisse aucune version, 300 par défaut |
 | `Exception\UnknownVersion`, `Exception\VersionRestoreDenied`, `Exception\InvalidVersionedState`, `Exception\VersionErased` | exceptions | |
 
 Chaque entité active les versions en implémentant `Versionable`, et dit ce que garde une version :
@@ -47,11 +50,45 @@ class Rule implements Versionable
 | `get($record, $number)` | Une version figée, ou `null` |
 | `isFrozen($record, $number)` | Si ce numéro a un instantané |
 | `restore($record, $number)` | Revient à une version passée, sous la garde, et vide |
+| `revise($record, $change)` | Verrouille l'enregistrement, applique le changement et garde l'état d'avant ; voir [Modifier sur place](#modifier-sur-place) |
+| `move($from, $to)` | Donne les versions d'un enregistrement à celui qui le remplace, qui continue depuis son numéro |
 
 `versionedState()` a pour clés des champs et des associations mappés, les seuls changements qui peuvent créer une
 version : une clé que l'entité ne mappe pas est refusée par `InvalidVersionedState`. Ses valeurs sont ce que tient JSON,
 et une base peut rendre les clés dans un autre ordre, MySQL par exemple. Un enregistrement nomme ses versions par sa
 table racine et son identifiant, qui survivent à un renommage de la classe.
+
+## Modifier sur place
+
+Un message, un commentaire ou une réponse se modifie sur place, et chaque modification mérite d'être gardée. `revise()`
+le fait dans une seule transaction : elle verrouille la ligne et la relit, applique le changement, puis écrit sous son
+numéro ce que l'enregistrement portait avant.
+
+```php
+$former = $versions->revise($message, static function () use ($message, $text, $editor): bool {
+    $message->write($text, $editor);
+
+    return true;   // false for a correction that leaves no version
+});
+```
+
+- Elle rend la version écrite, ou `null` : un changement qui laisse `versionedState()` tel quel ne garde rien.
+- **Deux modifications au même moment ne perdent aucun texte.** La seconde attend la première, puis lit ce qu'elle a
+  écrit : le texte de la première devient une version. Le changement s'applique à l'enregistrement relu ; ce qu'il avait
+  en attente est abandonné.
+- Une exception du changement est relancée, la transaction est annulée et le gestionnaire d'entités reste ouvert.
+- Un enregistrement supprimé entre-temps lance l'`EntityNotFoundException` de Doctrine, et le changement n'est pas
+  appelé.
+- `created_by` de la version nomme l'auteur de l'état d'avant quand l'enregistrement implémente `AttributedVersion`, et
+  la personne connectée sinon.
+
+`CorrectionWindow` dit si une correction arrive assez tôt après la publication pour ne rien laisser ;
+`new CorrectionWindow(0)` garde chaque modification, et une journée est son maximum.
+
+`VersionStore` travaille sur plusieurs enregistrements à la fois, par lots de 500 : `of($class, $ids)` donne leurs
+versions par identifiant, la plus récente d'abord, `delete($class, $ids)` les supprime avec leurs enregistrements, et
+`reattribute($class, $from, $to)` cède les versions d'un membre effacé. Supprimer un enregistrement ne supprime pas ses
+versions : appelez `delete()` avec lui.
 
 ## Revenir en arrière
 

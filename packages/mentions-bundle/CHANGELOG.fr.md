@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3940df4f5aa1a892349335d91245d2b170191483f5ae57d76aec6ab958b43f1a -->
+<!-- phil-dev source-sha256=bd38781e616d45d549c2409b64e4e49ff7c290e11f7e533f0c90dac6709e9808 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/mentions-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.3-alpha.
+
+### Modifié
+
+- Accepte `phil/comments-bundle` 0.5, la version mineure qu'ouvre sa branche principale, en plus de 0.4.
 
 ## 0.3.2-alpha - 2026-12-29
 

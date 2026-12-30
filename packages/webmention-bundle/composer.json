@@ -43,7 +43,7 @@
     "require-dev": {
         "ext-pdo_sqlite": "*",
         "doctrine/doctrine-bundle": "^3.4",
-        "phil/comments-bundle": "^0.4@dev",
+        "phil/comments-bundle": "^0.4@dev || ^0.5@dev",
         "phil/moderation-bundle": "^0.6@dev",
         "phil/resource": "^0.1@dev",
         "phpunit/phpunit": "^13.4",

@@ -5,7 +5,12 @@ declare(strict_types=1);
 namespace Phil\ForumBundle\Domain\Model;
 
 use DateTimeImmutable;
+use DateTimeInterface;
+use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
+use Override;
+use Phil\DoctrineBehaviours\Contract\AttributedVersion;
+use Phil\DoctrineBehaviours\VersionableEntity;
 use Phil\ForumBundle\Domain\Enum\TimerAction;
 use Phil\ForumBundle\Domain\Enum\Visibility;
 use Phil\ForumBundle\Domain\Exception\InvalidForum;
@@ -26,8 +31,10 @@ use Phil\Ranking\Entry;
 #[ORM\Index(name: 'phil_forum_thread_author', columns: ['author', 'created_at'])]
 #[ORM\Index(name: 'phil_forum_thread_timer', columns: ['timer_at'])]
 #[ORM\Index(name: 'phil_forum_thread_refresh', columns: ['key_refreshed_at'])]
-final class Thread
+final class Thread implements AttributedVersion
 {
+    use VersionableEntity;
+
     public const string TABLE = 'phil_forum_thread';
 
     #[ORM\Id]
@@ -55,6 +62,9 @@ final class Thread
 
     #[ORM\Column(name: 'edited_at', type: 'datetime_utc_immutable', nullable: true)]
     private ?DateTimeImmutable $editedAt = null;
+
+    #[ORM\Column(name: 'edited_by', length: Identifier::MAX_MEMBER_LENGTH, nullable: true)]
+    private ?string $editedBy = null;
 
     #[ORM\Column(name: 'last_activity_at', type: 'datetime_utc_immutable')]
     private DateTimeImmutable $lastActivityAt;
@@ -107,18 +117,81 @@ final class Thread
         $this->id = Identifier::id($id, 'thread');
         $this->forum = Identifier::forum($forum);
         $this->author = Identifier::member($author);
-        $this->revise($title, $link, $body, $tags);
+        $this->write($title, $link, $body, $tags);
         $this->lastActivityAt = $this->createdAt;
         $this->keyRefreshedAt = $this->createdAt;
         $this->keyRefreshUntil = $this->createdAt;
     }
 
     /**
-     * Changes the title, the link, the text and the tags; a link, a text or both.
+     * Changes the title, the link, the text and the tags, and tells whether the title, the link or the text came out
+     * different; new tags alone leave no mention of a revision.
      *
      * @param list<string> $tags
+     * @param bool         $quietly whether the change is a correction that leaves no mention either
      */
-    public function revise(string $title, ?string $link, ?string $body, array $tags, ?DateTimeImmutable $at = null): void
+    public function revise(string $title, ?string $link, ?string $body, array $tags, string $by, DateTimeImmutable $at, bool $quietly = false): bool
+    {
+        $by = Identifier::member($by);
+        $former = [$this->title, $this->link, $this->body];
+        $this->write($title, $link, $body, $tags);
+
+        if ([$this->title, $this->link, $this->body] === $former) {
+            return false;
+        }
+
+        if (!$quietly) {
+            $this->editedAt = $at;
+            $this->editedBy = $by;
+        }
+
+        return true;
+    }
+
+    /**
+     * Takes the mention of the revision from the reply it replaces.
+     */
+    public function carryEdit(Post $from): void
+    {
+        $this->editedAt = $from->editedAt();
+        $this->editedBy = $from->editedBy();
+    }
+
+    #[Override]
+    public function versionSubjectId(): string
+    {
+        return $this->id;
+    }
+
+    /**
+     * Who wrote the text as it is: the last to revise it, or the author.
+     */
+    #[Override]
+    public function versionAuthor(): string
+    {
+        return $this->editedBy ?? $this->author;
+    }
+
+    #[Override]
+    public function versionedState(): array
+    {
+        return ['title' => $this->title, 'link' => $this->link, 'body' => $this->body, 'editedAt' => $this->editedAt?->setTimezone(new DateTimeZone('UTC'))->format(DateTimeInterface::ATOM)];
+    }
+
+    /**
+     * Puts a former text back, as a revision of whoever restores it.
+     */
+    #[Override]
+    public function applyVersionedState(array $state): void
+    {
+        $text = static fn (string $field): ?string => \is_string($state[$field] ?? null) ? $state[$field] : null;
+        $this->write($text('title') ?? $this->title, $text('link'), $text('body'), $this->tags);
+    }
+
+    /**
+     * @param list<string> $tags
+     */
+    private function write(string $title, ?string $link, ?string $body, array $tags): void
     {
         $link = Identifier::link($link);
         $body = Identifier::optionalBody($body);
@@ -127,14 +200,11 @@ final class Thread
             throw InvalidForum::because('A thread holds a link, a text or both.');
         }
 
-        $this->title = Identifier::title($title);
+        $title = Identifier::title($title);
+        $this->tags = Identifier::tags($tags, Identifier::MAX_TAGS_PER_THREAD);
+        $this->title = $title;
         $this->link = $link;
         $this->body = $body;
-        $this->tags = Identifier::tags($tags, Identifier::MAX_TAGS_PER_THREAD);
-
-        if ($at instanceof DateTimeImmutable) {
-            $this->editedAt = $at;
-        }
     }
 
     /**
@@ -238,10 +308,15 @@ final class Thread
     }
 
     /**
-     * Gives the thread of an erased member to a stand-in, and tells whether they wrote it.
+     * Gives the thread of an erased member to a stand-in, and tells whether they wrote it; what they revised
+     * goes to the stand-in too.
      */
     public function forget(string $member, string $replacement): bool
     {
+        if ($this->editedBy === $member) {
+            $this->editedBy = Identifier::member($replacement);
+        }
+
         if ($this->author !== $member) {
             return false;
         }
@@ -305,6 +380,14 @@ final class Thread
     public function editedAt(): ?DateTimeImmutable
     {
         return $this->editedAt;
+    }
+
+    /**
+     * Who revised the text last; null when nobody did, or before the bundle kept it.
+     */
+    public function editedBy(): ?string
+    {
+        return $this->editedBy;
     }
 
     public function lastActivityAt(): DateTimeImmutable

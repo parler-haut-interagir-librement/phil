@@ -11,8 +11,10 @@ use Phil\CommentsBundle\Domain\Model\Thread;
 use Phil\CommentsBundle\Domain\Status\SuggestionState;
 use Phil\CommentsBundle\Domain\Status\ThreadStatus;
 use Phil\CommentsBundle\Domain\ValueObject\Anchor;
+use Phil\CommentsBundle\Domain\ValueObject\FormerText;
 use Phil\CommentsBundle\Domain\ValueObject\Member;
 use Phil\CommentsBundle\Domain\ValueObject\Suggestion;
+use Phil\DoctrineBehaviours\Version\RecordVersion;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -184,7 +186,7 @@ final class ThreadTest extends TestCase
         self::assertTrue($comment->isBy(ResourceReference::of('user', 'bob')));
         self::assertFalse($comment->isBy(ResourceReference::of('user', 'ada')));
 
-        $comment->edit(' Bye ', new DateTimeImmutable('2026-11-06 11:00:00.9 UTC'));
+        $comment->edit(' Bye ', ResourceReference::of('user', 'bob'), new DateTimeImmutable('2026-11-06 11:00:00.9 UTC'));
 
         self::assertSame(['Bye', '2026-11-06T11:00:00+00:00'], [$comment->body(), $comment->editedAt()?->format(\DATE_ATOM)]);
         self::assertSame(10000, mb_strlen(Comment::write(str_repeat('c', 36), $this->thread(), ResourceReference::of('user', 'bob'), str_repeat('é', 10000), new DateTimeImmutable())->body()));
@@ -204,11 +206,46 @@ final class ThreadTest extends TestCase
         }
 
         $this->expectExceptionMessageIsOrContains($body);
-        Comment::write('c1', $this->thread(), ResourceReference::of('user', 'bob'), 'x', new DateTimeImmutable())->edit('', new DateTimeImmutable());
+        Comment::write('c1', $this->thread(), ResourceReference::of('user', 'bob'), 'x', new DateTimeImmutable())->edit('', ResourceReference::of('user', 'bob'), new DateTimeImmutable());
     }
 
     private function thread(?string $suggestion = null): Thread
     {
         return Thread::open('t1', ResourceReference::of('page', '1'), Anchor::of('b1', 'text', 2, 'cat', 'a ', ' sat'), ResourceReference::of('user', 'ada'), new DateTimeImmutable('2026-11-06 10:00:01.9 UTC'), $suggestion);
+    }
+
+    public function testACommentKeepsWhoEditedItAndTellsWhetherItsTextChanged(): void
+    {
+        [$bob, $ada, $ghost] = array_map(static fn (string $id): ResourceReference => ResourceReference::of('user', $id), ['bob', 'ada', 'ghost']);
+        $at = new DateTimeImmutable('2026-11-06 06:00:00 -05:00');
+        $comment = Comment::write('c1', $this->thread(), $bob, 'Hi', new DateTimeImmutable('2026-11-06 10:00:00 UTC'));
+
+        self::assertFalse($comment->edit(' Hi ', $bob, $at));
+        self::assertTrue($comment->edit('Hello', $bob, $at, true));
+        self::assertSame([null, null, 'user:bob', ['body' => 'Hello', 'editedAt' => null]], [$comment->editedAt(), $comment->editedBy(), $comment->versionAuthor(), $comment->versionedState()]);
+        self::assertTrue($comment->edit('Bye', $ada, $at));
+        self::assertSame(['c1', 'user:ada', ['body' => 'Bye', 'editedAt' => '2026-11-06T11:00:00+00:00']], [$comment->versionSubjectId(), $comment->versionAuthor(), $comment->versionedState()]);
+
+        self::assertFalse($comment->forget($ghost, $bob));
+        self::assertSame('user:ada', $comment->versionAuthor());
+        self::assertFalse($comment->forget($ada, $ghost));
+        self::assertSame(['user:bob', 'user:ghost'], [$comment->author()->toString(), $comment->editedBy()?->toString()]);
+        self::assertTrue($comment->forget($bob, $ghost));
+        self::assertTrue($comment->isBy($ghost));
+
+        $comment->applyVersionedState(['body' => ' Hi ']);
+        self::assertSame('Hi', $comment->body());
+        $comment->applyVersionedState([]);
+        self::assertSame('Hi', $comment->body());
+
+        try {
+            $comment->edit('No', ResourceReference::of('user', 'ada@example.org'), $at);
+            self::fail('An editor is never named by an email address.');
+        } catch (InvalidComment) {
+            self::assertSame('Hi', $comment->body());
+        }
+
+        self::assertSame([false, false, true], [new FormerText(1, null, '', null, $at)->isBy($bob), new FormerText(1, $ada, '', null, $at)->isBy($bob), new FormerText(1, $bob, '', null, $at)->isBy($bob)]);
+        self::assertEquals(new FormerText(1, null, '', null, $at), FormerText::of(new RecordVersion(Comment::TABLE, 'c1', 1, [], $at)));
     }
 }

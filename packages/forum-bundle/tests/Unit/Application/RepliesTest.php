@@ -156,11 +156,11 @@ final class RepliesTest extends TestCase
     {
         $thread = $this->world->thread();
         $reply = $this->world->replies->reply($thread->id(), 'bob', 'Draft.');
-        $this->world->clock->modify('+2 minutes');
+        $this->world->clock->modify('+7 minutes');
         $this->world->replies->revise($reply->id(), 'bob', 'Final.');
 
         self::assertSame('Final.', $this->world->freshPost($reply)->body());
-        self::assertSame('2026-12-02 10:03:00', $this->world->freshPost($reply)->editedAt()?->format('Y-m-d H:i:s'));
+        self::assertSame('2026-12-02 10:08:00', $this->world->freshPost($reply)->editedAt()?->format('Y-m-d H:i:s'));
         self::assertSame('By a moderator.', $this->world->replies->revise($reply->id(), 'mod', 'By a moderator.')->body());
         self::assertThrown(ActionNotAllowed::class, 'Only its author or a moderator revises a reply.', fn (): Post => $this->world->replies->revise($reply->id(), 'cy', 'Mine.'));
 

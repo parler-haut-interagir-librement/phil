@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a4b9ca9b9b4270a218928a4027190d5eca0228961e960bf7076f9a5b43782319 -->
+<!-- phil-dev source-sha256=86778a8fc16275f12033fe1ba622be858625a98fb5c5a516efc983b4d85c47a1 -->
 # phil/doctrine-behaviours
 
 **Douze comportements Doctrine, de l'horodatage et des arbres aux positions, aux slugs, aux traductions et aux versions,
@@ -48,6 +48,7 @@ fournit l'application, comme `FixedBlame` pour une commande qui agit pour un com
 | `Contract\Sluggable`, `SluggableEntity`, `ScopedSluggableEntity`, `SlugListener`, portées | Implémenté et testé |
 | `Contract\Translatable`, `Contract\Translation`, `TranslationEntity`, `TranslationListener`, `Translations` | Implémenté et testé |
 | `Versionable`, `VersionableEntity`, `VersionListener`, `Versions`, `RecordVersion`, `VersionRestoreGuard` | Implémenté et testé |
+| `AttributedVersion`, `Versions::revise()`, `VersionStore`, `CorrectionWindow` : un texte modifié sur place, ses anciens textes gardés | Implémenté et testé |
 | `PersonalFields`, `PersonalFieldPolicy`, `VersionCipher`, `VersionEraser` : les champs personnels laissés de côté, scellés ou caviardés | Implémenté et testé |
 | `BinaryKeysListener` : les clés comparées octet par octet sur MySQL et MariaDB | Implémenté et testé |
 | `DatedIdentifiable`, `DatedIdentifierEntity`, `DatedIdentifierListener` | Implémenté et testé |

@@ -25,7 +25,8 @@ use Symfony\Component\HttpFoundation\Response;
  * from an author the application names, when the application has configured its author provider and its policy.
  * Bodies are JSON: `{"subject", "anchor": {"block", "field", "start", "quote", "prefix", "suffix"}, "body",
  * "suggestion"}` to open a thread on a passage, `{"subject", "anchor": null, "body"}` to open one on the whole page,
- * `{"body"}` to reply or edit. A thread is answered as `{"thread": …}`, the list as `{"threads": […]}`.
+ * `{"body"}` to reply or edit. A thread is answered as `{"thread": …}`, the list as `{"threads": […]}`, the former
+ * texts of a comment as `{"history": […]}`.
  */
 final readonly class CommentsController
 {
@@ -102,6 +103,11 @@ final readonly class CommentsController
 
             return $discussion instanceof Discussion ? $this->answer($discussion, $author) : new JsonResponse(['thread' => null]);
         }, false);
+    }
+
+    public function history(Request $request, string $comment): Response
+    {
+        return $this->handle($request, fn (ResourceReference $author): Response => new JsonResponse(['history' => $this->json->history($this->comments->history($comment, $author))]), false);
     }
 
     private function answer(Discussion $discussion, ResourceReference $author, int $status = Response::HTTP_OK): JsonResponse

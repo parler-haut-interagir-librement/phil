@@ -26,7 +26,8 @@ $comments->openOnPage($subject, $author, 'A clear article, thank you.');        
 | `open($subject, $anchor, $author, $body, $suggestion)` | `mayComment` | A thread on the passage, with its first comment; a suggestion when `$suggestion` is a text |
 | `openOnPage($subject, $author, $body)` | `mayComment` | A thread on the whole page, with its first comment |
 | `reply($thread, $author, $body)` | `mayComment` | A comment added at the end |
-| `edit($comment, $author, $body)` | its author, or `mayModerate` | The comment's text replaced; `editedAt` set |
+| `edit($comment, $author, $body)` | its author, or `mayModerate` | The comment's text replaced, the former one kept; `editedAt` set, but for a correction soon after |
+| `history($comment, $reader, $limit)` | its author, or `mayModerate`, while they may read the resource | The former texts of the comment, the latest first |
 | `delete($comment, $author)` | its author, or `mayModerate` | The comment removed; a thread left without comments is removed with it, and `null` returned |
 | `resolve($thread, $actor)` | `mayResolve` | `resolved`, with who and when; resolving again changes nothing |
 | `reopen($thread, $actor)` | `mayResolve` | `open` again; a decision on its suggestion stands |
@@ -38,6 +39,27 @@ comments while they may still comment on the resource.
 
 A comment is plain text, trimmed, 1 to 10000 characters: never HTML, and shown as text by the controller. Times are
 UTC, to the second.
+
+## Former texts
+
+Each edit keeps the text it replaces, with its author and its date: `FormerText` carries `number`, `author`, `body`,
+`writtenAt`, `null` for the text posted first, and `replacedAt`. An edit that changes no text keeps nothing, and two
+edits at the same moment lose none.
+
+**A correction leaves nothing**, neither a former text nor `editedAt`, when its author makes it within five minutes of
+the comment, no one else has commented in the thread since and the comment was never edited. `correction_seconds` sets
+the time, `0` to keep every edit. The edit of a moderator is always kept; `editedBy()` names who made the last one.
+
+The former texts last as long as their comment and are deleted with it. `MemberComments` takes care of an account:
+
+| Call | What happens |
+|---|---|
+| `export($member)` | What the member wrote: their threads, and their comments with the former texts, for an access request |
+| `forget($member)` | Their threads and their comments pass to `stand_in`, and the former texts of their comments are deleted |
+
+With `privacy: true`, `CommentsPrivacy` answers the requests of `phil/privacy-bundle` with them, as the module
+`comments`, for a subject named by the reference of the author, `user:42`. The former text a moderator wrote is said not
+to be the member's; the moderator is not named.
 
 ## Events
 
