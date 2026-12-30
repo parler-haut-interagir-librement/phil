@@ -41,6 +41,22 @@ return [
                     '.*return false === \\$words \\? \\[\\$name\\] : \\$words;.*',
                 ],
             ],
+            // Casts for the analyser only: the paths come from a folder that was just listed, and an array turns the
+            // name of an entity manager that is a number into an integer again.
+            'CastString' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*\\(string\\) file_get_contents\\(\\$path\\).*',
+                    '.*\\(string\\) realpath\\(\\$directory\\).*',
+                    '.*\\$managers\\[\\(string\\) \\$name\\].*',
+                ],
+            ],
+            // The separator of Windows: these paths hold none elsewhere.
+            'UnwrapStrReplace' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*str_replace\\(.*, \\$directory\\).*',
+                    '.*yield \\$path => str_replace\\(.*',
+                ],
+            ],
         ],
     ],
     'rector' => [

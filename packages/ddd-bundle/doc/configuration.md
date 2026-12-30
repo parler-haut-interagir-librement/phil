@@ -1,6 +1,6 @@
 # Configuration reference
 
-The configuration lives under the `phil_ddd` key. It has five keys, all optional.
+The configuration lives under the `phil_ddd` key. It has seven keys, all optional.
 
 ## Complete reference
 
@@ -36,6 +36,18 @@ phil_ddd:
     context_templates:
         enabled: true
         source_directory: '%kernel.project_dir%/src'
+
+    # Maps the Domain/ folder of each context by Doctrine attributes, under the name of the context.
+    context_mappings:
+        enabled: true
+        source_directory: '%kernel.project_dir%/src'
+        # The namespace of the source directory. Type: string, not empty. Default: App
+        namespace: App
+
+    # Stops the build of the container when a file is out of the folder its context holds it in. Off by default.
+    context_placement:
+        enabled: false
+        source_directory: '%kernel.project_dir%/src'
 ```
 
 | Key | Type | Default | Effect |
@@ -48,6 +60,11 @@ phil_ddd:
 | `context_assets.source_directory` | non-empty string, a path | `%kernel.project_dir%/src` | The directory whose folders are the contexts |
 | `context_templates.enabled` | boolean | `true` | Whether the templates folder of each context is a Twig path |
 | `context_templates.source_directory` | non-empty string, a path | `%kernel.project_dir%/src` | The directory whose folders are the contexts |
+| `context_mappings.enabled` | boolean | `true` | Whether the domain of each context is a Doctrine mapping |
+| `context_mappings.source_directory` | non-empty string, a path | `%kernel.project_dir%/src` | The directory whose folders are the contexts |
+| `context_mappings.namespace` | non-empty string | `App` | The namespace of that directory |
+| `context_placement.enabled` | boolean | `false` | Whether a file out of its place stops the build (see [Context placement](#context-placement)) |
+| `context_placement.source_directory` | non-empty string, a path | `%kernel.project_dir%/src` | The directory whose folders are the contexts |
 
 Without a `phil_ddd.yaml` file, the defaults apply.
 
@@ -145,6 +162,71 @@ phil_ddd:
     context_templates: false
 ```
 
+## Context mappings
+
+With DoctrineBundle and an `orm` configuration, the bundle prepends one mapping per `<source_directory>/*/Domain` folder
+that exists, under the name of the context:
+
+```yaml
+# What the bundle prepends, with an absolute path, for src/Ordering
+doctrine:
+    orm:
+        entity_managers:
+            default:
+                mappings:
+                    Ordering:
+                        type: attribute
+                        is_bundle: false
+                        dir: '%kernel.project_dir%/src/Ordering/Domain'
+                        prefix: 'App\Ordering\Domain'
+```
+
+- **The whole domain**, not `Domain/Model` alone: an embeddable of `Domain/ValueObject` is mapped too. A class without
+  a mapping attribute is ignored.
+- **The application has the last word.** A mapping it names after the context replaces the one of the bundle, and
+  `Ordering: false` leaves the context out.
+- **A context mapped in another way is left alone**: in XML or PHP under any name, or in another entity manager.
+- **With several entity managers**, the contexts go to the default one: `default_entity_manager`, or else the first.
+- **The discovery of entities stays on.** DoctrineBundle discovers the entities the container scans only while nothing
+  is mapped. When that was the case, the bundle sets `auto_discover_entities`, so that an entity outside the contexts is
+  still found.
+- **Found while the container is built.** In debug, a new `Domain/` folder rebuilds the container.
+- **Another namespace** than `App` for `src/` is named in `context_mappings.namespace`.
+
+Switch it off with `context_mappings: false`.
+
+## Context placement
+
+A file in the wrong folder is not an error for Symfony: the template is not found, the catalog is not read. Switched on,
+this option stops the build of the container, and names every such file with the place expected:
+
+```yaml
+# config/packages/phil_ddd.yaml
+phil_ddd:
+    context_placement: true
+```
+
+```text
+These files are out of the place "phil_ddd.context_placement" asks for:
+ - src/Ordering/Application/show.html.twig: expected in Ordering/Infrastructure/templates/
+ - templates/order/list.html.twig: expected in <Context>/Infrastructure/templates/
+```
+
+| File of `src/` | Its only place |
+|---|---|
+| `*.twig` | `<Context>/Infrastructure/templates/` |
+| `*.js` | `<Context>/Infrastructure/assets/` |
+| `*_controller.js` | `<Context>/Infrastructure/assets/controllers/<context>/` |
+| `*.yaml` | `<Context>/Infrastructure/translations/`, named `<context>.<locale>.yaml` or `<context>+intl-icu.<locale>.yaml` |
+| A class with `#[ORM\Entity]` | `<Context>/Domain/` |
+
+- **`Shared` names its catalogs freely**: it translates the messages of the bundles again, in their own domains.
+- **The global folders keep what belongs to no context**: `templates/base.html.twig`, `templates/layout/` and
+  `templates/bundles/`; the scripts at the root of `assets/`, and `assets/vendor/`; no YAML file in `translations/`.
+- **Every YAML file of `src/` is taken for a catalog**: the configuration of a context lives in `config/`.
+- **In debug, a new file rebuilds the container**, and so meets the check. An entity in a folder that no service
+  resource scans is checked again when a file is added, or the cache cleared.
+
 ## What the bundle wires
 
 | Service id | Class | Visibility | Argument |
@@ -186,7 +268,8 @@ Messenger bus.
 | `command_bus: ''` or `~` | `InvalidConfigurationException`: the path `phil_ddd.command_bus` cannot contain an empty value |
 | `query_bus: ''` | `InvalidConfigurationException`: `"phil_ddd.query_bus" must be a service id.` |
 | A value that is not a string, such as `5` or `true` | `InvalidConfigurationException`: `"phil_ddd.<key>" must be a service id.` |
-| `context_translations: { source_directory: '' }`, or the same for `context_assets` and `context_templates` | `InvalidConfigurationException`: the path `phil_ddd.context_translations.source_directory` cannot contain an empty value |
+| `context_translations: { source_directory: '' }`, or the same for the other `context_*` options | `InvalidConfigurationException`: the path `phil_ddd.context_translations.source_directory` cannot contain an empty value |
+| `context_placement` is on, and a file is out of its place | `LogicException`: the path of each file, and the place expected |
 | Any other key under `phil_ddd` | `InvalidConfigurationException`: unrecognized option |
 | A handler that also carries `#[AsMessageHandler]`, on the class or a method | `LogicException`: `"<class>" carries #[AsCommandHandler] and #[AsMessageHandler]: keep only the first, which decides the bus.` |
 | `method` set on an attribute that is on a method | `LogicException`: the attribute cannot name another method |

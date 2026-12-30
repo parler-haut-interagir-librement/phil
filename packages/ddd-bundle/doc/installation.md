@@ -119,6 +119,15 @@ controllers in `assets/controllers/<context>/` are identified as `<context>--<na
 point in `assets/` and its layout in `templates/`. The options are `context_assets` and `context_templates` (see
 [configuration.md](configuration.md#context-assets-and-templates), which also has a note for Tailwind).
 
+## Entities of the contexts
+
+Nothing to configure either. With DoctrineBundle, the attributes of `src/<Context>/Domain/` are read under the name of the
+context, with no `mappings` in `doctrine.yaml`. An application whose `src/` is not `App` names its namespace in
+`context_mappings.namespace` (see [configuration.md](configuration.md#context-mappings)).
+
+To stop the build when a template, a script, a catalog or an entity is out of its context, set `context_placement: true`
+(see [configuration.md](configuration.md#context-placement)).
+
 ## Registering identifier column types
 
 Optional, and only with DBAL. Each identifier class gets its own subclass of `IdentifierType`, registered under a

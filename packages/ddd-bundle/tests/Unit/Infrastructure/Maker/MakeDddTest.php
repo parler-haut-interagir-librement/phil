@@ -128,7 +128,7 @@ final class MakeDddTest extends TestCase
         self::assertStringContainsString('Success!', $output);
         self::assertStringContainsString('Next: describe the context in src/Catalog/README.md. Its entities go in src/Catalog/Domain/Model, mapped', $output);
         self::assertStringContainsString('by Doctrine attributes, its values in Domain/ValueObject, and the interfaces of its repositories, named', $output);
-        self::assertStringContainsString('*RepositoryInterface, in Domain/Repository. Map Domain/Model in config/packages/doctrine.yaml, and add', $output);
+        self::assertStringContainsString('*RepositoryInterface, in Domain/Repository. The bundle maps the Domain folder. Add', $output);
         self::assertStringContainsString('"Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping and phil/ddd only.', $output);
         self::assertStringContainsString('Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.', $output);
         self::assertStringContainsString('Its templates go in Infrastructure/templates/, named @Catalog/..., and its assets in Infrastructure/assets/, named', $output);

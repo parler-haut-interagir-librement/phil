@@ -6,6 +6,23 @@ All notable changes to `phil/ddd-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The entities of a context need no configuration, and a file out of its context can stop the build.
+
+### Added
+
+- `context_mappings`: with DoctrineBundle, `src/<Context>/Domain/` is mapped by attributes under the name of the context.
+  On by default; `namespace` names the namespace of `src/`, `App` by default. The mappings of the application win: see
+  the [upgrade notes](UPGRADE.md).
+- `context_placement`, off by default: the build of the container stops, with the path of each file, when a template, a
+  script, a catalog or an entity is out of the folder its context holds it in.
+
+### Changed
+
+- `make:ddd:context` no longer asks to edit `config/packages/doctrine.yaml`.
+- `doctrine/orm` below 3.6 is a declared `conflict`; the ORM stays optional.
+
 ## 0.6.0-alpha - 2026-12-29
 
 A context holds everything it displays: its assets and its templates join its translations.

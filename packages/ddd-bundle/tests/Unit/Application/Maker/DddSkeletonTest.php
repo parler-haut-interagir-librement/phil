@@ -82,7 +82,7 @@ final class DddSkeletonTest extends TestCase
 
         self::assertStringContainsString('| `Domain\Model` | `App\Catalog\Domain\Model` | The entities of the model, `final` but not `readonly`, mapped by Doctrine attributes |', $readme);
         self::assertStringContainsString('as `Doctrine\ORM\Mapping` attributes, the only Doctrine the domain', $readme);
-        self::assertStringContainsString('`config/packages/doctrine.yaml` maps `src/Catalog/Domain/Model`, with `type: attribute`.', $readme);
+        self::assertStringContainsString('maps `src/Catalog/Domain/` under the name `Catalog`', $readme);
         self::assertStringNotContainsString('Persistence', $readme);
     }
 

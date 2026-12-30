@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DddBundle\Tests\Unit;
 
+use LogicException;
 use Override;
 use Phil\Ddd\Bus\CommandBus;
 use Phil\Ddd\Bus\QueryBus;
@@ -405,6 +406,82 @@ final class PhilDddBundleTest extends TestCase
     }
 
     /**
+     * `Catalog` has a domain, `Ordering` none.
+     */
+    public function testTheDomainOfEachContextIsMappedUnderTheNameOfTheContext(): void
+    {
+        $container = $this->container(['doctrine']);
+        $container->loadFromExtension('doctrine', ['orm' => ['mappings' => ['Legacy' => ['prefix' => 'App\Legacy']]]]);
+        $this->prependOn($container, []);
+
+        self::assertSame(
+            ['orm' => ['entity_managers' => ['default' => ['mappings' => [
+                'Catalog' => ['type' => 'attribute', 'is_bundle' => false, 'dir' => self::SOURCE.'/Catalog/Domain', 'prefix' => 'App\Catalog\Domain'],
+            ]]]]],
+            $container->getExtensionConfig('doctrine')[0],
+        );
+        self::assertCount(2, $container->getExtensionConfig('doctrine'));
+        self::assertSame(
+            [(string) new GlobResource(self::SOURCE, '/*/Domain', false, true)],
+            $this->resources($container),
+        );
+    }
+
+    public function testTheNamespaceOfTheSourceDirectoryIsConfigurable(): void
+    {
+        $container = $this->container(['doctrine']);
+        $container->loadFromExtension('doctrine', ['orm' => []]);
+        $this->prependOn($container, ['context_mappings' => ['namespace' => '\Acme\Hub\\']]);
+
+        self::assertStringContainsString('"prefix":"Acme\\\\Hub\\\\Catalog\\\\Domain"', json_encode($container->getExtensionConfig('doctrine')[0], \JSON_THROW_ON_ERROR));
+    }
+
+    /**
+     * The domains are watched, and nothing switches the ORM on.
+     */
+    public function testWithoutAnOrmNothingIsMapped(): void
+    {
+        $container = $this->container(['doctrine']);
+        $container->loadFromExtension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:']]);
+        $this->prependOn($container, []);
+
+        self::assertCount(1, $container->getExtensionConfig('doctrine'));
+        self::assertCount(1, $this->resources($container));
+    }
+
+    public function testTheMappingsCanBeSwitchedOff(): void
+    {
+        $container = $this->container(['doctrine']);
+        $container->loadFromExtension('doctrine', ['orm' => []]);
+        $this->prependOn($container, ['context_mappings' => false]);
+
+        self::assertCount(1, $container->getExtensionConfig('doctrine'));
+        self::assertSame([], $this->resources($container));
+    }
+
+    /**
+     * `Billing` has a file named `translations`, but no template, script, catalog or entity: nothing is out of place.
+     */
+    public function testThePlacementIsCheckedOnlyWhenAsked(): void
+    {
+        $misplaced = ['source_directory' => self::PROJECT];
+
+        $this->load(['context_placement' => ['enabled' => true, 'source_directory' => self::SOURCE]]);
+        $this->load(['context_placement' => ['enabled' => false] + $misplaced]);
+
+        $this->expectException(LogicException::class);
+        $this->load(['context_placement' => $misplaced]);
+    }
+
+    public function testAPlacementSourceDirectoryThatIsNotAPathIsRefused(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('"phil_ddd.context_placement.source_directory" must be a path.');
+
+        $this->load(['context_placement' => ['source_directory' => 5]]);
+    }
+
+    /**
      * @return iterable<string, array{string, list<string>, list<string>}>
      */
     public static function switches(): iterable
@@ -508,11 +585,13 @@ final class PhilDddBundleTest extends TestCase
     }
 
     /**
-     * @param array<string, int|string|null> $config
+     * @param array<string, mixed> $config
      */
     private function load(array $config): ContainerBuilder
     {
         $container = new ContainerBuilder();
+        $container->setParameter('kernel.project_dir', self::PROJECT);
+
         $bundle = new PhilDddBundle();
         $extension = $bundle->getContainerExtension();
         self::assertNotNull($extension);

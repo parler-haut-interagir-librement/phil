@@ -25,7 +25,8 @@ reflection, so the domain runs no Doctrine code and its tests run without it. A 
 `Infrastructure/Doctrine/Type` and a column names it by its string, never by its class. The identifiers name no type:
 `phil/ddd-bundle` maps them.
 
-`config/packages/doctrine.yaml` maps `src/{{context}}/Domain/Model`, with `type: attribute`.
+`phil/ddd-bundle` maps `src/{{context}}/Domain/` under the name `{{context}}`: there is nothing to add to
+`config/packages/doctrine.yaml`.
 
 ## Translations
 

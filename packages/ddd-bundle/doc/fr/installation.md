@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5f6171b84a1bd0ecc1bffee8043272c32c73f5fb11bb478a0493d0779fd9421e -->
+<!-- phil-dev source-sha256=c7bb6331e48c29ef308beb3a6d1a3a02543b8e7216d6cec7bda58b0a7a20fcb0 -->
 # Installation
 
 ## Prérequis
@@ -121,6 +121,15 @@ AssetMapper, `src/<Context>/Infrastructure/assets/` est servi sous `<context>/` 
 contrôleurs de `assets/controllers/<context>/` ont pour identifiant `<context>--<name>`. L'application garde son point
 d'entrée dans `assets/` et sa mise en page dans `templates/`. Les options sont `context_assets` et `context_templates`
 (voir [configuration.md](configuration.md#assets-et-gabarits-des-contextes), qui a aussi une note pour Tailwind).
+
+## Entités des contextes
+
+Rien à configurer non plus. Avec DoctrineBundle, les attributs de `src/<Context>/Domain/` sont lus au nom du contexte,
+sans `mappings` dans `doctrine.yaml`. Une application dont le `src/` n'est pas `App` nomme son espace de noms dans
+`context_mappings.namespace` (voir [configuration.md](configuration.md#correspondances-des-contextes)).
+
+Pour arrêter la construction quand un gabarit, un script, un catalogue ou une entité est hors de son contexte, réglez
+`context_placement: true` (voir [configuration.md](configuration.md#place-des-fichiers)).
 
 ## Enregistrer les types de colonne des identifiants
 

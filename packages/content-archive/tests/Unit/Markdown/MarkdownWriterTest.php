@@ -286,18 +286,27 @@ final class MarkdownWriterTest extends TestCase
         self::assertSame(['raw'], $written->simplified);
     }
 
+    /**
+     * In processor time, the two sizes read in turn: other processes of a loaded machine weigh on neither.
+     */
     #[DataProvider('smallElements')]
     public function testAFieldOfSmallElementsTakesATimeInProportion(string $piece): void
     {
-        $write = static function (int $count) use ($piece): float {
+        $write = function (int $count) use ($piece): float {
             $writer = new InlineWriter(static fn (string $address): string => $address, new Simplifications());
-            $start = hrtime(true);
+            $start = $this->processorTime();
             $writer->line(str_repeat($piece, $count));
 
-            return (hrtime(true) - $start) / 1e6;
+            return $this->processorTime() - $start;
         };
+        [$small, $large] = [\INF, \INF];
 
-        self::assertLessThan(8 * min($write(1000), $write(1000), $write(1000)), min($write(4000), $write(4000)));
+        for ($reading = 0; $reading < 3; ++$reading) {
+            $small = min($small, $write(1000));
+            $large = min($large, $write(4000));
+        }
+
+        self::assertLessThan(8 * $small, $large);
     }
 
     /**
@@ -554,5 +563,13 @@ final class MarkdownWriterTest extends TestCase
     private static function containers(int $levels): array
     {
         return ['container', ['classes' => ['un'], 'blocks' => self::blocks([1 === $levels ? ['paragraph', ['text' => 'fond']] : self::containers($levels - 1)], 'c'.$levels)]];
+    }
+
+    private function processorTime(): float
+    {
+        /** @var array<string, int> $usage */
+        $usage = getrusage();
+
+        return $usage['ru_utime.tv_sec'] + $usage['ru_utime.tv_usec'] / 1_000_000;
     }
 }
