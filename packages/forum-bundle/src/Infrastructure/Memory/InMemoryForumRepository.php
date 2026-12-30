@@ -136,6 +136,16 @@ final class InMemoryForumRepository implements ForumRepositoryInterface
     }
 
     #[Override]
+    public function mergedWithText(int $limit): array
+    {
+        $threads = array_filter($this->threads, static fn (Thread $thread): bool => null !== $thread->mergedInto()
+            && ('' !== $thread->title() || null !== $thread->link() || null !== $thread->body()));
+        usort($threads, static fn (Thread $a, Thread $b): int => $a->id() <=> $b->id());
+
+        return \array_slice($threads, 0, $limit);
+    }
+
+    #[Override]
     public function inactive(string $forum, DateTimeImmutable $before, int $limit): array
     {
         $threads = array_filter($this->threads, static fn (Thread $thread): bool => $thread->forum() === $forum

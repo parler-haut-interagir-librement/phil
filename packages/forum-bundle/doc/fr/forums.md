@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9e631437122544e2c11721eb93ef84dda65680e97b9174627c079e05be646493 -->
+<!-- phil-dev source-sha256=1716f59a1dc9f3f6a8882ab861cb13e0438307339e9aa4b3242107b953e98a18 -->
 # Utiliser les forums
 
 Chaque partie d'un forum a son propre service, public dans le conteneur. Les services prennent des identifiants de
@@ -195,10 +195,10 @@ $new = $splits->split($threadId, [$replyId1, $replyId2], 'Exercise 4, separately
 ```
 
 Une fusion déplace les réponses et les votes d'un fil dans un autre ; son ouverture devient une réponse là-bas, sous le
-même identifiant, et le fil fusionné reste comme un pointeur que `ForumPages::page()` suit. Une scission déplace de 1 à
-100 réponses vers un nouveau fil ouvert par la plus ancienne d'entre elles, qui garde son identifiant ; les autres
-suivent, avec leurs votes. Chaque message garde son identifiant, ses votes et le message auquel il répond, si bien que
-chaque adresse et chaque vote y mènent toujours. Un modérateur de chaque forum en cause.
+même identifiant, et le fil fusionné reste comme un pointeur que `ForumPages::page()` suit, sans titre, ni lien, ni
+texte. Une scission déplace de 1 à 100 réponses vers un nouveau fil ouvert par la plus ancienne d'entre elles, qui garde
+son identifiant ; les autres suivent, avec leurs votes. Chaque message garde son identifiant, ses votes et le message
+auquel il répond, si bien que chaque adresse et chaque vote y mènent toujours. Un modérateur de chaque forum en cause.
 
 ## Nouveaux comptes
 
@@ -209,14 +209,15 @@ le niveau n'ouvre pas `newcomers.privilege` — ou du `NewcomersInterface` de l'
 
 ## Maintenance
 
-`ForumMaintenance` travaille par lots bornés de 1 à 1 000 fils ; la commande `phil:forum:maintain` exécute ses trois
-premières parties, ou une seule avec `--timers`, `--archive` ou `--keys`.
+`ForumMaintenance` travaille par lots bornés de 1 à 1 000 fils ; la commande `phil:forum:maintain` exécute ses
+quatre premières parties, ou une seule avec `--timers`, `--archive`, `--keys` ou `--merged`.
 
 | Méthode | Ce qu'elle fait |
 |---|---|
 | `runTimers()` | Applique les minuteries échues, la plus ancienne d'abord |
 | `archiveInactive()` | Archive les fils sans activité depuis le nombre de jours que fixe leur forum, forum après forum |
 | `refreshKeys()` | Recalcule les clés Hot gardées tant qu'elles s'atténuent, la plus ancienne d'abord |
+| `emptyMerged()` | Retire le titre, le lien et le texte des fils fusionnés avant la 0.4, par identifiant |
 | `forgetMember()` | Oublie un membre effacé : ses votes partent avec les comptes qu'ils ont donnés, ses marques de lecture partent, et ses fils et ses réponses passent à `stand_in`, sans leurs anciens textes |
 | `exportMember()` | Donne ce qu'un membre a écrit, messages masqués compris, avec leurs anciens textes : la réponse à une demande d'accès |
 

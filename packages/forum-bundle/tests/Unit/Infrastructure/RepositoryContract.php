@@ -17,6 +17,7 @@ use Phil\ForumBundle\Domain\Model\Post;
 use Phil\ForumBundle\Domain\Model\ReadMark;
 use Phil\ForumBundle\Domain\Model\Thread;
 use Phil\ForumBundle\Domain\Model\Vote;
+use Phil\ForumBundle\Tests\Unit\Fixture\MergedBefore;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -189,6 +190,20 @@ abstract class RepositoryContract extends TestCase
         self::assertSame([self::T1], self::ids($this->store()->list('general', ThreadSort::Latest, false, true, 10, 0)));
         self::assertSame([self::T3, self::T1], self::ids($this->store()->list('general', ThreadSort::Latest, true, true, 10, 0)));
         self::assertSame(3, $this->store()->countThreadsIn('general'));
+    }
+
+    public function testTheMergedThreadsThatStillHoldAText(): void
+    {
+        $others = ['01JKT00000000000000000000D', '01JKT00000000000000000000E'];
+        $this->thread(self::T1, '2026-12-01 10:00');
+        $this->store()->save(MergedBefore::of($this->thread(self::T3, '2026-12-01 11:00'), self::T1, 'A title'));
+        $this->store()->save(MergedBefore::of($this->thread(self::T2, '2026-12-01 12:00'), self::T1, body: 'A text'));
+        $this->store()->save(MergedBefore::of($this->thread($others[0], '2026-12-01 13:00'), self::T1, link: 'https://example.org/'));
+        $this->store()->save(MergedBefore::of($this->thread($others[1], '2026-12-01 14:00'), self::T1));
+        $this->refresh();
+
+        self::assertSame([self::T2, self::T3, $others[0]], self::ids($this->store()->mergedWithText(10)));
+        self::assertSame([self::T2, self::T3], self::ids($this->store()->mergedWithText(2)));
     }
 
     public function testTimersInactivityAndKeys(): void

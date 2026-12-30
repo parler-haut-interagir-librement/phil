@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a1ce1859260234eee6309be3833670baa06e8b3aa8260180a36397f64521a431 -->
+<!-- phil-dev source-sha256=86f4e3364434ef562c80b49be03307b03e720881d2a66d51508c64e4876b4fa8 -->
 # Installation
 
 ```sh
@@ -111,8 +111,9 @@ GROUP BY thread_id, BINARY RTRIM(member), RTRIM(member) HAVING COUNT(*) > 1;
 
 ## La maintenance
 
-Les minuteries, l'archivage après inactivité et le rafraîchissement des clés Hot se font quand la maintenance
-s'exécute. Lancez-la toutes les quelques minutes, depuis une ligne cron ou un horaire de l'application :
+Les minuteries, l'archivage après inactivité, le rafraîchissement des clés Hot et le vidage des fils fusionnés se font
+quand la maintenance s'exécute. Lancez-la toutes les quelques minutes, depuis une ligne cron ou un horaire de
+l'application :
 
 ```sh
 bin/console phil:forum:maintain

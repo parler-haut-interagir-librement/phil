@@ -14,6 +14,7 @@ use Phil\ForumBundle\Domain\Exception\InvalidForum;
 use Phil\ForumBundle\Domain\Model\Thread;
 use Phil\ForumBundle\Domain\Model\Vote;
 use Phil\ForumBundle\Tests\Unit\Fixture\AssertsThrown;
+use Phil\ForumBundle\Tests\Unit\Fixture\MergedBefore;
 use Phil\ForumBundle\Tests\Unit\Fixture\World;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -195,10 +196,12 @@ final class ForumMaintenanceTest extends TestCase
         $this->world->store->forget();
         $this->world->maintenance->runTimers();
         $this->world->maintenance->archiveInactive();
+        $this->world->maintenance->emptyMerged();
         $this->world->maintenance->refreshKeys();
 
         self::assertSame([500], array_map(static fn (array $arguments): mixed => $arguments[1], $this->world->store->argumentsOf('dueTimers')));
         self::assertSame([[500]], $this->world->store->argumentsOf('staleKeys'));
+        self::assertSame([[500]], $this->world->store->argumentsOf('mergedWithText'));
         self::assertSame([null, 100], $this->world->store->argumentsOf('archivingForums')[0]);
         self::assertSame([500], array_map(static fn (array $arguments): mixed => $arguments[2], $this->world->store->argumentsOf('inactive')));
     }
@@ -281,8 +284,40 @@ final class ForumMaintenanceTest extends TestCase
         self::assertNotContains($from->id(), array_map(static fn (Thread $saved): string => $saved->id(), $this->world->store->savedThreads()));
     }
 
+    public function testTheThreadsMergedBeforeAreEmptied(): void
+    {
+        $into = $this->world->thread('ana', 'general', 'The original');
+        $older = MergedBefore::of($this->world->thread('ana'), $into->id(), 'Former title', 'https://example.org/', 'Former text.');
+        $newer = MergedBefore::of($this->world->thread('ana'), $into->id(), body: 'Former text.');
+        $this->world->repository->save($older);
+        $this->world->repository->save($newer);
+
+        self::assertSame(1, $this->world->maintenance->emptyMerged(1));
+        self::assertSame(['', null, null, $into->id()], [$this->world->fresh($older)->title(), $this->world->fresh($older)->link(), $this->world->fresh($older)->body(), $this->world->fresh($older)->mergedInto()]);
+        self::assertSame('Former text.', $this->world->fresh($newer)->body());
+        self::assertSame(1, $this->world->maintenance->emptyMerged());
+        self::assertSame(0, $this->world->maintenance->emptyMerged());
+        self::assertSame('The original', $this->world->fresh($into)->title());
+    }
+
+    public function testTheExportLeavesOutWhatRemainsOfAMergedThread(): void
+    {
+        $into = $this->world->thread('bob');
+        $merged = $this->world->thread('ana');
+        $this->world->splits->merge($merged->id(), $into->id(), 'mod');
+        $before = MergedBefore::of($this->world->thread('ana'), $into->id(), 'Former title');
+        $this->world->repository->save($before);
+        $live = $this->world->thread('ana');
+
+        $export = $this->world->maintenance->exportMember('ana');
+
+        self::assertSame([$before->id(), $live->id()], array_column($export['threads'], 'id'));
+        self::assertSame([$merged->id()], array_column($export['replies'], 'id'));
+    }
+
     public function testTheBounds(): void
     {
+        self::assertThrown(InvalidForum::class, 'A batch handles 1 to 1000 rows.', fn (): int => $this->world->maintenance->emptyMerged(0));
         self::assertThrown(InvalidForum::class, 'A batch handles 1 to 1000 rows.', fn (): int => $this->world->maintenance->runTimers(0));
         self::assertThrown(InvalidForum::class, 'A batch handles 1 to 1000 rows.', fn (): int => $this->world->maintenance->archiveInactive(1001));
         self::assertThrown(InvalidForum::class, 'A batch handles 1 to 1000 rows.', fn (): int => $this->world->maintenance->refreshKeys(1001));

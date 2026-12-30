@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1483bee9cd28421edec66752cd98fb67b2e36ba7a2533bc8348f04854bdd7bef -->
+<!-- phil-dev source-sha256=c7bb9570e1f3bb68cf5c1f8d2eea1411471ad3d795e65df5a8712e496d5f29db -->
 # phil/forum-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/forum-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/forum-bundle)
@@ -45,7 +45,7 @@ aucun état entre les requêtes et s'exécute dans un worker.
 | Réponses refusées entre membres qui se bloquent, par phil/user-blocks | Implémenté et testé |
 | Les cibles `forum.thread` et `forum.post` de phil/moderation-bundle | Implémenté et testé |
 | Le magasin Doctrine ORM, et un magasin en mémoire pour les tests | Implémenté et testé |
-| La commande `phil:forum:maintain` : minuteries, archivage, clés Hot | Implémenté et testé |
+| La commande `phil:forum:maintain` : minuteries, archivage, clés Hot, fils fusionnés | Implémenté et testé |
 | L'oubli d'un membre effacé | Implémenté et testé |
 | Fils reflétés dans un canal de clavardage | Non écrit |
 | Brouillons gardés sur le serveur par phil/forms-autosave-bundle | Non écrit |

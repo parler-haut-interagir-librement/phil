@@ -107,12 +107,12 @@ GROUP BY thread_id, BINARY RTRIM(member), RTRIM(member) HAVING COUNT(*) > 1;
 
 ## The maintenance
 
-Timers, archiving after inactivity and the refresh of the Hot keys happen when the maintenance runs. Run it every few
-minutes, from a cron line or a schedule of the application:
+Timers, archiving after inactivity, the refresh of the Hot keys and the emptying of merged threads happen when the
+maintenance runs. Run it every few minutes, from a cron line or a schedule of the application:
 
 ```sh
 bin/console phil:forum:maintain
 ```
 
-Each part handles 500 threads per run by default, at most 1,000 with `--limit`; [Using the forums](forums.md#maintenance)
-describes each part.
+Each part handles 500 threads per run by default, at most 1,000 with `--limit`; [Using the
+forums](forums.md#maintenance) describes each part.
