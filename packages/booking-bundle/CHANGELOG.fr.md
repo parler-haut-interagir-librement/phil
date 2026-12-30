@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7052a8792143c2a4e55ec5d13df12d1bfa96f55f90336d7e04cabd76fba1684b -->
+<!-- phil-dev source-sha256=84d9aa82137125fc7dc8950f44587991fa2606831772f59583b195324cfc10fc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.2.1-alpha.
 
 - Accepte `phil/reservation-bundle` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que
   0.2.
+- Les dépendances de développement acceptent `phil/forms-bundle` 0.6, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.5.
 
 ## 0.2.0-alpha - 2026-12-29
 
