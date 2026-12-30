@@ -104,6 +104,7 @@ $result->duplicates(); // the pairs from the duplicate threshold, the highest sc
 $result->toReview();   // the pairs between both thresholds
 $result->compared;     // the pairs compared
 $result->oversized;    // the blocks left out, by key, with their size
+$result->withheld;     // the sensitive fields its blocking keys could not read
 $result->isComplete(); // whether every pair the blocking keys asked for was compared
 ```
 
@@ -139,6 +140,11 @@ $detector->compare($left, $right, sensitive: $user->mayReadBirthDates());
 ```
 
 Unread, its `FieldScore` says `FieldOutcome::Sensitive` and weighs nothing.
+
+A scan takes the same argument, and its blocking keys follow it too: without the permission, each gets the records without
+their sensitive fields. A key on a birth date then groups nobody, the scan names the field in `withheld` and is not
+complete. `withheld` knows the fields of `FieldValue` and `FieldPrefix`, not those a key of yours reads. Keep a blocking
+key on a field anyone may read, or the pairs only the sensitive one brings together are missed.
 
 ## Events, for example
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bfd76bfbb0c728fe29cf776effe8977743a981f4e7df5f3a56b787672a41643a -->
+<!-- phil-dev source-sha256=74691fc73bf7f5bd307379e01d648e244916c54f8e41df5de99d3d9656fbfea0 -->
 # Héritage des rôles
 
 Les rôles d'une unité suivent le modèle des rôles de l'organisation : un **catalogue** associe chaque rôle à des
@@ -38,6 +38,9 @@ $unitAccess->hasRole($unit, $member, 'manager');
    défaut — détient chaque permission du catalogue des unités dans chaque unité.
 3. Sinon, un membre détient les permissions de chaque rôle d'unité qu'il détient **dans l'unité ou dans n'importe quelle
    unité au-dessus d'elle**, ensemble.
+
+Chacune relit l'unité, même quand on lui donne une `Unit` : déplacée ou archivée depuis que l'application l'a lue, elle
+est jugée telle qu'elle est maintenant.
 
 `hasRole()` dit si le membre détient le rôle dans l'unité ou au-dessus d'elle, que l'unité soit archivée ou non ;
 `units.manage`, de l'organisation, ne donne aucun rôle d'unité.

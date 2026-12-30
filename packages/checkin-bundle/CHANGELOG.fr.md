@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5ef168588db858535eedf005404795d64ca3b8d9a702b35605e1a4d77d537d8 -->
+<!-- phil-dev source-sha256=f84914cae29f7712d3697f194ac984035e10cc0de3bf20ac583814d8e8fb5af9 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/checkin-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.1-alpha.
+
+### Sécurité
+
+- Une règle d'admission n'appelle plus `constant()` ni `enum()` : quiconque écrit les règles, comme l'équipe d'un
+  événement dont les règles sont gardées en base, pouvait interroger toute constante de l'application, un oui ou un non
+  à la fois. `min()`, `max()` et `count()` restent. **Une règle qui appelle l'une des deux ne s'analyse plus** : dans la
+  configuration, elle arrête la construction en nommant son point de contrôle ; venue d'un fournisseur, elle refuse
+  toute entrée. Donnez plutôt la valeur par les `attributes` : voyez [Règles](doc/fr/configuration.md#règles).
 
 ## 0.6.0-alpha - 2026-12-29
 

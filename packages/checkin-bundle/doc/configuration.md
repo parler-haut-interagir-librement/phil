@@ -64,6 +64,10 @@ phil_checkin:
 | `checkpoint` | The checkpoint's name. |
 | `now` | The clock's instant in `timezone`, a `DateTimeImmutable`: `now.format('H')` is the hour, `now.format('N')` the day of the week, 1 for Monday. |
 
+A rule calls `min()`, `max()` and `count()`, and no other function: `constant()` and `enum()` of ExpressionLanguage
+would let whoever writes a rule test any constant of the application, a secret included. A value of the application a
+rule needs goes through `attributes`.
+
 A credential enters only when its rule evaluates to `true` itself. Refused, it is answered `wrong_checkpoint`, recorded
 like any refusal, and left out of the checkpoint's offline manifest. A rule applies to entries only: a holder inside
 always checks out.

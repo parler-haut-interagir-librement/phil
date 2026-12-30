@@ -6,6 +6,18 @@ All notable changes to `phil/checkin-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.1-alpha.
+
+### Security
+
+- An admission rule no longer calls `constant()` nor `enum()`: whoever writes the rules, such as the staff of an event
+  whose rules are kept in a database, could test any constant of the application, one yes or no at a time. `min()`,
+  `max()` and `count()` stay. **A rule that calls one of the two no longer parses**: in the configuration, it stops the
+  build with the name of its checkpoint; from a provider, it refuses every entry. Give the
+  value through the `attributes` instead: see [Rules](doc/configuration.md#rules).
+
 ## 0.6.0-alpha - 2026-12-29
 
 ### Added

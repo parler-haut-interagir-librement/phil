@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Phil\DuplicateDetector;
 
 use Phil\DuplicateDetector\Blocking\BlockingKeyInterface;
+use Phil\DuplicateDetector\Blocking\FieldPrefix;
+use Phil\DuplicateDetector\Blocking\FieldValue;
 use Phil\DuplicateDetector\Contract\DismissedPairsInterface;
 use Phil\DuplicateDetector\Exception\InvalidConfiguration;
 use Phil\DuplicateDetector\Exception\InvalidRecord;
@@ -101,19 +103,21 @@ final readonly class DuplicateDetector
 
     /**
      * Scans a set: the records that share a blocking key are compared once per pair, the dismissed pairs left out. A
-     * block larger than the bound is not compared and is named in the result; the bound on pairs stops the scan.
+     * block larger than the bound is not compared and is named in the result; the bound on pairs stops the scan. Unless
+     * `$sensitive` says the caller may read them, the blocking keys get the records without their sensitive fields.
      *
      * @param iterable<Record> $records
      */
     public function scan(iterable $records, bool $sensitive = false): ScanResult
     {
         $all = $this->read($records);
+        $withheld = $sensitive ? [] : $this->withheldFields();
         $found = [];
         $oversized = [];
         $seen = [];
         $compared = 0;
 
-        foreach ($this->blocks($all) as $key => $members) {
+        foreach ($this->blocks($all, $sensitive) as $key => $members) {
             $size = \count($members);
 
             if ($size > $this->limits->blockSize) {
@@ -133,7 +137,7 @@ final readonly class DuplicateDetector
                     }
 
                     if ($compared === $this->limits->pairs) {
-                        return new ScanResult($this->sorted($found), $compared, $oversized, true);
+                        return new ScanResult($this->sorted($found), $compared, $oversized, true, $withheld);
                     }
 
                     $seen[$pair] = $pair;
@@ -152,7 +156,7 @@ final readonly class DuplicateDetector
             }
         }
 
-        return new ScanResult($this->sorted($found), $compared, $oversized);
+        return new ScanResult($this->sorted($found), $compared, $oversized, withheld: $withheld);
     }
 
     /**
@@ -224,15 +228,20 @@ final readonly class DuplicateDetector
      *
      * @return array<string, list<int>>
      */
-    private function blocks(array $records): array
+    private function blocks(array $records, bool $sensitive): array
     {
         if ([] === $this->blocking) {
             return ['*' => array_keys($records)];
         }
 
+        $hidden = $sensitive ? [] : $this->sensitiveFields();
         $blocks = [];
 
         foreach ($records as $position => $record) {
+            if ([] !== $hidden) {
+                $record = new Record($record->id, array_diff_key($record->fields, $hidden));
+            }
+
             foreach ($this->blocking as $index => $blocking) {
                 foreach (array_unique($blocking->keys($record)) as $key) {
                     $blocks[$index.':'.$key][] = $position;
@@ -241,6 +250,42 @@ final readonly class DuplicateDetector
         }
 
         return $blocks;
+    }
+
+    /**
+     * The sensitive fields the blocking keys name. It comes from the configuration alone: said from the records, it
+     * would tell whether one of them has the field.
+     *
+     * @return list<string>
+     */
+    private function withheldFields(): array
+    {
+        $sensitive = $this->sensitiveFields();
+        $withheld = [];
+
+        foreach ($this->blocking as $blocking) {
+            if (($blocking instanceof FieldValue || $blocking instanceof FieldPrefix) && isset($sensitive[$blocking->field])) {
+                $withheld[$blocking->field] = $blocking->field;
+            }
+        }
+
+        return array_values($withheld);
+    }
+
+    /**
+     * @return array<string, Rule>
+     */
+    private function sensitiveFields(): array
+    {
+        $fields = [];
+
+        foreach ($this->rules as $rule) {
+            if ($rule->sensitive) {
+                $fields[$rule->field] = $rule;
+            }
+        }
+
+        return $fields;
     }
 
     private function isDismissed(string $left, string $right): bool

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=040eb236d30cb39e8b993edb2a86e0c2a86503af0bce2239cdcc88cf6dd3d386 -->
+<!-- phil-dev source-sha256=686c127b6f0a3bcb001b30bb79073a360991f1d03a1c30471a3973e23cee5b78 -->
 # Fédération
 
 ## Trouver un acteur
@@ -104,3 +104,8 @@ Avec `delivery: messenger`, une livraison qui demande un nouvel essai retourne �
 de reprise du transport. Un serveur muet depuis `dead_after_days` reçoit un essai par jour ; les autres livraisons vers
 lui sont abandonnées, jusqu'à ce qu'il réponde à l'une d'elles, même par un refus. Avec `delivery: immediate`, rien
 n'est réessayé.
+
+Avant chaque essai, le texte est relu : corrigé depuis, il part tel qu'il est maintenant ; supprimé depuis, ou si ses
+lecteurs ont changé, la livraison est abandonnée, et l'`Update` ou le `Delete` suit dans une livraison à lui. Cela vaut
+pour les textes du `Publisher` et pour ce qu'un groupe relaie par `GroupRelay`. Le bundle ne peut pas le savoir d'un texte
+que l'application envoie par `Outbox` sans le `Publisher` : il part tel qu'il était.

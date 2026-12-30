@@ -37,6 +37,9 @@ $unitAccess->hasRole($unit, $member, 'manager');
 3. Otherwise a member holds the permissions of every unit role they hold **in the unit or in any unit above it**,
    together.
 
+Each reads the unit again, even given a `Unit`: moved or archived since the application read it, it is judged as it is
+now.
+
 `hasRole()` answers whether the member holds the role in the unit or above it, whether the unit is archived or not; the
 organization's `units.manage` holds no unit role.
 

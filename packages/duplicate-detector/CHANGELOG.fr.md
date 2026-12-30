@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20affeada64dd81841d9ab212c0925abe93dd40b0f361c64bd2aa39391e6fd81 -->
+<!-- phil-dev source-sha256=a5e8b2a02161861da987dfa68abd412678b713b163f799c3e199f5ed575fba23 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,27 @@
 Tous les changements notables de `phil/duplicate-detector` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- `DuplicateDetector::scan()` ne laisse plus une clé de blocage lire un champ sensible, sauf si l'appelant y a droit.
+  Avant, les fiches comparées révélaient qui partageait la valeur, et `ScanResult::$oversized` donnait la valeur
+  elle-même, ou ses premiers caractères, comme clé d'un bloc trop gros pour être comparé.
+
+### Ajouté
+
+- `ScanResult::$withheld` nomme les champs sensibles qu'un `FieldValue` ou un `FieldPrefix` n'a pas pu lire ;
+  `isComplete()` est alors faux.
+
+### Modifié
+
+- Une `BlockingKeyInterface` de l'application reçoit la fiche sans ses champs sensibles quand l'appelant n'y a pas
+  droit : `value()` rend null pour chacun. Passez `sensitive: true` à un balayage que seule une personne autorisée lit,
+  ou ajoutez une clé de blocage sur un autre champ.
 
 ## 0.1.0-alpha - 2026-12-08
 

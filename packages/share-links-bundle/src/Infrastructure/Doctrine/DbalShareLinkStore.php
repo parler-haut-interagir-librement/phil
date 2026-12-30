@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
 use Override;
+use Phil\ShareLinks\Contract\MarksShareLinks;
 use Phil\ShareLinks\Contract\RenewsPasswordHash;
 use Phil\ShareLinks\Contract\ShareLinkStore;
 use Phil\ShareLinks\Exception\InvalidShareLink;
@@ -17,9 +18,10 @@ use SensitiveParameter;
 
 /**
  * The links in the links table of ShareLinkTables, through Doctrine DBAL. Saving a link replaces its row by a delete
- * and an insert in one transaction, so that it works the same whether the link is new or not.
+ * and an insert in one transaction, so that it works the same whether the link is new or not. An alert and a revocation
+ * each update their own columns, so that neither undoes the other.
  */
-final readonly class DbalShareLinkStore implements ShareLinkStore, RenewsPasswordHash
+final readonly class DbalShareLinkStore implements ShareLinkStore, MarksShareLinks, RenewsPasswordHash
 {
     private const string DATE = 'Y-m-d\TH:i:s.u\Z';
 
@@ -68,6 +70,24 @@ final readonly class DbalShareLinkStore implements ShareLinkStore, RenewsPasswor
     public function renewPasswordHash(string $id, #[SensitiveParameter] string $current, #[SensitiveParameter] string $renewed): bool
     {
         return 1 === $this->connection->update(ShareLinkTables::LINKS, ['password_hash' => $renewed], ['id' => $id, 'password_hash' => $current]);
+    }
+
+    #[Override]
+    public function markAlerted(string $id, DateTimeImmutable $at): bool
+    {
+        return 1 === $this->connection->executeStatement(
+            'UPDATE '.ShareLinkTables::LINKS.' SET alerted_at = ? WHERE id = ? AND alerted_at IS NULL AND revoked_at IS NULL',
+            [$this->date($at), $id],
+        );
+    }
+
+    #[Override]
+    public function markRevoked(string $id, string $by, DateTimeImmutable $at): bool
+    {
+        return 1 === $this->connection->executeStatement(
+            'UPDATE '.ShareLinkTables::LINKS.' SET revoked_at = ?, revoked_by = ? WHERE id = ? AND revoked_at IS NULL',
+            [$this->date($at), $by, $id],
+        );
     }
 
     #[Override]

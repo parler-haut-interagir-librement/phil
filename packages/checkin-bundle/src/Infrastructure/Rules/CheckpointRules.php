@@ -25,6 +25,8 @@ use Throwable;
  * - `checkpoint`, the name of the checkpoint;
  * - `now`, the instant of the clock in the rules' time zone: `now.format('H') < '22'`, `now.format('N') <= 5`.
  *
+ * The functions are those of {@see RuleLanguage}, unless the application gives another expression language.
+ *
  * A credential is admitted only when the rule evaluates to `true` itself; a rule longer than {@see self::MAX_LENGTH}
  * bytes, one that does not parse, or one that fails on a credential refuses it — a door closes rather than opens
  * on a mistake. The parsed rules are cached by the expression language, one entry per expression: the service is
@@ -46,7 +48,7 @@ final readonly class CheckpointRules
         private ?DateTimeZone $timezone = null,
         ?ExpressionLanguage $language = null,
     ) {
-        $this->language = $language ?? new ExpressionLanguage();
+        $this->language = $language ?? new RuleLanguage();
     }
 
     /**
@@ -60,7 +62,7 @@ final readonly class CheckpointRules
         }
 
         try {
-            ($language ?? new ExpressionLanguage())->lint($rule, self::NAMES);
+            ($language ?? new RuleLanguage())->lint($rule, self::NAMES);
         } catch (SyntaxError $syntaxError) {
             return $syntaxError->getMessage();
         }

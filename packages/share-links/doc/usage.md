@@ -102,5 +102,6 @@ $links->linksFor(new SharedResource('document', '42'));
 $links->visits('l-1');
 ```
 
-A link already revoked keeps its first revocation. `linksFor()` lists the links of the resource in any state, for the
-page that manages them, with `visits()` beside each.
+A link already revoked keeps its first revocation. An opening counted at the same moment does not undo it, if the store
+implements `Contract\MarksShareLinks`. `linksFor()` lists the links of the resource in any state, for the page that
+manages them, with `visits()` beside each.

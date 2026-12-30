@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4e7fbc2f57e40e0994b864332fd396a572c3aa39d3efab8bc70e5cdb2b9fac2e -->
+<!-- phil-dev source-sha256=5459413f4a89259e116cd3363f01b2efb1a19a5204a1c2b23f862323f91bf7b6 -->
 # Configuration
 
 ```yaml
@@ -64,6 +64,10 @@ phil_checkin:
 | `attributes` | Ce que répond à propos du titre d'accès le `CredentialAttributes` que désigne `attributes` ; un tableau vide sans lui. |
 | `checkpoint` | Le nom du point de contrôle. |
 | `now` | L'instant de l'horloge dans `timezone`, un `DateTimeImmutable` : `now.format('H')` donne l'heure, `now.format('N')` le jour de la semaine, 1 pour le lundi. |
+
+Une règle appelle `min()`, `max()` et `count()`, et aucune autre fonction : `constant()` et `enum()` d'ExpressionLanguage
+laisseraient quiconque écrit une règle interroger toute constante de l'application, un secret compris. Une valeur de
+l'application dont une règle a besoin passe par `attributes`.
 
 Un titre d'accès n'entre que si sa règle vaut elle-même `true`. Refusé, il reçoit la réponse `wrong_checkpoint`, est
 enregistré comme tout refus et est écarté du manifeste hors ligne du point de contrôle. Une règle ne s'applique qu'aux

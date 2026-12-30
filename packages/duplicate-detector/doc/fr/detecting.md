@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bebf280b769406bfe937bd83b27e8ca89d28ad72708012bb00fc397b1cd84e1f -->
+<!-- phil-dev source-sha256=9d505e8bff21287eccbd15da0b63126a8d1a2979e4cb62fdd86b9dba0af51795 -->
 # Détecter les doublons
 
 ## Fiches
@@ -107,6 +107,7 @@ $result->duplicates(); // the pairs from the duplicate threshold, the highest sc
 $result->toReview();   // the pairs between both thresholds
 $result->compared;     // the pairs compared
 $result->oversized;    // the blocks left out, by key, with their size
+$result->withheld;     // the sensitive fields its blocking keys could not read
 $result->isComplete(); // whether every pair the blocking keys asked for was compared
 ```
 
@@ -144,6 +145,12 @@ $detector->compare($left, $right, sensitive: $user->mayReadBirthDates());
 ```
 
 Non lue, son `FieldScore` dit `FieldOutcome::Sensitive` et ne pèse rien.
+
+Un balayage prend le même argument, et ses clés de blocage le suivent aussi : sans la permission, chacune reçoit les
+fiches sans leurs champs sensibles. Une clé sur une date de naissance ne regroupe alors personne, le balayage nomme le
+champ dans `withheld` et n'est pas complet. `withheld` connaît les champs de `FieldValue` et de `FieldPrefix`, pas ceux
+que lit une clé à vous. Gardez une clé de blocage sur un champ que tout le monde peut lire, sinon les paires que seul le
+champ sensible rapproche sont manquées.
 
 ## Les événements, par exemple
 

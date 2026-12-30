@@ -83,7 +83,8 @@ final readonly class UnitAccess
     }
 
     /**
-     * @return list<string> the permissions of the unit roles the member holds in the unit and above it, sorted
+     * @return list<string> the permissions of the unit roles the member holds in the unit and above it, sorted: `$unit` is taken as it is given,
+     *                      read it just before
      */
     public function inherited(Unit $unit, MemberId $memberId): array
     {
@@ -100,8 +101,11 @@ final readonly class UnitAccess
         return array_values($permissions);
     }
 
+    /**
+     * The unit as it is now: one kept in memory may have been moved or archived since.
+     */
     private function unit(Unit|UnitId $unit): ?Unit
     {
-        return $unit instanceof Unit ? $unit : $this->units->unit($unit);
+        return $this->units->unit($unit instanceof Unit ? $unit->id : $unit);
     }
 }

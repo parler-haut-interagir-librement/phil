@@ -29,13 +29,13 @@ use Phil\CheckinBundle\Infrastructure\Rules\CheckpointDesks;
 use Phil\CheckinBundle\Infrastructure\Rules\CheckpointRules;
 use Phil\CheckinBundle\Infrastructure\Rules\ConfiguredAdmissionRules;
 use Phil\CheckinBundle\Infrastructure\Rules\NoCredentialAttributes;
+use Phil\CheckinBundle\Infrastructure\Rules\RuleLanguage;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Exception\InvalidArgumentException;
 use Symfony\Component\DependencyInjection\Reference;
-use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
 
 /**
  * The services of the configuration: the ledger, the resolvers asked together, the policy, the admission rules, the
@@ -161,7 +161,7 @@ final readonly class CheckinServices
 
         // With FrameworkBundle, the tag lists the rules to `lint:expressions` and has them compiled when the cache
         // warms up outside of debug mode; without it, the tag is left unread and the rules are parsed as they come.
-        $container->register(self::EXPRESSION_LANGUAGE, ExpressionLanguage::class)
+        $container->register(self::EXPRESSION_LANGUAGE, RuleLanguage::class)
             ->addTag('expression_language.compiled', [
                 'expressions' => array_values(array_unique($rules['checkpoints'])),
                 'variables' => CheckpointRules::NAMES,

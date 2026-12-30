@@ -6,6 +6,27 @@ All notable changes to `phil/duplicate-detector` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- `DuplicateDetector::scan()` no longer lets a blocking key read a sensitive field unless the caller may. Before it,
+  which records were compared told who shared the value, and `ScanResult::$oversized` gave the value itself, or its first
+  characters, as the key of a block too large to compare.
+
+### Added
+
+- `ScanResult::$withheld` names the sensitive fields a `FieldValue` or a `FieldPrefix` could not read; `isComplete()` is
+  then false.
+
+### Changed
+
+- A `BlockingKeyInterface` of the application gets the record without its sensitive fields when the caller may not read
+  them: `value()` returns null for each. Pass `sensitive: true` to a scan nobody but an allowed person reads, or add a
+  blocking key on another field.
+
 ## 0.1.0-alpha - 2026-12-08
 
 ### Added

@@ -6,6 +6,16 @@ All notable changes to `phil/organizations-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.1-alpha.
+
+### Security
+
+- `UnitAccess::can()`, `hasRole()` and `permissions()` read again a `Unit` they are given: one kept in memory while it
+  was moved or archived was judged by its former place, and could still grant the roles held above it there. An
+  identifier was already read each time, and so was the subject of the voter.
+
 ## 0.6.0-alpha - 2026-12-29
 
 ### Added

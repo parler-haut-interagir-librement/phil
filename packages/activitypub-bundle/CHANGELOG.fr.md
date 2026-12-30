@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bfbb08b7d7f1d8cfc76a809f0ad3aaa9b23458db6f5704d7f6d3fc267973c84f -->
+<!-- phil-dev source-sha256=97f3e5fc1e63d959b7f43329a5a9c226e1afb4f8dbfa187a54dda26d2acc7006 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/activitypub-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Avec `delivery: messenger`, un texte supprimé ou corrigé pendant que sa livraison attendait n'est plus envoyé tel qu'il
+  était : la livraison prend le texte d'aujourd'hui, et elle est abandonnée quand le texte a été supprimé ou que ses
+  lecteurs ont changé. Avant, un serveur qui ne répondait pas pouvait recevoir l'ancien texte jusqu'à quatre jours plus
+  tard, après sa suppression.
+- `GroupRelay` marque les textes d'autres serveurs qu'il relaie comme corrigés ou supprimés, pour qu'un `Announce`
+  antérieur ne ramène plus l'ancien texte. La marque garde l'adresse et une empreinte dans `phil_activitypub_objects`,
+  jamais le texte. Les tables ne changent pas.
+
+### Ajouté
+
+- `Application\Delivery\CurrentTexts`, qu'une `DeliveryQueue` de l'application qui livre plus tard interroge avant chaque
+  essai. Un `GroupRelay` que vous construisez vous-même le prend en deuxième argument ; sans lui, rien n'est marqué.
 
 ## 0.1.0-alpha - 2026-12-29
 

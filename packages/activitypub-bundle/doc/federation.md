@@ -96,3 +96,8 @@ With `delivery: messenger`, a delivery that asks for a retry goes back to its tr
 minutes, 2, 6 and 12 hours, and three times a day: ten tries over some four days, whatever the retry strategy of the
 transport. A server silent for `dead_after_days` receives one try a day; the other deliveries to it are dropped, until
 it answers one, were it by a refusal. With `delivery: immediate`, nothing is tried again.
+
+Before each try, the text is read again: corrected since, it leaves as it is now; deleted since, or its readers changed,
+the delivery is dropped, and the `Update` or the `Delete` follows in a delivery of its own. That holds for the texts of
+the `Publisher` and for what a group relays through `GroupRelay`. The bundle cannot tell for a text the application sends
+through `Outbox` without the `Publisher`: it leaves as it was.

@@ -25,6 +25,7 @@ use Phil\DuplicateDetector\Similarity\JaroWinkler;
 use Phil\DuplicateDetector\Thresholds;
 use Phil\DuplicateDetector\Verdict;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -366,6 +367,61 @@ final class DuplicateDetectorTest extends TestCase
         self::assertSame(FieldOutcome::Sensitive, $detector->scan([$left, $right])->comparisons[0]->fields[1]->outcome);
         self::assertSame(Verdict::Duplicate, $detector->candidatesFor($left, [$right], true)[0]->verdict);
         self::assertSame(Verdict::Duplicate, $detector->scan([$left, $right], true)->comparisons[0]->verdict);
+    }
+
+    #[DataProvider('blockingKeysOnTheBirthDate')]
+    public function testABlockingKeyDoesNotReadASensitiveFieldUnlessAllowed(BlockingKeyInterface $birth, string $key): void
+    {
+        $detector = new DuplicateDetector([$this->rule('name'), $this->rule('birth', sensitive: true)], new Thresholds(6.0, 3.0), [$birth], limits: new Limits(blockSize: 2));
+        $records = [
+            new Record('a', ['name' => 'Marie', 'birth' => '1867-11-07']),
+            new Record('b', ['name' => 'Marie', 'birth' => '1867-11-07']),
+        ];
+
+        $hidden = $detector->scan($records);
+        self::assertSame(0, $hidden->compared);
+        self::assertSame([], $hidden->comparisons);
+        self::assertSame([], $detector->scan([...$records, new Record('c', ['birth' => '1867-11-07'])])->oversized);
+
+        self::assertSame(1, $detector->scan($records, true)->compared);
+        self::assertSame(['0:'.$key => 3], $detector->scan([...$records, new Record('c', ['birth' => '1867-11-07'])], true)->oversized);
+    }
+
+    /**
+     * @return iterable<string, array{BlockingKeyInterface, string}>
+     */
+    public static function blockingKeysOnTheBirthDate(): iterable
+    {
+        yield 'the value' => [new FieldValue('birth'), '1867-11-07'];
+        yield 'its first characters' => [new FieldPrefix('birth', 4), '1867'];
+        yield 'a key of the application' => [new class implements BlockingKeyInterface {
+            public function keys(Record $record): array
+            {
+                $birth = $record->value('birth');
+
+                return null === $birth ? [] : [$birth];
+            }
+        }, '1867-11-07'];
+    }
+
+    public function testAScanSaysTheSensitiveFieldsItsKeysCouldNotRead(): void
+    {
+        $detector = new DuplicateDetector([$this->rule('name'), $this->rule('birth', sensitive: true), $this->rule('health', sensitive: true)], blocking: [new FieldValue('name'), new FieldPrefix('birth', 4), new FieldValue('birth'), new FieldValue('health')]);
+
+        self::assertSame(['birth', 'health'], $detector->scan([])->withheld);
+        self::assertFalse($detector->scan([])->isComplete());
+        self::assertSame([], $detector->scan([], true)->withheld);
+        self::assertTrue($detector->scan([], true)->isComplete());
+    }
+
+    public function testATruncatedScanAlsoSaysTheSensitiveFieldsItsKeysCouldNotRead(): void
+    {
+        $detector = new DuplicateDetector([$this->rule('name'), $this->rule('birth', sensitive: true)], blocking: [new FieldValue('name'), new FieldValue('birth')], limits: new Limits(pairs: 1));
+
+        $result = $detector->scan([new Record('a', ['name' => 'Marie']), new Record('b', ['name' => 'Marie']), new Record('c', ['name' => 'Marie'])]);
+
+        self::assertTrue($result->truncated);
+        self::assertSame(['birth'], $result->withheld);
     }
 
     public function testAScanReadsAtMostTheBoundOnRecords(): void

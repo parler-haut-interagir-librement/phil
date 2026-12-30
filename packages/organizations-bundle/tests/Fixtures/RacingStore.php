@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Phil\OrganizationsBundle\Tests\Fixtures;
 
-use Phil\OrganizationsBundle\Domain\Model\Removal;
 use DateTimeImmutable;
 use Override;
 use Phil\OrganizationsBundle\Application\Contract\OrganizationStore;
 use Phil\OrganizationsBundle\Domain\Model\Invitation;
 use Phil\OrganizationsBundle\Domain\Model\Membership;
 use Phil\OrganizationsBundle\Domain\Model\Organization;
+use Phil\OrganizationsBundle\Domain\Model\Removal;
 use Phil\OrganizationsBundle\Domain\Model\Team;
 use Phil\OrganizationsBundle\Domain\Model\TeamMembership;
 use Phil\OrganizationsBundle\Domain\Status\OrganizationStatus;

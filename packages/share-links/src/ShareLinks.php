@@ -9,6 +9,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Phil\ShareLinks\Contract\DailySalts;
 use Phil\ShareLinks\Contract\Hierarchy;
+use Phil\ShareLinks\Contract\MarksShareLinks;
 use Phil\ShareLinks\Contract\RenewsPasswordHash;
 use Phil\ShareLinks\Contract\ShareLinkStore;
 use Phil\ShareLinks\Contract\SharingPolicy;
@@ -139,6 +140,10 @@ final readonly class ShareLinks
 
         if ($visitor instanceof Visitor) {
             $link = $this->count($link, $visitor, $now);
+
+            if ($link->revokedAt instanceof DateTimeImmutable) {
+                return Opening::refused(Refusal::Revoked, $link);
+            }
         }
 
         return Opening::granted(null === $password ? $link : $this->renewPasswordHash($link, $password));
@@ -153,7 +158,7 @@ final readonly class ShareLinks
     {
         $link = $this->links->get($id);
         if (!$link instanceof ShareLink) {
-            throw SharingRefused::because(\sprintf('no link has the id "%s"', $id));
+            throw $this->unknown($id);
         }
 
         if ($link->revokedAt instanceof DateTimeImmutable) {
@@ -161,9 +166,14 @@ final readonly class ShareLinks
         }
 
         $revoked = $link->revoked($revokedBy, $now);
-        $this->links->save($revoked);
 
-        return $revoked;
+        if (!$this->links instanceof MarksShareLinks) {
+            $this->links->save($revoked);
+
+            return $revoked;
+        }
+
+        return $this->links->markRevoked($id, $revokedBy, $now) ? $revoked : $this->links->get($id) ?? throw $this->unknown($id);
     }
 
     /**
@@ -250,10 +260,40 @@ final readonly class ShareLinks
             return $link;
         }
 
-        $alerted = $link->alerted($now);
-        $this->links->save($alerted);
+        $alerted = $this->alert($link, $now);
+
+        if (!$alerted instanceof ShareLink) {
+            return $this->links->get($link->id) ?? $link;
+        }
+
         $this->listener?->thresholdReached($alerted, $count);
 
         return $alerted;
+    }
+
+    /**
+     * The link with its alert recorded; null when another opening recorded it, or the link was revoked, since it was read.
+     */
+    private function alert(ShareLink $link, DateTimeImmutable $now): ?ShareLink
+    {
+        if ($this->links instanceof MarksShareLinks) {
+            return $this->links->markAlerted($link->id, $now) ? $link->alerted($now) : null;
+        }
+
+        // Read again just before it is saved whole, which narrows the race without closing it.
+        $link = $this->links->get($link->id);
+        if (!$link instanceof ShareLink || $link->alertedAt instanceof DateTimeImmutable || $link->revokedAt instanceof DateTimeImmutable) {
+            return null;
+        }
+
+        $alerted = $link->alerted($now);
+        $this->links->save($alerted);
+
+        return $alerted;
+    }
+
+    private function unknown(string $id): SharingRefused
+    {
+        return SharingRefused::because(\sprintf('no link has the id "%s"', $id));
     }
 }

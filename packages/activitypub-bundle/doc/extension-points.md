@@ -12,7 +12,7 @@ change them, and its CHANGELOG says how.
 | Tell a member that someone asks to follow them | Listen to `Application\Event\FollowRequested` |
 | Erase what was kept of an actor of another server that is gone | Listen to `Application\Event\RemoteActorGone` |
 | Write the announcement of a page | Write an `Application\Contract\PageNotes` service and name it in `pages.notes` |
-| Deliver otherwise | Alias `Application\Contract\DeliveryQueue` to your own service, which calls `Deliverer::deliver()` |
+| Deliver otherwise | Alias `Application\Contract\DeliveryQueue` to your own service, which calls `Deliverer::deliver()`; if it delivers later or tries again, it calls `CurrentTexts::refresh()` before each try and drops a delivery it answers null for |
 | Read other servers otherwise | Alias `Application\Contract\RemoteActors` or `Application\Contract\Transport` |
 
 ## LocalActors

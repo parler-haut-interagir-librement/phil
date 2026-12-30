@@ -80,7 +80,8 @@ public function __invoke(ActivityReceived $event): void
 ```
 
 A `Create` is announced twice: whole, for Lemmy and Mbin, and by its address, for Mastodon. An `Announce` is never
-announced again.
+announced again. Announce the `Update` and the `Delete` of the members too: a delivery still waiting then no longer brings
+the former text back.
 
 An activity received inside the `Announce` of a group of another server is that group's word: nothing in it proves who
 wrote it.

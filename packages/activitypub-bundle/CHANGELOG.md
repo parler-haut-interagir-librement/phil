@@ -6,6 +6,24 @@ All notable changes to `phil/activitypub-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- With `delivery: messenger`, a text deleted or corrected while its delivery waited is no longer sent as it was: the
+  delivery takes the text as it is now, and is dropped when the text was deleted or its readers changed. Before it, a
+  server that did not answer could receive the former text up to four days later, after its deletion.
+- `GroupRelay` marks the texts of other servers it relays as corrected or deleted, so that an earlier `Announce` of one no
+  longer brings the former text back. The mark keeps the address and a digest in `phil_activitypub_objects`, never the
+  text. The tables do not change.
+
+### Added
+
+- `Application\Delivery\CurrentTexts`, which a `DeliveryQueue` of the application that delivers later asks before each
+  try. A `GroupRelay` you build yourself takes it as its second argument; without it, nothing is marked.
+
 ## 0.1.0-alpha - 2026-12-29
 
 ### Added

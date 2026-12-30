@@ -127,6 +127,26 @@ final class UnitAccessTest extends TestCase
         self::assertSame([], $access->permissions($this->support->id, Stage::member('ann')));
     }
 
+    public function testAUnitKeptInMemoryIsReadAgainOnceMoved(): void
+    {
+        $access = $this->stage->unitAccess;
+        $north = $this->north;
+        self::assertTrue($access->can($north, Stage::member('cam'), 'unit.manage'));
+
+        $this->stage->units->move($north->id, Stage::member('ann'), $this->support->id);
+
+        self::assertSame([], $access->permissions($north, Stage::member('cam')));
+        self::assertFalse($access->can($north, Stage::member('cam'), 'unit.manage'));
+        self::assertFalse($access->hasRole($north, Stage::member('cam'), 'manager'));
+    }
+
+    public function testAUnitKeptInMemoryIsReadAgainOnceArchived(): void
+    {
+        $this->stage->units->archive($this->north->id, Stage::member('ann'));
+
+        self::assertSame([], $this->stage->unitAccess->permissions($this->north, Stage::member('cam')));
+    }
+
     public function testAUnitWhoseOrganizationIsGoneGrantsNothing(): void
     {
         $orphan = Unit::create(UnitId::fromString('orphan'), OrganizationId::fromString('gone'), OrganizationName::fromString('Orphan'), null, $this->stage->clock->now());
