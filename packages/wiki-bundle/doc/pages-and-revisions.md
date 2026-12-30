@@ -12,7 +12,7 @@ The content of a page is a UJO (Universal JSON Output) document, checked by `phi
 
 ```php
 $page = $pages->create('course-12', 'member-42', 'Linear algebra', $document, parentId: null, summary: 'First draft', categories: ['Algebra']);
-$revision = $pages->edit($page->id(), 'member-7', $document, baseRevision: 1, summary: 'Added an example', baseFingerprint: $fingerprint);
+$revision = $pages->edit($page->id(), 'member-7', $document, baseRevision: 1, baseFingerprint: $fingerprint, summary: 'Added an example');
 ```
 
 Every save adds a revision that holds the whole page, numbered from 1, with its author, the title the page had and
@@ -22,8 +22,8 @@ An edit that changes nothing returns the latest revision as it is.
 
 An autosave may amend the latest revision without changing its number. The editor therefore keeps two values of the
 revision it opens, in hidden fields of the form: `Revision::number()` and `Revision::fingerprint()`. When the content was
-amended since, `PageConflict` is thrown as well. Without `baseFingerprint`, the edit is saved over the amendment, whose
-text stays in the earlier revision only.
+amended since, `PageConflict` is thrown as well. Compute neither when the form is submitted: the fingerprint read at that
+moment is that of the newer text, and the edit would be saved over it.
 
 The page is locked and read again before it is written, so that of two saves at once neither is lost: an edit or a
 restoration that comes second throws `PageConflict`.

@@ -95,7 +95,7 @@ final readonly class TitleLinker
             return $text;
         });
 
-        return $this->pages->edit($page->id(), $by, $linked, $page->latestRevision(), $summary);
+        return $this->pages->edit($page->id(), $by, $linked, $latest->number(), $latest->fingerprint(), $summary);
     }
 
     private function links(Block $block): bool

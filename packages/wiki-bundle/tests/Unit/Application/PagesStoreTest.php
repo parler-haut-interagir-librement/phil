@@ -80,7 +80,7 @@ final class PagesStoreTest extends TestCase
         $chapter = $pages->create(World::WIKI, 'alice', 'Chapter', World::doc('x'), $book->id());
         $pages->autosave($chapter->id(), 'alice', static fn (Document $document): Document => World::doc('amended'));
         $pages->autosave($chapter->id(), 'bob', static fn (Document $document): Document => World::doc('added'));
-        $pages->edit($chapter->id(), 'alice', World::doc('edited'), 2);
+        $pages->edit($chapter->id(), 'alice', World::doc('edited'), 2, $this->store->revision($chapter->id(), 2)?->fingerprint() ?? '');
         $pages->restore($chapter->id(), 'alice', 1);
         $pages->rename($chapter->id(), 'mod', 'Renamed');
         $pages->move($chapter->id(), 'mod', null);
@@ -127,7 +127,7 @@ final class PagesStoreTest extends TestCase
         $page = $this->create('Page', text: 'One');
         $this->store->reset();
 
-        $revision = $this->world->pages->edit($page->id(), 'bob', World::doc('Two'), 1);
+        $revision = $this->world->edit($page->id(), 'bob', World::doc('Two'), 1);
 
         self::assertSame([[$revision]], $this->store->calls('saveRevision'));
         self::assertSame([$page->id()], $this->store->savedPages());
@@ -149,13 +149,13 @@ final class PagesStoreTest extends TestCase
     public function testASaveOvertakenIsRefused(string $first): void
     {
         $page = $this->create('Page', text: 'One');
-        $this->world->pages->edit($page->id(), 'alice', World::doc('Two'), 1);
+        $this->world->edit($page->id(), 'alice', World::doc('Two'), 1);
         $pages = $this->world->pages;
         $overtake = static fn (string $text): Closure => static fn (): Revision => $pages->autosave($page->id(), $first, static fn (): Document => World::doc($text));
         $message = 'The page was saved by another edit in the meantime.';
 
         $this->store->overtaking = $overtake('First');
-        self::assertThrown(PageConflict::class, $message, static fn (): Revision => $pages->edit($page->id(), 'cy', World::doc('Second'), 2));
+        self::assertThrown(PageConflict::class, $message, fn (): Revision => $this->world->edit($page->id(), 'cy', World::doc('Second'), 2));
         self::assertStringContainsString('First', $this->latest($page)->content());
 
         $this->store->overtaking = $overtake('Third');
@@ -185,7 +185,7 @@ final class PagesStoreTest extends TestCase
             $this->world->pages->autosave($page->id(), 'alice', function () use ($page, &$tries): Document {
                 ++$tries;
                 $this->store->overtaking = function () use ($page, $tries): void {
-                    $this->world->pages->edit($page->id(), 'bob', World::doc('Bob '.$tries), $page->latestRevision());
+                    $this->world->edit($page->id(), 'bob', World::doc('Bob '.$tries), $page->latestRevision());
                 };
 
                 return World::doc('Alice');
@@ -281,7 +281,7 @@ final class PagesStoreTest extends TestCase
         $page = new Page(new Ulid()->toBase32(), World::WIKI, 'Bare', $this->world->clock->now());
         $this->store->save($page);
 
-        self::assertThrown(RevisionNotFound::class, '', fn (): Revision => $this->world->pages->edit($page->id(), 'alice', World::doc('x'), 0));
+        self::assertThrown(RevisionNotFound::class, '', fn (): Revision => $this->world->edit($page->id(), 'alice', World::doc('x'), 0));
         self::assertThrown(RevisionNotFound::class, '', fn (): Revision => $this->world->pages->autosave($page->id(), 'alice', static fn (Document $document): Document => $document));
     }
 
@@ -345,7 +345,7 @@ final class PagesStoreTest extends TestCase
     public function testAnErasedRevisionIsSaved(): void
     {
         $page = $this->create('Page');
-        $this->world->pages->edit($page->id(), 'bob', World::doc('Two'), 1);
+        $this->world->edit($page->id(), 'bob', World::doc('Two'), 1);
         $this->store->reset();
 
         $erased = $this->world->pages->eraseRevision($page->id(), 'mod', 1);

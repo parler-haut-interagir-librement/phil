@@ -67,12 +67,29 @@ final class ConcurrentSavesTest extends TestCase
 
     public function testAnEditMadeOnTheContentBeforeAnAutosaveIsRefused(): void
     {
-        $read = $this->bob->repository->revision($this->pageId, 1)?->fingerprint();
+        $read = $this->bob->fingerprint($this->pageId, 1);
         $this->managerOfBob->clear();
         self::assertSame(1, $this->alice->pages->autosave($this->pageId, 'alice', static fn (): Document => World::doc('Amended'))->number());
 
-        self::assertThrown(PageConflict::class, 'Revision 1 was amended since the edit was made on it.', fn (): Revision => $this->bob->pages->edit($this->pageId, 'bob', World::doc('Bob'), 1, '', $read));
+        self::assertThrown(PageConflict::class, 'Revision 1 was amended since the edit was made on it.', fn (): Revision => $this->bob->pages->edit($this->pageId, 'bob', World::doc('Bob'), 1, $read));
         self::assertSame(['Amended'], $this->texts());
+    }
+
+    /**
+     * Both editors opened revision 1 and save at once: the second is told, opens the newer revision and adds to it.
+     */
+    public function testTwoSavesAtOnceLoseNoText(): void
+    {
+        $readByAlice = $this->alice->fingerprint($this->pageId, 1);
+        $readByBob = $this->bob->fingerprint($this->pageId, 1);
+
+        self::assertSame(2, $this->alice->pages->edit($this->pageId, 'alice', World::doc('One', 'Alice'), 1, $readByAlice)->number());
+        self::assertThrown(PageConflict::class, '', fn (): Revision => $this->bob->pages->edit($this->pageId, 'bob', World::doc('One', 'Bob'), 1, $readByBob));
+        self::assertSame(['One', 'Alice'], $this->texts());
+
+        $this->managerOfBob->clear();
+        self::assertSame(3, $this->bob->edit($this->pageId, 'bob', World::doc('One', 'Alice', 'Bob'), 2)->number());
+        self::assertSame(['One', 'Alice', 'Bob'], $this->texts());
     }
 
     /**
@@ -86,7 +103,7 @@ final class ConcurrentSavesTest extends TestCase
 
         $this->alice->pages->autosave($this->pageId, 'alice', static fn (): Document => World::doc('Amended'));
 
-        self::assertThrown(PageConflict::class, 'The page was saved by another edit in the meantime.', fn (): Revision => $this->bob->pages->edit($this->pageId, 'bob', World::doc('Bob'), 1));
+        self::assertThrown(PageConflict::class, 'The page was saved by another edit in the meantime.', fn (): Revision => $this->bob->edit($this->pageId, 'bob', World::doc('Bob'), 1));
         self::assertTrue($this->managerOfBob->isOpen());
         self::assertStringContainsString('Amended', $this->bob->repository->revision($this->pageId, 1)?->content() ?? '');
         self::assertSame(['Amended'], $this->texts());
@@ -98,7 +115,7 @@ final class ConcurrentSavesTest extends TestCase
         $this->bob->repository->revision($this->pageId, 1);
 
         $append = static fn (string $id): callable => static fn (Document $content): Document => $content->withBlocks([...$content->blocks, new Block($id, 'paragraph', ['text' => $id])]);
-        $this->alice->pages->edit($this->pageId, 'alice', World::doc('Edited'), 1);
+        $this->alice->edit($this->pageId, 'alice', World::doc('Edited'), 1);
 
         self::assertSame(3, $this->bob->pages->autosave($this->pageId, 'bob', $append('bob'))->number());
         self::assertSame(['Edited', 'bob'], $this->texts());
@@ -115,7 +132,7 @@ final class ConcurrentSavesTest extends TestCase
         $stale = $this->bob->repository->find($this->pageId);
         self::assertInstanceOf(Page::class, $stale);
         self::assertNull($this->managerOfBob->wrapInTransaction(fn (): ?Revision => new DoctrineWikiRepository($this->managerOfBob)->lockLatest($stale)));
-        self::assertThrown(RevisionNotFound::class, '', fn (): Revision => $this->bob->pages->edit($this->pageId, 'bob', World::doc('Bob'), 1));
+        self::assertThrown(RevisionNotFound::class, '', fn (): Revision => $this->bob->edit($this->pageId, 'bob', World::doc('Bob'), 1));
     }
 
     public function testAPageDeletedWhileItsAutosaveIsMadeIsReportedMissing(): void

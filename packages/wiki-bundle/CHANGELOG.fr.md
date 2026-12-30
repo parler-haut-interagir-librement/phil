@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a27557f6f3c386ec18d78963b969b4a64643e59fd21677b875b067484a87e4e5 -->
+<!-- phil-dev source-sha256=84e0722ca19b3e44f7bf267851d2bc4ebb6daed21b801cfee119a9fe0d9b8582 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `phil/wiki-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.0-alpha.
+
+**À la mise à niveau** : chaque appel de `Pages::edit()` change. Voir [De 0.5 à 0.6](UPGRADE.fr.md#de-05-à-06).
+
+### Modifié
+
+- **Rupture** : `Pages::edit()` exige `baseFingerprint`, juste après `baseRevision` et avant `summary`. Sans elle, une
+  modification s'enregistrait par-dessus un enregistrement automatique qui avait modifié la même révision depuis sa
+  lecture.
+
+### Corrigé
+
+- Avec un dépôt à vous, `TitleLinker::apply()` lève `PageConflict` quand la page est enregistrée automatiquement pendant
+  que ses titres sont liés, au lieu d'enregistrer par-dessus le texte plus récent. `DoctrineWikiRepository` le refusait
+  déjà.
 
 ## 0.5.0-alpha - 2026-12-29
 

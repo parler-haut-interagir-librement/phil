@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a18a7d30bf0ecd04fcdd45a964b79c60b72465305a04ffe43bacc19237b5eae9 -->
+<!-- phil-dev source-sha256=fbd00b548528b013de1e1f2af2b756b70ebba4e7b3fc81feece44e48bfd2d554 -->
 # phil/wiki-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/wiki-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/wiki-bundle)
@@ -46,6 +46,7 @@ entrée est vérifiée là où elle entre, et les services ne gardent aucun éta
 | Document | Ce qu'il couvre |
 |---|---|
 | [Installation](doc/fr/installation.md) | Prérequis, activation du bundle, tables. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version mineure à la suivante, et ce qu'il faut faire. |
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
 | [Pages et révisions](doc/fr/pages-and-revisions.md) | Créer, modifier, conflits, enregistrements automatiques, restaurer, renommer, arbre, protection, catégories, suppression. |
 | [Liens](doc/fr/links.md) | La syntaxe `[[ ]]`, rétroliens, pages voulues, orphelines, suggestions, titres liés, rendu. |
@@ -74,7 +75,7 @@ phil_wiki:
 
 ```php
 $page = $pages->create('course-12', $memberId, 'Linear algebra', $document);
-$revision = $pages->edit($page->id(), $memberId, $newDocument, baseRevision: 1, summary: 'Added an example', baseFingerprint: $fingerprint);
+$revision = $pages->edit($page->id(), $memberId, $newDocument, baseRevision: 1, baseFingerprint: $fingerprint, summary: 'Added an example');
 $html = $renderer->render($ujo->toHtml($revision->content()), 'course-12');
 ```
 

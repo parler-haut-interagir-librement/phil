@@ -160,8 +160,8 @@ final class RevisionErasureTest extends TestCase
     {
         $world = new World(coalesceSeconds: 0);
         $page = $world->pages->create(World::WIKI, 'alice', 'Page', World::doc('Hello'));
-        $world->pages->edit($page->id(), 'bob', World::doc('Hello', self::SECRET), 1, 'Added a phone number');
-        $world->pages->edit($page->id(), 'cy', World::doc('Hello again'), 2);
+        $world->edit($page->id(), 'bob', World::doc('Hello', self::SECRET), 1, 'Added a phone number');
+        $world->edit($page->id(), 'cy', World::doc('Hello again'), 2);
         $world->events->take();
 
         return [$world, $page];

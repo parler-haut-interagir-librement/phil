@@ -185,7 +185,7 @@ abstract class RepositoryContract extends TestCase
     {
         $world = new World(coalesceSeconds: 0, repository: $this->store());
         $page = $world->pages->create(World::WIKI, 'alice', 'Page', World::doc('One'));
-        $world->pages->edit($page->id(), 'bob', World::doc('Two'), 1);
+        $world->edit($page->id(), 'bob', World::doc('Two'), 1);
         $world->pages->eraseRevision($page->id(), 'mod', 1);
         $this->refresh();
 
@@ -310,7 +310,7 @@ abstract class RepositoryContract extends TestCase
     {
         $world = new World(repository: $this->store());
         $page = $world->pages->create(World::WIKI, 'alice', 'Page', World::doc('[[Other]] text'), categories: ['C']);
-        $world->pages->edit($page->id(), 'bob', World::doc('[[Third]] text'), 1);
+        $world->edit($page->id(), 'bob', World::doc('[[Third]] text'), 1);
         $world->pages->rename($page->id(), 'mod', 'Renamed');
 
         $child = $world->pages->create(World::WIKI, 'alice', 'Child', World::doc('[[Renamed]]'), $page->id());

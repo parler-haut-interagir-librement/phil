@@ -29,8 +29,8 @@ final class RevisionsTest extends TestCase
     {
         $world = new World();
         $page = $world->pages->create(World::WIKI, 'alice', 'Page', World::doc('One'));
-        $world->pages->edit($page->id(), 'bob', World::doc('Two'), 1);
-        $world->pages->edit($page->id(), 'cy', World::doc('Three'), 2);
+        $world->edit($page->id(), 'bob', World::doc('Two'), 1);
+        $world->edit($page->id(), 'cy', World::doc('Three'), 2);
 
         self::assertSame([3, 2, 1], array_map(static fn (Revision $revision): int => $revision->number(), $world->revisions->history($page->id())));
         self::assertSame([2], array_map(static fn (Revision $revision): int => $revision->number(), $world->revisions->history($page->id(), limit: 1, offset: 1)));
@@ -50,7 +50,7 @@ final class RevisionsTest extends TestCase
             new Block('a', 'paragraph', ['text' => 'The quick fox']),
             new Block('b', 'paragraph', ['text' => 'Gone soon']),
         ]));
-        $world->pages->edit($page->id(), 'bob', new Document([
+        $world->edit($page->id(), 'bob', new Document([
             new Block('a', 'paragraph', ['text' => 'The slow fox']),
             new Block('c', 'paragraph', ['text' => 'New']),
         ]), 1);
@@ -72,8 +72,8 @@ final class RevisionsTest extends TestCase
     {
         $world = new World();
         $page = $world->pages->create(World::WIKI, 'alice', 'Page', World::doc('One'));
-        $world->pages->edit($page->id(), 'bob', World::doc('Two'), 1);
-        $world->pages->edit($page->id(), 'alice', World::doc('Three'), 2);
+        $world->edit($page->id(), 'bob', World::doc('Two'), 1);
+        $world->edit($page->id(), 'alice', World::doc('Three'), 2);
 
         self::assertSame(2, $world->maintenance->forgetMember('alice'));
         self::assertSame(['ghost', 'bob', 'ghost'], array_map(static fn (Revision $revision): string => $revision->author(), $world->revisions->history($page->id())));
