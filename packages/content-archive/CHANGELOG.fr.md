@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c048a2972478c97a18585ac4ab0526698138e159c437b1d5865d6697f0807589 -->
+<!-- phil-dev source-sha256=51afd5e4f46c8472ba77de4916065f5af1dd020313967cb30ab221d3227683d2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/content-archive` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/share-links` 0.1.1, sa version de sécurité, et aucune plus ancienne.
 
 ## 0.1.0-alpha - 2026-12-29
 

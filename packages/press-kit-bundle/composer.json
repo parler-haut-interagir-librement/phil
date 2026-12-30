@@ -48,6 +48,9 @@
         "symfony/twig-bundle": "^8.2",
         "symfony/yaml": "^8.2"
     },
+    "conflict": {
+        "phil/share-links": "<0.1.1"
+    },
     "suggest": {
         "doctrine/doctrine-bundle": "To give the doctrine store its connection",
         "doctrine/orm": "To add the press-kit table to the schema the ORM generates, so that a migration creates it",
