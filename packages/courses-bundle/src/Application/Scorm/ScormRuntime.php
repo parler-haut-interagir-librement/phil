@@ -80,15 +80,15 @@ final readonly class ScormRuntime
     /**
      * Opens a session of the activity for the learner.
      *
-     * @throws ActivityUnavailable when the activity does not name a version of SCORM, or an erasure took the attempt
-     *                             meanwhile
+     * @throws ActivityUnavailable when the activity does not name a version of SCORM, when the session left running
+     *                             spent the last try, or when an erasure or another page took the attempt meanwhile
      */
     public function launch(Activity $activity, Enrollment $enrollment): ScormLaunch
     {
         try {
             return $this->start($activity, $enrollment);
-        } catch (AttemptRefused) {
-            throw ActivityUnavailable::because("The learner's records were erased while the activity opened: launch it again.");
+        } catch (AttemptRefused $attemptRefused) {
+            throw ActivityUnavailable::because($attemptRefused->closed ? 'Another page of this activity ended its session meanwhile: launch it again.' : "The learner's records were erased while the activity opened: launch it again.");
         }
     }
 
@@ -195,8 +195,8 @@ final readonly class ScormRuntime
     }
 
     /**
-     * @throws ActivityUnavailable when the activity does not name a version of SCORM
-     * @throws AttemptRefused      when an erasure took the attempt meanwhile
+     * @throws ActivityUnavailable when the activity does not name a version of SCORM, or no try is left
+     * @throws AttemptRefused      when an erasure or another page took the attempt meanwhile
      */
     private function start(Activity $activity, Enrollment $enrollment): ScormLaunch
     {
@@ -215,6 +215,12 @@ final readonly class ScormRuntime
         }
 
         $new = !$latest instanceof ScormAttempt || AttemptState::Ended === $latest->state;
+
+        // Read here, not before the launch: the session just ended may have spent the last try.
+        if ($new && true === $this->enrollments->progress($enrollment->id, $activity->id)?->isOutOfTries($activity->maxAttempts)) {
+            throw ActivityUnavailable::because('This activity is not open: it is out of tries.');
+        }
+
         [$attempt, $entry] = match ($latest?->state) {
             AttemptState::Suspended => [$latest, Entry::Resume],
             AttemptState::Paused => [$latest, Entry::Other],

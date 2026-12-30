@@ -37,6 +37,13 @@ activity page (application origin)            frame (content origin)            
    `navigator.sendBeacon()`, ce qui met aussi fin à la session.
 6. Chaque réponse du point de terminaison apporte le jeton de la validation suivante. Une session tranquille envoie une
    validation vide toutes les dix minutes, pour garder son jeton vivant.
+7. Ce qui n'a pas pu être envoyé — le réseau est coupé, le serveur échoue, ou une page qui n'est pas celle du point de
+   terminaison répond — est renvoyé tout seul : après cinq secondes, puis après des attentes qui doublent jusqu'à une
+   minute, tout de suite quand le navigateur dit que le réseau est revenu, et par `navigator.sendBeacon()` quand
+   l'apprenant quitte la page. La fin d'une session est renvoyée de la même façon, sous le même jeton : une session ne
+   prend fin qu'une fois, elle compte donc un échec au plus et ne commence aucune autre tentative. Une fin que le
+   serveur avait conservée, et dont la réponse s'est perdue, reçoit `409`. Ce que l'apprenant quitte pendant que le
+   réseau est encore coupé est perdu : rien n'est gardé dans le navigateur.
 
 La page dit, dans une région dynamique, si la progression est enregistrée, si le contenu a envoyé des valeurs que la
 plateforme n'a pas conservées, quand la session a expiré ou est terminée, quand le temps alloué est écoulé, et qu'une tentative ouverte en révision ne
@@ -76,7 +83,7 @@ Une tentative conserve les données de suivi d'un apprenant à une activité, d'
 | Suspendue : le contenu a mis `cmi.core.exit` ou `cmi.exit` à `suspend` | La même tentative reprise, `cmi.entry` vaut `resume`, ses données conservées |
 | SCORM 1.2, terminée sans être complétée, réussie ni échouée, et non suspendue | La même tentative, `cmi.entry` est vide, ses données conservées |
 | Terminée : toute autre fin de session de SCORM 2004 ; un statut `completed`, `passed` ou `failed` en SCORM 1.2 | Une nouvelle tentative, `ab-initio`, ses données vides |
-| Une session encore en cours — une page fermée avant de pouvoir le dire | Cette session prend fin d'abord, puis les règles ci-dessus s'appliquent |
+| Une session encore en cours — une page fermée avant de pouvoir le dire | Cette session prend fin d'abord, puis les règles ci-dessus s'appliquent ; quand son échec épuise les essais, aucune tentative ne commence |
 
 Chaque lancement ouvre la session suivante de sa tentative et lui donne un nouveau jeton : la page d'un lancement
 précédent ne valide plus rien, et reçoit `409`.

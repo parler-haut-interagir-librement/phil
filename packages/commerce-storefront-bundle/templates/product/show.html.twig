@@ -5,6 +5,9 @@
 <article class="phil-storefront__detail">
     <h1>{{ view.name }}</h1>
     {% if view.price %}<p class="phil-storefront__price">{{ include('@PhilCommerceStorefront/_money.html.twig', {money: view.price}, false) }}</p>{% endif %}
+    {% if view.minimum > 1 %}
+    <p class="phil-storefront__minimum">{% if view.price %}{{ 'storefront.product.minimum_priced'|trans({'%count%': view.minimum, '%price%': include('@PhilCommerceStorefront/_money.html.twig', {money: view.price.multiply(view.minimum)}, false)}) }}{% else %}{{ 'storefront.product.minimum'|trans({'%count%': view.minimum}) }}{% endif %}</p>
+    {% endif %}
     {% if view.attributes is not empty %}
     <dl class="phil-storefront__attributes">
         {% for name, value in view.attributes %}<dt>{{ name }}</dt><dd>{{ value }}</dd>{% endfor %}
@@ -17,14 +20,14 @@
         <label>{{ 'storefront.product.variant'|trans }}
             <select name="sku" required>
                 {% for variant in view.variants %}
-                <option value="{{ variant.sku }}"{% if not variant.orderable %} disabled{% endif %}>{{ variant.options|join(', ') }}{% if variant.price %} — {{ include('@PhilCommerceStorefront/_money.html.twig', {money: variant.price}, false) }}{% endif %}{% if not variant.orderable %} ({{ 'storefront.unavailable'|trans }}){% endif %}</option>
+                <option value="{{ variant.sku }}"{% if not variant.orderable %} disabled{% endif %}>{{ variant.options|join(', ') }}{% if variant.price %} — {{ include('@PhilCommerceStorefront/_money.html.twig', {money: variant.price}, false) }}{% endif %}{% if variant.minimum > 1 %} ({{ 'storefront.product.variant_minimum'|trans({'%count%': variant.minimum}) }}){% endif %}{% if not variant.orderable %} ({{ 'storefront.unavailable'|trans }}){% endif %}</option>
                 {% endfor %}
             </select>
         </label>
         {% else %}
         <input type="hidden" name="sku" value="{{ view.product.sku }}">
         {% endif %}
-        <label>{{ 'storefront.quantity'|trans }} <input type="number" name="quantity" value="1" min="1" step="1" inputmode="numeric" required></label>
+        <label>{{ 'storefront.quantity'|trans }} <input type="number" name="quantity" value="{{ view.minimum }}" min="{{ view.minimum }}" step="1" inputmode="numeric" required></label>
         <button class="isButton isPrimary" type="submit">{{ 'storefront.product.add'|trans }}</button>
     </form>
     {% else %}

@@ -8,6 +8,7 @@ use Phil\CommerceCatalogBundle\PhilCommerceCatalogBundle;
 use Phil\CommerceLogisticsBundle\PhilCommerceLogisticsBundle;
 use Phil\CommerceStorefrontBundle\PhilCommerceStorefrontBundle;
 use Phil\CommerceStorefrontBundle\Tests\Functional\App\TestKernel;
+use Phil\CommerceWholesaleBundle\PhilCommerceWholesaleBundle;
 use Symfony\Bundle\FrameworkBundle\FrameworkBundle;
 use Symfony\Bundle\SecurityBundle\SecurityBundle;
 use Symfony\Bundle\TwigBundle\TwigBundle;
@@ -28,5 +29,6 @@ return [
     PhilCommerceBundle::class => ['all' => true],
     PhilCommerceCatalogBundle::class => ['all' => true],
     PhilCommerceLogisticsBundle::class => [TestKernel::STOCKED => true],
+    PhilCommerceWholesaleBundle::class => [TestKernel::WHOLESALE => true],
     PhilCommerceStorefrontBundle::class => ['all' => true],
 ];

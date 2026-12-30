@@ -12,6 +12,7 @@ use Phil\CommerceBundle\Application\Contract\DocumentLogos;
 use Phil\CommerceBundle\Application\Contract\FrozenOrders;
 use Phil\CommerceBundle\Application\Contract\OrderShipments;
 use Phil\CommerceBundle\Application\Contract\SellableStock;
+use Phil\CommerceBundle\Application\Contract\SmallestQuantity;
 use Phil\CommerceBundle\Application\Contract\StockCommitments;
 use Phil\CommerceBundle\Application\DeferredSales;
 use Phil\CommerceBundle\Application\LineOptions;
@@ -129,6 +130,7 @@ final class PhilCommerceBundleTest extends TestCase
 
         self::assertSame([PhilCommerceBundle::SELLABLE_RESOLVER_TAG => [[]]], $autoconfigured[SellableResolver::class]->getTags());
         self::assertSame([PhilCommerceBundle::UNIT_PRICE_RESOLVER_TAG => [[]]], $autoconfigured[UnitPriceResolver::class]->getTags());
+        self::assertSame([PhilCommerceBundle::SMALLEST_QUANTITY_TAG => [[]]], $autoconfigured[SmallestQuantity::class]->getTags());
         self::assertSame([PhilCommerceBundle::ORDER_PROCESSOR_TAG => [[]]], $autoconfigured[OrderProcessor::class]->getTags());
         self::assertSame([PhilCommerceBundle::PAYMENT_GATEWAY_TAG => [[]]], $autoconfigured[PaymentGateway::class]->getTags());
         self::assertSame([PhilCommerceBundle::SELLABLE_AVAILABILITY_TAG => [[]]], $autoconfigured[SellableAvailability::class]->getTags());

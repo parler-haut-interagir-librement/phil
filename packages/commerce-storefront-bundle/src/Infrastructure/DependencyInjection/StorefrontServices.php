@@ -146,6 +146,7 @@ final class StorefrontServices
         $services->set(DisplayPrices::class)->args([
             tagged_iterator(PhilCommerceBundle::SELLABLE_RESOLVER_TAG),
             tagged_iterator(PhilCommerceBundle::UNIT_PRICE_RESOLVER_TAG),
+            tagged_iterator(PhilCommerceBundle::SMALLEST_QUANTITY_TAG),
         ]);
         $services->set(Catalogue::class)->args([service(ProductListing::class), service(ProductClassification::class)->nullOnInvalid()]);
         $services->set(ProductDetails::class)->args([

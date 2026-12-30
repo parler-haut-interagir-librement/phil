@@ -33,6 +33,11 @@ dont les listes de prix du canal, comme le panier le fixera —, sauf si le cana
 l'ajoute au panier tant qu'il peut être commandé. Une famille offre en liste ses variantes encore vendues. Un produit
 retiré ou caché répond 404 ; celui que le canal réserve à son lien direct a sa page.
 
+Quand une règle refuse une seule unité, comme peuvent le faire celles de `phil/commerce-wholesale-bundle`, le prix est
+celui de la plus petite quantité permise, selon le port `SmallestQuantity` du noyau. La page donne cette quantité et ce
+qu'elle coûte, le formulaire commence à elle, et une variante nomme la sienne dans la liste. La page est la même pour
+tous : une règle propre à un groupe de clients n'y est pas.
+
 Un produit dont la vente est réservée répond 404, comme un produit qui n'existe pas, à un acheteur que son audience
 n'admet pas : le client de `CustomerAccounts` dans les groupes de `CustomerGroups`. Quand son audience est annoncée, sa
 page a le prix sans le formulaire. Une famille omet les variantes réservées à d'autres. Une telle page varie selon
@@ -40,8 +45,8 @@ l'acheteur : elle part avec `Cache-Control: private, no-store`. Voyez
 [Ventes réservées](https://github.com/parler-haut-interagir-librement/commerce-catalog-bundle/blob/main/doc/fr/reserved-sales.md).
 
 La page porte le `Product` de schema.org du produit dans un `<script type="application/ld+json">`, sans jeton et sans
-offre quand le prix est caché ou que le produit est une famille. Un produit que le canal ne laisse pas commander est
-`OutOfStock`.
+offre quand le prix est caché ou que le produit est une famille. Une quantité minimale est le `eligibleQuantity` de son
+offre. Un produit que le canal ne laisse pas commander est `OutOfStock`.
 
 ## Panier — `GET /cart`, `POST /cart/add`, `POST /cart/update`
 

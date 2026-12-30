@@ -22,7 +22,7 @@ Every public type of the package, with its role. The namespaces are under `Phil\
 |---|---|
 | `Application\Catalogue`, `Application\CataloguePage` | The list of a channel, page by page, filtered. |
 | `Application\ProductDetails`, `Application\ProductView`, `Application\VariantView` | A product's page. |
-| `Application\DisplayPrices` | The unit price a page shows, from the core's resolvers. |
+| `Application\DisplayPrices` | The unit price a page shows, from the core's resolvers, and the smallest quantity it is asked for. |
 | `Application\Carts`, `Application\ActiveCart` | The carts: open, find, add, change, remove. |
 | `Application\CheckoutFlow`, `Application\Placement` | Checkout: details, delivery and whether one is left to choose, the methods the core accepts now, new prices accepted, placement and payment. |
 | `Application\PaymentRetries` | Paying again an order whose payment failed or was given up, through the core's payment links. |

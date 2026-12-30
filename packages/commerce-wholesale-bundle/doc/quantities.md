@@ -75,6 +75,12 @@ translated in the request's locale. The order is left as it was.
 - A configured line — the same SKU with other option values — is checked on its own quantity.
 - Changing the order's group checks every line again for the new group.
 
+## On a product page
+
+`SmallestAllowedQuantity` gives the core the rule's minimum, through its `SmallestQuantity` port: a page that shows a
+price asks for that quantity, which the guard lets through, and not for a single unit. The product page of
+`phil/commerce-storefront-bundle` shows it with its price.
+
 ## Storage
 
 With DoctrineBundle, a rule is one row of `phil_commerce_wholesale_quantity_rule` — `sku` and `customer_group`

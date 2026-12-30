@@ -34,6 +34,12 @@ activity page (application origin)            frame (content origin)            
    `navigator.sendBeacon()`, which ends the session too.
 6. Each answer of the endpoint brings the token of the next commit. A quiet session commits nothing every ten minutes,
    to keep its token alive.
+7. What could not be sent — the network is down, the server fails, or a page that is not the endpoint's answers — is
+   sent again on its own: after five seconds, then after waits that double up to a minute, at once when the browser says
+   the network returned, and with `navigator.sendBeacon()` as the learner leaves. The end of a session is sent again the
+   same way, under the same token: a session ends once, so that it counts one failure at most and begins no other
+   attempt. An end the server had kept, whose answer was lost, is answered `409`. What the learner leaves while the
+   network is still down is lost: nothing is kept in the browser.
 
 The page says, in a live region, whether the progress is saved, whether the content sent values the platform did not
 keep, when the session expired or is over, when the time allowed is spent, and that an attempt opened for review keeps
@@ -73,7 +79,7 @@ An attempt keeps the tracking data of a learner at an activity, from session to 
 | Suspended: the content set `cmi.core.exit` or `cmi.exit` to `suspend` | The same attempt resumed, `cmi.entry` is `resume`, its data kept |
 | SCORM 1.2, ended neither completed, passed nor failed, and not suspended | The same attempt, `cmi.entry` is empty, its data kept |
 | Ended: any other end of a session of SCORM 2004; a status of `completed`, `passed` or `failed` in SCORM 1.2 | A new attempt, `ab-initio`, its data empty |
-| A session still running — a page closed before it could say so | That session is ended first, then the rules above apply |
+| A session still running — a page closed before it could say so | That session is ended first, then the rules above apply; when its failure spends the last try, no attempt begins |
 
 Each launch opens the next session of its attempt and gives it a new token: the page of an earlier launch commits no
 more, and receives `409`.

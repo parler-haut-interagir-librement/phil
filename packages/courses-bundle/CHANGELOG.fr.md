@@ -25,6 +25,8 @@ Voir [Mise à niveau depuis 0.10](doc/fr/installation.md#mise-à-niveau-depuis-0
 - Un avis de formation encore en file est abandonné à sa livraison si l'apprenant a été effacé, a terminé le cours ou a
   commencé un autre cycle : il réécrivait son identifiant après un effacement. Exige `phil/notifications-bundle` 0.9.1
   quand il est installé.
+- Une activité SCORM ne donne aucun essai au-delà de sa limite : fermer la page du dernier avant sa fin, puis relancer
+  l'activité, comptait l'échec et commençait quand même une autre tentative.
 
 ### Ajouté
 
@@ -35,6 +37,13 @@ Voir [Mise à niveau depuis 0.10](doc/fr/installation.md#mise-à-niveau-depuis-0
 
 ### Corrigé
 
+- La fin d'une session SCORM qui n'a pas pu être envoyée est renvoyée, comme la page le dit : toute seule, au retour du
+  réseau et quand l'apprenant quitte la page. Le résultat était perdu. Une réponse qui n'est pas celle du point de
+  terminaison, comme une page de connexion, ne passe plus pour une progression enregistrée, et une validation de plus de
+  60 000 octets avec des accents est envoyée.
+- Deux requêtes qui mettent fin en même temps à la même session SCORM comptent un seul échec, et une validation en
+  retard ne la rouvre plus : la seconde est refusée. Un `ScormAttemptRepository` propre à l'application fait de même
+  avec `ScormAttempt::follows()`.
 - Un cours terminé pendant l'exécution de la formation reste terminé : le rappel de cette exécution effaçait
   l'achèvement et sa date de renouvellement, puis annonçait un retard.
 - Un renouvellement n'oublie plus le travail qu'un apprenant a recommencé sous une autre assignation du même cours, et un

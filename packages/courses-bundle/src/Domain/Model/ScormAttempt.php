@@ -101,6 +101,15 @@ final class ScormAttempt
     }
 
     /**
+     * Whether this attempt may replace the one kept, which another request may have changed since it was read: its
+     * session ends once, and an attempt between two sessions only opens the next one or expires.
+     */
+    public function follows(AttemptState $kept, int $session): bool
+    {
+        return $this->session > $session || $this->session === $session && (AttemptState::Running === $kept || AttemptState::Ended === $this->state && AttemptState::Ended !== $kept);
+    }
+
+    /**
      * Keeps a commit of the running session.
      *
      * @param array<string, string> $data

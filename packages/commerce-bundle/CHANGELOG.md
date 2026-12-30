@@ -15,6 +15,9 @@ The next version is 0.8.1-alpha.
 - `Sellable::withMaxQuantity()`: the most units an order holds of a sellable, over all its lines. Past it,
   `OrderModifier` throws `QuantityRefused`, and the review of an older cart raises `CartIssueKind::QuantityAboveLimit`,
   which keeps it from being placed; a `match` over the kinds needs that case.
+- `Application\Contract\SmallestQuantity`, tagged `phil_commerce.smallest_quantity`: the smallest quantity a line may
+  hold of a sellable, for a page that shows a price before anything is in a cart. An application whose own
+  `UnitPriceResolver` refuses quantities implements it.
 
 ### Fixed
 

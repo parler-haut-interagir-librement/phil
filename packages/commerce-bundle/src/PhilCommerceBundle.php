@@ -15,6 +15,7 @@ use Phil\CommerceBundle\Application\Contract\DocumentTypes;
 use Phil\CommerceBundle\Application\Contract\FrozenOrders;
 use Phil\CommerceBundle\Application\Contract\OrderShipments;
 use Phil\CommerceBundle\Application\Contract\SellableStock;
+use Phil\CommerceBundle\Application\Contract\SmallestQuantity;
 use Phil\CommerceBundle\Application\Contract\StockCommitments;
 use Phil\CommerceBundle\Application\Contract\TransitionForcing;
 use Phil\CommerceBundle\Application\CoreDocumentTypes;
@@ -117,6 +118,8 @@ final class PhilCommerceBundle extends AbstractBundle
     public const string SELLABLE_RESOLVER_TAG = 'phil_commerce.sellable_resolver';
 
     public const string UNIT_PRICE_RESOLVER_TAG = 'phil_commerce.unit_price_resolver';
+
+    public const string SMALLEST_QUANTITY_TAG = 'phil_commerce.smallest_quantity';
 
     public const string ORDER_PROCESSOR_TAG = 'phil_commerce.order_processor';
 
@@ -362,6 +365,7 @@ final class PhilCommerceBundle extends AbstractBundle
         /** @var array{tax_rates: array<string, array<string, array<string, string>>>, receipts: array{enabled: bool, issuer?: array{name: string, address: list<string>, tax_numbers: array<string, string>, contact: list<string>, logo: string|null}, logos: array<string, string>, receipt_prefix: string, credit_note_prefix: string, number_digits: int}, document_types: array<string, array{prefix: string, digits: int, visibility: string}>, order_statuses: array<string, string>, gift_wrapping: array{enabled: bool, recycled_option: bool, label: string, prices: array<string, string>, recycled_prices: array<string, string>}, offline_payments: list<string>, payment_links: array{default_hours: int, max_hours: int}, order_expiry: array{unpaid_hours: int|null, delete_after_days: int|null}, refunds: array{single_step: bool}, workflow_announce: bool} $config */
         $builder->registerForAutoconfiguration(SellableResolver::class)->addTag(self::SELLABLE_RESOLVER_TAG);
         $builder->registerForAutoconfiguration(UnitPriceResolver::class)->addTag(self::UNIT_PRICE_RESOLVER_TAG);
+        $builder->registerForAutoconfiguration(SmallestQuantity::class)->addTag(self::SMALLEST_QUANTITY_TAG);
         $builder->registerForAutoconfiguration(OrderProcessor::class)->addTag(self::ORDER_PROCESSOR_TAG);
         $builder->registerForAutoconfiguration(PaymentGateway::class)->addTag(self::PAYMENT_GATEWAY_TAG);
         $builder->registerForAutoconfiguration(SellableAvailability::class)->addTag(self::SELLABLE_AVAILABILITY_TAG);

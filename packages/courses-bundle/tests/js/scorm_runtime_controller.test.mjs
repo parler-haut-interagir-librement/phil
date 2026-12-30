@@ -308,3 +308,245 @@ test('a deadline already passed commits at once, and none is armed without one',
     assert.equal(requests.length, 2);
     free.disconnect();
 });
+
+test('an end of session that failed is sent again, once at a time, until it is kept', async () => {
+    mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
+    const instance = controller();
+    answers.push(new Error('offline'), { status: 503, body: {} }, new Error('offline'), {
+        status: 200,
+        body: { errors: {}, token: null, ended: true, next: 'a2' },
+    });
+    message(instance, { type: 'set', element: 'cmi.score.scaled', value: '0.9' });
+    message(instance, { type: 'set', element: 'cmi.completion_status', value: 'completed' });
+    message(instance, { type: 'terminate' });
+    await instance.queue;
+    assert.equal(instance.statusTarget.textContent, 'Error');
+
+    message(instance, { type: 'commit' });
+    message(instance, { type: 'terminate' });
+    await instance.queue;
+    assert.equal(requests.length, 1, 'The content cannot hurry the resend.');
+
+    for (const [delay, sent] of [
+        [5_000, 2],
+        [10_000, 3],
+        [20_000, 4],
+    ]) {
+        mock.timers.tick(delay - 1);
+        assert.equal(requests.length, sent - 1);
+        mock.timers.tick(1);
+        await instance.queue;
+        assert.equal(requests.length, sent);
+    }
+
+    for (const [, options] of requests) {
+        assert.deepEqual(JSON.parse(options.body), {
+            token: 'first',
+            csrf: 'csrf-token',
+            values: { 'cmi.score.scaled': '0.9', 'cmi.completion_status': 'completed' },
+            finish: true,
+        });
+    }
+
+    assert.equal(instance.statusTarget.textContent, 'Saved');
+    assert.equal(submitted.length, 1);
+    mock.timers.tick(7_200_000);
+    listeners.online();
+    instance.disconnect();
+    await instance.queue;
+    assert.deepEqual([requests.length, beacons.length], [4, 0]);
+});
+
+test('the return of the network sends at once what failed, and nothing else', async () => {
+    mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
+    const instance = controller();
+    listeners.online();
+    await instance.queue;
+    assert.equal(requests.length, 0);
+
+    answers.push(new Error('offline'), { status: 200, body: { errors: {}, token: 'second' } }, new Error('offline'), {
+        status: 200,
+        body: { errors: {}, token: null, ended: true },
+    });
+    message(instance, { type: 'set', element: 'cmi.location', value: 'p1' });
+    message(instance, { type: 'commit' });
+    await instance.queue;
+    listeners.online();
+    listeners.online();
+    await instance.queue;
+    assert.equal(requests.length, 2);
+    assert.deepEqual(JSON.parse(requests[1][1].body).values, { 'cmi.location': 'p1' });
+    assert.equal(JSON.parse(requests[1][1].body).finish, false);
+
+    message(instance, { type: 'terminate' });
+    await instance.queue;
+    listeners.online();
+    await instance.queue;
+    assert.equal(requests.length, 4);
+    assert.deepEqual(
+        [JSON.parse(requests[3][1].body).token, JSON.parse(requests[3][1].body).finish],
+        ['second', true],
+    );
+    mock.timers.tick(60_000);
+    await instance.queue;
+    assert.equal(requests.length, 4);
+    instance.disconnect();
+});
+
+test('the wait between two resends stops at a minute, and starts again after a success', async () => {
+    mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
+    const instance = controller({ renewValue: 36_000 });
+    answers.push(...Array.from({ length: 7 }, () => new Error('offline')));
+    await instance.flush(false);
+
+    for (const delay of [5_000, 10_000, 20_000, 40_000, 60_000, 60_000]) {
+        const sent = requests.length;
+        mock.timers.tick(delay - 1);
+        assert.equal(requests.length, sent);
+        mock.timers.tick(1);
+        await instance.queue;
+        assert.equal(requests.length, sent + 1);
+    }
+
+    await instance.flush(false);
+    answers.push(new Error('offline'));
+    await instance.flush(false);
+    mock.timers.tick(5_000);
+    await instance.queue;
+    assert.equal(requests.length, 10);
+    instance.disconnect();
+});
+
+test('an end the server kept without its answer coming back is not sent a third time', async () => {
+    mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
+    const instance = controller();
+    answers.push(new Error('the answer is lost'), { status: 409, body: { error: 'over' } });
+    message(instance, { type: 'terminate' });
+    await instance.queue;
+    mock.timers.tick(5_000);
+    await instance.queue;
+    assert.equal(instance.statusTarget.textContent, 'Ended');
+    mock.timers.tick(7_200_000);
+    listeners.online();
+    instance.leave();
+    await instance.queue;
+    assert.deepEqual([requests.length, beacons.length, submitted.length], [2, 0, 0]);
+});
+
+test('an answer that is not the endpoint’s, such as a sign-in page, saves nothing', async () => {
+    mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
+    const instance = controller();
+
+    for (const body of [{}, null, { errors: null }]) {
+        answers.push({ status: 200, body });
+        message(instance, { type: 'set', element: 'cmi.location', value: 'p1' });
+        await instance.flush(false);
+        assert.equal(instance.statusTarget.textContent, 'Error');
+        assert.deepEqual([...instance.pending], [['cmi.location', 'p1']]);
+    }
+
+    assert.deepEqual(instance.dispatched, []);
+    instance.disconnect();
+});
+
+test('leaving the page after a failed end hands its values to a beacon, once', async () => {
+    mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
+    const instance = controller();
+    answers.push(new Error('offline'));
+    message(instance, { type: 'set', element: 'cmi.score.scaled', value: '0.9' });
+    message(instance, { type: 'terminate' });
+    await instance.queue;
+    listeners.pagehide();
+    instance.disconnect();
+    mock.timers.tick(60_000);
+    await instance.queue;
+
+    assert.deepEqual([requests.length, beacons.length], [1, 1]);
+    const sent = JSON.parse(await beacons[0][1].text());
+    assert.deepEqual([sent.values, sent.finish], [{ 'cmi.score.scaled': '0.9' }, true]);
+    assert.equal(listeners.online, undefined);
+});
+
+test('leaving while the end is on its way sends it no second time, unless it fails', async () => {
+    for (const [answer, expected] of [
+        [{ status: 200, body: { errors: {}, ended: true, next: 'a2' } }, 0],
+        [new Error('offline'), 1],
+    ]) {
+        beacons = [];
+        let settle;
+        const held = new Promise((resolve) => {
+            settle = resolve;
+        });
+        const instance = controller();
+        const answering = globalThis.fetch;
+        globalThis.fetch = async (...request) => {
+            await held;
+
+            return answering(...request);
+        };
+        answers.push(answer);
+        message(instance, { type: 'set', element: 'cmi.location', value: 'p9' });
+        message(instance, { type: 'terminate' });
+        await Promise.resolve();
+        instance.disconnect();
+        assert.equal(beacons.length, 0);
+        settle();
+        await instance.queue;
+        globalThis.fetch = answering;
+
+        assert.equal(beacons.length, expected);
+        assert.equal(submitted.length, 0, 'A page already left goes nowhere.');
+    }
+
+    assert.deepEqual(JSON.parse(await beacons[0][1].text()).values, { 'cmi.location': 'p9' });
+});
+
+test('leaving while a commit is on its way hands its values too to the beacon, and sends nothing after', async () => {
+    const instance = controller();
+    let settle;
+    const answering = globalThis.fetch;
+    globalThis.fetch = async (...request) => {
+        await new Promise((resolve) => {
+            settle = resolve;
+        });
+
+        return answering(...request);
+    };
+    answers.push(new Error('offline'));
+    message(instance, { type: 'set', element: 'cmi.location', value: 'p1' });
+    message(instance, { type: 'commit' });
+    await Promise.resolve();
+    message(instance, { type: 'set', element: 'cmi.suspend_data', value: 's' });
+    message(instance, { type: 'terminate' });
+    instance.disconnect();
+    settle();
+    await instance.queue;
+    globalThis.fetch = answering;
+
+    assert.deepEqual([requests.length, beacons.length], [1, 1]);
+    const sent = JSON.parse(await beacons[0][1].text());
+    assert.deepEqual([sent.values, sent.finish], [{ 'cmi.location': 'p1', 'cmi.suspend_data': 's' }, true]);
+});
+
+test('values whose commit fails while the session ends go with its end', async () => {
+    const instance = controller();
+    answers.push(new Error('offline'), { status: 200, body: { errors: {}, ended: true } });
+    message(instance, { type: 'set', element: 'cmi.location', value: 'p1' });
+    message(instance, { type: 'commit' });
+    message(instance, { type: 'terminate' });
+    await instance.queue;
+
+    assert.equal(requests.length, 2);
+    assert.deepEqual(JSON.parse(requests[1][1].body).values, { 'cmi.location': 'p1' });
+    assert.equal(instance.statusTarget.textContent, 'Saved');
+    instance.disconnect();
+});
+
+test('a body too large for keepalive, counted in bytes, is sent without it', async () => {
+    const instance = controller();
+    message(instance, { type: 'set', element: 'cmi.suspend_data', value: 'é'.repeat(40_000) });
+    await instance.flush(false);
+
+    assert.equal(requests[0][1].keepalive, false);
+    instance.disconnect();
+});

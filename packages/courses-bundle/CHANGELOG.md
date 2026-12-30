@@ -24,6 +24,8 @@ erase again the people already erased: their enrollments are still there. An app
 - A training notice still in the queue is dropped when it is delivered if the learner was erased, completed the course
   or started another cycle: it wrote their identifier back after an erasure. Requires `phil/notifications-bundle` 0.9.1
   when installed.
+- A SCORM activity gives no try past its limit: closing the page of the last one before its end, then launching the
+  activity again, counted the failure and began another attempt all the same.
 
 ### Added
 
@@ -34,6 +36,12 @@ erase again the people already erased: their enrollments are still there. An app
 
 ### Fixed
 
+- The end of a SCORM session that could not be sent is sent again, as the page says: on its own, when the network
+  returns, and as the learner leaves. The result was lost. An answer that is not the endpoint's, such as a sign-in page,
+  no longer passes for a progress saved, and a commit past 60,000 bytes with accents is sent.
+- Two requests that end the same SCORM session at once count one failure, and a late commit no longer opens it again:
+  the second is refused. A `ScormAttemptRepository` of the application's own does the same with
+  `ScormAttempt::follows()`.
 - A course completed while the training run was under way stays completed: the reminder of that run erased the completion
   and its renewal date, then told the learner they were late.
 - A renewal no longer forgets the work a learner started again under another assignment of the same course, and a

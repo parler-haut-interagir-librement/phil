@@ -63,8 +63,14 @@ final readonly class DbalScormAttemptRepository implements ScormAttemptRepositor
     public function save(ScormAttempt $attempt): void
     {
         $this->connection->transactional(function () use ($attempt): void {
-            if (!$this->rows->lock(CourseTables::SCORM_ATTEMPT, $attempt->id->value)) {
+            $kept = $this->connection->fetchAssociative('SELECT state, session FROM '.CourseTables::SCORM_ATTEMPT.' WHERE id = ?'.$this->rows->forUpdate(), [$attempt->id->value]);
+
+            if (false === $kept) {
                 throw AttemptRefused::because('The attempt was erased: nothing more is kept of it.');
+            }
+
+            if (!$attempt->follows($this->state($kept['state']), Rows::int($kept['session']))) {
+                throw AttemptRefused::closed();
             }
 
             $this->connection->update(CourseTables::SCORM_ATTEMPT, $this->values($attempt), ['id' => $attempt->id->value], self::TYPES);
@@ -169,7 +175,7 @@ final readonly class DbalScormAttemptRepository implements ScormAttemptRepositor
             max(1, Rows::int($row['number'])),
             ScormVersion::tryFrom(Rows::text($row['version'])) ?? ScormVersion::Scorm2004,
             $this->rows->requiredMoment($row['started_at']),
-            AttemptState::tryFrom(Rows::text($row['state'])) ?? AttemptState::Ended,
+            $this->state($row['state']),
             max(0, Rows::int($row['session'])),
             $this->data($row['data'] ?? null),
             new RuntimeStatus(Rows::text($row['completion']), Rows::text($row['success']), Rows::nullableFloat($row['score'])),
@@ -179,6 +185,11 @@ final readonly class DbalScormAttemptRepository implements ScormAttemptRepositor
             max(0, Rows::int($row['elapsed'])),
             $this->rows->moment($row['session_opened_at']),
         );
+    }
+
+    private function state(mixed $value): AttemptState
+    {
+        return AttemptState::tryFrom(Rows::text($value)) ?? AttemptState::Ended;
     }
 
     /**

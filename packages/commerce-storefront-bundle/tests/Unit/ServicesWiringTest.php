@@ -134,7 +134,7 @@ final class ServicesWiringTest extends TestCase
             UserIdentifierAccounts::class => [[], false, []],
             NoCustomerGroups::class => [[], false, []],
             NoDeliveryOptions::class => [[], false, []],
-            DisplayPrices::class => [['tagged:'.PhilCommerceBundle::SELLABLE_RESOLVER_TAG, 'tagged:'.PhilCommerceBundle::UNIT_PRICE_RESOLVER_TAG], false, []],
+            DisplayPrices::class => [['tagged:'.PhilCommerceBundle::SELLABLE_RESOLVER_TAG, 'tagged:'.PhilCommerceBundle::UNIT_PRICE_RESOLVER_TAG, 'tagged:'.PhilCommerceBundle::SMALLEST_QUANTITY_TAG], false, []],
             Catalogue::class => [['@'.ProductListing::class, '@?'.ProductClassification::class], false, []],
             ProductDetails::class => [[
                 '@'.ProductRepository::class,
