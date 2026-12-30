@@ -23,3 +23,6 @@ phil_directory:
     previous: Previous page
     next: Next page
     save: Save
+    name_too_long: "The name of a listing is at most %max% characters."
+    slug_too_long: "The address of a listing is at most %max% characters."
+    editor_too_long: "This identifier is too long."

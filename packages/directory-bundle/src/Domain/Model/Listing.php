@@ -29,6 +29,8 @@ final class Listing extends AbstractContentRoot implements HasIndexingConsent
 {
     public const int MAX_EDITORS = 50;
 
+    public const int MAX_USER_BYTES = 255;
+
     #[ORM\Id]
     #[ORM\Column(name: 'id')]
     private ListingId $id;
@@ -184,8 +186,8 @@ final class Listing extends AbstractContentRoot implements HasIndexingConsent
 
     private function user(string $user): string
     {
-        if ('' === trim($user) || \strlen($user) > 255) {
-            throw ListingRefused::because('A user is named by an identifier of 1 to 255 bytes.');
+        if ('' === trim($user) || \strlen($user) > self::MAX_USER_BYTES) {
+            throw ListingRefused::because(\sprintf('A user is named by an identifier of 1 to %d bytes.', self::MAX_USER_BYTES));
         }
 
         return $user;

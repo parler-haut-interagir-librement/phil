@@ -10,6 +10,7 @@
 | `phil/indexing-consent` | ^0.1@dev | Who finds a listing, as its author decides |
 | `doctrine/orm`, `doctrine/dbal` | ^3.7, ^4.5 | The two tables; the platform of the connection, which `BinaryKeysListener` reads |
 | `symfony/form`, `symfony/routing`, `symfony/http-kernel` | ^8.2 | The forms, the routes and the controller |
+| `symfony/translation-contracts` | ^3.8 | The errors the forms add, in the reader's language |
 | `symfony/security-core` | ^8.2 | Who is signed in, and the voter |
 | `twig/twig` | ^3.21 | The pages |
 
