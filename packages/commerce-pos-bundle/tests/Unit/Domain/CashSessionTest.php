@@ -90,7 +90,7 @@ final class CashSessionTest extends TestCase
         $at = new DateTimeImmutable('2026-11-03 09:00:00');
         [$session] = CashSession::open(self::register(), 'ada', self::cad(10_000), $at);
 
-        $sale = $session->move(CashMovementKind::Sale, self::cad(2_415), self::cad(-2), 'ada', $at, 'p-1', str_repeat('é', 300));
+        $sale = $session->move(CashMovementKind::Sale, self::cad(2_415), self::cad(-2), 'ada', $at, 'p-1', str_repeat('é', 255));
         $refund = $session->move(CashMovementKind::Refund, self::cad(500), self::cad(1), 'bob', $at, 'p-1');
         $session->move(CashMovementKind::PaidIn, self::cad(2_000), self::cad(0), 'ada', $at);
         $session->move(CashMovementKind::PaidOut, self::cad(1_000), self::cad(0), 'ada', $at);
@@ -100,6 +100,20 @@ final class CashSessionTest extends TestCase
         self::assertSame([-500, 1, 'bob'], [$refund->amount->minorUnits, $refund->rounding->minorUnits, $refund->by]);
         self::assertSame(10_000 + 2_415 - 500 + 2_000 - 1_000 - 5_000, $session->expected->minorUnits);
         self::assertNotSame($sale->id, $refund->id);
+    }
+
+    public function testANoteTooLongIsRefusedBeforeTheDrawerChanges(): void
+    {
+        [$session] = CashSession::open(self::register(), 'ada', self::cad(10_000), new DateTimeImmutable());
+
+        try {
+            $session->move(CashMovementKind::PaidOut, self::cad(1_000), self::cad(0), 'ada', new DateTimeImmutable(), null, str_repeat('é', 256));
+            self::fail('The note was accepted.');
+        } catch (InvalidValue $invalidValue) {
+            self::assertSame('A note on a cash movement holds at most 255 characters.', $invalidValue->getMessage());
+        }
+
+        self::assertSame(10_000, $session->expected->minorUnits);
     }
 
     public function testWhichMovementsPutCashIn(): void

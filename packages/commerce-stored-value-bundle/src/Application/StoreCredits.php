@@ -29,11 +29,12 @@ final readonly class StoreCredits
      * Grants credit to a customer. Under an idempotency key — a message's, a return's —, a grant is made once: asked
      * again with the same key, it adds nothing and returns the movement first recorded.
      *
-     * @throws InvalidValue when the key is not one, or was used for another amount
+     * @throws InvalidValue when the key is not one, or was used for another amount, or when the note is too long
      */
     public function grant(string $holder, Money $amount, DateTimeImmutable $at, ?string $note = null, ?string $orderNumber = null, ?string $idempotencyKey = null): Movement
     {
         Instrument::checkIdempotencyKey($idempotencyKey);
+        Instrument::checkNote($note);
         $credit = $this->instruments->findStoreCredit($holder, $amount->currency->code);
 
         if ($credit instanceof Instrument && null !== $idempotencyKey) {

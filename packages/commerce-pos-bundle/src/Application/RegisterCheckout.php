@@ -22,6 +22,7 @@ use Phil\CommercePosBundle\Domain\Model\HeldSale;
 use Phil\CommercePosBundle\Domain\Model\RegisterSale;
 use Phil\CommercePosBundle\Domain\Model\SalePreset;
 use Phil\CommercePosBundle\Domain\Repository\RegisterSaleRepository;
+use Phil\CommercePosBundle\Domain\ValueObject\RegisterPerson;
 use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Money;
 
@@ -145,6 +146,7 @@ final readonly class RegisterCheckout
     public function ring(Order $order, CashSession $session, string $by, DateTimeImmutable $at, ?SalePreset $preset = null): RegisterSale
     {
         $this->checkSale($order, $session);
+        RegisterPerson::checked($by);
 
         if ($preset instanceof SalePreset && $preset->identifiesCustomer() && null === $order->customer()) {
             throw PosRefused::customerRequired($order->number);
@@ -164,6 +166,7 @@ final readonly class RegisterCheckout
     public function ringAlreadySold(Order $order, CashSession $session, string $by, DateTimeImmutable $at): array
     {
         $this->checkSale($order, $session);
+        RegisterPerson::checked($by);
         $short = [];
 
         foreach ($this->modifier->review($order, $at) as $issue) {

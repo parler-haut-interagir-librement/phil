@@ -60,6 +60,6 @@ final class CashMovement
      */
     public static function record(CashSession $session, CashMovementKind $kind, Money $amount, Money $rounding, string $by, DateTimeImmutable $at, ?string $payment, ?string $note): self
     {
-        return new self(Uuid::v7()->toRfc4122(), $session->id, $kind, $amount->minorUnits, $rounding->minorUnits, $amount->currency->code, $by, $at, $payment, null === $note ? null : mb_substr($note, 0, 255));
+        return new self(Uuid::v7()->toRfc4122(), $session->id, $kind, $amount->minorUnits, $rounding->minorUnits, $amount->currency->code, $by, $at, $payment, $note);
     }
 }

@@ -108,8 +108,8 @@ final class Offer
             throw InvalidValue::because(\sprintf('The offer "%s" counts 1 to 100000 seats, or none.', $code));
         }
 
-        if ('' === trim($name) || '' === $taxCategory) {
-            throw InvalidValue::because(\sprintf('The offer "%s" has a name and a tax category.', $code));
+        if ('' === trim($name) || mb_strlen($name) > 255 || '' === $taxCategory || mb_strlen($taxCategory) > 64) {
+            throw InvalidValue::because(\sprintf('The offer "%s" has a name of 1 to 255 characters and a tax category of 1 to 64.', $code));
         }
 
         if ($price->isNegative()) {

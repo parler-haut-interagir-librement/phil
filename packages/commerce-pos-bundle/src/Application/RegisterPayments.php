@@ -73,6 +73,8 @@ final readonly class RegisterPayments
             throw PosRefused::methodNotRecorded($method);
         }
 
+        SessionPayment::checkApproval($approval);
+
         [$payment] = $this->payments->start($order, $method, $at, $amount);
         $payment->apply(PaymentNotification::of(Uuid::v7()->toRfc4122(), $payment->id, PaymentEvent::Captured));
         $this->sales->addPayment(SessionPayment::of($payment->id, $session, $order->number, $method, $amount, $approval, $at));

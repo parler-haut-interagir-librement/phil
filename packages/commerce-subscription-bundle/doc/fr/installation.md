@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=99a7ffd98a649749d5d8729df8b3535e5803e053cd085d50d8e8c7fde932f2d5 -->
+<!-- phil-dev source-sha256=febfeb3d46aa4711ad244498cb34e485775feb9fa6af9c56e68b17bd59013741 -->
 # Installation
 
 ## Prérequis
@@ -6,6 +6,7 @@
 | Prérequis | Version | Pourquoi |
 |---|---|---|
 | PHP | 8.5 ou plus récent | Le plancher que le module déclare et sur lequel il est testé |
+| `ext-mbstring` | toute | Compte les caractères des noms, comme la base de données |
 | `phil/commerce-bundle` | ^0.2@dev ou ^0.3@dev | Le noyau sur lequel le module se branche : ses commandes, `OrderModifier` et `SellableResolver` |
 | `phil/ddd-bundle` | ^0.1@dev | `InvalidValue` et `DomainError` |
 | `phil/money` | ^0.1@dev | Le prix d'une offre |

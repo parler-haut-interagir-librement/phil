@@ -53,6 +53,13 @@ final class DeliveryMethodTest extends TestCase
         self::assertTrue($method->serves('QC', Currency::of('CAD')));
     }
 
+    public function testTheLongestLabelIsCountedInCharacters(): void
+    {
+        $label = str_repeat('🎲', 255);
+
+        self::assertSame($label, DeliveryMethod::of('post', $label, DeliveryKind::Shipping, $this->cad(1_200))->label);
+    }
+
     public function testItIsFreeFromItsThreshold(): void
     {
         $method = DeliveryMethod::of('post', 'Post', DeliveryKind::Shipping, $this->cad(1_200), $this->cad(7_500));
@@ -71,7 +78,8 @@ final class DeliveryMethodTest extends TestCase
         yield 'uppercase code' => [['code' => 'Post'], '"Post" is not a delivery method code: up to 64 lowercase letters, digits, "_", "." or "-".'];
         yield 'code too long' => [['code' => str_repeat('a', 65)], 'is not a delivery method code'];
         yield 'code with a trailing newline' => [['code' => "post\n"], 'is not a delivery method code'];
-        yield 'blank label' => [['label' => ' '], 'The delivery method post has a label, which the receipt shows.'];
+        yield 'blank label' => [['label' => ' '], 'The delivery method post has a label of 1 to 255 characters, which the receipt shows.'];
+        yield 'label too long' => [['label' => str_repeat('é', 256)], 'The delivery method post has a label of 1 to 255 characters, which the receipt shows.'];
         yield 'negative price' => [['price' => -1], 'The delivery method post costs zero or more, and is free from an amount of its currency.'];
         yield 'negative threshold' => [['free' => -1], 'The delivery method post costs zero or more'];
         yield 'threshold in another currency' => [['freeCurrency' => 'USD'], 'The delivery method post costs zero or more'];

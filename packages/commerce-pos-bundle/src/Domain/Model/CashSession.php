@@ -10,6 +10,7 @@ use Phil\CommercePosBundle\Domain\Exception\PosRefused;
 use Phil\CommercePosBundle\Domain\Session\CashMovementKind;
 use Phil\CommercePosBundle\Domain\Session\SessionState;
 use Phil\CommercePosBundle\Domain\ValueObject\DrawerCount;
+use Phil\CommercePosBundle\Domain\ValueObject\RegisterPerson;
 use Phil\CommercePosBundle\Domain\ValueObject\TaxZoneCode;
 use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
@@ -147,10 +148,14 @@ final class CashSession
             throw PosRefused::sessionClosed($this->id);
         }
 
-        $this->checkPerson($by);
+        RegisterPerson::checked($by);
 
         if ($amount->isNegative() || !$amount->currency->equals($this->currency()) || !$rounding->currency->equals($this->currency())) {
             throw InvalidValue::because(\sprintf('A cash movement of the session %s is zero or more, in %s.', $this->id, $this->currencyCode));
+        }
+
+        if (null !== $note && mb_strlen($note) > 255) {
+            throw InvalidValue::because('A note on a cash movement holds at most 255 characters.');
         }
 
         $signed = $kind->addsCash() ? $amount : $amount->negate();
@@ -171,7 +176,7 @@ final class CashSession
             throw PosRefused::sessionClosed($this->id);
         }
 
-        $this->checkPerson($by);
+        RegisterPerson::checked($by);
         $amount = $counted instanceof DrawerCount ? $counted->total() : $counted;
 
         if ($amount->isNegative() || !$amount->currency->equals($this->currency())) {
@@ -222,7 +227,7 @@ final class CashSession
             throw PosRefused::nothingToApprove($this->id);
         }
 
-        $this->checkPerson($by);
+        RegisterPerson::checked($by);
 
         if ($by === $this->closedBy) {
             throw PosRefused::approvedByCloser($this->id);
@@ -238,12 +243,5 @@ final class CashSession
     public function overShort(): ?Money
     {
         return $this->counted?->subtract($this->expected);
-    }
-
-    private function checkPerson(string $by): void
-    {
-        if ('' === trim($by) || mb_strlen($by) > 255) {
-            throw InvalidValue::because('A person at the register is named in 1 to 255 characters.');
-        }
     }
 }

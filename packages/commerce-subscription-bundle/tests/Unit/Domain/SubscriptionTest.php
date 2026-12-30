@@ -373,9 +373,9 @@ final class SubscriptionTest extends TestCase
 
     public function testASubscriberIsNamed(): void
     {
-        self::assertSame(255, \strlen(Subscription::start(Offers::free(), str_repeat('s', 255), $this->at('2026-01-01'))->subscriber));
+        self::assertSame(str_repeat('é', 255), Subscription::start(Offers::free(), str_repeat('é', 255), $this->at('2026-01-01'))->subscriber);
 
-        foreach ([' ', str_repeat('s', 256)] as $subscriber) {
+        foreach ([' ', str_repeat('é', 256)] as $subscriber) {
             try {
                 Subscription::start(Offers::free(), $subscriber, $this->at('2026-01-01'));
                 self::fail('The subscriber was accepted.');

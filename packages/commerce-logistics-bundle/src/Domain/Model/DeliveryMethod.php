@@ -78,8 +78,8 @@ final class DeliveryMethod
             throw InvalidValue::because(\sprintf('"%s" is not a delivery method code: up to 64 lowercase letters, digits, "_", "." or "-".', $code));
         }
 
-        if ('' === trim($label)) {
-            throw InvalidValue::because(\sprintf('The delivery method %s has a label, which the receipt shows.', $code));
+        if ('' === trim($label) || mb_strlen($label) > 255) {
+            throw InvalidValue::because(\sprintf('The delivery method %s has a label of 1 to 255 characters, which the receipt shows.', $code));
         }
 
         if ($price->isNegative() || ($freeFrom instanceof Money && (!$freeFrom->currency->equals($price->currency) || $freeFrom->isNegative()))) {

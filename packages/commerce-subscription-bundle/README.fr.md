@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=66593394fc248b5f5495e0e6cd758f9586cbe872d8b5cd03ddef0d088f4a6ae7 -->
+<!-- phil-dev source-sha256=7f8a9ddc887c75b5c9513d9ef6842b52a821dc82a94d5b3449a15e11a7a4bd67 -->
 # phil/commerce-subscription-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/commerce-subscription-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/commerce-subscription-bundle)
@@ -85,7 +85,7 @@ return [
 
 ## Prérequis
 
-PHP 8.5 ou plus récent ; `phil/commerce-bundle` 0.4 ; `phil/address`, `phil/ddd-bundle` et `phil/money` 0.1 ; Doctrine
+PHP 8.5 ou plus récent avec `ext-mbstring` ; `phil/commerce-bundle` 0.4 ; `phil/address`, `phil/ddd-bundle` et `phil/money` 0.1 ; Doctrine
 ORM 3.7 et DBAL 4.5 ; `psr/clock` 1.0 ; `symfony/uid`, `symfony/config` et `symfony/dependency-injection` 8.2 ou plus
 récent. Facultatifs : `symfony/console`, `symfony/scheduler` et `symfony/lock` pour la purge des adresses de livraison,
 `phil/privacy-bundle` 0.4 pour leurs demandes d'accès et d'effacement, et `phil/benefit-deliverables` 0.2 pour y expédier

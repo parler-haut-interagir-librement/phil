@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8fd68c08d6c194022963b0c9c0be56e4256ba854d2c3030a48d96ff13a4dd99c -->
+<!-- phil-dev source-sha256=c592f45918d3415930d1d6ba072cac8c09ef52a1a3d453af03a986bf833a0c9d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/commerce-catalog-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Corrigé
+
+- Le nom d'une liste de prix de plus de 255 caractères est refusé à sa création, comme un groupe de clients ou un canal
+  de plus de 64 : ils atteignaient la colonne, que la base refusait par une erreur, ou que MySQL coupait sans rien dire
+  hors de son mode strict.
 
 ## 0.4.0-alpha - 2026-12-29
 

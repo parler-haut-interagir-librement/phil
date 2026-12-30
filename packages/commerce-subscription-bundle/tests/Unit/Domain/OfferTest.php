@@ -47,6 +47,13 @@ final class OfferTest extends TestCase
         self::assertSame(0, Offer::create('x', 'y', 0, 'X', Money::zero(Currency::of('CAD')), BillingPeriod::of(BillingUnit::Day), 0, 'g')->trialDays);
     }
 
+    public function testTheLongestTextsAreCountedInCharacters(): void
+    {
+        $offer = Offer::create('x', 'y', 0, str_repeat('🎲', 255), Money::zero(Currency::of('CAD')), BillingPeriod::of(BillingUnit::Day), 0, str_repeat('é', 64));
+
+        self::assertSame([str_repeat('🎲', 255), str_repeat('é', 64)], [$offer->name(), $offer->taxCategory]);
+    }
+
     /**
      * @return iterable<string, array{array<string, mixed>, string}>
      */
@@ -61,8 +68,10 @@ final class OfferTest extends TestCase
         yield 'negative rank' => [['rank' => -1], 'An offer ranks from 0, and its trial lasts 0 to 365 days.'];
         yield 'negative trial' => [['trial' => -1], 'An offer ranks from 0, and its trial lasts 0 to 365 days.'];
         yield 'trial beyond a year' => [['trial' => 366], 'An offer ranks from 0, and its trial lasts 0 to 365 days.'];
-        yield 'blank name' => [['name' => ' '], 'The offer "pro" has a name and a tax category.'];
-        yield 'no tax category' => [['category' => ''], 'The offer "pro" has a name and a tax category.'];
+        yield 'blank name' => [['name' => ' '], 'The offer "pro" has a name of 1 to 255 characters and a tax category of 1 to 64.'];
+        yield 'no tax category' => [['category' => ''], 'The offer "pro" has a name of 1 to 255 characters and a tax category of 1 to 64.'];
+        yield 'name too long' => [['name' => str_repeat('é', 256)], 'The offer "pro" has a name of 1 to 255 characters and a tax category of 1 to 64.'];
+        yield 'tax category too long' => [['category' => str_repeat('é', 65)], 'The offer "pro" has a name of 1 to 255 characters and a tax category of 1 to 64.'];
         yield 'negative price' => [['price' => -1], 'The offer "pro" has a negative price.'];
         yield 'uppercase feature' => [['features' => ['Export']], '"Export" is not a feature name: up to 128 lowercase letters, digits, "_", ".", ":" or "-".'];
         yield 'feature too long' => [['features' => [str_repeat('f', 129)]], 'is not a feature name'];

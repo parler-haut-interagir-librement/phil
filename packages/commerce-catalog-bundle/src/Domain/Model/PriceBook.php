@@ -82,12 +82,12 @@ final class PriceBook
             throw InvalidValue::because(\sprintf('"%s" is not a price book code: up to 64 lowercase letters, digits, "_", "." or "-".', $code));
         }
 
-        if ('' === trim($name)) {
-            throw InvalidValue::because(\sprintf('The price book %s has a name.', $code));
+        if ('' === trim($name) || mb_strlen($name) > 255) {
+            throw InvalidValue::because(\sprintf('The price book %s has a name of 1 to 255 characters.', $code));
         }
 
-        if ('' === $customerGroup || '' === $channel) {
-            throw InvalidValue::because(\sprintf('A customer group or a channel of the price book %s, when given, has a name.', $code));
+        if ('' === $customerGroup || '' === $channel || mb_strlen($customerGroup ?? '') > 64 || mb_strlen($channel ?? '') > 64) {
+            throw InvalidValue::because(\sprintf('A customer group or a channel of the price book %s, when given, has a name of 1 to 64 characters.', $code));
         }
 
         if ($startsAt instanceof DateTimeImmutable && $endsAt instanceof DateTimeImmutable && $endsAt <= $startsAt) {

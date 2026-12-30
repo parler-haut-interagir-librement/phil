@@ -6,6 +6,7 @@ namespace Phil\CommercePosBundle\Domain\Model;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
+use Phil\CommercePosBundle\Domain\ValueObject\RegisterPerson;
 use Phil\Ddd\Exception\InvalidValue;
 
 /**
@@ -40,6 +41,6 @@ final class HeldSale
             throw InvalidValue::because('A held sale is labelled in 1 to 64 characters.');
         }
 
-        return new self($orderNumber, $register->code, $label, $by, $at);
+        return new self($orderNumber, $register->code, $label, RegisterPerson::checked($by), $at);
     }
 }

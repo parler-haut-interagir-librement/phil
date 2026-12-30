@@ -158,6 +158,7 @@ final class Instrument
         }
 
         self::checkIdempotencyKey($idempotencyKey);
+        self::checkNote($note);
         $this->add($amount, $at);
 
         return Movement::record($this, $kind, $amount, $at, $orderNumber, $payment, $note, null, $idempotencyKey);
@@ -176,6 +177,18 @@ final class Instrument
 
         if ('' === $idempotencyKey || trim($idempotencyKey) !== $idempotencyKey || mb_strlen($idempotencyKey) > Movement::IDEMPOTENCY_KEY_LENGTH) {
             throw InvalidValue::because(\sprintf('An idempotency key is 1 to %d characters, without surrounding spaces.', Movement::IDEMPOTENCY_KEY_LENGTH));
+        }
+    }
+
+    /**
+     * Refuses a note longer than its column, before anything moves.
+     *
+     * @throws InvalidValue
+     */
+    public static function checkNote(?string $note): void
+    {
+        if (null !== $note && mb_strlen($note) > Movement::NOTE_LENGTH) {
+            throw InvalidValue::because(\sprintf('A note on a movement holds at most %d characters.', Movement::NOTE_LENGTH));
         }
     }
 
@@ -223,6 +236,7 @@ final class Instrument
             throw StoredValueRefused::inactive($this->id);
         }
 
+        self::checkNote($note);
         $left = $this->balance;
         $this->balanceMinorUnits = 0;
         $this->active = false;

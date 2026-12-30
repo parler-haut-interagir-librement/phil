@@ -21,7 +21,9 @@ use Phil\CommercePosBundle\Domain\Exception\PosRefused;
 use Phil\CommercePosBundle\Domain\Model\CashMovement;
 use Phil\CommercePosBundle\Domain\Model\HeldSale;
 use Phil\CommercePosBundle\Domain\Model\RegisterSale;
+use Phil\CommercePosBundle\Domain\Model\SessionPayment;
 use Phil\CommercePosBundle\Domain\Session\CashMovementKind;
+use Phil\CommercePosBundle\Domain\ValueObject\RegisterPerson;
 use Phil\CommercePosBundle\Tests\Unit\Support\Till;
 use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
@@ -36,6 +38,10 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(RegisterPayments::class)]
 #[CoversClass(CashTender::class)]
 #[CoversClass(RegisterGateway::class)]
+#[CoversClass(SessionPayment::class)]
+#[CoversClass(RegisterPerson::class)]
+#[CoversClass(RegisterSale::class)]
+#[CoversClass(HeldSale::class)]
 final class RegisterTest extends TestCase
 {
     private Till $till;
@@ -157,6 +163,53 @@ final class RegisterTest extends TestCase
         self::assertSame(['debit', PaymentState::Completed, $card->id], [$card->method, $card->state(), $card->externalReference()]);
         self::assertSame('APPROVED-7', $this->till->pos->findPayment($card->id)?->approval);
         self::assertSame([1_200, 0], [$cash->due->minorUnits, $cash->change->minorUnits]);
+    }
+
+    public function testAnApprovalTooLongIsRefusedBeforeAnyPayment(): void
+    {
+        $session = $this->till->sessions->open('front', 'ada', $this->cad(0), $this->at);
+        $order = $this->till->cart(['TEA' => 1]);
+        $this->till->checkout->ring($order, $session, 'ada', $this->at);
+
+        try {
+            $this->till->registerPayments->recorded($order, $session, 'debit', $this->cad(100), str_repeat('é', 256), $this->at);
+            self::fail('The approval was accepted.');
+        } catch (InvalidValue $invalidValue) {
+            self::assertSame('The approval of a payment at the register holds at most 255 characters.', $invalidValue->getMessage());
+        }
+
+        self::assertSame([], $this->till->paymentStore->payments);
+
+        $payment = $this->till->registerPayments->recorded($order, $session, 'debit', $this->cad(100), str_repeat('é', 255), $this->at);
+        self::assertSame(str_repeat('é', 255), $this->till->pos->findPayment($payment->id)?->approval);
+
+        $this->expectException(InvalidValue::class);
+        $this->till->registerPayments->count($payment, $session, $this->at, str_repeat('é', 256));
+    }
+
+    public function testACashierWithoutAUsableNameRingsNothingUpAndHoldsNothing(): void
+    {
+        $session = $this->till->sessions->open('front', 'ada', $this->cad(0), $this->at);
+        $order = $this->till->cart(['TEA' => 1]);
+        $tooLong = str_repeat('é', 256);
+
+        foreach ([
+            fn (): RegisterSale => $this->till->checkout->ring($order, $session, $tooLong, $this->at),
+            fn (): array => $this->till->checkout->ringAlreadySold($order, $session, $tooLong, $this->at),
+            fn (): HeldSale => $this->till->checkout->hold($order, 'front', 'Ada', $tooLong, $this->at),
+            fn (): RegisterSale => RegisterSale::of('A-1', $session, $tooLong, $this->at),
+            fn (): RegisterSale => RegisterSale::of('A-1', $session, ' ', $this->at),
+        ] as $operation) {
+            try {
+                $operation();
+                self::fail('The cashier was accepted.');
+            } catch (InvalidValue $invalidValue) {
+                self::assertSame('A person at the register is named in 1 to 255 characters.', $invalidValue->getMessage());
+            }
+        }
+
+        self::assertSame(OrderState::Cart, $order->state());
+        self::assertSame(str_repeat('é', 255), $this->till->checkout->ring($order, $session, str_repeat('é', 255), $this->at)->by);
     }
 
     public function testPartOfWhatIsLeftMayBePaidInCash(): void

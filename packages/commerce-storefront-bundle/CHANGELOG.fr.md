@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac087c4c8cf9bb84b84a6fd22e66a40df2408478484c8bfe9a8a0349a5032178 -->
+<!-- phil-dev source-sha256=7e4a39cb4f5cb605934d6108ed20853aea0e4ad928671c4b68010d9e6f0a0984 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/commerce-storefront-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Corrigé
+
+- Le client qui réclame la commande d'un invité est compté en caractères, comme la colonne le compte : 200 lettres
+  accentuées étaient refusées.
+- L'erreur de la page des coordonnées dit la longueur permise d'un champ de l'adresse.
 
 ## 0.4.0-alpha - 2026-12-29
 

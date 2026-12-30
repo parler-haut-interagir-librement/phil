@@ -140,15 +140,15 @@ final class ModelTest extends TestCase
     {
         $checkout = $this->described();
         $checkout->place('key-0123456789abcdef', 'card', new DateTimeImmutable());
-        $checkout->claim(str_repeat('c', 255), new DateTimeImmutable());
-        self::assertSame(255, \strlen((string) $checkout->claimedBy()));
+        $checkout->claim(str_repeat('é', 255), new DateTimeImmutable());
+        self::assertSame(str_repeat('é', 255), $checkout->claimedBy());
 
         $other = $this->described();
         $other->place('key-0123456789abcdef', 'card', new DateTimeImmutable());
 
         $refused = 0;
 
-        foreach (['', str_repeat('c', 256)] as $customer) {
+        foreach (['', str_repeat('é', 256)] as $customer) {
             try {
                 $other->claim($customer, new DateTimeImmutable());
             } catch (StorefrontRefused) {

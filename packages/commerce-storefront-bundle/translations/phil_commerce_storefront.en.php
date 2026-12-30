@@ -50,7 +50,7 @@ return [
     'storefront.checkout.country' => 'Country (two letters, such as CA)',
     'storefront.checkout.create_account' => 'Create a customer account with these details',
     'storefront.checkout.continue' => 'Continue',
-    'storefront.checkout.invalid_details' => 'Some details are missing or not valid. Check the email address, the address and the two-letter country code.',
+    'storefront.checkout.invalid_details' => 'Some details are missing or not valid. Check the email address, the address — 120 characters at most in each field — and the two-letter country code.',
     'storefront.checkout.delivery' => 'Delivery',
     'storefront.checkout.invalid_delivery' => 'Choose one of the delivery methods.',
     'storefront.checkout.delivery_withdrawn' => 'The delivery method you chose is no longer offered for this order.',

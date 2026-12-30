@@ -259,7 +259,7 @@ final class InstrumentTest extends TestCase
         $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
         $credit = Instrument::storeCredit('ada', Currency::of('CAD'), $at);
 
-        $granted = $credit->credit(MovementKind::Granted, self::cad(3_000), $at, 'A-1', null, str_repeat('é', 300));
+        $granted = $credit->credit(MovementKind::Granted, self::cad(3_000), $at, 'A-1', null, str_repeat('é', 255));
         $redeemed = $credit->redeem(self::cad(1_200), $at, 'A-2', 'p-1');
         $restored = $credit->credit(MovementKind::Restored, self::cad(200), $at, 'A-2', 'p-1');
 
@@ -268,6 +268,25 @@ final class InstrumentTest extends TestCase
         self::assertSame([200, 2_000], [$restored->amount->minorUnits, $restored->balanceAfter->minorUnits]);
         self::assertSame(2_000, $credit->balance->minorUnits);
         self::assertNotSame($granted->id, $redeemed->id);
+    }
+
+    public function testANoteTooLongIsRefusedBeforeTheValueMoves(): void
+    {
+        $at = new DateTimeImmutable('2026-11-03 10:00:00 UTC');
+        [$card] = Instrument::giftCard(GiftCardCode::generate(), self::cad(5_000), $at);
+        $note = str_repeat('é', 256);
+
+        foreach ([static fn () => $card->credit(MovementKind::Loaded, self::cad(1), $at, note: $note), static fn () => $card->void($at, $note)] as $operation) {
+            try {
+                $operation();
+                self::fail('The note was accepted.');
+            } catch (InvalidValue $invalidValue) {
+                self::assertSame('A note on a movement holds at most 255 characters.', $invalidValue->getMessage());
+            }
+        }
+
+        self::assertTrue($card->isActive());
+        self::assertSame(5_000, $card->balance->minorUnits);
     }
 
     public function testTheWholeBalanceMaybeSpent(): void

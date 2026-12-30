@@ -186,7 +186,7 @@ final class Subscription
      */
     public static function start(Offer $offer, string $subscriber, DateTimeImmutable $at): self
     {
-        if ('' === trim($subscriber) || \strlen($subscriber) > 255) {
+        if ('' === trim($subscriber) || mb_strlen($subscriber) > 255) {
             throw InvalidValue::because('A subscriber is named by 1 to 255 characters.');
         }
 

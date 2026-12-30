@@ -77,6 +77,13 @@ final class ChannelTest extends TestCase
         self::assertTrue($channel->isActive());
     }
 
+    public function testTheLongestNameIsCountedInCharacters(): void
+    {
+        $name = str_repeat('🎲', 255);
+
+        self::assertSame($name, Channel::create('web', $name, Currency::of('CAD'), 'fr')->name());
+    }
+
     /**
      * @return iterable<string, array{callable(): mixed, string}>
      */
@@ -87,8 +94,9 @@ final class ChannelTest extends TestCase
         yield 'uppercase code' => [static fn (): Channel => Channel::create('Web', 'W', $cad, 'fr'), '"Web" is not a channel code: up to 64 lowercase letters, digits, "_", "." or "-".'];
         yield 'code too long' => [static fn (): Channel => Channel::create(str_repeat('c', 65), 'W', $cad, 'fr'), 'is not a channel code'];
         yield 'code with a trailing newline' => [static fn (): Channel => Channel::create("web\n", 'W', $cad, 'fr'), 'is not a channel code'];
-        yield 'blank name' => [static fn (): Channel => Channel::create('web', ' ', $cad, 'fr'), 'A channel has a name.'];
-        yield 'blank rename' => [static fn () => Channel::create('web', 'W', $cad, 'fr')->rename(''), 'A channel has a name.'];
+        yield 'blank name' => [static fn (): Channel => Channel::create('web', ' ', $cad, 'fr'), 'A channel has a name: 1 to 255 characters.'];
+        yield 'blank rename' => [static fn () => Channel::create('web', 'W', $cad, 'fr')->rename(''), 'A channel has a name: 1 to 255 characters.'];
+        yield 'name too long' => [static fn (): Channel => Channel::create('web', str_repeat('é', 256), $cad, 'fr'), 'A channel has a name: 1 to 255 characters.'];
         yield 'locale with a dash' => [static fn (): Channel => Channel::create('web', 'W', $cad, 'fr-CA'), '"fr-CA" is not a locale: "fr", "fr_CA" or "sr_Latn_RS".'];
         yield 'uppercase language' => [static fn (): Channel => Channel::create('web', 'W', $cad, 'FR'), 'is not a locale'];
         yield 'something before the language' => [static fn (): Channel => Channel::create('web', 'W', $cad, 'Xfr_CA'), 'is not a locale'];
