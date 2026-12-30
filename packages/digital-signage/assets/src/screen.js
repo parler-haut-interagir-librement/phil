@@ -44,9 +44,18 @@ export function shouldReload(currentVersion, announced) {
     return announced !== null && announced !== currentVersion;
 }
 
+// The language as `Intl` takes it, a BCP 47 tag: PHP writes `fr_CA`, and a system `fr_CA.UTF-8`. English when unreadable.
+function languageTag(language) {
+    try {
+        return Intl.getCanonicalLocales(language.split(/[.@]/)[0].replaceAll('_', '-'))[0];
+    } catch {
+        return 'en';
+    }
+}
+
 // The time of day of an instant on the screen's clock, in the screen's time zone and language, on 24 hours.
 export function clockTime(instant, timeZone, language) {
-    return new Intl.DateTimeFormat(language || 'en', {
+    return new Intl.DateTimeFormat(languageTag(language), {
         hour: '2-digit',
         minute: '2-digit',
         hourCycle: 'h23',

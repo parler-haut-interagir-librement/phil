@@ -10,10 +10,10 @@ vendor/bin/phpunit --no-configuration tests
 The unit suite, under `tests/Unit`, runs without a network: updates go through the `MockHub` of symfony/mercure, and
 the rosters are those of phil/shifts. In the monorepo, Infection holds the package at 100 % of covered mutants.
 
-The decisions of the Stimulus controller, kept in `assets/src/screen.js`, are tested under Node's test runner:
+The Stimulus controller and its decisions, kept in `assets/src/screen.js`, are tested under Node's test runner:
 
 ```sh
-node --test tests/js
+node --test --import ./tests/js/register.mjs tests/js/*.test.mjs
 ```
 
 ## The fuzz target

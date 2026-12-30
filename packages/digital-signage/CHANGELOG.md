@@ -6,6 +6,16 @@ All notable changes to `phil/digital-signage` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Fixed
+
+- A screen whose language is written `fr_CA`, as Symfony writes a locale, had no clock and no live update: `Intl` takes
+  `fr-CA` only. The controller now takes both, and `fr_CA.UTF-8`; a language it cannot read gives a clock in English.
+- A clock that cannot be written no longer keeps the screen from subscribing to its updates.
+
 ## 0.2.0-alpha - 2026-12-29
 
 ### Added

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7d2f02a3c2ce598ef28d7d8017b5de1337cdad88872e1138102f20df7ffcd1bd -->
+<!-- phil-dev source-sha256=2c1e2fc5c1b9844a4f8ad645e0d3adfbb07a42be18d95d664c236f3cbc22bb33 -->
 # Utilisation
 
 ## Le programme depuis un horaire frab
@@ -117,9 +117,9 @@ echo $page->render($snapshot, $updates->subscribeUrl($hall));
 ```
 
 `ScreenTexts` contient les mots, en anglais par défaut, et le format de date PHP des heures, `H:i` par défaut ;
-l'application passe ceux de son traducteur. Chaque zone est une `<section>` de classe `phil-signage-zone--<zone>` ;
-les postes portent `phil-signage-post--filled`, `--missing` ou `--critical`. La feuille de style est celle de
-l'application.
+l'application passe ceux de son traducteur. `language` est une locale, écrite `fr-CA` ou `fr_CA`. Chaque zone est une
+`<section>` de classe `phil-signage-zone--<zone>` ; les postes portent `phil-signage-post--filled`, `--missing` ou
+`--critical`. La feuille de style est celle de l'application.
 
 Le contrôleur recharge la page quand l'instantané arrive à échéance, jamais moins d'une seconde après et au moins
 toutes les cinq minutes, et quand une mise à jour annonce une autre version. Il fait avancer l'horloge chaque seconde
