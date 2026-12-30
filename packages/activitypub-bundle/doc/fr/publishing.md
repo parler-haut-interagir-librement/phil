@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c2f836e51059f504980522e9f48f22238909f049a868493b64430b9055569c52 -->
+<!-- phil-dev source-sha256=311bdfdb3723df1bfbb09564fb493223fdc874960fa670f87c813c4f5c62d441 -->
 # Publier et suivre
 
 ## Les textes
@@ -135,3 +135,7 @@ Quand un membre désactive la fédération, `Departure::announce()` demande aux 
 qu'il suit, d'effacer l'acteur. Appelez-le pendant que `LocalActors` renvoie encore l'acteur, dont la clé signe les
 livraisons ; une fois qu'elles sont parties, cessez de le renvoyer et appelez `Departure::erase()`, qui efface ses
 abonnés, ses abonnements, ses textes et ses clés. Aucun serveur ne peut être forcé d'effacer ce qu'il a reçu.
+
+Avec `delivery: messenger`, les textes de l'acteur qui attendent encore cessent de partir dès l'appel de `announce()`,
+sans attendre `erase()` ; ceux qu'un groupe relaie aussi. Seule l'annonce part. La marque qui les retient reste dans
+`phil_activitypub_objects` jusqu'à `erase()` : un acteur qui revient n'envoie rien avant l'effacement de ses données.

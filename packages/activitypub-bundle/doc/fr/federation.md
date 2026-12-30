@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=686c127b6f0a3bcb001b30bb79073a360991f1d03a1c30471a3973e23cee5b78 -->
+<!-- phil-dev source-sha256=188f42bf86851c1954be6767fdb076acc0023725de1c27d1d2843329b53503a5 -->
 # Fédération
 
 ## Trouver un acteur
@@ -106,6 +106,7 @@ lui sont abandonnées, jusqu'à ce qu'il réponde à l'une d'elles, même par un
 n'est réessayé.
 
 Avant chaque essai, le texte est relu : corrigé depuis, il part tel qu'il est maintenant ; supprimé depuis, ou si ses
-lecteurs ont changé, la livraison est abandonnée, et l'`Update` ou le `Delete` suit dans une livraison à lui. Cela vaut
+lecteurs ont changé, la livraison est abandonnée, et l'`Update` ou le `Delete` suit dans une livraison à lui.
+Un texte dont l'auteur a annoncé son départ est abandonné aussi. Cela vaut
 pour les textes du `Publisher` et pour ce qu'un groupe relaie par `GroupRelay`. Le bundle ne peut pas le savoir d'un texte
 que l'application envoie par `Outbox` sans le `Publisher` : il part tel qu'il était.

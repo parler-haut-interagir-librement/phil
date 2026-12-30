@@ -360,6 +360,14 @@ final class PhilActivitypubBundleTest extends TestCase
         }
     }
 
+    public function testADepartureHoldsBackTheTextsThatWait(): void
+    {
+        $container = $this->load([self::ACTORS]);
+
+        self::assertEquals(new Reference(CurrentTexts::class), $container->getDefinition(Departure::class)->getArgument(6));
+        self::assertEquals(new Reference(LocalActors::class), $container->getDefinition(CurrentTexts::class)->getArgument(2));
+    }
+
     public function testTheServicesOfTheApplicationWork(): void
     {
         $container = $this->load([[...self::ACTORS, 'hosts' => ['example.com'], 'delivery' => 'memory', 'fetch_actor' => 'alice', 'pages' => ['actor' => 'alice']]], true);

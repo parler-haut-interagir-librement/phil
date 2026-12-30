@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97f3e5fc1e63d959b7f43329a5a9c226e1afb4f8dbfa187a54dda26d2acc7006 -->
+<!-- phil-dev source-sha256=101807cc54a6aa5053434040034763d41a49616aa3549fcf6e5bd86906bcbe3c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,6 +20,11 @@ La prochaine version est la 0.1.1-alpha.
 - `GroupRelay` marque les textes d'autres serveurs qu'il relaie comme corrigés ou supprimés, pour qu'un `Announce`
   antérieur ne ramène plus l'ancien texte. La marque garde l'adresse et une empreinte dans `phil_activitypub_objects`,
   jamais le texte. Les tables ne changent pas.
+- Dès que `Departure::announce()` annonce qu'un membre part, aucun de ses textes qui attendent encore n'est plus envoyé,
+  ni relayé par un groupe : ils partaient pendant quatre jours au plus, jusqu'à `Departure::erase()`. L'annonce
+  elle-même part. Un groupe ne relaie plus non plus le texte d'un acteur que `LocalActors` ne renvoie plus. Une
+  `Departure` que vous construisez vous-même prend `CurrentTexts` en dernier argument, et `CurrentTexts` prend
+  `LocalActors` ; sans eux, rien ne change.
 
 ### Ajouté
 

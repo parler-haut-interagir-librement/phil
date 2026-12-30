@@ -356,7 +356,7 @@ final class PhilActivitypubBundle extends AbstractBundle
             ->args([new Reference('event_dispatcher'), new Reference(ClockInterface::class), $hosts])
             ->tag('kernel.event_listener', ['event' => ActivityReceived::class]);
         $services->set(Publisher::class)->args([new Reference(ObjectStore::class), new Reference(Outbox::class), new Reference(ClockInterface::class)])->public();
-        $services->set(CurrentTexts::class)->args([new Reference(ObjectStore::class), new Reference(ClockInterface::class)])->public();
+        $services->set(CurrentTexts::class)->args([new Reference(ObjectStore::class), new Reference(ClockInterface::class), new Reference(LocalActors::class)])->public();
         $services->set(GroupRelay::class)->args([new Reference(Outbox::class), new Reference(CurrentTexts::class)])->public();
         $services->set(Votes::class)->args([new Reference(Outbox::class), $config['federate_votes']])->public();
         $services->set(SafeHttpDocuments::class)->args([new Reference('phil_activitypub.http_client'), $signer, $localhost]);
@@ -375,6 +375,7 @@ final class PhilActivitypubBundle extends AbstractBundle
                 new Reference(ObjectStore::class),
                 new Reference(ActorKeyStore::class),
                 new Reference(Outbox::class),
+                new Reference(CurrentTexts::class),
             ])
             ->public();
         $services->set(RotateKeyCommand::class)

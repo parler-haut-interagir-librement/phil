@@ -132,3 +132,7 @@ When a member turns federation off, `Departure::announce()` asks the servers of 
 follows, to erase the actor. Call it while `LocalActors` still returns the actor, whose key signs the deliveries; once
 they have left, stop returning it and call `Departure::erase()`, which erases its followers, follows, texts and keys. No
 server can be forced to erase what it received.
+
+With `delivery: messenger`, the texts of the actor that still wait stop leaving as soon as `announce()` is called,
+without waiting for `erase()`; so do those a group relays. Only the announcement leaves. The mark that holds them back
+lies in `phil_activitypub_objects` until `erase()`: an actor that comes back sends nothing before its data are erased.

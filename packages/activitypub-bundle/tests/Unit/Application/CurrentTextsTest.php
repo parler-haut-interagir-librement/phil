@@ -13,6 +13,7 @@ use Phil\ActivitypubBundle\Domain\ValueObject\Activity;
 use Phil\ActivitypubBundle\Domain\ValueObject\Address;
 use Phil\ActivitypubBundle\Domain\ValueObject\PublishedObject;
 use Phil\ActivitypubBundle\Infrastructure\Memory\InMemoryObjectStore;
+use Phil\ActivitypubBundle\Tests\Fixtures\Actors;
 use Phil\ActivitypubBundle\Tests\Fixtures\Federation;
 use Phil\ActivitypubBundle\Tests\Fixtures\Site;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -25,6 +26,8 @@ use Symfony\Component\Clock\MockClock;
 final class CurrentTextsTest extends TestCase
 {
     private const string OURS = Federation::LOCAL.'/objects/1';
+
+    private const string GROUP = 'https://example.com/actors/club';
 
     private const string THEIRS = 'https://remote.example/notes/1';
 
@@ -108,6 +111,66 @@ final class CurrentTextsTest extends TestCase
     {
         self::assertNull($this->texts->refresh($this->delivery($this->activity('Create', $this->ours('Before')->document))));
         self::assertNull($this->texts->refresh($this->delivery($this->announce($this->activity('Create', $this->ours('Before')->document)))));
+    }
+
+    /**
+     * @return iterable<string, array{array<array-key, mixed>|string, bool}>
+     */
+    public static function leftBehind(): iterable
+    {
+        $create = ['id' => 'https://example.com/a/1', 'type' => 'Create', 'actor' => Federation::LOCAL, 'object' => ['id' => self::OURS, 'to' => [Activity::PUBLIC], 'cc' => [Federation::LOCAL.'/followers']]];
+        $page = array_replace($create, ['object' => ['id' => 'https://example.com/pages/1', 'content' => 'Text']]);
+
+        yield 'its creation' => [$create, false];
+        yield 'its correction' => [array_replace($create, ['type' => 'Update']), false];
+        yield 'a text the application publishes itself' => [$page, false];
+        yield 'its address, passed on by a group' => [self::OURS, true];
+        yield 'its creation, relayed by a group' => [$create, true];
+        yield 'a text the application publishes itself, relayed by a group' => [$page, true];
+        yield 'what it passed on' => [['id' => 'https://example.com/a/2', 'type' => 'Announce', 'actor' => Federation::LOCAL, 'object' => ['id' => 'https://remote.example/a/1', 'type' => 'Like', 'actor' => Federation::REMOTE]], false];
+    }
+
+    /**
+     * @param array<array-key, mixed>|string $sent
+     */
+    #[DataProvider('leftBehind')]
+    public function testNoTextOfAnActorThatLeavesIsSentBeforeItsDataAreErased(array|string $sent, bool $relayed): void
+    {
+        $this->objects->save($this->ours('Text'));
+        $delivery = $relayed ? $this->byTheGroup($sent) : $this->delivery((array) $sent);
+        self::assertNotNull($this->texts->refresh($delivery));
+
+        $this->texts->departed(Address::of(Federation::LOCAL));
+
+        self::assertNull($this->texts->refresh($delivery));
+        self::assertFalse($this->objects->find(Address::of(Federation::LOCAL))?->public);
+        self::assertEquals($this->ours('Text'), $this->objects->find(Address::of(self::OURS)));
+    }
+
+    public function testTheDepartureItselfAndTheTextsOfTheOthersStillLeave(): void
+    {
+        $this->texts->departed(Address::of(Federation::LOCAL));
+        $delete = $this->delivery(['type' => 'Delete', 'actor' => Federation::LOCAL, 'object' => Federation::LOCAL]);
+        $relayed = $this->byTheGroup(['type' => 'Delete', 'actor' => Federation::LOCAL, 'object' => Federation::LOCAL]);
+        $other = $this->byTheGroup($this->theirs('Create', 'Text'));
+
+        self::assertSame($delete, $this->texts->refresh($delete));
+        self::assertSame($relayed, $this->texts->refresh($relayed));
+        self::assertSame($other, $this->texts->refresh($other));
+    }
+
+    public function testAGroupSendsNoTextOfAnActorTheSiteNoLongerReturns(): void
+    {
+        $page = ['type' => 'Create', 'actor' => Federation::LOCAL, 'object' => ['id' => 'https://example.com/pages/1', 'content' => 'Text']];
+        $relayed = $this->byTheGroup($page);
+        $theirs = $this->byTheGroup($this->theirs('Create', 'Text'));
+        $group = Site::actor(ActorType::Group, id: self::GROUP);
+        $left = new CurrentTexts($this->objects, new MockClock(), new Actors($group));
+        $there = new CurrentTexts($this->objects, new MockClock(), new Actors($group, Site::actor()));
+
+        self::assertNull($left->refresh($relayed));
+        self::assertSame($relayed, $there->refresh($relayed));
+        self::assertSame($theirs, $left->refresh($theirs));
     }
 
     /**
@@ -277,7 +340,17 @@ final class CurrentTextsTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed> $activity
+     * @param array<array-key, mixed>|string $object
+     */
+    private function byTheGroup(array|string $object): Delivery
+    {
+        $body = ['id' => self::GROUP.'#announces/1', 'type' => 'Announce', 'actor' => self::GROUP, 'object' => $object];
+
+        return new Delivery(Address::of('https://remote.example/inbox'), Address::of(self::GROUP), $this->json($body), ['remote.example']);
+    }
+
+    /**
+     * @param array<array-key, mixed> $activity
      */
     private function delivery(array $activity): Delivery
     {
