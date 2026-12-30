@@ -11,6 +11,7 @@ use Phil\CreationDisclosure\DigitalSourceType;
 use Phil\CreationDisclosure\GenerativeAi;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Phil\MediaBundle\Domain\Media\AiDisclosure;
+use Phil\MediaBundle\Domain\Media\DeclaredField;
 use Phil\MediaBundle\Domain\Media\Orientation;
 use Phil\MediaBundle\Domain\ValueObject\FileInfo;
 use Symfony\Component\Uid\Uuid;
@@ -25,6 +26,8 @@ use Symfony\Component\Uid\Uuid;
 #[ORM\Table(name: 'phil_media')]
 final class Media
 {
+    private const string DEFAULT_LICENSE = 'all-rights-reserved';
+
     private function __construct(
         #[ORM\Id]
         #[ORM\Column(name: 'id', length: 36, options: ['fixed' => true])]
@@ -73,11 +76,12 @@ final class Media
     {
         $id = Uuid::v7()->toRfc4122();
 
-        return new self($id, $collection, 1, $file->filename, $file->mimeType, $file->size, $file->width, $file->height, self::keyOf($id, 1, $file), null, null, null, 'all-rights-reserved', AiDisclosure::None, null, 0.5, 0.5, self::utc($at));
+        return new self($id, $collection, 1, $file->filename, $file->mimeType, $file->size, $file->width, $file->height, self::keyOf($id, 1, $file), null, null, null, self::DEFAULT_LICENSE, AiDisclosure::None, null, 0.5, 0.5, self::utc($at));
     }
 
     /**
      * Gives the medium a new file: its version goes up, and the previous one is kept as a `MediaVersion`.
+     * What was declared of the previous file stays: `declared()` says what to read again.
      */
     public function replace(FileInfo $file, DateTimeImmutable $at): MediaVersion
     {
@@ -152,6 +156,22 @@ final class Media
         }
 
         $this->placeholder = $placeholder;
+    }
+
+    /**
+     * What was declared of the medium, its defaults left out, in the order of the cases.
+     *
+     * @return list<DeclaredField>
+     */
+    public function declared(): array
+    {
+        return array_values(array_filter(DeclaredField::cases(), fn (DeclaredField $field): bool => match ($field) {
+            DeclaredField::Title => null !== $this->title,
+            DeclaredField::Alt => null !== $this->alt,
+            DeclaredField::Credit => null !== $this->credit,
+            DeclaredField::License => self::DEFAULT_LICENSE !== $this->license,
+            DeclaredField::AiDisclosure => AiDisclosure::None !== $this->aiDisclosure || null !== $this->digitalSourceType,
+        }));
     }
 
     public function focus(float $x, float $y): void

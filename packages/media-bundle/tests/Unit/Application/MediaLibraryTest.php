@@ -16,6 +16,8 @@ use Phil\MediaBundle\Application\NoMediaReferences;
 use Phil\MediaBundle\Application\Xmp\ImageOrientation;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Phil\MediaBundle\Domain\Exception\MediaInUse;
+use Phil\MediaBundle\Domain\Media\AiDisclosure;
+use Phil\MediaBundle\Domain\Media\DeclaredField;
 use Phil\MediaBundle\Domain\Media\Orientation;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\Model\MediaCollection;
@@ -107,13 +109,18 @@ final class MediaLibraryTest extends TestCase
         self::assertSame("\x89PNG", substr($this->library->rendered($stored, 'thumb', 'png'), 0, 4));
         self::assertFileExists($this->directory.'/formats/'.$media->id.'/1/thumb-0-25.png');
 
-        $this->library->replace($stored, Images::file(Images::png(40, 20)), 'fête-2.png');
+        self::assertSame([], $this->library->replace($stored, Images::file(Images::png(40, 20)), 'fête-2.png'));
         self::assertDirectoryDoesNotExist($this->directory.'/formats/'.$media->id.'/1');
         $this->entityManager->clear();
         $replaced = $this->repository->get($media->id);
         self::assertNotNull($replaced);
         self::assertSame([2, 40, Images::png(40, 20)], [$replaced->version(), $replaced->file()->width, $this->library->original($replaced)]);
         self::assertSame([1], array_map(static fn (MediaVersion $version): int => $version->number, $this->repository->versions($replaced)));
+
+        $replaced->describe('La fête', 'Des lanternes', 'Ada');
+        $replaced->license('CC-BY-4.0', AiDisclosure::Assisted);
+        self::assertSame(DeclaredField::cases(), $this->library->replace($replaced, Images::file(Images::png(40, 20)), 'fête-3.png'));
+        self::assertSame(['La fête', 'Des lanternes', 'Ada', 'CC-BY-4.0', AiDisclosure::Assisted], [$replaced->title(), $replaced->alt(), $replaced->credit(), $replaced->licenseId(), $replaced->aiDisclosure()]);
 
         $this->library->delete($replaced);
         $this->entityManager->clear();

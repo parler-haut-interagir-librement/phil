@@ -8,6 +8,7 @@
 | `Domain\ValueObject\FileInfo` | valeur | Le nom, le type de média, la taille et les dimensions d'un fichier |
 | `Domain\ValueObject\MediaId` | valeur | L'identifiant d'un média, tel que le contient une colonne `phil_media` |
 | `Domain\Media\AiDisclosure` | enum | `None`, `Assisted`, `Generated` |
+| `Domain\Media\DeclaredField` | enum | Ce que des personnes ont déclaré d'un média et qu'un nouveau fichier peut rendre faux : `Title`, `Alt`, `Credit`, `License`, `AiDisclosure` |
 | `Domain\Repository\MediaRepository` | interface | Enregistrer, trouver, lister |
 | `Domain\Exception\MediaException`, `InvalidMedia`, `MediaInUse` | exceptions | Tout ce que lance le bundle |
 | `Application\MediaLibrary` | `final readonly class` | Téléverser, remplacer, supprimer, lire (en entier, comme un flux ou copié vers un chemin), rendre |
