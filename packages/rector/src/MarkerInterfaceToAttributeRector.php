@@ -9,7 +9,6 @@ use Override;
 use PhpParser\Node;
 use PhpParser\Node\Attribute;
 use PhpParser\Node\AttributeGroup;
-use PhpParser\Node\Name;
 use PhpParser\Node\Name\FullyQualified;
 use PhpParser\Node\Stmt\Class_;
 use PhpParser\Node\Stmt\ClassMethod;
@@ -61,7 +60,13 @@ final class MarkerInterfaceToAttributeRector extends AbstractRector implements C
         $changed = false;
 
         foreach ($this->markers as $marker) {
-            $others = array_values(array_filter($node->implements, fn (Name $name): bool => !$this->isName($name, $marker->interface)));
+            $others = [];
+
+            foreach ($node->implements as $name) {
+                if (!$this->isName($name, $marker->interface)) {
+                    $others[] = $name;
+                }
+            }
 
             if ($others === $node->implements || $this->carries([$node, ...$node->getMethods()], $marker->unless)) {
                 continue;
