@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9905b4f3ca9d7160974d24a4241cd18a5e460756494a96ca6d19a12da21409c -->
+<!-- phil-dev source-sha256=d5a610be649c7563178a05e7acc25f2b817063d3fd12be1504edcb510accf976 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/spam-protection-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.5-alpha.
+
+### Corrigé
+
+- Symfony Flex n'enlève plus le contrôleur de la preuve de travail de `assets/controllers.json` quand un autre paquet
+  est installé : le paquet a le mot-clé `symfony-ux`, auquel Flex reconnaît les paquets qui ont des contrôleurs. Si le
+  vôtre a disparu, les formulaires avec une preuve de travail sont retenus : remettez l'entrée comme dans
+  [l'installation](doc/fr/installation.md#le-contrôleur-stimulus).
+- Avec AssetMapper, le bundle déclare lui-même son dossier `assets/src` sous le nom `@phil/spam-protection-bundle` : une
+  application qui avait ajouté ce chemin peut le retirer.
 
 ## 0.4.4-alpha - 2026-12-26
 
