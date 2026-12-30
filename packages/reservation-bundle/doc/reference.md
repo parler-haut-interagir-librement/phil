@@ -27,3 +27,6 @@
 | `Infrastructure\Console\SendRemindersCommand` | `phil:reservation:send-reminders` |
 | `Infrastructure\Messenger\MessengerReminderSender` | Sends each reminder as a message |
 | `Infrastructure\Calendar\ReservationItems` | The confirmed reservations in the calendar's views |
+| `Domain\Contract\HolderReservations` | The port of every reservation of one holder, for their requests |
+| `Domain\Event\HolderErasing` | The holder of these reservations is about to be erased |
+| `Infrastructure\Privacy\ReservationPrivacy` | The export and the erasure of a holder's reservations, registered when phil/privacy-bundle is installed |

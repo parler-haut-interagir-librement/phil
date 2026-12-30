@@ -39,6 +39,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
         "phil/calendar-bundle": "^0.5@dev",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phil/recurrence-bundle": "^0.2@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
@@ -52,10 +53,13 @@
         "symfony/translation": "^8.2"
     },
     "conflict": {
-        "phil/calendar-bundle": "<0.5"
+        "phil/booking-bundle": "<0.2.1-alpha",
+        "phil/calendar-bundle": "<0.5",
+        "phil/privacy-bundle": "<0.6.4"
     },
     "suggest": {
         "phil/calendar-bundle": "To show the confirmed reservations in the calendar's views",
+        "phil/privacy-bundle": "For a holder's reservations in the export and the erasure of their data",
         "symfony/console": "For phil:reservation:expire-holds and phil:reservation:send-reminders",
         "symfony/messenger": "To send the reminders as messages the application handles"
     },

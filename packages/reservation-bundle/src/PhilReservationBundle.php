@@ -6,10 +6,12 @@ namespace Phil\ReservationBundle;
 
 use Override;
 use Phil\CalendarBundle\Application\View\ItemSource;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\ReservationBundle\Application\Contract\ReminderSender;
 use Phil\ReservationBundle\Application\Contract\ResourceHours;
 use Phil\ReservationBundle\Application\Reminders;
 use Phil\ReservationBundle\Application\Reservations;
+use Phil\ReservationBundle\Domain\Contract\HolderReservations;
 use Phil\ReservationBundle\Infrastructure\Calendar\ReservationItems;
 use Phil\ReservationBundle\Infrastructure\Console\ExpireHoldsCommand;
 use Phil\ReservationBundle\Infrastructure\Console\SendRemindersCommand;
@@ -18,6 +20,7 @@ use Phil\ReservationBundle\Infrastructure\Doctrine\DoctrineReservationRepository
 use Phil\ReservationBundle\Infrastructure\Doctrine\DoctrineResourceRepository;
 use Phil\ReservationBundle\Infrastructure\Form\ReservationType;
 use Phil\ReservationBundle\Infrastructure\Messenger\MessengerReminderSender;
+use Phil\ReservationBundle\Infrastructure\Privacy\ReservationPrivacy;
 use Phil\ReservationBundle\Infrastructure\Translation\ViolationMessages;
 use ReflectionClass;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
@@ -39,6 +42,11 @@ final class PhilReservationBundle extends AbstractBundle
 {
     /** The tag of `phil/calendar-bundle`'s item sources. */
     public const string CALENDAR_ITEM_SOURCE = 'phil_calendar.item_source';
+
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string PRIVACY_EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string PRIVACY_ERASER_TAG = 'phil_privacy.eraser';
 
     #[Override]
     protected string $extensionAlias = 'phil_reservation';
@@ -153,6 +161,13 @@ final class PhilReservationBundle extends AbstractBundle
             $services->set(ReservationItems::class)
                 ->args([new Reference(DoctrineReservationRepository::class), $config['batch']])
                 ->tag(self::CALENDAR_ITEM_SOURCE);
+        }
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $services->set(ReservationPrivacy::class)
+                ->args([new Reference(HolderReservations::class), new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+                ->tag(self::PRIVACY_EXPORTER_TAG)
+                ->tag(self::PRIVACY_ERASER_TAG);
         }
     }
 }

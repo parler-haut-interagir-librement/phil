@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8c07d77ca18d22d100fcc134e0ed6c7c2e3d81b2cfbe8d0003a7e7521e28be1a -->
+<!-- phil-dev source-sha256=3aa73ff4fb2ba6d176fb2fda06236924356105e9e2bd20c0c7c171fc3594f603 -->
 # Réservations
 
 `Reservations` est le service qu'appelle une application. Chaque méthode accepte la ressource ou la réservation par son
@@ -73,9 +73,25 @@ est un `Interval` de `phil/reservation`. Les requêtes comparent leurs moments a
 identifiant que choisit l'application — un compte, une commande, une session — de 1 à 255 octets, jamais un nom ni une
 adresse.
 
+## Données personnelles
+
+Avec phil/privacy-bundle 0.6.4 ou plus récent, `ReservationPrivacy` participe aux demandes d'une personne en tant que
+module `reservations`, sans rien à configurer. La personne concernée est le titulaire, comparé octet par octet : `ann`
+n'est pas `Ann`.
+
+L'export donne chaque réservation : la ressource, la période, la quantité, le statut et ses dates. L'effacement retire
+le titulaire de chaque réservation, et n'en annule aucune : les unités restent réservées. Une application qui veut les
+reprendre annule les réservations à venir avant d'ouvrir la demande d'effacement.
+
+Avant que le titulaire soit retiré, `HolderErasing` donne les identifiants des réservations. Une application qui garde
+un nom, une adresse ou une note à côté d'elles, et les trouve par le titulaire, les efface dans un écouteur :
+phil/privacy-bundle exécute les modules sans ordre fixé, et rien ne mène plus ensuite de la personne aux réservations.
+phil/booking-bundle le fait pour ses rendez-vous.
+
 ## Événements
 
 Quand un répartiteur PSR-14 est enregistré comme `event_dispatcher`, chaque changement envoie un événement une fois
 conservé : `ReservationHeld`, `ReservationConfirmed`, `ReservationRescheduled`, `ReservationCancelled` et
 `ReservationExpired`. Chacun ne transporte que les identifiants de la réservation et de sa ressource ; un écouteur lit
-le reste.
+le reste. `HolderErasing` vient au contraire avant le changement : voir
+[Données personnelles](#données-personnelles).

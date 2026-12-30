@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8b93a842089de66315b57dcf39934e7135ba34a7ab64e2ca965a97bf856b5e85 -->
+<!-- phil-dev source-sha256=3b51869c7b671416d57a43e0d6299b2e599227a05f762b55a6047086e3dd56f2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.3.0-alpha.
 
+**À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
+`reservations`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.
+
+### Sécurité
+
+- Avec `phil/privacy-bundle` 0.6.4 ou plus récent, les réservations d'un titulaire font partie de ses demandes d'accès
+  et d'effacement ; elles manquaient aux deux, et un effacement déclaré fait laissait l'identifiant du titulaire sur
+  chaque réservation. L'effacement retire le titulaire ; les réservations restent, et gardent leurs unités. Voir
+  [Données personnelles](doc/fr/reservations.md#données-personnelles).
+- Refuse `phil/booking-bundle` avant la 0.2.1-alpha quand il est installé : il trouve les rendez-vous d'une personne par
+  le titulaire de leurs réservations, et ne trouverait plus ceux dont le titulaire a été effacé d'abord.
+
 ### Ajouté
 
 - Le port `ResourceHours` : un service dont il est l'alias donne les heures qu'une ressource a vraiment — moins ses
@@ -18,6 +30,9 @@ La prochaine version est la 0.3.0-alpha.
   retenue expirée et `slots()`, sous le verrou de la ressource pour chaque demande qui prend des unités. Sans lui, rien ne
   change.
 - `BookableResource::bookable()` reçoit les heures par lesquelles décider, au lieu des siennes.
+- L'événement `HolderErasing`, émis avant que le titulaire soit retiré, pour ce que l'application garde à côté d'une
+  réservation.
+- Le port `HolderReservations`, qui lit toutes les réservations d'un titulaire.
 
 ## 0.2.0-alpha - 2026-12-29
 

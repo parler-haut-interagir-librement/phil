@@ -11,6 +11,7 @@
 | How much each run reads | The `batch` option |
 | The calendar | The `calendar` option, and the tags of the items for the calendar's filters |
 | The clock | The `clock` service: the bundle never reads the time itself |
+| The access and erasure requests | Install phil/privacy-bundle; listen to `HolderErasing` to erase what you keep beside a reservation, and alias `Domain\Contract\HolderReservations` when the reservations are kept elsewhere |
 
 ## What is built on the bundle
 
