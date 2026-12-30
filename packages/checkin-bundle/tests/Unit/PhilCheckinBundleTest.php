@@ -31,6 +31,7 @@ use Phil\CheckinBundle\Infrastructure\Rules\CheckpointDesks;
 use Phil\CheckinBundle\Infrastructure\Rules\CheckpointRules;
 use Phil\CheckinBundle\Infrastructure\Rules\ConfiguredAdmissionRules;
 use Phil\CheckinBundle\Infrastructure\Rules\NoCredentialAttributes;
+use Phil\CheckinBundle\Infrastructure\Rules\RuleLanguage;
 use Phil\CheckinBundle\PhilCheckinBundle;
 use Phil\CheckinBundle\Tests\Unit\Fixture\FixedCredentials;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -47,7 +48,6 @@ use Symfony\Component\DependencyInjection\Exception\LogicException;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
-use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
 
 #[CoversClass(PhilCheckinBundle::class)]
 #[CoversClass(CheckinServices::class)]
@@ -85,7 +85,7 @@ final class PhilCheckinBundleTest extends TestCase
         self::assertSame(ConfiguredAdmissionRules::class, (string) $container->getAlias(AdmissionRules::class));
         self::assertSame(NoCredentialAttributes::class, (string) $container->getAlias(CredentialAttributes::class));
         self::assertEquals([new Reference(AdmissionRules::class), new Reference('clock'), new Reference(CredentialAttributes::class), null, new Reference('phil_checkin.expression_language')], $container->getDefinition(CheckpointRules::class)->getArguments());
-        self::assertSame(ExpressionLanguage::class, $container->getDefinition('phil_checkin.expression_language')->getClass());
+        self::assertSame(RuleLanguage::class, $container->getDefinition('phil_checkin.expression_language')->getClass());
         self::assertSame(['expression_language.compiled' => [['expressions' => [], 'variables' => ['credential', 'attributes', 'checkpoint', 'now'], 'source' => 'the "phil_checkin.rules.checkpoints" option']]], $container->getDefinition('phil_checkin.expression_language')->getTags());
         self::assertFalse($container->hasDefinition(OfflineSync::class));
         self::assertEquals([new Reference('security.csrf.token_manager')], $container->getDefinition(CheckinRequest::class)->getArguments());

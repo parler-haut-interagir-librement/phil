@@ -15,6 +15,7 @@ use Phil\CheckinBundle\Application\Contract\CredentialAttributes;
 use Phil\CheckinBundle\Infrastructure\Rules\CheckpointRules;
 use Phil\CheckinBundle\Infrastructure\Rules\ConfiguredAdmissionRules;
 use Phil\CheckinBundle\Infrastructure\Rules\NoCredentialAttributes;
+use Phil\CheckinBundle\Infrastructure\Rules\RuleLanguage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -24,6 +25,7 @@ use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
 use Throwable;
 
 #[CoversClass(CheckpointRules::class)]
+#[CoversClass(RuleLanguage::class)]
 #[CoversClass(ConfiguredAdmissionRules::class)]
 #[CoversClass(NoCredentialAttributes::class)]
 final class CheckpointRulesTest extends TestCase
@@ -65,6 +67,32 @@ final class CheckpointRulesTest extends TestCase
         self::assertTrue($rules->has(CheckpointId::of('bar')));
         self::assertSame($admits, $rules->admits(CheckpointId::of('bar'), $credential));
         self::assertTrue($rules->admits(CheckpointId::of('hall'), $credential), 'another checkpoint keeps no rule');
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function closedFunctions(): iterable
+    {
+        yield 'a constant' => ["constant('PHP_VERSION') starts with '8'", 'constant'];
+        yield 'an enum' => ["enum('RoundingMode::HalfEven').name == 'HalfEven'", 'enum'];
+    }
+
+    #[DataProvider('closedFunctions')]
+    public function testARuleReadsNoConstantOfTheApplication(string $rule, string $function): void
+    {
+        $rules = $this->rules(['bar' => $rule]);
+
+        self::assertFalse($rules->admits(CheckpointId::of('bar'), Credential::of('T-1')));
+        self::assertStringStartsWith(\sprintf('The function "%s" does not exist', $function), (string) $rules->check($rule));
+        self::assertSame($rules->check($rule), CheckpointRules::lint($rule));
+    }
+
+    public function testARuleKeepsTheFunctionsThatReadNothing(): void
+    {
+        $rules = $this->rules(['bar' => "count(attributes['tags']) == 2 and min(1, 2) == 1 and max(1, 2) == 2"]);
+
+        self::assertTrue($rules->admits(CheckpointId::of('bar'), Credential::of('T-1')));
     }
 
     public function testTheErrorHandlerOfTheApplicationIsGivenBack(): void
