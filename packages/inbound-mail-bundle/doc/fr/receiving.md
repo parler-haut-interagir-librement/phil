@@ -204,8 +204,9 @@ probablement. `ThreadSubject::same()` compare ainsi deux objets ; un objet vide 
 La réponse est coupée au premier en-tête de citation (`On … wrote:`, `Le … a écrit :`, sur une ligne ou deux),
 séparateur de transfert ou de message d'origine, bloc d'en-têtes d'Outlook (`From:` puis `Sent:`, `De :` puis `Envoyé
 :`), ligne de soulignés, délimiteur de signature (deux traits d'union et une espace) ou bloc de lignes citées qui va
-jusqu'à la fin ; quand la coupe ne laisse rien, comme dans une réponse écrite sous la citation, tout le texte est la
-réponse.
+jusqu'à la fin. Un en-tête de citation ne coupe pas quand le message qu'il annonce est cité avec `>` et que du texte suit
+une ligne citée, avant toute autre de ces marques : la réponse est écrite entre les citations, et elle les garde. Quand
+la coupe ne laisse rien, comme dans une réponse écrite sous la citation, tout le texte est la réponse.
 
 Un message peut être remis deux fois — un worker arrêté, une livraison réessayée — : un traitement crée son contenu une
 fois par clé. Une exception qu'il lève passe et laisse le message dans le magasin ; le tube répond 75 et le serveur de
@@ -225,7 +226,8 @@ phil_inbound_mail:
 ```
 
 Il laisse à la modération un message retenu, un message d'un auteur que l'annuaire ne connaît pas et un message sans
-texte. Un message dont le service d'assistance a noté le `Message-ID` est déjà rangé. Sinon, il cherche la demande, dans
+texte. Un message dont le service d'assistance a noté le `Message-ID`, ou la clé quand il n'a pas de `Message-ID` que le
+service puisse noter, est déjà rangé. Sinon, il cherche la demande, dans
 l'ordre :
 
 1. le fil d'une adresse de réponse signée, l'identifiant de la demande ;
@@ -235,7 +237,8 @@ l'ordre :
    celui du courriel une fois leurs préfixes retirés. C'est une correspondance probable : `RequestFoundBySubject` est
    diffusé, avec la clé et la conversation de la demande, pour qu'un agent vérifie.
 
-La réponse — ou tout le texte, quand la réponse est vide — devient la réponse du demandeur, et le `Message-ID` est noté.
+La réponse — ou tout le texte, quand la réponse est vide — devient la réponse du demandeur, et le `Message-ID`, ou
+la clé, est noté.
 Un courriel qui ne trouve aucune demande en ouvre une dans `helpdesk.queue`, sous son objet. Le service d'assistance
 vérifie que la demande est celle du demandeur : une réponse qui nomme la demande de quelqu'un d'autre, ou une demande
 fermée, ouvre sa propre demande.

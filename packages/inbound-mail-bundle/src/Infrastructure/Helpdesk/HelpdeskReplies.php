@@ -14,6 +14,7 @@ use Phil\HelpdeskBundle\Application\Helpdesk;
 use Phil\HelpdeskBundle\Domain\Exception\TicketNotFound;
 use Phil\HelpdeskBundle\Domain\Exception\TransitionRefused;
 use Phil\HelpdeskBundle\Domain\Model\Ticket;
+use Phil\HelpdeskBundle\Domain\ValueObject\MessageId;
 use Phil\HelpdeskBundle\Domain\ValueObject\QueueName;
 use Phil\InboundMailBundle\Application\Contract\InboundMailHandlerInterface;
 use Phil\InboundMailBundle\Application\Delivery;
@@ -31,7 +32,8 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  * request in the queue. A reply to a closed request, or to someone else's, opens a request too.
  *
  * A held message, a message of an author the directory does not know and a message without text are left to the
- * moderation; a message handed twice, or again after a failure, is filed once, by its `Message-ID`.
+ * moderation; a message handed twice, or again after a failure, is filed once, by its `Message-ID`, or
+ * by its key when it has none the help desk can note.
  */
 final readonly class HelpdeskReplies implements InboundMailHandlerInterface
 {
@@ -63,49 +65,48 @@ final readonly class HelpdeskReplies implements InboundMailHandlerInterface
             return;
         }
 
-        if (null !== $message->messageId && $this->helpdesk->ofMail($message->messageId) instanceof Ticket) {
+        $identifier = MessageId::fromHeader($message->messageId ?? '')->value ?? $message->key;
+
+        if ($this->helpdesk->ofMail($identifier) instanceof Ticket) {
             return;
         }
 
         try {
-            if ($this->answered($message, $requester, $body)) {
+            if ($this->answered($message, $identifier, $requester, $body) instanceof Ticket) {
                 return;
             }
         } catch (TicketNotFound|TransitionRefused) {
             // Someone else's request, or a closed one: the mail opens its own.
         }
 
-        $this->helpdesk->openByMail($requester, $this->queue, $message->subject, $body, $message->messageId);
+        $this->helpdesk->openByMail($requester, $this->queue, $message->subject, $body, $identifier);
     }
 
     /**
+     * The request the mail answers, once answered; null when it answers none.
+     *
      * @throws TicketNotFound    when the request found is not the requester's
      * @throws TransitionRefused when it is closed
      */
-    private function answered(InboundMessage $message, ParticipantId $requester, string $body): bool
+    private function answered(InboundMessage $message, string $identifier, ParticipantId $requester, string $body): ?Ticket
     {
         $thread = $this->thread($message);
 
         if ($thread instanceof ConversationId) {
-            $this->helpdesk->answerMail($thread, $requester, $body, $message->messageId);
-
-            return true;
+            return $this->helpdesk->answerMail($thread, $requester, $body, $identifier);
         }
 
-        if ($this->helpdesk->answerByMail($requester, $body, $message->messageId, $message->inReplyTo, $message->references) instanceof Ticket) {
-            return true;
-        }
-
-        $probable = $this->bySubject($message, $requester);
+        $ticket = $this->helpdesk->answerByMail($requester, $body, $identifier, $message->inReplyTo, $message->references);
+        $probable = $ticket instanceof Ticket ? null : $this->bySubject($message, $requester);
 
         if (!$probable instanceof Ticket) {
-            return false;
+            return $ticket;
         }
 
-        $this->helpdesk->answerMail($probable->conversation, $requester, $body, $message->messageId);
+        $ticket = $this->helpdesk->answerMail($probable->conversation, $requester, $body, $identifier);
         $this->dispatcher?->dispatch(new RequestFoundBySubject($message->key, $probable->conversation->value));
 
-        return true;
+        return $ticket;
     }
 
     private function thread(InboundMessage $message): ?ConversationId
