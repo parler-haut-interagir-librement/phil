@@ -1644,6 +1644,38 @@ final class InteractiveRecipesTest extends BrowserTestCase
     }
 
     /**
+     * With its sounds turned on by its button, the celebration sounds, draws and says its message, whether its action
+     * plays it or the podium and the scratch card ask for it by the event `celebrate`. The buttons are pressed from the
+     * keyboard, which an image loaded late does not move away.
+     */
+    #[DataProvider('plainAndStrict')]
+    public function testACelebrationPlaysWithItsSoundsOnFromEachRecipeThatAsksForIt(string $page): void
+    {
+        $this->open($page);
+
+        try {
+            $this->perform('window.sounded = 0; const start = AudioScheduledSourceNode.prototype.start; AudioScheduledSourceNode.prototype.start = function (...values) { window.sounded++; return start.apply(this, values); }; '.self::WATCH);
+            $this->perform('document.querySelector("#podium").dataset.podiumEffectValue = "confetti"; document.querySelector("#scratch").dataset.scratchCardEffectValue = "confetti";');
+            $this->focus('#victory .isCelebrationSound');
+            $this->press(WebDriverKeys::ENTER);
+            $this->waitUntil('document.querySelector("#victory .isCelebrationSound").getAttribute("aria-pressed") === "true"');
+
+            foreach (['#celebrate', '#rise', '#scratch button'] as $button) {
+                $this->perform('window.sounded = 0; window.drawn = 0; document.querySelector("#victory .isCelebrationMessage").textContent = "";');
+                $this->focus($button);
+                $this->press(WebDriverKeys::ENTER);
+                $this->waitUntil('window.drawn > 0');
+                $this->waitUntil('document.querySelector("#victory .isCelebrationMessage").textContent === "You won!"');
+                $this->waitUntil('!document.querySelector("#victory canvas")');
+
+                self::assertGreaterThan(0, $this->read('window.sounded'), $button);
+            }
+        } finally {
+            $this->perform('localStorage.clear()');
+        }
+    }
+
+    /**
      * Where motion is reduced, by the system or by `data-motion="reduce"` on the root, the message is said and no canvas
      * ever comes.
      */

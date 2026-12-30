@@ -6,6 +6,17 @@ All notable changes to `phil/ux-kit-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.11.1-alpha.
+
+### Fixed
+
+- `Celebration` plays again once its sounds are on: a method of its controller, `context()`, was hidden by the `context`
+  Stimulus sets on every controller. Turning the sounds on, then each celebration, threw "this.context is not a
+  function", and neither drew nor said the message, those `Podium` and `ScratchCard` ask for included. The method is
+  `audioContext()`. A copy of the recipe takes the new controller.
+
 ## 0.11.0-alpha - 2026-12-26
 
 ### Changed

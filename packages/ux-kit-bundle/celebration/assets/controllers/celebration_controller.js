@@ -378,7 +378,7 @@ export default class extends Controller {
         this.sounds(on);
 
         if (on) {
-            this.context()?.resume?.()?.catch?.(() => {});
+            this.audioContext()?.resume?.()?.catch?.(() => {});
         }
     }
 
@@ -392,7 +392,7 @@ export default class extends Controller {
     }
 
     /** The audio context of the page, made once, or null where the browser has none. */
-    context() {
+    audioContext() {
         if (null === this.audio && 'function' === typeof globalThis.AudioContext) {
             try {
                 this.audio = new globalThis.AudioContext();
@@ -413,7 +413,7 @@ export default class extends Controller {
             return;
         }
 
-        const audio = this.context();
+        const audio = this.audioContext();
 
         if (null === audio) {
             return;

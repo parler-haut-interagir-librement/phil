@@ -345,7 +345,7 @@ test('it draws over the page through the CSSOM, moving, then fading, then gone',
     const { controller, element, close, stage } = mount({ duration: 2000 });
 
     assert.equal(close.hidden, false, 'its button shows');
-    assert.equal(Object.hasOwn(controller, 'context'), false, 'the context of Stimulus left alone');
+    assert.equal(controller.context, undefined, 'the context of Stimulus left alone');
     assert.deepEqual(element.appended, [stage]);
     assert.equal(stage.getAttribute('aria-hidden'), 'true');
 
