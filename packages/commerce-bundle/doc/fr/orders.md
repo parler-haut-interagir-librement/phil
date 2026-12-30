@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7a2cf8fec7b6f8f8a13b16bc99b2e791cb8a5f17b51977888848f947205e73e7 -->
+<!-- phil-dev source-sha256=82ab7f28d31a312b8227273f15383c92f5626f3790486f8d393b9cd6042e56c2 -->
 # Commandes
 
 Une commande se construit ligne par ligne, puis ses ajustements sont recalculés par les processeurs de commande. Le
@@ -11,12 +11,12 @@ noyau tient la commande et les ports ; ce qui est vendu et à quel prix vient de
 | `Domain\Repository\OrderRepository` | Trouve et stocke les commandes ; `DoctrineOrderRepository` avec DoctrineBundle |
 | `Domain\ValueObject\OrderLine` | Une ligne : ce qui est vendu, la quantité, le prix unitaire, la catégorie de taxe, la configuration ([options.md](options.md)) |
 | `Domain\ValueObject\SellableReference` | Ce que vend une ligne : un type et un identifiant, `product:42`, et l'empreinte d'une ligne configurée |
-| `Domain\ValueObject\Sellable` | Ce qu'un module dit d'une référence : la description, le prix unitaire de base, la catégorie de taxe, les options |
+| `Domain\ValueObject\Sellable` | Ce qu'un module dit d'une référence : la description, le prix unitaire de base, la catégorie de taxe, les options, le plus d'unités qu'une commande contient |
 | `Domain\ValueObject\PricingContext` | Ce dont un prix peut dépendre : la quantité, le moment, le groupe de clients, le canal |
 | `Domain\ValueObject\Adjustment` | Un montant sur la commande ou sur une ligne, avec son libellé ; neutre ou non ; son origine, telle que la nomme son processeur |
 | `Domain\Adjustment\AdjustmentType` | `Option`, `Promotion`, `Proration`, `Tax`, `Shipping`, `Fee`, `Tip` |
 | `Application\OrderModifier` | Change une commande par les ports et la recalcule ; revoit un panier avant de le passer |
-| `Domain\ValueObject\CartIssue`, `Domain\Order\CartIssueKind` | Un problème gardé sur un panier jusqu'à sa résolution : `PriceChanged`, `Unavailable`, `PaymentMethodWithdrawn`, `DeliveryMethodWithdrawn` |
+| `Domain\ValueObject\CartIssue`, `Domain\Order\CartIssueKind` | Un problème gardé sur un panier jusqu'à sa résolution : `PriceChanged`, `Unavailable`, `PaymentMethodWithdrawn`, `DeliveryMethodWithdrawn`, `QuantityAboveLimit` |
 | `Application\PaymentMethods` | Les moyens de paiement acceptés maintenant : celui d'une passerelle, ou payé hors ligne |
 
 ## Exemple
@@ -165,7 +165,12 @@ $modifier->place($cart, $clock->now());
 | `Unavailable` | Aucun résolveur ne vend le type de la ligne, le résolveur ne connaît plus son identifiant — retirée —, le canal de la commande ne laisse plus une commande la porter — hors de la sélection —, ou un `SellableStock` ne couvre plus les unités de toutes les lignes qui la vendent — en rupture | La ligne soit retirée, ou de nouveau vendue à la revue suivante |
 | `PaymentMethodWithdrawn` | Le moyen choisi n'est ni celui d'une passerelle enregistrée ni l'un de `offline_payments`, ou le canal de la commande ne l'accepte pas | Un autre moyen soit choisi, ou que le moyen soit de nouveau accepté à la revue suivante |
 | `DeliveryMethodWithdrawn` | Le canal de la commande n'offre plus le mode de livraison choisi | Un autre mode soit choisi, ou que le canal l'offre de nouveau à la revue suivante |
+| `QuantityAboveLimit` | Les lignes qui le vendent portent plus d'unités que son `maxQuantity` | L'acheteur réduise la quantité, ou que la limite la couvre à la revue suivante |
 
+- **Un article peut limiter ses unités** : `->withMaxQuantity(1)`, donné par son résolveur, pour ce qu'une commande
+  contient une fois, comme une place dans un cours. `add()` et `changeQuantity()` comptent chaque ligne qui le vend,
+  quelles que soient ses options, et lèvent `QuantityRefused`, qui porte la référence et la limite ; seule la revue
+  d'un panier rempli avant la limite trouve le problème.
 - **Le prix que l'acheteur a vu reste** : un prix qui change deux fois garde le premier comme `seenPrice`, si bien que
   l'acheteur compare le nouveau prix avec ce qu'il a accepté en dernier, jamais avec un prix qu'il n'a pas vu.
 - **`place()` revoit d'abord** : les problèmes qu'elle trouve sont gardés sur le panier, et `OrderLocked` les nomme ;

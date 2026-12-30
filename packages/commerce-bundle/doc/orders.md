@@ -10,12 +10,12 @@ order and the ports; what is sold and at what price comes from the modules and t
 | `Domain\Repository\OrderRepository` | Finds and stores orders; `DoctrineOrderRepository` with DoctrineBundle |
 | `Domain\ValueObject\OrderLine` | One line: what is sold, quantity, unit price, tax category, configuration ([options.md](options.md)) |
 | `Domain\ValueObject\SellableReference` | What a line sells: a type and an identifier, `product:42`, and a configured line's fingerprint |
-| `Domain\ValueObject\Sellable` | What a module says about a reference: description, base unit price, tax category, options |
+| `Domain\ValueObject\Sellable` | What a module says about a reference: description, base unit price, tax category, options, the most units an order holds |
 | `Domain\ValueObject\PricingContext` | What a price may depend on: quantity, moment, customer group, channel |
 | `Domain\ValueObject\Adjustment` | An amount on the order or a line, with its label; neutral or not; its origin, as its processor names it |
 | `Domain\Adjustment\AdjustmentType` | `Option`, `Promotion`, `Proration`, `Tax`, `Shipping`, `Fee`, `Tip` |
 | `Application\OrderModifier` | Changes an order through the ports and recomputes it; reviews a cart before it is placed |
-| `Domain\ValueObject\CartIssue`, `Domain\Order\CartIssueKind` | A problem kept on a cart until resolved: `PriceChanged`, `Unavailable`, `PaymentMethodWithdrawn`, `DeliveryMethodWithdrawn` |
+| `Domain\ValueObject\CartIssue`, `Domain\Order\CartIssueKind` | A problem kept on a cart until resolved: `PriceChanged`, `Unavailable`, `PaymentMethodWithdrawn`, `DeliveryMethodWithdrawn`, `QuantityAboveLimit` |
 | `Application\PaymentMethods` | The payment methods accepted now: a gateway's, or paid offline |
 
 ## Example
@@ -163,7 +163,12 @@ $modifier->place($cart, $clock->now());
 | `Unavailable` | No resolver sells the line's type, the resolver no longer knows its identifier — withdrawn —, the order's channel no longer lets an order hold it — outside the selection —, or a `SellableStock` no longer covers the units of every line that sells it — sold out | The line is removed, or sold again at the next review |
 | `PaymentMethodWithdrawn` | The method chosen is neither a registered gateway's nor one of `offline_payments`, or the order's channel does not accept it | Another method is chosen, or the method is accepted again at the next review |
 | `DeliveryMethodWithdrawn` | The order's channel no longer offers the delivery method chosen | Another method is chosen, or the channel offers it again at the next review |
+| `QuantityAboveLimit` | The lines that sell it hold more units than its `maxQuantity` | The buyer lowers the quantity, or the limit covers it at the next review |
 
+- **A sellable may limit its units**: `->withMaxQuantity(1)`, given by its resolver, for what an order holds once, such as
+  a place in a course. `add()` and `changeQuantity()` count every line that sells it, whatever its options, and throw
+  `QuantityRefused`, which carries the reference and the limit; only the review of a cart filled before the limit finds
+  the issue.
 - **The price the buyer saw stays**: a price that changes twice keeps the first one as `seenPrice`, so the buyer
   compares the new price with what they last agreed to, never with a price they never saw.
 - **`place()` reviews first**: the issues it finds are kept on the cart, and `OrderLocked` names them; the

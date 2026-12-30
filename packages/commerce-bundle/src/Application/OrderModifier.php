@@ -14,6 +14,7 @@ use Phil\CommerceBundle\Domain\Exception\InvalidConfiguration;
 use Phil\CommerceBundle\Domain\Exception\MethodNotOffered;
 use Phil\CommerceBundle\Domain\Exception\NotSoldThere;
 use Phil\CommerceBundle\Domain\Exception\OrderLocked;
+use Phil\CommerceBundle\Domain\Exception\QuantityRefused;
 use Phil\CommerceBundle\Domain\Exception\UnknownSellable;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Order\CartIssueKind;
@@ -70,13 +71,17 @@ final readonly class OrderModifier
      * Adds the sellable with its option values, checked by the options its catalogue declares: the same values as a
      * line already in the order add to it, other values make another line.
      *
+     * @throws UnknownSellable      when no catalogue sells it
+     * @throws NotSoldThere         when the channel of the order does not sell it
      * @throws InvalidConfiguration when the options refuse the configuration
+     * @throws QuantityRefused      when the order would hold more units of the sellable than it may
      */
     public function add(Order $order, SellableReference $reference, int $quantity, PricingContext $context, ?LineConfiguration $configuration = null): OrderLine
     {
         $sellable = $this->sellable($reference, $order->currency);
         $this->checkSoldThrough($reference, $order->channel());
         $configuration = $sellable->options->check($configuration ?? LineConfiguration::none());
+        $this->checkQuantity($order, $sellable, $quantity);
         $line = $order->line($sellable->reference->configuredBy($configuration));
         $total = $line instanceof OrderLine ? $line->quantity + $quantity : $quantity;
 
@@ -86,11 +91,17 @@ final readonly class OrderModifier
         return $added;
     }
 
+    /**
+     * @throws UnknownSellable when no catalogue sells it any more
+     * @throws QuantityRefused when the order would hold more units of the sellable than it may
+     */
     public function changeQuantity(Order $order, SellableReference $reference, int $quantity, PricingContext $context): void
     {
         $sellable = $this->sellable($reference, $order->currency);
+        $this->checkQuantity($order, $sellable, $quantity - ($order->line($reference)->quantity ?? 0));
 
         $order->changeQuantity($reference, $quantity, $this->unitPrice($sellable, $this->context($order, $quantity, $context)));
+        $order->resolve(CartIssueKind::QuantityAboveLimit, $reference);
         $this->recalculate($order);
     }
 
@@ -239,7 +250,8 @@ final readonly class OrderModifier
     /**
      * Reviews the cart against what is sold now, for its channel and customer group, then recomputes it. A line no
      * longer sold — no resolver sells it, its channel does not, or the stock no longer covers it — keeps an issue until
-     * it is removed or sold again. A line whose unit price changed takes the new price and keeps an issue, with the
+     * it is removed or sold again. Lines that hold more units of a sellable than an order may keep an issue until the
+     * buyer lowers them. A line whose unit price changed takes the new price and keeps an issue, with the
      * price the buyer saw, until the buyer acknowledges it. A payment method no longer accepted — by the store or by the
      * cart's channel — and a delivery method its channel no longer offers each keep an issue until another is chosen.
      *
@@ -250,7 +262,8 @@ final readonly class OrderModifier
         $quantities = $this->quantities($order);
 
         foreach ($order->lines() as $line) {
-            $sellable = $this->soldNow($line->reference, $order, $quantities[$line->reference->unconfigured()->value()]);
+            $units = $quantities[$line->reference->unconfigured()->value()];
+            $sellable = $this->soldNow($line->reference, $order, $units);
 
             if (!$sellable instanceof Sellable) {
                 $order->raise(CartIssue::unavailable($line->reference));
@@ -259,6 +272,13 @@ final readonly class OrderModifier
             }
 
             $order->resolve(CartIssueKind::Unavailable, $line->reference);
+
+            if (null !== $sellable->maxQuantity && $units > $sellable->maxQuantity) {
+                $order->raise(CartIssue::quantityAboveLimit($line->reference));
+            } else {
+                $order->resolve(CartIssueKind::QuantityAboveLimit, $line->reference);
+            }
+
             $price = $this->unitPrice($sellable, PricingContext::of($line->quantity, $at, $order->customerGroup(), $order->channel()));
 
             if (!$price->equals($line->unitPrice)) {
@@ -373,6 +393,18 @@ final readonly class OrderModifier
         }
 
         return $quantities;
+    }
+
+    /**
+     * Checks the units the order would hold of the sellable over all its lines, with those added to it.
+     */
+    private function checkQuantity(Order $order, Sellable $sellable, int $added): void
+    {
+        $units = ($this->quantities($order)[$sellable->reference->value()] ?? 0) + $added;
+
+        if (null !== $sellable->maxQuantity && $units > $sellable->maxQuantity) {
+            throw QuantityRefused::above($sellable->reference, $sellable->maxQuantity, $units);
+        }
     }
 
     private function checkSoldThrough(SellableReference $reference, ?string $channel): void

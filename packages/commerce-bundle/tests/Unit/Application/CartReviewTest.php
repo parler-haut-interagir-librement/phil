@@ -6,6 +6,7 @@ namespace Phil\CommerceBundle\Tests\Unit\Application;
 
 use ArrayObject;
 use DateTimeImmutable;
+use DomainException;
 use Override;
 use Phil\CommerceBundle\Application\Contract\SellableStock;
 use Phil\CommerceBundle\Application\OrderLifecycle;
@@ -20,6 +21,7 @@ use Phil\CommerceBundle\Application\Port\UnitPriceResolver;
 use Phil\CommerceBundle\Domain\Channel\Offer;
 use Phil\CommerceBundle\Domain\Channel\Visibility;
 use Phil\CommerceBundle\Domain\Exception\OrderLocked;
+use Phil\CommerceBundle\Domain\Exception\QuantityRefused;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Order\CartIssueKind;
 use Phil\CommerceBundle\Domain\Order\OrderState;
@@ -28,6 +30,7 @@ use Phil\CommerceBundle\Domain\ValueObject\LineConfiguration;
 use Phil\CommerceBundle\Domain\ValueObject\OptionDefinition;
 use Phil\CommerceBundle\Domain\ValueObject\OptionSet;
 use Phil\CommerceBundle\Domain\ValueObject\OptionValue;
+use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
@@ -46,6 +49,7 @@ use Symfony\Component\EventDispatcher\EventDispatcher;
 #[CoversClass(OrderModifier::class)]
 #[CoversClass(PaymentMethods::class)]
 #[CoversClass(OrderLocked::class)]
+#[CoversClass(QuantityRefused::class)]
 final class CartReviewTest extends TestCase
 {
     /** @var ArrayObject<string, int> id → price in cents; a missing id is withdrawn */
@@ -63,6 +67,9 @@ final class CartReviewTest extends TestCase
     /** @var ArrayObject<int, array{string, int, string}> what the stock was asked: the reference, the units, the order */
     private ArrayObject $asked;
 
+    /** @var ArrayObject<string, int> id → the units an order holds at most; a missing id has no limit */
+    private ArrayObject $limits;
+
     #[Override]
     protected function setUp(): void
     {
@@ -70,6 +77,7 @@ final class CartReviewTest extends TestCase
         $this->orderable = new ArrayObject(['dice' => true, 'mat' => true]);
         $this->processed = new ArrayObject();
         $this->units = new ArrayObject();
+        $this->limits = new ArrayObject();
         $this->asked = new ArrayObject();
     }
 
@@ -175,6 +183,82 @@ final class CartReviewTest extends TestCase
         }
 
         self::assertSame(OrderState::Cart, $order->state());
+    }
+
+    public function testACartAboveTheUnitsAnOrderMayHoldIsNotPlacedUntilTheBuyerLowersThem(): void
+    {
+        $order = $this->cart();
+        $modifier = $this->modifier();
+        $modifier->changeQuantity($order, $this->dice(), 3, PricingContext::of(3, $this->now()));
+        $this->limits['dice'] = 1;
+
+        self::assertEquals([CartIssue::quantityAboveLimit($this->dice())], $modifier->review($order, $this->now()));
+        self::assertCount(1, $modifier->review($order, $this->now()));
+
+        try {
+            $modifier->place($order, $this->now());
+            self::fail('The order is placed.');
+        } catch (OrderLocked) {
+            self::assertSame(3, $order->line($this->dice())?->quantity, 'The buyer lowers it, nobody else.');
+        }
+
+        $modifier->changeQuantity($order, $this->dice(), 1, PricingContext::of(1, $this->now()));
+        self::assertSame([], $order->issues());
+        self::assertSame([], $modifier->review($order, $this->now()));
+
+        $order->raise(CartIssue::quantityAboveLimit($this->dice()));
+        self::assertSame([], $modifier->review($order, $this->now()), 'The limit was raised since.');
+    }
+
+    public function testMoreUnitsThanAnOrderMayHoldAreRefusedOverAllTheLinesOfTheSellable(): void
+    {
+        $this->limits['dice'] = 3;
+        $order = Order::open('A-2', Currency::of('CAD'));
+        $modifier = $this->modifier();
+        $at = $this->now();
+        $modifier->add($order, $this->dice(), 2, PricingContext::of(2, $at));
+        $modifier->add($order, $this->mat(), 9, PricingContext::of(9, $at));
+        $modifier->add($order, $this->dice(), 1, PricingContext::of(1, $at));
+        $modifier->changeQuantity($order, $this->mat(), 99, PricingContext::of(99, $at));
+
+        foreach ([
+            '4 is refused' => static fn (self $test): OrderLine => $modifier->add($order, $test->dice(), 1, PricingContext::of(1, $at)),
+            '5 is refused' => static fn (self $test) => $modifier->changeQuantity($order, $test->dice(), 5, PricingContext::of(5, $at)),
+        ] as $said => $attempt) {
+            try {
+                $attempt($this);
+                self::fail('Accepted: '.$said);
+            } catch (QuantityRefused $quantityRefused) {
+                self::assertSame('An order holds 3 of the sellable product:dice at most; '.$said.'.', $quantityRefused->getMessage());
+                self::assertSame([3, 'product:dice'], [$quantityRefused->maximum, $quantityRefused->reference->value()]);
+            }
+
+            self::assertSame(3, $order->line($this->dice())?->quantity);
+        }
+
+        $modifier->changeQuantity($order, $this->dice(), 3, PricingContext::of(3, $at));
+        self::assertSame(3, $order->line($this->dice())?->quantity);
+    }
+
+    public function testTheLimitCountsFromAnEmptyCart(): void
+    {
+        $this->limits['dice'] = 3;
+        $order = Order::open('A-3', Currency::of('CAD'));
+        $modifier = $this->modifier();
+        $refused = static function (callable $attempt): string {
+            try {
+                $attempt();
+            } catch (DomainException $domainException) {
+                return $domainException::class;
+            }
+
+            return 'accepted';
+        };
+
+        self::assertSame(QuantityRefused::class, $refused(fn (): OrderLine => $modifier->add($order, $this->dice(), 4, PricingContext::of(4, $this->now()))));
+        self::assertSame(QuantityRefused::class, $refused(fn () => $modifier->changeQuantity($order, $this->dice(), 4, PricingContext::of(4, $this->now()))));
+        self::assertNotContains($refused(fn () => $modifier->changeQuantity($order, $this->dice(), 3, PricingContext::of(3, $this->now()))), [QuantityRefused::class, 'accepted'], 'The order has no such line.');
+        self::assertSame(3, $modifier->add($order, $this->dice(), 3, PricingContext::of(3, $this->now()))->quantity);
     }
 
     public function testALineTheStockNoLongerCoversKeepsAnIssueUntilTheStockCoversItAgain(): void
@@ -392,9 +476,12 @@ final class CartReviewTest extends TestCase
 
     private function sellables(): SellableResolver
     {
-        return new readonly class($this->prices) implements SellableResolver {
-            /** @param ArrayObject<string, int> $prices */
-            public function __construct(private ArrayObject $prices)
+        return new readonly class($this->prices, $this->limits) implements SellableResolver {
+            /**
+             * @param ArrayObject<string, int> $prices
+             * @param ArrayObject<string, int> $limits
+             */
+            public function __construct(private ArrayObject $prices, private ArrayObject $limits)
             {
             }
 
@@ -407,7 +494,13 @@ final class CartReviewTest extends TestCase
             #[Override]
             public function resolve(SellableReference $reference): ?Sellable
             {
-                return isset($this->prices[$reference->id]) ? Sellable::of($reference, ucfirst($reference->id), Money::of($this->prices[$reference->id], Currency::of('CAD')), 'goods') : null;
+                if (!isset($this->prices[$reference->id])) {
+                    return null;
+                }
+
+                $sellable = Sellable::of($reference, ucfirst($reference->id), Money::of($this->prices[$reference->id], Currency::of('CAD')), 'goods');
+
+                return isset($this->limits[$reference->id]) ? $sellable->withMaxQuantity($this->limits[$reference->id]) : $sellable;
             }
         };
     }

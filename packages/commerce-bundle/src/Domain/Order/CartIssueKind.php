@@ -16,6 +16,9 @@ enum CartIssueKind: string
     /** A line is no longer sold — sold out, withdrawn, out of the channel's selection —: the buyer removes it. */
     case Unavailable = 'unavailable';
 
+    /** The cart holds more units of a sellable than an order may: the buyer lowers the quantity. */
+    case QuantityAboveLimit = 'quantity_above_limit';
+
     /** The payment method chosen is no longer accepted: the buyer chooses another. */
     case PaymentMethodWithdrawn = 'payment_method_withdrawn';
 

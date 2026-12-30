@@ -7,6 +7,7 @@ namespace Phil\CommerceBundle\Tests\Unit\Domain\ValueObject;
 use DateTimeImmutable;
 use Phil\CommerceBundle\Domain\Adjustment\AdjustmentType;
 use Phil\CommerceBundle\Domain\ValueObject\Adjustment;
+use Phil\CommerceBundle\Domain\ValueObject\OptionSet;
 use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
@@ -99,6 +100,21 @@ final class SellableTest extends TestCase
         $this->expectExceptionMessageIsOrContains($message);
 
         Sellable::of(SellableReference::of('product', '42'), $description, Money::of($price, Currency::of('CAD')), $category);
+    }
+
+    public function testASellableMayLimitTheUnitsOfAnOrder(): void
+    {
+        $sellable = Sellable::of(SellableReference::of('course', '42'), 'Welding', Money::of(100, Currency::of('CAD')), 'education');
+        self::assertNull($sellable->maxQuantity);
+
+        $limited = $sellable->withMaxQuantity(1);
+        self::assertSame([1, 'Welding', 100, 'education', $sellable->reference], [$limited->maxQuantity, $limited->description, $limited->unitPrice->minorUnits, $limited->taxCategory, $limited->reference]);
+        self::assertSame(1, $limited->withOptions(OptionSet::none())->maxQuantity);
+        self::assertSame($sellable->options, $limited->options);
+
+        $this->expectException(InvalidValue::class);
+        $this->expectExceptionMessageIs('An order holds at least one unit of the sellable course:42; 0 is refused.');
+        $sellable->withMaxQuantity(0);
     }
 
     public function testAPricingContextCarriesWhatAPriceMayDependOn(): void
