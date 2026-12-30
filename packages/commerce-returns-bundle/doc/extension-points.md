@@ -97,6 +97,9 @@ under the same contract. Its `lockOrder()` is taken before the returns of an ord
 order made at once, the second's write must be refused — a lock, or a version compared and swapped, in the same
 transaction as the return it adds.
 
+`CustomerReturns` is a public alias of `DoctrineCustomerReturns`, for the access and erasure requests ([Personal
+data](returns.md#personal-data)); an application that replaces `ReturnRepository` points it at its own too.
+
 ## Configuration
 
 | Option | What it extends |

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b9430bfeb00ba3ac3aa7c4a5cda864a2b0116a7f832c04d8a669c3fb528275fb -->
+<!-- phil-dev source-sha256=e9fb489fb78b0e916bddc6a80bdc02df7f8e0ccfbeb27fe8014bc58265b2593d -->
 # Points d'extension
 
 Ce que le module branche dans `phil/commerce-bundle`, et ce qu'une application implémente, configure ou utilise. Les
@@ -98,6 +98,10 @@ propre moteur de rendu pour produire son propre bordereau.
 à elle qui respecte le même contrat. Son `lockOrder()` est pris avant que les retours d'une commande soient lus : de
 deux demandes d'une même commande faites en même temps, l'écriture de la seconde doit être refusée — un verrou, ou une
 version comparée puis remplacée, dans la même transaction que le retour qu'elle ajoute.
+
+`CustomerReturns` est un alias public de `DoctrineCustomerReturns`, pour les demandes d'accès et d'effacement ([Données
+personnelles](returns.md#données-personnelles)) ; une application qui remplace `ReturnRepository` lui donne aussi le
+sien.
 
 ## Configuration
 

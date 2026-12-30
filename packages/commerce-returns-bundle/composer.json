@@ -46,6 +46,7 @@
         "phil/commerce-promotions-bundle": "^0.4@dev",
         "phil/commerce-stored-value-bundle": "^0.4@dev",
         "phil/paged-media": "^0.2@dev",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/event-dispatcher": "^8.2",
@@ -57,7 +58,8 @@
         "phil/commerce-catalog-bundle": "<0.4",
         "phil/commerce-logistics-bundle": "<0.7",
         "phil/commerce-promotions-bundle": "<0.4",
-        "phil/commerce-stored-value-bundle": "<0.4"
+        "phil/commerce-stored-value-bundle": "<0.4",
+        "phil/privacy-bundle": "<0.6.4"
     },
     "suggest": {
         "phil/commerce-catalog-bundle": "To refuse a part of a set: a composite product comes back whole",
@@ -65,6 +67,7 @@
         "phil/commerce-promotions-bundle": "To take back the discount of a special when one of its products comes back",
         "phil/commerce-stored-value-bundle": "To settle a return as store credit",
         "phil/paged-media": "To print return slips as PDF",
+        "phil/privacy-bundle": "For a customer's returns in the export and the erasure of their data",
         "symfony/rate-limiter": "To bound the returns each customer asks for"
     },
     "minimum-stability": "dev",

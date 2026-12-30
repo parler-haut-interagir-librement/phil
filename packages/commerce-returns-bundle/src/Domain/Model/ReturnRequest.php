@@ -32,10 +32,12 @@ use Symfony\Component\Uid\Uuid;
  * customer's returns without a receipt are read, counted and locked as one order's are, with no column of its own.
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'phil_commerce_return')]
+#[ORM\Table(name: self::TABLE)]
 #[ORM\Index(columns: ['order_number'])]
 final class ReturnRequest
 {
+    public const string TABLE = 'phil_commerce_return';
+
     /** The start of the order number a return without a receipt is kept under, before the customer's identifier. */
     public const string RECEIPTLESS = 'no-receipt:';
 

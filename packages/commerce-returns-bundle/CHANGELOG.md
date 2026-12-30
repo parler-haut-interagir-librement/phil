@@ -6,6 +6,24 @@ All notable changes to `phil/commerce-returns-bundle` will be documented in this
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.1-alpha.
+
+**When upgrading:** if the application registered an exporter or an eraser of its own under the module name
+`commerce.returns`, remove it: phil/privacy-bundle refuses two modules of one name.
+
+### Security
+
+- With `phil/privacy-bundle` 0.6.4 or later, the returns of a customer are part of their access and erasure requests;
+  they were missing from both, and an erasure reported done left their notes, the tracking of their labels and the
+  identifier of the customer in the returns without a receipt, their locks and their credit notes. See [Personal
+  data](doc/returns.md#personal-data).
+
+### Added
+
+- The port `CustomerReturns`, which reads and erases every return of a customer.
+
 ## 0.6.0-alpha - 2026-12-29
 
 ### Security

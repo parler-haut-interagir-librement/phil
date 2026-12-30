@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=47be5537392abfb1b4dd01b4f9c2ee2135b3a492746fe42044d0a49a2773bd71 -->
+<!-- phil-dev source-sha256=1ec7d36dce6d62af0bf8da91f59829fed461b41ecf545f55bea6142ee78b9991 -->
 # Référence
 
 Chaque type public du module.
@@ -43,5 +43,8 @@ Chaque type public du module.
 | `Infrastructure\Logistics\LogisticsShipmentDates` | `final readonly class` | Les dates d'expédition par `phil/commerce-logistics-bundle` |
 | `Infrastructure\Logistics\LogisticsRestocking` | `final readonly class`, `Restocking` | Les unités revendables remises dans le stock de `phil/commerce-logistics-bundle`, au coût auquel elles sont parties |
 | `Infrastructure\PagedMedia\PagedMediaReturnSlips` | `final readonly class` | Les bordereaux produits avec `phil/paged-media` |
+| `Domain\Contract\CustomerReturns` | `interface` | Les retours d'un client, pour ses demandes d'accès et d'effacement |
+| `Infrastructure\Doctrine\DoctrineCustomerReturns` | `final readonly class` | Les retours d'un client, par le gestionnaire d'entités |
+| `Infrastructure\Privacy\ReturnsPrivacy` | `final readonly class` | L'export et l'effacement des retours d'un client, enregistré quand phil/privacy-bundle est installé |
 
 Voir [scope.md](scope.md) pour ce qui n'est pas commencé.
