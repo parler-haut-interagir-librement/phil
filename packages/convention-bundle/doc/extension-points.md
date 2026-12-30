@@ -12,6 +12,7 @@ change them, and its CHANGELOG says how.
 | Refund a paid seat given up | Listen to `Domain\Event\PaidSeatReleased` and grant the refund in `phil/commerce-bundle` |
 | Warn the players of a table left | Listen to `Domain\Event\GameMasterWithdrew` |
 | Import from another platform | Build an `Application\Import\ImportedProgramme` — a source of your platform's prefix for each session — and give it to `ProgrammeImport::import()` |
+| Tell a calendar of your own that a session is cancelled | Turn `calendar` off, implement `Domain\Contract\PublishedSessions` and alias it to your service |
 | Fill the calendar's events yourself | Call `ProgrammeCalendar::draftOf()`, complete the draft, and schedule it with the calendar's `Calendar` |
 
 The tests of the two stores share one contract, `tests/Unit/Infrastructure/ProgrammeStoreContract.php`: a store of

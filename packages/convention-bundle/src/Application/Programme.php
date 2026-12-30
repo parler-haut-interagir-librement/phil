@@ -6,6 +6,7 @@ namespace Phil\ConventionBundle\Application;
 
 use DateTimeImmutable;
 use Phil\ConventionBundle\Domain\Contract\ProgrammeStore;
+use Phil\ConventionBundle\Domain\Contract\PublishedSessions;
 use Phil\ConventionBundle\Domain\Event\GameMasterWithdrew;
 use Phil\ConventionBundle\Domain\Event\PaidSeatReleased;
 use Phil\ConventionBundle\Domain\Event\ReleaseReason;
@@ -64,6 +65,7 @@ final readonly class Programme
         private ClockInterface $clock,
         private ?LockFactory $locks = null,
         private ?EventDispatcherInterface $events = null,
+        private ?PublishedSessions $published = null,
     ) {
     }
 
@@ -158,8 +160,8 @@ final readonly class Programme
     }
 
     /**
-     * Cancels a session and its sign-ups, each paid seat told as released. Its event in the calendar, if it was
-     * published, is removed by `ProgrammeCalendar::unpublish()`.
+     * Cancels a session and its sign-ups, each paid seat told as released. Its event in the calendar, if it is
+     * published, stays there marked cancelled; call `ProgrammeCalendar::unpublish()` first to remove it instead.
      */
     public function cancelSession(string $id): void
     {
@@ -171,6 +173,7 @@ final readonly class Programme
                 $released[] = $this->released($session, $signUp, ReleaseReason::SessionCancelled);
             }
 
+            $this->published?->cancel($session);
             $this->store->removeSession($id);
 
             return $released;

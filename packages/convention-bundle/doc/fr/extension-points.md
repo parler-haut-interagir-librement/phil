@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9024df6bb3378000c6b51f2a60063b382337596cc0bcb3272811d10c84a6a2bf -->
+<!-- phil-dev source-sha256=c7357b3e3149ae4ef8c44cf6b1b18023caa4c12686915682d7869be7c9378ab2 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -13,6 +13,7 @@ mineure peut les changer, et son CHANGELOG dit comment.
 | Rembourser une place payée libérée | Écoutez `Domain\Event\PaidSeatReleased` et accordez le remboursement dans `phil/commerce-bundle` |
 | Prévenir les joueurs d'une table quittée | Écoutez `Domain\Event\GameMasterWithdrew` |
 | Importer d'une autre plateforme | Construisez un `Application\Import\ImportedProgramme` — une source au préfixe de votre plateforme pour chaque séance — et donnez-le à `ProgrammeImport::import()` |
+| Prévenir un calendrier à vous qu'une séance est annulée | Coupez `calendar`, implémentez `Domain\Contract\PublishedSessions` et faites-en un alias de votre service |
 | Remplir vous-même les événements du calendrier | Appelez `ProgrammeCalendar::draftOf()`, complétez le brouillon et programmez-le avec le `Calendar` du calendrier |
 
 Les tests des deux magasins partagent un seul contrat, `tests/Unit/Infrastructure/ProgrammeStoreContract.php` : un

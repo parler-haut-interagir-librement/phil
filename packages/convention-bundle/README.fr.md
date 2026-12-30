@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0f183ce09bb457883cdf98ba90fd2a511d2628b634ed1e317a8eab57ce1ea729 -->
+<!-- phil-dev source-sha256=7ff27445a4b799414be69db638bf0344e4e82501d155ad213fde53cfe3d2edd6 -->
 # phil/convention-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/convention-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/convention-bundle)
@@ -44,7 +44,7 @@ l'application prévient ses joueurs.
 | Conflits de salles et de personnes, trouvés par `phil/reservation` | Implémenté et testé |
 | Inscriptions et programmation sous des verrous de `symfony/lock`, pour que deux personnes ne prennent jamais la dernière place | Implémenté et testé |
 | La programmation dans Doctrine DBAL (cinq tables, ajoutées au schéma de l'ORM) ou en mémoire | Implémenté et testé |
-| Séances publiées dans `phil/calendar-bundle`, mises à jour, dépubliées | Implémenté et testé |
+| Séances publiées dans `phil/calendar-bundle`, mises à jour, dépubliées, marquées annulées | Implémenté et testé |
 | Séances payantes : places vendues par `phil/commerce-bundle`, acheteurs inscrits, places libérées au remboursement, places libérées signalées | Implémenté et testé |
 | Un meneur qui se retire : la table gardée, ses joueurs prévenus | Implémenté et testé |
 | Programmations importées de Tabletop.Events et fusionnées sans rien écraser | Implémenté et testé |
