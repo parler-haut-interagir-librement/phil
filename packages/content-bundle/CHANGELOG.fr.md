@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=334592bcef8c55539e7b16e741f1d4d9316c7ca42702a42fbfefa7ff8392b040 -->
+<!-- phil-dev source-sha256=1dbb826170659742c33041ffc7e2800e3f95174a227819f2fc6a7e23290138c8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/content-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.1-alpha.
+
+### Corrigé
+
+- Une application qui a son propre bundle nommé `PhilMarkupBundle` compile de nouveau : le compilateur et le purificateur
+  par défaut ne sont laissés de côté que si leurs services existent, et non plus quand un bundle porte le nom de celui de
+  `phil/markup-bundle`.
 
 ## 0.6.0-alpha - 2026-12-29
 

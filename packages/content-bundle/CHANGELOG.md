@@ -6,6 +6,15 @@ All notable changes to `phil/content-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.1-alpha.
+
+### Fixed
+
+- An application with a bundle of its own named `PhilMarkupBundle` compiles again: the default compiler and purifier are
+  left out only when their services exist, no longer when a bundle has the name of `phil/markup-bundle`'s.
+
 ## 0.6.0-alpha - 2026-12-29
 
 A new table, `phil_content_approved_draft`, to migrate before the new code serves requests

@@ -212,7 +212,8 @@ Every class implements `Phil\Ddd\Exception\DomainError`.
 
 | Class | Role |
 |---|---|
-| `Markup\MarkupServices` | Registers the default adapters of `phil/markup` and the bundle's converter, and aliases the three ports to them |
+| `Markup\MarkupServices` | Registers the bundle's converter and the trusted role of raw HTML, and aliases their ports to them |
+| `Markup\MarkupDefaultsPass` | Compiler pass: gives `MarkupCompiler` and `HtmlPurifier` the default adapters of `phil/markup` when neither `phil/markup-bundle` nor the application gives them others |
 | `Markup\UjoBodyConverter` | Adapter of `BodyConverter` and `ConversionLosses`: `phil/markup`'s readers, `phil/ujo`'s encoder, compiled and purified |
 | `Markup\RawHtmlRole` | Adapter of `RawHtmlPermission`: the trusted role of `raw_html_role`, checked by Symfony's authorization checker |
 | `Markup\RawHtmlAuthorPass` | Compiler pass: with a `RawHtmlPermission`, wraps it in `AuthorRawHtml` for `BodyDataMapper` and `WorkingCopies`, and tells `UjoBodyConverter` that raw HTML is configured |

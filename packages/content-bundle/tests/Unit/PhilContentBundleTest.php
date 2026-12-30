@@ -109,6 +109,7 @@ use Phil\ContentBundle\Infrastructure\Http\FeedController;
 use Phil\ContentBundle\Infrastructure\Http\PreviewController;
 use Phil\ContentBundle\Infrastructure\Http\PreviewLinks;
 use Phil\ContentBundle\Infrastructure\Http\ResourceRoutes;
+use Phil\ContentBundle\Infrastructure\Markup\MarkupDefaultsPass;
 use Phil\ContentBundle\Infrastructure\Markup\MarkupServices;
 use Phil\ContentBundle\Infrastructure\Markup\RawHtmlAuthorPass;
 use Phil\ContentBundle\Infrastructure\Markup\RawHtmlRole;
@@ -155,6 +156,7 @@ use Symfony\Component\Workflow\StateMachine;
  * is stood for by its entry in `kernel.bundles`, which is all the bundle asks about.
  */
 #[CoversClass(PhilContentBundle::class)]
+#[CoversClass(MarkupDefaultsPass::class)]
 #[CoversClass(MarkupServices::class)]
 final class PhilContentBundleTest extends TestCase
 {
@@ -228,6 +230,7 @@ final class PhilContentBundleTest extends TestCase
     public function testTheBodyPortsAreAliasedToTheBundlesAdapters(): void
     {
         $container = $this->load();
+        new MarkupDefaultsPass()->process($container);
 
         self::assertTrue($container->hasDefinition(DefaultCompiler::class));
         self::assertSame(DefaultCompiler::class, (string) $container->getAlias(MarkupCompiler::class));
@@ -242,23 +245,26 @@ final class PhilContentBundleTest extends TestCase
 
     public function testTheCompilerTakesTheHtmlRendererOfTheApplicationWhenThereIsOne(): void
     {
-        $container = new ContainerBuilder();
-        $this->load([], $container);
+        $container = $this->load();
+        new MarkupDefaultsPass()->process($container);
 
         self::assertEquals([new Reference(HtmlRenderer::class, ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(DefaultCompiler::class)->getArguments());
     }
 
-    public function testWithPhilMarkupBundleItsAdaptersAreLeftToIt(): void
+    public function testTheAdaptersAnotherBundleOrTheApplicationGivesAreKept(): void
     {
-        $container = new ContainerBuilder();
-        $container->setParameter('kernel.bundles', ['PhilMarkupBundle' => 'PhilMarkupBundle']);
-        $this->load([], $container);
+        $container = $this->load();
+        $compiler = $container->register(DefaultCompiler::class, DefaultCompiler::class);
+        $purifier = $container->register(SanitizerPurifier::class, SanitizerPurifier::class);
+        $container->setAlias(MarkupCompiler::class, 'custom.compiler');
+        $container->setAlias(HtmlPurifier::class, 'custom.purifier');
+        $container->register('custom.compiler', DefaultCompiler::class);
+        $container->register('custom.purifier', SanitizerPurifier::class);
 
-        foreach ([DefaultCompiler::class, MarkupCompiler::class, SanitizerPurifier::class, HtmlPurifier::class] as $service) {
-            self::assertFalse($container->has($service), $service);
-        }
+        new MarkupDefaultsPass()->process($container);
 
-        self::assertTrue($container->hasDefinition(UjoBodyConverter::class));
+        self::assertSame([$compiler, $purifier], [$container->getDefinition(DefaultCompiler::class), $container->getDefinition(SanitizerPurifier::class)]);
+        self::assertSame(['custom.compiler', 'custom.purifier'], [(string) $container->getAlias(MarkupCompiler::class), (string) $container->getAlias(HtmlPurifier::class)]);
     }
 
     /**
@@ -909,6 +915,7 @@ final class PhilContentBundleTest extends TestCase
         new PhilContentBundle()->build($container);
 
         self::assertCount(1, array_filter($container->getCompilerPassConfig()->getPasses(), static fn (object $pass): bool => $pass instanceof PublicationWorkflowPass));
+        self::assertCount(1, array_filter($container->getCompilerPassConfig()->getPasses(), static fn (object $pass): bool => $pass instanceof MarkupDefaultsPass));
         self::assertCount(1, array_filter($container->getCompilerPassConfig()->getPasses(), static fn (object $pass): bool => $pass instanceof RawHtmlAuthorPass));
         self::assertCount(1, array_filter($container->getCompilerPassConfig()->getPasses(), static fn (object $pass): bool => $pass instanceof IdentifierTypesPass));
         self::assertCount(1, array_filter($container->getCompilerPassConfig()->getPasses(), static fn (object $pass): bool => $pass instanceof TypedColumnsPass));
