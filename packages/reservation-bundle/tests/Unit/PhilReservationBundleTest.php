@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ReservationBundle\Tests\Unit;
 
 use Phil\ReservationBundle\Application\Contract\ReminderSender;
+use Phil\ReservationBundle\Application\Contract\ResourceHours;
 use Phil\ReservationBundle\Application\Reminders;
 use Phil\ReservationBundle\Application\Reservations;
 use Phil\ReservationBundle\Domain\Contract\ReservationRepository;
@@ -54,6 +55,7 @@ final class PhilReservationBundleTest extends TestCase
             new Reference(DoctrineReservationRepository::class),
             new Reference('clock'),
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            new Reference(ResourceHours::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ], $container->getDefinition(Reservations::class)->getArguments());
         self::assertTrue($container->getDefinition(Reservations::class)->isPublic());
         self::assertEquals([new Reference('translator')], $container->getDefinition(ViolationMessages::class)->getArguments());

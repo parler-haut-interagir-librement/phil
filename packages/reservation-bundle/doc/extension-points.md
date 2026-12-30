@@ -6,6 +6,7 @@
 | How reminders are sent | Implement `Application\Contract\ReminderSender` and alias it, or handle the `SendReservationReminder` message |
 | Reacting to a change | Listen to `ReservationHeld`, `ReservationConfirmed`, `ReservationRescheduled`, `ReservationCancelled` and `ReservationExpired` |
 | The words of the reasons and the labels | The messages of the `phil_reservation` domain, in the application's translations |
+| The hours a resource really has: absences, holidays | Implement `Application\Contract\ResourceHours` and alias it; save what changes them inside `ReservationRepository::exclusively()`, so that no request in progress misses it |
 | Rules of the application's own | Check them before calling `Reservations`, or build a `phil/reservation` `Bookable` with a `Rule` of its own |
 | How much each run reads | The `batch` option |
 | The calendar | The `calendar` option, and the tags of the items for the calendar's filters |

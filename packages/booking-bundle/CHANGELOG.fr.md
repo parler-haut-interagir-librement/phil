@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=06e3bf600655e1e684cffbfbbbb8f729ccdad12fc7ffc14ed47cbdaf3f7b678a -->
+<!-- phil-dev source-sha256=7052a8792143c2a4e55ec5d13df12d1bfa96f55f90336d7e04cabd76fba1684b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/booking-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- Accepte `phil/reservation-bundle` 0.3, la version mineure qu'ouvre sa branche principale, ainsi que
+  0.2.
 
 ## 0.2.0-alpha - 2026-12-29
 

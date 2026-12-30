@@ -7,6 +7,7 @@ namespace Phil\ReservationBundle;
 use Override;
 use Phil\CalendarBundle\Application\View\ItemSource;
 use Phil\ReservationBundle\Application\Contract\ReminderSender;
+use Phil\ReservationBundle\Application\Contract\ResourceHours;
 use Phil\ReservationBundle\Application\Reminders;
 use Phil\ReservationBundle\Application\Reservations;
 use Phil\ReservationBundle\Infrastructure\Calendar\ReservationItems;
@@ -126,6 +127,7 @@ final class PhilReservationBundle extends AbstractBundle
                 new Reference(DoctrineReservationRepository::class),
                 new Reference('clock'),
                 new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                new Reference(ResourceHours::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
             ])
             ->public();
         $services->set(ViolationMessages::class)->args([new Reference('translator')])->public();

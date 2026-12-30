@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cbbcbd034976decdcbe99b55c509951b7828244b97c1b63c2b8d8b61e53fcae9 -->
+<!-- phil-dev source-sha256=ae1144016cb5d66504b9f41b1c76bc801d601cc611f1521c374292a8e4c6854a -->
 # Ressources
 
 Une `BookableResource` est ce qui peut être réservé, avec ce qui décide de ses réservations. Chaque valeur est
@@ -32,6 +32,13 @@ y compris par-dessus minuit. `bookable()` donne le `Bookable` de la bibliothèqu
 
 `claims()` compte les requêtes qui ont verrouillé la ligne de la ressource ; voir
 [Réservations](reservations.md#le-verrou).
+
+### Les heures qu'elle a vraiment
+
+Un service dont `Application\Contract\ResourceHours` est l'alias change les heures par lesquelles une ressource se réserve
+sur une période : ses absences, ses jours fériés, les heures propres à un jour. `Reservations` le consulte pour chaque
+vérification, réservation et créneau, sous le verrou de la ressource pour ce qui prend des unités. Un refus garde la raison
+`Unavailable`. Sans un tel service, les heures ci-dessus sont les seules.
 
 ## Temps tampons entre voisines
 

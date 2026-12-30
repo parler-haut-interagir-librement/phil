@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0fc37b23dd2ec022f32132e566c7c8b0caf92b38aae136f6bb322ecd8230f29c -->
+<!-- phil-dev source-sha256=fa8080d127302e8ef0cd9160f27e00103fffd3b247e59ca2e30cc39de569b7fa -->
 # Points d'extension
 
 | Point | Comment |
@@ -7,6 +7,7 @@
 | La façon d'envoyer les rappels | Implémentez `Application\Contract\ReminderSender` et créez-en un alias, ou traitez le message `SendReservationReminder` |
 | Réagir à un changement | Écoutez `ReservationHeld`, `ReservationConfirmed`, `ReservationRescheduled`, `ReservationCancelled` et `ReservationExpired` |
 | Les mots des raisons et les libellés | Les messages du domaine `phil_reservation`, dans les traductions de l'application |
+| Les heures qu'une ressource a vraiment : absences, jours fériés | Implémentez `Application\Contract\ResourceHours` et créez-en un alias ; enregistrez ce qui les change dans `ReservationRepository::exclusively()`, pour qu'aucune demande en cours ne le manque |
 | Des règles propres à l'application | Vérifiez-les avant d'appeler `Reservations`, ou construisez un `Bookable` de `phil/reservation` avec votre propre `Rule` |
 | La quantité que lit chaque exécution | L'option `batch` |
 | Le calendrier | L'option `calendar`, et les étiquettes des éléments pour les filtres du calendrier |

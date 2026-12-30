@@ -30,7 +30,7 @@
         "phil/money": "^0.2@dev",
         "phil/rate-limit": "^0.2@dev",
         "phil/reservation": "^0.1@dev",
-        "phil/reservation-bundle": "^0.2@dev",
+        "phil/reservation-bundle": "^0.2@dev || ^0.3@dev",
         "psr/clock": "^1.0",
         "psr/event-dispatcher": "^1.0",
         "psr/log": "^3.0",
