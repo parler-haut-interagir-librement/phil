@@ -50,6 +50,7 @@
         "ext-zlib": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "phil/dev-tools": "^0.9@alpha",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/browser-kit": "^8.2.2",
@@ -66,8 +67,12 @@
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2"
     },
+    "conflict": {
+        "phil/privacy-bundle": "<0.6.4"
+    },
     "suggest": {
         "doctrine/doctrine-bundle": "To store courses and certificates with the bundle's own mapping",
+        "phil/privacy-bundle": "For a holder's certificates and learning activities in the export and the erasure of their data",
         "symfony/console": "For the commands that award, revoke and show certificates",
         "symfony/lock": "To take the status index of an award under a lock shared by every server"
     },

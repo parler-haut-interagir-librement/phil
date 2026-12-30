@@ -26,9 +26,12 @@ use Phil\CertificatesBundle\Domain\ValueObject\VerificationCode;
  * moment its holder was last reminded of its end is kept, so that each reminder is sent once. A certificate of a course
  * that names a completion source keeps the identifier of the completion it was awarded on, as its evidence: one
  * certificate for each completion of a course.
+ *
+ * Erasing its holder empties the row of the name, the credential and all that leads to them, and keeps it for its index:
+ * no repository gives it any more.
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'phil_certificates_certificate')]
+#[ORM\Table(name: self::TABLE)]
 #[ORM\UniqueConstraint(columns: ['code'])]
 #[ORM\UniqueConstraint(columns: ['status_index'])]
 #[ORM\UniqueConstraint(columns: ['course_id', 'completion'])]
@@ -37,6 +40,8 @@ use Phil\CertificatesBundle\Domain\ValueObject\VerificationCode;
 #[ORM\Index(columns: ['holder'])]
 final class Certificate
 {
+    public const string TABLE = 'phil_certificates_certificate';
+
     #[ORM\Column(name: 'revoked_at', type: 'datetime_utc_immutable', nullable: true)]
     public private(set) ?DateTimeImmutable $revokedAt = null;
 

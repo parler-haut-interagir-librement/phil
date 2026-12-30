@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d964ddb227123f75255fd5e8337e2057f66ffd7b96c3ecd49f258dfba081d3db -->
+<!-- phil-dev source-sha256=cf43178c5ed513fbe1a65c475b69e3f6b0c98241d6194b01ed6bed79c00cc810 -->
 # phil/certificates-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/certificates-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/certificates-bundle)
@@ -43,6 +43,7 @@ nouveaux acquis, et reçoit un nouveau certificat lié à celui qu'il renouvelle
 | Le code QR du PDF décodé jusqu'à l'adresse du certificat | Testé |
 | La forme des attestations exportées comparée à ce que décrit Open Badges 3.0, hors ligne | Testé |
 | Tests de conformité de 1EdTech sur les attestations émises | En cours : cette version n'est pas certifiée; la procédure et l'export sont prêts, et [Validation](doc/fr/validation.md) explique comment vérifier un certificat dès aujourd'hui |
+| Les certificats et les activités d'un membre dans l'export et l'effacement de ses données, avec phil/privacy-bundle | Implémenté et testé |
 
 ## Documentation
 
