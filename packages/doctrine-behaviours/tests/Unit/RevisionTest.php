@@ -6,6 +6,7 @@ namespace Phil\DoctrineBehaviours\Tests\Unit;
 
 use Closure;
 use DateTimeImmutable;
+use Doctrine\DBAL\Schema\Index\IndexedColumn;
 use Doctrine\ORM\Cache;
 use Doctrine\ORM\Decorator\EntityManagerDecorator;
 use Doctrine\ORM\EntityManager;
@@ -169,6 +170,34 @@ final class RevisionTest extends TestCase
         $this->versions->revise($message, $this->write($message, 'Mine', 'ada'));
         self::assertSame([[4, 'mod', 'Meanwhile']], $this->kept($message));
         self::assertSame(5, $message->versionNumber());
+    }
+
+    public function testTheHistoryIsReadPageAfterPage(): void
+    {
+        $message = $this->message('m1');
+        $this->versions->revise($other = $this->message('m2'), $this->write($other, 'Autre', 'ada'));
+
+        foreach (['Two', 'Three', 'Four', 'Five'] as $text) {
+            $this->versions->revise($message, $this->write($message, $text, 'ada'));
+        }
+
+        $numbers = fn (int $limit, ?int $before): array => array_map(static fn (RecordVersion $version): int => $version->number(), $this->versions->list($message, max(1, $limit), null === $before ? null : max(1, $before)));
+        self::assertSame([4, 3], $numbers(2, null));
+        $this->versions->revise($message, $this->write($message, 'Six', 'ada'));
+        self::assertSame([2, 1], $numbers(2, 3), 'an edit meanwhile shifts nothing');
+        self::assertSame([], $numbers(2, 1));
+    }
+
+    public function testTheVersionsOfAnAuthorAreIndexed(): void
+    {
+        $columns = [];
+
+        foreach ($this->manager->getConnection()->createSchemaManager()->introspectTableIndexesByUnquotedName(RecordVersion::TABLE) as $index) {
+            $columns[$index->getObjectName()->toString()] = array_map(static fn (IndexedColumn $column): string => $column->getColumnName()->toString(), $index->getIndexedColumns());
+        }
+
+        self::assertContains(['"subject_table"', '"created_by"'], $columns);
+        self::assertContains(['"subject_table"', '"updated_by"'], $columns);
     }
 
     public function testTheVersionsMoveToTheRecordThatReplacesAnother(): void

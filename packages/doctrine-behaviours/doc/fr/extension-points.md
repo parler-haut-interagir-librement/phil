@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=82cd760ddd76b38003e0467c9b5cf04e2af59c73a757a9538b35cfb5e3d336ec -->
+<!-- phil-dev source-sha256=70fad37509c744377e7460f873f63b5a7a2d62559b714479d213bf0d908c0d14 -->
 # Points d'extension
 
 La librairie ne déclare aucun service : une application enregistre les écouteurs qu'elle veut sur son gestionnaire
@@ -108,7 +108,7 @@ et écrivent par les méthodes seulement.
 | Voir les lignes désactivées | `DeactivatedFilter`, sous `DeactivatedFilter::NAME`, désactivé pour les requêtes qui en ont besoin |
 | Effacer le nom d'un utilisateur | `BlameEraser::find()` et `replace()`, sur chaque table qui garde l'auteur, de chaque gestionnaire d'entités que donne un `ManagerRegistry` |
 | Effacer un propriétaire | `OwnerEraser::find()` et `replace()`, sur chaque table qui garde un propriétaire, de chaque gestionnaire d'entités que donne un `ManagerRegistry` |
-| Effacer les champs personnels des versions | `VersionEraser::redact()`, `redactRecord()` et `stripPersonalFields()` |
+| Effacer les champs personnels des versions | `VersionEraser::redact()`, `redactRecord()`, `redactVersion()` et `stripPersonalFields()` |
 | Aucun auteur pendant un effacement | Une `BlameSuspension` donnée à `BlameListener`, son `during()` autour de l'effacement |
 | Supprimer pour de bon une ligne supprimable en douceur | `SoftDeletes::purge()` |
 | La collation des clés | `BinaryKeysListener`, sur `loadClassMetadata`, et son `FIELDS` |

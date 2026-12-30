@@ -23,6 +23,8 @@ use Phil\DoctrineBehaviours\Contract\Blameable;
 ])]
 #[ORM\Table(name: self::TABLE)]
 #[ORM\UniqueConstraint(name: 'phil_record_version_number', columns: ['subject_table', 'subject_id', 'version_number'])]
+#[ORM\Index(name: 'phil_record_version_created_by', columns: ['subject_table', 'created_by'])]
+#[ORM\Index(name: 'phil_record_version_updated_by', columns: ['subject_table', 'updated_by'])]
 class RecordVersion implements Blameable
 {
     use BlameableEntity;
