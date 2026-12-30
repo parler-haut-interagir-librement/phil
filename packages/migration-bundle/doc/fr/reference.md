@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b9b8a177814f179d1f9db83f0f66d5937152219fd9610c40e0a08ab7eca7001 -->
+<!-- phil-dev source-sha256=3d0dfc4a05d33b2448d0531166e26e40f1106921c50b85ac7bc5ac5efc01be3a -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -12,7 +12,7 @@
 | Identifiant | Classe | Quand |
 |---|---|---|
 | `Phil\Migration\Announcements` | `Announcements` | Toujours |
-| `Phil\Migration\Publisher` | `ChatterPublisher` | Avec des canaux ; remplacez-le pour envoyer ailleurs |
+| `Phil\Migration\Publisher` | `ChatterPublisher` | Avec des canaux, sur les transports `chatter.transports`, sans bus de messages ; remplacez-le pour envoyer ailleurs |
 | `Phil\Migration\Announcer` | `Announcer` | Avec des canaux |
 | `phil_migration.migration_factory` | `AnnouncingMigrationFactory` | Avec DoctrineMigrationsBundle |
 | `phil_migration.migrator` | `AnnouncingMigrator` | Avec DoctrineMigrationsBundle et des canaux |

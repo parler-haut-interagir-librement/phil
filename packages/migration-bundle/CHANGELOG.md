@@ -6,6 +6,25 @@ All notable changes to `phil/migration-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.4-alpha.
+
+### Changed
+
+- The announcements go straight to the transports of `framework.notifier.chatter_transports`: they no longer follow
+  `framework.notifier.message_bus`, the Messenger routing of `ChatMessage` or a service that decorates the chatter. An
+  application that needs one of them replaces `Phil\Migration\Publisher`.
+- The installation tells how to try again when the service answers 429, too many requests
+  ([When the service asks to slow down](doc/installation.md#when-the-service-asks-to-slow-down)).
+
+### Fixed
+
+- The announcements are sent when the default bus has the `doctrine_transaction` middleware and a migration changed a
+  table: MySQL had then closed the transaction, and the bus refused every message.
+- Requires `phil/migration` 0.1.3-alpha: a refused message no longer loses the next ones of its channel, and the log says
+  how many are missing.
+
 ## 0.1.3-alpha - 2026-12-29
 
 ### Changed

@@ -11,7 +11,7 @@
 | Id | Class | When |
 |---|---|---|
 | `Phil\Migration\Announcements` | `Announcements` | Always |
-| `Phil\Migration\Publisher` | `ChatterPublisher` | With channels; replace it to send elsewhere |
+| `Phil\Migration\Publisher` | `ChatterPublisher` | With channels, on the transports `chatter.transports`, without a message bus; replace it to send elsewhere |
 | `Phil\Migration\Announcer` | `Announcer` | With channels |
 | `phil_migration.migration_factory` | `AnnouncingMigrationFactory` | With DoctrineMigrationsBundle |
 | `phil_migration.migrator` | `AnnouncingMigrator` | With DoctrineMigrationsBundle and channels |

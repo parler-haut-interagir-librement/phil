@@ -14,11 +14,13 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
-use Symfony\Component\Notifier\ChatterInterface;
+use Symfony\Component\Notifier\Chatter;
 
 /**
  * The services of the announcements: the announcements of a run, and, when channels are configured, the announcer
- * and the publisher it sends through, the chatter of `symfony/notifier`.
+ * and the publisher it sends through, a chatter of `symfony/notifier` of its own, which sends without a message bus: on
+ * MySQL, a migration that changes a table closes the transaction Doctrine still believes open, and a bus with
+ * `doctrine_transaction` then refuses every message.
  *
  * @phpstan-type ChannelConfig array{transport: ?string, locale: string, content: string, title: string, continued: string, heading: string, link: string, max_length: int}
  */
@@ -28,6 +30,8 @@ final class AnnouncementServices
 
     /** @var list<string> */
     public const array CONTENTS = ['notes', 'news'];
+
+    private const string TRANSPORTS = 'chatter.transports';
 
     /**
      * @param array<string, ChannelConfig> $channels
@@ -41,7 +45,7 @@ final class AnnouncementServices
         }
 
         $container->register(Publisher::class, ChatterPublisher::class)
-            ->setArguments([new Reference(ChatterInterface::class)]);
+            ->setArguments([new Definition(Chatter::class, [new Reference(self::TRANSPORTS)])]);
 
         $definitions = [];
 
