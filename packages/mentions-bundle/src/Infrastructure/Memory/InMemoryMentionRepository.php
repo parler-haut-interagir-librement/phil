@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MentionsBundle\Infrastructure\Memory;
 
 use Override;
+use Phil\MentionsBundle\Domain\Contract\MemberMentions;
 use Phil\MentionsBundle\Domain\Contract\MentionRepository;
 use Phil\MentionsBundle\Domain\Model\RecordedMention;
 use Phil\Resource\ResourceReference;
@@ -15,7 +16,7 @@ use Symfony\Contracts\Service\ResetInterface;
  * requests, under PHP-FPM as in a worker, so that nothing a request writes reaches the next one, nor another member. A
  * test that reads what an earlier request wrote uses the Doctrine store on SQLite.
  */
-final class InMemoryMentionRepository implements MentionRepository, ResetInterface
+final class InMemoryMentionRepository implements MentionRepository, MemberMentions, ResetInterface
 {
     /** @var array<string, RecordedMention> */
     private array $mentions = [];
@@ -57,6 +58,21 @@ final class InMemoryMentionRepository implements MentionRepository, ResetInterfa
     public function forget(ResourceReference $subject): void
     {
         $this->mentions = array_filter($this->mentions, static fn (RecordedMention $mention): bool => !$mention->subject()->equals($subject));
+    }
+
+    #[Override]
+    public function naming(ResourceReference $member): array
+    {
+        return $this->sorted(array_filter($this->mentions, static fn (RecordedMention $mention): bool => array_any([$mention->member(), $mention->author(), $mention->subject()], $member->equals(...))));
+    }
+
+    #[Override]
+    public function eraseMember(ResourceReference $member, ResourceReference $standIn): void
+    {
+        $this->mentions = array_map(
+            static fn (RecordedMention $mention): RecordedMention => $mention->author()->equals($member) ? RecordedMention::record($mention->id, $mention->subject(), $mention->member(), $standIn, $mention->createdAt()) : $mention,
+            array_filter($this->mentions, static fn (RecordedMention $mention): bool => !$mention->member()->equals($member) && !$mention->subject()->equals($member)),
+        );
     }
 
     /**

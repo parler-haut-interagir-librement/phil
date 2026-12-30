@@ -11,6 +11,7 @@
 | `Domain\Exception\MentionsException` | Every exception of the bundle |
 | `Domain\Exception\InvalidMention` | What a mention, a pattern, a member or a limit cannot be made of |
 | `Domain\Exception\MentionsRefused` | A text too long, or mentioning too many members |
+| `Domain\Contract\MemberMentions` | The port of the mentions a member received and wrote, for their requests |
 
 ## Application
 
@@ -49,6 +50,7 @@
 | `Infrastructure\DependencyInjection\MentionsServices` | The services |
 | `Infrastructure\DependencyInjection\MentionsPass` | The notification and the preferences, by the bundles enabled |
 | `PhilMentionsBundle` | The configuration and what is prepended to the other bundles |
+| `Infrastructure\Privacy\MentionsPrivacy` | The export and the erasure of a member's mentions, registered when phil/privacy-bundle is installed |
 
 ## JavaScript
 

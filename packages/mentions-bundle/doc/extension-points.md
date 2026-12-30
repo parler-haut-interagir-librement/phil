@@ -57,6 +57,9 @@ there by the identifier of their reference, `42` for `user:42`.
 | `change(list<RecordedMention> $added, list<RecordedMention> $removed): list<RecordedMention>` | In one change: removes, then adds each mention whose member the subject does not mention yet, keeping the row found; returns the mentions added, in the order given |
 | `forget(ResourceReference $subject): void` | Every mention of the subject |
 
+`Phil\MentionsBundle\Domain\Contract\MemberMentions` is the port of the access and erasure requests, implemented by both
+stores; an application that replaces `MentionRepository` aliases it too.
+
 ## Services the application calls
 
 | Service | Use |

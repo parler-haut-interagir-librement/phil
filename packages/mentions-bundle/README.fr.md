@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=47abafe404b3c015ed599bd63046feb9833d3b23c9725c376766f9683873cd14 -->
+<!-- phil-dev source-sha256=7c3f4720f2648690f9d5c38cae4da17cdce0892eb9eaf9f1d7093d4a6f1330b8 -->
 # phil/mentions-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/mentions-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/mentions-bundle)
@@ -41,6 +41,7 @@ sociaux et des forges servent de modèles de comportement.
 | `MemberReferenceSearch`, `CommentMentions`, `RecordCommentMentions`, `MemberAuthorDirectory` : les intégrations | Implémenté et testé |
 | Le contrôleur `mention` : l'autocomplétion `@` des champs de texte brut | Implémenté ; modules purs testés sous Node, contrôleur piloté dans Chrome par la suite de navigateur |
 | La recette Flex : le bundle, sa configuration et un annuaire à remplir | Écrite dans `recipe/0.1`, pour le dépôt de recettes de PHIL |
+| Les mentions d'un membre dans l'export et l'effacement de ses données, avec phil/privacy-bundle | Implémenté et testé |
 
 ## Documentation
 

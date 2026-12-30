@@ -8,6 +8,7 @@ use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
+use Phil\MentionsBundle\Domain\Contract\MemberMentions;
 use Phil\MentionsBundle\Domain\Contract\MentionRepository;
 use Phil\MentionsBundle\Domain\Model\RecordedMention;
 use Phil\Resource\ResourceReference;
@@ -18,7 +19,7 @@ use Phil\Resource\ResourceReference;
  * a member already mentioned, so that two requests recording the same subject at once add the member once and only
  * the one that inserted the row reports it.
  */
-final readonly class DoctrineMentionRepository implements MentionRepository
+final readonly class DoctrineMentionRepository implements MentionRepository, MemberMentions
 {
     private const array TYPES = [Types::STRING, Types::STRING, Types::STRING, Types::STRING, Types::DATETIME_IMMUTABLE];
 
@@ -67,5 +68,52 @@ final readonly class DoctrineMentionRepository implements MentionRepository
             ->setParameter('subject', $subject->toString())
             ->getQuery()
             ->execute();
+    }
+
+    #[Override]
+    public function naming(ResourceReference $member): array
+    {
+        /** @var list<RecordedMention> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('m')
+            ->from(RecordedMention::class, 'm')
+            ->where($this->names('member').' OR '.$this->names('author').' OR '.$this->names('subject'))
+            ->orderBy('m.createdAt', 'ASC')
+            ->addOrderBy('m.id', 'ASC')
+            ->setParameter('reference', $member->toString())
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function eraseMember(ResourceReference $member, ResourceReference $standIn): void
+    {
+        $held = $this->naming($member);
+        // A mention loaded never changes: the next read makes it anew.
+        array_walk($held, $this->entityManager->detach(...));
+        $this->entityManager->wrapInTransaction(function () use ($member, $standIn): void {
+            $this->entityManager->createQueryBuilder()
+                ->delete(RecordedMention::class, 'm')
+                ->where($this->names('member').' OR '.$this->names('subject'))
+                ->setParameter('reference', $member->toString())
+                ->getQuery()
+                ->execute();
+            $this->entityManager->createQueryBuilder()
+                ->update(RecordedMention::class, 'm')
+                ->set('m.author', ':standIn')
+                ->where($this->names('author'))
+                ->setParameter('standIn', $standIn->toString())
+                ->setParameter('reference', $member->toString())
+                ->getQuery()
+                ->execute();
+        });
+    }
+
+    /**
+     * That a column is the reference, its length included: `utf8mb4_bin` ignores final spaces, which PHP does not.
+     */
+    private function names(string $field): string
+    {
+        return \sprintf('(m.%1$s = :reference AND LENGTH(m.%1$s) = LENGTH(:reference))', $field);
     }
 }

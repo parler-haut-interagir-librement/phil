@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\MentionsBundle\Tests\Unit\Infrastructure;
 
 use DateTimeImmutable;
+use Phil\MentionsBundle\Domain\Contract\MemberMentions;
 use Phil\MentionsBundle\Domain\Contract\MentionRepository;
 use Phil\MentionsBundle\Domain\Model\RecordedMention;
 use Phil\Resource\ResourceReference;
@@ -69,6 +70,29 @@ abstract class RepositoryTestCase extends TestCase
         $back = $this->mention('e', 'comment:1', 'user:1', '10:00:09');
         self::assertSame([$back], $store->change([$back], [$removed]));
         self::assertSame(['c', 'e'], $this->ids($this->reread($store, 'comment:1')));
+    }
+
+    public function testAMemberIsForgotten(): void
+    {
+        $store = $this->store();
+        self::assertInstanceOf(MemberMentions::class, $store);
+        $author = ResourceReference::of('user', '9');
+        $store->change([
+            $this->mention('b', 'comment:1', 'user:9', '10:00:02'),
+            $this->mention('a', 'comment:1', 'user:1', '10:00:02'),
+            $this->mention('c', 'user:9', 'user:2', '10:00:01'),
+            RecordedMention::record('d', ResourceReference::of('comment', '1'), ResourceReference::of('user', '3'), ResourceReference::of('user', '4'), new DateTimeImmutable('2026-11-08 10:00:00 UTC')),
+            RecordedMention::record('e', ResourceReference::of('comment', '2'), $author, ResourceReference::of('user', '4'), new DateTimeImmutable('2026-11-08 10:00:03 UTC')),
+        ], []);
+        self::assertSame(['c', 'a', 'b', 'e'], $this->ids($store->naming($author)));
+
+        $store->eraseMember($author, ResourceReference::of('member', 'gone'));
+
+        self::assertSame([], $store->naming($author));
+        [$kept] = $store->naming(ResourceReference::of('member', 'gone'));
+        self::assertSame(['a', 'comment:1', 'user:1', 'member:gone', '10:00:02'], [$kept->id, $kept->subject()->toString(), $kept->member()->toString(), $kept->author()->toString(), $kept->createdAt()->format('H:i:s')]);
+        self::assertSame(['d', 'a'], $this->ids($store->ofSubject(ResourceReference::of('comment', '1'))));
+        self::assertSame([], $store->ofSubject($author));
     }
 
     abstract protected function store(): MentionRepository;

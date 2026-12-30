@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b0188c0f5ab141d0b4353053fe0ce4c47f7f0483067a902496d179e901cd824 -->
+<!-- phil-dev source-sha256=8be0221475d8b7252bb54eea2e6378520dfc7213f6869c0a744204917cfc9b41 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise. Les membres, les sujets et les contextes sont des
@@ -57,6 +57,9 @@ membre y est nommé par l'identifiant de sa référence, `42` pour `user:42`.
 | `ofMember(ResourceReference $member, int $limit): list<RecordedMention>` | Les plus récentes d'abord |
 | `change(list<RecordedMention> $added, list<RecordedMention> $removed): list<RecordedMention>` | En un seul changement : retire, puis ajoute chaque mention dont le membre n'est pas déjà mentionné par le sujet, en gardant la ligne trouvée ; retourne les mentions ajoutées, dans l'ordre donné |
 | `forget(ResourceReference $subject): void` | Chaque mention du sujet |
+
+`Phil\MentionsBundle\Domain\Contract\MemberMentions` est le port des demandes d'accès et d'effacement, que les deux
+stockages implémentent ; une application qui remplace `MentionRepository` lui donne aussi un alias.
 
 ## Services qu'appelle l'application
 

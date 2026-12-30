@@ -16,6 +16,7 @@ use Phil\MentionsBundle\Application\MentionLimits;
 use Phil\MentionsBundle\Application\MentionRecorder;
 use Phil\MentionsBundle\Application\Mentions;
 use Phil\MentionsBundle\Application\Rendering\MentionLinker;
+use Phil\MentionsBundle\Domain\Contract\MemberMentions;
 use Phil\MentionsBundle\Domain\Contract\MentionRepository;
 use Phil\MentionsBundle\Domain\ValueObject\MentionPattern;
 use Phil\MentionsBundle\Infrastructure\BlockEditor\MemberReferenceSearch;
@@ -28,6 +29,7 @@ use Phil\MentionsBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\MentionsBundle\Infrastructure\Doctrine\DoctrineMentionRepository;
 use Phil\MentionsBundle\Infrastructure\Memory\InMemoryMentionRepository;
 use Phil\MentionsBundle\Infrastructure\Notifications\NotifyMentionedMember;
+use Phil\MentionsBundle\Infrastructure\Privacy\MentionsPrivacy;
 use Phil\MentionsBundle\Infrastructure\Twig\MentionsExtension;
 use Phil\MentionsBundle\Infrastructure\UserBlocks\UserBlocksMentions;
 use Phil\MentionsBundle\PhilMentionsBundle;
@@ -53,10 +55,13 @@ final class PhilMentionsBundleTest extends TestCase
         $container = $this->load(['member_directory' => 'app.members']);
 
         self::assertSame('phil_mentions', $this->extension()->getAlias());
-        self::assertSame(['service_container', DoctrineMentionRepository::class, BinaryKeysListener::class, MentionPattern::class, MentionLimits::class, TextMentions::class, MentionRecorder::class, AllMentions::class, Mentions::class, MentionLinker::class, NotifyMentionedMember::class, MentionsExtension::class, MemberReferenceSearch::class, MemberAuthorDirectory::class, CommentMentions::class, RecordCommentMentions::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', DoctrineMentionRepository::class, BinaryKeysListener::class, MentionPattern::class, MentionLimits::class, TextMentions::class, MentionRecorder::class, AllMentions::class, Mentions::class, MentionLinker::class, NotifyMentionedMember::class, MentionsExtension::class, MemberReferenceSearch::class, MemberAuthorDirectory::class, CommentMentions::class, RecordCommentMentions::class, MentionsPrivacy::class], array_keys($container->getDefinitions()));
         self::assertEquals([new Reference('doctrine.orm.default_entity_manager')], $container->getDefinition(DoctrineMentionRepository::class)->getArguments());
         self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertSame([DoctrineMentionRepository::class, true], [(string) $container->getAlias(MentionRepository::class), $container->getAlias(MentionRepository::class)->isPublic()]);
+        self::assertSame(DoctrineMentionRepository::class, (string) $container->getAlias(MemberMentions::class));
+        self::assertEquals([new Reference(MemberMentions::class), 'user'], $container->getDefinition(MentionsPrivacy::class)->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $container->getDefinition(MentionsPrivacy::class)->getTags());
         self::assertSame('app.members', (string) $container->getAlias(MemberDirectory::class));
         self::assertSame([[MentionPattern::class, 'of'], [MentionPattern::DEFAULT]], [$container->getDefinition(MentionPattern::class)->getFactory(), $container->getDefinition(MentionPattern::class)->getArguments()]);
         self::assertSame([20, 100_000], $container->getDefinition(MentionLimits::class)->getArguments());
@@ -95,9 +100,12 @@ final class PhilMentionsBundleTest extends TestCase
             'preferences' => 'app.preferences',
             'user_blocks' => 'app.user_blocks',
             'comments' => ['markdown' => true, 'record' => false],
+            'privacy' => ['account_kind' => 'app.member'],
         ]);
 
         self::assertSame([InMemoryMentionRepository::class, true], [(string) $container->getAlias(MentionRepository::class), $container->getAlias(MentionRepository::class)->isPublic()]);
+        self::assertSame(InMemoryMentionRepository::class, (string) $container->getAlias(MemberMentions::class));
+        self::assertSame('app.member', $container->getDefinition(MentionsPrivacy::class)->getArgument(1));
         self::assertFalse($container->hasDefinition(DoctrineMentionRepository::class));
         self::assertSame([['method' => 'reset']], $container->getDefinition(InMemoryMentionRepository::class)->getTag('kernel.reset'));
         self::assertSame(['[a-z]{3,20}'], $container->getDefinition(MentionPattern::class)->getArguments());
@@ -115,7 +123,7 @@ final class PhilMentionsBundleTest extends TestCase
 
     public function testABadConfigurationIsRefused(): void
     {
-        foreach ([[], ['member_directory' => ''], ['member_directory' => 'm', 'store' => 'redis'], ['member_directory' => 'm', 'entity_manager' => ''], ['member_directory' => 'm', 'pattern' => 'a*'], ['member_directory' => 'm', 'pattern' => ['a']], ['member_directory' => 'm', 'limits' => ['per_text' => 0]], ['member_directory' => 'm', 'limits' => ['per_text' => 1001]], ['member_directory' => 'm', 'limits' => ['text_length' => 0]], ['member_directory' => 'm', 'limits' => ['text_length' => 10_000_001]], ['member_directory' => 'm', 'notification_type' => '']] as $config) {
+        foreach ([[], ['member_directory' => ''], ['member_directory' => 'm', 'store' => 'redis'], ['member_directory' => 'm', 'entity_manager' => ''], ['member_directory' => 'm', 'pattern' => 'a*'], ['member_directory' => 'm', 'pattern' => ['a']], ['member_directory' => 'm', 'limits' => ['per_text' => 0]], ['member_directory' => 'm', 'limits' => ['per_text' => 1001]], ['member_directory' => 'm', 'limits' => ['text_length' => 0]], ['member_directory' => 'm', 'limits' => ['text_length' => 10_000_001]], ['member_directory' => 'm', 'notification_type' => ''], ['member_directory' => 'm', 'privacy' => ['account_kind' => 42]], ['member_directory' => 'm', 'privacy' => ['account_kind' => 'User']], ['member_directory' => 'm', 'privacy' => ['account_kind' => 'user!']], ['member_directory' => 'm', 'privacy' => ['account_kind' => "user\n"]]] as $config) {
             try {
                 $this->load($config);
                 self::fail((string) json_encode($config));

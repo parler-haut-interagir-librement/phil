@@ -88,6 +88,17 @@ final class PhilMentionsBundle extends AbstractBundle
                         ->booleanNode('record')->info('Whether the mentions of each comment written, edited or deleted are recorded by the bundle, with the comments bundle installed.')->defaultTrue()->end()
                     ->end()
                 ->end()
+                ->arrayNode('privacy')
+                    ->info('The export and the erasure through phil/privacy-bundle.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('account_kind')
+                            ->info('The kind of the references of the members when the data subjects are named by their identifier alone.')
+                            ->defaultValue('user')
+                            ->validate()->ifTrue(static fn (mixed $kind): bool => !\is_string($kind) || 1 !== preg_match('/^[a-z][a-z0-9_.-]{0,63}$/D', $kind))->thenInvalid('A kind is 1 to 64 lower-case letters, digits, "_", "." or "-", starting with a letter; %s is not.')->end()
+                        ->end()
+                    ->end()
+                ->end()
             ->end();
     }
 
@@ -136,7 +147,7 @@ final class PhilMentionsBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, entity_manager: string, member_directory: string, pattern: string, limits: array{per_text: int, text_length: int}, notification_type: string, preferences: ?string, user_blocks: ?string, comments: array{markdown: bool, record: bool}} $config */
+        /** @var array{store: string, entity_manager: string, member_directory: string, pattern: string, limits: array{per_text: int, text_length: int}, notification_type: string, preferences: ?string, user_blocks: ?string, comments: array{markdown: bool, record: bool}, privacy: array{account_kind: string}} $config */
         MentionsServices::register($builder, $config);
     }
 

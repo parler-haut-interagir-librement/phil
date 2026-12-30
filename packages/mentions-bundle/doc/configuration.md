@@ -16,6 +16,8 @@ phil_mentions:
     comments:
         markdown: false             # whether comments are Markdown
         record: true                # whether each comment written, edited or deleted is read for mentions
+    privacy:
+        account_kind: user          # the kind of the members when the data subjects are bare identifiers
 ```
 
 | Option | Default | Effect |
@@ -31,6 +33,7 @@ phil_mentions:
 | `user_blocks` | none | The `Phil\UserBlocks\UserBlocks` service of `phil/user-blocks`: an author does not mention a member who blocks them, or whom they block; see [Extension points](extension-points.md#mentioninteractions) |
 | `comments.markdown` | `false` | Whether `CommentMentions` reads comments as Markdown |
 | `comments.record` | `true` | Whether `RecordCommentMentions` records the mentions of each comment as `phil/comments-bundle` writes, edits or deletes it; `false` for an application that calls `CommentMentions` itself |
+| `privacy.account_kind` | `user` | The kind of the references of the members when the data subjects of phil/privacy-bundle are named by their identifier alone, `42` for `user:42` |
 
 ## What the bundle configures
 

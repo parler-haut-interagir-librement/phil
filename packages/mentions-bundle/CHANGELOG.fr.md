@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd38781e616d45d549c2409b64e4e49ff7c290e11f7e533f0c90dac6709e9808 -->
+<!-- phil-dev source-sha256=3b174667e21045daad86642b05948721d11aed66ebd2ad0cdb795df27262f7df -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,9 +11,24 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 La prochaine version est la 0.3.3-alpha.
 
+**À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
+`mentions`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.
+
 ### Modifié
 
 - Accepte `phil/comments-bundle` 0.5, la version mineure qu'ouvre sa branche principale, en plus de 0.4.
+
+### Sécurité
+
+- Avec `phil/privacy-bundle` 0.6.4 ou plus récent, les mentions d'un membre et celles qu'il a écrites font partie de ses
+  demandes d'accès et d'effacement ; elles manquaient aux deux, et un effacement déclaré fait laissait sa référence dans
+  la table. L'effacement supprime les mentions du membre et confie celles qu'il a écrites à `member:deleted-member`.
+  Voir [Données personnelles](doc/fr/recording.md#données-personnelles).
+
+### Ajouté
+
+- L'option `privacy.account_kind`, `user` par défaut, pour une application dont les personnes concernées sont de simples
+  identifiants, et le port `MemberMentions`, que les deux stockages implémentent.
 
 ## 0.3.2-alpha - 2026-12-29
 
