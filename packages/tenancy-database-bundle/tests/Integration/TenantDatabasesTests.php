@@ -601,6 +601,21 @@ trait TenantDatabasesTests
         self::assertNull($this->messagesIn(TestKernel::SHARED));
     }
 
+    public function testTheConnectionFollowsTheTenantUnderTheProfiler(): void
+    {
+        self::ensureKernelShutdown();
+        self::bootKernel(['transport' => 'doctrine://messenger', 'profiler' => true]);
+        self::assertTrue(self::getContainer()->has('profiler'));
+        $database = fn (): mixed => $this->entityManager()->getConnection()->fetchOne($this->entityManager()->getConnection()->getDatabasePlatform() instanceof PostgreSQLPlatform ? 'SELECT current_database()' : 'SELECT DATABASE()');
+
+        self::assertSame(TestKernel::DEDICATED['wholesale'], $this->in('wholesale', $database));
+        self::assertSame(TestKernel::SHARED, $this->in('retail', $database));
+        self::assertSame(TestKernel::SHARED, $database());
+
+        $this->in('wholesale', fn (): Envelope => $this->bus()->dispatch(new Ping('wholesale')));
+        self::assertSame(1, $this->messagesIn(TestKernel::SHARED));
+    }
+
     public function testAQueueOnAConnectionOfItsOwnStaysInTheSharedDatabase(): void
     {
         self::ensureKernelShutdown();

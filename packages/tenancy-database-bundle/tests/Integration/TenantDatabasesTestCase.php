@@ -74,14 +74,15 @@ abstract class TenantDatabasesTestCase extends KernelTestCase
     }
 
     /**
-     * @param array<array-key, mixed> $options `transport`, the DSN of the Messenger transport of {@see TestKernel}
+     * @param array<array-key, mixed> $options `transport`, the DSN of the Messenger transport of {@see TestKernel}, and
+     *                                         `profiler`, whether it traces its services
      */
     #[Override]
     protected static function createKernel(array $options = []): KernelInterface
     {
         $transport = $options['transport'] ?? null;
 
-        return new TestKernel('test', true, static::storedPlacements(), \is_string($transport) ? $transport : null);
+        return new TestKernel('test', true, static::storedPlacements(), \is_string($transport) ? $transport : null, true === ($options['profiler'] ?? false));
     }
 
     #[Override]

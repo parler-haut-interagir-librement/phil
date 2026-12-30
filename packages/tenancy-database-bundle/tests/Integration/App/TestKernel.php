@@ -40,8 +40,9 @@ final class TestKernel extends Kernel
      *                                  than from {@see MemoryPlacements}
      * @param ?string $transport        the DSN of the Messenger transport `async`, where {@see Ping} is sent; with it, a
      *                                  connection `messenger` on the shared database, which does not follow the tenant
+     * @param bool    $profiler         whether Symfony traces the services for its profiler
      */
-    public function __construct(string $environment, bool $debug, private readonly bool $storedPlacements = false, private readonly ?string $transport = null)
+    public function __construct(string $environment, bool $debug, private readonly bool $storedPlacements = false, private readonly ?string $transport = null, private readonly bool $profiler = false)
     {
         parent::__construct($environment, $debug);
     }
@@ -120,13 +121,14 @@ final class TestKernel extends Kernel
 
     private function fingerprint(): string
     {
-        return hash('xxh128', __DIR__.json_encode([self::connection(), $this->storedPlacements, $this->transport], \JSON_THROW_ON_ERROR));
+        return hash('xxh128', __DIR__.json_encode([self::connection(), $this->storedPlacements, $this->transport, $this->profiler], \JSON_THROW_ON_ERROR));
     }
 
     private function configureContainer(ContainerConfigurator $container): void
     {
         $container->extension('framework', [
             'secret' => 'test',
+            'profiler' => ['enabled' => $this->profiler],
             'test' => true,
             'http_method_override' => false,
             'handle_all_throwables' => true,
