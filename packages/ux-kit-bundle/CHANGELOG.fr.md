@@ -7,6 +7,17 @@ Tous les changements notables de `phil/ux-kit-bundle` sont consignés dans ce fi
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.11.1-alpha.
+
+### Corrigé
+
+- `Celebration` joue de nouveau une fois ses sons activés : une méthode de son contrôleur, `context()`, était cachée par
+  le `context` que Stimulus pose sur chaque contrôleur. Activer les sons, puis chaque célébration, levait « this.context
+  is not a function », sans rien dessiner ni dire le message, y compris celles que demandent `Podium` et `ScratchCard`.
+  La méthode s'appelle `audioContext()`. Une copie de la recette prend le nouveau contrôleur.
+
 ## 0.11.0-alpha - 2026-12-26
 
 ### Modifié

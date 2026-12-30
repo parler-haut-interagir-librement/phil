@@ -247,7 +247,7 @@ test('a text as a screen reader says it', () => {
 test('its cover is painted over the prize, which is hidden from screen readers and the keyboard', () => {
     const { controller, prize, cover, button, context } = card();
 
-    assert.equal(Object.hasOwn(controller, 'context'), false, 'the context of Stimulus left alone');
+    assert.equal(controller.context, undefined, 'the context of Stimulus left alone');
 
     assert.deepEqual(prize.appended, [cover]);
     assert.equal(prize.style.position, 'relative');
