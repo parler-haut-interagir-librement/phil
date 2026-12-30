@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5436f199a8b48da43504da6c0e6b633e1324811499f3e98b0a2e6a633ab43df5 -->
+<!-- phil-dev source-sha256=54e3f28f3e041258215fba0d4f46ecadaa6ebddeda0d9ee047da914007c69fd3 -->
 <!-- phil-dev source-sha256=0 -->
 # Utilisation
 
@@ -106,5 +106,6 @@ $links->linksFor(new SharedResource('document', '42'));
 $links->visits('l-1');
 ```
 
-Un lien déjà révoqué garde sa première révocation. `linksFor()` liste les liens de la ressource dans tout état, pour
-la page qui les gère, avec `visits()` à côté de chacun.
+Un lien déjà révoqué garde sa première révocation. Une ouverture comptée au même moment ne l'efface pas, si le magasin
+implémente `Contract\MarksShareLinks`. `linksFor()` liste les liens de la ressource dans tout état, pour la page qui les
+gère, avec `visits()` à côté de chacun.

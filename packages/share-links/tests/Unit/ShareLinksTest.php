@@ -227,7 +227,7 @@ final class ShareLinksTest extends TestCase
 
         self::assertSame(ShareLinkStatus::Revoked, $revoked->status($this->at('12:00')));
         self::assertSame('admin', $revoked->revokedBy);
-        self::assertSame($revoked, $this->store->get('l1'));
+        self::assertEquals($revoked, $this->store->get('l1'));
         self::assertSame(Refusal::Revoked, $this->links()->open($issued->token, $this->document('42'), $this->at('12:00'))->refusal);
         self::assertSame(Refusal::Revoked, $this->links()->open($issued->token, $this->document('42'), $this->at('19:00'))->refusal);
     }
@@ -239,8 +239,8 @@ final class ShareLinksTest extends TestCase
 
         $again = $this->links()->revoke('l1', 'admin', $this->at('13:00'));
 
-        self::assertSame($first, $again);
-        self::assertSame($first, $this->store->get('l1'));
+        self::assertEquals($first, $again);
+        self::assertEquals($first, $this->store->get('l1'));
     }
 
     public function testRevokingAnUnknownLinkIsRefused(): void
@@ -552,6 +552,126 @@ final class ShareLinksTest extends TestCase
         $links->open($issued->token, $this->document('42'), $this->at('10:00'), visitor: $this->visitor('203.0.113.7'));
 
         self::assertEquals($this->at('10:00'), $this->store->get('l1')?->alertedAt);
+    }
+
+    public function testAnAlertDoesNotUndoARevocationMadeMeanwhile(): void
+    {
+        foreach ([$this->store, new PlainStore($this->store)] as $i => $store) {
+            $id = 'l'.$i;
+            $links = $this->linksIn($store, new InterruptedVisits(fn (): ShareLink => $this->links()->revoke($id, 'owner', $this->at('10:00'))));
+            $issued = $links->create($id, 'Press', $this->document('42'), 'owner', $this->at('09:00'), alertThreshold: 1);
+
+            $opening = $links->open($issued->token, $this->document('42'), $this->at('09:59'), visitor: $this->visitor('203.0.113.7'));
+
+            self::assertSame(Refusal::Revoked, $opening->refusal);
+            self::assertEquals($issued->link->revoked('owner', $this->at('10:00')), $opening->link);
+            self::assertEquals($issued->link->revoked('owner', $this->at('10:00')), $this->store->get($id));
+            self::assertSame([], $this->listener->alerts());
+        }
+    }
+
+    public function testTwoOpeningsAtTheThresholdTellTheOwnerOnce(): void
+    {
+        foreach ([$this->store, new PlainStore($this->store)] as $i => $store) {
+            $id = 'l'.$i;
+            $links = $this->linksIn($store, new InterruptedVisits(fn (): bool => $this->store->markAlerted($id, $this->at('10:00'))));
+            $issued = $links->create($id, 'Press', $this->document('42'), 'owner', $this->at('09:00'), alertThreshold: 1);
+
+            $opening = $links->open($issued->token, $this->document('42'), $this->at('10:01'), visitor: $this->visitor('203.0.113.7'));
+
+            self::assertTrue($opening->isGranted());
+            self::assertEquals($issued->link->alerted($this->at('10:00')), $opening->link);
+            self::assertEquals($opening->link, $this->store->get($id));
+            self::assertSame([], $this->listener->alerts());
+        }
+    }
+
+    public function testAStoreThatOnlySavesWholeLinksStillAlertsAndRevokes(): void
+    {
+        $links = $this->linksIn(new PlainStore($this->store), $this->visits);
+        $issued = $links->create('l1', 'Press', $this->document('42'), 'owner', $this->at('09:00'), alertThreshold: 1);
+
+        $opening = $links->open($issued->token, $this->document('42'), $this->at('10:00'), visitor: $this->visitor('203.0.113.7'));
+
+        self::assertEquals($issued->link->alerted($this->at('10:00')), $opening->link);
+        self::assertEquals($opening->link, $this->store->get('l1'));
+        self::assertCount(1, $this->listener->alerts());
+
+        $revoked = $links->revoke('l1', 'owner', $this->at('11:00'));
+
+        self::assertEquals($issued->link->alerted($this->at('10:00'))->revoked('owner', $this->at('11:00')), $revoked);
+        self::assertEquals($revoked, $this->store->get('l1'));
+        self::assertEquals($revoked, $links->revoke('l1', 'admin', $this->at('12:00')));
+        self::assertEquals($revoked, $this->store->get('l1'));
+    }
+
+    public function testAStoreThatMarksItsLinksNeverSavesTheWholeLinkAgain(): void
+    {
+        [, $link] = $this->linkOfAnEarlierVersion('opensesame', alertThreshold: 1);
+        $store = self::createMock(MarkingStore::class);
+        $store->method('findByTokenHash')->willReturn($link);
+        $store->method('get')->willReturn($link);
+        $store->method('markAlerted')->willReturn(true);
+        $store->method('markRevoked')->willReturn(true);
+        $store->expects(self::never())->method('save');
+        $links = $this->linksIn($store, new InterruptedVisits(static fn (): null => null));
+
+        $links->open(TokenHasher::generate(), $this->document('42'), $this->at('10:00'), 'opensesame', $this->visitor('203.0.113.7'));
+        $links->revoke('l1', 'owner', $this->at('11:00'));
+
+        self::assertCount(1, $this->listener->alerts());
+    }
+
+    public function testALinkGoneWhileItOpensIsNotSavedAgain(): void
+    {
+        [, $link] = $this->linkOfAnEarlierVersion('opensesame', alertThreshold: 1);
+        $store = self::createMock(ShareLinkStore::class);
+        $store->method('findByTokenHash')->willReturn($link);
+        $store->method('get')->willReturn(null);
+        $store->expects(self::never())->method('save');
+
+        $opening = $this->linksIn($store, new InterruptedVisits(static fn (): null => null))->open(TokenHasher::generate(), $this->document('42'), $this->at('10:00'), 'opensesame', $this->visitor('203.0.113.7'));
+
+        self::assertSame($link, $opening->link);
+        self::assertSame([], $this->listener->alerts());
+    }
+
+    public function testTheFirstOfTwoRevocationsIsKept(): void
+    {
+        [, $link] = $this->linkOfAnEarlierVersion('opensesame');
+        $first = $link->revoked('admin', $this->at('10:00'));
+        $store = self::createStub(MarkingStore::class);
+        $store->method('get')->willReturn($link, $first);
+        $store->method('markRevoked')->willReturn(false);
+
+        self::assertSame($first, $this->linksIn($store, $this->visits)->revoke('l1', 'owner', $this->at('10:01')));
+    }
+
+    public function testRevokingALinkGoneMeanwhileIsRefused(): void
+    {
+        [, $link] = $this->linkOfAnEarlierVersion('opensesame');
+        $store = self::createStub(MarkingStore::class);
+        $store->method('get')->willReturn($link, null);
+        $store->method('markRevoked')->willReturn(false);
+
+        $this->expectExceptionMessageIs('The sharing is refused: no link has the id "l1".');
+
+        $this->linksIn($store, $this->visits)->revoke('l1', 'owner', $this->at('10:00'));
+    }
+
+    public function testARevocationDoesNotUndoAnAlertRecordedMeanwhile(): void
+    {
+        $issued = $this->links()->create('l1', 'Press', $this->document('42'), 'owner', $this->at('09:00'), alertThreshold: 1);
+        self::assertTrue($this->store->markAlerted('l1', $this->at('10:00')));
+
+        $this->links()->revoke('l1', 'owner', $this->at('11:00'));
+
+        self::assertEquals($issued->link->alerted($this->at('10:00'))->revoked('owner', $this->at('11:00')), $this->store->get('l1'));
+    }
+
+    private function linksIn(ShareLinkStore $store, VisitStore $visits): ShareLinks
+    {
+        return new ShareLinks($store, $visits, $this->salts(), new TokenHasher(self::SECRET), listener: $this->listener, passwordOptions: ['cost' => 4]);
     }
 
     public function testALinkWithoutThresholdIsNeverAlerted(): void

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Phil\ShareLinks;
 
+use DateTimeImmutable;
 use Override;
+use Phil\ShareLinks\Contract\MarksShareLinks;
 use Phil\ShareLinks\Contract\RenewsPasswordHash;
 use Phil\ShareLinks\Contract\ShareLinkStore;
 use SensitiveParameter;
@@ -12,7 +14,7 @@ use SensitiveParameter;
 /**
  * A store for tests and for a script that runs once and exits.
  */
-final class InMemoryShareLinkStore implements ShareLinkStore, RenewsPasswordHash
+final class InMemoryShareLinkStore implements ShareLinkStore, MarksShareLinks, RenewsPasswordHash
 {
     /** @var array<string, ShareLink> by id, in the order they were first saved */
     private array $links = [];
@@ -50,6 +52,32 @@ final class InMemoryShareLinkStore implements ShareLinkStore, RenewsPasswordHash
         }
 
         $this->save($link->withPasswordHash($renewed));
+
+        return true;
+    }
+
+    #[Override]
+    public function markAlerted(string $id, DateTimeImmutable $at): bool
+    {
+        $link = $this->get($id);
+        if (!$link instanceof ShareLink || $link->alertedAt instanceof DateTimeImmutable || $link->revokedAt instanceof DateTimeImmutable) {
+            return false;
+        }
+
+        $this->save($link->alerted($at));
+
+        return true;
+    }
+
+    #[Override]
+    public function markRevoked(string $id, string $by, DateTimeImmutable $at): bool
+    {
+        $link = $this->get($id);
+        if (!$link instanceof ShareLink || $link->revokedAt instanceof DateTimeImmutable) {
+            return false;
+        }
+
+        $this->save($link->revoked($by, $at));
 
         return true;
     }

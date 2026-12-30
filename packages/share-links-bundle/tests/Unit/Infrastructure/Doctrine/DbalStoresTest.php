@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ShareLinksBundle\Tests\Unit\Infrastructure\Doctrine;
 
+use DateInterval;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
@@ -128,6 +129,32 @@ final class DbalStoresTest extends TestCase
 
         self::assertFalse($store->renewPasswordHash('l-1', 'old', 'new'));
         self::assertSame('changed', $store->get('l-1')?->passwordHash);
+    }
+
+    public function testAnAlertAndARevocationAreEachWrittenOnce(): void
+    {
+        $store = new DbalShareLinkStore($this->connection);
+        $link = $this->link('l-1', 'document', '42', 'h1');
+        $other = $this->link('l-2', 'document', '42', 'h2');
+        $store->save($link);
+        $store->save($other);
+
+        $at = new DateTimeImmutable('2026-12-17 10:00:00', new DateTimeZone('UTC'));
+        $later = $at->add(new DateInterval('PT1H'));
+
+        self::assertTrue($store->markAlerted('l-1', $at));
+        self::assertFalse($store->markAlerted('l-1', $later));
+        self::assertTrue($store->markRevoked('l-1', 'owner', $at));
+        self::assertFalse($store->markRevoked('l-1', 'admin', $later));
+        self::assertEquals($link->alerted($at)->revoked('owner', $at), $store->get('l-1'));
+        self::assertEquals($other, $store->get('l-2'));
+
+        self::assertTrue($store->markRevoked('l-2', 'owner', $at));
+        self::assertFalse($store->markAlerted('l-2', $later));
+        self::assertEquals($other->revoked('owner', $at), $store->get('l-2'));
+
+        self::assertFalse($store->markAlerted('l-3', $at));
+        self::assertFalse($store->markRevoked('l-3', 'owner', $at));
     }
 
     public function testTheLinksOfAResourceComeOldestFirst(): void

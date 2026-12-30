@@ -17,6 +17,11 @@ The next version is 0.1.1-alpha.
   that added a null byte and anything after it, opened the link.
 - A password holds at most 4096 bytes: `create()` throws `InvalidShareLink` past them, and `open()` refuses a longer one
   without hashing it.
+- An alert no longer undoes a revocation made while the opening that reaches the threshold was counted: the link was
+  saved whole, as it was read, and opened again. The alert and the revocation are now each written on their own, that
+  opening answers `Revoked`, and two openings at the threshold tell the owner once. **If you wrote your own
+  `ShareLinkStore`, implement `Contract\MarksShareLinks` on it**: without it, the link is read again just before it is
+  saved, which narrows the race without closing it.
 
 The links already created open with the same password, except those whose password is longer than 72 bytes: their hash
 does not tell it from another with the same beginning. Create a new link in their place, and revoke the old one, which
@@ -24,6 +29,8 @@ still opens with the first 72 bytes of its password.
 
 ### Added
 
+- `Contract\MarksShareLinks`, which a `ShareLinkStore` may implement: `markAlerted()` and `markRevoked()`, each one
+  conditional write. `InMemoryShareLinkStore` implements it.
 - `Contract\RenewsPasswordHash`, which a `ShareLinkStore` may implement: an opening with the right password renews a hash
   made with other settings, and writes the hash alone, so a revocation made meanwhile stands. `InMemoryShareLinkStore`
   implements it; a store without it opens its links as before.
