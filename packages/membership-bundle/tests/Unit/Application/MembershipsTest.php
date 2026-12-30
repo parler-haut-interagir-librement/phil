@@ -283,6 +283,25 @@ final class MembershipsTest extends TestCase
         $this->memberships->attach('any', $member, Levels::at('2026-01-02'));
     }
 
+    public function testAUseAndItsBeneficiaryFitTheirColumns(): void
+    {
+        $membership = $this->memberships->grant('ada', 'pass', Source::manual(), Levels::at('2026-01-01'));
+        $longest = str_repeat('é', 255);
+        $use = $this->memberships->recordUse($membership->id, $longest, $longest, Levels::at('2026-02-01'));
+        self::assertSame([$longest, $longest], [$use->usage, $use->beneficiary]);
+
+        foreach (['use' => [$longest.'é', 'bob'], 'beneficiary' => ['ticket-2', $longest.'é']] as $what => [$usage, $beneficiary]) {
+            try {
+                $this->memberships->recordUse($membership->id, $usage, $beneficiary, Levels::at('2026-02-01'));
+                self::fail('The '.$what.' was accepted.');
+            } catch (MembershipRefused $refused) {
+                self::assertSame('The '.$what.' of a membership is named by at most 255 characters of valid UTF-8.', $refused->getMessage());
+            }
+        }
+
+        self::assertSame(1, $membership->uses(), 'A use refused is not counted.');
+    }
+
     public function testTheLongestAttachedMemberIsAccepted(): void
     {
         $membership = $this->memberships->grant('ada', 'family', Source::manual(), Levels::at('2026-01-01'));

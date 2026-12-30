@@ -187,6 +187,12 @@ final readonly class Memberships
      */
     public function recordUse(string $id, string $usage, string $beneficiary, DateTimeImmutable $at, ?DateTimeImmutable $validFrom = null, ?DateTimeImmutable $validUntil = null): MembershipUse
     {
+        foreach (['use' => $usage, 'beneficiary' => $beneficiary] as $what => $reference) {
+            if (1 !== preg_match('/\A.{0,255}\z/us', $reference)) {
+                throw MembershipRefused::referenceTooLong($what);
+            }
+        }
+
         $membership = $this->get($id);
         $status = $membership->statusAt($at);
 

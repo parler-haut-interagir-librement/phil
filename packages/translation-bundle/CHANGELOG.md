@@ -6,6 +6,15 @@ All notable changes to `phil/translation-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.1-alpha.
+
+### Fixed
+
+- A translation whose origin is longer than 255 characters, which an imported TMX file may hold, is refused by an
+  `InvalidRecord` before the database.
+
 ## 0.4.0-alpha - 2026-12-29
 
 The [upgrade guide](UPGRADE.md) says what an application does about it.
