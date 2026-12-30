@@ -6,6 +6,15 @@ All notable changes to `phil/qr-attendance` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.3-alpha.
+
+### Changed
+
+- Requires `phil/checkin` 0.4, the minor version released with it, and no earlier one.
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ## 0.1.2-alpha - 2026-12-18
 
 ### Security
