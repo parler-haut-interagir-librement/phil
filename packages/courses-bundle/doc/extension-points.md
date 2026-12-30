@@ -208,12 +208,13 @@ them.
 
 ## `ScormAttemptRepository`
 
-Where the SCORM attempts and their tracking data are kept: `add()` for an attempt that begins, `save()` for
-its changes — which throws `AttemptRefused` once the attempt is erased —, `find()`, `latest()` — the learner's last
-attempt at an activity —, `ofEnrollments()` and `removeOfEnrollments()`, which the privacy module reads and erases through.
-`DbalScormAttemptRepository` keeps them through DBAL, with the seconds the sessions of each attempt ran by the server's
-clock; an application that keeps them elsewhere aliases the port to its own service, and keeps `elapsed` and
-`sessionOpenedAt`, which the time limits are counted from.
+Where the SCORM attempts and their tracking data are kept: `add()` for an attempt that begins, `save()` for its changes
+— which throws `AttemptRefused` once the attempt is erased, or when `ScormAttempt::follows()` says another request ended
+its session or opened the next —, `find()`, `latest()` — the learner's last attempt at an activity —, `ofEnrollments()`
+and `removeOfEnrollments()`, which the privacy module reads and erases through. `DbalScormAttemptRepository` keeps them
+through DBAL, with the seconds the sessions of each attempt ran by the server's clock; an application that keeps them
+elsewhere aliases the port to its own service, and keeps `elapsed` and `sessionOpenedAt`, which the time limits are
+counted from.
 
 ## Events
 

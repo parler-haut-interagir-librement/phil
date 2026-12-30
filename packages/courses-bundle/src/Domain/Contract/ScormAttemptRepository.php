@@ -23,7 +23,9 @@ interface ScormAttemptRepository
     /**
      * Keeps what changed in an attempt.
      *
-     * @throws AttemptRefused when the attempt was erased meanwhile: it stays erased
+     * @throws AttemptRefused when the attempt was erased meanwhile: it stays erased; or when another request ended its
+     *                        session or opened the next one meanwhile, as `ScormAttempt::follows()` tells: what that
+     *                        request kept stays
      */
     public function save(ScormAttempt $attempt): void;
 

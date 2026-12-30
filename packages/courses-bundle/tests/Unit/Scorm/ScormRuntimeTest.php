@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\CoursesBundle\Tests\Unit\Scorm;
 
+use DateTimeImmutable;
+use Doctrine\DBAL\DriverManager;
 use Phil\CoursesBundle\Application\ActivityType\ScormActivity;
 use Phil\CoursesBundle\Application\Launch;
 use Phil\CoursesBundle\Application\LaunchWindow;
@@ -22,12 +24,17 @@ use Phil\CoursesBundle\Domain\Model\Progress;
 use Phil\CoursesBundle\Domain\Model\ScormAttempt;
 use Phil\CoursesBundle\Domain\Progress\CompletionRequirement;
 use Phil\CoursesBundle\Domain\Scorm\AttemptState;
+use Phil\CoursesBundle\Domain\ValueObject\ActivityId;
+use Phil\CoursesBundle\Domain\ValueObject\EnrollmentId;
 use Phil\CoursesBundle\Domain\ValueObject\LearnerId;
 use Phil\CoursesBundle\Domain\ValueObject\ScormAttemptId;
+use Phil\CoursesBundle\Infrastructure\Doctrine\CourseTables;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalScormAttemptRepository;
+use Phil\CoursesBundle\Tests\Unit\Fixture\MeanwhileConnection;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Store;
 use Phil\ElearningPackages\Runtime\ScormVersion;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ScormRuntime::class)]
@@ -120,6 +127,133 @@ final class ScormRuntimeTest extends TestCase
         $progress = $this->store->enrollments->progresses($enrollment)[$activity->id->value];
         self::assertSame([1, true], [$progress->failures, $progress->success]);
         self::assertTrue($progress->isSatisfied());
+    }
+
+    public function testAnEndSentAgainIsRefusedAndCountsItsFailureOnce(): void
+    {
+        [$activity, $enrollment] = $this->activity('scorm2004', [], CompletionRequirement::Passed, 2);
+        $launch = $this->store->scorm->launch($activity, $enrollment);
+        $values = ['cmi.success_status' => 'failed', 'cmi.exit' => 'normal'];
+        self::assertTrue($this->store->scorm->commit($launch->token, $values, true)->ended);
+
+        try {
+            $this->store->scorm->commit($launch->token, $values, true);
+            self::fail('The session is over.');
+        } catch (AttemptRefused $attemptRefused) {
+            self::assertTrue($attemptRefused->closed);
+        }
+
+        self::assertSame(1, $this->store->enrollments->progresses($enrollment)[$activity->id->value]->failures);
+        self::assertCount(1, $this->store->attemptStore->ofEnrollments($enrollment->id));
+    }
+
+    public function testTheFailureOfASessionLeftRunningCountsBeforeANewAttemptBegins(): void
+    {
+        [$activity, $enrollment] = $this->activity('scorm2004', [], CompletionRequirement::Passed, 1);
+        $launch = $this->store->scorm->launch($activity, $enrollment);
+        $this->store->scorm->commit($launch->token, ['cmi.success_status' => 'failed', 'cmi.exit' => 'normal'], false);
+
+        try {
+            $this->store->scorm->launch($activity, $enrollment);
+            self::fail('The only try is spent.');
+        } catch (ActivityUnavailable $activityUnavailable) {
+            self::assertSame('This activity is not open: it is out of tries.', $activityUnavailable->getMessage());
+        }
+
+        self::assertCount(1, $this->store->attemptStore->ofEnrollments($enrollment->id));
+        self::assertSame(1, $this->store->enrollments->progresses($enrollment)[$activity->id->value]->failures);
+
+        $this->store->enrollments->grantTry($enrollment, $activity);
+        self::assertSame(2, $this->store->scorm->launch($activity, $enrollment)->number);
+    }
+
+    public function testTwoEndsOfASessionAtOnceCountOneFailure(): void
+    {
+        $connection = $this->meanwhileStore();
+        [$activity, $enrollment] = $this->activity('scorm2004', [], CompletionRequirement::Passed, 2);
+        $launch = $this->store->scorm->launch($activity, $enrollment);
+        $end = fn (): CommitAnswer => $this->store->scorm->commit($launch->token, ['cmi.success_status' => 'failed', 'cmi.exit' => 'normal'], true);
+        $connection->meanwhile = $end;
+
+        try {
+            $end();
+            self::fail('The other request ended the session.');
+        } catch (AttemptRefused $attemptRefused) {
+            self::assertTrue($attemptRefused->closed);
+        }
+
+        self::assertSame(1, $this->store->enrollments->progresses($enrollment)[$activity->id->value]->failures);
+    }
+
+    public function testACommitLateBehindTheEndOfItsSessionDoesNotOpenItAgain(): void
+    {
+        foreach (['suspend', 'normal', ''] as $exit) {
+            $connection = $this->meanwhileStore();
+            [$activity, $enrollment] = $this->activity('scorm2004');
+            $launch = $this->store->scorm->launch($activity, $enrollment);
+            $connection->meanwhile = fn (): CommitAnswer => $this->store->scorm->commit($launch->token, ['cmi.location' => 'last', 'cmi.exit' => $exit], true);
+
+            try {
+                $this->store->scorm->commit($launch->token, ['cmi.location' => 'late'], false);
+                self::fail('The session is over.');
+            } catch (AttemptRefused $attemptRefused) {
+                self::assertTrue($attemptRefused->closed);
+            }
+
+            $attempt = $this->store->attemptStore->find($launch->attempt);
+            self::assertNotNull($attempt);
+            self::assertSame('last', $attempt->data['cmi.location']);
+            self::assertNotSame(AttemptState::Running, $attempt->state);
+        }
+    }
+
+    public function testACommitLateBehindANewerLaunchIsRefused(): void
+    {
+        $connection = $this->meanwhileStore();
+        [$activity, $enrollment] = $this->activity('scorm12');
+        $launch = $this->store->scorm->launch($activity, $enrollment);
+        $this->store->scorm->commit($launch->token, ['cmi.core.lesson_status' => 'incomplete'], false);
+        $connection->meanwhile = fn (): ScormLaunch => $this->store->scorm->launch($activity, $enrollment);
+
+        try {
+            $this->store->scorm->commit($launch->token, ['cmi.core.lesson_location' => 'late'], false);
+            self::fail('A newer session runs.');
+        } catch (AttemptRefused $attemptRefused) {
+            self::assertTrue($attemptRefused->closed);
+        }
+
+        self::assertSame(2, $this->store->attemptStore->find($launch->attempt)?->session);
+    }
+
+    #[TestWith([AttemptState::Running, 2, AttemptState::Running, 2, true])]
+    #[TestWith([AttemptState::Ended, 2, AttemptState::Running, 2, true])]
+    #[TestWith([AttemptState::Running, 3, AttemptState::Paused, 2, true])]
+    #[TestWith([AttemptState::Running, 3, AttemptState::Ended, 2, true])]
+    #[TestWith([AttemptState::Ended, 2, AttemptState::Paused, 2, true])]
+    #[TestWith([AttemptState::Ended, 2, AttemptState::Suspended, 2, true])]
+    #[TestWith([AttemptState::Ended, 2, AttemptState::Ended, 2, false])]
+    #[TestWith([AttemptState::Running, 2, AttemptState::Paused, 2, false])]
+    #[TestWith([AttemptState::Suspended, 2, AttemptState::Suspended, 2, false])]
+    #[TestWith([AttemptState::Ended, 2, AttemptState::Running, 3, false])]
+    #[TestWith([AttemptState::Running, 2, AttemptState::Running, 3, false])]
+    public function testAnAttemptReplacesOnlyWhatItFollows(AttemptState $state, int $session, AttemptState $kept, int $keptSession, bool $follows): void
+    {
+        $attempt = new ScormAttempt(ScormAttemptId::generate(), EnrollmentId::generate(), ActivityId::generate(), 1, ScormVersion::Scorm12, new DateTimeImmutable('2026-12-30'), $state, max(0, $session));
+
+        self::assertSame($follows, $attempt->follows($kept, $keptSession));
+    }
+
+    public function testALaunchWhoseSessionEndsMeanwhileAsksForAnother(): void
+    {
+        $connection = $this->meanwhileStore();
+        [$activity, $enrollment] = $this->activity('scorm2004');
+        $launch = $this->store->scorm->launch($activity, $enrollment);
+        $connection->meanwhile = fn (): CommitAnswer => $this->store->scorm->commit($launch->token, ['cmi.exit' => 'normal'], true);
+
+        $this->expectException(ActivityUnavailable::class);
+        $this->expectExceptionMessageIs('Another page of this activity ended its session meanwhile: launch it again.');
+
+        $this->store->scorm->launch($activity, $enrollment);
     }
 
     public function testASessionOfScorm12LeftIncompleteGoesOnWithTheSameData(): void
@@ -215,6 +349,21 @@ final class ScormRuntimeTest extends TestCase
         self::assertNotNull($this->store->scorm->commit($launch->token, [], false, LearnerId::of('ada'))->token);
     }
 
+    public function testACommitWhoseEnrollmentIsGoneIsRefused(): void
+    {
+        [$activity, $enrollment] = $this->activity('scorm2004');
+        $launch = $this->store->scorm->launch($activity, $enrollment);
+        // An erasure takes both rows; here the attempt was read just before.
+        $this->store->connection->executeStatement('PRAGMA foreign_keys = OFF');
+        $this->store->connection->executeStatement('DELETE FROM '.CourseTables::ENROLLMENT);
+        self::assertNotNull($this->store->attemptStore->find($launch->attempt));
+
+        $this->expectException(AttemptRefused::class);
+        $this->expectExceptionMessageIs('The attempt of this token is unknown.');
+
+        $this->store->scorm->commit($launch->token, ['cmi.location' => 'p1'], false);
+    }
+
     public function testAnActivityWithoutAVersionOrWithAWrongValueIsNotLaunched(): void
     {
         [$activity, $enrollment] = $this->activity(null);
@@ -287,6 +436,19 @@ final class ScormRuntimeTest extends TestCase
         $this->expectException(AttemptRefused::class);
         $this->expectExceptionMessageIs('The attempt token expired: launch the activity again.');
         $tokens->verify($token);
+    }
+
+    /**
+     * Starts again on a connection where another request can act just before a transaction.
+     */
+    private function meanwhileStore(): MeanwhileConnection
+    {
+        $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true, 'wrapperClass' => MeanwhileConnection::class]);
+        self::assertInstanceOf(MeanwhileConnection::class, $connection);
+        Store::create($connection);
+        $this->store = new Store($connection);
+
+        return $connection;
     }
 
     /**

@@ -215,12 +215,13 @@ implémente.
 
 ## `ScormAttemptRepository`
 
-L'endroit où sont conservées les tentatives SCORM et leurs données de suivi : `add()` pour une
-tentative qui commence, `save()` pour ses changements — qui lève `AttemptRefused` une fois la tentative effacée —, `find()`, `latest()` — la dernière
-tentative de l'apprenant à une activité —, `ofEnrollments()` et `removeOfEnrollments()`, par lesquels le module de vie
-privée lit et efface. `DbalScormAttemptRepository` les conserve par DBAL, avec les secondes qu'ont duré les sessions de chaque tentative
-selon l'horloge du serveur ; une application qui les conserve ailleurs fait de l'alias du port son propre service, et
-conserve `elapsed` et `sessionOpenedAt`, d'où sont comptées les limites de temps.
+L'endroit où sont conservées les tentatives SCORM et leurs données de suivi : `add()` pour une tentative qui commence,
+`save()` pour ses changements — qui lève `AttemptRefused` une fois la tentative effacée, ou quand
+`ScormAttempt::follows()` dit qu'une autre requête a mis fin à sa session ou ouvert la suivante —, `find()`, `latest()`
+— la dernière tentative de l'apprenant à une activité —, `ofEnrollments()` et `removeOfEnrollments()`, par lesquels le
+module de vie privée lit et efface. `DbalScormAttemptRepository` les conserve par DBAL, avec les secondes qu'ont duré
+les sessions de chaque tentative selon l'horloge du serveur ; une application qui les conserve ailleurs fait de l'alias
+du port son propre service, et conserve `elapsed` et `sessionOpenedAt`, d'où sont comptées les limites de temps.
 
 ## Événements
 
