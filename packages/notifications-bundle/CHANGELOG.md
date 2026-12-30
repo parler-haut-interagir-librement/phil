@@ -6,6 +6,16 @@ All notable changes to `phil/notifications-bundle` will be documented in this fi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.9.1-alpha.
+
+### Added
+
+- `DeliveryGuard`: a service of the application or of a bundle says whether a queued notification still holds when it is
+  delivered. A refused one ends as `DeliveryStatus::Withdrawn`, with nothing kept nor sent; a `match` over the statuses
+  needs that case.
+
 ## 0.9.0-alpha - 2026-12-29
 
 See [Upgrading from 0.8](doc/installation.md#upgrading-from-08).

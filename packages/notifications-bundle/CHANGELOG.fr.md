@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2e3f27261b97417b0e9bf1acd9f0746efffdc88089416f1463e02f14a23bcf5d -->
+<!-- phil-dev source-sha256=f2dbcc277c1a5a42b46efa84dc574bb06efb1edb649ac0e29422f89aefbae37e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/notifications-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.9.1-alpha.
+
+### Ajouté
+
+- `DeliveryGuard` : un service de l'application ou d'un bundle dit si une notification en file tient encore à sa
+  livraison. Une notification refusée finit en `DeliveryStatus::Withdrawn`, sans que rien soit gardé ni envoyé ; un
+  `match` sur les statuts doit prévoir ce cas.
 
 ## 0.9.0-alpha - 2026-12-29
 

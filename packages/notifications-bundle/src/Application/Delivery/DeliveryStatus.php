@@ -21,6 +21,9 @@ enum DeliveryStatus: string
     /** The recipient reached their limit: the centre kept it, no other channel was tried. */
     case RateLimited = 'rate_limited';
 
+    /** A delivery guard says it no longer holds: nothing was kept nor sent. */
+    case Withdrawn = 'withdrawn';
+
     /** No channel took it; in the `first_success` mode, none outside the centre, whether the centre kept it or not. */
     case Failed = 'failed';
 }

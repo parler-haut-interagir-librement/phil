@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b7a31a5eab14a896c8aebc898e2485070d9f533a3911ea64d5f30555d206cce -->
+<!-- phil-dev source-sha256=a0c838396b39fba4e4b732e89ed5c468d604b0971597a5bf48ca1c72d4b2be69 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise. Chaque port est une interface d'un espace de noms
@@ -70,6 +70,20 @@ voir [Résumé et conservation](digest.md#suivi-des-ouvertures-et-des-clics).
 |---|---|
 | `opens(string $recipient): bool` | Si les ouvertures peuvent être comptées |
 | `clicks(string $recipient): bool` | Si les clics peuvent être suivis |
+
+### `DeliveryGuard`
+
+`Phil\NotificationsBundle\Application\Contract\DeliveryGuard` : configuré automatiquement, étiquette
+`phil_notifications.delivery_guard`. Une notification en file peut ne plus être vraie quand un *worker* la livre : la
+personne a été effacée, la tâche qu'elle rappelle est faite. Chaque garde qui connaît le type est interrogée avant que
+quoi que ce soit soit gardé ou envoyé, et un seul refus termine la livraison en `withdrawn` ; voir
+[Livraison](delivery.md#le-résultat). Une exception remonte, pour que Messenger réessaie : rien n'est envoyé dans le
+doute.
+
+| Méthode | Contrat |
+|---|---|
+| `supports(string $type): bool` | Si elle répond pour les notifications de ce type |
+| `holds(SendNotification $message, string $recipient): bool` | Si la notification est encore vraie pour le destinataire, lue dans l'entrepôt plutôt que dans le message |
 
 ## Les ports avec des adaptateurs fournis
 

@@ -67,6 +67,19 @@ recipient agreed that the digests sent to them be followed; without one, no open
 | `opens(string $recipient): bool` | Whether the opens may be counted |
 | `clicks(string $recipient): bool` | Whether the clicks may be followed |
 
+### `DeliveryGuard`
+
+`Phil\NotificationsBundle\Application\Contract\DeliveryGuard` — autoconfigured, tag `phil_notifications.delivery_guard`.
+A queued notification may no longer be true when a worker delivers it: the person was erased, the task it calls for was
+done. Each guard that knows the type is asked before anything is kept or sent, and one refusal ends the delivery as
+`withdrawn`; see [Delivery](delivery.md#the-result). An exception goes up, for Messenger to try again: nothing is sent in
+doubt.
+
+| Method | Contract |
+|---|---|
+| `supports(string $type): bool` | Whether it answers for the notifications of that type |
+| `holds(SendNotification $message, string $recipient): bool` | Whether the notification is still true for the recipient, read from the store rather than from the message |
+
 ## Ports with shipped adapters
 
 ### `ChannelConsent`

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\NotificationsBundle\Tests\Unit\Application;
 
+use Override;
+use Phil\NotificationsBundle\Application\Contract\DeliveryGuard;
 use Phil\NotificationsBundle\Application\Delivery\ChannelOutcome;
 use Phil\NotificationsBundle\Application\Delivery\DeliveryMode;
 use Phil\NotificationsBundle\Application\Delivery\DeliveryStatus;
@@ -21,6 +23,7 @@ use Phil\NotificationsBundle\Infrastructure\Memory\InMemoryNotificationRepositor
 use Phil\NotificationsBundle\Tests\Unit\Fixture\Directory;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\Logs;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\Preferences;
+use Phil\NotificationsBundle\Tests\Unit\Fixture\RecordingGuard;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\RecordingNotifier;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\RecordingToasts;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\RecordingWebPush;
@@ -28,6 +31,7 @@ use Phil\NotificationsBundle\Tests\Unit\Fixture\Subjects;
 use Phil\NotificationsBundle\Tests\Unit\Fixture\Translator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Notifier\Recipient\NoRecipient;
 use Symfony\Component\Notifier\Recipient\Recipient;
@@ -379,7 +383,59 @@ final class DispatcherTest extends TestCase
         self::assertSame([], $this->notifier->sent);
     }
 
-    private function dispatcher(NotificationType $type, bool $notifier = true, bool $webPush = true, ?Subjects $subjects = null, Directory $directory = new Directory()): NotificationDispatcher
+    public function testANotificationThatNoLongerHoldsReachesNoChannelAndIsNotTriedAgain(): void
+    {
+        $type = new NotificationType('comment.replied', ['site', 'email']);
+        $guard = new RecordingGuard('comment.replied', false);
+
+        foreach ([[$guard], [new RecordingGuard('comment.replied', true), $guard]] as $guards) {
+            $result = $this->dispatcher($type, true, true, null, new Directory(), ...$guards)->deliver($this->message(), '42');
+
+            self::assertSame([DeliveryStatus::Withdrawn, false, []], [$result->status, $result->isRetryable(), $result->channels]);
+        }
+
+        self::assertSame([], $this->repository->everyNotificationOf('42'));
+        self::assertSame([[], [], []], [$this->toasts->published, $this->notifier->sent, $this->webPush->sent]);
+        self::assertSame(['comment.replied for 42', 'comment.replied for 42'], $guard->asked);
+    }
+
+    public function testAGuardAnswersForItsTypesOnly(): void
+    {
+        $other = new RecordingGuard('courses.training.overdue', false);
+        $holding = new RecordingGuard('comment.replied', true);
+
+        self::assertSame(DeliveryStatus::Sent, $this->dispatcher(new NotificationType('comment.replied'), true, true, null, new Directory(), $other, $holding)->deliver($this->message(), '42')->status);
+        self::assertSame([[], ['comment.replied for 42']], [$other->asked, $holding->asked]);
+        self::assertCount(1, $this->repository->everyNotificationOf('42'));
+    }
+
+    public function testAGuardThatCannotAnswerSendsNothing(): void
+    {
+        $guard = new class implements DeliveryGuard {
+            #[Override]
+            public function supports(string $type): bool
+            {
+                return true;
+            }
+
+            #[Override]
+            public function holds(SendNotification $message, string $recipient): never
+            {
+                throw new RuntimeException('The database is down.');
+            }
+        };
+
+        try {
+            $this->dispatcher(new NotificationType('comment.replied'), true, true, null, new Directory(), $guard)->deliver($this->message(), '42');
+            self::fail('The failure is hidden: Messenger would not try again.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('The database is down.', $runtimeException->getMessage());
+        }
+
+        self::assertSame([], $this->repository->everyNotificationOf('42'));
+    }
+
+    private function dispatcher(NotificationType $type, bool $notifier = true, bool $webPush = true, ?Subjects $subjects = null, Directory $directory = new Directory(), DeliveryGuard ...$guards): NotificationDispatcher
     {
         $types = new NotificationTypes($type);
 
@@ -394,6 +450,7 @@ final class DispatcherTest extends TestCase
             $notifier ? $this->notifier : null,
             $webPush ? $this->webPush : null,
             $this->logs,
+            guards: $guards,
         );
     }
 

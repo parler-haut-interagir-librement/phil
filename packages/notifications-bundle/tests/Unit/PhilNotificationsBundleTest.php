@@ -9,6 +9,7 @@ use Phil\NotificationsBundle\Application\ChatMessages;
 use Phil\NotificationsBundle\Application\CheckedCurrentRecipient;
 use Phil\NotificationsBundle\Application\Contract\AudienceProvider;
 use Phil\NotificationsBundle\Application\Contract\CurrentRecipient;
+use Phil\NotificationsBundle\Application\Contract\DeliveryGuard;
 use Phil\NotificationsBundle\Application\Contract\DigestRuns;
 use Phil\NotificationsBundle\Application\Contract\DigestSender;
 use Phil\NotificationsBundle\Application\Contract\DigestUnsubscriber;
@@ -166,6 +167,7 @@ final class PhilNotificationsBundleTest extends TestCase
             new Reference(DeliveryPolicy::class),
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             new Reference(ChatMessages::class),
+            new TaggedIteratorArgument(NotificationsServices::DELIVERY_GUARD_TAG),
         ], $container->getDefinition(NotificationDispatcher::class)->getArguments());
         self::assertSame([[]], $container->getDefinition(ChatMessages::class)->getArguments());
 
@@ -179,6 +181,7 @@ final class PhilNotificationsBundleTest extends TestCase
 
         $autoconfigured = $container->getAutoconfiguredInstanceof();
         self::assertSame([NotificationsServices::SUBJECT_RESOLVER_TAG => [[]]], $autoconfigured[SubjectResolver::class]->getTags());
+        self::assertSame([NotificationsServices::DELIVERY_GUARD_TAG => [[]]], $autoconfigured[DeliveryGuard::class]->getTags());
         self::assertSame([NotificationsServices::AUDIENCE_PROVIDER_TAG => [[]]], $autoconfigured[AudienceProvider::class]->getTags());
     }
 
