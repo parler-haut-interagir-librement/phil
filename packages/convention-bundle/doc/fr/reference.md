@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dcb244d7a51c5090efe5d9680c84a3eef2e9889fee33d56efd19f71828429c4c -->
+<!-- phil-dev source-sha256=b28f3f25d48a6b9420f8c8c0b5d436e4610c038f9462fa382a1ce6daf5bec1d3 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -13,11 +13,12 @@ Chaque type public du paquet, avec son rôle.
 | `Application\Import\ImportReport` | Ce qu'un import a fait : `created`, `unchanged`, `changed`, `missing`, `refused`, `skipped`. |
 | `Application\Frab\FrabExport` | La programmation en horaire frab, `xml()` ou `json()`. Service public. |
 | `Application\Frab\FrabConference` | Le sigle, le titre, le fuseau, la version, l'adresse et le type d'événement de l'horaire. |
-| `Application\ProgrammeCalendar` | Publie, met à jour et dépublie les séances comme événements de `phil/calendar-bundle` ; `draftOf()`. Service public quand `calendar` est actif. |
+| `Application\ProgrammeCalendar` | Publie, met à jour et dépublie les séances comme événements de `phil/calendar-bundle`, et marque l'événement d'une séance annulée ; `draftOf()`. Service public quand `calendar` est actif. |
 | `Application\SessionSeats` | Les tables d'une séance, sa liste d'attente et ses places libres. |
 | `Application\TableSeats` | Une table : son numéro, son meneur, ses joueurs, ses places libres, et si elle est jouable. |
 | `Domain\Contract\ProgrammeStore` | Où la programmation est gardée. Alias public du magasin configuré. |
 | `Domain\Contract\PublicNames` | Le nom qu'une personne a accepté de montrer dans l'export frab, implémenté par l'application. |
+| `Domain\Contract\PublishedSessions` | L'endroit où les séances sont publiées, prévenu de celle qu'on annule. Alias de `ProgrammeCalendar` quand `calendar` est actif. |
 | `Domain\Event\PaidSeatReleased` | Une place payée libérée alors que son argent est gardé : l'inscription, sa commande, le prix, la raison. |
 | `Domain\Event\ReleaseReason` | `Withdrawn`, `SessionCancelled`, `Refunded`. |
 | `Domain\Event\GameMasterWithdrew` | Un meneur a quitté une table : la séance, la table, le meneur, ses joueurs. |

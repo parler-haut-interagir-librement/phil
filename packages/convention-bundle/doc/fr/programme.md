@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a9d6709cf2347254634c9e3466fd23911dcd51ed3b7fdbcaeb6e904d0cf8ca7a -->
+<!-- phil-dev source-sha256=aceb35378385012c20e13f1b7ec7b7699626ea07959a471cbf913dc3cdb13f7e -->
 # La programmation
 
 `Programme` est le service que l'application appelle : il ajoute les salles et les créneaux, programme les séances,
@@ -32,7 +32,8 @@ le même créneau et dans chaque créneau qui le chevauche — *samedi matin* et
 12 h à 13 h, *samedi après-midi*, à partir de 13 h, non. Sinon `schedule()` lève un `ProgrammeConflict` de raison
 `RoomFull`, avec les tables qui restent et les séances qui tiennent les autres.
 
-`cancelSession()` retire une séance et ses inscriptions. Dépubliez-la d'abord si elle était publiée.
+`cancelSession()` retire une séance et ses inscriptions. Si elle est publiée, son événement reste au calendrier, marqué
+annulé : voir [Le calendrier](#le-calendrier).
 
 ## Inscriptions
 
@@ -198,6 +199,15 @@ dans leur fuseau, le nom de sa salle comme emplacement, le lieu de la salle, ses
 étiquettes de la configuration. La séance garde l'identifiant de l'événement, pour que la publier de nouveau mette à
 jour le même événement — après un changement de titre ou de tables. Un événement retiré du calendrier est publié à
 neuf. `unpublish()` retire l'événement et l'oublie ; la séance reste.
+
+Une séance publiée puis annulée garde son événement, marqué annulé : le calendrier n'y prend plus de présence, et les
+flux iCalendar donnent le même `UID` avec `STATUS:CANCELLED` et un `SEQUENCE` plus haut. Un événement disparu d'un flux
+pourrait rester dans l'agenda d'un abonné comme si la séance avait toujours lieu. L'événement est marqué dans la
+transaction qui retire la séance : si le calendrier refuse, la séance est gardée.
+
+La programmation ne connaît plus l'événement ensuite. Pour l'enlever plus tard, gardez son identifiant — le
+`calendarEvent` de la séance — avant d'annuler, et donnez l'événement à `Calendar::remove()`. Pour l'enlever tout de
+suite, quand une séance a été publiée par erreur, appelez `unpublish()` avant `cancelSession()`.
 
 `draftOf()` donne l'`EventDraft` du calendrier pour une séance sans rien enregistrer, pour une application qui remplit
 le reste — une description, une image — avant de programmer l'événement elle-même.

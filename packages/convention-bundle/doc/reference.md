@@ -12,11 +12,12 @@ Every public type of the package, with its role.
 | `Application\Import\ImportReport` | What an import did: `created`, `unchanged`, `changed`, `missing`, `refused`, `skipped`. |
 | `Application\Frab\FrabExport` | The programme as a frab schedule, `xml()` or `json()`. Public service. |
 | `Application\Frab\FrabConference` | The acronym, title, time zone, version, address and event type of the schedule. |
-| `Application\ProgrammeCalendar` | Publishes, updates and unpublishes the sessions as events of `phil/calendar-bundle`; `draftOf()`. Public service when `calendar` is on. |
+| `Application\ProgrammeCalendar` | Publishes, updates and unpublishes the sessions as events of `phil/calendar-bundle`, and marks the event of a session cancelled; `draftOf()`. Public service when `calendar` is on. |
 | `Application\SessionSeats` | The tables of a session, its waiting list and its free seats. |
 | `Application\TableSeats` | A table: its number, game master, players, free seats, and whether it is playable. |
 | `Domain\Contract\ProgrammeStore` | Where the programme is kept. Public alias of the store configured. |
 | `Domain\Contract\PublicNames` | The name a person agreed to show in the frab export, implemented by the application. |
+| `Domain\Contract\PublishedSessions` | Where the sessions are published, told of one that is cancelled. Alias of `ProgrammeCalendar` when `calendar` is on. |
 | `Domain\Event\PaidSeatReleased` | A paid seat given up while its money is held: the sign-up, its order, the fee, the reason. |
 | `Domain\Event\ReleaseReason` | `Withdrawn`, `SessionCancelled`, `Refunded`. |
 | `Domain\Event\GameMasterWithdrew` | A game master left a table: the session, the table, the game master, its players. |

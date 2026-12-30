@@ -66,7 +66,7 @@ use Phil\Phone\PhoneNumber;
 use Phil\SmsBundle\Application\SmsSender;
 
 $sender->preview('Coût : 5 €')->ucs2Triggers; // ['û']: one character moves the text to UCS-2
-$sender->send(PhoneNumber::parse('+33 6 12 34 56 78'), 'Your table is ready.');
+$sender->send(PhoneNumber::parse('+33 6 12 34 56 78'), 'Table {table} is ready.', ['{table}' => 12]);
 ```
 
 ## Requirements

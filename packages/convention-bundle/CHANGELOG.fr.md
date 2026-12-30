@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e75d0558b8cee156ee271e376519cf871135b0ae4c39c1cdcf137970a95309f -->
+<!-- phil-dev source-sha256=d37db38ff49fceafbfda7231cd4657dec5cf0c73c18d5eeb8d172aa89c63dc33 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,10 +24,16 @@ La prochaine version est la 0.3.0-alpha.
 
 - `Programme::refund()` : retire, une fois par remboursement, les places d'une commande qu'il a remboursées.
   `SessionRefunds` l'appelle.
+- `PublishedSessions`, le port qui prévient l'endroit où les séances sont publiées qu'on en annule une. `Programme` le
+  prend en dernier argument, facultatif.
 
 ### Modifié
 
 - **Rupture.** `ProgrammeStore` gagne `recordRefund()`, qu'un magasin à vous implémente.
+- `Programme::cancelSession()` garde au calendrier l'événement d'une séance publiée, marqué annulé : les flux donnent le
+  même `UID` avec `STATUS:CANCELLED` et un `SEQUENCE` plus haut, alors que l'événement restait comme si la séance avait
+  toujours lieu. Appelez d'abord `ProgrammeCalendar::unpublish()` pour retirer plutôt l'événement. Voir
+  [Le calendrier](doc/fr/programme.md#le-calendrier).
 
 ## 0.2.1-alpha - 2026-12-29
 

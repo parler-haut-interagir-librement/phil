@@ -30,7 +30,8 @@ every slot that overlaps it — *Saturday morning* and *Saturday noon* share the
 afternoon*, from 13 h, does not. Otherwise `schedule()` throws a `ProgrammeConflict` of reason `RoomFull`, with the
 tables left and the sessions that hold the others.
 
-`cancelSession()` removes a session and its sign-ups. Unpublish it first if it was published.
+`cancelSession()` removes a session and its sign-ups. If it is published, its event stays in the calendar, marked
+cancelled: see [The calendar](#the-calendar).
 
 ## Sign-ups
 
@@ -192,6 +193,15 @@ their time zone, its room's name as the location, the room's venue, its seats as
 configuration. The session keeps the event's identifier, so that publishing it again updates the same event — after a
 change of title or of tables. An event removed from the calendar is published anew. `unpublish()` removes the event and
 forgets it; the session stays.
+
+A published session that is cancelled keeps its event, marked cancelled: the calendar takes no more attendance for it,
+and the iCalendar feeds give the same `UID` with `STATUS:CANCELLED` and a higher `SEQUENCE`. An event that vanished from
+a feed could stay in a subscriber's calendar as if the session still ran. The event is marked in the transaction that
+removes the session: if the calendar refuses, the session is kept.
+
+The programme no longer knows the event afterwards. To take it off later, keep its identifier — the session's
+`calendarEvent` — before cancelling, and give the event to `Calendar::remove()`. To remove it at once, for a session
+published by mistake, call `unpublish()` before `cancelSession()`.
 
 `draftOf()` gives the calendar's `EventDraft` of a session without saving anything, for an application that fills the
 rest — a description, an image — before it schedules the event itself.

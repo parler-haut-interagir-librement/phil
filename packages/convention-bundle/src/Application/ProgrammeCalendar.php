@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\ConventionBundle\Application;
 
+use Override;
 use Phil\CalendarBundle\Application\Calendar;
 use Phil\CalendarBundle\Application\EventDraft;
 use Phil\CalendarBundle\Domain\Model\Event;
 use Phil\CalendarBundle\Domain\Repository\EventRepository;
 use Phil\CalendarBundle\Domain\Repository\VenueRepository;
 use Phil\ConventionBundle\Domain\Contract\ProgrammeStore;
+use Phil\ConventionBundle\Domain\Contract\PublishedSessions;
 use Phil\ConventionBundle\Domain\Exception\UnknownItem;
 use Phil\ConventionBundle\Domain\ValueObject\Session;
 
@@ -17,9 +19,10 @@ use Phil\ConventionBundle\Domain\ValueObject\Session;
  * The sessions of the programme in phil/calendar-bundle: each published as an event of its slot, at its room's venue,
  * with as many places as its tables have seats, so that the calendar's views, feeds and personal calendars show it.
  *
- * Publishing again updates the same event; the session keeps its identifier.
+ * Publishing again updates the same event; the session keeps its identifier. The event of a session cancelled stays in
+ * the calendar, marked cancelled.
  */
-final readonly class ProgrammeCalendar
+final readonly class ProgrammeCalendar implements PublishedSessions
 {
     /**
      * @param list<string> $tags the tags of the events published, those of the calendar's taxonomy when it has one
@@ -97,5 +100,16 @@ final readonly class ProgrammeCalendar
 
             $this->store->saveSession($game->publishedAs(null));
         });
+    }
+
+    #[Override]
+    public function cancel(Session $session): void
+    {
+        $event = null === $session->calendarEvent ? null : $this->events->get($session->calendarEvent);
+
+        if ($event instanceof Event) {
+            $event->cancel();
+            $this->events->save($event);
+        }
     }
 }

@@ -5,7 +5,7 @@ Every public type of the package, with its role.
 | Type | Role |
 |---|---|
 | `Phil\SmsBundle\PhilSmsBundle` | The bundle: its configuration `phil_sms` and its services. |
-| `Application\SmsSender` | Sends a text after its checks; `preview()` counts its segments. A public service. |
+| `Application\SmsSender` | Sends a text after its checks; `preview()` counts its segments, its parameters in it. A public service. |
 | `Application\SmsReceiver` | Reads a text received: its keyword, the consent, the reply, the event. A public service. |
 | `Application\Consents` | The consent of each number and its proof: `optOut()`, `optIn()`, `isOptedOut()`, `history()`, `key()`. A public service. |
 | `Application\Contract\SubjectPhones` | The numbers of a person, for their access and erasure requests; the application implements it. |

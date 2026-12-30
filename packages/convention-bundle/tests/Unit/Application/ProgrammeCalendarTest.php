@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Override;
 use Phil\CalendarBundle\Application\Calendar;
+use Phil\CalendarBundle\Application\ICalendar;
 use Phil\CalendarBundle\Domain\Model\Venue;
 use Phil\ConventionBundle\Application\Programme;
 use Phil\ConventionBundle\Application\ProgrammeCalendar;
@@ -18,8 +19,10 @@ use Phil\ConventionBundle\Tests\Unit\Fixture\InMemoryEvents;
 use Phil\ConventionBundle\Tests\Unit\Fixture\InMemoryVenues;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use Symfony\Component\Clock\MockClock;
 
+#[CoversClass(Programme::class)]
 #[CoversClass(ProgrammeCalendar::class)]
 final class ProgrammeCalendarTest extends TestCase
 {
@@ -41,8 +44,8 @@ final class ProgrammeCalendarTest extends TestCase
         $venues = new InMemoryVenues();
         $venues->save($this->venue = new Venue('Centre des congrès'));
 
-        $this->programme = new Programme($this->store, new MockClock('2027-04-01'));
         $this->calendar = new ProgrammeCalendar($this->store, new Calendar($this->events), $this->events, $venues, ['Convention', 'Jeux de rôle']);
+        $this->programme = new Programme($this->store, new MockClock('2027-04-01'), published: $this->calendar);
     }
 
     public function testADraftOfTheSession(): void
@@ -135,6 +138,71 @@ final class ProgrammeCalendarTest extends TestCase
         self::assertNull($this->store->session($session->id)?->calendarEvent);
     }
 
+    public function testAPublishedSessionCancelledStaysInTheFeedMarkedCancelled(): void
+    {
+        $session = $this->session();
+        $event = $this->calendar->publish($session->id);
+        $before = $this->feed();
+
+        self::assertStringContainsString("\r\nUID:{$event->id}\r\n", $before);
+        self::assertStringContainsString("\r\nSEQUENCE:0\r\n", $before);
+        self::assertStringContainsString("\r\nSTATUS:CONFIRMED\r\n", $before);
+
+        $this->programme->cancelSession($session->id);
+        $after = $this->feed();
+
+        self::assertNull($this->store->session($session->id));
+        self::assertSame([$event->id => $event], $this->events->events);
+        self::assertStringContainsString("\r\nUID:{$event->id}\r\n", $after);
+        self::assertStringContainsString("\r\nSEQUENCE:1\r\n", $after);
+        self::assertStringContainsString("\r\nSTATUS:CANCELLED\r\n", $after);
+    }
+
+    public function testTheCancelledEventIsSaved(): void
+    {
+        $session = $this->session();
+        $event = $this->calendar->publish($session->id);
+        $this->events->saved = [];
+        $this->programme->cancelSession($session->id);
+
+        self::assertSame([$event->id], $this->events->saved);
+    }
+
+    public function testASessionOutOfTheCalendarIsCancelledWithoutAnEvent(): void
+    {
+        $never = $this->session();
+        $this->programme->cancelSession($never->id);
+
+        $unpublished = $this->session();
+        $this->calendar->publish($unpublished->id);
+        $this->calendar->unpublish($unpublished->id);
+
+        $this->programme->cancelSession($unpublished->id);
+
+        $removed = $this->session();
+        $this->events->remove($this->calendar->publish($removed->id));
+        $this->programme->cancelSession($removed->id);
+
+        self::assertSame([], $this->events->events);
+        self::assertSame([], $this->store->sessions());
+    }
+
+    public function testASessionTheCalendarFailsToCancelIsKept(): void
+    {
+        $session = $this->session();
+        $this->calendar->publish($session->id);
+        $this->events->failure = new RuntimeException('The calendar is away.');
+
+        try {
+            $this->programme->cancelSession($session->id);
+            self::fail('The session was cancelled without its event.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame($this->events->failure, $runtimeException);
+        }
+
+        self::assertInstanceOf(Session::class, $this->store->session($session->id));
+    }
+
     public function testAnUnknownSession(): void
     {
         try {
@@ -147,6 +215,11 @@ final class ProgrammeCalendarTest extends TestCase
         $this->expectException(UnknownItem::class);
 
         $this->calendar->unpublish('nope');
+    }
+
+    private function feed(): string
+    {
+        return ICalendar::of($this->events->all(), new DateTimeImmutable('2027-04-02 UTC'));
     }
 
     private function session(?string $venue = null): Session

@@ -10,6 +10,7 @@ use Phil\CalendarBundle\Domain\Model\Event;
 use Phil\CalendarBundle\Domain\Model\EventHost;
 use Phil\CalendarBundle\Domain\Repository\EventRepository;
 use Phil\CalendarBundle\Domain\ValueObject\Member;
+use RuntimeException;
 
 /**
  * The calendar's events in memory: what publishing the programme reads and writes of them.
@@ -19,10 +20,20 @@ final class InMemoryEvents implements EventRepository
     /** @var array<string, Event> */
     public array $events = [];
 
+    /** @var list<string> the identifiers of the events saved, in order */
+    public array $saved = [];
+
+    public ?RuntimeException $failure = null;
+
     #[Override]
     public function save(Event $event): void
     {
+        if ($this->failure instanceof RuntimeException) {
+            throw $this->failure;
+        }
+
         $this->events[$event->id] = $event;
+        $this->saved[] = $event->id;
     }
 
     #[Override]

@@ -19,6 +19,7 @@ use Phil\ConventionBundle\Application\Import\ProgrammeImport;
 use Phil\ConventionBundle\Application\Programme;
 use Phil\ConventionBundle\Application\ProgrammeCalendar;
 use Phil\ConventionBundle\Domain\Contract\ProgrammeStore;
+use Phil\ConventionBundle\Domain\Contract\PublishedSessions;
 use Phil\ConventionBundle\Infrastructure\Commerce\SessionPurchases;
 use Phil\ConventionBundle\Infrastructure\Commerce\SessionRefunds;
 use Phil\ConventionBundle\Infrastructure\Commerce\SessionSellables;
@@ -133,6 +134,7 @@ final class PhilConventionBundleTest extends TestCase
             new Reference('phil_convention.clock'),
             new Reference('lock.factory'),
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            new Reference(PublishedSessions::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ], $programme->getArguments());
         self::assertSame(Clock::class, $container->getDefinition('phil_convention.clock')->getClass());
         self::assertSame([Clock::class, 'get'], $container->getDefinition('phil_convention.clock')->getFactory());
@@ -235,7 +237,9 @@ final class PhilConventionBundleTest extends TestCase
             ['Convention'],
         ], $definition->getArguments());
         self::assertSame([], $this->load([])->getDefinition(ProgrammeCalendar::class)->getArgument(4));
+        self::assertSame(ProgrammeCalendar::class, (string) $this->load([])->getAlias(PublishedSessions::class));
         self::assertFalse($this->load([['calendar' => false]])->hasDefinition(ProgrammeCalendar::class));
+        self::assertFalse($this->load([['calendar' => false]])->hasAlias(PublishedSessions::class));
     }
 
     public function testTheServicesWork(): void
@@ -260,8 +264,14 @@ final class PhilConventionBundleTest extends TestCase
         $calendar = $container->get(ProgrammeCalendar::class);
         self::assertInstanceOf(ProgrammeCalendar::class, $calendar);
 
-        self::assertSame('Partie', $calendar->publish($session->id)->title());
+        $event = $calendar->publish($session->id);
+
+        self::assertSame('Partie', $event->title());
         self::assertEquals(new DateTimeImmutable('2027-04-01 UTC'), $programme->signUp($session->id, 'ana')->signedAt);
+
+        $programme->cancelSession($session->id);
+
+        self::assertTrue($event->isCancelled());
     }
 
     public function testTheDoctrineStoreIsBuilt(): void

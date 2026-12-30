@@ -6,6 +6,16 @@ All notable changes to `phil/sms-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Added
+
+- `SmsSender::preview()` and `send()` take the parameters of the text: the segments, and the checks before sending, are
+  those of the text once its values are in it. Counted with its placeholders, a text could be announced at two segments
+  and leave in one, or the reverse. See [Parameters](doc/sending-and-receiving.md#parameters).
+
 ## 0.3.0-alpha - 2026-12-29
 
 **When upgrading**: run the migration that the next `doctrine:migrations:diff` writes **before** the new code answers. It

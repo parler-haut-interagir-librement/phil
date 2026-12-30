@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=502e82a2abec3cec50dbc61e9a181120cc64565db25bc7913865b7d8b563ee8a -->
+<!-- phil-dev source-sha256=e7c53e027ec7787e8a9bb8c14aa7a7010ba067ebe14c74b9fdcf8b8fbee081db -->
 # Envoyer et recevoir
 
 ## Segments
@@ -19,11 +19,31 @@ fait passer le texto en UCS-2, chacun une fois, dans l'ordre. `isUcs2BecauseOfOn
 montrer : remplacer ce seul caractère réduit le coût de moitié ou plus. Un texto qui n'est pas en UTF-8, ou plus long
 que 10 000 caractères, est refusé par `InvalidSms`.
 
+### Les paramètres
+
+Un modèle n'est pas le texto que les gens reçoivent : `{code}` prend huit septets, le code six, et un seul nom accentué
+fait passer tout le texto en UCS-2. Donnez à `preview()` et à `send()` le modèle et ses paramètres, chacun sous son
+marqueur entier :
+
+```php
+$template = 'Hello {name}, your code is {code}.';
+
+$sender->preview($template, ['{name}' => 'Zoë', '{code}' => 482913])->segments;
+$sender->send($number, $template, ['{name}' => 'Zoë', '{code}' => 482913]);
+```
+
+Les deux les remplacent de la même façon, puis comptent : ce que l'aperçu annonce est ce qui part. Les valeurs sont mises
+telles quelles, en un seul passage, si bien qu'un nom écrit `{code}` reste un nom ; un marqueur sans valeur reste dans le
+texto. Pour un message à plusieurs personnes, faites l'aperçu avec les valeurs de chacune, puisque leurs segments peuvent
+différer. Un texto déjà traduit ou rendu n'a pas besoin de paramètres.
+
 ## Envoyer
 
-`SmsSender::send(PhoneNumber $to, string $body)` envoie par le texter, après ces vérifications, dans cet ordre :
+`SmsSender::send(PhoneNumber $to, string $body, array $parameters = [])` envoie par le texter, après ces vérifications,
+dans cet ordre :
 
-1. le texto est en UTF-8, dit quelque chose et ne prend pas plus de `max_segments` segments (`InvalidSms`) ;
+1. le texto, ses paramètres en place, est en UTF-8, dit quelque chose et ne prend pas plus de
+   `max_segments` segments (`InvalidSms`) ;
 2. le numéro appartient à un plan de numérotation (`NumberRefused::notValid()`) ;
 3. le numéro est mobile, ou fixe ou mobile, sauf si `require_mobile` vaut `false` (`NumberRefused::notMobile()`) ;
 4. son titulaire n'a pas retiré son consentement (`RecipientOptedOut`).

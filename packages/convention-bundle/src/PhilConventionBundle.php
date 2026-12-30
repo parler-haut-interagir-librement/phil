@@ -17,6 +17,7 @@ use Phil\ConventionBundle\Application\Import\ProgrammeImport;
 use Phil\ConventionBundle\Application\Programme;
 use Phil\ConventionBundle\Application\ProgrammeCalendar;
 use Phil\ConventionBundle\Domain\Contract\ProgrammeStore;
+use Phil\ConventionBundle\Domain\Contract\PublishedSessions;
 use Phil\ConventionBundle\Infrastructure\Commerce\SessionPurchases;
 use Phil\ConventionBundle\Infrastructure\Commerce\SessionRefunds;
 use Phil\ConventionBundle\Infrastructure\Commerce\SessionSellables;
@@ -160,7 +161,8 @@ final class PhilConventionBundle extends AbstractBundle
 
         $store = new Reference(ProgrammeStore::class);
         $events = new Reference(self::EVENT_DISPATCHER, ContainerInterface::NULL_ON_INVALID_REFERENCE);
-        $services->set(Programme::class)->args([$store, new Reference('phil_convention.clock'), new Reference($config['lock_factory']), $events])->public();
+        $published = new Reference(PublishedSessions::class, ContainerInterface::NULL_ON_INVALID_REFERENCE);
+        $services->set(Programme::class)->args([$store, new Reference('phil_convention.clock'), new Reference($config['lock_factory']), $events, $published])->public();
         $services->set(ProgrammeImport::class)->args([new Reference(Programme::class), $store])->public();
         $services->set(FrabExport::class)
             ->args([$store, null === $config['public_names'] ? null : new Reference($config['public_names'])])
@@ -185,6 +187,7 @@ final class PhilConventionBundle extends AbstractBundle
             $services->set(ProgrammeCalendar::class)
                 ->args([$store, new Reference(Calendar::class), new Reference(DoctrineEventRepository::class), new Reference(DoctrineVenueRepository::class), $config['calendar']['tags']])
                 ->public();
+            $services->alias(PublishedSessions::class, ProgrammeCalendar::class);
         }
     }
 }

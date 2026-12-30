@@ -38,7 +38,7 @@ and signage read. A game master who withdraws leaves the table open, and the app
 | Conflicts of rooms and of people, found by `phil/reservation` | Implemented and tested |
 | Sign-ups and scheduling under locks of `symfony/lock`, so that two people never take the last seat | Implemented and tested |
 | The programme in Doctrine DBAL (five tables, added to the ORM's schema) or in memory | Implemented and tested |
-| Sessions published to `phil/calendar-bundle`, updated, unpublished | Implemented and tested |
+| Sessions published to `phil/calendar-bundle`, updated, unpublished, marked cancelled | Implemented and tested |
 | Paid sessions: seats sold through `phil/commerce-bundle`, buyers signed up, seats given up at a refund, seats released told | Implemented and tested |
 | A game master who withdraws: the table kept, its players told | Implemented and tested |
 | Programmes imported from Tabletop.Events and merged without overwriting | Implemented and tested |

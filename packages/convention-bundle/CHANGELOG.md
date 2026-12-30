@@ -22,10 +22,16 @@ The next version is 0.3.0-alpha.
 ### Added
 
 - `Programme::refund()`: withdraws, once per refund, the seats of an order it paid back. `SessionRefunds` calls it.
+- `PublishedSessions`, the port that tells where the sessions are published of one that is cancelled. `Programme` takes
+  it as its last argument, optional.
 
 ### Changed
 
 - **Break.** `ProgrammeStore` gains `recordRefund()`, which a store of your own implements.
+- `Programme::cancelSession()` keeps the event of a published session in the calendar, marked cancelled: the feeds give
+  the same `UID` with `STATUS:CANCELLED` and a higher `SEQUENCE`, where the event stayed as if the session still ran.
+  Call `ProgrammeCalendar::unpublish()` first to remove the event instead. See
+  [The calendar](doc/programme.md#the-calendar).
 
 ## 0.2.1-alpha - 2026-12-29
 
