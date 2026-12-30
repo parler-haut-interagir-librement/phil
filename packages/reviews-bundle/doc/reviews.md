@@ -58,10 +58,12 @@ The review is published as it is written, and the ratings of the subject are com
 ## Changing a review
 
 ```php
-$reviews->edit($review->id, $author, new ReviewContent(5), Compensation::none());
+$reviews->edit($review->id, $author, new ReviewContent(5));                        // the compensation declared stays
+$reviews->edit($review->id, $author, new ReviewContent(5), Compensation::none());  // taken back
 ```
 
 Only the author changes a published review; its edition is dated and the page says « edited ».
+Without a `Compensation`, the one the author declared stays; `Compensation::none()` takes it back.
 
 ## Participants and the verified mark
 

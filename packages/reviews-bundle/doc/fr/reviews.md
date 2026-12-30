@@ -61,10 +61,12 @@ est émis avec les identifiants de l'avis et du sujet.
 ## Modifier un avis
 
 ```php
-$reviews->edit($review->id, $author, new ReviewContent(5), Compensation::none());
+$reviews->edit($review->id, $author, new ReviewContent(5));                        // the compensation declared stays
+$reviews->edit($review->id, $author, new ReviewContent(5), Compensation::none());  // taken back
 ```
 
-Seul l'auteur modifie un avis publié ; sa modification est datée et la page dit « edited ».
+Seul l'auteur modifie un avis publié ; sa modification est datée et la page dit « edited ». Sans
+`Compensation`, celle que l'auteur a déclarée reste ; `Compensation::none()` la retire.
 
 ## Les participants et la mention vérifiée
 
