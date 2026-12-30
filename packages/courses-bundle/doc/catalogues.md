@@ -161,7 +161,9 @@ listener of `OrderPurchased`.
 1. The learner asks for the course on the catalogue page. The page calls the application's `CourseCheckout`, named in
    `phil_courses.catalogues.checkout`, which adds `$entry->sellable()` — `course:<catalogue>/<course>` — to the
    learner's cart, an order whose customer is the learner's identifier, and answers the address of the cart; the page
-   redirects there. Without a checkout, the courses with a price show their price and no form.
+   redirects there. An order holds one unit of a course: a `CourseCheckout` that finds the course in the cart answers the
+   cart's address without adding it again, which `OrderModifier` would refuse with `QuantityRefused`. The same course in
+   two catalogues is two references, and two lines. Without a checkout, the courses with a price show their price and no form.
 2. The store asks `CourseSellables` what the reference sells: the course, described by its title, at its price in that
    catalogue, under the tax category `phil_courses.catalogues.tax_category`, `standard` by default. A course free in
    that catalogue, or no longer in it, is nothing sold.

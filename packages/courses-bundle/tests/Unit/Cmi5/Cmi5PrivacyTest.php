@@ -91,12 +91,11 @@ final class Cmi5PrivacyTest extends TestCase
                 'phil_course_cmi5_session' => ErasureEffect::Deleted,
                 'phil_course_statement' => ErasureEffect::Deleted,
                 'phil_course_state' => ErasureEffect::Deleted,
-                'phil_course_satisfaction' => ErasureEffect::Deleted,
             ], $report->effects, (string) $run);
         }
 
-        self::assertSame([], $privacy->export(DataSubject::fromString('ada')));
-        self::assertSame([[], [], [], []], [$this->store->sessionStore->ofEnrollments($this->ada->id), $this->store->lrs->statementsOf([$this->ada->registration]), $this->store->lrs->statesOf([$this->ada->registration]), $this->store->enrollmentStore->satisfactions($this->ada->id)]);
+        self::assertSame(['registrations', 'satisfactions'], array_keys($privacy->export(DataSubject::fromString('ada'))), 'The rest leaves with the enrollments.');
+        self::assertSame([[], [], []], [$this->store->sessionStore->ofEnrollments($this->ada->id), $this->store->lrs->statementsOf([$this->ada->registration]), $this->store->lrs->statesOf([$this->ada->registration])]);
         self::assertSame(['registrations', 'launch_sessions', 'statements', 'state_documents', 'satisfactions'], array_keys($privacy->export(DataSubject::fromString('eve'))));
         self::assertCount(1, $this->store->sessionStore->ofEnrollments($this->eve->id));
         self::assertSame(1, Store::count($this->store->connection, 'SELECT COUNT(*) FROM '.CourseTables::STATEMENT));
@@ -142,7 +141,6 @@ final class Cmi5PrivacyTest extends TestCase
             'phil_course_cmi5_session' => ErasureEffect::Deleted,
             'phil_course_statement' => ErasureEffect::Deleted,
             'phil_course_state' => ErasureEffect::Deleted,
-            'phil_course_satisfaction' => ErasureEffect::Survives,
             Cmi5Privacy::ELSEWHERE => ErasureEffect::Survives,
         ], $privacy->erase(DataSubject::fromString('ada'))->effects);
         self::assertSame([[], []], [$this->store->lrs->statementsOf([$this->ada->registration]), $this->store->lrs->statesOf([$this->ada->registration])]);
@@ -186,7 +184,7 @@ final class Cmi5PrivacyTest extends TestCase
 
         foreach (['nobody', 'bob', str_repeat('x', LearnerId::MAX_LENGTH + 1)] as $person) {
             self::assertSame([], $privacy->export(DataSubject::fromString($person)), $person);
-            self::assertCount(4, $privacy->erase(DataSubject::fromString($person))->effects);
+            self::assertCount(3, $privacy->erase(DataSubject::fromString($person))->effects);
         }
 
         self::assertSame([], $this->store->sessionStore->ofEnrollments());

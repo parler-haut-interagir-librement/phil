@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=477ab1485424b87160e451ec27ce188bbd795cb37dfd9da072dffcef721fdf9a -->
+<!-- phil-dev source-sha256=89c2b06853b7bc03f1abef73d4f0530dfa4d77b6c1451e2e1f5ed6b2c34c7c7a -->
 # Le modèle de cours
 
 ## Cours, modules et activités
@@ -180,6 +180,23 @@ Le bundle envoie ces événements par le répartiteur PSR-14 ; chacun ne porte q
 | `StatementRecorded` | Un énoncé cmi5 ou xAPI a été accepté ou émis, et remis à l'entrepôt de traces d'apprentissage |
 | `TrainingAssigned`, `ObligationOverdue`, `ObligationRenewed`, `EnrollmentRenewed`, `CreditsGranted` | La formation obligatoire : voir [formation obligatoire](mandatory-training.md#événements) |
 | `LearnerEnrolledInPath`, `PathCompleted` | Les parcours d'apprentissage : voir [parcours d'apprentissage](learning-paths.md#événements) |
+
+## Vie privée
+
+Avec phil/privacy-bundle installé, `EnrollmentsPrivacy` donne les inscriptions d'un apprenant dans une demande d'accès —
+le cours, quand il s'y est inscrit et l'a terminé, son cycle, sa progression dans chaque activité et ses demandes de
+seconde chance, avec le motif, la décision et la note — et les efface dans une demande d'effacement, sous le module
+`courses_enrollments`.
+
+| Entrepôt | Effacement |
+|---|---|
+| `phil_course_enrollment`, `phil_course_progress`, `phil_course_satisfaction`, `phil_course_imported_result` | `deleted` |
+| `phil_course_retry` | `redacted` : les demandes de la personne sont supprimées, et celles des autres qu'elle a décidées perdent son nom |
+
+L'effacement supprime les inscriptions et tout ce qui est gardé sous elles, tentatives SCORM et enregistrements cmi5
+compris, quel que soit le module qui s'exécute en premier. Avec un entrepôt de traces d'apprentissage distant, exportez
+d'abord : les enregistrements (registrations), par lesquels son exploitant retrouve les énoncés, sont supprimés aussi.
+Retirez la personne des groupes à qui un cours est assigné, sinon la prochaine exécution l'inscrit de nouveau.
 
 ## Les pages
 

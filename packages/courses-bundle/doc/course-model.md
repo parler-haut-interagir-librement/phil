@@ -176,6 +176,23 @@ The bundle dispatches these events through the PSR-14 dispatcher; each carries i
 | `TrainingAssigned`, `ObligationOverdue`, `ObligationRenewed`, `EnrollmentRenewed`, `CreditsGranted` | The mandatory training: see [mandatory training](mandatory-training.md#events) |
 | `LearnerEnrolledInPath`, `PathCompleted` | The learning paths: see [learning paths](learning-paths.md#events) |
 
+## Privacy
+
+With phil/privacy-bundle installed, `EnrollmentsPrivacy` gives a learner's enrollments in an access request — the
+course, when they enrolled and completed it, their cycle, their progress in each activity and their requests for a
+second chance, with the reason, the decision and the note — and erases them in an erasure request, under the module
+`courses_enrollments`.
+
+| Store | Erasure |
+|---|---|
+| `phil_course_enrollment`, `phil_course_progress`, `phil_course_satisfaction`, `phil_course_imported_result` | `deleted` |
+| `phil_course_retry` | `redacted`: the person's own requests are deleted, and the requests they decided for others lose their name |
+
+The erasure deletes the enrollments with everything kept under them, the SCORM attempts and the cmi5 records included,
+whichever module runs first. Export first when a remote learning record store is used: the registrations, by which its
+operator finds the statements, are deleted too. Take the person out of the groups assigned a course, or the next run
+enrolls them again.
+
 ## The pages
 
 | Route | Page |

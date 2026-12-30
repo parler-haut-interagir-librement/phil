@@ -103,9 +103,11 @@ use Phil\CoursesBundle\Infrastructure\Http\SecondChancesController;
 use Phil\CoursesBundle\Infrastructure\Http\TrainingController;
 use Phil\CoursesBundle\Infrastructure\Import\ElearningXapiPackageReader;
 use Phil\CoursesBundle\Infrastructure\Notifications\NotificationsTrainingNotifier;
+use Phil\CoursesBundle\Infrastructure\Notifications\TrainingDeliveryGuard;
 use Phil\CoursesBundle\Infrastructure\Organizations\OrganizationsLearnerUnits;
 use Phil\CoursesBundle\Infrastructure\Organizations\OrganizationsTrainingUnits;
 use Phil\CoursesBundle\Infrastructure\Privacy\Cmi5Privacy;
+use Phil\CoursesBundle\Infrastructure\Privacy\EnrollmentsPrivacy;
 use Phil\CoursesBundle\Infrastructure\Privacy\PathsPrivacy;
 use Phil\CoursesBundle\Infrastructure\Privacy\ScormPrivacy;
 use Phil\CoursesBundle\Infrastructure\Privacy\TrainingPrivacy;
@@ -164,7 +166,7 @@ final class PhilCoursesBundleTest extends TestCase
         self::assertSame(RoutedCmi5Endpoints::class, (string) $container->getAlias(Cmi5Endpoints::class));
         self::assertSame(['UTC'], $container->getDefinition('phil_courses.site_zone')->getArguments());
         self::assertEquals([null, new Reference(ContentSignatures::class), false], $container->getDefinition(ContentUrls::class)->getArguments());
-        self::assertEquals([new Reference('clock'), '%kernel.secret%', ContentSignatures::TTL], $container->getDefinition(ContentSignatures::class)->getArguments());
+        self::assertEquals([new Reference('clock'), '%kernel.secret%', ContentSignatures::TTL, []], $container->getDefinition(ContentSignatures::class)->getArguments());
         self::assertSame([null, 14_400, false], $container->getDefinition(Cmi5Settings::class)->getArguments());
         self::assertSame('%kernel.secret%', $container->getDefinition(Cmi5Tokens::class)->getArgument(2));
         self::assertSame([PackageLimits::ARCHIVE_BYTES, PackageLimits::ENTRIES, PackageLimits::ENTRY_BYTES, PackageLimits::TOTAL_BYTES, PackageLimits::RATIO, PackageLimits::MANIFEST_BYTES, PackageLimits::DEPTH, PackageLimits::ITEMS, PackageLimits::MANIFEST_NODES, PackageLimits::MANIFEST_DEPTH, PackageLimits::REFERENCES, PackageLimits::REFERENCE_BYTES], $container->getDefinition(PackageLimits::class)->getArguments());
@@ -212,7 +214,7 @@ final class PhilCoursesBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(FilesystemContentStorage::class));
         self::assertSame('app.lrs', (string) $container->getAlias(LearningRecordStore::class));
         self::assertEquals(['https://Content.example.org:8443/files', new Reference(ContentSignatures::class), true], $container->getDefinition(ContentUrls::class)->getArguments());
-        self::assertEquals([new Reference('clock'), 'content secret', 900], $container->getDefinition(ContentSignatures::class)->getArguments());
+        self::assertEquals([new Reference('clock'), 'content secret', 900, []], $container->getDefinition(ContentSignatures::class)->getArguments());
         self::assertSame(['https://learn.example.org/', 600, true], $container->getDefinition(Cmi5Settings::class)->getArguments());
         self::assertSame('own', $container->getDefinition(Cmi5Tokens::class)->getArgument(2));
         self::assertSame([10, 2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13], $container->getDefinition(PackageLimits::class)->getArguments());
@@ -279,6 +281,25 @@ final class PhilCoursesBundleTest extends TestCase
                 self::assertTrue($accepted, 'The time to live is accepted: '.$ttl);
             } catch (InvalidConfigurationException) {
                 self::assertFalse($accepted, 'The time to live is refused: '.$ttl);
+            }
+        }
+    }
+
+    public function testTheFormerSecretsAreGivenToWhatSigns(): void
+    {
+        foreach (['content' => [ContentSignatures::class, 3], 'scorm' => [ScormTokens::class, 3], 'cmi5' => [Cmi5Tokens::class, 3]] as $section => [$service, $argument]) {
+            $seven = array_map(static fn (int $index): string => 'former '.$index, range(1, 7));
+
+            self::assertSame([], $this->load([])->getDefinition($service)->getArgument($argument), $section);
+            self::assertSame($seven, $this->load([[$section => ['previous_secrets' => $seven]]])->getDefinition($service)->getArgument($argument), $section);
+
+            foreach ([[''], [...$seven, 'one more']] as $refused) {
+                try {
+                    $this->load([[$section => ['previous_secrets' => $refused]]]);
+                    self::fail('The former secrets are accepted: '.$section);
+                } catch (InvalidConfigurationException $invalidConfigurationException) {
+                    self::assertStringContainsString('previous_secrets', $invalidConfigurationException->getMessage());
+                }
             }
         }
     }
@@ -364,7 +385,7 @@ final class PhilCoursesBundleTest extends TestCase
             DbalRetryRequestRepository::class, FilesystemContentStorage::class, ImportCommand::class, ImportResultsCommand::class,
             IssueWaivedStatement::class, KitComponents::class, LinkActivity::class, PackageLimits::class, PackageReader::class, PageActivity::class,
             RetriesCommand::class, RoutedCmi5Endpoints::class, SchemaListener::class, ScormActivity::class, SecurityCurrentLearner::class,
-            ZipPackageOpener::class, 'phil_courses.site_zone', DbalScormAttemptRepository::class, ScormPrivacy::class, Cmi5Privacy::class,
+            ZipPackageOpener::class, 'phil_courses.site_zone', DbalScormAttemptRepository::class, ScormPrivacy::class, Cmi5Privacy::class, EnrollmentsPrivacy::class,
             XapiActivity::class, RunTrainingHandler::class, TrainingCompletions::class, TrainingSettings::class, AssignCommand::class, CreditsCommand::class,
             TrainingCommand::class, DbalAssignmentRepository::class, DbalTranscriptRepository::class, TrainingPrivacy::class, TrainingSchedule::class,
             DbalLearningPathRepository::class, DbalEquivalenceRepository::class, PathCompletions::class, PathsPrivacy::class,
@@ -591,6 +612,9 @@ final class PhilCoursesBundleTest extends TestCase
         $notified = $this->load([], ['PhilNotificationsBundle']);
         self::assertSame(NotificationsTrainingNotifier::class, (string) $notified->getAlias(TrainingNotifier::class));
         self::assertEquals([new Reference(Notifications::class), new Reference('phil_courses.site_zone')], $notified->getDefinition(NotificationsTrainingNotifier::class)->getArguments());
+        self::assertEquals([new Reference(AssignmentRepository::class)], $notified->getDefinition(TrainingDeliveryGuard::class)->getArguments());
+        self::assertTrue($notified->getDefinition(TrainingDeliveryGuard::class)->hasTag('phil_notifications.delivery_guard'));
+        self::assertFalse($container->hasDefinition(TrainingDeliveryGuard::class));
 
         self::assertFalse($this->load([['training' => ['schedule' => false]]])->hasDefinition(TrainingSchedule::class));
 

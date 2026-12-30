@@ -20,8 +20,6 @@ use Phil\CoursesBundle\Domain\Model\Course;
 use Phil\CoursesBundle\Domain\Model\Enrollment;
 use Phil\CoursesBundle\Domain\Model\Obligation;
 use Phil\CoursesBundle\Domain\Training\AssigneeKind;
-use Phil\CoursesBundle\Domain\Training\ObligationState;
-use Phil\CoursesBundle\Domain\Training\TrainingNotice;
 use Phil\CoursesBundle\Domain\ValueObject\AssignmentId;
 use Phil\CoursesBundle\Domain\ValueObject\CourseId;
 use Phil\CoursesBundle\Domain\ValueObject\LearnerId;
@@ -38,6 +36,8 @@ use Psr\EventDispatcher\EventDispatcherInterface;
  */
 final readonly class Assignments
 {
+    private NoticeDelivery $notices;
+
     /**
      * @param iterable<AssigneeMembers> $members
      */
@@ -48,10 +48,11 @@ final readonly class Assignments
         private TrainingSettings $settings,
         private ClockInterface $clock,
         private iterable $members = [],
-        private ?TrainingNotifier $notifier = null,
+        ?TrainingNotifier $notifier = null,
         private ?EventDispatcherInterface $events = null,
         private ?Equivalences $equivalences = null,
     ) {
+        $this->notices = new NoticeDelivery($assignments, $notifier);
     }
 
     /**
@@ -144,6 +145,20 @@ final readonly class Assignments
     }
 
     /**
+     * Completes the cycle a renewal just opened with a completion later than the one renewed: the learner took the course
+     * again already, under another assignment of it or in an equivalent course.
+     */
+    public function fulfil(Obligation $obligation, DateTimeImmutable $renewed): void
+    {
+        $assignment = $this->assignments->find($obligation->assignment);
+        $completedAt = max($this->enrollments->of($obligation->course, $obligation->learner)?->completedAt, $this->equivalentCompletion($obligation->course, $obligation->learner));
+
+        if ($assignment instanceof Assignment && $completedAt > $renewed) {
+            $obligation->complete($completedAt, $this->renewal($assignment, $completedAt));
+        }
+    }
+
+    /**
      * @param list<Obligation> $obligations
      *
      * @return list<TrainingStatus>
@@ -185,12 +200,12 @@ final readonly class Assignments
                 $obligation->complete($completedAt, $this->renewal($assignment, $completedAt));
             }
 
+            $obligation->announce();
             $this->assignments->saveObligation($obligation);
             ++$reached;
 
-            if (ObligationState::Completed !== $obligation->state($now, $this->settings->reminderDays)) {
-                $this->notifier?->notify(TrainingNotice::Assigned, $learner->value, $obligation);
-            }
+            // What could not be sent is still owed: the next run sends it, and says so when it fails again.
+            $this->notices->send($obligation);
         }
 
         return $reached;

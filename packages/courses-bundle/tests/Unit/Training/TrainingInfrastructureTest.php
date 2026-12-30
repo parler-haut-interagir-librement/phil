@@ -21,7 +21,9 @@ use Phil\CoursesBundle\Domain\ValueObject\CourseId;
 use Phil\CoursesBundle\Domain\ValueObject\Credits;
 use Phil\CoursesBundle\Domain\ValueObject\LearnerId;
 use Phil\CoursesBundle\Domain\ValueObject\Outcome;
+use Phil\CoursesBundle\Infrastructure\Console\TrainingCommand;
 use Phil\CoursesBundle\Infrastructure\Notifications\NotificationsTrainingNotifier;
+use Phil\CoursesBundle\Infrastructure\Notifications\TrainingDeliveryGuard;
 use Phil\CoursesBundle\Infrastructure\Privacy\TrainingPrivacy;
 use Phil\CoursesBundle\Infrastructure\Scheduler\TrainingSchedule;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Json;
@@ -45,7 +47,12 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionProperty;
+use RuntimeException;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\ArrayInput;
+use Symfony\Component\Console\Output\BufferedOutput;
+use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\Messenger\Envelope;
 use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Scheduler\Generator\MessageContext;
@@ -62,6 +69,7 @@ use Symfony\Component\Translation\Translator;
 #[CoversClass(RunTrainingHandler::class)]
 #[CoversClass(RunTraining::class)]
 #[CoversClass(TrainingPrivacy::class)]
+#[CoversClass(TrainingDeliveryGuard::class)]
 final class TrainingInfrastructureTest extends TestCase
 {
     #[TestWith(['America/Toronto', '2027-01-20'])]
@@ -191,6 +199,124 @@ final class TrainingInfrastructureTest extends TestCase
         $store->assignments->assign($course->id, AssigneeKind::Learner, 'ada', $store->clock->now()->modify('+1 day'));
 
         self::assertEquals(new TrainingReport(0, 1, 0, 0), new RunTrainingHandler($store->run)());
+    }
+
+    public function testARunThatCouldNotSendANoticeFailsSoThatMessengerTriesAgain(): void
+    {
+        $store = new Store();
+        $course = $store->courses->create('Fire safety');
+        $store->assignments->assign($course->id, AssigneeKind::Learner, 'ada', $store->clock->now()->modify('+1 day'));
+        $store->notices->failing = ['due_soon ada'];
+
+        try {
+            new RunTrainingHandler($store->run)();
+            self::fail('The run ended well.');
+        } catch (RuntimeException $runtimeException) {
+            self::assertSame('No due_soon for ada.', $runtimeException->getMessage());
+        }
+
+        $store->notices->failing = [];
+        self::assertSame(0, new RunTrainingHandler($store->run)()->undelivered);
+    }
+
+    public function testTheCommandSaysHowManyNoticesAreStillOwedAndFails(): void
+    {
+        $store = new Store();
+        $course = $store->courses->create('Fire safety');
+        $store->assignments->assign($course->id, AssigneeKind::Learner, 'ada', $store->clock->now()->modify('+1 day'));
+        $store->notices->failing = ['due_soon ada'];
+
+        $output = new BufferedOutput();
+        $command = new TrainingCommand($store->run);
+
+        self::assertSame(Command::FAILURE, $command(new SymfonyStyle(new ArrayInput([]), $output)));
+        $said = (string) preg_replace('/\s+/', ' ', $output->fetch());
+        self::assertStringContainsString('0 members reached, 1 reminders sent, 0 completions renewed.', $said);
+        self::assertStringContainsString('1 notices could not be sent, and leave with the next run: No due_soon for ada.', $said);
+
+        $store->notices->failing = [];
+        self::assertSame(Command::SUCCESS, $command(new SymfonyStyle(new ArrayInput([]), $output)));
+        self::assertStringNotContainsString('could not be sent', $output->fetch());
+    }
+
+    public function testAQueuedNoticeHoldsWhileTheObligationItTellsOfDoes(): void
+    {
+        $store = new Store();
+        $course = $store->courses->create('Fire safety');
+        $page = $store->courses->addActivity($store->courses->addModule($course->id, 'Basics')->id, 'Exits', 'page');
+        $assignment = $store->assignments->assign($course->id, AssigneeKind::Learner, 'ada', $store->clock->now()->modify('+1 day'), 1, LearnerId::of('grace'));
+        $guard = new TrainingDeliveryGuard($store->assignmentStore);
+        $own = static fn (string $cycle = '1'): SendNotification => new SendNotification('courses.training.overdue', ['ada'], subjectType: 'course', subjectId: $course->id->value, data: ['assignment' => $assignment->id->value, 'cycle' => $cycle, 'learner' => 'ada']);
+        $managers = static fn (string $learner = 'ada'): SendNotification => new SendNotification('courses.training.overdue_manager', ['grace'], subjectType: 'course', subjectId: $course->id->value, data: ['assignment' => $assignment->id->value, 'cycle' => '1'], actor: $learner);
+
+        self::assertTrue($guard->supports('courses.training.assigned'));
+        self::assertFalse($guard->supports('courses.path.completed'));
+        self::assertSame([true, true], [$guard->holds($own(), 'ada'), $guard->holds($managers(), 'grace')]);
+        self::assertFalse($guard->holds($own(), 'bob'), 'Nobody assigned it to bob.');
+        self::assertFalse($guard->holds($own('2'), 'ada'), 'Another cycle.');
+        self::assertFalse($guard->holds($managers(), 'olga'), 'Olga did not assign it.');
+        self::assertFalse($guard->holds($managers('bob'), 'grace'));
+        self::assertFalse($guard->holds(new SendNotification('courses.training.overdue', ['ada']), 'ada'), 'Nothing says of which assignment.');
+        self::assertFalse($guard->holds(new SendNotification('courses.training.overdue', ['ada'], data: ['assignment' => $assignment->id->value]), 'ada'), 'Nothing says of which cycle.');
+
+        $store->assignmentStore->removeOf(LearnerId::of('grace'));
+        self::assertSame([true, false], [$guard->holds($own(), 'ada'), $guard->holds($managers(), 'grace')], 'Grace was erased.');
+
+        $enrollment = $store->enrollments->of($course->id, LearnerId::of('ada')) ?? throw new LogicException('Not enrolled.');
+        $store->enrollments->record($enrollment, $page, Outcome::completed());
+        $store->completions->__invoke($store->events->of(CourseCompleted::class)[0]);
+        self::assertFalse($guard->holds($own(), 'ada'), 'Ada completed the course.');
+
+        $store->assignmentStore->removeOf(LearnerId::of('ada'));
+        self::assertFalse($guard->holds($own(), 'ada'), 'Ada was erased.');
+    }
+
+    public function testANoticeToAManagerNobodyNamesIsDropped(): void
+    {
+        $store = new Store();
+        $guard = new TrainingDeliveryGuard($store->assignmentStore);
+        $notice = static fn (?string $actor): SendNotification => new SendNotification('courses.training.overdue_manager', ['grace'], null, 'course', 'c1', ['assignment' => 'gone', 'learner' => 'ada', 'cycle' => 1], $actor);
+
+        self::assertFalse($guard->holds($notice(null), 'grace'));
+        $store->assignmentStore->saveObligation(new Obligation(AssignmentId::of('gone'), CourseId::of('c1'), LearnerId::of('ada'), $store->clock->now(), $store->clock->now()));
+        self::assertFalse($guard->holds($notice('ada'), 'grace'), 'The assignment is gone.');
+    }
+
+    public function testANoticeQueuedBeforeAnErasureWritesNothingAfterIt(): void
+    {
+        $store = new Store();
+        $course = $store->courses->create('Fire safety');
+        $assignment = $store->assignments->assign($course->id, AssigneeKind::Learner, 'ada', $store->clock->now()->modify('+1 day'));
+        $store->assignments->assign($course->id, AssigneeKind::Learner, 'bob', $store->clock->now()->modify('+1 day'));
+        $repository = new InMemoryNotificationRepository();
+        $types = new NotificationTypes(new NotificationType('courses.training.overdue'));
+        $directory = new class implements RecipientDirectory {
+            #[Override]
+            public function contact(string $recipient): null
+            {
+                return null;
+            }
+
+            #[Override]
+            public function displayName(string $id): null
+            {
+                return null;
+            }
+        };
+        $dispatcher = new NotificationDispatcher($types, $repository, new ConfiguredPreferences(), new NotificationRenderer(new Translator('en'), $types, $directory), $directory, new NullToasts(), $store->clock, guards: [new TrainingDeliveryGuard($store->assignmentStore)]);
+        $queue = [];
+
+        foreach (['ada', 'bob'] as $learner) {
+            $of = $store->assignments->of(LearnerId::of($learner))[0]->obligation;
+            $queue[] = new SendNotification('courses.training.overdue', [$learner], subjectType: 'course', subjectId: $course->id->value, data: ['assignment' => $of->assignment->value, 'cycle' => '1', 'learner' => $learner]);
+        }
+
+        new TrainingPrivacy($store->assignmentStore, $store->transcriptStore)->erase(DataSubject::fromString('ada'));
+        array_map(new SendNotificationHandler($dispatcher), $queue);
+
+        self::assertNull($store->assignmentStore->find($assignment->id));
+        self::assertSame([], $repository->everyNotificationOf('ada'));
+        self::assertCount(1, $repository->everyNotificationOf('bob'));
     }
 
     public function testTheTrainingAndTranscriptOfALearnerAreExportedAndErased(): void

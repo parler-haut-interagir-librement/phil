@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c3c93462abb4fd8289c7deaaf44f0d8da11fa1a6f71222a6aff724853dc21531 -->
+<!-- phil-dev source-sha256=84e23f8941628989f364517900ffbc52580a86b9ae25ddf51ddf4f4d76b8eb8a -->
 # Catalogues
 
 Un catalogue liste les cours qu'un apprenant peut suivre. Un site a un catalogue public, montré à tous — visiteurs
@@ -166,7 +166,9 @@ bundle enregistre `CourseSellables`, le `SellableResolver` des références de t
 1. L'apprenant demande le cours sur la page du catalogue. La page appelle le `CourseCheckout` de l'application, nommé dans
    `phil_courses.catalogues.checkout`, qui ajoute `$entry->sellable()` — `course:<catalogue>/<course>` — au panier de
    l'apprenant, une commande dont le client est l'identifiant de l'apprenant, et répond l'adresse du panier ; la page y
-   redirige. Sans passage à la caisse, les cours avec un prix montrent leur prix et aucun formulaire.
+   redirige. Une commande contient une unité d'un cours : un `CourseCheckout` qui trouve le cours au panier rend l'adresse
+   du panier sans l'ajouter de nouveau, ce que `OrderModifier` refuserait par `QuantityRefused`. Le même cours dans deux
+   catalogues fait deux références, et deux lignes. Sans passage à la caisse, les cours avec un prix montrent leur prix et aucun formulaire.
 2. La boutique demande à `CourseSellables` ce que vend la référence : le cours, décrit par son titre, à son prix dans ce
    catalogue, sous la catégorie de taxe `phil_courses.catalogues.tax_category`, `standard` par défaut. Un cours gratuit
    dans ce catalogue, ou qui n'y est plus, n'est rien de vendu.

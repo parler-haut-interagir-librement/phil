@@ -91,7 +91,7 @@ certificate keeps as its evidence. `LearningPaths::completion()` answers the sam
 
 With phil/privacy-bundle, `PathsPrivacy` gives a learner's enrollments in paths — the path, when it began, when it was
 completed — under the module `courses_paths`, and deletes them on an erasure. The enrollments in the courses themselves
-belong to the other modules of the bundle.
+belong to the module `courses_enrollments`: see [the course model](course-model.md#privacy).
 
 ## Pages
 

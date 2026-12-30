@@ -59,8 +59,8 @@ of SCORM 1.2 and the sequencing of SCORM 2004.
 
 ## Importing results
 
-A SCORM package carries no learner results: they live in the previous platform. Its export, as CSV, is imported for an
-imported course:
+A SCORM package carries no learner results: they live in the previous platform. Its export, as a CSV file separated by
+commas, is imported for an imported course:
 
 ```sh
 php bin/console phil:courses:import-results 0192f0c1-5c5e-7a3b-9e1d-0123456789ab var/import/results.csv
@@ -76,6 +76,12 @@ The first line names the columns, in any order:
 | `score` | Optional: a score out of a hundred |
 | `date` | Optional: the moment, in ISO 8601, or a date taken in UTC; now when empty |
 
+A file whose first line lacks `learner`, `item` or `status`, or names a column twice, is refused before anyone is
+enrolled.
+
 The learner is enrolled when they are not. A line that cannot be read is reported by its number and left out, the
 others imported; at most 100 000 lines are read. `ResultImporter::import()` does the same from rows the application
 reads itself.
+
+A corrected file is imported whole: the lines already imported are left, and the command says how many. The same line
+twice in one file is two results. The files imported before 0.11 are not known: do not import one of them again.

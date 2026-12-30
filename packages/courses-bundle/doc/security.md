@@ -88,6 +88,23 @@ until then. It leaves the browser only in the address itself: the content origin
 no-referrer`, and the files are cached `private`. The `launched` statement of a cmi5 unit records the launch URL, its
 prefix included, in the learning record store, as cmi5 asks.
 
+### Changing a secret
+
+The addresses of the content, the tokens of the cmi5 sessions and those of the SCORM attempts are signed under
+`content.secret`, `cmi5.secret` and `scorm.secret`, all three `kernel.secret` by default. A change alone ends the
+sessions under way, and a learner loses what they did not send yet. List the former secret in the `previous_secrets` of
+each: it signs nothing any more, and what it signed holds until it expires.
+
+```yaml
+phil_courses:
+    content: { secret: '%env(COURSES_SECRET)%', previous_secrets: ['%env(FORMER_COURSES_SECRET)%'] }
+    cmi5: { secret: '%env(COURSES_SECRET)%', previous_secrets: ['%env(FORMER_COURSES_SECRET)%'] }
+    scorm: { secret: '%env(COURSES_SECRET)%', previous_secrets: ['%env(FORMER_COURSES_SECRET)%'] }
+```
+
+Drop a former secret once the longest session is over: `content.url_ttl`, `cmi5.session_ttl`, `scorm.token_ttl`. Never
+list a secret that leaked: what was forged under it would be accepted.
+
 ## The frame
 
 The activity page frames content with `sandbox="allow-scripts allow-same-origin allow-forms allow-popups

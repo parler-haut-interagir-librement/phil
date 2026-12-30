@@ -16,7 +16,7 @@ use Phil\CoursesBundle\Domain\ValueObject\ScormAttemptId;
 interface ScormAttemptRepository
 {
     /**
-     * Keeps an attempt that begins.
+     * Keeps an attempt that begins; nothing is kept once its enrollment is erased.
      */
     public function add(ScormAttempt $attempt): void;
 

@@ -18,8 +18,9 @@ use Phil\CoursesBundle\Domain\ValueObject\LearningPathId;
 /**
  * The completions of the courses and of the learning paths, as phil/certificates-bundle asks for them: a course by its
  * identifier in this bundle, a path by its identifier after `path:`, the holder by the learner's identifier, and the
- * identifier of the enrollment that completed the course — or an equivalent course — or the path as the answer. An
- * identifier neither bundle could hold names no completion. Registered only when phil/certificates-bundle is
+ * identifier of the enrollment that completed the course — or an equivalent course — or the path as the answer. From the
+ * second cycle of a course on, `:` and the cycle follow it: a course taken again is another completion, with a
+ * certificate of its own. An identifier neither bundle could hold names no completion. Registered only when phil/certificates-bundle is
  * installed.
  */
 final readonly class CertificatesCourseCompletions implements CourseCompletions
@@ -45,7 +46,11 @@ final readonly class CertificatesCourseCompletions implements CourseCompletions
             return null;
         }
 
-        return $completion instanceof Completion ? $completion->enrollment->value : null;
+        return match (true) {
+            !$completion instanceof Completion => null,
+            1 === $completion->cycle => $completion->enrollment->value,
+            default => $completion->enrollment->value.':'.$completion->cycle,
+        };
     }
 
     private function path(string $path, string $holder): ?string

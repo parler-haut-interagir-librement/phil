@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=599206743130f05657699f5e067cc4bdcb95e9c6c7cdd0d932b8ffb17eba0e56 -->
+<!-- phil-dev source-sha256=0c6db8e726272e277fa69267e9c6ab4a3dcf64bd6d6eab5a1b86cccc5aa7d700 -->
 # Installation
 
 ```sh
@@ -66,6 +66,40 @@ minuscules.
 d'espace : ils les refusent. Les documents d'état, dont le contenu choisit les identifiants, sont comparés avec leur
 longueur : le second de deux qui ne diffèrent que par des espaces finales est refusé par `400` sur MySQL et MariaDB, et
 ne remplace jamais le premier.
+
+### Mise à niveau depuis 0.10
+
+1. **Exécutez la migration avant le nouveau code**, qui lit les nouvelles colonnes. `doctrine:migrations:diff` l'écrit,
+   ou `CourseTables::upgrade()` sans l'ORM : la colonne `cycle` de `phil_course_enrollment`, la colonne `notices` de
+   `phil_course_obligation` et son index, les deux colonnes pouvant être nulles, et la table
+   `phil_course_imported_result`. Chaque ligne est gardée, et aucun avis n'est renvoyé.
+2. **Refaites l'effacement des personnes déjà effacées.** Leurs inscriptions, leur progression et leurs demandes de
+   seconde chance sont encore là ; un effacement se relance sans dommage.
+3. **Facultatif, une fois** : une inscription renouvelée avant cette version compte comme dans son premier cycle, si bien
+   qu'un cours déjà terminé de nouveau rend encore l'ancien certificat jusqu'à son prochain renouvellement. Cette
+   instruction lui donne le cycle de ses obligations ; une personne certifiée pour la première fois à son deuxième cycle
+   peut alors recevoir un second certificat.
+
+   ```sql
+   UPDATE phil_course_enrollment SET cycle = (
+       SELECT MAX(o.cycle) FROM phil_course_obligation o
+       WHERE o.course_id = phil_course_enrollment.course_id AND o.learner = phil_course_enrollment.learner)
+   WHERE EXISTS (
+       SELECT 1 FROM phil_course_obligation o
+       WHERE o.course_id = phil_course_enrollment.course_id AND o.learner = phil_course_enrollment.learner AND o.cycle > 1);
+   ```
+
+4. Un entrepôt propre à l'application suit son port : `EnrollmentRepository` gagne `restart()`, `removeOf()`,
+   `claimImport()` et `releaseImport()`, et perd `removeProgresses()` ; `RetryRequestRepository` gagne `ofEnrollments()`
+   et `forgetDecider()` ; `AssignmentRepository` gagne `claimNotices()` et `returnNotices()`, et ses
+   `replaceObligation()` et `actionable()` suivent de nouvelles conditions. Voir [Points d'extension](extension-points.md).
+5. Un gabarit de l'application par-dessus `transcript.html.twig` prend son jour et ses montants du nouveau, avec la
+   variable `zone` et la fonction `phil_courses_amount()`.
+6. Un `CourseCheckout` n'ajoute plus un cours déjà au panier : voir
+   [Catalogues](catalogues.md#cours-vendus-par-philcommerce-bundle).
+7. Une tâche cron de `phil:courses:training` échoue maintenant quand un avis n'a pas pu partir ; l'exécution suivante
+   l'envoie.
+8. N'importez pas de nouveau un fichier de résultats importé avant cette version : ses lignes ne sont pas connues.
 
 ### Mise à niveau depuis 0.9
 

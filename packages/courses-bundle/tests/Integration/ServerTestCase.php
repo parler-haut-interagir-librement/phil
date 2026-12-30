@@ -27,10 +27,17 @@ use Phil\CoursesBundle\Domain\Exception\StatementRefused;
 use Phil\CoursesBundle\Domain\Model\Activity;
 use Phil\CoursesBundle\Domain\Model\Catalogue;
 use Phil\CoursesBundle\Domain\Model\PathEnrollment;
+use Phil\CoursesBundle\Domain\Model\RetryRequest;
 use Phil\CoursesBundle\Domain\Progress\AvailabilityStatus;
 use Phil\CoursesBundle\Domain\Progress\CompletionRequirement;
+use Phil\CoursesBundle\Domain\Progress\RetryDecision;
 use Phil\CoursesBundle\Domain\Scorm\AttemptState;
+use Phil\CoursesBundle\Domain\Training\AssigneeKind;
+use Phil\CoursesBundle\Domain\Training\ReminderStage;
+use Phil\CoursesBundle\Domain\Training\TrainingNotice;
+use Phil\CoursesBundle\Domain\ValueObject\AssignmentId;
 use Phil\CoursesBundle\Domain\ValueObject\CoursePrice;
+use Phil\CoursesBundle\Domain\ValueObject\EnrollmentId;
 use Phil\CoursesBundle\Domain\ValueObject\LearnerId;
 use Phil\CoursesBundle\Domain\ValueObject\Outcome;
 use Phil\CoursesBundle\Domain\ValueObject\Release;
@@ -39,6 +46,7 @@ use Phil\CoursesBundle\Domain\ValueObject\Score;
 use Phil\CoursesBundle\Domain\ValueObject\ScormAttemptId;
 use Phil\CoursesBundle\Infrastructure\Doctrine\CourseTables;
 use Phil\CoursesBundle\Infrastructure\Privacy\Cmi5Privacy;
+use Phil\CoursesBundle\Infrastructure\Privacy\EnrollmentsPrivacy;
 use Phil\CoursesBundle\Infrastructure\Privacy\ScormPrivacy;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Packages;
 use Phil\CoursesBundle\Tests\Unit\Fixture\Statements;
@@ -54,7 +62,8 @@ use Symfony\Component\Uid\Uuid;
  * outline, the unique enrollment, a cmi5 session and its statements, the state documents, the cmi5 records of a learner
  * exported and erased, a SCORM attempt with its time and its review, a course removed, and the tables of an earlier
  * schema brought up to date, a satisfied block noted once; a learning path and a group of equivalent courses, and
- * their tables added by the upgrade.
+ * their tables added by the upgrade; an enrollment started again once, an imported result noted once, a reminder that
+ * gives way to a completion, and an enrollment erased with everything under it.
  */
 abstract class ServerTestCase extends TestCase
 {
@@ -217,8 +226,8 @@ abstract class ServerTestCase extends TestCase
         self::assertSame('2026-11-13T10:00:00+00:00', $store->lrs->statementsOf([$ada->registration])[0]['stored_at']->format(\DATE_ATOM));
 
         $privacy->erase(DataSubject::fromString('ada'));
-        self::assertSame([], $privacy->export(DataSubject::fromString('ada')));
-        self::assertSame([1, 1, 1], [
+        self::assertSame(['registrations', 'satisfactions'], array_keys($privacy->export(DataSubject::fromString('ada'))), 'They go with the enrollment.');
+        self::assertSame([1, 1, 2], [
             Store::count($this->connection, 'SELECT COUNT(*) FROM '.CourseTables::SESSION),
             Store::count($this->connection, 'SELECT COUNT(*) FROM '.CourseTables::STATE),
             Store::count($this->connection, 'SELECT COUNT(*) FROM '.CourseTables::SATISFACTION),
@@ -442,6 +451,101 @@ abstract class ServerTestCase extends TestCase
         self::assertSame([], CourseTables::upgrade($this->connection));
         $attempt = new Store($this->connection)->attemptStore->find(ScormAttemptId::of('01890000-0000-7000-8000-000000000001'));
         self::assertSame([0, null, AttemptState::Suspended], [$attempt?->elapsed, $attempt?->sessionOpenedAt, $attempt?->state]);
+    }
+
+    public function testAnEnrollmentOf010IsInItsFirstCycle(): void
+    {
+        Store::drop($this->connection);
+        Store::createWithoutCycles($this->connection);
+        $this->connection->insert(CourseTables::ENROLLMENT, ['id' => 'e1', 'course_id' => 'c1', 'learner' => 'ada', 'registration' => 'r1', 'enrolled_at' => '2026-11-13 10:00:00', 'completed_at' => '2026-11-13 10:00:00']);
+        $this->connection->insert(CourseTables::OBLIGATION, ['assignment_id' => 'a1', 'learner' => 'ada', 'course_id' => 'c1', 'cycle' => 2, 'due_at' => '2027-11-13 10:00:00', 'assigned_at' => '2026-11-13 10:00:00', 'reminders' => '']);
+
+        foreach (CourseTables::upgrade($this->connection) as $sql) {
+            $this->connection->executeStatement($sql);
+        }
+
+        self::assertSame([], CourseTables::upgrade($this->connection));
+        $store = new Store($this->connection);
+        self::assertSame([], $store->assignmentStore->obligation(AssignmentId::of('a1'), LearnerId::of('ada'))?->notices);
+
+        $enrollment = $store->enrollmentStore->find(EnrollmentId::of('e1')) ?? self::fail('No enrollment.');
+        self::assertSame(1, $enrollment->cycle);
+        self::assertTrue($store->enrollmentStore->restart($enrollment));
+        self::assertFalse($store->enrollmentStore->restart($enrollment), 'The second of two renewals changes nothing.');
+        $again = $store->enrollmentStore->find($enrollment->id);
+        self::assertSame([2, null], [$again?->cycle, $again?->completedAt]);
+    }
+
+    public function testAnImportedResultIsNotedOnce(): void
+    {
+        $store = new Store($this->connection);
+        $ada = $store->enroll('ada');
+        $claim = static fn (): bool => $store->enrollmentStore->claimImport($ada->id, 'first', $store->clock->now());
+
+        self::assertTrue($claim());
+        self::assertFalse($claim());
+        self::assertTrue($store->enrollmentStore->claimImport($ada->id, 'second', $store->clock->now()));
+
+        $store->enrollmentStore->releaseImport($ada->id, 'first');
+        self::assertTrue($claim());
+    }
+
+    public function testACompletionThatCameMeanwhileOutlivesTheReminderAndItsNotices(): void
+    {
+        $store = new Store($this->connection);
+        $course = $store->courses->create('Fire safety');
+        $assignment = $store->assignments->assign($course->id, AssigneeKind::Learner, 'ada', $store->clock->now()->modify('+3 days'), 12);
+        $ada = LearnerId::of('ada');
+        $read = $store->assignmentStore->obligation($assignment->id, $ada) ?? self::fail('No obligation.');
+        $read->remind(ReminderStage::BeforeDue);
+        self::assertTrue($store->assignmentStore->replaceObligation($read, 1, []));
+        self::assertTrue($store->assignmentStore->claimNotices($read));
+        self::assertFalse($store->assignmentStore->claimNotices($read), 'The second of two runs sends nothing.');
+        $store->assignmentStore->returnNotices($read, [TrainingNotice::DueSoon]);
+        self::assertSame([TrainingNotice::DueSoon], $store->assignmentStore->obligation($assignment->id, $ada)?->notices);
+
+        $done = $store->assignmentStore->obligation($assignment->id, $ada);
+        $done->complete($store->clock->now(), $store->clock->now()->modify('+1 year'));
+
+        $store->assignmentStore->saveObligation($done);
+        $read->remind(ReminderStage::Overdue);
+        self::assertFalse($store->assignmentStore->replaceObligation($read, 1, [ReminderStage::BeforeDue]));
+        $store->assignmentStore->returnNotices($read, [TrainingNotice::Overdue]);
+
+        $kept = $store->assignmentStore->obligation($assignment->id, $ada);
+        self::assertEquals([$store->clock->now(), $store->clock->now()->modify('+1 year'), []], [$kept?->completedAt, $kept?->renewsAt, $kept?->notices]);
+    }
+
+    public function testNothingIsKeptUnderTheNameOfAnErasedLearner(): void
+    {
+        $store = new Store($this->connection);
+        $course = $store->courses->create('C');
+        $module = $store->courses->addModule($course->id, 'M');
+        $unit = $store->courses->addActivity($module->id, 'Unit', 'cmi5', ['au_id' => 'https://example.org/au', 'url' => 'https://example.net/au/']);
+        $sco = $store->courses->addActivity($module->id, 'SCO', 'scorm', ['path' => 'a.html', 'scorm_version' => 'scorm12']);
+        $tables = [CourseTables::ENROLLMENT, CourseTables::PROGRESS, CourseTables::SATISFACTION, CourseTables::IMPORTED_RESULT, CourseTables::RETRY, CourseTables::SESSION, CourseTables::STATEMENT, CourseTables::STATE, CourseTables::SCORM_ATTEMPT, CourseTables::SCORM_DATA];
+        $rows = fn (): array => array_map(fn (string $table): int => Store::count($this->connection, 'SELECT COUNT(*) FROM '.$table), $tables);
+        $each = [];
+
+        foreach (['eve', 'ada'] as $learner) {
+            $enrollment = $store->enrollments->enroll($course->id, LearnerId::of($learner));
+            $store->learning->launch($enrollment, $unit->id);
+            $store->lrs->saveState('https://example.org/au', $enrollment->registration, 'bookmark', '{}');
+            $launch = $store->scorm->launch($sco, $enrollment);
+            $store->scorm->commit($launch->token, ['cmi.core.lesson_status' => 'incomplete'], false);
+            $store->enrollmentStore->claimSatisfaction($enrollment->id, $course->id->value, 's-'.$learner, $store->clock->now());
+            $store->enrollmentStore->claimImport($enrollment->id, 'result', $store->clock->now());
+            $request = new RetryRequest(RetryRequestId::generate(), $enrollment->id, $sco->id, 'ill', $store->clock->now());
+            $request->decide(RetryDecision::Granted, 'ada', $store->clock->now());
+            $store->retryStore->save($request);
+            $each[$learner] = $rows();
+        }
+
+        new EnrollmentsPrivacy($store->enrollmentStore, $store->retryStore)->erase(DataSubject::fromString('ada'));
+
+        self::assertNotContains(0, $each['eve']);
+        self::assertSame($each['eve'], $rows());
+        self::assertSame(1, Store::count($this->connection, 'SELECT COUNT(*) FROM '.CourseTables::RETRY.' WHERE decided_by IS NULL'));
     }
 
     /**

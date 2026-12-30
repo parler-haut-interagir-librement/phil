@@ -150,7 +150,7 @@ final class TrainingAndXapiTest extends WebTestCase
         self::assertSelectorTextContains('.phil-courses__obligation.is-completed [data-slot="badge"]', 'Completed');
         $this->client->request('GET', '/courses/transcript', server: self::ADA);
         self::assertSelectorTextContains('.phil-courses__transcript tbody th', 'Fire safety');
-        self::assertSelectorTextContains('.phil-courses__total td:last-child', '1.5 CEU');
+        self::assertSelectorTextContains('.phil-courses__total td:last-child', "1.5\u{A0}CEU");
         self::assertSelectorExists('.phil-courses__total th[scope="row"]:first-child + td:empty');
         self::assertSelectorNotExists('.phil-courses__transcript [colspan]');
         $this->client->request('GET', '/courses/transcript.json', server: self::ADA);
@@ -171,6 +171,24 @@ final class TrainingAndXapiTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
         $this->client->request('GET', '/courses/training');
         self::assertResponseStatusCodeSame(403);
+    }
+
+    public function testTheTranscriptShowsTheDayOfTheSiteAndTheCreditsAsTheLanguageWritesThem(): void
+    {
+        $course = $this->course();
+        self::assertSame(0, $this->console()->run(['command' => 'phil:courses:credits', 'course' => $course->id->value, 'amount' => '1.25']));
+        $enrollment = $this->enrollments()->enroll($course->id, LearnerId::of('ada'));
+        $this->clock()->modify('2026-12-02 01:30:00 UTC');
+        $this->enrollments()->record($enrollment, $this->courses()->outline($course->id)->activities()[0], Outcome::completed());
+
+        foreach (['en' => "1.25\u{A0}h", 'fr' => "1,25\u{A0}h"] as $language => $credits) {
+            $page = $this->client->request('GET', '/courses/transcript', server: self::ADA + ['HTTP_ACCEPT_LANGUAGE' => $language]);
+            self::assertSame(['2026-12-01', '2026-12-01'], [$page->filter('.phil-courses__transcript time')->attr('datetime'), $page->filter('.phil-courses__transcript time')->text()], $language);
+            self::assertSame([$credits, $credits], [$page->filter('.phil-courses__transcript tbody td')->last()->text(normalizeWhitespace: false), $page->filter('.phil-courses__total td')->last()->text(normalizeWhitespace: false)]);
+        }
+
+        $this->client->request('GET', '/courses/transcript.csv', server: self::ADA + ['HTTP_ACCEPT_LANGUAGE' => 'fr']);
+        self::assertStringContainsString(',Fire safety,2026-12-02T01:30:00+00:00,1.25,hours,', (string) $this->client->getResponse()->getContent());
     }
 
     #[TestWith(['America/Toronto', '2027-01-20'])]

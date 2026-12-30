@@ -13,7 +13,8 @@ use Symfony\Component\Uid\Uuid;
 
 /**
  * A learner's enrollment in a course: since when, when they completed it, and the registration that ties the cmi5
- * statements of this enrollment together — a UUID, the same for every launch. Moments are kept in UTC.
+ * statements of this enrollment together — a UUID, the same for every launch. The cycle counts the times the course is
+ * taken: the first, then one more at each renewal. Moments are kept in UTC.
  */
 final class Enrollment
 {
@@ -23,6 +24,9 @@ final class Enrollment
 
     public private(set) ?DateTimeImmutable $completedAt;
 
+    /**
+     * @param int<1, max> $cycle
+     */
     public function __construct(
         public readonly EnrollmentId $id,
         public readonly CourseId $course,
@@ -30,6 +34,7 @@ final class Enrollment
         DateTimeImmutable $enrolledAt,
         ?string $registration = null,
         ?DateTimeImmutable $completedAt = null,
+        public private(set) int $cycle = 1,
     ) {
         $this->enrolledAt = $enrolledAt->setTimezone(new DateTimeZone('UTC'));
         $this->registration = $registration ?? Uuid::v4()->toRfc4122();
@@ -56,7 +61,7 @@ final class Enrollment
     }
 
     /**
-     * Undoes the completion, for an enrollment that starts again: says whether it was completed.
+     * Undoes the completion and opens the next cycle, for an enrollment that starts again: says whether it was completed.
      */
     public function reopen(): bool
     {
@@ -65,6 +70,7 @@ final class Enrollment
         }
 
         $this->completedAt = null;
+        ++$this->cycle;
 
         return true;
     }

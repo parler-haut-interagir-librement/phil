@@ -29,11 +29,11 @@ final readonly class ContentSignatures
     /** The shape of a prefix, 93 bytes at most: the expiry, the signature, the launch. */
     public const string PATTERN = '[0-9]{1,12}\.[A-Za-z0-9_-]{43}\.[A-Za-z0-9][A-Za-z0-9._:-]{0,35}';
 
-    /** The key of this usage alone: no other usage of the same secret gives the same hash. */
-    private string $key;
+    private SigningKeys $keys;
 
     /**
-     * @param int $ttl how many seconds a prefix holds after the launch
+     * @param int          $ttl             how many seconds a prefix holds after the launch
+     * @param list<string> $previousSecrets the secrets replaced, whose prefixes still hold
      *
      * @throws InvalidCourse when the duration is not positive
      */
@@ -42,12 +42,14 @@ final readonly class ContentSignatures
         #[SensitiveParameter]
         string $secret,
         private int $ttl = self::TTL,
+        #[SensitiveParameter]
+        array $previousSecrets = [],
     ) {
         if ($ttl < 1) {
             throw InvalidCourse::because('The signed addresses of the content hold at least one second.');
         }
 
-        $this->key = hash_hkdf('sha256', $secret, 32, self::USAGE);
+        $this->keys = new SigningKeys($secret, $previousSecrets, self::USAGE);
     }
 
     /**
@@ -62,7 +64,7 @@ final readonly class ContentSignatures
         Identifiers::check('A launch', $launch, 36);
         $expiry = (string) ($this->clock->now()->getTimestamp() + $this->ttl);
 
-        return $expiry.'.'.$this->signature($course->value, $launch, $expiry).'.'.$launch;
+        return $expiry.'.'.$this->encode($this->keys->sign($this->payload($course->value, $launch, $expiry))).'.'.$launch;
     }
 
     /**
@@ -77,15 +79,20 @@ final readonly class ContentSignatures
 
         [$expiry, $signature, $launch] = explode('.', $prefix, 3);
 
-        if (!hash_equals($this->signature($course, $launch, $expiry), $signature)) {
+        if (!$this->keys->accepts($this->payload($course, $launch, $expiry), $signature, $this->encode(...))) {
             return false;
         }
 
         return (int) $expiry >= $this->clock->now()->getTimestamp();
     }
 
-    private function signature(string $course, string $launch, string $expiry): string
+    private function payload(string $course, string $launch, string $expiry): string
     {
-        return sodium_bin2base64(hash_hmac('sha256', 'phil_courses.content|'.$course.'|'.$launch.'|'.$expiry, $this->key, true), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
+        return 'phil_courses.content|'.$course.'|'.$launch.'|'.$expiry;
+    }
+
+    private function encode(string $signature): string
+    {
+        return sodium_bin2base64($signature, \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
     }
 }

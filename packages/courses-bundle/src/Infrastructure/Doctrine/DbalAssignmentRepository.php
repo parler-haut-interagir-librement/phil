@@ -13,6 +13,7 @@ use Phil\CoursesBundle\Domain\Model\Assignment;
 use Phil\CoursesBundle\Domain\Model\Obligation;
 use Phil\CoursesBundle\Domain\Training\AssigneeKind;
 use Phil\CoursesBundle\Domain\Training\ReminderStage;
+use Phil\CoursesBundle\Domain\Training\TrainingNotice;
 use Phil\CoursesBundle\Domain\ValueObject\AssignmentId;
 use Phil\CoursesBundle\Domain\ValueObject\CourseId;
 use Phil\CoursesBundle\Domain\ValueObject\LearnerId;
@@ -90,12 +91,36 @@ final readonly class DbalAssignmentRepository implements AssignmentRepository
     #[Override]
     public function replaceObligation(Obligation $obligation, int $cycle, array $reminders): bool
     {
-        return 1 === (int) $this->connection->update(CourseTables::OBLIGATION, $this->obligationValues($obligation), [
+        $values = $this->obligationValues($obligation);
+
+        return 1 === (int) $this->connection->executeStatement(
+            'UPDATE '.CourseTables::OBLIGATION.' SET '.implode(' = ?, ', array_keys($values)).' = ? WHERE assignment_id = ? AND learner = ? AND cycle = ? AND reminders = ? AND completed_at '.($cycle === $obligation->cycle ? 'IS NULL' : 'IS NOT NULL'),
+            [...array_values($values), $obligation->assignment->value, $obligation->learner->value, $cycle, $this->list($reminders)],
+            array_map(static fn (string $column): string => self::MOMENTS[$column] ?? Types::STRING, array_keys($values)),
+        );
+    }
+
+    #[Override]
+    public function claimNotices(Obligation $obligation): bool
+    {
+        return 1 === (int) $this->connection->update(CourseTables::OBLIGATION, ['notices' => null], [
             'assignment_id' => $obligation->assignment->value,
             'learner' => $obligation->learner->value,
-            'cycle' => $cycle,
-            'reminders' => $this->stages($reminders),
-        ], self::MOMENTS);
+            'cycle' => $obligation->cycle,
+            'notices' => $this->list($obligation->notices),
+        ]);
+    }
+
+    #[Override]
+    public function returnNotices(Obligation $obligation, array $notices): void
+    {
+        $this->connection->update(CourseTables::OBLIGATION, ['notices' => $this->list($notices)], [
+            'assignment_id' => $obligation->assignment->value,
+            'learner' => $obligation->learner->value,
+            'cycle' => $obligation->cycle,
+            'completed_at' => null,
+            'notices' => null,
+        ]);
     }
 
     #[Override]
@@ -121,7 +146,7 @@ final readonly class DbalAssignmentRepository implements AssignmentRepository
     #[Override]
     public function actionable(DateTimeImmutable $horizon, DateTimeImmutable $now, int $limit, ?array $after = null): array
     {
-        $sql = 'SELECT * FROM '.CourseTables::OBLIGATION.' WHERE ((completed_at IS NULL AND due_at <= ?) OR renews_at <= ?)';
+        $sql = 'SELECT * FROM '.CourseTables::OBLIGATION.' WHERE ((completed_at IS NULL AND due_at <= ?) OR renews_at <= ? OR notices IS NOT NULL)';
         $parameters = [$horizon, $now];
         $types = [Types::DATETIME_UTC_IMMUTABLE, Types::DATETIME_UTC_IMMUTABLE];
 
@@ -198,8 +223,6 @@ final readonly class DbalAssignmentRepository implements AssignmentRepository
      */
     private function obligationOf(array $row): Obligation
     {
-        $reminders = Rows::text($row['reminders']);
-
         return new Obligation(
             AssignmentId::of(Rows::text($row['assignment_id'])),
             CourseId::of(Rows::text($row['course_id'])),
@@ -209,7 +232,8 @@ final readonly class DbalAssignmentRepository implements AssignmentRepository
             max(1, Rows::int($row['cycle'])),
             $this->rows->moment($row['completed_at']),
             $this->rows->moment($row['renews_at']),
-            '' === $reminders ? [] : array_values(array_filter(array_map(ReminderStage::tryFrom(...), explode(',', $reminders)))),
+            array_values(array_filter(array_map(ReminderStage::tryFrom(...), explode(',', Rows::text($row['reminders']))))),
+            array_values(array_filter(array_map(TrainingNotice::tryFrom(...), explode(',', Rows::text($row['notices']))))),
         );
     }
 
@@ -225,15 +249,16 @@ final readonly class DbalAssignmentRepository implements AssignmentRepository
             'assigned_at' => $obligation->assignedAt,
             'completed_at' => $obligation->completedAt,
             'renews_at' => $obligation->renewsAt,
-            'reminders' => $this->stages($obligation->reminders),
+            'reminders' => $this->list($obligation->reminders),
+            'notices' => [] === $obligation->notices ? null : $this->list($obligation->notices),
         ];
     }
 
     /**
-     * @param list<ReminderStage> $reminders
+     * @param list<ReminderStage|TrainingNotice> $cases
      */
-    private function stages(array $reminders): string
+    private function list(array $cases): string
     {
-        return implode(',', array_map(static fn (ReminderStage $stage): string => $stage->value, $reminders));
+        return implode(',', array_column($cases, 'value'));
     }
 }

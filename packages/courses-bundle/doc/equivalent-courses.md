@@ -57,4 +57,6 @@ equivalent course; its `course` names the course they took. What reads it follow
 | [Credits](credits-and-transcripts.md#the-transcript) | A group is credited once a cycle; a course without credits of its own grants those of its group |
 | phil/certificates-bundle | A certificate course of one language is awarded on the completion of another |
 
-A completion already recognised is not undone when a course leaves its group or the group is dissolved.
+What was recorded stays when a course leaves its group or the group is dissolved: an obligation, a path, the transcript,
+a certificate already awarded. A certificate not awarded yet is another matter: `Completions` looks at the group of the
+day, so award it before.

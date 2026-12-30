@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CoursesBundle\Application\Scorm;
 
+use Phil\CoursesBundle\Application\SigningKeys;
 use Phil\CoursesBundle\Domain\Exception\AttemptRefused;
 use Phil\CoursesBundle\Domain\ValueObject\ScormAttemptId;
 use Psr\Clock\ClockInterface;
@@ -25,23 +26,27 @@ final readonly class ScormTokens
     /** The usage label the key is derived under, by HKDF-SHA256, from the secret given. */
     public const string USAGE = 'phil_courses.scorm_token';
 
-    /** The key of this usage alone: no other usage of the same secret gives the same hash. */
-    private string $key;
+    private SigningKeys $keys;
 
+    /**
+     * @param list<string> $previousSecrets the secrets replaced, whose tokens still hold
+     */
     public function __construct(
         private ClockInterface $clock,
         #[SensitiveParameter]
         string $secret,
         private int $ttl = self::TTL,
+        #[SensitiveParameter]
+        array $previousSecrets = [],
     ) {
-        $this->key = hash_hkdf('sha256', $secret, 32, self::USAGE);
+        $this->keys = new SigningKeys($secret, $previousSecrets, self::USAGE);
     }
 
     public function issue(ScormAttemptId $attempt, int $session): string
     {
         $payload = $attempt->value.'.'.$session.'.'.($this->clock->now()->getTimestamp() + $this->ttl);
 
-        return $payload.'.'.$this->signature($payload);
+        return $payload.'.'.$this->encode($this->keys->sign('phil_courses.scorm|'.$payload));
     }
 
     /**
@@ -57,7 +62,7 @@ final readonly class ScormTokens
             throw AttemptRefused::because('The attempt token is not one this site gives.');
         }
 
-        if (!hash_equals($this->signature($match[1].'.'.$match[2].'.'.$match[3]), $match[4])) {
+        if (!$this->keys->accepts('phil_courses.scorm|'.$match[1].'.'.$match[2].'.'.$match[3], $match[4], $this->encode(...))) {
             throw AttemptRefused::because('The attempt token is not one this site gives.');
         }
 
@@ -72,8 +77,8 @@ final readonly class ScormTokens
         }
     }
 
-    private function signature(string $payload): string
+    private function encode(string $signature): string
     {
-        return sodium_bin2base64(hash_hmac('sha256', 'phil_courses.scorm|'.$payload, $this->key, true), \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
+        return sodium_bin2base64($signature, \SODIUM_BASE64_VARIANT_URLSAFE_NO_PADDING);
     }
 }

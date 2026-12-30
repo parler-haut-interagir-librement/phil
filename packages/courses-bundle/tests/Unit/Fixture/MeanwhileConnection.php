@@ -16,9 +16,18 @@ final class MeanwhileConnection extends Connection
     /** @var ?Closure(): mixed */
     public ?Closure $meanwhile = null;
 
+    /** How many transactions run before it. */
+    public int $after = 0;
+
     #[Override]
     public function transactional(Closure $func): mixed
     {
+        if ($this->after > 0) {
+            --$this->after;
+
+            return parent::transactional($func);
+        }
+
         $meanwhile = $this->meanwhile;
         $this->meanwhile = null;
 

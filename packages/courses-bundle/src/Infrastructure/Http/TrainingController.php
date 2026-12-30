@@ -96,6 +96,7 @@ final readonly class TrainingController
                 'transcript' => $transcript,
                 'totals' => array_filter(array_map(static fn (CreditUnit $unit): ?array => 0 === $transcript->total($unit) ? null : ['unit' => $unit->value, 'amount' => Credits::write($transcript->total($unit))], CreditUnit::cases())),
                 'manager' => $manager,
+                'zone' => $this->zone,
             ]),
         };
     }

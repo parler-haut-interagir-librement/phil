@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\DriverManager;
+use Phil\CoursesBundle\Application\Completion;
 use Phil\CoursesBundle\Domain\Catalogue\CatalogueAudience;
 use Phil\CoursesBundle\Domain\Cmi5\SessionState;
 use Phil\CoursesBundle\Domain\Course\CourseOrigin;
@@ -45,6 +46,8 @@ use Phil\CoursesBundle\Tests\Unit\Fixture\Store;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
+#[CoversClass(Enrollment::class)]
+#[CoversClass(Completion::class)]
 #[CoversClass(DbalAssignmentRepository::class)]
 #[CoversClass(DbalCatalogueRepository::class)]
 #[CoversClass(DbalCourseRepository::class)]
@@ -160,6 +163,8 @@ final class StoresTest extends TestCase
     public function testTheRequestsAndSessionsAreKeptAndReadBack(): void
     {
         $store = new Store();
+        $store->enroll('e');
+
         $now = $store->clock->now();
         $request = new RetryRequest(RetryRequestId::of('r1'), EnrollmentId::of('e'), ActivityId::of('a'), 'Ill', $now);
         $store->retryStore->save($request);
@@ -362,6 +367,9 @@ final class StoresTest extends TestCase
     public function testASatisfactionIsClaimedOnceAndReleased(): void
     {
         $store = new Store();
+        $store->enroll('e');
+        $store->enroll('f');
+
         $enrollment = EnrollmentId::of('e');
         self::assertTrue($store->enrollmentStore->claimSatisfaction($enrollment, 'b', 's1', $store->clock->now()));
         self::assertFalse($store->enrollmentStore->claimSatisfaction($enrollment, 'b', 's2', $store->clock->now()));
@@ -381,5 +389,15 @@ final class StoresTest extends TestCase
         $table = CourseTables::STATE;
         $connection->executeStatement('DROP TABLE '.$table);
         $connection->executeStatement('CREATE TABLE '.$table.' (activity_hash TEXT, registration TEXT, state_id TEXT COLLATE RTRIM, document TEXT, updated_at TEXT, PRIMARY KEY (activity_hash, registration, state_id))');
+    }
+
+    public function testAnEnrollmentWithoutACycleIsInItsFirst(): void
+    {
+        $store = new Store();
+        $enrollment = $store->enroll('ada');
+        self::assertSame([1, 1], [$enrollment->cycle, new Completion($enrollment->id, $enrollment->course, $enrollment->learner, $store->clock->now())->cycle]);
+
+        $store->connection->executeStatement('UPDATE phil_course_enrollment SET cycle = NULL');
+        self::assertSame(1, $store->enrollmentStore->find($enrollment->id)?->cycle);
     }
 }

@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\CoursesBundle\Infrastructure\Doctrine;
 
+use Closure;
 use DateTimeImmutable;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\ParameterType;
 use Doctrine\DBAL\Types\Types;
 use Override;
 use Phil\CoursesBundle\Domain\Contract\EnrollmentRepository;
@@ -32,15 +35,73 @@ final readonly class DbalEnrollmentRepository implements EnrollmentRepository
     }
 
     #[Override]
-    public function save(Enrollment $enrollment): void
+    public function add(Enrollment $enrollment): void
     {
-        $this->rows->put(CourseTables::ENROLLMENT, ['id' => $enrollment->id->value], [
+        $this->connection->insert(CourseTables::ENROLLMENT, [
+            'id' => $enrollment->id->value,
             'course_id' => $enrollment->course->value,
             'learner' => $enrollment->learner->value,
             'registration' => $enrollment->registration,
             'enrolled_at' => $enrollment->enrolledAt,
             'completed_at' => $enrollment->completedAt,
+            'cycle' => $enrollment->cycle,
         ], ['enrolled_at' => Types::DATETIME_UTC_IMMUTABLE, 'completed_at' => Types::DATETIME_UTC_IMMUTABLE]);
+    }
+
+    #[Override]
+    public function save(Enrollment $enrollment): void
+    {
+        $this->connection->executeStatement(
+            'UPDATE '.CourseTables::ENROLLMENT.' SET completed_at = ? WHERE id = ? AND COALESCE(cycle, 1) = ?',
+            [$enrollment->completedAt, $enrollment->id->value, $enrollment->cycle],
+            [Types::DATETIME_UTC_IMMUTABLE, ParameterType::STRING, ParameterType::INTEGER],
+        );
+    }
+
+    #[Override]
+    public function restart(Enrollment $enrollment): bool
+    {
+        return $this->connection->transactional(function () use ($enrollment): bool {
+            $restarted = 1 === (int) $this->connection->executeStatement(
+                'UPDATE '.CourseTables::ENROLLMENT.' SET completed_at = NULL, cycle = ? WHERE id = ? AND completed_at IS NOT NULL AND COALESCE(cycle, 1) = ?',
+                [$enrollment->cycle + 1, $enrollment->id->value, $enrollment->cycle],
+                [ParameterType::INTEGER, ParameterType::STRING, ParameterType::INTEGER],
+            );
+
+            if ($restarted) {
+                $this->connection->delete(CourseTables::PROGRESS, ['enrollment_id' => $enrollment->id->value]);
+                $this->connection->delete(CourseTables::SATISFACTION, ['enrollment_id' => $enrollment->id->value]);
+            }
+
+            return $restarted;
+        });
+    }
+
+    #[Override]
+    public function removeOf(LearnerId $learner): void
+    {
+        $this->connection->transactional(function () use ($learner): void {
+            // Locked first, as every write under an enrollment locks it: one that runs is waited for, and finds it gone after.
+            $rows = $this->connection->fetchAllAssociative('SELECT id, registration FROM '.CourseTables::ENROLLMENT.' WHERE learner = ?'.$this->rows->forUpdate(), [$learner->value]);
+            $enrollments = array_column($rows, 'id');
+            $registrations = array_column($rows, 'registration');
+            $attempts = $this->connection->fetchFirstColumn('SELECT id FROM '.CourseTables::SCORM_ATTEMPT.' WHERE enrollment_id IN (?)'.$this->rows->forUpdate(), [$enrollments], [ArrayParameterType::STRING]);
+
+            foreach ([
+                [CourseTables::SCORM_DATA, 'attempt_id', $attempts],
+                [CourseTables::SCORM_ATTEMPT, 'enrollment_id', $enrollments],
+                [CourseTables::SESSION, 'enrollment_id', $enrollments],
+                [CourseTables::STATEMENT, 'registration', $registrations],
+                [CourseTables::STATE, 'registration', $registrations],
+                [CourseTables::RETRY, 'enrollment_id', $enrollments],
+                [CourseTables::SATISFACTION, 'enrollment_id', $enrollments],
+                [CourseTables::IMPORTED_RESULT, 'enrollment_id', $enrollments],
+                [CourseTables::PROGRESS, 'enrollment_id', $enrollments],
+                [CourseTables::ENROLLMENT, 'id', $enrollments],
+            ] as [$table, $column, $values]) {
+                $this->connection->executeStatement('DELETE FROM '.$table.' WHERE '.$column.' IN (?)', [$values], [ArrayParameterType::STRING]);
+            }
+        });
     }
 
     #[Override]
@@ -66,12 +127,6 @@ final readonly class DbalEnrollmentRepository implements EnrollmentRepository
             'SELECT * FROM '.CourseTables::ENROLLMENT.' WHERE learner = ? ORDER BY enrolled_at DESC, id DESC',
             [$learner->value],
         ));
-    }
-
-    #[Override]
-    public function removeProgresses(EnrollmentId $enrollment): void
-    {
-        $this->connection->delete(CourseTables::PROGRESS, ['enrollment_id' => $enrollment->value]);
     }
 
     #[Override]
@@ -104,18 +159,7 @@ final readonly class DbalEnrollmentRepository implements EnrollmentRepository
     #[Override]
     public function claimSatisfaction(EnrollmentId $enrollment, string $subject, string $statement, DateTimeImmutable $at): bool
     {
-        try {
-            $this->connection->insert(CourseTables::SATISFACTION, [
-                'enrollment_id' => $enrollment->value,
-                'subject_id' => $subject,
-                'statement_id' => $statement,
-                'satisfied_at' => $at,
-            ], ['satisfied_at' => Types::DATETIME_UTC_IMMUTABLE]);
-        } catch (UniqueConstraintViolationException) {
-            return false;
-        }
-
-        return true;
+        return $this->claim($enrollment, CourseTables::SATISFACTION, ['subject_id' => $subject, 'statement_id' => $statement, 'satisfied_at' => $at], ['satisfied_at' => Types::DATETIME_UTC_IMMUTABLE]);
     }
 
     #[Override]
@@ -125,9 +169,21 @@ final readonly class DbalEnrollmentRepository implements EnrollmentRepository
     }
 
     #[Override]
+    public function claimImport(EnrollmentId $enrollment, string $result, DateTimeImmutable $at): bool
+    {
+        return $this->claim($enrollment, CourseTables::IMPORTED_RESULT, ['result' => $result, 'imported_at' => $at], ['imported_at' => Types::DATETIME_UTC_IMMUTABLE]);
+    }
+
+    #[Override]
+    public function releaseImport(EnrollmentId $enrollment, string $result): void
+    {
+        $this->connection->delete(CourseTables::IMPORTED_RESULT, ['enrollment_id' => $enrollment->value, 'result' => $result]);
+    }
+
+    #[Override]
     public function saveProgress(Progress $progress): void
     {
-        $this->rows->put(CourseTables::PROGRESS, ['enrollment_id' => $progress->enrollment->value, 'activity_id' => $progress->activity->value], [
+        $this->under($progress->enrollment, fn () => $this->rows->put(CourseTables::PROGRESS, ['enrollment_id' => $progress->enrollment->value, 'activity_id' => $progress->activity->value], [
             'completed' => $progress->completed,
             'success' => $progress->success,
             'waived' => $progress->waived,
@@ -144,7 +200,41 @@ final readonly class DbalEnrollmentRepository implements EnrollmentRepository
             'started_at' => Types::DATETIME_UTC_IMMUTABLE,
             'satisfied_at' => Types::DATETIME_UTC_IMMUTABLE,
             'updated_at' => Types::DATETIME_UTC_IMMUTABLE,
-        ]);
+        ]));
+    }
+
+    /**
+     * Inserts a row that notes something once for the enrollment: says whether it did.
+     *
+     * @param non-empty-string      $table
+     * @param array<string, mixed>  $values
+     * @param array<string, string> $types
+     */
+    private function claim(EnrollmentId $enrollment, string $table, array $values, array $types): bool
+    {
+        try {
+            return $this->under($enrollment, fn (): int|string => $this->connection->insert($table, ['enrollment_id' => $enrollment->value] + $values, $types));
+        } catch (UniqueConstraintViolationException) {
+            return false;
+        }
+    }
+
+    /**
+     * Runs one write under the lock of the enrollment's row; false, and no write, when the enrollment is erased.
+     *
+     * @param Closure(): mixed $write
+     */
+    private function under(EnrollmentId $enrollment, Closure $write): bool
+    {
+        return $this->connection->transactional(function () use ($enrollment, $write): bool {
+            if (!$this->rows->lock(CourseTables::ENROLLMENT, $enrollment->value)) {
+                return false;
+            }
+
+            $write();
+
+            return true;
+        });
     }
 
     /**
@@ -159,6 +249,7 @@ final readonly class DbalEnrollmentRepository implements EnrollmentRepository
             $this->rows->requiredMoment($row['enrolled_at']),
             Rows::text($row['registration']),
             $this->rows->moment($row['completed_at']),
+            max(1, Rows::int($row['cycle'])),
         );
     }
 

@@ -109,6 +109,17 @@ final class ApplicationSurvivorsTest extends TestCase
 
                 return [];
             }
+
+            #[Override]
+            public function ofEnrollments(EnrollmentId ...$enrollments): array
+            {
+                return [];
+            }
+
+            #[Override]
+            public function forgetDecider(string $by): void
+            {
+            }
         };
         $chances = new SecondChances($requests, $store->courses, $store->enrollments, $store->availabilities, $store->clock);
 

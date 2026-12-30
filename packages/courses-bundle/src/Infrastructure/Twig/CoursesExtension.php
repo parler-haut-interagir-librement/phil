@@ -51,4 +51,23 @@ final readonly class CoursesExtension
 
         return number_format($amount, $digits, '.', '').' '.$price->currency;
     }
+
+    /**
+     * `{{ phil_courses_amount(entry.credits.amount, app.request.locale) }}`: `1.25` in `en`, `1,25` in `fr`; as given
+     * without `ext-intl`.
+     */
+    #[AsTwigFunction(name: 'phil_courses_amount')]
+    public function amount(string $amount, string $locale = 'en'): string
+    {
+        if (!class_exists(NumberFormatter::class)) {
+            return $amount;
+        }
+
+        $formatter = new NumberFormatter($locale, NumberFormatter::DECIMAL);
+        $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, 2);
+
+        $written = $formatter->format((float) $amount);
+
+        return false === $written ? $amount : $written;
+    }
 }

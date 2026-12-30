@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff374043b005b9486d068e4c4b0fac62bd0421a72bb7a078663ec186b1b483a3 -->
+<!-- phil-dev source-sha256=0f2b6bcd7a8da35afd6bf737768432fb53ed977312932eae14ee7eb3d448194d -->
 # Cours équivalents
 
 Une même formation donnée en plusieurs langues est un groupe de cours équivalents : un cours par langue, chacun avec son
@@ -59,4 +59,6 @@ achèvement d'un cours équivalent ; son `course` nomme le cours qu'il a suivi. 
 | [Crédits](credits-and-transcripts.md#le-relevé) | Un groupe est crédité une fois par cycle ; un cours sans crédits propres accorde ceux de son groupe |
 | phil/certificates-bundle | Un cours de certificat d'une langue est décerné à l'achèvement d'un autre |
 
-Un achèvement déjà reconnu n'est pas défait quand un cours quitte son groupe ou que le groupe est dissous.
+Ce qui a été noté reste quand un cours quitte son groupe ou que le groupe est dissous : une obligation, un parcours, le
+relevé, un certificat déjà décerné. Un certificat pas encore décerné, non : `Completions` regarde le groupe du jour.
+Décernez-le avant.

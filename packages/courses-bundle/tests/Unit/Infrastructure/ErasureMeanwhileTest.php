@@ -144,7 +144,8 @@ final class ErasureMeanwhileTest extends TestCase
     {
         [$unit, $ada] = $this->activity(Cmi5Activity::NAME, ['au_id' => self::UNIT, 'url' => 'https://content.example.net/symbols/']);
 
-        foreach (['the session it opens', 'the session it abandons'] as $session) {
+        foreach (['the session it opens' => 1, 'the session it abandons' => 0] as $session => $after) {
+            $this->connection->after = $after;
             $this->connection->meanwhile = $this->erase(...);
 
             self::assertSame(self::RELAUNCH, $this->refusal(ActivityUnavailable::class, fn (): mixed => $this->store->learning->launch($ada, $unit->id)), $session);

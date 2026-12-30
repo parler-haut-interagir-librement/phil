@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc5976c3b8bbaea780bcb3350ebeeab502e0613307458a78cb9cf6d9f4f575e3 -->
+<!-- phil-dev source-sha256=652f7c18657a3e3d312cce5683a66903fdf396909a9fc6bf9e8138a92f20dacc -->
 # Parcours d'apprentissage
 
 Un parcours d'apprentissage est une suite ordonnée de cours : l'accueil en quatre cours, une certification en six.
@@ -94,7 +94,7 @@ comme preuve. `LearningPaths::completion()` répond de même pour une autre part
 
 Avec phil/privacy-bundle, `PathsPrivacy` donne les inscriptions d'un apprenant aux parcours — le parcours, le début, la
 fin — sous le module `courses_paths`, et les efface lors d'un effacement. Les inscriptions aux cours eux-mêmes relèvent
-des autres modules du bundle.
+du module `courses_enrollments` : voir [le modèle de cours](course-model.md#vie-privée).
 
 ## Pages
 

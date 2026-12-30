@@ -6,6 +6,63 @@ All notable changes to `phil/courses-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.11.0-alpha.
+
+**When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, or the statements of
+`CourseTables::upgrade()`, before the new code, which reads two new columns and a new table; every row is kept. Then
+erase again the people already erased: their enrollments are still there. An application with a store of its own, a
+`CourseCheckout` or a template over the transcript has more to follow. See
+[Upgrading from 0.10](doc/installation.md#upgrading-from-010).
+
+### Security
+
+- With `phil/privacy-bundle`, the module `courses_enrollments` gives a learner's enrollments, progress and requests for
+  a second chance in an access request, and deletes them in an erasure, which left them. The name of who decided a
+  request leaves it too. See [Privacy](doc/course-model.md#privacy).
+- A training notice still in the queue is dropped when it is delivered if the learner was erased, completed the course
+  or started another cycle: it wrote their identifier back after an erasure. Requires `phil/notifications-bundle` 0.9.1
+  when installed.
+
+### Added
+
+- `content`, `cmi5` and `scorm` take `previous_secrets`: after a change of secret, the addresses and tokens signed under
+  a former one hold until they expire, instead of ending the sessions under way. See
+  [Changing a secret](doc/security.md#changing-a-secret).
+- `phil_courses_amount()`, the Twig function that writes an amount of credits as the locale does.
+
+### Fixed
+
+- A course completed while the training run was under way stays completed: the reminder of that run erased the completion
+  and its renewal date, then told the learner they were late.
+- A renewal no longer forgets the work a learner started again under another assignment of the same course, and a
+  completion later than the one renewed fulfils the new cycle.
+- A training notice whose sending fails is sent by the next run, and no longer stops the run for the learners after it;
+  the run ends in failure until then.
+- The reminder of the last day follows the day of the site's time zone, also when the clocks change.
+- A course completed again after its renewal is another completion for `phil/certificates-bundle`: it is awarded a
+  certificate of its own, instead of the former one with its former date.
+- A file of results imported again no longer counts its failures twice: each line already imported is left, and the
+  command says how many. The files imported before this version are not known.
+- `phil:courses:import-results` refuses a file whose first line lacks `learner`, `item` or `status`, or names a column
+  twice, before it enrolls anyone.
+- A course is sold one unit at a time: an order charged several, and enrolled its buyer once. Requires
+  `phil/commerce-bundle` 0.8.1 when installed.
+- The transcript page shows the day of each completion in the site's time zone, the same in its `datetime`, and writes
+  the credits as the locale does.
+- The documentation says what a dissolved group and a change of `ceu_hours` do to what came before.
+
+### Changed
+
+- **Break**: `EnrollmentRepository` gains `restart()`, `removeOf()`, `claimImport()` and `releaseImport()`, and loses
+  `removeProgresses()`; `RetryRequestRepository` gains `ofEnrollments()` and `forgetDecider()`; `AssignmentRepository`
+  gains `claimNotices()` and `returnNotices()`, and its `replaceObligation()` refuses a reminder over a completed
+  obligation, and a renewal over one that is not.
+- **Break**: `Enrollments::renew()` says whether it started the enrollment again, and leaves alone one that is not
+  completed.
+- `phil:courses:training` fails, and `RunTrainingHandler` throws, when a notice could not be sent.
+
 ## 0.10.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, or the

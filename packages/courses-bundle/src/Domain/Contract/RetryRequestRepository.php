@@ -14,6 +14,9 @@ use Phil\CoursesBundle\Domain\ValueObject\RetryRequestId;
  */
 interface RetryRequestRepository
 {
+    /**
+     * Keeps the request; nothing is kept once its enrollment is erased.
+     */
     public function save(RetryRequest $request): void;
 
     public function find(RetryRequestId $id): ?RetryRequest;
@@ -27,4 +30,14 @@ interface RetryRequestRepository
      * @return list<RetryRequest> the requests waiting for a decision, the oldest first
      */
     public function waiting(int $limit = 50): array;
+
+    /**
+     * @return list<RetryRequest> the requests of these enrollments, the oldest first
+     */
+    public function ofEnrollments(EnrollmentId ...$enrollments): array;
+
+    /**
+     * Takes the name of who decided off the requests they decided, which are kept.
+     */
+    public function forgetDecider(string $by): void;
 }

@@ -26,6 +26,9 @@ Each line of a transcript completed in the period is one training activity:
 | Its cost and eligible cost | What the application's `TrainingCosts` answers; nothing without one |
 | Its unit | The learner's unit, from `TrainingUnits`; none without one |
 
+The conversion is made when the report is read: changing `ceu_hours` changes the hours of the past periods too. Export
+the reports already filed before you change it.
+
 The completions are read from the transcripts row by row, the oldest first, through an index on the moment of
 completion: a report over a year holds one completion at a time, besides its totals. A completion entered again by a
 recertification counts again; one erased with the learner's personal data no longer counts, unless the transcripts are

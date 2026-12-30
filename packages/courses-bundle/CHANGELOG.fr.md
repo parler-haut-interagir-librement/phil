@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=39e7ea11074f231d171fe985821a67214de19db7b95e3807e382c0056b81e3b7 -->
+<!-- phil-dev source-sha256=e686e69f998200031d574223f4ef7cec166a88349d9d178c6e1df73ddc3ef07c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,63 @@
 Tous les changements notables de `phil/courses-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.11.0-alpha.
+
+**À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, ou les instructions de
+`CourseTables::upgrade()`, avant le nouveau code, qui lit deux nouvelles colonnes et une nouvelle table ; chaque ligne
+est gardée. Refaites ensuite l'effacement des personnes déjà effacées : leurs inscriptions sont encore là. Une
+application qui a son propre entrepôt, un `CourseCheckout` ou un gabarit par-dessus le relevé a d'autres étapes à suivre.
+Voir [Mise à niveau depuis 0.10](doc/fr/installation.md#mise-à-niveau-depuis-010).
+
+### Sécurité
+
+- Avec `phil/privacy-bundle`, le module `courses_enrollments` donne les inscriptions, la progression et les demandes de
+  seconde chance d'un apprenant dans une demande d'accès, et les supprime à l'effacement, qui les laissait. Le nom de qui
+  a décidé une demande en part aussi. Voir [Vie privée](doc/fr/course-model.md#vie-privée).
+- Un avis de formation encore en file est abandonné à sa livraison si l'apprenant a été effacé, a terminé le cours ou a
+  commencé un autre cycle : il réécrivait son identifiant après un effacement. Exige `phil/notifications-bundle` 0.9.1
+  quand il est installé.
+
+### Ajouté
+
+- `content`, `cmi5` et `scorm` acceptent `previous_secrets` : après un changement de secret, les adresses et les jetons
+  signés sous un ancien tiennent jusqu'à leur expiration, au lieu de couper les sessions en cours. Voir
+  [Changer un secret](doc/fr/security.md#changer-un-secret).
+- `phil_courses_amount()`, la fonction Twig qui écrit un montant de crédits selon la langue.
+
+### Corrigé
+
+- Un cours terminé pendant l'exécution de la formation reste terminé : le rappel de cette exécution effaçait
+  l'achèvement et sa date de renouvellement, puis annonçait un retard.
+- Un renouvellement n'oublie plus le travail qu'un apprenant a recommencé sous une autre assignation du même cours, et un
+  achèvement plus récent que celui qui échoit remplit le nouveau cycle.
+- Un avis de formation dont l'envoi échoue part à l'exécution suivante, et n'arrête plus l'exécution pour les apprenants
+  d'après ; d'ici là, l'exécution finit en échec.
+- Le rappel du dernier jour suit le jour du fuseau du site, aussi quand l'heure change.
+- Un cours terminé de nouveau après son renouvellement est un autre achèvement pour `phil/certificates-bundle` : il
+  reçoit son propre certificat, au lieu de l'ancien avec son ancienne date.
+- Un fichier de résultats importé de nouveau ne compte plus ses échecs deux fois : chaque ligne déjà importée est
+  laissée, et la commande dit combien. Les fichiers importés avant cette version ne sont pas connus.
+- `phil:courses:import-results` refuse un fichier dont la première ligne n'a pas `learner`, `item` ou `status`, ou nomme
+  une colonne deux fois, avant d'inscrire qui que ce soit.
+- Un cours se vend une unité à la fois : une commande en facturait plusieurs, et inscrivait son acheteur une seule fois.
+  Exige `phil/commerce-bundle` 0.8.1 quand il est installé.
+- La page du relevé montre le jour de chaque achèvement dans le fuseau du site, le même dans son `datetime`, et écrit les
+  crédits selon la langue.
+- La documentation dit ce qu'un groupe dissous et un changement de `ceu_hours` font à ce qui précède.
+
+### Modifié
+
+- **Rupture** : `EnrollmentRepository` gagne `restart()`, `removeOf()`, `claimImport()` et `releaseImport()`, et perd
+  `removeProgresses()` ; `RetryRequestRepository` gagne `ofEnrollments()` et `forgetDecider()` ; `AssignmentRepository`
+  gagne `claimNotices()` et `returnNotices()`, et son `replaceObligation()` refuse un rappel sur une obligation terminée,
+  et un renouvellement sur une qui ne l'est pas.
+- **Rupture** : `Enrollments::renew()` dit s'il a rouvert l'inscription, et laisse telle quelle celle qui n'est pas
+  terminée.
+- `phil:courses:training` échoue, et `RunTrainingHandler` lève une exception, quand un avis n'a pas pu partir.
 
 ## 0.10.0-alpha - 2026-12-29
 

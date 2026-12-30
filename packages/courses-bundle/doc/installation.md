@@ -63,6 +63,38 @@ columns keep the default. The other identifiers are UUIDs the bundle writes in l
 refuse. The state documents, whose identifiers the content chooses, are compared with their length: the second of two
 that differ by final spaces only is refused with `400` on MySQL and MariaDB, and never replaces the first.
 
+### Upgrading from 0.10
+
+1. **Run the migration before the new code**, which reads the new columns. `doctrine:migrations:diff` writes it, or
+   `CourseTables::upgrade()` without the ORM: the column `cycle` of `phil_course_enrollment`, the column `notices` of
+   `phil_course_obligation` and its index, both columns nullable, and the table `phil_course_imported_result`. Every row
+   is kept, and no notice is sent again.
+2. **Erase again the people already erased.** Their enrollments, progress and requests for a second chance are still
+   there; an erasure runs again without harm.
+3. **Optional, once**: an enrollment renewed before this version counts as in its first cycle, so that a course already
+   completed again still gives the former certificate until its next renewal. This statement gives it the cycle of its
+   obligations; someone certified for the first time in their second cycle may then receive a second certificate.
+
+   ```sql
+   UPDATE phil_course_enrollment SET cycle = (
+       SELECT MAX(o.cycle) FROM phil_course_obligation o
+       WHERE o.course_id = phil_course_enrollment.course_id AND o.learner = phil_course_enrollment.learner)
+   WHERE EXISTS (
+       SELECT 1 FROM phil_course_obligation o
+       WHERE o.course_id = phil_course_enrollment.course_id AND o.learner = phil_course_enrollment.learner AND o.cycle > 1);
+   ```
+
+4. A store of the application's own follows its port: `EnrollmentRepository` gains `restart()`, `removeOf()`,
+   `claimImport()` and `releaseImport()`, and loses `removeProgresses()`; `RetryRequestRepository` gains
+   `ofEnrollments()` and `forgetDecider()`; `AssignmentRepository` gains `claimNotices()` and `returnNotices()`, and its
+   `replaceObligation()` and `actionable()` follow new conditions. See [Extension points](extension-points.md).
+5. A template of the application over `transcript.html.twig` takes its day and its amounts from the new one, with the
+   variable `zone` and the function `phil_courses_amount()`.
+6. A `CourseCheckout` no longer adds a course that is in the cart already: see
+   [Catalogues](catalogues.md#courses-sold-through-philcommerce-bundle).
+7. A cron task of `phil:courses:training` now fails when a notice could not be sent; the next run sends it.
+8. Do not import again a file of results imported before this version: its lines are not known.
+
 ### Upgrading from 0.9
 
 Until 0.10, only the tables of the SCORM attempts had this collation on MySQL and MariaDB. `doctrine:migrations:diff`

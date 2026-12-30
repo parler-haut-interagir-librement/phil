@@ -6,9 +6,11 @@ namespace Phil\CoursesBundle\Application\Handler;
 
 use Phil\CoursesBundle\Application\Training\TrainingReport;
 use Phil\CoursesBundle\Application\Training\TrainingRun;
+use Throwable;
 
 /**
- * Runs the mandatory training when the schedule, or the application, sends `RunTraining`.
+ * Runs the mandatory training when the schedule, or the application, sends `RunTraining`. A notice that
+ * could not be sent fails the message once the run is over, for Messenger to try again.
  */
 final readonly class RunTrainingHandler
 {
@@ -17,8 +19,13 @@ final readonly class RunTrainingHandler
     ) {
     }
 
+    /**
+     * @throws Throwable what kept the first undelivered notice from being sent
+     */
     public function __invoke(): TrainingReport
     {
-        return $this->run->run();
+        $report = $this->run->run();
+
+        return $report->failure instanceof Throwable ? throw $report->failure : $report;
     }
 }

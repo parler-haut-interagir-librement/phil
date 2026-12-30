@@ -15,7 +15,7 @@ use Phil\CoursesBundle\Domain\ValueObject\LaunchSessionId;
 interface LaunchSessionRepository
 {
     /**
-     * Keeps a session that opens.
+     * Keeps a session that opens; nothing is kept once its enrollment is erased.
      */
     public function add(LaunchSession $session): void;
 

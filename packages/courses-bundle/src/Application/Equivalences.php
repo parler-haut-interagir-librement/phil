@@ -73,7 +73,8 @@ final readonly class Equivalences
     }
 
     /**
-     * Removes the group; its courses stay, each on its own, and the completions already recognised are not undone.
+     * Removes the group; its courses stay, each on its own, and what a completion already gave — an
+     * obligation, a path, a certificate — is not undone.
      */
     public function dissolve(EquivalenceGroupId $id): void
     {
@@ -114,7 +115,7 @@ final readonly class Equivalences
     }
 
     /**
-     * Takes the course out of its group; the completions already recognised are not undone.
+     * Takes the course out of its group; what a completion already gave is not undone.
      */
     public function remove(CourseId $course): void
     {

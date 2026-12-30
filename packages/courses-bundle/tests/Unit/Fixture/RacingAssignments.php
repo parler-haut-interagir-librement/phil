@@ -79,6 +79,18 @@ final class RacingAssignments implements AssignmentRepository
     }
 
     #[Override]
+    public function claimNotices(Obligation $obligation): bool
+    {
+        return $this->inner->claimNotices($obligation);
+    }
+
+    #[Override]
+    public function returnNotices(Obligation $obligation, array $notices): void
+    {
+        $this->inner->returnNotices($obligation, $notices);
+    }
+
+    #[Override]
     public function obligation(AssignmentId $assignment, LearnerId $learner): ?Obligation
     {
         return $this->inner->obligation($assignment, $learner);

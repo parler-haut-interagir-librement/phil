@@ -8,6 +8,7 @@ use Phil\CoursesBundle\Application\Training\TrainingRun;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Throwable;
 
 /**
  * `phil:courses:training`: runs the mandatory training now — new members of groups and units, reminders and
@@ -28,6 +29,12 @@ final readonly class TrainingCommand
 
         if (0 < $report->skipped) {
             $io->warning(\sprintf('%d assignments skipped: their members could not be named, or were too many.', $report->skipped));
+        }
+
+        if ($report->failure instanceof Throwable) {
+            $io->error(\sprintf('%d notices could not be sent, and leave with the next run: %s', $report->undelivered, $report->failure->getMessage()));
+
+            return Command::FAILURE;
         }
 
         return Command::SUCCESS;

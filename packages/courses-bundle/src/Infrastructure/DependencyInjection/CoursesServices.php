@@ -105,9 +105,11 @@ use Phil\CoursesBundle\Infrastructure\Http\SecondChancesController;
 use Phil\CoursesBundle\Infrastructure\Http\TrainingController;
 use Phil\CoursesBundle\Infrastructure\Import\ElearningXapiPackageReader;
 use Phil\CoursesBundle\Infrastructure\Notifications\NotificationsTrainingNotifier;
+use Phil\CoursesBundle\Infrastructure\Notifications\TrainingDeliveryGuard;
 use Phil\CoursesBundle\Infrastructure\Organizations\OrganizationsLearnerUnits;
 use Phil\CoursesBundle\Infrastructure\Organizations\OrganizationsTrainingUnits;
 use Phil\CoursesBundle\Infrastructure\Privacy\Cmi5Privacy;
+use Phil\CoursesBundle\Infrastructure\Privacy\EnrollmentsPrivacy;
 use Phil\CoursesBundle\Infrastructure\Privacy\PathsPrivacy;
 use Phil\CoursesBundle\Infrastructure\Privacy\ScormPrivacy;
 use Phil\CoursesBundle\Infrastructure\Privacy\TrainingPrivacy;
@@ -124,6 +126,7 @@ use Phil\ElearningPackages\Contract\PackageOpener;
 use Phil\ElearningPackages\PackageLimits;
 use Phil\ElearningPackages\PackageReader;
 use Phil\NotificationsBundle\Application\Notifications;
+use Phil\NotificationsBundle\Infrastructure\DependencyInjection\NotificationsServices;
 use Phil\OrganizationsBundle\Application\Organizations;
 use Phil\OrganizationsBundle\Application\UnitTree;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
@@ -163,10 +166,10 @@ use Twig\Environment;
  *     self_enrollment: bool,
  *     locked_activities: 'show'|'hide',
  *     storage: array{directory: string, service: ?string},
- *     content: array{base_url: ?string, application_origin: ?string, allow_localhost: bool, url_ttl: int, secret: string},
+ *     content: array{base_url: ?string, application_origin: ?string, allow_localhost: bool, url_ttl: int, secret: string, previous_secrets: list<string>},
  *     import: array{language: ?string, xapi_reader: ?string, limits: array{archive_bytes: int, entries: int, entry_bytes: int, total_bytes: int, ratio: int, manifest_bytes: int, depth: int, items: int, manifest_nodes: int, manifest_depth: int, references: int, reference_bytes: int}},
- *     cmi5: array{actor_home_page: ?string, session_ttl: int, secret: string, allowed_origins: list<string>, lrs: ?string, remote_lrs: array{enabled: bool, endpoint: ?string, username: ?string, password: ?string, version: string, timeout: float, max_duration: float}},
- *     scorm: array{enabled: bool, token_ttl: int, secret: string},
+ *     cmi5: array{actor_home_page: ?string, session_ttl: int, secret: string, previous_secrets: list<string>, allowed_origins: list<string>, lrs: ?string, remote_lrs: array{enabled: bool, endpoint: ?string, username: ?string, password: ?string, version: string, timeout: float, max_duration: float}},
+ *     scorm: array{enabled: bool, token_ttl: int, secret: string, previous_secrets: list<string>},
  *     training: array{enabled: bool, reminder_days: int, renewal_grace_days: int, max_members: int, run_at: string, schedule: bool, manager_role: string, notifier: ?string, keep_transcripts: bool},
  *     catalogues: array{learner_units: ?string, units_below: bool, checkout: ?string, tax_category: string},
  *     reporting: array{enabled: bool, currency: string, ceu_hours: int<1, 1000>, costs: ?string, units: ?string},
@@ -190,7 +193,7 @@ final class CoursesServices
         self::ports($container, $config);
 
         $container->register('phil_courses.site_zone', DateTimeZone::class)->setArguments([$config['timezone']]);
-        $container->register(ContentSignatures::class, ContentSignatures::class)->setArguments([$clock, $config['content']['secret'], $config['content']['url_ttl']]);
+        $container->register(ContentSignatures::class, ContentSignatures::class)->setArguments([$clock, $config['content']['secret'], $config['content']['url_ttl'], $config['content']['previous_secrets']]);
         $container->register(ContentUrls::class, ContentUrls::class)->setArguments([$config['content']['base_url'], new Reference(ContentSignatures::class), $config['content']['allow_localhost']]);
         $container->register(Cmi5Settings::class, Cmi5Settings::class)->setArguments([$config['cmi5']['actor_home_page'], $config['cmi5']['session_ttl'], $config['content']['allow_localhost']]);
 
@@ -225,7 +228,7 @@ final class CoursesServices
         $container->register(PackageReader::class, PackageReader::class)->setArguments([new Reference(PackageLimits::class), $config['import']['language'], new Reference(PackageOpener::class)]);
         $container->register(ElearningXapiPackageReader::class, ElearningXapiPackageReader::class)->setArguments([new Reference(PackageLimits::class), $config['import']['language']]);
         self::service($container, CourseImporter::class, [new Reference(PackageOpener::class), new Reference(Courses::class), new Reference(ContentStorage::class), new Reference(PackageLimits::class), $events, $config['import']['language'], new Reference($config['import']['xapi_reader'] ?? ElearningXapiPackageReader::class)]);
-        self::service($container, ResultImporter::class, [new Reference(Courses::class), new Reference(Enrollments::class)]);
+        self::service($container, ResultImporter::class, [new Reference(Courses::class), new Reference(Enrollments::class), new Reference(EnrollmentRepository::class), $clock]);
 
         self::cmi5($container, $clock, $events, $config);
         self::training($container, $clock, $events, $config, $bundles);
@@ -351,12 +354,16 @@ final class CoursesServices
             $clock,
             $events,
         ]);
-        self::service($container, Cmi5Tokens::class, [new Reference(LaunchSessionRepository::class), $clock, $config['cmi5']['secret']]);
+        self::service($container, Cmi5Tokens::class, [new Reference(LaunchSessionRepository::class), $clock, $config['cmi5']['secret'], $config['cmi5']['previous_secrets']]);
         $container->register(IssueWaivedStatement::class, IssueWaivedStatement::class)
             ->setArguments([new Reference(EnrollmentRepository::class), new Reference(CourseRepository::class), new Reference(Cmi5Statements::class), new Reference(Cmi5Settings::class), $clock])
             ->addTag('kernel.event_listener', ['event' => ActivitySatisfied::class]);
 
         if (interface_exists(PersonalDataEraser::class)) {
+            $container->register(EnrollmentsPrivacy::class, EnrollmentsPrivacy::class)
+                ->setArguments([new Reference(EnrollmentRepository::class), new Reference(RetryRequestRepository::class)])
+                ->addTag(PhilPrivacyBundle::EXPORTER_TAG)
+                ->addTag(PhilPrivacyBundle::ERASER_TAG);
             $container->register(Cmi5Privacy::class, Cmi5Privacy::class)
                 ->setArguments([new Reference(EnrollmentRepository::class), new Reference(LaunchSessionRepository::class), new Reference(DbalLearningRecordStore::class), new Reference(LearningRecordStore::class)])
                 ->addTag(PhilPrivacyBundle::EXPORTER_TAG)
@@ -446,6 +453,7 @@ final class CoursesServices
         if (null === $training['notifier'] && class_exists(Notifications::class) && \in_array('PhilNotificationsBundle', $bundles, true)) {
             $container->register(NotificationsTrainingNotifier::class, NotificationsTrainingNotifier::class)->setArguments([new Reference(Notifications::class), new Reference('phil_courses.site_zone')]);
             $container->setAlias(TrainingNotifier::class, NotificationsTrainingNotifier::class);
+            $container->register(TrainingDeliveryGuard::class, TrainingDeliveryGuard::class)->setArguments([new Reference(AssignmentRepository::class)])->addTag(NotificationsServices::DELIVERY_GUARD_TAG);
         } elseif (null !== $training['notifier']) {
             $container->setAlias(TrainingNotifier::class, $training['notifier']);
         }
@@ -473,6 +481,7 @@ final class CoursesServices
             $clock,
             $notifier,
             $events,
+            new Reference('phil_courses.site_zone'),
         ]);
         $container->register(TrainingCompletions::class, TrainingCompletions::class)
             ->setArguments([new Reference(EnrollmentRepository::class), new Reference(Assignments::class), new Reference(Transcripts::class)])
@@ -590,7 +599,7 @@ final class CoursesServices
      */
     private static function scorm(ContainerBuilder $container, Reference $clock, Reference $events, array $config): void
     {
-        self::service($container, ScormTokens::class, [$clock, $config['scorm']['secret'], $config['scorm']['token_ttl']]);
+        self::service($container, ScormTokens::class, [$clock, $config['scorm']['secret'], $config['scorm']['token_ttl'], $config['scorm']['previous_secrets']]);
         self::service($container, ScormRuntime::class, [
             new Reference(ScormAttemptRepository::class),
             new Reference(CourseRepository::class),
