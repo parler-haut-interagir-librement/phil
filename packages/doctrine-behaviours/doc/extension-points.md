@@ -102,7 +102,7 @@ through the methods only.
 | Seeing deactivated rows | `DeactivatedFilter`, under `DeactivatedFilter::NAME`, disabled for the queries that need them |
 | Erasing a user's name | `BlameEraser::find()` and `replace()`, over every blamed table of every entity manager a `ManagerRegistry` gives |
 | Erasing an owner | `OwnerEraser::find()` and `replace()`, over every owned table of every entity manager a `ManagerRegistry` gives |
-| Erasing the personal fields of the versions | `VersionEraser::redact()`, `redactRecord()` and `stripPersonalFields()` |
+| Erasing the personal fields of the versions | `VersionEraser::redact()`, `redactRecord()`, `redactVersion()` and `stripPersonalFields()` |
 | No blame during an erasure | A `BlameSuspension` given to `BlameListener`, its `during()` around the erasure |
 | Deleting a soft-deletable row for good | `SoftDeletes::purge()` |
 | The collation of the keys | `BinaryKeysListener`, on `loadClassMetadata`, and its `FIELDS` |

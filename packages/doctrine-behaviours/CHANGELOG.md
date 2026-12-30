@@ -11,7 +11,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 The next version is 0.5.0-alpha.
 
 **When upgrading**: with versions in use, run the migration that the next `doctrine:migrations:diff` writes, which
-widens `created_by` and `updated_by` of `phil_record_version` to 320 characters and keeps every row. See
+widens `created_by` and `updated_by` of `phil_record_version` to 320 characters, indexes them and keeps every row. See
 [Upgrading](doc/upgrading.md#from-04-to-05).
 
 ### Added
@@ -22,10 +22,20 @@ widens `created_by` and `updated_by` of `phil_record_version` to 320 characters 
 - `Versions::move()` gives the versions of a record to the one that replaces it.
 - `VersionStore` reads, deletes and hands over the versions of many records at once.
 - `CorrectionWindow` tells whether a correction comes soon enough after a publication to leave no version.
+- `VersionEraser::redactVersion()` erases the fields named from one version of a record and leaves its other versions as
+  they are, in the transaction of the caller when there is one.
+- `Versions::list()` takes the number the next page of the history starts before.
 
 ### Changed
 
 - `created_by` and `updated_by` of `RecordVersion` hold 320 characters, the length of a `phil/resource` reference.
+- `phil_record_version` has an index on the record's table with `created_by`, and one with `updated_by`: handing the
+  versions of a member over no longer reads those of every record of the class.
+
+### Fixed
+
+- `VersionEraser` reads each version again under a lock before it rewrites it: of two erasures of the same version at
+  the same moment, the second could write back what the first had taken out.
 
 ## 0.4.1-alpha - 2026-12-18
 

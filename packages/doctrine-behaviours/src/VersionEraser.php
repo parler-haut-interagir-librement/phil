@@ -8,6 +8,7 @@ use Closure;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
+use Doctrine\DBAL\Platforms\SQLitePlatform;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Mapping\ClassMetadata;
@@ -17,6 +18,8 @@ use Phil\DoctrineBehaviours\Contract\Blameable;
 use Phil\DoctrineBehaviours\Contract\Ownable;
 use Phil\DoctrineBehaviours\Contract\PersonalFields;
 use Phil\DoctrineBehaviours\Contract\Versionable;
+use Phil\DoctrineBehaviours\Exception\InvalidVersionedState;
+use Phil\DoctrineBehaviours\Exception\UnknownVersion;
 use Phil\DoctrineBehaviours\Version\RecordVersion;
 use Psr\Clock\ClockInterface;
 
@@ -88,17 +91,53 @@ final readonly class VersionEraser
     public function redactRecord(Versionable $entity): int
     {
         $manager = $this->managerOf($entity);
-        $table = $manager->getClassMetadata($manager->getClassMetadata($entity::class)->rootEntityName)->getTableName();
+        $table = $this->tableOf($manager, $entity);
+        $store = $this->storeOf($manager);
 
-        foreach ($this->stores() as $store) {
-            if ($store['connection'] === $manager->getConnection()) {
-                $store['personal'][$table] ??= [];
+        return null === $store ? 0 : $this->write($store, fn (): array => $this->rows($store, $this->recordClause($store).\sprintf(' AND %s IS NULL', $store['columns']['redactedAt']), [$table, $entity->versionSubjectId()]), true);
+    }
 
-                return $this->write($store, fn (): array => $this->rows($store, \sprintf('%s = ? AND %s = ? AND %s IS NULL', $store['columns']['subjectTable'], $store['columns']['subjectId'], $store['columns']['redactedAt']), [$table, $entity->versionSubjectId()]), true);
-            }
+    /**
+     * Takes the fields named out of one version of a record, with its personal fields, and leaves the others as they
+     * are. It runs in the transaction of the caller when there is one, so that both are rolled back together.
+     *
+     * @param non-empty-list<string> $fields the keys of `versionedState()` to erase
+     *
+     * @return bool whether something was erased now: false when an earlier erasure left none of them
+     *
+     * @throws UnknownVersion        when the record has no version of that number
+     * @throws InvalidVersionedState when no field is named, or one that neither the version nor the entity knows
+     * @throws LogicException        when no entity manager of the registry manages the record's class
+     */
+    public function redactVersion(Versionable $entity, int $number, array $fields): bool
+    {
+        /** @phpstan-ignore identical.alwaysFalse (a version marked as erased with its text in it would go unnoticed) */
+        if ([] === $fields) {
+            throw InvalidVersionedState::nothingToErase($entity::class);
         }
 
-        return 0;
+        $manager = $this->managerOf($entity);
+        $metadata = $manager->getClassMetadata($entity::class);
+        $table = $this->tableOf($manager, $entity);
+        $store = $this->storeOf($manager) ?? throw UnknownVersion::of($entity::class, $entity->versionSubjectId(), $number);
+        $store['personal'][$table] = [...$store['personal'][$table] ?? [], ...$fields];
+
+        return 0 < $this->write($store, function () use ($store, $entity, $number, $fields, $metadata, $table): array {
+            $clause = $this->recordClause($store).\sprintf(' AND %s = ?', $store['columns']['number']);
+            $values = [$table, $entity->versionSubjectId(), $number];
+            $version = $this->rows($store, $clause, $values);
+            $state = array_first($version)['state'] ?? throw UnknownVersion::of($entity::class, $entity->versionSubjectId(), $number);
+
+            foreach ($fields as $field) {
+                if (!\array_key_exists($field, $state) && !$metadata->hasField($field) && !$metadata->hasAssociation($field)) {
+                    throw InvalidVersionedState::unknownField($entity::class, $field);
+                }
+            }
+
+            return [] !== array_intersect_key($state, array_flip($store['personal'][$table]))
+                ? $version
+                : $this->rows($store, $clause.\sprintf(' AND %s IS NULL', $store['columns']['redactedAt']), $values);
+        }, true);
     }
 
     /**
@@ -183,10 +222,10 @@ final readonly class VersionEraser
         $columns = $store['columns'];
         $now = $this->clock->now();
 
-        $ids = $store['connection']->transactional(static function (Connection $connection) use ($store, $columns, $versions, $redact, $now): array {
+        $ids = $store['connection']->transactional(function (Connection $connection) use ($store, $columns, $versions, $redact, $now): array {
             $ids = [];
 
-            foreach ($versions() as $id => ['table' => $table, 'state' => $state]) {
+            foreach ($this->locked($store, array_keys($versions())) as $id => ['table' => $table, 'state' => $state]) {
                 $fields = $store['personal'][$table] ?? [];
                 $state = $redact ? array_diff_key($state, array_flip($fields)) : array_diff_key($state, array_flip(self::plainKeys($state, $fields)));
                 $set = $redact ? \sprintf('%s = ?, %s = ?', $columns['state'], $columns['redactedAt']) : \sprintf('%s = ?', $columns['state']);
@@ -204,6 +243,35 @@ final readonly class VersionEraser
         }
 
         return \count($ids);
+    }
+
+    /**
+     * The versions read again under a lock: written back from an earlier read, a state would restore what another
+     * erasure took out meanwhile.
+     *
+     * @param Store     $store
+     * @param list<int> $ids
+     *
+     * @return array<int, Row>
+     */
+    private function locked(array $store, array $ids): array
+    {
+        $lock = $store['connection']->getDatabasePlatform() instanceof SQLitePlatform ? '' : ' FOR UPDATE';
+        $rows = [];
+
+        foreach (array_chunk($ids, self::BATCH) as $chunk) {
+            $rows += $this->rows($store, \sprintf('%s IN (?) ORDER BY %1$s%s', $store['columns']['id'], $lock), [$chunk], [ArrayParameterType::INTEGER]);
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param Store $store
+     */
+    private function recordClause(array $store): string
+    {
+        return \sprintf('%s = ? AND %s = ?', $store['columns']['subjectTable'], $store['columns']['subjectId']);
     }
 
     /**
@@ -242,6 +310,19 @@ final readonly class VersionEraser
     private static function plainKeys(array $state, array $fields): array
     {
         return array_values(array_filter($fields, static fn (string $field): bool => \array_key_exists($field, $state) && (!\is_array($state[$field]) || !\array_key_exists(Versions::SEALED, $state[$field]))));
+    }
+
+    private function tableOf(EntityManagerInterface $manager, Versionable $entity): string
+    {
+        return $manager->getClassMetadata($manager->getClassMetadata($entity::class)->rootEntityName)->getTableName();
+    }
+
+    /**
+     * @return ?Store
+     */
+    private function storeOf(EntityManagerInterface $manager): ?array
+    {
+        return array_find($this->stores(), static fn (array $store): bool => $store['connection'] === $manager->getConnection());
     }
 
     private function managerOf(Versionable $entity): EntityManagerInterface
@@ -287,7 +368,7 @@ final readonly class VersionEraser
 
             $columns = [];
 
-            foreach (['id', 'subjectTable', 'subjectId', 'state', 'redactedAt', 'createdBy'] as $field) {
+            foreach (['id', 'subjectTable', 'subjectId', 'number', 'state', 'redactedAt', 'createdBy'] as $field) {
                 $columns[$field] = $quotes->getColumnName($field, $version, $platform);
             }
 

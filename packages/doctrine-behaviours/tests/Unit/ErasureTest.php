@@ -14,7 +14,9 @@ use Doctrine\ORM\EntityManager;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Event\LoadClassMetadataEventArgs;
 use Doctrine\ORM\Events;
+use Doctrine\ORM\Mapping\Driver\AttributeDriver;
 use Doctrine\Persistence\ManagerRegistry;
+use Doctrine\Persistence\Mapping\Driver\ClassNames;
 use Doctrine\Persistence\ObjectManager;
 use JsonException;
 use LogicException;
@@ -28,6 +30,7 @@ use Phil\DoctrineBehaviours\Contract\Ownable;
 use Phil\DoctrineBehaviours\Contract\PersonalFields;
 use Phil\DoctrineBehaviours\Contract\Versionable;
 use Phil\DoctrineBehaviours\Exception\InvalidVersionedState;
+use Phil\DoctrineBehaviours\Exception\UnknownVersion;
 use Phil\DoctrineBehaviours\Exception\VersionErased;
 use Phil\DoctrineBehaviours\FixedOwner;
 use Phil\DoctrineBehaviours\Forget;
@@ -857,6 +860,136 @@ final class ErasureTest extends TestCase
 
         self::assertSame(1, $this->eraser()->redactRecord($profile));
         self::assertSame(['bio' => 'Bio'], $this->rawState('p', 1));
+    }
+
+    public function testOneVersionLosesTheFieldsNamedAndTheOthersStay(): void
+    {
+        $versions = $this->keepingVersions();
+        $manual = new Manual('m', 'Un', 'Texte un');
+        $versions->freeze($manual);
+        $manual->body = 'Texte deux';
+        $kept = $versions->freeze($manual);
+        $manual->body = 'Texte trois';
+        $versions->freeze($manual);
+
+        self::assertTrue($this->eraser()->redactVersion($manual, 2, ['body']));
+        self::assertFalse($this->eraser()->redactVersion($manual, 2, ['body']), 'only the title is left');
+        self::assertFalse($this->manager->contains($kept), 'no managed version gives the text back');
+        self::assertSame([['title' => 'Un', 'body' => 'Texte un'], ['title' => 'Un'], ['title' => 'Un', 'body' => 'Texte trois']], [$this->rawState('m', 1), $this->rawState('m', 2), $this->rawState('m', 3)]);
+        self::assertSame([false, true, false], array_map(static fn (int $number): ?bool => $versions->get($manual, $number)?->isRedacted(), [1, 2, 3]));
+    }
+
+    public function testAVersionErasedOnceStillLosesTheFieldsLeftInIt(): void
+    {
+        $versions = $this->keepingVersions();
+        $profile = new Profile('p', 'Ada', 'ada@example.org', 'Bio');
+        $versions->freeze($profile);
+
+        self::assertSame(1, $this->eraser()->redact('ada'));
+        self::assertTrue($this->eraser()->redactVersion($profile, 1, ['bio']), 'the erasure of the person left the biography');
+        self::assertSame([], $this->rawState('p', 1));
+
+        $this->clock->sleep(60);
+        self::assertFalse($this->eraser()->redactVersion($profile, 1, ['bio']), 'nothing is left to erase');
+        self::assertEquals($this->clock->now()->modify('-60 seconds'), $versions->get($profile, 1)?->redactedAt());
+    }
+
+    public function testAVersionErasedLosesItsPersonalFieldsTooAndIsMarkedWithoutTheFieldNamed(): void
+    {
+        $versions = $this->keepingVersions();
+        $profile = new Profile('p', 'Ada', 'ada@example.org', 'Bio');
+        $versions->freeze($profile);
+
+        self::assertTrue($this->eraser()->redactVersion($profile, 1, ['bio']));
+        self::assertSame([], $this->rawState('p', 1));
+
+        $versions->freeze($manual = new Manual('m', 'Un'));
+        self::assertTrue($this->eraser()->redactVersion($manual, 1, ['note']), 'mapped, though the version does not hold it');
+        self::assertTrue($versions->get($manual, 1)?->isRedacted());
+    }
+
+    public function testTheErasureOfAVersionFollowsTheTransactionOfTheCaller(): void
+    {
+        $manual = new Manual('m', 'Un', 'Texte');
+        $this->keepingVersions()->freeze($manual);
+
+        $connection = $this->manager->getConnection();
+        $connection->beginTransaction();
+        $this->eraser()->redactVersion($manual, 1, ['body']);
+        $connection->rollBack();
+
+        self::assertSame(['title' => 'Un', 'body' => 'Texte'], $this->rawState('m', 1));
+    }
+
+    public function testTheErasureOfAVersionThatDoesNotExistIsRefused(): void
+    {
+        $manual = new Manual('m', 'Un');
+        $this->keepingVersions()->freeze($manual);
+
+        $this->expectExceptionObject(UnknownVersion::of(Manual::class, 'm', 2));
+        $this->eraser()->redactVersion($manual, 2, ['title']);
+    }
+
+    public function testAManagerThatMapsNoVersionHasNoneToErase(): void
+    {
+        $manual = new Manual('m', 'Un');
+        $this->keepingVersions()->freeze($manual);
+        $configuration = clone $this->manager->getConfiguration();
+        $configuration->setMetadataDriverImpl(new AttributeDriver(new ClassNames([Manual::class])));
+
+        $unmapped = new EntityManager($this->manager->getConnection(), $configuration);
+        $eraser = new VersionEraser($unmapped, new NoPersonalFields(), $this->clock);
+
+        self::assertSame(0, $eraser->redactRecord($manual));
+        self::assertSame(['phil_record_version'], new VersionEraser(new Registry(['unmapped' => $unmapped, 'default' => $this->manager]), new NoPersonalFields(), $this->clock)->tables(), 'the next manager is still read');
+        $this->expectExceptionObject(UnknownVersion::of(Manual::class, 'm', 1));
+        $eraser->redactVersion($manual, 1, ['title']);
+    }
+
+    public function testARecordWithMoreVersionsThanABatchIsErasedWhole(): void
+    {
+        foreach (range(1, 501) as $number) {
+            $this->manager->persist(new RecordVersion('manual', 'm', $number, ['title' => 'Un'], $this->clock->now()));
+        }
+
+        $this->manager->flush();
+
+        self::assertSame(501, $this->eraser()->redactRecord(new Manual('m', 'Un')));
+    }
+
+    public function testAFieldNobodyKnowsIsRefusedAndErasesNothing(): void
+    {
+        $manual = new Manual('m', 'Un');
+        $this->keepingVersions()->freeze($manual);
+
+        try {
+            $this->eraser()->redactVersion($manual, 1, ['title', 'boby']);
+            self::fail('Erased.');
+        } catch (InvalidVersionedState $invalidVersionedState) {
+            self::assertStringContainsString('"boby"', $invalidVersionedState->getMessage());
+        }
+
+        self::assertSame(['title' => 'Un', 'body' => ''], $this->rawState('m', 1));
+    }
+
+    public function testAFieldTheEntityNoLongerMapsIsErasedFromAnOldVersion(): void
+    {
+        $manual = new Manual('m', 'Un');
+        $this->manager->persist(new RecordVersion('manual', 'm', 1, ['title' => 'Un', 'content' => 'Texte'], $this->clock->now()));
+        $this->manager->flush();
+
+        self::assertTrue($this->eraser()->redactVersion($manual, 1, ['title', 'content']));
+        self::assertSame([], $this->rawState('m', 1), 'each field named goes');
+    }
+
+    public function testAnErasureThatNamesNoFieldIsRefused(): void
+    {
+        $manual = new Manual('m', 'Un');
+        $this->keepingVersions()->freeze($manual);
+
+        $this->expectExceptionObject(InvalidVersionedState::nothingToErase(Manual::class));
+        /** @phpstan-ignore argument.type (the empty list the type refuses) */
+        $this->eraser()->redactVersion($manual, 1, []);
     }
 
     // Versions: sealing and opening

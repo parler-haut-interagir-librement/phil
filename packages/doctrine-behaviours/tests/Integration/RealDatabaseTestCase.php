@@ -265,6 +265,28 @@ abstract class RealDatabaseTestCase extends TestCase
         self::assertSame(0, $eraser->stripPersonalFields());
     }
 
+    public function testTwoErasuresOfOneVersionThatMeetBringNothingBack(): void
+    {
+        $manager = $this->manager();
+        $versions = new Versions($manager, $this->clock, new AllowVersionRestore());
+        $manual = new Manual('m', 'Titre', 'Texte');
+        $versions->freeze($manual);
+        /** @phpstan-ignore argument.type (the parameters of a test, as DriverManager documents them) */
+        $other = new EntityManager(DriverManager::getConnection($this->parameters), $manager->getConfiguration());
+        $eraser = static fn (EntityManager $on, MockClock $clock): VersionEraser => new VersionEraser($on, new ListedPersonalFields([]), $clock);
+
+        $manager->getConnection()->beginTransaction();
+        self::assertCount(1, $versions->list($manual), 'the snapshot of the transaction, on MySQL');
+        $eraser($other, $this->clock)->redactVersion($manual, 1, ['title']);
+        $eraser($manager, $this->clock)->redactVersion($manual, 1, ['body']);
+        $manager->getConnection()->commit();
+
+        $versions = new Versions($other, $this->clock, new AllowVersionRestore());
+        self::assertSame([], $versions->get($manual, 1)?->state());
+        self::assertSame([], $versions->list($manual, 10, 1));
+        $other->getConnection()->close();
+    }
+
     public function testRecordsAreOrderedAndMovedWithinTheirGroup(): void
     {
         $manager = $this->manager();

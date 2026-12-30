@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e8da2651d9ca5cb2cdc88f049e55d128b379c2412754b4721847ef89e1ebd591 -->
+<!-- phil-dev source-sha256=3170811dc9ebbb61249df2891119e5b3c31022ed99c6e1df264c36e720b62cb1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -12,7 +12,8 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 La prochaine version est la 0.5.0-alpha.
 
 **À la mise à niveau** : si vous utilisez les versions, exécutez la migration que le prochain `doctrine:migrations:diff`
-écrit, qui élargit `created_by` et `updated_by` de `phil_record_version` à 320 caractères et garde chaque ligne. Voir
+écrit, qui élargit `created_by` et `updated_by` de `phil_record_version` à 320 caractères, les indexe et garde chaque
+ligne. Voir
 [Mises à niveau](doc/fr/upgrading.md#de-04-à-05).
 
 ### Ajouté
@@ -24,11 +25,21 @@ La prochaine version est la 0.5.0-alpha.
 - `Versions::move()` donne les versions d'un enregistrement à celui qui le remplace.
 - `VersionStore` lit, supprime et cède les versions de plusieurs enregistrements à la fois.
 - `CorrectionWindow` dit si une correction arrive assez tôt après une publication pour ne laisser aucune version.
+- `VersionEraser::redactVersion()` efface les champs nommés d'une seule version d'un enregistrement et laisse les autres
+  telles quelles, dans la transaction de l'appelant quand il y en a une.
+- `Versions::list()` prend le numéro avant lequel commence la page suivante de l'historique.
 
 ### Modifié
 
 - `created_by` et `updated_by` de `RecordVersion` contiennent 320 caractères, la longueur d'une référence de
   `phil/resource`.
+- `phil_record_version` a un index sur la table de l'enregistrement avec `created_by`, et un autre avec `updated_by` :
+  céder les versions d'un membre ne lit plus celles de tous les enregistrements de la classe.
+
+### Corrigé
+
+- `VersionEraser` relit chaque version sous verrou avant de la réécrire : de deux effacements de la même version au même
+  moment, le second pouvait remettre ce que le premier avait retiré.
 
 ## 0.4.1-alpha - 2026-12-18
 

@@ -6,8 +6,9 @@
 
 `created_by` and `updated_by` of `phil_record_version` hold 320 characters instead of 255, so that a version can name
 the author of the text it keeps, a `phil/resource` reference included. `doctrine:migrations:diff` writes the migration
-that widens them, on every platform but SQLite; every row is kept. Nothing else changes: `freeze()`, `restore()` and the
-listener work as before.
+that widens them, on every platform but SQLite; every row is kept. The same migration adds two indexes, on
+`subject_table` with `created_by` and with `updated_by`, which find the versions of an author. Nothing else changes:
+`freeze()`, `restore()` and the listener work as before.
 
 ## From 0.3 to 0.4
 

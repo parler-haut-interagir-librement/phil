@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a422576223bc341b52c061cdc5a26ea4d4c45441751a54063b6a02fb87c83215 -->
+<!-- phil-dev source-sha256=baa867512626b646c41c1a8b07de9e9aeac652724ee077670d0c1757a500d02d -->
 # Versions
 
 | Type | Genre | Rôle |
@@ -46,7 +46,7 @@ class Rule implements Versionable
 | Appel | Effet |
 |---|---|
 | `freeze($record)` | Vide ce qui est en attente, puis écrit l'instantané, ou rend celui qui existe |
-| `list($record, $limit)` | Les versions figées, la plus récente en premier, 50 par défaut |
+| `list($record, $limit, $before)` | Les versions figées, la plus récente en premier, 50 par défaut ; avec `$before`, celles d'un numéro plus petit, soit la page suivante |
 | `get($record, $number)` | Une version figée, ou `null` |
 | `isFrozen($record, $number)` | Si ce numéro a un instantané |
 | `restore($record, $number)` | Revient à une version passée, sous la garde, et vide |
@@ -57,6 +57,14 @@ class Rule implements Versionable
 version : une clé que l'entité ne mappe pas est refusée par `InvalidVersionedState`. Ses valeurs sont ce que tient JSON,
 et une base peut rendre les clés dans un autre ordre, MySQL par exemple. Un enregistrement nomme ses versions par sa
 table racine et son identifiant, qui survivent à un renommage de la classe.
+
+La page suivante commence avant le dernier numéro de la page lue : une version écrite entre-temps ne répète aucune ligne
+et n'en saute aucune.
+
+```php
+$page = $versions->list($record, 20);
+$next = [] === $page ? [] : $versions->list($record, 20, array_last($page)->number());
+```
 
 ## Modifier sur place
 
@@ -157,6 +165,7 @@ caviarde :
 | `find($who)` | Aucune : combien de versions de la personne contiennent encore des champs personnels |
 | `redact($who)` | Celles des enregistrements que la personne possède (`owner_id`) ou dont elle est l'auteur (`created_by`, `updated_by`), et celles qu'elle a figées, pour les classes qui ont des champs personnels |
 | `redactRecord($record)` | Chaque version d'un enregistrement, quels que soient ses champs : un effacement de l'enregistrement lui-même |
+| `redactVersion($record, $number, $fields)` | Une seule version d'un enregistrement, qui perd les champs nommés et ses champs personnels |
 | `stripPersonalFields($dryRun)` | Aucune : les champs personnels gardés en clair quittent chaque version, une valeur scellée reste |
 | `tables()` | Aucune : les tables qui contiennent des versions, pour un rapport d'effacement |
 
@@ -171,6 +180,24 @@ $versions->redact('ada');
 $owners->replace(new OwnerId('ada'));
 $blame->replace('ada');
 ```
+
+### Effacer une seule version
+
+Un modérateur retire une révision qui n'aurait pas dû être publiée, et les autres restent :
+
+```php
+$versions->redactVersion($page, 3, ['title', 'body']);
+```
+
+- Elle rend `false` quand un effacement antérieur n'a laissé aucun de ces champs, et `redacted_at` garde sa date.
+- Un numéro inconnu lève `UnknownVersion`. Une liste vide, ou un champ que ni la version ni l'entité ne connaît, lève
+  `InvalidVersionedState` : un nom mal écrit laisserait le texte en place.
+- Elle s'exécute dans la transaction de l'appelant quand il y en a une : si la piste d'audit ne peut pas s'écrire,
+  l'effacement est annulé avec elle.
+- L'enregistrement lui-même n'est pas touché. S'il porte encore le texte, modifiez-le aussi.
+- `restore()` refuse ensuite cette version et toutes les plus anciennes. Une application qui accepte de revenir à une
+  version plus ancienne lit son `state()` avec `get()`, la refuse quand `isRedacted()` est vrai, et l'écrit avec
+  `revise()`.
 
 `stripPersonalFields()` est ce qu'une mise à niveau exécute une fois sur les versions écrites avant que les champs
 personnels soient laissés de côté : il ne change aucun `redacted_at`, et l'enregistrement peut encore revenir à ces

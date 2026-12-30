@@ -45,7 +45,7 @@ class Rule implements Versionable
 | Call | Effect |
 |---|---|
 | `freeze($record)` | Flushes what is pending, then writes the snapshot, or gives back the one that exists |
-| `list($record, $limit)` | The frozen versions, the latest first, 50 by default |
+| `list($record, $limit, $before)` | The frozen versions, the latest first, 50 by default; with `$before`, those below that number, which is the next page |
 | `get($record, $number)` | One frozen version, or `null` |
 | `isFrozen($record, $number)` | Whether that number has a snapshot |
 | `restore($record, $number)` | Goes back to a past version, under the guard, and flushes |
@@ -56,6 +56,14 @@ class Rule implements Versionable
 map is refused by `InvalidVersionedState`. Its values are what JSON holds, and a database may give the keys back in
 another order, MySQL for one. A record names its versions by its root table and its identifier, which last through a
 rename of the class.
+
+The next page starts before the last number of the page read, so that a version written meanwhile neither repeats a line
+nor skips one:
+
+```php
+$page = $versions->list($record, 20);
+$next = [] === $page ? [] : $versions->list($record, 20, array_last($page)->number());
+```
 
 ## Editing in place
 
@@ -150,6 +158,7 @@ personal fields out of the snapshots themselves, in the table, and dates each ve
 | `find($who)` | None: how many versions of the person still hold personal fields |
 | `redact($who)` | Those of the records the person owns (`owner_id`) or is blamed for (`created_by`, `updated_by`), and those the person froze, for the classes that have personal fields |
 | `redactRecord($record)` | Every version of one record, whatever its fields: an erasure of the record itself |
+| `redactVersion($record, $number, $fields)` | One version of a record, which loses the fields named and its personal fields |
 | `stripPersonalFields($dryRun)` | None: the personal fields held in plain leave every version, a sealed value stays |
 | `tables()` | None: the tables that hold versions, for an erasure report |
 
@@ -164,6 +173,23 @@ $versions->redact('ada');
 $owners->replace(new OwnerId('ada'));
 $blame->replace('ada');
 ```
+
+### Erasing a single version
+
+A moderator removes one revision that should not have been published, and the others stay:
+
+```php
+$versions->redactVersion($page, 3, ['title', 'body']);
+```
+
+- It gives back `false` when an earlier erasure left none of these fields, and `redacted_at` keeps its date.
+- An unknown number throws `UnknownVersion`. An empty list, or a field that neither the version nor the entity knows,
+  throws `InvalidVersionedState`: a misspelt name would leave the text in place.
+- It runs in the transaction of the caller when there is one: if the audit trail cannot be written, the erasure is
+  rolled back with it.
+- The record itself is not touched. When it still holds the text, change it too.
+- `restore()` then refuses this version and every older one. An application that accepts going back to an older version
+  reads its `state()` with `get()`, refuses it when `isRedacted()`, and writes it with `revise()`.
 
 `stripPersonalFields()` is what an upgrade runs once over the versions written before the personal fields were left
 out: it changes no `redacted_at`, and the record can still go back to those versions, with its own values for the

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\DoctrineBehaviours;
 
 use Closure;
+use Doctrine\Common\Collections\Criteria;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\EntityNotFoundException;
@@ -21,6 +22,7 @@ use Phil\DoctrineBehaviours\Exception\VersionRestoreDenied;
 use Phil\DoctrineBehaviours\Version\RecordVersion;
 use Psr\Clock\ClockInterface;
 use RuntimeException;
+use SortDirection;
 use Throwable;
 
 /**
@@ -101,15 +103,27 @@ final readonly class Versions
     }
 
     /**
-     * The frozen versions, the latest first.
+     * The frozen versions, the latest first. The next page starts before the last number of the page read, so that a
+     * version written meanwhile neither repeats a line nor skips one.
      *
-     * @param positive-int $limit
+     * @param positive-int  $limit
+     * @param ?positive-int $before the versions below this number only
      *
      * @return list<RecordVersion>
      */
-    public function list(Versionable $entity, int $limit = self::DEFAULT_LIST_LIMIT): array
+    public function list(Versionable $entity, int $limit = self::DEFAULT_LIST_LIMIT, ?int $before = null): array
     {
-        return $this->manager->getRepository(RecordVersion::class)->findBy($this->subject($entity), ['number' => 'DESC'], $limit);
+        $criteria = Criteria::create()->orderBy(['number' => SortDirection::Descending])->setMaxResults($limit);
+
+        foreach ($this->subject($entity) as $field => $value) {
+            $criteria->andWhere(Criteria::expr()->eq($field, $value));
+        }
+
+        if (null !== $before) {
+            $criteria->andWhere(Criteria::expr()->lt('number', $before));
+        }
+
+        return $this->manager->getRepository(RecordVersion::class)->matching($criteria)->getValues();
     }
 
     public function get(Versionable $entity, int $number): ?RecordVersion

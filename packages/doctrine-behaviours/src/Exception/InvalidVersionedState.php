@@ -40,4 +40,14 @@ final class InvalidVersionedState extends LogicException
     {
         return new self(\sprintf('Two VersionCipher name the algorithm "%s": a sealed value would not say which one opens it.', $algorithm));
     }
+
+    public static function unknownField(string $class, string $field): self
+    {
+        return new self(\sprintf('The version of %s does not hold "%s", which the entity does not map either: the value to erase would stay.', $class, $field));
+    }
+
+    public static function nothingToErase(string $class): self
+    {
+        return new self(\sprintf('Name the fields to erase from the version of %s: marked as erased with none, it would keep its text.', $class));
+    }
 }
