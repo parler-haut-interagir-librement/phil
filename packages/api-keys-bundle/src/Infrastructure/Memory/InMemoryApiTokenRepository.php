@@ -7,6 +7,7 @@ namespace Phil\ApiKeysBundle\Infrastructure\Memory;
 use DateTimeImmutable;
 use Override;
 use Phil\ApiKeysBundle\Domain\Contract\ApiTokenRepository;
+use Phil\ApiKeysBundle\Domain\Contract\OwnerTokens;
 use Phil\ApiKeysBundle\Domain\Model\ApiToken;
 use Phil\ApiKeysBundle\Domain\Token\TokenOwner;
 use Symfony\Contracts\Service\ResetInterface;
@@ -16,7 +17,7 @@ use Symfony\Contracts\Service\ResetInterface;
  * requests, under PHP-FPM as in a worker, so that nothing a request writes reaches the next one, nor another member. A
  * test that reads what an earlier request wrote uses the Doctrine store on SQLite.
  */
-final class InMemoryApiTokenRepository implements ApiTokenRepository, ResetInterface
+final class InMemoryApiTokenRepository implements ApiTokenRepository, OwnerTokens, ResetInterface
 {
     /** @var array<string, ApiToken> */
     private array $tokens = [];
@@ -83,6 +84,18 @@ final class InMemoryApiTokenRepository implements ApiTokenRepository, ResetInter
         $this->tokens = $kept;
 
         return $removed;
+    }
+
+    #[Override]
+    public function allOf(TokenOwner $owner): array
+    {
+        return $this->find($owner, \PHP_INT_MAX);
+    }
+
+    #[Override]
+    public function removeAllOf(TokenOwner $owner): void
+    {
+        $this->tokens = array_filter($this->tokens, static fn (ApiToken $token): bool => !$token->belongsTo($owner));
     }
 
     /**

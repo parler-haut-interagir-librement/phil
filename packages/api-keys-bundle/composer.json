@@ -49,6 +49,7 @@
         "phil/api-contract-bundle": "^0.3@dev",
         "phil/dev-tools": "^0.9@alpha",
         "phil/ip-anonymizer": "^0.1@dev",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phil/rate-limit-bundle": "^0.3.3@dev || ^0.4@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
         "phil/usage-meter-bundle": "^0.1.5@dev",
@@ -77,6 +78,7 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "phil/privacy-bundle": "<0.6.4",
         "phil/usage-meter-bundle": "<0.1.5",
         "symfony/form": "<8.2.2",
         "symfony/routing": "<8.2.2",
@@ -87,6 +89,7 @@
         "ext-intl": "For the labels that follow a count, ICU messages that the translator formats with it",
         "phil/api-contract-bundle": "To answer authentication failures with RFC 9457 problem details",
         "phil/ip-anonymizer": "To keep an anonymized form of the address a token was last used from",
+        "phil/privacy-bundle": "For a member's tokens in the export and the erasure of their data",
         "phil/rate-limit-bundle": "For rate limits counted by token, with RateLimit headers",
         "phil/url": "For the endpoint of GitHub's secret scanning, which checks the address of GitHub's keys",
         "phil/usage-meter-bundle": "For quotas counted by token on meters, through phil/rate-limit-bundle",

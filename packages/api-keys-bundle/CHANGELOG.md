@@ -6,6 +6,23 @@ All notable changes to `phil/api-keys-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.1-alpha.
+
+**When upgrading:** if the application registered an exporter or an eraser of its own under the module name `api_keys`,
+remove it: phil/privacy-bundle refuses two modules of one name.
+
+### Security
+
+- With `phil/privacy-bundle` 0.6.4 or later, the tokens of a member are part of their access and erasure requests; they
+  were missing from both, and an erasure reported done left their names, their last address and tokens that still opened
+  the API. The erasure deletes them. See [Personal data](doc/tokens.md#personal-data).
+
+### Added
+
+- The port `OwnerTokens`, which reads and deletes every token of an owner; both stores of the bundle implement it.
+
 ## 0.5.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

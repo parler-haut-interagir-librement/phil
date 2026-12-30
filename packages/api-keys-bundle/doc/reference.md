@@ -15,6 +15,7 @@ Every type of the bundle, by layer.
 | `Domain\Event\TokenCreated`, `TokenRevoked`, `TokenUsed`, `TokenLeaked` | The events, each with the token's identifier |
 | `Domain\Exception\ApiKeysException` | What every exception of the bundle implements |
 | `Domain\Exception\MalformedToken`, `InvalidTokenValue` | A text that is not a token; a value a token cannot take |
+| `Domain\Contract\OwnerTokens` | The port of every token of an owner, for their requests |
 
 ## Application
 
@@ -56,3 +57,4 @@ Every type of the bundle, by layer.
 | `Infrastructure\Http\TokenPageController` | The members' page, the page of another owner's tokens behind `MANAGE`, and the revocation |
 | `Infrastructure\DependencyInjection\ApiKeysServices` | The wiring of the configuration |
 | `PhilApiKeysBundle` | The bundle: its configuration, the Doctrine mapping, the services |
+| `Infrastructure\Privacy\ApiKeysPrivacy` | The export and the erasure of a member's tokens, registered when phil/privacy-bundle is installed |

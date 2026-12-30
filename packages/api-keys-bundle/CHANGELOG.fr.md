@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=389f5952eb2b732749cb267b9de3d6176a7928eacf3a2abd55a977a0e3d5c609 -->
+<!-- phil-dev source-sha256=d0943fdc71ac93d27fa11d0f8a737334222fdf83683f07727a4d7d6161956881 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/api-keys-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.1-alpha.
+
+**À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
+`api_keys`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.
+
+### Sécurité
+
+- Avec `phil/privacy-bundle` 0.6.4 ou plus récent, les jetons d'un membre font partie de ses demandes d'accès et
+  d'effacement ; ils manquaient aux deux, et un effacement déclaré fait laissait leurs noms, leur dernière adresse et
+  des jetons qui ouvraient encore l'API. L'effacement les supprime. Voir [Données
+  personnelles](doc/fr/tokens.md#données-personnelles).
+
+### Ajouté
+
+- Le port `OwnerTokens`, qui lit et supprime tous les jetons d'un propriétaire ; les deux stockages du bundle
+  l'implémentent.
 
 ## 0.5.0-alpha - 2026-12-29
 

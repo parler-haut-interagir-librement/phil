@@ -57,6 +57,7 @@ page, and the service wiring.
 | Problem details with `phil/api-contract-bundle`, rate limits by token with `phil/rate-limit-bundle` | Implemented and tested |
 | Commands; members' page and the page of another owner's tokens behind a voter, in English and French | Implemented and tested |
 | Doctrine store and store in memory, emptied between requests | Implemented and tested |
+| A member's tokens in the export and the erasure of their data, with phil/privacy-bundle | Implemented and tested |
 
 ## Documentation
 

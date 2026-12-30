@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb4250827323525be8186ff3c6c2bee53fc2acfec68d37534ecdf8417f8e7ad8 -->
+<!-- phil-dev source-sha256=5f9ad8e681247efbc477f2c3f5c5447d273abec7dce48cb0f2872a32394c9ca7 -->
 # Référence
 
 Chaque type du bundle, par couche.
@@ -16,6 +16,7 @@ Chaque type du bundle, par couche.
 | `Domain\Event\TokenCreated`, `TokenRevoked`, `TokenUsed`, `TokenLeaked` | Les événements, chacun avec l'identifiant du jeton |
 | `Domain\Exception\ApiKeysException` | Ce qu'implémente chaque exception du bundle |
 | `Domain\Exception\MalformedToken`, `InvalidTokenValue` | Un texte qui n'est pas un jeton; une valeur qu'un jeton ne peut pas prendre |
+| `Domain\Contract\OwnerTokens` | Le port de tous les jetons d'un propriétaire, pour ses demandes |
 
 ## Application
 
@@ -57,3 +58,4 @@ Chaque type du bundle, par couche.
 | `Infrastructure\Http\TokenPageController` | La page des membres, la page des jetons d'un autre propriétaire derrière `MANAGE`, et la révocation |
 | `Infrastructure\DependencyInjection\ApiKeysServices` | Le câblage de la configuration |
 | `PhilApiKeysBundle` | Le bundle : sa configuration, l'association Doctrine, les services |
+| `Infrastructure\Privacy\ApiKeysPrivacy` | L'export et l'effacement des jetons d'un membre, enregistré quand phil/privacy-bundle est installé |

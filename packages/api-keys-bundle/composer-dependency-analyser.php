@@ -16,6 +16,7 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * scanning —
  * are used by the production code but only required in development and suggested: the bundle registers each only when
  * it is installed, or when the configuration asks for it.
+ * `phil/privacy-bundle` is suggested too: the export and the erasure are registered only when it is installed.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -24,6 +25,7 @@ return new Configuration()
         'phil/api-contract',
         'phil/api-contract-bundle',
         'phil/ip-anonymizer',
+        'phil/privacy-bundle',
         'phil/rate-limit-bundle',
         'phil/url',
         'symfony/cache-contracts',

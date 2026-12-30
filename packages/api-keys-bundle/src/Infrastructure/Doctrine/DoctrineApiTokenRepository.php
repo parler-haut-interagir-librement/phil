@@ -9,6 +9,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Phil\ApiKeysBundle\Domain\Contract\ApiTokenRepository;
+use Phil\ApiKeysBundle\Domain\Contract\OwnerTokens;
 use Phil\ApiKeysBundle\Domain\Model\ApiToken;
 use Phil\ApiKeysBundle\Domain\Token\TokenOwner;
 
@@ -17,7 +18,7 @@ use Phil\ApiKeysBundle\Domain\Token\TokenOwner;
  * conditional write has ended the token; the last use and the purge are single statements, which flush nothing else of
  * the unit of work.
  */
-final readonly class DoctrineApiTokenRepository implements ApiTokenRepository
+final readonly class DoctrineApiTokenRepository implements ApiTokenRepository, OwnerTokens
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -121,5 +122,21 @@ final readonly class DoctrineApiTokenRepository implements ApiTokenRepository
             ->execute();
 
         return \is_int($removed) ? $removed : 0;
+    }
+
+    #[Override]
+    public function allOf(TokenOwner $owner): array
+    {
+        return $this->find($owner, \PHP_INT_MAX);
+    }
+
+    #[Override]
+    public function removeAllOf(TokenOwner $owner): void
+    {
+        foreach ($this->allOf($owner) as $token) {
+            $this->entityManager->remove($token);
+        }
+
+        $this->entityManager->flush();
     }
 }
