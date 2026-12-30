@@ -78,8 +78,9 @@ Announcing comes after Doctrine committed, so a migration announced is a migrati
 A title takes half of a message at most. `{counter}` in `title` or `continued` becomes ` (2/3)` when the release
 takes more than one message, and nothing when it takes one.
 
-A channel that fails is logged as an error and left; the other channels are still told, and the migrations, which
-already ran, stay.
+A message that cannot be sent does not hold back the next ones: the rest of the channel and the other channels are still
+told, and the migrations, which already ran, stay. The log gets one error per channel, with how many messages are missing,
+out of how many, and why.
 
 ## How messages are cut
 

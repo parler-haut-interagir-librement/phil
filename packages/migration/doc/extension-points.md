@@ -10,7 +10,7 @@ The library declares no service: an application wires its two decorators into Do
 
 | Method | Contract |
 |---|---|
-| `publish(string $transport, string $message): void` | Sends the message, already cut to the channel's length, on the named transport; throws when it cannot: the announcer logs it and leaves the rest of that channel, without failing the run |
+| `publish(string $transport, string $message): void` | Sends the message, already cut to the channel's length, on the named transport; throws when it cannot: the announcer goes on with the next message and logs how many are missing, without failing the run |
 
 A publisher of the application's own sends anywhere else: a webhook, a mailing list, a log.
 

@@ -9,8 +9,8 @@ use Psr\Log\NullLogger;
 use Throwable;
 
 /**
- * Announces a release on every channel. A channel that fails is logged and left, so the others are still told and the
- * migrations, which already ran, are not undone.
+ * Announces a release on every channel. A message that is refused does not hold back the next ones, nor the other
+ * channels, and the migrations, which already ran, are not undone: the log says, once per channel, how many are missing.
  */
 final readonly class Announcer
 {
@@ -30,14 +30,25 @@ final readonly class Announcer
     public function announce(Release $release): void
     {
         foreach ($this->channels as $channel) {
-            foreach ($channel->messages($release) as $message) {
+            $messages = $channel->messages($release);
+            $failures = [];
+
+            foreach ($messages as $message) {
                 try {
                     $this->publisher->publish($channel->transport, $message);
                 } catch (Throwable $throwable) {
-                    $this->logger->error('The release could not be announced on {transport}: {reason}', ['transport' => $channel->transport, 'reason' => $throwable->getMessage(), 'exception' => $throwable]);
-
-                    break;
+                    $failures[] = $throwable;
                 }
+            }
+
+            if ([] !== $failures) {
+                $this->logger->error('{missing} of the {total} messages of the release are missing on {transport}: {reason}', [
+                    'missing' => \count($failures),
+                    'total' => \count($messages),
+                    'transport' => $channel->transport,
+                    'reason' => implode(' | ', array_unique(array_map(static fn (Throwable $failure): string => $failure->getMessage(), $failures))),
+                    'exception' => $failures[0],
+                ]);
             }
         }
     }

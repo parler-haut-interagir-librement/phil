@@ -7,14 +7,18 @@ namespace Phil\Migration\Tests\Unit\Fixtures;
 use Override;
 use Psr\Log\AbstractLogger;
 use Stringable;
+use Throwable;
 
 /**
- * A logger that keeps each record as its level, its message and the context's reason.
+ * A logger that keeps each record as its level and its message, the context written in it, and the exceptions apart.
  */
 final class RecordingLogger extends AbstractLogger
 {
     /** @var list<string> */
     public array $logged = [];
+
+    /** @var list<Throwable> */
+    public array $exceptions = [];
 
     /**
      * @param array<array-key, mixed> $context
@@ -22,6 +26,16 @@ final class RecordingLogger extends AbstractLogger
     #[Override]
     public function log(mixed $level, string|Stringable $message, array $context = []): void
     {
-        $this->logged[] = \sprintf('%s %s %s %s', \is_string($level) ? $level : '', $message, \is_string($context['transport'] ?? null) ? $context['transport'] : '', \is_string($context['reason'] ?? null) ? $context['reason'] : '');
+        $written = [];
+
+        foreach ($context as $name => $value) {
+            if (\is_scalar($value)) {
+                $written['{'.$name.'}'] = (string) $value;
+            } elseif ($value instanceof Throwable) {
+                $this->exceptions[] = $value;
+            }
+        }
+
+        $this->logged[] = \sprintf('%s %s', \is_string($level) ? $level : '', strtr((string) $message, $written));
     }
 }

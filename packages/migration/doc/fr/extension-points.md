@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b0caf6f209651f1ff1504ccc6ca58efbb7718b81b0cb419b099277cd7e7146a5 -->
+<!-- phil-dev source-sha256=cff5f3de887a9893fb9a7f78a45650c4af35eeefc049c3da0ec511bdf1189d17 -->
 # Points d'extension
 
 La bibliothèque ne déclare aucun service : une application branche ses deux décorateurs dans Doctrine Migrations (voir
@@ -12,7 +12,7 @@ annoncent.
 
 | Méthode | Contrat |
 |---|---|
-| `publish(string $transport, string $message): void` | Envoie le message, déjà coupé à la longueur du canal, sur le transport nommé ; lance une exception quand il ne le peut pas : l'annonceur la journalise et abandonne le reste de ce canal, sans faire échouer l'exécution |
+| `publish(string $transport, string $message): void` | Envoie le message, déjà coupé à la longueur du canal, sur le transport nommé ; lance une exception quand il ne le peut pas : l'annonceur passe au message suivant et journalise combien manquent, sans faire échouer l'exécution |
 
 Un éditeur propre à l'application envoie n'importe où ailleurs : un webhook, une liste de diffusion, un journal.
 
