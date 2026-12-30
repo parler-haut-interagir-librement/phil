@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aae42afaab5dc71f7f2633e3e8e6be8b73c21a5cfb95721acf5ede813331362b -->
+<!-- phil-dev source-sha256=0f183ce09bb457883cdf98ba90fd2a511d2628b634ed1e317a8eab57ce1ea729 -->
 # phil/convention-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/convention-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/convention-bundle)
@@ -43,7 +43,7 @@ l'application prévient ses joueurs.
 | Inscriptions pour jouer ou pour mener, table demandée, listes d'attente, places libérées et données dans l'ordre | Implémenté et testé |
 | Conflits de salles et de personnes, trouvés par `phil/reservation` | Implémenté et testé |
 | Inscriptions et programmation sous des verrous de `symfony/lock`, pour que deux personnes ne prennent jamais la dernière place | Implémenté et testé |
-| La programmation dans Doctrine DBAL (quatre tables, ajoutées au schéma de l'ORM) ou en mémoire | Implémenté et testé |
+| La programmation dans Doctrine DBAL (cinq tables, ajoutées au schéma de l'ORM) ou en mémoire | Implémenté et testé |
 | Séances publiées dans `phil/calendar-bundle`, mises à jour, dépubliées | Implémenté et testé |
 | Séances payantes : places vendues par `phil/commerce-bundle`, acheteurs inscrits, places libérées au remboursement, places libérées signalées | Implémenté et testé |
 | Un meneur qui se retire : la table gardée, ses joueurs prévenus | Implémenté et testé |
@@ -61,6 +61,7 @@ l'application prévient ses joueurs.
 | [Points d'extension](doc/fr/extension-points.md) | Les services à remplacer, et quand ils sont stables. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque service du bundle. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version mineure à la suivante, et quoi faire. |
 
 ## Démarrage rapide
 

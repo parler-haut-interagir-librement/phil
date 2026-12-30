@@ -218,6 +218,18 @@ final readonly class DbalProgrammeStore implements ProgrammeStore
         $this->connection->delete(ProgrammeTables::SIGN_UPS, ['id' => $id]);
     }
 
+    #[Override]
+    public function recordRefund(string $id, string $order): bool
+    {
+        if (false !== $this->connection->fetchOne('SELECT 1 FROM '.ProgrammeTables::REFUNDS.' WHERE id = ?', [$id])) {
+            return false;
+        }
+
+        $this->connection->insert(ProgrammeTables::REFUNDS, ['id' => $id, 'paid_order' => $order]);
+
+        return true;
+    }
+
     /**
      * @param array<string, int|string|null> $values
      */

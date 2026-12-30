@@ -43,9 +43,9 @@ use Throwable;
  * A transaction alone does not stop two sign-ups for the last seat from both reading it free, on a database that does
  * not lock what it reads. With a lock factory, each change that reads seats then takes one runs under locks held until
  * its transaction is committed: the room's to schedule a session or remove the room, the slot's to schedule a session
- * or remove the slot, the session's to sign up, withdraw or cancel, and the person's for the one who takes a seat.
- * Locks are taken session or room first, then slot or person, so two changes never wait on each other. The store of
- * the factory must be shared by every server.
+ * or remove the slot, the session's to sign up, withdraw or cancel, the refund's to handle it once, and the
+ * person's for the one who takes a seat. Locks are taken refund first, then session or room, then slot or person, so two
+ * changes never wait on each other. The store of the factory must be shared by every server.
  *
  * Given an event dispatcher, it tells the application, once a change is committed, of a paid seat given up
  * (`PaidSeatReleased`) and of a game master who left a table (`GameMasterWithdrew`).
@@ -243,50 +243,69 @@ final readonly class Programme
 
         $seated = $this->locked(['session.'.$session], function (callable $lock) use ($signUp, $reason, &$told): ?SignUp {
             $leaving = $this->store->signUp($signUp) ?? throw UnknownItem::of('sign-up', $signUp);
-            $game = $this->session($leaving->session);
-            $this->store->removeSignUp($leaving->id);
 
-            if (ReleaseReason::Refunded !== $reason) {
-                $told[] = $this->released($game, $leaving, $reason);
-            }
-
-            if (Role::GameMaster === $leaving->role) {
-                foreach ($this->seats($game->id)->tables as $table) {
-                    if ($table->number === $leaving->table) {
-                        $told[] = new GameMasterWithdrew($game->id, $table->number, $leaving->person, $table->players);
-                    }
-                }
-
-                return null;
-            }
-
-            if (null === $leaving->table) {
-                return null;
-            }
-
-            $interval = $this->slot($game->slot)->interval;
-
-            foreach ($this->store->signUpsOf($leaving->session) as $waiting) {
-                if ($waiting->isSeated() || (null !== $waiting->asked && $waiting->asked !== $leaving->table)) {
-                    continue;
-                }
-
-                $lock($this->personLock($waiting->person));
-
-                if ([] === $this->busy($this->store->signUpsOfPerson($waiting->person), $interval)) {
-                    $seated = $waiting->seatAt($leaving->table);
-                    $this->store->saveSignUp($seated);
-
-                    return $seated;
-                }
-            }
-
-            return null;
+            return $this->leave($leaving, $reason, $lock, $told);
         });
 
         $this->dispatch(...$told);
 
         return $seated;
+    }
+
+    /**
+     * Withdraws the seats of an order that a refund paid back, in the order they were taken, each only while what is
+     * left of the refund, in its currency, covers its whole fee. A refund is handled once: received again, it withdraws
+     * nothing.
+     *
+     * @param string $refund the identifier of the refund
+     *
+     * @return list<SignUp> the sign-ups withdrawn
+     *
+     * @phpstan-impure
+     */
+    public function refund(string $refund, string $order, int $minorUnits, string $currency): array
+    {
+        $paid = $this->store->signUpsOfOrder($order);
+
+        if ([] === $paid) {
+            return [];
+        }
+
+        $sessions = array_values(array_unique(array_map(static fn (SignUp $signUp): string => 'session.'.$signUp->session, $paid)));
+        // One order for everyone, so that two refunds never wait on each other.
+        sort($sessions);
+
+        return $this->locked(['refund.'.$refund, ...$sessions], function (callable $lock) use ($refund, $order, $paid, $minorUnits, $currency): array {
+            if (!$this->store->recordRefund($refund, $order)) {
+                return [];
+            }
+
+            $left = $minorUnits;
+            $withdrawn = [];
+
+            foreach ($paid as $seen) {
+                // Read again under the lock: it may have been withdrawn, or seated, meanwhile.
+                $signUp = $this->store->signUp($seen->id);
+
+                if (!$signUp instanceof SignUp) {
+                    continue;
+                }
+
+                $fee = $this->session($signUp->session)->fee;
+
+                if (!$fee instanceof Fee || $fee->currency !== $currency || $fee->minorUnits > $left) {
+                    continue;
+                }
+
+                // A paid seat is a player's, and its refund is what the application would be told to do: nothing to tell.
+                $told = [];
+                $this->leave($signUp, ReleaseReason::Refunded, $lock, $told);
+                $left -= $fee->minorUnits;
+                $withdrawn[] = $signUp;
+            }
+
+            return $withdrawn;
+        });
     }
 
     /**
@@ -363,6 +382,57 @@ final readonly class Programme
     }
 
     /**
+     * Removes a sign-up, and seats in its place the first of the waiting list who may take it.
+     *
+     * @param callable(string): void $lock
+     * @param list<object|null>      $told what to tell once the change is committed, added to
+     *
+     * @return SignUp|null the sign-up seated in its place
+     */
+    private function leave(SignUp $leaving, ReleaseReason $reason, callable $lock, array &$told): ?SignUp
+    {
+        $game = $this->session($leaving->session);
+        $this->store->removeSignUp($leaving->id);
+
+        if (ReleaseReason::Refunded !== $reason) {
+            $told[] = $this->released($game, $leaving, $reason);
+        }
+
+        if (Role::GameMaster === $leaving->role) {
+            foreach ($this->seats($game->id)->tables as $table) {
+                if ($table->number === $leaving->table) {
+                    $told[] = new GameMasterWithdrew($game->id, $table->number, $leaving->person, $table->players);
+                }
+            }
+
+            return null;
+        }
+
+        if (null === $leaving->table) {
+            return null;
+        }
+
+        $interval = $this->slot($game->slot)->interval;
+
+        foreach ($this->store->signUpsOf($leaving->session) as $waiting) {
+            if ($waiting->isSeated() || (null !== $waiting->asked && $waiting->asked !== $leaving->table)) {
+                continue;
+            }
+
+            $lock($this->personLock($waiting->person));
+
+            if ([] === $this->busy($this->store->signUpsOfPerson($waiting->person), $interval)) {
+                $seated = $waiting->seatAt($leaving->table);
+                $this->store->saveSignUp($seated);
+
+                return $seated;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * The sessions a person holds a seat in, or runs a table of, at a time overlapping the interval.
      *
      * @param list<SignUp> $signUps the person's
@@ -425,13 +495,14 @@ final readonly class Programme
     {
         $held = [];
         $lock = function (string $name) use (&$held): void {
-            if (!$this->locks instanceof LockFactory) {
+            // A lock taken twice by one change would wait on itself.
+            if (!$this->locks instanceof LockFactory || isset($held[$name])) {
                 return;
             }
 
             $acquired = $this->locks->createLock(self::LOCK_PREFIX.$name, self::LOCK_TTL);
             $acquired->acquire(true);
-            $held[] = $acquired;
+            $held[$name] = $acquired;
         };
 
         try {

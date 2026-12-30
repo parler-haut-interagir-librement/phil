@@ -156,11 +156,11 @@ final class CommerceTest extends TestCase implements OrderRepository
         $other = $this->programme->signUp($this->other->id, 'ana', order: 'A-1');
         $refunds = new SessionRefunds($this->programme);
 
-        self::assertSame([], $refunds($this->refunded('A-1', 999)));
-        self::assertSame([], $refunds($this->refunded('A-1', 2500, 'EUR')));
+        self::assertSame([], $refunds($this->refunded('A-1', 999, refund: 'R-4')));
+        self::assertSame([], $refunds($this->refunded('A-1', 2500, 'EUR', 'R-3')));
         self::assertEquals([$paid], $refunds($this->refunded('A-1', 1500)));
         self::assertEquals([$other], $this->programme->paidBy('A-1'));
-        self::assertEquals([$other], $refunds($this->refunded('A-1', 1000)));
+        self::assertEquals([$other], $refunds($this->refunded('A-1', 1000, refund: 'R-2')));
         self::assertSame([], $this->events->events);
     }
 
@@ -180,6 +180,18 @@ final class CommerceTest extends TestCase implements OrderRepository
 
         self::assertEquals([$other], new SessionRefunds($this->programme)($this->refunded('A-1', 1000)));
         self::assertEquals([$paid], $this->programme->paidBy('A-1'));
+    }
+
+    public function testARefundReceivedTwiceGivesUpItsSeatsOnce(): void
+    {
+        $paid = $this->programme->signUp($this->paid->id, 'ana', order: 'A-1');
+        $other = $this->programme->signUp($this->other->id, 'ana', order: 'A-1');
+        $refunds = new SessionRefunds($this->programme);
+
+        self::assertEquals([$paid], $refunds($this->refunded('A-1', 1500)));
+        self::assertSame([], $refunds($this->refunded('A-1', 1500)));
+        self::assertEquals([$other], $this->programme->paidBy('A-1'));
+        self::assertEquals([$other], $refunds($this->refunded('A-1', 1500, refund: 'R-2')));
     }
 
     /**
@@ -204,8 +216,8 @@ final class CommerceTest extends TestCase implements OrderRepository
         return new OrderPurchased($number, null, null, Money::zero(Currency::of('CAD')), new DateTimeImmutable());
     }
 
-    private function refunded(string $number, int $minorUnits, string $currency = 'CAD'): OrderRefunded
+    private function refunded(string $number, int $minorUnits, string $currency = 'CAD', string $refund = 'R-1'): OrderRefunded
     {
-        return new OrderRefunded($number, 'R-1', 'P-1', null, null, Money::of($minorUnits, Currency::of($currency)), new DateTimeImmutable());
+        return new OrderRefunded($number, $refund, 'P-1', null, null, Money::of($minorUnits, Currency::of($currency)), new DateTimeImmutable());
     }
 }

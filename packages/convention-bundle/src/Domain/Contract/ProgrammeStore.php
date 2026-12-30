@@ -98,4 +98,11 @@ interface ProgrammeStore
     public function signUpsOfOrder(string $order): array;
 
     public function removeSignUp(string $id): void;
+
+    /**
+     * Keeps that a refund of an order was handled.
+     *
+     * @return bool false when it was already
+     */
+    public function recordRefund(string $id, string $order): bool;
 }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f48c647f2f6a0db3ee4fe3effc158feecc34e9052072bca9e53fa67ba68476ea -->
+<!-- phil-dev source-sha256=222855099010d908c7940498e3c9f8c84c0a115efe7e431d0eca0df900226df9 -->
 # Installation
 
 ```sh
@@ -21,10 +21,10 @@ payantes, enregistrez `phil/commerce-bundle` ; voir [Séances payantes](programm
 
 ## Les tables
 
-Le magasin par défaut garde la programmation dans quatre tables de la connexion DBAL `default` :
-`phil_convention_rooms`, `phil_convention_slots`, `phil_convention_sessions` et `phil_convention_sign_ups`. Quand l'ORM
-est installé, le bundle les ajoute au schéma qu'il génère pour cette connexion ; la migration vient donc de la commande
-habituelle :
+Le magasin par défaut garde la programmation dans cinq tables de la connexion DBAL `default` :
+`phil_convention_rooms`, `phil_convention_slots`, `phil_convention_sessions`, `phil_convention_sign_ups` et
+`phil_convention_refunds`. Quand l'ORM est installé, le bundle les ajoute au schéma qu'il génère pour cette connexion ;
+la migration vient donc de la commande habituelle :
 
 ```sh
 bin/console doctrine:migrations:diff

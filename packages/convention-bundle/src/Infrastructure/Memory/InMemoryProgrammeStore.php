@@ -31,15 +31,18 @@ final class InMemoryProgrammeStore implements ProgrammeStore
     /** @var array<string, SignUp> */
     private array $signUps = [];
 
+    /** @var array<string, string> the order of each refund handled */
+    private array $refunds = [];
+
     #[Override]
     public function transactional(callable $work): mixed
     {
-        $saved = [$this->rooms, $this->slots, $this->sessions, $this->signUps];
+        $saved = [$this->rooms, $this->slots, $this->sessions, $this->signUps, $this->refunds];
 
         try {
             return $work();
         } catch (Throwable $throwable) {
-            [$this->rooms, $this->slots, $this->sessions, $this->signUps] = $saved;
+            [$this->rooms, $this->slots, $this->sessions, $this->signUps, $this->refunds] = $saved;
 
             throw $throwable;
         }
@@ -175,6 +178,18 @@ final class InMemoryProgrammeStore implements ProgrammeStore
         unset($this->signUps[$id]);
     }
 
+    #[Override]
+    public function recordRefund(string $id, string $order): bool
+    {
+        if (isset($this->refunds[$id])) {
+            return false;
+        }
+
+        $this->refunds[$id] = $order;
+
+        return true;
+    }
+
     /**
      * Forgets the whole programme.
      */
@@ -184,6 +199,7 @@ final class InMemoryProgrammeStore implements ProgrammeStore
         $this->slots = [];
         $this->sessions = [];
         $this->signUps = [];
+        $this->refunds = [];
     }
 
     /**

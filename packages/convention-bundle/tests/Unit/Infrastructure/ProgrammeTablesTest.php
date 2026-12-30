@@ -66,6 +66,10 @@ final class ProgrammeTablesTest extends TestCase
                 'signed_at' => 'bigint',
                 'paid_order' => 'string(64) null',
             ],
+            ProgrammeTables::REFUNDS => [
+                'id' => 'string(36)',
+                'paid_order' => 'string(64)',
+            ],
         ], $columns);
     }
 

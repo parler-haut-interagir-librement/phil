@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0af7ebac90490b32d471c452d52381cf8fb3be9698080a3fa7e8e855e5578248 -->
+<!-- phil-dev source-sha256=dcb244d7a51c5090efe5d9680c84a3eef2e9889fee33d56efd19f71828429c4c -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -38,7 +38,7 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Commerce\SessionRefunds` | Retire les places qu'un remboursement couvre à `OrderRefunded`. Enregistré avec ce bundle. |
 | `Infrastructure\Import\TabletopEventsReader` | Lit les événements de l'API de Tabletop.Events. |
 | `Infrastructure\Doctrine\DbalProgrammeStore` | Le magasin dans Doctrine DBAL. |
-| `Infrastructure\Doctrine\ProgrammeTables` | Les quatre tables, ajoutées à un schéma de DBAL. |
+| `Infrastructure\Doctrine\ProgrammeTables` | Les cinq tables, ajoutées à un schéma de DBAL. |
 | `Infrastructure\Doctrine\ProgrammeSchemaListener` | Ajoute les tables au schéma que l'ORM génère pour leur connexion. |
 | `Infrastructure\Memory\InMemoryProgrammeStore` | Le magasin en mémoire, remis à zéro entre les requêtes. |
 
