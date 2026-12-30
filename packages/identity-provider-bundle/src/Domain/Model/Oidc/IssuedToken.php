@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
 use Phil\IdentityProviderBundle\Domain\Oidc\TokenKind;
+use Phil\Url\Url;
 
 /**
  * A token the provider issued, as a row of `phil_identity_token`: an access token by its `jti`, a refresh token by the
@@ -63,7 +64,7 @@ final class IssuedToken
         private ?DateTimeImmutable $rotatedAt = null,
         #[ORM\Column(name: 'revoked_at', type: 'datetime_utc_immutable', nullable: true)]
         private ?DateTimeImmutable $revokedAt = null,
-        #[ORM\Column(name: 'audience', length: 255, nullable: true)]
+        #[ORM\Column(name: 'audience', length: Url::MAX_LENGTH, nullable: true)]
         private readonly ?string $audience = null,
         #[ORM\Column(name: 'actors', type: 'json', nullable: true)]
         private readonly ?array $actors = null,

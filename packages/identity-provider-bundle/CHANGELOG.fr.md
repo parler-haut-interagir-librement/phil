@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b29a95b340fc4ff822d732f33e03cdfafb036ab6772b70292e5a6647efe6f1f4 -->
+<!-- phil-dev source-sha256=993b9ba8dd556cad8b3e6faeaf9cf22d9dc5e593855d060cc30ab7ef45835380 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,20 @@
 Tous les changements notables de `phil/identity-provider-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.9.2-alpha.
+
+**À la mise à niveau** : avec le fournisseur OpenID Connect et son stockage Doctrine, exécutez la migration que le
+prochain `doctrine:migrations:diff` écrit, qui agrandit deux colonnes et garde chaque ligne. Voir
+[Mise à niveau depuis 0.9.1](doc/fr/installation.md#mise-à-niveau-depuis-091).
+
+### Corrigé
+
+- Un client peut envoyer un `nonce` d'au plus 2048 octets, comme la demande d'autorisation le permet, et enregistrer une
+  ressource d'au plus 2048 caractères. Au-delà de 255 caractères, la base refusait le code ou le jeton, ou MySQL coupait
+  la valeur hors de son mode strict : le jeton d'identité ne répondait alors plus à la demande du client.
 
 ## 0.9.1-alpha - 2026-12-29
 

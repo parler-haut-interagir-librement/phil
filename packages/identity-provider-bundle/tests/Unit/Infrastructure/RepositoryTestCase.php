@@ -40,6 +40,7 @@ use Phil\IdentityProviderBundle\Domain\Model\Passkey\Passkey;
 use Phil\IdentityProviderBundle\Domain\Model\Session\AccountSession;
 use Phil\IdentityProviderBundle\Domain\Model\Totp\RecoveryCodeSet;
 use Phil\IdentityProviderBundle\Domain\Model\Totp\TotpCredential;
+use Phil\IdentityProviderBundle\Domain\Oidc\AuthorizationRequestParser;
 use Phil\IdentityProviderBundle\Domain\Oidc\Pkce;
 use Phil\IdentityProviderBundle\Domain\Oidc\TokenKind;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\RegisteredCredential;
@@ -47,6 +48,7 @@ use Phil\IdentityProviderBundle\Tests\Unit\Fixture\InterleavedGrants;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Query;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\RecordingCipher;
 use Phil\IdentityProviderBundle\Tests\Unit\Fixture\Services;
+use Phil\Url\Url;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Lock\LockFactory;
@@ -379,6 +381,22 @@ abstract class RepositoryTestCase extends TestCase
         $this->clear();
         self::assertNull($this->clients()->consent(self::ADA, 'alpha'));
         self::assertSame(['alpha'], array_map(static fn (Client $client): string => $client->id(), $this->clients()->all()));
+    }
+
+    /**
+     * The nonce is the client's to choose, up to what the request allows; a resource is an address.
+     */
+    public function testTheLongestNonceAndResourceComeBackWhole(): void
+    {
+        $now = new DateTimeImmutable('2026-11-14 10:00:00');
+        $nonce = str_repeat('é', AuthorizationRequestParser::MAX_PARAMETER / 2);
+        $resource = 'https://api.example/'.str_repeat('r', Url::MAX_LENGTH - 20);
+        $this->grants()->saveCode(AuthorizationCode::issue('long', 'app', self::ADA, 'https://a/cb', ['openid'], $nonce, null, $now, ['pwd'], null, 'FAMILY0000000000000000000L', $now->modify('+60 seconds')));
+        $this->grants()->saveToken(IssuedToken::issue('jti-long', TokenKind::Access, 'FAMILY0000000000000000000L', 'app', self::ADA, [], null, $now, [], $now, $now->modify('+10 minutes'), $resource));
+        $this->clear();
+
+        self::assertSame($nonce, $this->grants()->code(AuthorizationCode::idOf('long'))?->nonce());
+        self::assertSame($resource, $this->grants()->token('jti-long')?->audience());
     }
 
     public function testGrants(): void

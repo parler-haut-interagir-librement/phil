@@ -7,6 +7,7 @@ namespace Phil\IdentityProviderBundle\Domain\Model\Oidc;
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
 use Phil\IdentityProviderBundle\Domain\Model\Account\Account;
+use Phil\IdentityProviderBundle\Domain\Oidc\AuthorizationRequestParser;
 
 /**
  * An authorization code, as a row of `phil_identity_code`: the SHA-256 of the code — never the code —, the client,
@@ -40,7 +41,7 @@ final class AuthorizationCode
         private readonly string $redirectUri,
         #[ORM\Column(name: 'scopes', type: 'json')]
         private readonly array $scopes,
-        #[ORM\Column(name: 'nonce', length: 255, nullable: true)]
+        #[ORM\Column(name: 'nonce', length: AuthorizationRequestParser::MAX_PARAMETER, nullable: true)]
         private readonly ?string $nonce,
         #[ORM\Column(name: 'code_challenge', length: 128, nullable: true)]
         private readonly ?string $codeChallenge,

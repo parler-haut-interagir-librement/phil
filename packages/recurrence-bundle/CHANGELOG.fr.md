@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2d3235725a0ad6603dcb98b0eb45a213db03f86b20eb087e372b16f32cf7ab1b -->
+<!-- phil-dev source-sha256=90f85e14e3498378d3972ff4ebda1b3267dcbbc17a0b8aa7fd374ad3e0181763 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,19 @@
 Tous les changements notables de `phil/recurrence-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.4-alpha.
+
+**À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui agrandit à
+1024 caractères les colonnes de type `phil_rrule` et garde chaque ligne.
+
+### Corrigé
+
+- Une règle d'au plus 1024 caractères est gardée, dont un calendrier importé peut remplir les listes de jours ou de
+  positions ; une plus longue est refusée par un `InvalidRule` avant la requête. Au-delà de 255 caractères, la base la
+  refusait, ou MySQL la coupait hors de son mode strict, et la règle ne se lisait plus.
 
 ## 0.2.3-alpha - 2026-12-22
 

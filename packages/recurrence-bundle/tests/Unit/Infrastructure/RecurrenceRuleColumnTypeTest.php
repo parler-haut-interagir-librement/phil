@@ -22,12 +22,26 @@ final class RecurrenceRuleColumnTypeTest extends TestCase
         $platform = new PostgreSQLPlatform();
 
         self::assertSame('phil_rrule', RecurrenceRuleColumnType::NAME);
-        self::assertSame('VARCHAR(255)', $type->getSQLDeclaration([], $platform));
-        self::assertSame('VARCHAR(255)', $type->getSQLDeclaration(['length' => 10], $platform));
+        self::assertSame('VARCHAR(1024)', $type->getSQLDeclaration([], $platform));
+        self::assertSame('VARCHAR(1024)', $type->getSQLDeclaration(['length' => 10], $platform));
         self::assertSame('FREQ=WEEKLY;UNTIL=20261231T235959Z;BYDAY=MO', $type->convertToDatabaseValue(RecurrenceRule::parse('FREQ=WEEKLY;BYDAY=MO;UNTIL=20261231T235959Z'), $platform));
         self::assertNull($type->convertToDatabaseValue(null, $platform));
         self::assertSame('FREQ=DAILY;COUNT=3', (string) $type->convertToPHPValue('FREQ=DAILY;COUNT=3', $platform));
         self::assertNull($type->convertToPHPValue(null, $platform));
+    }
+
+    public function testARuleIsWrittenUpToTheLengthOfItsColumn(): void
+    {
+        $type = new RecurrenceRuleColumnType();
+        $platform = new PostgreSQLPlatform();
+        $longest = 'FREQ=DAILY;BYDAY='.implode(',', array_fill(0, 336, 'MO'));
+        self::assertSame(1024, \strlen($longest));
+        self::assertSame($longest, $type->convertToDatabaseValue(RecurrenceRule::parse($longest), $platform));
+
+        $this->expectException(InvalidRule::class);
+        $this->expectExceptionMessageIs('A recurrence rule is stored in 1024 characters or fewer; this one has 1025.');
+
+        $type->convertToDatabaseValue(RecurrenceRule::parse(str_replace('DAILY', 'WEEKLY', $longest)), $platform);
     }
 
     public function testOtherValuesAreRefused(): void
