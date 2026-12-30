@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildUi, ENGLISH, labels } from '../../assets/src/lib/ui.js';
+import { buildUi, ENGLISH, labels, momentText } from '../../assets/src/lib/ui.js';
 import { fakeDocument } from './fakes.mjs';
 
 test('the labels of the page replace the English ones, and only known ones', () => {
@@ -28,7 +28,7 @@ test('the status is a polite live region, the notice hidden with its buttons wir
     assert.equal(target('notice').getAttribute('class'), 'phil-autosave__notice');
     assert.equal(target('message').textContent, '');
 
-    for (const [name, hidden] of [['useServer', true], ['discard', false], ['dismiss', false]]) {
+    for (const [name, hidden] of [['useServer', true], ['retry', true], ['discard', false], ['dismiss', false]]) {
         const button = target(name);
         assert.equal(button.tagName, 'BUTTON');
         assert.equal(button.getAttribute('type'), 'button');
@@ -36,4 +36,13 @@ test('the status is a polite live region, the notice hidden with its buttons wir
         assert.equal(button.textContent, ENGLISH[name]);
         assert.equal(button.hidden, hidden, name);
     }
+});
+
+test('a moment is written in the language of the page, with the date once the day is over', () => {
+    const morning = new Date(2026, 11, 30, 9, 5).getTime();
+
+    assert.equal(momentText(morning, morning + 1000, 'fr-CA'), new Intl.DateTimeFormat('fr-CA', { timeStyle: 'short' }).format(morning));
+    assert.equal(momentText(morning, morning + 86400000, 'fr'), new Intl.DateTimeFormat('fr', { dateStyle: 'medium', timeStyle: 'short' }).format(morning));
+    assert.equal(momentText(morning, morning, ''), new Intl.DateTimeFormat(undefined, { timeStyle: 'short' }).format(morning));
+    assert.equal(momentText(morning, morning, 'not a language'), momentText(morning, morning, undefined));
 });

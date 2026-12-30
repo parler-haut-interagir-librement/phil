@@ -28,6 +28,9 @@ return [
                     'return 1 === \\(int\\) \\$this->connection->update\\(.*',
                 ],
             ],
+            // A draw of 0 or 1 among a billion is not one a test meets.
+            'DecrementInteger' => ['ignoreSourceCodeByRegex' => ['.*random_int\\(1, self::FIRST\\).*']],
+            'IncrementInteger' => ['ignoreSourceCodeByRegex' => ['.*random_int\\(1, self::FIRST\\).*']],
         ],
     ],
     'fuzz' => [

@@ -66,6 +66,13 @@ export function isFields(fields) {
     );
 }
 
+/** Whether a draft can still be put back: one of this structure, neither expired nor dated in the future. */
+function usable(draft, version, ttl, now) {
+    return (
+        null !== draft && draft.version === version && now - draft.savedAt <= ttl * 1000 && draft.savedAt <= now + SKEW
+    );
+}
+
 /**
  * The draft kept under a key for this structure, saved less than `ttl` seconds before `now`; null otherwise, the
  * draft found then removed.
@@ -85,7 +92,7 @@ export function readDraft(storage, key, version, ttl, now) {
 
     const draft = parseDraft(json);
 
-    if (null === draft || draft.version !== version || now - draft.savedAt > ttl * 1000 || draft.savedAt > now + SKEW) {
+    if (!usable(draft, version, ttl, now)) {
         removeDraft(storage, key);
 
         return null;
@@ -95,14 +102,14 @@ export function readDraft(storage, key, version, ttl, now) {
 }
 
 /**
- * Keeps a draft: `saved`; above `maxBytes` once encoded, `tooLargeKept` when an older draft stays in its place,
- * `tooLarge` when there is none; `unavailable` when the browser refuses.
+ * Keeps a draft: `saved`; above `maxBytes` once encoded, `tooLargeKept` when an older draft stays in its place and can
+ * still be put back, `tooLarge` otherwise; `unavailable` when the browser refuses.
  */
-export function writeDraft(storage, key, draft, maxBytes) {
+export function writeDraft(storage, key, draft, maxBytes, ttl) {
     const json = JSON.stringify({ v: 1, ...draft });
 
     if (new TextEncoder().encode(json).length > maxBytes) {
-        return hasDraft(storage, key) ? 'tooLargeKept' : 'tooLarge';
+        return hasUsableDraft(storage, key, draft, ttl) ? 'tooLargeKept' : 'tooLarge';
     }
 
     try {
@@ -116,6 +123,38 @@ export function writeDraft(storage, key, draft, maxBytes) {
     }
 
     return 'saved';
+}
+
+function hasUsableDraft(storage, key, { version, savedAt }, ttl) {
+    try {
+        return usable(parseDraft(storage?.getItem(storageKey(key)) ?? null), version, ttl, savedAt);
+    } catch {
+        return false;
+    }
+}
+
+/**
+ * The first draft kept under the keys a replaced secret gave the form, moved under its current key, with the key it was
+ * under and the revision it held there; null when there is none. A browser that refuses the move keeps the old draft.
+ */
+export function adoptDraft(storage, key, previousKeys, version, ttl, now) {
+    for (const previous of previousKeys) {
+        const found = readDraft(storage, previous, version, ttl, now);
+
+        if (null !== found) {
+            const draft = { ...found, revision: null };
+
+            if ('saved' === writeDraft(storage, key, draft, Infinity, ttl)) {
+                for (const old of previousKeys) {
+                    removeDraft(storage, old);
+                }
+            }
+
+            return { draft, key: previous, revision: found.revision };
+        }
+    }
+
+    return null;
 }
 
 function hasDraft(storage, key) {
@@ -137,10 +176,14 @@ export function removeDraft(storage, key) {
     return !hasDraft(storage, key);
 }
 
-/** Tells the server, for a minute, the revision that leaves with a form, or that the page holds none. */
-export function tellSent(doc, key, revision) {
+/**
+ * Tells the server, for a minute, the revision that leaves with a form, 0 for none, and the name of the save the page has
+ * no answer to, if any; without either, that the page holds no draft of the server.
+ */
+export function tellSent(doc, key, revision, save = null) {
     const secure = 'https:' === doc.location?.protocol ? '; secure' : '';
-    const value = null === revision ? '; path=/; max-age=0' : `${revision}; path=/; max-age=60`;
+    const sent = null === save ? revision : `${revision ?? 0}.${save}`;
+    const value = null === sent ? '; path=/; max-age=0' : `${sent}; path=/; max-age=60`;
     doc.cookie = `${SENT_COOKIE}${key}=${value}; samesite=lax${secure}`;
 }
 

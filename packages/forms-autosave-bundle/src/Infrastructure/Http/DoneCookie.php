@@ -16,7 +16,7 @@ use Symfony\Component\HttpKernel\Event\ResponseEvent;
  * error, after which the input may have been handled nowhere: their copies on the server are deleted, each only at the
  * revision the controller says left with the form, and their keys are set in a cookie on the response — a redirection, usually — that the
  * controller reads on the next page it runs on, then deletes. The keys tell nothing of the forms or the user; the
- * cookie keeps the ten latest, for a day, readable by scripts.
+ * cookie keeps the twenty latest, for a day, readable by scripts.
  */
 final readonly class DoneCookie
 {
@@ -24,11 +24,14 @@ final readonly class DoneCookie
 
     public const string COOKIE = 'phil_forms_autosave_done';
 
-    /** The start of the name of the cookie holding the revision sent with a form, its draft's key after it. */
+    /**
+     * The start of the name of the cookie holding what was sent with a form, its draft's key after it: the revision held, 0
+     * for none, then, after a dot, the name of the save the page had no answer to, if any.
+     */
     public const string SENT = 'phil_forms_autosave_sent_';
 
     /** How many keys the cookie keeps, the latest. */
-    public const int KEEP = 10;
+    public const int KEEP = 20;
 
     /** The separator of keys, a character no key has. */
     public const string SEPARATOR = '.';
@@ -51,12 +54,10 @@ final readonly class DoneCookie
 
         foreach (\is_array($submitted) ? $submitted : [] as $draft) {
             if ($draft instanceof SubmittedDraft && $draft->form->isValid()) {
-                $done[] = $draft->key->value;
-
-                $revision = $request->cookies->all()[self::SENT.$draft->key->value] ?? null;
-
-                if (null !== $draft->user && \is_string($revision) && 1 === preg_match('/^[1-9]\d{0,9}$/D', $revision)) {
-                    $this->drafts?->discardSent($draft->user, $draft->key, (int) $revision);
+                // A page opened before the secret changed names its draft by the key of that time.
+                foreach ([$draft->key, ...$draft->previousKeys] as $key) {
+                    $done[] = $key->value;
+                    $this->discardSent($draft->user, $key, $request->cookies->all()[self::SENT.$key->value] ?? null);
                 }
             }
         }
@@ -77,5 +78,14 @@ final readonly class DoneCookie
             ->withSecure($request->isSecure())
             ->withHttpOnly(false)
             ->withSameSite(Cookie::SAMESITE_LAX));
+    }
+
+    private function discardSent(?string $user, DraftKey $key, mixed $sent): void
+    {
+        if (null === $user || !\is_string($sent) || 1 !== preg_match('/^(?<revision>0|[1-9]\d{0,9})(?:\.(?<save>[A-Za-z0-9_-]{16,64}))?$/D', $sent, $parts)) {
+            return;
+        }
+
+        $this->drafts?->discardSent($user, $key, (int) $parts['revision'], $parts['save'] ?? null);
     }
 }

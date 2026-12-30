@@ -36,6 +36,18 @@ interface DraftStore
     public function delete(string $owner, DraftKey $key): void;
 
     /**
+     * Every draft kept under an owner's hash, by key, those expired that the purge has not deleted yet included.
+     *
+     * @return list<Draft>
+     */
+    public function ofOwner(string $owner): array;
+
+    /**
+     * Deletes every draft kept under an owner's hash, and tells how many.
+     */
+    public function deleteOwner(string $owner): int;
+
+    /**
      * Deletes the drafts expired at a moment, and tells how many.
      */
     public function purge(DateTimeImmutable $now): int;

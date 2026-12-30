@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c12f6ec4bb5fe01450c33b76df34c5f7e6f0da48b8513cfbd58a3909046b8875 -->
+<!-- phil-dev source-sha256=5e7765155c2c19312599a23956cf4ac678616ee39d0d64ad5d2356e2889f8104 -->
 # JavaScript
 
 ## Le contrôleur
@@ -9,12 +9,14 @@ balise du formulaire, où l'option `autosave` le place.
 | Valeur | Valeur par défaut | |
 |---|---|---|
 | `key` | | La clé du brouillon |
+| `previousKeys` | `[]` | Les clés que le formulaire avait sous les [secrets remplacés](configuration.md#changer-le-secret), la plus récente en premier |
 | `version` | | La version de la structure du formulaire |
 | `ttl` | `604800` | Les secondes pendant lesquelles un brouillon est conservé |
 | `debounce` | `800` | Les millisecondes après la dernière modification avant un enregistrement ; jamais moins de 100 |
 | `serverDebounce` | `5000` | Les millisecondes après le dernier enregistrement avant l'envoi du brouillon au serveur ; jamais moins de 1 000 |
 | `maxBytes` | `262144` | La taille maximale d'un brouillon conservé |
 | `endpoint` | | L'URL du brouillon sur le serveur ; sans elle, les brouillons restent dans le navigateur |
+| `previousEndpoints` | `[]` | Les URL des brouillons du serveur sous ces clés |
 | `csrf` | | Le nom du témoin CSRF du point de terminaison |
 | `invalid` | `false` | Le formulaire revient d'une soumission invalide |
 | `labels` | Anglais | Les textes de la région active, de l'avis et de ses boutons |
@@ -22,10 +24,13 @@ balise du formulaire, où l'option `autosave` le place.
 À sa connexion, le contrôleur oublie les brouillons dont le serveur a dit qu'ils avaient été envoyés et lit le brouillon
 de sa clé. Sauf si le formulaire revient invalide, il le remet en place et affiche l'avis. Avec un point de terminaison,
 il lit ensuite le brouillon du serveur : il le remet en place quand le navigateur n'en avait aucun et que rien n'a été
-tapé entre-temps, et sinon le signale comme plus récent quand c'est une autre révision que celle lue par ce navigateur
-et qu'il contient d'autres valeurs. Chaque `input` ou `change` enregistre une fois la frappe arrêtée ; `submit` et
+tapé entre-temps, et sinon le signale comme plus récent quand c'est une autre révision que celle lue par ce navigateur,
+qu'il contient d'autres valeurs et qu'il n'est pas un enregistrement de cette page dont la réponse s'est perdue. Chaque `input` ou `change` enregistre une fois la frappe arrêtée ; `submit` et
 `pagehide` enregistrent tout de suite. `submit` annule aussi l'enregistrement qui attendait de partir vers le serveur,
 que la modification suivante programme de nouveau, et dit au serveur la [révision envoyée](forms.md#soumissions).
+
+Un seul enregistrement à la fois est en route vers le serveur. Celui que le serveur n'a pas gardé est annoncé dans
+l'avis, et renvoyé quand le navigateur annonce le retour du réseau, à la modification suivante ou par le bouton `retry`.
 
 Ses actions sont celles des boutons de l'avis :
 
@@ -34,22 +39,36 @@ Ses actions sont celles des boutons de l'avis :
 | `discard` | Remet les valeurs avec lesquelles la page a été affichée et retire le brouillon, ici et sur le serveur ; si l'un des deux échoue, l'avis reste pour essayer de nouveau |
 | `dismiss` | Masque l'avis ; après un conflit, les valeurs du formulaire remplacent le brouillon plus récent au prochain enregistrement |
 | `useServer` | Met dans le formulaire le brouillon plus récent du serveur |
+| `retry` | Envoie tout de suite au serveur le brouillon qu'il n'a pas gardé |
 
-Il émet `phil--forms-autosave-bundle--autosave:restored`, avec les champs remis en place dans `detail.fields`, et
+Il émet `phil--forms-autosave-bundle--autosave:restored`, avec les champs remis en place dans `detail.fields`
+— seulement ceux que le formulaire conserve encore, avec leurs valeurs actuelles —, et
 `phil--forms-autosave-bundle--autosave:discarded`, une fois le brouillon supprimé. Chaque champ qu'il modifie reçoit un
 événement `change` qui se propage.
 
 ## L'état
 
 La région active est la cible `status`, `role="status"` et `aria-live="polite"` : elle annonce chaque enregistrement,
-une restauration, un abandon réussi ou raté, un conflit, un brouillon trop gros ou un navigateur qui refuse le stockage.
-L'avis est la cible `notice`, avec son `message` et les boutons `useServer`, `discard` et `dismiss`, chacun affiché
-seulement quand il s'applique. Le gabarit du bundle et l'`AutosaveStatus` des trousses les dessinent ; sans eux, le
-contrôleur ajoute les siens en haut du formulaire.
+une restauration, un abandon réussi ou raté, un conflit, un enregistrement que le serveur n'a pas gardé, un brouillon
+trop gros ou un navigateur qui refuse le stockage. L'avis est la cible `notice`, avec son `message` et les boutons
+`useServer`, `retry`, `discard` et `dismiss`, chacun affiché seulement quand il s'applique. Le gabarit du bundle et
+l'`AutosaveStatus` des trousses les dessinent ; sans eux, le contrôleur ajoute les siens en haut du formulaire. Il
+ajoute le bouton `retry` à un avis qui n'en a pas.
+
+| Le serveur | L'avis dit |
+|---|---|
+| Est injoignable, ou échoue | `failed` : le texte reste dans ce navigateur. Quand ce navigateur ne l'a pas gardé non plus, `failedUnkept` à la place : le copier avant de quitter la page |
+| Répond `403` | `refused` : la session de la personne a peut-être pris fin |
+| A gardé un autre brouillon entre-temps | `conflict`, avec le bouton `useServer` |
+| A gardé un brouillon d'une autre version du formulaire | `otherVersion` : il ne peut pas être affiché ici, et le texte peut seulement le remplacer |
+
+Un échec donne aussi `lastSaved`, l'heure du dernier brouillon que le serveur a gardé depuis l'ouverture de la page,
+`{time}`, dans la langue de la page, avec la date quand c'était un autre jour.
 
 Un formulaire qui grossit au-delà de `maxBytes` garde le dernier brouillon conservé en deçà, jusqu'à son échéance ou à
 l'envoi du formulaire : l'état dit `tooLargeKept`, que le brouillon d'avant les derniers changements est toujours là, ou
-`tooLarge` quand il n'y en a aucun.
+`tooLarge` quand il n'y en a aucun qui puisse être remis en place. Quand le navigateur a gardé le brouillon et que le
+serveur en refuse la taille, l'état dit `tooLargeServer` : il est sur cet appareil seulement.
 
 ## Les modules
 

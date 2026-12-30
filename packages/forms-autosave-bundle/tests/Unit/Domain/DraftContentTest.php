@@ -37,6 +37,26 @@ final class DraftContentTest extends TestCase
         self::assertSame(DraftContent::of('v', ['a' => ['b']])->toJson(), DraftContent::fromJson(DraftContent::of('v', ['a' => ['b']])->toJson())->toJson());
     }
 
+    public function testTheNameOfASaveIsKeptWhenThereIsOne(): void
+    {
+        foreach ([str_repeat('a', 16), str_repeat('-_9Z', 16)] as $save) {
+            $content = DraftContent::of('v', [], $save);
+            self::assertSame('{"version":"v","fields":{},"save":"'.$save.'"}', $content->toJson());
+            self::assertSame($save, DraftContent::fromJson($content->toJson())->save);
+        }
+
+        self::assertNull(DraftContent::of('v', [])->save);
+
+        foreach (['', str_repeat('a', 15), str_repeat('a', 65), str_repeat('a', 16).'.', str_repeat('a', 16)."\n", 7, []] as $save) {
+            try {
+                DraftContent::of('v', [], $save);
+                self::fail((string) json_encode($save));
+            } catch (InvalidDraft $invalid) {
+                self::assertSame('The name of a save is 16 to 64 letters, digits, "-" or "_".', $invalid->getMessage());
+            }
+        }
+    }
+
     public function testTheLimitsAreInclusive(): void
     {
         $names = array_fill_keys(array_map(static fn (int $i): string => 'n'.$i, range(1, DraftContent::MAX_NAMES)), []);

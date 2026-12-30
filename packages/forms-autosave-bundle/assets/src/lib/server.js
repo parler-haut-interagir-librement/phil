@@ -20,7 +20,9 @@ export function parseServerDraft(body) {
         return null;
     }
 
-    return { revision: body.revision, version: body.version, fields: body.fields };
+    const { revision, version, fields, save } = body;
+
+    return { revision, version, fields, save: 'string' === typeof save ? save : null };
 }
 
 export class DraftClient {
@@ -32,24 +34,32 @@ export class DraftClient {
         this.random = random;
     }
 
-    /** The draft kept, or null when none is, or the server cannot be read. */
+    /** `{status: 'found', draft}`, `{status: 'none'}` when none is kept, or `{status: 'failed'}` when it cannot be read. */
     async read() {
         try {
             const response = await this.request('GET');
 
-            return 200 === response.status ? parseServerDraft(await response.json()) : null;
+            if (204 === response.status) {
+                return { status: 'none' };
+            }
+
+            const draft = 200 === response.status ? parseServerDraft(await response.json()) : null;
+
+            return null === draft ? { status: 'failed' } : { status: 'found', draft };
         } catch {
-            return null;
+            return { status: 'failed' };
         }
     }
 
     /**
-     * Saves the fields in place of the revision read: `{status: 'saved', revision}`, `{status: 'conflict', revision}`
-     * when another was saved meanwhile, `{status: 'tooLarge'}`, or `{status: 'failed'}`.
+     * Saves the fields in place of the revision read, under a name the server keeps with them: `{status: 'saved',
+     * revision}`, `{status: 'conflict', revision}` when another was saved meanwhile, `{status: 'tooLarge'}`, `{status:
+     * 'refused'}` when the server answers this browser no more, or `{status: 'failed'}`, after which the draft may have
+     * been saved all the same.
      */
-    async save(revision, version, fields) {
+    async save(revision, version, fields, save) {
         try {
-            const response = await this.request('PUT', { revision, version, fields });
+            const response = await this.request('PUT', { revision, version, fields, save });
             const body = 200 === response.status || 409 === response.status ? await response.json() : null;
 
             if (200 === response.status && Number.isInteger(body?.revision)) {
@@ -60,7 +70,7 @@ export class DraftClient {
                 return { status: 'conflict', revision: Number.isInteger(body?.revision) ? body.revision : null };
             }
 
-            return { status: 413 === response.status ? 'tooLarge' : 'failed' };
+            return { status: { 403: 'refused', 413: 'tooLarge' }[response.status] ?? 'failed' };
         } catch {
             return { status: 'failed' };
         }

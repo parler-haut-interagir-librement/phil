@@ -1,16 +1,17 @@
-<!-- phil-dev source-sha256=5d319b0ae1ddf8286344d42948208ba450c8c58d6a3cde03a4163399f0d64cce -->
+<!-- phil-dev source-sha256=1bf38c8863ef6b82ddaa2d04b4ba6d5c0242c04d05243e37577c6d15741884bd -->
 # Tests
 
 ## Les tests du bundle
 
 `tests/Unit` couvre les clés, les contenus et les brouillons ; `DraftKeys` ; `Drafts` (enregistrements par révision,
-conflits et courses, expiration, brouillons qui ne s'ouvrent plus, borne de taille, abandon et purge) ; le même contrat
+conflits et courses, expiration, brouillons qui ne s'ouvrent plus, borne de taille, abandon et purge, brouillons gardés
+sous un secret remplacé, tous les brouillons d'un utilisateur donnés et supprimés) ; le même contrat
 sur les deux stockages (celui de Doctrine sur SQLite en mémoire, avec sa table créée à partir du mappage, et des lignes
 qui ne sont pas des brouillons) ; le sceau de KeyManagement sur le KMS local du composant ; le propriétaire de Symfony Security ; l'extension de
 type de formulaire (les valeurs de la balise, les clés par sujet et par utilisateur, les champs marqués, les soumissions
 invalides, l'URL du point de terminaison, les formulaires soumis gardés jusqu'à la réponse) ; la version de la
 structure ; les libellés ; le témoin des formulaires envoyés ; chaque réponse des points de terminaison et les jetons
-CSRF qu'ils acceptent et refusent ; la commande de purge ; `BinaryKeysListener` — la clé primaire en `utf8mb4_bin` dans le
+CSRF qu'ils acceptent et refusent ; la commande de purge ; les réponses aux demandes d'accès et d'effacement ; `BinaryKeysListener` — la clé primaire en `utf8mb4_bin` dans le
 schéma généré pour MySQL et MariaDB, la collation par défaut sur SQLite, où des clés qui ne diffèrent que par la casse
 ou l'accent sont quatre brouillons, les options qu'un champ a déjà conservées — ; et la configuration, les services, les
 réglages ajoutés en préfixe et la passe de compilation du bundle.

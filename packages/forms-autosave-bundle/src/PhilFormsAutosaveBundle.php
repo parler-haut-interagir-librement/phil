@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\FormsAutosaveBundle;
 
 use Override;
+use Phil\FormsAutosaveBundle\Application\DraftKeys;
 use Phil\FormsAutosaveBundle\Application\Drafts;
 use Phil\FormsAutosaveBundle\Infrastructure\DependencyInjection\AutosaveServices;
 use Phil\FormsAutosaveBundle\Infrastructure\DependencyInjection\ServerStorePass;
@@ -46,6 +47,14 @@ final class PhilFormsAutosaveBundle extends AbstractBundle
                     ->info('The secret the keys of drafts and the hashes of their owners are derived with.')
                     ->cannotBeEmpty()
                     ->defaultValue('%kernel.secret%')
+                ->end()
+                ->arrayNode('previous_secrets')
+                    ->info(\sprintf('The secrets "secret" replaced, newest first: the drafts kept under them are still found, then kept under the new one. Drop one once "ttl" has passed since the change; %d at most.', DraftKeys::MAX_PREVIOUS))
+                    ->scalarPrototype()->cannotBeEmpty()->end()
+                    ->validate()
+                        ->ifTrue(static fn (array $secrets): bool => \count($secrets) > DraftKeys::MAX_PREVIOUS)
+                        ->thenInvalid(\sprintf('At most %d previous secrets are read: drop the oldest; %%s given.', DraftKeys::MAX_PREVIOUS))
+                    ->end()
                 ->end()
                 ->integerNode('ttl')
                     ->info('How long a draft is kept after its last change, in seconds, in the browser and on the server.')
@@ -103,7 +112,7 @@ final class PhilFormsAutosaveBundle extends AbstractBundle
                             ->defaultValue(Drafts::MAX_BYTES)
                         ->end()
                         ->scalarNode('owner')
-                            ->info('The service, a DraftOwner, that names the signed-in user; by default, the user of Symfony Security.')
+                            ->info('The service, a DraftOwner, that names the signed-in user; by default, the current data subject of phil/privacy-bundle, or the user of Symfony Security.')
                             ->defaultNull()
                         ->end()
                     ->end()
@@ -143,7 +152,7 @@ final class PhilFormsAutosaveBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{secret: string, ttl: int, debounce: int, max_bytes: int, server: array{enabled: bool, store: string, connection: string, encrypt: bool, key: ?string, kms: ?string, max_bytes: int, owner: ?string}} $config */
+        /** @var array{secret: string, previous_secrets: list<string>, ttl: int, debounce: int, max_bytes: int, server: array{enabled: bool, store: string, connection: string, encrypt: bool, key: ?string, kms: ?string, max_bytes: int, owner: ?string}} $config */
         AutosaveServices::register($builder, $config);
     }
 

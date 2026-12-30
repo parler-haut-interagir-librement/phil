@@ -12,8 +12,8 @@ use Phil\FormsAutosaveBundle\Domain\Exception\InvalidDraft;
 use Phil\FormsAutosaveBundle\Domain\ValueObject\DraftKey;
 
 /**
- * A draft kept on the server for one user: the user's keyed hash, the draft's key, a revision that grows by one at
- * each save so that a save replaces only the revision it read, the sealed content, when it was saved and when it
+ * A draft kept on the server for one user: the user's keyed hash, the draft's key, a revision that starts at random and
+ * grows by one at each save so that a save replaces only the revision it read, the sealed content, when it was saved and when it
  * expires. A draft is a value; a save returns its next revision.
  *
  * The table holds no user identifier and no field in clear: the owner is a keyed hash, and the content is sealed by the
@@ -29,6 +29,9 @@ final class Draft
 
     /** The characters and length of an owner's hash. */
     private const string OWNER = '/^[a-f0-9]{64}$/D';
+
+    /** The largest first revision: the column and the cookie of a form sent leave room for the next ones above it. */
+    public const int FIRST = 1_000_000_000;
 
     private function __construct(
         #[ORM\Id]
@@ -49,7 +52,8 @@ final class Draft
     }
 
     /**
-     * The first revision of a draft, saved now and kept for a number of seconds.
+     * The first revision of a draft, saved now and kept for a number of seconds. Its number is random: a tab that knew an
+     * earlier draft under the same key, discarded, sent or expired since, does not hold the revision of this one.
      *
      * @throws InvalidDraft when the owner is not a hash, or the duration is not positive
      */
@@ -57,7 +61,7 @@ final class Draft
     {
         $savedAt = self::second($now);
 
-        return self::restore($owner, $key, 1, $payload, $savedAt, self::until($savedAt, $seconds));
+        return self::restore($owner, $key, random_int(1, self::FIRST), $payload, $savedAt, self::until($savedAt, $seconds));
     }
 
     /**
@@ -83,15 +87,16 @@ final class Draft
     }
 
     /**
-     * The next revision, with a new content, saved now and kept for a number of seconds from now.
+     * The next revision, with a new content, saved now and kept for a number of seconds from now; under another hash of
+     * the same user when the secret changed since the last.
      *
-     * @throws InvalidDraft when the duration is not positive
+     * @throws InvalidDraft when the owner is not a hash, or the duration is not positive
      */
-    public function next(string $payload, DateTimeImmutable $now, int $seconds): self
+    public function next(string $payload, DateTimeImmutable $now, int $seconds, ?string $owner = null): self
     {
         $savedAt = self::second($now);
 
-        return new self($this->owner, $this->key, $this->revision + 1, $payload, $savedAt, self::until($savedAt, $seconds));
+        return self::restore($owner ?? $this->owner, $this->key(), $this->revision + 1, $payload, $savedAt, self::until($savedAt, $seconds));
     }
 
     public function owner(): string

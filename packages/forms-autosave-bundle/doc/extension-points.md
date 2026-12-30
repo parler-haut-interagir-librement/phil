@@ -6,8 +6,9 @@ What an application implements, configures or relies on.
 
 ### `DraftOwner`
 
-`Phil\FormsAutosaveBundle\Application\Contract\DraftOwner` — who fills the form (`server.owner`). Without one, the user
-of Symfony Security when SecurityBundle is installed, and visitors only otherwise.
+`Phil\FormsAutosaveBundle\Application\Contract\DraftOwner` — who fills the form (`server.owner`). Without one, the
+current data subject of `phil/privacy-bundle` when the server store is on and that bundle installed, the user of Symfony
+Security when SecurityBundle is, and visitors only otherwise.
 
 | Method | Contract |
 |---|---|
@@ -27,6 +28,8 @@ of Symfony Security when SecurityBundle is installed, and visitors only otherwis
 | `replace(Draft $read, Draft $next): bool` | False when the stored revision is no longer the one read |
 | `remove(Draft $read): void` | Deletes the draft read only while the stored one has the same revision and the same expiry; a draft saved meanwhile stays |
 | `delete(string $owner, DraftKey $key): void` | |
+| `ofOwner(string $owner): array` | Every draft under an owner's hash, by key, those expired and not purged yet included |
+| `deleteOwner(string $owner): int` | Deletes every draft under an owner's hash, and tells how many |
 | `purge(DateTimeImmutable $now): int` | Deletes the drafts expired at that moment, and tells how many |
 
 ### `DraftSealer`

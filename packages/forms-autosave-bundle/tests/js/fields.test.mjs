@@ -164,3 +164,15 @@ test('a remount waits for a timer by default', async () => {
     await new Promise((resolve) => setTimeout(resolve, 5));
     assert.equal(editor.getAttribute('data-controller'), 'ed');
 });
+
+test('the hidden field an editor mounts on is kept, unless it is kept out', () => {
+    const remounted = { 'data-phil-autosave-remount': 'ed' };
+
+    assert.equal(isKept(field('hidden', 'body', {}, remounted)), true);
+    assert.equal(isKept(field('hidden', 'body', {}, { ...remounted, 'data-phil-autosave': 'off' })), false);
+
+    const group = new FakeElement('div', { 'data-phil-autosave': 'off' });
+    const inside = field('hidden', 'body', {}, remounted);
+    group.append(inside);
+    assert.equal(isKept(inside), false);
+});

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=418de7b51d7dbc934713965f3dcaea6df9c3b606a59ac45a4787f111403da746 -->
+<!-- phil-dev source-sha256=e3887c081fc439671b0ff81ebd08d73ce46e7d352dfca5dabc2f51011cd793ea -->
 # Formulaires
 
 ## L'option `autosave`
@@ -34,12 +34,19 @@ $builder
 Le champ reçoit `data-phil-autosave="off"` ou `data-phil-autosave="on"`. Dans un gabarit, le même attribut sur un champ
 ou sur un élément qui l'entoure décide pour les champs qu'il contient ; le plus proche l'emporte.
 
+Sur un groupe, un formulaire dans le formulaire, `false` exclut tous les champs qu'il contient, sauf un champ ou un
+groupe qui dit `true`. Chaque champ porte sa propre marque : le gabarit peut donc les afficher un à un.
+
 ## Clés
 
 Une clé est faite de 32 caractères sûrs pour une URL, tirés d'une empreinte SHA-256 calculée avec le secret configuré
 sur le type et le nom du formulaire, son sujet et son utilisateur. Deux enregistrements modifiés avec le même formulaire
 ont deux brouillons ; deux utilisateurs dans un même navigateur ont deux brouillons ; et la clé ne dit rien d'aucun
 d'eux. L'utilisateur est l'identifiant que donne `DraftOwner`, null pour un visiteur.
+
+Un nouveau secret donne de nouvelles clés. Avec l'ancien dans
+[`previous_secrets`](configuration.md#changer-le-secret), le formulaire nomme aussi les clés qu'il avait : le contrôleur
+trouve le brouillon gardé sous l'une d'elles et le garde sous la clé actuelle.
 
 ## La version de la structure
 
@@ -55,12 +62,19 @@ Le contrôleur conserve chaque champ nommé et activé du formulaire, sauf :
 - les mots de passe, les fichiers et les boutons ;
 - les jetons CSRF : un nom `_token`, terminé par `[_token]`, ou `_csrf_token` ;
 - les champs dont l'`autocomplete` nomme une carte de paiement (`cc-…`), un mot de passe ou un code à usage unique ;
-- les champs cachés, sauf s'ils sont marqués `on` ;
+- les champs cachés, sauf s'ils sont marqués `on` ou lus par un éditeur ;
 - les champs marqués `off`, sur eux-mêmes ou autour d'eux.
 
-Le champ de `phil/block-editor-bundle`, un champ caché qui contient un document UJO (Universal JSON Output), est marqué
-`on` et reçoit `data-phil-autosave-remount` : quand un brouillon est restauré, son éditeur est remonté pour qu'il lise
-le document restauré.
+Le champ de `phil/block-editor-bundle`, un champ caché qui contient un document UJO (Universal JSON Output), reçoit
+`data-phil-autosave-remount` : il est conservé sauf s'il est marqué `off`, et quand un brouillon est restauré, son
+éditeur est remonté pour qu'il lise le document restauré.
+
+**Gardez les cases de consentement hors des brouillons.** La version de la structure ne lit pas les libellés : un
+brouillon recocherait une case dont le texte a changé depuis, et un consentement se donne au texte affiché.
+
+```php
+$builder->add('consent', CheckboxType::class, ['autosave' => false]);
+```
 
 ## Soumissions
 
@@ -75,6 +89,10 @@ Seul le brouillon parti avec le formulaire est supprimé sur le serveur. À l'é
 l'enregistrement qui attendait de partir vers le serveur et nomme la révision qu'il tient dans le témoin
 `phil_forms_autosave_sent_<key>`, gardé une minute. Un brouillon à une autre révision, enregistré depuis un autre onglet
 ou un autre appareil, reste et est proposé au prochain affichage du formulaire. Reste aussi le brouillon d'un formulaire
-envoyé sans ce témoin, par un script qui appelle `form.submit()`, lequel n'émet pas d'événement `submit`, ou celui d'un
-enregistrement que le serveur avait reçu sans y avoir encore répondu à l'envoi du formulaire. La copie du navigateur,
-une seule par formulaire pour tous ses onglets, est toujours oubliée.
+envoyé sans ce témoin, par un script qui appelle `form.submit()`, lequel n'émet pas d'événement `submit`.
+
+Un enregistrement peut être en route à l'envoi du formulaire. Le contrôleur donne à chaque enregistrement un nom, un
+texte aléatoire que le serveur garde avec le brouillon, et ajoute au témoin celui de l'enregistrement resté sans
+réponse : le brouillon de cet enregistrement est supprimé aussi. Seul un enregistrement que le serveur traite après
+avoir répondu au formulaire laisse encore un brouillon, jusqu'à son abandon ou son échéance. La copie du navigateur, une
+seule par formulaire pour tous ses onglets, est toujours oubliée.

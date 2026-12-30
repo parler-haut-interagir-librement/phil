@@ -72,7 +72,11 @@ final class FormsAutosaveTest extends WebTestCase
         self::assertNotSame($key, $this->client->request('GET', '/posts/8', server: ['HTTP_X_USER' => 'ada'])->filter('form')->attr($prefix.'key-value'));
         self::assertNull($this->client->request('GET', '/posts/7')->filter('form')->attr($prefix.'endpoint-value'), 'a visitor keeps drafts in the browser alone');
 
-        self::assertSame([200, ['revision' => 1]], $this->api('PUT', $key, ['revision' => null, 'version' => 'v1', 'fields' => ['post[title]' => ['Draft']]]));
+        [$status, $saved] = $this->api('PUT', $key, ['revision' => null, 'version' => 'v1', 'fields' => ['post[title]' => ['Draft']]]);
+        self::assertSame(200, $status);
+        self::assertIsArray($saved);
+        self::assertIsInt($saved['revision']);
+        $revision = $saved['revision'];
         $connection = self::getContainer()->get('doctrine.dbal.default_connection');
         self::assertInstanceOf(Connection::class, $connection);
         $row = $connection->fetchAssociative('SELECT owner, payload FROM '.Draft::TABLE);
@@ -95,18 +99,18 @@ final class FormsAutosaveTest extends WebTestCase
         self::assertSame('true', $this->client->getCrawler()->filter('form')->attr($prefix.'invalid-value'));
         self::assertSame(200, $this->api('GET', $key)[0], 'an invalid submission keeps the draft');
 
-        $this->client->getCookieJar()->set(new Cookie(DoneCookie::SENT.$key, '1'));
+        $this->client->getCookieJar()->set(new Cookie(DoneCookie::SENT.$key, (string) $revision));
         $this->client->request('POST', '/posts/7?down=1', ['post' => ['title' => 'Sent', 'body' => 'x']], server: ['HTTP_X_USER' => 'ada']);
         self::assertResponseStatusCodeSame(503);
         self::assertSame([], $this->client->getResponse()->headers->getCookies());
         self::assertSame(200, $this->api('GET', $key)[0], 'an error keeps the draft of a valid form');
 
-        self::assertSame([200, ['revision' => 2]], $this->api('PUT', $key, ['revision' => 1, 'version' => 'v1', 'fields' => ['post[title]' => ['Another tab']]]));
+        self::assertSame([200, ['revision' => $revision + 1]], $this->api('PUT', $key, ['revision' => $revision, 'version' => 'v1', 'fields' => ['post[title]' => ['Another tab']]]));
         $this->client->request('POST', '/posts/7', ['post' => ['title' => 'Sent', 'body' => 'x']], server: ['HTTP_X_USER' => 'ada']);
         self::assertResponseRedirects('/done');
         self::assertSame(200, $this->api('GET', $key)[0], 'a revision saved by another tab stays');
 
-        $this->client->getCookieJar()->set(new Cookie(DoneCookie::SENT.$key, '2'));
+        $this->client->getCookieJar()->set(new Cookie(DoneCookie::SENT.$key, (string) ($revision + 1)));
         $this->client->request('POST', '/posts/7', ['post' => ['title' => 'Sent', 'body' => 'x']], server: ['HTTP_X_USER' => 'ada']);
         self::assertResponseRedirects('/done');
         self::assertSame($key, $this->client->getResponse()->headers->getCookies()[0]->getValue());

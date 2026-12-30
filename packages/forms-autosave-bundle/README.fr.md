@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=13631cd7c85f76d6eec562dd0565a43da14745797d02afdec6c6f1f04017bc1e -->
+<!-- phil-dev source-sha256=bf194811f8d94bcecfb3092b589295473b1d2028e75bcde3ae26a9b9c45f1956 -->
 # phil/forms-autosave-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/forms-autosave-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/forms-autosave-bundle)
@@ -31,6 +31,7 @@ stockage du navigateur, ni les URL, ni la table ne disent à qui est le brouillo
 | Le contrôleur `autosave` : brouillons dans le stockage local, avec anti-rebond, restaurés avec un avis, abandonnés, oubliés une fois envoyés | Implémenté ; ses modules et le contrôleur sont testés sous Node |
 | Le gabarit d'état, et la recette `AutosaveStatus` des deux trousses PHIL UX | Implémenté et testé |
 | Le stockage serveur : brouillons par utilisateur, par révision, scellés par le composant KeyManagement de Symfony, conflits signalés, brouillons expirés purgés | Implémenté et testé, sur SQLite |
+| Les brouillons du serveur dans les demandes d'accès et d'effacement de `phil/privacy-bundle` | Implémenté et testé |
 | Les points de terminaison : une API JSON sans état derrière l'en-tête et le jeton CSRF du contrôleur | Implémenté et testé |
 | Champs UJO (Universal JSON Output) de `phil/block-editor-bundle` conservés, leur éditeur remonté à la restauration | Implémenté et testé |
 
@@ -48,6 +49,7 @@ stockage du navigateur, ni les URL, ni la table ne disent à qui est le brouillo
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application implémente, configure, remplace ou utilise. |
 | [Tests](doc/fr/testing.md) | Les tests PHP et Node, la cible de fuzzing et le seuil de mutation. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque module du bundle, avec son rôle. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version mineure à la suivante, et quoi faire. |
 
 ## Démarrage rapide
 

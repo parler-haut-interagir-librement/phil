@@ -43,6 +43,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
         "doctrine/persistence": "^4.2",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/asset-mapper": "^8.2",
@@ -62,6 +63,7 @@
         "twig/twig": "^3.32.1"
     },
     "conflict": {
+        "phil/privacy-bundle": "<0.6.4",
         "symfony/routing": "<8.2.2",
         "symfony/security-core": "<8.2.2",
         "twig/twig": "<3.32.1"
@@ -69,6 +71,7 @@
     "suggest": {
         "doctrine/dbal": "For the server store of drafts, with doctrine/orm for its table",
         "phil/block-editor-bundle": "For UJO (Universal JSON Output) fields kept in drafts, their editor mounted again on restore",
+        "phil/privacy-bundle": "For the drafts of the server in the export and the erasure of a person's data",
         "phil/ux-kit-bundle": "For the AutosaveStatus recipe styled with phil-ux",
         "symfony/asset-mapper": "To serve the controller and its stylesheet without a build step",
         "symfony/console": "For phil:forms-autosave:purge",
@@ -93,7 +96,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.5.x-dev"
+            "dev-main": "0.6.x-dev"
         }
     }
 }

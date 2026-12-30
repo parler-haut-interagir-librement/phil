@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import {
+    adoptDraft,
     browserStorage,
     DONE_COOKIE,
     doneKeys,
@@ -109,7 +110,7 @@ test('a draft is written under its key, refused above the size, or when the brow
     assert.equal(writeDraft(storage, KEY, draft, bytes), 'saved');
     assert.equal(storage.getItem(storageKey(KEY)), json);
     assert.equal(bytes, json.length + 1, 'counted in bytes, not characters');
-    assert.equal(writeDraft(storage, KEY, { ...draft, fields: { a: ['éé'] } }, bytes), 'tooLargeKept');
+    assert.equal(writeDraft(storage, KEY, { ...draft, fields: { a: ['éé'] } }, bytes, 60), 'tooLargeKept');
     assert.equal(storage.getItem(storageKey(KEY)), json, 'the older draft is kept');
     assert.equal(writeDraft(new FakeStorage(), KEY, draft, bytes - 1), 'tooLarge');
     assert.equal(writeDraft(null, KEY, draft, bytes - 1), 'tooLarge');
@@ -165,4 +166,44 @@ test('the drafts of sent forms are forgotten, then the cookie', () => {
     const untouched = { cookie: 'a=b' };
     assert.deepEqual(forgetDone(storage, untouched), []);
     assert.equal(untouched.cookie, 'a=b');
+});
+
+test('an older draft that could not be put back does not count as kept', () => {
+    const large = { version: 'v1', savedAt: NOW, revision: null, fields: { a: ['x'.repeat(200)] } };
+    const older = { v: 1, version: 'v1', savedAt: NOW - 61000, revision: null, fields: { a: ['x'] } };
+
+    for (const [kept, result] of [
+        [JSON.stringify({ ...older, savedAt: NOW - 60000 }), 'tooLargeKept'],
+        [JSON.stringify(older), 'tooLarge'],
+        [JSON.stringify({ ...older, savedAt: NOW, version: 'v0' }), 'tooLarge'],
+        ['not a draft', 'tooLarge'],
+    ]) {
+        assert.equal(writeDraft(new FakeStorage({ [storageKey(KEY)]: kept }), KEY, large, 150, 60), result, kept);
+    }
+});
+
+test('a draft kept under a replaced key moves under the current one', () => {
+    const [first, second] = ['first-previous-key', 'second-previous-key'];
+    const old = JSON.stringify({ v: 1, version: 'v1', savedAt: NOW, revision: 7, fields: { a: ['x'] } });
+    const storage = new FakeStorage({ [storageKey(first)]: 'not a draft', [storageKey(second)]: old });
+    const draft = { version: 'v1', savedAt: NOW, revision: null, fields: { a: ['x'] } };
+
+    assert.deepEqual(adoptDraft(storage, KEY, [first, second], 'v1', 60, NOW), { draft, key: second, revision: 7 });
+    assert.deepEqual([...storage.entries.keys()], [storageKey(KEY)]);
+    assert.equal(adoptDraft(storage, KEY, [first, second], 'v1', 60, NOW), null);
+
+    const full = new FakeStorage({ [storageKey(second)]: old });
+    full.setItem = () => {
+        throw new Error('QuotaExceededError');
+    };
+    assert.deepEqual(adoptDraft(full, KEY, [second], 'v1', 60, NOW)?.draft, draft);
+    assert.equal(full.getItem(storageKey(second)), old, 'kept where it was');
+});
+
+test('the name of a save without an answer is told after the revision held, 0 for none', () => {
+    const doc = { cookie: '' };
+    tellSent(doc, KEY, 3, 'name-of-the-save');
+    assert.equal(doc.cookie, `phil_forms_autosave_sent_${KEY}=3.name-of-the-save; path=/; max-age=60; samesite=lax`);
+    tellSent(doc, KEY, null, 'name-of-the-save');
+    assert.equal(doc.cookie, `phil_forms_autosave_sent_${KEY}=0.name-of-the-save; path=/; max-age=60; samesite=lax`);
 });

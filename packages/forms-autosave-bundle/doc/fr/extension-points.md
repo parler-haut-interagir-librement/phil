@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4acc35ea206dfab44d229de807e332ec22ce476371becdb7f6d8798ee6188987 -->
+<!-- phil-dev source-sha256=a38cb167aa2e0094be733e00c5f30620e7167e1bb1f0eee22f42841225897a9f -->
 # Points d'extension
 
 Ce qu'une application implémente, configure ou utilise.
@@ -8,7 +8,8 @@ Ce qu'une application implémente, configure ou utilise.
 ### `DraftOwner`
 
 `Phil\FormsAutosaveBundle\Application\Contract\DraftOwner` : qui remplit le formulaire (`server.owner`). Sans lui, c'est
-l'utilisateur de Symfony Security quand SecurityBundle est installé, et seulement des visiteurs sinon.
+la personne courante de `phil/privacy-bundle` quand le stockage serveur est activé et ce bundle installé, l'utilisateur
+de Symfony Security quand SecurityBundle l'est, et seulement des visiteurs sinon.
 
 | Méthode | Contrat |
 |---|---|
@@ -28,6 +29,8 @@ Fournis : `DoctrineDraftStore` et `InMemoryDraftStore` ; une application le remp
 | `replace(Draft $read, Draft $next): bool` | Faux quand la révision stockée n'est plus celle qui a été lue |
 | `remove(Draft $read): void` | Supprime le brouillon lu seulement tant que celui qui est stocké a la même révision et la même expiration ; un brouillon enregistré entre-temps reste |
 | `delete(string $owner, DraftKey $key): void` | |
+| `ofOwner(string $owner): array` | Tous les brouillons sous l'empreinte d'un propriétaire, par clé, ceux expirés et pas encore purgés compris |
+| `deleteOwner(string $owner): int` | Supprime tous les brouillons sous l'empreinte d'un propriétaire et dit combien |
 | `purge(DateTimeImmutable $now): int` | Supprime les brouillons expirés à ce moment et dit combien |
 
 ### `DraftSealer`

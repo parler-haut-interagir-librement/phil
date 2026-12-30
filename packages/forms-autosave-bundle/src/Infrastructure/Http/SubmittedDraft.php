@@ -16,12 +16,15 @@ final readonly class SubmittedDraft
 {
     /**
      * @param FormInterface<mixed> $form
-     * @param ?string              $user the user whose server copy to delete, null when there is none to delete
+     * @param ?string              $user         the user whose server copy to delete, null when there is none to delete
+     * @param list<DraftKey>       $previousKeys the keys the form had under the replaced secrets, a draft of which a page may still
+     *                                           hold
      */
     public function __construct(
         public FormInterface $form,
         public DraftKey $key,
         public ?string $user,
+        public array $previousKeys = [],
     ) {
     }
 }

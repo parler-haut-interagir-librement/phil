@@ -24,6 +24,7 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * The endpoints of the server's drafts, one path per key: `GET` answers `{"revision", "savedAt", "version", "fields"}`
  * or `204` when none is kept; `PUT` takes `{"revision", "version", "fields"}`, the revision the browser read or null,
+ * and optionally `save`, a name the browser gives this save,
  * and answers `{"revision"}`, or `409` with the revision kept when another was saved meanwhile; `DELETE` answers `204`.
  * Each answers only a request of the controller, from a signed-in user — `403` otherwise —, and never caches. The body
  * of a `PUT` is read to twice the largest draft and no further: a longer one is `413`, unread when its `Content-Length`
@@ -52,6 +53,7 @@ final readonly class DraftController
                 'savedAt' => $copy->savedAt->format(DateTimeInterface::ATOM),
                 'version' => $copy->content->version,
                 'fields' => (object) $copy->content->fields,
+                ...null === $copy->content->save ? [] : ['save' => $copy->content->save],
             ]) : new Response(null, Response::HTTP_NO_CONTENT);
         });
     }
@@ -76,7 +78,7 @@ final readonly class DraftController
                 throw InvalidDraft::because('The revision read is a number or null.');
             }
 
-            $saved = $this->drafts->save($user, $draft, $revision, DraftContent::of($json['version'] ?? null, $json['fields'] ?? null));
+            $saved = $this->drafts->save($user, $draft, $revision, DraftContent::of($json['version'] ?? null, $json['fields'] ?? null, $json['save'] ?? null));
 
             return new JsonResponse(['revision' => $saved]);
         });
