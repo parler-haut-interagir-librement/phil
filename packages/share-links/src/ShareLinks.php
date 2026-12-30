@@ -9,6 +9,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Phil\ShareLinks\Contract\DailySalts;
 use Phil\ShareLinks\Contract\Hierarchy;
+use Phil\ShareLinks\Contract\RenewsPasswordHash;
 use Phil\ShareLinks\Contract\ShareLinkStore;
 use Phil\ShareLinks\Contract\SharingPolicy;
 use Phil\ShareLinks\Contract\ThresholdListener;
@@ -16,6 +17,8 @@ use Phil\ShareLinks\Contract\VisitStore;
 use Phil\ShareLinks\Exception\InvalidShareLink;
 use Phil\ShareLinks\Exception\SharingRefused;
 use SensitiveParameter;
+use Symfony\Component\PasswordHasher\Hasher\NativePasswordHasher;
+use Symfony\Component\PasswordHasher\PasswordHasherInterface;
 
 /**
  * Creates named links to a resource, opens them for their visitors, counts the visits and revokes the links.
@@ -26,9 +29,11 @@ use SensitiveParameter;
  */
 final readonly class ShareLinks
 {
+    private PasswordHasherInterface $passwords;
+
     /**
-     * @param DateInterval         $defaultLifetime how long a link lasts when its owner gives no expiry; 30 days by default
-     * @param array<string, mixed> $passwordOptions the options of `password_hash()`, such as a lower bcrypt cost in tests
+     * @param DateInterval      $defaultLifetime how long a link lasts when its owner gives no expiry; 30 days by default
+     * @param array{cost?: int} $passwordOptions the cost of bcrypt, for instance a lower one in tests
      */
     public function __construct(
         private ShareLinkStore $links,
@@ -39,8 +44,9 @@ final readonly class ShareLinks
         private SharingPolicy $policy = new SharingAllowed(),
         private ?ThresholdListener $listener = null,
         private DateInterval $defaultLifetime = new DateInterval('P30D'),
-        private array $passwordOptions = [],
+        array $passwordOptions = [],
     ) {
+        $this->passwords = new NativePasswordHasher(cost: $passwordOptions['cost'] ?? null);
     }
 
     /**
@@ -48,10 +54,10 @@ final readonly class ShareLinks
      *
      * @param ?DateTimeImmutable $expiresAt    when the link stops opening; null gives the default lifetime
      * @param bool               $neverExpires a link without expiry, asked for explicitly
-     * @param ?string            $password     a password the visitor types, kept only as its hash
+     * @param ?string            $password     a password the visitor types, of 4096 bytes at most, kept only as its hash
      *
-     * @throws InvalidShareLink when the id is taken, the password is empty, an expiry is given with $neverExpires, or the
-     *                          link breaks a rule of its form
+     * @throws InvalidShareLink when the id is taken, the password is empty or too long, an expiry is given with
+     *                          $neverExpires, or the link breaks a rule of its form
      * @throws SharingRefused   when sharing is turned off for the resource or a container above it
      */
     public function create(
@@ -79,6 +85,10 @@ final readonly class ShareLinks
             throw InvalidShareLink::because('a password is not empty');
         }
 
+        if (null !== $password && \strlen($password) > PasswordHasherInterface::MAX_PASSWORD_LENGTH) {
+            throw InvalidShareLink::because(\sprintf('a password holds at most %d bytes', PasswordHasherInterface::MAX_PASSWORD_LENGTH));
+        }
+
         if (!$this->sharingAllowed([$resource, ...$this->hierarchy->ancestorsOf($resource)])) {
             throw SharingRefused::because('sharing is turned off for the resource or a container above it');
         }
@@ -93,7 +103,7 @@ final readonly class ShareLinks
             $createdBy,
             $now,
             $neverExpires ? null : ($expiresAt ?? $now->add($this->defaultLifetime)),
-            null === $password ? null : password_hash($password, \PASSWORD_DEFAULT, $this->passwordOptions),
+            null === $password ? null : $this->passwords->hash($password),
             $alertThreshold,
         );
         $this->links->save($link);
@@ -131,7 +141,7 @@ final readonly class ShareLinks
             $link = $this->count($link, $visitor, $now);
         }
 
-        return Opening::granted($link);
+        return Opening::granted(null === $password ? $link : $this->renewPasswordHash($link, $password));
     }
 
     /**
@@ -169,7 +179,7 @@ final readonly class ShareLinks
         return $this->visits->count($id);
     }
 
-    private function refusal(ShareLink $link, SharedResource $requested, DateTimeImmutable $now, ?string $password): ?Refusal
+    private function refusal(ShareLink $link, SharedResource $requested, DateTimeImmutable $now, #[SensitiveParameter] ?string $password): ?Refusal
     {
         $status = $link->status($now);
         if (ShareLinkStatus::Active !== $status) {
@@ -181,7 +191,7 @@ final readonly class ShareLinks
                 return Refusal::PasswordRequired;
             }
 
-            if (!password_verify($password, $link->passwordHash)) {
+            if (!$this->passwords->verify($link->passwordHash, $password)) {
                 return Refusal::WrongPassword;
             }
         }
@@ -204,6 +214,17 @@ final readonly class ShareLinks
         }
 
         return Refusal::OutsideScope;
+    }
+
+    private function renewPasswordHash(ShareLink $link, #[SensitiveParameter] string $password): ShareLink
+    {
+        if (!$this->links instanceof RenewsPasswordHash || null === $link->passwordHash || !$this->passwords->needsRehash($link->passwordHash)) {
+            return $link;
+        }
+
+        $renewed = $this->passwords->hash($password);
+
+        return $this->links->renewPasswordHash($link->id, $link->passwordHash, $renewed) ? $link->withPasswordHash($renewed) : $link;
     }
 
     /**

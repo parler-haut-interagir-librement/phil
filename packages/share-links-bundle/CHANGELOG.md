@@ -6,6 +6,21 @@ All notable changes to `phil/share-links-bundle` will be documented in this file
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.2-alpha.
+
+### Security
+
+- Requires `phil/share-links` 0.1.1, which checks the password of a link whole: before it, another password that
+  differed only past the 72nd byte, or after a null byte, opened the link. The earlier version is no longer accepted.
+  A link whose password is longer than 72 bytes no longer opens with it: create a new one, and revoke the old one.
+
+### Added
+
+- `DbalShareLinkStore` renews the hash of a password at an opening with the right one, when its settings changed. It
+  writes the hash alone, so a revocation made meanwhile stands. The tables do not change.
+
 ## 0.1.1-alpha - 2026-12-22
 
 ### Security

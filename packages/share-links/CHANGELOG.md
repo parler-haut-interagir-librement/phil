@@ -6,6 +6,33 @@ All notable changes to `phil/share-links` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.1-alpha.
+
+### Security
+
+- The password of a link is hashed and checked whole, by `NativePasswordHasher` of `symfony/password-hasher`, now
+  required. bcrypt reads 72 bytes and stops at a null byte: another password that differed only past the 72nd byte, or
+  that added a null byte and anything after it, opened the link.
+- A password holds at most 4096 bytes: `create()` throws `InvalidShareLink` past them, and `open()` refuses a longer one
+  without hashing it.
+
+The links already created open with the same password, except those whose password is longer than 72 bytes: their hash
+does not tell it from another with the same beginning. Create a new link in their place, and revoke the old one, which
+still opens with the first 72 bytes of its password.
+
+### Added
+
+- `Contract\RenewsPasswordHash`, which a `ShareLinkStore` may implement: an opening with the right password renews a hash
+  made with other settings, and writes the hash alone, so a revocation made meanwhile stands. `InMemoryShareLinkStore`
+  implements it; a store without it opens its links as before.
+- `ShareLink::withPasswordHash()`.
+
+### Changed
+
+- `$passwordOptions` of `ShareLinks` reads only `cost`, whose default goes from that of PHP, 12, to that of Symfony, 13.
+
 ## 0.1.0-alpha - 2026-12-16
 
 ### Added

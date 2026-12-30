@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5c1d69c8cb9449daa436a413f12a493fd1aaf642fa0fd1a634ff5954461af6c8 -->
+<!-- phil-dev source-sha256=5436f199a8b48da43504da6c0e6b633e1324811499f3e98b0a2e6a633ab43df5 -->
 <!-- phil-dev source-sha256=0 -->
 # Utilisation
 
@@ -43,7 +43,7 @@ nom en minuscules, et son identifiant.
 |---|---|
 | `expiresAt` | Le moment où le lien cesse d'ouvrir ; 30 jours après sa création par défaut |
 | `neverExpires: true` | Un lien sans expiration, demandé explicitement ; il ne peut pas venir avec `expiresAt` |
-| `password` | Un mot de passe que le visiteur tape, gardé seulement sous forme de hachage ; jamais vide |
+| `password` | Un mot de passe que le visiteur tape, gardé seulement sous forme de hachage ; jamais vide, 4096 octets au plus |
 | `includeDescendants: true` | Le lien ouvre la ressource et chaque ressource sous elle |
 | `alertThreshold` | Le nombre d'ouvertures au-delà duquel le propriétaire est averti, une fois |
 
@@ -68,6 +68,9 @@ Les vérifications se font dans cet ordre : le jeton, la révocation, l'expirati
 la portée. Un visiteur sans le mot de passe n'apprend donc ni ce que couvre le lien ni si le partage a été désactivé.
 Une ouverture refusée garde le lien quand il a été trouvé, pour qu'une page dise qu'il a expiré ou demande son mot de
 passe ; un jeton inconnu ne donne aucun lien.
+
+Le mot de passe est vérifié en entier, quelle que soit sa longueur. Quand les réglages de son hachage ont changé, une
+ouverture avec le bon mot de passe refait le hachage, si le magasin implémente `Contract\RenewsPasswordHash`.
 
 Ralentissez les essais de mot de passe avant d'appeler `open()`, avec un limiteur de débit indexé par le lien et
 l'adresse. Envoyez les en-têtes de `ResponseHeaders::HEADERS` avec chaque page qu'ouvre un lien : ils la gardent hors
