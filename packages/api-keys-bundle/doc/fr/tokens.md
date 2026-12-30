@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=011dc3f3ce530c729c19d19165014a5fc65bc7f0e7f019abd4105eb1f12dd167 -->
+<!-- phil-dev source-sha256=189b039d8312e1ae35fda61ce314dd8a57b7439b723e6749968437016d547683 -->
 # Jetons
 
 ## Le format
@@ -140,3 +140,16 @@ un renouvellement ultérieur, qui le lit tel que le premier l'a laissé, donne u
 
 `ApiTokens::purge($retention)` supprime les jetons expirés ou révoqués depuis plus de `$retention` jours; la commande
 `phil:api-keys:purge-expired` l'exécute avec `purge_retention`.
+
+## Données personnelles
+
+Avec phil/privacy-bundle 0.6.4 ou plus récent, `ApiKeysPrivacy` participe aux demandes d'un membre en tant que module
+`api_keys`, sans rien à configurer avec les stockages du bundle. La personne concernée est l'identifiant du membre,
+celui du propriétaire `user:<identifiant>`, comparé octet par octet : `ann` n'est pas `Ann`.
+
+L'export donne chaque jeton, révoqué ou expiré compris : son identifiant, son nom, ses portées, ses dates et sa dernière
+utilisation, jamais l'empreinte de son secret. L'effacement les supprime, et aucun n'ouvre plus l'API. Les jetons d'une
+organisation ou d'une application restent : ils ne sont pas ceux d'une personne.
+
+Avec un stockage propre à l'application, implémentez `OwnerTokens` et enregistrez `ApiKeysPrivacy` avec lui, sous les
+étiquettes `phil_privacy.exporter` et `phil_privacy.eraser` ; d'ici là, le bundle n'enregistre rien.

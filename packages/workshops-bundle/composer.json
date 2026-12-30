@@ -36,6 +36,7 @@
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/persistence": "^4.2",
+        "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phil/waitlist-bundle": "^0.3@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/clock": "^8.2",
@@ -46,9 +47,11 @@
         "symfony/translation": "^8.2"
     },
     "conflict": {
+        "phil/privacy-bundle": "<0.6.4",
         "phil/waitlist-bundle": "<0.3"
     },
     "suggest": {
+        "phil/privacy-bundle": "For a participant's registrations in the export and the erasure of their data",
         "phil/waitlist-bundle": "To give each full session a waiting list that offers freed seats in turn, with a deadline"
     },
     "minimum-stability": "dev",

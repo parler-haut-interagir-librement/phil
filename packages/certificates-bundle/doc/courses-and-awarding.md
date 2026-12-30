@@ -149,3 +149,19 @@ final readonly class SendCertificate
 
 The [console commands](console.md) award and revoke through the same services, so their certificates are announced
 too.
+
+## Personal data
+
+With phil/privacy-bundle 0.6.4 or later, `CertificatesPrivacy` takes part in a member's requests as the module
+`certificates`; there is nothing to configure. The data subject is the identifier of the holder, compared byte by byte:
+`ann` is not `Ann`.
+
+The export gives their certificates, with the signed credentials, and their activities of continuing education. The
+erasure empties the certificates of the name, the credential, the reason of a revocation and the holder: their pages
+answer that there is no such certificate, and nothing lists them any more. The row stays with its status index and its
+revocation, since that index is never given again. A credential the holder already downloaded stays valid: revoke the
+certificate before the erasure if it must not be. The activities are deleted.
+
+A certificate awarded without a holder is found by no request: give the holder to `award()` for an account of the
+application. An application that keeps its certificates outside Doctrine implements `MemberRecords` and registers
+`CertificatesPrivacy` with it, under the tags `phil_privacy.exporter` and `phil_privacy.eraser`.

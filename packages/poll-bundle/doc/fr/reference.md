@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c363c16239f9739118d61c260713e7392b64abd6045479dc552562ba1290cf2 -->
+<!-- phil-dev source-sha256=b14c4c1e0b14fcccb48face196435f50dcfe1fb289a02d23ab783dd8637274cf -->
 # Référence
 
 | Classe | Nature | Rôle |
@@ -35,6 +35,8 @@
 | `Phil\PollBundle\Infrastructure\Memory\InMemoryPollRepository`, `InMemoryVoteRepository` | `final class` | Les stockages en mémoire, vidés entre deux requêtes |
 | `Phil\PollBundle\Infrastructure\Twig\PollTwig` | `final readonly class` | Les fonctions `phil_poll_ballot()`, `phil_poll_results()` et `phil_poll_kit()` |
 | `Phil\PollBundle\Infrastructure\DependencyInjection\PollServices` | `final class` | Les services, et l'étiquette `phil_poll.counting_method` |
+| `Phil\PollBundle\Domain\Contract\VoterRecords`, `CreatorPolls` | interface | Les bulletins et les participations d'un membre, et les sondages qu'il a créés, pour ses demandes |
+| `Phil\PollBundle\Infrastructure\Privacy\PollPrivacy` | `final readonly class` | Leur export et leur effacement, enregistré quand phil/privacy-bundle est installé |
 
 | Gabarit, script | Rôle |
 |---|---|

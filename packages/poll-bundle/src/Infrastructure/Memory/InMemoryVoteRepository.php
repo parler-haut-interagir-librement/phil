@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\PollBundle\Infrastructure\Memory;
 
 use Override;
+use Phil\PollBundle\Domain\Contract\VoterRecords;
 use Phil\PollBundle\Domain\Exception\AlreadyVoted;
 use Phil\PollBundle\Domain\Model\Participation;
 use Phil\PollBundle\Domain\Model\Vote;
@@ -16,7 +17,7 @@ use Symfony\Contracts\Service\ResetInterface;
  * The ballots and participations in memory, for tests and demonstrations. The bundle tags the store `kernel.reset`: it
  * is emptied between two requests, under PHP-FPM as in a worker, so that no ballot of a request reaches the next one.
  */
-final class InMemoryVoteRepository implements VoteRepository, ResetInterface
+final class InMemoryVoteRepository implements VoteRepository, VoterRecords, ResetInterface
 {
     /** @var array<string, Vote> */
     private array $votes = [];
@@ -81,6 +82,36 @@ final class InMemoryVoteRepository implements VoteRepository, ResetInterface
     public function remove(Vote $vote): void
     {
         unset($this->votes[$vote->id]);
+    }
+
+    #[Override]
+    public function votesOf(ResourceReference $voter): array
+    {
+        $votes = array_filter($this->votes, static fn (Vote $vote): bool => $vote->voter()?->equals($voter) ?? false);
+        usort($votes, static fn (Vote $a, Vote $b): int => $a->poll <=> $b->poll);
+
+        return $votes;
+    }
+
+    #[Override]
+    public function participationsOf(ResourceReference $voter): array
+    {
+        $polls = array_filter($this->participations, fn (string $poll, string $key): bool => $key === $this->key($poll, $voter), \ARRAY_FILTER_USE_BOTH);
+        sort($polls);
+
+        return $polls;
+    }
+
+    #[Override]
+    public function forgetVoter(ResourceReference $voter): void
+    {
+        foreach ($this->votesOf($voter) as $vote) {
+            $vote->forgetVoter();
+        }
+
+        foreach ($this->participationsOf($voter) as $poll) {
+            unset($this->participations[$this->key($poll, $voter)]);
+        }
     }
 
     #[Override]

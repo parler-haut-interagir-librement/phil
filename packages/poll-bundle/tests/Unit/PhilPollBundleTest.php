@@ -16,6 +16,8 @@ use Phil\PollBundle\Application\Contract\PollPolicy;
 use Phil\PollBundle\Application\DefaultPollPolicy;
 use Phil\PollBundle\Application\Polls;
 use Phil\PollBundle\Application\PollViews;
+use Phil\PollBundle\Domain\Contract\CreatorPolls;
+use Phil\PollBundle\Domain\Contract\VoterRecords;
 use Phil\PollBundle\Domain\Counting\MeekStv;
 use Phil\PollBundle\Domain\Repository\PollRepository;
 use Phil\PollBundle\Domain\Repository\VoteRepository;
@@ -26,6 +28,7 @@ use Phil\PollBundle\Infrastructure\Doctrine\DoctrinePollRepository;
 use Phil\PollBundle\Infrastructure\Doctrine\DoctrineVoteRepository;
 use Phil\PollBundle\Infrastructure\Memory\InMemoryPollRepository;
 use Phil\PollBundle\Infrastructure\Memory\InMemoryVoteRepository;
+use Phil\PollBundle\Infrastructure\Privacy\PollPrivacy;
 use Phil\PollBundle\Infrastructure\Twig\PollTwig;
 use Phil\PollBundle\PhilPollBundle;
 use Phil\PollBundle\Tests\Unit\Fixture\DoctrineStub;
@@ -49,7 +52,11 @@ final class PhilPollBundleTest extends TestCase
         $container = $this->load([]);
 
         self::assertSame('phil_poll', $this->extension()->getAlias());
-        self::assertSame(['service_container', DoctrinePollRepository::class, DoctrineVoteRepository::class, BinaryKeysListener::class, DefaultPollPolicy::class, ChoiceCount::class, InstantRunoff::class, Borda::class, Schulze::class, ScaleCount::class, NetPromoterScore::class, MeekStv::class, CountingMethods::class, Polls::class, PollViews::class, PollTwig::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', DoctrinePollRepository::class, DoctrineVoteRepository::class, BinaryKeysListener::class, DefaultPollPolicy::class, ChoiceCount::class, InstantRunoff::class, Borda::class, Schulze::class, ScaleCount::class, NetPromoterScore::class, MeekStv::class, CountingMethods::class, Polls::class, PollViews::class, PollTwig::class, PollPrivacy::class], array_keys($container->getDefinitions()));
+        self::assertSame([DoctrinePollRepository::class, DoctrineVoteRepository::class], [(string) $container->getAlias(CreatorPolls::class), (string) $container->getAlias(VoterRecords::class)]);
+        self::assertEquals([new Reference(PollRepository::class), new Reference(CreatorPolls::class), new Reference(VoterRecords::class), 'user'], $container->getDefinition(PollPrivacy::class)->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $container->getDefinition(PollPrivacy::class)->getTags());
+        self::assertSame('member', $this->load(['privacy' => ['account_kind' => 'member']])->getDefinition(PollPrivacy::class)->getArgument(3));
         self::assertEquals([new Reference('doctrine.orm.default_entity_manager')], $container->getDefinition(DoctrinePollRepository::class)->getArguments());
         self::assertEquals([new Reference('doctrine.orm.default_entity_manager')], $container->getDefinition(DoctrineVoteRepository::class)->getArguments());
         self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
@@ -91,7 +98,8 @@ final class PhilPollBundleTest extends TestCase
     {
         $container = $this->load(['store' => 'memory', 'policy' => 'app.policy']);
 
-        self::assertSame(['service_container', InMemoryPollRepository::class, InMemoryVoteRepository::class, ChoiceCount::class, InstantRunoff::class, Borda::class, Schulze::class, ScaleCount::class, NetPromoterScore::class, MeekStv::class, CountingMethods::class, Polls::class, PollViews::class, PollTwig::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', InMemoryPollRepository::class, InMemoryVoteRepository::class, ChoiceCount::class, InstantRunoff::class, Borda::class, Schulze::class, ScaleCount::class, NetPromoterScore::class, MeekStv::class, CountingMethods::class, Polls::class, PollViews::class, PollTwig::class, PollPrivacy::class], array_keys($container->getDefinitions()));
+        self::assertSame([InMemoryPollRepository::class, InMemoryVoteRepository::class], [(string) $container->getAlias(CreatorPolls::class), (string) $container->getAlias(VoterRecords::class)]);
         self::assertSame([InMemoryPollRepository::class, true], [(string) $container->getAlias(PollRepository::class), $container->getAlias(PollRepository::class)->isPublic()]);
         self::assertSame([InMemoryVoteRepository::class, true], [(string) $container->getAlias(VoteRepository::class), $container->getAlias(VoteRepository::class)->isPublic()]);
         self::assertSame('app.policy', (string) $container->getAlias(PollPolicy::class));
@@ -139,7 +147,7 @@ final class PhilPollBundleTest extends TestCase
 
     public function testABadConfigurationIsRefused(): void
     {
-        foreach ([['store' => 'redis'], ['entity_manager' => ''], ['results_cache' => ['lifetime' => 0]]] as $config) {
+        foreach ([['store' => 'redis'], ['entity_manager' => ''], ['results_cache' => ['lifetime' => 0]], ['privacy' => ['account_kind' => 42]], ['privacy' => ['account_kind' => 'User']], ['privacy' => ['account_kind' => 'user!']], ['privacy' => ['account_kind' => "user\n"]]] as $config) {
             try {
                 $this->load($config);
                 self::fail((string) json_encode($config));

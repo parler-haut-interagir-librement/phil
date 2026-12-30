@@ -31,13 +31,16 @@ use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnPolicy;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ShopReason;
 use Phil\CommerceReturnsBundle\Infrastructure\Catalog\CatalogSetParts;
 use Phil\CommerceReturnsBundle\Infrastructure\Doctrine\BinaryKeysListener;
+use Phil\CommerceReturnsBundle\Infrastructure\Doctrine\DoctrineCustomerReturns;
 use Phil\CommerceReturnsBundle\Infrastructure\Doctrine\DoctrineReturnRepository;
 use Phil\CommerceReturnsBundle\Infrastructure\Logistics\LogisticsRestocking;
 use Phil\CommerceReturnsBundle\Infrastructure\Logistics\LogisticsShipmentDates;
 use Phil\CommerceReturnsBundle\Infrastructure\PagedMedia\PagedMediaReturnSlips;
+use Phil\CommerceReturnsBundle\Infrastructure\Privacy\ReturnsPrivacy;
 use Phil\CommerceReturnsBundle\Infrastructure\Promotions\PromotionSpecials;
 use Phil\CommerceReturnsBundle\Infrastructure\StoredValue\StoredValueStoreCredit;
 use Phil\PagedMedia\Pdf\Document;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use ReflectionClass;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -82,6 +85,11 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
  */
 final class PhilCommerceReturnsBundle extends AbstractBundle
 {
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string PRIVACY_EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string PRIVACY_ERASER_TAG = 'phil_privacy.eraser';
+
     #[Override]
     protected string $extensionAlias = 'phil_commerce_returns';
 
@@ -332,8 +340,14 @@ final class PhilCommerceReturnsBundle extends AbstractBundle
 
         $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
+        if (interface_exists(PersonalDataEraser::class)) {
+            $services->set(ReturnsPrivacy::class)->autowire()
+                ->tag(self::PRIVACY_EXPORTER_TAG)
+                ->tag(self::PRIVACY_ERASER_TAG);
+        }
+
         // The ports by reflection: the bundle class wires adapters, and names no class of the domain.
-        foreach ([DoctrineReturnRepository::class] as $adapter) {
+        foreach ([DoctrineReturnRepository::class, DoctrineCustomerReturns::class] as $adapter) {
             $services->set($adapter)->args([service('doctrine.orm.entity_manager')]);
 
             foreach (new ReflectionClass($adapter)->getInterfaceNames() as $port) {

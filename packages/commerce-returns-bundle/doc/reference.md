@@ -42,5 +42,8 @@ Every public type of the module.
 | `Infrastructure\Logistics\LogisticsShipmentDates` | `final readonly class` | Shipment dates through `phil/commerce-logistics-bundle` |
 | `Infrastructure\Logistics\LogisticsRestocking` | `final readonly class`, `Restocking` | Resellable units back in the stock of `phil/commerce-logistics-bundle`, at the cost they left at |
 | `Infrastructure\PagedMedia\PagedMediaReturnSlips` | `final readonly class` | Slips drawn with `phil/paged-media` |
+| `Domain\Contract\CustomerReturns` | `interface` | The returns of a customer, for their access and erasure requests |
+| `Infrastructure\Doctrine\DoctrineCustomerReturns` | `final readonly class` | The returns of a customer, through the entity manager |
+| `Infrastructure\Privacy\ReturnsPrivacy` | `final readonly class` | The export and the erasure of a customer's returns, registered when phil/privacy-bundle is installed |
 
 See [scope.md](scope.md) for what is not started.

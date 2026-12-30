@@ -158,3 +158,13 @@ final readonly class RefreshQaKeys
 again, then gives their questions and answers — and the acceptances and closings they made — to the `stand_in` member.
 The posts stay, so that the answers of the others keep their question; the application erases the text it considers
 personal through the services. It returns the votes removed and the posts given to the stand-in.
+
+## Personal data
+
+With phil/privacy-bundle 0.6.4 or later, `QaPrivacy` takes part in a member's requests as the module `qa`; there is
+nothing to configure. The data subject is the identifier of the member, compared byte by byte: `ann` is not `Ann`.
+
+The export gives their questions, their answers and their votes. The erasure is `QaMaintenance::forgetMember()`,
+described above: the votes go, and the posts are given to the `stand_in` member. The text of the posts stays: an
+application that considers it personal edits or deletes it before it asks for the erasure, while the posts still name
+their author.

@@ -50,6 +50,10 @@ its own. When the storage refuses a certificate whose index, code or completion 
 `Awarding` tries again with the next index ([Courses and awarding](courses-and-awarding.md#two-awards-at-once)). The
 Doctrine repository does so with the `doctrine` registry, whose manager it resets first.
 
+`Phil\CertificatesBundle\Domain\Contract\MemberRecords` is the port of the access and erasure requests ([Personal
+data](courses-and-awarding.md#personal-data)). A repository of the application's own gives no certificate whose
+credential is empty from `findByCode()` and `expiring()`: it is an erased one.
+
 ## The source of completions
 
 `Phil\CertificatesBundle\Domain\Contract\CourseCompletions` tells whether a member completed a course of another

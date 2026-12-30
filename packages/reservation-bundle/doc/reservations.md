@@ -67,8 +67,24 @@ different zones see the same instant. They are given back on the resource's cloc
 `Interval`. The queries compare their moments with the same type. The holder is an identifier the application chooses —
 an account, an order, a session — of 1 to 255 bytes, never a name or an address.
 
+## Personal data
+
+With phil/privacy-bundle 0.6.4 or later, `ReservationPrivacy` takes part in a person's requests as the module
+`reservations`; there is nothing to configure. The data subject is the holder, compared byte by byte: `ann` is not
+`Ann`.
+
+The export gives each reservation: the resource, the span, the quantity, the status and its dates. The erasure takes the
+holder off every reservation, and cancels none: the units stay booked. An application that wants them back cancels the
+reservations to come before it opens the erasure request.
+
+Before the holder is taken off, `HolderErasing` gives the identifiers of the reservations. An application that keeps a
+name, an address or a note beside them, and finds it by the holder, erases it in a listener: phil/privacy-bundle runs
+the modules in no given order, and nothing leads from the person to the reservations afterwards. phil/booking-bundle
+does so for its appointments.
+
 ## Events
 
 When a PSR-14 dispatcher is registered as `event_dispatcher`, each change sends one event once it is saved:
 `ReservationHeld`, `ReservationConfirmed`, `ReservationRescheduled`, `ReservationCancelled` and `ReservationExpired`.
-Each carries the identifiers of the reservation and of its resource only; a listener reads the rest.
+Each carries the identifiers of the reservation and of its resource only; a listener reads the rest. `HolderErasing`
+comes before the change instead: see [Personal data](#personal-data).

@@ -40,6 +40,7 @@ questions that repeat another, and the page shows the accepted answer first, the
 | `phil/reputation` and `phil/user-blocks` integrations | Implemented and tested |
 | Twig templates of the listing and the page, in English and French | Implemented and tested |
 | Doctrine and memory stores; the bundle configuration `phil_qa` | Implemented and tested |
+| A member's questions, answers and votes in the export and the erasure of their data, with phil/privacy-bundle | Implemented and tested |
 
 ## Documentation
 

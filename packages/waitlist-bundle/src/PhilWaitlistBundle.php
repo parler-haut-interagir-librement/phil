@@ -7,11 +7,13 @@ namespace Phil\WaitlistBundle;
 use Override;
 use Phil\NotificationsBundle\Application\Notifications;
 use Phil\NotificationsBundle\Application\NotificationTypes;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\WaitlistBundle\Application\Contract\OfferPolicy;
 use Phil\WaitlistBundle\Application\Policy\FirstInLine;
 use Phil\WaitlistBundle\Application\Policy\FirstThatFits;
 use Phil\WaitlistBundle\Application\Waitlists;
 use Phil\WaitlistBundle\Domain\Contract\EntryRepository;
+use Phil\WaitlistBundle\Domain\Contract\ParticipantEntries;
 use Phil\WaitlistBundle\Domain\Contract\WaitlistRepository;
 use Phil\WaitlistBundle\Domain\Event\EntryJoined;
 use Phil\WaitlistBundle\Domain\Event\OfferAccepted;
@@ -24,6 +26,7 @@ use Phil\WaitlistBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\WaitlistBundle\Infrastructure\Doctrine\DoctrineEntryRepository;
 use Phil\WaitlistBundle\Infrastructure\Doctrine\DoctrineWaitlistRepository;
 use Phil\WaitlistBundle\Integration\Notifications\WaitlistNotifier;
+use Phil\WaitlistBundle\Integration\Privacy\WaitlistPrivacy;
 use ReflectionClass;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
@@ -49,6 +52,11 @@ final class PhilWaitlistBundle extends AbstractBundle implements CompilerPassInt
 {
     /** The policies the configuration names, by name. */
     public const array POLICIES = ['first_in_line' => FirstInLine::class, 'first_that_fits' => FirstThatFits::class];
+
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string PRIVACY_EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string PRIVACY_ERASER_TAG = 'phil_privacy.eraser';
 
     #[Override]
     protected string $extensionAlias = 'phil_waitlist';
@@ -168,6 +176,13 @@ final class PhilWaitlistBundle extends AbstractBundle implements CompilerPassInt
         $services->set(LapseOffersCommand::class)
             ->args([new Reference(Waitlists::class)])
             ->tag('console.command');
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $services->set(WaitlistPrivacy::class)
+                ->args([new Reference(ParticipantEntries::class), new Reference(Waitlists::class)])
+                ->tag(self::PRIVACY_EXPORTER_TAG)
+                ->tag(self::PRIVACY_ERASER_TAG);
+        }
 
         if (class_exists(Notifications::class)) {
             $this->notifications($config['notifications'], $container);

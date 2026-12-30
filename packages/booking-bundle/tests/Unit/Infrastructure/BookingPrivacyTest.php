@@ -7,15 +7,20 @@ namespace Phil\BookingBundle\Tests\Unit\Infrastructure;
 use Phil\BookingBundle\Domain\CancellationReason;
 use Phil\BookingBundle\Domain\Model\GuestAppointment;
 use Phil\BookingBundle\Domain\Model\SessionPackage;
+use Phil\BookingBundle\Infrastructure\EventListener\ForgetHeldAppointments;
 use Phil\BookingBundle\Infrastructure\Privacy\BookingPrivacy;
 use Phil\BookingBundle\Tests\Fixture\World;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
 use Phil\PrivacyBundle\Domain\Subject\DataSubject;
 use Phil\PrivacyBundle\Domain\Subject\ErasureReport;
+use Phil\ReservationBundle\Domain\Event\HolderErasing;
+use Phil\ReservationBundle\Infrastructure\Privacy\ReservationPrivacy;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 
 #[CoversClass(BookingPrivacy::class)]
+#[CoversClass(ForgetHeldAppointments::class)]
 final class BookingPrivacyTest extends TestCase
 {
     private World $world;
@@ -81,5 +86,22 @@ final class BookingPrivacyTest extends TestCase
 
         self::assertEquals(ErasureReport::of('booking', [GuestAppointment::TABLE => ErasureEffect::Deleted]), new BookingPrivacy($this->world->guests)->erase(DataSubject::fromString('ada@example.org')));
         self::assertSame(0, $this->world->count(GuestAppointment::TABLE));
+    }
+
+    public function testAnErasureStartedByTheReservationsLeavesNoAppointment(): void
+    {
+        $this->world->bookings->book('consultation', World::at('2027-03-04 11:00'), World::guest(), holder: 'user-1');
+        $kept = $this->world->bookings->book('consultation', World::at('2027-03-04 13:00'), World::guest(), holder: 'User-1');
+        // A reservation made without the page has no appointment.
+        $this->world->reservations->book($this->world->anne->id, World::at('2027-03-05 11:00'), World::at('2027-03-05 12:00'), holder: 'user-1');
+        $dispatcher = new EventDispatcher();
+        $dispatcher->addListener(HolderErasing::class, new ForgetHeldAppointments($this->world->guests));
+
+        new ReservationPrivacy($this->world->reservationRows, $dispatcher)->erase(DataSubject::fromString('user-1'));
+
+        self::assertSame([1, 3], [$this->world->count(GuestAppointment::TABLE), $this->world->count('phil_reservation')]);
+        self::assertSame([$kept], $this->world->guests->about('User-1'));
+        self::assertSame([], $this->world->guests->about('ada@example.org'));
+        self::assertSame([], $this->privacy->export(DataSubject::fromString('user-1')));
     }
 }

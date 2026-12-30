@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=63d6885bb1b71eabd4e40d40e834060c37f02a95599958bdf7342f9d694cb16b -->
+<!-- phil-dev source-sha256=d31be75e6190504b3f13a3be4e567d3c932c25eb43b4820a1a576351dfa5e0b6 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -16,6 +16,7 @@ version mineure peut les changer, et son CHANGELOG dit comment.
 | La fenêtre d'offre, les places par entrée, ce que chaque requête lit | Les options `offer_window`, `max_places` et `batch` ; la fenêtre propre d'une liste à `open()` ou `changeOfferWindow()` |
 | Faire expirer les offres | La commande `phil:waitlist:lapse`, ou `Waitlists::lapseExpired()`, selon l'horaire de l'application |
 | L'horloge | Le service `clock` : le bundle ne lit jamais l'heure lui-même |
+| Les demandes d'accès et d'effacement | Installez phil/privacy-bundle ; donnez aussi un alias à `Domain\Contract\ParticipantEntries` quand les entrées sont gardées ailleurs |
 
 La politique est appelée sous le verrou de la liste, dans sa transaction : elle décide à partir de ce qu'on lui donne
 et ne lit rien d'autre. Son choix est vérifié ; un choix qui prend plus de places qu'il n'y en a de gardées, ou une

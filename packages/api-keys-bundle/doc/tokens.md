@@ -134,3 +134,16 @@ the first one left it, gives another successor.
 
 `ApiTokens::purge($retention)` removes the tokens that expired or were revoked more than `$retention` days ago; the
 command `phil:api-keys:purge-expired` runs it with `purge_retention`.
+
+## Personal data
+
+With phil/privacy-bundle 0.6.4 or later, `ApiKeysPrivacy` takes part in a member's requests as the module `api_keys`;
+there is nothing to configure with the stores of the bundle. The data subject is the identifier of the member, that of
+the owner `user:<identifier>`, compared byte by byte: `ann` is not `Ann`.
+
+The export gives each token, revoked and expired ones included: its identifier, its name, its scopes, its dates and its
+last use, never the hash of its secret. The erasure deletes them, and none opens the API any more. The tokens of an
+organisation or of an application stay: they are not one person's.
+
+With a store of the application's own, implement `OwnerTokens` and register `ApiKeysPrivacy` with it, under the tags
+`phil_privacy.exporter` and `phil_privacy.eraser`; until then the bundle registers nothing.

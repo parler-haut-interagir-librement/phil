@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e4868749efe910ed4e387404627af0f60d1eaf09c300732b185e821b961bbf32 -->
+<!-- phil-dev source-sha256=9284594830ea8f3027e5c83ec29f76807af7e7fe9454897459c9f57f1ceda8de -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `phil/commerce-returns-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.1-alpha.
+
+**À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
+`commerce.returns`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.
+
+### Sécurité
+
+- Avec `phil/privacy-bundle` 0.6.4 ou plus récent, les retours d'un client font partie de ses demandes d'accès et
+  d'effacement ; ils manquaient aux deux, et un effacement déclaré fait laissait leurs notes, le suivi de leurs
+  étiquettes et l'identifiant du client dans les retours sans reçu, leurs verrous et leurs notes de crédit. Voir
+  [Données personnelles](doc/fr/returns.md#données-personnelles).
+
+### Ajouté
+
+- Le port `CustomerReturns`, qui lit et efface tous les retours d'un client.
 
 ## 0.6.0-alpha - 2026-12-29
 

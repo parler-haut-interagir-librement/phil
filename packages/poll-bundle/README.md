@@ -56,6 +56,7 @@ until the poll next changes, when the application names one.
 | Events naming the poll: created, ballot cast, changed, withdrawn, closed, deleted | Implemented and tested |
 | Routes and controllers for voting | Not part of the bundle: the bundles built on it and the application keep their own |
 | Grades, majority judgment; word clouds and brainstorms, free text calling for moderation | Not started: built when a site asks for them |
+| A member's ballots and polls in the export and the erasure of their data, with phil/privacy-bundle | Implemented and tested |
 
 ## Documentation
 

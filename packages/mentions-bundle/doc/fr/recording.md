@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20cdf0f8c60c37c220b417227d4846ad1b4d0bfc212b1de0ae94b1054017ef03 -->
+<!-- phil-dev source-sha256=c03bd821f69ecc48da5da287444ef64dc7d36e97ac23d7b23629ba4bb6212183 -->
 # Enregistrement
 
 `Mentions` est ce que l'application appelle quand elle enregistre un texte, et quand elle le supprime :
@@ -70,6 +70,17 @@ liste de `Mention`.
 Il est diffusé sur le répartiteur PSR-14, l'`event_dispatcher` de Symfony dans une application. Le bundle l'écoute pour
 notifier : voir [Notifications](notifications.md). Une application l'écoute à ses propres fins — un fil d'activité, un
 compte des mentions non lues, un *webhook*.
+
+## Données personnelles
+
+Avec phil/privacy-bundle 0.6.4 ou plus récent, `MentionsPrivacy` participe aux demandes d'un membre en tant que module
+`mentions`. La personne concernée est la référence du membre, `user:42`, ou son seul identifiant, `42`, dont le type est
+alors `privacy.account_kind` ; les deux sont comparés octet par octet : `ann` n'est pas `Ann`.
+
+L'export donne les endroits où le membre est mentionné, sans qui l'a écrit, et les membres qu'il a mentionnés.
+L'effacement supprime les mentions du membre et confie celles qu'il a écrites à `member:deleted-member`, pour que les
+autres retrouvent où ils sont mentionnés. Les textes eux-mêmes — un commentaire, une page — reviennent au module qui les
+stocke, et qui en répond.
 
 ## Les stockages
 

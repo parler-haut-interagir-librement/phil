@@ -19,11 +19,13 @@ use Phil\Money\Money;
  * given back comes on, its taxes apart. Units that never came back are not credited.
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'phil_commerce_return_credit_note')]
+#[ORM\Table(name: self::TABLE)]
 #[ORM\UniqueConstraint(name: 'phil_commerce_return_credit_note_return', columns: ['return_id'])]
 #[ORM\Index(columns: ['order_number'])]
 final class ReturnCreditNote
 {
+    public const string TABLE = 'phil_commerce_return_credit_note';
+
     public Currency $currency {
         get => Currency::of($this->currencyCode);
     }

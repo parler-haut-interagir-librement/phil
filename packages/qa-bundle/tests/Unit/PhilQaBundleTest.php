@@ -14,6 +14,7 @@ use Phil\QaBundle\Application\QaMaintenance;
 use Phil\QaBundle\Application\QaPages;
 use Phil\QaBundle\Application\Questions;
 use Phil\QaBundle\Application\Votes;
+use Phil\QaBundle\Domain\Contract\AuthoredPostsInterface;
 use Phil\QaBundle\Domain\Contract\QuestionRepositoryInterface;
 use Phil\QaBundle\Domain\Exception\AnswerRefused;
 use Phil\QaBundle\Domain\Model\Answer;
@@ -22,6 +23,7 @@ use Phil\QaBundle\Infrastructure\Doctrine\DoctrineQuestionRepository;
 use Phil\QaBundle\Infrastructure\Memory\InMemoryQuestionRepository;
 use Phil\QaBundle\Infrastructure\Policy\OpenQaPolicy;
 use Phil\QaBundle\Infrastructure\Recognition\NoRecognitions;
+use Phil\QaBundle\Integration\Privacy\QaPrivacy;
 use Phil\QaBundle\Integration\Reputation\ReputationRecognitions;
 use Phil\QaBundle\Integration\UserBlocks\UserBlocksInteractions;
 use Phil\QaBundle\PhilQaBundle;
@@ -199,6 +201,17 @@ final class PhilQaBundleTest extends TestCase
         self::assertEquals([$posts, $clock], $container->getDefinition(Votes::class)->getArguments());
         self::assertEquals([new Reference(QuestionRepositoryInterface::class), new Reference('phil_qa.ranker'), $clock], $container->getDefinition(QaPages::class)->getArguments());
         self::assertEquals([$posts, $clock, $events, null, 'deleted-member'], $container->getDefinition(QaMaintenance::class)->getArguments());
+    }
+
+    public function testThePostsAreInTheRequestsOfPrivacyBundle(): void
+    {
+        $container = $this->load([]);
+        $definition = $container->getDefinition(QaPrivacy::class);
+
+        self::assertEquals([new Reference(AuthoredPostsInterface::class), new Reference(QuestionRepositoryInterface::class), new Reference(QaMaintenance::class)], $definition->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $definition->getTags());
+        self::assertSame(DoctrineQuestionRepository::class, (string) $container->getAlias(AuthoredPostsInterface::class));
+        self::assertSame(InMemoryQuestionRepository::class, (string) $this->load([['store' => 'memory']])->getAlias(AuthoredPostsInterface::class));
     }
 
     public function testTheServicesWorkOverMemory(): void

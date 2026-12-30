@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=05677a6e7b24f870aab05e6655a31f074f8ec5a31de87206719042848e848548 -->
+<!-- phil-dev source-sha256=56cda84a808452bd2fdd8ad82c9ea0fdbae1186e9a073c58d01645d921507838 -->
 # Référence
 
 ## Domaine
@@ -12,6 +12,7 @@
 | `Domain\Exception\MentionsException` | Toutes les exceptions du bundle |
 | `Domain\Exception\InvalidMention` | Ce dont on ne peut pas faire une mention, un motif, un membre ou une limite |
 | `Domain\Exception\MentionsRefused` | Un texte trop long, ou qui mentionne trop de membres |
+| `Domain\Contract\MemberMentions` | Le port des mentions qu'un membre a reçues et écrites, pour ses demandes |
 
 ## Application
 
@@ -50,6 +51,7 @@
 | `Infrastructure\DependencyInjection\MentionsServices` | Les services |
 | `Infrastructure\DependencyInjection\MentionsPass` | La notification et les préférences, selon les bundles activés |
 | `PhilMentionsBundle` | La configuration et ce qui est ajouté aux autres bundles |
+| `Infrastructure\Privacy\MentionsPrivacy` | L'export et l'effacement des mentions d'un membre, enregistré quand phil/privacy-bundle est installé |
 
 ## JavaScript
 

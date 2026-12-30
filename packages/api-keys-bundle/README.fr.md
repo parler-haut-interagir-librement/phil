@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c0e2a6eba494d7a72fc66a63bc39c6aa033a1add716b7fe3f5bce489dcaabd4 -->
+<!-- phil-dev source-sha256=3287321260c49149e9e8fb04b2933aecb98315ae1779a5156b45b9b996ace2d2 -->
 # phil/api-keys-bundle
 
 **Des jetons d'accès pour une API publique, pour des membres, des organisations ou des applications : montrés une fois,
@@ -58,6 +58,7 @@ intégrations, les commandes, le formulaire et la page, et le câblage des servi
 | Détails de problème avec `phil/api-contract-bundle`, limites de débit par jeton avec `phil/rate-limit-bundle` | Implémenté et testé |
 | Commandes; page des membres et page des jetons d'un autre propriétaire derrière un *voter*, en anglais et en français | Implémenté et testé |
 | Stockage Doctrine et stockage en mémoire, vidé entre les requêtes | Implémenté et testé |
+| Les jetons d'un membre dans l'export et l'effacement de ses données, avec phil/privacy-bundle | Implémenté et testé |
 
 ## Documentation
 

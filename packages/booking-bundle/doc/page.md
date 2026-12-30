@@ -161,10 +161,11 @@ the rest of the form. While that form is closed, the type is not booked on the p
 
 The bundle keeps the name, address and note of each appointment until `retention_days` after its end. With
 `phil/privacy-bundle`, they join the export and the erasure of a person's data, asked by the identifier of `holder` or,
-for a visitor who was not signed in, by the address. The reservation keeps its identifier, and the packages stay. With
-`phil_booking.analytics_site`, cancellations are counted in `phil/analytics-bundle` as the event
-`appointment_cancelled`, with the dimensions `reason`, `type` and `by`, which the site declares; nothing of the person
-is sent.
+for a visitor who was not signed in, by the address. The packages stay. The identifier on the reservation is
+`phil/reservation-bundle`'s to export and to erase, from its 0.3.0-alpha: whichever of the two bundles runs first, the
+appointments of the identifier are deleted. With `phil_booking.analytics_site`, cancellations are counted in
+`phil/analytics-bundle` as the event `appointment_cancelled`, with the dimensions `reason`, `type` and `by`, which the
+site declares; nothing of the person is sent.
 
 A network books at most 10 times in 10 minutes by default. The addresses are signed with keys derived from `secret`:
 changing it closes every address given out.

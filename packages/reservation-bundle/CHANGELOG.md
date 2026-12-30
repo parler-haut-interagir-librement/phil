@@ -10,12 +10,27 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.0-alpha.
 
+**When upgrading:** if the application registered an exporter or an eraser of its own under the module name
+`reservations`, remove it: phil/privacy-bundle refuses two modules of one name.
+
+### Security
+
+- With `phil/privacy-bundle` 0.6.4 or later, the reservations of a holder are part of their access and erasure requests;
+  they were missing from both, and an erasure reported done left the holder's identifier on each reservation. The
+  erasure takes the holder off; the reservations stay, and keep their units. See [Personal
+  data](doc/reservations.md#personal-data).
+- Refuses `phil/booking-bundle` before 0.2.1-alpha when installed: it finds the appointments of a person by the holder
+  of their reservations, and would no longer find those whose holder was erased first.
+
 ### Added
 
 - The port `ResourceHours`: a service aliased to it gives the hours a resource really has — less its absences, its
   holidays —, and `Reservations` decides `check()`, `hold()`, `book()`, `reschedule()`, an expired hold and `slots()` by
   them, under the resource's lock for each request that takes units. Without one, nothing changes.
 - `BookableResource::bookable()` takes the hours to decide by, in place of its own.
+- The event `HolderErasing`, dispatched before the holder is taken off, for what the application keeps beside a
+  reservation.
+- The port `HolderReservations`, which reads every reservation of a holder.
 
 ## 0.2.0-alpha - 2026-12-29
 

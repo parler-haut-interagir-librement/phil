@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b835d37e71cd4a63f656fd96d671dfdb4e756c19e6f38b072fb6579a750ef8d6 -->
+<!-- phil-dev source-sha256=c1afad3528a8385a2f9ad64736adf1f90f0ec5afde243ea12b339c786f65d337 -->
 # Référence
 
 ## Domain
@@ -27,6 +27,7 @@
 | `Domain\Event\CertificateRenewed` | Le certificat d'une recertification stocké, par identifiants. |
 | `Domain\Event\CertificateExpiring` | Un certificat à moins d'un seuil de rappel de sa fin, par identifiants et jours restants. |
 | `Domain\Event\LearningActivityRecorded` | Une activité de formation continue stockée, par identifiants. |
+| `Domain\Contract\MemberRecords` | Le port des certificats et des activités d'un membre, pour ses demandes. |
 
 ## Application
 
@@ -67,3 +68,4 @@
 | `Infrastructure\Console\Numbers` | Interne : les nombres entiers et les jours saisis sur la ligne de commande. |
 | `Infrastructure\DependencyInjection\CertificatesServices` | Les services du bundle. |
 | `PhilCertificatesBundle` | La configuration, les vérifications et l'association Doctrine. |
+| `Infrastructure\Privacy\CertificatesPrivacy` | Leur export et leur effacement, enregistré quand phil/privacy-bundle est installé. |

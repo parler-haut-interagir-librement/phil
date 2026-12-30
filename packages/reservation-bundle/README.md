@@ -27,6 +27,7 @@ holders, never their names or addresses.
 | `Reminders` and the Messenger sender | Implemented and tested |
 | `ReservationType` and the messages of the reasons, in English and French | Implemented and tested |
 | The commands, the calendar's item source | Implemented and tested |
+| A holder's reservations in the export and the erasure of their data, with phil/privacy-bundle | Implemented and tested |
 
 ## Documentation
 

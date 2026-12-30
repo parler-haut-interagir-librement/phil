@@ -10,6 +10,7 @@ use Doctrine\ORM\Query;
 use Doctrine\ORM\QueryBuilder;
 use Override;
 use Phil\WaitlistBundle\Domain\Contract\EntryRepository;
+use Phil\WaitlistBundle\Domain\Contract\ParticipantEntries;
 use Phil\WaitlistBundle\Domain\Model\Entry;
 use Phil\WaitlistBundle\Domain\Model\Waitlist;
 use Phil\WaitlistBundle\Domain\Status\EntryStatus;
@@ -18,7 +19,7 @@ use Phil\WaitlistBundle\Domain\Status\EntryStatus;
  * The entries with Doctrine. Each query refreshes the entries it reads, so that a request under a list's lock sees
  * what the requests before it saved, not what its entity manager read earlier.
  */
-final readonly class DoctrineEntryRepository implements EntryRepository
+final readonly class DoctrineEntryRepository implements EntryRepository, ParticipantEntries
 {
     /** The type the moments are compared as, the type of their columns. */
     private const string MOMENT = 'datetime_utc_immutable';
@@ -162,6 +163,29 @@ final readonly class DoctrineEntryRepository implements EntryRepository
             ->getArrayResult();
 
         return array_map(static fn (array $row): string => $row['id'], $rows);
+    }
+
+    #[Override]
+    public function ofParticipant(string $participant): array
+    {
+        /** @var list<Entry> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('e')
+            ->from(Entry::class, 'e')
+            ->where('e.participant = :participant')
+            ->orderBy('e.createdAt', 'ASC')
+            ->addOrderBy('e.id', 'ASC')
+            ->setParameter('participant', $participant)
+            ->getQuery()
+            ->setHint(Query::HINT_REFRESH, true)
+            ->getResult();
+    }
+
+    #[Override]
+    public function remove(array $entries): void
+    {
+        array_walk($entries, $this->entityManager->remove(...));
+        $this->entityManager->flush();
     }
 
     private function entries(Waitlist $waitlist): QueryBuilder

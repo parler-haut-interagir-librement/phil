@@ -27,6 +27,7 @@ tables, by the workshop's identifier.
 | `Workshops`: schedule, move, resize, cancel a session; register and cancel under the session's lock | Implemented and tested |
 | A waiting list per session through phil/waitlist-bundle, `SessionWaitlists`, and the `SeatClaims` port | Implemented and tested on SQLite |
 | The refusals and the statuses in English and French | Implemented and tested |
+| A participant's registrations in the export and the erasure of their data, with phil/privacy-bundle | Implemented and tested |
 
 ## Documentation
 

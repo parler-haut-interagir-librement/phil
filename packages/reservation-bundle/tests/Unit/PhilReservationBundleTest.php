@@ -8,6 +8,7 @@ use Phil\ReservationBundle\Application\Contract\ReminderSender;
 use Phil\ReservationBundle\Application\Contract\ResourceHours;
 use Phil\ReservationBundle\Application\Reminders;
 use Phil\ReservationBundle\Application\Reservations;
+use Phil\ReservationBundle\Domain\Contract\HolderReservations;
 use Phil\ReservationBundle\Domain\Contract\ReservationRepository;
 use Phil\ReservationBundle\Domain\Contract\ResourceRepository;
 use Phil\ReservationBundle\Infrastructure\Calendar\ReservationItems;
@@ -18,6 +19,7 @@ use Phil\ReservationBundle\Infrastructure\Doctrine\DoctrineReservationRepository
 use Phil\ReservationBundle\Infrastructure\Doctrine\DoctrineResourceRepository;
 use Phil\ReservationBundle\Infrastructure\Form\ReservationType;
 use Phil\ReservationBundle\Infrastructure\Messenger\MessengerReminderSender;
+use Phil\ReservationBundle\Infrastructure\Privacy\ReservationPrivacy;
 use Phil\ReservationBundle\Infrastructure\Translation\ViolationMessages;
 use Phil\ReservationBundle\PhilReservationBundle;
 use Phil\ReservationBundle\Tests\Unit\Fixture\RecordingSender;
@@ -42,7 +44,7 @@ final class PhilReservationBundleTest extends TestCase
         $container = $this->load([['batch' => 40]]);
 
         self::assertSame('phil_reservation', $this->extension()->getAlias());
-        self::assertSame(['service_container', BinaryKeysListener::class, DoctrineResourceRepository::class, DoctrineReservationRepository::class, Reservations::class, ViolationMessages::class, ReservationType::class, MessengerReminderSender::class, Reminders::class, ExpireHoldsCommand::class, SendRemindersCommand::class, ReservationItems::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', BinaryKeysListener::class, DoctrineResourceRepository::class, DoctrineReservationRepository::class, Reservations::class, ViolationMessages::class, ReservationType::class, MessengerReminderSender::class, Reminders::class, ExpireHoldsCommand::class, SendRemindersCommand::class, ReservationItems::class, ReservationPrivacy::class], array_keys($container->getDefinitions()));
         self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineResourceRepository::class)->getArguments());
         self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineReservationRepository::class)->getArguments());
@@ -73,6 +75,14 @@ final class PhilReservationBundleTest extends TestCase
         self::assertEquals([new Reference(DoctrineReservationRepository::class), 40], $container->getDefinition(ReservationItems::class)->getArguments());
         self::assertSame([[]], $container->getDefinition(ReservationItems::class)->getTag('phil_calendar.item_source'));
         self::assertSame(500, $this->load([])->getDefinition(ExpireHoldsCommand::class)->getArgument(1));
+    }
+
+    public function testTheRecordsAreInTheRequestsOfPrivacyBundle(): void
+    {
+        $definition = $this->load([])->getDefinition(ReservationPrivacy::class);
+
+        self::assertEquals([new Reference(HolderReservations::class), new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $definition->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $definition->getTags());
     }
 
     public function testTheCalendarIsLeftOutWhenItIsTurnedOff(): void

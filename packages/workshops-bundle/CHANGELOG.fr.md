@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=510bfd3743f84f6a5786da15f3665c642f667b3bb8aa57ba2f6f6609a0340d22 -->
+<!-- phil-dev source-sha256=f4fca50c92b8f9e472cedf94ce753a866b5b9e2d643b395db33f6eeba540075d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/workshops-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+**À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
+`workshops`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.
+
+### Sécurité
+
+- Avec `phil/privacy-bundle` 0.6.4 ou plus récent, les inscriptions d'un participant font partie de ses demandes d'accès
+  et d'effacement ; elles manquaient aux deux, et un effacement déclaré fait laissait son identifiant dans la table.
+  L'effacement annule les inscriptions aux séances à venir, dont les places redeviennent libres, et remplace le
+  participant par un pseudonyme aléatoire sur les autres. Voir [Données
+  personnelles](doc/fr/registrations.md#données-personnelles).
+
+### Ajouté
+
+- Le port `ParticipantRegistrations`, qui lit toutes les inscriptions d'un participant.
 
 ## 0.2.0-alpha - 2026-12-29
 

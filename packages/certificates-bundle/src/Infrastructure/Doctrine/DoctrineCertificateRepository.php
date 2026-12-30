@@ -53,7 +53,10 @@ final readonly class DoctrineCertificateRepository implements CertificateReposit
     #[Override]
     public function findByCode(string $code): ?Certificate
     {
-        return $this->entityManager->getRepository(Certificate::class)->findOneBy(['codeValue' => $code]);
+        /** @var ?Certificate */
+        return $this->entityManager->createQuery('SELECT c FROM '.Certificate::class." c WHERE c.codeValue = :code AND c.credential <> ''")
+            ->setParameter('code', $code)
+            ->getOneOrNullResult();
     }
 
     #[Override]
@@ -99,7 +102,7 @@ final readonly class DoctrineCertificateRepository implements CertificateReposit
     public function expiring(DateTimeImmutable $after, DateTimeImmutable $until, int $limit, int $offset = 0): array
     {
         /** @var list<Certificate> */
-        return $this->entityManager->createQuery('SELECT c FROM '.Certificate::class.' c WHERE c.revokedAt IS NULL AND c.validUntil > :after AND c.validUntil <= :until AND NOT EXISTS (SELECT r.id FROM '.Certificate::class.' r WHERE r.renews = c) ORDER BY c.validUntil ASC, c.id ASC')
+        return $this->entityManager->createQuery('SELECT c FROM '.Certificate::class." c WHERE c.revokedAt IS NULL AND c.credential <> '' AND c.validUntil > :after AND c.validUntil <= :until AND NOT EXISTS (SELECT r.id FROM ".Certificate::class.' r WHERE r.renews = c) ORDER BY c.validUntil ASC, c.id ASC')
             ->setParameter('after', $after, Types::DATETIME_UTC_IMMUTABLE)
             ->setParameter('until', $until, Types::DATETIME_UTC_IMMUTABLE)
             ->setFirstResult($offset)

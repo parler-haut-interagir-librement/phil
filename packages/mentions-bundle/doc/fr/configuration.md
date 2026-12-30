@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4de4d4b9ff32ccdf6a87a44a6e2bdc1f164f0d16af25a272e8b88e246343b809 -->
+<!-- phil-dev source-sha256=f705f7864613522e7d657ccdf7e38c309569e7c1071a2de4a5e4116863aae088 -->
 # Configuration
 
 ```yaml
@@ -17,6 +17,8 @@ phil_mentions:
     comments:
         markdown: false             # whether comments are Markdown
         record: true                # whether each comment written, edited or deleted is read for mentions
+    privacy:
+        account_kind: user          # the kind of the members when the data subjects are bare identifiers
 ```
 
 | Option | Valeur par défaut | Effet |
@@ -32,6 +34,7 @@ phil_mentions:
 | `user_blocks` | aucun | Le service `Phil\UserBlocks\UserBlocks` de `phil/user-blocks` : un auteur ne mentionne pas un membre qui le bloque, ou qu'il bloque ; voir [Points d'extension](extension-points.md#mentioninteractions) |
 | `comments.markdown` | `false` | Indique si `CommentMentions` lit les commentaires comme du Markdown |
 | `comments.record` | `true` | Indique si `RecordCommentMentions` enregistre les mentions de chaque commentaire que `phil/comments-bundle` écrit, modifie ou supprime ; `false` pour une application qui appelle elle-même `CommentMentions` |
+| `privacy.account_kind` | `user` | Le type des références des membres quand les personnes concernées de phil/privacy-bundle sont nommées par leur seul identifiant, `42` pour `user:42` |
 
 ## Ce que le bundle configure
 

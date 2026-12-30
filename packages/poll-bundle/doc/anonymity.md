@@ -36,3 +36,17 @@ Anonymity protects the ballots from whoever reads the tables, an export or a bac
 
 An application that needs a secret ballot in the strongest sense — an election under rules of law — keeps its
 database and web logs free of those details, and decides how few voters is too few to show results.
+
+## Personal data
+
+With phil/privacy-bundle 0.6.4 or later, `PollPrivacy` takes part in a member's requests as the module `polls`. The data
+subject is the reference of the member, `user:42`, or their identifier alone, `42`, whose kind is then
+`privacy.account_kind`; both are compared byte by byte: `ann` is not `Ann`.
+
+The export gives their named ballots with their choices, the anonymous polls they took part in, without a choice since
+none is kept with their name, and the polls they created. The erasure takes them off their ballots, so that the results
+do not change, deletes their participations and gives the polls they created to `member:deleted-member`. A member erased
+while a poll is open and whose account comes back could vote in it again: nothing says any more that they did.
+
+The question and the options of a poll stay as they were written, and the ballot of an anonymous poll is found by its
+receipt only.

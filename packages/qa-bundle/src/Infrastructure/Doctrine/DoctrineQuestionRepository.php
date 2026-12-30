@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 use Override;
+use Phil\QaBundle\Domain\Contract\AuthoredPostsInterface;
 use Phil\QaBundle\Domain\Contract\QuestionRepositoryInterface;
 use Phil\QaBundle\Domain\Enum\QuestionSort;
 use Phil\QaBundle\Domain\Model\Answer;
@@ -19,7 +20,7 @@ use Phil\QaBundle\Domain\Model\Vote;
  * sort in SQL on the indexed columns. A member is compared with the length of the identifier too: `utf8mb4_bin` ignores
  * final spaces, which PHP does not.
  */
-final readonly class DoctrineQuestionRepository implements QuestionRepositoryInterface
+final readonly class DoctrineQuestionRepository implements QuestionRepositoryInterface, AuthoredPostsInterface
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -261,6 +262,39 @@ final readonly class DoctrineQuestionRepository implements QuestionRepositoryInt
 
             return $changed;
         });
+    }
+
+    #[Override]
+    public function questionsBy(string $author): array
+    {
+        return $this->postsBy(Question::class, $author);
+    }
+
+    #[Override]
+    public function answersBy(string $author): array
+    {
+        return $this->postsBy(Answer::class, $author);
+    }
+
+    /**
+     * @template T of Question|Answer
+     *
+     * @param class-string<T> $class
+     *
+     * @return list<T>
+     */
+    private function postsBy(string $class, string $author): array
+    {
+        /** @var list<T> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('p')
+            ->from($class, 'p')
+            ->where('p.author = :author AND LENGTH(p.author) = LENGTH(:author)')
+            ->orderBy('p.createdAt')
+            ->addOrderBy('p.id')
+            ->setParameter('author', $author)
+            ->getQuery()
+            ->getResult();
     }
 
     private function questions(): QueryBuilder

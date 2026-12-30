@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=abbaad7204745e1cce7309c0c582f3adaeb19b48e757a2b894a5066ccc94b1d8 -->
+<!-- phil-dev source-sha256=910cdcf637c8d93c84752297c43ee0e1b000dc103654157a67845fc0b0d6a3c3 -->
 # Configuration
 
 ```yaml
@@ -11,6 +11,8 @@ phil_poll:
         pool: null           # a cache pool, such as "cache.app"; no count is kept when null
         lifetime: 3600       # the seconds a count is kept at most
     kit_subdirectory: null   # where the recipes of the kit are; the subdirectory of "ux_toolkit" when null
+    privacy:
+        account_kind: user   # the kind of the members when the data subjects are bare identifiers
 ```
 
 | Option | Valeur par défaut | Effet |
@@ -21,6 +23,7 @@ phil_poll:
 | `results_cache.pool` | `null` | Le pool de cache, un `Symfony\Contracts\Cache\CacheInterface`, où les dépouillements sont gardés jusqu'au prochain changement du sondage ; aucun par défaut, chaque dépouillement lisant chaque bulletin. |
 | `results_cache.lifetime` | `3600` | Les secondes pendant lesquelles un dépouillement est gardé, au plus, 1 ou plus. |
 | `kit_subdirectory` | `null` | Le sous-répertoire du répertoire des composants qui contient les recettes du kit, `ui` pour `ui:Field` ; le sous-répertoire de la configuration `ux_toolkit` quand il vaut null, aucun sans elle. À définir dans un environnement où le Toolkit n'est pas activé. |
+| `privacy.account_kind` | `user` | Le type des références des membres quand les personnes concernées de phil/privacy-bundle sont nommées par leur seul identifiant, `42` pour `user:42`. |
 
 ## Les services
 

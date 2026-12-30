@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fa8080d127302e8ef0cd9160f27e00103fffd3b247e59ca2e30cc39de569b7fa -->
+<!-- phil-dev source-sha256=5db9a2eabd9bcf37dd73bcbe8b712cb7dc65ed6b046a330c18e8f8d1dcaa3ff2 -->
 # Points d'extension
 
 | Point | Comment |
@@ -12,6 +12,7 @@
 | La quantité que lit chaque exécution | L'option `batch` |
 | Le calendrier | L'option `calendar`, et les étiquettes des éléments pour les filtres du calendrier |
 | L'horloge | Le service `clock` : le bundle ne lit jamais l'heure lui-même |
+| Les demandes d'accès et d'effacement | Installez phil/privacy-bundle ; écoutez `HolderErasing` pour effacer ce que vous gardez à côté d'une réservation, et donnez un alias à `Domain\Contract\HolderReservations` quand les réservations sont gardées ailleurs |
 
 ## Ce qui est construit sur le bundle
 

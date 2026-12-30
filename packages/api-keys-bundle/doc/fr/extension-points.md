@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=452236fcb6392c32d5a2b0e53988f57ba27817bab5788b48a007d4a1b4705e7a -->
+<!-- phil-dev source-sha256=f1925dab0cd62434cb0b5ce9280e0a594301ff4f6bc3121a11f8a0e4754eb400 -->
 # Points d'extension
 
 Ce qu'une application implémente, configure, remplace ou utilise.
@@ -19,6 +19,9 @@ renouvellements au même moment donner deux successeurs.
 phil_api_keys:
     store: App\Security\CachedTokenRepository
 ```
+
+Un stockage propre à l'application répond lui-même aux demandes d'accès et d'effacement, par `OwnerTokens` ([Données
+personnelles](tokens.md#données-personnelles)).
 
 ## Les types de propriétaires
 

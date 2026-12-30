@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8e59059e6e8374ee8b9d96327d323b468e318d9a9e81ddb2d2ffc15b1cb48d76 -->
+<!-- phil-dev source-sha256=c179faaeb4c6e379b2683d5c2622557d1d976514918416517ebfd549d612852a -->
 # Questions et réponses
 
 Une question appartient à une **section** : un cours, un groupe, une catégorie, tout ce que l'application nomme par un
@@ -167,3 +167,14 @@ les messages, puis confie ses questions et ses réponses — ainsi que les accep
 au membre `stand_in`. Les messages restent, de sorte que les réponses des autres gardent leur question ; l'application
 efface par les services le texte qu'elle juge personnel. Elle retourne les votes retirés et les messages confiés au
 remplaçant.
+
+## Données personnelles
+
+Avec phil/privacy-bundle 0.6.4 ou plus récent, `QaPrivacy` participe aux demandes d'un membre en tant que module `qa`,
+sans rien à configurer. La personne concernée est l'identifiant du membre, comparé octet par octet : `ann` n'est pas
+`Ann`.
+
+L'export donne ses questions, ses réponses et ses votes. L'effacement est `QaMaintenance::forgetMember()`, décrit plus
+haut : les votes sont retirés, et les messages sont confiés au membre `stand_in`. Le texte des messages reste : une
+application qui le juge personnel le modifie ou le supprime avant de demander l'effacement, pendant que les messages
+nomment encore leur auteur.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ff1a8b0b1afce719cb78defa43165c5902328685bfa0a353c3319514633597e8 -->
+<!-- phil-dev source-sha256=cfb2ba1cd51346a3577b9b6a34b5ab74769c2d46ae9db1088c150001ad7889bd -->
 # Séances et inscriptions
 
 `Phil\WorkshopsBundle\Application\Workshops` est le service qu'une application appelle. Chaque méthode prend et
@@ -143,6 +143,18 @@ annule la transaction.
 `SessionWaitlists` prend d'abord le verrou de la séance, puis, par phil/waitlist-bundle, le verrou de la liste dans la même
 transaction : toujours dans cet ordre, si bien que deux requêtes ne s'attendent jamais l'une l'autre. Les événements de
 la liste qu'un appel provoque, comme `PlaceOffered`, partent dans cette transaction, avant sa validation.
+
+## Données personnelles
+
+Avec phil/privacy-bundle 0.6.4 ou plus récent, `WorkshopsPrivacy` participe aux demandes d'un participant en tant que
+module `workshops`, sans rien à configurer. La personne concernée est l'identifiant donné à `register()`, comparé octet
+par octet : `ann` n'est pas `Ann`.
+
+L'export donne chaque inscription : l'atelier, la séance, les places, le statut et ses dates. L'effacement annule les
+inscriptions aux séances qui n'ont pas commencé, par `Workshops::cancel()` : `RegistrationCancelled` est émis, et la
+liste d'attente offre les places. Il remplace ensuite le participant par un pseudonyme aléatoire sur chaque inscription,
+pour que l'assistance des séances passées reste juste. La place d'un participant sur une liste d'attente revient à
+phil/waitlist-bundle, qui en répond.
 
 ## Événements
 

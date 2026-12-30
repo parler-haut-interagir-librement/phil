@@ -12,6 +12,7 @@ use Phil\ApiKeysBundle\Application\OwnerTypes;
 use Phil\ApiKeysBundle\Application\ScopeCatalogue;
 use Phil\ApiKeysBundle\Application\TokenHasher;
 use Phil\ApiKeysBundle\Domain\Contract\ApiTokenRepository;
+use Phil\ApiKeysBundle\Domain\Contract\OwnerTokens;
 use Phil\ApiKeysBundle\Domain\Token\TokenFormat;
 use Phil\ApiKeysBundle\Infrastructure\Console\CreateTokenCommand;
 use Phil\ApiKeysBundle\Infrastructure\Console\ListTokensCommand;
@@ -23,6 +24,7 @@ use Phil\ApiKeysBundle\Infrastructure\Form\CreateTokenType;
 use Phil\ApiKeysBundle\Infrastructure\Http\TokenPageController;
 use Phil\ApiKeysBundle\Infrastructure\IpAnonymizer\AnonymizedClientAddress;
 use Phil\ApiKeysBundle\Infrastructure\Memory\InMemoryApiTokenRepository;
+use Phil\ApiKeysBundle\Infrastructure\Privacy\ApiKeysPrivacy;
 use Phil\ApiKeysBundle\Infrastructure\RateLimit\TokenKey;
 use Phil\ApiKeysBundle\Infrastructure\SecretScanning\GitHub\GitHubPublicKeys;
 use Phil\ApiKeysBundle\Infrastructure\SecretScanning\GitHub\GitHubSecretScanningController;
@@ -33,6 +35,7 @@ use Phil\ApiKeysBundle\Infrastructure\Security\ScopeVoter;
 use Phil\ApiKeysBundle\Infrastructure\Security\TokenAuthenticationListener;
 use Phil\ApiKeysBundle\Infrastructure\Security\TokenCurrentMember;
 use Phil\IpAnonymizer\Truncation;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\RateLimitBundle\Application\Contract\KeyResolver;
 use Phil\Url\Exception\InvalidUrl;
 use Phil\Url\Url;
@@ -86,6 +89,11 @@ use Twig\Environment;
 final class ApiKeysServices
 {
     /** The `store` that keeps the tokens in a table, through the Doctrine ORM. */
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string PRIVACY_EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string PRIVACY_ERASER_TAG = 'phil_privacy.eraser';
+
     public const string STORE_DOCTRINE = 'doctrine';
 
     /** The `store` that keeps the tokens in memory, for tests and single runs. */
@@ -142,6 +150,15 @@ final class ApiKeysServices
         $container->register(ScopeCatalogue::class, ScopeCatalogue::class)->setArguments([$config['scopes']])->setPublic(true);
         self::ownerTypes($container, $config);
         $container->setAlias(ApiTokenRepository::class, self::store($container, $config))->setPublic(true);
+
+        // A store of the application's own answers these requests itself: this one could not delete its tokens.
+        if (\in_array($config['store'], [self::STORE_DOCTRINE, self::STORE_MEMORY], true) && interface_exists(PersonalDataEraser::class)) {
+            $container->register(ApiKeysPrivacy::class, ApiKeysPrivacy::class)
+                ->setArguments([new Reference(OwnerTokens::class)])
+                ->addTag(self::PRIVACY_EXPORTER_TAG)
+                ->addTag(self::PRIVACY_ERASER_TAG);
+        }
+
         // The mapping is there whatever the store.
         $container->register(BinaryKeysListener::class, BinaryKeysListener::class)->addTag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
 
@@ -246,6 +263,7 @@ final class ApiKeysServices
     {
         if (self::STORE_MEMORY === $config['store']) {
             $container->register(InMemoryApiTokenRepository::class, InMemoryApiTokenRepository::class)->addTag('kernel.reset', ['method' => 'reset']);
+            $container->setAlias(OwnerTokens::class, InMemoryApiTokenRepository::class);
 
             return InMemoryApiTokenRepository::class;
         }
@@ -256,6 +274,8 @@ final class ApiKeysServices
 
         $container->register(DoctrineApiTokenRepository::class, DoctrineApiTokenRepository::class)
             ->setArguments([new Reference(\sprintf('doctrine.orm.%s_entity_manager', $config['entity_manager']))]);
+
+        $container->setAlias(OwnerTokens::class, DoctrineApiTokenRepository::class);
 
         return DoctrineApiTokenRepository::class;
     }

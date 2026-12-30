@@ -17,6 +17,7 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  * are defined by `symfony/dependency-injection`, which the analyser does not see as declaring them.
  * `phil/ddd-bundle` is the shared vocabulary every bundle with a Domain layer requires; its errors come through
  * `phil/ddd`.
+ * `phil/privacy-bundle` is suggested too: the export and the erasure are registered only when it is installed.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
@@ -27,6 +28,7 @@ return new Configuration()
         'phil/commerce-promotions-bundle',
         'phil/commerce-logistics-bundle',
         'phil/paged-media',
+        'phil/privacy-bundle',
         'symfony/rate-limiter',
     ], [ErrorType::DEV_DEPENDENCY_IN_PROD])
     ->ignoreErrorsOnPackages(['phil/ddd-bundle'], [ErrorType::UNUSED_DEPENDENCY])

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e7cef8914e83ac1a9561f571cf4449de5de0503a55cdb1b0d7c646dcec8bab57 -->
+<!-- phil-dev source-sha256=5e5b34cc04ee3c627ed3c10f41abd244d455cde0da494d9ae56a13ab70988783 -->
 # phil/commerce-returns-bundle
 
 **Les demandes de retour, de l'autorisation au remboursement, au crédit en magasin ou à l'échange, évaluées ligne par
@@ -50,6 +50,7 @@ bordereaux. Un échange est un paiement du noyau de méthode `exchange`, pris en
 | Les notes de crédit partielles, les bordereaux de retour en PDF, les étiquettes par un adaptateur de transporteur | Implémenté et testé |
 | Les événements de chaque étape, de chaque règlement et de chaque note de crédit | Implémenté et testé |
 | Un adaptateur d'étiquettes de transporteurs sur `phil/commerce-logistics-bundle` | Pas commencé |
+| Les retours d'un client dans l'export et l'effacement de ses données, avec phil/privacy-bundle | Implémenté et testé |
 
 ## Documentation
 

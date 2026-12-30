@@ -11,6 +11,7 @@ use Phil\ApiKeysBundle\Application\OwnerTypes;
 use Phil\ApiKeysBundle\Application\ScopeCatalogue;
 use Phil\ApiKeysBundle\Application\TokenHasher;
 use Phil\ApiKeysBundle\Domain\Contract\ApiTokenRepository;
+use Phil\ApiKeysBundle\Domain\Contract\OwnerTokens;
 use Phil\ApiKeysBundle\Domain\Token\TokenFormat;
 use Phil\ApiKeysBundle\Infrastructure\Console\CreateTokenCommand;
 use Phil\ApiKeysBundle\Infrastructure\Console\ListTokensCommand;
@@ -23,6 +24,7 @@ use Phil\ApiKeysBundle\Infrastructure\Form\CreateTokenType;
 use Phil\ApiKeysBundle\Infrastructure\Http\TokenPageController;
 use Phil\ApiKeysBundle\Infrastructure\IpAnonymizer\AnonymizedClientAddress;
 use Phil\ApiKeysBundle\Infrastructure\Memory\InMemoryApiTokenRepository;
+use Phil\ApiKeysBundle\Infrastructure\Privacy\ApiKeysPrivacy;
 use Phil\ApiKeysBundle\Infrastructure\RateLimit\TokenKey;
 use Phil\ApiKeysBundle\Infrastructure\SecretScanning\GitHub\GitHubPublicKeys;
 use Phil\ApiKeysBundle\Infrastructure\SecretScanning\GitHub\GitHubSecretScanningController;
@@ -58,7 +60,10 @@ final class PhilApiKeysBundleTest extends TestCase
         $container = $this->load([]);
 
         self::assertSame('phil_api_keys', $this->extension()->getAlias());
-        self::assertSame(['service_container', TokenFormat::class, TokenHasher::class, ScopeCatalogue::class, OwnerTypes::class, DoctrineApiTokenRepository::class, BinaryKeysListener::class, ApiTokens::class, ApiKeysServices::OWNER_PROVIDERS, ApiTokenHandler::class, ApiKeysServices::TOKEN_EXTRACTOR, TokenCurrentMember::class, TokenAuthenticationListener::class, ProblemErrorResponder::class, ScopeVoter::class, RequiresScopeListener::class, ApiKeysServices::RATE_LIMIT_KEY, CreateTokenCommand::class, ListTokensCommand::class, RevokeTokenCommand::class, PurgeExpiredTokensCommand::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', TokenFormat::class, TokenHasher::class, ScopeCatalogue::class, OwnerTypes::class, DoctrineApiTokenRepository::class, ApiKeysPrivacy::class, BinaryKeysListener::class, ApiTokens::class, ApiKeysServices::OWNER_PROVIDERS, ApiTokenHandler::class, ApiKeysServices::TOKEN_EXTRACTOR, TokenCurrentMember::class, TokenAuthenticationListener::class, ProblemErrorResponder::class, ScopeVoter::class, RequiresScopeListener::class, ApiKeysServices::RATE_LIMIT_KEY, CreateTokenCommand::class, ListTokensCommand::class, RevokeTokenCommand::class, PurgeExpiredTokensCommand::class], array_keys($container->getDefinitions()));
+        self::assertEquals([new Reference(OwnerTokens::class)], $container->getDefinition(ApiKeysPrivacy::class)->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $container->getDefinition(ApiKeysPrivacy::class)->getTags());
+        self::assertSame(DoctrineApiTokenRepository::class, (string) $container->getAlias(OwnerTokens::class));
         self::assertSame(['pat'], $container->getDefinition(TokenFormat::class)->getArguments());
         self::assertSame([self::KEY], $container->getDefinition(TokenHasher::class)->getArguments());
         self::assertSame([[]], $container->getDefinition(ScopeCatalogue::class)->getArguments());
@@ -131,6 +136,8 @@ final class PhilApiKeysBundleTest extends TestCase
         self::assertTrue($container->hasDefinition(InMemoryApiTokenRepository::class));
         self::assertFalse($container->hasDefinition(DoctrineApiTokenRepository::class));
         self::assertSame(InMemoryApiTokenRepository::class, (string) $container->getAlias(ApiTokenRepository::class));
+        self::assertSame(InMemoryApiTokenRepository::class, (string) $container->getAlias(OwnerTokens::class));
+        self::assertTrue($container->hasDefinition(ApiKeysPrivacy::class));
         self::assertSame([['method' => 'reset']], $container->getDefinition(InMemoryApiTokenRepository::class)->getTag('kernel.reset'));
         self::assertEquals([new Reference('app.clock'), 10, 20, 0], \array_slice($container->getDefinition(ApiTokens::class)->getArguments(), 4, 4));
         self::assertEquals(new Reference('app.addresses'), $container->getDefinition(ApiTokens::class)->getArgument(9));
@@ -149,6 +156,7 @@ final class PhilApiKeysBundleTest extends TestCase
         self::assertSame(TokenCurrentMember::class, (string) $own->getAlias(CurrentMember::class));
         self::assertEquals([new Reference('security.token_storage', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $own->getDefinition(TokenCurrentMember::class)->getArguments());
         self::assertSame('app.member', (string) $this->load(['current_member' => 'app.member'])->getAlias(CurrentMember::class));
+        self::assertFalse($own->hasDefinition(ApiKeysPrivacy::class));
         self::assertFalse($own->hasDefinition(DoctrineApiTokenRepository::class));
         self::assertTrue($own->hasDefinition(BinaryKeysListener::class));
         self::assertFalse($own->hasDefinition(InMemoryApiTokenRepository::class));
@@ -202,7 +210,7 @@ final class PhilApiKeysBundleTest extends TestCase
         $container = new ContainerBuilder();
         ApiKeysServices::register($container, $this->defaults(), false, false, false);
 
-        self::assertSame(['service_container', TokenFormat::class, TokenHasher::class, ScopeCatalogue::class, OwnerTypes::class, DoctrineApiTokenRepository::class, BinaryKeysListener::class, ApiTokens::class, ApiKeysServices::OWNER_PROVIDERS, ApiTokenHandler::class, ApiKeysServices::TOKEN_EXTRACTOR, TokenCurrentMember::class, TokenAuthenticationListener::class, ScopeVoter::class, RequiresScopeListener::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', TokenFormat::class, TokenHasher::class, ScopeCatalogue::class, OwnerTypes::class, DoctrineApiTokenRepository::class, ApiKeysPrivacy::class, BinaryKeysListener::class, ApiTokens::class, ApiKeysServices::OWNER_PROVIDERS, ApiTokenHandler::class, ApiKeysServices::TOKEN_EXTRACTOR, TokenCurrentMember::class, TokenAuthenticationListener::class, ScopeVoter::class, RequiresScopeListener::class], array_keys($container->getDefinitions()));
         self::assertFalse($container->hasAlias(ApiKeysServices::PROBLEM_RESPONDER));
         self::assertEquals([new Reference('security.authorization_checker', ContainerInterface::NULL_ON_INVALID_REFERENCE), 'api'], $container->getDefinition(RequiresScopeListener::class)->getArguments());
         self::assertSame([['event' => 'kernel.controller_arguments', 'method' => 'onKernelControllerArguments']], $container->getDefinition(RequiresScopeListener::class)->getTag('kernel.event_listener'));

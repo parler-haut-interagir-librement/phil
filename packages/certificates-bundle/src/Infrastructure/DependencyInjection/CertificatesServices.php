@@ -18,6 +18,7 @@ use Phil\CertificatesBundle\Domain\Contract\CertificateRepository;
 use Phil\CertificatesBundle\Domain\Contract\CourseCompletions;
 use Phil\CertificatesBundle\Domain\Contract\CourseRepository;
 use Phil\CertificatesBundle\Domain\Contract\LearningActivityRepository;
+use Phil\CertificatesBundle\Domain\Contract\MemberRecords;
 use Phil\CertificatesBundle\Infrastructure\Console\AwardCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\CourseCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\CreditCommand;
@@ -32,7 +33,9 @@ use Phil\CertificatesBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CertificatesBundle\Infrastructure\Doctrine\DoctrineCertificateRepository;
 use Phil\CertificatesBundle\Infrastructure\Doctrine\DoctrineCourseRepository;
 use Phil\CertificatesBundle\Infrastructure\Doctrine\DoctrineLearningActivityRepository;
+use Phil\CertificatesBundle\Infrastructure\Doctrine\DoctrineMemberRecords;
 use Phil\CertificatesBundle\Infrastructure\Http\RegisterController;
+use Phil\CertificatesBundle\Infrastructure\Privacy\CertificatesPrivacy;
 use Phil\CertificatesBundle\Infrastructure\Routing\RoutedCertificateUrls;
 use Phil\OpenBadges\CredentialIssuer;
 use Phil\OpenBadges\Issuer;
@@ -43,6 +46,7 @@ use Phil\PagedMedia\Font\StandardFont;
 use Phil\PagedMedia\Font\TrueTypeFont;
 use Phil\PagedMedia\Pdf\PageSize;
 use Phil\PagedMediaBundle\Application\PagedMedia;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
@@ -52,13 +56,19 @@ use Symfony\Component\DependencyInjection\Reference;
  * The bundle's services: the courses, the awarding, the recertification and the revocation of certificates, their
  * place on the public list, the
  * reminders of their end, the credits of continuing education, their status lists, their PDF and their URLs; the
- * Doctrine repositories when DoctrineBundle is registered; the source of completions the application registers under
+ * Doctrine repositories when DoctrineBundle is registered, and with them the part taken in the access and erasure
+ * requests of phil/privacy-bundle; the source of completions the application registers under
  * `CourseCompletions`, when it does; the register's controller when Twig is; the console
  * commands when the Console component is installed. None keeps anything from one request to the next.
  */
 final class CertificatesServices
 {
     public const string DEFAULT_LOCK_FACTORY = 'lock.factory';
+
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string PRIVACY_EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string PRIVACY_ERASER_TAG = 'phil_privacy.eraser';
 
     private function __construct()
     {
@@ -83,6 +93,16 @@ final class CertificatesServices
             $container->setAlias(CertificateRepository::class, DoctrineCertificateRepository::class);
             $container->register(DoctrineLearningActivityRepository::class, DoctrineLearningActivityRepository::class)->setArguments([new Reference('doctrine.orm.entity_manager')]);
             $container->setAlias(LearningActivityRepository::class, DoctrineLearningActivityRepository::class);
+            $container->register(DoctrineMemberRecords::class, DoctrineMemberRecords::class)->setArguments([new Reference('doctrine.orm.entity_manager')]);
+            $container->setAlias(MemberRecords::class, DoctrineMemberRecords::class);
+
+            if (interface_exists(PersonalDataEraser::class)) {
+                $container->register(CertificatesPrivacy::class, CertificatesPrivacy::class)
+                    ->setArguments([new Reference(MemberRecords::class)])
+                    ->addTag(self::PRIVACY_EXPORTER_TAG)
+                    ->addTag(self::PRIVACY_ERASER_TAG);
+            }
+
             $container->register(BinaryKeysListener::class, BinaryKeysListener::class)
                 ->addTag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
         }

@@ -31,6 +31,7 @@ It stores identifiers of participants, never their names or addresses.
 | `FirstInLine`, `FirstThatFits` and the `OfferPolicy` port | Implemented and tested |
 | The `phil:waitlist:lapse` command | Implemented and tested |
 | The notifications through phil/notifications-bundle, an optional integration | Implemented and tested |
+| A participant's entries in the export and the erasure of their data, with phil/privacy-bundle | Implemented and tested |
 
 ## Documentation
 

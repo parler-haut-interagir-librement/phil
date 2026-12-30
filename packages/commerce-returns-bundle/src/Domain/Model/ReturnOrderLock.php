@@ -13,9 +13,11 @@ use Doctrine\ORM\Mapping as ORM;
  * insert. Either way the two requests cannot both hold the same units.
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'phil_commerce_return_order_lock')]
+#[ORM\Table(name: self::TABLE)]
 final class ReturnOrderLock
 {
+    public const string TABLE = 'phil_commerce_return_order_lock';
+
     /** How many requests took the lock: what changes the row each time. */
     #[ORM\Column(name: 'requests', type: 'integer')]
     private int $requests = 1;

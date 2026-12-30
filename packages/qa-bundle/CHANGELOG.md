@@ -6,6 +6,24 @@ All notable changes to `phil/qa-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.1-alpha.
+
+**When upgrading:** if the application registered an exporter or an eraser of its own under the module name `qa`, remove
+it: phil/privacy-bundle refuses two modules of one name.
+
+### Security
+
+- With `phil/privacy-bundle` 0.6.4 or later, the questions, the answers and the votes of a member are part of their
+  access and erasure requests; they were missing from both, and an erasure reported done left them unless the
+  application called `QaMaintenance::forgetMember()` itself. See [Personal
+  data](doc/questions-and-answers.md#personal-data).
+
+### Added
+
+- The port `AuthoredPostsInterface`, which reads every question and answer of a member.
+
 ## 0.4.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

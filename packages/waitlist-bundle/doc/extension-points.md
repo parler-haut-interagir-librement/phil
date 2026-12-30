@@ -15,6 +15,7 @@ change them, and its CHANGELOG says how.
 | The offer window, the places per entry, how much each request reads | The `offer_window`, `max_places` and `batch` options; a list's own window at `open()` or `changeOfferWindow()` |
 | Lapsing the offers | The `phil:waitlist:lapse` command, or `Waitlists::lapseExpired()`, on the application's schedule |
 | The clock | The `clock` service: the bundle never reads the time itself |
+| The access and erasure requests | Install phil/privacy-bundle; alias `Domain\Contract\ParticipantEntries` too when the entries are kept elsewhere |
 
 The policy is called under the list's lock, inside its transaction: it decides from what it is given and reads nothing
 else. Its pick is checked; one that takes more places than are held, or an entry it was not given, rolls the change

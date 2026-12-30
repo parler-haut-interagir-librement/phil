@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5fc90079234d4ed618fd2501d7545c076da3d2cdcf35eee1e4eead56ce02064e -->
+<!-- phil-dev source-sha256=afcfdc49032e3e1ca0ea07dda8ee905865581a788bf3c280cc5e4cc4fcb8c5ab -->
 # Points d'extension
 
 ## Les dépôts
@@ -52,6 +52,10 @@ code ou l'achèvement de la formation appartient à un autre, `save()` lève `Ph
 stockage prêt pour une autre tentative, et `Awarding` réessaie avec l'indice suivant
 ([Formations et attribution](courses-and-awarding.md#deux-attributions-à-la-fois)). Le dépôt Doctrine le fait avec le
 registre `doctrine`, dont il réinitialise d'abord le gestionnaire.
+
+`Phil\CertificatesBundle\Domain\Contract\MemberRecords` est le port des demandes d'accès et d'effacement ([Données
+personnelles](courses-and-awarding.md#données-personnelles)). Un dépôt propre à l'application ne donne par
+`findByCode()` et `expiring()` aucun certificat dont l'attestation est vide : c'est un certificat effacé.
 
 ## La source des achèvements
 

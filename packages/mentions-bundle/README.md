@@ -38,6 +38,7 @@ chooses whether to be notified. The mentions of social networks and forges serve
 | `MemberReferenceSearch`, `CommentMentions`, `RecordCommentMentions`, `MemberAuthorDirectory`: the integrations | Implemented and tested |
 | The `mention` controller: the `@` autocomplete of plain text fields | Implemented; pure modules tested under Node, the controller driven in Chrome by the browser suite |
 | The Flex recipe: the bundle, its configuration and a directory to fill | Written in `recipe/0.1`, for the recipes repository of PHIL |
+| A member's mentions in the export and the erasure of their data, with phil/privacy-bundle | Implemented and tested |
 
 ## Documentation
 

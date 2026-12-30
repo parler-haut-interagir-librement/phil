@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=14ac7323a01e248f6339df6d51f8091cd0deddfe095944a3580fead1ee865d5a -->
+<!-- phil-dev source-sha256=cdcf618946b84ad11e2c1aeda97fa87da8198cd907c54e9f93a70764afcff2e2 -->
 # Référence
 
 | Type | Rôle |
@@ -28,3 +28,6 @@
 | `Infrastructure\Console\SendRemindersCommand` | `phil:reservation:send-reminders` |
 | `Infrastructure\Messenger\MessengerReminderSender` | Envoie chaque rappel sous forme de message |
 | `Infrastructure\Calendar\ReservationItems` | Les réservations confirmées dans les vues du calendrier |
+| `Domain\Contract\HolderReservations` | Le port de toutes les réservations d'un titulaire, pour ses demandes |
+| `Domain\Event\HolderErasing` | Le titulaire de ces réservations est sur le point d'être effacé |
+| `Infrastructure\Privacy\ReservationPrivacy` | L'export et l'effacement des réservations d'un titulaire, enregistré quand phil/privacy-bundle est installé |

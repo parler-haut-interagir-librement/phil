@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc13c7da30fdc0d256488f3fcc3ed8f1f262b7d1bc9e36c3d838d6e64d7d4ec1 -->
+<!-- phil-dev source-sha256=054a707313bf869e6eb995c931d527ec7a7749ae165219b7a1555abcbb61d3b8 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -15,6 +15,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\QaBundle\Application\QaMaintenance` | Les tâches planifiées : `refreshKeys()`, `remindAcceptance()`, `forgetMember()`. |
 | `Phil\QaBundle\Application\QaPageJsonLd` | Le `QAPage` de schema.org d'une page, et son encodage pour un élément `<script>`. |
 | `Phil\QaBundle\Application\Posts` | Interne : ce que les services partagent. |
+| `Phil\QaBundle\Integration\Privacy\QaPrivacy` | L'export et l'effacement des messages et des votes d'un membre, enregistré quand phil/privacy-bundle est installé. |
 
 ## Valeurs
 
@@ -49,6 +50,7 @@ Chaque type public du paquet, avec son rôle.
 | `Phil\QaBundle\Infrastructure\Doctrine\DoctrineQuestionRepository` | Le magasin Doctrine. |
 | `Phil\QaBundle\Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
 | `Phil\QaBundle\Infrastructure\Memory\InMemoryQuestionRepository` | Le magasin mémoire, pour les tests et les scripts. |
+| `Phil\QaBundle\Domain\Contract\AuthoredPostsInterface` | Toutes les questions et les réponses d'un membre, pour ses demandes. |
 
 ## Événements
 

@@ -18,6 +18,9 @@ phil_api_keys:
     store: App\Security\CachedTokenRepository
 ```
 
+A store of the application's own answers the access and erasure requests itself, through `OwnerTokens` ([Personal
+data](tokens.md#personal-data)).
+
 ## The owner types
 
 `owner_types` declares the owners a token may act for besides the members: for each, the user provider — any

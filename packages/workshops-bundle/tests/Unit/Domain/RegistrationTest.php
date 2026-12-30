@@ -71,6 +71,15 @@ final class RegistrationTest extends TestCase
         self::assertSame('a@b', Registration::confirmed($this->session(), 'a@b', 1, $this->at('2026-11-01'))->participant());
     }
 
+    public function testAPseudonymIsAnIdentifierToo(): void
+    {
+        $registration = Registration::confirmed($this->session(), 'ann', 1, $this->at('2026-11-10 12:00'));
+
+        $this->expectExceptionObject(InvalidWorkshop::because('A participant is an identifier of 1 to 255 bytes.'));
+
+        $registration->pseudonymise('');
+    }
+
     /**
      * @return iterable<string, array{string, int, string}>
      */

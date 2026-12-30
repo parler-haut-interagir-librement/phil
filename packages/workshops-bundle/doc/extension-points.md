@@ -15,6 +15,7 @@ change them, and its CHANGELOG says how.
 | What a workshop or a session adds | The application's own tables, by the identifiers of the workshop and the session |
 | The seats per registration, the waiting list on or off | The `max_seats` and `waitlist` options |
 | The clock | The `clock` service: the bundle never reads the time itself |
+| The access and erasure requests | Install phil/privacy-bundle; alias `Domain\Contract\ParticipantRegistrations` too when the registrations are kept elsewhere |
 
 `SeatClaims` decides from what the waiting list holds and reads nothing of the session's registrations: `Workshops`
 counts the seats taken itself, and gives a new registration the free seats minus those claimed.

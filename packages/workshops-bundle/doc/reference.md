@@ -27,6 +27,8 @@
 | `Integration\Waitlist\SessionWaitlists` | Each session's waiting list in phil/waitlist-bundle: join, accept an offer, balance, close |
 | `Integration\Waitlist\WaitlistSeatClaims` | `SeatClaims` read from the session's waiting list |
 | `Integration\Waitlist\SessionWaitlistListener` | Balances a session's list when seats free up or an entry leaves, closes it when the session is cancelled |
+| `Domain\Contract\ParticipantRegistrations` | The port of every registration of one participant, for their requests |
+| `Integration\Privacy\WorkshopsPrivacy` | The export and the erasure of a participant's registrations, registered when phil/privacy-bundle is installed |
 
 | Service | Public | Arguments |
 |---|---|---|

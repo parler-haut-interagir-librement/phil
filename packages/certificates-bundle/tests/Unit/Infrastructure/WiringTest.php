@@ -20,6 +20,7 @@ use Phil\CertificatesBundle\Domain\Contract\CertificateRepository;
 use Phil\CertificatesBundle\Domain\Contract\CourseCompletions;
 use Phil\CertificatesBundle\Domain\Contract\CourseRepository;
 use Phil\CertificatesBundle\Domain\Contract\LearningActivityRepository;
+use Phil\CertificatesBundle\Domain\Contract\MemberRecords;
 use Phil\CertificatesBundle\Infrastructure\Console\AwardCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\CourseCommand;
 use Phil\CertificatesBundle\Infrastructure\Console\CreditCommand;
@@ -35,7 +36,9 @@ use Phil\CertificatesBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CertificatesBundle\Infrastructure\Doctrine\DoctrineCertificateRepository;
 use Phil\CertificatesBundle\Infrastructure\Doctrine\DoctrineCourseRepository;
 use Phil\CertificatesBundle\Infrastructure\Doctrine\DoctrineLearningActivityRepository;
+use Phil\CertificatesBundle\Infrastructure\Doctrine\DoctrineMemberRecords;
 use Phil\CertificatesBundle\Infrastructure\Http\RegisterController;
+use Phil\CertificatesBundle\Infrastructure\Privacy\CertificatesPrivacy;
 use Phil\CertificatesBundle\Infrastructure\Routing\RoutedCertificateUrls;
 use Phil\CertificatesBundle\PhilCertificatesBundle;
 use Phil\OpenBadges\CredentialIssuer;
@@ -97,6 +100,10 @@ final class WiringTest extends TestCase
         self::assertEquals([new Reference(LearningActivityRepository::class), new Reference(Courses::class), $certificates, $clock, $events], $container->getDefinition(ContinuingEducation::class)->getArguments());
         self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineLearningActivityRepository::class)->getArguments());
         self::assertSame(DoctrineLearningActivityRepository::class, (string) $container->getAlias(LearningActivityRepository::class));
+        self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineMemberRecords::class)->getArguments());
+        self::assertSame(DoctrineMemberRecords::class, (string) $container->getAlias(MemberRecords::class));
+        self::assertEquals([new Reference(MemberRecords::class)], $container->getDefinition(CertificatesPrivacy::class)->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $container->getDefinition(CertificatesPrivacy::class)->getTags());
         self::assertEquals([new Reference(Awarding::class), $urls], $container->getDefinition(RecertifyCommand::class)->getArguments());
         self::assertEquals([new Reference(ExpiryReminders::class)], $container->getDefinition(RemindCommand::class)->getArguments());
         self::assertEquals([new Reference(ContinuingEducation::class)], $container->getDefinition(CreditCommand::class)->getArguments());
@@ -166,6 +173,7 @@ final class WiringTest extends TestCase
 
         self::assertFalse($container->hasDefinition(DoctrineCourseRepository::class));
         self::assertFalse($container->hasDefinition(BinaryKeysListener::class));
+        self::assertFalse($container->hasDefinition(CertificatesPrivacy::class));
         self::assertFalse($container->hasAlias(CourseRepository::class));
         self::assertFalse($container->hasDefinition(RegisterController::class));
         self::assertTrue($container->hasDefinition(Awarding::class));

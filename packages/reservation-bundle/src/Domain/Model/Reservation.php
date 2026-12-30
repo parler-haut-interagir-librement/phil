@@ -208,6 +208,14 @@ final class Reservation
     }
 
     /**
+     * Takes its holder off, whose account is erased; the units stay booked.
+     */
+    public function forgetHolder(): void
+    {
+        $this->holder = null;
+    }
+
+    /**
      * Records the reminder sent, by its offset.
      */
     public function remind(int $offset): void

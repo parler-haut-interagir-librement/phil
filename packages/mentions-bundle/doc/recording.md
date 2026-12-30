@@ -69,6 +69,16 @@ It is dispatched on the PSR-14 dispatcher, Symfony's `event_dispatcher` in an ap
 notify: see [Notifications](notifications.md). An application listens to it for its own purposes — a feed, a count of
 unread mentions, a webhook.
 
+## Personal data
+
+With phil/privacy-bundle 0.6.4 or later, `MentionsPrivacy` takes part in a member's requests as the module `mentions`.
+The data subject is the reference of the member, `user:42`, or their identifier alone, `42`, whose kind is then
+`privacy.account_kind`; both are compared byte by byte: `ann` is not `Ann`.
+
+The export gives where the member is mentioned, without who wrote it, and whom they mentioned. The erasure deletes the
+mentions of the member and gives those they wrote to `member:deleted-member`, so that the others still find where they
+are mentioned. The texts themselves — a comment, a page — belong to the module that stores them, which answers for them.
+
 ## The stores
 
 `MentionRepository` keeps `RecordedMention` rows, each a subject, a member, an author and a second:

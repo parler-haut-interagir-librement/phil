@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8941fc0dd931b0835ad717e9e433e051f06d10d84509abddf4c636bbd647d2de -->
+<!-- phil-dev source-sha256=7cdb1cc4177369cb1a056930ac259a84d37feb29ba253952c96db163832a8a75 -->
 # Anonymat
 
 ## Ce que garde un sondage anonyme
@@ -39,3 +39,18 @@ L'anonymat protège les bulletins de quiconque lit les tables, un export ou une 
 Une application qui a besoin d'un vote secret au sens le plus fort — une élection soumise à des règles de droit —
 garde ses journaux de base de données et de serveur Web exempts de ces détails, et décide à partir de quel petit nombre
 de votants il y en a trop peu pour afficher les résultats.
+
+## Données personnelles
+
+Avec phil/privacy-bundle 0.6.4 ou plus récent, `PollPrivacy` participe aux demandes d'un membre en tant que module
+`polls`. La personne concernée est la référence du membre, `user:42`, ou son seul identifiant, `42`, dont le type est
+alors `privacy.account_kind` ; les deux sont comparés octet par octet : `ann` n'est pas `Ann`.
+
+L'export donne ses bulletins nominatifs avec leurs choix, les sondages anonymes auxquels il a participé, sans choix
+puisqu'aucun n'est gardé avec son nom, et les sondages qu'il a créés. L'effacement le retire de ses bulletins, pour que
+les résultats ne changent pas, supprime ses participations et confie les sondages qu'il a créés à
+`member:deleted-member`. Un membre effacé pendant qu'un sondage est ouvert, et dont le compte revient, pourrait y voter
+de nouveau : plus rien ne dit qu'il l'a fait.
+
+La question et les options d'un sondage restent telles qu'elles ont été écrites, et le bulletin d'un sondage anonyme ne
+se retrouve que par son reçu.

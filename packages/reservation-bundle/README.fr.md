@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2142493aad86dd83934d44a9f6065d86a94ed22672bbb8cee41d3056b434ce05 -->
+<!-- phil-dev source-sha256=c148b168cce075a2ee2f7daf58edf6974ea603d62cf5dfcb408a10f88692fe03 -->
 # phil/reservation-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/reservation-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/reservation-bundle)
@@ -31,6 +31,7 @@ adresses.
 | `Reminders` et l'expéditeur Messenger | Implémenté et testé |
 | `ReservationType` et les messages des raisons, en anglais et en français | Implémenté et testé |
 | Les commandes, la source d'éléments du calendrier | Implémenté et testé |
+| Les réservations d'un titulaire dans l'export et l'effacement de ses données, avec phil/privacy-bundle | Implémenté et testé |
 
 ## Documentation
 

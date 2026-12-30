@@ -40,6 +40,7 @@ attainment, and receives a new certificate linked to the one it renews.
 | The QR code of the PDF decoded back to the certificate's address | Tested |
 | The shape of the exported credentials against what Open Badges 3.0 describes, offline | Tested |
 | 1EdTech conformance testing of the issued credentials | In progress: this version is not certified; the procedure and the export are ready, and [Validation](doc/validation.md) says how to verify a certificate today |
+| A member's certificates and activities in the export and the erasure of their data, with phil/privacy-bundle | Implemented and tested |
 
 ## Documentation
 

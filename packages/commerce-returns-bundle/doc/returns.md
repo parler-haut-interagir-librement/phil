@@ -284,6 +284,20 @@ Asked again, `label()` gives the same label; `replace: true` buys another, for a
 the very same moment may still buy two: have the adapter send the return's identifier as its idempotency key — and, for
 a replacement, that identifier with the tracking number of the label it replaces.
 
+## Personal data
+
+With phil/privacy-bundle 0.6.4 or later, `ReturnsPrivacy` takes part in a customer's requests as the module
+`commerce.returns`; there is nothing to configure. The data subject is the `customer` of the orders, compared byte by
+byte: `ann` is not `Ann`. A guest's order, which has no customer, is found by no request.
+
+The export gives each return: its lines and their reasons, its state, its resolution, its value, its note and the
+tracking of its label. The erasure clears the notes and the labels, and replaces the customer by one random pseudonym in
+the returns without a receipt, their lock and their credit notes; the numbers and the amounts stay, for the accounts.
+
+The returns of an order are found by the customer it names: an application that takes the customer off its orders does
+so once the erasure of this module is reported done. The PDF of a label, kept by the application, is the application's
+to delete.
+
 ## Events
 
 With an event dispatcher, each step is told, carrying identifiers, states and amounts only; a listener — the stock,

@@ -78,6 +78,9 @@ raises the revision, all or nothing, and keeps a closing from committing between
 conditional `UPDATE` whose affected rows are counted, or a lock on the poll's row, does it; returning `false` without
 calling `$write` is the refusal.
 
+`VoterRecords` and `CreatorPolls`, in `Phil\PollBundle\Domain\Contract`, are the ports of the access and erasure
+requests, implemented by the bundle's own stores; an application that replaces a store aliases them too.
+
 ### Upgrading a store from 0.2
 
 `raiseRevisionWhileOpen()` is new in `PollRepository` in 0.3: a store of polls written for 0.2 implements it before it

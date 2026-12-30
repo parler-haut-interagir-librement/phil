@@ -14,6 +14,7 @@ Every public type of the package, with its role.
 | `Phil\QaBundle\Application\QaMaintenance` | The scheduled work: `refreshKeys()`, `remindAcceptance()`, `forgetMember()`. |
 | `Phil\QaBundle\Application\QaPageJsonLd` | The schema.org `QAPage` of a page, and its encoding for a `<script>` element. |
 | `Phil\QaBundle\Application\Posts` | Internal: what the services share. |
+| `Phil\QaBundle\Integration\Privacy\QaPrivacy` | The export and the erasure of a member's posts and votes, registered when phil/privacy-bundle is installed. |
 
 ## Values
 
@@ -48,6 +49,7 @@ Every public type of the package, with its role.
 | `Phil\QaBundle\Infrastructure\Doctrine\DoctrineQuestionRepository` | The Doctrine store. |
 | `Phil\QaBundle\Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata`. |
 | `Phil\QaBundle\Infrastructure\Memory\InMemoryQuestionRepository` | The memory store, for tests and scripts. |
+| `Phil\QaBundle\Domain\Contract\AuthoredPostsInterface` | Every question and answer of a member, for their requests. |
 
 ## Events
 

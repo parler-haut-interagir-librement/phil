@@ -45,6 +45,7 @@ service of its `Restocking` port is asked to put the resellable units back. Each
 | Partial credit notes, return slips as PDF, labels through a carrier adapter | Implemented and tested |
 | Events of each step and of each settlement and credit note | Implemented and tested |
 | An adapter of carriers' labels on `phil/commerce-logistics-bundle` | Not started |
+| A customer's returns in the export and the erasure of their data, with phil/privacy-bundle | Implemented and tested |
 
 ## Documentation
 

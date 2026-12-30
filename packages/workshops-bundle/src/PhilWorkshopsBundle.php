@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace Phil\WorkshopsBundle;
 
 use Override;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\WaitlistBundle\Application\Waitlists;
 use Phil\WaitlistBundle\Domain\Event\EntryLeft;
 use Phil\WorkshopsBundle\Application\Contract\SeatClaims;
 use Phil\WorkshopsBundle\Application\Workshops;
+use Phil\WorkshopsBundle\Domain\Contract\ParticipantRegistrations;
 use Phil\WorkshopsBundle\Domain\Contract\RegistrationRepository;
 use Phil\WorkshopsBundle\Domain\Contract\SessionRepository;
 use Phil\WorkshopsBundle\Domain\Contract\WorkshopRepository;
@@ -20,6 +22,7 @@ use Phil\WorkshopsBundle\Infrastructure\Doctrine\DoctrineRegistrationRepository;
 use Phil\WorkshopsBundle\Infrastructure\Doctrine\DoctrineSessionRepository;
 use Phil\WorkshopsBundle\Infrastructure\Doctrine\DoctrineWorkshopRepository;
 use Phil\WorkshopsBundle\Infrastructure\Translation\RefusalMessages;
+use Phil\WorkshopsBundle\Integration\Privacy\WorkshopsPrivacy;
 use Phil\WorkshopsBundle\Integration\Waitlist\SessionWaitlistListener;
 use Phil\WorkshopsBundle\Integration\Waitlist\SessionWaitlists;
 use Phil\WorkshopsBundle\Integration\Waitlist\WaitlistSeatClaims;
@@ -35,7 +38,8 @@ use Symfony\Component\DependencyInjection\Reference;
 /**
  * Workshops, their sessions and the registrations to them: all three in Doctrine, the service that registers and
  * cancels under each session's lock, the refusals in the reader's language, and, when phil/waitlist-bundle is enabled,
- * a waiting list per session that offers the seats freed in turn.
+ * a waiting list per session that offers the seats freed in turn. With phil/privacy-bundle, a participant's
+ * registrations are part of their access and erasure requests.
  *
  * ```yaml
  * phil_workshops:
@@ -47,6 +51,11 @@ final class PhilWorkshopsBundle extends AbstractBundle implements CompilerPassIn
 {
     /** The events that keep a session's waiting list in step with its seats. */
     public const array WAITLIST_EVENTS = [RegistrationCancelled::class, SessionResized::class, SessionCancelled::class, EntryLeft::class];
+
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string PRIVACY_EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string PRIVACY_ERASER_TAG = 'phil_privacy.eraser';
 
     #[Override]
     protected string $extensionAlias = 'phil_workshops';
@@ -138,6 +147,13 @@ final class PhilWorkshopsBundle extends AbstractBundle implements CompilerPassIn
             ])
             ->public();
         $services->set(RefusalMessages::class)->args([new Reference('translator')])->public();
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $services->set(WorkshopsPrivacy::class)
+                ->args([new Reference(ParticipantRegistrations::class), new Reference(Workshops::class), new Reference('clock')])
+                ->tag(self::PRIVACY_EXPORTER_TAG)
+                ->tag(self::PRIVACY_ERASER_TAG);
+        }
 
         if ($config['waitlist'] && class_exists(Waitlists::class)) {
             $this->waitlist($config['max_seats'], $container);

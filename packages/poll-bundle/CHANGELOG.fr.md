@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f469931b0cd83003965c86c67f9570fece894fcee600ee0d03b0664d74bc989d -->
+<!-- phil-dev source-sha256=8c2e33cacf1ae2d57f71e0853820390995cf7d591db17ed5b5fe241255e46b53 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,26 @@
 Tous les changements notables de `phil/poll-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.2-alpha.
+
+**À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
+`polls`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.
+
+### Sécurité
+
+- Avec `phil/privacy-bundle` 0.6.4 ou plus récent, les bulletins d'un membre, ses participations aux sondages anonymes
+  et les sondages qu'il a créés font partie de ses demandes d'accès et d'effacement ; ils manquaient aux deux, et un
+  effacement déclaré fait laissait sa référence à côté de ses choix. L'effacement retire le membre de ses bulletins, qui
+  comptent toujours, supprime ses participations et confie ses sondages à `member:deleted-member`. Voir [Données
+  personnelles](doc/fr/anonymity.md#données-personnelles).
+
+### Ajouté
+
+- L'option `privacy.account_kind`, `user` par défaut, pour une application dont les personnes concernées sont de simples
+  identifiants, et les ports `VoterRecords` et `CreatorPolls`, que les deux stockages implémentent.
 
 ## 0.5.1-alpha - 2026-12-26
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a70302210d71d0362ecc631313bba96c538fd1e3fabdc61782546e4235ef165 -->
+<!-- phil-dev source-sha256=6c48342e3e8599e9ada7779b5929305787ffd88e63535034187ca17de6c17ee0 -->
 # Retours
 
 ## Le parcours d'un retour
@@ -299,6 +299,21 @@ Demandée de nouveau, `label()` rend la même étiquette ; `replace: true` en ac
 expirée. Deux demandes au même instant peuvent encore en acheter deux : faites envoyer à l'adaptateur l'identifiant du
 retour comme clé d'idempotence — et, pour un remplacement, cet identifiant suivi du numéro de suivi de l'étiquette
 remplacée.
+
+## Données personnelles
+
+Avec phil/privacy-bundle 0.6.4 ou plus récent, `ReturnsPrivacy` participe aux demandes d'un client en tant que module
+`commerce.returns`, sans rien à configurer. La personne concernée est le `customer` des commandes, comparé octet par
+octet : `ann` n'est pas `Ann`. La commande d'un invité, qui n'a pas de client, n'est trouvée par aucune demande.
+
+L'export donne chaque retour : ses lignes et leurs raisons, son état, son règlement, sa valeur, sa note et le suivi de
+son étiquette. L'effacement vide les notes et les étiquettes, et remplace le client par un même pseudonyme aléatoire
+dans les retours sans reçu, leur verrou et leurs notes de crédit ; les numéros et les montants restent, pour la
+comptabilité.
+
+Les retours d'une commande sont trouvés par le client qu'elle nomme : une application qui retire le client de ses
+commandes le fait une fois l'effacement de ce module déclaré fait. C'est aussi à l'application de supprimer le PDF d'une
+étiquette, qu'elle garde.
 
 ## Événements
 

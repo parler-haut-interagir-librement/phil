@@ -17,11 +17,13 @@ use Symfony\Component\Uid\Uuid;
  * none —, and the source it was recorded from, which the application names so that recording it twice records it once.
  */
 #[ORM\Entity]
-#[ORM\Table(name: 'phil_certificates_activity')]
+#[ORM\Table(name: self::TABLE)]
 #[ORM\UniqueConstraint(columns: ['member', 'source'])]
 #[ORM\Index(columns: ['member', 'completed_at'])]
 final class LearningActivity
 {
+    public const string TABLE = 'phil_certificates_activity';
+
     #[ORM\Column(name: 'credits')]
     private readonly int $hundredths;
 

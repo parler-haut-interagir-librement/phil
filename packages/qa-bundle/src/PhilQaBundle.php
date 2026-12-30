@@ -6,6 +6,7 @@ namespace Phil\QaBundle;
 
 use LogicException;
 use Override;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\QaBundle\Application\AllInteractions;
 use Phil\QaBundle\Application\Answers;
 use Phil\QaBundle\Application\Contract\InteractionsInterface;
@@ -16,12 +17,14 @@ use Phil\QaBundle\Application\QaMaintenance;
 use Phil\QaBundle\Application\QaPages;
 use Phil\QaBundle\Application\Questions;
 use Phil\QaBundle\Application\Votes;
+use Phil\QaBundle\Domain\Contract\AuthoredPostsInterface;
 use Phil\QaBundle\Domain\Contract\QuestionRepositoryInterface;
 use Phil\QaBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\QaBundle\Infrastructure\Doctrine\DoctrineQuestionRepository;
 use Phil\QaBundle\Infrastructure\Memory\InMemoryQuestionRepository;
 use Phil\QaBundle\Infrastructure\Policy\OpenQaPolicy;
 use Phil\QaBundle\Infrastructure\Recognition\NoRecognitions;
+use Phil\QaBundle\Integration\Privacy\QaPrivacy;
 use Phil\QaBundle\Integration\Reputation\ReputationRecognitions;
 use Phil\QaBundle\Integration\UserBlocks\UserBlocksInteractions;
 use Phil\Ranking\Ranker;
@@ -51,6 +54,11 @@ use Symfony\Component\DependencyInjection\Reference;
 final class PhilQaBundle extends AbstractBundle
 {
     private const string KIND = '/^[a-z][a-z0-9_]{0,63}$/D';
+
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string PRIVACY_EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string PRIVACY_ERASER_TAG = 'phil_privacy.eraser';
 
     #[Override]
     protected string $extensionAlias = 'phil_qa';
@@ -161,10 +169,12 @@ final class PhilQaBundle extends AbstractBundle
         if ('memory' === $config['store']) {
             $services->set(InMemoryQuestionRepository::class);
             $services->alias(QuestionRepositoryInterface::class, InMemoryQuestionRepository::class)->public();
+            $services->alias(AuthoredPostsInterface::class, InMemoryQuestionRepository::class);
         } else {
             $services->set(DoctrineQuestionRepository::class)->args([new Reference(\sprintf('doctrine.orm.%s_entity_manager', $config['entity_manager']))]);
             $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
             $services->alias(QuestionRepositoryInterface::class, DoctrineQuestionRepository::class)->public();
+            $services->alias(AuthoredPostsInterface::class, DoctrineQuestionRepository::class);
         }
 
         if (null === $config['policy']) {
@@ -220,5 +230,12 @@ final class PhilQaBundle extends AbstractBundle
         $services->set(Votes::class)->args([$posts, $clock])->public();
         $services->set(QaPages::class)->args([$repository, $ranker, $clock])->public();
         $services->set(QaMaintenance::class)->args([$posts, $clock, $events, $config['reminder_days'], $config['stand_in']])->public();
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $services->set(QaPrivacy::class)
+                ->args([new Reference(AuthoredPostsInterface::class), $repository, new Reference(QaMaintenance::class)])
+                ->tag(self::PRIVACY_EXPORTER_TAG)
+                ->tag(self::PRIVACY_ERASER_TAG);
+        }
     }
 }

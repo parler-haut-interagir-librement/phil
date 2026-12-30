@@ -6,6 +6,24 @@ All notable changes to `phil/certificates-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.2-alpha.
+
+**When upgrading:** if the application registered an exporter or an eraser of its own under the module name
+`certificates`, remove it: phil/privacy-bundle refuses two modules of one name.
+
+### Security
+
+- With `phil/privacy-bundle` 0.6.4 or later, the certificates of a member and their activities of continuing education
+  are part of their access and erasure requests; they were missing from both, and an erasure reported done left the
+  public page of a certificate with the name of its holder. The erasure closes the pages, empties the rows and deletes
+  the activities. See [Personal data](doc/courses-and-awarding.md#personal-data).
+
+### Added
+
+- The port `MemberRecords`, which reads and erases everything kept about a member.
+
 ## 0.4.1-alpha - 2026-12-29
 
 ### Changed

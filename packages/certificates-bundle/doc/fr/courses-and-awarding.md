@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f638f700749f99a229f94b2aa27776c45468f804fe0271bbf2d0b5de9530fae7 -->
+<!-- phil-dev source-sha256=95c9e9ef3e426d49d72aeae0688fe79b80ac16023bc854de09b85ac41ae0f7de -->
 # Formations et attribution
 
 ## Formations
@@ -158,3 +158,19 @@ final readonly class SendCertificate
 
 Les [commandes de console](console.md) décernent et révoquent par les mêmes services : leurs certificats sont donc
 annoncés aussi.
+
+## Données personnelles
+
+Avec phil/privacy-bundle 0.6.4 ou plus récent, `CertificatesPrivacy` participe aux demandes d'un membre en tant que
+module `certificates`, sans rien à configurer. La personne concernée est l'identifiant du titulaire, comparé octet par
+octet : `ann` n'est pas `Ann`.
+
+L'export donne ses certificats, avec les attestations signées, et ses activités de formation continue. L'effacement vide
+les certificats du nom, de l'attestation, de la raison d'une révocation et du titulaire : leurs pages répondent qu'un
+tel certificat n'existe pas, et plus rien ne les liste. La ligne reste avec son index d'état et sa révocation, puisque
+cet index n'est jamais redonné. Une attestation que le titulaire a déjà téléchargée reste valide : révoquez le
+certificat avant l'effacement si elle ne doit pas l'être. Les activités sont supprimées.
+
+Un certificat attribué sans titulaire n'est trouvé par aucune demande : donnez le titulaire à `award()` pour un compte
+de l'application. Une application qui garde ses certificats ailleurs que dans Doctrine implémente `MemberRecords` et
+enregistre `CertificatesPrivacy` avec lui, sous les étiquettes `phil_privacy.exporter` et `phil_privacy.eraser`.

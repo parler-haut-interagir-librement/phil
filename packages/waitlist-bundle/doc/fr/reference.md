@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b8db37a9bf4214d489862d2c1cac0c043669eb81e81cd785dd093d2c42dc19a3 -->
+<!-- phil-dev source-sha256=ce80f28c0ce09b0548bbd46b98310958919b639b2b49587ddd9bc19a3e12fe8d -->
 # Référence
 
 | Type | Rôle |
@@ -26,6 +26,8 @@
 | `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants des membres et de leurs sujets en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM |
 | `Infrastructure\Console\LapseOffersCommand` | `phil:waitlist:lapse` |
 | `Integration\Notifications\WaitlistNotifier` | Les notifications aux participants, avec phil/notifications-bundle |
+| `Domain\Contract\ParticipantEntries` | Le port de toutes les entrées d'un participant, pour ses demandes |
+| `Integration\Privacy\WaitlistPrivacy` | L'export et l'effacement des entrées d'un participant, enregistré quand phil/privacy-bundle est installé |
 
 | Service | Public | Arguments |
 |---|---|---|

@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Override;
 use Phil\ApiKeysBundle\Domain\Contract\ApiTokenRepository;
+use Phil\ApiKeysBundle\Domain\Contract\OwnerTokens;
 use Phil\ApiKeysBundle\Domain\Model\ApiToken;
 use Phil\ApiKeysBundle\Domain\Token\TokenOwner;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -258,6 +259,26 @@ abstract class RepositoryTestCase extends TestCase
 
         self::assertSame(['CCCCCCCCCCCC', 'DDDDDDDDDDDD', 'EEEEEEEEEEEE'], $this->ids($repository->find(null, 10)));
         self::assertSame(0, $repository->purge(new DateTimeImmutable('2026-11-06 10:00:00')));
+    }
+
+    public function testEveryTokenOfAnOwnerIsReadAndRemoved(): void
+    {
+        $repository = $this->repository();
+        self::assertInstanceOf(OwnerTokens::class, $repository);
+        $revoked = $this->token('AAAAAAAAAAAA', 'alice', '2026-11-01 10:00:00');
+        $revoked->revoke(new DateTimeImmutable('2026-11-02 10:00:00'));
+
+        $repository->save($revoked, $this->token('BBBBBBBBBBBB', 'alice', '2026-11-03 10:00:00'), $this->token('CCCCCCCCCCCC', 'Alice', '2026-11-03 10:00:00'), $this->token('DDDDDDDDDDDD', new TokenOwner('organisation', 'alice'), '2026-11-03 10:00:00'));
+        $this->clear();
+        $alice = TokenOwner::user('alice');
+
+        self::assertSame(['BBBBBBBBBBBB', 'AAAAAAAAAAAA'], $this->ids($repository->allOf($alice)));
+
+        $repository->removeAllOf($alice);
+        $this->clear();
+
+        self::assertSame([], $repository->allOf($alice));
+        self::assertSame(['CCCCCCCCCCCC', 'DDDDDDDDDDDD'], $this->ids($repository->find(null, 10)));
     }
 
     abstract protected function repository(): ApiTokenRepository;

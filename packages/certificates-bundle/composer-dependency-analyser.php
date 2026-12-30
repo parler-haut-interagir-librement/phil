@@ -14,9 +14,10 @@ use ShipMonk\ComposerDependencyAnalyser\Config\ErrorType;
  *
  * `symfony/property-access` and `symfony/property-info` are never named by the code: the Serializer's `ObjectNormalizer`
  * needs them to read the query strings `#[MapQueryString]` maps.
+ * `phil/privacy-bundle` is suggested too: the export and the erasure are registered only when it is installed.
  */
 return new Configuration()
     ->addPathToScan(__DIR__.'/src', isDev: false)
     ->addPathToScan(__DIR__.'/tests', isDev: true)
-    ->ignoreErrorsOnPackages(['symfony/console', 'symfony/lock'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
+    ->ignoreErrorsOnPackages(['phil/privacy-bundle', 'symfony/console', 'symfony/lock'], [ErrorType::DEV_DEPENDENCY_IN_PROD])
     ->ignoreErrorsOnPackages(['symfony/property-access', 'symfony/property-info'], [ErrorType::UNUSED_DEPENDENCY]);

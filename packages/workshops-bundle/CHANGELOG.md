@@ -6,6 +6,24 @@ All notable changes to `phil/workshops-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+**When upgrading:** if the application registered an exporter or an eraser of its own under the module name `workshops`,
+remove it: phil/privacy-bundle refuses two modules of one name.
+
+### Security
+
+- With `phil/privacy-bundle` 0.6.4 or later, a participant's registrations are part of their access and erasure
+  requests; they were missing from both, and an erasure reported done left their identifier in the table. The erasure
+  cancels the registrations to the sessions to come, whose seats are free again, and replaces the participant by a
+  random pseudonym on the others. See [Personal data](doc/registrations.md#personal-data).
+
+### Added
+
+- The port `ParticipantRegistrations`, which reads every registration of a participant.
+
 ## 0.2.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

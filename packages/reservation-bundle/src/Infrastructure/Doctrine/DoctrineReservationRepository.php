@@ -10,6 +10,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Phil\Reservation\Interval;
+use Phil\ReservationBundle\Domain\Contract\HolderReservations;
 use Phil\ReservationBundle\Domain\Contract\ReservationRepository;
 use Phil\ReservationBundle\Domain\Model\BookableResource;
 use Phil\ReservationBundle\Domain\Model\Reservation;
@@ -23,7 +24,7 @@ use Throwable;
  * resource's row: the database holds the other requests on the resource until it commits. A refusal rolls the
  * transaction back and leaves the entity manager open.
  */
-final readonly class DoctrineReservationRepository implements ReservationRepository
+final readonly class DoctrineReservationRepository implements ReservationRepository, HolderReservations
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
@@ -126,6 +127,29 @@ final readonly class DoctrineReservationRepository implements ReservationReposit
             ->setMaxResults($limit)
             ->getQuery()
             ->getResult();
+    }
+
+    #[Override]
+    public function ofHolder(string $holder): array
+    {
+        /** @var list<Reservation> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('r')
+            ->from(Reservation::class, 'r')
+            // `utf8mb4_bin` ignores the final spaces of a holder, which PHP does not.
+            ->where('r.holder = :holder AND LENGTH(r.holder) = LENGTH(:holder)')
+            ->orderBy('r.startsAt', SortDirection::Ascending)
+            ->addOrderBy('r.id', SortDirection::Ascending)
+            ->setParameter('holder', $holder)
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function saveAll(array $reservations): void
+    {
+        array_walk($reservations, $this->entityManager->persist(...));
+        $this->entityManager->flush();
     }
 
     #[Override]

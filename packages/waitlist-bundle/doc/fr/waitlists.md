@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a001f0346c44667fa2a4364aa9d181489dc9a1927622eb217083cae8c0cae9f0 -->
+<!-- phil-dev source-sha256=55f8a44e5685b684bd4c789e469dc876372761933748ae81948685de153376b2 -->
 # Listes d'attente
 
 Tout passe par le service `Phil\WaitlistBundle\Application\Waitlists`.
@@ -132,6 +132,16 @@ $waitlists->count($waitlist->id);                       // ListCount: places wai
 $waitlists->entries($waitlist->id, EntryStatus::Waiting); // by rank, at most `batch`
 $waitlists->entry($entryId);
 ```
+
+## Données personnelles
+
+Avec phil/privacy-bundle 0.6.4 ou plus récent, `WaitlistPrivacy` participe aux demandes d'un participant en tant que
+module `waitlist`, sans rien à configurer. La personne concernée est l'identifiant donné à `join()`, comparé octet par
+octet : `ann` n'est pas `Ann`.
+
+L'export donne chaque entrée : le sujet de la liste, les places, le statut, l'offre et les dates. L'effacement retire le
+participant des listes où il attend, par `Waitlists::leave()` : `EntryLeft` est émis, et les places qui lui étaient
+offertes vont au suivant. Il supprime ensuite toutes ses entrées, celles déjà terminées comprises.
 
 ## Le verrou
 

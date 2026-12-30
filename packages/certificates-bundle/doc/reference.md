@@ -26,6 +26,7 @@
 | `Domain\Event\CertificateRenewed` | A recertification's certificate stored, by identifiers. |
 | `Domain\Event\CertificateExpiring` | A certificate within a reminder's threshold of its end, by identifiers and days left. |
 | `Domain\Event\LearningActivityRecorded` | An activity of continuing education stored, by identifiers. |
+| `Domain\Contract\MemberRecords` | The port of the certificates and the activities of a member, for their requests. |
 
 ## Application
 
@@ -66,3 +67,4 @@
 | `Infrastructure\Console\Numbers` | Internal: the whole numbers and days typed on the command line. |
 | `Infrastructure\DependencyInjection\CertificatesServices` | The bundle's services. |
 | `PhilCertificatesBundle` | The configuration, the checks and the Doctrine mapping. |
+| `Infrastructure\Privacy\CertificatesPrivacy` | Their export and their erasure, registered when phil/privacy-bundle is installed. |

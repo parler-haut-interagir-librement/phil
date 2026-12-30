@@ -26,6 +26,7 @@ use Phil\CommerceReturnsBundle\Application\Returns;
 use Phil\CommerceReturnsBundle\Application\ReturnsGateway;
 use Phil\CommerceReturnsBundle\Application\ReturnSlips;
 use Phil\CommerceReturnsBundle\Application\ShopReasons;
+use Phil\CommerceReturnsBundle\Domain\Contract\CustomerReturns;
 use Phil\CommerceReturnsBundle\Domain\Repository\ReturnRepository;
 use Phil\CommerceReturnsBundle\Domain\Rma\DeliveryRefund;
 use Phil\CommerceReturnsBundle\Domain\Rma\ReceiptlessMode;
@@ -35,10 +36,12 @@ use Phil\CommerceReturnsBundle\Domain\ValueObject\ReturnPolicy;
 use Phil\CommerceReturnsBundle\Domain\ValueObject\ShopReason;
 use Phil\CommerceReturnsBundle\Infrastructure\Catalog\CatalogSetParts;
 use Phil\CommerceReturnsBundle\Infrastructure\Doctrine\BinaryKeysListener;
+use Phil\CommerceReturnsBundle\Infrastructure\Doctrine\DoctrineCustomerReturns;
 use Phil\CommerceReturnsBundle\Infrastructure\Doctrine\DoctrineReturnRepository;
 use Phil\CommerceReturnsBundle\Infrastructure\Logistics\LogisticsRestocking;
 use Phil\CommerceReturnsBundle\Infrastructure\Logistics\LogisticsShipmentDates;
 use Phil\CommerceReturnsBundle\Infrastructure\PagedMedia\PagedMediaReturnSlips;
+use Phil\CommerceReturnsBundle\Infrastructure\Privacy\ReturnsPrivacy;
 use Phil\CommerceReturnsBundle\Infrastructure\Promotions\PromotionSpecials;
 use Phil\CommerceReturnsBundle\Infrastructure\StoredValue\StoredValueStoreCredit;
 use Phil\CommerceReturnsBundle\PhilCommerceReturnsBundle;
@@ -354,6 +357,9 @@ final class PhilCommerceReturnsBundleTest extends TestCase
         $argument = $container->getDefinition(DoctrineReturnRepository::class)->getArgument(0);
         self::assertInstanceOf(Reference::class, $argument);
         self::assertSame('doctrine.orm.entity_manager', (string) $argument);
+        self::assertSame(DoctrineCustomerReturns::class, (string) $container->getAlias(CustomerReturns::class));
+        self::assertTrue($container->getDefinition(ReturnsPrivacy::class)->isAutowired());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $container->getDefinition(ReturnsPrivacy::class)->getTags());
     }
 
     public function testWithDoctrineTheMappingIsPrepended(): void
@@ -376,7 +382,7 @@ final class PhilCommerceReturnsBundleTest extends TestCase
     {
         $container = $this->load([], ['PhilCommerceStoredValueBundle' => PhilCommerceStoredValueBundle::class]);
 
-        foreach ([Returns::class, ReturnsGateway::class, StoredValueStoreCredit::class, DoctrineReturnRepository::class] as $service) {
+        foreach ([Returns::class, ReturnsGateway::class, StoredValueStoreCredit::class, DoctrineReturnRepository::class, ReturnsPrivacy::class] as $service) {
             self::assertFalse($container->hasDefinition($service), $service);
         }
     }

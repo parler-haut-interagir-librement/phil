@@ -61,6 +61,17 @@ final class PhilPollBundle extends AbstractBundle
                     ->info('Where the recipes of the kit are, under the components directory; the subdirectory of "ux_toolkit" when null. To set in an environment without the Toolkit.')
                     ->defaultNull()
                 ->end()
+                ->arrayNode('privacy')
+                    ->info('The export and the erasure through phil/privacy-bundle.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('account_kind')
+                            ->info('The kind of the references of the members when the data subjects are named by their identifier alone.')
+                            ->defaultValue('user')
+                            ->validate()->ifTrue(static fn (mixed $kind): bool => !\is_string($kind) || 1 !== preg_match('/^[a-z][a-z0-9_.-]{0,63}$/D', $kind))->thenInvalid('A kind is 1 to 64 lower-case letters, digits, "_", "." or "-", starting with a letter; %s is not.')->end()
+                        ->end()
+                    ->end()
+                ->end()
             ->end();
     }
 
@@ -90,7 +101,7 @@ final class PhilPollBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, entity_manager: string, policy: ?string, results_cache: array{pool: ?string, lifetime: int}, kit_subdirectory: ?string} $config */
+        /** @var array{store: string, entity_manager: string, policy: ?string, results_cache: array{pool: ?string, lifetime: int}, kit_subdirectory: ?string, privacy: array{account_kind: string}} $config */
         PollServices::register($builder, $config);
     }
 }

@@ -107,7 +107,29 @@ final class Registration
         $this->cancelledAt = $now;
     }
 
+    /**
+     * Replaces the participant, whose account is erased, by a pseudonym: the seats taken still count.
+     *
+     * @throws InvalidWorkshop when the pseudonym is not an identifier
+     */
+    public function pseudonymise(string $pseudonym): void
+    {
+        self::assertIdentifier($pseudonym);
+        $this->participant = $pseudonym;
+    }
+
     private static function make(WorkshopSession $session, string $participant, int $seats, DateTimeImmutable $now): self
+    {
+        self::assertIdentifier($participant);
+
+        if ($seats < 1) {
+            throw InvalidWorkshop::because('A registration takes at least one seat.');
+        }
+
+        return new self(Uuid::v7()->toRfc4122(), $session, $participant, $seats, RegistrationStatus::Confirmed, $now);
+    }
+
+    private static function assertIdentifier(string $participant): void
     {
         if ('' === $participant || \strlen($participant) > self::PARTICIPANT_LENGTH) {
             throw InvalidWorkshop::because(\sprintf('A participant is an identifier of 1 to %d bytes.', self::PARTICIPANT_LENGTH));
@@ -116,12 +138,6 @@ final class Registration
         if (1 === preg_match(self::EMAIL, $participant)) {
             throw InvalidWorkshop::because('A participant is a stable identifier, never an e-mail address.');
         }
-
-        if ($seats < 1) {
-            throw InvalidWorkshop::because('A registration takes at least one seat.');
-        }
-
-        return new self(Uuid::v7()->toRfc4122(), $session, $participant, $seats, RegistrationStatus::Confirmed, $now);
     }
 
     private function local(DateTimeImmutable $moment): DateTimeImmutable

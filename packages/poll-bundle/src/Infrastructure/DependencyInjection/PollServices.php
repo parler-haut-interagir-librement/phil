@@ -16,6 +16,8 @@ use Phil\PollBundle\Application\Contract\PollPolicy;
 use Phil\PollBundle\Application\DefaultPollPolicy;
 use Phil\PollBundle\Application\Polls;
 use Phil\PollBundle\Application\PollViews;
+use Phil\PollBundle\Domain\Contract\CreatorPolls;
+use Phil\PollBundle\Domain\Contract\VoterRecords;
 use Phil\PollBundle\Domain\Counting\MeekStv;
 use Phil\PollBundle\Domain\Repository\PollRepository;
 use Phil\PollBundle\Domain\Repository\VoteRepository;
@@ -24,7 +26,9 @@ use Phil\PollBundle\Infrastructure\Doctrine\DoctrinePollRepository;
 use Phil\PollBundle\Infrastructure\Doctrine\DoctrineVoteRepository;
 use Phil\PollBundle\Infrastructure\Memory\InMemoryPollRepository;
 use Phil\PollBundle\Infrastructure\Memory\InMemoryVoteRepository;
+use Phil\PollBundle\Infrastructure\Privacy\PollPrivacy;
 use Phil\PollBundle\Infrastructure\Twig\PollTwig;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -41,8 +45,13 @@ final class PollServices
 {
     public const string COUNTING_METHOD_TAG = 'phil_poll.counting_method';
 
+    /** The tags phil/privacy-bundle gathers its exporters and erasers by. */
+    public const string PRIVACY_EXPORTER_TAG = 'phil_privacy.exporter';
+
+    public const string PRIVACY_ERASER_TAG = 'phil_privacy.eraser';
+
     /**
-     * @param array{store: string, entity_manager: string, policy: ?string, results_cache: array{pool: ?string, lifetime: int}, kit_subdirectory: ?string} $config
+     * @param array{store: string, entity_manager: string, policy: ?string, results_cache: array{pool: ?string, lifetime: int}, kit_subdirectory: ?string, privacy: array{account_kind: string}} $config
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
@@ -51,12 +60,16 @@ final class PollServices
             $container->register(InMemoryVoteRepository::class, InMemoryVoteRepository::class)->addTag('kernel.reset', ['method' => 'reset']);
             $container->setAlias(PollRepository::class, InMemoryPollRepository::class)->setPublic(true);
             $container->setAlias(VoteRepository::class, InMemoryVoteRepository::class)->setPublic(true);
+            $container->setAlias(CreatorPolls::class, InMemoryPollRepository::class);
+            $container->setAlias(VoterRecords::class, InMemoryVoteRepository::class);
         } else {
             $entityManager = new Reference('doctrine.orm.'.$config['entity_manager'].'_entity_manager');
             $container->register(DoctrinePollRepository::class, DoctrinePollRepository::class)->setArguments([$entityManager]);
             $container->register(DoctrineVoteRepository::class, DoctrineVoteRepository::class)->setArguments([$entityManager]);
             $container->setAlias(PollRepository::class, DoctrinePollRepository::class)->setPublic(true);
             $container->setAlias(VoteRepository::class, DoctrineVoteRepository::class)->setPublic(true);
+            $container->setAlias(CreatorPolls::class, DoctrinePollRepository::class);
+            $container->setAlias(VoterRecords::class, DoctrineVoteRepository::class);
             $container->register(BinaryKeysListener::class, BinaryKeysListener::class)
                 ->addTag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
         }
@@ -98,6 +111,13 @@ final class PollServices
                 // The subdirectory of the Toolkit is read by KitSubdirectoryPass when the configuration names none.
                 ->setArguments([new Reference(PollViews::class), $config['kit_subdirectory']])
                 ->setAutoconfigured(true);
+        }
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $container->register(PollPrivacy::class, PollPrivacy::class)
+                ->setArguments([new Reference(PollRepository::class), new Reference(CreatorPolls::class), new Reference(VoterRecords::class), $config['privacy']['account_kind']])
+                ->addTag(self::PRIVACY_EXPORTER_TAG)
+                ->addTag(self::PRIVACY_ERASER_TAG);
         }
     }
 }
