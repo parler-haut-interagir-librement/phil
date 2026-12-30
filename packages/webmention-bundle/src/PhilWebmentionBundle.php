@@ -12,8 +12,11 @@ use Phil\CommentsBundle\Domain\Repository\CommentRepository;
 use Phil\CommentsBundle\Domain\Repository\ThreadRepository;
 use Phil\ModerationBundle\Application\Contract\ModerationTarget;
 use Phil\ModerationBundle\Application\Reports;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\SafeHttp\Limits;
 use Phil\SafeHttp\SafeHttpClient;
+use Phil\WebmentionBundle\Application\AddressSubjects;
+use Phil\WebmentionBundle\Application\AuthorMentions;
 use Phil\WebmentionBundle\Application\Contract\ApprovalPolicy;
 use Phil\WebmentionBundle\Application\Contract\TargetPolicy;
 use Phil\WebmentionBundle\Application\Event\MentionHeld;
@@ -40,6 +43,7 @@ use Phil\WebmentionBundle\Infrastructure\Http\ReceiveController;
 use Phil\WebmentionBundle\Infrastructure\Memory\InMemoryMentionStore;
 use Phil\WebmentionBundle\Infrastructure\Moderation\MentionTarget;
 use Phil\WebmentionBundle\Infrastructure\Moderation\QueueHeldMention;
+use Phil\WebmentionBundle\Infrastructure\Privacy\WebmentionPrivacy;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -56,7 +60,8 @@ use Symfony\Component\HttpKernel\KernelEvents;
  * sender tells the pages a content links to. `phil:webmention:purge` erases the discarded mentions past their retention.
  *
  * With phil/moderation-bundle registered, a held mention waits in its one queue; with phil/comments-bundle registered
- * and `comments.subjects` named, a shown reply becomes a comment of the page's resource.
+ * and `comments.subjects` named, a shown reply becomes a comment of the page's resource. With phil/privacy-bundle
+ * installed, the mentions of a person are part of the requests about them.
  *
  * ```yaml
  * phil_webmention:
@@ -66,7 +71,7 @@ use Symfony\Component\HttpKernel\KernelEvents;
  *         subjects: App\Webmention\PageSubjects
  * ```
  *
- * @phpstan-type Config array{enabled: bool, hosts: list<string>, trusted_sources: list<string>, approve_all: bool, max_due: positive-int, max_targets: positive-int, retention_days: positive-int, advertise: bool, user_agent: string, timeout: float, max_bytes: int, store: string, connection: string, comments: array{subjects: ?string}}
+ * @phpstan-type Config array{enabled: bool, hosts: list<string>, trusted_sources: list<string>, approve_all: bool, max_due: positive-int, max_targets: positive-int, retention_days: positive-int, advertise: bool, user_agent: string, timeout: float, max_bytes: int, store: string, connection: string, comments: array{subjects: ?string}, privacy: array{subjects: ?string}}
  */
 final class PhilWebmentionBundle extends AbstractBundle
 {
@@ -151,6 +156,16 @@ final class PhilWebmentionBundle extends AbstractBundle
                         ->end()
                     ->end()
                 ->end()
+                ->arrayNode('privacy')
+                    ->info('The export and the erasure through phil/privacy-bundle.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('subjects')
+                            ->info('The service, a MentionSubjects, that gives the addresses of the person a request is about. None reads the identifier of the request as their address.')
+                            ->defaultNull()
+                        ->end()
+                    ->end()
+                ->end()
             ->end();
     }
 
@@ -227,6 +242,15 @@ final class PhilWebmentionBundle extends AbstractBundle
             $services->set(QueueHeldMention::class)
                 ->args([new Reference(Reports::class)])
                 ->tag('kernel.event_listener', ['event' => MentionHeld::class]);
+        }
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $services->set(AuthorMentions::class)->args([new Reference(MentionStore::class), new Reference(Mentions::class)]);
+            $services->set(AddressSubjects::class);
+            $services->set(WebmentionPrivacy::class)
+                ->args([new Reference(AuthorMentions::class), new Reference($config['privacy']['subjects'] ?? AddressSubjects::class)])
+                ->tag('phil_privacy.exporter')
+                ->tag('phil_privacy.eraser');
         }
 
         if (null !== $config['comments']['subjects']) {

@@ -131,6 +131,21 @@ abstract class MentionStoreContract extends TestCase
         self::assertCount(1, $store->due(10));
     }
 
+    public function testEveryMentionAPageAtATime(): void
+    {
+        $store = $this->store();
+        $ids = array_map(static fn (string $digit): string => str_repeat($digit, 32), ['c', 'a', 'b']);
+
+        foreach ($ids as $id) {
+            $store->save(Web::mention('https://source.example/'.$id, id: $id));
+        }
+
+        $read = static fn (array $mentions): array => array_map(static fn (Mention $mention): string => $mention->id, $mentions);
+        self::assertSame([$ids[1], $ids[2]], $read($store->after(null, 2)));
+        self::assertSame([$ids[0]], $read($store->after($ids[2], 2)));
+        self::assertSame([], $store->after($ids[0], 2));
+    }
+
     public function testTheMentionsDueTheOldestFirst(): void
     {
         $store = $this->store();

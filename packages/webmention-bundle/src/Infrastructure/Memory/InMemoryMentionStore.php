@@ -128,6 +128,15 @@ final class InMemoryMentionStore implements MentionStore
     }
 
     #[Override]
+    public function after(?string $id, int $limit): array
+    {
+        $mentions = array_filter($this->mentions, static fn (Mention $mention): bool => strcmp($mention->id, $id ?? '') > 0);
+        usort($mentions, static fn (Mention $a, Mention $b): int => strcmp($a->id, $b->id));
+
+        return \array_slice($mentions, 0, $limit);
+    }
+
+    #[Override]
     public function remove(string $id): ?Mention
     {
         $removed = $this->mentions[$id] ?? null;

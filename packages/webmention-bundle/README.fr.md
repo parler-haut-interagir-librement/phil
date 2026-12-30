@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4c3d3c55c123593b6dbea3a26bb4a9098a5630dc580939664e98baae82f32334 -->
+<!-- phil-dev source-sha256=e3f8c12e7298a721aa687221012fd6c7195cc7472d49f360f3c860347d7c7a86 -->
 # phil/webmention-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/webmention-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/webmention-bundle)
@@ -41,6 +41,7 @@ pour qu'une vue de la page ne prévienne aucun autre site du lecteur.
 | `Mentions` : les mentions montrées à côté d'une page, seules ou en fils reconstruits quel que soit l'ordre d'arrivée des réponses, celles retenues, la décision d'un modérateur, l'effacement d'une mention | Implémenté et testé |
 | `phil:webmention:purge` : les mentions rejetées et disparues effacées au-delà de `retention_days` (Loi 25) | Implémenté et testé |
 | Les mentions retenues dans la file de `phil/moderation-bundle`, les réponses montrées comme commentaires de `phil/comments-bundle` | Implémenté et testé |
+| Les mentions d'une personne dans l'export et l'effacement de `phil/privacy-bundle` | Implémenté et testé |
 | `EndpointDiscovery` et `Sender` : le point de réception trouvé, les mentions d'un contenu envoyées | Implémenté, testé et fuzzé |
 | Les mentions dans Doctrine DBAL (une table, ajoutée au schéma de l'ORM) ou en mémoire | Implémenté et testé |
 | Un gabarit qui montre les mentions, l'envoi sur l'événement de publication partagé avec `phil/activitypub-bundle` et `phil/indexnow` | Pas écrit |
@@ -53,6 +54,7 @@ pour qu'une vue de la page ne prévienne aucun autre site du lecteur.
 | [Configuration](doc/fr/configuration.md) | Chaque option, avec un exemple. |
 | [Réception](doc/fr/receiving.md) | Le point de réception, la vérification, ce qui est lu d'une source, la modération, les fils, la purge, les événements, et les liens avec la modération et les commentaires. |
 | [Envoi](doc/fr/sending.md) | La découverte d'un point de réception, l'envoi, les cibles d'un contenu, les mises à jour et les suppressions. |
+| [Demandes d'accès et d'effacement](doc/fr/privacy.md) | L'export et l'effacement des mentions d'une personne, avec `phil/privacy-bundle`. |
 | [Points d'extension](doc/fr/extension-points.md) | Les services à remplacer, et quand c'est stable. |
 | [Tests](doc/fr/testing.md) | Les tests du bundle et ses cibles de fuzz. |
 | [Référence](doc/fr/reference.md) | Chaque classe et chaque service du bundle. |

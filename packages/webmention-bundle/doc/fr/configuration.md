@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35aa16c9229ca2091ac9e72761822cda818f49cf1ffd0f509bf21ee194353ae6 -->
+<!-- phil-dev source-sha256=5aa26f5be07ddf4e8fcc90a8de164a491c42b0a2c5b607adb737ac4e11f76624 -->
 # Configuration
 
 La configuration du bundle vit sous `phil_webmention` :
@@ -21,6 +21,8 @@ phil_webmention:
     connection: default
     comments:
         subjects: null
+    privacy:
+        subjects: null
 ```
 
 | Option | Défaut | Ce qu'elle fait |
@@ -39,5 +41,6 @@ phil_webmention:
 | `store` | `doctrine` | Où les mentions sont gardées : `doctrine`, ou `memory` pour les tests. |
 | `connection` | `default` | La connexion Doctrine DBAL de la table. |
 | `comments.subjects` | `null` | Le service, un `Infrastructure\Comments\CommentSubjects`, qui nomme la ressource d'une page : ses réponses montrées deviennent des commentaires de `phil/comments-bundle`, dont le bundle doit être inscrit. `null` les garde comme mentions. |
+| `privacy.subjects` | `null` | Le service, un `Application\Contract\MentionSubjects`, qui donne les adresses de la personne qu'une demande de `phil/privacy-bundle` concerne. `null` lit l'identifiant de la demande comme son adresse. |
 
 Avec `phil/moderation-bundle` inscrit, rien de plus à configurer : une mention retenue attend dans sa file.

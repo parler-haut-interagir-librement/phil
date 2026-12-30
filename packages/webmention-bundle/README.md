@@ -39,6 +39,7 @@ a view of the page tells no other site of the reader.
 | `Mentions`: the mentions shown beside a page, alone or as threads rebuilt whatever order the replies arrive in, those held, a moderator's decision, the erasure of a mention | Implemented and tested |
 | `phil:webmention:purge`: the rejected and gone mentions erased past `retention_days` (Law 25) | Implemented and tested |
 | The held mentions in the queue of `phil/moderation-bundle`, the shown replies as comments of `phil/comments-bundle` | Implemented and tested |
+| The mentions of a person in the export and the erasure of `phil/privacy-bundle` | Implemented and tested |
 | `EndpointDiscovery` and `Sender`: the endpoint found, the mentions of a content sent | Implemented, tested and fuzzed |
 | The mentions in Doctrine DBAL (one table, added to the ORM's schema) or in memory | Implemented and tested |
 | A template that shows the mentions, the sending on the publication event shared with `phil/activitypub-bundle` and `phil/indexnow` | Not written |
@@ -51,6 +52,7 @@ a view of the page tells no other site of the reader.
 | [Configuration](doc/configuration.md) | Every option, with an example. |
 | [Receiving](doc/receiving.md) | The endpoint, the verification, what is read of a source, moderation, threads, the purge, the events, and the links with the moderation and the comments. |
 | [Sending](doc/sending.md) | The discovery of an endpoint, the sending, the targets of a content, updates and deletions. |
+| [Privacy requests](doc/privacy.md) | The export and the erasure of a person's mentions, with `phil/privacy-bundle`. |
 | [Extension points](doc/extension-points.md) | The services to replace, and when they are stable. |
 | [Testing](doc/testing.md) | The bundle's tests and its fuzz targets. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |

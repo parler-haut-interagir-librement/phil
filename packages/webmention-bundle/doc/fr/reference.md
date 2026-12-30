@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a3febf7921eb45ab9933ef5704d4e30e0b9e8ae7846836d49faa11472c2bbbc8 -->
+<!-- phil-dev source-sha256=a85cb2681dc81b406f6d7a0fbd610b95538315b295e1abc81094dc3f24bba06b -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -25,8 +25,11 @@ Chaque type public du paquet, avec son rôle.
 | `Application\Event\MentionHeld` | Une mention commence à attendre un modérateur. |
 | `Application\Event\MentionShown` | Une mention devient montrée. |
 | `Application\Event\MentionWithdrawn` | Une mention montrée cesse de l'être. |
+| `Application\AuthorMentions` | Les mentions d'une personne, par les adresses de ses pages : `of()` et `forget()`. |
 | `Application\Retention` | Efface les mentions rejetées et disparues au-delà de `retention_days`. |
 | `Application\Contract\TargetPolicy` | Quelles pages acceptent des mentions. |
+| `Application\Contract\MentionSubjects` | Les adresses de la personne qu'une demande concerne. |
+| `Application\AddressSubjects` | Lit le sujet d'une demande comme son adresse. |
 | `Application\Contract\ApprovalPolicy` | Si une mention vérifiée est montrée ou retenue. |
 | `Application\HostTargetPolicy` | Accepte toute page des hôtes donnés. |
 | `Application\TrustedSources` | Montre les mentions des domaines donnés, ou toutes. |
@@ -49,6 +52,7 @@ Chaque type public du paquet, avec son rôle.
 | `Infrastructure\Comments\CommentSubjects` | La ressource d'une page selon l'application, pour `phil/comments-bundle`. |
 | `Infrastructure\Comments\RepliesAsComments` | Copie chaque réponse montrée dans `phil/comments-bundle`, la déplace sous son parent, la supprime quand elle est retirée. |
 | `Infrastructure\Comments\MentionAuthors` | Les noms des auteurs `webmention:<id>` de ces commentaires. |
+| `Infrastructure\Privacy\WebmentionPrivacy` | L'export et l'effacement des mentions d'une personne, pour `phil/privacy-bundle`. |
 | `Infrastructure\Doctrine\DbalMentionStore` | Les mentions dans une table, par Doctrine DBAL. |
 | `Infrastructure\Doctrine\MentionTables` | La table `phil_webmention_mentions`. |
 | `Infrastructure\Doctrine\MentionSchemaListener` | Ajoute la table au schéma que génère l'ORM. |

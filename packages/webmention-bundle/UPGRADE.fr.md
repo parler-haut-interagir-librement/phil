@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2eda3ca4cd9651c6096e98ca6ecdbdb07b1baca6a34e298a6d67a73ecd23d379 -->
+<!-- phil-dev source-sha256=15ff3d768f1e8ef97317ed575c47e882e368598306ece1120423cdb1a4ba2446 -->
 # Mise à niveau
 
 [English](UPGRADE.md)
@@ -10,13 +10,15 @@ Ce qu'une application fait quand elle passe d'une version mineure de `phil/webme
 
 La table ne change pas.
 
-### Trois méthodes d'un magasin de l'application
+### Quatre méthodes d'un magasin de l'application
 
 Un `Domain\Contract\MentionStore` de l'application, pour qu'une vérification ne défasse jamais une décision ou un
 effacement :
 
 - écrit `change(string $id, callable $change): ?Mention` : relire la ligne sous verrou, appliquer le changement, la
   mettre à jour, et ne jamais insérer ; rendre null quand la ligne n'est plus là ;
+- écrit `after(?string $id, int $limit): list<Mention>` : toutes les mentions par identifiant, après celle qui est
+  donnée ;
 - rend, de `remove(string $id): ?Mention`, la mention effacée, lue sous le même verrou, ou null ;
 - dans `admit()`, rend due la mention telle qu'il la garde, pas celle qu'on lui donne, et rend `true` quand elle est déjà
   due. Celle qu'il n'a pas est ajoutée par `Mention::received()`, avec l'identifiant, les adresses et la date de celle

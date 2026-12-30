@@ -85,6 +85,16 @@ interface MentionStore
     public function withStatus(MentionStatus $status, int $limit): array;
 
     /**
+     * Every mention, by identifier, a page at a time.
+     *
+     * @param ?string      $id    the last one of the page before, null for the first page
+     * @param positive-int $limit
+     *
+     * @return list<Mention>
+     */
+    public function after(?string $id, int $limit): array;
+
+    /**
      * Erases the mention, even one that cannot be read back.
      *
      * @return ?Mention the mention as it was when erased, null when there was none or it could not be read

@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.3.0-alpha. The [upgrade notes](UPGRADE.md) give the steps.
 
+### Added
+
+- With `phil/privacy-bundle` 0.6.4 or later, the mentions of a person are part of the access and erasure requests, by
+  the address of their pages: their name, address and excerpt stayed whatever they asked. `MentionSubjects`, named in
+  `privacy.subjects`, gives the addresses of a member. See [Privacy requests](doc/privacy.md).
+
 ### Security
 
 - A verification no longer undoes what a moderator did while the source was read: the mention is read again, locked,
@@ -18,8 +24,8 @@ The next version is 0.3.0-alpha. The [upgrade notes](UPGRADE.md) give the steps.
 - A refused mention stays refused when its source no longer answers, is deleted or loses its link: it became rejected or
   gone, was purged, and could be shown when the link came back. Once the page no longer links, only the source and the
   target are kept.
-- The comment of a withdrawn reply is deleted even when its page no longer takes comments; it stayed online, and its link
-  was lost. A reply whose parent arrives is no longer copied twice when the policy refuses to move it.
+- The comment of a withdrawn reply is deleted even when its page no longer takes comments; it stayed online, and its
+  link was lost. A reply whose parent arrives is no longer copied twice when the policy refuses to move it.
 
 - A source page that gives a date outside the years 1 to 9999, as `0000-00-00`, no longer breaks the reading of its
   mention, and with it the pages, the queue and the purge that list it. A mention kept so before is read without date.
@@ -32,8 +38,9 @@ The next version is 0.3.0-alpha. The [upgrade notes](UPGRADE.md) give the steps.
 
 ### Changed
 
-- **Break**: a `MentionStore` of the application adds `change()`; its `remove()` answers the mention erased, and its
-  `admit()` makes due the mention as it holds it. `Verifier::verify()` no longer adds a mention the store does not have.
+- **Break**: a `MentionStore` of the application adds `change()` and `after()`; its `remove()` answers the mention
+  erased, and its `admit()` makes due the mention as it holds it. `Verifier::verify()` no longer adds a mention the
+  store does not have.
 - Accepts `phil/comments-bundle` 0.5, the minor version its main branch opens, as well as 0.4.
 
 ## 0.2.1-alpha - 2026-12-29

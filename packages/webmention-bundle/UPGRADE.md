@@ -9,12 +9,13 @@ What an application does when it moves from one minor version of `phil/webmentio
 
 The table does not change.
 
-### Three methods of a store of the application
+### Four methods of a store of the application
 
 A `Domain\Contract\MentionStore` of the application, so that a verification never undoes a decision or an erasure:
 
 - writes `change(string $id, callable $change): ?Mention`: read the row again under a lock, apply the change, update it,
   and never insert; answer null when the row is gone;
+- writes `after(?string $id, int $limit): list<Mention>`: every mention by identifier, those after the one given;
 - answers, from `remove(string $id): ?Mention`, the mention it erased, read under the same lock, or null;
 - in `admit()`, makes due the mention as it holds it, not the one given, and answers `true` when it is due already. One
   it does not have is added by `Mention::received()`, with the identifier, the addresses and the date of the one given.

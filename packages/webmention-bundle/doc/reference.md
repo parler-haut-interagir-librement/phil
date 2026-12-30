@@ -24,8 +24,11 @@ Every public type of the package, with its role.
 | `Application\Event\MentionHeld` | A mention starts waiting for a moderator. |
 | `Application\Event\MentionShown` | A mention becomes shown. |
 | `Application\Event\MentionWithdrawn` | A shown mention stops being shown. |
+| `Application\AuthorMentions` | The mentions of a person, by the addresses of their pages: `of()` and `forget()`. |
 | `Application\Retention` | Erases the rejected and gone mentions past `retention_days`. |
 | `Application\Contract\TargetPolicy` | Which pages accept mentions. |
+| `Application\Contract\MentionSubjects` | The addresses of the person a request is about. |
+| `Application\AddressSubjects` | Reads the subject of a request as their address. |
 | `Application\Contract\ApprovalPolicy` | Whether a verified mention is shown or held. |
 | `Application\HostTargetPolicy` | Accepts every page of the hosts given. |
 | `Application\TrustedSources` | Shows the mentions of the domains given, or all of them. |
@@ -48,6 +51,7 @@ Every public type of the package, with its role.
 | `Infrastructure\Comments\CommentSubjects` | The application's resource of a page, for `phil/comments-bundle`. |
 | `Infrastructure\Comments\RepliesAsComments` | Copies each shown reply into `phil/comments-bundle`, moves it under its parent, deletes it when withdrawn. |
 | `Infrastructure\Comments\MentionAuthors` | The names of the `webmention:<id>` authors of those comments. |
+| `Infrastructure\Privacy\WebmentionPrivacy` | The export and the erasure of a person's mentions, for `phil/privacy-bundle`. |
 | `Infrastructure\Doctrine\DbalMentionStore` | The mentions in one table, through Doctrine DBAL. |
 | `Infrastructure\Doctrine\MentionTables` | The table `phil_webmention_mentions`. |
 | `Infrastructure\Doctrine\MentionSchemaListener` | Adds the table to the schema the ORM generates. |

@@ -12,6 +12,8 @@ use Phil\CommentsBundle\Domain\Repository\ThreadRepository;
 use Phil\CommentsBundle\PhilCommentsBundle;
 use Phil\ModerationBundle\Application\Reports;
 use Phil\ModerationBundle\PhilModerationBundle;
+use Phil\WebmentionBundle\Application\AddressSubjects;
+use Phil\WebmentionBundle\Application\AuthorMentions;
 use Phil\WebmentionBundle\Application\Contract\ApprovalPolicy;
 use Phil\WebmentionBundle\Application\Contract\TargetPolicy;
 use Phil\WebmentionBundle\Application\Event\MentionHeld;
@@ -38,6 +40,7 @@ use Phil\WebmentionBundle\Infrastructure\Http\ReceiveController;
 use Phil\WebmentionBundle\Infrastructure\Memory\InMemoryMentionStore;
 use Phil\WebmentionBundle\Infrastructure\Moderation\MentionTarget;
 use Phil\WebmentionBundle\Infrastructure\Moderation\QueueHeldMention;
+use Phil\WebmentionBundle\Infrastructure\Privacy\WebmentionPrivacy;
 use Phil\WebmentionBundle\PhilWebmentionBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -210,6 +213,21 @@ final class PhilWebmentionBundleTest extends TestCase
         self::assertEquals([new Reference(MentionStore::class)], $container->getDefinition(MentionAuthors::class)->getArguments());
         self::assertTrue($container->getDefinition(MentionAuthors::class)->isPublic());
         self::assertFalse($this->load([], ['PhilCommentsBundle' => 'x'])->hasDefinition(RepliesAsComments::class));
+    }
+
+    public function testTheRequestsOfThePrivacyBundle(): void
+    {
+        $container = $this->load([]);
+        $privacy = $container->getDefinition(WebmentionPrivacy::class);
+
+        self::assertTrue($privacy->hasTag('phil_privacy.exporter'));
+        self::assertTrue($privacy->hasTag('phil_privacy.eraser'));
+        self::assertEquals([new Reference(AuthorMentions::class), new Reference(AddressSubjects::class)], $privacy->getArguments());
+        self::assertTrue($container->hasDefinition(AddressSubjects::class));
+        self::assertEquals([new Reference(MentionStore::class), new Reference(Mentions::class)], $container->getDefinition(AuthorMentions::class)->getArguments());
+
+        $privacy = $this->load([['privacy' => ['subjects' => 'app.members']]])->getDefinition(WebmentionPrivacy::class);
+        self::assertEquals(new Reference('app.members'), $privacy->getArgument(1));
     }
 
     public function testABundleListThatIsNoListRegistersNoIntegration(): void

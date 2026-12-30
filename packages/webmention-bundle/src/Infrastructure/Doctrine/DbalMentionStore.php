@@ -246,6 +246,15 @@ final readonly class DbalMentionStore implements MentionStore
     }
 
     #[Override]
+    public function after(?string $id, int $limit): array
+    {
+        return array_map($this->mention(...), $this->connection->fetchFirstColumn(
+            'SELECT mention FROM '.MentionTables::MENTIONS.' WHERE id > ? ORDER BY id LIMIT '.$limit,
+            [$id ?? ''],
+        ));
+    }
+
+    #[Override]
     public function remove(string $id): ?Mention
     {
         return $this->connection->transactional(function () use ($id): ?Mention {

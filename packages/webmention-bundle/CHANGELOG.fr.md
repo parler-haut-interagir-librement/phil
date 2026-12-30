@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9bb50104ec40ecbf9a9780d4105aa95c6ef628181adbf139d481c6e0e4b56140 -->
+<!-- phil-dev source-sha256=ed91f6beab0487ee8a6a2d64cab9d9f929ede9a58ab6155e8cc01aa9f94c3208 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -11,6 +11,13 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 La prochaine version est la 0.3.0-alpha. Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 
+### Ajouté
+
+- Avec `phil/privacy-bundle` 0.6.4 ou plus récent, les mentions d'une personne font partie des demandes d'accès et
+  d'effacement, par l'adresse de ses pages : son nom, son adresse et son extrait restaient quoi qu'elle demande.
+  `MentionSubjects`, nommé dans `privacy.subjects`, donne les adresses d'un membre. Voir [Demandes d'accès et
+  d'effacement](doc/fr/privacy.md).
+
 ### Sécurité
 
 - Une vérification ne défait plus ce qu'un modérateur a fait pendant la lecture de la source : la mention est relue,
@@ -18,8 +25,8 @@ La prochaine version est la 0.3.0-alpha. Les [notes de mise à niveau](UPGRADE.f
   alors que le nom de son auteur et son extrait revenaient. Une mention renvoyée à ce moment ne ramène plus non plus
   l'ancienne copie.
 - Une mention refusée reste refusée quand sa source ne répond plus, est supprimée ou perd son lien : elle devenait
-  rejetée ou disparue, était purgée, et pouvait être montrée au retour du lien. Quand la page ne mène plus ici, seules la
-  source et la cible sont gardées.
+  rejetée ou disparue, était purgée, et pouvait être montrée au retour du lien. Quand la page ne mène plus ici, seules
+  la source et la cible sont gardées.
 - Le commentaire d'une réponse retirée est supprimé même quand sa page ne prend plus de commentaires ; il restait en
   ligne, et son lien se perdait. Une réponse dont le parent arrive n'est plus copiée deux fois quand la politique refuse
   de la déplacer.
@@ -35,9 +42,9 @@ La prochaine version est la 0.3.0-alpha. Les [notes de mise à niveau](UPGRADE.f
 
 ### Modifié
 
-- **Rupture** : un `MentionStore` de l'application ajoute `change()` ; son `remove()` rend la mention effacée, et son
-  `admit()` rend due la mention telle qu'il la garde. `Verifier::verify()` n'ajoute plus une mention que le magasin n'a
-  pas.
+- **Rupture** : un `MentionStore` de l'application ajoute `change()` et `after()` ; son `remove()` rend la mention
+  effacée, et son `admit()` rend due la mention telle qu'il la garde. `Verifier::verify()` n'ajoute plus une mention que
+  le magasin n'a pas.
 - Accepte `phil/comments-bundle` 0.5, la version mineure qu'ouvre sa branche principale, en plus de 0.4.
 
 ## 0.2.1-alpha - 2026-12-29
