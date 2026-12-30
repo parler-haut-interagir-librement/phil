@@ -21,6 +21,8 @@ final readonly class ProductView
      * @param array<string, mixed>        $schema
      * @param bool                        $reserved   whether the page varies by shopper, the sale of the product or of a
      *                                                variant being reserved: no shared cache may keep it
+     * @param int                         $minimum    the fewest units a line may hold, whose unit price `$price` is; 1
+     *                                                for a family, whose variants each have their own
      */
     public function __construct(
         public Product $product,
@@ -32,6 +34,7 @@ final readonly class ProductView
         public array $variants,
         public array $schema,
         public bool $reserved = false,
+        public int $minimum = 1,
     ) {
     }
 

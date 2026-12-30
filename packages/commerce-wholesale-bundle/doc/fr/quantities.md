@@ -79,6 +79,12 @@ reste telle qu'elle était.
 - Une ligne configurée — le même *SKU* avec d'autres valeurs d'options — est vérifiée sur sa propre quantité.
 - Changer le groupe de la commande vérifie de nouveau chaque ligne pour le nouveau groupe.
 
+## Sur une page de produit
+
+`SmallestAllowedQuantity` donne au noyau le minimum de la règle, par son port `SmallestQuantity` : une page qui montre
+un prix demande celui de cette quantité, que le gardien laisse passer, et non celui d'une seule unité. La page de
+produit de `phil/commerce-storefront-bundle` la montre avec son prix.
+
 ## Stockage
 
 Avec DoctrineBundle, une règle est une rangée de `phil_commerce_wholesale_quantity_rule` — `sku` et `customer_group`

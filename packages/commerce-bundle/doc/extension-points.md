@@ -3,8 +3,8 @@
 Nineteen ports. Modules and the application plug into the eleven that autoconfiguration tags, which `OrderModifier`,
 `Payments`, `LineOptions`, `OptionDraws`, `DeferredSales`, `OrderFreeze` and `DocumentRegister` read; the other eight
 are aliases, which the application points to its own adapters or leaves on the bundle's (see
-[installation.md](installation.md)). `StockCommitments`, `SellableStock`, `FrozenOrders`, `DocumentTypes`,
-`DocumentSeries`, `PaymentLock`, `TransitionForcing`, `OrderShipments` and `DocumentLogos` live in
+[installation.md](installation.md)). `StockCommitments`, `SellableStock`, `FrozenOrders`, `SmallestQuantity`,
+`DocumentTypes`, `DocumentSeries`, `PaymentLock`, `TransitionForcing`, `OrderShipments` and `DocumentLogos` live in
 `Phil\CommerceBundle\Application\Contract`, the others in `Phil\CommerceBundle\Application\Port`. The storage contracts
 of the domain, the events and what a returns module builds on follow them.
 
@@ -12,6 +12,7 @@ of the domain, the events and what a returns module builds on follow them.
 |---|---|---|---|
 | `SellableResolver` | `phil_commerce.sellable_resolver` | `OrderModifier`, at each line added or changed | What a reference sells |
 | `UnitPriceResolver` | `phil_commerce.unit_price_resolver` | `OrderModifier`, at each line priced | A unit price other than the base price |
+| `SmallestQuantity` | `phil_commerce.smallest_quantity` | the pages that show a price before anything is in a cart | The smallest quantity a line may hold |
 | `OrderProcessor` | `phil_commerce.order_processor` | `OrderModifier`, after each change | Recomputes one type of adjustment |
 | `PaymentGateway` | `phil_commerce.payment_gateway` | `Payments` | One payment processor |
 | `CapturingGateway` | `phil_commerce.payment_gateway` | `Payments` | A processor that authorizes first and captures later |
@@ -84,6 +85,21 @@ Invariants:
 - The context's quantity is the line's whole quantity, so that a quantity tier applies to the line, not to the
   units just added.
 - Return a price of zero or more; a discount on a price is a `Promotion` adjustment.
+
+## `SmallestQuantity`
+
+| Method | Contract |
+|---|---|
+| `smallestOf(SellableReference $reference, PricingContext $context): ?int` | The smallest quantity a line may hold of the sellable, or `null` when this service has no rule for it |
+
+A `UnitPriceResolver` may refuse a quantity with an exception, as wholesale's quantity rules do. A page that shows a
+price before anything is in a cart asks these services first, then prices the quantity they give.
+
+Invariants:
+
+- The context's own quantity says nothing: answer for its customer group and channel.
+- Of several answers, the greatest holds: no other service may refuse it.
+- An application whose own resolver refuses quantities implements this port too, or its product pages fail.
 
 ## `OrderProcessor`
 

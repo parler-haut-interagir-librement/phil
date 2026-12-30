@@ -16,6 +16,9 @@ La prochaine version est la 0.8.1-alpha.
 - `Sellable::withMaxQuantity()` : le nombre d'unités d'un article qu'une commande contient au plus, toutes lignes
   comptées. Au-delà, `OrderModifier` lève `QuantityRefused`, et la revue d'un ancien panier signale
   `CartIssueKind::QuantityAboveLimit`, qui l'empêche d'être passé ; un `match` sur les sortes doit prévoir ce cas.
+- `Application\Contract\SmallestQuantity`, étiqueté `phil_commerce.smallest_quantity` : la plus petite quantité qu'une
+  ligne peut contenir d'un article, pour une page qui montre un prix avant qu'un panier le contienne. Une application
+  dont le `UnitPriceResolver` refuse des quantités l'implémente.
 
 ### Corrigé
 

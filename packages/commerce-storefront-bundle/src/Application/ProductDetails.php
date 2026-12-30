@@ -56,7 +56,9 @@ final readonly class ProductDetails
         $now = $this->clock->now();
         $variants = $product->isFamily() ? array_values(array_filter($this->variants->variantsOf($product), static fn (Product $variant): bool => $variant->isActive())) : [];
         $names = $this->texts->of([$product, ...$variants], $locale);
-        $price = $offer->priceShown && !$product->isFamily() ? $this->prices->of(SellableReference::of(ProductSellables::TYPE, $product->sku), $channel, $now) : null;
+        $reference = SellableReference::of(ProductSellables::TYPE, $product->sku);
+        $minimum = $product->isFamily() ? 1 : $this->prices->smallestQuantity($reference, $channel, $now);
+        $price = $offer->priceShown && !$product->isFamily() ? $this->prices->of($reference, $channel, $now, quantity: $minimum) : null;
         $views = [];
         $choices = array_fill_keys($product->axes(), []);
         $reserved = $this->access->isReserved($product);
@@ -69,12 +71,15 @@ final readonly class ProductDetails
                 continue;
             }
 
+            $variantReference = SellableReference::of(ProductSellables::TYPE, $variant->sku);
+            $variantMinimum = $this->prices->smallestQuantity($variantReference, $channel, $now);
             $views[] = new VariantView(
                 $variant->sku,
                 $names->name($variant),
                 $variant->options(),
-                $variantOffer->priceShown ? $this->prices->of(SellableReference::of(ProductSellables::TYPE, $variant->sku), $channel, $now) : null,
+                $variantOffer->priceShown ? $this->prices->of($variantReference, $channel, $now, quantity: $variantMinimum) : null,
                 $variantOffer->orderable,
+                $variantMinimum,
             );
 
             foreach ($variant->options() as $axis => $value) {
@@ -91,6 +96,8 @@ final readonly class ProductDetails
         // A price the channel hides, or a family's own, which no buyer pays, is not published in the schema either.
         if (!$price instanceof Money) {
             unset($schema['offers']);
+        } elseif ($minimum > 1 && \is_array($schema['offers'] ?? null)) {
+            $schema['offers']['eligibleQuantity'] = ['@type' => 'QuantitativeValue', 'minValue' => $minimum];
         }
 
         return new ProductView(
@@ -103,6 +110,7 @@ final readonly class ProductDetails
             $views,
             $schema,
             $reserved,
+            $minimum,
         );
     }
 }

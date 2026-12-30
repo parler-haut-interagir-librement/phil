@@ -135,6 +135,7 @@ lignes, les ventilations et leur calculateur sont les types de `phil/tax` ([taxe
 | `Port\DocumentNumbering` | port | Le prochain numéro d'une série, sans trou | Implémenté par `DoctrineDocumentNumbering` |
 | `Port\SellableResolver` | port | Ce que vend une référence | Les modules et l'application l'implémentent |
 | `Port\UnitPriceResolver` | port | Un prix unitaire autre que le prix de base | Les modules et l'application l'implémentent |
+| `Contract\SmallestQuantity` | port | La plus petite quantité qu'une ligne peut contenir, pour les pages qui montrent un prix | Les modules et l'application l'implémentent |
 | `Port\OrderProcessor` | port | Recalcule un type d'ajustement | Les modules et l'application l'implémentent |
 | `Port\TaxRateResolver` | port | Les taux de `phil/tax` qui s'appliquent à une vente | `ConfiguredTaxRates`, ou celui de l'application |
 | `Port\PaymentAttemptStateStore` | port | Un état par clé avec une durée de vie | L'application l'implémente |

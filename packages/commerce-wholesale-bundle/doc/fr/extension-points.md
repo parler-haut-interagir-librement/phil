@@ -10,6 +10,7 @@ leurs contrats y sont décrits.
 |---|---|---|
 | `UnitPriceResolver` | `QuantityGuard`, les règles de quantité | `phil_commerce.unit_price_resolver`, avant les carnets de prix du catalogue et `GroupPrices` |
 | `UnitPriceResolver` | `GroupPrices`, les prix d'un groupe de clients | `phil_commerce.unit_price_resolver`, après les carnets de prix du catalogue |
+| `SmallestQuantity` | `SmallestAllowedQuantity`, le minimum des règles de quantité | `phil_commerce.smallest_quantity` |
 | `PaymentGateway` | `AccountGateway`, pour la méthode `on_account` | `phil_commerce.payment_gateway` |
 
 Un résolveur de prix propre à l'application nomme `GroupPrices` dans le `before` ou le `after` de son étiquette. Voir

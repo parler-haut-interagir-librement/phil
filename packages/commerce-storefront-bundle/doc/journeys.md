@@ -30,6 +30,11 @@ channel's price books among them, as the cart will price it — unless the chann
 to the cart while it can be ordered. A family offers its variants still sold in a list. A withdrawn or hidden product
 answers 404; one left to its direct link has its page.
 
+When a rule refuses a single unit, as those of `phil/commerce-wholesale-bundle` may, the price is that of the smallest
+quantity allowed, from the core's `SmallestQuantity` port. The page gives that quantity and what it costs, the form
+starts at it, and a variant names its own in the list. The page is the same for everyone: a rule kept for one customer
+group is not on it.
+
 A product whose sale is reserved answers 404, as one that does not exist, to a shopper its audience does not admit:
 the customer of `CustomerAccounts` in the groups of `CustomerGroups`. When its audience is announced, its page has the
 price without the form. A family leaves out the variants reserved to others. Such a page varies by shopper: it is sent
@@ -37,7 +42,8 @@ with `Cache-Control: private, no-store`. See
 [Reserved sales](https://github.com/parler-haut-interagir-librement/commerce-catalog-bundle/blob/main/doc/reserved-sales.md).
 
 The page carries the product's schema.org `Product` in a `<script type="application/ld+json">`, with no token and no
-offer when the price is hidden or the product is a family. A product the channel does not let order is `OutOfStock`.
+offer when the price is hidden or the product is a family. A minimum quantity is its offer's `eligibleQuantity`. A
+product the channel does not let order is `OutOfStock`.
 
 ## Cart — `GET /cart`, `POST /cart/add`, `POST /cart/update`
 

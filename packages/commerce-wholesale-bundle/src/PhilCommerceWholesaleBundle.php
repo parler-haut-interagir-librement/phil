@@ -11,6 +11,7 @@ use Phil\CommerceWholesaleBundle\Application\CreditSales;
 use Phil\CommerceWholesaleBundle\Application\CustomerGroups;
 use Phil\CommerceWholesaleBundle\Application\GroupPrices;
 use Phil\CommerceWholesaleBundle\Application\QuantityRules;
+use Phil\CommerceWholesaleBundle\Application\SmallestAllowedQuantity;
 use Phil\CommerceWholesaleBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\CommerceWholesaleBundle\Infrastructure\Doctrine\DoctrineWholesaleRepository;
 use Phil\CommerceWholesaleBundle\Infrastructure\Logistics\CreditShipmentAuthorization;
@@ -88,6 +89,7 @@ final class PhilCommerceWholesaleBundle extends AbstractBundle
         // The quantity rules are checked before any price is asked, the guard giving none: a refused quantity leaves the
         // order as it was.
         $services->set(QuantityGuard::class)->autowire()->tag('phil_commerce.unit_price_resolver', ['before' => [self::PRICE_BOOK_PRICES, GroupPrices::class]]);
+        $services->set(SmallestAllowedQuantity::class)->autowire()->tag('phil_commerce.smallest_quantity');
         $services->set(AllowedQuantityValidator::class)->autowire()->tag('validator.constraint_validator');
         $services->set(QuantityRules::class)->autowire()->public();
         $services->set(CustomerGroups::class)->autowire()->public();

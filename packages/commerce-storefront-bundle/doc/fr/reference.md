@@ -23,7 +23,7 @@ Chaque type public du paquet, avec son rôle. Les espaces de noms se trouvent so
 |---|---|
 | `Application\Catalogue`, `Application\CataloguePage` | La liste d'un canal, page par page, filtrée. |
 | `Application\ProductDetails`, `Application\ProductView`, `Application\VariantView` | La page d'un produit. |
-| `Application\DisplayPrices` | Le prix unitaire qu'une page affiche, d'après les résolveurs du noyau. |
+| `Application\DisplayPrices` | Le prix unitaire qu'une page affiche, d'après les résolveurs du noyau, et la plus petite quantité pour laquelle il est demandé. |
 | `Application\Carts`, `Application\ActiveCart` | Les paniers : ouvrir, trouver, ajouter, changer, retirer. |
 | `Application\CheckoutFlow`, `Application\Placement` | Le passage à la caisse : coordonnées, livraison et s'il en reste une à choisir, modes que le noyau accepte en ce moment, nouveaux prix acceptés, passation et paiement. |
 | `Application\PaymentRetries` | Payer de nouveau une commande dont le paiement a échoué ou a été abandonné, par les liens de paiement du noyau. |

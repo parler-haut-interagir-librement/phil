@@ -14,13 +14,19 @@ La prochaine version est la 0.4.1-alpha.
 ### Ajouté
 
 - La revue d'un panier qui contient plus d'unités d'un article qu'une commande ne le permet le dit, et mène au panier.
+- Un produit ou une variante vendu à partir d'une quantité minimale le dit sur sa page, avec le prix de cette quantité ;
+  le formulaire commence à elle, et le schéma la donne dans `eligibleQuantity`.
 
 ### Modifié
 
-- Exige `phil/commerce-bundle` 0.8.1, qui trouve ce problème.
+- Exige `phil/commerce-bundle` 0.8.1, qui trouve ce problème et donne la plus petite quantité d'un article.
+- Refuse `phil/commerce-wholesale-bundle` avant la 0.3.1, dont les règles de quantité faisaient échouer une page de
+  produit.
 
 ### Corrigé
 
+- La page d'un produit dont la règle de quantité refuse une seule unité, ou celle de sa famille, répondait par une
+  erreur 500 : le prix demandé est celui de la plus petite quantité permise.
 - Le client qui réclame la commande d'un invité est compté en caractères, comme la colonne le compte : 200 lettres
   accentuées étaient refusées.
 - L'erreur de la page des coordonnées dit la longueur permise d'un champ de l'adresse.

@@ -134,6 +134,7 @@ are the types of `phil/tax` ([taxes.md](taxes.md)).
 | `Port\DocumentNumbering` | port | The next number of a series, without gaps | Implemented by `DoctrineDocumentNumbering` |
 | `Port\SellableResolver` | port | What a reference sells | Modules and the application implement it |
 | `Port\UnitPriceResolver` | port | A unit price other than the base price | Modules and the application implement it |
+| `Contract\SmallestQuantity` | port | The smallest quantity a line may hold, for the pages that show a price | Modules and the application implement it |
 | `Port\OrderProcessor` | port | Recomputes one type of adjustment | Modules and the application implement it |
 | `Port\TaxRateResolver` | port | Which rates of `phil/tax` apply to a sale | `ConfiguredTaxRates`, or the application's |
 | `Port\PaymentAttemptStateStore` | port | One state per key with a time-to-live | The application implements it |

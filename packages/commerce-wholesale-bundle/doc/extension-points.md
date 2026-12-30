@@ -9,6 +9,7 @@ core and their contracts are described there.
 |---|---|---|
 | `UnitPriceResolver` | `QuantityGuard`, the quantity rules | `phil_commerce.unit_price_resolver`, before the catalogue's price books and `GroupPrices` |
 | `UnitPriceResolver` | `GroupPrices`, a customer group's prices | `phil_commerce.unit_price_resolver`, after the catalogue's price books |
+| `SmallestQuantity` | `SmallestAllowedQuantity`, the minimum of the quantity rules | `phil_commerce.smallest_quantity` |
 | `PaymentGateway` | `AccountGateway`, for the method `on_account` | `phil_commerce.payment_gateway` |
 
 A price resolver of the application's own names `GroupPrices` in its tag's `before` or `after`. See [Scope](scope.md).

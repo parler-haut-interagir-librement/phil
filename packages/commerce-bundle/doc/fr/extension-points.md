@@ -4,8 +4,8 @@
 Dix-neuf ports. Les modules et l'application se branchent aux onze que l'autoconfiguration étiquette, que lisent
 `OrderModifier`, `Payments`, `LineOptions`, `OptionDraws`, `DeferredSales`, `OrderFreeze` et `DocumentRegister` ; les
 huit autres sont des alias, que l'application fait pointer vers ses propres adaptateurs ou laisse sur ceux du bundle
-(voyez [installation.md](installation.md)). `StockCommitments`, `SellableStock`, `FrozenOrders`, `DocumentTypes`,
-`DocumentSeries`, `PaymentLock`, `TransitionForcing`, `OrderShipments` et `DocumentLogos` vivent dans
+(voyez [installation.md](installation.md)). `StockCommitments`, `SellableStock`, `FrozenOrders`, `SmallestQuantity`,
+`DocumentTypes`, `DocumentSeries`, `PaymentLock`, `TransitionForcing`, `OrderShipments` et `DocumentLogos` vivent dans
 `Phil\CommerceBundle\Application\Contract`, les autres dans `Phil\CommerceBundle\Application\Port`. Les contrats de
 stockage du domaine, les événements et ce sur quoi s'appuie un module de retours les suivent.
 
@@ -13,6 +13,7 @@ stockage du domaine, les événements et ce sur quoi s'appuie un module de retou
 |---|---|---|---|
 | `SellableResolver` | `phil_commerce.sellable_resolver` | `OrderModifier`, à chaque ligne ajoutée ou changée | Ce que vend une référence |
 | `UnitPriceResolver` | `phil_commerce.unit_price_resolver` | `OrderModifier`, à chaque ligne à laquelle il donne un prix | Un prix unitaire autre que le prix de base |
+| `SmallestQuantity` | `phil_commerce.smallest_quantity` | les pages qui montrent un prix avant qu'un panier contienne l'article | La plus petite quantité qu'une ligne peut contenir |
 | `OrderProcessor` | `phil_commerce.order_processor` | `OrderModifier`, après chaque changement | Recalcule un type d'ajustement |
 | `PaymentGateway` | `phil_commerce.payment_gateway` | `Payments` | Un processeur de paiement |
 | `CapturingGateway` | `phil_commerce.payment_gateway` | `Payments` | Un processeur qui autorise d'abord et capture plus tard |
@@ -85,6 +86,22 @@ Invariants :
 - La quantité du contexte est toute la quantité de la ligne, pour qu'un palier de quantité s'applique à la ligne, pas
   aux unités qui viennent d'être ajoutées.
 - Retournez un prix de zéro ou plus ; un rabais sur un prix est un ajustement `Promotion`.
+
+## `SmallestQuantity`
+
+| Méthode | Contrat |
+|---|---|
+| `smallestOf(SellableReference $reference, PricingContext $context): ?int` | La plus petite quantité qu'une ligne peut contenir de l'article, ou `null` quand ce service n'a pas de règle pour lui |
+
+Un `UnitPriceResolver` peut refuser une quantité par une exception, comme le font les règles de quantité de la vente en
+gros. Une page qui montre un prix avant qu'un panier contienne l'article interroge d'abord ces services, puis demande
+le prix de la quantité qu'ils donnent.
+
+Invariants :
+
+- La quantité du contexte ne dit rien : répondez pour son groupe de clients et son canal.
+- De plusieurs réponses, la plus grande l'emporte : aucun autre service ne doit la refuser.
+- Une application dont le résolveur refuse des quantités implémente aussi ce port, sinon ses pages de produit échouent.
 
 ## `OrderProcessor`
 

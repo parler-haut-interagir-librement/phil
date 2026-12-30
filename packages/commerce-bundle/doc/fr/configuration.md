@@ -109,7 +109,7 @@ des séquences de documents.
 
 L'autoconfiguration étiquette chaque service qui implémente `SellableResolver`, `UnitPriceResolver`, `OrderProcessor`,
 `PaymentGateway`, `SellableAvailability`, `SellableOptions`, `OptionDrawer`, `StockCommitments`, `SellableStock`,
-`FrozenOrders` ou `DocumentTypes` ;
+`FrozenOrders`, `SmallestQuantity` ou `DocumentTypes` ;
 les résolveurs de prix unitaire et les processeurs de commande prennent leur place avec `before` et `after` sur leur
 étiquette, qui nomment les services devant lesquels ou après lesquels ils se placent
 ([extension-points.md](extension-points.md)).

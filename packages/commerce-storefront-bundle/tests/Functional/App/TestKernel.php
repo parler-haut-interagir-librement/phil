@@ -38,6 +38,9 @@ final class TestKernel extends Kernel
     /** The environment of a store that also has phil/commerce-logistics-bundle. */
     public const string STOCKED = 'stocked';
 
+    /** The environment of a store that also has phil/commerce-wholesale-bundle. */
+    public const string WHOLESALE = 'wholesale';
+
     public function __construct(string $environment, bool $debug, private readonly ?string $databaseUrl = null)
     {
         parent::__construct($environment, $debug);

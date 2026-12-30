@@ -22,6 +22,7 @@ Chaque type public du module.
 | `Application\AccountGateway` | `final readonly class`, `PaymentGateway` du noyau | La méthode `on_account` ; les remboursements créditent la créance |
 | `Application\CustomerGroups` | `final readonly class` | Adhérer, quitter, le groupe d'un acheteur, le manque d'une commande |
 | `Application\GroupPrices` | `final readonly class`, `UnitPriceResolver` du noyau | Le prix du groupe, interrogé après les carnets de prix du catalogue |
+| `Application\SmallestAllowedQuantity` | `final readonly class`, `SmallestQuantity` du noyau | Le minimum de la règle que suit un produit, pour les pages qui montrent un prix |
 | `Application\QuantityRules` | `final readonly class` | Fixer et retirer les règles ; la règle que suit une ligne d'un *SKU* pour un groupe |
 | `Infrastructure\Doctrine\BinaryKeysListener` | `final readonly class` | Les acheteurs et les numéros de commande en `utf8mb4_bin` sur MySQL et MariaDB, au `loadClassMetadata` de l'ORM |
 | `Infrastructure\Doctrine\DoctrineWholesaleRepository` | `final readonly class` | Les trois dépôts sur le gestionnaire d'entités |
