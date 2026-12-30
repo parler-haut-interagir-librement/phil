@@ -6,6 +6,18 @@ All notable changes to `phil/commerce-pos-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.1-alpha.
+
+### Fixed
+
+- The approval of a recorded payment, and the cashier who holds or rings up a sale, are refused beyond 255 characters
+  before anything is placed or paid: they reached the column, which the database refused with an error, or MySQL cut
+  without a sign outside its strict mode.
+- A note on a cash movement longer than 255 characters is refused, and the drawer stays as it was: its end was dropped
+  without a sign.
+
 ## 0.6.0-alpha - 2026-12-29
 
 It adds three columns: the [upgrade notes](UPGRADE.md) give the migration.

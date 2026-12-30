@@ -315,6 +315,21 @@ final class StoredValueTest extends TestCase
         $this->cards()->load('7KQ2-M9XA-3TFD-W8HC', $this->cad(500), $this->at, idempotencyKey: $key);
     }
 
+    public function testANoteTooLongOpensNoCredit(): void
+    {
+        $credits = new StoreCredits($this->instruments);
+
+        try {
+            $credits->grant('ada', $this->cad(500), $this->at, str_repeat('é', 256));
+            self::fail('The note was accepted.');
+        } catch (InvalidValue $invalidValue) {
+            self::assertSame('A note on a movement holds at most 255 characters.', $invalidValue->getMessage());
+        }
+
+        self::assertSame([], $this->instruments->instruments);
+        self::assertSame(str_repeat('é', 255), $credits->grant('ada', $this->cad(500), $this->at, str_repeat('é', 255))->note);
+    }
+
     public function testAKeyOfTheLongestLengthIsKept(): void
     {
         $movement = new StoreCredits($this->instruments)->grant('ada', $this->cad(500), $this->at, idempotencyKey: str_repeat('é', 128));

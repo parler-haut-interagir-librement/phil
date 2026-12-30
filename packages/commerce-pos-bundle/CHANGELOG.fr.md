@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=081a0c43472b90845b9a878b87a3c38604a512400ecc34aea33e933605a09102 -->
+<!-- phil-dev source-sha256=9ea7a53ca597196c3544b470673a0c11cccb8ee3c2d92969332f964645a2e3cd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/commerce-pos-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.1-alpha.
+
+### Corrigé
+
+- L'approbation d'un paiement consigné, et la personne à la caisse qui met une vente en attente ou la conclut, sont
+  refusées au-delà de 255 caractères, avant que rien ne soit passé ni payé : elles atteignaient la colonne, que la base
+  refusait par une erreur, ou que MySQL coupait sans rien dire hors de son mode strict.
+- Une note de mouvement de caisse de plus de 255 caractères est refusée, et le tiroir reste comme il était : sa fin
+  était perdue sans aucun signe.
 
 ## 0.6.0-alpha - 2026-12-29
 

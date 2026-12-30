@@ -33,6 +33,9 @@ final class Movement
      */
     public const int IDEMPOTENCY_KEY_LENGTH = 128;
 
+    /** Measured in characters, as the `note` column counts them. */
+    public const int NOTE_LENGTH = 255;
+
     public Money $amount {
         get => Money::of($this->amountMinorUnits, Currency::of($this->currencyCode));
     }
@@ -61,7 +64,7 @@ final class Movement
         public readonly ?string $orderNumber,
         #[ORM\Column(name: 'payment', length: 36, nullable: true, options: ['fixed' => true])]
         public readonly ?string $payment,
-        #[ORM\Column(name: 'note', length: 255, nullable: true)]
+        #[ORM\Column(name: 'note', length: self::NOTE_LENGTH, nullable: true)]
         public readonly ?string $note,
         #[ORM\Column(name: 'issued_unit', nullable: true)]
         public readonly ?int $issuedUnit = null,
@@ -90,7 +93,7 @@ final class Movement
             $at,
             $orderNumber,
             $payment,
-            null === $note ? null : mb_substr($note, 0, 255),
+            $note,
             $issuedUnit,
             $idempotencyKey,
         );

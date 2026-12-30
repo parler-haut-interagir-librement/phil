@@ -6,6 +6,15 @@ All notable changes to `phil/commerce-stored-value-bundle` will be documented in
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.1-alpha.
+
+### Fixed
+
+- A note on a movement longer than 255 characters is refused before any value moves, by `GiftCards::load()`, `void()`
+  and `voidFor()`, `GiftCardBatches::void()` and `StoreCredits::grant()`: its end was dropped without a sign.
+
 ## 0.4.0-alpha - 2026-12-29
 
 ### Added

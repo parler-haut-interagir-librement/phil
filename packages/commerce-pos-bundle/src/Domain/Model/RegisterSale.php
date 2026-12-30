@@ -6,6 +6,7 @@ namespace Phil\CommercePosBundle\Domain\Model;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
+use Phil\CommercePosBundle\Domain\ValueObject\RegisterPerson;
 use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
@@ -61,7 +62,7 @@ final class RegisterSale
             throw InvalidValue::because(\sprintf('The savings of the sale %s are zero or more, in %s.', $orderNumber, $session->currency()->code));
         }
 
-        return new self($orderNumber, $session->id, $session->register, $by, $at, $tip->minorUnits, $tip->currency->code, $preset, $savings->minorUnits);
+        return new self($orderNumber, $session->id, $session->register, RegisterPerson::checked($by), $at, $tip->minorUnits, $tip->currency->code, $preset, $savings->minorUnits);
     }
 
     public function tip(): Money

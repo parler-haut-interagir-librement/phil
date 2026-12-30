@@ -6,6 +6,7 @@ namespace Phil\CommercePosBundle\Domain\Model;
 
 use DateTimeImmutable;
 use Doctrine\ORM\Mapping as ORM;
+use Phil\Ddd\Exception\InvalidValue;
 use Phil\Money\Currency;
 use Phil\Money\Money;
 
@@ -45,6 +46,20 @@ final class SessionPayment
 
     public static function of(string $payment, CashSession $session, string $orderNumber, string $method, Money $amount, ?string $approval, DateTimeImmutable $at): self
     {
+        self::checkApproval($approval);
+
         return new self($payment, $session->id, $orderNumber, $method, $amount->minorUnits, $amount->currency->code, $approval, $at);
+    }
+
+    /**
+     * Refuses an approval longer than its column, before the payment it goes with exists.
+     *
+     * @throws InvalidValue
+     */
+    public static function checkApproval(?string $approval): void
+    {
+        if (null !== $approval && mb_strlen($approval) > 255) {
+            throw InvalidValue::because('The approval of a payment at the register holds at most 255 characters.');
+        }
     }
 }

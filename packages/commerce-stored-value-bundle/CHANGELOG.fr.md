@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1cbce84a49ad7310a18c733d643a9481a8cbaf259b882d203030ccfc46013f55 -->
+<!-- phil-dev source-sha256=4cbe5423db4009d6b510ebee4b6301dd22d4beb7c370ca746e3a3c41f58b03cd -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-stored-value-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Corrigé
+
+- Une note de mouvement de plus de 255 caractères est refusée avant que la valeur ne bouge, par `GiftCards::load()`,
+  `void()` et `voidFor()`, `GiftCardBatches::void()` et `StoreCredits::grant()` : sa fin était perdue sans aucun signe.
 
 ## 0.4.0-alpha - 2026-12-29
 
