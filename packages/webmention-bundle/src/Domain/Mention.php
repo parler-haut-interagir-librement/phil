@@ -93,20 +93,26 @@ final readonly class Mention
 
     /**
      * The source does not link to the target, or answers 410: gone when it was verified before, rejected otherwise.
+     * A refused mention stays refused, without what its page said: the purge never erases it.
      */
     public function unlinked(bool $deleted, DateTimeImmutable $now): self
     {
+        if (MentionStatus::Refused === $this->status) {
+            return new self($this->id, $this->source, $this->target, $this->status, false, $this->receivedAt, $now, comment: $this->comment);
+        }
+
         $status = $deleted || $this->verifiedAt instanceof DateTimeImmutable ? MentionStatus::Gone : MentionStatus::Rejected;
 
         return $this->with(status: $status, due: false, verifiedAt: $now);
     }
 
     /**
-     * The source could not be read: a mention never verified is rejected, one verified before keeps what it had.
+     * The source could not be read: a mention never verified is rejected, one verified before or refused by a
+     * moderator keeps what it had.
      */
     public function unreachable(): self
     {
-        return $this->with(status: $this->verifiedAt instanceof DateTimeImmutable ? $this->status : MentionStatus::Rejected, due: false);
+        return $this->with(status: $this->verifiedAt instanceof DateTimeImmutable || MentionStatus::Refused === $this->status ? $this->status : MentionStatus::Rejected, due: false);
     }
 
     /**

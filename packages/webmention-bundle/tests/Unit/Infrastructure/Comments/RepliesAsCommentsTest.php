@@ -14,6 +14,9 @@ use Phil\Resource\ResourceReference;
 use Phil\Url\Url;
 use Phil\WebmentionBundle\Application\Event\MentionShown;
 use Phil\WebmentionBundle\Application\Event\MentionWithdrawn;
+use Phil\WebmentionBundle\Application\MentionEvents;
+use Phil\WebmentionBundle\Application\TrustedSources;
+use Phil\WebmentionBundle\Application\Verifier;
 use Phil\WebmentionBundle\Domain\Mention;
 use Phil\WebmentionBundle\Domain\MentionKind;
 use Phil\WebmentionBundle\Domain\ValueObject\CommentLink;
@@ -23,8 +26,11 @@ use Phil\WebmentionBundle\Infrastructure\Memory\InMemoryMentionStore;
 use Phil\WebmentionBundle\Tests\Fixtures\RecordedLogs;
 use Phil\WebmentionBundle\Tests\Fixtures\Web;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
+use Symfony\Component\EventDispatcher\EventDispatcher;
+use Symfony\Component\HttpClient\Response\MockResponse;
 
 #[CoversClass(RepliesAsComments::class)]
 final class RepliesAsCommentsTest extends TestCase
@@ -47,7 +53,7 @@ final class RepliesAsCommentsTest extends TestCase
         $this->logger = new RecordedLogs();
     }
 
-    private function bridge(?ResourceReference $subject = null, bool $mayComment = true, ?ResourceReference $refused = null, bool $logged = true): RepliesAsComments
+    private function bridge(?ResourceReference $subject = null, bool $mayComment = true, ?ResourceReference $refused = null, bool $logged = true, bool $withdraws = false): RepliesAsComments
     {
         $policy = $mayComment && !$refused instanceof ResourceReference ? new DefaultCommentPolicy() : new RefusingPolicy($refused);
         $comments = new Comments($this->threads, $this->comments, new MockClock(Web::at()), $policy, fn (): string => 'id-'.++$this->ids);
@@ -64,7 +70,7 @@ final class RepliesAsCommentsTest extends TestCase
             }
         };
 
-        return new RepliesAsComments($this->store, $comments, $subjects, $logged ? $this->logger : null);
+        return new RepliesAsComments($this->store, $comments, $subjects, $logged ? $this->logger : null, $withdraws ? new Comments($this->threads, $this->comments, new MockClock(Web::at())) : null);
     }
 
     private function reply(string $letter, ?string $parent = null, string $content = 'Hello', string $target = Web::TARGET, MentionKind $kind = MentionKind::Reply): Mention
@@ -226,6 +232,121 @@ final class RepliesAsCommentsTest extends TestCase
 
         $bridge->withdrawn(new MentionWithdrawn($linked));
         self::assertNull($this->store->find(str_repeat('a', 32))?->comment);
+    }
+
+    /**
+     * The reply was copied, then its page closed to comments.
+     */
+    private function copiedThenClosed(): Mention
+    {
+        $this->show($this->bridge(), $this->reply('a'));
+
+        return $this->store->find(str_repeat('a', 32)) ?? self::fail();
+    }
+
+    public function testAWithdrawnReplyLosesItsCommentOnAPageClosedToComments(): void
+    {
+        $linked = $this->copiedThenClosed();
+        self::assertNotNull($linked->comment);
+
+        $this->bridge(mayComment: false, withdraws: true)->withdrawn(new MentionWithdrawn($linked));
+
+        self::assertNull($this->comment($linked->comment));
+        self::assertNull($this->store->find($linked->id)?->comment);
+        self::assertSame([], $this->logger->records);
+    }
+
+    public function testACommentThePolicyKeepsStaysLinked(): void
+    {
+        $linked = $this->copiedThenClosed();
+        self::assertNotNull($linked->comment);
+
+        $this->bridge(mayComment: false, logged: false)->withdrawn(new MentionWithdrawn($linked));
+        $this->bridge(mayComment: false)->withdrawn(new MentionWithdrawn($linked));
+
+        self::assertNotNull($this->comment($linked->comment));
+        self::assertEquals($linked->comment, $this->store->find($linked->id)?->comment);
+        self::assertSame(['mention', 'comment', 'thread', 'reason'], array_keys($this->logger->records[0][2]));
+        self::assertSame([$linked->id, $linked->comment->comment, $linked->comment->thread], \array_slice(array_values($this->logger->records[0][2]), 0, 3));
+        self::assertCount(1, $this->logger->records);
+    }
+
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function testAReplyThePolicyDoesNotLetMoveIsNotCopiedTwice(bool $logged): void
+    {
+        $child = $this->show($this->bridge(), $this->reply('b', 'a'));
+        $grandchild = $this->show($this->bridge(), $this->reply('c', 'b'));
+        $refused = ResourceReference::of('webmention', str_repeat('b', 32));
+
+        $parent = $this->show($this->bridge(refused: $refused, logged: $logged), $this->reply('a'));
+        $this->assertInstanceOf(CommentLink::class, $child);
+
+        self::assertNotNull($this->comment($child));
+        self::assertEquals($child, $this->store->find(str_repeat('b', 32))?->comment);
+        $this->assertInstanceOf(CommentLink::class, $grandchild);
+        self::assertNull($this->comment($grandchild));
+        self::assertSame($parent?->thread, $this->store->find(str_repeat('c', 32))?->comment?->thread);
+        self::assertSame($logged ? [['mention', 'comment', 'reason']] : [], array_map(static fn (array $record): array => array_keys($record[2]), $this->logger->records));
+    }
+
+    public function testAReplyRefusedWhileItIsCopiedLeavesNoComment(): void
+    {
+        $shown = $this->reply('a');
+        $this->store->save($shown->decided(false));
+        self::assertNull($this->show($this->bridge(), $shown));
+        self::assertSame([], $this->comments->ofThreads(['id-1']));
+
+        $this->store->remove($shown->id);
+        self::assertNull($this->show($this->bridge(), $shown));
+        self::assertSame([], $this->comments->ofThreads(['id-3']));
+        self::assertNull($this->store->find($shown->id));
+    }
+
+    public function testAParentRefusedWhileItIsCopiedLeavesItsRepliesWhereTheyAre(): void
+    {
+        $child = $this->show($this->bridge(), $this->reply('b', 'a'));
+        $parent = $this->reply('a');
+        $this->store->save($parent->decided(false));
+
+        $this->bridge()->shown(new MentionShown($parent));
+        $this->assertInstanceOf(CommentLink::class, $child);
+
+        self::assertNotNull($this->comment($child));
+        self::assertEquals($child, $this->store->find(str_repeat('b', 32))?->comment);
+    }
+
+    public function testAReplyShownAgainMeanwhileKeepsItsNewComment(): void
+    {
+        $linked = $this->copiedThenClosed();
+        $again = $linked->linkedTo(CommentLink::of('other', 'comment'));
+        $this->store->save($again);
+
+        $this->bridge()->withdrawn(new MentionWithdrawn($linked));
+
+        self::assertSame($again, $this->store->find($linked->id));
+    }
+
+    public function testAParentAndItsReplyVerifiedInOnePassStayInOneThread(): void
+    {
+        $this->show($this->bridge(), $this->reply('b', 'a'));
+        $child = $this->store->find(str_repeat('b', 32)) ?? self::fail();
+        $this->store->save($child->resent());
+        $this->store->save(Web::mention('https://source.example/a', id: str_repeat('a', 32), time: '2026-12-05 09:00:00'));
+
+        $dispatcher = new EventDispatcher();
+        $bridge = $this->bridge();
+        $dispatcher->addListener(MentionShown::class, $bridge->shown(...));
+        $page = static fn (string $parent): string => '<div class="h-entry"><a class="u-in-reply-to" href="'.$parent.'"></a><a href="'.Web::TARGET.'">post</a></div>';
+        $client = Web::client(static fn (string $method, string $url): MockResponse => Web::html($page(str_ends_with($url, '/b') ? 'https://source.example/a' : Web::TARGET)));
+
+        new Verifier($this->store, $client, new TrustedSources([], true), new MockClock(Web::at()), new MentionEvents($dispatcher))->verifyDue(10);
+
+        $parent = $this->store->find(str_repeat('a', 32))?->comment;
+        $moved = $this->store->find(str_repeat('b', 32))?->comment;
+        self::assertNotNull($parent);
+        self::assertSame($parent->thread, $moved?->thread);
+        self::assertNotNull($this->comment($moved));
     }
 
     public function testAnErasedReplyLosesItsCommentAndStaysErased(): void

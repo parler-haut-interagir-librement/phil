@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=94d7076f139c825c7deb8bd19f21e4c3c8aeac9c0458613a093497a9561eeb02 -->
+<!-- phil-dev source-sha256=7e67be295d7aef3c1037b940dfa5005e6fcb0827aa0e42e2a0f557003c09aa62 -->
 # Réception
 
 ## Le point de réception
@@ -31,6 +31,9 @@ redirections sont bornés, et seuls le HTML, le XHTML et le texte brut sont lus.
 | Un autre statut que `2xx`, rien, ou une page trop coûteuse à lire | Rejetée si elle n'a jamais été vérifiée ; gardée telle quelle sinon, pour qu'un site en panne une heure n'efface pas ce qu'il disait |
 | `2xx`, sans lien vers la cible | Rejetée, ou disparue quand elle a déjà été vérifiée |
 | `2xx`, avec un lien vers la cible | Approuvée ou retenue, selon la politique d'approbation, sauf si un modérateur a déjà décidé |
+
+Une mention qu'un modérateur a refusée reste refusée, quoi que réponde sa source. Une décision ou un effacement fait
+pendant la lecture de la source tient.
 
 Une page HTML lie la cible quand un élément `a` ou `area` la nomme par `href`, ou un élément `img`, `video`, `audio`,
 `source` ou `iframe` par `src`, une fois résolu par rapport à l'adresse qui a répondu ; les fragments sont laissés hors
@@ -123,7 +126,7 @@ mentions.
 
 - Une réponse à une réponse déjà copiée lui répond dans le même fil ; sinon, elle ouvre un fil sur la page.
 - Quand un parent arrive après ses réponses, leurs commentaires passent dans son fil : chaque réponse paraît une fois.
-- Une réponse retirée voit son commentaire supprimé.
+- Une réponse retirée voit son commentaire supprimé, même sur une page qui ne prend plus de commentaires.
 
 La `CommentPolicy` de l'application doit laisser les auteurs `webmention` commenter ces ressources ; un refus est
 journalisé en avertissement et la réponse reste une mention. `MentionAuthors::name()` donne le nom que son

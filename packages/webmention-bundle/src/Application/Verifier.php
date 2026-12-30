@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\WebmentionBundle\Application;
 
+use Closure;
 use DateInterval;
 use Phil\SafeHttp\Exception\SafeHttpException;
 use Phil\SafeHttp\ReadRule;
@@ -30,6 +31,9 @@ use Psr\Clock\ClockInterface;
  * Each attempt is written before the source is read: a mention whose verification kills the process passes behind the
  * others, and after MAX_ATTEMPTS of them its source counts as one that does not answer. A mention another process is
  * verifying is left to it.
+ *
+ * The source is read before the mention is locked, then the result applies to the mention as the store holds it: a
+ * decision made while the source was read stands, and a mention erased meanwhile stays erased.
  *
  * A mention that starts waiting for a moderator, becomes shown or stops being shown is told by MentionEvents.
  */
@@ -77,7 +81,8 @@ final readonly class Verifier
     }
 
     /**
-     * @return Mention the mention as saved, or the one given when another process is verifying it
+     * @return Mention the mention as saved, or the one given when another process is verifying it, or when the store does
+     *                 not have it, erased meanwhile
      */
     public function verify(Mention $mention): Mention
     {
@@ -88,42 +93,76 @@ final readonly class Verifier
             return $mention;
         }
 
-        $verified = $attempts > self::MAX_ATTEMPTS ? $mention->unreachable() : $this->read($mention);
-        $this->store->save($verified);
-        $this->events->dispatch($mention, $verified);
+        $change = $attempts > self::MAX_ATTEMPTS ? $this->unreachable() : $this->read($mention);
+        $before = null;
+        $verified = $this->store->change($mention->id, static function (Mention $kept) use (&$before, $change): Mention {
+            $before = $kept;
+
+            return $change($kept);
+        });
+
+        if (!$verified instanceof Mention) {
+            return $mention;
+        }
+
+        $this->events->dispatch($before, $verified);
 
         return $verified;
     }
 
-    private function read(Mention $mention): Mention
+    /**
+     * @return Closure(Mention): Mention
+     */
+    private function unreachable(): Closure
+    {
+        return static fn (Mention $kept): Mention => $kept->unreachable();
+    }
+
+    /**
+     * @return Closure(Mention): Mention what the source answered, to apply to the mention as the store holds it
+     */
+    private function read(Mention $mention): Closure
     {
         try {
             $response = $this->client->get($mention->source, new ReadRule(self::ACCEPT, ['text/html', 'application/xhtml+xml', 'text/plain']));
         } catch (SafeHttpException) {
-            return $mention->unreachable();
+            return $this->unreachable();
         }
 
         if (410 === $response->status) {
-            return $mention->unlinked(true, $this->clock->now());
+            return $this->unlinked(true);
         }
 
         if (!$response->isSuccessful()) {
-            return $mention->unreachable();
+            return $this->unreachable();
         }
 
         try {
             $page = SourcePage::of($response->mediaType(), $response->body, $response->url);
         } catch (UnreadablePage) {
-            return $mention->unreachable();
+            return $this->unreachable();
         }
 
         if (!$page->linksTo($mention->target)) {
-            return $mention->unlinked(false, $this->clock->now());
+            return $this->unlinked(false);
         }
 
         $facts = $page->facts($mention->target);
 
-        return $mention->verified($facts->kind, $facts->author, $facts->content, $facts->published, $this->approves($mention, $response->url), $this->clock->now(), $facts->replyTo);
+        $approved = $this->approves($mention, $response->url);
+        $now = $this->clock->now();
+
+        return static fn (Mention $kept): Mention => $kept->verified($facts->kind, $facts->author, $facts->content, $facts->published, $approved, $now, $facts->replyTo);
+    }
+
+    /**
+     * @return Closure(Mention): Mention
+     */
+    private function unlinked(bool $deleted): Closure
+    {
+        $now = $this->clock->now();
+
+        return static fn (Mention $kept): Mention => $kept->unlinked($deleted, $now);
     }
 
     /**

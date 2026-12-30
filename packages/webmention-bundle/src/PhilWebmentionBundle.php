@@ -7,6 +7,9 @@ namespace Phil\WebmentionBundle;
 use LogicException;
 use Override;
 use Phil\CommentsBundle\Application\Comments;
+use Phil\CommentsBundle\Application\DefaultCommentPolicy;
+use Phil\CommentsBundle\Domain\Repository\CommentRepository;
+use Phil\CommentsBundle\Domain\Repository\ThreadRepository;
 use Phil\ModerationBundle\Application\Contract\ModerationTarget;
 use Phil\ModerationBundle\Application\Reports;
 use Phil\SafeHttp\Limits;
@@ -41,6 +44,7 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
@@ -230,8 +234,11 @@ final class PhilWebmentionBundle extends AbstractBundle
                 throw new LogicException('"phil_webmention.comments.subjects" turns replies into comments of phil/comments-bundle: register its bundle, or leave the option out.');
             }
 
+            // Comments::delete() asks the policy of the application, which may refuse a page closed to comments.
+            $services->set('phil_webmention.comment_withdrawals', Comments::class)
+                ->args([new Reference(ThreadRepository::class), new Reference(CommentRepository::class), new Reference(ClockInterface::class), new Definition(DefaultCommentPolicy::class), null, new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE)]);
             $services->set(RepliesAsComments::class)
-                ->args([new Reference(MentionStore::class), new Reference(Comments::class), new Reference($config['comments']['subjects']), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+                ->args([new Reference(MentionStore::class), new Reference(Comments::class), new Reference($config['comments']['subjects']), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference('phil_webmention.comment_withdrawals')])
                 ->tag('kernel.event_listener', ['event' => MentionShown::class, 'method' => 'shown'])
                 ->tag('kernel.event_listener', ['event' => MentionWithdrawn::class, 'method' => 'withdrawn']);
             $services->set(MentionAuthors::class)->args([new Reference(MentionStore::class)])->public();

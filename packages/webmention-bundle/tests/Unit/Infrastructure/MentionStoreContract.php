@@ -81,6 +81,56 @@ abstract class MentionStoreContract extends TestCase
         self::assertCount(2, $store->due(10));
     }
 
+    public function testAnAdmissionKeepsWhatWasDecidedMeanwhile(): void
+    {
+        $store = $this->store();
+        $found = Web::mention()->verified(MentionKind::Reply, Author::of('Ada', null), 'Hello', null, true, Web::at());
+        $store->save($found->decided(false));
+
+        self::assertTrue($store->admit($found->resent(), 1));
+        self::assertEquals($found->decided(false)->resent(), $store->find(Web::ID));
+        self::assertTrue($store->admit($found->resent(), 1), 'it is due already');
+    }
+
+    public function testAnAdmissionBringsBackNothingOfAMentionErasedMeanwhile(): void
+    {
+        $store = $this->store();
+
+        self::assertTrue($store->admit(Web::mention()->verified(MentionKind::Reply, Author::of('Ada', null), 'Hello', null, true, Web::at())->resent(), 1));
+        self::assertEquals(Web::mention(), $store->find(Web::ID));
+    }
+
+    public function testAMentionIsChangedAsTheStoreHoldsIt(): void
+    {
+        $store = $this->store();
+        $store->save(Web::mention());
+        $store->attempt(Web::ID, Web::at('2026-12-05 10:10:00'), Web::at());
+
+        $changed = $store->change(Web::ID, static fn (Mention $kept): Mention => $kept->decided(true));
+
+        self::assertEquals(Web::mention()->decided(true), $changed);
+        self::assertEquals($changed, $store->find(Web::ID));
+        self::assertEquals($changed, $store->change(Web::ID, static fn (Mention $kept): Mention => $kept));
+        self::assertSame(2, $store->attempt(Web::ID, Web::at('2026-12-05 10:20:00'), Web::at('2026-12-05 10:15:00')));
+    }
+
+    public function testAChangeNeverAddsAMention(): void
+    {
+        $store = $this->store();
+
+        self::assertNull($store->change(Web::ID, static fn (Mention $kept): Mention => $kept));
+        self::assertNull($store->find(Web::ID));
+    }
+
+    public function testAMentionSavedAsItWasStaysOne(): void
+    {
+        $store = $this->store();
+        $store->save(Web::mention());
+        $store->save(Web::mention());
+
+        self::assertCount(1, $store->due(10));
+    }
+
     public function testTheMentionsDueTheOldestFirst(): void
     {
         $store = $this->store();
@@ -175,7 +225,8 @@ abstract class MentionStoreContract extends TestCase
         $store->save(Web::mention());
         $store->save(Web::mention('https://source.example/2', id: str_repeat('b', 32)));
 
-        $store->remove(Web::ID);
+        self::assertEquals(Web::mention(), $store->remove(Web::ID));
+        self::assertNull($store->remove(Web::ID));
 
         self::assertNull($store->find(Web::ID));
         self::assertNull($store->findPair(Web::url(Web::SOURCE), Web::url(Web::TARGET)));

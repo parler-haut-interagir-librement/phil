@@ -10,6 +10,7 @@ use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Tools\DsnParser;
 use Override;
 use Phil\WebmentionBundle\Domain\Mention;
+use Phil\WebmentionBundle\Domain\MentionStatus;
 use Phil\WebmentionBundle\Infrastructure\Doctrine\DbalMentionStore;
 use Phil\WebmentionBundle\Infrastructure\Doctrine\MentionTables;
 use Phil\WebmentionBundle\Tests\Fixtures\Web;
@@ -68,6 +69,33 @@ abstract class ServerTestCase extends TestCase
         self::assertSame(0, new DbalMentionStore($this->other)->attempt(Web::ID, Web::at('2026-12-05 10:10:00'), Web::at('2026-12-05 10:05:00')));
         self::assertSame([str_repeat('b', 32), Web::ID], array_map(static fn (Mention $mention): string => $mention->id, new DbalMentionStore($this->other)->due(10)));
         self::assertSame(2, new DbalMentionStore($this->other)->attempt(Web::ID, Web::at('2026-12-05 10:15:00'), Web::at('2026-12-05 10:10:00')));
+    }
+
+    public function testAChangeReadsWhatAnotherConnectionDecided(): void
+    {
+        $store = new DbalMentionStore($this->connection);
+        $store->save(Web::mention());
+
+        $found = $store->find(Web::ID);
+        new DbalMentionStore($this->other)->change(Web::ID, static fn (Mention $kept): Mention => $kept->decided(false));
+
+        self::assertSame(MentionStatus::Refused, $store->change(Web::ID, static fn (Mention $kept): Mention => $kept->unreachable())?->status);
+        self::assertTrue($store->admit($found?->resent() ?? self::fail(), 1));
+        self::assertSame(MentionStatus::Refused, $store->find(Web::ID)?->status);
+
+        new DbalMentionStore($this->other)->remove(Web::ID);
+        self::assertNull($store->change(Web::ID, static fn (Mention $kept): Mention => $kept));
+        self::assertSame(0, $store->countDue());
+    }
+
+    public function testAMentionThatDidNotChangeIsSaved(): void
+    {
+        $store = new DbalMentionStore($this->connection);
+        $store->save(Web::mention()->decided(true));
+        $store->save(Web::mention()->decided(true));
+        $store->change(Web::ID, static fn (Mention $kept): Mention => $kept->decided(true));
+
+        self::assertEquals(Web::mention()->decided(true), $store->find(Web::ID));
     }
 
     public function testTheQueueIsBounded(): void

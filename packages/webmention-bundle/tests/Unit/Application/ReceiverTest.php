@@ -6,6 +6,7 @@ namespace Phil\WebmentionBundle\Tests\Unit\Application;
 
 use Phil\WebmentionBundle\Application\HostTargetPolicy;
 use Phil\WebmentionBundle\Application\Receiver;
+use Phil\WebmentionBundle\Domain\Contract\MentionStore;
 use Phil\WebmentionBundle\Domain\Exception\MentionRefused;
 use Phil\WebmentionBundle\Domain\MentionKind;
 use Phil\WebmentionBundle\Domain\MentionStatus;
@@ -47,7 +48,7 @@ final class ReceiverTest extends TestCase
         self::assertSame(MentionStatus::Pending, $mention->status);
         self::assertTrue($mention->due);
         self::assertEquals(Web::at(), $mention->receivedAt);
-        self::assertSame($mention, $this->store->find($mention->id));
+        self::assertEquals($mention, $this->store->find($mention->id));
         self::assertNotSame($mention->id, $this->receiver()->receive(Web::SOURCE, 'https://example.com/other')->id);
     }
 
@@ -99,14 +100,24 @@ final class ReceiverTest extends TestCase
         self::assertTrue($again->due);
         self::assertSame(MentionStatus::Approved, $again->status);
         self::assertEquals(Web::at(), $again->receivedAt);
-        self::assertSame($again, $this->store->find($first->id));
+        self::assertEquals($again, $this->store->find($first->id));
+    }
+
+    public function testAPairStillDueTakesNoLock(): void
+    {
+        $due = Web::mention();
+        $store = $this->createMock(MentionStore::class);
+        $store->method('findPair')->willReturn($due);
+        $store->expects($this->never())->method('admit');
+
+        self::assertSame($due, new Receiver($store, new HostTargetPolicy(['example.com']), new MockClock(Web::at()), 1)->receive(Web::SOURCE, Web::TARGET));
     }
 
     public function testAPairStillDueIsLeftAsItIs(): void
     {
         $first = $this->receiver(1)->receive(Web::SOURCE, Web::TARGET);
 
-        self::assertSame($first, $this->receiver(1)->receive(Web::SOURCE, Web::TARGET));
+        self::assertEquals($first, $this->receiver(1)->receive(Web::SOURCE, Web::TARGET));
     }
 
     /**

@@ -106,13 +106,13 @@ final readonly class Mentions
      */
     public function decide(string $id, bool $approved): ?Mention
     {
-        $before = $this->store->find($id);
-        $mention = $before?->decided($approved);
+        $before = null;
+        $mention = $this->store->change($id, static function (Mention $kept) use (&$before, $approved): Mention {
+            $before = $kept;
 
-        if ($mention instanceof Mention) {
-            $this->store->save($mention);
-            $this->events->dispatch($before, $mention);
-        }
+            return $kept->decided($approved);
+        });
+        $this->events->dispatch($before, $mention);
 
         return $mention;
     }
@@ -122,9 +122,7 @@ final readonly class Mentions
      */
     public function forget(string $id): void
     {
-        $before = $this->store->find($id);
-        $this->store->remove($id);
-        $this->events->dispatch($before, null);
+        $this->events->dispatch($this->store->remove($id), null);
     }
 
     /**

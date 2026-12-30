@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c12b40b0e6a1d745491bc41f5cd04426fe3d66449c184f83cd201de962338e7 -->
+<!-- phil-dev source-sha256=acd1a0190ffad2d60f654f97b6b0f5261fc1bbde9999d1e4008b8eb8b54a8082 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,10 +9,32 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.2.2-alpha.
+La prochaine version est la 0.3.0-alpha. Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
+
+### Sécurité
+
+- Une vérification ne défait plus ce qu'un modérateur a fait pendant la lecture de la source : la mention est relue,
+  verrouillée, avant d'être écrite. Refusée entre-temps, elle reste refusée ; effacée entre-temps, elle reste effacée,
+  alors que le nom de son auteur et son extrait revenaient. Une mention renvoyée à ce moment ne ramène plus non plus
+  l'ancienne copie.
+- Une mention refusée reste refusée quand sa source ne répond plus, est supprimée ou perd son lien : elle devenait
+  rejetée ou disparue, était purgée, et pouvait être montrée au retour du lien. Quand la page ne mène plus ici, seules la
+  source et la cible sont gardées.
+- Le commentaire d'une réponse retirée est supprimé même quand sa page ne prend plus de commentaires ; il restait en
+  ligne, et son lien se perdait. Une réponse dont le parent arrive n'est plus copiée deux fois quand la politique refuse
+  de la déplacer.
+
+### Corrigé
+
+- Sur MySQL et MariaDB, enregistrer une mention qui n'a pas changé, comme l'approuver deux fois, n'échoue plus sur une
+  clé en double.
+- Une réponse vérifiée dans le même passage que son parent garde le lien vers son nouveau commentaire.
 
 ### Modifié
 
+- **Rupture** : un `MentionStore` de l'application ajoute `change()` ; son `remove()` rend la mention effacée, et son
+  `admit()` rend due la mention telle qu'il la garde. `Verifier::verify()` n'ajoute plus une mention que le magasin n'a
+  pas.
 - Accepte `phil/comments-bundle` 0.5, la version mineure qu'ouvre sa branche principale, en plus de 0.4.
 
 ## 0.2.1-alpha - 2026-12-29

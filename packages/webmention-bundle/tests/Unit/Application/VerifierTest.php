@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Phil\WebmentionBundle\Tests\Unit\Application;
 
+use Closure;
 use LogicException;
 use Phil\SafeHttp\SafeHttpClient;
 use Phil\WebmentionBundle\Application\Event\MentionHeld;
 use Phil\WebmentionBundle\Application\Event\MentionWithdrawn;
 use Phil\WebmentionBundle\Application\MentionEvents;
+use Phil\WebmentionBundle\Application\Mentions;
 use Phil\WebmentionBundle\Application\TrustedSources;
 use Phil\WebmentionBundle\Application\Verifier;
 use Phil\WebmentionBundle\Domain\Mention;
@@ -18,6 +20,7 @@ use Phil\WebmentionBundle\Infrastructure\Memory\InMemoryMentionStore;
 use Phil\WebmentionBundle\Tests\Fixtures\RecordedEvents;
 use Phil\WebmentionBundle\Tests\Fixtures\Web;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Clock\MockClock;
@@ -41,6 +44,13 @@ final class VerifierTest extends TestCase
         return new Verifier($this->store, $client, $approval, new MockClock(Web::at('2026-12-05 11:00:00')));
     }
 
+    private function saved(Mention $mention): Mention
+    {
+        $this->store->save($mention);
+
+        return $mention;
+    }
+
     public function testALinkingSourceIsHeldWithItsFacts(): void
     {
         $requests = [];
@@ -50,7 +60,7 @@ final class VerifierTest extends TestCase
             return Web::html(self::LINKING);
         });
 
-        $verified = $this->verifier($client)->verify(Web::mention());
+        $verified = $this->verifier($client)->verify($this->saved(Web::mention()));
 
         self::assertSame(MentionStatus::Held, $verified->status);
         self::assertFalse($verified->due);
@@ -65,7 +75,7 @@ final class VerifierTest extends TestCase
 
     public function testATrustedSourceIsApproved(): void
     {
-        $verified = $this->verifier(Web::client([Web::html(self::LINKING)]), new TrustedSources(['source.example']))->verify(Web::mention());
+        $verified = $this->verifier(Web::client([Web::html(self::LINKING)]), new TrustedSources(['source.example']))->verify($this->saved(Web::mention()));
 
         self::assertSame(MentionStatus::Approved, $verified->status);
     }
@@ -77,7 +87,7 @@ final class VerifierTest extends TestCase
             Web::html(self::LINKING),
         ]);
 
-        $verified = $this->verifier($client, new TrustedSources(['source.example']))->verify(Web::mention());
+        $verified = $this->verifier($client, new TrustedSources(['source.example']))->verify($this->saved(Web::mention()));
 
         self::assertSame(MentionStatus::Held, $verified->status);
         self::assertSame(Web::SOURCE, $verified->source->toString());
@@ -91,7 +101,7 @@ final class VerifierTest extends TestCase
             Web::html(self::LINKING),
         ]);
 
-        self::assertSame(MentionStatus::Approved, $this->verifier($client, new TrustedSources(['source.example']))->verify(Web::mention())->status);
+        self::assertSame(MentionStatus::Approved, $this->verifier($client, new TrustedSources(['source.example']))->verify($this->saved(Web::mention()))->status);
     }
 
     public function testAnUntrustedSourceRedirectingToATrustedDomainIsHeld(): void
@@ -101,12 +111,12 @@ final class VerifierTest extends TestCase
             Web::html(self::LINKING),
         ]);
 
-        self::assertSame(MentionStatus::Held, $this->verifier($client, new TrustedSources(['source.example']))->verify(Web::mention('https://other.example/notes/1'))->status);
+        self::assertSame(MentionStatus::Held, $this->verifier($client, new TrustedSources(['source.example']))->verify($this->saved(Web::mention('https://other.example/notes/1')))->status);
     }
 
     public function testAPlainTextSourceIsRead(): void
     {
-        $verified = $this->verifier(Web::client([new MockResponse('See https://example.com/post', ['response_headers' => ['Content-Type' => 'text/plain']])]))->verify(Web::mention());
+        $verified = $this->verifier(Web::client([new MockResponse('See https://example.com/post', ['response_headers' => ['Content-Type' => 'text/plain']])]))->verify($this->saved(Web::mention()));
 
         self::assertSame(MentionStatus::Held, $verified->status);
     }
@@ -118,19 +128,19 @@ final class VerifierTest extends TestCase
             Web::html('<a href="../post">post</a>'),
         ]);
 
-        self::assertSame(MentionStatus::Held, $this->verifier($client)->verify(Web::mention())->status);
+        self::assertSame(MentionStatus::Held, $this->verifier($client)->verify($this->saved(Web::mention()))->status);
     }
 
     public function testAnImageIsNotRead(): void
     {
-        $verified = $this->verifier(Web::client([new MockResponse('https://example.com/post', ['response_headers' => ['Content-Type' => 'image/png']])]))->verify(Web::mention());
+        $verified = $this->verifier(Web::client([new MockResponse('https://example.com/post', ['response_headers' => ['Content-Type' => 'image/png']])]))->verify($this->saved(Web::mention()));
 
         self::assertSame(MentionStatus::Rejected, $verified->status);
     }
 
     public function testASourceWithoutTheLinkIsRejected(): void
     {
-        $verified = $this->verifier(Web::client([Web::html('<a href="https://example.com/">home</a>')]))->verify(Web::mention());
+        $verified = $this->verifier(Web::client([Web::html('<a href="https://example.com/">home</a>')]))->verify($this->saved(Web::mention()));
 
         self::assertSame(MentionStatus::Rejected, $verified->status);
         self::assertEquals(Web::at('2026-12-05 11:00:00'), $verified->verifiedAt);
@@ -141,8 +151,8 @@ final class VerifierTest extends TestCase
     {
         $shown = Web::mention()->verified(MentionKind::Mention, null, '', null, true, Web::at())->resent();
 
-        self::assertSame(MentionStatus::Gone, $this->verifier(Web::client([Web::html('', 410)]))->verify($shown)->status);
-        self::assertSame(MentionStatus::Gone, $this->verifier(Web::client([Web::html('', 410)]))->verify(Web::mention())->status);
+        self::assertSame(MentionStatus::Gone, $this->verifier(Web::client([Web::html('', 410)]))->verify($this->saved($shown))->status);
+        self::assertSame(MentionStatus::Gone, $this->verifier(Web::client([Web::html('', 410)]))->verify($this->saved(Web::mention()))->status);
     }
 
     #[TestWith([404])]
@@ -154,19 +164,19 @@ final class VerifierTest extends TestCase
         $shown = Web::mention()->verified(MentionKind::Mention, null, 'kept', null, true, Web::at())->resent();
         $headers = 302 === $status ? ['Location' => 'http://10.0.0.1/'] : [];
 
-        $kept = $this->verifier(Web::client([Web::html(self::LINKING, $status, $headers)]))->verify($shown);
+        $kept = $this->verifier(Web::client([Web::html(self::LINKING, $status, $headers)]))->verify($this->saved($shown));
 
         self::assertSame(MentionStatus::Approved, $kept->status);
         self::assertSame('kept', $kept->content);
         self::assertFalse($kept->due);
-        self::assertSame(MentionStatus::Rejected, $this->verifier(Web::client([Web::html(self::LINKING, $status, $headers)]))->verify(Web::mention())->status);
+        self::assertSame(MentionStatus::Rejected, $this->verifier(Web::client([Web::html(self::LINKING, $status, $headers)]))->verify($this->saved(Web::mention()))->status);
     }
 
     public function testAPrivateSourceIsNeverRead(): void
     {
         $client = Web::client(static fn (): MockResponse => throw new LogicException('The private address was read.'));
 
-        self::assertSame(MentionStatus::Rejected, $this->verifier($client)->verify(Web::mention('https://private.example/'))->status);
+        self::assertSame(MentionStatus::Rejected, $this->verifier($client)->verify($this->saved(Web::mention('https://private.example/')))->status);
     }
 
     public function testTheMentionsDueAreVerifiedTheOldestFirst(): void
@@ -202,7 +212,7 @@ final class VerifierTest extends TestCase
     public function testTheParentOfAReplyIsKept(): void
     {
         $page = '<div class="h-entry"><a class="u-in-reply-to" href="https://other.example/notes/9">parent</a><a href="https://example.com/post">post</a></div>';
-        $verified = $this->verifier(Web::client([Web::html($page)]))->verify(Web::mention());
+        $verified = $this->verifier(Web::client([Web::html($page)]))->verify($this->saved(Web::mention()));
 
         self::assertSame(MentionKind::Reply, $verified->kind);
         self::assertSame('https://other.example/notes/9', $verified->replyTo?->toString());
@@ -280,14 +290,68 @@ final class VerifierTest extends TestCase
         self::assertSame(1 - $verified, $this->store->countDue());
     }
 
+    /**
+     * A source that answers once a moderator did something meanwhile.
+     *
+     * @param Closure(Mentions): mixed $meanwhile
+     */
+    private function answersAfter(Closure $meanwhile, MockResponse $response, RecordedEvents $recorded = new RecordedEvents()): Verifier
+    {
+        $client = Web::client(function () use ($meanwhile, $response): MockResponse {
+            $meanwhile(new Mentions($this->store));
+
+            return $response;
+        });
+
+        return new Verifier($this->store, $client, new TrustedSources([], true), new MockClock(Web::at('2026-12-05 11:00:00')), new MentionEvents($recorded));
+    }
+
+    /**
+     * @return iterable<string, array{MockResponse}>
+     */
+    public static function answers(): iterable
+    {
+        yield 'the link' => [Web::html(self::LINKING)];
+        yield 'no link' => [Web::html('')];
+        yield 'deleted' => [Web::html('', 410)];
+        yield 'an error' => [Web::html('', 500)];
+    }
+
+    #[DataProvider('answers')]
+    public function testAMentionRefusedWhileItsSourceIsReadStaysRefused(MockResponse $response): void
+    {
+        $recorded = new RecordedEvents();
+        $shown = Web::mention()->verified(MentionKind::Mention, null, '', null, true, Web::at())->resent();
+
+        $verified = $this->answersAfter(static fn (Mentions $mentions): ?Mention => $mentions->decide(Web::ID, false), $response, $recorded)->verify($this->saved($shown));
+
+        self::assertSame(MentionStatus::Refused, $verified->status);
+        self::assertFalse($verified->due);
+        self::assertSame($verified, $this->store->find(Web::ID));
+        self::assertSame([], $recorded->events, 'the refusal told the withdrawal already');
+    }
+
+    #[DataProvider('answers')]
+    public function testAMentionErasedWhileItsSourceIsReadStaysErased(MockResponse $response): void
+    {
+        $recorded = new RecordedEvents();
+        $this->saved(Web::mention());
+
+        $verified = $this->answersAfter(static fn (Mentions $mentions): null => $mentions->forget(Web::ID), $response, $recorded)->verifyDue(1);
+
+        self::assertSame([], $verified);
+        self::assertNull($this->store->find(Web::ID));
+        self::assertSame([], $recorded->events);
+    }
+
     public function testAChangeOfStatusIsTold(): void
     {
         $recorded = new RecordedEvents();
         $verifier = new Verifier($this->store, Web::client([Web::html(self::LINKING), Web::html('', 410)]), new TrustedSources(), new MockClock(Web::at()), new MentionEvents($recorded));
 
-        $held = $verifier->verify(Web::mention());
+        $held = $verifier->verify($this->saved(Web::mention()));
         $shown = $held->decided(true);
-        $gone = $verifier->verify($shown->resent());
+        $gone = $verifier->verify($this->saved($shown->resent()));
 
         self::assertEquals([new MentionHeld($held), new MentionWithdrawn($shown->resent())], $recorded->events);
         self::assertSame($gone, $this->store->find(Web::ID));

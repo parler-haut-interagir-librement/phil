@@ -6,6 +6,9 @@ namespace Phil\WebmentionBundle\Tests\Unit;
 
 use LogicException;
 use Phil\CommentsBundle\Application\Comments;
+use Phil\CommentsBundle\Application\DefaultCommentPolicy;
+use Phil\CommentsBundle\Domain\Repository\CommentRepository;
+use Phil\CommentsBundle\Domain\Repository\ThreadRepository;
 use Phil\CommentsBundle\PhilCommentsBundle;
 use Phil\ModerationBundle\Application\Reports;
 use Phil\ModerationBundle\PhilModerationBundle;
@@ -43,6 +46,7 @@ use Psr\Clock\ClockInterface;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
@@ -192,12 +196,16 @@ final class PhilWebmentionBundleTest extends TestCase
         $container = $this->load([['comments' => ['subjects' => 'app.subjects']]], ['PhilCommentsBundle' => PhilCommentsBundle::class]);
 
         self::assertEquals(
-            [new Reference(MentionStore::class), new Reference(Comments::class), new Reference('app.subjects'), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)],
+            [new Reference(MentionStore::class), new Reference(Comments::class), new Reference('app.subjects'), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference('phil_webmention.comment_withdrawals')],
             $container->getDefinition(RepliesAsComments::class)->getArguments(),
         );
         self::assertSame(
             [['event' => MentionShown::class, 'method' => 'shown'], ['event' => MentionWithdrawn::class, 'method' => 'withdrawn']],
             $container->getDefinition(RepliesAsComments::class)->getTag('kernel.event_listener'),
+        );
+        self::assertEquals(
+            [new Reference(ThreadRepository::class), new Reference(CommentRepository::class), new Reference(ClockInterface::class), new Definition(DefaultCommentPolicy::class), null, new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE)],
+            $container->getDefinition('phil_webmention.comment_withdrawals')->getArguments(),
         );
         self::assertEquals([new Reference(MentionStore::class)], $container->getDefinition(MentionAuthors::class)->getArguments());
         self::assertTrue($container->getDefinition(MentionAuthors::class)->isPublic());
