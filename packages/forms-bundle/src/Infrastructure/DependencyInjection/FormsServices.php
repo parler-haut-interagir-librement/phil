@@ -16,6 +16,7 @@ use Phil\FormsBundle\Application\EntryNotifier;
 use Phil\FormsBundle\Application\HmacEmailDigester;
 use Phil\FormsBundle\Application\Retention;
 use Phil\FormsBundle\Application\SealedValues;
+use Phil\FormsBundle\Application\SentKeys;
 use Phil\FormsBundle\Application\Submissions;
 use Phil\FormsBundle\Domain\Contract\AbandonmentCounts;
 use Phil\FormsBundle\Domain\Contract\AttachmentStore;
@@ -23,6 +24,7 @@ use Phil\FormsBundle\Domain\Contract\ChoicePlaces;
 use Phil\FormsBundle\Domain\Contract\ConditionEvaluator;
 use Phil\FormsBundle\Domain\Contract\EntryAttachments;
 use Phil\FormsBundle\Domain\Contract\FieldSealer;
+use Phil\FormsBundle\Domain\Contract\SentForms;
 use Phil\FormsBundle\Domain\Logic\BasicConditions;
 use Phil\FormsBundle\Domain\Repository\FormRepository;
 use Phil\FormsBundle\Infrastructure\AccessLinks\AccessLinksPersonalLinks;
@@ -57,7 +59,7 @@ use Symfony\Component\HttpClient\NoPrivateNetworkHttpClient;
  * configured, the privacy module when `phil/privacy-bundle` is installed, and the commands when the console is. The
  * sealer of sensitive values is wired by `FieldSealerPass`, from the parameters of `sealing`.
  *
- * @phpstan-type Config array{sender: ?string, subject_prefix: string, webhook_secret: ?string, template: string, digest_key: string, allow_unsealed_sensitive: bool, sealing: array{key: ?string, kms: ?string}, abandonment: bool, links: array{keys: list<string>}}
+ * @phpstan-type Config array{sender: ?string, subject_prefix: string, webhook_secret: ?string, template: string, digest_key: string, previous_digest_keys: list<string>, allow_unsealed_sensitive: bool, sealing: array{key: ?string, kms: ?string}, abandonment: bool, links: array{keys: list<string>}}
  */
 final class FormsServices
 {
@@ -106,7 +108,9 @@ final class FormsServices
         $container->register(BasicConditions::class, BasicConditions::class);
         $container->setAlias(ConditionEvaluator::class, BasicConditions::class);
 
-        $container->register(HmacEmailDigester::class, HmacEmailDigester::class)->setArguments([$config['digest_key']]);
+        $container->register(HmacEmailDigester::class, HmacEmailDigester::class)->setArguments([$config['digest_key'], $config['previous_digest_keys']]);
+        $container->register(SentKeys::class, SentKeys::class)->setArguments([$config['digest_key']]);
+        $container->setAlias(SentForms::class, DoctrineFormRepository::class);
         $digester = new Reference(HmacEmailDigester::class);
         $container->register(SealedValues::class, SealedValues::class)->setArguments([$sealer])->setPublic(true);
 
@@ -139,6 +143,8 @@ final class FormsServices
                 new Reference(CurrentSubject::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 new Reference(PersonalLinks::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 $config['abandonment'],
+                new Reference(SentKeys::class),
+                new Reference(SentForms::class),
             ])
             ->addTag('controller.service_arguments')
             ->setPublic(true);

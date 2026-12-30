@@ -48,13 +48,13 @@ final class DraftsTest extends TestCase
         self::assertSame(65536, Drafts::MAX_BYTES);
 
         $store = new InMemoryDraftStore();
-        new Drafts($store, new PlainSealer(), $this->keys, $this->clock)->save('ada', $this->key, null, DraftContent::of('v', ['a' => [str_repeat('x', 65000)]]));
+        $first = new Drafts($store, new PlainSealer(), $this->keys, $this->clock)->save('ada', $this->key, null, DraftContent::of('v', ['a' => [str_repeat('x', 65000)]]));
         $draft = $store->find($this->keys->owner('ada'), $this->key);
         self::assertNotNull($draft);
         self::assertSame('2026-11-15 15:00:00', $draft->expiresAt()->format('Y-m-d H:i:s'));
 
         $this->expectException(DraftTooLarge::class);
-        new Drafts($store, new PlainSealer(), $this->keys, $this->clock)->save('ada', $this->key, 1, DraftContent::of('v', ['a' => [str_repeat('x', 65536)]]));
+        new Drafts($store, new PlainSealer(), $this->keys, $this->clock)->save('ada', $this->key, $first, DraftContent::of('v', ['a' => [str_repeat('x', 65536)]]));
     }
 
     public function testADraftIsSavedSealedUnderItsOwnersHashAndReadBack(): void
@@ -63,7 +63,7 @@ final class DraftsTest extends TestCase
         $drafts = new Drafts($store, new ContextSealer(), $this->keys, $this->clock, 60);
 
         self::assertNull($drafts->read('ada', $this->key));
-        self::assertSame(1, $drafts->save('ada', $this->key, null, DraftContent::of('v1', ['title' => ['Hello']])));
+        $revision = $drafts->save('ada', $this->key, null, DraftContent::of('v1', ['title' => ['Hello']]));
 
         $owner = $this->keys->owner('ada');
         $stored = $store->find($owner, $this->key);
@@ -73,7 +73,7 @@ final class DraftsTest extends TestCase
 
         $copy = $drafts->read('ada', $this->key);
         self::assertNotNull($copy);
-        self::assertSame(1, $copy->revision);
+        self::assertSame($revision, $copy->revision);
         self::assertSame('2026-11-08 15:00:00', $copy->savedAt->format('Y-m-d H:i:s'));
         self::assertSame('v1', $copy->content->version);
         self::assertSame(['title' => ['Hello']], $copy->content->fields);
@@ -83,24 +83,24 @@ final class DraftsTest extends TestCase
     public function testEachSaveNamesTheRevisionItReplaces(): void
     {
         $drafts = new Drafts(new InMemoryDraftStore(), new PlainSealer(), $this->keys, $this->clock, 60);
-        $drafts->save('ada', $this->key, null, DraftContent::of('v', ['a' => ['1']]));
+        $first = $drafts->save('ada', $this->key, null, DraftContent::of('v', ['a' => ['1']]));
 
         $this->clock->sleep(30);
 
-        self::assertSame(2, $drafts->save('ada', $this->key, 1, DraftContent::of('v', ['a' => ['2']])));
-        self::assertSame(3, $drafts->save('ada', $this->key, 2, DraftContent::of('v', ['a' => ['3']])));
+        self::assertSame($first + 1, $drafts->save('ada', $this->key, $first, DraftContent::of('v', ['a' => ['2']])));
+        self::assertSame($first + 2, $drafts->save('ada', $this->key, $first + 1, DraftContent::of('v', ['a' => ['3']])));
         $copy = $drafts->read('ada', $this->key);
         self::assertNotNull($copy);
         self::assertSame(['a' => ['3']], $copy->content->fields);
         self::assertSame('2026-11-08 15:00:30', $copy->savedAt->format('Y-m-d H:i:s'));
 
-        foreach ([null, 2, 4] as $stale) {
+        foreach ([null, $first + 1, $first + 3] as $stale) {
             try {
                 $drafts->save('ada', $this->key, $stale, DraftContent::of('v', ['a' => ['x']]));
                 self::fail('a save of another revision is refused');
             } catch (RevisionConflict $conflict) {
-                self::assertSame(3, $conflict->current);
-                self::assertSame('The draft is at revision 3.', $conflict->getMessage());
+                self::assertSame($first + 2, $conflict->current);
+                self::assertSame(\sprintf('The draft is at revision %d.', $first + 2), $conflict->getMessage());
             }
         }
     }
@@ -117,9 +117,10 @@ final class DraftsTest extends TestCase
 
         self::assertNull($drafts->read('ada', $this->key));
         self::assertSame([], $store->deleted, 'reading leaves an expired draft to the purge');
-        self::assertSame(1, $drafts->save('ada', $this->key, 7, DraftContent::of('v', ['a' => ['2']])));
+        $drafts->save('ada', $this->key, 7, DraftContent::of('v', ['a' => ['2']]));
+        self::assertSame(['a' => ['2']], $drafts->read('ada', $this->key)?->content->fields);
         self::assertSame(['abcdefghijklmnop'], $store->deleted);
-        self::assertSame(1, $drafts->save('bob', $this->key, null, DraftContent::of('v', [])));
+        $drafts->save('bob', $this->key, null, DraftContent::of('v', []));
         self::assertSame(['abcdefghijklmnop'], $store->deleted, 'nothing to delete before a first save');
     }
 
@@ -130,7 +131,7 @@ final class DraftsTest extends TestCase
         $drafts = new Drafts($store, new ContextSealer(), $this->keys, $this->clock, 60);
 
         foreach (['moved|{"version":"v","fields":{}}', 'phil_form_draft:'.$owner.':abcdefghijklmnop|not json'] as $payload) {
-            $store->insert(Draft::first($owner, $this->key, $payload, $this->clock->now(), 60));
+            $store->insert($this->draft($owner, $this->key, $payload, $this->clock->now(), 60));
 
             self::assertNull($drafts->read('ada', $this->key));
             self::assertNull($store->find($owner, $this->key));
@@ -141,7 +142,7 @@ final class DraftsTest extends TestCase
     {
         $owner = $this->keys->owner('ada');
         $other = function (InMemoryDraftStore $store) use ($owner): void {
-            $store->insert(Draft::first($owner, $this->key, '{}', $this->clock->now(), 60)->next('{}', $this->clock->now(), 60)->next('{}', $this->clock->now(), 60));
+            $store->insert($this->draft($owner, $this->key, '{}', $this->clock->now(), 60)->next('{}', $this->clock->now(), 60)->next('{}', $this->clock->now(), 60));
         };
         $drafts = new Drafts(new RacingStore($other), new PlainSealer(), $this->keys, $this->clock, 60);
 
@@ -158,7 +159,7 @@ final class DraftsTest extends TestCase
             $store->replace($read, $read->next('{}', $this->clock->now(), 60));
         });
         $racing = new Drafts($replaced, new PlainSealer(), $this->keys, $this->clock, 60);
-        $replaced->inner->insert(Draft::first($owner, $this->key, '{}', $this->clock->now(), 60));
+        $replaced->inner->insert($this->draft($owner, $this->key, '{}', $this->clock->now(), 60));
 
         try {
             $racing->save('ada', $this->key, 1, DraftContent::of('v', []));
@@ -168,7 +169,7 @@ final class DraftsTest extends TestCase
         }
 
         $gone = new RacingStore(static fn (InMemoryDraftStore $store) => $store->delete($owner, DraftKey::of('abcdefghijklmnop')));
-        $gone->inner->insert(Draft::first($owner, $this->key, '{}', $this->clock->now(), 60));
+        $gone->inner->insert($this->draft($owner, $this->key, '{}', $this->clock->now(), 60));
 
         try {
             new Drafts($gone, new PlainSealer(), $this->keys, $this->clock, 60)->save('ada', $this->key, 1, DraftContent::of('v', []));
@@ -182,12 +183,12 @@ final class DraftsTest extends TestCase
     public function testAnExpiredDraftReplacedMeanwhileIsNotDeletedByAnotherSave(): void
     {
         $owner = $this->keys->owner('ada');
-        $other = Draft::first($owner, $this->key, '{"version":"v","fields":{"a":["other"]}}', $this->clock->now()->modify('+60 seconds'), 60);
+        $other = $this->draft($owner, $this->key, '{"version":"v","fields":{"a":["other"]}}', $this->clock->now()->modify('+60 seconds'), 60);
         $store = new RacingStore(static function (InMemoryDraftStore $store) use ($owner, $other): void {
             $store->delete($owner, $other->key());
             $store->insert($other);
         });
-        $store->inner->insert(Draft::first($owner, $this->key, '{}', $this->clock->now(), 60));
+        $store->inner->insert($this->draft($owner, $this->key, '{}', $this->clock->now(), 60));
 
         $this->clock->sleep(60);
 
@@ -204,7 +205,7 @@ final class DraftsTest extends TestCase
     public function testADraftSavedWhileAnUnopenableOneIsReadIsKept(): void
     {
         $owner = $this->keys->owner('ada');
-        $broken = Draft::first($owner, $this->key, 'moved|{"version":"v","fields":{}}', $this->clock->now(), 60);
+        $broken = $this->draft($owner, $this->key, 'moved|{"version":"v","fields":{}}', $this->clock->now(), 60);
         $saved = $broken->next('phil_form_draft:'.$owner.':abcdefghijklmnop|{"version":"v","fields":{}}', $this->clock->now(), 60);
         $store = new RacingStore(static function (InMemoryDraftStore $store) use ($broken, $saved): void {
             $store->replace($broken, $saved);
@@ -244,6 +245,16 @@ final class DraftsTest extends TestCase
             {
             }
 
+            public function ofOwner(string $owner): array
+            {
+                return [];
+            }
+
+            public function deleteOwner(string $owner): int
+            {
+                return 0;
+            }
+
             public function purge(DateTimeImmutable $now): int
             {
                 return 0;
@@ -263,7 +274,8 @@ final class DraftsTest extends TestCase
         $content = DraftContent::of('v', ['a' => ['x']]);
         $bytes = \strlen($content->toJson());
         $drafts = new Drafts(new InMemoryDraftStore(), new PlainSealer(), $this->keys, $this->clock, 60, $bytes);
-        self::assertSame(1, $drafts->save('ada', $this->key, null, $content));
+        $drafts->save('ada', $this->key, null, $content);
+        self::assertNotNull($drafts->read('ada', $this->key));
 
         $this->expectException(DraftTooLarge::class);
         $this->expectExceptionMessageIsOrContains(\sprintf('A draft is at most %d bytes.', $bytes - 1));
@@ -295,7 +307,7 @@ final class DraftsTest extends TestCase
             self::assertNotNull($read);
             $store->replace($read, $read->next('{"version":"v","fields":{}}', $this->clock->now(), 60));
         });
-        $store->inner->insert(Draft::first($owner, $this->key, '{"version":"v","fields":{}}', $this->clock->now(), 60));
+        $store->inner->insert($this->draft($owner, $this->key, '{"version":"v","fields":{}}', $this->clock->now(), 60));
 
         $drafts = new Drafts($store, new PlainSealer(), $this->keys, $this->clock, 60);
 
@@ -316,5 +328,135 @@ final class DraftsTest extends TestCase
 
         self::assertSame('{"a":1}', $sealer->seal('{"a":1}', 'ctx'));
         self::assertSame('{"a":1}', $sealer->open('{"a":1}', 'other'));
+    }
+
+    public function testATabOfADiscardedDraftDoesNotHoldTheRevisionOfTheNext(): void
+    {
+        $drafts = new Drafts(new InMemoryDraftStore(), new PlainSealer(), $this->keys, $this->clock, 60);
+        $old = $drafts->save('ada', $this->key, null, DraftContent::of('v', ['a' => ['old']]));
+        $drafts->discard('ada', $this->key);
+        $new = $drafts->save('ada', $this->key, null, DraftContent::of('v', ['a' => ['new']]));
+
+        try {
+            $drafts->save('ada', $this->key, $old, DraftContent::of('v', ['a' => ['stale']]));
+            self::fail('the tab still open on the discarded draft must not replace the new one');
+        } catch (RevisionConflict $revisionConflict) {
+            self::assertSame($new, $revisionConflict->current);
+        }
+
+        $drafts->discardSent('ada', $this->key, $old);
+        self::assertSame(['a' => ['new']], $drafts->read('ada', $this->key)?->content->fields);
+    }
+
+    public function testTheSaveAFormWasSentBeforeTheAnswerOfIsDiscarded(): void
+    {
+        $drafts = new Drafts(new InMemoryDraftStore(), new ContextSealer(), $this->keys, $this->clock, 60);
+        $drafts->save('ada', $this->key, null, DraftContent::of('v', [], 'the-save-on-its-way'));
+
+        $drafts->discardSent('ada', $this->key, null);
+        $drafts->discardSent('ada', $this->key, 0, 'another-save-of-ada');
+        $drafts->discardSent('bob', $this->key, 0, 'the-save-on-its-way');
+        self::assertNotNull($drafts->read('ada', $this->key));
+
+        $drafts->discardSent('ada', $this->key, 0, 'the-save-on-its-way');
+        self::assertNull($drafts->read('ada', $this->key));
+
+        $drafts->save('ada', $this->key, null, DraftContent::of('v', []));
+        $drafts->discardSent('ada', $this->key, 0);
+        self::assertNotNull($drafts->read('ada', $this->key), 'a draft without a name is not the save of a page that names none');
+
+        $store = new InMemoryDraftStore();
+        $store->insert(Draft::first($this->keys->owner('ada'), $this->key, 'moved|{}', $this->clock->now(), 60));
+        new Drafts($store, new ContextSealer(), $this->keys, $this->clock, 60)->discardSent('ada', $this->key, 0, 'the-save-on-its-way');
+        self::assertNotNull($store->find($this->keys->owner('ada'), $this->key), 'a draft that does not open names no save');
+    }
+
+    public function testADraftKeptUnderAReplacedSecretIsReadThenKeptUnderTheCurrentOne(): void
+    {
+        $store = new InMemoryDraftStore();
+        $first = new Drafts($store, new ContextSealer(), $this->keys, $this->clock, 60)->save('ada', $this->key, null, DraftContent::of('v', ['a' => ['1']]));
+
+        $keys = new DraftKeys('new secret', ['between', 'secret']);
+        $drafts = new Drafts($store, new ContextSealer(), $keys, $this->clock, 60);
+        self::assertSame(['a' => ['1']], $drafts->read('ada', $this->key)?->content->fields);
+        self::assertNull($drafts->read('bob', $this->key));
+
+        try {
+            $drafts->save('ada', $this->key, null, DraftContent::of('v', []));
+            self::fail('the draft found is not replaced by a page that did not read it');
+        } catch (RevisionConflict $revisionConflict) {
+            self::assertSame($first, $revisionConflict->current);
+        }
+
+        self::assertSame($first + 1, $drafts->save('ada', $this->key, $first, DraftContent::of('v', ['a' => ['2']])));
+        self::assertNull($store->find($this->keys->owner('ada'), $this->key));
+        self::assertNotNull($store->find($keys->owner('ada'), $this->key));
+        self::assertSame(['a' => ['2']], $drafts->read('ada', $this->key)?->content->fields);
+    }
+
+    public function testADraftOfAReplacedSecretIsDiscarded(): void
+    {
+        $store = new InMemoryDraftStore();
+        $old = new Drafts($store, new PlainSealer(), $this->keys, $this->clock, 60);
+        $drafts = new Drafts($store, new PlainSealer(), new DraftKeys('new secret', ['secret']), $this->clock, 60);
+
+        $first = $old->save('ada', $this->key, null, DraftContent::of('v', []));
+        $drafts->discardSent('ada', $this->key, $first);
+        self::assertNull($old->read('ada', $this->key));
+
+        $old->save('ada', $this->key, null, DraftContent::of('v', []));
+        $drafts->discard('ada', $this->key);
+        self::assertNull($old->read('ada', $this->key));
+    }
+
+    public function testASaveUnderTheNewSecretThatMeetsAnotherIsAConflict(): void
+    {
+        $keys = new DraftKeys('new secret', ['secret']);
+        $other = $this->draft($keys->owner('ada'), $this->key, '{"version":"v","fields":{}}', $this->clock->now(), 60);
+        $store = new RacingStore(static function (InMemoryDraftStore $store) use ($other): void {
+            $store->insert($other);
+        });
+        $store->inner->insert($this->draft($this->keys->owner('ada'), $this->key, '{"version":"v","fields":{}}', $this->clock->now(), 60)->next('{}', $this->clock->now(), 60));
+
+        try {
+            new Drafts($store, new PlainSealer(), $keys, $this->clock, 60)->save('ada', $this->key, 2, DraftContent::of('v', []));
+            self::fail('the other save under the new secret is kept');
+        } catch (RevisionConflict $revisionConflict) {
+            self::assertSame(1, $revisionConflict->current);
+        }
+
+        self::assertSame([], $store->deleted);
+        self::assertSame($other, $store->inner->find($keys->owner('ada'), $this->key));
+    }
+
+    public function testEveryDraftOfAUserIsGivenThenForgotten(): void
+    {
+        $store = new InMemoryDraftStore();
+        new Drafts($store, new ContextSealer(), $this->keys, $this->clock, 60)->save('ada', $this->key, null, DraftContent::of('v', ['a' => ['old secret']]));
+        $keys = new DraftKeys('new secret', ['secret']);
+        $drafts = new Drafts($store, new ContextSealer(), $keys, $this->clock, 60);
+        $drafts->save('ada', DraftKey::of('qrstuvwxyzabcdef'), null, DraftContent::of('v', ['a' => ['new secret']]));
+        $drafts->save('bob', $this->key, null, DraftContent::of('v', ['a' => ['bob']]));
+
+        $store->insert($this->draft($keys->owner('ada'), DraftKey::of('unreadable-draft'), 'moved|{}', $this->clock->now(), 60));
+        $this->clock->sleep(60);
+
+        $kept = $drafts->ofUser('ada');
+        self::assertSame(['qrstuvwxyzabcdef', 'unreadable-draft', 'abcdefghijklmnop'], array_map(static fn (array $draft): string => $draft['draft']->key()->value, $kept));
+        self::assertSame([['a' => ['new secret']], null, ['a' => ['old secret']]], array_map(static fn (array $draft): ?array => $draft['copy']?->content->fields, $kept));
+        self::assertCount(3, $drafts->ofUser('ada'), 'nothing is deleted by reading');
+
+        self::assertSame(3, $drafts->forgetUser('ada'));
+        self::assertSame([], $drafts->ofUser('ada'));
+        self::assertSame(0, $drafts->forgetUser('ada'));
+        self::assertCount(1, $drafts->ofUser('bob'));
+    }
+
+    /**
+     * A first revision, at 1 rather than at random.
+     */
+    private function draft(string $owner, DraftKey $key, string $payload, DateTimeImmutable $now, int $seconds): Draft
+    {
+        return Draft::restore($owner, $key, 1, $payload, $now, $now->modify(\sprintf('+%d seconds', $seconds)));
     }
 }

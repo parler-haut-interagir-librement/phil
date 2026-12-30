@@ -94,7 +94,7 @@ abstract class DraftStoreTestCase extends TestCase
         $store->remove($first);
         self::assertSame(2, $store->find(self::ADA, $key)?->revision(), 'an older revision removes nothing');
 
-        $again = Draft::first(self::ADA, $key, 'two', new DateTimeImmutable('2026-11-08 15:00:00 UTC'), 90);
+        $again = $this->draft(self::ADA, $key, 'two', 90);
         $store->remove($again->next('two', new DateTimeImmutable('2026-11-08 15:00:00 UTC'), 120));
         self::assertSame(2, $store->find(self::ADA, $key)?->revision(), 'the same revision with another expiry removes nothing');
 
@@ -141,8 +141,31 @@ abstract class DraftStoreTestCase extends TestCase
         self::assertSame(0, $store->purge(new DateTimeImmutable('2026-11-09 00:00:00 UTC')));
     }
 
+    public function testTheDraftsOfAnOwnerAreListedByKeyAndDeletedTogether(): void
+    {
+        $store = $this->store();
+
+        foreach ([[self::ADA, 'qrstuvwxyzabcdef'], [self::ADA, 'abcdefghijklmnop'], [self::BOB, 'abcdefghijklmnop']] as [$owner, $key]) {
+            $store->insert($this->draft($owner, DraftKey::of($key), $owner.$key));
+        }
+
+        $drafts = $store->ofOwner(self::ADA);
+        self::assertSame([self::ADA.'abcdefghijklmnop', self::ADA.'qrstuvwxyzabcdef'], array_map(static fn (Draft $draft): string => $draft->payload(), $drafts));
+        self::assertSame([self::ADA, 'abcdefghijklmnop', 1, '2026-11-08 15:00:00', '2026-11-08 15:01:00'], [
+            $drafts[0]->owner(), $drafts[0]->key()->value, $drafts[0]->revision(),
+            $drafts[0]->savedAt()->format('Y-m-d H:i:s'), $drafts[0]->expiresAt()->format('Y-m-d H:i:s'),
+        ]);
+
+        self::assertSame(2, $store->deleteOwner(self::ADA));
+        self::assertSame([], $store->ofOwner(self::ADA));
+        self::assertSame(0, $store->deleteOwner(self::ADA));
+        self::assertCount(1, $store->ofOwner(self::BOB));
+    }
+
     private function draft(string $owner, DraftKey $key, string $payload, int $seconds = 60): Draft
     {
-        return Draft::first($owner, $key, $payload, new DateTimeImmutable('2026-11-08 15:00:00 UTC'), $seconds);
+        $now = new DateTimeImmutable('2026-11-08 15:00:00 UTC');
+
+        return Draft::restore($owner, $key, 1, $payload, $now, $now->modify(\sprintf('+%d seconds', $seconds)));
     }
 }

@@ -5,17 +5,34 @@ device. A visitor's drafts stay in their browser.
 
 ## Users
 
-`DraftOwner` names the user: by default `TokenDraftOwner`, the user identifier of Symfony Security. The table keeps
+`DraftOwner` names the user: by default `DataSubjectDraftOwner`, the person `phil/privacy-bundle` answers requests about,
+when that bundle is installed; otherwise `TokenDraftOwner`, the user identifier of Symfony Security. The table keeps
 only a keyed hash of it, 64 hexadecimal digits, under a key derived from the secret by HKDF-SHA256 under
 `phil_forms_autosave.draft_key`, and every read or write is made under the hash of the current user, so
 a user never reaches another's draft, even with its key.
 
+A draft kept under a secret of [`previous_secrets`](configuration.md#changing-the-secret) is found too, and its next save
+keeps it under the current one.
+
+## Access and erasure requests
+
+With `phil/privacy-bundle` 0.6.4 or later installed, the drafts of a person are in the answer to their requests, as the
+module `forms_autosave`. The export gives `drafts`, each with `saved_at`, `delete_after` and `fields`; one that no longer
+opens has `unreadable` instead of its fields, and is not deleted by the export. The erasure deletes them all. The drafts
+in the person's own browsers are out of the server's reach.
+
+The identifier of the request must be the one `DraftOwner` gives. That is so by default, the user class implementing
+`DataSubjectUser`; a `server.owner` of your own gives the same identifier as your `CurrentDataSubject`.
+
 ## Revisions and conflicts
 
-Each save names the revision it replaces, null for a first save. The server keeps the draft by compare-and-set: an
+Each save names the revision it replaces, null for a first save. The first revision of a draft is a random number, so that
+a tab still open on a draft discarded, sent or expired since does not hold the revision of the next one. The server keeps the draft by compare-and-set: an
 insertion fails if the draft exists, a replacement if another revision was saved meanwhile. Either way the endpoint
 answers `409` with the revision kept, and the controller reads the server's draft and shows the notice of a newer
-draft: the user uses it, or keeps the values in the form, which then replace it.
+draft: the user uses it, or keeps the values in the form, which then replace it. A draft of another version of the form
+can only be replaced; one gone since is replaced at once; one that cannot be read is told as a
+[failure](javascript.md#the-status).
 
 ## Encryption
 

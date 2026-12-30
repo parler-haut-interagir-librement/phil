@@ -24,7 +24,7 @@ export function mark(element) {
 
 /**
  * Whether a draft keeps a field: named and enabled, not a secret nor a file nor a button nor a CSRF token, not marked
- * `off`; a hidden field only when marked `on`.
+ * `off`; a hidden field only when marked `on`, or when an editor mounts on it.
  */
 export function isKept(element) {
     const type = String(element.type ?? '').toLowerCase();
@@ -39,7 +39,11 @@ export function isKept(element) {
 
     const marked = mark(element);
 
-    return 'hidden' === type ? 'on' === marked : 'off' !== marked;
+    if ('hidden' === type) {
+        return 'on' === marked || ('off' !== marked && null !== (element.getAttribute?.(REMOUNT) ?? null));
+    }
+
+    return 'off' !== marked;
 }
 
 /** The values of the fields a draft keeps, by name, in an object without a prototype. */

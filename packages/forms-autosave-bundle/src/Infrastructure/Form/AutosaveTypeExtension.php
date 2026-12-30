@@ -35,8 +35,10 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * controller, the draft's key — derived from the form, its subject and its user —, the version of its structure, the
  * settings and the labels, and, with the server store, the URL of the draft and the name of its CSRF cookie. A
  * submitted form is kept in the request; if it is valid when a response other than an error leaves, its key is told to
- * the browser, which forgets the draft, and the server's copy sent with the form is deleted. On a field, `false` keeps it out of drafts — something sensitive — and `true` puts it in, even hidden; the
- * field of `phil/block-editor-bundle` is put in, its editor mounted again when a draft is restored.
+ * the browser, which forgets the draft, and the server's copy sent with the form is deleted. On a field, `false` keeps it
+ * out of drafts — something sensitive — and `true` puts it in, even hidden; on a group, `false` keeps out every field
+ * inside, unless one says `true`. The field of `phil/block-editor-bundle` is put in unless it is kept out, its editor
+ * mounted again when a draft is restored.
  */
 final class AutosaveTypeExtension extends AbstractTypeExtension
 {
@@ -140,14 +142,16 @@ final class AutosaveTypeExtension extends AbstractTypeExtension
         /** @var array<string, string> $attr */
         $attr = $view->vars['attr'];
 
-        if (false === $autosave) {
+        // Marked on the field itself: a template may render the fields of a group one by one, without the group's own mark.
+        $excluded = false === $autosave || (null === $autosave && $this->isInExcludedGroup($form));
+
+        if ($excluded) {
             $attr[self::FIELD] = 'off';
         } elseif (null !== $autosave) {
             $attr[self::FIELD] = 'on';
         }
 
-        if (false !== $autosave && \in_array(self::BLOCK_EDITOR[0], $prefixes, true)) {
-            $attr[self::FIELD] = 'on';
+        if (!$excluded && \in_array(self::BLOCK_EDITOR[0], $prefixes, true)) {
             $attr[self::REMOUNT] = self::BLOCK_EDITOR[1];
         }
 
@@ -173,6 +177,13 @@ final class AutosaveTypeExtension extends AbstractTypeExtension
         $attr = $view->vars['attr'];
         $attr['data-controller'] = trim(($attr['data-controller'] ?? '').' '.self::CONTROLLER);
         $attr[$prefix.'key-value'] = $key->value;
+
+        $previousKeys = $this->previousKeys($form, $autosave, $user);
+
+        if ([] !== $previousKeys) {
+            $attr[$prefix.'previous-keys-value'] = json_encode(array_map(static fn (DraftKey $previous): string => $previous->value, $previousKeys), \JSON_THROW_ON_ERROR);
+        }
+
         $attr[$prefix.'version-value'] = FormStructure::version($form);
         $attr[$prefix.'ttl-value'] = (string) $this->seconds;
         $attr[$prefix.'debounce-value'] = (string) $this->debounce;
@@ -188,9 +199,32 @@ final class AutosaveTypeExtension extends AbstractTypeExtension
         if (null !== $endpoint && $this->guard instanceof DraftRequest) {
             $attr[$prefix.'endpoint-value'] = $endpoint;
             $attr[$prefix.'csrf-value'] = $this->guard->cookieName();
+
+            if ([] !== $previousKeys) {
+                $attr[$prefix.'previous-endpoints-value'] = json_encode(array_map(fn (DraftKey $previous): ?string => $this->endpoint($autosave, $user, $previous), $previousKeys), \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES);
+            }
         }
 
         $view->vars['attr'] = $attr;
+    }
+
+    /**
+     * Whether the nearest group around a field that says something keeps its fields out. The option of the root form turns
+     * drafts on, and says nothing of its fields.
+     *
+     * @param FormInterface<mixed> $form
+     */
+    private function isInExcludedGroup(FormInterface $form): bool
+    {
+        for ($group = $form->getParent(); $group instanceof FormInterface && !$group->isRoot(); $group = $group->getParent()) {
+            $autosave = $group->getConfig()->getOption('autosave');
+
+            if (null !== $autosave) {
+                return false === $autosave;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -218,15 +252,18 @@ final class AutosaveTypeExtension extends AbstractTypeExtension
     {
         $user = $this->owner?->current();
         $key = $this->key($form, $autosave, $user);
+        $previousKeys = $this->previousKeys($form, $autosave, $user);
         $owner = $this->server && $autosave['server'] ? $user : null;
         $request = $this->requests->getCurrentRequest();
 
         if ($request instanceof Request) {
             /** @var list<SubmittedDraft> $submitted */
             $submitted = $request->attributes->get(DoneCookie::ATTRIBUTE, []);
-            $request->attributes->set(DoneCookie::ATTRIBUTE, [...$submitted, new SubmittedDraft($form, $key, $owner)]);
+            $request->attributes->set(DoneCookie::ATTRIBUTE, [...$submitted, new SubmittedDraft($form, $key, $owner, $previousKeys)]);
         } elseif (null !== $owner && $form->isValid()) {
-            $this->drafts?->discard($owner, $key);
+            foreach ([$key, ...$previousKeys] as $kept) {
+                $this->drafts?->discard($owner, $kept);
+            }
         }
     }
 
@@ -236,9 +273,26 @@ final class AutosaveTypeExtension extends AbstractTypeExtension
      */
     private function key(FormInterface $form, array $autosave, ?string $user): DraftKey
     {
-        $config = $form->getConfig();
+        return $this->keys->key($this->name($form), $this->subject($form->getConfig()->getData(), $autosave['subject']), $user);
+    }
 
-        return $this->keys->key($config->getType()->getInnerType()::class.'#'.$form->getName(), $this->subject($config->getData(), $autosave['subject']), $user);
+    /**
+     * @param FormInterface<mixed>                $form
+     * @param array{subject: mixed, server: bool} $autosave
+     *
+     * @return list<DraftKey> the keys of the form under the replaced secrets
+     */
+    private function previousKeys(FormInterface $form, array $autosave, ?string $user): array
+    {
+        return $this->keys->previousKeys($this->name($form), $this->subject($form->getConfig()->getData(), $autosave['subject']), $user);
+    }
+
+    /**
+     * @param FormInterface<mixed> $form
+     */
+    private function name(FormInterface $form): string
+    {
+        return $form->getConfig()->getType()->getInnerType()::class.'#'.$form->getName();
     }
 
     /**

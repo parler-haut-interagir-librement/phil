@@ -105,13 +105,20 @@ retention](entries.md#attached-files).
 
 `Phil\FormsBundle\Domain\Repository\FormRepository` — forms and entries, a public alias of `DoctrineFormRepository`.
 A store of the application's own keeps `expired()` bounded by its limit and `about()` keyed on the subject and the
-address digest, so that retention and privacy requests never read every entry.
+address digests, so that retention and privacy requests never read every entry.
+
+### `SentForms`
+
+`Phil\FormsBundle\Domain\Contract\SentForms` — whether the same page was already sent, an alias of
+`DoctrineFormRepository`. A store of the application's own keeps `Entry::$sentKey` unique and throws `AlreadySent` from
+`save()` when it is taken. See [Entries](entries.md#the-same-page-sent-twice).
 
 ### `EmailDigester`
 
 `Phil\FormsBundle\Domain\Subject\EmailDigester` — the digest an entry keeps of an address. `HmacEmailDigester` is the
 HMAC-SHA256 of the address trimmed and lower-cased, under a key derived from `digest_key` by HKDF-SHA256 under
-`HmacEmailDigester::USAGE`.
+`HmacEmailDigester::USAGE`. One that also implements `PreviousEmailDigests` still finds the entries kept under the keys it
+replaced.
 
 ## Configuration
 
@@ -120,7 +127,7 @@ HMAC-SHA256 of the address trimmed and lower-cased, under a key derived from `di
 | `sender`, `subject_prefix` | The email of an entry; no sender, no email |
 | `webhook_secret` | The signing key of the webhook; none, no webhook |
 | `template` | The page of a form |
-| `digest_key` | The key of the addresses' digests; changing it loses the entries already kept to requests by address |
+| `digest_key` | The key of the addresses' digests; changing it loses the entries already kept to requests by address, unless `previous_digest_keys` keeps the old one |
 | `sealing.key`, `sealing.kms` | The master key and the client of Symfony's KeyManagement component that seal sensitive values; no key, no sealer |
 | `allow_unsealed_sensitive` | Keeps sensitive values as sent when no sealer is configured, instead of refusing the form |
 | `abandonment` | Counts, by field, the forms left without being sent |

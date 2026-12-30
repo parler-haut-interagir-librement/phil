@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2cb7b464c8a05b1038bcca1990512fa64ef7716921cc509249538b57f1605341 -->
+<!-- phil-dev source-sha256=375550afe6da73b59a6e641f083509e769dbb6c76e4ecdd9d13ab5cfd17f453b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/survey-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Modifié
+
+- Accepte `phil/forms-bundle` 0.6, la version mineure qu'ouvre sa branche principale, ainsi que 0.4 et 0.5.
 
 ## 0.4.0-alpha - 2026-12-26
 

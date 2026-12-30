@@ -39,15 +39,7 @@ final readonly class DoctrineDraftStore implements DraftStore
             [$owner, $key->value],
         );
 
-        if (false === $row) {
-            return null;
-        }
-
-        if (!is_numeric($row['revision'])) {
-            throw InvalidDraft::because('The revision of a stored draft is a number.');
-        }
-
-        return Draft::restore($owner, $key, (int) $row['revision'], $this->text($row, 'payload'), $this->time($row, 'saved_at'), $this->time($row, 'expires_at'));
+        return false === $row ? null : $this->draft($owner, $key, $row);
     }
 
     #[Override]
@@ -93,6 +85,26 @@ final readonly class DoctrineDraftStore implements DraftStore
         $this->connection->delete(Draft::TABLE, ['owner' => $owner, 'draft_key' => $key->value]);
     }
 
+    /**
+     * @throws InvalidDraft when a row is not that of a draft
+     */
+    #[Override]
+    public function ofOwner(string $owner): array
+    {
+        $rows = $this->connection->fetchAllAssociative(
+            'SELECT draft_key, revision, payload, saved_at, expires_at FROM '.Draft::TABLE.' WHERE owner = ? ORDER BY draft_key',
+            [$owner],
+        );
+
+        return array_map(fn (array $row): Draft => $this->draft($owner, DraftKey::of($this->text($row, 'draft_key')), $row), $rows);
+    }
+
+    #[Override]
+    public function deleteOwner(string $owner): int
+    {
+        return (int) $this->connection->delete(Draft::TABLE, ['owner' => $owner]);
+    }
+
     #[Override]
     public function purge(DateTimeImmutable $now): int
     {
@@ -100,6 +112,22 @@ final readonly class DoctrineDraftStore implements DraftStore
             'DELETE FROM '.Draft::TABLE.' WHERE expires_at <= ?',
             [$this->format($now)],
         );
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     *
+     * @throws InvalidDraft when the row is not that of a draft
+     */
+    private function draft(string $owner, DraftKey $key, array $row): Draft
+    {
+        $revision = $row['revision'] ?? null;
+
+        if (!is_numeric($revision)) {
+            throw InvalidDraft::because('The revision of a stored draft is a number.');
+        }
+
+        return Draft::restore($owner, $key, (int) $revision, $this->text($row, 'payload'), $this->time($row, 'saved_at'), $this->time($row, 'expires_at'));
     }
 
     /**

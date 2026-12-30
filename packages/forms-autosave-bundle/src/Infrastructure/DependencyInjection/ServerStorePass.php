@@ -9,7 +9,10 @@ use Phil\FormsAutosaveBundle\Application\Contract\DraftOwner;
 use Phil\FormsAutosaveBundle\Application\Contract\DraftSealer;
 use Phil\FormsAutosaveBundle\Infrastructure\Http\DraftRequest;
 use Phil\FormsAutosaveBundle\Infrastructure\KeyManagement\KeyManagementSealer;
+use Phil\FormsAutosaveBundle\Infrastructure\Privacy\DataSubjectDraftOwner;
 use Phil\FormsAutosaveBundle\Infrastructure\Security\TokenDraftOwner;
+use Phil\PrivacyBundle\Application\Contract\CurrentDataSubject;
+use Phil\PrivacyBundle\Infrastructure\Security\SecurityCurrentDataSubject;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Exception\LogicException;
@@ -17,8 +20,9 @@ use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\KeyManagement\DataKeyGeneratorInterface;
 
 /**
- * Completes the services once every bundle is loaded: the user of Symfony Security as the owner of drafts when the
- * application names none and the token storage exists; with the server store, a sealer over a client of Symfony's
+ * Completes the services once every bundle is loaded: the owner of drafts, when the application names none — with the
+ * server store, the person `phil/privacy-bundle` answers requests about when it is there; otherwise, the user of Symfony
+ * Security when the token storage exists; with the server store, a sealer over a client of Symfony's
  * KeyManagement component while encryption is on. Stops the container with a message that says what to change when
  * the server store lacks what it needs: the CSRF token manager, an owner, or, while encryption is on, the component,
  * a master key or its client.
@@ -43,6 +47,11 @@ final readonly class ServerStorePass implements CompilerPassInterface
     #[Override]
     public function process(ContainerBuilder $container): void
     {
+        if (!$container->has(DraftOwner::class) && $container->hasDefinition(DraftRequest::class) && $this->knowsDataSubject($container)) {
+            $container->register(DataSubjectDraftOwner::class, DataSubjectDraftOwner::class)->setArguments([new Reference(CurrentDataSubject::class)]);
+            $container->setAlias(DraftOwner::class, DataSubjectDraftOwner::class);
+        }
+
         if (!$container->has(DraftOwner::class) && $container->has(self::TOKEN_STORAGE)) {
             $container->register(TokenDraftOwner::class, TokenDraftOwner::class)->setArguments([new Reference(self::TOKEN_STORAGE)]);
             $container->setAlias(DraftOwner::class, TokenDraftOwner::class);
@@ -83,5 +92,17 @@ final readonly class ServerStorePass implements CompilerPassInterface
 
         $container->register(KeyManagementSealer::class, KeyManagementSealer::class)->setArguments([new Reference($kms), $key]);
         $container->setAlias(DraftSealer::class, KeyManagementSealer::class);
+    }
+
+    /**
+     * Whether `phil/privacy-bundle` names the current person; its default reads the token storage, which may be missing.
+     */
+    private function knowsDataSubject(ContainerBuilder $container): bool
+    {
+        if (!$container->has(CurrentDataSubject::class)) {
+            return false;
+        }
+
+        return $container->has(self::TOKEN_STORAGE) || !$container->hasAlias(CurrentDataSubject::class) || SecurityCurrentDataSubject::class !== (string) $container->getAlias(CurrentDataSubject::class);
     }
 }

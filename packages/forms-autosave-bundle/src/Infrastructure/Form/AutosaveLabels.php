@@ -24,10 +24,17 @@ final readonly class AutosaveLabels
         'conflict' => 'A newer draft was saved from another device or tab.',
         'tooLarge' => 'This form is too large to be kept as a draft.',
         'tooLargeKept' => 'This form is now too large to be kept as a draft. The draft saved before your latest changes is still there.',
+        'tooLargeServer' => 'Kept on this device only: this form is too large to be saved on the server.',
+        'failed' => 'Not saved on the server. Your text stays in this browser.',
+        'failedUnkept' => 'Your text is saved nowhere. Copy it before you leave this page.',
+        'refused' => 'The server refused the draft: you may be signed out. Sign in again in another tab, then try again.',
+        'lastSaved' => 'Last saved on the server: {time}.',
+        'otherVersion' => 'The draft on the server comes from another version of this form and cannot be shown here. Keep your text to replace it.',
         'unavailable' => 'Drafts cannot be kept in this browser.',
         'discard' => 'Discard the draft',
         'dismiss' => 'Keep it',
         'useServer' => 'Use the newer draft',
+        'retry' => 'Try again',
     ];
 
     public function __construct(

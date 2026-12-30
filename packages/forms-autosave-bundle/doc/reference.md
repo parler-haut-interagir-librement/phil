@@ -9,8 +9,8 @@
 | `Domain\ValueObject\DraftContent` | A structure version and the values of the fields, bounded, to and from JSON |
 | `Domain\Model\Draft` | A draft of the server: owner's hash, key, revision, sealed content, saved and expiry times |
 | `Domain\Exception\AutosaveException`, `InvalidDraft` | The marker of the bundle's exceptions; what a draft cannot be made of |
-| `Application\DraftKeys` | Keys and owners' hashes, derived with the secret |
-| `Application\Drafts` | Read, save by revision, discard, purge |
+| `Application\DraftKeys` | Keys and owners' hashes, derived with the secret and those it replaced |
+| `Application\Drafts` | Read, save by revision, discard, purge; give or delete every draft of a user |
 | `Application\DraftCopy` | A draft read and opened |
 | `Application\PlainSealer` | Contents stored in clear |
 | `Application\Contract\DraftStore`, `DraftOwner`, `DraftSealer` | The ports |
@@ -25,6 +25,8 @@
 | `Infrastructure\Memory\InMemoryDraftStore` | The store in memory, for tests |
 | `Infrastructure\KeyManagement\KeyManagementSealer` | Contents sealed through Symfony's KeyManagement component |
 | `Infrastructure\Security\TokenDraftOwner` | The user of Symfony Security |
+| `Infrastructure\Privacy\DataSubjectDraftOwner` | The person `phil/privacy-bundle` answers requests about |
+| `Infrastructure\Privacy\DraftsPrivacy` | The drafts in the export and the erasure of `phil/privacy-bundle` |
 | `Infrastructure\Console\PurgeCommand` | `phil:forms-autosave:purge` |
 | `Infrastructure\DependencyInjection\AutosaveServices`, `ServerStorePass` | The services, and their completion |
 

@@ -12,10 +12,18 @@ export const ENGLISH = {
     tooLarge: 'This form is too large to be kept as a draft.',
     tooLargeKept:
         'This form is now too large to be kept as a draft. The draft saved before your latest changes is still there.',
+    tooLargeServer: 'Kept on this device only: this form is too large to be saved on the server.',
+    failed: 'Not saved on the server. Your text stays in this browser.',
+    failedUnkept: 'Your text is saved nowhere. Copy it before you leave this page.',
+    refused: 'The server refused the draft: you may be signed out. Sign in again in another tab, then try again.',
+    lastSaved: 'Last saved on the server: {time}.',
+    otherVersion:
+        'The draft on the server comes from another version of this form and cannot be shown here. Keep your text to replace it.',
     unavailable: 'Drafts cannot be kept in this browser.',
     discard: 'Discard the draft',
     dismiss: 'Keep it',
     useServer: 'Use the newer draft',
+    retry: 'Try again',
 };
 
 /** The labels a page gives, each text in place of the English one. */
@@ -29,6 +37,32 @@ export function labels(given) {
     }
 
     return merged;
+}
+
+/** A moment as the page's language writes it: the time, with the date when it is not today. */
+export function momentText(moment, now, language) {
+    const date = new Date(moment);
+    const today = date.toDateString() === new Date(now).toDateString();
+    const format = today ? { timeStyle: 'short' } : { dateStyle: 'medium', timeStyle: 'short' };
+
+    try {
+        return new Intl.DateTimeFormat(language || undefined, format).format(date);
+    } catch {
+        // A page may give a language that is not one.
+        return new Intl.DateTimeFormat(undefined, format).format(date);
+    }
+}
+
+/** A button of the notice, hidden or not, wired to the action of its name. */
+export function buildButton(doc, texts, identifier, name, hidden) {
+    const button = doc.createElement('button');
+    button.setAttribute('type', 'button');
+    button.setAttribute(`data-${identifier}-target`, name);
+    button.setAttribute('data-action', `${identifier}#${name}`);
+    button.textContent = texts[name];
+    button.hidden = hidden;
+
+    return button;
 }
 
 /** The status and the notice, as the bundle's template draws them, for the controller `identifier`. */
@@ -45,22 +79,14 @@ export function buildUi(doc, texts, identifier) {
 
         return node;
     };
-    const button = (name, hidden) => {
-        const node = element(
-            'button',
-            { type: 'button', [target]: name, 'data-action': `${identifier}#${name}` },
-            texts[name],
-        );
-        node.hidden = hidden;
-
-        return node;
-    };
+    const button = (name, hidden) => buildButton(doc, texts, identifier, name, hidden);
 
     const notice = element('div', { class: 'phil-autosave__notice', role: 'group', [target]: 'notice' });
     notice.hidden = true;
     notice.append(
         element('p', { [target]: 'message' }),
         button('useServer', true),
+        button('retry', true),
         button('discard', false),
         button('dismiss', false),
     );

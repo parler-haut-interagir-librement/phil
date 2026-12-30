@@ -10,7 +10,8 @@ use Phil\FormsAutosaveBundle\Domain\Exception\InvalidDraft;
 /**
  * What a draft holds: the version of the form's structure it was taken from, and the values of its fields, each name
  * with the list of its values in the order of the form — one for a text field, one per checked box or selected option.
- * Bounded: at most 1,000 names, 1,000 values for a name, and names of at most 255 characters.
+ * It may name the save it came from, an opaque text the browser drew, so that the form sent before the answer to that save
+ * still deletes this draft. Bounded: at most 1,000 names, 1,000 values for a name, and names of at most 255 characters.
  */
 final readonly class DraftContent
 {
@@ -19,6 +20,9 @@ final readonly class DraftContent
     public const int MAX_VALUES = 1000;
 
     public const int MAX_NAME_LENGTH = 255;
+
+    /** The characters and lengths of the name of a save. */
+    public const string SAVE = '/^[A-Za-z0-9_-]{16,64}$/D';
 
     /** The characters and length of a structure version. */
     private const string VERSION = '/^[A-Za-z0-9_-]{1,64}$/D';
@@ -29,16 +33,21 @@ final readonly class DraftContent
     private function __construct(
         public string $version,
         public array $fields,
+        public ?string $save = null,
     ) {
     }
 
     /**
-     * @throws InvalidDraft when the version or the fields are not those of a draft
+     * @throws InvalidDraft when the version, the fields or the name of the save are not those of a draft
      */
-    public static function of(mixed $version, mixed $fields): self
+    public static function of(mixed $version, mixed $fields, mixed $save = null): self
     {
         if (!\is_string($version) || 1 !== preg_match(self::VERSION, $version)) {
             throw InvalidDraft::because('The version of a draft is 1 to 64 letters, digits, "-" or "_".');
+        }
+
+        if (null !== $save && (!\is_string($save) || 1 !== preg_match(self::SAVE, $save))) {
+            throw InvalidDraft::because('The name of a save is 16 to 64 letters, digits, "-" or "_".');
         }
 
         if (!\is_array($fields) || \count($fields) > self::MAX_NAMES) {
@@ -68,7 +77,7 @@ final readonly class DraftContent
             $checked[$name] = $values;
         }
 
-        return new self($version, $checked);
+        return new self($version, $checked, $save);
     }
 
     /**
@@ -86,11 +95,11 @@ final readonly class DraftContent
             throw InvalidDraft::because('A stored draft is a JSON object.');
         }
 
-        return self::of($decoded['version'] ?? null, $decoded['fields'] ?? null);
+        return self::of($decoded['version'] ?? null, $decoded['fields'] ?? null, $decoded['save'] ?? null);
     }
 
     public function toJson(): string
     {
-        return json_encode(['version' => $this->version, 'fields' => (object) $this->fields], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
+        return json_encode(['version' => $this->version, 'fields' => (object) $this->fields, ...null === $this->save ? [] : ['save' => $this->save]], \JSON_THROW_ON_ERROR | \JSON_UNESCAPED_SLASHES | \JSON_UNESCAPED_UNICODE);
     }
 }

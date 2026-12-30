@@ -1,10 +1,11 @@
-<!-- phil-dev source-sha256=adf0debe4f47cc2bdd33505cd4c12fa52b180c8c03fc5abf8408e70fd122d5b6 -->
+<!-- phil-dev source-sha256=56d34aa30da3ff859e7969fc192b8b0e1de0ef9f55093ae4dc391d080362855a -->
 # Entrées et conservation
 
 ## Ce qui est conservé
 
 Une `Entry` contient les valeurs, une par champ dans l'ordre du formulaire, sa date d'arrivée, sa langue, sa date de
-suppression et ce qui nomme la personne qu'elle concerne ([ci-dessous](#qui-une-entrée-concerne)). **Rien d'autre**
+suppression, ce qui nomme la personne qu'elle concerne ([ci-dessous](#qui-une-entrée-concerne)) et `sent_key`, une
+empreinte à clé de la page envoyée et de ses valeurs, qui reconnaît la même page envoyée deux fois. **Rien d'autre**
 n'est conservé au sujet du visiteur : ni adresse IP, ni navigateur, ni témoin de connexion. La protection contre le
 pourriel lit le client pour limiter son débit, et ne conserve rien non plus.
 
@@ -31,8 +32,8 @@ entrée conserve l'une de deux choses, ou les deux :
   extrémités et en minuscules, sous une clé dérivée de `phil_forms.digest_key` par HKDF-SHA256 pour cet usage seul
   (`phil_forms.email_digest`), de sorte que les empreintes ne correspondent jamais aux pseudonymes qu'un autre bundle
   garde pour l'adresse. L'adresse est trouvée quelle que soit la façon dont
-  elle a été écrite, et ne peut pas être essayée contre les empreintes sans la clé. **Changer la clé** rend les entrées
-  déjà conservées introuvables pour les demandes par adresse, jusqu'à la fin de leur conservation. L'empreinte
+  elle a été écrite, et ne peut pas être essayée contre les empreintes sans la clé. [Changer la clé](#changer-la-clé-des-adresses)
+  demande de garder l'ancienne. L'empreinte
   n'atteint que les entrées envoyées sans identifiant : une entrée qu'une personne connectée a envoyée n'est trouvée que
   par son identifiant, quelle que soit l'adresse saisie, puisqu'une demande par adresse ne prouve que sa boîte aux
   lettres.
@@ -43,7 +44,9 @@ $repository->about('member-7', $digester->digest('ada@example.com'));   // oldes
 
 Avec `phil/privacy-bundle`, `FormEntriesPrivacy` est le module `forms` de ses réponses d'accès et d'effacement : le
 sujet de la demande est cherché à la fois comme identifiant et comme adresse, celle-ci parmi les entrées des
-visiteurs. L'exportation donne le formulaire, les dates, la langue et les valeurs de chaque entrée. L'effacement
+visiteurs. Un sujet formé de `guest:` et d'une adresse, `guest:ada@example.com`, est celui d'un visiteur : seule
+l'adresse est cherchée, jamais le compte dont l'identifiant est cette adresse. Ne laissez jamais une personne choisir un
+identifiant de compte qui commence par `guest:`. L'exportation donne le formulaire, les dates, la langue et les valeurs de chaque entrée. L'effacement
 supprime les entrées et déclare le stockage `phil_form_entry` comme `deleted`, avec le même rapport à une deuxième
 exécution. Les courriels et les webhooks déjà envoyés sont hors de la portée du bundle.
 
@@ -51,6 +54,38 @@ Avec les [liens personnels](forms.md#un-lien-personnel), l'exportation liste aus
 répondues ou non : le formulaire, les moments du lien, les rappels et l'entrée qui y a répondu, jamais l'empreinte du
 lien. L'effacement les supprime, leurs liens n'ouvrant plus rien, et déclare aussi `phil_access_link_invitation`. Elles
 sont trouvées par l'identifiant du destinataire tel qu'il a été donné à `invite()`.
+
+### Un visiteur dont l'adresse est l'identifiant d'un compte
+
+Quand les comptes d'une application sont identifiés par leur adresse courriel, une adresse nue nomme à la fois le compte
+et les visiteurs qui l'ont tapée. L'`EmailGuestSubjects` de `phil/privacy-bundle`, son choix par défaut, donne l'adresse
+nue. Pour séparer les deux, nommez dans `guest_requests.subjects` votre propre `GuestSubjects`, qui donne `guest:` suivi de
+l'adresse ; vérifiez d'abord les autres modules de votre application, car certains ne cherchent encore que l'adresse nue.
+
+### Changer la clé des adresses
+
+```yaml
+# config/packages/phil_forms.yaml
+phil_forms:
+    digest_key: '%env(FORMS_DIGEST_KEY)%'
+    previous_digest_keys: ['%env(FORMS_OLD_DIGEST_KEY)%']   # newest first, seven at most
+```
+
+Les nouvelles entrées sont conservées sous `digest_key` ; les demandes d'accès et d'effacement par adresse lisent aussi
+celles conservées sous les clés d'avant. Gardez une ancienne clé aussi longtemps que la plus longue conservation de vos
+formulaires. `digest_key` vaut `kernel.secret` par défaut : changer ce secret change aussi cette clé. Sans l'ancienne
+clé, une demande par adresse ne trouve rien de ce qui était conservé avant, et un effacement se dit quand même fait.
+
+Un `EmailDigester` à vous implémente aussi `PreviousEmailDigests` pour faire de même.
+
+## La même page envoyée deux fois
+
+Une personne qui appuie deux fois sur Envoyer envoie deux fois la même page, et le navigateur ne montre que la seconde
+réponse. L'entrée est conservée une fois, annoncée une fois et prend une seule place : une fois conservée, la seconde
+requête reçoit la même réponse que la première. Quand la première est encore en cours, ou quand les valeurs ont changé
+depuis, la page revient et dit qu'elle a déjà été envoyée ; elle porte alors un nouveau jeton, et la renvoyer crée une
+nouvelle entrée. `Submissions::submit()` prend cette clé dans `sentKey`, tirée de `SentKeys::of()`, et lève `AlreadySent`
+quand une autre requête l'a conservée entre-temps ; le gestionnaire d'entités est alors fermé.
 
 ## Valeurs sensibles
 

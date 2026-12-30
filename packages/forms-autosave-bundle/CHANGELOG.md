@@ -6,6 +6,50 @@ All notable changes to `phil/forms-autosave-bundle` will be documented in this f
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.0-alpha.
+
+**To do when upgrading**: compile the assets again with the deployment. A store of your own implements two more methods,
+and with `phil/privacy-bundle` the owner of a draft changes. See the [upgrade notes](UPGRADE.md).
+
+### Added
+
+- The drafts kept on the server are in the access answer and the erasure of `phil/privacy-bundle`, as the module
+  `forms_autosave`. See [Access and erasure requests](doc/server-store.md#access-and-erasure-requests).
+- `previous_secrets` keeps the secrets `secret` replaced: the drafts kept under them, in the browser and on the server,
+  are still found, then kept under the new one. `secret` is `kernel.secret` by default. See
+  [Changing the secret](doc/configuration.md#changing-the-secret).
+- `PUT` takes an optional `save`, a name the browser gives a save, and `GET` answers it with the draft.
+- New labels, in English and French: `failed`, `failedUnkept`, `refused`, `lastSaved`, `otherVersion`, `tooLargeServer`
+  and `retry`.
+
+### Changed
+
+- **Break.** `DraftStore` has two more methods, `ofOwner()` and `deleteOwner()`.
+- **Break.** With the server store, `phil/privacy-bundle` installed and no `server.owner`, a draft belongs to the current
+  data subject rather than to the user identifier of Symfony Security: the two must agree for a request to find it.
+- `phil/privacy-bundle` is accepted from 0.6.4 when it is installed.
+- The field of `phil/block-editor-bundle` is no longer marked `data-phil-autosave="on"`: `data-phil-autosave-remount`
+  alone keeps it, unless it is kept out.
+- The documentation says to keep consent boxes out of drafts. See [The fields kept](doc/forms.md#the-fields-kept).
+
+### Fixed
+
+- A field in a group with `autosave: false` stays out of drafts, block editors included, even when the template renders
+  the fields of the group one by one.
+- An old tab no longer replaces a draft started again after the one it knew was discarded, sent or expired: the first
+  revision of a draft is a random number instead of 1.
+- A form sent while a draft was being saved deletes that draft too, although its answer had not come yet.
+- A draft the server did not keep is told, with the time of the last one it kept and a button to try again; it is sent
+  again when the network comes back.
+- After a conflict, a draft of the server that cannot be read, is gone or comes from another version of the form is told
+  or replaced. After a form changed, drafts were no longer saved on the server, silently.
+- A save whose answer was lost is no longer told as the newer draft of another device.
+- A draft too large for the server alone is told as kept on this device, once it is.
+- A form grown too large no longer says that the draft saved before is still there once that draft has expired.
+- The event `restored` names only the fields put back, no longer those now kept out of drafts.
+
 ## 0.5.1-alpha - 2026-12-29
 
 ### Fixed

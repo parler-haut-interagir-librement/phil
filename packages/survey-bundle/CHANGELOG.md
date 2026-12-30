@@ -6,6 +6,14 @@ All notable changes to `phil/survey-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.1-alpha.
+
+### Changed
+
+- Accepts `phil/forms-bundle` 0.6, the minor version its main branch opens, as well as 0.4 and 0.5.
+
 ## 0.4.0-alpha - 2026-12-26
 
 ### Added

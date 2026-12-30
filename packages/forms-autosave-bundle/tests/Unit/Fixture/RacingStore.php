@@ -70,6 +70,18 @@ final class RacingStore implements DraftStore
     }
 
     #[Override]
+    public function ofOwner(string $owner): array
+    {
+        return $this->inner->ofOwner($owner);
+    }
+
+    #[Override]
+    public function deleteOwner(string $owner): int
+    {
+        return $this->inner->deleteOwner($owner);
+    }
+
+    #[Override]
     public function purge(DateTimeImmutable $now): int
     {
         return $this->inner->purge($now);

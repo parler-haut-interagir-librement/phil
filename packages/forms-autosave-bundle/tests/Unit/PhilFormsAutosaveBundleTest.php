@@ -23,8 +23,13 @@ use Phil\FormsAutosaveBundle\Infrastructure\Http\DraftController;
 use Phil\FormsAutosaveBundle\Infrastructure\Http\DraftRequest;
 use Phil\FormsAutosaveBundle\Infrastructure\KeyManagement\KeyManagementSealer;
 use Phil\FormsAutosaveBundle\Infrastructure\Memory\InMemoryDraftStore;
+use Phil\FormsAutosaveBundle\Infrastructure\Privacy\DataSubjectDraftOwner;
+use Phil\FormsAutosaveBundle\Infrastructure\Privacy\DraftsPrivacy;
 use Phil\FormsAutosaveBundle\Infrastructure\Security\TokenDraftOwner;
 use Phil\FormsAutosaveBundle\PhilFormsAutosaveBundle;
+use Phil\PrivacyBundle\Application\Contract\CurrentDataSubject;
+use Phil\PrivacyBundle\Infrastructure\Security\SecurityCurrentDataSubject;
+use Phil\PrivacyBundle\PhilPrivacyBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Bundle\FrameworkBundle\DependencyInjection\FrameworkExtension;
@@ -50,7 +55,7 @@ final class PhilFormsAutosaveBundleTest extends TestCase
 
         self::assertSame('phil_forms_autosave', $this->extension()->getAlias());
         self::assertSame(['service_container', DraftKeys::class, AutosaveLabels::class, DoneCookie::class, AutosaveTypeExtension::class], array_keys($container->getDefinitions()));
-        self::assertSame(['%kernel.secret%'], $container->getDefinition(DraftKeys::class)->getArguments());
+        self::assertSame(['%kernel.secret%', []], $container->getDefinition(DraftKeys::class)->getArguments());
         self::assertEquals([new Reference('translator', $optional)], $container->getDefinition(AutosaveLabels::class)->getArguments());
         self::assertEquals([new Reference('clock'), new Reference(Drafts::class, $optional)], $container->getDefinition(DoneCookie::class)->getArguments());
         self::assertSame([['event' => 'kernel.response']], $container->getDefinition(DoneCookie::class)->getTag('kernel.event_listener'));
@@ -73,9 +78,9 @@ final class PhilFormsAutosaveBundleTest extends TestCase
 
     public function testTheServicesOfTheServerStore(): void
     {
-        $container = $this->load(['secret' => 's', 'ttl' => 60, 'debounce' => 100, 'max_bytes' => 1024, 'server' => ['enabled' => true, 'max_bytes' => 2048, 'owner' => 'app.owner']]);
+        $container = $this->load(['secret' => 's', 'previous_secrets' => ['r'], 'ttl' => 60, 'debounce' => 100, 'max_bytes' => 1024, 'server' => ['enabled' => true, 'max_bytes' => 2048, 'owner' => 'app.owner']]);
 
-        self::assertSame(['service_container', DraftKeys::class, AutosaveLabels::class, DoneCookie::class, DoctrineDraftStore::class, BinaryKeysListener::class, Drafts::class, DraftRequest::class, DraftController::class, PurgeCommand::class, AutosaveTypeExtension::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', DraftKeys::class, AutosaveLabels::class, DoneCookie::class, DoctrineDraftStore::class, BinaryKeysListener::class, Drafts::class, DraftRequest::class, DraftController::class, PurgeCommand::class, DraftsPrivacy::class, AutosaveTypeExtension::class], array_keys($container->getDefinitions()));
         self::assertSame('app.owner', (string) $container->getAlias(DraftOwner::class));
         self::assertEquals([new Reference('doctrine.dbal.default_connection')], $container->getDefinition(DoctrineDraftStore::class)->getArguments());
         self::assertSame([DoctrineDraftStore::class, true], [(string) $container->getAlias(DraftStore::class), $container->getAlias(DraftStore::class)->isPublic()]);
@@ -89,7 +94,7 @@ final class PhilFormsAutosaveBundleTest extends TestCase
         self::assertTrue($container->getDefinition(DraftController::class)->isPublic());
         self::assertEquals([new Reference(Drafts::class)], $container->getDefinition(PurgeCommand::class)->getArguments());
         self::assertTrue($container->getDefinition(PurgeCommand::class)->hasTag('console.command'));
-        self::assertSame(['s'], $container->getDefinition(DraftKeys::class)->getArguments());
+        self::assertSame(['s', ['r']], $container->getDefinition(DraftKeys::class)->getArguments());
         self::assertSame([60, 100, 1024, true], \array_slice($container->getDefinition(AutosaveTypeExtension::class)->getArguments(), 3, 4));
 
         $memory = $this->load(['server' => ['enabled' => true, 'store' => 'memory', 'encrypt' => false]]);
@@ -113,7 +118,9 @@ final class PhilFormsAutosaveBundleTest extends TestCase
             $this->load(['server' => ['enabled' => true, 'max_bytes' => 4194304]])->getDefinition(Drafts::class)->getArgument(5),
         ]);
 
-        foreach ([['ttl' => 59], ['ttl' => 31536001], ['debounce' => 99], ['debounce' => 10001], ['max_bytes' => 1023], ['max_bytes' => 4194305], ['secret' => ''], ['server' => ['store' => 'redis']], ['server' => ['connection' => '']], ['server' => ['max_bytes' => 1023]], ['server' => ['max_bytes' => 4194305]]] as $config) {
+        self::assertTrue($this->load(['previous_secrets' => ['a', 'b', 'c']])->hasDefinition(DraftKeys::class), 'as many secrets as are read');
+
+        foreach ([['ttl' => 59], ['ttl' => 31536001], ['debounce' => 99], ['debounce' => 10001], ['max_bytes' => 1023], ['max_bytes' => 4194305], ['secret' => ''], ['previous_secrets' => ['']], ['previous_secrets' => ['a', 'b', 'c', 'd']], ['server' => ['store' => 'redis']], ['server' => ['connection' => '']], ['server' => ['max_bytes' => 1023]], ['server' => ['max_bytes' => 4194305]]] as $config) {
             try {
                 $this->load($config);
                 self::fail((string) json_encode($config));
@@ -198,6 +205,52 @@ final class PhilFormsAutosaveBundleTest extends TestCase
         $none = $this->load([]);
         new ServerStorePass()->process($none);
         self::assertFalse($none->has(DraftOwner::class));
+    }
+
+    public function testTheDraftsAreInTheAnswersToPrivacyRequests(): void
+    {
+        $definition = $this->load(['server' => ['enabled' => true]])->getDefinition(DraftsPrivacy::class);
+
+        self::assertEquals([new Reference(Drafts::class)], $definition->getArguments());
+        self::assertSame([PhilPrivacyBundle::EXPORTER_TAG, PhilPrivacyBundle::ERASER_TAG], array_keys($definition->getTags()));
+        self::assertFalse($this->load([])->hasDefinition(DraftsPrivacy::class), 'nothing is on the server');
+    }
+
+    public function testTheOwnerIsThePersonThePrivacyBundleAnswersRequestsAbout(): void
+    {
+        $owner = static function (ContainerBuilder $container): string {
+            $container->register('security.csrf.token_manager');
+            $container->setAlias(DraftSealer::class, 'app.sealer');
+            new ServerStorePass()->process($container);
+
+            return (string) $container->getAlias(DraftOwner::class);
+        };
+        $container = function (string $subject, bool $server = true): ContainerBuilder {
+            $container = $this->load(['server' => ['enabled' => $server]]);
+            $container->register($subject);
+            $container->setAlias(CurrentDataSubject::class, $subject);
+
+            return $container;
+        };
+
+        $default = $container(SecurityCurrentDataSubject::class);
+        $default->register('security.token_storage');
+        self::assertSame(DataSubjectDraftOwner::class, $owner($default));
+        self::assertEquals([new Reference(CurrentDataSubject::class)], $default->getDefinition(DataSubjectDraftOwner::class)->getArguments());
+        self::assertFalse($default->hasDefinition(TokenDraftOwner::class));
+        self::assertSame(DataSubjectDraftOwner::class, $owner($container('app.subject')));
+
+        $defined = $this->load(['server' => ['enabled' => true]]);
+        $defined->register(CurrentDataSubject::class);
+        self::assertSame(DataSubjectDraftOwner::class, $owner($defined));
+
+        $local = $container('app.subject', false);
+        $local->register('security.token_storage');
+        self::assertSame(TokenDraftOwner::class, $owner($local), 'drafts of the browser alone need no data subject');
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessageIsOrContains('phil_forms_autosave.server.owner');
+        $owner($container(SecurityCurrentDataSubject::class));
     }
 
     public function testTheServerStoreSealsThroughKeyManagement(): void

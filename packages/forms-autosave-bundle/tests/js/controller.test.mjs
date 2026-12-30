@@ -35,6 +35,8 @@ function mount(fields, values = {}, doc = page()) {
         csrfValue: '',
         invalidValue: false,
         labelsValue: {},
+        previousKeysValue: [],
+        previousEndpointsValue: [],
         ...values,
     });
     controller.connect();
@@ -63,7 +65,7 @@ test('a template status is used as it is', () => {
     const element = form([field('text', 'title')]);
     element.append(status);
     element.ownerDocument = page();
-    new Autosave(element, { keyValue: KEY, versionValue: 'v1', ttlValue: 60, debounceValue: 800, serverDebounceValue: 5000, maxBytesValue: 4096, endpointValue: '', csrfValue: '', invalidValue: false, labelsValue: {} }).connect();
+    new Autosave(element, { keyValue: KEY, versionValue: 'v1', ttlValue: 60, debounceValue: 800, serverDebounceValue: 5000, maxBytesValue: 4096, endpointValue: '', csrfValue: '', invalidValue: false, labelsValue: {}, previousKeysValue: [], previousEndpointsValue: [] }).connect();
 
     assert.equal(element.children.length, 2);
 });
@@ -213,7 +215,8 @@ test('a server draft of another structure, or none, is ignored; an equal one giv
     const first = mount([title], { endpointValue: '/d/k' });
     await settle();
     assert.equal(title.value, '');
-    assert.equal(first.controller.revision, null);
+    assert.equal(first.part('notice').hidden, true);
+    assert.equal(first.controller.revision, 3, 'the next save replaces it');
 
     serverAnswering([200, { revision: 5, version: 'v1', fields: { title: [''] } }]);
     const second = mount([title], { endpointValue: '/d/k' });
@@ -264,7 +267,10 @@ test('a save is pushed to the server by revision; a conflict reads the server ag
     assert.equal(controller.remote.pending, true);
     controller.remote.cancel();
     await controller.push();
-    assert.deepEqual(calls[1], ['/d/k', 'PUT', '{"revision":null,"version":"v1","fields":{"title":["Mine"]}}']);
+    assert.deepEqual(calls[1].slice(0, 2), ['/d/k', 'PUT']);
+    const { save, ...body } = JSON.parse(calls[1][2]);
+    assert.deepEqual(body, { revision: null, version: 'v1', fields: { title: ['Mine'] } });
+    assert.match(save, /^[A-Za-z0-9_-]{24}$/);
     assert.equal(controller.revision, 1);
     assert.equal(stored(storage).revision, 1);
     assert.equal(part('status').textContent, ENGLISH.savedServer);
@@ -274,9 +280,10 @@ test('a save is pushed to the server by revision; a conflict reads the server ag
     assert.equal(part('message').textContent, ENGLISH.conflict);
 
     await controller.push();
-    assert.equal(part('status').textContent, ENGLISH.tooLarge);
+    assert.equal(part('status').textContent, ENGLISH.tooLargeServer);
     await controller.push();
-    assert.equal(part('status').textContent, ENGLISH.tooLarge, 'a failure says nothing new');
+    assert.equal(part('message').textContent, ENGLISH.conflict, 'a failure does not hide the choice to make');
+    assert.equal(controller.unsent, true);
     controller.disconnect();
 });
 
@@ -458,4 +465,255 @@ test('a form back from an invalid submission keeps the revision it was sent with
         assert.equal(part('notice').hidden, !conflict, title);
         controller.disconnect();
     }
+});
+
+async function served(fields, answers, values = {}, doc = page()) {
+    const calls = serverAnswering(...answers);
+    const mounted = mount(fields, { endpointValue: '/d/k', ...values }, doc);
+    await settle();
+
+    return { calls, ...mounted, shown: (name) => !mounted.part(name).hidden };
+}
+
+test('a save the server did not keep is told, with where the text is and when it was last kept, and can be tried again', async () => {
+    const storage = new FakeStorage();
+    const doc = page(storage);
+    doc.documentElement = { lang: 'fr' };
+    const title = field('text', 'title', { value: 'Mine' });
+    const { controller, part, shown, calls } = await served([title], [[204, null], [500, null], [200, { revision: 8 }], [500, null], [500, null], [200, { revision: 9 }]], {}, doc);
+
+    await controller.push();
+    assert.equal(part('message').textContent, ENGLISH.failed);
+    assert.equal(part('status').textContent, ENGLISH.failed);
+    assert.deepEqual(['notice', 'retry', 'discard', 'dismiss', 'useServer'].map(shown), [true, true, false, false, false]);
+    assert.deepEqual(stored(storage).fields, { title: ['Mine'] }, 'what the text says is true');
+
+    controller.remote.schedule();
+    await controller.retry();
+    assert.equal(controller.remote.pending, false);
+    assert.equal(shown('notice'), false);
+    assert.equal(part('status').textContent, ENGLISH.savedServer);
+
+    controller.lastSaved = new Date(2020, 0, 2, 9, 5).getTime();
+    await controller.push();
+    const text = part('message').textContent;
+    assert.match(text, /^Not saved on the server\. Your text stays in this browser\. Last saved on the server: .*2020.*09:05\.$/);
+    part('status').textContent = '';
+    await controller.push();
+    assert.equal(part('status').textContent, '', 'the same failure is not read aloud twice');
+
+    doc.defaultView.emit('online');
+    await settle();
+    assert.equal(controller.revision, 9);
+    assert.equal(controller.unsent, false);
+    doc.defaultView.emit('online');
+    await settle();
+    assert.equal(calls.length, 6, 'nothing is left to send');
+    controller.disconnect();
+});
+
+test('a server that refuses the session, and a text kept nowhere, are told', async () => {
+    const storage = new FakeStorage();
+    const { controller, part, shown } = await served([field('text', 'title', { value: 'Mine' })], [[204, null], [403, null], [403, null], [500, null], [413, null]], {}, page(storage));
+
+    await controller.push();
+    assert.equal(part('message').textContent, ENGLISH.refused);
+    assert.equal(shown('retry'), true);
+
+    storage.setItem = () => {
+        throw new Error('QuotaExceededError');
+    };
+    await controller.push();
+    assert.equal(part('message').textContent, `${ENGLISH.refused} ${ENGLISH.failedUnkept}`);
+    await controller.push();
+    assert.equal(part('message').textContent, ENGLISH.failedUnkept);
+    await controller.push();
+    assert.equal(part('status').textContent, ENGLISH.tooLarge, 'too large for the server, and not kept here either');
+    assert.equal(shown('notice'), false);
+    controller.disconnect();
+});
+
+test('a failure leaves the choice of a restored draft, shown again once the server keeps the draft', async () => {
+    const storage = new FakeStorage({ [storageKey(KEY)]: draft({ title: ['Draft'] }) });
+    const { controller, part, shown } = await served([field('text', 'title')], [[204, null], [500, null], [200, { revision: 1 }]], {}, page(storage));
+
+    await controller.push();
+    assert.equal(part('message').textContent, ENGLISH.failed);
+    assert.deepEqual(['retry', 'discard', 'dismiss'].map(shown), [true, true, true]);
+    await controller.push();
+    assert.equal(part('message').textContent, ENGLISH.restored);
+    assert.deepEqual(['notice', 'retry', 'discard', 'dismiss'].map(shown), [true, false, true, true]);
+    controller.dismiss();
+    assert.equal(controller.restored, false);
+    controller.disconnect();
+});
+
+test('a notice from before the button to try again receives it', () => {
+    const element = form([field('text', 'title')]);
+    const status = new FakeElement('p', { [`data-${ID}-target`]: 'status' });
+    const notice = new FakeElement('div', { [`data-${ID}-target`]: 'notice' });
+    element.append(status, notice);
+    element.ownerDocument = page();
+    new Autosave(element, { keyValue: KEY, versionValue: 'v1', ttlValue: 60, debounceValue: 800, serverDebounceValue: 5000, maxBytesValue: 4096, endpointValue: '', csrfValue: '', invalidValue: false, labelsValue: { retry: 'Encore' }, previousKeysValue: [], previousEndpointsValue: [] }).connect();
+
+    const [button] = notice.children;
+    assert.deepEqual([button.textContent, button.hidden, button.getAttribute('data-action')], ['Encore', true, `${ID}#retry`]);
+});
+
+test('after a conflict, a draft that cannot be read is told, and one that is gone is replaced', async () => {
+    const { controller, part, shown } = await served([field('text', 'title', { value: 'Mine' })], [[204, null], [409, { revision: 3 }], [500, null], [409, { revision: 3 }], [204, null], [200, { revision: 12 }]]);
+
+    await controller.push();
+    assert.equal(part('message').textContent, ENGLISH.failed);
+    assert.equal(shown('retry'), true);
+
+    controller.revision = 2;
+    await controller.retry();
+    assert.equal(controller.revision, null);
+    assert.equal(controller.remote.pending, true);
+    await controller.retry();
+    assert.equal(controller.revision, 12);
+    assert.equal(shown('notice'), false);
+    controller.disconnect();
+});
+
+test('after a conflict with another version of the form, the text can only replace the draft', async () => {
+    const title = field('text', 'title', { value: 'Mine' });
+    const { controller, part, shown } = await served([title], [[204, null], [409, { revision: 3 }], [200, { revision: 3, version: 'v0', fields: { title: ['Old'] } }]]);
+
+    await controller.push();
+    assert.equal(part('message').textContent, ENGLISH.otherVersion);
+    assert.deepEqual(['useServer', 'discard', 'dismiss', 'retry'].map(shown), [false, false, true, false]);
+    controller.useServer();
+    assert.equal(title.value, 'Mine');
+    controller.dismiss();
+    assert.equal(controller.revision, 3);
+    assert.equal(controller.conflict, null);
+    controller.disconnect();
+});
+
+test('one save is on its way at a time', async () => {
+    const calls = heldFetch();
+    const { controller } = mount([field('text', 'title', { value: 'Mine' })], { endpointValue: '/d/k' });
+    calls[0].answer(204);
+    await settle();
+    const pushed = controller.push();
+    await controller.push();
+    assert.equal(calls.length, 2);
+    assert.equal(controller.remote.pending, true);
+    controller.remote.cancel();
+    calls[1].answer(200, { revision: 1 });
+    await pushed;
+    controller.disconnect();
+});
+
+test('a save whose answer was lost is recognized as this page’s own', async () => {
+    const title = field('text', 'title', { value: 'One' });
+    const { controller, calls, shown } = await served([title], [[204, null], [500, null], [500, null], [409, { revision: 5 }]]);
+    await controller.push();
+    title.value = 'Two';
+    await controller.push();
+    const names = calls.slice(1).map((call) => JSON.parse(call[2]).save);
+    assert.equal(names[0], names[1], 'whichever of the two was kept');
+
+    title.value = 'Three';
+    const answered = globalThis.fetch;
+    globalThis.fetch = async (url, init) => ('GET' === init.method ? { status: 200, json: async () => ({ revision: 5, version: 'v1', fields: { title: ['One'] }, save: names[0] }) } : answered(url, init));
+    await controller.push();
+
+    assert.equal(controller.conflict, null);
+    assert.equal(controller.revision, 5);
+    assert.equal(controller.unanswered, null);
+    assert.equal(controller.remote.pending, true, 'what was typed since is sent');
+    assert.equal(shown('notice'), false);
+    controller.disconnect();
+});
+
+test('sending the form names the save it has no answer to', async () => {
+    const calls = heldFetch();
+    const doc = page();
+    const { controller, element } = mount([field('text', 'title', { value: 'Mine' })], { endpointValue: '/d/k' }, doc);
+    calls[0].answer(204);
+    await settle();
+    const pushed = controller.push();
+    const name = controller.unanswered;
+    element.emit('submit');
+    assert.equal(doc.cookie, `phil_forms_autosave_sent_${KEY}=0.${name}; path=/; max-age=60; samesite=lax; secure`);
+
+    calls[1].answer(200, { revision: 6 });
+    await pushed;
+    element.emit('submit');
+    assert.equal(doc.cookie, `phil_forms_autosave_sent_${KEY}=6; path=/; max-age=60; samesite=lax; secure`);
+    controller.disconnect();
+});
+
+test('the event of a restored draft holds only fields the form keeps, with its values', () => {
+    const storage = new FakeStorage({ [storageKey(KEY)]: draft({ title: ['Draft'], gone: ['secret'], pass: ['secret'] }) });
+    const { controller } = mount([field('text', 'title'), field('password', 'pass'), field('text', 'added')], {}, page(storage));
+
+    assert.deepEqual(controller.dispatched, [['restored', { fields: { title: ['Draft'] } }]]);
+});
+
+const OLD = 'old-key-under-the-replaced-secret';
+const REPLACED = { previousKeysValue: [OLD], previousEndpointsValue: ['/d/old'] };
+
+test('after a change of secret, the draft of this browser and its server copy move to the current key', async () => {
+    const storage = new FakeStorage({ [storageKey(OLD)]: draft({ title: ['Kept'] }, { revision: 7 }) });
+    const doc = page(storage);
+    const title = field('text', 'title');
+    const { controller, calls, element, shown, part } = await served([title], [[204, null], [200, { revision: 7, version: 'v1', fields: { title: ['Before'] } }], [200, { revision: 30 }], [204, null]], REPLACED, doc);
+
+    assert.equal(title.value, 'Kept');
+    assert.equal(part('message').textContent, ENGLISH.restored, 'no conflict with the copy this draft came from');
+    assert.equal(storage.getItem(storageKey(OLD)), null);
+    assert.equal(controller.remote.pending, true);
+
+    const told = [];
+    Object.defineProperty(doc, 'cookie', { get: () => '', set: (value) => told.push(value) });
+    element.emit('submit');
+    assert.equal(told.at(-1), `phil_forms_autosave_sent_${OLD}=7; path=/; max-age=60; samesite=lax; secure`);
+
+    await controller.push();
+    await settle();
+    assert.deepEqual(calls.map((call) => call.slice(0, 2)), [['/d/k', 'GET'], ['/d/old', 'GET'], ['/d/k', 'PUT'], ['/d/old', 'DELETE']]);
+    assert.equal(controller.revision, 30);
+    assert.equal(shown('notice'), true);
+    controller.disconnect();
+});
+
+test('after a change of secret, the server draft of another device is restored, or told as a conflict', async () => {
+    const afar = [200, { revision: 7, version: 'v1', fields: { title: ['Afar'] } }];
+    const title = field('text', 'title');
+    const restored = await served([title], [[204, null], afar], REPLACED);
+    assert.equal(title.value, 'Afar');
+    assert.equal(restored.controller.revision, null);
+    assert.equal(restored.controller.superseding, true);
+    restored.controller.disconnect();
+
+    const storage = new FakeStorage({ [storageKey(KEY)]: draft({ title: ['Here'] }) });
+    const { controller, calls, part } = await served([field('text', 'title')], [[204, null], afar, [200, { revision: 2 }], [204, null], [204, null]], REPLACED, page(storage));
+    assert.equal(part('message').textContent, ENGLISH.conflict);
+    await controller.push();
+    await settle();
+    assert.equal(calls.length, 3, 'the other device’s draft is not deleted before the choice');
+    controller.dismiss();
+    assert.equal(controller.superseding, true);
+    await controller.discard();
+    assert.deepEqual(calls.slice(3).map((call) => call.slice(0, 2)), [['/d/k', 'DELETE'], ['/d/old', 'DELETE']]);
+    controller.disconnect();
+});
+
+test('a conflict is over once the text is that of the server', async () => {
+    const theirs = [200, { revision: 4, version: 'v1', fields: { title: ['Theirs'] } }];
+    const title = field('text', 'title', { value: 'Mine' });
+    const { controller, shown } = await served([title], [[204, null], [409, { revision: 4 }], theirs, [409, { revision: 4 }], theirs]);
+    await controller.push();
+    assert.equal(shown('notice'), true);
+    title.value = 'Theirs';
+    await controller.push();
+
+    assert.equal(controller.revision, 4);
+    assert.equal(controller.conflict, null);
+    assert.equal(shown('notice'), false);
+    controller.disconnect();
 });

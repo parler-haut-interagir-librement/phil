@@ -56,14 +56,24 @@ final class HttpTest extends TestCase
     public function testADraftThroughTheEndpoints(): void
     {
         self::assertSame([204, ''], $this->call('GET'));
-        self::assertSame([200, ['revision' => 1]], $this->call('PUT', ['revision' => null, 'version' => 'v1', 'fields' => ['title' => ['Hello']]]));
+        $first = $this->saved(['revision' => null, 'version' => 'v1', 'fields' => ['title' => ['Hello']]]);
+        $next = $first + 1;
         $this->clock->sleep(5);
-        self::assertSame([200, ['revision' => 2]], $this->call('PUT', ['revision' => 1, 'version' => 'v1', 'fields' => ['title' => ['Hello!'], '0' => []]]));
-        self::assertSame([200, ['revision' => 2, 'savedAt' => '2026-11-08T15:00:05+00:00', 'version' => 'v1', 'fields' => ['title' => ['Hello!'], '0' => []]]], $this->call('GET'));
-        self::assertSame([409, ['type' => 'urn:phil:problem:draft:conflict', 'status' => 409, 'title' => 'Draft saved elsewhere', 'detail' => 'Another revision of the draft was saved meanwhile.', 'revision' => 2]], $this->call('PUT', ['revision' => 1, 'version' => 'v1', 'fields' => []]));
-        self::assertSame([409, ['type' => 'urn:phil:problem:draft:conflict', 'status' => 409, 'title' => 'Draft saved elsewhere', 'detail' => 'Another revision of the draft was saved meanwhile.', 'revision' => 2]], $this->call('PUT', ['version' => 'v1', 'fields' => []]));
+        self::assertSame([200, ['revision' => $next]], $this->call('PUT', ['revision' => $first, 'version' => 'v1', 'fields' => ['title' => ['Hello!'], '0' => []]]));
+        self::assertSame([200, ['revision' => $next, 'savedAt' => '2026-11-08T15:00:05+00:00', 'version' => 'v1', 'fields' => ['title' => ['Hello!'], '0' => []]]], $this->call('GET'));
+        self::assertSame([409, ['type' => 'urn:phil:problem:draft:conflict', 'status' => 409, 'title' => 'Draft saved elsewhere', 'detail' => 'Another revision of the draft was saved meanwhile.', 'revision' => $next]], $this->call('PUT', ['revision' => $first, 'version' => 'v1', 'fields' => []]));
+        self::assertSame([409, ['type' => 'urn:phil:problem:draft:conflict', 'status' => 409, 'title' => 'Draft saved elsewhere', 'detail' => 'Another revision of the draft was saved meanwhile.', 'revision' => $next]], $this->call('PUT', ['version' => 'v1', 'fields' => []]));
         self::assertSame([204, ''], $this->call('DELETE'));
         self::assertSame([204, ''], $this->call('GET'));
+    }
+
+    public function testTheNameOfASaveIsAnsweredWithItsDraft(): void
+    {
+        $this->saved(['version' => 'v', 'fields' => [], 'save' => 'the-name-of-this-save']);
+        $read = $this->call('GET')[1];
+
+        self::assertIsArray($read);
+        self::assertSame('the-name-of-this-save', $read['save'] ?? null);
     }
 
     public function testAnEmptyDraftIsAnsweredAsAnObject(): void
@@ -97,6 +107,8 @@ final class HttpTest extends TestCase
             '{"revision":1.5,"version":"v","fields":{}}',
             ['fields' => []],
             ['version' => 'v'],
+            ['version' => 'v', 'fields' => [], 'save' => 'too-short'],
+            ['version' => 'v', 'fields' => [], 'save' => 1],
         ] as $body) {
             self::assertSame($refused, $this->call('PUT', $body));
         }
@@ -167,11 +179,11 @@ final class HttpTest extends TestCase
     {
         $fits = ['version' => 'v', 'fields' => ['a' => [str_repeat('x', 200 - 35)]]];
         self::assertSame(200, \strlen(DraftContent::of('v', $fits['fields'])->toJson()));
-        self::assertSame([200, ['revision' => 1]], $this->call('PUT', $fits));
+        $first = $this->saved($fits);
 
-        self::assertSame(self::TOO_LARGE, $this->call('PUT', ['revision' => 1, 'version' => 'v', 'fields' => ['a' => [str_repeat('x', 166)]]]));
+        self::assertSame(self::TOO_LARGE, $this->call('PUT', ['revision' => $first, 'version' => 'v', 'fields' => ['a' => [str_repeat('x', 166)]]]));
         self::assertSame(self::TOO_LARGE, $this->call('PUT', '{"version":"v","fields":{}}'.str_repeat(' ', 400 - 27 + 1)), 'a body larger than twice the bound is not even read');
-        self::assertSame([200, ['revision' => 2]], $this->call('PUT', '{"revision":1,"version":"v","fields":{}}'.str_repeat(' ', 400 - 40)));
+        self::assertSame([200, ['revision' => $first + 1]], $this->call('PUT', str_pad('{"revision":'.$first.',"version":"v","fields":{}}', 400)));
     }
 
     public function testOnlyTheControllerOfASignedInUserIsAnswered(): void
@@ -196,7 +208,7 @@ final class HttpTest extends TestCase
         $this->owner->user = 'bob';
 
         self::assertSame([204, ''], $this->call('GET'));
-        self::assertSame([200, ['revision' => 1]], $this->call('PUT', ['version' => 'v', 'fields' => ['a' => ['bob']]]));
+        $this->saved(['version' => 'v', 'fields' => ['a' => ['bob']]]);
     }
 
     public function testTheGuardNamesTheCookieOfTheToken(): void
@@ -207,6 +219,22 @@ final class HttpTest extends TestCase
         self::assertSame('phil_forms_autosave', DraftRequest::TOKEN_ID);
         self::assertSame('X-Phil-Forms-Autosave', DraftRequest::HEADER);
         self::assertSame(['phil_forms_autosave_draft', 'phil_forms_autosave_draft_save', 'phil_forms_autosave_draft_discard'], [Routes::DRAFT, Routes::SAVE, Routes::DISCARD]);
+    }
+
+    /**
+     * The revision of a save the server kept.
+     *
+     * @param array<string, mixed> $body
+     */
+    private function saved(array $body): int
+    {
+        [$status, $answer] = $this->call('PUT', $body);
+        self::assertSame(200, $status);
+        self::assertIsArray($answer);
+        self::assertSame(['revision'], array_keys($answer));
+        self::assertIsInt($answer['revision']);
+
+        return $answer['revision'];
     }
 
     /**

@@ -27,7 +27,7 @@ final readonly class BinaryKeysListener
      */
     public const array FIELDS = [
         Form::class => ['id', 'key'],
-        Entry::class => ['id', 'locale', 'subject', 'emailDigest'],
+        Entry::class => ['id', 'locale', 'subject', 'emailDigest', 'sentKey'],
         ChoiceCount::class => ['field', 'choice'],
         AbandonmentCount::class => ['field'],
         Attachment::class => ['id', 'reference'],

@@ -62,6 +62,7 @@ saved first, so a notifier that fails loses nothing.
 | [Extension points](doc/extension-points.md) | What an application implements, configures, replaces or relies on. |
 | [Testing](doc/testing.md) | How the bundle is tested. |
 | [Reference](doc/reference.md) | Every type of the bundle. |
+| [Upgrade](UPGRADE.md) | What changes from one minor version to the next, and what to do. |
 
 ## Quick start
 

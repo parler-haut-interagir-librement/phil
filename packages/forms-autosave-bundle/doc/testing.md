@@ -3,12 +3,13 @@
 ## The bundle's tests
 
 `tests/Unit` covers the keys, contents and drafts, `DraftKeys`, `Drafts` — saves by revision, conflicts and races,
-expiry, drafts that no longer open, the size bound, discarding and purging —, the same contract on both stores (the
+expiry, drafts that no longer open, the size bound, discarding and purging, drafts kept
+under a replaced secret, every draft of a user given and deleted —, the same contract on both stores (the
 Doctrine one on SQLite in memory, its table created from the mapping, and rows that are no draft), the KeyManagement
 sealer over the component's local KMS, the owner of Symfony Security, the form type extension — the tag's values, keys
 by subject and user, the fields marked, invalid submissions, the endpoint's URL, submitted forms kept until the response
 —, the structure version, the labels, the cookie of sent forms, every answer of the endpoints and the CSRF tokens they
-accept and refuse, the purge command, `BinaryKeysListener` — the primary key in `utf8mb4_bin` in the schema generated
+accept and refuse, the purge command, the answers to access and erasure requests, `BinaryKeysListener` — the primary key in `utf8mb4_bin` in the schema generated
 for MySQL and MariaDB, the default collation on SQLite, where keys that differ only by case or accent are four drafts,
 the options a field already has kept —, and the bundle's configuration, services, prepended settings and compiler pass.
 

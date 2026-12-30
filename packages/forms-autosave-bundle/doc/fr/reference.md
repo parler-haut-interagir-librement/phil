@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5384ae8e78a5006266157dce26828a0ad7b95993a4dcfe662b78adfb86b7fe9b -->
+<!-- phil-dev source-sha256=5173faf58608105ce29f7d02dc5774609d30cf50dd2d3e9c66b10dc28d4db4c7 -->
 # Référence
 
 ## PHP
@@ -10,8 +10,8 @@
 | `Domain\ValueObject\DraftContent` | Une version de structure et les valeurs des champs, bornées, vers JSON et depuis JSON |
 | `Domain\Model\Draft` | Un brouillon du serveur : empreinte du propriétaire, clé, révision, contenu scellé, dates d'enregistrement et d'expiration |
 | `Domain\Exception\AutosaveException`, `InvalidDraft` | Le marqueur des exceptions du bundle ; ce dont on ne peut pas faire un brouillon |
-| `Application\DraftKeys` | Les clés et les empreintes des propriétaires, dérivées avec le secret |
-| `Application\Drafts` | Lire, enregistrer par révision, abandonner, purger |
+| `Application\DraftKeys` | Les clés et les empreintes des propriétaires, dérivées avec le secret et ceux qu'il a remplacés |
+| `Application\Drafts` | Lire, enregistrer par révision, abandonner, purger ; donner ou supprimer tous les brouillons d'un utilisateur |
 | `Application\DraftCopy` | Un brouillon lu et ouvert |
 | `Application\PlainSealer` | Des contenus stockés en clair |
 | `Application\Contract\DraftStore`, `DraftOwner`, `DraftSealer` | Les ports |
@@ -26,6 +26,8 @@
 | `Infrastructure\Memory\InMemoryDraftStore` | Le stockage en mémoire, pour les tests |
 | `Infrastructure\KeyManagement\KeyManagementSealer` | Des contenus scellés par le composant KeyManagement de Symfony |
 | `Infrastructure\Security\TokenDraftOwner` | L'utilisateur de Symfony Security |
+| `Infrastructure\Privacy\DataSubjectDraftOwner` | La personne aux demandes de laquelle `phil/privacy-bundle` répond |
+| `Infrastructure\Privacy\DraftsPrivacy` | Les brouillons dans l'exportation et l'effacement de `phil/privacy-bundle` |
 | `Infrastructure\Console\PurgeCommand` | `phil:forms-autosave:purge` |
 | `Infrastructure\DependencyInjection\AutosaveServices`, `ServerStorePass` | Les services et leur complément |
 

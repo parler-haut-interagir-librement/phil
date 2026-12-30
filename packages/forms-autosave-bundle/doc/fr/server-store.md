@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=aba53aea38dedaf26116b9861d5d06e43cdaee0d36f28d838b1f59061f7081b3 -->
+<!-- phil-dev source-sha256=be9b99b7d2db3f6262ce1288051a0629258c2ab3d208fb26fe65f67cb65f1038 -->
 # Le stockage serveur
 
 Avec `server.enabled`, les brouillons d'un utilisateur connecté sont aussi conservés sur le serveur, pour qu'ils le
@@ -6,18 +6,38 @@ suivent sur un autre appareil. Les brouillons d'un visiteur restent dans son nav
 
 ## Utilisateurs
 
-`DraftOwner` nomme l'utilisateur : par défaut `TokenDraftOwner`, l'identifiant d'utilisateur de Symfony Security. La
+`DraftOwner` nomme l'utilisateur : par défaut `DataSubjectDraftOwner`, la personne aux demandes de laquelle
+`phil/privacy-bundle` répond, quand ce bundle est installé ; sinon `TokenDraftOwner`, l'identifiant d'utilisateur de
+Symfony Security. La
 table n'en garde qu'une empreinte à clé, de 64 chiffres hexadécimaux, sous une clé dérivée du secret par HKDF-SHA256 sous
 `phil_forms_autosave.draft_key`, et chaque lecture ou écriture se fait sous
 l'empreinte de l'utilisateur courant : un utilisateur n'atteint donc jamais le brouillon d'un autre, même avec sa clé.
 
+Un brouillon gardé sous un secret de [`previous_secrets`](configuration.md#changer-le-secret) est trouvé aussi, et son
+prochain enregistrement le garde sous le secret actuel.
+
+## Demandes d'accès et d'effacement
+
+Avec `phil/privacy-bundle` 0.6.4 ou plus récent installé, les brouillons d'une personne sont dans la réponse à ses
+demandes, sous le module `forms_autosave`. L'exportation donne `drafts`, chacun avec `saved_at`, `delete_after` et
+`fields` ; celui qui ne s'ouvre plus a `unreadable` au lieu de ses champs, et l'exportation ne le supprime pas.
+L'effacement les supprime tous. Les brouillons dans les navigateurs de la personne sont hors de portée du serveur.
+
+L'identifiant de la demande doit être celui que donne `DraftOwner`. C'est le cas par défaut, la classe de l'utilisateur
+implémentant `DataSubjectUser` ; un `server.owner` de votre cru donne le même identifiant que votre
+`CurrentDataSubject`.
+
 ## Révisions et conflits
 
-Chaque enregistrement nomme la révision qu'il remplace, null pour un premier enregistrement. Le serveur conserve le
+Chaque enregistrement nomme la révision qu'il remplace, null pour un premier enregistrement. La première révision d'un
+brouillon est un nombre aléatoire : un onglet encore ouvert sur un brouillon abandonné, envoyé ou expiré depuis ne tient
+donc pas la révision du suivant. Le serveur conserve le
 brouillon par comparaison et échange : une insertion échoue si le brouillon existe, un remplacement si une autre
 révision a été enregistrée entre-temps. Dans les deux cas, le point de terminaison répond `409` avec la révision
 conservée, et le contrôleur lit le brouillon du serveur et affiche l'avis d'un brouillon plus récent. L'utilisateur
-l'utilise, ou garde les valeurs du formulaire, qui le remplacent alors.
+l'utilise, ou garde les valeurs du formulaire, qui le remplacent alors. Un brouillon d'une autre version du formulaire
+ne peut qu'être remplacé ; un brouillon disparu depuis est remplacé tout de suite ; un brouillon illisible est annoncé
+comme un [échec](javascript.md#létat).
 
 ## Chiffrement
 

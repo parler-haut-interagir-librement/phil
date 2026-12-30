@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0506ae614478a28f84dce5bcccd671b999aa748266d51fbdf0f0dcf05a9f11e3 -->
+<!-- phil-dev source-sha256=4197eda91ebe11569eafd4015e73c66d9647eabd6b457c896d6167583b896cd6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,37 @@
 Tous les changements notables de `phil/forms-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.0-alpha.
+
+**À faire à la mise à niveau** : exécutez `doctrine:migrations:diff`, puis la migration qu'il écrit, avec le déploiement.
+Elle ajoute `sent_key` à `phil_form_entry`, que lit toute lecture d'une entrée. Voir les
+[notes de mise à niveau](UPGRADE.fr.md).
+
+### Ajouté
+
+- `previous_digest_keys` garde les clés que `digest_key` a remplacées : les demandes d'accès et d'effacement par adresse
+  trouvent encore les entrées conservées sous elles. `digest_key` vaut `kernel.secret` par défaut : après un changement de
+  ce secret, ces demandes ne trouvaient rien, et un effacement se disait fait.
+- Une demande d'accès ou d'effacement dont le sujet est `guest:` suivi d'une adresse n'atteint que les entrées des
+  visiteurs, jamais celles d'un compte dont l'identifiant est cette adresse. Le `GuestSubjects` par défaut de
+  `phil/privacy-bundle` donne encore l'adresse nue : voir
+  [Entrées](doc/fr/entries.md#un-visiteur-dont-ladresse-est-lidentifiant-dun-compte).
+
+### Modifié
+
+- **Rupture.** `FormRepository::about()` prend autant d'empreintes qu'il en faut,
+  `about(string $subject, string ...$emailDigests)`. Un dépôt à vous suit ; un appel avec une seule empreinte ne change
+  pas.
+- Exige `phil/spam-protection` 0.2, dont le bundle nomme maintenant les types lui-même.
+
+### Corrigé
+
+- Appuyer deux fois sur Envoyer ne montre plus un refus pour une réponse pourtant reçue, ce qui poussait à la renvoyer :
+  la seconde requête reçoit la même réponse que la première, une seule entrée est conservée et une seule place prise. Une
+  page renvoyée avant cela, ou avec d'autres valeurs, dit qu'elle a déjà été envoyée.
 
 ## 0.5.0-alpha - 2026-12-26
 

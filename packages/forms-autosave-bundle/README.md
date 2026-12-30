@@ -28,6 +28,7 @@ table tells whose draft it is or what it is about.
 | The `autosave` controller: drafts in local storage, debounced, restored with a notice, discarded, forgotten once sent | Implemented; its modules and the controller tested under Node |
 | The status template, and the `AutosaveStatus` recipe of both PHIL UX kits | Implemented and tested |
 | The server store: drafts per user, by revision, sealed through Symfony's KeyManagement component, conflicts told, expired drafts purged | Implemented and tested, on SQLite |
+| The drafts of the server in the access and erasure requests of `phil/privacy-bundle` | Implemented and tested |
 | The endpoints: a stateless JSON API behind the controller's header and CSRF token | Implemented and tested |
 | UJO (Universal JSON Output) fields of `phil/block-editor-bundle` kept, their editor mounted again on restore | Implemented and tested |
 
@@ -45,6 +46,7 @@ table tells whose draft it is or what it is about.
 | [Extension points](doc/extension-points.md) | What an application implements, configures, replaces or relies on. |
 | [Testing](doc/testing.md) | The PHP and Node tests, the fuzz target and the mutation bar. |
 | [Reference](doc/reference.md) | Every class and module of the bundle, with its role. |
+| [Upgrade](UPGRADE.md) | What changes from one minor version to the next, and what to do. |
 
 ## Quick start
 

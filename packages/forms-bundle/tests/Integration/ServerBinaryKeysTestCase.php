@@ -13,8 +13,16 @@ use Doctrine\ORM\Events;
 use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
+use Phil\FormsBundle\Application\HmacEmailDigester;
+use Phil\FormsBundle\Application\Submissions;
+use Phil\FormsBundle\Domain\Exception\AlreadySent;
+use Phil\FormsBundle\Domain\Field\FieldType;
+use Phil\FormsBundle\Domain\Model\Form;
+use Phil\FormsBundle\Domain\ValueObject\Field;
 use Phil\FormsBundle\Infrastructure\Doctrine\BinaryKeysListener;
+use Phil\FormsBundle\Infrastructure\Doctrine\DoctrineFormRepository;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Clock\MockClock;
 
 /**
  * The tables the ORM generates on a real server read from the environment: the forms `Doc-A`, `doc-a`, `DOC-A` and `dóc-a` are four forms, each found by its own key only.
@@ -47,6 +55,47 @@ abstract class ServerBinaryKeysTestCase extends TestCase
         }
     }
 
+    public function testThePageSentTwiceKeepsOneEntryAndOnePlace(): void
+    {
+        $this->createTables($this->schema(true));
+        $form = Form::create('atelier', 'Atelier', [Field::of('session', 'Séance', FieldType::Choice, choices: ['Matin'], capacities: ['Matin' => 5])]);
+        new DoctrineFormRepository($this->entityManager(true))->save($form);
+
+        foreach (['key', 'KEY', 'key'] as $i => $sentKey) {
+            // Each request has its own entity manager.
+            $repository = new DoctrineFormRepository($this->entityManager(true));
+            $theirs = $repository->byKey('atelier');
+            self::assertNotNull($theirs);
+            $submissions = new Submissions($repository, new MockClock('2026-11-01'), new HmacEmailDigester('secret'), places: $repository);
+
+            try {
+                $submissions->submit($theirs, ['session' => 'Matin'], sentKey: $sentKey);
+                self::assertLessThan(2, $i, 'the third repeats the first');
+            } catch (AlreadySent) {
+                self::assertSame(2, $i);
+            }
+
+            self::assertTrue($repository->wasSent($sentKey));
+            self::assertFalse($repository->wasSent('Key'));
+        }
+
+        $repository = new DoctrineFormRepository($this->entityManager(true));
+        self::assertSame(2, $repository->taken($form, 'session', 'Matin'));
+        self::assertSame(['KEY', 'key'], $this->sorted($this->connection()->fetchFirstColumn('SELECT sent_key FROM phil_form_entry')));
+    }
+
+    /**
+     * @param list<mixed> $values
+     *
+     * @return list<mixed>
+     */
+    private function sorted(array $values): array
+    {
+        sort($values);
+
+        return $values;
+    }
+
     #[Override]
     protected function tearDown(): void
     {
@@ -74,6 +123,13 @@ abstract class ServerBinaryKeysTestCase extends TestCase
      */
     protected function schema(bool $listening): Schema
     {
+        $entityManager = $this->entityManager($listening);
+
+        return new SchemaTool($entityManager)->getSchemaFromMetadata(array_map($entityManager->getClassMetadata(...), array_keys(BinaryKeysListener::FIELDS)));
+    }
+
+    private function entityManager(bool $listening): EntityManager
+    {
         $config = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 2).'/src/Domain/Model'], true);
         $config->enableNativeLazyObjects(true);
 
@@ -83,7 +139,7 @@ abstract class ServerBinaryKeysTestCase extends TestCase
             $entityManager->getEventManager()->addEventListener(Events::loadClassMetadata, new BinaryKeysListener());
         }
 
-        return new SchemaTool($entityManager)->getSchemaFromMetadata(array_map($entityManager->getClassMetadata(...), array_keys(BinaryKeysListener::FIELDS)));
+        return $entityManager;
     }
 
     /**

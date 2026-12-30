@@ -153,14 +153,14 @@ final class AdaptersTest extends TestCase
         self::assertTrue($this->cookie($listener, $secure)?->isSecure());
     }
 
-    public function testTheCookieAddsToTheKeysItHadAndKeepsTheTenLatest(): void
+    public function testTheCookieAddsToTheKeysItHadAndKeepsTheTwentyLatest(): void
     {
         $listener = new DoneCookie(new MockClock());
-        $keys = array_map(static fn (int $i): string => str_repeat((string) $i, 16), range(0, 9));
+        $keys = array_map(static fn (int $i): string => \sprintf('%016d', $i), range(0, 19));
         $request = new Request([], [], [DoneCookie::ATTRIBUTE => [$this->submitted('bbbbbbbbbbbbbbbb'), $this->submitted($keys[1])]], [DoneCookie::COOKIE => implode('.', [...$keys, 'bad!', 'short'])]);
 
         self::assertSame(implode('.', [...\array_slice($keys, 2), 'bbbbbbbbbbbbbbbb', $keys[1]]), $this->cookie($listener, $request)?->getValue());
-        self::assertSame(10, DoneCookie::KEEP);
+        self::assertSame(20, DoneCookie::KEEP);
 
         $fresh = new Request([], [], [DoneCookie::ATTRIBUTE => [7, $this->submitted('cccccccccccccccc'), $this->submitted('cccccccccccccccc')]]);
         self::assertSame('cccccccccccccccc', $this->cookie($listener, $fresh)?->getValue());
@@ -202,8 +202,8 @@ final class AdaptersTest extends TestCase
         $clock = new MockClock('2026-11-08 15:00:00 UTC');
         $drafts = new Drafts(new InMemoryDraftStore(), new PlainSealer(), new DraftKeys('secret'), $clock, 60);
         $key = DraftKey::of('aaaaaaaaaaaaaaaa');
-        $drafts->save('ada', $key, null, DraftContent::of('v', []));
-        $request = new Request([], [], [DoneCookie::ATTRIBUTE => [$this->submitted($key->value, 'ada')]], [DoneCookie::SENT.$key->value => '1']);
+        $revision = $drafts->save('ada', $key, null, DraftContent::of('v', []));
+        $request = new Request([], [], [DoneCookie::ATTRIBUTE => [$this->submitted($key->value, 'ada')]], [DoneCookie::SENT.$key->value => (string) $revision]);
         $listener = new DoneCookie($clock, $drafts);
 
         foreach ([400, 422, 503] as $status) {
@@ -221,18 +221,29 @@ final class AdaptersTest extends TestCase
         $clock = new MockClock('2026-11-08 15:00:00 UTC');
         $drafts = new Drafts(new InMemoryDraftStore(), new PlainSealer(), new DraftKeys('secret'), $clock, 60);
         $key = DraftKey::of('aaaaaaaaaaaaaaaa');
-        $drafts->save('ada', $key, null, DraftContent::of('v', []));
-        $drafts->save('ada', $key, 1, DraftContent::of('v', ['a' => ['another tab']]));
+        $first = $drafts->save('ada', $key, null, DraftContent::of('v', []));
+        $sent = (string) $drafts->save('ada', $key, $first, DraftContent::of('v', ['a' => ['another tab']], 'the-save-on-its-way'));
 
-        foreach ([[], [DoneCookie::SENT.$key->value => '1'], [DoneCookie::SENT.$key->value => 'x'], [DoneCookie::SENT.$key->value => '2x'], [DoneCookie::SENT.$key->value => "2\n"], [DoneCookie::SENT.$key->value => 'x2'], [DoneCookie::SENT.$key->value => '02'], [DoneCookie::SENT.$key->value => '20000000000'], [DoneCookie::SENT.$key->value => ['2']], [DoneCookie::SENT.'bbbbbbbbbbbbbbbb' => '2']] as $cookies) {
+        $refused = [
+            [DoneCookie::SENT.'bbbbbbbbbbbbbbbb' => $sent],
+            ...array_map(static fn (mixed $value): array => [DoneCookie::SENT.$key->value => $value], [
+                (string) $first, 'x', $sent.'x', $sent."\n", 'x'.$sent, '0'.$sent, '20000000000', [$sent], '0',
+                '0.another-save-of-ada', '0.the-save-on-its-way.', '.the-save-on-its-way', '00.the-save-on-its-way', 'the-save-on-its-way',
+            ]),
+        ];
+
+        foreach ([[], ...$refused] as $cookies) {
             $request = new Request([], [], [DoneCookie::ATTRIBUTE => [$this->submitted($key->value, 'ada')]], $cookies);
             self::assertSame($key->value, $this->cookie(new DoneCookie($clock, $drafts), $request)?->getValue(), 'the browser still forgets its copy');
-            self::assertSame(2, $drafts->read('ada', $key)?->revision);
+            self::assertSame($first + 1, $drafts->read('ada', $key)?->revision, (string) json_encode($cookies));
         }
 
-        $request = new Request([], [], [DoneCookie::ATTRIBUTE => [$this->submitted($key->value, 'ada')]], [DoneCookie::SENT.$key->value => '2']);
-        $this->cookie(new DoneCookie($clock, $drafts), $request);
-        self::assertNull($drafts->read('ada', $key));
+        foreach ([$sent, '0.the-save-on-its-way', $first.'.the-save-on-its-way'] as $value) {
+            $request = new Request([], [], [DoneCookie::ATTRIBUTE => [$this->submitted($key->value, 'ada')]], [DoneCookie::SENT.$key->value => $value]);
+            $this->cookie(new DoneCookie($clock, $drafts), $request);
+            self::assertNull($drafts->read('ada', $key), $value);
+            $drafts->save('ada', $key, null, DraftContent::of('v', [], 'the-save-on-its-way'));
+        }
     }
 
     public function testTheServerCopiesOfValidFormsAreDeleted(): void
@@ -241,15 +252,17 @@ final class AdaptersTest extends TestCase
         $drafts = new Drafts(new InMemoryDraftStore(), new PlainSealer(), new DraftKeys('secret'), $clock, 60);
         $keys = ['aaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbb', 'cccccccccccccccc'];
 
+        $sent = [];
+
         foreach ($keys as $key) {
-            $drafts->save('ada', DraftKey::of($key), null, DraftContent::of('v', []));
+            $sent[DoneCookie::SENT.$key] = (string) $drafts->save('ada', DraftKey::of($key), null, DraftContent::of('v', []));
         }
 
         $request = new Request([], [], [DoneCookie::ATTRIBUTE => [
             $this->submitted($keys[0], 'ada'),
             $this->submitted($keys[1], 'ada', false),
             $this->submitted($keys[2]),
-        ]], array_fill_keys(array_map(static fn (string $key): string => DoneCookie::SENT.$key, $keys), '1'));
+        ]], $sent);
         $this->cookie(new DoneCookie($clock, $drafts), $request);
 
         self::assertNull($drafts->read('ada', DraftKey::of($keys[0])));

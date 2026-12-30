@@ -33,11 +33,17 @@ $builder
 The field gets `data-phil-autosave="off"` or `data-phil-autosave="on"`. In a template, the same attribute on a field
 or on an element around it decides for the fields inside, the nearest one winning.
 
+On a group, a form inside the form, `false` keeps out every field it holds, except one, or a group, that says `true`.
+Each field carries its own mark, so the template may render them one by one.
+
 ## Keys
 
 A key is 32 URL-safe characters of a SHA-256 hash keyed with the configured secret, of the form's type and name, its
 subject and its user. Two records edited with the same form have two drafts; two users on one browser have two drafts;
 and the key tells nothing of any of them. The user is the identifier `DraftOwner` gives, null for a visitor.
+
+A new secret gives new keys. With the old one in [`previous_secrets`](configuration.md#changing-the-secret), the form
+also names the keys it had: the controller finds the draft kept under one of them, and keeps it under the current key.
 
 ## The structure version
 
@@ -52,12 +58,19 @@ The controller keeps every named, enabled field of the form except:
 - passwords, files and buttons;
 - CSRF tokens: a name `_token`, ending in `[_token]`, or `_csrf_token`;
 - fields whose `autocomplete` names a payment card (`cc-…`), a password or a one-time code;
-- hidden fields, unless marked `on`;
+- hidden fields, unless marked `on` or read by an editor;
 - fields marked `off`, on themselves or around them.
 
-The field of `phil/block-editor-bundle`, a hidden input holding a UJO (Universal JSON Output) document, is marked `on`
-and given `data-phil-autosave-remount`: when a draft is restored, its editor is mounted again so that it reads the
-restored document.
+The field of `phil/block-editor-bundle`, a hidden input holding a UJO (Universal JSON Output) document, is given
+`data-phil-autosave-remount`: it is kept unless it is marked `off`, and when a draft is restored, its editor is mounted
+again so that it reads the restored document.
+
+**Keep consent boxes out of drafts.** The structure version does not read labels: a draft would check again a box whose
+text has changed since, and consent must be given to the text shown.
+
+```php
+$builder->add('consent', CheckboxType::class, ['autosave' => false]);
+```
 
 ## Submissions
 
@@ -71,5 +84,9 @@ Only the draft that left with the form is deleted on the server. On `submit`, th
 waiting for the server and names the revision it holds in the cookie `phil_forms_autosave_sent_<key>`, kept a minute. A
 draft at another revision, saved from another tab or device, stays and is offered the next time the form is shown. So
 does the draft of a form sent without that cookie, by a script that calls `form.submit()`, which fires no `submit`
-event, or of a save the server received but had not answered yet when the form was sent. The browser's own copy, one per
+event.
+
+A save may be on its way when the form is sent. The controller gives each save a name, a random text the server keeps
+with the draft, and adds to the cookie that of the save it has no answer to: the draft of that save is deleted too. Only
+a save the server treats after it answered the form still leaves a draft, until it is discarded or expires. The browser's own copy, one per
 form for all its tabs, is always forgotten.

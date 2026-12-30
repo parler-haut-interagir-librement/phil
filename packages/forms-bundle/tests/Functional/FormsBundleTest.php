@@ -10,7 +10,9 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\FormsBundle\Application\Contract\PersonalLinks;
 use Phil\FormsBundle\Domain\Contract\AbandonmentCounts;
+use Phil\FormsBundle\Domain\Contract\ChoicePlaces;
 use Phil\FormsBundle\Domain\Field\FieldType;
+use Phil\FormsBundle\Domain\Model\Entry;
 use Phil\FormsBundle\Domain\Model\Form;
 use Phil\FormsBundle\Domain\Repository\FormRepository;
 use Phil\FormsBundle\Domain\ValueObject\Field;
@@ -113,6 +115,70 @@ final class FormsBundleTest extends KernelTestCase
         self::assertStringContainsString('Merci : votre réponse a été envoyée.', (string) $this->handle(Request::create('/forms/inscription?sent=1'))->getContent());
     }
 
+    public function testTheSamePageSentTwiceKeepsOneEntry(): void
+    {
+        $forms = $this->service(FormRepository::class);
+        self::assertInstanceOf(FormRepository::class, $forms);
+        $form = Form::create('atelier', 'Atelier', [
+            Field::of('name', 'Nom', FieldType::Text, true),
+            Field::of('session', 'Séance', FieldType::Choice, choices: ['Matin', 'Soir'], capacities: ['Matin' => 1]),
+        ]);
+        $form->notify(['jeux@example.com'], 'https://hooks.example.com/forms');
+
+        $forms->save($form);
+        $values = $this->protected((string) $this->handle(Request::create('/forms/atelier'))->getContent()) + ['name' => 'Ada', 'session' => 'Matin'];
+
+        $first = $this->handle(Request::create('/forms/atelier', 'POST', ['phil_form' => $values]));
+        $second = $this->handle(Request::create('/forms/atelier', 'POST', ['phil_form' => $values]));
+
+        self::assertSame([303, '/forms/atelier?sent=1'], [$first->getStatusCode(), $first->headers->get('Location')], (string) $first->getContent());
+        self::assertCount(1, $forms->entries($form));
+        $places = $this->service(ChoicePlaces::class);
+        self::assertInstanceOf(ChoicePlaces::class, $places);
+        self::assertSame(1, $places->taken($form, 'session', 'Matin'));
+        $sent = $this->service(SentMessages::class);
+        self::assertInstanceOf(SentMessages::class, $sent);
+        self::assertCount(1, $sent->messages);
+        $webhooks = $this->service(Webhooks::class);
+        self::assertInstanceOf(Webhooks::class, $webhooks);
+        self::assertCount(1, $webhooks->posted);
+        self::assertSame([303, '/forms/atelier?sent=1'], [$second->getStatusCode(), $second->headers->get('Location')], 'the second is answered as the first');
+
+        $changed = $this->handle(Request::create('/forms/atelier', 'POST', ['phil_form' => ['name' => 'Grace', 'session' => 'Soir'] + $values]));
+        $html = (string) $changed->getContent();
+        self::assertSame(422, $changed->getStatusCode(), 'other values are another answer');
+        self::assertStringContainsString('<p class="phil-form__replayed" role="status">Cette page a déjà été envoyée.', $html);
+
+        $again = $this->handle(Request::create('/forms/atelier', 'POST', ['phil_form' => $this->protected($html) + ['name' => 'Grace', 'session' => 'Soir']]));
+        self::assertSame(303, $again->getStatusCode(), 'sent from the page shown again');
+        self::assertSame(['Ada', 'Grace'], $this->names($forms, $form));
+    }
+
+    /**
+     * @return list<mixed> who answered, in alphabetical order
+     */
+    private function names(FormRepository $forms, Form $form): array
+    {
+        $names = array_map(static fn (Entry $entry): mixed => $entry->values['name'] ?? null, $forms->entries($form));
+        sort($names);
+
+        return $names;
+    }
+
+    /**
+     * What the spam protection of a page expects back.
+     *
+     * @return array<string, string>
+     */
+    private function protected(string $html): array
+    {
+        return [
+            SpamProtectionTypeExtension::HONEYPOT => '',
+            SpamProtectionTypeExtension::TOKEN => $this->attribute($html, 'name="phil_form['.SpamProtectionTypeExtension::TOKEN.']"', 'value'),
+            SpamProtectionTypeExtension::PROOF => $this->solve($html),
+        ];
+    }
+
     public function testASubmissionWithoutProtectionIsHeld(): void
     {
         $forms = $this->service(FormRepository::class);
@@ -125,6 +191,7 @@ final class FormsBundleTest extends KernelTestCase
         self::assertSame(422, $response->getStatusCode());
         self::assertStringContainsString('<title>1 erreur : Inscription au tournoi</title>', (string) $response->getContent());
         self::assertSame([], $forms->entries($form));
+        self::assertStringNotContainsString('phil-form__replayed', (string) $response->getContent());
         self::assertSame(404, $this->handle(Request::create('/forms/none'))->getStatusCode());
     }
 

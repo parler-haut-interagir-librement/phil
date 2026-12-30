@@ -66,6 +66,24 @@ final class InMemoryDraftStore implements DraftStore, ResetInterface
     }
 
     #[Override]
+    public function ofOwner(string $owner): array
+    {
+        $drafts = $this->drafts[$owner] ?? [];
+        ksort($drafts, \SORT_STRING);
+
+        return array_values($drafts);
+    }
+
+    #[Override]
+    public function deleteOwner(string $owner): int
+    {
+        $deleted = \count($this->drafts[$owner] ?? []);
+        unset($this->drafts[$owner]);
+
+        return $deleted;
+    }
+
+    #[Override]
     public function purge(DateTimeImmutable $now): int
     {
         $purged = 0;

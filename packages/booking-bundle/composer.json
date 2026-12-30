@@ -58,7 +58,7 @@
         "phil/commerce-bundle": "^0.8@dev",
         "phil/commerce-stored-value-bundle": "^0.4@dev",
         "phil/dev-tools": "^0.9@alpha",
-        "phil/forms-bundle": "^0.5@dev",
+        "phil/forms-bundle": "^0.5@dev || ^0.6@dev",
         "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
         "phil/spam-protection-bundle": "^0.4.3@dev",
         "php-webdriver/webdriver": "^1.16",

@@ -19,6 +19,9 @@ use Phil\FormsAutosaveBundle\Infrastructure\Http\DoneCookie;
 use Phil\FormsAutosaveBundle\Infrastructure\Http\DraftController;
 use Phil\FormsAutosaveBundle\Infrastructure\Http\DraftRequest;
 use Phil\FormsAutosaveBundle\Infrastructure\Memory\InMemoryDraftStore;
+use Phil\FormsAutosaveBundle\Infrastructure\Privacy\DraftsPrivacy;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
+use Phil\PrivacyBundle\PhilPrivacyBundle;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
@@ -27,12 +30,12 @@ use Symfony\Component\HttpKernel\KernelEvents;
 /**
  * The bundle's services: the keys, the labels, the form type extension and the cookie of submitted drafts; with the
  * server store, the store — on Doctrine, with the listener that gives its keys the binary collation —, the sealer in
- * clear when encryption is off, the drafts, the check of the controller's requests, the endpoints and the purge
- * command. The owner and the encrypting sealer are completed by `ServerStorePass`, the latter from the parameters of
+ * clear when encryption is off, the drafts, the check of the controller's requests, the endpoints, the purge
+ * command and, when `phil/privacy-bundle` is installed, its module. The owner and the encrypting sealer are completed by `ServerStorePass`, the latter from the parameters of
  * the master key and its KMS.
  *
  * @phpstan-type ServerConfig array{enabled: bool, store: string, connection: string, encrypt: bool, key: ?string, kms: ?string, max_bytes: int, owner: ?string}
- * @phpstan-type AutosaveConfig array{secret: string, ttl: int, debounce: int, max_bytes: int, server: ServerConfig}
+ * @phpstan-type AutosaveConfig array{secret: string, previous_secrets: list<string>, ttl: int, debounce: int, max_bytes: int, server: ServerConfig}
  */
 final class AutosaveServices
 {
@@ -58,7 +61,7 @@ final class AutosaveServices
             $container->setAlias(DraftOwner::class, $server['owner']);
         }
 
-        $container->register(DraftKeys::class, DraftKeys::class)->setArguments([$config['secret']]);
+        $container->register(DraftKeys::class, DraftKeys::class)->setArguments([$config['secret'], $config['previous_secrets']]);
         $container->register(AutosaveLabels::class, AutosaveLabels::class)->setArguments([new Reference('translator', $optional)]);
         $container->register(DoneCookie::class, DoneCookie::class)
             ->setArguments([new Reference('clock'), new Reference(Drafts::class, $optional)])
@@ -132,5 +135,12 @@ final class AutosaveServices
         $container->register(PurgeCommand::class, PurgeCommand::class)
             ->setArguments([new Reference(Drafts::class)])
             ->addTag('console.command');
+
+        if (interface_exists(PersonalDataEraser::class)) {
+            $container->register(DraftsPrivacy::class, DraftsPrivacy::class)
+                ->setArguments([new Reference(Drafts::class)])
+                ->addTag(PhilPrivacyBundle::EXPORTER_TAG)
+                ->addTag(PhilPrivacyBundle::ERASER_TAG);
+        }
     }
 }

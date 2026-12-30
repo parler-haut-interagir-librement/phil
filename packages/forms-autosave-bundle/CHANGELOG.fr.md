@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cba24f56de93495e0f20aa70d2c8c2044a1258520d7eebbdc3fe2ac787380c34 -->
+<!-- phil-dev source-sha256=21d9661552e49629f6abb312952040a6e50005fbb2a1ae4c60caba494e4f8783 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,56 @@
 Tous les changements notables de `phil/forms-autosave-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.0-alpha.
+
+**À faire à la mise à niveau** : compilez de nouveau les ressources avec le déploiement. Un stockage de votre cru
+implémente deux méthodes de plus, et avec `phil/privacy-bundle` le propriétaire d'un brouillon change. Voir les
+[notes de mise à niveau](UPGRADE.fr.md).
+
+### Ajouté
+
+- Les brouillons gardés sur le serveur sont dans la réponse d'accès et l'effacement de `phil/privacy-bundle`, sous le
+  module `forms_autosave`. Voir
+  [Demandes d'accès et d'effacement](doc/fr/server-store.md#demandes-daccès-et-deffacement).
+- `previous_secrets` garde les secrets que `secret` a remplacés : les brouillons gardés sous eux, dans le navigateur et
+  sur le serveur, sont encore trouvés, puis gardés sous le nouveau. `secret` vaut `kernel.secret` par défaut. Voir
+  [Changer le secret](doc/fr/configuration.md#changer-le-secret).
+- `PUT` accepte un `save` facultatif, un nom que le navigateur donne à un enregistrement, et `GET` le rend avec le
+  brouillon.
+- Nouveaux libellés, en anglais et en français : `failed`, `failedUnkept`, `refused`, `lastSaved`, `otherVersion`,
+  `tooLargeServer` et `retry`.
+
+### Modifié
+
+- **Rupture.** `DraftStore` a deux méthodes de plus, `ofOwner()` et `deleteOwner()`.
+- **Rupture.** Avec le stockage serveur, `phil/privacy-bundle` installé et sans `server.owner`, un brouillon appartient à
+  la personne courante de ce bundle plutôt qu'à l'identifiant d'utilisateur de Symfony Security : les deux doivent
+  s'accorder pour qu'une demande le trouve.
+- `phil/privacy-bundle` est accepté à partir de la 0.6.4 quand il est installé.
+- Le champ de `phil/block-editor-bundle` n'est plus marqué `data-phil-autosave="on"` : `data-phil-autosave-remount`
+  suffit à le conserver, sauf s'il est exclu.
+- La documentation dit d'exclure les cases de consentement des brouillons. Voir
+  [Les champs conservés](doc/fr/forms.md#les-champs-conservés).
+
+### Corrigé
+
+- Un champ d'un groupe à `autosave: false` reste hors des brouillons, éditeur de blocs compris, même quand le gabarit
+  affiche les champs du groupe un à un.
+- Un vieil onglet ne remplace plus un brouillon recommencé après l'abandon, l'envoi ou l'échéance de celui qu'il
+  connaissait : la première révision d'un brouillon est un nombre au hasard, et non 1.
+- Un formulaire envoyé pendant l'enregistrement d'un brouillon supprime aussi ce brouillon, même si la réponse n'était
+  pas encore arrivée.
+- Un brouillon que le serveur n'a pas gardé est annoncé, avec l'heure du dernier gardé et un bouton pour réessayer ; il
+  est renvoyé au retour du réseau.
+- Après un conflit, un brouillon du serveur illisible, disparu ou venu d'une autre version du formulaire est annoncé ou
+  remplacé. Après un changement du formulaire, les brouillons n'étaient plus gardés sur le serveur, sans avertissement.
+- Un enregistrement dont la réponse s'est perdue n'est plus annoncé comme le brouillon plus récent d'un autre appareil.
+- Un brouillon trop gros pour le serveur seulement est annoncé comme gardé sur cet appareil, une fois qu'il l'est.
+- Un formulaire devenu trop gros ne dit plus que le brouillon d'avant est toujours là quand ce brouillon a expiré.
+- L'événement `restored` ne nomme que les champs remis en place, plus ceux qui sont maintenant exclus des brouillons.
 
 ## 0.5.1-alpha - 2026-12-29
 

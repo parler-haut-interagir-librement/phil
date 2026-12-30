@@ -14,15 +14,20 @@ use Symfony\Component\Uid\Uuid;
  * Nothing else about the visitor — no address, no browser — is kept, except what names the person the entry is
  * about, for an access or erasure request: their identifier when they were known, or the keyed digest of the
  * address in the form's designated email field. The values of sensitive fields are kept sealed when a `FieldSealer` is
- * installed: `$sealed` names them, and only the sealer opens them, bound to this entry and the field.
+ * installed: `$sealed` names them, and only the sealer opens them, bound to this entry and the field. A keyed hash of the
+ * page sent and its values recognizes the same page sent twice.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_form_entry')]
 #[ORM\Index(columns: ['purge_after'])]
 #[ORM\Index(columns: ['subject'])]
 #[ORM\Index(columns: ['email_digest'])]
+#[ORM\UniqueConstraint(columns: ['sent_key'])]
 final class Entry
 {
+    /** What the subject of an access or erasure request starts with when it is a visitor's address, not an account. */
+    public const string GUEST = 'guest:';
+
     private const string UTC = 'UTC';
 
     /**
@@ -50,6 +55,8 @@ final class Entry
         public readonly ?string $emailDigest,
         #[ORM\Column(name: 'sealed_fields', type: 'json')]
         public readonly array $sealed = [],
+        #[ORM\Column(name: 'sent_key', length: 64, nullable: true)]
+        public readonly ?string $sentKey = null,
     ) {
     }
 
@@ -60,12 +67,13 @@ final class Entry
      * @param string|null                     $emailDigest the keyed digest of the address in the designated email field
      * @param string|null                     $id          the entry's UUID, given when values were sealed for it
      * @param list<string>                    $sealed      the fields whose values are sealed
+     * @param string|null                     $sentKey     what `SentKeys` names the page sent and its values
      */
-    public static function of(Form $form, array $values, DateTimeImmutable $at, DateTimeImmutable $purgeAfter, ?string $locale, ?string $subject = null, ?string $emailDigest = null, ?string $id = null, array $sealed = []): self
+    public static function of(Form $form, array $values, DateTimeImmutable $at, DateTimeImmutable $purgeAfter, ?string $locale, ?string $subject = null, ?string $emailDigest = null, ?string $id = null, array $sealed = [], ?string $sentKey = null): self
     {
         $utc = new DateTimeZone(self::UTC);
 
-        return new self($id ?? Uuid::v7()->toRfc4122(), $form, $values, $at->setTimezone($utc), $purgeAfter->setTimezone($utc), $locale, null === $subject || '' === $subject ? null : self::subjectKey($subject), $emailDigest, $sealed);
+        return new self($id ?? Uuid::v7()->toRfc4122(), $form, $values, $at->setTimezone($utc), $purgeAfter->setTimezone($utc), $locale, null === $subject || '' === $subject ? null : self::subjectKey($subject), $emailDigest, $sealed, $sentKey);
     }
 
     /**

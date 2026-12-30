@@ -28,6 +28,7 @@ use Stringable;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\HiddenType;
@@ -41,6 +42,7 @@ use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\Form\Forms;
+use Symfony\Component\Form\FormView;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Response;
@@ -67,6 +69,8 @@ final class FormTest extends TestCase
 
     private Drafts $drafts;
 
+    private InMemoryDraftStore $store;
+
     protected function setUp(): void
     {
         $this->requests = new RequestStack();
@@ -74,7 +78,7 @@ final class FormTest extends TestCase
 
         $this->keys = new DraftKeys('secret');
         $this->owner = new FixedOwner();
-        $this->drafts = new Drafts(new InMemoryDraftStore(), new PlainSealer(), $this->keys, new MockClock('2026-11-08 15:00:00 UTC'), 60);
+        $this->drafts = new Drafts($this->store = new InMemoryDraftStore(), new PlainSealer(), $this->keys, new MockClock('2026-11-08 15:00:00 UTC'), 60);
     }
 
     public function testTheExtensionExtendsEveryForm(): void
@@ -222,8 +226,62 @@ final class FormTest extends TestCase
         self::assertSame(['data-phil-autosave' => 'off'], $view['secret']->vars['attr']);
         self::assertSame(['data-phil-autosave' => 'on'], $view['id']->vars['attr']);
         self::assertSame(['data-phil-autosave' => 'on'], $view['ref']->vars['attr']);
-        self::assertSame(['data-phil-autosave' => 'on', 'data-phil-autosave-remount' => 'phil--block-editor-bundle--editor'], $view['body']->vars['attr']);
+        self::assertSame(['data-phil-autosave-remount' => 'phil--block-editor-bundle--editor'], $view['body']->vars['attr']);
         self::assertSame(['data-phil-autosave' => 'off'], $view['hiddenBody']->vars['attr']);
+    }
+
+    public function testAGroupKeptOutKeepsOutEachFieldInside(): void
+    {
+        $group = static fn (FormFactoryInterface $factory, ?bool $autosave): FormView => $factory->createNamed('post', FormType::class, null, ['autosave' => true])
+            ->add($factory->createNamedBuilder('health', FormType::class, null, ['auto_initialize' => false, 'autosave' => $autosave])
+                ->add('illness', TextType::class)
+                ->add('body', BlockEditorLike::class)
+                ->add('kind', ChoiceType::class, ['choices' => ['A' => 'a'], 'expanded' => true])
+                ->add('city', TextType::class, ['autosave' => true])
+                ->add($factory->createNamedBuilder('deep', FormType::class, null, ['auto_initialize' => false])->add('name', TextType::class))
+                ->add($factory->createNamedBuilder('open', FormType::class, null, ['auto_initialize' => false, 'autosave' => true])->add('name', TextType::class))
+                ->getForm())
+            ->createView();
+        $view = $group($this->factory(), false)['health'];
+
+        foreach ([$view['illness'], $view['body'], $view['kind'], $view['kind'][0], $view['deep'], $view['deep']['name']] as $field) {
+            self::assertSame(['data-phil-autosave' => 'off'], $field->vars['attr'], json_encode($field->vars['full_name'], \JSON_THROW_ON_ERROR));
+        }
+
+        self::assertSame(['data-phil-autosave' => 'on'], $view['city']->vars['attr']);
+        self::assertSame([], $view['open']['name']->vars['attr'], 'the nearest group decides');
+        self::assertSame([], $group($this->factory(), null)['health']['illness']->vars['attr'], 'the option of the root says nothing of its fields');
+        self::assertSame([], $this->factory()->createNamed('post', FormType::class, null, ['autosave' => false])->add('title', TextType::class)->createView()['title']->vars['attr']);
+    }
+
+    public function testAfterAChangeOfSecretTheFormNamesItsPreviousKeys(): void
+    {
+        $before = $this->keys->key(FormType::class.'#post', '5', 'ada');
+        self::assertArrayNotHasKey(self::C.'previous-keys-value', self::attr($this->factory(server: true)->createNamed('post', FormType::class, new Post(5), ['autosave' => true])));
+        $revision = $this->drafts->save('ada', $before, null, DraftContent::of('v', []));
+
+        $this->keys = new DraftKeys('new secret', ['secret']);
+        $this->drafts = new Drafts($this->store, new PlainSealer(), $this->keys, new MockClock('2026-11-08 15:00:00 UTC'), 60);
+        $form = $this->factory(server: true)->createNamed('post', FormType::class, new Post(5), ['autosave' => true]);
+        $attr = self::attr($form);
+        self::assertSame(json_encode([$before->value], \JSON_THROW_ON_ERROR), $attr[self::C.'previous-keys-value']);
+        self::assertSame('["/_autosave/drafts/'.$before->value.'"]', $attr[self::C.'previous-endpoints-value']);
+
+        $local = self::attr($this->factory()->createNamed('post', FormType::class, new Post(5), ['autosave' => true]));
+        self::assertArrayHasKey(self::C.'previous-keys-value', $local);
+        self::assertArrayNotHasKey(self::C.'previous-endpoints-value', $local);
+
+        $request = $this->requests->getCurrentRequest();
+        self::assertNotNull($request);
+        $request->cookies->set(DoneCookie::SENT.$before->value, (string) $revision);
+        $form->submit([]);
+        self::assertSame($this->keys->key(FormType::class.'#post', '5', 'ada')->value.'.'.$before->value, $this->respond($request));
+        self::assertNull($this->drafts->read('ada', $before), 'the page was opened before the change');
+
+        $this->drafts->save('ada', $before, null, DraftContent::of('v', []));
+        $this->requests->pop();
+        $this->factory(server: true)->createNamed('post', FormType::class, new Post(5), ['autosave' => true])->submit([]);
+        self::assertNull($this->drafts->read('ada', $before));
     }
 
     public function testAnInvalidSubmissionIsToldSoTheSubmittedValuesStay(): void
@@ -264,7 +322,7 @@ final class FormTest extends TestCase
     public function testASubmittedFormIsKeptInTheRequestUntilTheResponse(): void
     {
         $key = DraftKey::of($this->keys->key(FormType::class.'#post', '5', 'ada')->value);
-        $this->drafts->save('ada', $key, null, DraftContent::of('v', []));
+        $revision = $this->drafts->save('ada', $key, null, DraftContent::of('v', []));
         $request = $this->requests->getCurrentRequest();
         self::assertNotNull($request);
 
@@ -287,7 +345,7 @@ final class FormTest extends TestCase
 
         $valid = $this->factory(server: true)->createNamed('post', FormType::class, new Post(5), ['autosave' => true, 'data_class' => Post::class])->add('title', TextType::class);
         $request->attributes->remove(DoneCookie::ATTRIBUTE);
-        $request->cookies->set(DoneCookie::SENT.$key->value, '1');
+        $request->cookies->set(DoneCookie::SENT.$key->value, (string) $revision);
 
         $valid->submit(['title' => 'Done']);
         self::assertSame($key->value, $this->respond($request));

@@ -10,6 +10,7 @@ use Override;
 use Phil\FormsBundle\Application\HmacEmailDigester;
 use Phil\FormsBundle\Domain\Model\Entry;
 use Phil\FormsBundle\Domain\Model\Form;
+use Phil\FormsBundle\Domain\Subject\EmailDigester;
 use Phil\FormsBundle\Infrastructure\Doctrine\DoctrineFormRepository;
 use Phil\FormsBundle\Infrastructure\Privacy\FormEntriesPrivacy;
 use Phil\FormsBundle\Infrastructure\Security\TokenCurrentSubject;
@@ -130,6 +131,65 @@ final class PrivacyTest extends TestCase
         $privacy->erase($address);
         self::assertSame([$ofAnAccount->id], array_map(static fn (Entry $entry): string => $entry->id, $this->repository->entries($this->form)), 'the account keeps its entry');
         self::assertSame([$ofAnAccount->id], $this->ids($privacy->export(DataSubject::fromString('member-8'))), 'which its own request still finds');
+    }
+
+    public function testTheEntriesKeptUnderAReplacedKeyAreStillFound(): void
+    {
+        $kept = $this->entry(Forms::values(), '2026-11-01 10:00');
+        $older = $this->form->submit(Forms::values(), new DateTimeImmutable('2026-11-02 10:00 UTC'), 'fr', null, new HmacEmailDigester('older'));
+        $ofAnAccount = $this->entry(Forms::values(), '2026-11-03 10:00', 'member-7');
+        $rotated = new HmacEmailDigester('new', ['key', 'older']);
+        $new = $this->form->submit(Forms::values(), new DateTimeImmutable('2026-11-04 10:00 UTC'), 'fr', null, $rotated);
+        $this->repository->save($older, $new);
+        $address = DataSubject::fromString('Ada@example.com');
+
+        self::assertSame(new HmacEmailDigester('new')->digest('ada@example.com'), $new->emailDigest, 'written under the new key');
+        self::assertSame([$new->id], $this->ids(new FormEntriesPrivacy($this->repository, new HmacEmailDigester('new'))->export($address)), 'without the old keys');
+        $privacy = new FormEntriesPrivacy($this->repository, $rotated);
+        self::assertSame([$kept->id, $older->id, $new->id], $this->ids($privacy->export($address)));
+        $privacy->erase($address);
+        self::assertSame([$ofAnAccount->id], array_map(static fn (Entry $entry): string => $entry->id, $this->repository->entries($this->form)));
+    }
+
+    public function testADigesterOfTheApplicationIsAskedForItsDigestOnly(): void
+    {
+        $digester = new readonly class implements EmailDigester {
+            #[Override]
+            public function digest(string $email): string
+            {
+                return 'digest of '.$email;
+            }
+        };
+        $entry = $this->form->submit(Forms::values(), new DateTimeImmutable('2026-11-01 10:00 UTC'), 'fr', null, $digester);
+        $this->repository->save($entry);
+
+        self::assertSame([$entry->id], $this->ids(new FormEntriesPrivacy($this->repository, $digester)->export(DataSubject::fromString('ada@example.com'))));
+    }
+
+    /**
+     * An application whose accounts are identified by their address names a visitor `guest:` and theirs.
+     */
+    public function testAGuestReachesOnlyTheEntriesOfVisitors(): void
+    {
+        $ofAnAccount = $this->entry(Forms::values(), '2026-11-01 10:00', 'ada@example.com');
+        $ofAVisitor = $this->entry(Forms::values(), '2026-11-02 10:00');
+        $ofAGuest = $this->entry(['email' => 'grace@example.com'] + Forms::values(), '2026-11-03 10:00', 'guest:ada@example.com');
+        $privacy = new FormEntriesPrivacy($this->repository, $this->digester);
+        $guest = DataSubject::fromString('guest:ada@example.com');
+
+        self::assertSame([$ofAVisitor->id], $this->ids($privacy->export(DataSubject::fromString('guest:ADA@example.com'))), 'the address however it is written');
+        self::assertSame([$ofAVisitor->id, $ofAGuest->id], $this->ids($privacy->export($guest)));
+        $privacy->erase($guest);
+        self::assertSame([$ofAnAccount->id], array_map(static fn (Entry $entry): string => $entry->id, $this->repository->entries($this->form)));
+    }
+
+    public function testWithoutADigestOnlyTheIdentifierIsLookedUp(): void
+    {
+        $known = $this->entry(Forms::values(), '2026-11-01 10:00', 'member-7');
+        $this->entry(Forms::values(), '2026-11-02 10:00');
+
+        self::assertSame([$known], $this->repository->about('member-7'));
+        self::assertSame([], $this->repository->about('nobody'));
     }
 
     public function testTimesAreExportedInUtcWhateverTheDefaultZone(): void
