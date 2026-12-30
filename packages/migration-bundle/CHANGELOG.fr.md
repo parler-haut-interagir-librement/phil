@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c761eb0ec3e6ac1b80741727337d90ff6e552da2fd22eba2208b6e06cfc1449e -->
+<!-- phil-dev source-sha256=6c4e65c096cad3790b25443615907a8c6670c272370c9e4475bb808ef18d5a28 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,25 @@
 Tous les changements notables de `phil/migration-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Modifié
+
+- Les annonces vont directement aux transports de `framework.notifier.chatter_transports` : elles ne suivent plus
+  `framework.notifier.message_bus`, le routage Messenger de `ChatMessage` ni un service qui décore le chatter. Une
+  application qui en a besoin remplace `Phil\Migration\Publisher`.
+- L'installation dit comment réessayer quand le service répond 429, trop de requêtes
+  ([Quand le service demande de ralentir](doc/fr/installation.md#quand-le-service-demande-de-ralentir)).
+
+### Corrigé
+
+- Les annonces partent quand le bus par défaut a le middleware `doctrine_transaction` et qu'une migration a changé une
+  table : MySQL avait alors fermé la transaction, et le bus refusait chaque message.
+- Exige `phil/migration` 0.1.3-alpha : un message refusé ne fait plus perdre les suivants de son canal, et le journal dit
+  combien manquent.
 
 ## 0.1.3-alpha - 2026-12-29
 

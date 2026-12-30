@@ -14,11 +14,14 @@ use Symfony\Component\HttpKernel\Kernel;
 
 /**
  * An application as small as the bundle needs: FrameworkBundle with a chatter, DBAL on SQLite in memory, the
- * migrations of `Migrations/`, two channels, and a publisher that keeps what it is given instead of the chatter.
+ * migrations of `Migrations/`, two channels, and a publisher that keeps what it is given instead of the chatter. In the
+ * environment `CHATTER`, the bundle's own publisher sends, beside a default bus that refuses every message.
  */
 final class TestKernel extends Kernel
 {
     use MicroKernelTrait;
+
+    public const string CHATTER = 'chatter';
 
     #[Override]
     public function getProjectDir(): string
@@ -29,7 +32,7 @@ final class TestKernel extends Kernel
     #[Override]
     public function getCacheDir(): string
     {
-        return sys_get_temp_dir().'/phil-migration-bundle-test/'.hash('xxh128', __DIR__).'/cache';
+        return sys_get_temp_dir().'/phil-migration-bundle-test/'.hash('xxh128', __DIR__).'/cache/'.$this->environment;
     }
 
     #[Override]
@@ -47,7 +50,7 @@ final class TestKernel extends Kernel
             'handle_all_throwables' => true,
             'php_errors' => ['log' => true],
             'default_locale' => 'fr',
-            'notifier' => ['chatter_transports' => ['discord_alice' => 'null://null']],
+            'notifier' => ['chatter_transports' => ['discord_alice' => 'recording://default', 'discord_news' => 'recording://default']],
         ]);
         $container->extension('doctrine', ['dbal' => ['url' => 'sqlite:///:memory:']]);
         $container->extension('doctrine_migrations', [
@@ -60,8 +63,17 @@ final class TestKernel extends Kernel
         ]]);
 
         $container->services()->set(Version20261104000200::class)->autoconfigure();
+        $container->services()->set(RecordingTransport::class)->public()->tag('chatter.transport_factory');
+        $container->services()->set('logger', NullLogger::class);
+
+        if (self::CHATTER === $this->environment) {
+            $container->services()->set(LostTransactionMiddleware::class);
+            $container->extension('framework', ['messenger' => ['buses' => ['messenger.bus.default' => ['middleware' => [LostTransactionMiddleware::class]]]]]);
+
+            return;
+        }
+
         $container->services()->set(RecordingPublisher::class)->public();
         $container->services()->alias(Publisher::class, RecordingPublisher::class);
-        $container->services()->set('logger', NullLogger::class);
     }
 }

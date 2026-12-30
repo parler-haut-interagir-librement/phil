@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=95234659d05381568e8973f75e2a007c2d46ef053db9c138b2b66f8a95757efc -->
+<!-- phil-dev source-sha256=b8ee20364d5d022fcace6ee16e6e69a08e390943a7cff4c8504f70b1c3a5bb65 -->
 # Référence de l'API
 
 Chaque classe et interface du bundle, par couche. Tous les espaces de noms sont sous `Phil\ContentBundle`. « Port »
@@ -213,7 +213,8 @@ Chaque classe implémente `Phil\Ddd\Exception\DomainError`.
 
 | Classe | Rôle |
 |---|---|
-| `Markup\MarkupServices` | Enregistre les adaptateurs par défaut de `phil/markup` et le convertisseur du bundle, et fait des trois ports des alias vers eux |
+| `Markup\MarkupServices` | Enregistre le convertisseur du bundle et le rôle de confiance du HTML brut, et fait de leurs ports des alias vers eux |
+| `Markup\MarkupDefaultsPass` | Passe de compilation : donne à `MarkupCompiler` et à `HtmlPurifier` les adaptateurs par défaut de `phil/markup` quand ni `phil/markup-bundle` ni l'application n'en donnent d'autres |
 | `Markup\UjoBodyConverter` | Adaptateur de `BodyConverter` et de `ConversionLosses` : les lecteurs de `phil/markup`, l'encodeur de `phil/ujo`, compilé et purifié |
 | `Markup\RawHtmlRole` | Adaptateur de `RawHtmlPermission` : le rôle de confiance de `raw_html_role`, vérifié par le vérificateur d'autorisation de Symfony |
 | `Markup\RawHtmlAuthorPass` | Passe de compilation : avec une `RawHtmlPermission`, l'enveloppe dans `AuthorRawHtml` pour `BodyDataMapper` et `WorkingCopies`, et dit à `UjoBodyConverter` que le HTML brut est configuré |

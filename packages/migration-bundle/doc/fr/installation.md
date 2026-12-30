@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c0c3ccdda982a916751b4374660619cf7a1bb5e79ce1535ae0bb6a66f5136695 -->
+<!-- phil-dev source-sha256=7c770e9a29100b10593e53bea5e5b2643f19c5a605528426bb35ab65f48d145b -->
 # Installation
 
 ## Prérequis
@@ -9,7 +9,7 @@
 | `phil/migration` | ^0.1 | Les annonces, les canaux, les décorateurs |
 | `doctrine/doctrine-migrations-bundle` | ^4.0 | Les migrations, et la fabrique de dépendances qu'enveloppe le bundle |
 | `doctrine/migrations` | ^3.9 | La fabrique de migrations et le migrateur |
-| `symfony/notifier` | ^8.2 | Le chatter par lequel les canaux sont envoyés |
+| `symfony/notifier` | ^8.2 | Les transports de chatter par lesquels les canaux sont envoyés |
 | `symfony/config`, `symfony/dependency-injection` | ^8.2 | La configuration et les services |
 
 ## Enregistrer
@@ -38,3 +38,27 @@ framework:
 
 Sans aucun canal, les migrations annoncent quand même (`note()` et `news()` fonctionnent toujours) et rien n'est envoyé,
 de sorte que le chatter n'est pas nécessaire.
+
+Les messages vont directement à ces transports, jamais par un bus de messages : avec MySQL, une migration qui change une
+table ferme la transaction ouverte sans le dire, et un bus par défaut muni du middleware `doctrine_transaction` refuserait
+alors chaque message. `framework.notifier.message_bus` et le routage Messenger de `ChatMessage` n'ont aucun effet sur les
+annonces.
+
+## Quand le service demande de ralentir
+
+Discord répond 429, trop de requêtes, à une longue annonce envoyée d'un coup. Le client HTTP de Symfony attend le temps
+que demande la réponse, puis réessaie, si on le lui dit :
+
+```yaml
+# config/packages/http_client.yaml
+framework:
+    http_client:
+        default_options:
+            retry_failed:
+                http_codes: [429]
+                max_retries: 3
+```
+
+Ce réglage vaut pour toutes les requêtes du client par défaut de l'application. Seul 429 y figure : le service n'a pas
+pris le message, et le renvoyer ne le publie donc jamais deux fois. Sans ce réglage, un message refusé ainsi manque au
+canal ; les suivants partent quand même, et le journal dit combien manquent.

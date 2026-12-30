@@ -100,6 +100,7 @@ use Phil\ContentBundle\Infrastructure\Http\FeedController;
 use Phil\ContentBundle\Infrastructure\Http\PreviewController;
 use Phil\ContentBundle\Infrastructure\Http\PreviewLinks;
 use Phil\ContentBundle\Infrastructure\Http\ResourceRoutes;
+use Phil\ContentBundle\Infrastructure\Markup\MarkupDefaultsPass;
 use Phil\ContentBundle\Infrastructure\Markup\MarkupServices;
 use Phil\ContentBundle\Infrastructure\Markup\RawHtmlAuthorPass;
 use Phil\ContentBundle\Infrastructure\Privacy\ContentPrivacy;
@@ -178,6 +179,7 @@ final class PhilContentBundle extends AbstractBundle
     public function build(ContainerBuilder $container): void
     {
         $container->addCompilerPass(new PublicationWorkflowPass());
+        $container->addCompilerPass(new MarkupDefaultsPass());
         $container->addCompilerPass(new RawHtmlAuthorPass());
         ColumnTypes::passes($container);
     }
@@ -428,7 +430,7 @@ final class PhilContentBundle extends AbstractBundle
 
         /** @var ?string $rawHtmlRole */
         $rawHtmlRole = $config['raw_html_role'];
-        MarkupServices::register($services, $rawHtmlRole, $this->hasBundle($builder, 'PhilMarkupBundle'));
+        MarkupServices::register($services, $rawHtmlRole);
 
         foreach ([TemplateDataMapper::class, SeoDataMapper::class, ExcerptDataMapper::class, LinkDataMapper::class, RoutableDataMapper::class] as $mapper) {
             $services->set($mapper)->tag(self::DATA_MAPPER_TAG);

@@ -30,7 +30,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
-use Symfony\Component\Notifier\ChatterInterface;
+use Symfony\Component\Notifier\Chatter;
 
 #[CoversClass(PhilMigrationBundle::class)]
 #[CoversClass(AnnouncementServices::class)]
@@ -63,8 +63,7 @@ final class PhilMigrationBundleTest extends TestCase
 
         self::assertSame(['service_container', Announcements::class, Publisher::class, Announcer::class], array_keys($container->getDefinitions()));
         self::assertSame(ChatterPublisher::class, $container->getDefinition(Publisher::class)->getClass());
-        self::assertSame(ChatterPublisher::class, $container->getDefinition(Publisher::class)->getClass());
-        self::assertEquals([new Reference(ChatterInterface::class)], $container->getDefinition(Publisher::class)->getArguments());
+        self::assertEquals([new Definition(Chatter::class, [new Reference('chatter.transports')])], $container->getDefinition(Publisher::class)->getArguments());
 
         [$channels, $publisher, $logger] = $container->getDefinition(Announcer::class)->getArguments();
         self::assertEquals([new Reference(Publisher::class), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE)], [$publisher, $logger]);

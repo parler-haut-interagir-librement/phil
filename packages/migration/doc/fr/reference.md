@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=eb1310f313fd176e67acb30f3d805d48f93000874da4470ec3d18a204a721208 -->
+<!-- phil-dev source-sha256=39627f32e8e36567df3345b78ff72b9e3a01b864728547181a2709971215afe2 -->
 # Référence
 
 ## Annoncer depuis une migration
@@ -81,8 +81,9 @@ L'annonce vient après que Doctrine a validé, de sorte qu'une migration annonc�
 Un titre occupe au plus la moitié d'un message. `{counter}` dans `title` ou `continued` devient ` (2/3)` quand la
 version prend plus d'un message, et rien quand elle en prend un seul.
 
-Un canal qui échoue est journalisé comme une erreur et abandonné ; les autres canaux sont quand même informés, et les
-migrations, déjà exécutées, restent.
+Un message qui ne peut pas être envoyé ne retient pas les suivants : le reste du canal et les autres canaux sont quand
+même informés, et les migrations, déjà exécutées, restent. Le journal reçoit une erreur par canal, qui dit combien de
+messages manquent, sur combien, et pourquoi.
 
 ## Comment les messages sont coupés
 

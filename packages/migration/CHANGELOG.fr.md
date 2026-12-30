@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd337e8ad13c6a8f9d7be53de886fb618da8ead0a7ebd00e04793044d98ad837 -->
+<!-- phil-dev source-sha256=11bca6fdb25af60d7613241ccab98c66fd877b02efa4c29eba81c5a42ec6152e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/migration` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Corrigé
+
+- Un message qu'un transport refuse ne fait plus perdre les suivants de son canal : `Announcer` continue, et journalise
+  une erreur par canal, qui dit combien de messages manquent, sur combien, et pourquoi.
 
 ## 0.1.2-alpha - 2026-12-29
 
