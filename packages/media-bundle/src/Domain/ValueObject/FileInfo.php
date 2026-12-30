@@ -79,6 +79,8 @@ final readonly class FileInfo
         'application/x-rar' => 'rar',
     ];
 
+    private const int STORED_NAME_LENGTH = 200;
+
     /**
      * What a spreadsheet runs as a formula at the start of a cell (OWASP, CSV injection); a tab and a carriage return,
      * the rest of that list, are control characters, refused anywhere.
@@ -164,10 +166,12 @@ final readonly class FileInfo
     /**
      * The name an original is stored under: the safe name up to its first dot, then the extension of the type found
      * in its bytes. The name sent never gives the extension, and no other dot is kept, since Apache runs
-     * `photo.php.jpg` as PHP when a handler is mapped to `.php` anywhere in the name.
+     * `photo.php.jpg` as PHP when a handler is mapped to `.php` anywhere in the name. It is cut to
+     * `STORED_NAME_LENGTH`: a character may become several in ASCII, `双` gives `shuang`, and a disk refuses a name of
+     * more than 255 bytes.
      */
     public function storedFilename(): string
     {
-        return explode('.', $this->safeFilename())[0].'.'.(self::STORED_EXTENSIONS[$this->mimeType] ?? 'bin');
+        return rtrim(substr(explode('.', $this->safeFilename())[0], 0, self::STORED_NAME_LENGTH), '-').'.'.(self::STORED_EXTENSIONS[$this->mimeType] ?? 'bin');
     }
 }

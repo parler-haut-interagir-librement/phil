@@ -153,4 +153,20 @@ final class FileNamesTest extends TestCase
     {
         self::assertSame(['ete.jpg', 'Ete-2026-final.png'], [FileInfo::of('été.php.jpg', 'image/jpeg', 1)->storedFilename(), FileInfo::of('Été 2026 (final).PNG', 'image/png', 1)->storedFilename()]);
     }
+
+    /**
+     * 251 times `双`, `shuang` in ASCII, would be a name no disk takes and a key longer than its column.
+     */
+    public function testAStoredNameFitsADiskAndTheColumnOfItsKey(): void
+    {
+        $long = FileInfo::of(str_repeat('双', 251).'.jpg', 'image/jpeg', 1);
+        self::assertGreaterThan(400, \strlen($long->safeFilename()));
+        self::assertMatchesRegularExpression('/^[a-z-]{199,200}\.jpg$/D', $long->storedFilename());
+
+        $media = Media::upload($long, null, new DateTimeImmutable('2026-12-30 12:00 UTC'));
+        self::assertLessThanOrEqual(400, \strlen($media->storageKey()));
+
+        self::assertSame(str_repeat('a', 200).'.jpg', FileInfo::of(str_repeat('a', 200).'.jpg', 'image/jpeg', 1)->storedFilename());
+        self::assertSame(str_repeat('a', 199).'.jpg', FileInfo::of(str_repeat('a', 199).' b.jpg', 'image/jpeg', 1)->storedFilename(), 'The cut leaves no hyphen at the end.');
+    }
 }
