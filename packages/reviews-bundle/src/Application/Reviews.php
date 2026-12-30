@@ -101,12 +101,14 @@ final readonly class Reviews
     /**
      * The author changes their review.
      *
+     * @param Compensation|null $compensation what the author declares now; `null` keeps what they declared, and
+     *                                        `Compensation::none()` takes it back
+     *
      * @throws InvalidReview when the content does not fit the type
      * @throws ReviewRefused when the review is not the author's, is withdrawn, or the reviews of its subject are suspended
      */
     public function edit(ReviewId $id, MemberId $author, ReviewContent $content, ?Compensation $compensation = null): Review
     {
-        $compensation ??= Compensation::none();
         $review = $this->change($id, function (Review $review) use ($author, $content, $compensation): bool {
             if (!$review->isBy($author)) {
                 throw ReviewRefused::because('Only the author changes a review.');
@@ -118,7 +120,7 @@ final readonly class Reviews
                 throw $this->suspended();
             }
 
-            $review->edit($content, $compensation, $this->clock->now());
+            $review->edit($content, $compensation ?? $review->compensation(), $this->clock->now());
 
             return true;
         });

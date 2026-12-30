@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Phil\EmailTemplatesBundle\Application;
 
 use Phil\EmailTemplatesBundle\Application\Rendering\EmailRenderer;
+use Phil\EmailTemplatesBundle\Application\Rendering\EmbeddedImagePart;
 use Phil\EmailTemplatesBundle\Application\Rendering\RenderedEmail;
 use Phil\EmailTemplatesBundle\Application\Rendering\RenderOptions;
+use Phil\EmailTemplatesBundle\Domain\Exception\RenderingFailed;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Part\DataPart;
@@ -45,14 +47,21 @@ final readonly class EmailComposer
 
     /**
      * The rendered email written onto an `Email`, a new one by default.
+     *
+     * @throws RenderingFailed when the `Email` holds the images of an email rendered before, which it cannot give up
      */
     public static function toEmail(RenderedEmail $rendered, ?Email $email = null): Email
     {
         $email ??= new Email();
+
+        if (array_any($email->getAttachments(), static fn (DataPart $part): bool => $part instanceof EmbeddedImagePart)) {
+            throw RenderingFailed::because('The Email given holds the images of a template rendered before, which it would send again: give a new Email to each rendering.');
+        }
+
         $email->subject($rendered->subject)->html($rendered->html)->text($rendered->text);
 
         foreach ($rendered->embeds as $embed) {
-            $email->addPart(new DataPart($embed->body, $embed->name, $embed->contentType)->asInline());
+            $email->addPart(EmbeddedImagePart::of($embed));
         }
 
         return $email;

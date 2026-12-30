@@ -6,6 +6,16 @@ All notable changes to `phil/media-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.8.2-alpha.
+
+### Added
+
+- `MediaLibrary::replace()` returns what was declared of the previous file and still stands — title, alternative text,
+  credit, license, AI disclosure —, to be read again: it kept them without a word. `Media::declared()` gives the same
+  `list<DeclaredField>` at any time.
+
 ## 0.8.1-alpha - 2026-12-29
 
 ### Fixed

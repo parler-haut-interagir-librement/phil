@@ -255,6 +255,45 @@ final class HelpdeskRepliesTest extends TestCase
         self::assertCount(1, $this->desk->conversations->inbox(ParticipantId::fromString('ada')));
     }
 
+    /**
+     * The handler filed the mail, and the worker stopped before the message was noted processed.
+     */
+    #[TestWith([''], 'without identifier')]
+    #[TestWith(['<two words@example.org>'], 'with an identifier the help desk cannot note')]
+    public function testAMailWithoutAUsableIdentifierHandedTwiceIsFiledOnce(string $messageId): void
+    {
+        $opening = Mail::raw(['Subject' => 'My invoice', 'Message-ID' => $messageId], "It is wrong.\r\n");
+        $this->receive($opening);
+        $this->store = new InMemoryRawMessageStore();
+        $this->receive($opening);
+
+        $requests = $this->requests('ada');
+        self::assertCount(1, $requests);
+        self::assertSame(['It is wrong.'], $this->bodies($requests[0]->conversation));
+        self::assertSame([], $this->dispatcher->events, 'the mail is not taken for an answer to itself');
+
+        $answer = Mail::raw(['Subject' => 'Re: My invoice', 'Message-ID' => str_replace('two', 'other', $messageId)], "Still wrong.\r\n");
+        $this->receive($answer);
+        $this->store = new InMemoryRawMessageStore();
+        $this->receive($answer);
+
+        self::assertCount(1, $this->requests('ada'));
+        self::assertSame(['It is wrong.', 'Still wrong.'], $this->bodies($requests[0]->conversation));
+        self::assertCount(1, $this->dispatcher->events, 'found by its subject once');
+    }
+
+    public function testAnAnswerOpensNothingInAHelpDeskThatNotesNoMail(): void
+    {
+        $this->desk = new Desk(notesMails: false);
+        $id = $this->open('ada', 'Invoice');
+
+        $this->receive(Mail::raw(['To' => new ReplyAddresses(self::SECRET)->for('support@example.com', $id->value), 'Subject' => 'Unrelated'], "By its address.\r\n"));
+        $this->receive(Mail::raw(['Subject' => 'Re: Invoice', 'Message-ID' => '<m2@example.org>'], "By its subject.\r\n"));
+
+        self::assertSame(['Please help', 'By its address.', 'By its subject.'], $this->bodies($id));
+        self::assertCount(1, $this->requests('ada'));
+    }
+
     public function testAReplyBringsBackARequesterWhoLeftTheConversation(): void
     {
         $id = $this->open('ada', 'Invoice');

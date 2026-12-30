@@ -77,7 +77,8 @@ interface TemplateStore
     public function unpublish(TemplateKey $key, Site $site, Locale $locale): bool;
 
     /**
-     * Abandons the changes made since the locale was published: the draft is the published version again.
+     * Abandons the changes made since the locale was published: the draft is the published version again, under a
+     * revision never used, so that a page opened on the abandoned draft cannot save over the next one.
      *
      * @return bool whether there were changes to abandon
      */

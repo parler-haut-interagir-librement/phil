@@ -198,8 +198,10 @@ it. `ThreadSubject::same()` compares two subjects so; an empty subject matches n
 
 The reply is cut at the first quote header (`On … wrote:`, `Le … a écrit :`, on one line or two), forward or
 original-message separator, Outlook header block (`From:` then `Sent:`, `De :` then `Envoyé :`), line of underscores,
-signature delimiter (two hyphens and a space), or block of quoted lines that runs to the end; when the cut leaves
-nothing, as in a reply written under the quote, the whole text is the reply.
+signature delimiter (two hyphens and a space), or block of quoted lines that runs to the end. A quote header does
+not cut when the message it announces is quoted with `>` and text follows a quoted line, before any other of these
+marks: the reply is written between the quotes, and keeps them. When the cut leaves nothing, as in a reply written under
+the quote, the whole text is the reply.
 
 A message may be handed twice — a worker stopped, a delivery retried —: a handler creates its content once per key. An
 exception it throws goes through and leaves the message in the store; the pipe answers 75 and the mail server tries
@@ -219,7 +221,8 @@ phil_inbound_mail:
 ```
 
 It leaves to the moderation a held message, a message of an author the directory does not know, and a message without
-text. A message whose `Message-ID` the help desk noted is filed already. Otherwise it looks for the request, in order:
+text. A message whose `Message-ID` the help desk noted, or whose key when it has no `Message-ID` the help desk can
+note, is filed already. Otherwise it looks for the request, in order:
 
 1. the thread of a signed reply address, the request's identifier;
 2. `In-Reply-To`, then the latest of the `References`, among the `Message-ID`s the help desk noted with `noteMail()`;
@@ -227,7 +230,7 @@ text. A message whose `Message-ID` the help desk noted is filed already. Otherwi
    is the mail's once their prefixes are taken off. This is a probable match: `RequestFoundBySubject` is dispatched,
    with the key and the request's conversation, for an agent to check.
 
-The reply — or the whole text, when the reply is empty — becomes the requester's answer, and the `Message-ID` is noted.
+The reply — or the whole text, when the reply is empty — becomes the requester's answer, and the `Message-ID`, or the key, is noted.
 A mail that finds no request opens one in `helpdesk.queue`, under its subject. The help desk checks that the request is
 the requester's: a reply that names someone else's request, or a closed one, opens a request of its own.
 

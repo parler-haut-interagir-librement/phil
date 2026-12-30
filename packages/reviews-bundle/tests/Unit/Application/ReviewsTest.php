@@ -39,6 +39,18 @@ final class ReviewsTest extends TestCase
         $this->store = new Store();
     }
 
+    public function testAnEditThatSaysNothingOfTheCompensationKeepsWhatTheAuthorDeclared(): void
+    {
+        $ada = Store::member('ada');
+        $review = $this->store->reviews->write(Store::game(), $ada, Store::content(4), Compensation::received('A copy'));
+
+        $edited = $this->store->reviews->edit($review->id, $ada, Store::content(5));
+        self::assertEquals(Compensation::received('A copy'), $edited->compensation());
+
+        $edited = $this->store->reviews->edit($review->id, $ada, Store::content(5), Compensation::none());
+        self::assertEquals(Compensation::none(), $edited->compensation());
+    }
+
     public function testAMemberWritesAReviewThatIsPublishedAndCounted(): void
     {
         $review = $this->store->reviews->write(Store::game(), Store::member('ada'), Store::content(4, ['rules' => 5], 'Great fun.', ['quick']));

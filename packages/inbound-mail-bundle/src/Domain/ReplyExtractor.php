@@ -11,16 +11,20 @@ namespace Phil\InboundMailBundle\Domain;
  * The text is cut at the first of: a quote header (`On … wrote:`, `Le … a écrit :`, written on one line or two), a
  * forward or original-message separator, an Outlook header block (`From:` then `Sent:`, `De :` then `Envoyé :`), the
  * line of underscores some programs draw, a signature delimiter (`-- `), or a block of quoted lines that runs to the
- * end. When the cut leaves nothing, as in a reply written under the quote, the whole text is the reply. The full text
- * is never lost: the message keeps it beside the reply.
+ * end. A quote header whose message is quoted with `>` does not cut when text follows, before any other of these marks:
+ * the reply is written between the quotes, which it keeps. When the cut leaves nothing, as in a reply written under the
+ * quote, the whole text is the reply. The full text is never lost: the message keeps it beside the reply.
  */
 final class ReplyExtractor
 {
     public const int MAX_LINES = 10000;
 
-    private const array HEADERS = [
+    private const array QUOTE_HEADERS = [
         '/^on\b.{1,300}\bwrote\s*:\s*$/iu',
         '/^le\b.{1,300}\ba\s+écrit\s*:\s*$/iu',
+    ];
+
+    private const array SEPARATORS = [
         '/^-{2,}\s*(?:original message|message d\'origine|forwarded message|message transféré)\s*-{2,}\s*$/iu',
         '/^_{20,}\s*$/u',
     ];
@@ -31,55 +35,88 @@ final class ReplyExtractor
         $lines = \array_slice($lines, 0, self::MAX_LINES);
 
         $count = \count($lines);
-        $lastPlain = null;
+        $end = 0;
 
         for ($i = 0; $i < $count; ++$i) {
-            $line = trim($lines[$i]);
-            $lastPlain = '' === $line || str_starts_with($line, '>') ? $lastPlain : $i;
-        }
+            $header = self::quoteHeaderLength($lines, $i);
 
-        if (null === $lastPlain) {
-            return trim($text);
-        }
+            if (self::endsAt($lines, $i) || (null !== $header && !self::isQuotedFrom($lines, $i + $header))) {
+                break;
+            }
 
-        for ($i = 0; $i < $count; ++$i) {
-            if (self::cutsAt($lines, $i, $count, $lastPlain)) {
-                $reply = trim(implode("\n", \array_slice($lines, 0, $i)));
-
-                return '' === $reply ? trim($text) : $reply;
+            if (null !== $header) {
+                // The line after the header, blank or quoted, is passed with it.
+                $i += $header;
+            } elseif (!self::isBlankOrQuoted($lines[$i])) {
+                $end = $i + 1;
             }
         }
 
-        return trim($text);
+        // Nothing was cut, or nothing would be left.
+        return $end === $count || 0 === $end ? trim($text) : trim(implode("\n", \array_slice($lines, 0, $end)));
     }
 
     /**
+     * Whether the first line that is not blank, from a line on, is a quoted one: some programs quote without a mark.
+     *
      * @param list<string> $lines
      */
-    private static function cutsAt(array $lines, int $i, int $count, int $lastPlain): bool
+    private static function isQuotedFrom(array $lines, int $from): bool
+    {
+        while (isset($lines[$from]) && '' === trim($lines[$from])) {
+            ++$from;
+        }
+
+        return isset($lines[$from]) && self::isBlankOrQuoted($lines[$from]);
+    }
+
+    private static function isBlankOrQuoted(string $line): bool
+    {
+        $line = trim($line);
+
+        return '' === $line || str_starts_with($line, '>');
+    }
+
+    /**
+     * Whether a signature, a separator or an Outlook header block starts at the line: nothing after it is the reply.
+     *
+     * @param list<string> $lines
+     */
+    private static function endsAt(array $lines, int $i): bool
     {
         $line = trim($lines[$i]);
 
-        if ('--' === rtrim($lines[$i]) || self::isHeader($line)) {
+        if ('--' === rtrim($lines[$i]) || self::matches(self::SEPARATORS, $line)) {
             return true;
         }
 
-        if ($i + 1 < $count && '' !== $line && self::isHeader($line.' '.$lines[$i + 1])) {
-            return true;
-        }
-
-        if (1 === preg_match('/^(?:from|de)\s*:\s*\S/i', $line)) {
-            if (array_any(\array_slice($lines, $i + 1, 3), static fn (string $field): bool => 1 === preg_match('/^(?:sent|date|envoyé|to|à|subject|objet)\s*:/iu', trim($field)))) {
-                return true;
-            }
-        }
-
-        // A quoted line after the last line of plain text starts the block of quotes that runs to the end.
-        return $i > $lastPlain;
+        return 1 === preg_match('/^(?:from|de)\s*:\s*\S/i', $line)
+            && array_any(\array_slice($lines, $i + 1, 3), static fn (string $field): bool => 1 === preg_match('/^(?:sent|date|envoyé|to|à|subject|objet)\s*:/iu', trim($field)));
     }
 
-    private static function isHeader(string $line): bool
+    /**
+     * How many lines the quote header that starts at the line takes: one or two, or null when none does.
+     *
+     * @param list<string> $lines
+     *
+     * @return int<1, 2>|null
+     */
+    private static function quoteHeaderLength(array $lines, int $i): ?int
     {
-        return array_any(self::HEADERS, static fn (string $pattern): bool => 1 === preg_match($pattern, $line));
+        $line = trim($lines[$i]);
+
+        if (self::matches(self::QUOTE_HEADERS, $line)) {
+            return 1;
+        }
+
+        return isset($lines[$i + 1]) && self::matches(self::QUOTE_HEADERS, $line.' '.$lines[$i + 1]) ? 2 : null;
+    }
+
+    /**
+     * @param list<non-empty-string> $patterns
+     */
+    private static function matches(array $patterns, string $line): bool
+    {
+        return array_any($patterns, static fn (string $pattern): bool => 1 === preg_match($pattern, $line));
     }
 }

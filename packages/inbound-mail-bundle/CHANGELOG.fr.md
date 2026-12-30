@@ -7,6 +7,18 @@ Tous les changements notables de `phil/inbound-mail-bundle` seront consignés da
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.1.3-alpha.
+
+### Corrigé
+
+- Une réponse écrite entre les lignes citées est gardée en entier, avec les citations auxquelles elle répond :
+  `ReplyExtractor` la coupait au premier `On … wrote:` ou `Le … a écrit :`, et la suite n'arrivait jamais dans la
+  demande, sans aucun signe.
+- `HelpdeskReplies` range une seule fois un courriel sans `Message-ID`, ou dont le service d'assistance ne peut pas noter
+  le `Message-ID`, qu'un worker arrêté remet de nouveau : il note la clé du message à la place.
+
 ## 0.1.2-alpha - 2026-12-29
 
 ### Sécurité

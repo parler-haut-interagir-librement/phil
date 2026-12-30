@@ -44,6 +44,18 @@ previous file is kept, recorded as a `MediaVersion`; `MediaRepository::versions(
 URLs carry the version, so the old file's URLs stop answering and browsers fetch the new one; the formats rendered
 from the old file are deleted.
 
+The title, the alternative text, the credit, the license and the AI disclosure stay as they were declared of the
+previous file, and may be false of the new one. `replace()` returns those that hold something, as
+`list<DeclaredField>`: show them to the person who replaces the file, to be read again.
+
+```php
+if ([] !== $kept = $library->replace($media, $path, 'Été 2026, recadrée.png')) {
+    $this->addFlash('warning', 'Read again: '.implode(', ', array_column($kept, 'value')));
+}
+```
+
+`Media::declared()` gives the same list at any time.
+
 ## Describing and licensing
 
 ```php

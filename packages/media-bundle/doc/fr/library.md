@@ -45,6 +45,18 @@ le fichier précédent est gardé, enregistré comme `MediaVersion` ; `MediaRepo
 récente d'abord. Les URL portent la version : les URL de l'ancien fichier cessent donc de répondre et les navigateurs
 récupèrent le nouveau ; les formats rendus à partir de l'ancien fichier sont supprimés.
 
+Le titre, le texte de remplacement, le crédit, la licence et la mention d'IA restent tels qu'ils ont été déclarés pour
+le fichier précédent, et peuvent être faux pour le nouveau. `replace()` retourne ceux qui contiennent quelque chose, en
+`list<DeclaredField>` : montrez-les à la personne qui remplace le fichier, pour qu'elle les relise.
+
+```php
+if ([] !== $kept = $library->replace($media, $path, 'Été 2026, recadrée.png')) {
+    $this->addFlash('warning', 'Read again: '.implode(', ', array_column($kept, 'value')));
+}
+```
+
+`Media::declared()` donne la même liste à tout moment.
+
 ## Décrire et attribuer une licence
 
 ```php

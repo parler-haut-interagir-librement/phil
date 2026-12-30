@@ -47,10 +47,12 @@ final readonly class Desk implements RequesterDirectoryInterface
 
     /**
      * @param array<string, string> $requesters the participants by address
+     * @param bool                  $notesMails without it, the help desk files a mail as often as it is asked to
      */
     public function __construct(
         private array $requesters = ['ada@example.org' => 'ada', 'bob@example.org' => 'bob'],
         ?EventDispatcherInterface $dispatcher = null,
+        bool $notesMails = true,
     ) {
         $connection = DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]);
 
@@ -73,7 +75,7 @@ final readonly class Desk implements RequesterDirectoryInterface
                 return true;
             }
         };
-        $this->helpdesk = new Helpdesk($this->tickets, $this->conversations, $queues, $access, $this->clock, new NoCannedReplies(), $dispatcher, mails: new DbalMailThreadRepository($connection));
+        $this->helpdesk = new Helpdesk($this->tickets, $this->conversations, $queues, $access, $this->clock, new NoCannedReplies(), $dispatcher, mails: $notesMails ? new DbalMailThreadRepository($connection) : null);
     }
 
     #[Override]

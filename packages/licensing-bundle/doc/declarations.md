@@ -18,7 +18,11 @@ $declaration->attribute([
     Attribution::of(ResourceKind::Text, 'System Reference Document', LicenseCatalog::OGL, notice: $section15Line),
 ], $now);
 $declaration->relicense($catalog->get(LicenseCatalog::ORC), $now);
+$declaration->includeLicenseText($orcText, $now);   // the text of the OGL is gone with it
 ```
+
+`relicense()` with another license removes the license text, which was that of the previous one: include the new one
+after it. The other fields stay, to be read again under the new license.
 
 Each change dates `changedAt()`. A blank text is `null`; texts are UTF-8 without control characters but tabs and line
 breaks.

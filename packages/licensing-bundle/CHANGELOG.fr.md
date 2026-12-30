@@ -7,6 +7,16 @@ Tous les changements notables de `phil/licensing-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Corrigé
+
+- `LicenseDeclaration::relicense()` avec une autre licence retire le texte de la licence : la page d'attribution montrait
+  les conditions de la licence précédente sous le nom de la nouvelle. Appelez `includeLicenseText()` après, et non
+  avant ; la vérification de conformité signale un texte que la nouvelle licence exige.
+
 ## 0.3.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,

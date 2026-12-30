@@ -10,9 +10,9 @@ use Phil\EmailTemplatesBundle\Domain\Status\PublicationState;
 /**
  * The working copy of a template for a site and a locale: what its editors change, sent only once published.
  *
- * `version` is the version the draft belongs to, which publishing freezes; `revision` counts the saves of the draft, so
- * that a save made from a stale page is refused; `liveVersion` is the version the sites send, `null` while nothing is
- * published.
+ * `version` is the version the draft belongs to, which publishing freezes; `revision` goes up by one each time the draft
+ * is saved or its changes abandoned, so that a save made from a stale page is refused; `liveVersion` is the version the
+ * sites send, `null` while nothing is published.
  */
 final readonly class TemplateDraft
 {

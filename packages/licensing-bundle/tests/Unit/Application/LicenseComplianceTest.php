@@ -69,7 +69,6 @@ final class LicenseComplianceTest extends TestCase
 
         foreach (['located', 'referenced', 'silent'] as $code) {
             $declaration->relicense($catalog->get($code), Declarations::at());
-            $declaration->includeLicenseText(null, Declarations::at());
             self::assertTrue(new LicenseCompliance($catalog)->check($declaration)->isCompliant(), $code);
         }
     }

@@ -181,6 +181,26 @@ final class EmailRendererTest extends TestCase
         self::assertTrue(new RenderedEmail(TemplateKey::fromString('t'), Site::shared(), Locale::fromString('en'), null, TemplateOrigin::Default, 's', 'p', str_repeat('a', RenderedEmail::GMAIL_CLIP_BYTES + 1), 't')->isClippedByGmail());
     }
 
+    public function testAnEmailThatHoldsTheImagesOfAnotherRenderingIsRefused(): void
+    {
+        $composer = new EmailComposer($this->stage->renderer);
+        $own = new DataPart('own', 'own.png', 'image/png')->asInline();
+        $email = $composer->compose('welcome', ['name' => 'Ada'], email: new Email()->addPart($own));
+
+        self::assertCount(2, $email->getAttachments());
+        self::assertSame($own, $email->getAttachments()[0]);
+
+        try {
+            $composer->compose('plain', email: clone $email);
+            self::fail('The images of the first rendering would be sent with the second one.');
+        } catch (RenderingFailed $renderingFailed) {
+            self::assertSame('The Email given holds the images of a template rendered before, which it would send again: give a new Email to each rendering.', $renderingFailed->getMessage());
+        }
+
+        $this->expectException(RenderingFailed::class);
+        $composer->compose('welcome', ['name' => 'Bob'], email: $email);
+    }
+
     public function testAComposedEmailIsReadyToSend(): void
     {
         $composer = new EmailComposer($this->stage->renderer);

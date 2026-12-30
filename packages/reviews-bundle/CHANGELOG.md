@@ -6,6 +6,15 @@ All notable changes to `phil/reviews-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.1-alpha.
+
+### Fixed
+
+- `Reviews::edit()` called without a `Compensation` keeps the one the author declared, where it erased it from the
+  review shown; `Compensation::none()` takes it back. The form of the bundle always gives it.
+
 ## 0.3.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

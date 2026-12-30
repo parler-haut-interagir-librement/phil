@@ -6,9 +6,11 @@ namespace Phil\MediaBundle\Tests\Unit\Domain;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Phil\CreationDisclosure\DigitalSourceType;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Phil\MediaBundle\Domain\Exception\MediaException;
 use Phil\MediaBundle\Domain\Media\AiDisclosure;
+use Phil\MediaBundle\Domain\Media\DeclaredField;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\Model\MediaCollection;
 use Phil\MediaBundle\Domain\Model\MediaVersion;
@@ -23,6 +25,28 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(InvalidMedia::class)]
 final class ModelTest extends TestCase
 {
+    public function testWhatWasDeclaredOfAMediumLeavesItsDefaultsOut(): void
+    {
+        $media = Media::upload(FileInfo::of('a.jpg', 'image/jpeg', 1), null, new DateTimeImmutable('2026-11-04'));
+        self::assertSame([], $media->declared());
+
+        $media->describe(null, 'Des lanternes');
+        self::assertSame([DeclaredField::Alt], $media->declared());
+
+        $media->describe('La fête');
+        $media->license('CC0-1.0');
+        self::assertSame([DeclaredField::Title, DeclaredField::License], $media->declared());
+
+        $media->describe(null, credit: 'Ada');
+        $media->license('all-rights-reserved', AiDisclosure::Generated);
+        self::assertSame([DeclaredField::Credit, DeclaredField::AiDisclosure], $media->declared());
+
+        $media->describe(null);
+        $media->disclose(DigitalSourceType::DigitalCapture);
+        self::assertSame(AiDisclosure::None, $media->aiDisclosure());
+        self::assertSame([DeclaredField::AiDisclosure], $media->declared());
+    }
+
     public function testAFileIsDescribed(): void
     {
         $file = FileInfo::of(' Été 2026 (final).PNG ', 'image/png', 1024, 400, 200);

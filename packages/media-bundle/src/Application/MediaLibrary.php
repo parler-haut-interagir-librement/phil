@@ -16,6 +16,7 @@ use Phil\MediaBundle\Application\Xmp\PublicOriginal;
 use Phil\MediaBundle\Application\Xmp\SourceTypeXmp;
 use Phil\MediaBundle\Domain\Exception\InvalidMedia;
 use Phil\MediaBundle\Domain\Exception\MediaInUse;
+use Phil\MediaBundle\Domain\Media\DeclaredField;
 use Phil\MediaBundle\Domain\Media\Orientation;
 use Phil\MediaBundle\Domain\Model\Media;
 use Phil\MediaBundle\Domain\Model\MediaCollection;
@@ -103,8 +104,13 @@ final readonly class MediaLibrary
 
     /**
      * Gives the medium a new file. The renderings of the previous version are deleted: its URLs answer `404`.
+     *
+     * @return list<DeclaredField> what was declared of the previous file and still stands: to be shown to the person who
+     *                             replaces it, and read again
+     *
+     * @phpstan-impure
      */
-    public function replace(Media $media, string $path, string $filename): void
+    public function replace(Media $media, string $path, string $filename): array
     {
         $previous = $media->version();
         [$file, $contents] = $this->read($path, $filename);
@@ -113,6 +119,8 @@ final readonly class MediaLibrary
         $this->media->save($media, $version);
         $this->storage->deletePrefix(\sprintf('formats/%s/%d/', $media->id, $previous));
         $this->placeholder($media);
+
+        return $media->declared();
     }
 
     /**

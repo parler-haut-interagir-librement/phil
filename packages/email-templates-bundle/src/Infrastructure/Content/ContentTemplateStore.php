@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Phil\EmailTemplatesBundle\Infrastructure\Content;
 
 use DateTimeImmutable;
-use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
 use Phil\ContentBundle\Application\ContentManager;
@@ -48,8 +47,10 @@ use Phil\LocaleDimensions\Version;
  * locales would show the French template changed whenever the English one is saved.
  *
  * Writes go through `ContentManager`, each in a transaction of `ContentTransaction`: the editorial workflow, its
- * guards and its events apply to the templates as to any content. A save locks the root of the template, so that two
- * saves over the same revision cannot both pass the check.
+ * guards and its events apply to the templates as to any content. A save and an abandon lock the root of the template,
+ * so that two saves over the same revision cannot both pass the check. The root is read before the transaction: the lock
+ * is then its first query, and MySQL, which reads a transaction as of its first plain `SELECT`, shows what was saved
+ * while it waited.
  *
  * The locales are those `phil_content.locales` serves; one it does not serve, or a locale the content storage cannot
  * hold, is an `InvalidTemplate`.
@@ -129,20 +130,18 @@ final readonly class ContentTemplateStore implements TemplateStore
     public function saveDraft(TemplateKey $key, Site $site, Locale $locale, TemplateDefinition $definition, DateTimeImmutable $savedAt, ?string $author, int $expected): TemplateDraft
     {
         $at = $this->locale($locale);
+        $root = $this->root($key, $site, $locale);
 
         try {
-            return $this->transaction->run(function () use ($key, $site, $locale, $at, $definition, $savedAt, $author, $expected): TemplateDraft {
-                $root = $this->root($key, $site, $locale);
-
+            return $this->transaction->run(function () use ($root, $key, $site, $locale, $at, $definition, $savedAt, $author, $expected): TemplateDraft {
                 if ($root instanceof EmailTemplateContent) {
-                    $this->entities->lock($root, LockMode::PESSIMISTIC_WRITE);
+                    $revision = $this->lockedRevision($root, $at);
                 } else {
                     $root = new EmailTemplateContent($key->value, $site->value, $locale->value);
                     $this->roots->add($root);
                     $this->transaction->flush();
+                    $revision = 0;
                 }
-
-                $revision = $this->draftOf($root, $key, $site, $locale)->revision ?? 0;
 
                 if ($revision !== $expected) {
                     throw VersionConflict::expected($key->value, $locale->value, $expected, $revision);
@@ -207,7 +206,18 @@ final readonly class ContentTemplateStore implements TemplateStore
         }
 
         try {
-            $this->contents->removeDraft($this->reference($root), $this->locale($locale));
+            $at = $this->locale($locale);
+            $this->transaction->run(function () use ($root, $at): void {
+                $abandoned = $this->lockedRevision($root, $at);
+                $this->contents->removeDraft($this->reference($root), $at);
+                $restored = $this->draftRow($root, $at);
+
+                if ($restored instanceof EmailTemplateDimension) {
+                    // The row put back carries the revision it was published at, which a page opened since may hold.
+                    $payload = $this->payload($restored);
+                    $restored->setTemplateData(new TemplatePayload($payload->definition, $abandoned + 1, $payload->savedAt, $payload->author)->toData());
+                }
+            });
         } catch (ContentNotFound|TransitionRefused|InvalidDimension) {
             return false;
         }
@@ -244,11 +254,38 @@ final readonly class ContentTemplateStore implements TemplateStore
         return ContentReference::of(EmailTemplateContent::RESOURCE_KEY, $root->id());
     }
 
+    /**
+     * The revision of the draft as the store holds it once the root is locked, not as it was loaded earlier in the
+     * request; `0` without a draft.
+     *
+     * @return int<0, max>
+     */
+    private function lockedRevision(EmailTemplateContent $root, ContentLocale $at): int
+    {
+        $this->roots->lock($root);
+        $row = $this->draftRow($root, $at);
+
+        if (!$row instanceof EmailTemplateDimension) {
+            return 0;
+        }
+
+        $this->rows->refresh($row);
+
+        return $this->payload($row)->revision;
+    }
+
+    private function draftRow(EmailTemplateContent $root, ContentLocale $at): ?EmailTemplateDimension
+    {
+        $version = $this->rows->latestLocalizedVersion($root, Stage::Draft, $at);
+        $row = $version instanceof Version ? $this->rows->find($root, DimensionKey::localized($at, Stage::Draft, $version)) : null;
+
+        return $row instanceof EmailTemplateDimension ? $row : null;
+    }
+
     private function draftOf(EmailTemplateContent $root, TemplateKey $key, Site $site, Locale $locale): ?TemplateDraft
     {
         $at = $this->locale($locale);
-        $version = $this->rows->latestLocalizedVersion($root, Stage::Draft, $at);
-        $row = $version instanceof Version ? $this->rows->find($root, DimensionKey::localized($at, Stage::Draft, $version)) : null;
+        $row = $this->draftRow($root, $at);
 
         if (!$row instanceof EmailTemplateDimension) {
             return null;

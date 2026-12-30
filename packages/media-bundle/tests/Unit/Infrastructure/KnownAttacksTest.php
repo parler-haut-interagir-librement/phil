@@ -122,7 +122,7 @@ final class KnownAttacksTest extends TestCase
             $media = $this->library->upload(Images::file(Images::png(40, 20)), 'a.png');
 
             foreach (['phil-media-spy://169.254.169.254/latest/meta-data', 'PHIL-MEDIA-SPY://localhost/', 'data:image/png;base64,'.base64_encode(Images::png(4, 4))] as $path) {
-                foreach (['upload' => fn (): Media => $this->library->upload($path, 'a.png'), 'replace' => fn () => $this->library->replace($media, $path, 'a.png')] as $action => $call) {
+                foreach (['upload' => fn (): Media => $this->library->upload($path, 'a.png'), 'replace' => fn (): array => $this->library->replace($media, $path, 'a.png')] as $action => $call) {
                     try {
                         $call();
                         self::fail($action.' '.$path);

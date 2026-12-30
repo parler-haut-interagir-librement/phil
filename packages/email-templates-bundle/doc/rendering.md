@@ -105,6 +105,10 @@ $composer->compose('ticket', $values, email: new Email()->from('box-office@examp
 EmailComposer::toEmail($renderedEmail);
 ```
 
+Give each rendering an `Email` of its own: one that holds the images of a template rendered before would send them again
+with the next, so that it is refused with `RenderingFailed`. The attachments and the inline images the application added
+itself stay.
+
 A `TemplatedEmail` is not needed: the body is rendered already, and Mailer's body renderer leaves such an `Email` as
 it is.
 
