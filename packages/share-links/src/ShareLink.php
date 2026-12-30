@@ -16,7 +16,7 @@ use SensitiveParameter;
 final readonly class ShareLink
 {
     /**
-     * @param ?string $passwordHash   the hash `password_hash()` gave, never the password
+     * @param ?string $passwordHash   the hash `ShareLinks` made, never the password
      * @param ?int    $alertThreshold the number of openings past which the owner is told once
      *
      * @throws InvalidShareLink when the id or the label is empty or too long, the threshold is below 1, or the expiry
@@ -74,6 +74,11 @@ final readonly class ShareLink
     public function requiresPassword(): bool
     {
         return null !== $this->passwordHash;
+    }
+
+    public function withPasswordHash(#[SensitiveParameter] string $passwordHash): self
+    {
+        return clone($this, ['passwordHash' => $passwordHash]);
     }
 
     public function revoked(string $by, DateTimeImmutable $at): self

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=61e2118dfd7cbc91d9568c73a0d427257d8ff2d0cc0254b1b998b4f71aabaab0 -->
+<!-- phil-dev source-sha256=c57520a930191bd9e68d9d937d1f8547a51575fde6966e52b61fa34794e4c103 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,34 @@
 Tous les changements notables de `phil/share-links` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.1-alpha.
+
+### Sécurité
+
+- Le mot de passe d'un lien est haché et vérifié en entier, par le `NativePasswordHasher` de `symfony/password-hasher`,
+  désormais exigé. bcrypt lit 72 octets et s'arrête à un octet nul : un autre mot de passe qui ne différait qu'après le
+  72e octet, ou qui ajoutait un octet nul et n'importe quoi ensuite, ouvrait le lien.
+- Un mot de passe tient en 4096 octets au plus : au-delà, `create()` lance `InvalidShareLink`, et `open()` le refuse sans
+  le hacher.
+
+Les liens déjà créés s'ouvrent avec le même mot de passe, sauf ceux dont le mot de passe dépasse 72 octets : leur
+hachage ne le distingue pas d'un autre qui commence pareil. Créez un nouveau lien à leur place, et révoquez l'ancien,
+qui s'ouvre encore avec les 72 premiers octets de son mot de passe.
+
+### Ajouté
+
+- `Contract\RenewsPasswordHash`, qu'un `ShareLinkStore` peut implémenter : une ouverture avec le bon mot de passe refait
+  un hachage fait avec d'autres réglages, et n'écrit que le hachage, si bien qu'une révocation faite entre-temps reste.
+  `InMemoryShareLinkStore` l'implémente ; un magasin qui ne l'a pas ouvre ses liens comme avant.
+- `ShareLink::withPasswordHash()`.
+
+### Modifié
+
+- `$passwordOptions` de `ShareLinks` ne lit que `cost`, dont la valeur par défaut passe de celle de PHP, 12, à celle de
+  Symfony, 13.
 
 ## 0.1.0-alpha - 2026-12-16
 

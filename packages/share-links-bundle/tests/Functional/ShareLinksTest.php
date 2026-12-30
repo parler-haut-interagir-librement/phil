@@ -148,7 +148,7 @@ final class ShareLinksTest extends KernelTestCase
     }
 
     /**
-     * @param array<string, mixed> $passwordOptions
+     * @param array{cost?: int} $passwordOptions
      */
     private function links(array $passwordOptions = []): ShareLinks
     {

@@ -6,6 +6,7 @@ change them, and its CHANGELOG says how.
 | To | Do |
 |---|---|
 | Keep the links | Implement `Contract\ShareLinkStore` over the application's database, with a unique index on `tokenHash`; never delete a row, the owner sees what was shared |
+| Renew the hash of a password | Implement `Contract\RenewsPasswordHash` on the store of the links: one `UPDATE` of the hash, where the row still has the current one |
 | Count the visits | Implement `Contract\VisitStore`: a counter per link, and the distinct day and fingerprint pairs |
 | Keep the daily salts | Implement `Contract\DailySalts` in a cache or a table, and delete the salts of past days |
 | Share a subtree | Implement `Contract\Hierarchy` over the application's tree of documents, pages or collections |

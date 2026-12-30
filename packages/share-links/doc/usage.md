@@ -41,7 +41,7 @@ lowercase name, and identifier.
 |---|---|
 | `expiresAt` | When the link stops opening; 30 days after its creation by default |
 | `neverExpires: true` | A link without expiry, asked for explicitly; it cannot be given with `expiresAt` |
-| `password` | A password the visitor types, kept only as its hash; never empty |
+| `password` | A password the visitor types, kept only as its hash; never empty, 4096 bytes at most |
 | `includeDescendants: true` | The link opens the resource and every resource below it |
 | `alertThreshold` | The number of openings past which the owner is told, once |
 
@@ -66,6 +66,9 @@ The checks run in this order: the token, the revocation, the expiry, the passwor
 visitor without the password therefore learns neither what the link covers nor whether sharing was turned off. A
 refused opening keeps the link when one was found, so a page can say that it expired or ask for its password; an
 unknown token gives no link.
+
+The password is checked whole, whatever its length. When the settings of its hash changed, an opening with the right
+password renews the hash, if the store implements `Contract\RenewsPasswordHash`.
 
 Slow the password guesses down before calling `open()`, with a rate limiter keyed by the link and the address. Send
 the headers of `ResponseHeaders::HEADERS` with every page a link opens: they keep it out of search engines and shared

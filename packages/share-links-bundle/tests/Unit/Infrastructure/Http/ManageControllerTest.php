@@ -147,6 +147,14 @@ final class ManageControllerTest extends TestCase
         self::assertSame([], $this->web->links->linksFor(Web::handbook()));
     }
 
+    public function testAPasswordTooLongCreatesNothing(): void
+    {
+        $response = $this->controller->create($this->form(['label' => 'Board', 'password' => str_repeat('a', 4097)]), 'document', 'handbook');
+
+        self::assertSame(Response::HTTP_UNPROCESSABLE_ENTITY, $response->getStatusCode());
+        self::assertSame([], $this->web->links->linksFor(Web::handbook()));
+    }
+
     public function testTheLargestThresholdIsAccepted(): void
     {
         $this->controller->create($this->form(['label' => 'Board', 'alert_threshold' => '999999999']), 'document', 'handbook');

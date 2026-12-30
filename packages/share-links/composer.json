@@ -21,7 +21,8 @@
     "homepage": "https://ph-il.ca",
     "require": {
         "php": ">=8.5",
-        "ext-sodium": "*"
+        "ext-sodium": "*",
+        "symfony/password-hasher": "^8.2"
     },
     "require-dev": {
         "phpunit/phpunit": "^13.4"

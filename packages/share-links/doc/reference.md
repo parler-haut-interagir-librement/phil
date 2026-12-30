@@ -16,6 +16,7 @@ Every public type of the package, with its role.
 | `VisitCount` | The openings of a link, in total and by distinct visitors of each day |
 | `ResponseHeaders` | The headers of every page a link opens |
 | `Contract\ShareLinkStore` | Where the links are kept, revoked and expired ones included |
+| `Contract\RenewsPasswordHash` | A store that also renews the hash of a password, at an opening with the right one |
 | `Contract\VisitStore` | Where the openings and the fingerprints of each day are counted |
 | `Contract\DailySalts` | One random salt per day, forgotten once the day is over |
 | `Contract\Hierarchy` | The containers above a resource |

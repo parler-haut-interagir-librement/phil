@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a552b71c93b96d6b64fe75014cc09034db89a4185a669ad0880ca84388b7f2c7 -->
+<!-- phil-dev source-sha256=00d534c2e79c6594da129a49c3bd4b82e4ac02fd20c1345bacaa9f45b53cbc27 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -17,6 +17,7 @@ Chaque type public du paquet, avec son rôle.
 | `VisitCount` | Les ouvertures d'un lien, au total et par visiteurs distincts de chaque jour |
 | `ResponseHeaders` | Les en-têtes de chaque page qu'ouvre un lien |
 | `Contract\ShareLinkStore` | Où les liens sont gardés, révoqués et expirés compris |
+| `Contract\RenewsPasswordHash` | Un magasin qui refait aussi le hachage d'un mot de passe, à une ouverture avec le bon |
 | `Contract\VisitStore` | Où se comptent les ouvertures et les empreintes de chaque jour |
 | `Contract\DailySalts` | Un sel aléatoire par jour, oublié une fois le jour passé |
 | `Contract\Hierarchy` | Les conteneurs au-dessus d'une ressource |

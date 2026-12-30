@@ -89,6 +89,17 @@ final class ShareLinkTest extends TestCase
         self::assertNull($original->alertedAt);
     }
 
+    public function testARenewedHashChangesNothingElse(): void
+    {
+        $resource = new SharedResource('document', '42');
+        $link = new ShareLink('l1', 'Press', $resource, true, 'hash', 'owner', self::at('09:00'), self::at('18:00'), 'old', 3, self::at('10:00'), self::at('11:00'), 'admin');
+
+        self::assertEquals(
+            new ShareLink('l1', 'Press', $resource, true, 'hash', 'owner', self::at('09:00'), self::at('18:00'), 'new', 3, self::at('10:00'), self::at('11:00'), 'admin'),
+            $link->withPasswordHash('new'),
+        );
+    }
+
     public function testTheLongestIdAndLabelAreAccepted(): void
     {
         $link = new ShareLink(str_repeat('i', 255), str_repeat('é', 200), new SharedResource('document', '42'), false, 'hash', 'owner', self::at('09:00'), null, alertThreshold: 1);

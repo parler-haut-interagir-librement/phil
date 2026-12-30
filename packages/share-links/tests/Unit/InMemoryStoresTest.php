@@ -49,6 +49,19 @@ final class InMemoryStoresTest extends TestCase
         self::assertSame([], $store->forResource(new SharedResource('dashboard', '42')));
     }
 
+    public function testAHashIsRenewedOnlyInPlaceOfTheOneRead(): void
+    {
+        $store = new InMemoryShareLinkStore();
+        $store->save(new ShareLink('l1', 'Press', new SharedResource('document', '42'), false, 'hash-1', 'owner', new DateTimeImmutable('2026-12-15T09:00:00Z'), null, 'old'));
+
+        self::assertFalse($store->renewPasswordHash('l1', 'other', 'new'));
+        self::assertFalse($store->renewPasswordHash('l2', 'old', 'new'));
+        self::assertSame('old', $store->get('l1')?->passwordHash);
+
+        self::assertTrue($store->renewPasswordHash('l1', 'old', 'new'));
+        self::assertSame('new', $store->get('l1')->passwordHash);
+    }
+
     public function testTheVisitStoreCountsOpeningsAndDistinctVisitorsOfEachDay(): void
     {
         $visits = new InMemoryVisitStore();

@@ -8,16 +8,18 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\Connection;
 use Override;
+use Phil\ShareLinks\Contract\RenewsPasswordHash;
 use Phil\ShareLinks\Contract\ShareLinkStore;
 use Phil\ShareLinks\Exception\InvalidShareLink;
 use Phil\ShareLinks\SharedResource;
 use Phil\ShareLinks\ShareLink;
+use SensitiveParameter;
 
 /**
  * The links in the links table of ShareLinkTables, through Doctrine DBAL. Saving a link replaces its row by a delete
  * and an insert in one transaction, so that it works the same whether the link is new or not.
  */
-final readonly class DbalShareLinkStore implements ShareLinkStore
+final readonly class DbalShareLinkStore implements ShareLinkStore, RenewsPasswordHash
 {
     private const string DATE = 'Y-m-d\TH:i:s.u\Z';
 
@@ -60,6 +62,12 @@ final readonly class DbalShareLinkStore implements ShareLinkStore
                 'revoked_by' => $link->revokedBy,
             ], ['includes_descendants' => 'boolean']);
         });
+    }
+
+    #[Override]
+    public function renewPasswordHash(string $id, #[SensitiveParameter] string $current, #[SensitiveParameter] string $renewed): bool
+    {
+        return 1 === $this->connection->update(ShareLinkTables::LINKS, ['password_hash' => $renewed], ['id' => $id, 'password_hash' => $current]);
     }
 
     #[Override]

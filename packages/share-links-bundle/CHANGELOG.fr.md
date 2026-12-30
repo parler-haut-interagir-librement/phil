@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e6a0d83a22d350c7c83e66cac4bcdd70bafc82a46dd839e1347cfb49cc276ab8 -->
+<!-- phil-dev source-sha256=5ef9fce651d2e3077f242ae27c4669487cd9b05f2eb65c737fea5c607ae1cee0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/share-links-bundle` sont consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Sécurité
+
+- Exige `phil/share-links` 0.1.1, qui vérifie le mot de passe d'un lien en entier : avant elle, un autre mot de passe qui
+  ne différait qu'après le 72e octet, ou après un octet nul, ouvrait le lien. La version antérieure n'est plus acceptée.
+  Un lien dont le mot de passe dépasse 72 octets ne s'ouvre plus avec lui : créez-en un nouveau, et révoquez l'ancien.
+
+### Ajouté
+
+- `DbalShareLinkStore` refait le hachage d'un mot de passe à une ouverture avec le bon, quand ses réglages ont changé. Il
+  n'écrit que le hachage, si bien qu'une révocation faite entre-temps reste. Les tables ne changent pas.
 
 ## 0.1.1-alpha - 2026-12-22
 

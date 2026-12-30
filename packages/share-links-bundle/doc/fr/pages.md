@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=668a190c2930e2a2dba9f95d2302cb33957942bb498579a02339d0871ef88df9 -->
+<!-- phil-dev source-sha256=c3b2f8f080187043148461acc07af48a8ddf32fe2857bbfd3e6d7ad79984ba4b -->
 # Pages
 
 ## L'adresse d'un lien
@@ -36,7 +36,8 @@ Le formulaire de mot de passe est envoyé à la même adresse. Un essai est comp
 du client, avant que le mot de passe soit vérifié. Un bon mot de passe est gardé scellé par XSalsa20-Poly1305 dans le
 témoin `phil_share_link`, limité au chemin du lien, `HttpOnly`, `SameSite=Lax`, `Secure` en HTTPS, et fini avec la
 session du navigateur ; la réponse est un 303 vers la même adresse, dont le GET compte la visite. Chaque page relit le
-témoin et vérifie de nouveau le mot de passe : un lien révoqué ou expiré reste fermé.
+témoin et vérifie de nouveau le mot de passe : un lien révoqué ou expiré reste fermé. Le mot de passe est vérifié en
+entier, quelle que soit sa longueur, jusqu'à 4096 octets.
 
 Le formulaire porte le jeton CSRF `phil_share_links_password`, gardé dans la session : un envoi sans lui est refusé
 par un 403 avant d'être compté comme un essai. Avec `Referrer-Policy: no-referrer`, un navigateur envoie

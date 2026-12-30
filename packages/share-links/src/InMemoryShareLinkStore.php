@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace Phil\ShareLinks;
 
 use Override;
+use Phil\ShareLinks\Contract\RenewsPasswordHash;
 use Phil\ShareLinks\Contract\ShareLinkStore;
+use SensitiveParameter;
 
 /**
  * A store for tests and for a script that runs once and exits.
  */
-final class InMemoryShareLinkStore implements ShareLinkStore
+final class InMemoryShareLinkStore implements ShareLinkStore, RenewsPasswordHash
 {
     /** @var array<string, ShareLink> by id, in the order they were first saved */
     private array $links = [];
@@ -37,6 +39,19 @@ final class InMemoryShareLinkStore implements ShareLinkStore
     public function save(ShareLink $link): void
     {
         $this->links[$link->id] = $link;
+    }
+
+    #[Override]
+    public function renewPasswordHash(string $id, #[SensitiveParameter] string $current, #[SensitiveParameter] string $renewed): bool
+    {
+        $link = $this->get($id);
+        if (!$link instanceof ShareLink || $link->passwordHash !== $current) {
+            return false;
+        }
+
+        $this->save($link->withPasswordHash($renewed));
+
+        return true;
     }
 
     #[Override]

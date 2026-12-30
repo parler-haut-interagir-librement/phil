@@ -106,6 +106,30 @@ final class DbalStoresTest extends TestCase
         self::assertEquals(1, $this->connection->fetchOne('SELECT COUNT(*) FROM phil_share_links'));
     }
 
+    public function testARenewedPasswordHashKeepsARevocationMadeMeanwhile(): void
+    {
+        $store = new DbalShareLinkStore($this->connection);
+        $link = $this->link('l-1', 'document', '42', 'h1')->withPasswordHash('old');
+        $other = $this->link('l-2', 'document', '42', 'h2')->withPasswordHash('old');
+        $revoked = $link->revoked('admin', new DateTimeImmutable('2026-12-17 10:00:00', new DateTimeZone('UTC')));
+        $store->save($revoked);
+        $store->save($other);
+
+        self::assertTrue($store->renewPasswordHash('l-1', 'old', 'new'));
+
+        self::assertEquals($revoked->withPasswordHash('new'), $store->get('l-1'));
+        self::assertEquals($other, $store->get('l-2'));
+    }
+
+    public function testAPasswordHashChangedMeanwhileIsNotRenewed(): void
+    {
+        $store = new DbalShareLinkStore($this->connection);
+        $store->save($this->link('l-1', 'document', '42', 'h1')->withPasswordHash('changed'));
+
+        self::assertFalse($store->renewPasswordHash('l-1', 'old', 'new'));
+        self::assertSame('changed', $store->get('l-1')?->passwordHash);
+    }
+
     public function testTheLinksOfAResourceComeOldestFirst(): void
     {
         $store = new DbalShareLinkStore($this->connection);

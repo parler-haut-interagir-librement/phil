@@ -34,7 +34,8 @@ The password form posts to the same address. A try is counted against the rate l
 before the password is checked. A right password is kept sealed with XSalsa20-Poly1305 in the cookie `phil_share_link`,
 scoped to the path of the link, `HttpOnly`, `SameSite=Lax`, `Secure` over HTTPS, and ended with the session of the
 browser; the answer is a 303 to the same address, whose GET counts the visit. Each page reads the cookie back and
-checks the password again, so a revoked or expired link stays closed.
+checks the password again, so a revoked or expired link stays closed. The password is checked whole, whatever its
+length, up to 4096 bytes.
 
 The form carries the CSRF token `phil_share_links_password`, kept in the session: a post without it is refused with a
 403 before it counts as a try. With `Referrer-Policy: no-referrer` a browser sends `Origin: null` on a POST, so leave

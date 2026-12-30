@@ -10,6 +10,8 @@ use DateTimeZone;
 use Override;
 use Phil\ShareLinks\Contract\DailySalts;
 use Phil\ShareLinks\Contract\Hierarchy;
+use Phil\ShareLinks\Contract\RenewsPasswordHash;
+use Phil\ShareLinks\Contract\ShareLinkStore;
 use Phil\ShareLinks\Contract\SharingPolicy;
 use Phil\ShareLinks\Contract\VisitStore;
 use Phil\ShareLinks\Exception\InvalidShareLink;
@@ -264,6 +266,145 @@ final class ShareLinksTest extends TestCase
         self::assertEquals(new VisitCount(1, 1), $this->links()->visits('l1'));
     }
 
+    public function testAPasswordLongerThanBcryptReadsIsCheckedWhole(): void
+    {
+        $long = str_repeat('a', 72);
+        $issued = $this->links()->create('l1', 'Press', $this->document('42'), 'owner', $this->at('09:00'), password: $long.'right');
+
+        self::assertSame(Refusal::WrongPassword, $this->links()->open($issued->token, $this->document('42'), $this->at('10:00'), $long.'wrong')->refusal);
+        self::assertSame(Refusal::WrongPassword, $this->links()->open($issued->token, $this->document('42'), $this->at('10:00'), $long)->refusal);
+        self::assertTrue($this->links()->open($issued->token, $this->document('42'), $this->at('10:00'), $long.'right')->isGranted());
+    }
+
+    public function testAPasswordIsCheckedPastANullByte(): void
+    {
+        $plain = $this->links()->create('l1', 'Press', $this->document('42'), 'owner', $this->at('09:00'), password: 'opensesame');
+        $withNull = $this->links()->create('l2', 'Press', $this->document('42'), 'owner', $this->at('09:00'), password: "open\0sesame");
+
+        self::assertSame(Refusal::WrongPassword, $this->links()->open($plain->token, $this->document('42'), $this->at('10:00'), "opensesame\0wrong")->refusal);
+        self::assertSame(Refusal::WrongPassword, $this->links()->open($withNull->token, $this->document('42'), $this->at('10:00'), "open\0wrong")->refusal);
+        self::assertTrue($this->links()->open($withNull->token, $this->document('42'), $this->at('10:00'), "open\0sesame")->isGranted());
+    }
+
+    public function testAPasswordIsBoundedInLength(): void
+    {
+        $longest = str_repeat('a', 4096);
+        $issued = $this->links()->create('l1', 'Press', $this->document('42'), 'owner', $this->at('09:00'), password: $longest);
+
+        self::assertTrue($this->links()->open($issued->token, $this->document('42'), $this->at('10:00'), $longest)->isGranted());
+        self::assertSame(Refusal::WrongPassword, $this->links()->open($issued->token, $this->document('42'), $this->at('10:00'), $longest.'a')->refusal);
+
+        $this->expectException(InvalidShareLink::class);
+        $this->expectExceptionMessageIs('The share link is invalid: a password holds at most 4096 bytes.');
+
+        $this->links()->create('l2', 'Press', $this->document('42'), 'owner', $this->at('09:00'), password: $longest.'a');
+    }
+
+    public function testAHashOfAnEarlierVersionStillOpensAndIsRenewedByTheRightPassword(): void
+    {
+        [$token, $old] = $this->linkOfAnEarlierVersion('opensesame');
+
+        self::assertSame(Refusal::WrongPassword, $this->links()->open($token, $this->document('42'), $this->at('10:00'), 'guess')->refusal);
+        self::assertSame(Refusal::OutsideScope, $this->links()->open($token, $this->document('43'), $this->at('10:00'), 'opensesame')->refusal);
+        self::assertSame($old, $this->store->get('l1'));
+
+        $opening = $this->links()->open($token, $this->document('42'), $this->at('10:00'), 'opensesame');
+
+        self::assertTrue($opening->isGranted());
+        $renewed = $this->store->get('l1');
+        self::assertEquals($renewed, $opening->link);
+        self::assertSame(['cost' => 4], password_get_info((string) $renewed?->passwordHash)['options']);
+
+        self::assertTrue($this->links()->open($token, $this->document('42'), $this->at('10:00'), 'opensesame')->isGranted());
+        self::assertSame($renewed, $this->store->get('l1'));
+    }
+
+    public function testALongPasswordHashedByAnEarlierVersionNoLongerOpens(): void
+    {
+        $password = str_repeat('a', 72).'right';
+        [$token, $old] = $this->linkOfAnEarlierVersion($password);
+
+        self::assertSame(Refusal::WrongPassword, $this->links()->open($token, $this->document('42'), $this->at('10:00'), $password)->refusal);
+        self::assertSame($old, $this->store->get('l1'));
+    }
+
+    public function testRenewingAHashKeepsTheAlertOfTheSameOpening(): void
+    {
+        [$token] = $this->linkOfAnEarlierVersion('opensesame', alertThreshold: 1);
+
+        $this->links()->open($token, $this->document('42'), $this->at('10:00'), 'opensesame', $this->visitor('203.0.113.7'));
+
+        $link = $this->store->get('l1');
+        self::assertEquals($this->at('10:00'), $link?->alertedAt);
+        self::assertSame(['cost' => 4], password_get_info((string) $link?->passwordHash)['options']);
+    }
+
+    public function testRenewingAHashDoesNotUndoARevocationMadeMeanwhile(): void
+    {
+        [$token, $old] = $this->linkOfAnEarlierVersion('opensesame');
+        $stale = new readonly class($this->store, $old) implements ShareLinkStore, RenewsPasswordHash {
+            public function __construct(private InMemoryShareLinkStore $store, private ShareLink $asRead)
+            {
+            }
+
+            #[Override]
+            public function get(string $id): ShareLink
+            {
+                return $this->asRead;
+            }
+
+            #[Override]
+            public function findByTokenHash(string $tokenHash): ShareLink
+            {
+                return $this->asRead;
+            }
+
+            #[Override]
+            public function save(ShareLink $link): void
+            {
+                $this->store->save($link);
+            }
+
+            #[Override]
+            public function forResource(SharedResource $resource): array
+            {
+                return $this->store->forResource($resource);
+            }
+
+            #[Override]
+            public function renewPasswordHash(string $id, string $current, string $renewed): bool
+            {
+                return $this->store->renewPasswordHash($id, $current, $renewed);
+            }
+        };
+        $this->store->save($old->revoked('owner', $this->at('09:59')));
+
+        $this->linksOver($stale)->open($token, $this->document('42'), $this->at('10:00'), 'opensesame');
+
+        self::assertSame('owner', $this->store->get('l1')?->revokedBy);
+        self::assertNotSame($old->passwordHash, $this->store->get('l1')->passwordHash);
+    }
+
+    public function testAnotherRenewalOfTheHashWins(): void
+    {
+        [$token, $old] = $this->linkOfAnEarlierVersion('opensesame');
+        $store = self::createStub(RenewingStore::class);
+        $store->method('findByTokenHash')->willReturn($old);
+        $store->method('renewPasswordHash')->willReturn(false);
+
+        self::assertSame($old, $this->linksOver($store)->open($token, $this->document('42'), $this->at('10:00'), 'opensesame')->link);
+    }
+
+    public function testAStoreThatDoesNotRenewHashesStillOpensItsLinks(): void
+    {
+        [$token, $old] = $this->linkOfAnEarlierVersion('opensesame');
+        $store = $this->createMock(ShareLinkStore::class);
+        $store->method('findByTokenHash')->willReturn($old);
+        $store->expects($this->never())->method('save');
+
+        self::assertSame($old, $this->linksOver($store)->open($token, $this->document('42'), $this->at('10:00'), 'opensesame')->link);
+    }
+
     public function testWithoutThePasswordAVisitorLearnsNothingOfTheScopeOrThePolicy(): void
     {
         $issued = $this->links()->create('l1', 'Press', $this->document('42'), 'owner', $this->at('09:00'), password: 'opensesame');
@@ -437,6 +578,34 @@ final class ShareLinksTest extends TestCase
     {
         self::assertSame([], new NoHierarchy()->ancestorsOf($this->document('42')));
         self::assertTrue(new SharingAllowed()->allowsSharing($this->document('42')));
+    }
+
+    /**
+     * @return array{string, ShareLink} the token and the link, its password hashed as version 0.1.0 did
+     */
+    private function linkOfAnEarlierVersion(string $password, ?int $alertThreshold = null): array
+    {
+        $token = TokenHasher::generate();
+        $link = new ShareLink(
+            'l1',
+            'Press',
+            $this->document('42'),
+            false,
+            new TokenHasher(self::SECRET)->hash($token),
+            'owner',
+            $this->at('09:00'),
+            null,
+            password_hash($password, \PASSWORD_BCRYPT, ['cost' => 5]),
+            $alertThreshold,
+        );
+        $this->store->save($link);
+
+        return [$token, $link];
+    }
+
+    private function linksOver(ShareLinkStore $store): ShareLinks
+    {
+        return new ShareLinks($store, $this->visits, $this->salts(), new TokenHasher(self::SECRET), passwordOptions: ['cost' => 4]);
     }
 
     private function links(): ShareLinks
