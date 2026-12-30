@@ -6,6 +6,22 @@ All notable changes to `phil/wiki-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.0-alpha.
+
+**When upgrading**: every call of `Pages::edit()` changes. See [From 0.5 to 0.6](UPGRADE.md#from-05-to-06).
+
+### Changed
+
+- **Breaking**: `Pages::edit()` requires `baseFingerprint`, right after `baseRevision` and before `summary`. Without it,
+  an edit was saved over an autosave that had amended the same revision since it was read.
+
+### Fixed
+
+- With a store of your own, `TitleLinker::apply()` throws `PageConflict` when the page is autosaved while its titles are
+  linked, instead of saving over the newer text. `DoctrineWikiRepository` already refused it.
+
 ## 0.5.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

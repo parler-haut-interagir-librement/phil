@@ -38,10 +38,11 @@ use Symfony\Component\Uid\Ulid;
  * Creating, revising, restoring, renaming, moving, protecting, filing and deleting pages.
  *
  * Every revision holds the whole content of the page. An edit names the revision it was made on, and the fingerprint of
- * the content read: when another save came in between, the edit is refused rather than written over the other. The links written in the latest revision are
- * indexed at each save. A rename leaves the former slug redirecting to the page. Moving a page carries its subtree, and
- * deleting it hands its children to its parent. One older revision is erased on its own. Each change is dispatched as a PSR-14 event that carries identifiers
- * only. The service holds no state between calls.
+ * the content read: when another save came in between, the edit is refused rather than written over the other. The links
+ * written in the latest revision are indexed at each save. A rename leaves the former slug redirecting to the page.
+ * Moving a page carries its subtree, and deleting it hands its children to its parent. One older revision is erased on
+ * its own. Each change is dispatched as a PSR-14 event that carries identifiers only. The service holds no state between
+ * calls.
  */
 final readonly class Pages
 {
@@ -146,13 +147,13 @@ final readonly class Pages
      * Saves a new revision of a page, made on the revision named; the latest revision is returned as it is when the
      * content did not change.
      *
-     * @param string|null $baseFingerprint the `Revision::fingerprint()` of the content the edit was made on; without it,
-     *                                     an autosave that amended the revision since it was read goes unseen
+     * @param string $baseFingerprint the `Revision::fingerprint()` of the content the edit was made on, kept when the
+     *                                editor was opened: an autosave amends a revision without changing its number
      *
      * @throws ActionNotAllowed when the policy refuses the author an edit of the page
      * @throws PageConflict     when the page was saved since the edit's base was read, or while the edit is saved
      */
-    public function edit(string $pageId, string $author, Document $content, int $baseRevision, string $summary = '', ?string $baseFingerprint = null): Revision
+    public function edit(string $pageId, string $author, Document $content, int $baseRevision, string $baseFingerprint, string $summary = ''): Revision
     {
         $page = $this->access->page($pageId);
         $author = Identifier::member($author);
@@ -169,7 +170,7 @@ final readonly class Pages
             return $latest;
         }
 
-        if (null !== $baseFingerprint && $latest->fingerprint() !== $baseFingerprint) {
+        if ($latest->fingerprint() !== $baseFingerprint) {
             throw PageConflict::because(\sprintf('Revision %d was amended since the edit was made on it.', $baseRevision));
         }
 

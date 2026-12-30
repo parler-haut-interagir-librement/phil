@@ -44,6 +44,7 @@ checked where it enters, and the services hold no state between requests.
 | Document | What it covers |
 |---|---|
 | [Installation](doc/installation.md) | Requirements, enabling the bundle, the tables. |
+| [Upgrade](UPGRADE.md) | What changes from one minor version to the next, and what to do. |
 | [Configuration](doc/configuration.md) | Every option, with an example. |
 | [Pages and revisions](doc/pages-and-revisions.md) | Creating, editing, conflicts, autosaves, restoring, renaming, the tree, protection, categories, deletion. |
 | [Links](doc/links.md) | The `[[ ]]` syntax, backlinks, wanted pages, orphans, suggestions, linking titles, rendering. |
@@ -72,7 +73,7 @@ phil_wiki:
 
 ```php
 $page = $pages->create('course-12', $memberId, 'Linear algebra', $document);
-$revision = $pages->edit($page->id(), $memberId, $newDocument, baseRevision: 1, summary: 'Added an example', baseFingerprint: $fingerprint);
+$revision = $pages->edit($page->id(), $memberId, $newDocument, baseRevision: 1, baseFingerprint: $fingerprint, summary: 'Added an example');
 $html = $renderer->render($ujo->toHtml($revision->content()), 'course-12');
 ```
 

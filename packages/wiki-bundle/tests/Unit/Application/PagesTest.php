@@ -147,7 +147,7 @@ final class PagesTest extends TestCase
         $this->world->events->take();
         $this->world->clock->modify('+1 hour');
 
-        $revision = $this->world->pages->edit($page->id(), 'bob', World::doc('Two [[B]]'), 1, 'Rewrote');
+        $revision = $this->world->edit($page->id(), 'bob', World::doc('Two [[B]]'), 1, 'Rewrote');
 
         self::assertSame(2, $revision->number());
         self::assertSame('bob', $revision->author());
@@ -164,7 +164,7 @@ final class PagesTest extends TestCase
         $page = $this->world->pages->create(World::WIKI, 'alice', 'Page', World::doc('One'));
         $this->world->events->take();
 
-        $revision = $this->world->pages->edit($page->id(), 'bob', World::doc('One'), 1);
+        $revision = $this->world->edit($page->id(), 'bob', World::doc('One'), 1);
 
         self::assertSame(1, $revision->number());
         self::assertSame('alice', $revision->author());
@@ -174,10 +174,10 @@ final class PagesTest extends TestCase
     public function testAnEditOnAnOlderRevisionIsRefused(): void
     {
         $page = $this->world->pages->create(World::WIKI, 'alice', 'Page', World::doc('One'));
-        $this->world->pages->edit($page->id(), 'bob', World::doc('Two'), 1);
+        $this->world->edit($page->id(), 'bob', World::doc('Two'), 1);
 
-        self::assertThrown(PageConflict::class, 'The edit was made on revision 1; the page is at revision 2.', fn (): Revision => $this->world->pages->edit($page->id(), 'cy', World::doc('Three'), 1));
-        self::assertThrown(PageConflict::class, 'The edit was made on revision 3', fn (): Revision => $this->world->pages->edit($page->id(), 'cy', World::doc('Three'), 3));
+        self::assertThrown(PageConflict::class, 'The edit was made on revision 1; the page is at revision 2.', fn (): Revision => $this->world->edit($page->id(), 'cy', World::doc('Three'), 1));
+        self::assertThrown(PageConflict::class, 'The edit was made on revision 3', fn (): Revision => $this->world->edit($page->id(), 'cy', World::doc('Three'), 3));
     }
 
     /**
@@ -187,16 +187,16 @@ final class PagesTest extends TestCase
     public function testAnEditMadeBeforeAnAutosaveIsRefused(): void
     {
         $page = $this->world->pages->create(World::WIKI, 'alice', 'Page', World::doc('One'));
-        $read = $this->world->repository->revision($page->id(), 1)?->fingerprint();
+        $read = $this->world->fingerprint($page->id(), 1);
         $amended = $this->world->pages->autosave($page->id(), 'alice', static fn (): Document => World::doc('One and more'));
         self::assertSame(1, $amended->number());
         $this->world->events->take();
 
-        self::assertThrown(PageConflict::class, 'Revision 1 was amended since the edit was made on it.', fn (): Revision => $this->world->pages->edit($page->id(), 'bob', World::doc('Bob'), 1, '', $read));
+        self::assertThrown(PageConflict::class, 'Revision 1 was amended since the edit was made on it.', fn (): Revision => $this->world->pages->edit($page->id(), 'bob', World::doc('Bob'), 1, $read));
         self::assertSame(1, $page->latestRevision());
         self::assertSame([], $this->world->events->take());
-        self::assertSame(1, $this->world->pages->edit($page->id(), 'bob', World::doc('One and more'), 1, '', $read)->number(), 'An edit that changes nothing overwrites nothing.');
-        self::assertSame(2, $this->world->pages->edit($page->id(), 'bob', World::doc('Bob'), 1, '', $amended->fingerprint())->number());
+        self::assertSame(1, $this->world->pages->edit($page->id(), 'bob', World::doc('One and more'), 1, $read)->number(), 'An edit that changes nothing overwrites nothing.');
+        self::assertSame(2, $this->world->pages->edit($page->id(), 'bob', World::doc('Bob'), 1, $amended->fingerprint())->number());
     }
 
     public function testAProtectedPageIsEditedByModeratorsOnly(): void
@@ -207,15 +207,15 @@ final class PagesTest extends TestCase
 
         self::assertTrue($page->isProtected());
         self::assertEquals([new PageProtected($page->id(), 'mod', true)], $this->world->events->take());
-        self::assertThrown(ActionNotAllowed::class, '"edit_protected"', fn (): Revision => $this->world->pages->edit($page->id(), 'alice', World::doc('Two'), 1));
-        self::assertSame(2, $this->world->pages->edit($page->id(), 'mod', World::doc('Two'), 1)->number());
+        self::assertThrown(ActionNotAllowed::class, '"edit_protected"', fn (): Revision => $this->world->edit($page->id(), 'alice', World::doc('Two'), 1));
+        self::assertSame(2, $this->world->edit($page->id(), 'mod', World::doc('Two'), 1)->number());
         self::assertThrown(ActionNotAllowed::class, '"protect"', fn (): Page => $this->world->pages->protect($page->id(), 'alice', false));
 
         $this->world->events->take();
         $this->world->pages->protect($page->id(), 'mod', false);
         self::assertFalse($page->isProtected());
         self::assertEquals([new PageProtected($page->id(), 'mod', false)], $this->world->events->take());
-        self::assertSame(3, $this->world->pages->edit($page->id(), 'alice', World::doc('Three'), 2)->number());
+        self::assertSame(3, $this->world->edit($page->id(), 'alice', World::doc('Three'), 2)->number());
     }
 
     public function testAVisitorNeverEdits(): void
@@ -264,7 +264,7 @@ final class PagesTest extends TestCase
     public function testAutosavesNeverAmendARestoredRevisionNorWithoutAWindow(): void
     {
         $page = $this->world->pages->create(World::WIKI, 'alice', 'Page', World::doc('One'));
-        $this->world->pages->edit($page->id(), 'alice', World::doc('Two'), 1);
+        $this->world->edit($page->id(), 'alice', World::doc('Two'), 1);
         $this->world->pages->restore($page->id(), 'alice', 1);
 
         self::assertSame(4, $this->world->pages->autosave($page->id(), 'alice', static fn (): Document => World::doc('Five'))->number());
@@ -295,7 +295,7 @@ final class PagesTest extends TestCase
     public function testRestoringARevision(): void
     {
         $page = $this->world->pages->create(World::WIKI, 'alice', 'Page', World::doc('One'));
-        $this->world->pages->edit($page->id(), 'bob', World::doc('Two'), 1);
+        $this->world->edit($page->id(), 'bob', World::doc('Two'), 1);
         $this->world->events->take();
 
         $revision = $this->world->pages->restore($page->id(), 'cy', 1, 'Back');

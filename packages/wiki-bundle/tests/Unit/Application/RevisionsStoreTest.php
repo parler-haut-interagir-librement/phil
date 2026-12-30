@@ -39,7 +39,7 @@ final class RevisionsStoreTest extends TestCase
     {
         $world = new World();
         $page = $world->pages->create(World::WIKI, 'alice', 'Page', World::doc('one two three four'));
-        $world->pages->edit($page->id(), 'bob', World::doc('one 2 three 4 five'), 1);
+        $world->edit($page->id(), 'bob', World::doc('one 2 three 4 five'), 1);
         $access = new WikiAccess($world->repository, new RulesPolicy());
 
         self::assertStringContainsString('<del>two</del><ins>2</ins>', new Revisions($access, new Content())->compareHtml($page->id(), 1, 2));

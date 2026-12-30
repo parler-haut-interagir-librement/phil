@@ -15,6 +15,7 @@ use Phil\WikiBundle\Application\WikiAccess;
 use Phil\WikiBundle\Application\WikiMaintenance;
 use Phil\WikiBundle\Application\WikiPages;
 use Phil\WikiBundle\Domain\Contract\WikiRepositoryInterface;
+use Phil\WikiBundle\Domain\Model\Revision;
 use Phil\WikiBundle\Infrastructure\Memory\InMemoryWikiRepository;
 use Symfony\Component\Clock\MockClock;
 
@@ -59,6 +60,19 @@ final readonly class World
         $this->revisions = new Revisions($access, $this->content);
         $this->linker = new TitleLinker($access, $this->content, $this->pages);
         $this->maintenance = new WikiMaintenance($this->repository, 'ghost');
+    }
+
+    /**
+     * Saves an edit as an editor opened on the stored content of the revision named would.
+     */
+    public function edit(string $pageId, string $author, Document $content, int $baseRevision, string $summary = ''): Revision
+    {
+        return $this->pages->edit($pageId, $author, $content, $baseRevision, $this->fingerprint($pageId, $baseRevision), $summary);
+    }
+
+    public function fingerprint(string $pageId, int $number): string
+    {
+        return $this->repository->revision($pageId, $number)?->fingerprint() ?? '';
     }
 
     /**

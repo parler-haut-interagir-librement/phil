@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\WikiBundle\Tests\Unit\Fixture;
 
+use Closure;
 use Override;
 use Phil\WikiBundle\Application\Contract\WikiPolicyInterface;
 use Phil\WikiBundle\Domain\Enum\WikiAction;
@@ -24,9 +25,18 @@ final class RulesPolicy implements WikiPolicyInterface
     /** @var list<string> */
     public array $kept = [];
 
+    /** Runs once, when an edit is asked for: what another process saves at that moment. */
+    public ?Closure $meanwhile = null;
+
     #[Override]
     public function allows(WikiAction $action, ?string $member, string $wiki, ?Page $page = null): bool
     {
+        if (WikiAction::Edit === $action && $this->meanwhile instanceof Closure) {
+            $meanwhile = $this->meanwhile;
+            $this->meanwhile = null;
+            $meanwhile();
+        }
+
         if ($page instanceof Page && \in_array($page->slug(), $this->hidden, true) && 'mod' !== $member) {
             return false;
         }

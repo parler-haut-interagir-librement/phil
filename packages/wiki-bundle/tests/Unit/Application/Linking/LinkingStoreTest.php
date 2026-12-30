@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\WikiBundle\Tests\Unit\Application\Linking;
 
+use Phil\Ujo\Document;
 use Phil\WikiBundle\Application\Linking\TitleLinker;
 use Phil\WikiBundle\Application\Linking\TitleMatcher;
 use Phil\WikiBundle\Application\Linking\WikiLinkRenderer;
+use Phil\WikiBundle\Domain\Exception\PageConflict;
 use Phil\WikiBundle\Domain\Exception\RevisionNotFound;
 use Phil\WikiBundle\Domain\Identifier;
 use Phil\WikiBundle\Domain\Model\Page;
@@ -49,6 +51,16 @@ final class LinkingStoreTest extends TestCase
         $revision = $this->world->linker->apply($home->id(), 'alice');
 
         self::assertSame(['[[Alpha]] and [[Beta]], then Alpha.'], $this->world->content->texts($this->world->content->decode($revision->content())));
+    }
+
+    public function testTheTextSavedWhileTheTitlesAreLinkedIsKept(): void
+    {
+        $this->world->pages->create(World::WIKI, 'alice', 'Alpha', World::doc('x'));
+        $home = $this->world->pages->create(World::WIKI, 'alice', 'Home', World::doc('See Alpha.'));
+        $this->world->policy->meanwhile = fn (): Revision => $this->world->pages->autosave($home->id(), 'alice', static fn (): Document => World::doc('See Alpha.', 'Added'));
+
+        self::assertThrown(PageConflict::class, 'Revision 1 was amended since the edit was made on it.', fn (): Revision => $this->world->linker->apply($home->id(), 'alice'));
+        self::assertStringContainsString('Added', $this->store->revision($home->id(), 1)?->content() ?? '');
     }
 
     public function testTheTitlesAskedOfTheStoreAreTheMostPlusOne(): void

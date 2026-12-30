@@ -13,9 +13,11 @@ use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\Ujo\Block;
 use Phil\Ujo\Document;
+use Phil\WikiBundle\Domain\Exception\PageConflict;
 use Phil\WikiBundle\Domain\Model\Page;
 use Phil\WikiBundle\Domain\Model\Revision;
 use Phil\WikiBundle\Infrastructure\Doctrine\DoctrineWikiRepository;
+use Phil\WikiBundle\Tests\Unit\Fixture\AssertsThrown;
 use Phil\WikiBundle\Tests\Unit\Fixture\World;
 use PHPUnit\Framework\TestCase;
 
@@ -24,6 +26,8 @@ use PHPUnit\Framework\TestCase;
  */
 abstract class ServerConcurrentSavesTestCase extends TestCase
 {
+    use AssertsThrown;
+
     /** @var list<EntityManager> */
     private array $managers = [];
 
@@ -56,14 +60,14 @@ abstract class ServerConcurrentSavesTestCase extends TestCase
         $alice = $this->entityManager();
         $bob = $this->entityManager();
         $this->createTables($alice);
-        $pagesOfAlice = new World(repository: new DoctrineWikiRepository($alice))->pages;
+        $worldOfAlice = new World(repository: new DoctrineWikiRepository($alice));
         $world = new World(repository: new DoctrineWikiRepository($bob));
-        $pageId = $pagesOfAlice->create(World::WIKI, 'alice', 'Page', World::doc('One'))->id();
+        $pageId = $worldOfAlice->pages->create(World::WIKI, 'alice', 'Page', World::doc('One'))->id();
 
         $bob->beginTransaction();
         self::assertInstanceOf(Page::class, $bob->find(Page::class, $pageId));
         self::assertInstanceOf(Revision::class, $world->repository->revision($pageId, 1));
-        $pagesOfAlice->edit($pageId, 'alice', World::doc('Edited'), 1);
+        $worldOfAlice->edit($pageId, 'alice', World::doc('Edited'), 1);
 
         $saved = $world->pages->autosave($pageId, 'bob', static fn (Document $content): Document => $content->withBlocks([...$content->blocks, new Block('bob', 'paragraph', ['text' => 'Bob'])]));
         $bob->commit();
@@ -81,17 +85,22 @@ abstract class ServerConcurrentSavesTestCase extends TestCase
         $pageId = $pagesOfAlice->create(World::WIKI, 'alice', 'Page', World::doc('One'))->id();
         $bob->getConnection()->executeStatement($this->impatience());
 
+        $read = new World(repository: new DoctrineWikiRepository($bob))->fingerprint($pageId, 1);
+
         $alice->beginTransaction();
         $pagesOfAlice->autosave($pageId, 'alice', static fn (): Document => World::doc('Amended'));
 
         try {
-            new World(repository: new DoctrineWikiRepository($bob))->pages->edit($pageId, 'bob', World::doc('Bob'), 1);
+            new World(repository: new DoctrineWikiRepository($bob))->pages->edit($pageId, 'bob', World::doc('Bob'), 1, $read);
             self::fail('A page was saved while another transaction held it.');
         } catch (DriverException) {
         }
 
         $alice->commit();
         $alice->clear();
+
+        $again = new World(repository: new DoctrineWikiRepository($this->entityManager()))->pages;
+        self::assertThrown(PageConflict::class, 'Revision 1 was amended since the edit was made on it.', static fn (): Revision => $again->edit($pageId, 'bob', World::doc('Bob'), 1, $read));
 
         $revision = new DoctrineWikiRepository($alice)->revision($pageId, 1);
         self::assertStringContainsString('Amended', $revision?->content() ?? '');
