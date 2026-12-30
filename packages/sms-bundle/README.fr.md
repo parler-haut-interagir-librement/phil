@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31f8fbcb5f5c3848de53be0c5df1b988644bcf7a589279c3deda43bdd4977a6a -->
+<!-- phil-dev source-sha256=0a3ed14398620ed95c563c4926c18ba71a2bddca98ce2c14e7b62c0009ad98bc -->
 # phil/sms-bundle
 
 **Envoi et réception de SMS sur symfony/notifier : segments comptés avant l'envoi, STOP, START et HELP lus à la
@@ -68,7 +68,7 @@ use Phil\Phone\PhoneNumber;
 use Phil\SmsBundle\Application\SmsSender;
 
 $sender->preview('Coût : 5 €')->ucs2Triggers; // ['û']: one character moves the text to UCS-2
-$sender->send(PhoneNumber::parse('+33 6 12 34 56 78'), 'Your table is ready.');
+$sender->send(PhoneNumber::parse('+33 6 12 34 56 78'), 'Table {table} is ready.', ['{table}' => 12]);
 ```
 
 ## Prérequis

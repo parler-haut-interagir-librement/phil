@@ -20,6 +20,7 @@ use Phil\SmsBundle\Tests\Unit\Fixture\RecordingTexter;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Stringable;
 use Symfony\Component\Clock\MockClock;
 
 #[CoversClass(SmsSender::class)]
@@ -163,6 +164,58 @@ final class SmsSenderTest extends TestCase
 
         self::assertSame(Encoding::Ucs2, $preview->encoding);
         self::assertSame(['û'], $preview->ucs2Triggers);
+    }
+
+    public function testThePreviewCountsTheTextOnceItsParametersAreInIt(): void
+    {
+        $body = str_repeat('A', 153).'{code}';
+        $sender = $this->sender();
+
+        self::assertSame(2, $sender->preview($body)->segments);
+
+        $preview = $sender->preview($body, ['{code}' => 123456]);
+
+        self::assertSame(159, $preview->units);
+        self::assertSame(1, $preview->segments);
+        self::assertSame(['Œ'], $sender->preview('Hi {name}', ['{name}' => 'Œdipe'])->ucs2Triggers);
+    }
+
+    public function testATextIsSentWithItsParameters(): void
+    {
+        $this->sender(maxSegments: 1)->send(PhoneNumber::parse('+33612345678'), str_repeat('A', 153).'{code}', ['{code}' => '123456']);
+
+        self::assertSame(str_repeat('A', 153).'123456', $this->texter->sent[0]->getSubject());
+        self::assertEquals([new SmsSent('+33612345678', 1, 'SM1')], $this->events->events);
+    }
+
+    public function testAValueIsNotReadForPlaceholders(): void
+    {
+        $name = new class implements Stringable {
+            #[Override]
+            public function __toString(): string
+            {
+                return '{code}';
+            }
+        };
+        $this->sender()->send(PhoneNumber::parse('+33612345678'), '{name}: {code}', ['{name}' => $name, '{code}' => 7]);
+
+        self::assertSame('{code}: 7', $this->texter->sent[0]->getSubject());
+    }
+
+    public function testATextItsParametersMakeTooLongIsRefused(): void
+    {
+        $this->expectException(InvalidSms::class);
+        $this->expectExceptionMessageIs('The text takes 2 segments, more than the 1 allowed.');
+
+        $this->sender(maxSegments: 1)->send(PhoneNumber::parse('+33612345678'), 'Hello {name}', ['{name}' => str_repeat('a', 155)]);
+    }
+
+    public function testATextItsParametersLeaveEmptyIsRefused(): void
+    {
+        $this->expectException(InvalidSms::class);
+        $this->expectExceptionMessageIs('A text says something.');
+
+        $this->sender()->send(PhoneNumber::parse('+33612345678'), '{note}', ['{note}' => '']);
     }
 
     private function sender(bool $requireMobile = true, int $maxSegments = 10, ?string $from = null): SmsSender

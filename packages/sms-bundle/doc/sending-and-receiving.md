@@ -18,11 +18,28 @@ moved the text to UCS-2, each once, in order. `isUcs2BecauseOfOneCharacter()` is
 one character halves the cost or better. A text that is not UTF-8, or longer than 10 000 characters, is refused with
 `InvalidSms`.
 
+### Parameters
+
+A template is not the text people receive: `{code}` takes eight septets, the code six, and one accented name moves the
+whole text to UCS-2. Give `preview()` and `send()` the template and its parameters, each under its whole placeholder:
+
+```php
+$template = 'Hello {name}, your code is {code}.';
+
+$sender->preview($template, ['{name}' => 'Zoë', '{code}' => 482913])->segments;
+$sender->send($number, $template, ['{name}' => 'Zoë', '{code}' => 482913]);
+```
+
+Both replace them the same way, then count: what the preview announces is what leaves. The values are put in as they
+are, in one pass, so that a name written `{code}` stays a name; a placeholder without a value stays in the text. Preview
+a message to many people with the values of each, since their segments may differ. A text already translated or rendered
+needs no parameters.
+
 ## Sending
 
-`SmsSender::send(PhoneNumber $to, string $body)` sends through the texter, in this order of checks:
+`SmsSender::send(PhoneNumber $to, string $body, array $parameters = [])` sends through the texter, in this order of checks:
 
-1. the text is UTF-8, says something, and takes no more than `max_segments` segments (`InvalidSms`);
+1. the text, its parameters in it, is UTF-8, says something, and takes no more than `max_segments` segments (`InvalidSms`);
 2. the number belongs to a numbering plan (`NumberRefused::notValid()`);
 3. the number is mobile, or fixed line or mobile, unless `require_mobile` is `false` (`NumberRefused::notMobile()`);
 4. its owner has not withdrawn their consent (`RecipientOptedOut`).

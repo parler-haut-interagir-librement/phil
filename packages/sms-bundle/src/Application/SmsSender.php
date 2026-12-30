@@ -13,6 +13,7 @@ use Phil\SmsBundle\Domain\Exception\RecipientOptedOut;
 use Phil\SmsBundle\Domain\SegmentCount;
 use Phil\SmsBundle\Domain\Segments;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Stringable;
 use Symfony\Component\Notifier\Message\SentMessage;
 use Symfony\Component\Notifier\Message\SmsMessage;
 use Symfony\Component\Notifier\TexterInterface;
@@ -40,14 +41,23 @@ final readonly class SmsSender
 
     /**
      * The alphabet, units and segments of a text, and the characters that moved it to UCS-2: what to show before sending.
+     *
+     * @param array<string, string|int|float|Stringable> $parameters what replaces each placeholder of the text, the
+     *                                                               placeholder written whole: `{code}`
      */
-    public function preview(string $body): SegmentCount
+    public function preview(string $body, array $parameters = []): SegmentCount
     {
-        return Segments::count($body);
+        return Segments::count(strtr($body, $parameters));
     }
 
-    public function send(PhoneNumber $to, string $body): ?SentMessage
+    /**
+     * @param array<string, string|int|float|Stringable> $parameters as for `preview()`: the checks read the text once
+     *                                                               they are in it
+     */
+    public function send(PhoneNumber $to, string $body, array $parameters = []): ?SentMessage
     {
+        // In one pass: a value that looks like a placeholder is left as it is.
+        $body = strtr($body, $parameters);
         $count = Segments::count($body);
 
         if ('' === trim($body)) {

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=534e214c25e89a323e2e03fefef4ca1ee80b7f98f779f8d358a1ad97e78baca4 -->
+<!-- phil-dev source-sha256=f6d249d0e868856d99b94312800de652e10a3aa305ccfc7e8b83131ec6c7b639 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle.
@@ -6,7 +6,7 @@ Chaque type public du paquet, avec son rôle.
 | Type | Rôle |
 |---|---|
 | `Phil\SmsBundle\PhilSmsBundle` | Le bundle : sa configuration `phil_sms` et ses services. |
-| `Application\SmsSender` | Envoie un texto après ses vérifications ; `preview()` compte ses segments. Un service public. |
+| `Application\SmsSender` | Envoie un texto après ses vérifications ; `preview()` compte ses segments, ses paramètres en place. Un service public. |
 | `Application\SmsReceiver` | Lit un texto reçu : son mot-clé, le consentement, la réponse, l'événement. Un service public. |
 | `Application\Consents` | Le consentement de chaque numéro et sa preuve : `optOut()`, `optIn()`, `isOptedOut()`, `history()`, `key()`. Un service public. |
 | `Application\Contract\SubjectPhones` | Les numéros d'une personne, pour ses demandes d'accès et d'effacement ; l'application l'implémente. |
