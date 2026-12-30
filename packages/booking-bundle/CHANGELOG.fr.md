@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=84d9aa82137125fc7dc8950f44587991fa2606831772f59583b195324cfc10fc -->
+<!-- phil-dev source-sha256=3a54366b2cc18a54ec3b4b5c92c65fdb7ef0925bb6f636bafd78a5a3a599c4a8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,12 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Supprime les noms, les adresses et les notes des rendez-vous d'une personne quand `phil/reservation-bundle`, depuis sa
+  0.3.0-alpha, l'efface comme titulaire. Les deux bundles passent sans ordre fixé : effacé d'abord, le titulaire aurait
+  laissé des rendez-vous qu'aucune demande ne trouve par l'identifiant.
 
 ### Modifié
 

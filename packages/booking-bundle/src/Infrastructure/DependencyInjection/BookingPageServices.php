@@ -28,6 +28,7 @@ use Phil\BookingBundle\Infrastructure\Doctrine\DoctrineBookingLinkRepository;
 use Phil\BookingBundle\Infrastructure\Doctrine\DoctrineGuestAppointmentRepository;
 use Phil\BookingBundle\Infrastructure\Doctrine\DoctrineSessionPackageRepository;
 use Phil\BookingBundle\Infrastructure\Doctrine\DoctrineTimeProposalRepository;
+use Phil\BookingBundle\Infrastructure\EventListener\ForgetHeldAppointments;
 use Phil\BookingBundle\Infrastructure\EventListener\ReleaseExpiredHold;
 use Phil\BookingBundle\Infrastructure\Form\GuestBookingType;
 use Phil\BookingBundle\Infrastructure\Forms\FormQuestions;
@@ -49,6 +50,7 @@ use Phil\RateLimit\StrictCacheStorage;
 use Phil\ReservationBundle\Application\Reservations;
 use Phil\ReservationBundle\Domain\Contract\ReservationRepository;
 use Phil\ReservationBundle\Domain\Contract\ResourceRepository;
+use Phil\ReservationBundle\Domain\Event\HolderErasing;
 use Phil\ReservationBundle\Domain\Event\ReservationExpired;
 use Phil\ReservationBundle\Infrastructure\Translation\ViolationMessages;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
@@ -103,6 +105,10 @@ final class BookingPageServices
             foreach (self::PRIVACY_TAGS as $tag) {
                 $privacy->addTag($tag);
             }
+
+            $container->register(ForgetHeldAppointments::class, ForgetHeldAppointments::class)
+                ->setArguments([new Reference(GuestAppointmentRepository::class)])
+                ->addTag('kernel.event_listener', ['event' => HolderErasing::class]);
         }
     }
 

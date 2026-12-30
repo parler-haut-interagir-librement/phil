@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=153ad2eb5b879551fd00d9f61f2052818f0a2f9b068ae38dd713e51a1cacf9fe -->
+<!-- phil-dev source-sha256=ea0efa133c2200b2ef03b16421b15756ebad2d660327f47d5751d15a41b09a9b -->
 # La page de réservation
 
 La page laisse un visiteur choisir un départ libre et le réserver, sans compte et sans JavaScript. D'autres sites
@@ -167,10 +167,12 @@ réserve pas sur la page.
 
 Le bundle garde le nom, l'adresse et la note de chaque rendez-vous jusqu'à `retention_days` après sa fin. Avec
 `phil/privacy-bundle`, ils entrent dans l'export et l'effacement des données d'une personne, demandés par l'identifiant
-de `holder` ou, pour un visiteur qui n'était pas connecté, par l'adresse. La réservation garde son identifiant, et les
-forfaits restent. Avec `phil_booking.analytics_site`, les annulations sont comptées dans `phil/analytics-bundle` par
-l'événement `appointment_cancelled`, avec les dimensions `reason`, `type` et `by`, que le site déclare ; rien de la
-personne n'est envoyé.
+de `holder` ou, pour un visiteur qui n'était pas connecté, par l'adresse. Les forfaits restent. C'est à
+`phil/reservation-bundle`, depuis sa 0.3.0-alpha, d'exporter et d'effacer l'identifiant porté par la réservation : quel
+que soit celui des deux bundles qui passe en premier, les rendez-vous de l'identifiant sont supprimés. Avec
+`phil_booking.analytics_site`, les annulations sont comptées dans `phil/analytics-bundle` par l'événement
+`appointment_cancelled`, avec les dimensions `reason`, `type` et `by`, que le site déclare ; rien de la personne n'est
+envoyé.
 
 Un réseau réserve au plus 10 fois en 10 minutes par défaut. Les adresses sont signées par des clés dérivées de
 `secret` : le changer ferme toutes les adresses données.

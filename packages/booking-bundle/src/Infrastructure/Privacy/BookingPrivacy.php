@@ -20,8 +20,8 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
 /**
  * The bundle's part of an access or erasure request: the appointments and the packages of an identifier, or, when the
  * subject is an address, the appointments booked under it by someone not signed in. Erasing deletes the appointments'
- * names, addresses and notes with their rows; their reservations stay, with the identifier that holds them and no
- * address. The packages are kept, as what is owed.
+ * names, addresses and notes with their rows; their reservations stay, with no address, and the
+ * identifier that holds them until `phil/reservation-bundle` erases it. The packages are kept, as what is owed.
  */
 final readonly class BookingPrivacy implements PersonalDataExporter, PersonalDataEraser
 {

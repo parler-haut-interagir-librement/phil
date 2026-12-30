@@ -27,6 +27,7 @@ use Phil\BookingBundle\Infrastructure\Doctrine\DoctrineBookingLinkRepository;
 use Phil\BookingBundle\Infrastructure\Doctrine\DoctrineGuestAppointmentRepository;
 use Phil\BookingBundle\Infrastructure\Doctrine\DoctrineSessionPackageRepository;
 use Phil\BookingBundle\Infrastructure\Doctrine\DoctrineTimeProposalRepository;
+use Phil\BookingBundle\Infrastructure\EventListener\ForgetHeldAppointments;
 use Phil\BookingBundle\Infrastructure\EventListener\ReleaseExpiredHold;
 use Phil\BookingBundle\Infrastructure\Form\GuestBookingType;
 use Phil\BookingBundle\Infrastructure\Forms\FormQuestions;
@@ -48,6 +49,7 @@ use Phil\RateLimit\StrictCacheStorage;
 use Phil\ReservationBundle\Application\Reservations;
 use Phil\ReservationBundle\Domain\Contract\ReservationRepository;
 use Phil\ReservationBundle\Domain\Contract\ResourceRepository;
+use Phil\ReservationBundle\Domain\Event\HolderErasing;
 use Phil\ReservationBundle\Domain\Event\ReservationExpired;
 use Phil\ReservationBundle\Infrastructure\Translation\ViolationMessages;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -144,6 +146,7 @@ final class BookingPageServicesTest extends TestCase
             Pages::class => [new Reference('twig'), '@PhilBooking/layout.html.twig', []],
             GuestForms::class => [new Reference('form.factory'), new Reference('translator'), null, null, null],
             BookingPrivacy::class => [new Reference(GuestAppointmentRepository::class), null],
+            ForgetHeldAppointments::class => [new Reference(GuestAppointmentRepository::class)],
         ] as $id => $arguments) {
             self::assertEquals($arguments, $container->getDefinition($id)->getArguments(), $id);
         }
@@ -151,6 +154,7 @@ final class BookingPageServicesTest extends TestCase
         self::assertSame(['kernel.event_listener' => [['event' => ReservationExpired::class]]], $container->getDefinition(ReleaseExpiredHold::class)->getTags());
         self::assertSame(['console.command' => [[]]], $container->getDefinition(PurgeCommand::class)->getTags());
         self::assertSame(['form.type' => [[]]], $container->getDefinition(GuestBookingType::class)->getTags());
+        self::assertSame(['kernel.event_listener' => [['event' => HolderErasing::class]]], $container->getDefinition(ForgetHeldAppointments::class)->getTags());
         self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $container->getDefinition(BookingPrivacy::class)->getTags());
 
         foreach ([BookingController::class, AppointmentController::class, ProposalController::class] as $controller) {

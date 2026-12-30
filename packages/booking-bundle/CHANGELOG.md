@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.1-alpha.
 
+### Security
+
+- Deletes the names, addresses and notes of a person's appointments when `phil/reservation-bundle`, from its 0.3.0-alpha,
+  erases them as a holder. The two bundles run in no given order: erased first, the holder would have left appointments
+  that no request finds by the identifier.
+
 ### Changed
 
 - Accepts `phil/reservation-bundle` 0.3, the minor version its main branch opens, as well as 0.2.
