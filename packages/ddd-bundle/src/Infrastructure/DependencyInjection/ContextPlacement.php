@@ -81,7 +81,7 @@ final readonly class ContextPlacement
      */
     private function expectedInSource(string $path, string $relative): ?string
     {
-        $context = str_contains($relative, '/') ? explode('/', $relative, 2)[0] : '<Context>';
+        $context = str_contains($relative, '/') ? explode('/', $relative)[0] : '<Context>';
         $name = '<Context>' === $context ? '<context>' : Container::underscore($context);
         $infrastructure = $context.'/Infrastructure/';
 
@@ -115,7 +115,7 @@ final readonly class ContextPlacement
      */
     private function isController(string $relative): bool
     {
-        return 1 === preg_match('/[_-]controller\.js$/D', $relative);
+        return str_ends_with($relative, '_controller.js') || str_ends_with($relative, '-controller.js');
     }
 
     /**

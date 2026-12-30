@@ -9,7 +9,9 @@ use Override;
 use Phil\DddBundle\Infrastructure\DependencyInjection\ContextPlacement;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Config\Resource\ClassExistenceResource;
 use Symfony\Component\Config\Resource\ReflectionClassResource;
 use Symfony\Component\Config\Resource\SelfCheckingResourceInterface;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
@@ -83,6 +85,7 @@ final class ContextPlacementTest extends TestCase
         yield 'a catalog of another domain' => ['src/OrderManagement/Infrastructure/translations/messages.fr.yaml', 'OrderManagement/Infrastructure/translations/order_management.<locale>.yaml'];
         yield 'a catalog without a language' => ['src/OrderManagement/Infrastructure/translations/order_management.yaml', 'OrderManagement/Infrastructure/translations/order_management.<locale>.yaml'];
         yield 'a catalog of a longer domain' => ['src/OrderManagement/Infrastructure/translations/my_order_management.fr.yaml', 'OrderManagement/Infrastructure/translations/order_management.<locale>.yaml'];
+        yield 'a catalog of a domain that only looks the same' => ['src/Order_Desk/Infrastructure/translations/order-desk.fr.yaml', 'Order_Desk/Infrastructure/translations/order.desk.<locale>.yaml'];
         yield 'a catalog of Shared in another folder' => ['src/Shared/validators.fr.yaml', 'Shared/Infrastructure/translations/'];
         yield 'a global template' => ['templates/order/show.html.twig', '<Context>/Infrastructure/templates/'];
         yield 'a second global template' => ['templates/order/base.html.twig', '<Context>/Infrastructure/templates/'];
@@ -141,6 +144,56 @@ final class ContextPlacementTest extends TestCase
         new Filesystem()->dumpFile($this->project.'/src/Billing/functions.php', "<?php\n\n// Doctrine\\ORM\\Mapping\\Entity\n");
 
         $this->check();
+    }
+
+    /**
+     * Such a file is not looked up as a class: one that cannot be loaded would add a resource to watch.
+     */
+    #[TestWith(['use Doctrine\\ORM\\Mapping\\Embeddable;'])]
+    #[TestWith(['// The Entity of another library.'])]
+    public function testAFileThatDoesNotNameTheAttributeIsNotLoaded(string $line): void
+    {
+        new Filesystem()->dumpFile($this->project.'/src/Billing/Missing.php', "<?php\n\nnamespace App\\Billing;\n\n".$line."\n");
+
+        $builder = new ContainerBuilder();
+        new ContextPlacement($builder, $this->project)->check($this->project.'/src');
+
+        self::assertSame([], array_filter($builder->getResources(), static fn (object $resource): bool => $resource instanceof ClassExistenceResource));
+    }
+
+    /**
+     * The namespace is the statement, not a comment that quotes one.
+     */
+    public function testACommentIsNotTheNamespace(): void
+    {
+        new Filesystem()->dumpFile($this->project.'/src/Billing/Missing.php', "<?php\n\n// Moved from the namespace App\\Old;\nnamespace App\\Billing;\n\nuse Doctrine\\ORM\\Mapping\\Entity;\n");
+
+        $builder = new ContainerBuilder();
+        new ContextPlacement($builder, $this->project)->check($this->project.'/src');
+
+        self::assertContains('App\\Billing\\Missing', array_map(strval(...), $builder->getResources()));
+    }
+
+    /**
+     * The parent comes from a package that is not installed: the class cannot be an entity the application uses.
+     */
+    public function testAClassWhoseParentIsMissingIsLeftAlone(): void
+    {
+        $this->expectNotToPerformAssertions();
+        $file = $this->project.'/src/Billing/OrphanStamp.php';
+        new Filesystem()->dumpFile($file, "<?php\n\nnamespace App\\Billing;\n\nuse Doctrine\\ORM\\Mapping\\Entity;\n\n#[Entity]\nfinal class OrphanStamp extends \\Missing\\Stamp\n{\n}\n");
+        $loader = static function (string $class) use ($file): void {
+            if ('App\Billing\OrphanStamp' === $class) {
+                require $file;
+            }
+        };
+        spl_autoload_register($loader);
+
+        try {
+            $this->check();
+        } finally {
+            spl_autoload_unregister($loader);
+        }
     }
 
     public function testASourceDirectoryOutsideTheProjectIsNamedInFull(): void
