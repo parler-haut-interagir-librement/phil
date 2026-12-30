@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e4a39cb4f5cb605934d6108ed20853aea0e4ad928671c4b68010d9e6f0a0984 -->
+<!-- phil-dev source-sha256=94418872c0802dd7278adedffdb2f212861b80433a6a35164022f9ee045adb19 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,14 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 ## Non publié
 
 La prochaine version est la 0.4.1-alpha.
+
+### Ajouté
+
+- La revue d'un panier qui contient plus d'unités d'un article qu'une commande ne le permet le dit, et mène au panier.
+
+### Modifié
+
+- Exige `phil/commerce-bundle` 0.8.1, qui trouve ce problème.
 
 ### Corrigé
 

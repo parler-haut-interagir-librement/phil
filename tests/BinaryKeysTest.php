@@ -62,6 +62,7 @@ final class BinaryKeysTest extends TestCase
         'A random identifier or a hash of 128 bits or more: no two differ by case only.' => [
             'phil_contract_signer.token_hash', 'phil_easy_read_version.validated_slot', 'phil_guardian_consent_*.id', 'phil_identity_token.parent_id',
             'phil_membership.card_code', 'phil_podcast_private_feed.token_hash', 'phil_secret_santa_question.id', 'phil_spam_protection_used_token.nonce',
+            'phil_course_imported_result.result',
         ],
         'Lowercase ASCII by its pattern, which refuses an uppercase letter or an accent.' => [
             'phil_api_token.owner_type', 'phil_audit_feed.feed', 'phil_audit_*.segment', 'phil_audit_row.action', 'phil_audit_row.subject_type', 'phil_automation_definition.*', 'phil_automation_step_count.*_id',
@@ -81,7 +82,7 @@ final class BinaryKeysTest extends TestCase
         ],
         'A value of a list the code owns: a status, a kind, a frequency.' => [
             'phil_automation_run.state', 'phil_calendar_choice.source', 'phil_commerce_payment_plan.status', 'phil_course_assignment.kind',
-            'phil_course_catalogue.audience', 'phil_course_cmi5_session.state', 'phil_course_retry.decision', 'phil_donation_pledge.status',
+            'phil_course_catalogue.audience', 'phil_course_cmi5_session.state', 'phil_course_obligation.notices', 'phil_course_retry.decision', 'phil_donation_pledge.status',
             'phil_error_group.status', 'phil_follow_requests.kind', 'phil_helpdesk_ticket.status', 'phil_ideas_idea.status', 'phil_matchmaking_*.status',
             'phil_moderation_appeal.outcome', 'phil_newsletter_*.status', 'phil_newsletter_consent.act', 'phil_newsletter_unsubscribe_reason.reason',
             'phil_notification_digest_run.frequency', 'phil_notifications.state', 'phil_privacy_account_deletion.place', 'phil_privacy_erasure_request.state',

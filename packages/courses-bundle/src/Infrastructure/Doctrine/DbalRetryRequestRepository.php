@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CoursesBundle\Infrastructure\Doctrine;
 
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Types\Types;
 use Override;
@@ -29,6 +30,15 @@ final readonly class DbalRetryRequestRepository implements RetryRequestRepositor
 
     #[Override]
     public function save(RetryRequest $request): void
+    {
+        $this->connection->transactional(function () use ($request): void {
+            if ($this->rows->lock(CourseTables::ENROLLMENT, $request->enrollment->value)) {
+                $this->put($request);
+            }
+        });
+    }
+
+    private function put(RetryRequest $request): void
     {
         $this->rows->put(CourseTables::RETRY, ['id' => $request->id->value], [
             'enrollment_id' => $request->enrollment->value,
@@ -68,6 +78,22 @@ final readonly class DbalRetryRequestRepository implements RetryRequestRepositor
             'SELECT * FROM '.CourseTables::RETRY.' WHERE decision = ? ORDER BY requested_at, id LIMIT '.max(1, $limit),
             [RetryDecision::Pending->value],
         ));
+    }
+
+    #[Override]
+    public function ofEnrollments(EnrollmentId ...$enrollments): array
+    {
+        return array_map($this->request(...), $this->connection->fetchAllAssociative(
+            'SELECT * FROM '.CourseTables::RETRY.' WHERE enrollment_id IN (?) ORDER BY requested_at, id',
+            [array_map(static fn (EnrollmentId $id): string => $id->value, $enrollments)],
+            [ArrayParameterType::STRING],
+        ));
+    }
+
+    #[Override]
+    public function forgetDecider(string $by): void
+    {
+        $this->connection->update(CourseTables::RETRY, ['decided_by' => null], ['decided_by' => $by]);
     }
 
     /**

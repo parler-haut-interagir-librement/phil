@@ -94,6 +94,6 @@ final readonly class Completions
             return null;
         }
 
-        return new Completion($enrollment->id, $enrollment->course, $enrollment->learner, $enrollment->completedAt);
+        return new Completion($enrollment->id, $enrollment->course, $enrollment->learner, $enrollment->completedAt, $enrollment->cycle);
     }
 }

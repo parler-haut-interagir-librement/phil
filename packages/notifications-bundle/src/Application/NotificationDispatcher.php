@@ -8,6 +8,7 @@ use Closure;
 use Phil\NotificationsBundle\Application\Contract\ChannelConsent;
 use Phil\NotificationsBundle\Application\Contract\ChannelSender;
 use Phil\NotificationsBundle\Application\Contract\DeliveryDedupe;
+use Phil\NotificationsBundle\Application\Contract\DeliveryGuard;
 use Phil\NotificationsBundle\Application\Contract\NotificationPreferences;
 use Phil\NotificationsBundle\Application\Contract\RecipientDirectory;
 use Phil\NotificationsBundle\Application\Contract\ToastPublisher;
@@ -52,7 +53,8 @@ use Throwable;
  *   A channel without an address, without a sender or behind an open circuit is skipped; one whose transport refuses
  *   the notification counts as a failure of its circuit and makes way for the next.
  *
- * Before any channel outside the centre, the same notification already delivered to the recipient within its window
+ * Before anything, the delivery guards of its type say whether the notification still holds; one that does not is
+ * withdrawn. Before any channel outside the centre, the same notification already delivered to the recipient within its window
  * is a duplicate, and a recipient past their rate limit gets it in the centre only, unless the type is `urgent`. Each
  * delivery ends with a `DeliveryResult`, dispatched as `NotificationDelivered` and logged without the recipient; when no
  * channel took the notification and one was refused or held back by its circuit, `DeliveryFailed` is thrown last, for
@@ -63,6 +65,9 @@ use Throwable;
  */
 final readonly class NotificationDispatcher
 {
+    /**
+     * @param iterable<DeliveryGuard> $guards
+     */
     public function __construct(
         private NotificationTypes $types,
         private NotificationRepository $repository,
@@ -77,6 +82,7 @@ final readonly class NotificationDispatcher
         private DeliveryPolicy $policy = new DeliveryPolicy(),
         private ?EventDispatcherInterface $events = null,
         private ChatMessages $chats = new ChatMessages(),
+        private iterable $guards = [],
     ) {
     }
 
@@ -86,6 +92,11 @@ final readonly class NotificationDispatcher
     public function deliver(SendNotification $message, string $recipient): DeliveryResult
     {
         $type = $this->types->get($message->type);
+
+        if (!$this->holds($message, $recipient)) {
+            return $this->finish(new DeliveryResult($type->key, $recipient, $type->delivery, DeliveryStatus::Withdrawn));
+        }
+
         $dedupe = $this->policy->dedupe;
         $ticket = $dedupe?->begin($message, $type, $recipient);
 
@@ -150,6 +161,17 @@ final readonly class NotificationDispatcher
         if ($ticket instanceof DedupeTicket) {
             $dedupe->complete($ticket, $type);
         }
+    }
+
+    private function holds(SendNotification $message, string $recipient): bool
+    {
+        foreach ($this->guards as $guard) {
+            if ($guard->supports($message->type) && !$guard->holds($message, $recipient)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     private function attempt(SendNotification $message, NotificationType $type, string $recipient): DeliveryResult

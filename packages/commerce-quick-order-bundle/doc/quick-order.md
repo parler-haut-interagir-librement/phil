@@ -33,7 +33,7 @@ Each `QuickOrderLine` keeps the line's number in the text, its code, the quantit
 | `Ambiguous` | Several items answer: `candidates` lists them, for the buyer to choose one. |
 | `Unknown` | Nothing answers to the code, the catalogue no longer sells it, or its sale is reserved to others. |
 | `Unavailable` | The sellable exists but the cart's channel does not sell it now. |
-| `QuantityRefused` | The quantity is not 1 to 9 999 units, or the cart would hold more than 9 999. |
+| `QuantityRefused` | The quantity is not 1 to 9 999 units, or the cart would hold more than 9 999, or more than an order may hold of that sellable. |
 | `Unreadable` | The line is neither `code` nor `code quantity`; its text is not kept, only its number. |
 | `NeedsOptions` | The sellable takes option values: the buyer adds it from its page. |
 

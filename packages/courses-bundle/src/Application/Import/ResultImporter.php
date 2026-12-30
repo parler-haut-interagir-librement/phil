@@ -8,17 +8,21 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Phil\CoursesBundle\Application\Courses;
 use Phil\CoursesBundle\Application\Enrollments;
+use Phil\CoursesBundle\Domain\Contract\EnrollmentRepository;
 use Phil\CoursesBundle\Domain\Exception\CoursesException;
 use Phil\CoursesBundle\Domain\Exception\InvalidCourse;
 use Phil\CoursesBundle\Domain\Model\Activity;
 use Phil\CoursesBundle\Domain\ValueObject\CourseId;
 use Phil\CoursesBundle\Domain\ValueObject\LearnerId;
+use Psr\Clock\ClockInterface;
+use Throwable;
 
 /**
  * Imports the results a previous platform exported for an imported course, row by row: the learner's stable
  * identifier, the identifier the item or unit had in its package, its SCORM status, a score out of a hundred and the
  * moment, in ISO 8601 or as a UTC date. The learner is enrolled when they are not; a row that cannot be read is
- * reported by its number and left out, the others imported.
+ * reported by its number and left out, the others imported. Each result is noted, so that a file imported again counts
+ * only its new ones; the same line twice in one file is two results.
  */
 final readonly class ResultImporter
 {
@@ -29,13 +33,15 @@ final readonly class ResultImporter
     public function __construct(
         private Courses $courses,
         private Enrollments $enrollments,
+        private EnrollmentRepository $store,
+        private ClockInterface $clock,
     ) {
     }
 
     /**
      * @param iterable<int, array{learner?: ?string, item?: ?string, status?: ?string, score?: ?string, date?: ?string}> $rows
      *
-     * @return array{imported: int, refused: array<int, string>} the rows refused, by number, with the reason
+     * @return array{imported: int, repeated: int, refused: array<int, string>} the rows imported before, and the rows refused, by number, with the reason
      */
     public function import(CourseId $course, iterable $rows): array
     {
@@ -47,44 +53,80 @@ final readonly class ResultImporter
             }
         }
 
+        $read = 0;
         $imported = 0;
+        $repeated = 0;
+        $seen = [];
         $refused = [];
 
         foreach ($rows as $number => $row) {
-            if ($imported + \count($refused) >= self::MAX_ROWS) {
+            if ($read++ >= self::MAX_ROWS) {
                 $refused[$number] = \sprintf('Past %d rows, the rest is left out.', self::MAX_ROWS);
 
                 break;
             }
 
             try {
-                $this->row($course, $activities, $row);
-                ++$imported;
+                if ($this->row($course, $activities, $row, $seen)) {
+                    ++$imported;
+                } else {
+                    ++$repeated;
+                }
             } catch (CoursesException $coursesException) {
                 $refused[$number] = $coursesException->getMessage();
             }
         }
 
-        return ['imported' => $imported, 'refused' => $refused];
+        return ['imported' => $imported, 'repeated' => $repeated, 'refused' => $refused];
     }
 
     /**
      * @param array<string, Activity>                                                                     $activities
      * @param array{learner?: ?string, item?: ?string, status?: ?string, score?: ?string, date?: ?string} $row
+     * @param array<string, string>                                                                       $seen       the last fingerprint of each result this file gave
+     *
+     * @return bool false when the result was imported before
      */
-    private function row(CourseId $course, array $activities, array $row): void
+    private function row(CourseId $course, array $activities, array $row, array &$seen): bool
     {
+        $status = $row['status'] ?? throw InvalidCourse::because('The line has no status.');
         $item = $row['item'] ?? '';
         $activity = $activities[$item] ?? throw InvalidCourse::because(\sprintf('No activity of the course comes from the item "%s".', mb_substr($item, 0, 120)));
-        $outcome = ScormStatus::outcome($row['status'] ?? '', $row['score'] ?? null);
+        $outcome = ScormStatus::outcome($status, $row['score'] ?? null);
         $at = $this->moment($row['date'] ?? '');
         $enrollment = $this->enrollments->enroll($course, LearnerId::of(trim($row['learner'] ?? '')));
 
         if ($outcome->isEmpty()) {
-            return;
+            return true;
         }
 
-        $this->enrollments->record($enrollment, $activity, $outcome, $at);
+        $result = [$enrollment->id->value, $activity->id->value, strtolower(trim($status)), $outcome->score?->scaled, $at?->getTimestamp()];
+        $first = $this->fingerprint($result);
+        // The same line twice in one file is two results: the second is known by the fingerprint of the first.
+        $fingerprint = isset($seen[$first]) ? $this->fingerprint([$seen[$first]]) : $first;
+        $seen[$first] = $fingerprint;
+
+        if (!$this->store->claimImport($enrollment->id, $fingerprint, $this->clock->now())) {
+            return false;
+        }
+
+        try {
+            $this->enrollments->record($enrollment, $activity, $outcome, $at);
+        } catch (Throwable $throwable) {
+            $this->store->releaseImport($enrollment->id, $fingerprint);
+
+            throw $throwable;
+        }
+
+        return true;
+    }
+
+    /**
+     * @param list<float|int|string|null> $values
+     */
+    private function fingerprint(array $values): string
+    {
+        return hash('sha256', json_encode($values, \JSON_THROW_ON_ERROR));
     }
 
     private function moment(string $date): ?DateTimeImmutable

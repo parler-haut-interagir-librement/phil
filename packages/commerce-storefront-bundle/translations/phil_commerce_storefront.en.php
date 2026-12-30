@@ -67,6 +67,7 @@ return [
     'storefront.checkout.issues' => 'Your cart changed since you filled it',
     'storefront.checkout.issue.price_changed' => 'The price of %item% is now %new% (it was %seen%).',
     'storefront.checkout.issue.unavailable' => '%item% is no longer sold. Remove it from your cart to go on.',
+    'storefront.checkout.issue.quantity_above_limit' => 'Your cart holds more units of %item% than one order can. Lower the quantity to go on.',
     'storefront.checkout.issue.payment_method_withdrawn' => 'The payment method you chose is no longer taken. Choose another one.',
     'storefront.checkout.issue.delivery_method_withdrawn' => 'The delivery method you chose is no longer offered for this order.',
     'storefront.checkout.acknowledge' => 'Accept the new prices',

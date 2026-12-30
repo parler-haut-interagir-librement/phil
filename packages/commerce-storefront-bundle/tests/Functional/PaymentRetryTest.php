@@ -7,6 +7,8 @@ namespace Phil\CommerceStorefrontBundle\Tests\Functional;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Model\Payment;
 use Phil\CommerceBundle\Domain\Order\OrderState;
+use Phil\CommerceBundle\Domain\ValueObject\CartIssue;
+use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CommerceCatalogBundle\Domain\Model\Product;
 use Phil\CommerceStorefrontBundle\Application\PaymentRetries;
 use Phil\CommerceStorefrontBundle\Domain\Model\Cart;
@@ -167,6 +169,17 @@ final class PaymentRetryTest extends StorefrontTestCase
         self::assertSelectorTextContains('[role=alert]', 'Map is no longer sold');
         self::assertCount(1, $page->filter('[role=alert] a[href="/shop/cart"]'));
         self::assertCount(0, $page->filter('form[action="/shop/checkout/acknowledge"]'));
+    }
+
+    public function testAQuantityAboveTheLimitSendsTheBuyerBackToTheCart(): void
+    {
+        $this->review();
+        $this->order()->raise(CartIssue::quantityAboveLimit(SellableReference::of('product', 'MAP')));
+        $this->entityManager()->flush();
+
+        $page = $this->client->request('GET', '/shop/checkout/review');
+        self::assertSelectorTextContains('[role=alert]', 'Your cart holds more units of Map than one order can. Lower the quantity to go on.');
+        self::assertCount(1, $page->filter('[role=alert] a[href="/shop/cart"]'));
     }
 
     private function review(): Crawler

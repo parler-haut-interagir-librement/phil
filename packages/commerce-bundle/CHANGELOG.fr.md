@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8962a488b6f1bcadf86d8f36937e74093b706ae191102fa141cc108068ea7109 -->
+<!-- phil-dev source-sha256=f730333d8f5eb5d64778e711f47ad7f5e6e70a884c4d35976fa880fad534b261 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,12 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.8.1-alpha.
+
+### Ajouté
+
+- `Sellable::withMaxQuantity()` : le nombre d'unités d'un article qu'une commande contient au plus, toutes lignes
+  comptées. Au-delà, `OrderModifier` lève `QuantityRefused`, et la revue d'un ancien panier signale
+  `CartIssueKind::QuantityAboveLimit`, qui l'empêche d'être passé ; un `match` sur les sortes doit prévoir ce cas.
 
 ### Corrigé
 

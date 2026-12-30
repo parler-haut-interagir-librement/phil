@@ -22,6 +22,7 @@ phil_courses:
         allow_localhost: false
         url_ttl: 7200
         secret: '%kernel.secret%'
+        previous_secrets: []
     import:
         language: null
         xapi_reader: null
@@ -42,6 +43,7 @@ phil_courses:
         actor_home_page: 'https://www.example.org'
         session_ttl: 14400
         secret: '%kernel.secret%'
+        previous_secrets: []
         allowed_origins: []
         lrs: null
         remote_lrs:
@@ -56,6 +58,7 @@ phil_courses:
         enabled: true
         token_ttl: 14400
         secret: '%kernel.secret%'
+        previous_secrets: []
     training:
         enabled: true
         reminder_days: 7
@@ -99,7 +102,8 @@ phil_courses:
 | `content.application_origin` | `null` | The origin of the site that frames the content, such as `https://www.example.org`: the only origin that may frame the content and the frame of the SCORM run time, and the only one the frame talks to. The origin of `cmi5.actor_home_page` when null; with neither, the content may be framed by nobody. |
 | `content.allow_localhost` | `false` | Whether the content origin and the home page may be on `localhost`, in development. |
 | `content.url_ttl` | `7200` | How many seconds, from 60 to 86 400, the signed prefix of a launch opens the files of its course. A file of the package the content asks for later is not found, and the learner launches the activity again. |
-| `content.secret` | `%kernel.secret%` | The secret the prefixes of the content addresses are signed with, under a key derived from it for this usage alone, by HKDF-SHA256. Changing it ends every prefix given. |
+| `content.secret` | `%kernel.secret%` | The secret the prefixes of the content addresses are signed with, under a key derived from it for this usage alone, by HKDF-SHA256. Changing it ends every prefix given, unless `previous_secrets` keeps the former one. |
+| `content.previous_secrets` | `[]` | The secrets `content.secret` replaced, the newest first, 7 at most: what they signed holds until it expires. See [Changing a secret](security.md#changing-a-secret). |
 | `import.language` | `null` | The language of the titles read from a cmi5 course structure, such as `fr`; its first title when null. |
 | `import.xapi_reader` | `null` | An `XapiPackageReader` service that reads the `tincan.xml` of xAPI packages; `ElearningXapiPackageReader`, on the reader of phil/elearning-packages, when null. See [xAPI activities](xapi-activities.md#importing-an-xapi-package). |
 | `import.limits.archive_bytes` | 512 MiB | The size of the archive. |
@@ -117,6 +121,7 @@ phil_courses:
 | `cmi5.actor_home_page` | `null` | The site's address: the home page of the accounts that name the learners, and the root of the activities' IRIs. Null leaves cmi5 launches refused. |
 | `cmi5.session_ttl` | 14 400 | How many seconds the token of a session holds, from 60 to 86 400. |
 | `cmi5.secret` | `%kernel.secret%` | The secret the tokens are derived from. |
+| `cmi5.previous_secrets` | `[]` | The secrets `cmi5.secret` replaced, the newest first, 7 at most: what they signed holds until it expires. See [Changing a secret](security.md#changing-a-secret). |
 | `cmi5.allowed_origins` | `[]` | The origins, besides the content origin, whose units may call the xAPI endpoint: those of units on absolute URLs. |
 | `cmi5.lrs` | `null` | A `LearningRecordStore` service of the application that keeps the statements; the store inside the bundle, or the remote store, when null. Refused with `remote_lrs` enabled. |
 | `cmi5.remote_lrs.enabled` | `false` | Sends the statements to a remote xAPI learning record store through phil/safe-http, which must be installed; enabled as soon as another key of `remote_lrs` is given. |
@@ -129,6 +134,7 @@ phil_courses:
 | `scorm.enabled` | `true` | Runs SCORM content with the run-time API, its attempts and tracking data, as [SCORM run time](scorm-runtime.md) explains; when false, the learner marks a SCORM activity done. |
 | `scorm.token_ttl` | 14 400 | How many seconds an attempt token holds after the last commit, from 300 to 86 400. |
 | `scorm.secret` | `%kernel.secret%` | The secret the attempt tokens are signed with. |
+| `scorm.previous_secrets` | `[]` | The secrets `scorm.secret` replaced, the newest first, 7 at most: what they signed holds until it expires. See [Changing a secret](security.md#changing-a-secret). |
 | `training.enabled` | `true` | The mandatory training — assignments, reminders, recertifications, credits and transcripts —, its pages, commands, schedule and privacy module. |
 | `training.reminder_days` | 7 | How many days before the due moment a course is due soon and its first reminder sent, 1 to 90. |
 | `training.renewal_grace_days` | 30 | How many days after its renewal a recertification is due again, 1 to 365. |
@@ -144,7 +150,7 @@ phil_courses:
 | `catalogues.tax_category` | `standard` | The tax category of the courses sold through phil/commerce-bundle, which its `TaxRateResolver` reads. |
 | `reporting.enabled` | `true` | Whether the completions of the transcripts are the training source of phil/reporting-bundle, when that bundle is registered and the mandatory training enabled. See [Training reports](training-reports.md). |
 | `reporting.currency` | `CAD` | The ISO 4217 code of the currency the costs of the completions are counted in, three capital letters. |
-| `reporting.ceu_hours` | `10` | The hours of a continuing education unit, from 1 to 1000, for the courses whose credits are in such units. |
+| `reporting.ceu_hours` | `10` | The hours of a continuing education unit, from 1 to 1000, for the courses whose credits are in such units. Applied when a report is read: see [Training reports](training-reports.md#what-a-completion-becomes). |
 | `reporting.costs` | `null` | A `TrainingCosts` service answering what each completion cost; every completion costs nothing when null. |
 | `reporting.units` | `null` | A `TrainingUnits` service naming the unit the training of a learner counts in; `OrganizationsTrainingUnits`, on the tree of units of phil/organizations-bundle, when null and that bundle is registered; none otherwise. |
 | `admin.role` | `ROLE_COURSES_TEACHER` | The role a teacher holds to see and decide the second chances on the administration page. |

@@ -43,6 +43,22 @@ final class ContentSignaturesTest extends TestCase
         self::assertFalse($signatures->allows('1794571200.wct3wKZSdAjFEd9WVFrBt8jfT7nYijipEqprEpEtMuk.l', 'd'));
     }
 
+    public function testWhatAFormerSecretSignedHoldsUntilItExpires(): void
+    {
+        $clock = new MockClock('2026-11-13 10:00:00 UTC');
+        $former = new ContentSignatures($clock, 'former', 60);
+        $prefix = $former->prefix(CourseId::of('c'), 'l');
+        $signatures = new ContentSignatures($clock, 'current', 60, ['later', 'former', 'older']);
+
+        self::assertTrue($signatures->allows($prefix, 'c'));
+        self::assertFalse($signatures->allows($prefix, 'd'));
+        self::assertFalse(new ContentSignatures($clock, 'current', 60)->allows($prefix, 'c'), 'The former secret is not listed.');
+        self::assertFalse($former->allows($signatures->prefix(CourseId::of('c'), 'l'), 'c'), 'The current secret signs.');
+
+        $clock->sleep(61);
+        self::assertFalse($signatures->allows($prefix, 'c'));
+    }
+
     public function testALaunchWithDotsIsKeptWhole(): void
     {
         $signatures = new ContentSignatures(new MockClock('2026-11-13 10:00:00 UTC'), Store::SECRET);

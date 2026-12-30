@@ -8,6 +8,7 @@ use Override;
 use Phil\CoursesBundle\Application\Cmi5\Cmi5Settings;
 use Phil\CoursesBundle\Application\ContentSignatures;
 use Phil\CoursesBundle\Application\Scorm\ScormTokens;
+use Phil\CoursesBundle\Application\SigningKeys;
 use Phil\CoursesBundle\Application\Training\TrainingSettings;
 use Phil\CoursesBundle\Domain\ValueObject\Credits;
 use Phil\CoursesBundle\Infrastructure\DependencyInjection\CoursesServices;
@@ -17,7 +18,9 @@ use Phil\CoursesBundle\Infrastructure\Notifications\NotificationsTrainingNotifie
 use Phil\CoursesBundle\Infrastructure\Scheduler\TrainingSchedule;
 use Phil\CoursesBundle\Infrastructure\Xapi\HttpLearningRecordStore;
 use Phil\ElearningPackages\PackageLimits;
+use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
 use Symfony\Component\Config\Definition\Builder\NodeBuilder;
+use Symfony\Component\Config\Definition\Builder\TreeBuilder;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
@@ -128,6 +131,20 @@ final class PhilCoursesBundle extends AbstractBundle
         $container->addCompilerPass(new KitSubdirectoryPass());
     }
 
+    private function previousSecrets(): ArrayNodeDefinition
+    {
+        $node = new TreeBuilder('previous_secrets')->getRootNode();
+        $node
+            ->info(\sprintf('The secrets "secret" replaced, newest first: what they signed still holds until it expires. Never one that leaked; %d at most.', SigningKeys::MAX_PREVIOUS))
+            ->scalarPrototype()->cannotBeEmpty()->end()
+            ->validate()
+                ->ifTrue(static fn (array $secrets): bool => \count($secrets) > SigningKeys::MAX_PREVIOUS)
+                ->thenInvalid(\sprintf('At most %d previous secrets are accepted: drop the oldest.', SigningKeys::MAX_PREVIOUS))
+            ->end();
+
+        return $node;
+    }
+
     private function storage(NodeBuilder $children): void
     {
         $children
@@ -153,6 +170,7 @@ final class PhilCoursesBundle extends AbstractBundle
                     ->booleanNode('allow_localhost')->info('Whether the content origin and the home page of the accounts may be on localhost, in development.')->defaultFalse()->end()
                     ->integerNode('url_ttl')->info('How many seconds the signed prefix of a launch opens the files of its course.')->min(60)->max(86_400)->defaultValue(ContentSignatures::TTL)->end()
                     ->scalarNode('secret')->info('The secret the prefixes of the content addresses are signed with, under a key derived for this usage alone.')->cannotBeEmpty()->defaultValue('%kernel.secret%')->end()
+                    ->append($this->previousSecrets())
                 ->end()
             ->end();
     }
@@ -198,6 +216,7 @@ final class PhilCoursesBundle extends AbstractBundle
                 ->children()
                     ->integerNode('token_ttl')->info('How many seconds an attempt token holds after the last commit.')->min(300)->max(86_400)->defaultValue(ScormTokens::TTL)->end()
                     ->scalarNode('secret')->info('The secret the attempt tokens are signed with.')->cannotBeEmpty()->defaultValue('%kernel.secret%')->end()
+                    ->append($this->previousSecrets())
                 ->end()
             ->end();
     }
@@ -267,6 +286,7 @@ final class PhilCoursesBundle extends AbstractBundle
                     ->scalarNode('actor_home_page')->info("The site's address, home page of the accounts that name the learners in the statements and root of the activities' IRIs; null leaves cmi5 launches refused.")->defaultNull()->end()
                     ->integerNode('session_ttl')->info('How many seconds the token of a session holds.')->min(60)->max(86_400)->defaultValue(Cmi5Settings::SESSION_TTL)->end()
                     ->scalarNode('secret')->info('The secret the tokens are derived from.')->cannotBeEmpty()->defaultValue('%kernel.secret%')->end()
+                    ->append($this->previousSecrets())
                     ->arrayNode('allowed_origins')->info('The origins, besides the content origin, whose units may call the xAPI endpoint: those of units on absolute URLs.')->scalarPrototype()->end()->end()
                     ->scalarNode('lrs')->info('A LearningRecordStore service of the application that keeps the statements; the store inside the bundle, or the remote store below, when null.')->defaultNull()->end()
                     ->arrayNode('remote_lrs')

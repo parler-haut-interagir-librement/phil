@@ -67,9 +67,33 @@ abstract class EnrollmentsDecorator implements EnrollmentRepository
     }
 
     #[Override]
-    public function removeProgresses(EnrollmentId $enrollment): void
+    public function add(Enrollment $enrollment): void
     {
-        $this->inner->removeProgresses($enrollment);
+        $this->inner->add($enrollment);
+    }
+
+    #[Override]
+    public function restart(Enrollment $enrollment): bool
+    {
+        return $this->inner->restart($enrollment);
+    }
+
+    #[Override]
+    public function removeOf(LearnerId $learner): void
+    {
+        $this->inner->removeOf($learner);
+    }
+
+    #[Override]
+    public function claimImport(EnrollmentId $enrollment, string $result, DateTimeImmutable $at): bool
+    {
+        return $this->inner->claimImport($enrollment, $result, $at);
+    }
+
+    #[Override]
+    public function releaseImport(EnrollmentId $enrollment, string $result): void
+    {
+        $this->inner->releaseImport($enrollment, $result);
     }
 
     #[Override]

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2c330f8e99d04d59331ce396e43479f9c7f43c2eb5f63fa76d9c27eec5687b8d -->
+<!-- phil-dev source-sha256=4c1a7c1422fd3d9140ea1262d16965844d7759c755c785c06a2c3eacd90caf1a -->
 # cmi5
 
 Le bundle importe des cours cmi5, lance leurs unités assignables comme l'exige cmi5, et reçoit leurs énoncés par un point
@@ -219,15 +219,15 @@ lequel les cours le connaissent ; ses données sont celles des enregistrements (
 
 | Enregistrement | Demande d'accès | Demande d'effacement |
 |---|---|---|
-| Les enregistrements (registrations) : inscription, cours, enregistrement | Exportés | Conservés avec l'inscription |
+| Les enregistrements (registrations) : inscription, cours, enregistrement | Exportés | Supprimés avec l'inscription |
 | Les sessions de lancement : activité, état, lancement et fin | Exportées | Supprimées |
 | Les énoncés de l'entrepôt à l'intérieur du bundle | Exportés, chacun sous la forme du JSON envoyé, avec le moment où il a été conservé | Supprimés |
 | Les documents d'état | Exportés, par enregistrement, identifiant d'état et SHA-256 de l'IRI de l'activité, le document sous forme de JSON | Supprimés |
-| Les notes des énoncés `satisfied` émis, par bloc ou par cours | Exportées | Supprimées, sauf si les énoncés sont conservés hors du bundle |
+| Les notes des énoncés `satisfied` émis, par bloc ou par cours | Exportées | Supprimées avec l'inscription |
 
 Un effacement et une requête de l'unité au même moment s'attendent l'un l'autre : ce qu'une session a écrit est supprimé,
-et ce qu'elle envoie ensuite est refusé par `403`, sa session et son jeton n'étant plus là. Un apprenant dont
-l'inscription demeure peut relancer l'unité, ce qui ouvre de nouveaux enregistrements.
+et ce qu'elle envoie ensuite est refusé par `403`, sa session et son jeton n'étant plus là. L'inscription
+elle-même est supprimée par le module `courses_enrollments` : voir [le modèle de cours](course-model.md#vie-privée).
 
 L'effacement peut être relancé sans dommage. Son rapport nomme chaque table, et l'exportation est vide pour un apprenant
 sans enregistrement cmi5.

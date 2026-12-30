@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\CoursesBundle\Application\Cmi5;
 
+use Phil\CoursesBundle\Application\SigningKeys;
 use Phil\CoursesBundle\Domain\Contract\LaunchSessionRepository;
 use Phil\CoursesBundle\Domain\Model\LaunchSession;
 use Phil\CoursesBundle\Domain\ValueObject\LaunchSessionId;
@@ -29,16 +30,20 @@ final readonly class Cmi5Tokens
     /** The usage label the key is derived under, by HKDF-SHA256, from the secret given. */
     public const string USAGE = 'phil_courses.cmi5_token';
 
-    /** The key of this usage alone: no other usage of the same secret gives the same hash. */
-    private string $key;
+    private SigningKeys $keys;
 
+    /**
+     * @param list<string> $previousSecrets the secrets replaced, whose tokens still hold
+     */
     public function __construct(
         private LaunchSessionRepository $sessions,
         private ClockInterface $clock,
         #[SensitiveParameter]
         string $secret,
+        #[SensitiveParameter]
+        array $previousSecrets = [],
     ) {
-        $this->key = hash_hkdf('sha256', $secret, 32, self::USAGE);
+        $this->keys = new SigningKeys($secret, $previousSecrets, self::USAGE);
     }
 
     /**
@@ -92,7 +97,7 @@ final readonly class Cmi5Tokens
             return null;
         }
 
-        if (!hash_equals($this->signature($id), $parts[2])) {
+        if (!$this->keys->accepts('phil_courses.cmi5|'.$id->value, $parts[2], sodium_bin2hex(...))) {
             return null;
         }
 
@@ -103,11 +108,6 @@ final readonly class Cmi5Tokens
 
     public function token(LaunchSessionId $session): string
     {
-        return sodium_bin2base64($session->value.':'.$this->signature($session), \SODIUM_BASE64_VARIANT_ORIGINAL);
-    }
-
-    private function signature(LaunchSessionId $session): string
-    {
-        return hash_hmac('sha256', 'phil_courses.cmi5|'.$session->value, $this->key);
+        return sodium_bin2base64($session->value.':'.sodium_bin2hex($this->keys->sign('phil_courses.cmi5|'.$session->value)), \SODIUM_BASE64_VARIANT_ORIGINAL);
     }
 }

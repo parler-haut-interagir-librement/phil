@@ -24,6 +24,7 @@ use Phil\CoursesBundle\Domain\ValueObject\Credits;
 use Phil\CoursesBundle\Domain\ValueObject\LearnerId;
 use Phil\CoursesBundle\Domain\ValueObject\TranscriptEntryId;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -108,7 +109,7 @@ final class TrainingDomainTest extends TestCase
             ['2026-12-01 05:00:00', ObligationState::Overdue, ReminderStage::Overdue],
         ] as [$moment, $state, $stage]) {
             $now = new DateTimeImmutable($moment.' UTC');
-            self::assertSame([$state, $stage], [$obligation->state($now, 7), $obligation->stage($now, 7)], $moment);
+            self::assertSame([$state, $stage], [$obligation->state($now, 7), $obligation->stage($now, 7, new DateTimeZone('America/Toronto'))], $moment);
         }
 
         self::assertTrue($obligation->remind(ReminderStage::BeforeDue));
@@ -131,6 +132,54 @@ final class TrainingDomainTest extends TestCase
         self::assertSame([2, '2027-12-20 22:00', null, null, []], [$renewed->cycle, $renewed->dueAt->format('Y-m-d H:i'), $renewed->completedAt, $renewed->renewsAt, $renewed->reminders]);
         self::assertSame(ObligationState::Pending, $obligation->state(new DateTimeImmutable('2027-12-13 21:59:59 UTC'), 7));
         self::assertSame(ObligationState::DueSoon, $obligation->state(new DateTimeImmutable('2027-12-13 22:00:00 UTC'), 7));
+    }
+
+    /**
+     * @param non-empty-string $due
+     */
+    #[TestWith(['America/Toronto', '2027-03-15 00:00', '2027-03-13 23:30', ReminderStage::BeforeDue])]
+    #[TestWith(['America/Toronto', '2027-03-15 00:00', '2027-03-14 00:00', ReminderStage::AtDue])]
+    #[TestWith(['America/Toronto', '2027-11-08 00:00', '2027-11-06 23:59', ReminderStage::BeforeDue])]
+    #[TestWith(['America/Toronto', '2027-11-08 00:00', '2027-11-07 00:30', ReminderStage::AtDue])]
+    #[TestWith(['America/Toronto', '2027-01-21 00:00', '2027-01-19 23:59', ReminderStage::BeforeDue])]
+    #[TestWith(['America/Toronto', '2027-01-21 00:00', '2027-01-20 00:00', ReminderStage::AtDue])]
+    #[TestWith(['America/Toronto', '2027-01-20 15:00', '2027-01-19 23:59', ReminderStage::BeforeDue])]
+    #[TestWith(['America/Toronto', '2027-01-20 15:00', '2027-01-20 00:00', ReminderStage::AtDue])]
+    #[TestWith(['UTC', '2027-03-15 00:00', '2027-03-13 23:59', ReminderStage::BeforeDue])]
+    #[TestWith(['UTC', '2027-03-15 00:00', '2027-03-14 00:00', ReminderStage::AtDue])]
+    public function testTheLastDayBeginsAtMidnightInTheZoneOfTheSite(string $zone, string $due, string $now, ReminderStage $stage): void
+    {
+        $site = new DateTimeZone($zone);
+        $obligation = new Obligation(AssignmentId::generate(), CourseId::generate(), LearnerId::of('ada'), new DateTimeImmutable($due, $site), new DateTimeImmutable('2026-11-01 UTC'));
+
+        self::assertSame($stage, $obligation->stage(new DateTimeImmutable($now, $site), 7, $site));
+    }
+
+    public function testTheLastDayIsThatOfTheZone(): void
+    {
+        $obligation = new Obligation(AssignmentId::of('a1'), CourseId::of('c1'), LearnerId::of('ada'), new DateTimeImmutable('2027-03-15 04:00:00 UTC'), new DateTimeImmutable('2026-11-01 00:00:00 UTC'));
+
+        self::assertSame(['2027-03-14', '2027-03-15'], [$obligation->lastDay(new DateTimeZone('America/Toronto'))->format('Y-m-d'), $obligation->lastDay(new DateTimeZone('UTC'))->format('Y-m-d')]);
+    }
+
+    public function testTheNoticesOwedFollowTheObligation(): void
+    {
+        $now = new DateTimeImmutable('2026-11-20 UTC');
+        $obligation = new Obligation(AssignmentId::generate(), CourseId::generate(), LearnerId::of('ada'), new DateTimeImmutable('2026-12-01 UTC'), new DateTimeImmutable('2026-11-01 UTC'));
+        self::assertSame([], $obligation->notices);
+
+        $obligation->announce();
+        self::assertSame([TrainingNotice::Assigned], $obligation->notices);
+        $obligation->remind(ReminderStage::BeforeDue);
+        self::assertSame([TrainingNotice::DueSoon], $obligation->notices, 'A later stage replaces what never left.');
+        $obligation->remind(ReminderStage::Overdue);
+        self::assertSame([TrainingNotice::Overdue, TrainingNotice::OverdueManager], $obligation->notices);
+        $obligation->complete($now, $now);
+        self::assertSame([], $obligation->notices);
+        $obligation->announce();
+        self::assertSame([], $obligation->notices, 'A completed course is not announced.');
+        $obligation->renew(30);
+        self::assertSame([TrainingNotice::Renewed], $obligation->notices);
     }
 
     public function testANoticeFollowsTheStage(): void

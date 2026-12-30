@@ -55,7 +55,7 @@ final readonly class CourseSellables implements SellableResolver
             return null;
         }
 
-        return Sellable::of($reference, $course->title, Money::of($price->minorUnits, Currency::of($price->currency)), $this->taxCategory);
+        return Sellable::of($reference, $course->title, Money::of($price->minorUnits, Currency::of($price->currency)), $this->taxCategory)->withMaxQuantity(1);
     }
 
     /**

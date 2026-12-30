@@ -31,12 +31,14 @@ final class CartIssuesTest extends TestCase
             CartIssue::unavailable($this->dice()),
             CartIssue::paymentMethodWithdrawn('card'),
             CartIssue::deliveryMethodWithdrawn('courier'),
+            CartIssue::quantityAboveLimit($this->dice()),
         ];
 
         self::assertSame(['kind' => 'price_changed', 'line' => 'product:dice', 'seen_price' => 1_000, 'new_price' => 1_200, 'payment_method' => null, 'delivery_method' => null], $issues[0]->toArray());
         self::assertSame(['kind' => 'unavailable', 'line' => 'product:dice', 'seen_price' => null, 'new_price' => null, 'payment_method' => null, 'delivery_method' => null], $issues[1]->toArray());
         self::assertSame(['kind' => 'payment_method_withdrawn', 'line' => null, 'seen_price' => null, 'new_price' => null, 'payment_method' => 'card', 'delivery_method' => null], $issues[2]->toArray());
         self::assertSame(['kind' => 'delivery_method_withdrawn', 'line' => null, 'seen_price' => null, 'new_price' => null, 'payment_method' => null, 'delivery_method' => 'courier'], $issues[3]->toArray());
+        self::assertSame(['kind' => 'quantity_above_limit', 'line' => 'product:dice', 'seen_price' => null, 'new_price' => null, 'payment_method' => null, 'delivery_method' => null], $issues[4]->toArray());
 
         foreach ($issues as $issue) {
             self::assertEquals($issue, CartIssue::fromArray($issue->toArray(), Currency::of('CAD')));
@@ -69,6 +71,7 @@ final class CartIssuesTest extends TestCase
         yield 'a price change without the price seen' => [['seen_price' => null] + $price, 'A stored price change holds the price seen.'];
         yield 'a price change without the new price' => [['new_price' => null] + $price, 'A stored price change holds the new price.'];
         yield 'an unavailable line without its line' => [['kind' => 'unavailable', 'line' => null] + $price, 'A stored unavailable line names its line.'];
+        yield 'a quantity above the limit without its line' => [['kind' => 'quantity_above_limit', 'line' => null] + $price, 'A stored quantity above the limit names its line.'];
         yield 'a withdrawn method without its name' => [['kind' => 'payment_method_withdrawn'] + $price, 'A stored withdrawn payment method names it.'];
     }
 

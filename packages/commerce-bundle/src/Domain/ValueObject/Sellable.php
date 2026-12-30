@@ -20,6 +20,7 @@ final readonly class Sellable
         public Money $unitPrice,
         public string $taxCategory,
         public OptionSet $options,
+        public ?int $maxQuantity = null,
     ) {
     }
 
@@ -49,6 +50,19 @@ final readonly class Sellable
      */
     public function withOptions(OptionSet $options): self
     {
-        return new self($this->reference, $this->description, $this->unitPrice, $this->taxCategory, $options);
+        return new self($this->reference, $this->description, $this->unitPrice, $this->taxCategory, $options, $this->maxQuantity);
+    }
+
+    /**
+     * The sellable, of which an order holds that many units at most over all its lines: one for a place that names its
+     * holder, such as an enrollment.
+     */
+    public function withMaxQuantity(int $units): self
+    {
+        if ($units < 1) {
+            throw InvalidValue::because(\sprintf('An order holds at least one unit of the sellable %s; %d is refused.', $this->reference->value(), $units));
+        }
+
+        return new self($this->reference, $this->description, $this->unitPrice, $this->taxCategory, $this->options, $units);
     }
 }

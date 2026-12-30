@@ -50,6 +50,10 @@ final readonly class DbalScormAttemptRepository implements ScormAttemptRepositor
     public function add(ScormAttempt $attempt): void
     {
         $this->connection->transactional(function () use ($attempt): void {
+            if (!$this->rows->lock(CourseTables::ENROLLMENT, $attempt->enrollment->value)) {
+                return;
+            }
+
             $this->connection->insert(CourseTables::SCORM_ATTEMPT, ['id' => $attempt->id->value] + $this->values($attempt), self::TYPES);
             $this->putData($attempt);
         });

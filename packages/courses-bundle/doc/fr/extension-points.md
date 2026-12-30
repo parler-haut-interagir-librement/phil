@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3587b837fbe2ec04cdec95f96c09865f53b7907083762c2d056df0a6bd959ee0 -->
+<!-- phil-dev source-sha256=a6b590006a6ddeb49a51233dfc293b10c97222d220d406b5989010895963a625 -->
 # Points d'extension
 
 Le bundle est en versions `0.x` : les ports, les événements et les services ci-dessous peuvent changer dans une version
@@ -159,8 +159,9 @@ lesquelles une exécution agit une page à la fois, après la clé de la derniè
 `TranscriptRepository::completedBetween()` lit les achèvements de tous les apprenants dans un intervalle de temps ligne
 par ligne, les plus anciens d'abord, pour les rapports de formation ; `removeOf()` sur les deux sert le module de vie
 privée. `AssignmentRepository::replaceObligation()` enregistre une obligation seulement si sa ligne porte encore le cycle
-et les rappels donnés, de façon atomique, et dit si elle l'a fait : une exécution n'envoie un rappel ou ne renouvelle
-une inscription que si elle répond `true`.
+et les rappels donnés — non terminée pour un rappel, terminée pour un renouvellement —, de façon atomique, et dit si elle
+l'a fait. Les avis qu'une obligation doit encore sont gardés avec elle : `claimNotices()` les prend pour une seule
+exécution, et `returnNotices()` rend ceux qui n'ont pas pu partir, que `actionable()` relit.
 
 ## `PackageOpener` et `PackageArchive`
 
@@ -188,8 +189,9 @@ Avec phil/certificates-bundle 0.2 ou une version plus récente, qui déclare le 
 `CertificatesCourseCompletions` et fait du port un alias vers lui. phil/certificates-bundle lui demande alors
 l'achèvement d'un cours, par l'identifiant du cours dans ce bundle et celui de l'apprenant, et reçoit l'identifiant de
 l'inscription qui l'a terminé, ou null. Un cours de certificat nomme un parcours d'apprentissage par `path:` et son
-identifiant, et reçoit l'identifiant de l'inscription de l'apprenant au parcours terminé. Un identifiant que ce bundle ne
-peut pas contenir ne désigne aucun achèvement. Un insigne est émis par un écouteur de l'application sur `PathCompleted`
+identifiant, et reçoit l'identifiant de l'inscription de l'apprenant au parcours terminé. La réponse est l'identifiant de
+l'inscription, suivi de `:` et du cycle à partir du deuxième : un cours terminé de nouveau après son renouvellement est
+un autre achèvement, et reçoit un autre certificat. Un identifiant que ce bundle ne peut pas contenir ne désigne aucun achèvement. Un insigne est émis par un écouteur de l'application sur `PathCompleted`
 ou `CourseCompleted`.
 
 ## `Cmi5Endpoints`
@@ -205,8 +207,10 @@ nouvelle session avec `add()` et ses changements avec `save()`, qui ne réécrit
 retire les sessions de lancement cmi5 des inscriptions avec `ofEnrollments()` et `removeOfEnrollments()`, pour le module de vie privée ;
 `EnrollmentRepository` note les énoncés `satisfied` qu'une
 inscription a avec `satisfactions()`, `claimSatisfaction()` — qui répond false quand la satisfaction était déjà notée,
-de sorte que deux requêtes simultanées émettent un seul énoncé — et `releaseSatisfaction()`, et oublie la
-progression d'une inscription qui recommence avec `removeProgresses()`. Une application qui remplace un entrepôt les
+de sorte que deux requêtes simultanées émettent un seul énoncé — et `releaseSatisfaction()`, rouvre
+une inscription terminée avec `restart()`, une seule fois pour deux renouvellements au même moment, note chaque résultat
+importé avec `claimImport()` et `releaseImport()`, et efface les inscriptions d'un apprenant et tout ce qu'elles portent
+avec `removeOf()`. `RetryRequestRepository::ofEnrollments()` et `forgetDecider()` servent le même module de vie privée. Une application qui remplace un entrepôt les
 implémente.
 
 ## `ScormAttemptRepository`

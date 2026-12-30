@@ -53,7 +53,7 @@ final readonly class Enrollments
         }
 
         $enrollment = new Enrollment(EnrollmentId::generate(), $course, $learner, $this->clock->now());
-        $this->enrollments->save($enrollment);
+        $this->enrollments->add($enrollment);
         $this->events?->dispatch(new LearnerEnrolled($enrollment->id->value, $course->value, $learner->value));
 
         return $enrollment;
@@ -143,20 +143,21 @@ final readonly class Enrollments
     }
 
     /**
-     * Starts the enrollment again, for a recertification: its progress in every activity is forgotten, the `satisfied`
-     * statements it was issued may be issued again, and its completion is undone; its registration stays.
+     * Starts a completed enrollment again, for a recertification: its progress in every activity is forgotten, the
+     * `satisfied` statements it was issued may be issued again, its completion is undone and its next cycle opens; its
+     * registration stays. Says false, and leaves the enrollment alone, when it is not completed: the learner is at work
+     * on it.
      */
-    public function renew(Enrollment $enrollment): void
+    public function renew(Enrollment $enrollment): bool
     {
-        $this->enrollments->removeProgresses($enrollment->id);
-
-        foreach ($this->enrollments->satisfactions($enrollment->id) as $subject) {
-            $this->enrollments->releaseSatisfaction($enrollment->id, $subject);
+        if (!$this->enrollments->restart($enrollment)) {
+            return false;
         }
 
         $enrollment->reopen();
-        $this->enrollments->save($enrollment);
         $this->events?->dispatch(new EnrollmentRenewed($enrollment->id->value, $enrollment->course->value, $enrollment->learner->value));
+
+        return true;
     }
 
     /**

@@ -200,7 +200,7 @@ of phil/rate-limit-bundle.
 
 | Property | What it holds |
 |---|---|
-| `status` | `sent`, `duplicate`, `rate_limited` or `failed` |
+| `status` | `sent`, `duplicate`, `rate_limited`, `withdrawn` or `failed` |
 | `mode` | The mode of the type |
 | `channels` | The channels that took the notification, in order: `site`, an `email` left to the digest, the channel whose provider accepted it |
 | `channel()` | The first of them outside the centre — the one `first_success` chose —, or null |
@@ -212,6 +212,7 @@ of phil/rate-limit-bundle.
 | `sent` | The centre kept the notification or a channel took it, or the recipient's own choices left nothing to try |
 | `duplicate` | The same notification was delivered to the recipient within its window; nothing was done |
 | `rate_limited` | The recipient is past their limit; the centre kept it |
+| `withdrawn` | A [`DeliveryGuard`](extension-points.md#deliveryguard) says it no longer holds; nothing was kept nor sent |
 | `failed` | No channel took it; in the `first_success` mode, none outside the centre, even kept there |
 
 Each result is dispatched as a `NotificationDelivered` event, which carries the recipient's identifier, and logged —
@@ -222,6 +223,6 @@ A failure of which at least one channel was refused or skipped by an open circui
 event, so that Messenger tries the recipient's message again; its message names the type and the channels with their
 reasons. A failure whose channels all lacked a contact, a sender or the recipient's consent, or rejected the message
 for good, throws nothing: trying again would not change it. With wrong VAPID keys, a notification sent by Web Push alone
-is lost: watch the log for `401` and `403`. A duplicate or a refusal of the rate limit throws nothing either. Without a bus, a message
+is lost: watch the log for `401` and `403`. A duplicate, a withdrawal or a refusal of the rate limit throws nothing either. Without a bus, a message
 for several recipients delivers to each of them, then throws the first failure, before the broadcast, which the retry
 posts.

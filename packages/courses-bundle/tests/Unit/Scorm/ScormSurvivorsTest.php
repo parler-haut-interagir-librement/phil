@@ -211,6 +211,21 @@ final class ScormSurvivorsTest extends TestCase
         }
     }
 
+    public function testATokenSignedUnderAFormerSecretHoldsUntilItExpires(): void
+    {
+        $id = ScormAttemptId::generate();
+        $former = new ScormTokens($this->store->clock, 'former', 600);
+        $token = $former->issue($id, 7);
+        $tokens = new ScormTokens($this->store->clock, 'current', 600, ['former']);
+
+        self::assertSame([$id->value, 7], [$tokens->verify($token)[0]->value, $tokens->verify($token)[1]]);
+        self::assertSame(1, $this->refusals($former, $tokens->issue($id, 7)), 'The current secret signs.');
+        self::assertSame(1, $this->refusals(new ScormTokens($this->store->clock, 'current', 600), $token), 'The former secret is not listed.');
+
+        $this->store->clock->modify('+601 seconds');
+        self::assertSame(1, $this->refusals($tokens, $token));
+    }
+
     public function testTheTokensAreSignedUnderTheirOwnDomainAndReadWhole(): void
     {
         $id = ScormAttemptId::of('01890000-0000-7000-8000-000000000000');
@@ -253,5 +268,16 @@ final class ScormSurvivorsTest extends TestCase
         $connection->method('createSchemaManager')->willReturn($manager);
 
         self::assertStringContainsString('utf8mb4_bin', implode("\n", CourseTables::upgrade($connection)));
+    }
+
+    private function refusals(ScormTokens $tokens, string $token): int
+    {
+        try {
+            $tokens->verify($token);
+        } catch (AttemptRefused) {
+            return 1;
+        }
+
+        return 0;
     }
 }

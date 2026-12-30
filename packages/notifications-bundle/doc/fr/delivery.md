@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=00a2317e5287603414de137561b435808db1291a8fa9416f056f371b24bc513b -->
+<!-- phil-dev source-sha256=ceae2690d1a608f40ba4ced1f6e0c5e3a132b78a774266969d3cbd41b8e10f76 -->
 # Livraison
 
 Ce qui arrive à une notification pour un destinataire une fois son message traité : la fenêtre des doublons, la limite
@@ -208,7 +208,7 @@ requêtes HTTP de phil/rate-limit-bundle.
 
 | Propriété | Ce qu'elle contient |
 |---|---|
-| `status` | `sent`, `duplicate`, `rate_limited` ou `failed` |
+| `status` | `sent`, `duplicate`, `rate_limited`, `withdrawn` ou `failed` |
 | `mode` | Le mode du type |
 | `channels` | Les canaux qui ont pris la notification, dans l'ordre : `site`, un `email` laissé au résumé, le canal dont le fournisseur l'a acceptée |
 | `channel()` | Le premier d'entre eux hors du centre — celui qu'a choisi `first_success` —, ou null |
@@ -220,6 +220,7 @@ requêtes HTTP de phil/rate-limit-bundle.
 | `sent` | Le centre a gardé la notification ou un canal l'a prise, ou les choix du destinataire ne laissaient rien à essayer |
 | `duplicate` | La même notification a été livrée au destinataire dans sa fenêtre ; rien n'a été fait |
 | `rate_limited` | Le destinataire est au-delà de sa limite ; le centre l'a gardée |
+| `withdrawn` | Une [`DeliveryGuard`](extension-points.md#deliveryguard) dit qu'elle ne tient plus ; rien n'a été gardé ni envoyé |
 | `failed` | Aucun canal ne l'a prise ; dans le mode `first_success`, aucun hors du centre, même si celui-ci la garde |
 
 Chaque résultat est distribué comme un événement `NotificationDelivered`, qui porte l'identifiant du destinataire, et
@@ -230,6 +231,6 @@ Un échec dont au moins un canal a été refusé ou sauté par un circuit ouvert
 pour que Messenger retente le message du destinataire ; son message nomme le type et les canaux avec leurs raisons. Un
 échec dont tous les canaux manquaient d'un contact, d'un expéditeur ou du consentement du destinataire, ou ont refusé le
 message pour de bon, ne lance rien : réessayer n'y changerait rien. Avec de mauvaises clés VAPID, une notification envoyée
-seulement par Web Push est perdue : surveillez les `401` et `403` au journal. Un doublon ou un refus de la limite de débit ne lance rien non plus. Sans bus, un message
+seulement par Web Push est perdue : surveillez les `401` et `403` au journal. Un doublon, un retrait ou un refus de la limite de débit ne lance rien non plus. Sans bus, un message
 pour plusieurs destinataires livre à chacun d'eux, puis lance le premier échec, avant la diffusion, que la nouvelle
 tentative publie.

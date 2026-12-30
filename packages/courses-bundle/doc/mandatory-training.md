@@ -83,7 +83,7 @@ Each run reminds every learner whose obligation is not completed, once a cycle f
 | Stage | When | Notification |
 |---|---|---|
 | Before the due moment | within `reminder_days` days of it | `courses.training.due_soon` |
-| On the due moment | in its last day | `courses.training.due` |
+| On the due moment | in its last day, from midnight in the site's time zone | `courses.training.due` |
 | Overdue | once it passed | `courses.training.overdue`, and `courses.training.overdue_manager` to who assigned it |
 
 A run that first reaches an obligation late sends the stage of that moment only. `ObligationOverdue` is dispatched
@@ -100,6 +100,12 @@ The learner is the actor of `overdue_manager`: its title names them as the `Reci
 and says “in your team” without a name. Their identifier leaves the notice with their erasure. An application that tells
 its people otherwise names its own `TrainingNotifier` in `phil_courses.training.notifier`.
 
+A notice still in the queue when the learner is erased, completes the course or starts another cycle is dropped at its
+delivery, by the `DeliveryGuard` `TrainingDeliveryGuard`: it would write their identifier back, or tell them they are
+late. One already being delivered at that very moment may still go through. Do not call `Assignments::assign()` in an open
+transaction when the transport of the messages is not that same database: the notice could be read before the
+obligation, and dropped.
+
 ## The run
 
 `TrainingRun` brings the groups and units up to date, sends the reminders and renews the recertifications. The
@@ -114,8 +120,8 @@ php bin/console messenger:consume scheduler_phil_courses_training
 ```
 
 `phil_courses.training.schedule: false` leaves the schedule out; `phil:courses:training` runs it from cron instead, and
-says how many members it reached, reminders it sent and completions it renewed, and which assignments it skipped
-because their members could not be named.
+says how many members it reached, reminders it sent and completions it renewed, which assignments it skipped because
+their members could not be named, and how many notices could not be sent, in which case it fails.
 
 ### The state of the schedule
 
@@ -148,7 +154,11 @@ sending the same run: a message Messenger delivers again after a failure still r
 A run notes a reminder or a renewal on the obligation's row by a conditional write — the row is saved only while it
 still holds the cycle and the reminders the run read — before it sends anything: when two runs act on the same
 obligation at once, whether from two workers without a shared lock or from a redelivery of Messenger, the one whose
-write lands sends the reminder, tells who assigned the course, or renews the enrollment, and the other counts nothing.
+write lands sends the reminder, tells who assigned the course, or renews the enrollment, and the other counts nothing. A course completed between
+the reading and the write stays completed, and no reminder leaves.
+
+A notice that could not be sent stays on the obligation and leaves with the next run, which ends in failure until then;
+the learners after it get theirs in the same run. A process killed between the claim and the sending loses that notice.
 
 ## Recertification
 
@@ -162,6 +172,9 @@ its reminders sent again. The learner's enrollment starts again — its progress
 `satisfied` statements free to be issued again, its completion undone, its registration kept — and they are told with
 `courses.training.renewed`. `EnrollmentRenewed` and `ObligationRenewed` are dispatched. The transcript keeps every
 completion.
+
+Two assignments of one course share the learner's enrollment: a renewal leaves work already started again, and a
+completion later than the one renewed fulfils the new cycle.
 
 ## Equivalent courses
 

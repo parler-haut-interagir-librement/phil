@@ -9,14 +9,15 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Phil\CoursesBundle\Domain\Training\ObligationState;
 use Phil\CoursesBundle\Domain\Training\ReminderStage;
+use Phil\CoursesBundle\Domain\Training\TrainingNotice;
 use Phil\CoursesBundle\Domain\ValueObject\AssignmentId;
 use Phil\CoursesBundle\Domain\ValueObject\CourseId;
 use Phil\CoursesBundle\Domain\ValueObject\LearnerId;
 
 /**
  * One learner's share of an assignment: the cycle — the first, then one more at each renewal —, its due moment, the
- * deadline the course is completed before, when the learner completed the course in this cycle, when that completion is renewed, and the reminders sent in this
- * cycle. Moments are kept in UTC.
+ * deadline the course is completed before, when the learner completed the course in this cycle, when that completion is
+ * renewed, the reminders of this cycle, and the notices owed: decided, and not sent yet. Moments are kept in UTC.
  */
 final class Obligation
 {
@@ -29,8 +30,9 @@ final class Obligation
     public private(set) ?DateTimeImmutable $renewsAt;
 
     /**
-     * @param int<1, max>         $cycle
-     * @param list<ReminderStage> $reminders the reminders sent in this cycle
+     * @param int<1, max>          $cycle
+     * @param list<ReminderStage>  $reminders the reminders sent in this cycle
+     * @param list<TrainingNotice> $notices   the notices owed
      */
     public function __construct(
         public readonly AssignmentId $assignment,
@@ -42,6 +44,7 @@ final class Obligation
         ?DateTimeImmutable $completedAt = null,
         ?DateTimeImmutable $renewsAt = null,
         public private(set) array $reminders = [],
+        public private(set) array $notices = [],
     ) {
         $utc = new DateTimeZone('UTC');
         $this->dueAt = $dueAt->setTimezone($utc);
@@ -73,21 +76,22 @@ final class Obligation
 
     /**
      * The reminder this moment calls for, sent or not: none once completed or before the window, then before the due
-     * moment, in its last day, and overdue once it passed.
+     * moment, in its last day, from midnight in that time zone, and overdue once it passed.
      */
-    public function stage(DateTimeImmutable $now, int $soonDays): ?ReminderStage
+    public function stage(DateTimeImmutable $now, int $soonDays, DateTimeZone $zone = new DateTimeZone('UTC')): ?ReminderStage
     {
         return match (true) {
             $this->completedAt instanceof DateTimeImmutable => null,
             $now >= $this->dueAt => ReminderStage::Overdue,
-            $now >= $this->dueAt->sub(new DateInterval('P1D')) => ReminderStage::AtDue,
+            $now >= $this->lastDay($zone)->setTime(0, 0) => ReminderStage::AtDue,
             $now >= $this->dueAt->sub(new DateInterval(\sprintf('P%dD', $soonDays))) => ReminderStage::BeforeDue,
             default => null,
         };
     }
 
     /**
-     * Notes that a reminder is sent: says whether it was not sent yet in this cycle.
+     * Notes a reminder and the notices it owes, which replace those never sent: says whether it was not noted yet in this
+     * cycle.
      */
     public function remind(ReminderStage $stage): bool
     {
@@ -96,12 +100,24 @@ final class Obligation
         }
 
         $this->reminders[] = $stage;
+        $this->notices = ReminderStage::Overdue === $stage ? [TrainingNotice::Overdue, TrainingNotice::OverdueManager] : [TrainingNotice::of($stage)];
 
         return true;
     }
 
     /**
-     * Notes the completion of this cycle, and when it is renewed: says whether the cycle was not completed yet.
+     * Owes the learner the notice that the course is assigned to them; nothing once they completed it.
+     */
+    public function announce(): void
+    {
+        if (!$this->completedAt instanceof DateTimeImmutable) {
+            $this->notices = [TrainingNotice::Assigned];
+        }
+    }
+
+    /**
+     * Notes the completion of this cycle, and when it is renewed: says whether the cycle was not completed yet. The
+     * notices never sent are owed no more.
      */
     public function complete(DateTimeImmutable $at, ?DateTimeImmutable $renewsAt): bool
     {
@@ -111,6 +127,7 @@ final class Obligation
 
         $this->completedAt = $at->setTimezone(new DateTimeZone('UTC'));
         $this->renewsAt = $renewsAt?->setTimezone(new DateTimeZone('UTC'));
+        $this->notices = [];
 
         return true;
     }
@@ -125,7 +142,7 @@ final class Obligation
 
     /**
      * Opens the next cycle, due that many days after the renewal: the completion and the reminders of the cycle before
-     * are forgotten. Says whether the cycle had a renewal to open the next one from.
+     * are forgotten, and the learner is owed the notice of it. Says whether the cycle had a renewal to open the next one from.
      */
     public function renew(int $graceDays): bool
     {
@@ -138,6 +155,7 @@ final class Obligation
         $this->completedAt = null;
         $this->renewsAt = null;
         $this->reminders = [];
+        $this->notices = [TrainingNotice::Renewed];
 
         return true;
     }

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3c63dbc42006afb824185e7e0afded44bf6c7d9893d10d6ee4ce94f4003ccfe8 -->
+<!-- phil-dev source-sha256=0763f8ca933eca22010fba9e601e2475a257159bf12e729972d541681bfac15b -->
 # Sécurité
 
 Un paquet vient d'une autre plateforme, et ses fichiers contiennent des scripts que personne sur ce site n'a écrits.
@@ -90,6 +90,23 @@ Le préfixe est une capacité pour son cours jusqu'à son expiration : quiconque
 jusque-là. Il ne quitte le navigateur que dans l'adresse elle-même : l'origine du contenu répond avec
 `Referrer-Policy: no-referrer`, et les fichiers sont gardés en cache `private`. L'énoncé `launched` d'une unité cmi5
 enregistre l'URL de lancement, préfixe compris, dans l'entrepôt de traces d'apprentissage, comme cmi5 le demande.
+
+### Changer un secret
+
+Les adresses du contenu, les jetons des sessions cmi5 et ceux des tentatives SCORM sont signés sous `content.secret`,
+`cmi5.secret` et `scorm.secret`, tous trois `kernel.secret` par défaut. Un changement seul coupe les sessions en cours,
+et un apprenant perd ce qu'il n'a pas encore envoyé. Mettez l'ancien secret dans les `previous_secrets` de chacun : il ne
+signe plus rien, et ce qu'il a signé tient jusqu'à son expiration.
+
+```yaml
+phil_courses:
+    content: { secret: '%env(COURSES_SECRET)%', previous_secrets: ['%env(FORMER_COURSES_SECRET)%'] }
+    cmi5: { secret: '%env(COURSES_SECRET)%', previous_secrets: ['%env(FORMER_COURSES_SECRET)%'] }
+    scorm: { secret: '%env(COURSES_SECRET)%', previous_secrets: ['%env(FORMER_COURSES_SECRET)%'] }
+```
+
+Retirez un ancien secret une fois la plus longue session finie : `content.url_ttl`, `cmi5.session_ttl`,
+`scorm.token_ttl`. N'y mettez jamais un secret qui a fui : ce qui a été forgé avec lui serait accepté.
 
 ## Le cadre
 

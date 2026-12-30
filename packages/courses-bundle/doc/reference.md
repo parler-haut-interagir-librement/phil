@@ -71,7 +71,7 @@
 |---|---|
 | `Application\Courses` | Writes and reads courses, modules, blocks and activities |
 | `Application\Enrollments` | Enrollment, progress, waivers, tries, completion |
-| `Application\Completions`, `Completion` | Whether a learner completed a course, or an equivalent course, with the enrollment, the course completed and the moment |
+| `Application\Completions`, `Completion` | Whether a learner completed a course, or an equivalent course, with the enrollment, its cycle, the course completed and the moment |
 | `Application\Equivalences` | The groups of equivalent courses, the course of a language, the equivalents of a course |
 | `Application\Path\LearningPaths`, `PathProgress`, `StepStatus` | The learning paths, their steps, the enrollment in them, the progress of a learner and their completion |
 | `Application\Path\PathCompletions` | Advances the learner's paths at each `CourseCompleted` |
@@ -90,7 +90,7 @@
 | `Application\Import\ScormPlanner`, `Cmi5Planner`, `XapiPlanner`, `ImportPlan`, `PlannedModule`, `PlannedBlock`, `PlannedActivity` | Turn a manifest into a course to create |
 | `Application\Import\XapiPackage`, `XapiLaunchable` | What a reader of xAPI packages found |
 | `Application\Import\ImportReport` | What an import created and left out |
-| `Application\Import\ResultImporter`, `ScormStatus` | Imported results |
+| `Application\Import\ResultImporter`, `ScormStatus` | Imported results, each once |
 | `Application\Scorm\ScormRuntime` | Opens the sessions of SCORM attempts, keeps their commits, ends them — at their deadline too — and records their outcome; opens an ended attempt for review |
 | `Application\Scorm\ScormTokens` | The attempt tokens |
 | `Application\Scorm\ScormLaunch`, `CommitAnswer` | What a launch or a review hands the browser, and what a commit answers |
@@ -128,6 +128,7 @@
 | `Infrastructure\Reporting\CoursesTrainingSource` | The completions of the transcripts as the `TrainingSource` of phil/reporting-bundle: their hours from their credits, their costs and units from the ports |
 | `Infrastructure\Commerce\CourseSellables`, `CoursePurchases` | The courses sold through phil/commerce-bundle: the sellables of type `course`, and the buyer enrolled at each `OrderPurchased` |
 | `Infrastructure\Import\ElearningXapiPackageReader` | The reader of xAPI packages on the `XapiCourseReader` of phil/elearning-packages |
+| `Infrastructure\Privacy\EnrollmentsPrivacy` | The enrollments, their progress and the requests for a second chance in the access and erasure requests of phil/privacy-bundle |
 | `Infrastructure\Privacy\PathsPrivacy` | The enrollments in learning paths in the access and erasure requests of phil/privacy-bundle |
 | `Infrastructure\Xapi\HttpLearningRecordStore` | The remote xAPI learning record store, through phil/safe-http, for the statements; the state documents stay in `DbalLearningRecordStore` |
 | `Infrastructure\Storage\FilesystemContentStorage` | The storage on the filesystem |
@@ -140,6 +141,7 @@
 | `Infrastructure\Doctrine\DbalAssignmentRepository`, `DbalTranscriptRepository` | The assignments, obligations, transcripts and credits through DBAL |
 | `Infrastructure\Http\TrainingController` | The learner's training and transcript, the managers' pages |
 | `Infrastructure\Notifications\NotificationsTrainingNotifier` | The notices of the training through phil/notifications-bundle, and the types it declares |
+| `Infrastructure\Notifications\TrainingDeliveryGuard` | Drops a queued notice of the training that no longer holds: the learner erased, the course completed, another cycle begun |
 | `Infrastructure\Scheduler\TrainingSchedule` | The schedule `phil_courses_training` |
 | `Infrastructure\Privacy\TrainingPrivacy` | The obligations and the transcript in the access and erasure requests of phil/privacy-bundle |
 | `Infrastructure\Privacy\ScormPrivacy` | The SCORM attempts in the access and erasure requests of phil/privacy-bundle |
@@ -149,7 +151,7 @@
 | `Infrastructure\Console\ImportCommand`, `ImportResultsCommand`, `RetriesCommand`, `AssignCommand`, `CreditsCommand`, `TrainingCommand` | The commands |
 | `Infrastructure\Audit\AuditSecondChances` | The trail of the second chances |
 | `Infrastructure\Security\SecurityCurrentLearner` | The learner from Symfony Security |
-| `Infrastructure\Twig\CoursesExtension`, `KitComponents` | `phil_courses_kit()` and the names of the recipes, `phil_courses_price()` |
+| `Infrastructure\Twig\CoursesExtension`, `KitComponents` | `phil_courses_kit()` and the names of the recipes, `phil_courses_price()`, `phil_courses_amount()` |
 | `Infrastructure\DependencyInjection\CoursesServices`, `KitSubdirectoryPass` | The services |
 
 ## Commands
@@ -157,8 +159,8 @@
 | Command | What it does |
 |---|---|
 | `phil:courses:import <path> [--title=]` | Imports a SCORM, cmi5 or xAPI package, or a cmi5 course structure |
-| `phil:courses:import-results <course> <file>` | Imports a CSV export of results |
+| `phil:courses:import-results <course> <file>` | Imports a CSV export of results; the lines already imported are left |
 | `phil:courses:retries [--grant=] [--refuse=] [--waive=] [--by=] [--note=]` | Lists the second chances, or grants, refuses or waives one with the teacher's note |
 | `phil:courses:assign <course> <kind> <assignee> <due> [--renew-months=] [--by=]` | Assigns a course to a learner, a group or a unit, due by the end of a day in the site's time zone |
 | `phil:courses:credits <course> <amount> [--unit=]` | Sets the credits a course grants, in `ceu` or `hours`; `0` for none |
-| `phil:courses:training` | Runs the reminders, the renewals and the new members of groups and units now |
+| `phil:courses:training` | Runs the reminders, the renewals and the new members of groups and units now; fails when a notice could not be sent |

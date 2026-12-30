@@ -61,9 +61,10 @@ final class SchemaTest extends TestCase
             'phil_course_module' => ['id:string:1:36:0', 'course_id:string:1:36:0', 'title:string:1:255:0', 'position:integer:1::0', 'release_on:datetime_utc_immutable:0::0', 'release_days:integer:0::0'],
             'phil_course_block' => ['id:string:1:36:0', 'course_id:string:1:36:0', 'parent_id:string:0:36:0', 'title:string:1:255:0', 'position:integer:1::0', 'source:string:1:255:0'],
             'phil_course_activity' => ['id:string:1:36:0', 'course_id:string:1:36:0', 'module_id:string:1:36:0', 'title:string:1:255:0', 'type:string:1:64:0', 'position:integer:1::0', 'settings:text:1::0', 'requirement:string:1:32:0', 'required:boolean:1::0', 'max_attempts:integer:0::0', 'release_on:datetime_utc_immutable:0::0', 'release_days:integer:0::0', 'source:string:0:255:0', 'block_id:string:0:36:0'],
-            'phil_course_enrollment' => ['id:string:1:36:0', 'course_id:string:1:36:0', 'learner:string:1:190:0', 'registration:string:1:36:0', 'enrolled_at:datetime_utc_immutable:1::0', 'completed_at:datetime_utc_immutable:0::0'],
+            'phil_course_enrollment' => ['id:string:1:36:0', 'course_id:string:1:36:0', 'learner:string:1:190:0', 'registration:string:1:36:0', 'enrolled_at:datetime_utc_immutable:1::0', 'completed_at:datetime_utc_immutable:0::0', 'cycle:integer:0::0'],
             'phil_course_progress' => ['enrollment_id:string:1:36:0', 'activity_id:string:1:36:0', 'completed:boolean:1::0', 'success:boolean:0::0', 'waived:boolean:1::0', 'score:float:0::0', 'failures:integer:1::0', 'extra_tries:integer:1::0', 'started_at:datetime_utc_immutable:0::0', 'satisfied_at:datetime_utc_immutable:0::0', 'updated_at:datetime_utc_immutable:1::0'],
             'phil_course_satisfaction' => ['enrollment_id:string:1:36:0', 'subject_id:string:1:36:0', 'statement_id:string:1:36:0', 'satisfied_at:datetime_utc_immutable:1::0'],
+            'phil_course_imported_result' => ['enrollment_id:string:1:36:0', 'result:string:1:64:0', 'imported_at:datetime_utc_immutable:1::0'],
             'phil_course_retry' => ['id:string:1:36:0', 'enrollment_id:string:1:36:0', 'activity_id:string:1:36:0', 'reason:text:1::0', 'decision:string:1:16:0', 'requested_at:datetime_utc_immutable:1::0', 'decided_at:datetime_utc_immutable:0::0', 'decided_by:string:0:190:0', 'note:text:0::0'],
             'phil_course_cmi5_session' => ['id:string:1:36:0', 'enrollment_id:string:1:36:0', 'activity_id:string:1:36:0', 'fetched:boolean:1::0', 'state:string:1:16:0', 'launched_at:datetime_utc_immutable:1::0', 'expires_at:datetime_utc_immutable:1::0', 'ended_at:datetime_utc_immutable:0::0'],
             'phil_course_statement' => ['id:string:1:36:0', 'registration:string:1:36:0', 'body:text:1::0', 'stored_at:datetime_utc_immutable:1::0'],
@@ -71,7 +72,7 @@ final class SchemaTest extends TestCase
             'phil_course_scorm_attempt' => ['id:string:1:36:0', 'enrollment_id:string:1:36:0', 'activity_id:string:1:36:0', 'number:integer:1::0', 'version:string:1:8:0', 'state:string:1:16:0', 'session:integer:1::0', 'completion:string:1:16:0', 'success:string:1:16:0', 'score:float:0::0', 'total_time:bigint:1::0', 'started_at:datetime_utc_immutable:1::0', 'updated_at:datetime_utc_immutable:1::0', 'ended_at:datetime_utc_immutable:0::0', 'elapsed:integer:0::0', 'session_opened_at:datetime_utc_immutable:0::0'],
             'phil_course_scorm_data' => ['attempt_id:string:1:36:0', 'data:text:1:16777215:0', 'updated_at:datetime_utc_immutable:1::0'],
             'phil_course_assignment' => ['id:string:1:36:0', 'course_id:string:1:36:0', 'kind:string:1:16:0', 'assignee:string:1:190:0', 'due_at:datetime_utc_immutable:1::0', 'renew_months:integer:0::0', 'assigned_by:string:0:190:0', 'assigned_at:datetime_utc_immutable:1::0'],
-            'phil_course_obligation' => ['assignment_id:string:1:36:0', 'learner:string:1:190:0', 'course_id:string:1:36:0', 'cycle:integer:1::0', 'due_at:datetime_utc_immutable:1::0', 'assigned_at:datetime_utc_immutable:1::0', 'completed_at:datetime_utc_immutable:0::0', 'renews_at:datetime_utc_immutable:0::0', 'reminders:string:1:64:0'],
+            'phil_course_obligation' => ['assignment_id:string:1:36:0', 'learner:string:1:190:0', 'course_id:string:1:36:0', 'cycle:integer:1::0', 'due_at:datetime_utc_immutable:1::0', 'assigned_at:datetime_utc_immutable:1::0', 'completed_at:datetime_utc_immutable:0::0', 'renews_at:datetime_utc_immutable:0::0', 'reminders:string:1:64:0', 'notices:string:0:64:0'],
             'phil_course_transcript' => ['id:string:1:36:0', 'learner:string:1:190:0', 'course_id:string:1:36:0', 'course_title:string:1:255:0', 'completed_at:datetime_utc_immutable:1::0', 'credit_hundredths:integer:0::0', 'credit_unit:string:0:16:0', 'assignment_id:string:0:36:0', 'cycle:integer:0::0'],
             'phil_course_credits' => ['course_id:string:1:36:0', 'hundredths:integer:1::0', 'unit:string:1:16:0'],
             'phil_course_path' => ['id:string:1:36:0', 'title:string:1:255:0', 'description:text:1::0', 'created_at:datetime_utc_immutable:1::0'],
@@ -100,6 +101,8 @@ final class SchemaTest extends TestCase
         self::assertSame(['idx_phil_course_statement_registration(registration,stored_at)'], $indexes($schema->getTable(CourseTables::STATEMENT)));
         self::assertSame(['enrollment_id', 'activity_id'], array_map(static fn (UnqualifiedName $column): string => $column->toString(), $schema->getTable(CourseTables::PROGRESS)->getPrimaryKeyConstraint()?->getColumnNames() ?? []));
         self::assertSame(['enrollment_id', 'subject_id'], array_map(static fn (UnqualifiedName $column): string => $column->toString(), $schema->getTable(CourseTables::SATISFACTION)->getPrimaryKeyConstraint()?->getColumnNames() ?? []));
+        self::assertSame(['enrollment_id', 'result'], array_map(static fn (UnqualifiedName $column): string => $column->toString(), $schema->getTable(CourseTables::IMPORTED_RESULT)->getPrimaryKeyConstraint()?->getColumnNames() ?? []));
+        self::assertContains('idx_phil_course_obligation_notices(notices)', $indexes($schema->getTable(CourseTables::OBLIGATION)));
         self::assertSame(['activity_hash', 'registration', 'state_id'], array_map(static fn (UnqualifiedName $column): string => $column->toString(), $schema->getTable(CourseTables::STATE)->getPrimaryKeyConstraint()?->getColumnNames() ?? []));
         self::assertSame(['unique uniq_phil_course_scorm_attempt(enrollment_id,activity_id,number)'], $indexes($schema->getTable(CourseTables::SCORM_ATTEMPT)));
         self::assertSame(['attempt_id'], array_map(static fn (UnqualifiedName $column): string => $column->toString(), $schema->getTable(CourseTables::SCORM_DATA)->getPrimaryKeyConstraint()?->getColumnNames() ?? []));
@@ -198,7 +201,7 @@ final class SchemaTest extends TestCase
         $schema = Schema::editor()->addTable(Table::editor()->setUnquotedName(CourseTables::COURSE)->addColumn(Column::editor()->setUnquotedName('own')->setTypeName('integer')->create())->create())->create();
 
         self::assertSame(['own'], array_map(static fn (Column $column): string => $column->getObjectName()->toString(), CourseTables::configure($schema)->getTable(CourseTables::COURSE)->getColumns()));
-        self::assertCount(24, CourseTables::configure($schema)->getTables());
+        self::assertCount(25, CourseTables::configure($schema)->getTables());
     }
 
     public function testTheListenerAddsTheTablesToItsConnectionOnly(): void
@@ -207,7 +210,7 @@ final class SchemaTest extends TestCase
         $other = Store::sqlite();
         $listener = new SchemaListener($connection);
 
-        foreach ([[$connection, 24], [$other, 0]] as [$used, $count]) {
+        foreach ([[$connection, 25], [$other, 0]] as [$used, $count]) {
             $manager = self::createStub(EntityManagerInterface::class);
             $manager->method('getConnection')->willReturn($used);
             $event = new GenerateSchemaEventArgs($manager, Schema::editor()->create());
@@ -233,7 +236,7 @@ final class SchemaTest extends TestCase
 
         self::assertSame([], CourseTables::upgrade($connection));
         $manager = $connection->createSchemaManager();
-        self::assertTrue($manager->tablesExist([CourseTables::BLOCK, CourseTables::SATISFACTION, CourseTables::SCORM_ATTEMPT, CourseTables::SCORM_DATA]));
+        self::assertTrue($manager->tablesExist([CourseTables::BLOCK, CourseTables::SATISFACTION, CourseTables::IMPORTED_RESULT, CourseTables::SCORM_ATTEMPT, CourseTables::SCORM_DATA]));
         self::assertTrue($manager->introspectTableByUnquotedName(CourseTables::ACTIVITY)->hasColumn('block_id'));
         self::assertTrue($manager->introspectTableByUnquotedName(CourseTables::RETRY)->hasColumn('note'));
         self::assertTrue($manager->introspectTableByUnquotedName(CourseTables::RETRY)->hasIndex('idx_phil_course_retry_pending'));

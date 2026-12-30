@@ -7,6 +7,7 @@ namespace Phil\CoursesBundle\Infrastructure\Console;
 use Generator;
 use Phil\CoursesBundle\Application\Import\ResultImporter;
 use Phil\CoursesBundle\Domain\Exception\CoursesException;
+use Phil\CoursesBundle\Domain\Exception\InvalidCourse;
 use Phil\CoursesBundle\Domain\ValueObject\CourseId;
 use SplFileObject;
 use Symfony\Component\Console\Attribute\Argument;
@@ -17,11 +18,16 @@ use Throwable;
 
 /**
  * `phil:courses:import-results`: imports the results another platform exported for an imported course, from a CSV
- * file whose first line names the columns `learner`, `item`, `status`, and optionally `score` and `date`.
+ * file whose first line names the columns `learner`, `item`, `status`, and optionally `score` and `date`. A
+ * file whose first line lacks one of the three, or names a column twice, is refused before anyone is enrolled.
  */
 #[AsCommand(name: 'phil:courses:import-results', description: 'Imports the results exported from another platform for an imported course.')]
 final readonly class ImportResultsCommand
 {
+    private const array REQUIRED = ['learner', 'item', 'status'];
+
+    private const array COLUMNS = [...self::REQUIRED, 'score', 'date'];
+
     public function __construct(
         private ResultImporter $importer,
     ) {
@@ -48,6 +54,10 @@ final readonly class ImportResultsCommand
 
         $io->success(\sprintf('%d results imported.', $result['imported']));
 
+        if (0 < $result['repeated']) {
+            $io->note(\sprintf('%d results left: they were imported before.', $result['repeated']));
+        }
+
         foreach ($result['refused'] as $line => $reason) {
             $io->warning(\sprintf('Line %d: %s', $line, $reason));
         }
@@ -68,22 +78,59 @@ final readonly class ImportResultsCommand
                 continue;
             }
 
-            $values = array_map(static fn (mixed $value): string => \is_string($value) ? trim($value) : '', $values);
+            $cells = [];
+
+            foreach ($values as $value) {
+                $cells[] = \is_string($value) ? trim($value) : '';
+            }
 
             if (null === $columns) {
-                $columns = $values;
+                $columns = $this->columns($cells);
 
                 continue;
             }
 
             $row = [];
 
-            foreach (['learner', 'item', 'status', 'score', 'date'] as $name) {
-                $position = array_search($name, $columns, true);
-                $row[$name] = false === $position ? null : ($values[$position] ?? null);
+            foreach (self::COLUMNS as $name) {
+                $row[$name] = isset($columns[$name]) ? $cells[$columns[$name]] ?? null : null;
             }
 
             yield $index + 1 => $row;
         }
+
+        if (null === $columns) {
+            throw InvalidCourse::because('The file is empty: its first line names the columns.');
+        }
+    }
+
+    /**
+     * @param list<string> $names the values of the first line
+     *
+     * @return array<string, int> the position of each column
+     *
+     * @throws InvalidCourse when a required column is missing, or one is named twice
+     */
+    private function columns(array $names): array
+    {
+        // Excel begins a UTF-8 file with a byte order mark, before the quotes of the first name if it has any.
+        $names[0] = trim(str_replace("\u{FEFF}", '', $names[0] ?? ''), ' "');
+        $columns = [];
+
+        foreach (self::COLUMNS as $column) {
+            $position = array_search($column, $names, true);
+
+            if (1 < \count(array_keys($names, $column, true))) {
+                throw InvalidCourse::because(\sprintf('The first line names the column "%s" twice.', $column));
+            }
+
+            if (false !== $position) {
+                $columns[$column] = $position;
+            } elseif (\in_array($column, self::REQUIRED, true)) {
+                throw InvalidCourse::because(\sprintf('The first line lacks the column "%s"; separated by commas, it reads: %s.', $column, mb_strimwidth(implode(', ', $names), 0, 200, '…')));
+            }
+        }
+
+        return $columns;
     }
 }

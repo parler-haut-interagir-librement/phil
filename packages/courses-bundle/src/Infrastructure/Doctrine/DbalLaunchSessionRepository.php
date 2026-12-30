@@ -38,7 +38,11 @@ final readonly class DbalLaunchSessionRepository implements LaunchSessionReposit
     #[Override]
     public function add(LaunchSession $session): void
     {
-        $this->connection->insert(CourseTables::SESSION, ['id' => $session->id->value] + $this->values($session), self::TYPES);
+        $this->connection->transactional(function () use ($session): void {
+            if ($this->rows->lock(CourseTables::ENROLLMENT, $session->enrollment->value)) {
+                $this->connection->insert(CourseTables::SESSION, ['id' => $session->id->value] + $this->values($session), self::TYPES);
+            }
+        });
     }
 
     #[Override]

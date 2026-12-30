@@ -160,7 +160,7 @@ final readonly class DbalCourseRepository implements CourseRepository
         $this->connection->transactional(static function (Connection $connection) use ($id): void {
             $enrollments = 'SELECT id FROM '.CourseTables::ENROLLMENT.' WHERE course_id = ?';
 
-            foreach ([CourseTables::PROGRESS, CourseTables::SATISFACTION, CourseTables::RETRY, CourseTables::SESSION] as $table) {
+            foreach ([CourseTables::PROGRESS, CourseTables::SATISFACTION, CourseTables::IMPORTED_RESULT, CourseTables::RETRY, CourseTables::SESSION] as $table) {
                 $connection->executeStatement('DELETE FROM '.$table.' WHERE enrollment_id IN ('.$enrollments.')', [$id->value]);
             }
 

@@ -6,9 +6,13 @@ namespace Phil\CoursesBundle\Tests\Unit\Catalogue;
 
 use DateTimeImmutable;
 use Override;
+use Phil\CommerceBundle\Application\OrderModifier;
 use Phil\CommerceBundle\Domain\Event\OrderPurchased;
+use Phil\CommerceBundle\Domain\Exception\QuantityRefused;
 use Phil\CommerceBundle\Domain\Model\Order;
 use Phil\CommerceBundle\Domain\Repository\OrderRepository;
+use Phil\CommerceBundle\Domain\ValueObject\OrderLine;
+use Phil\CommerceBundle\Domain\ValueObject\PricingContext;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
 use Phil\CoursesBundle\Domain\Catalogue\CatalogueAudience;
@@ -71,6 +75,30 @@ final class CatalogueIntegrationsTest extends TestCase
         self::assertSame([$catalogue->id->value, $sold->id->value], array_map(static fn (object $id): string => $id->value ?? '', CourseSellables::named($catalogue->id->value.'/'.$sold->id->value) ?? []));
         $store->connection->delete('phil_course', ['id' => $sold->id->value]);
         self::assertNull($sellables->resolve(SellableReference::of('course', $catalogue->id->value.'/'.$sold->id->value)));
+    }
+
+    public function testAnOrderHoldsOneUnitOfACourse(): void
+    {
+        $store = new Store();
+        $catalogue = $store->catalogues->create('All');
+        $course = $store->courses->create('Welding');
+        $store->catalogues->offer($catalogue->id, $course->id, price: CoursePrice::of(4_250, 'CAD'));
+        $modifier = new OrderModifier([new CourseSellables($store->catalogues, $store->courseStore, 'education')], [], [], []);
+        $reference = SellableReference::of('course', $catalogue->id->value.'/'.$course->id->value);
+        $order = Order::open('A-1', Currency::of('CAD'));
+        $context = PricingContext::of(1, $store->clock->now());
+        $modifier->add($order, $reference, 1, $context);
+
+        foreach ([static fn (): OrderLine => $modifier->add($order, $reference, 1, $context), static fn () => $modifier->changeQuantity($order, $reference, 3, $context)] as $attempt) {
+            try {
+                $attempt();
+                self::fail('A second unit is sold.');
+            } catch (QuantityRefused $quantityRefused) {
+                self::assertSame(1, $quantityRefused->maximum);
+            }
+        }
+
+        self::assertSame([1, 4_250], [$order->line($reference)?->quantity, $order->total()->minorUnits]);
     }
 
     public function testTheBuyerIsEnrolledOnceTheOrderIsPaid(): void
@@ -205,6 +233,7 @@ final class CatalogueIntegrationsTest extends TestCase
         self::assertSame('¥4,250', $extension->price(CoursePrice::of(4_250, 'JPY'), 'en'));
         self::assertSame('BHD 4.250', str_replace("\u{a0}", ' ', $extension->price(CoursePrice::of(4_250, 'BHD'), 'en')));
         self::assertStringContainsString('42.50', $extension->price(CoursePrice::of(4_250, 'XYZ'), 'en'));
+        self::assertSame(['1.25', '1,25', '3', '1.13'], [$extension->amount('1.25'), $extension->amount('1.25', 'fr'), $extension->amount('3.00', 'fr'), $extension->amount('1.126')]);
         self::assertSame('course', CatalogueEntry::SELLABLE_TYPE);
     }
 }

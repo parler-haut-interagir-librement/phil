@@ -37,6 +37,9 @@ and period, and its template of the 1 % of payroll: see [Training reports](train
 `Transcripts::of(LearnerId $learner)` gives a `Transcript`: its entries, the latest first; `total(CreditUnit $unit)`,
 the hundredths of that unit; `toArray()`; and `csv()`.
 
+The page shows the day in the site's time zone and the credits as the locale writes them; the JSON and the CSV give the
+moment in UTC and the amount with a point.
+
 | Route | Path with the recipe | Who | What |
 |---|---|---|---|
 | `phil_courses_transcript` | `/courses/transcript` | the learner signed in | Their transcript as a page, with the totals |

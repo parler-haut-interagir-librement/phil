@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f37000a69038c0975be1be548f154a53c4a708a6e23703eaada7140e0382a69d -->
+<!-- phil-dev source-sha256=6ff4a6a5e9c9fcb61ce6e2276cbefe0e7eb87bef792140280cd2c568e5ac7b8b -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_courses`. Chaque option a une valeur par défaut ; une application nomme
@@ -23,6 +23,7 @@ phil_courses:
         allow_localhost: false
         url_ttl: 7200
         secret: '%kernel.secret%'
+        previous_secrets: []
     import:
         language: null
         xapi_reader: null
@@ -43,6 +44,7 @@ phil_courses:
         actor_home_page: 'https://www.example.org'
         session_ttl: 14400
         secret: '%kernel.secret%'
+        previous_secrets: []
         allowed_origins: []
         lrs: null
         remote_lrs:
@@ -57,6 +59,7 @@ phil_courses:
         enabled: true
         token_ttl: 14400
         secret: '%kernel.secret%'
+        previous_secrets: []
     training:
         enabled: true
         reminder_days: 7
@@ -100,7 +103,8 @@ phil_courses:
 | `content.application_origin` | `null` | L'origine du site qui encadre le contenu, comme `https://www.example.org` : la seule origine qui peut encadrer le contenu et le cadre de l'environnement d'exécution SCORM, et la seule à laquelle le cadre parle. L'origine de `cmi5.actor_home_page` quand elle est null ; avec ni l'une ni l'autre, personne ne peut encadrer le contenu. |
 | `content.allow_localhost` | `false` | Si l'origine du contenu et la page d'accueil peuvent être sur `localhost`, en développement. |
 | `content.url_ttl` | `7200` | Pendant combien de secondes, de 60 à 86 400, le préfixe signé d'un lancement ouvre les fichiers de son cours. Un fichier du paquet que le contenu demande plus tard est introuvable, et l'apprenant lance de nouveau l'activité. |
-| `content.secret` | `%kernel.secret%` | Le secret avec lequel sont signés les préfixes des adresses du contenu, sous une clé qui en est dérivée pour cet usage seul, par HKDF-SHA256. Le changer met fin à tous les préfixes remis. |
+| `content.secret` | `%kernel.secret%` | Le secret avec lequel sont signés les préfixes des adresses du contenu, sous une clé qui en est dérivée pour cet usage seul, par HKDF-SHA256. Le changer met fin à tous les préfixes remis, sauf si `previous_secrets` garde l'ancien. |
+| `content.previous_secrets` | `[]` | Les secrets que `content.secret` a remplacés, le plus récent d'abord, 7 au plus : ce qu'ils ont signé tient jusqu'à son expiration. Voir [Changer un secret](security.md#changer-un-secret). |
 | `import.language` | `null` | La langue des titres lus dans une structure de cours cmi5, comme `fr` ; son premier titre si null. |
 | `import.xapi_reader` | `null` | Un service `XapiPackageReader` qui lit le `tincan.xml` des paquets xAPI ; `ElearningXapiPackageReader`, sur le lecteur de phil/elearning-packages, quand il vaut null. Voir [activités xAPI](xapi-activities.md#importer-un-paquet-xapi). |
 | `import.limits.archive_bytes` | 512 Mio | La taille de l'archive. |
@@ -118,6 +122,7 @@ phil_courses:
 | `cmi5.actor_home_page` | `null` | L'adresse du site : la page d'accueil des comptes qui nomment les apprenants, et la racine des IRI des activités. Si null, les lancements cmi5 sont refusés. |
 | `cmi5.session_ttl` | 14 400 | Pendant combien de secondes le jeton d'une session est valide, de 60 à 86 400. |
 | `cmi5.secret` | `%kernel.secret%` | Le secret dont les jetons sont dérivés. |
+| `cmi5.previous_secrets` | `[]` | Les secrets que `cmi5.secret` a remplacés, le plus récent d'abord, 7 au plus : ce qu'ils ont signé tient jusqu'à son expiration. Voir [Changer un secret](security.md#changer-un-secret). |
 | `cmi5.allowed_origins` | `[]` | Les origines, en plus de l'origine du contenu, dont les unités peuvent appeler le point de terminaison xAPI : celles des unités à URL absolue. |
 | `cmi5.lrs` | `null` | Un service `LearningRecordStore` de l'application qui conserve les énoncés ; l'entrepôt intégré au bundle, ou l'entrepôt distant, si null. Refusé quand `remote_lrs` est activé. |
 | `cmi5.remote_lrs.enabled` | `false` | Envoie les énoncés à un entrepôt de traces d'apprentissage xAPI distant par phil/safe-http, qui doit être installé ; activé dès qu'une autre clé de `remote_lrs` est donnée. |
@@ -130,6 +135,7 @@ phil_courses:
 | `scorm.enabled` | `true` | Exécute le contenu SCORM avec l'API d'exécution, ses tentatives et ses données de suivi, comme l'explique [Environnement d'exécution SCORM](scorm-runtime.md) ; quand c'est false, l'apprenant marque une activité SCORM terminée. |
 | `scorm.token_ttl` | 14 400 | Combien de secondes un jeton de tentative tient après la dernière validation, de 300 à 86 400. |
 | `scorm.secret` | `%kernel.secret%` | Le secret qui signe les jetons de tentative. |
+| `scorm.previous_secrets` | `[]` | Les secrets que `scorm.secret` a remplacés, le plus récent d'abord, 7 au plus : ce qu'ils ont signé tient jusqu'à son expiration. Voir [Changer un secret](security.md#changer-un-secret). |
 | `training.enabled` | `true` | La formation obligatoire — assignations, rappels, recertifications, crédits et relevés —, ses pages, ses commandes, son calendrier et son module de vie privée. |
 | `training.reminder_days` | 7 | Combien de jours avant l'échéance un cours est bientôt dû et son premier rappel envoyé, de 1 à 90. |
 | `training.renewal_grace_days` | 30 | Combien de jours après son renouvellement une recertification est de nouveau due, de 1 à 365. |
@@ -145,7 +151,7 @@ phil_courses:
 | `catalogues.tax_category` | `standard` | La catégorie de taxe des cours vendus par phil/commerce-bundle, que lit son `TaxRateResolver`. |
 | `reporting.enabled` | `true` | Si les achèvements des relevés sont la source de formation de phil/reporting-bundle, quand ce bundle est enregistré et la formation obligatoire activée. Voir [Rapports de formation](training-reports.md). |
 | `reporting.currency` | `CAD` | Le code ISO 4217 de la devise dans laquelle sont comptés les coûts des achèvements, trois majuscules. |
-| `reporting.ceu_hours` | `10` | Les heures d'une unité de formation continue, de 1 à 1000, pour les cours dont les crédits sont en de telles unités. |
+| `reporting.ceu_hours` | `10` | Les heures d'une unité de formation continue, de 1 à 1000, pour les cours dont les crédits sont en de telles unités. Appliqué à la lecture du rapport : voir [Rapports de formation](training-reports.md#ce-que-devient-un-achèvement). |
 | `reporting.costs` | `null` | Un service `TrainingCosts` qui répond ce que chaque achèvement a coûté ; chaque achèvement coûte zéro quand il est nul. |
 | `reporting.units` | `null` | Un service `TrainingUnits` qui nomme l'unité dans laquelle compte la formation d'un apprenant ; `OrganizationsTrainingUnits`, sur l'arbre d'unités de phil/organizations-bundle, quand il est nul et que ce bundle est enregistré ; aucun autrement. |
 | `admin.role` | `ROLE_COURSES_TEACHER` | Le rôle qu'un enseignant détient pour voir et trancher les secondes chances sur la page d'administration. |

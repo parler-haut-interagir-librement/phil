@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d0461cc330d627a687bfba39e5470e28e6161120e93f7db2277488e2be66cc03 -->
+<!-- phil-dev source-sha256=044d69ca0d81f55010972965ae90b8b2bf5a655baa60719da198565904a77fde -->
 # Import SCORM
 
 Le bundle importe des paquets SCORM 1.2 et SCORM 2004, pour les exécuter ou pour migrer des cours d'une autre
@@ -63,8 +63,8 @@ SCORM 2004.
 
 ## Import des résultats
 
-Un paquet SCORM ne porte aucun résultat d'apprenant : ils vivent dans la plateforme précédente. Son exportation, en CSV,
-s'importe pour un cours importé :
+Un paquet SCORM ne porte aucun résultat d'apprenant : ils vivent dans la plateforme précédente. Son exportation, un
+fichier CSV séparé par des virgules, s'importe pour un cours importé :
 
 ```sh
 php bin/console phil:courses:import-results 0192f0c1-5c5e-7a3b-9e1d-0123456789ab var/import/results.csv
@@ -80,6 +80,13 @@ La première ligne nomme les colonnes, dans n'importe quel ordre :
 | `score` | Facultatif : un score sur cent |
 | `date` | Facultatif : le moment, en ISO 8601, ou une date prise en UTC ; maintenant si vide |
 
+Un fichier dont la première ligne n'a pas `learner`, `item` ou `status`, ou nomme une colonne deux fois, est refusé avant
+que qui que ce soit soit inscrit.
+
 L'apprenant est inscrit s'il ne l'est pas. Une ligne illisible est signalée par son numéro et laissée de côté, les autres
 sont importées ; 100 000 lignes au plus sont lues. `ResultImporter::import()` fait de même à partir de lignes que
 l'application lit elle-même.
+
+Un fichier corrigé s'importe en entier : les lignes déjà importées sont laissées, et la commande dit combien. La même
+ligne deux fois dans un fichier donne deux résultats. Les fichiers importés avant la 0.11 ne sont pas connus : n'en
+importez pas un de nouveau.

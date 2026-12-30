@@ -79,7 +79,7 @@ final class TrainingSurvivorsTest extends TestCase
     {
         $report = new TrainingReport();
 
-        self::assertSame([0, 0, 0, 0], [$report->reached, $report->reminded, $report->renewed, $report->skipped]);
+        self::assertSame([0, 0, 0, 0, 0, null], [$report->reached, $report->reminded, $report->renewed, $report->skipped, $report->undelivered, $report->failure]);
     }
 
     public function testTheTrainingRunsWithoutANotifierOrADispatcher(): void

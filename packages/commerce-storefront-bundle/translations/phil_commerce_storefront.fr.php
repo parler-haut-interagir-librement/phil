@@ -67,6 +67,7 @@ return [
     'storefront.checkout.issues' => 'Votre panier a changé depuis que vous l’avez rempli',
     'storefront.checkout.issue.price_changed' => 'Le prix de %item% est maintenant de %new% (il était de %seen%).',
     'storefront.checkout.issue.unavailable' => '%item% n’est plus vendu. Retirez-le de votre panier pour continuer.',
+    'storefront.checkout.issue.quantity_above_limit' => 'Votre panier contient plus d’unités de %item% qu’une commande ne le permet. Réduisez la quantité pour continuer.',
     'storefront.checkout.issue.payment_method_withdrawn' => 'Le mode de paiement choisi n’est plus accepté. Choisissez-en un autre.',
     'storefront.checkout.issue.delivery_method_withdrawn' => 'Le mode de livraison choisi n’est plus offert pour cette commande.',
     'storefront.checkout.acknowledge' => 'Accepter les nouveaux prix',

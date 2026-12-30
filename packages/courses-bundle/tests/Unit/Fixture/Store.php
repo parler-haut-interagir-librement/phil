@@ -41,6 +41,10 @@ use Phil\CoursesBundle\Application\Training\TrainingSettings;
 use Phil\CoursesBundle\Application\Training\Transcripts;
 use Phil\CoursesBundle\Application\Xapi\XapiLauncher;
 use Phil\CoursesBundle\Application\Xapi\XapiStatements;
+use Phil\CoursesBundle\Domain\Model\Enrollment;
+use Phil\CoursesBundle\Domain\ValueObject\CourseId;
+use Phil\CoursesBundle\Domain\ValueObject\EnrollmentId;
+use Phil\CoursesBundle\Domain\ValueObject\LearnerId;
 use Phil\CoursesBundle\Infrastructure\Doctrine\CourseTables;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalAssignmentRepository;
 use Phil\CoursesBundle\Infrastructure\Doctrine\DbalCatalogueRepository;
@@ -202,7 +206,7 @@ final readonly class Store
         $this->learning = new Learning($this->enrollments, $this->availabilities, $this->types);
         $this->secondChances = new SecondChances($this->retryStore, $this->courses, $this->enrollments, $this->availabilities, $this->clock, $this->events);
         $this->importer = new CourseImporter(new ZipPackageOpener(), $this->courses, $this->storage, $limits, $this->events, 'fr');
-        $this->results = new ResultImporter($this->courses, $this->enrollments);
+        $this->results = new ResultImporter($this->courses, $this->enrollments, $this->enrollmentStore, $this->clock);
         $this->attemptStore = new DbalScormAttemptRepository($this->connection);
         $this->scormTokens = new ScormTokens($this->clock, self::SECRET);
         $this->scorm = new ScormRuntime($this->attemptStore, $this->courseStore, $this->enrollmentStore, $this->enrollments, $this->scormTokens, $this->clock, $this->events);
@@ -219,6 +223,17 @@ final readonly class Store
         $this->catalogueStore = new DbalCatalogueRepository($this->connection);
         $this->units = new Units();
         $this->catalogues = new Catalogues($this->catalogueStore, $this->courseStore, $this->enrollments, $this->courseCompletions, $this->clock, $this->units, $this->assignmentStore);
+    }
+
+    /**
+     * An enrollment of that identifier, for the records kept under it.
+     */
+    public function enroll(string $id): Enrollment
+    {
+        $enrollment = new Enrollment(EnrollmentId::of($id), CourseId::of('course-of-'.$id), LearnerId::of('learner-of-'.$id), $this->clock->now());
+        $this->enrollmentStore->add($enrollment);
+
+        return $enrollment;
     }
 
     public static function sqlite(): Connection
@@ -268,6 +283,23 @@ final readonly class Store
         $attempt = $schema->getTable(CourseTables::SCORM_ATTEMPT)->edit()->dropColumnByUnquotedName('elapsed')->dropColumnByUnquotedName('session_opened_at')->create();
 
         foreach ($schema->edit()->dropTableByUnquotedName(CourseTables::SCORM_ATTEMPT)->addTable($attempt)->create()->toSql($connection->getDatabasePlatform()) as $sql) {
+            $connection->executeStatement($sql);
+        }
+    }
+
+    /**
+     * The tables as 0.10 had them: neither the cycle of an enrollment, nor the notices owed, nor the imported results.
+     */
+    public static function createWithoutCycles(Connection $connection): void
+    {
+        $schema = CourseTables::configure(Schema::editor()->create(), $connection->getDatabasePlatform());
+        $enrollment = $schema->getTable(CourseTables::ENROLLMENT)->edit()->dropColumnByUnquotedName('cycle')->create();
+        $obligation = $schema->getTable(CourseTables::OBLIGATION)->edit()->dropIndexByUnquotedName('idx_phil_course_obligation_notices')->dropColumnByUnquotedName('notices')->create();
+        $earlier = $schema->edit()->dropTableByUnquotedName(CourseTables::IMPORTED_RESULT)
+            ->dropTableByUnquotedName(CourseTables::ENROLLMENT)->addTable($enrollment)
+            ->dropTableByUnquotedName(CourseTables::OBLIGATION)->addTable($obligation);
+
+        foreach ($earlier->create()->toSql($connection->getDatabasePlatform()) as $sql) {
             $connection->executeStatement($sql);
         }
     }

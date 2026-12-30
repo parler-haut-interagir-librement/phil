@@ -6,6 +6,19 @@ All notable changes to `phil/commerce-quick-order-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.1-alpha.
+
+### Added
+
+- A line that would bring the cart above the units an order may hold of a sellable, `Sellable::$maxQuantity`, is
+  `QuantityRefused`, in the preview and when the paste is applied.
+
+### Changed
+
+- Requires `phil/commerce-bundle` 0.8.1, which sets that limit.
+
 ## 0.2.0-alpha - 2026-12-29
 
 ### Security

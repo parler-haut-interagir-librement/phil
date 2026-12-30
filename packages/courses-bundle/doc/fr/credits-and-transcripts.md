@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bc42563f2783b1d716707d61ad5ae33ea18076de0dec67ab0ec789c9089f9929 -->
+<!-- phil-dev source-sha256=12bfa34683719944142989f676e119860d574e1b9b4f9f8d8a91e33c63329423 -->
 # Crédits et relevés
 
 Un cours peut accorder des crédits — des unités de formation continue ou des heures — à son achèvement. Chaque
@@ -38,6 +38,9 @@ par unité et par période, et son gabarit du 1 % de la masse salariale : voir [
 
 `Transcripts::of(LearnerId $learner)` donne un `Transcript` : ses entrées, la plus récente d'abord ;
 `total(CreditUnit $unit)`, les centièmes de cette unité ; `toArray()` ; et `csv()`.
+
+La page montre le jour dans le fuseau horaire du site et les crédits comme la langue les écrit ; le JSON et le CSV
+donnent l'instant en UTC et le montant avec un point.
 
 | Route | Chemin avec la recette | Qui | Quoi |
 |---|---|---|---|

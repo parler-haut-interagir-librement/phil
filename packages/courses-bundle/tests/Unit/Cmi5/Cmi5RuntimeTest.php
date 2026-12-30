@@ -156,6 +156,20 @@ final class Cmi5RuntimeTest extends TestCase
         self::assertNull($this->store->tokens->authenticate('Basic '.$token));
     }
 
+    public function testATokenSignedUnderAFormerSecretHoldsWhileItsSessionDoes(): void
+    {
+        $session = $this->launch($this->unit);
+        $token = $this->store->tokens->token($session->id);
+        $tokens = new Cmi5Tokens($this->store->sessionStore, $this->store->clock, 'current', ['older', Store::SECRET]);
+
+        self::assertSame($session->id->value, $tokens->authenticate('Basic '.$token)?->id->value);
+        self::assertNull($this->store->tokens->authenticate('Basic '.$tokens->token($session->id)), 'The current secret signs.');
+        self::assertNull(new Cmi5Tokens($this->store->sessionStore, $this->store->clock, 'current')->authenticate('Basic '.$token), 'The former secret is not listed.');
+
+        $this->store->clock->modify('+4 hours');
+        self::assertNull($tokens->authenticate('Basic '.$token));
+    }
+
     public function testAnUnknownEndedOrExpiredSessionGivesNoToken(): void
     {
         $invalid = ['error-code' => '2', 'error-text' => 'The session is unknown, ended or expired.'];

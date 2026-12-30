@@ -3,6 +3,7 @@
  # totals by unit, and the links to the same transcript as JSON and CSV.
  #
  # transcript: Transcript. totals: list of {unit: string, amount: string}. manager: bool, whether a manager reads it.
+ # zone: DateTimeZone, the site's, the days are read in.
  #}
 {% extends layout %}
 
@@ -28,8 +29,9 @@
         {%- for entry in transcript.entries %}
         <tr>
             <th scope="row">{{ entry.courseTitle }}</th>
-            <td><time datetime="{{ entry.completedAt|date('c') }}">{{ entry.completedAt|date('Y-m-d', false) }}</time></td>
-            <td>{% if entry.credits is not null %}{{ ('credits.' ~ entry.credits.unit.value)|trans({'%amount%': entry.credits.amount}, 'phil_courses') }}{% endif %}</td>
+            {%- set day = entry.completedAt|date('Y-m-d', zone) %}
+            <td><time datetime="{{ day }}">{{ day }}</time></td>
+            <td>{% if entry.credits is not null %}{{ ('credits.' ~ entry.credits.unit.value)|trans({'%amount%': phil_courses_amount(entry.credits.amount, app.request.locale)}, 'phil_courses') }}{% endif %}</td>
         </tr>
         {%- endfor %}
     </tbody>
@@ -39,7 +41,7 @@
         <tr class="phil-courses__total">
             <th scope="row">{{ 'transcript.total'|trans({}, 'phil_courses') }}</th>
             <td></td>
-            <td>{{ ('credits.' ~ total.unit)|trans({'%amount%': total.amount}, 'phil_courses') }}</td>
+            <td>{{ ('credits.' ~ total.unit)|trans({'%amount%': phil_courses_amount(total.amount, app.request.locale)}, 'phil_courses') }}</td>
         </tr>
         {%- endfor %}
     </tfoot>

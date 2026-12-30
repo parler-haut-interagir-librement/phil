@@ -36,6 +36,26 @@ final class CertificatesCourseCompletionsTest extends TestCase
         self::assertNull($adapter->completion($course->id->value, 'grace'));
     }
 
+    public function testACourseCompletedAgainIsAnotherCompletion(): void
+    {
+        $store = new Store();
+        $course = $store->courses->create('Knots');
+        $activity = $store->courses->addActivity($store->courses->addModule($course->id, 'Basics')->id, 'Reef knot', 'page');
+        $adapter = new CertificatesCourseCompletions(new Completions($store->enrollmentStore));
+        $enrollment = $store->enrollments->enroll($course->id, LearnerId::of('ada'));
+        $store->learning->complete($enrollment, $activity->id);
+
+        foreach ([2, 3] as $cycle) {
+            self::assertTrue($store->enrollments->renew($store->enrollments->get($enrollment->id)));
+            self::assertNull($adapter->completion($course->id->value, 'ada'), 'Renewed, and not completed again yet.');
+            $store->learning->complete($store->enrollments->get($enrollment->id), $activity->id);
+
+            foreach ([1, 2] as $call) {
+                self::assertSame($enrollment->id->value.':'.$cycle, $adapter->completion($course->id->value, 'ada'), (string) $call);
+            }
+        }
+    }
+
     public function testAnIdentifierNoBundleCouldHoldNamesNoCompletion(): void
     {
         $adapter = new CertificatesCourseCompletions(new Completions(new Store()->enrollmentStore));

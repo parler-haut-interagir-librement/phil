@@ -12,6 +12,7 @@ use Phil\CommerceBundle\Domain\ValueObject\OptionSet;
 use Phil\CommerceBundle\Domain\ValueObject\OptionValue;
 use Phil\CommerceBundle\Domain\ValueObject\Sellable;
 use Phil\CommerceBundle\Domain\ValueObject\SellableReference;
+use Phil\CommerceBundle\Domain\ValueObject\TextConstraints;
 use Phil\CommerceQuickOrderBundle\Application\QuickOrder;
 use Phil\CommerceQuickOrderBundle\Domain\AppliedLine;
 use Phil\CommerceQuickOrderBundle\Domain\Exception\QuickOrderRefused;
@@ -215,6 +216,29 @@ final class QuickOrderTest extends TestCase
         self::assertNull($lines[0]->resulting);
         self::assertSame(9_000, $lines[0]->inCart);
         self::assertSame(LineStatus::Resolved, $this->shop->quickOrder->preview($this->cart, "DICE;499\nDICE;500", PasteMode::Add)->lines[0]->status);
+    }
+
+    public function testMoreUnitsThanAnOrderMayHoldAreRefused(): void
+    {
+        $course = $this->shop->catalogue->sell('COURSE');
+        $this->shop->catalogue->limit('COURSE', 1);
+
+        self::assertSame([LineStatus::QuantityRefused, null], [$this->shop->quickOrder->preview($this->cart, 'COURSE;2', PasteMode::Add)->lines[0]->status, $this->shop->quickOrder->preview($this->cart, 'COURSE;2', PasteMode::Add)->lines[0]->resulting]);
+        self::assertEquals([new AppliedLine(1, 'COURSE', LineOutcome::Added, LineStatus::Resolved, $course, 1)], $this->shop->quickOrder->apply($this->cart, 'COURSE', PasteMode::Add, Shop::at()));
+        self::assertSame([LineOutcome::Refused, LineStatus::QuantityRefused], [($again = $this->shop->quickOrder->apply($this->cart, 'COURSE', PasteMode::Add, Shop::at())[0])->outcome, $again->status]);
+        self::assertSame(1, $this->cart->line($course)?->quantity);
+    }
+
+    public function testALimitTheOptionsOfTheCartReachIsRefusedAfterThePreview(): void
+    {
+        $dice = $this->shop->catalogue->sell('DICE');
+        $this->cart->add(Sellable::of($dice, 'Dice', Catalogue::price(), 'goods')->withOptions(OptionSet::of(OptionDefinition::text('name', 'Name', TextConstraints::of(12)))), 2, Catalogue::price(), LineConfiguration::of(['name' => OptionValue::chosen('Bob')]));
+        $this->shop->catalogue->limit('DICE', 2);
+
+        $applied = $this->shop->quickOrder->apply($this->cart, 'DICE', PasteMode::Add, Shop::at());
+
+        self::assertSame([LineOutcome::Refused, LineStatus::QuantityRefused], [$applied[0]->outcome, $applied[0]->status]);
+        self::assertNull($this->cart->line($dice));
     }
 
     public function testApplyAddsChangesAndReportsEachLine(): void

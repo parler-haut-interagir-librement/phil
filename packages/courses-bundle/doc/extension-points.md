@@ -155,8 +155,9 @@ The stores of the assignments and obligations, and of the transcripts and credit
 run acts on a page at a time, after the key of the last one of the page before; `TranscriptRepository::completedBetween()`
 reads the completions of every learner in a span of time row by row, the oldest first, for the training reports;
 `removeOf()` on both serves the privacy module. `AssignmentRepository::replaceObligation()` saves an obligation only
-while its row still holds the cycle and the reminders given, atomically, and says whether it did: a run sends a
-reminder or renews an enrollment only when it answers `true`.
+while its row still holds the cycle and the reminders given — not completed for a reminder, completed for a renewal —,
+atomically, and says whether it did. The notices an obligation owes are kept with it: `claimNotices()` takes them for one
+run, and `returnNotices()` gives back those that could not be sent, which `actionable()` reads again.
 
 ## `PackageOpener` and `PackageArchive`
 
@@ -182,8 +183,9 @@ With phil/certificates-bundle 0.2 or later, which declares the `CourseCompletion
 `CertificatesCourseCompletions` and aliases the port to it. phil/certificates-bundle then asks it for the completion of
 a course, by the course's identifier in this bundle and the learner's identifier, and receives the identifier of the
 enrollment that completed it, or null. A certificate course names a learning path by `path:` and its identifier, and
-receives the identifier of the learner's enrollment in the completed path. An identifier this bundle cannot hold names
-no completion. A badge is issued by a listener of the application on `PathCompleted` or `CourseCompleted`.
+receives the identifier of the learner's enrollment in the completed path. The answer is the enrollment's identifier,
+followed by `:` and the cycle from the second one on: a course completed again after its renewal is another completion,
+and is awarded another certificate. An identifier this bundle cannot hold names no completion. A badge is issued by a listener of the application on `PathCompleted` or `CourseCompleted`.
 
 ## `Cmi5Endpoints`
 
@@ -198,8 +200,10 @@ and its changes with `save()`, which never writes an erased session again, and g
 launch sessions of enrollments with `ofEnrollments()` and `removeOfEnrollments()`, for the privacy module;
 `EnrollmentRepository` notes the `satisfied`
 statements an enrollment has with `satisfactions()`, `claimSatisfaction()` — which says false when the satisfaction
-was noted already, so that two requests at once issue one statement — and `releaseSatisfaction()`, and forgets the
-progress of an enrollment that starts again with `removeProgresses()`. An application that replaces a store implements
+was noted already, so that two requests at once issue one statement — and `releaseSatisfaction()`, starts a
+completed enrollment again with `restart()`, once for two renewals at the same moment, notes each imported result with
+`claimImport()` and `releaseImport()`, and erases a learner's enrollments and everything under them with `removeOf()`.
+`RetryRequestRepository::ofEnrollments()` and `forgetDecider()` serve the same privacy module. An application that replaces a store implements
 them.
 
 ## `ScormAttemptRepository`

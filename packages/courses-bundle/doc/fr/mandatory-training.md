@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=df532268501f203b6e7f7a9cfa3fbbde5846069a6cc02309d42c70834d06c282 -->
+<!-- phil-dev source-sha256=445bf1472c696f9ed6c34e39a7f518f764595af447fa5f7426ff68d589971075 -->
 # Formation obligatoire
 
 Un cours peut être assigné : à un apprenant, aux membres d'un groupe ou aux membres d'une unité d'une organisation,
@@ -86,7 +86,7 @@ Chaque exécution relance tout apprenant dont l'obligation n'est pas terminée, 
 | Étape | Quand | Notification |
 |---|---|---|
 | Avant l'échéance | à moins de `reminder_days` jours de celle-ci | `courses.training.due_soon` |
-| Le jour de l'échéance | dans son dernier jour | `courses.training.due` |
+| Le jour de l'échéance | dans son dernier jour, dès minuit dans le fuseau horaire du site | `courses.training.due` |
 | En retard | une fois passée | `courses.training.overdue`, et `courses.training.overdue_manager` à la personne qui a assigné |
 
 Une exécution qui atteint une obligation pour la première fois en retard n'envoie que l'étape de ce moment.
@@ -103,6 +103,12 @@ L'apprenant est l'acteur de `overdue_manager` : son titre le nomme comme le fait
 l'application, et dit « dans votre équipe » sans nom. Son identifiant quitte l'avis à son effacement. Une application
 qui avertit ses gens autrement nomme son propre `TrainingNotifier` dans `phil_courses.training.notifier`.
 
+Un avis encore en file quand l'apprenant est effacé, termine le cours ou commence un autre cycle est abandonné à sa
+livraison, par la `DeliveryGuard` `TrainingDeliveryGuard` : il réécrirait son identifiant, ou lui annoncerait un retard.
+Un avis déjà en cours de livraison à ce moment même peut encore passer. N'appelez pas `Assignments::assign()` dans une
+transaction ouverte quand le transport des messages n'est pas cette même base de données : l'avis pourrait être lu avant
+l'obligation, et abandonné.
+
 ## L'exécution
 
 `TrainingRun` met à jour les groupes et les unités, envoie les rappels et renouvelle les recertifications. Les
@@ -117,8 +123,9 @@ php bin/console messenger:consume scheduler_phil_courses_training
 ```
 
 `phil_courses.training.schedule: false` laisse le calendrier de côté ; `phil:courses:training` l'exécute plutôt depuis
-cron, et dit combien de membres il a joints, de rappels il a envoyés et d'achèvements il a renouvelés, et quelles
-assignations il a sautées parce que leurs membres n'ont pu être nommés.
+cron, et dit combien de membres il a joints, de rappels il a envoyés et d'achèvements il a renouvelés, quelles
+assignations il a sautées parce que leurs membres n'ont pu être nommés, et combien d'avis n'ont pas pu partir, auquel
+cas il échoue.
 
 ### L'état de la planification
 
@@ -153,7 +160,12 @@ Une exécution note un rappel ou un renouvellement sur la ligne de l'obligation 
 ligne n'est enregistrée que si elle porte encore le cycle et les rappels que l'exécution a lus — avant d'envoyer quoi
 que ce soit : quand deux exécutions agissent sur la même obligation en même temps, de deux *workers* sans verrou
 partagé ou d'une nouvelle livraison de Messenger, celle dont l'écriture aboutit envoie le rappel, avertit la personne
-qui a assigné le cours ou renouvelle l'inscription, et l'autre ne compte rien.
+qui a assigné le cours ou renouvelle l'inscription, et l'autre ne compte rien. Un cours terminé entre la
+lecture et l'écriture reste terminé, et aucun rappel ne part.
+
+Un avis qui n'a pas pu partir reste sur l'obligation et part à l'exécution suivante ; d'ici là, l'exécution finit en
+échec, et les apprenants d'après reçoivent le leur dans la même exécution. Un processus tué entre la prise et l'envoi
+perd cet avis.
 
 ## Recertification
 
@@ -167,6 +179,9 @@ renouvellement, 30 par défaut, ses rappels envoyés de nouveau. L'inscription d
 dans chaque activité oubliée, ses énoncés `satisfied` libres d'être émis de nouveau, son achèvement défait, son
 enregistrement gardé — et il est averti par `courses.training.renewed`. `EnrollmentRenewed` et `ObligationRenewed` sont
 envoyés. Le relevé garde chaque achèvement.
+
+Deux assignations d'un même cours partagent l'inscription de l'apprenant : un renouvellement laisse le travail déjà
+recommencé, et un achèvement plus récent que celui qui échoit remplit le nouveau cycle.
 
 ## Cours équivalents
 

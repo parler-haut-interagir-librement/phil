@@ -14,6 +14,7 @@ use Phil\NotificationsBundle\Application\CheckedCurrentRecipient;
 use Phil\NotificationsBundle\Application\Contract\AudienceProvider;
 use Phil\NotificationsBundle\Application\Contract\ChannelSender;
 use Phil\NotificationsBundle\Application\Contract\CurrentRecipient;
+use Phil\NotificationsBundle\Application\Contract\DeliveryGuard;
 use Phil\NotificationsBundle\Application\Contract\DigestRuns;
 use Phil\NotificationsBundle\Application\Contract\DigestSender;
 use Phil\NotificationsBundle\Application\Contract\DigestUnsubscriber;
@@ -113,6 +114,8 @@ final class NotificationsServices
 
     public const string AUDIENCE_PROVIDER_TAG = 'phil_notifications.audience_provider';
 
+    public const string DELIVERY_GUARD_TAG = 'phil_notifications.delivery_guard';
+
     public const string TRANSLATOR = 'phil_notifications.translator';
 
     public const string CHANNEL_SENDER_TAG = 'phil_notifications.channel_sender';
@@ -132,6 +135,7 @@ final class NotificationsServices
     {
         $container->registerForAutoconfiguration(SubjectResolver::class)->addTag(self::SUBJECT_RESOLVER_TAG);
         $container->registerForAutoconfiguration(AudienceProvider::class)->addTag(self::AUDIENCE_PROVIDER_TAG);
+        $container->registerForAutoconfiguration(DeliveryGuard::class)->addTag(self::DELIVERY_GUARD_TAG);
         $container->registerForAutoconfiguration(ChannelSender::class)->addTag(self::CHANNEL_SENDER_TAG);
         $bus = null === $config['message_bus'] ? null : new Reference($config['message_bus'], ContainerInterface::NULL_ON_INVALID_REFERENCE);
         $logger = new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE);
@@ -161,6 +165,7 @@ final class NotificationsServices
             self::delivery($container, $config),
             new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             new Reference(ChatMessages::class),
+            new TaggedIteratorArgument(self::DELIVERY_GUARD_TAG),
         ]);
         $container->register(SendNotificationHandler::class, SendNotificationHandler::class)
             ->setArguments([new Reference(NotificationDispatcher::class), new TaggedIteratorArgument(self::AUDIENCE_PROVIDER_TAG), $bus])

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=55d4e86bf07c0f0f9fe879467a3f0c709e6717b6b024649e1e4beb802e4665ee -->
+<!-- phil-dev source-sha256=9c0d0051718a83e3a2a2aee910f85801b9286511f8df33ade3d01feb3ac88be7 -->
 # Rapports de formation
 
 Avec phil/reporting-bundle enregistré, les achèvements des [relevés](credits-and-transcripts.md) alimentent ses deux
@@ -26,6 +26,9 @@ Chaque ligne d'un relevé achevée dans la période est une activité de formati
 | Ses heures | Les crédits que l'achèvement a accordés : les heures telles quelles, les unités de formation continue à `ceu_hours` heures chacune, 10 par défaut ; aucune sans crédits. Une activité compte dix mille heures au plus |
 | Son coût et son coût admissible | Ce que répond le `TrainingCosts` de l'application ; rien sans service |
 | Son unité | L'unité de l'apprenant, d'après `TrainingUnits` ; aucune sans service |
+
+La conversion se fait à la lecture du rapport : changer `ceu_hours` change aussi les heures des périodes passées.
+Exportez les rapports déjà remis avant de le changer.
 
 Les achèvements sont lus dans les relevés ligne par ligne, les plus anciens d'abord, par un index sur le moment de
 l'achèvement : un rapport sur une année garde un achèvement à la fois, en plus de ses totaux. Un achèvement entré de

@@ -36,9 +36,9 @@ return [
             // is `false`, and the walk and the holding blocks only need the keys.
             'TrueValue' => ['ignore' => [
                 // The learner of an obligation is a column of its primary key, which the schema makes not null.
-                CourseTables::class.'::tables::343',
+                CourseTables::class.'::tables::353',
             ], 'ignoreSourceCodeByRegex' => [
-                '.*self::column\\(\'activity_hash\'.*',
+                '.*self::column\\(\'(activity_hash|result)\'.*',
                 '.*self::exact\\(\'(id|attempt_id|state_id)\'.*',
                 '.*\\$(seen|holding)\\[\\$block\\] = true;.*',
                 // The activities with an ended attempt are read by their keys: the value only marks them.
@@ -115,7 +115,7 @@ return [
                 '.*self::hundredths\\(\\(int\\) \\$whole \\* 100 \\+ \\(int\\) str_pad.*',
                 // DBAL gives the rows an update changed as an integer on every driver the tests run: the cast only
                 // serves the int|numeric-string of its signature.
-                '.*return 1 === \\(int\\) \\$this->connection->update\\(CourseTables::OBLIGATION.*',
+                '.*1 === \\(int\\) \\$this->connection->(update\\(CourseTables::OBLIGATION|executeStatement\\().*',
             ]],
             // `finish` is a boolean whichever default stands in for its absence: both are checked as booleans.
             // Nothing sets a `Vary` on a response before it is answered: adding to the header or replacing it gives the same one.
@@ -131,7 +131,9 @@ return [
             // Symfony's data gives two digits to a currency it does not know, as the test sets them apart.
             'LogicalAnd' => ['ignoreSourceCodeByRegex' => ['.*class_exists\\(Currencies::class\\) && Currencies::exists.*']],
             'ReturnRemoval' => ['ignore' => [
-                DbalScormAttemptRepository::class.'::ofEnrollments::91',
+                DbalScormAttemptRepository::class.'::ofEnrollments::95',
+                // The queries of an empty list remove nothing.
+                DbalScormAttemptRepository::class.'::removeOfEnrollments::109',
                 // A transcript holds none of no course, and the query of an empty list reads none either.
                 Transcripts::class.'::holdsAny::91',
                 DbalLearningPathRepository::class.'::openEnrollmentsWith::151',

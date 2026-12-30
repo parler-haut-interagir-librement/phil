@@ -36,7 +36,7 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
  * A learning record store outside the bundle keeps what it was sent: a remote store keeps the statements — xAPI gives
  * no way to erase one —, a store of the application's own keeps the statements and the state documents. The export
  * says so, with the store and the registrations to ask its operator about; the erasure reports that store as
- * surviving, and keeps the notes of the `satisfied` statements the store holds, so that none is issued twice.
+ * surviving. The notes of the `satisfied` statements go with the enrollments, which `EnrollmentsPrivacy` deletes.
  */
 final readonly class Cmi5Privacy implements PersonalDataExporter, PersonalDataEraser
 {
@@ -111,22 +111,12 @@ final readonly class Cmi5Privacy implements PersonalDataExporter, PersonalDataEr
         $enrollments = $this->enrollmentsOf($subject);
         $this->sessions->removeOfEnrollments(...$this->ids($enrollments));
         $this->local->erase(array_map(static fn (Enrollment $enrollment): string => $enrollment->registration, $enrollments));
-        $statementsHere = $this->store instanceof DbalLearningRecordStore;
-
-        if ($statementsHere) {
-            foreach ($enrollments as $enrollment) {
-                foreach ($this->enrollments->satisfactions($enrollment->id) as $subjectId) {
-                    $this->enrollments->releaseSatisfaction($enrollment->id, $subjectId);
-                }
-            }
-        }
 
         return ErasureReport::of(self::MODULE, [
             'phil_course_cmi5_session' => ErasureEffect::Deleted,
             'phil_course_statement' => ErasureEffect::Deleted,
             'phil_course_state' => ErasureEffect::Deleted,
-            'phil_course_satisfaction' => $statementsHere ? ErasureEffect::Deleted : ErasureEffect::Survives,
-        ] + ($statementsHere ? [] : [self::ELSEWHERE => ErasureEffect::Survives]));
+        ] + ($this->store instanceof DbalLearningRecordStore ? [] : [self::ELSEWHERE => ErasureEffect::Survives]));
     }
 
     /**

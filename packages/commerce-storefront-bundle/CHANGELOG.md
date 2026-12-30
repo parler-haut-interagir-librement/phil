@@ -10,6 +10,14 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.1-alpha.
 
+### Added
+
+- The review of a cart that holds more units of a sellable than an order may says so, and links to the cart.
+
+### Changed
+
+- Requires `phil/commerce-bundle` 0.8.1, which finds that issue.
+
 ### Fixed
 
 - The customer who claims a guest's order is counted in characters, as the column counts it: 200 accented letters were

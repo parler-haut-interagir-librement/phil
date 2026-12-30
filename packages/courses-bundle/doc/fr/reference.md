@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bd2b3cd2c0bca45ec27a1d09ab4e6f1973df40a50183f76a6777aaf503aa44f9 -->
+<!-- phil-dev source-sha256=dc1797fe396c962e32bbee0456e7ed43e11636d2509b7af98cab5b5e2e8d3a33 -->
 # Référence
 
 ## Bundle
@@ -72,7 +72,7 @@
 |---|---|
 | `Application\Courses` | Écrit et lit les cours, les modules, les blocs et les activités |
 | `Application\Enrollments` | Inscription, progression, dispenses, essais, achèvement |
-| `Application\Completions`, `Completion` | Si un apprenant a terminé un cours, ou un cours équivalent, avec l'inscription, le cours terminé et le moment |
+| `Application\Completions`, `Completion` | Si un apprenant a terminé un cours, ou un cours équivalent, avec l'inscription, son cycle, le cours terminé et le moment |
 | `Application\Equivalences` | Les groupes de cours équivalents, le cours d'une langue, les équivalents d'un cours |
 | `Application\Path\LearningPaths`, `PathProgress`, `StepStatus` | Les parcours d'apprentissage, leurs étapes, l'inscription à ceux-ci, la progression d'un apprenant et son achèvement |
 | `Application\Path\PathCompletions` | Fait avancer les parcours de l'apprenant à chaque `CourseCompleted` |
@@ -91,7 +91,7 @@
 | `Application\Import\ScormPlanner`, `Cmi5Planner`, `XapiPlanner`, `ImportPlan`, `PlannedModule`, `PlannedBlock`, `PlannedActivity` | Transforment un manifeste en cours à créer |
 | `Application\Import\XapiPackage`, `XapiLaunchable` | Ce qu'un lecteur de paquets xAPI a trouvé |
 | `Application\Import\ImportReport` | Ce qu'un import a créé et laissé de côté |
-| `Application\Import\ResultImporter`, `ScormStatus` | Les résultats importés |
+| `Application\Import\ResultImporter`, `ScormStatus` | Les résultats importés, chacun une fois |
 | `Application\Scorm\ScormRuntime` | Ouvre les sessions des tentatives SCORM, conserve leurs validations, y met fin — à leur échéance aussi — et enregistre leur résultat ; ouvre une tentative terminée en révision |
 | `Application\Scorm\ScormTokens` | Les jetons de tentative |
 | `Application\Scorm\ScormLaunch`, `CommitAnswer` | Ce qu'un lancement ou une révision remet au navigateur, et ce qu'une validation répond |
@@ -129,6 +129,7 @@
 | `Infrastructure\Reporting\CoursesTrainingSource` | Les achèvements des relevés comme `TrainingSource` de phil/reporting-bundle : leurs heures d'après leurs crédits, leurs coûts et leurs unités d'après les ports |
 | `Infrastructure\Commerce\CourseSellables`, `CoursePurchases` | Les cours vendus par phil/commerce-bundle : les articles vendables de type `course`, et l'acheteur inscrit à chaque `OrderPurchased` |
 | `Infrastructure\Import\ElearningXapiPackageReader` | Le lecteur de paquets xAPI sur le `XapiCourseReader` de phil/elearning-packages |
+| `Infrastructure\Privacy\EnrollmentsPrivacy` | Les inscriptions, leur progression et les demandes de seconde chance dans les demandes d'accès et d'effacement de phil/privacy-bundle |
 | `Infrastructure\Privacy\PathsPrivacy` | Les inscriptions aux parcours d'apprentissage dans les demandes d'accès et d'effacement de phil/privacy-bundle |
 | `Infrastructure\Xapi\HttpLearningRecordStore` | L'entrepôt de traces d'apprentissage xAPI distant, par phil/safe-http, pour les énoncés ; les documents d'état restent dans `DbalLearningRecordStore` |
 | `Infrastructure\Storage\FilesystemContentStorage` | Le stockage sur le système de fichiers |
@@ -141,6 +142,7 @@
 | `Infrastructure\Doctrine\DbalAssignmentRepository`, `DbalTranscriptRepository` | Les assignations, obligations, relevés et crédits par DBAL |
 | `Infrastructure\Http\TrainingController` | La formation et le relevé de l'apprenant, les pages des gestionnaires |
 | `Infrastructure\Notifications\NotificationsTrainingNotifier` | Les avis de la formation par phil/notifications-bundle, et les types qu'il déclare |
+| `Infrastructure\Notifications\TrainingDeliveryGuard` | Abandonne un avis de la formation en file qui ne tient plus : l'apprenant effacé, le cours terminé, un autre cycle commencé |
 | `Infrastructure\Scheduler\TrainingSchedule` | Le calendrier `phil_courses_training` |
 | `Infrastructure\Privacy\TrainingPrivacy` | Les obligations et le relevé dans les demandes d'accès et d'effacement de phil/privacy-bundle |
 | `Infrastructure\Privacy\ScormPrivacy` | Les tentatives SCORM dans les demandes d'accès et d'effacement de phil/privacy-bundle |
@@ -150,7 +152,7 @@
 | `Infrastructure\Console\ImportCommand`, `ImportResultsCommand`, `RetriesCommand`, `AssignCommand`, `CreditsCommand`, `TrainingCommand` | Les commandes |
 | `Infrastructure\Audit\AuditSecondChances` | La piste des secondes chances |
 | `Infrastructure\Security\SecurityCurrentLearner` | L'apprenant tiré de Symfony Security |
-| `Infrastructure\Twig\CoursesExtension`, `KitComponents` | `phil_courses_kit()` et les noms des recettes, `phil_courses_price()` |
+| `Infrastructure\Twig\CoursesExtension`, `KitComponents` | `phil_courses_kit()` et les noms des recettes, `phil_courses_price()`, `phil_courses_amount()` |
 | `Infrastructure\DependencyInjection\CoursesServices`, `KitSubdirectoryPass` | Les services |
 
 ## Commandes
@@ -158,8 +160,8 @@
 | Commande | Ce qu'elle fait |
 |---|---|
 | `phil:courses:import <path> [--title=]` | Importe un paquet SCORM, cmi5 ou xAPI, ou une structure de cours cmi5 |
-| `phil:courses:import-results <course> <file>` | Importe une exportation CSV de résultats |
+| `phil:courses:import-results <course> <file>` | Importe une exportation CSV de résultats ; les lignes déjà importées sont laissées |
 | `phil:courses:retries [--grant=] [--refuse=] [--waive=] [--by=] [--note=]` | Énumère les secondes chances, ou en accorde, en refuse ou en dispense une avec la note de l'enseignant |
 | `phil:courses:assign <course> <kind> <assignee> <due> [--renew-months=] [--by=]` | Assigne un cours à un apprenant, un groupe ou une unité, dû à la fin d'un jour dans le fuseau horaire du site |
 | `phil:courses:credits <course> <amount> [--unit=]` | Fixe les crédits qu'un cours accorde, en `ceu` ou `hours` ; `0` pour aucun |
-| `phil:courses:training` | Exécute maintenant les rappels, les renouvellements et les nouveaux membres des groupes et des unités |
+| `phil:courses:training` | Exécute maintenant les rappels, les renouvellements et les nouveaux membres des groupes et des unités ; échoue quand un avis n'a pas pu partir |

@@ -10,6 +10,12 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.8.1-alpha.
 
+### Added
+
+- `Sellable::withMaxQuantity()`: the most units an order holds of a sellable, over all its lines. Past it,
+  `OrderModifier` throws `QuantityRefused`, and the review of an older cart raises `CartIssueKind::QuantityAboveLimit`,
+  which keeps it from being placed; a `match` over the kinds needs that case.
+
 ### Fixed
 
 - A channel's name longer than 255 characters is refused when it is given: it reached the column, which the database

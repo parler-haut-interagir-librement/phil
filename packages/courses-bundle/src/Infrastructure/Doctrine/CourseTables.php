@@ -24,7 +24,8 @@ use Phil\CoursesBundle\Domain\ValueObject\LearnerId;
  * The tables of the courses: `phil_course`, `phil_course_module` and `phil_course_activity`, the course and its
  * outline; `phil_course_block`, the blocks of a cmi5 course structure; `phil_course_enrollment` and
  * `phil_course_progress`, the learners and where they stand; `phil_course_satisfaction`, the blocks and courses whose
- * `satisfied` statement an enrollment has; `phil_course_retry`, the requests for a second chance; `phil_course_cmi5_session`, the cmi5 launches; `phil_course_statement` and
+ * `satisfied` statement an enrollment has; `phil_course_imported_result`, the results of a file an enrollment was given;
+ * `phil_course_retry`, the requests for a second chance; `phil_course_cmi5_session`, the cmi5 launches; `phil_course_statement` and
  * `phil_course_state`, the statements and state documents of the store inside the bundle; `phil_course_scorm_attempt`
  * and `phil_course_scorm_data`, the SCORM attempts — with the seconds their sessions ran by the server's clock and when
  * the running one opened — and their tracking data; `phil_course_assignment` and `phil_course_obligation`, the
@@ -54,6 +55,8 @@ final class CourseTables
     public const string PROGRESS = 'phil_course_progress';
 
     public const string SATISFACTION = 'phil_course_satisfaction';
+
+    public const string IMPORTED_RESULT = 'phil_course_imported_result';
 
     public const string RETRY = 'phil_course_retry';
 
@@ -93,7 +96,7 @@ final class CourseTables
     public const int SCORM_DATA_BYTES = 16_777_215;
 
     /** Every table, the ones that point to others first. */
-    public const array ALL = [self::CATALOGUE_ENTRY, self::CATALOGUE, self::EQUIVALENT, self::EQUIVALENCE, self::PATH_ENROLLMENT, self::PATH_STEP, self::PATH, self::CREDITS, self::TRANSCRIPT, self::OBLIGATION, self::ASSIGNMENT, self::SCORM_DATA, self::SCORM_ATTEMPT, self::STATE, self::STATEMENT, self::SESSION, self::RETRY, self::SATISFACTION, self::PROGRESS, self::ENROLLMENT, self::ACTIVITY, self::BLOCK, self::MODULE, self::COURSE];
+    public const array ALL = [self::CATALOGUE_ENTRY, self::CATALOGUE, self::EQUIVALENT, self::EQUIVALENCE, self::PATH_ENROLLMENT, self::PATH_STEP, self::PATH, self::CREDITS, self::TRANSCRIPT, self::OBLIGATION, self::ASSIGNMENT, self::SCORM_DATA, self::SCORM_ATTEMPT, self::STATE, self::STATEMENT, self::SESSION, self::RETRY, self::IMPORTED_RESULT, self::SATISFACTION, self::PROGRESS, self::ENROLLMENT, self::ACTIVITY, self::BLOCK, self::MODULE, self::COURSE];
 
     private function __construct()
     {
@@ -231,6 +234,7 @@ final class CourseTables
                 ->addColumn(self::id('registration'))
                 ->addColumn(self::column('enrolled_at', Types::DATETIME_UTC_IMMUTABLE, true))
                 ->addColumn(self::column('completed_at', Types::DATETIME_UTC_IMMUTABLE, false))
+                ->addColumn(self::column('cycle', Types::INTEGER, false))
                 ->addPrimaryKeyConstraint(self::primary('id'))
                 ->addIndex(self::unique('uniq_phil_course_enrollment', 'course_id', 'learner'))
                 ->addIndex(self::unique('uniq_phil_course_registration', 'registration'))
@@ -256,6 +260,12 @@ final class CourseTables
                 ->addColumn(self::id('statement_id'))
                 ->addColumn(self::column('satisfied_at', Types::DATETIME_UTC_IMMUTABLE, true))
                 ->addPrimaryKeyConstraint(self::primary('enrollment_id', 'subject_id'))
+                ->create(),
+            self::IMPORTED_RESULT => Table::editor()->setUnquotedName(self::IMPORTED_RESULT)
+                ->addColumn(self::id('enrollment_id'))
+                ->addColumn(self::column('result', Types::STRING, true, 64))
+                ->addColumn(self::column('imported_at', Types::DATETIME_UTC_IMMUTABLE, true))
+                ->addPrimaryKeyConstraint(self::primary('enrollment_id', 'result'))
                 ->create(),
             self::RETRY => Table::editor()->setUnquotedName(self::RETRY)
                 ->addColumn(self::id('id'))
@@ -348,10 +358,12 @@ final class CourseTables
                 ->addColumn(self::column('completed_at', Types::DATETIME_UTC_IMMUTABLE, false))
                 ->addColumn(self::column('renews_at', Types::DATETIME_UTC_IMMUTABLE, false))
                 ->addColumn(self::column('reminders', Types::STRING, true, 64))
+                ->addColumn(self::column('notices', Types::STRING, false, 64))
                 ->addPrimaryKeyConstraint(self::primary('assignment_id', 'learner'))
                 ->addIndex(self::index('idx_phil_course_obligation_learner', 'learner', 'course_id'))
                 ->addIndex(self::index('idx_phil_course_obligation_due', 'completed_at', 'due_at'))
                 ->addIndex(self::index('idx_phil_course_obligation_renewal', 'renews_at'))
+                ->addIndex(self::index('idx_phil_course_obligation_notices', 'notices'))
                 ->create(),
             self::TRANSCRIPT => Table::editor()->setUnquotedName(self::TRANSCRIPT)
                 ->addColumn(self::id('id'))
