@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a88aeb5424c59438dd7c5f6e5edee6759bcaa1c2ea06dc2167445c765d2509dd -->
+<!-- phil-dev source-sha256=9dcc63469e3abcf9f1ab5d6b8912a8d11f60e8fb372aee149ec559954e5545ac -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/organizations-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.1-alpha.
+
+### Sécurité
+
+- `UnitAccess::can()`, `hasRole()` et `permissions()` relisent l'`Unit` qu'on leur donne : une unité gardée en mémoire
+  pendant qu'on la déplaçait ou l'archivait était jugée à son ancienne place, et pouvait encore accorder les rôles
+  détenus au-dessus d'elle là-bas. Un identifiant était déjà relu chaque fois, tout comme le sujet du *voter*.
 
 ## 0.6.0-alpha - 2026-12-29
 
