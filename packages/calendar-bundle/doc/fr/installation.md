@@ -161,7 +161,11 @@ Les gabarits dessinent leurs bulles, leurs badges, leurs cartes, leurs boutons e
 kit PHIL UX, installées dans l'application par le Symfony UX Toolkit ; rien n'est rendu depuis `vendor/` :
 
 ```sh
-php bin/console ux:install popover badge card button button-group empty --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in popover badge card button button-group empty; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 Les gabarits les appellent par `phil_calendar_kit('Popover')`, sous le sous-répertoire des

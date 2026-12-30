@@ -7,6 +7,15 @@ Tous les changements notables de `phil/conversation-bundle` sont consignés dans
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Corrigé
+
+- La documentation installe les recettes du kit une à la fois, et dit que `symfony/http-client` est nécessaire : sa
+  commande en nommait plusieurs, ce que `ux:install` refuse.
+
 ## 0.3.1-alpha - 2026-12-29
 
 **À la mise à niveau** : rien à exécuter sur MySQL ou PostgreSQL, où les index sont déjà là sous les mêmes noms. Si une

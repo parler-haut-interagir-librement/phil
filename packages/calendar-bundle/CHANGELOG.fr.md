@@ -15,6 +15,11 @@ La prochaine version est la 0.5.1-alpha.
 
 - Accepte `phil/doctrine-behaviours` 0.5, la version mineure qu'ouvre sa branche principale, en plus de 0.4.
 
+### Corrigé
+
+- La documentation installe les recettes du kit une à la fois, et dit que `symfony/http-client` est nécessaire : sa
+  commande en nommait plusieurs, ce que `ux:install` refuse.
+
 ## 0.5.0-alpha - 2026-12-29
 
 **À la mise à niveau** : sur MySQL et MariaDB, exécutez la migration que le prochain `doctrine:migrations:diff` écrit,

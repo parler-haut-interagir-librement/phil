@@ -151,7 +151,11 @@ The pages draw their buttons, statuses, fields and text areas with the recipes o
 Toolkit and used as they are:
 
 ```sh
-php bin/console ux:install button badge input select textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in button badge input select textarea; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 The bundle reads the components subdirectory of the Toolkit's configuration; `phil_helpdesk.kit_subdirectory` names

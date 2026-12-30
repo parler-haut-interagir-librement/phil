@@ -16,6 +16,11 @@ The next version is 0.6.1-alpha.
   was moved or archived was judged by its former place, and could still grant the roles held above it there. An
   identifier was already read each time, and so was the subject of the voter.
 
+### Fixed
+
+- The documentation installs the recipes of the kit one at a time, and says that `symfony/http-client` is needed: its
+  command named several at once, which `ux:install` refuses.
+
 ## 0.6.0-alpha - 2026-12-29
 
 ### Added

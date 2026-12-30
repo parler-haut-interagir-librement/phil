@@ -16,6 +16,8 @@ The next version is 0.11.1-alpha.
   Stimulus sets on every controller. Turning the sounds on, then each celebration, threw "this.context is not a
   function", and neither drew nor said the message, those `Podium` and `ScratchCard` ask for included. The method is
   `audioContext()`. A copy of the recipe takes the new controller.
+- The installation guide says that `ux:install` needs `symfony/http-client` to download the kit, and shows how to
+  install several recipes, which the command takes one at a time.
 
 ## 0.11.0-alpha - 2026-12-26
 

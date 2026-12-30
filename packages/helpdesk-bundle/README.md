@@ -61,7 +61,11 @@ The services keep no state between requests and are safe in a long-running worke
 
 ```sh
 composer require phil/helpdesk-bundle
-php bin/console ux:install button badge input select textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in button badge input select textarea; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 ```yaml

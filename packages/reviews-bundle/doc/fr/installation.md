@@ -100,7 +100,11 @@ Symfony UX :
 
 ```sh
 composer require symfony/twig-bundle symfony/ux-twig-component phil/ux-kit-bundle
-php bin/console ux:install rating button badge input checkbox textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in rating button badge input checkbox textarea; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 Avec AssetMapper, le contrôleur Stimulus des votes est servi sans étape de construction.

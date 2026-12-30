@@ -18,11 +18,22 @@ fait pas. Sans script, une recette montre encore son contenu et envoie son champ
 
 ## Avec `ux:install`
 
-Le Toolkit télécharge un kit depuis un dépôt GitHub public, en archive zip, sans authentification :
+Le Toolkit télécharge un kit depuis un dépôt GitHub public, en archive zip, sans authentification. Il lui faut pour cela
+`symfony/http-client`, qu'il n'installe pas lui-même :
 
 ```sh
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
 php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 php bin/console ux:install logo --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle:v0.1.0
+```
+
+La commande prend une recette à la fois, et `--kit` l'adresse complète du kit. Pour plusieurs, répétez-la :
+
+```sh
+for recipe in badge button card; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 Une recette apporte les recettes dont elle dépend : `coming-soon` installe aussi `Logo`, `AnimatedHeadline` et

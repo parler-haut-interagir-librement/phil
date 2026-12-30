@@ -87,7 +87,11 @@ Les pages des unités dessinent les recettes `Badge`, `Button`, `Input`, `Select
 que le Symfony UX Toolkit installe dans l'application :
 
 ```sh
-php bin/console ux:install badge button input select table tree --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in badge button input select table tree; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 Leurs routes sont importées derrière le pare-feu de l'application :

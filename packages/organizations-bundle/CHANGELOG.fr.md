@@ -17,6 +17,11 @@ La prochaine version est la 0.6.1-alpha.
   pendant qu'on la déplaçait ou l'archivait était jugée à son ancienne place, et pouvait encore accorder les rôles
   détenus au-dessus d'elle là-bas. Un identifiant était déjà relu chaque fois, tout comme le sujet du *voter*.
 
+### Corrigé
+
+- La documentation installe les recettes du kit une à la fois, et dit que `symfony/http-client` est nécessaire : sa
+  commande en nommait plusieurs, ce que `ux:install` refuse.
+
 ## 0.6.0-alpha - 2026-12-29
 
 ### Ajouté

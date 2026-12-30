@@ -62,6 +62,8 @@ Voir [Mise à niveau depuis 0.10](doc/fr/installation.md#mise-à-niveau-depuis-0
 - La page du relevé montre le jour de chaque achèvement dans le fuseau du site, le même dans son `datetime`, et écrit les
   crédits selon la langue.
 - La documentation dit ce qu'un groupe dissous et un changement de `ceu_hours` font à ce qui précède.
+- La documentation installe les recettes du kit une à la fois, et dit que `symfony/http-client` est nécessaire : sa
+  commande en nommait plusieurs, ce que `ux:install` refuse.
 
 ### Modifié
 
