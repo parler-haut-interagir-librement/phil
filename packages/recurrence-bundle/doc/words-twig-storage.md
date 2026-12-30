@@ -30,9 +30,9 @@ it, the end is written in its own zone, UTC for a rule read from text. An end da
 
 ## `phil_rrule`
 
-With DoctrineBundle, the column type `phil_rrule`: a `RecurrenceRule` in a `VARCHAR(255)`, as RFC 5545 writes it —
-its end in UTC or as a day, so that it reads back the same. A value that is not a rule is refused on writing; a text
-that is no rule, on reading.
+With DoctrineBundle, the column type `phil_rrule`: a `RecurrenceRule` in a `VARCHAR(1024)`, as RFC 5545 writes it —
+its end in UTC or as a day, so that it reads back the same. A value that is not a rule, or a rule longer than the
+column, is refused on writing; a text that is no rule, on reading.
 
 ```php
 #[ORM\Column(nullable: true)]

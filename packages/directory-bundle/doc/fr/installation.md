@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=507548795be6dc19930898788482b2d0d663983c741be439e7080d50a12171ed -->
+<!-- phil-dev source-sha256=0b944890d9d6bf836fa67e9ac519ad4363218b4afc24e429c51d816e2d637a3a -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -11,6 +11,7 @@
 | `phil/indexing-consent` | ^0.1@dev | Qui trouve une fiche, comme son auteur en décide |
 | `doctrine/orm`, `doctrine/dbal` | ^3.7, ^4.5 | Les deux tables ; la plateforme de la connexion, que lit `BinaryKeysListener` |
 | `symfony/form`, `symfony/routing`, `symfony/http-kernel` | ^8.2 | Les formulaires, les routes et le contrôleur |
+| `symfony/translation-contracts` | ^3.8 | Les erreurs que les formulaires ajoutent, dans la langue de la personne |
 | `symfony/security-core` | ^8.2 | La personne connectée, et le *voter* |
 | `twig/twig` | ^3.21 | Les pages |
 

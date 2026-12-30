@@ -6,6 +6,20 @@ All notable changes to `phil/identity-provider-bundle` will be documented in thi
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.9.2-alpha.
+
+**When upgrading**: with the OpenID Connect provider and its Doctrine store, run the migration that the next
+`doctrine:migrations:diff` writes, which widens two columns and keeps every row. See
+[Upgrading from 0.9.1](doc/installation.md#upgrading-from-091).
+
+### Fixed
+
+- A client may send a `nonce` of up to 2048 bytes, as the authorization request allows, and register a resource of up to
+  2048 characters. Beyond 255 characters, the database refused the code or the token, or MySQL cut the value outside its
+  strict mode: the ID token then no longer answered the client's request.
+
 ## 0.9.1-alpha - 2026-12-29
 
 ### Security

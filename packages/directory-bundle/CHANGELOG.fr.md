@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=109ba5509e8271a40a3eb0afd49cb380f24b1093fa5fdf397eb5913f5f9e378a -->
+<!-- phil-dev source-sha256=9579d81d3c349e9a80ec25acef39ab90aa312f0fe827ba4c6a8233f9af47301c -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,21 @@
 Tous les changements notables de `phil/directory-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.3-alpha.
+
+### Corrigé
+
+- Un nom ou une adresse de plus de 255 caractères, et l'identifiant d'un rédacteur de plus de 255 octets, sont refusés
+  sur leur propre champ du formulaire, dans la langue de la personne. La page montrait en haut le message anglais du
+  modèle.
+- Qui écrit une version sous un identifiant de plus de 255 caractères est refusé avec un message, avant la base.
+
+### Modifié
+
+- Exige `symfony/translation-contracts` : les formulaires traduisent les erreurs qu'ils ajoutent.
 
 ## 0.4.2-alpha - 2026-12-29
 

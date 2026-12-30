@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=cc23578e3117919f4df59b77e8449640d18de99b710a87f97ff9767d9de03e93 -->
+<!-- phil-dev source-sha256=06eb58da11fbcef894ce457440270445dc3fe8c39582ef25c283d0578a5857ab -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,12 @@ La prochaine version est la 0.8.2-alpha.
 - `MediaLibrary::replace()` retourne ce qui a été déclaré du fichier précédent et tient toujours — titre, texte de
   remplacement, crédit, licence, mention d'IA —, à relire : il le gardait sans rien dire. `Media::declared()` donne la
   même `list<DeclaredField>` à tout moment.
+
+### Corrigé
+
+- Un fichier au long nom en caractères chinois ou japonais est gardé : chacun peut devenir plusieurs lettres
+  en ASCII, si bien que le nom sur le disque dépassait ce qu'un disque et la colonne acceptent. Il est coupé à
+  200 caractères ; le nom montré et téléchargé reste entier.
 
 ## 0.8.1-alpha - 2026-12-29
 

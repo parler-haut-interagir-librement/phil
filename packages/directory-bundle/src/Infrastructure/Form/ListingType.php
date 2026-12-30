@@ -11,6 +11,7 @@ use Phil\AddressBundle\Infrastructure\Form\AddressType;
 use Phil\Contact\ContactCard;
 use Phil\Contact\ContactCardArray;
 use Phil\ContactBundle\Infrastructure\Form\ContactCardType;
+use Phil\ContentBundle\Domain\Capability\CapabilityText;
 use Phil\Geo\Coordinates;
 use Phil\GeoBundle\Infrastructure\Form\CoordinatesType;
 use Symfony\Component\Form\AbstractType;
@@ -20,7 +21,10 @@ use Symfony\Component\Form\Extension\Core\Type\FormType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * A listing as its author writes it: its name, its slug, its summary, its description in Markdown, how to reach it, its
@@ -31,17 +35,35 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  */
 final class ListingType extends AbstractType
 {
+    private readonly FormErrors $errors;
+
+    public function __construct(?TranslatorInterface $translator = null)
+    {
+        $this->errors = new FormErrors($translator);
+    }
+
     #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('excerptTitle', TextType::class, ['label' => 'phil_directory.name'])
-            ->add('slug', TextType::class, ['label' => 'phil_directory.slug', 'required' => false])
+            ->add('excerptTitle', TextType::class, ['label' => 'phil_directory.name', 'attr' => ['maxlength' => CapabilityText::LINE_LENGTH]])
+            ->add('slug', TextType::class, ['label' => 'phil_directory.slug', 'required' => false, 'attr' => ['maxlength' => CapabilityText::LINE_LENGTH]])
             ->add('excerptDescription', TextareaType::class, ['label' => 'phil_directory.summary', 'required' => false])
             ->add('bodySource', TextareaType::class, ['label' => 'phil_directory.description', 'required' => false])
             ->add('contact', ContactCardType::class, ['label' => false, 'required' => false])
             ->add('address', AddressType::class, ['label' => false, 'required' => false])
             ->add('location', CoordinatesType::class, ['label' => 'phil_directory.location', 'required' => false]);
+
+        $builder->addEventListener(FormEvents::POST_SUBMIT, function (FormEvent $event): void {
+            foreach (['excerptTitle' => 'phil_directory.name_too_long', 'slug' => 'phil_directory.slug_too_long'] as $name => $error) {
+                $field = $event->getForm()->get($name);
+                $text = $field->getData();
+
+                if (\is_string($text) && 1 === preg_match('/\A.{'.CapabilityText::LINE_LENGTH.'}./us', $text)) {
+                    $field->addError($this->errors->error($error, ['%max%' => CapabilityText::LINE_LENGTH]));
+                }
+            }
+        });
 
         /** @var list<array{key: string, title: string, multiple: bool, choices: array<string, string>}> $relations */
         $relations = $options['relations'];
@@ -55,10 +77,10 @@ final class ListingType extends AbstractType
         foreach ($relations as $relation) {
             $field = $builder->create($relation['key'], ChoiceType::class, [
                 'label' => $relation['title'],
+                // The choices, listings of the site, follow it.
                 'translation_domain' => false,
                 'choices' => array_keys($relation['choices']),
                 'choice_label' => static fn (string $id): string => $relation['choices'][$id] ?? $id,
-                'choice_translation_domain' => false,
                 'multiple' => $relation['multiple'],
                 'required' => false,
             ]);

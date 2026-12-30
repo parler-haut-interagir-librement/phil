@@ -203,6 +203,30 @@ final class DirectoryBundleTest extends WebTestCase
         self::assertResponseStatusCodeSame(404);
     }
 
+    public function testATextTooLongIsRefusedOnItsFieldInTheReadersLanguage(): void
+    {
+        $this->signIn('ada');
+        $this->client->request('GET', '/balados/ajouter');
+        $this->client->submitForm('Enregistrer', ['listing[excerptTitle]' => str_repeat('é', 256), 'listing[slug]' => str_repeat('a', 256)]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(
+            ["Le nom d'une fiche compte au plus 255 caractères.", "L'adresse d'une fiche compte au plus 255 caractères."],
+            $this->client->getCrawler()->filter('form ul li')->each(static fn (Crawler $error): string => $error->text()),
+        );
+
+        $this->client->submitForm('Enregistrer', ['listing[excerptTitle]' => str_repeat('é', 255), 'listing[slug]' => str_repeat('a', 255)]);
+        self::assertResponseRedirects();
+        $id = explode('/', (string) $this->client->getResponse()->headers->get('Location'))[2];
+
+        $this->client->request('GET', '/balados/'.$id.'/redacteurs');
+        $this->client->submitForm('Enregistrer', ['editors[add]' => str_repeat('é', 128)]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame(['Cet identifiant est trop long.'], $this->client->getCrawler()->filter('form ul li')->each(static fn (Crawler $error): string => $error->text()));
+
+        $this->client->submitForm('Enregistrer', ['editors[add]' => str_repeat('é', 127).'a']);
+        self::assertResponseRedirects('/balados/'.$id.'/redacteurs');
+    }
+
     public function testTheSitemapAndTheRefusals(): void
     {
         $directory = $this->service(Directory::class);

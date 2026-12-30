@@ -23,3 +23,6 @@ phil_directory:
     previous: Page précédente
     next: Page suivante
     save: Enregistrer
+    name_too_long: "Le nom d'une fiche compte au plus %max% caractères."
+    slug_too_long: "L'adresse d'une fiche compte au plus %max% caractères."
+    editor_too_long: "Cet identifiant est trop long."

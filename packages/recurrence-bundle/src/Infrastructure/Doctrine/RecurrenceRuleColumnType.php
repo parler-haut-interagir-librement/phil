@@ -9,21 +9,25 @@ use Doctrine\DBAL\Types\Exception\InvalidType;
 use Doctrine\DBAL\Types\Exception\ValueNotConvertible;
 use Doctrine\DBAL\Types\Type;
 use Override;
+use Phil\Recurrence\Exception\InvalidRule;
 use Phil\Recurrence\Exception\RecurrenceException;
 use Phil\Recurrence\RecurrenceRule;
 
 /**
- * The column type `phil_rrule`: a `RecurrenceRule` in a `VARCHAR(255)`, as RFC 5545 writes it — its end in UTC or as
- * a day, so that it reads back the same.
+ * The column type `phil_rrule`: a `RecurrenceRule` in a `VARCHAR(1024)`, as RFC 5545 writes it — its end in UTC or
+ * as a day, so that it reads back the same. A longer rule, whose lists of days or positions an imported calendar may
+ * hold, is refused before the query.
  */
 final class RecurrenceRuleColumnType extends Type
 {
     public const string NAME = 'phil_rrule';
 
+    public const int MAX_LENGTH = 1024;
+
     #[Override]
     public function getSQLDeclaration(array $column, AbstractPlatform $platform): string
     {
-        return $platform->getStringTypeDeclarationSQL(['length' => 255] + $column);
+        return $platform->getStringTypeDeclarationSQL(['length' => self::MAX_LENGTH] + $column);
     }
 
     #[Override]
@@ -31,9 +35,19 @@ final class RecurrenceRuleColumnType extends Type
     {
         return match (true) {
             null === $value => null,
-            $value instanceof RecurrenceRule => (string) $value,
+            $value instanceof RecurrenceRule => $this->written($value),
             default => throw InvalidType::new($value, self::NAME, ['null', RecurrenceRule::class]),
         };
+    }
+
+    /**
+     * @throws InvalidRule when the rule is longer than its column
+     */
+    private function written(RecurrenceRule $rule): string
+    {
+        $text = (string) $rule;
+
+        return \strlen($text) <= self::MAX_LENGTH ? $text : throw InvalidRule::because(\sprintf('A recurrence rule is stored in %d characters or fewer; this one has %d.', self::MAX_LENGTH, \strlen($text)));
     }
 
     #[Override]

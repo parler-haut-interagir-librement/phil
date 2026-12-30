@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f91f886cc40077e4b749c9bd84f3bab8cc02ac70daaa8b4bff5d2ed11e6a68c9 -->
+<!-- phil-dev source-sha256=9e5a18f79d16ee914d7691543b5571139b58a8484a57a4f21f688b692432e97a -->
 # Installation
 
 ```sh
@@ -30,6 +30,11 @@ Phil\IdentityProviderBundle\PhilIdentityProviderBundle::class => ['all' => true]
 
 Le bundle associe à Doctrine les tables des modules activés et préconfigure le hacheur de mots de passe de ses
 utilisateurs : Argon2id (`sodium`). Générez la migration des tables avec `bin/console doctrine:migrations:diff`.
+
+## Mise à niveau depuis 0.9.1
+
+- `nonce` de `phil_identity_code` et `audience` de `phil_identity_token` passent de 255 à 2048 caractères : exécutez
+  `bin/console doctrine:migrations:diff`, puis migrez. Aucune ligne ne change.
 
 ## Mise à niveau depuis 0.9.0
 

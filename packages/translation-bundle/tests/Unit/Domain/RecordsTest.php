@@ -103,6 +103,25 @@ final class RecordsTest extends TestCase
         self::assertSame(['Summer heat', null, 2], [$record->unit()->target, $record->unit()->origin, $record->updatedAt()->getTimestamp()]);
     }
 
+    public function testTheOriginOfAMemoryRowFitsItsColumn(): void
+    {
+        $unit = static fn (string $origin): MemoryUnit => new MemoryUnit(LanguageTag::of('en'), LanguageTag::of('fr'), 'Hot summer', 'Été chaud', $origin);
+        $longest = str_repeat('é', 255);
+        $record = MemoryRecord::of($unit($longest), new DateTimeImmutable('@1'));
+        self::assertSame($longest, $record->unit()->origin);
+
+        foreach ([static fn (): MemoryRecord => MemoryRecord::of($unit($longest.'é'), new DateTimeImmutable('@2')), static fn () => $record->replace($unit($longest.'é'), new DateTimeImmutable('@2'))] as $write) {
+            try {
+                $write();
+                self::fail('The origin was accepted.');
+            } catch (InvalidRecord $invalidRecord) {
+                self::assertSame('The origin of a translation is 255 characters or fewer.', $invalidRecord->getMessage());
+            }
+        }
+
+        self::assertSame(1, $record->updatedAt()->getTimestamp());
+    }
+
     public function testATermRowKeepsItsTermAndTakesItsNewTranslations(): void
     {
         $term = new Term('hit points', ['points de vie'], ['vie'], true, 'Always plural.');

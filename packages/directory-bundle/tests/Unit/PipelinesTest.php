@@ -19,6 +19,7 @@ use Phil\DirectoryBundle\Domain\Capability\AddressTrait;
 use Phil\DirectoryBundle\Domain\Capability\ContactTrait;
 use Phil\DirectoryBundle\Domain\Capability\EditedByTrait;
 use Phil\DirectoryBundle\Domain\Capability\LocationTrait;
+use Phil\DirectoryBundle\Domain\Exception\ListingRefused;
 use Phil\DirectoryBundle\Domain\Model\Listing;
 use Phil\DirectoryBundle\Domain\Model\ListingDimension;
 use Phil\Geo\Coordinates;
@@ -80,6 +81,19 @@ final class PipelinesTest extends TestCase
         }
 
         self::assertSame(['Ada', 'CA', '45.5,-73.5', 'ada'], [$merged->getContact()?->name, $merged->getAddress()?->country, $merged->getLocation()?->toString(), $merged->getEditedBy()]);
+    }
+
+    public function testWhoWroteAVersionFitsItsColumn(): void
+    {
+        [$shared, $french] = $this->rows();
+        $longest = "é\n".str_repeat('é', 253);
+        new EditedByPipeline()->map($shared, $french, ['editedBy' => $longest]);
+        self::assertSame($longest, $french->getEditedBy());
+
+        $this->expectException(ListingRefused::class);
+        $this->expectExceptionMessageIs('Whoever writes a version is named by at most 255 characters of valid UTF-8.');
+
+        new EditedByPipeline()->map($shared, $french, ['editedBy' => $longest.'é']);
     }
 
     public function testNullClearsAndAbsentKeepsAndOthersAreLeftAlone(): void

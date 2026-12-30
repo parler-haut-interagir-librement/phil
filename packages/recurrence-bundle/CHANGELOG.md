@@ -6,6 +6,19 @@ All notable changes to `phil/recurrence-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.4-alpha.
+
+**When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, which widens the columns of type
+`phil_rrule` to 1024 characters and keeps every row.
+
+### Fixed
+
+- A rule of up to 1024 characters is stored, whose lists of days or positions an imported calendar may hold; a longer
+  one is refused with an `InvalidRule` before the query. Beyond 255 characters, the database refused it, or MySQL cut it
+  outside its strict mode, and the rule could no longer be read.
+
 ## 0.2.3-alpha - 2026-12-22
 
 ### Security

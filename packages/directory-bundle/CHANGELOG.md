@@ -6,6 +6,21 @@ All notable changes to `phil/directory-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.3-alpha.
+
+### Fixed
+
+- A name or an address of more than 255 characters, and an editor's identifier of more than 255 bytes, are refused on
+  their own field of the form, in the reader's language. The page showed the English message of the model at its top.
+- Whoever writes a version under an identifier of more than 255 characters is refused with a message, before the
+  database.
+
+### Changed
+
+- Requires `symfony/translation-contracts`: the forms translate the errors they add.
+
 ## 0.4.2-alpha - 2026-12-29
 
 ### Security

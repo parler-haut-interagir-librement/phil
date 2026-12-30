@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=282df346ae614657ec0a7dd32d4cc9cfde967f7c3402120c4f75202392f1306a -->
+<!-- phil-dev source-sha256=c76610f90ebd4975e97bd11aedf652f4247724922abd43e31cf22ee52e853630 -->
 # Mots, Twig et stockage
 
 ## `RuleDescription`
@@ -32,9 +32,9 @@ fin est écrit tel quel.
 
 ## `phil_rrule`
 
-Avec DoctrineBundle, le type de colonne `phil_rrule` : un `RecurrenceRule` dans un `VARCHAR(255)`, tel que l'écrit la
-RFC 5545, sa fin en UTC ou sous forme de jour, pour qu'il se relise à l'identique. Une valeur qui n'est pas une règle
-est refusée à l'écriture ; un texte qui n'est pas une règle, à la lecture.
+Avec DoctrineBundle, le type de colonne `phil_rrule` : un `RecurrenceRule` dans un `VARCHAR(1024)`, tel que l'écrit la
+RFC 5545, sa fin en UTC ou sous forme de jour, pour qu'il se relise à l'identique. Une valeur qui n'est pas une règle,
+ou une règle plus longue que la colonne, est refusée à l'écriture ; un texte qui n'est pas une règle, à la lecture.
 
 ```php
 #[ORM\Column(nullable: true)]

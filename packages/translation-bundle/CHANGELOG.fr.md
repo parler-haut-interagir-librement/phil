@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fabc56958ac90342cf20feefbeec5c4ef08345900d5ed21001e63eb5c06ccfa9 -->
+<!-- phil-dev source-sha256=062a70123d0fdc85b883a72dba7bc9d9479348b72312498b332f695f9f9856c3 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/translation-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Corrigé
+
+- Une traduction dont l'origine dépasse 255 caractères, ce qu'un fichier TMX importé peut contenir, est refusée par un
+  `InvalidRecord` avant la base.
 
 ## 0.4.0-alpha - 2026-12-29
 

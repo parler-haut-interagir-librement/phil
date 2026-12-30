@@ -43,6 +43,14 @@ final class MembershipRefused extends DomainException implements DomainError
         return new self("The reference of a membership's source is 1 to 255 characters, and only a manual grant has none.");
     }
 
+    /**
+     * @param string $what what the reference names: `use`, `beneficiary`
+     */
+    public static function referenceTooLong(string $what): self
+    {
+        return new self(\sprintf('The %s of a membership is named by at most 255 characters of valid UTF-8.', $what));
+    }
+
     public static function endBeforeStart(): self
     {
         return new self('A membership ends after it starts.');

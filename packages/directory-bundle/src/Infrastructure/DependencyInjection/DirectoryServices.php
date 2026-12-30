@@ -112,7 +112,9 @@ final class DirectoryServices
             ->addTag('security.voter');
 
         foreach ([ListingType::class, EditorsType::class] as $type) {
-            $container->register($type, $type)->addTag('form.type');
+            $container->register($type, $type)
+                ->setArguments([new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
+                ->addTag('form.type');
         }
 
         $container->register(DirectoryController::class, DirectoryController::class)
