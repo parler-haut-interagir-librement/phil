@@ -129,7 +129,8 @@ phil_tenancy:
 | `phil_tenancy.user_provider.<name>` | `authentication.enabled`, un par entrée de `tenant_user_providers` | `TenantUserProviders` ; le fournisseur de chaque locataire n'est construit que lorsqu'on le demande |
 | `Infrastructure\Mailer\ConfiguredTenantMailSettings` | `mailer.tenants` réglé | Les réglages de courrier de chaque locataire |
 | `Infrastructure\Mailer\TenantTransports` | `mailer.tenants` ou `mailer.settings` réglé, `symfony/mailer` installé | Décore `mailer.transports` |
-| `<pool>.phil_tenancy` | `cache.enabled`, `symfony/cache` installé ; un par pool limité | `Infrastructure\Cache\TenantScopedPool` ou `TenantScopedTagAwarePool`, qui décore `cache.app`, `cache.app.taggable` et chaque pool construit dessus ; étiqueté `phil_tenancy.activation` |
+| `<pool>.phil_tenancy` | `cache.enabled`, `symfony/cache` installé ; un par pool limité | `Infrastructure\Cache\TenantScopedPool` ou `TenantScopedTagAwarePool`, qui décore `cache.app`, `cache.app.taggable` et chaque pool construit dessus |
+| `<pool>.phil_tenancy.scoped` | Les mêmes | Le pool limité lui-même, que le décorateur remet ; étiqueté `phil_tenancy.activation`, une étiquette que le profileur déplacerait sinon sur son `TraceableAdapter` |
 | `phil_tenancy.storage.<id>` | un par entrée de `storage.filesystems` | `Infrastructure\Storage\TenantScopedFilesystem`, qui décore le stockage |
 | `Application\ActiveTenant` | `reachable_tenants` réglé ; public | `resolve()`, `canReach()`, `switchTo()`, `leave()` |
 | `Infrastructure\Http\SwitchActiveTenant` | `reachable_tenants` réglé | Le contrôleur de la route `phil_tenancy_switch` |
@@ -178,4 +179,5 @@ configuration automatique et est appelé par le contexte.
 | `TenantPools::MAX_TENANTS` | `32` | Le plus grand nombre de pools de locataires qu'un pool limité garde à la fois |
 | `TenantCachePass::SHARED_POOLS` | Les pools de Symfony construits sur `cache.app` | Les pools que tous les locataires partagent sans être énumérés ([cache.md](cache.md)) |
 | `TenantCachePass::DECORATOR_SUFFIX` | `.phil_tenancy` | Le suffixe du décorateur de chaque pool limité |
+| `TenantCachePass::SCOPED_SUFFIX` | `.scoped` | Suit l'identifiant du décorateur : le pool limité lui-même |
 | `RememberSignInTenant::SESSION_KEY_PREFIX` | `_phil_tenancy.signed_in_on.` | Suivi du contexte d'un pare-feu, l'attribut de session qui contient le locataire où un compte s'est connecté |

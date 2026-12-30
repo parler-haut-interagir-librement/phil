@@ -40,6 +40,11 @@ final readonly class TenantCachePass implements CompilerPassInterface
     public const string DECORATOR_SUFFIX = '.phil_tenancy';
 
     /**
+     * Follows the identifier of the decorator: the scoped pool itself.
+     */
+    public const string SCOPED_SUFFIX = '.scoped';
+
+    /**
      * Symfony's pools built on `cache.app` whose items every tenant shares: the signal that stops the workers, the
      * rate limits, the proofs and sessions a security server must share, the expired login links, the schedules, the
      * HTTP responses, the translation providers and the mailer webhooks.
@@ -108,13 +113,11 @@ final readonly class TenantCachePass implements CompilerPassInterface
             $this->requireScopable($id, $class, $tagAware ? [NamespacedPoolInterface::class, TagAwareCacheInterface::class] : [NamespacedPoolInterface::class, CacheInterface::class]);
 
             $scoped[$id] = true;
-            $decorator = $container->register($id.self::DECORATOR_SUFFIX, $tagAware ? TenantScopedTagAwarePool::class : TenantScopedPool::class)
-                ->setDecoratedService($id)
-                ->setArguments([new Reference('.inner'), new Reference(TenantContext::class)])
-                ->addTag($this->activationTag);
 
             if ($tagAware) {
-                $decorator->addArgument(true);
+                $this->decorate($container, $id, TenantScopedTagAwarePool::class, [true]);
+            } else {
+                $this->decorate($container, $id, TenantScopedPool::class);
             }
         }
 
@@ -136,11 +139,31 @@ final readonly class TenantCachePass implements CompilerPassInterface
                 continue;
             }
 
-            $container->register($id.self::DECORATOR_SUFFIX, TenantScopedTagAwarePool::class)
-                ->setDecoratedService($id)
-                ->setArguments([new Reference('.inner'), new Reference(TenantContext::class), false])
-                ->addTag($this->activationTag);
+            $this->decorate($container, $id, TenantScopedTagAwarePool::class, [false]);
         }
+    }
+
+    /**
+     * In debug mode with the profiler, Symfony puts a `TraceableAdapter` in place of every pool and gives it all the
+     * tags of the pool, but not its methods. The scoped pool is thus a service of its own, which alone gets the tag of
+     * the activations; the decorator, which Symfony may replace, only hands it over.
+     *
+     * @param class-string $class
+     * @param list<bool>   $options what the scoped pool takes after the tenant context
+     */
+    private function decorate(ContainerBuilder $container, string $id, string $class, array $options = []): void
+    {
+        $decorator = $id.self::DECORATOR_SUFFIX;
+        $scoped = $decorator.self::SCOPED_SUFFIX;
+        $inner = $decorator.'.inner';
+
+        $container->register($scoped, $class)
+            ->setArguments([new Reference($inner), new Reference(TenantContext::class), ...$options])
+            ->addTag($this->activationTag);
+        $container->register($decorator, $class)
+            ->setDecoratedService($id, $inner)
+            ->setFactory('array_first')
+            ->setArguments([[new Reference($scoped)]]);
     }
 
     /**

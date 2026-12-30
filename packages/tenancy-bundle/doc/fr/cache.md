@@ -71,7 +71,8 @@ Les pools de Symfony construits sur `cache.app` sont partagés par tous les loca
 
 Un pool construit sur `cache.app` par un autre bundle est limité : un pool que tous les locataires doivent partager est
 énuméré dans `global_pools`. `bin/console debug:container --tag=cache.pool` énumère les pools; un pool limité apparaît
-comme `TenantScopedPool` ou `TenantScopedTagAwarePool`.
+comme `TenantScopedPool` ou `TenantScopedTagAwarePool`, ou comme le `TraceableAdapter` de Symfony posé dessus en mode
+débogage avec le profileur.
 
 Le cache de second niveau de Doctrine est refusé aux entités liées à un locataire, même sur un pool limité
 ([doctrine-filter.md](doctrine-filter.md#le-cache-de-second-niveau)).

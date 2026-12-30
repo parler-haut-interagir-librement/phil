@@ -60,7 +60,7 @@ final class TenantKeysTest extends KernelTestCase
 
         $directory = $options['directory'] ?? null;
 
-        return new TenantKeysKernel('test', false !== ($options['debug'] ?? true), $configuration, \is_string($directory) ? $directory : null);
+        return new TenantKeysKernel('test', false !== ($options['debug'] ?? true), $configuration, \is_string($directory) ? $directory : null, true === ($options['profiler'] ?? false));
     }
 
     private TemporaryDirectory $directory;
@@ -116,6 +116,17 @@ final class TenantKeysTest extends KernelTestCase
     {
         self::assertSame(['555-0101', 'Prefers mornings'], $this->customer('retail'));
         self::assertSame(['555-0202', 'Pays by cheque'], $this->customer('wholesale'));
+    }
+
+    public function testEachTenantReadsItsOwnValuesUnderTheProfiler(): void
+    {
+        self::ensureKernelShutdown();
+        self::bootKernel(['profiler' => true]);
+
+        self::assertTrue(self::getContainer()->has('profiler'));
+        self::assertSame(['555-0101', 'Prefers mornings'], $this->customer('retail'));
+        self::assertSame(['555-0202', 'Pays by cheque'], $this->customer('wholesale'));
+        self::assertSame(2, $this->service(TenantDataKeys::class)->destroy(TenantId::fromString('retail')));
     }
 
     public function testADestroyedTenantKeyLeavesItsRowsUnreadableWhileTheOtherTenantsReadTheirs(): void

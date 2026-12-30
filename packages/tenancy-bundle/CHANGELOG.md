@@ -6,6 +6,17 @@ All notable changes to `phil/tenancy-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.2-alpha.
+
+### Fixed
+
+- Entering and leaving a tenant works again in debug mode with Symfony's profiler, as in the `dev` environment: it failed
+  with "Call to undefined method Symfony\Component\Cache\Adapter\TraceableAdapter::activate()". The profiler traces each
+  cache pool through a service of its own, which had also taken the tag of the tenant activations. The scoped pool is now
+  the service `<pool>.phil_tenancy.scoped`, the only one with this tag. Production was not affected.
+
 ## 0.4.1-alpha - 2026-12-29
 
 ### Fixed
