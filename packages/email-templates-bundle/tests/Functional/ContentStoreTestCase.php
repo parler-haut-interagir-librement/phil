@@ -104,6 +104,30 @@ abstract class ContentStoreTestCase extends StoreTestCase
         $store->saveDraft(self::key(), self::site(), self::locale(), self::definition('Mine'), new DateTimeImmutable('@0'), null, 1);
     }
 
+    public function testADraftAnotherApplicationSavedSinceItWasReadIsTheOneCompared(): void
+    {
+        $store = $this->store();
+        $other = $this->boot()->getContainer()->get(TemplateStore::class);
+        self::assertInstanceOf(TemplateStore::class, $other);
+        $store->saveDraft(self::key(), self::site(), self::locale(), self::definition('One'), new DateTimeImmutable('@0'), null, 0);
+        $store->publish(self::key(), self::site(), self::locale());
+        $store->saveDraft(self::key(), self::site(), self::locale(), self::definition('Two'), new DateTimeImmutable('@0'), null, 1);
+
+        $other->saveDraft(self::key(), self::site(), self::locale(), self::definition('Three'), new DateTimeImmutable('@0'), null, 2);
+
+        try {
+            $store->saveDraft(self::key(), self::site(), self::locale(), self::definition('Mine'), new DateTimeImmutable('@0'), null, 2);
+            self::fail('A save over a revision read before another application saved is refused.');
+        } catch (VersionConflict) {
+        }
+
+        self::assertSame('Three', $store->draft(self::key(), self::site(), self::locale())?->definition->subject);
+        $other->saveDraft(self::key(), self::site(), self::locale(), self::definition('Four'), new DateTimeImmutable('@0'), null, 3);
+
+        self::assertTrue($store->discardDraft(self::key(), self::site(), self::locale()));
+        self::assertSame(5, $store->draft(self::key(), self::site(), self::locale())?->revision);
+    }
+
     public function testALongBodyIsKept(): void
     {
         $store = $this->store();

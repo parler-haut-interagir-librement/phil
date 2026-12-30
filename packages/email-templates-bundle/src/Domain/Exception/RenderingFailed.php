@@ -9,7 +9,8 @@ use Throwable;
 
 /**
  * A template that could not be rendered: an error of its source at run time, a call the sandbox refuses, an output
- * larger than the ceiling, or an embedded image that cannot be read.
+ * larger than the ceiling, an embedded image that cannot be read, or an `Email` that holds the images of another
+ * rendering.
  */
 final class RenderingFailed extends RuntimeException implements EmailTemplatesException
 {

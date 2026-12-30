@@ -24,7 +24,7 @@ use Symfony\Component\Clock\Clock;
 /**
  * The templates kept in memory, for tests and for an application without a database: they last as long as the process.
  * Drafts, publication and versions follow the rules of the content store: a published version is frozen, the next save
- * starts the next version, and abandoning the changes copies the published version back.
+ * starts the next version, and abandoning the changes copies the published version back under the next revision.
  */
 final class InMemoryTemplateStore implements TemplateStore
 {
@@ -176,7 +176,10 @@ final class InMemoryTemplateStore implements TemplateStore
             return false;
         }
 
-        $template['versions'][max(array_keys($template['versions']))] = $template['versions'][$template['live']];
+        $version = max(array_keys($template['versions']));
+        $restored = $template['versions'][$template['live']];
+        $restored['revision'] = $template['versions'][$version]['revision'] + 1;
+        $template['versions'][$version] = $restored;
         $template['state'] = PublicationState::Published;
         $this->templates[$id] = $template;
 

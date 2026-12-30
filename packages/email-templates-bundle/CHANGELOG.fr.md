@@ -7,6 +7,22 @@ Tous les changements notables de `phil/email-templates-bundle` sont consignés d
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.4.2-alpha.
+
+### Corrigé
+
+- Une page ouverte sur un brouillon dont les changements ont été abandonnés depuis n'enregistre plus par-dessus le
+  brouillon suivant : abandonner les changements donne au brouillon une révision jamais employée, alors qu'il reprenait
+  celle de la version publiée, dans le magasin de contenus comme dans celui en mémoire. Un `TemplateStore` de
+  l'application fait de même.
+- Un enregistrement et un abandon des changements comparent la révision que la base contient une fois la racine
+  verrouillée, et non celle lue plus tôt dans la requête : deux enregistrements simultanés à partir de la même révision
+  ne passent plus tous les deux sur MySQL.
+- Un `Email` qui contient déjà les images d'un gabarit rendu auparavant est refusé par `EmailComposer`, avec
+  `RenderingFailed`, au lieu d'être envoyé avec les images des deux.
+
 ## 0.4.1-alpha - 2026-12-29
 
 ### Sécurité

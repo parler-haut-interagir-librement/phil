@@ -198,13 +198,40 @@ abstract class StoreTestCase extends TestCase
         self::assertSame('One', $draft?->definition->subject);
         self::assertSame(PublicationState::Published, $draft->state);
         self::assertSame(1, $draft->liveVersion);
-        self::assertSame(1, $draft->revision);
+        self::assertSame(3, $draft->revision);
         self::assertSame('One', $store->published(self::key(), self::site(), self::locale())?->definition->subject);
         self::assertFalse($store->discardDraft(self::key(), self::site(), self::locale()));
 
-        $next = $store->saveDraft(self::key(), self::site(), self::locale(), self::definition('Three'), new DateTimeImmutable('@0'), null, 1);
+        $next = $store->saveDraft(self::key(), self::site(), self::locale(), self::definition('Three'), new DateTimeImmutable('@0'), null, 3);
         self::assertSame(PublicationState::Pending, $next->state);
         self::assertSame('One', $store->published(self::key(), self::site(), self::locale())?->definition->subject);
+    }
+
+    public function testAPageOpenedBeforeTheChangesWereAbandonedCannotSaveOverTheNextDraft(): void
+    {
+        $store = $this->store();
+        $store->saveDraft(self::key(), self::site(), self::locale(), self::definition('One'), new DateTimeImmutable('@10'), 'ada', 0);
+        $store->publish(self::key(), self::site(), self::locale());
+
+        $opened = $store->saveDraft(self::key(), self::site(), self::locale(), self::definition('Two'), new DateTimeImmutable('@20'), 'bob', 1)->revision;
+
+        self::assertTrue($store->discardDraft(self::key(), self::site(), self::locale()));
+        $restored = $store->draft(self::key(), self::site(), self::locale());
+        self::assertInstanceOf(TemplateDraft::class, $restored);
+        self::assertSame('ada', $restored->author);
+        self::assertSame(10, $restored->savedAt->getTimestamp());
+        $store->saveDraft(self::key(), self::site(), self::locale(), self::definition('Three'), new DateTimeImmutable('@30'), 'ada', $restored->revision);
+
+        try {
+            $store->saveDraft(self::key(), self::site(), self::locale(), self::definition('Late'), new DateTimeImmutable('@40'), 'bob', $opened);
+            self::fail('A page opened on the abandoned draft is refused.');
+        } catch (VersionConflict $versionConflict) {
+            self::assertStringContainsString('saved over revision 2, but revision 4 is the latest', $versionConflict->getMessage());
+        }
+
+        self::assertSame('Three', $store->draft(self::key(), self::site(), self::locale())?->definition->subject);
+        self::assertTrue($store->discardDraft(self::key(), self::site(), self::locale()));
+        self::assertSame(5, $store->draft(self::key(), self::site(), self::locale())?->revision);
     }
 
     public function testTheCatalogHoldsTheDraftOfEachTemplateOfASite(): void

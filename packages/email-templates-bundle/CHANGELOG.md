@@ -6,6 +6,20 @@ All notable changes to `phil/email-templates-bundle` will be documented in this 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.2-alpha.
+
+### Fixed
+
+- A page opened on a draft whose changes were abandoned since no longer saves over the next draft: abandoning the
+  changes gives the draft a revision never used, where it took back that of the published version, in the content store
+  as in the in-memory one. A `TemplateStore` of the application does the same.
+- A save, and abandoning the changes, compare the revision the database holds once the root is locked, not the one read
+  earlier in the request: two saves at once over the same revision no longer both pass on MySQL.
+- An `Email` that already holds the images of a template rendered before is refused by `EmailComposer`, with
+  `RenderingFailed`, instead of being sent with the images of both.
+
 ## 0.4.1-alpha - 2026-12-29
 
 ### Security

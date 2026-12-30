@@ -111,6 +111,10 @@ $composer->compose('ticket', $values, email: new Email()->from('box-office@examp
 EmailComposer::toEmail($renderedEmail);
 ```
 
+Donnez à chaque rendu son propre `Email` : un objet qui contient les images d'un gabarit rendu auparavant les enverrait
+de nouveau avec le suivant, et il est donc refusé par `RenderingFailed`. Les pièces jointes et les images en ligne que
+l'application a ajoutées elle-même restent.
+
 Un `TemplatedEmail` n'est pas nécessaire : le corps est déjà produit, et le moteur de rendu de corps de Mailer laisse un
 tel `Email` tel quel.
 

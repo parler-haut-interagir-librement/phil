@@ -31,9 +31,11 @@ l'historique.
 | `Pending` (`draft`) | publié, avec des changements que le site n'envoie pas encore |
 | `Published` (`published`) | le site envoie exactement ce brouillon |
 
-`TemplateDraft` contient la définition, la version à laquelle il appartient, sa **révision** — le nombre de fois qu'il a
-été enregistré —, son état, le moment et l'auteur du dernier enregistrement, et `liveVersion`, la version que le site
-envoie, `null` tant qu'il n'y en a pas. `TemplateVersion` contient une version publiée : sa définition, son numéro, le
+`TemplateDraft` contient la définition, la version à laquelle il appartient, sa **révision**, son état, le
+moment et l'auteur du dernier enregistrement, et `liveVersion`, la version que le site envoie, `null` tant qu'il n'y en
+a pas. La révision augmente de un chaque fois que le brouillon est enregistré ou que ses changements sont abandonnés, et
+ne recule jamais : une page ouverte sur un brouillon abandonné ne peut pas enregistrer par-dessus le suivant. Un
+`TemplateStore` de l'application tient aussi cette promesse. `TemplateVersion` contient une version publiée : sa définition, son numéro, le
 moment et l'auteur de son enregistrement, et `publishedAt`.
 
 ## Quel gabarit est envoyé
@@ -105,7 +107,7 @@ Avec le magasin par défaut, `content`, les gabarits sont des contenus de `phil/
 Les écritures passent par `ContentManager` : `edit()` enregistre le brouillon et crée une fourche d'une version publiée,
 `publish()`, `unpublish()` et `removeDraft()` publient, mettent hors ligne et abandonnent les changements, chacun dans
 une transaction de `ContentTransaction`, avec le flux de travail de `phil/content-bundle`, ses gardes et ses événements.
-Un enregistrement verrouille la racine du gabarit, si bien que deux enregistrements à partir de la même révision ne
+Un enregistrement et un abandon verrouillent la racine du gabarit, si bien que deux enregistrements à partir de la même révision ne
 peuvent passer tous deux la vérification ; deux premiers enregistrements d'un même gabarit à la fois créent la même
 racine, et la clé unique refuse le second comme un `VersionConflict`.
 
