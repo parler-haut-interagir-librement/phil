@@ -11,6 +11,7 @@ use Phil\WaitlistBundle\Application\Policy\FirstInLine;
 use Phil\WaitlistBundle\Application\Policy\FirstThatFits;
 use Phil\WaitlistBundle\Application\Waitlists;
 use Phil\WaitlistBundle\Domain\Contract\EntryRepository;
+use Phil\WaitlistBundle\Domain\Contract\ParticipantEntries;
 use Phil\WaitlistBundle\Domain\Contract\WaitlistRepository;
 use Phil\WaitlistBundle\Domain\Event\EntryJoined;
 use Phil\WaitlistBundle\Domain\Event\OfferAccepted;
@@ -22,6 +23,7 @@ use Phil\WaitlistBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\WaitlistBundle\Infrastructure\Doctrine\DoctrineEntryRepository;
 use Phil\WaitlistBundle\Infrastructure\Doctrine\DoctrineWaitlistRepository;
 use Phil\WaitlistBundle\Integration\Notifications\WaitlistNotifier;
+use Phil\WaitlistBundle\Integration\Privacy\WaitlistPrivacy;
 use Phil\WaitlistBundle\PhilWaitlistBundle;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -58,6 +60,14 @@ final class PhilWaitlistBundleTest extends TestCase
         self::assertSame(Waitlists::class, (string) $this->reference($container->getDefinition(LapseOffersCommand::class), 0));
         self::assertTrue($container->hasDefinition(FirstInLine::class));
         self::assertTrue($container->hasDefinition(FirstThatFits::class));
+    }
+
+    public function testTheRecordsAreInTheRequestsOfPrivacyBundle(): void
+    {
+        $definition = $this->load([])->getDefinition(WaitlistPrivacy::class);
+
+        self::assertEquals([new Reference(ParticipantEntries::class), new Reference(Waitlists::class)], $definition->getArguments());
+        self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $definition->getTags());
     }
 
     public function testTheOptionsReachTheService(): void

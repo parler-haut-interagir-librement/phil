@@ -25,6 +25,8 @@
 | `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers of members and of their subjects in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Console\LapseOffersCommand` | `phil:waitlist:lapse` |
 | `Integration\Notifications\WaitlistNotifier` | The notifications of the participants, with phil/notifications-bundle |
+| `Domain\Contract\ParticipantEntries` | The port of every entry of one participant, for their requests |
+| `Integration\Privacy\WaitlistPrivacy` | The export and the erasure of a participant's entries, registered when phil/privacy-bundle is installed |
 
 | Service | Public | Arguments |
 |---|---|---|

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1cda15b6afa8b54735058272ab098d2575456c1a55c93094ea494df7bd3d6a7d -->
+<!-- phil-dev source-sha256=0b0245518efc350fd94487a1a9a43a7c9f7072e7f4065d67c5aab8753fde028c -->
 # phil/waitlist-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/waitlist-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/waitlist-bundle)
@@ -34,6 +34,7 @@ Il stocke des identifiants de participants, jamais leurs noms ni leurs adresses.
 | `FirstInLine`, `FirstThatFits` et le port `OfferPolicy` | Implémenté et testé |
 | La commande `phil:waitlist:lapse` | Implémenté et testé |
 | Les notifications par phil/notifications-bundle, une intégration facultative | Implémenté et testé |
+| Les entrées d'un participant dans l'export et l'effacement de ses données, avec phil/privacy-bundle | Implémenté et testé |
 
 ## Documentation
 

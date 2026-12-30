@@ -126,6 +126,16 @@ $waitlists->entries($waitlist->id, EntryStatus::Waiting); // by rank, at most `b
 $waitlists->entry($entryId);
 ```
 
+## Personal data
+
+With phil/privacy-bundle 0.6.4 or later, `WaitlistPrivacy` takes part in a participant's requests as the module
+`waitlist`; there is nothing to configure. The data subject is the identifier given to `join()`, compared byte by byte:
+`ann` is not `Ann`.
+
+The export gives each entry: the subject of the list, the places, the status, the offer and the dates. The erasure takes
+the participant out of the lists they wait in, through `Waitlists::leave()`: `EntryLeft` is dispatched, and the places
+offered to them go to the next in line. It then deletes all their entries, those already ended included.
+
 ## The lock
 
 Each request that changes a list runs under the list's lock: a transaction that first updates the list's row, then

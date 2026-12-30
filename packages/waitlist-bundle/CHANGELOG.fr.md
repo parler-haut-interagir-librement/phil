@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af9763a480fedabe750d454e525c8e8202070bc06b5c9be0024cca07e201ccb6 -->
+<!-- phil-dev source-sha256=517642fe6eb0d1066647faf0dbeb4bbf7e92e4f395fd3ac772b65da7ba2495fc -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `phil/waitlist-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+**À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
+`waitlist`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.
+
+### Sécurité
+
+- Avec `phil/privacy-bundle` 0.6.4 ou plus récent, les entrées d'un participant font partie de ses demandes d'accès et
+  d'effacement ; elles manquaient aux deux, et un effacement déclaré fait laissait son identifiant dans la table et sa
+  place dans la file. L'effacement retire le participant des listes, dont les places sont offertes au suivant, et
+  supprime ses entrées. Voir [Données personnelles](doc/fr/waitlists.md#données-personnelles).
+
+### Ajouté
+
+- Le port `ParticipantEntries`, qui lit et supprime toutes les entrées d'un participant.
 
 ## 0.3.0-alpha - 2026-12-29
 
