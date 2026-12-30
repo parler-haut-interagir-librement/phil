@@ -5,12 +5,17 @@ declare(strict_types=1);
 namespace Phil\ActivitypubBundle\Tests\Unit\Infrastructure;
 
 use Closure;
+use Phil\ActivitypubBundle\Application\Delivery\CurrentTexts;
 use Phil\ActivitypubBundle\Application\Delivery\Deliverer;
 use Phil\ActivitypubBundle\Application\Delivery\Delivery;
 use Phil\ActivitypubBundle\Application\Delivery\ServerWatch;
 use Phil\ActivitypubBundle\Application\InstancePolicy;
+use Phil\ActivitypubBundle\Application\Publisher;
+use Phil\ActivitypubBundle\Domain\ValueObject\Activity;
 use Phil\ActivitypubBundle\Domain\ValueObject\Address;
+use Phil\ActivitypubBundle\Domain\ValueObject\PublishedObject;
 use Phil\ActivitypubBundle\Domain\ValueObject\ServerFailure;
+use Phil\ActivitypubBundle\Infrastructure\Memory\InMemoryObjectStore;
 use Phil\ActivitypubBundle\Infrastructure\Memory\InMemoryServerFailureStore;
 use Phil\ActivitypubBundle\Infrastructure\Messenger\DeliverActivity;
 use Phil\ActivitypubBundle\Infrastructure\Messenger\DeliverActivityHandler;
@@ -48,6 +53,8 @@ final class MessengerTest extends TestCase
 
     private RecordingTransport $transport;
 
+    private InMemoryObjectStore $objects;
+
     protected function setUp(): void
     {
         $this->bus = new RecordingBus();
@@ -55,6 +62,33 @@ final class MessengerTest extends TestCase
         $this->failures = new InMemoryServerFailureStore();
         $this->clock = new MockClock(Federation::at());
         $this->transport = new RecordingTransport();
+        $this->objects = new InMemoryObjectStore();
+    }
+
+    public function testATextDeletedWhileItWaitedIsNotSent(): void
+    {
+        $text = $this->text('Before');
+        $body = json_encode(Publisher::creation($text)->toJsonLd(), \JSON_THROW_ON_ERROR);
+        $this->objects->save($text->delete(Federation::at()));
+
+        $this->handle(202, 1, body: $body);
+
+        self::assertSame([], $this->transport->posts);
+        self::assertSame([], $this->bus->envelopes);
+    }
+
+    public function testATextCorrectedWhileItWaitedIsSentAndTriedAgainAsItIsNow(): void
+    {
+        $body = json_encode(Publisher::creation($this->text('Before'))->toJsonLd(), \JSON_THROW_ON_ERROR);
+        $this->objects->save($this->text('After'));
+
+        $this->handle(null, 1, body: $body);
+
+        $again = $this->bus->envelopes[0]->getMessage();
+        self::assertInstanceOf(DeliverActivity::class, $again);
+        self::assertStringContainsString('After', $again->body);
+        self::assertStringNotContainsString('Before', $again->body);
+        self::assertSame($again->body, $this->transport->posts[0][2]);
     }
 
     public function testADeliveryIsQueuedOnItsTransport(): void
@@ -224,7 +258,7 @@ final class MessengerTest extends TestCase
     /**
      * @param non-empty-list<string> $servers
      */
-    private function handle(?int $status, int $tries = 0, InstancePolicy $policy = new InstancePolicy(), string $actor = Federation::LOCAL, bool $logged = true, array $servers = ['remote.example']): void
+    private function handle(?int $status, int $tries = 0, InstancePolicy $policy = new InstancePolicy(), string $actor = Federation::LOCAL, bool $logged = true, array $servers = ['remote.example'], string $body = '{}'): void
     {
         $this->transport = new RecordingTransport($status);
         $logger = new class($this->log(...)) extends AbstractLogger {
@@ -245,7 +279,14 @@ final class MessengerTest extends TestCase
             }
         };
         $deliverer = new Deliverer(new Actors(Federation::local()), Federation::knock(), $this->transport);
-        new DeliverActivityHandler($deliverer, $this->watch(), $policy, $this->queue(), $logged ? $logger : null)(new DeliverActivity(self::INBOX, $actor, '{}', $servers, $tries));
+        new DeliverActivityHandler($deliverer, $this->watch(), $policy, $this->queue(), new CurrentTexts($this->objects, $this->clock), $logged ? $logger : null)(new DeliverActivity(self::INBOX, $actor, $body, $servers, $tries));
+    }
+
+    private function text(string $content): PublishedObject
+    {
+        $id = Address::of(Federation::LOCAL.'/objects/1');
+
+        return new PublishedObject($id, Address::of(Federation::LOCAL), ['id' => $id->value, 'type' => 'Note', 'content' => $content, 'to' => [Activity::PUBLIC]], true, Federation::at());
     }
 
     private function log(string $line): void

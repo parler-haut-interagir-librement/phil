@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=41aa67ca9f2003adc6a1722c4c4c10d0290a367f93aeb465489d0d59711c8b5e -->
+<!-- phil-dev source-sha256=c2f836e51059f504980522e9f48f22238909f049a868493b64430b9055569c52 -->
 # Publier et suivre
 
 ## Les textes
@@ -82,7 +82,8 @@ public function __invoke(ActivityReceived $event): void
 ```
 
 Un `Create` est annoncé deux fois : en entier, pour Lemmy et Mbin, et par son adresse, pour Mastodon. Un `Announce` n'est
-jamais annoncé de nouveau.
+jamais annoncé de nouveau. Annoncez aussi les `Update` et les `Delete` des membres : une livraison qui attend encore ne
+ramène alors plus l'ancien texte.
 
 Une activité reçue dans l'`Announce` d'un groupe d'un autre serveur n'est que la parole de ce groupe : rien n'y prouve qui
 l'a écrite.

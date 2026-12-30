@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=98c77a48825e060f1d9fa0018124b4a7b2fc43e45a032ee047e63970456e9138 -->
+<!-- phil-dev source-sha256=bb8891eac54d1e71058be2c3f2d50a099832ffd4c02f6a5315783766e34fb370 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension ne sont stables qu'à partir de sa version 1.0. D'ici là, une version
@@ -13,7 +13,7 @@ mineure peut les changer, et son CHANGELOG dit comment.
 | Dire à un membre que quelqu'un demande à le suivre | Écouter `Application\Event\FollowRequested` |
 | Effacer ce qui reste d'un acteur disparu d'un autre serveur | Écouter `Application\Event\RemoteActorGone` |
 | Écrire l'annonce d'une page | Écrire un service `Application\Contract\PageNotes` et le nommer dans `pages.notes` |
-| Livrer autrement | Faire de `Application\Contract\DeliveryQueue` un alias de votre service, qui appelle `Deliverer::deliver()` |
+| Livrer autrement | Faire de `Application\Contract\DeliveryQueue` un alias de votre service, qui appelle `Deliverer::deliver()` ; s'il livre plus tard ou réessaie, il appelle `CurrentTexts::refresh()` avant chaque essai et abandonne une livraison pour laquelle il répond null |
 | Lire les autres serveurs autrement | Faire un alias de `Application\Contract\RemoteActors` ou de `Application\Contract\Transport` |
 
 ## LocalActors

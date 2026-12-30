@@ -45,6 +45,7 @@ Every public type of the package, with its role.
 | `Application\Signature\Digest` | The SHA-256 `Digest` of a body. |
 | `Application\Delivery\Delivery` | An activity to deliver to one inbox. |
 | `Application\Delivery\Deliverer` | Signs and posts a delivery. |
+| `Application\Delivery\CurrentTexts` | Keeps a delivery that waited from sending a text deleted or corrected since. |
 | `Application\Delivery\DeliveryOutcome` | `Delivered`, `Retry`, `Abandoned`, `SignerGone`. |
 | `Infrastructure\Http\WebFingerController` | `GET /.well-known/webfinger`. |
 | `Infrastructure\Http\ActorController` | `GET /actors/{username}`. |

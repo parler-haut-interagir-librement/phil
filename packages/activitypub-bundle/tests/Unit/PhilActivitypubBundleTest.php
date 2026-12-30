@@ -9,6 +9,7 @@ use Phil\ActivitypubBundle\Application\Contract\DeliveryQueue;
 use Phil\ActivitypubBundle\Application\Contract\LocalActors;
 use Phil\ActivitypubBundle\Application\Contract\RemoteActors;
 use Phil\ActivitypubBundle\Application\Contract\Transport;
+use Phil\ActivitypubBundle\Application\Delivery\CurrentTexts;
 use Phil\ActivitypubBundle\Application\Delivery\Deliverer;
 use Phil\ActivitypubBundle\Application\Delivery\ServerWatch;
 use Phil\ActivitypubBundle\Application\Departure;
@@ -269,7 +270,7 @@ final class PhilActivitypubBundleTest extends TestCase
         self::assertEquals([new Reference(ServerFailureStore::class), new Reference(ClockInterface::class), 3], $container->getDefinition(ServerWatch::class)->getArguments());
         self::assertEquals([
             new Reference(Deliverer::class), new Reference(ServerWatch::class), new Reference(InstancePolicy::class), new Reference(MessengerDeliveryQueue::class),
-            new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+            new Reference(CurrentTexts::class), new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
         ], $container->getDefinition(DeliverActivityHandler::class)->getArguments());
         self::assertSame([[]], $container->getDefinition(DeliverActivityHandler::class)->getTag('messenger.message_handler'));
         self::assertFalse($container->has(ImmediateDeliveryQueue::class));

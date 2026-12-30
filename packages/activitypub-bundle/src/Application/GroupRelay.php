@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\ActivitypubBundle\Application;
 
 use InvalidArgumentException;
+use Phil\ActivitypubBundle\Application\Delivery\CurrentTexts;
 use Phil\ActivitypubBundle\Domain\ActivityType;
 use Phil\ActivitypubBundle\Domain\ActorType;
 use Phil\ActivitypubBundle\Domain\ValueObject\Activity;
@@ -22,6 +23,7 @@ final readonly class GroupRelay
 
     public function __construct(
         private Outbox $outbox,
+        private ?CurrentTexts $texts = null,
     ) {
     }
 
@@ -45,6 +47,8 @@ final readonly class GroupRelay
             throw new InvalidArgumentException(\sprintf('The group "%s" cannot announce "%s": it is not written to it, or not to announce.', $group->actor->id->value, $activity->id->value));
         }
 
+        // Before the deliveries leave, so that one waiting since is not tried again with the former text.
+        $this->texts?->relayed($activity);
         $document = [] === $activity->document ? $activity->toJsonLd() : $activity->document;
         unset($document['@context']);
         $deliveries = $this->outbox->publish($group, $this->activity($group, $activity->id->value, $document));

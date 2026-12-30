@@ -12,6 +12,7 @@ use Phil\ActivitypubBundle\Application\Contract\LocalActors;
 use Phil\ActivitypubBundle\Application\Contract\RemoteActors;
 use Phil\ActivitypubBundle\Application\Contract\RemoteWebFinger;
 use Phil\ActivitypubBundle\Application\Contract\Transport;
+use Phil\ActivitypubBundle\Application\Delivery\CurrentTexts;
 use Phil\ActivitypubBundle\Application\Delivery\Deliverer;
 use Phil\ActivitypubBundle\Application\Delivery\ServerWatch;
 use Phil\ActivitypubBundle\Application\Departure;
@@ -317,6 +318,7 @@ final class PhilActivitypubBundle extends AbstractBundle
                     new Reference(ServerWatch::class),
                     new Reference(InstancePolicy::class),
                     new Reference(MessengerDeliveryQueue::class),
+                    new Reference(CurrentTexts::class),
                     new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 ])
                 ->tag('messenger.message_handler');
@@ -354,7 +356,8 @@ final class PhilActivitypubBundle extends AbstractBundle
             ->args([new Reference('event_dispatcher'), new Reference(ClockInterface::class), $hosts])
             ->tag('kernel.event_listener', ['event' => ActivityReceived::class]);
         $services->set(Publisher::class)->args([new Reference(ObjectStore::class), new Reference(Outbox::class), new Reference(ClockInterface::class)])->public();
-        $services->set(GroupRelay::class)->args([new Reference(Outbox::class)])->public();
+        $services->set(CurrentTexts::class)->args([new Reference(ObjectStore::class), new Reference(ClockInterface::class)])->public();
+        $services->set(GroupRelay::class)->args([new Reference(Outbox::class), new Reference(CurrentTexts::class)])->public();
         $services->set(Votes::class)->args([new Reference(Outbox::class), $config['federate_votes']])->public();
         $services->set(SafeHttpDocuments::class)->args([new Reference('phil_activitypub.http_client'), $signer, $localhost]);
         $services->set(SafeHttpWebFinger::class)->args([new Reference(SafeHttpDocuments::class), $debug]);

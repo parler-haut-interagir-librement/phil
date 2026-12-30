@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\ActivitypubBundle\Infrastructure\Messenger;
 
+use Phil\ActivitypubBundle\Application\Delivery\CurrentTexts;
 use Phil\ActivitypubBundle\Application\Delivery\Deliverer;
 use Phil\ActivitypubBundle\Application\Delivery\Delivery;
 use Phil\ActivitypubBundle\Application\Delivery\DeliveryOutcome;
@@ -15,7 +16,8 @@ use Psr\Log\LoggerInterface;
 /**
  * Delivers a message, and sends it back to its transport with a longer wait each time its server is silent: the waits are
  * the bundle's own, since the three quick retries Messenger makes by default would give up on a server that restarts.
- * After the last one, some four days later, the delivery is dropped.
+ * After the last one, some four days later, the delivery is dropped. A text deleted or corrected since is not sent as it
+ * was: see CurrentTexts.
  */
 final readonly class DeliverActivityHandler
 {
@@ -27,6 +29,7 @@ final readonly class DeliverActivityHandler
         private ServerWatch $servers,
         private InstancePolicy $policy,
         private MessengerDeliveryQueue $queue,
+        private CurrentTexts $texts,
         private ?LoggerInterface $logger = null,
     ) {
     }
@@ -38,6 +41,12 @@ final readonly class DeliverActivityHandler
 
         // The server may have been blocked, or found dead, since the message was queued.
         if (!$this->policy->allows($host) || !array_any($delivery->servers, $this->policy->allows(...)) || $this->servers->isDead($host)) {
+            return;
+        }
+
+        $delivery = $this->texts->refresh($delivery);
+
+        if (!$delivery instanceof Delivery) {
             return;
         }
 
@@ -68,6 +77,6 @@ final readonly class DeliverActivityHandler
 
         // Up to a tenth more, so that the deliveries of one moment do not all come back together.
         $wait += random_int(0, intdiv($wait, 10));
-        $this->queue->dispatch(new DeliverActivity($message->inbox, $message->actor, $message->body, $message->servers, $message->tries + 1), $wait);
+        $this->queue->dispatch(new DeliverActivity($message->inbox, $message->actor, $delivery->body, $message->servers, $message->tries + 1), $wait);
     }
 }
