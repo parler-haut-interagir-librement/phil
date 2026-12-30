@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a7fc1cdd1384c8fc1daacaeb058cfd409fa2e5a448b36ec5e7fbe7d6f35c2de3 -->
+<!-- phil-dev source-sha256=aed9684a4b207ef56397edf60766095047ef1cdefa7a4d5af61c5f989f0a389d -->
 # Référence
 
 | Type | Genre | Rôle |
@@ -11,16 +11,19 @@
 | `Domain\Model\Attachment`, `AbandonmentCount` | entités | Un fichier joint à une entrée ; les fois où un formulaire a été quitté après un champ, pour le schéma |
 | `Domain\Contract\ConditionEvaluator`, `FieldSealer`, `ChoicePlaces` | interfaces | Les conditions ; le scellement des valeurs sensibles ; les places dans les choix |
 | `Domain\Contract\AttachmentStore`, `EntryAttachments`, `AbandonmentCounts` | interfaces | Supprimer un fichier joint ; les fichiers des entrées ; les fois où un formulaire a été quitté |
+| `Domain\Contract\SentForms` | interface | Si la même page a déjà été envoyée |
 | `Domain\Logic\BasicConditions` | `final readonly class` | Les conditions `==`, `!=` et `in` sur un champ |
 | `Domain\Field\FieldType` | enum | Ce qu'un champ accepte |
 | `Domain\Repository\FormRepository` | interface | Enregistrer, trouver, lister, ce qui a expiré, les entrées qui concernent une personne |
-| `Domain\Subject\EmailDigester` | interface | L'empreinte à clé d'une adresse |
+| `Domain\Subject\EmailDigester`, `PreviousEmailDigests` | interfaces | L'empreinte à clé d'une adresse ; celles sous les clés remplacées |
 | `Domain\Exception\FormsException`, `InvalidForm`, `InvalidEntry`, `UnreadableValue`, `UnsealedSensitiveField` | exceptions | Tout ce que le bundle lance ; `UnsealedSensitiveField` pour un formulaire qui a un champ sensible et aucun scelleur |
 | `Domain\Exception\InvalidAttachment` | exception | Un fichier qui ne peut être joint |
+| `Domain\Exception\AlreadySent` | exception | La même page envoyée deux fois en même temps, son entrée déjà conservée |
 | `Application\Submissions` | `final readonly class` | Accepte une entrée et ses places, avertit les notificateurs |
 | `Application\SealedValues` | `final readonly class` | Les valeurs d'une entrée, celles qui sont scellées étant ouvertes |
 | `Application\Retention` | `final readonly class` | Supprime ce qui a expiré |
 | `Application\HmacEmailDigester` | `final readonly class` | HMAC-SHA256 de l'adresse normalisée |
+| `Application\SentKeys` | `final readonly class` | L'empreinte à clé d'une page envoyée et de ses valeurs |
 | `Application\CurrentSubject` | interface | L'identifiant de la personne qui envoie un formulaire |
 | `Application\Contract\PersonalLinks`, `Application\LinkAccess` | interface, valeur | Les liens qui ouvrent un formulaire pour une personne ; ce qu'ouvre l'un d'eux |
 | `Application\EntryNotifier`, `NotificationFailed` | interface, exception | Avertir quelqu'un d'une entrée |

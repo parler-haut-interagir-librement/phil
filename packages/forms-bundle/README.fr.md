@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=749513d2c921645f9e922a3b05bede41e651de1fba23574ebf8063c7c15a55c2 -->
+<!-- phil-dev source-sha256=b6efcc9b5aa229edddc63e45ddbea1ea5c6b741a22bfcb4c86507c3ff698f513 -->
 # phil/forms-bundle
 
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/parler-haut-interagir-librement/forms-bundle/badge)](https://scorecard.dev/viewer/?uri=github.com/parler-haut-interagir-librement/forms-bundle)
@@ -68,6 +68,7 @@ notificateur qui échoue ne fait rien perdre.
 | [Points d'extension](doc/fr/extension-points.md) | Ce qu'une application implémente, configure, remplace ou utilise. |
 | [Tests](doc/fr/testing.md) | La façon dont le bundle est testé. |
 | [Référence](doc/fr/reference.md) | Chaque type du bundle. |
+| [Mise à niveau](UPGRADE.fr.md) | Ce qui change d'une version mineure à la suivante, et quoi faire. |
 
 ## Démarrage rapide
 

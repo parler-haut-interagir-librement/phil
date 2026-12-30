@@ -7,6 +7,7 @@ namespace Phil\FormsBundle;
 use LogicException;
 use Override;
 use Phil\FormsBundle\Application\CurrentSubject;
+use Phil\FormsBundle\Application\HmacEmailDigester;
 use Phil\FormsBundle\Infrastructure\DependencyInjection\FieldSealerPass;
 use Phil\FormsBundle\Infrastructure\DependencyInjection\FormsServices;
 use Phil\FormsBundle\Infrastructure\Form\EntryType;
@@ -82,9 +83,17 @@ final class PhilFormsBundle extends AbstractBundle
                     ->cannotBeEmpty()
                 ->end()
                 ->scalarNode('digest_key')
-                    ->info('The key of the digests of the addresses that name the person an entry is about. Changing it loses the entries already kept to access and erasure requests by address.')
+                    ->info('The key of the digests of the addresses that name the person an entry is about. Changing it loses the entries already kept to access and erasure requests by address, unless previous_digest_keys keeps the old one.')
                     ->defaultValue('%kernel.secret%')
                     ->cannotBeEmpty()
+                ->end()
+                ->arrayNode('previous_digest_keys')
+                    ->info(\sprintf('The keys "digest_key" replaced, newest first: access and erasure requests by address still find the entries kept under them. Drop one once the longest retention of your forms has passed; %d at most.', HmacEmailDigester::MAX_PREVIOUS))
+                    ->scalarPrototype()->cannotBeEmpty()->end()
+                    ->validate()
+                        ->ifTrue(static fn (array $keys): bool => \count($keys) > HmacEmailDigester::MAX_PREVIOUS)
+                        ->thenInvalid(\sprintf('At most %d previous keys are read: drop the oldest; %%s given.', HmacEmailDigester::MAX_PREVIOUS))
+                    ->end()
                 ->end()
                 ->booleanNode('allow_unsealed_sensitive')
                     ->info('Keeps the values of sensitive fields as sent when no sealer is configured, instead of refusing a form with a sensitive field. A conscious choice: those values then lie in the database in the clear.')
@@ -165,7 +174,7 @@ final class PhilFormsBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{sender: ?string, subject_prefix: string, webhook_secret: ?string, template: string, digest_key: string, allow_unsealed_sensitive: bool, sealing: array{key: ?string, kms: ?string}, abandonment: bool, links: array{keys: list<string>}} $config */
+        /** @var array{sender: ?string, subject_prefix: string, webhook_secret: ?string, template: string, digest_key: string, previous_digest_keys: list<string>, allow_unsealed_sensitive: bool, sealing: array{key: ?string, kms: ?string}, abandonment: bool, links: array{keys: list<string>}} $config */
         FormsServices::register($builder, $config);
     }
 }

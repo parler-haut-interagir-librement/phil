@@ -30,7 +30,7 @@ final class BinaryKeysListenerTest extends TestCase
                 'phil_form_abandonment' => ['field_name', 'form'],
                 'phil_form_attachment' => ['entry', 'id', 'reference'],
                 'phil_form_choice_count' => ['choice', 'field_name', 'form'],
-                'phil_form_entry' => ['email_digest', 'form', 'id', 'locale', 'subject'],
+                'phil_form_entry' => ['email_digest', 'form', 'id', 'locale', 'sent_key', 'subject'],
             ], $this->binaryColumns($this->schema(DriverManager::getConnection(['driver' => 'pdo_mysql', 'serverVersion' => $version]))), $version);
         }
     }

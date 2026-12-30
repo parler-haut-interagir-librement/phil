@@ -21,7 +21,7 @@ final class MySqlBinaryKeysTest extends ServerBinaryKeysTestCase
     private const array BINARY = [
         'phil_form' => ['form_key', 'id'],
         'phil_form_choice_count' => ['choice', 'field_name', 'form'],
-        'phil_form_entry' => ['email_digest', 'form', 'id', 'locale', 'subject'],
+        'phil_form_entry' => ['email_digest', 'form', 'id', 'locale', 'sent_key', 'subject'],
     ];
 
     public function testTheKeysAreBinaryOnTheServer(): void

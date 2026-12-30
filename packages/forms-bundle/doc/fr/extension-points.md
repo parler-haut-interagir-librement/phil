@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4f5db21946332a19d94bacf182b986e688b0c48bf72769268b7c369200e19428 -->
+<!-- phil-dev source-sha256=ac1c2ae3f5bbfd012f0e98955cf51c96b71b04203a43a0d21265b164a7757f7f -->
 # Points d'extension
 
 Ce qu'une application implémente, étiquette, configure ou surcharge. La protection contre le pourriel vient de
@@ -109,14 +109,21 @@ alias de `DoctrineAbandonmentCounts` : `add()`, `of()` et `reset()`. Voir
 
 `Phil\FormsBundle\Domain\Repository\FormRepository` : les formulaires et les entrées, un alias public de
 `DoctrineFormRepository`. Un stockage propre à l'application garde `expired()` borné par sa limite et `about()` indexé
-sur le sujet et l'empreinte d'adresse, pour que la conservation et les demandes liées à la vie privée ne lisent jamais
+sur le sujet et les empreintes d'adresse, pour que la conservation et les demandes liées à la vie privée ne lisent jamais
 toutes les entrées.
+
+### `SentForms`
+
+`Phil\FormsBundle\Domain\Contract\SentForms` : si la même page a déjà été envoyée, un alias de `DoctrineFormRepository`.
+Un stockage propre à l'application garde `Entry::$sentKey` unique et lève `AlreadySent` dans `save()` quand elle est
+prise. Voir [Entrées](entries.md#la-même-page-envoyée-deux-fois).
 
 ### `EmailDigester`
 
 `Phil\FormsBundle\Domain\Subject\EmailDigester` : l'empreinte qu'une entrée conserve d'une adresse. `HmacEmailDigester`
 est le HMAC-SHA256 de l'adresse sans espaces aux extrémités et en minuscules, sous une clé dérivée de `digest_key` par HKDF-SHA256 sous
-`HmacEmailDigester::USAGE`.
+`HmacEmailDigester::USAGE`. Un service qui implémente aussi `PreviousEmailDigests` trouve encore les entrées conservées
+sous les clés qu'il a remplacées.
 
 ## Configuration
 
@@ -125,7 +132,7 @@ est le HMAC-SHA256 de l'adresse sans espaces aux extrémités et en minuscules, 
 | `sender`, `subject_prefix` | Le courriel d'une entrée ; sans expéditeur, pas de courriel |
 | `webhook_secret` | La clé de signature du webhook ; sans elle, pas de webhook |
 | `template` | La page d'un formulaire |
-| `digest_key` | La clé des empreintes d'adresses ; la changer rend les entrées déjà conservées introuvables pour les demandes par adresse |
+| `digest_key` | La clé des empreintes d'adresses ; la changer rend les entrées déjà conservées introuvables pour les demandes par adresse, sauf si `previous_digest_keys` garde l'ancienne |
 | `sealing.key`, `sealing.kms` | La clé maîtresse et le client du composant KeyManagement de Symfony qui scellent les valeurs sensibles ; sans clé, pas de scelleur |
 | `allow_unsealed_sensitive` | Conserve les valeurs sensibles telles qu'envoyées quand aucun scelleur n'est configuré, au lieu de refuser le formulaire |
 | `abandonment` | Compte, par champ, les formulaires quittés sans être envoyés |

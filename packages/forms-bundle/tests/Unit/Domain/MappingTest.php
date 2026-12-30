@@ -60,6 +60,7 @@ final class MappingTest extends TestCase
             'subject' => ['subject', 'string', 255, true, null],
             'emailDigest' => ['email_digest', 'string', 64, true, null],
             'sealed' => ['sealed_fields', 'json', null, false, null],
+            'sentKey' => ['sent_key', 'string', 64, true, null],
         ]], [$entry->getTableName(), $this->columns($entry)]);
         self::assertArrayNotHasKey('default', $entry->fieldMappings['sealed']->options ?? [], 'MySQL refuses a literal default on a JSON column.');
 
@@ -87,6 +88,7 @@ final class MappingTest extends TestCase
         self::assertInstanceOf(ManyToOneAssociationMapping::class, $abandonmentForm);
         self::assertSame([['form', 'id', false, 'CASCADE']], array_map(static fn (JoinColumnMapping $column): array => [$column->name, $column->referencedColumnName, $column->nullable, $column->onDelete], $abandonmentForm->joinColumns));
         self::assertSame([['columns' => ['purge_after']], ['columns' => ['subject']], ['columns' => ['email_digest']]], array_values($entry->table['indexes'] ?? []));
+        self::assertSame([['columns' => ['sent_key']]], array_values($entry->table['uniqueConstraints'] ?? []));
         $mapping = $entry->getAssociationMapping('form');
         self::assertInstanceOf(ManyToOneAssociationMapping::class, $mapping);
         self::assertSame([['form', 'id', false, 'CASCADE']], array_map(static fn (JoinColumnMapping $column): array => [$column->name, $column->referencedColumnName, $column->nullable, $column->onDelete], $mapping->joinColumns));

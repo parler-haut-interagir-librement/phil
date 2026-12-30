@@ -14,6 +14,7 @@ use Phil\FormsBundle\Application\EntryNotifier;
 use Phil\FormsBundle\Application\HmacEmailDigester;
 use Phil\FormsBundle\Application\Retention;
 use Phil\FormsBundle\Application\SealedValues;
+use Phil\FormsBundle\Application\SentKeys;
 use Phil\FormsBundle\Application\Submissions;
 use Phil\FormsBundle\Domain\Contract\AbandonmentCounts;
 use Phil\FormsBundle\Domain\Contract\AttachmentStore;
@@ -21,6 +22,7 @@ use Phil\FormsBundle\Domain\Contract\ChoicePlaces;
 use Phil\FormsBundle\Domain\Contract\ConditionEvaluator;
 use Phil\FormsBundle\Domain\Contract\EntryAttachments;
 use Phil\FormsBundle\Domain\Contract\FieldSealer;
+use Phil\FormsBundle\Domain\Contract\SentForms;
 use Phil\FormsBundle\Domain\Logic\BasicConditions;
 use Phil\FormsBundle\Domain\Repository\FormRepository;
 use Phil\FormsBundle\Infrastructure\AccessLinks\AccessLinksPersonalLinks;
@@ -71,9 +73,10 @@ final class PhilFormsBundleTest extends TestCase
         $repository = new Reference(FormRepository::class);
 
         self::assertSame('phil_forms', $this->extension()->getAlias());
-        self::assertSame(['service_container', DoctrineFormRepository::class, DoctrineAttachments::class, DoctrineAbandonmentCounts::class, BinaryKeysListener::class, BasicConditions::class, HmacEmailDigester::class, SealedValues::class, Submissions::class, Retention::class, EntryType::class, FormController::class, AbandonmentController::class, EmailNotifier::class, PhilFormsBundle::WEBHOOK_CLIENT, WebhookNotifier::class, FormEntriesPrivacy::class, PurgeEntriesCommand::class, RereadWebhooksCommand::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', DoctrineFormRepository::class, DoctrineAttachments::class, DoctrineAbandonmentCounts::class, BinaryKeysListener::class, BasicConditions::class, HmacEmailDigester::class, SentKeys::class, SealedValues::class, Submissions::class, Retention::class, EntryType::class, FormController::class, AbandonmentController::class, EmailNotifier::class, PhilFormsBundle::WEBHOOK_CLIENT, WebhookNotifier::class, FormEntriesPrivacy::class, PurgeEntriesCommand::class, RereadWebhooksCommand::class], array_keys($container->getDefinitions()));
         self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
-        self::assertSame(['%kernel.secret%'], $container->getDefinition(HmacEmailDigester::class)->getArguments());
+        self::assertSame(DoctrineFormRepository::class, (string) $container->getAlias(SentForms::class));
+        self::assertSame(['%kernel.secret%', []], $container->getDefinition(HmacEmailDigester::class)->getArguments());
         $digester = new Reference(HmacEmailDigester::class);
         $entityManager = new Reference('doctrine.orm.entity_manager');
         $logger = new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE);
@@ -98,7 +101,7 @@ final class PhilFormsBundleTest extends TestCase
         self::assertTrue($container->getDefinition(EntryType::class)->hasTag('form.type'));
         self::assertEquals([$sealer, false, true, $logic, $clock, $translator], $container->getDefinition(EntryType::class)->getArguments(), 'phil/form-logic installed, the conditions apply in the browser too');
         $controller = $container->getDefinition(FormController::class);
-        self::assertEquals([$repository, new Reference(Submissions::class), new Reference('form.factory'), new Reference('twig'), 'forms/page.html.twig', $translator, new Reference(CurrentSubject::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(PersonalLinks::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), false], $controller->getArguments());
+        self::assertEquals([$repository, new Reference(Submissions::class), new Reference('form.factory'), new Reference('twig'), 'forms/page.html.twig', $translator, new Reference(CurrentSubject::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(PersonalLinks::class, ContainerInterface::NULL_ON_INVALID_REFERENCE), false, new Reference(SentKeys::class), new Reference(SentForms::class)], $controller->getArguments());
         self::assertTrue($controller->hasTag('controller.service_arguments'));
         self::assertTrue($controller->isPublic());
         $abandonment = $container->getDefinition(AbandonmentController::class);
@@ -252,10 +255,26 @@ final class PhilFormsBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(WebhookNotifier::class));
         self::assertSame('@PhilForms/form.html.twig', $container->getDefinition(FormController::class)->getArgument(4));
         self::assertSame('', $this->load([['sender' => 'site@example.com']])->getDefinition(EmailNotifier::class)->getArgument(2));
-        self::assertSame(['s3cret'], $this->load([['digest_key' => 's3cret']])->getDefinition(HmacEmailDigester::class)->getArguments());
+        self::assertSame(['s3cret', []], $this->load([['digest_key' => 's3cret']])->getDefinition(HmacEmailDigester::class)->getArguments());
+        self::assertSame(['s3cret'], $this->load([['digest_key' => 's3cret']])->getDefinition(SentKeys::class)->getArguments());
         $this->expectExceptionMessageIsOrContains('The path "phil_forms.template" cannot contain an empty value, but got "".');
 
         $this->load([['template' => '']]);
+    }
+
+    public function testTheKeysReplacedAreGivenToTheDigester(): void
+    {
+        $seven = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+        self::assertSame(['new', $seven], $this->load([['digest_key' => 'new', 'previous_digest_keys' => $seven]])->getDefinition(HmacEmailDigester::class)->getArguments());
+
+        foreach (['At most 7 previous keys are read' => [...$seven, 'h'], 'cannot contain an empty value' => ['']] as $message => $keys) {
+            try {
+                $this->load([['previous_digest_keys' => $keys]]);
+                self::fail($message);
+            } catch (InvalidConfigurationException $invalid) {
+                self::assertStringContainsString($message, $invalid->getMessage());
+            }
+        }
     }
 
     public function testTheSignedInUserIsTheSubjectUnlessTheApplicationNamesAnother(): void

@@ -204,7 +204,7 @@ final class ChoicePlacesTest extends TestCase
             }
 
             #[Override]
-            public function about(string $subject, string $emailDigest): array
+            public function about(string $subject, string ...$emailDigests): array
             {
                 return [];
             }

@@ -10,16 +10,19 @@
 | `Domain\Model\Attachment`, `AbandonmentCount` | entities | A file attached to an entry; the times a form was left after a field, for the schema |
 | `Domain\Contract\ConditionEvaluator`, `FieldSealer`, `ChoicePlaces` | interfaces | Conditions; sealing sensitive values; places in choices |
 | `Domain\Contract\AttachmentStore`, `EntryAttachments`, `AbandonmentCounts` | interfaces | Deleting an attached file; the files of entries; the times a form was left |
+| `Domain\Contract\SentForms` | interface | Whether the same page was already sent |
 | `Domain\Logic\BasicConditions` | `final readonly class` | The conditions `==`, `!=` and `in` on one field |
 | `Domain\Field\FieldType` | enum | What a field takes |
 | `Domain\Repository\FormRepository` | interface | Saving, finding, listing, what has expired, the entries about a person |
-| `Domain\Subject\EmailDigester` | interface | The keyed digest of an address |
+| `Domain\Subject\EmailDigester`, `PreviousEmailDigests` | interfaces | The keyed digest of an address; those under the keys replaced |
 | `Domain\Exception\FormsException`, `InvalidForm`, `InvalidEntry`, `UnreadableValue`, `UnsealedSensitiveField` | exceptions | Everything the bundle throws; `UnsealedSensitiveField` for a form with a sensitive field and no sealer |
 | `Domain\Exception\InvalidAttachment` | exception | A file that cannot be attached |
+| `Domain\Exception\AlreadySent` | exception | The same page sent twice at once, its entry already kept |
 | `Application\Submissions` | `final readonly class` | Takes an entry and its places, tells the notifiers |
 | `Application\SealedValues` | `final readonly class` | The values of an entry, sealed ones opened |
 | `Application\Retention` | `final readonly class` | Deletes what has expired |
 | `Application\HmacEmailDigester` | `final readonly class` | HMAC-SHA256 of the address normalized |
+| `Application\SentKeys` | `final readonly class` | The keyed hash of a page sent and its values |
 | `Application\CurrentSubject` | interface | The identifier of the person sending a form |
 | `Application\Contract\PersonalLinks`, `Application\LinkAccess` | interface, value | The links that open a form for one person; what one opens |
 | `Application\EntryNotifier`, `NotificationFailed` | interface, exception | Telling someone of an entry |

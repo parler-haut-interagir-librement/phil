@@ -3,8 +3,9 @@
 ## What is kept
 
 An `Entry` holds the values, one per field asked in the form's order, when it came, its language, and when it is
-deleted, and what names the person it is about ([below](#who-an-entry-is-about)). **Nothing else** about the
-visitor is kept: no IP address, no browser, no cookie. The spam protection reads the client to limit its rate, and
+deleted, what names the person it is about ([below](#who-an-entry-is-about)), and `sent_key`, a keyed hash of the page
+sent and its values, which recognizes the same page sent twice. **Nothing else** about the visitor is kept: no IP
+address, no browser, no cookie. The spam protection reads the client to limit its rate, and
 keeps nothing either.
 
 ```php
@@ -28,8 +29,8 @@ keeps one of two things, or both:
   (`Form::identifyBy('email')`), and the entry keeps `email_digest`, the HMAC-SHA256 of the address trimmed and
   lower-cased, under a key derived from `phil_forms.digest_key` by HKDF-SHA256 for that usage alone
   (`phil_forms.email_digest`), so that the digests never match the pseudonyms another bundle keeps for the address. The address is found however it was written, and cannot be
-  tried against the digests without the key. **Changing the key** loses the entries already kept to requests by
-  address, until their retention ends. The digest reaches only the entries sent without an identifier: an entry a
+  tried against the digests without the key. [Changing the key](#changing-the-key-of-the-addresses)
+  needs the old one kept. The digest reaches only the entries sent without an identifier: an entry a
   signed-in person sent is found by their identifier alone, whatever address they typed, since a request by address
   proves only its mailbox.
 
@@ -38,7 +39,9 @@ $repository->about('member-7', $digester->digest('ada@example.com'));   // oldes
 ```
 
 With `phil/privacy-bundle`, `FormEntriesPrivacy` is the module `forms` of its access and erasure answers: the
-request's subject is looked up both as an identifier and as an address, the latter among the entries of visitors.
+request's subject is looked up both as an identifier and as an address, the latter among the entries of visitors. A
+subject that is `guest:` and an address, `guest:ada@example.com`, is a visitor's: only the address is looked up, never the
+account whose identifier is that address. Never let a person choose an account identifier that starts with `guest:`.
 Exporting gives each entry's form, dates, language and values; erasing deletes the entries and reports the store
 `phil_form_entry` as `deleted`, the same report on a second run. The emails and webhooks already sent are outside the
 bundle.
@@ -47,6 +50,37 @@ With [personal links](forms.md#a-personal-link), the export also lists the perso
 form, the moments of the link, the reminders and the entry that answered, never the digest of the link. Erasing deletes
 them, whose links open nothing any more, and reports `phil_access_link_invitation` too. They are found by the
 recipient's identifier as it was given to `invite()`.
+
+### A visitor whose address is an account's identifier
+
+When the accounts of an application are identified by their email address, a bare address names both the account and the
+visitors who typed it. The `EmailGuestSubjects` of `phil/privacy-bundle`, its default, gives the bare address. To keep the
+two apart, name your own `GuestSubjects` in `guest_requests.subjects`, which gives `guest:` and the address; first check
+the other modules of your application, as some still look up the bare address only.
+
+### Changing the key of the addresses
+
+```yaml
+# config/packages/phil_forms.yaml
+phil_forms:
+    digest_key: '%env(FORMS_DIGEST_KEY)%'
+    previous_digest_keys: ['%env(FORMS_OLD_DIGEST_KEY)%']   # newest first, seven at most
+```
+
+New entries are kept under `digest_key`; access and erasure requests by address read those kept under the previous keys
+too. Keep an old key as long as the longest retention of your forms. `digest_key` is `kernel.secret` by default: changing
+that secret changes this key too. Without the old key, a request by address finds nothing of what was kept before, and an
+erasure still says it is done.
+
+An `EmailDigester` of your own implements `PreviousEmailDigests` as well to do the same.
+
+## The same page sent twice
+
+A person who presses Send twice sends the same page twice, and the browser shows only the second answer. The entry is
+kept once, told once, and takes one place: once it is kept, the second request is answered as the first. When the first
+is still being kept, or when the values changed since, the page comes back and says it was already sent; it then holds a
+new token, and sending it again is a new entry. `Submissions::submit()` takes this key as `sentKey`, from
+`SentKeys::of()`, and throws `AlreadySent` when another request kept it meanwhile; the entity manager is then closed.
 
 ## Sensitive values
 

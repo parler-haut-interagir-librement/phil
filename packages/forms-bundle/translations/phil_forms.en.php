@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     'phil_forms.send' => 'Send',
     'phil_forms.sent' => 'Thank you: your answer was sent.',
+    'phil_forms.replayed' => 'This page was already sent. Your answer may have been received: wait a moment before sending it again.',
     'phil_forms.answered' => 'This form was already answered with this link.',
     'phil_forms.title_errors' => '%count% error: %title%|%count% errors: %title%',
     'phil_forms.email_intro' => 'A new answer to “%form%”',

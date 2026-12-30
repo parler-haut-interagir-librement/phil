@@ -7,11 +7,17 @@ namespace Phil\FormsBundle\Infrastructure\Http;
 use Phil\FormsBundle\Application\Contract\PersonalLinks;
 use Phil\FormsBundle\Application\CurrentSubject;
 use Phil\FormsBundle\Application\LinkAccess;
+use Phil\FormsBundle\Application\SentKeys;
 use Phil\FormsBundle\Application\Submissions;
+use Phil\FormsBundle\Domain\Contract\SentForms;
+use Phil\FormsBundle\Domain\Exception\AlreadySent;
 use Phil\FormsBundle\Domain\Exception\InvalidEntry;
 use Phil\FormsBundle\Domain\Model\Form;
 use Phil\FormsBundle\Domain\Repository\FormRepository;
 use Phil\FormsBundle\Infrastructure\Form\EntryType;
+use Phil\SpamProtection\Inspection\Inspection;
+use Phil\SpamProtection\Inspection\Signal;
+use Phil\SpamProtectionBundle\Infrastructure\Form\SpamProtectionTypeExtension;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormFactoryInterface;
 use Symfony\Component\Form\FormInterface;
@@ -27,6 +33,9 @@ use Twig\Environment;
  * reloading sends nothing twice. A form that does not exist or takes no entry is a `404`; values the form refuses
  * come back with a message on each field — for a disqualifying choice, the form's own message —, and the choices
  * whose places are all taken are offered disabled. The page's title counts the errors.
+ *
+ * The same page sent again with the same values — Send pressed twice — is answered as the first time once its entry is
+ * kept. When it is not kept yet, or the values changed, the page says it was already sent.
  *
  * With the personal links configured, a `token` in the address is one: the entry is then about the link's recipient,
  * whoever is signed in; a link that opens nothing is a `404`, and one already answered shows no form. Such a page is
@@ -47,6 +56,8 @@ final readonly class FormController
         private ?CurrentSubject $subject = null,
         private ?PersonalLinks $links = null,
         private bool $abandonment = false,
+        private ?SentKeys $sentKeys = null,
+        private ?SentForms $sentForms = null,
     ) {
     }
 
@@ -73,18 +84,26 @@ final readonly class FormController
             $form->handleRequest($request);
         }
 
+        $sentKey = $this->sentKey($form, $definition);
+
+        if (null !== $sentKey && !$form->isValid() && true === $this->sentForms?->wasSent($sentKey)) {
+            return $this->sent($request, $access);
+        }
+
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var array<string, mixed> $values */
             $values = $form->getData();
 
             try {
-                $entry = $this->submissions->submit($definition, $values, $request->getLocale(), $access instanceof LinkAccess ? $access->recipient : $this->subject?->current());
+                $entry = $this->submissions->submit($definition, $values, $request->getLocale(), $access instanceof LinkAccess ? $access->recipient : $this->subject?->current(), sentKey: $sentKey);
 
                 if ($this->links instanceof PersonalLinks && null !== $token) {
                     $this->links->answered($definition, $token, $entry);
                 }
 
-                return $this->guarded(new RedirectResponse($request->getBaseUrl().$request->getPathInfo().'?sent=1', Response::HTTP_SEE_OTHER), $access);
+                return $this->sent($request, $access);
+            } catch (AlreadySent) {
+                return $this->sent($request, $access);
             } catch (InvalidEntry $invalidEntry) {
                 $this->refuse($form, $definition, $values, $invalidEntry);
             }
@@ -96,11 +115,56 @@ final readonly class FormController
                 'definition' => $definition,
                 'sent' => $request->query->getBoolean('sent'),
                 'answered' => $answered,
+                'replayed' => $this->isReplayed($form),
                 'error_count' => $form->getErrors(true)->count(),
                 'abandonment_url' => $this->abandonment ? $request->getBaseUrl().$request->getPathInfo().'/abandonment' : null,
             ]),
             $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK,
         ), $access);
+    }
+
+    private function sent(Request $request, ?LinkAccess $access): Response
+    {
+        return $this->guarded(new RedirectResponse($request->getBaseUrl().$request->getPathInfo().'?sent=1', Response::HTTP_SEE_OTHER), $access);
+    }
+
+    /**
+     * What names the page sent and its values; null when nothing was sent, or without the token of a page.
+     *
+     * @template TData
+     *
+     * @param FormInterface<TData> $form
+     */
+    private function sentKey(FormInterface $form, Form $definition): ?string
+    {
+        if (!$form->isSubmitted() || !$form->has(SpamProtectionTypeExtension::TOKEN)) {
+            return null;
+        }
+
+        $token = $form->get(SpamProtectionTypeExtension::TOKEN)->getData();
+        $values = $form->getData();
+
+        return \is_string($token) && '' !== $token && \is_array($values) ? $this->sentKeys?->of($definition, $token, $values) : null;
+    }
+
+    /**
+     * Whether the form was refused because its page was already sent.
+     *
+     * @template TData
+     *
+     * @param FormInterface<TData> $form
+     */
+    private function isReplayed(FormInterface $form): bool
+    {
+        foreach ($form->getErrors() as $error) {
+            $cause = $error->getCause();
+
+            if ($cause instanceof Inspection && $cause->has(Signal::TokenReplayed)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

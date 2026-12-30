@@ -362,12 +362,13 @@ final class Form
      * @param list<string>            $tiers
      * @param bool                    $allowUnsealed whether a form with a sensitive field takes entries without a
      *                                               sealer, its sensitive values kept as sent
+     * @param string|null             $sentKey       what `SentKeys` names the page sent and its values
      *
      * @throws InvalidEntry           when a value is refused
      * @throws UnsealedSensitiveField when the form has a sensitive field, no sealer is given and `$allowUnsealed` is
      *                                false
      */
-    public function submit(array $submitted, DateTimeImmutable $at, ?string $locale = null, ?string $subject = null, ?EmailDigester $digester = null, array $tiers = [], ?ConditionEvaluator $logic = null, ?FieldSealer $sealer = null, bool $allowUnsealed = false): Entry
+    public function submit(array $submitted, DateTimeImmutable $at, ?string $locale = null, ?string $subject = null, ?EmailDigester $digester = null, array $tiers = [], ?ConditionEvaluator $logic = null, ?FieldSealer $sealer = null, bool $allowUnsealed = false, ?string $sentKey = null): Entry
     {
         $this->checkSealing($sealer, $allowUnsealed);
         $values = $this->accept($submitted, $at, $tiers, $logic);
@@ -385,7 +386,7 @@ final class Form
             }
         }
 
-        return Entry::of($this, $values, $at, $at->modify(\sprintf('+%d days', $this->retentionDays)), $locale, $subject, $digest, $id, $sealed);
+        return Entry::of($this, $values, $at, $at->modify(\sprintf('+%d days', $this->retentionDays)), $locale, $subject, $digest, $id, $sealed, $sentKey);
     }
 
     /**

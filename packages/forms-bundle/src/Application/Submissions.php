@@ -7,6 +7,7 @@ namespace Phil\FormsBundle\Application;
 use Phil\FormsBundle\Domain\Contract\ChoicePlaces;
 use Phil\FormsBundle\Domain\Contract\ConditionEvaluator;
 use Phil\FormsBundle\Domain\Contract\FieldSealer;
+use Phil\FormsBundle\Domain\Exception\AlreadySent;
 use Phil\FormsBundle\Domain\Exception\InvalidEntry;
 use Phil\FormsBundle\Domain\Exception\UnsealedSensitiveField;
 use Phil\FormsBundle\Domain\Model\Entry;
@@ -49,13 +50,15 @@ final readonly class Submissions
      * @param array<array-key, mixed> $values
      * @param string|null             $subject the identifier of the person sending it, when they are known
      * @param list<string>            $tiers   the tiers the entry is for, which choose the fields it asks
+     * @param string|null             $sentKey what `SentKeys` names the page sent and its values, kept once
      *
+     * @throws AlreadySent            when an entry with this key was kept meanwhile; the places taken are given back
      * @throws InvalidEntry
      * @throws UnsealedSensitiveField when the form has a sensitive field and no sealer is configured
      */
-    public function submit(Form $form, array $values, ?string $locale = null, ?string $subject = null, array $tiers = []): Entry
+    public function submit(Form $form, array $values, ?string $locale = null, ?string $subject = null, array $tiers = [], ?string $sentKey = null): Entry
     {
-        $entry = $form->submit($values, $this->clock->now(), $locale, $subject, $this->digester, $tiers, $this->logic, $this->sealer, $this->allowUnsealed);
+        $entry = $form->submit($values, $this->clock->now(), $locale, $subject, $this->digester, $tiers, $this->logic, $this->sealer, $this->allowUnsealed, $sentKey);
         $taken = $this->take($entry);
 
         try {

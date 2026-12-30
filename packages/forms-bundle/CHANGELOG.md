@@ -6,6 +6,34 @@ All notable changes to `phil/forms-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.6.0-alpha.
+
+**To do when upgrading**: run `doctrine:migrations:diff`, then the migration it writes, with the deployment. It adds
+`sent_key` to `phil_form_entry`, which every reading of an entry reads. See the [upgrade notes](UPGRADE.md).
+
+### Added
+
+- `previous_digest_keys` keeps the keys `digest_key` replaced, so that access and erasure requests by address still find
+  the entries kept under them. `digest_key` is `kernel.secret` by default: changing that secret made those requests find
+  nothing, and an erasure said it was done.
+- An access or erasure request whose subject is `guest:` and an address reaches only the entries of visitors, never those
+  of an account whose identifier is that address. The default `GuestSubjects` of `phil/privacy-bundle` still gives the
+  bare address: see [Entries](doc/entries.md#a-visitor-whose-address-is-an-accounts-identifier).
+
+### Changed
+
+- **Break.** `FormRepository::about()` takes any number of digests, `about(string $subject, string ...$emailDigests)`. A
+  repository of your own follows; a call with one digest is unchanged.
+- Requires `phil/spam-protection` 0.2, whose types the bundle now names itself.
+
+### Fixed
+
+- Pressing Send twice no longer shows a refusal for an answer that was received, which led people to send it again: the
+  second request is answered as the first, one entry is kept, and one place taken. A page sent again before that, or with
+  other values, says it was already sent.
+
 ## 0.5.0-alpha - 2026-12-26
 
 **To do when upgrading**: run `doctrine:migrations:diff`, then the migration it writes, with the deployment. It creates

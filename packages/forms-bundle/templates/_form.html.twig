@@ -23,6 +23,9 @@
 {%- if sent %}
     <p class="phil-form__sent" role="status">{{ 'phil_forms.sent'|trans({}, 'phil_forms') }}</p>
 {%- endif %}
+{%- if replayed ?? false %}
+    <p class="phil-form__replayed" role="status">{{ 'phil_forms.replayed'|trans({}, 'phil_forms') }}</p>
+{%- endif %}
 {%- if answered ?? false %}
     <p class="phil-form__answered" role="status">{{ 'phil_forms.answered'|trans({}, 'phil_forms') }}</p>
 {%- else %}

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3ae0dfa85b3c55c11fa0b3bb89ee6de5dbc3cb533f2bc0389abfd9a5cff7952d -->
+<!-- phil-dev source-sha256=1ece2e3bad80736353df0fc63c77b701da21f9e41428b051e35f8ed50413e3d4 -->
 # Installation
 
 | Prérequis | Version | Raison |
@@ -56,6 +56,7 @@ phil_forms:
     webhook_secret: '%env(FORMS_WEBHOOK_SECRET)%'  # whsec_…; null: no webhook
     template: '@PhilForms/form.html.twig'       # the page of a form
     digest_key: '%kernel.secret%'               # the key of the addresses' digests
+    previous_digest_keys: []                    # the keys it replaced, newest first, seven at most
     allow_unsealed_sensitive: false             # true keeps sensitive values as sent when no sealer is configured
     sealing:
         key: null                               # a master key of the KMS; null: no sealer, sensitive fields refused
@@ -79,7 +80,7 @@ Avec DoctrineBundle, le bundle mappe lui-même ses entités. Les migrations de l
 | Table | Contenu |
 |---|---|
 | `phil_form` | Un formulaire : sa clé, son titre, ses champs (JSON), ses destinataires (JSON), ses autres notifications (`notifications`, JSON), son webhook, sa conservation, s'il est ouvert, le champ de courriel qui nomme la personne (`subject_field`) |
-| `phil_form_entry` | Une entrée : son formulaire, ses valeurs (JSON), sa date d'arrivée et sa date de suppression, sa langue, l'identifiant de la personne (`subject`) et l'empreinte de son adresse (`email_digest`), chacun indexé, et les champs dont les valeurs sont scellées (`sealed_fields`, JSON) |
+| `phil_form_entry` | Une entrée : son formulaire, ses valeurs (JSON), sa date d'arrivée et sa date de suppression, sa langue, l'identifiant de la personne (`subject`) et l'empreinte de son adresse (`email_digest`), chacun indexé, les champs dont les valeurs sont scellées (`sealed_fields`, JSON), et l'empreinte à clé de la page envoyée (`sent_key`), unique |
 | `phil_form_choice_count` | Les places occupées dans un choix : son formulaire, son champ (`field_name`) et son choix, la clé, et le décompte (`taken`) |
 | `phil_form_attachment` | Un fichier joint à une entrée : sa référence, unique, et son entrée, nulle une fois l'entrée partie et le fichier encore à supprimer |
 | `phil_form_abandonment` | Les fois où un formulaire a été quitté après un champ : son formulaire et son champ (`field_name`), la clé, et le décompte (`abandoned`) |
@@ -99,7 +100,7 @@ MariaDB ; l'association elle-même reste la même sur toutes les plateformes.
 | Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
 |---|---|
 | `phil_form` | `id`, `form_key` |
-| `phil_form_entry` | `id`, `form`, `locale`, `subject`, `email_digest` |
+| `phil_form_entry` | `id`, `form`, `locale`, `subject`, `email_digest`, `sent_key` |
 | `phil_form_choice_count` | `form`, `field_name`, `choice` |
 | `phil_form_attachment` | `id`, `entry`, `reference` |
 | `phil_form_abandonment` | `form`, `field_name` |
@@ -108,6 +109,11 @@ Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et l
 plateforme de la connexion : la collation par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ne distingue ni la casse ni les
 accents. Les collations par défaut de PostgreSQL sont déterministes, égales seulement quand les octets le sont, et
 SQLite compare les octets : leurs colonnes gardent la valeur par défaut.
+
+#### Mise à niveau depuis 0.5
+
+`doctrine:migrations:diff` écrit la migration qui ajoute `sent_key` à `phil_form_entry`. Exécutez-la avec le
+déploiement : toute lecture d'une entrée la lit. Voir les [notes de mise à niveau](../../UPGRADE.fr.md).
 
 #### Mise à jour depuis la 0.4
 
@@ -163,6 +169,7 @@ l'ancienne collation, donc les colonnes d'une clé unique n'ont pas besoin de v�
 | `webhook_secret` | `null` | Le secret de Standard Webhooks, `whsec_…` ; null ne poste à aucun webhook |
 | `template` | `@PhilForms/form.html.twig` | La page d'un formulaire |
 | `digest_key` | `%kernel.secret%` | La clé des empreintes d'adresses qui nomment la personne que concerne une entrée |
+| `previous_digest_keys` | `[]` | Les clés que `digest_key` a remplacées, la plus récente d'abord, sept au plus ; voir [Changer la clé](entries.md#changer-la-clé-des-adresses) |
 | `allow_unsealed_sensitive` | `false` | Conserve les valeurs sensibles telles qu'envoyées quand aucun scelleur n'est configuré, au lieu de refuser un formulaire qui a un champ sensible ; voir l'avertissement dans [Entrées et conservation](entries.md#conserver-les-valeurs-sensibles-telles-quenvoyees) |
 | `sealing.key` | `null` | La clé maîtresse du KMS qui scelle les valeurs sensibles ; null ne configure aucun scelleur |
 | `sealing.kms` | `null` | Le service d'un client du composant KeyManagement ; null pour son client par défaut |

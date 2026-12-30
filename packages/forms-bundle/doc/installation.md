@@ -54,6 +54,7 @@ phil_forms:
     webhook_secret: '%env(FORMS_WEBHOOK_SECRET)%'  # whsec_…; null: no webhook
     template: '@PhilForms/form.html.twig'       # the page of a form
     digest_key: '%kernel.secret%'               # the key of the addresses' digests
+    previous_digest_keys: []                    # the keys it replaced, newest first, seven at most
     allow_unsealed_sensitive: false             # true keeps sensitive values as sent when no sealer is configured
     sealing:
         key: null                               # a master key of the KMS; null: no sealer, sensitive fields refused
@@ -77,7 +78,7 @@ With DoctrineBundle, the bundle maps its entities itself. The application's migr
 | Table | Holds |
 |---|---|
 | `phil_form` | A form: its key, title, fields (JSON), recipients (JSON), other notifications (`notifications`, JSON), webhook, retention, whether it is open, the email field that names the person (`subject_field`) |
-| `phil_form_entry` | An entry: its form, values (JSON), when it came and when it is deleted, its language, the identifier of the person (`subject`) and the digest of their address (`email_digest`), each indexed, and the fields whose values are sealed (`sealed_fields`, JSON) |
+| `phil_form_entry` | An entry: its form, values (JSON), when it came and when it is deleted, its language, the identifier of the person (`subject`) and the digest of their address (`email_digest`), each indexed, the fields whose values are sealed (`sealed_fields`, JSON), and the keyed hash of the page sent (`sent_key`), unique |
 | `phil_form_choice_count` | The places taken in a choice: its form, field (`field_name`) and choice, the key, and the count (`taken`) |
 | `phil_form_attachment` | A file attached to an entry: its reference, unique, and its entry, null once the entry is gone and the file is still to delete |
 | `phil_form_abandonment` | The times a form was left after a field: its form and field (`field_name`), the key, and the count (`abandoned`) |
@@ -97,7 +98,7 @@ the mapping itself stays the same on every platform.
 | Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
 |---|---|
 | `phil_form` | `id`, `form_key` |
-| `phil_form_entry` | `id`, `form`, `locale`, `subject`, `email_digest` |
+| `phil_form_entry` | `id`, `form`, `locale`, `subject`, `email_digest`, `sent_key` |
 | `phil_form_choice_count` | `form`, `field_name`, `choice` |
 | `phil_form_attachment` | `id`, `entry`, `reference` |
 | `phil_form_abandonment` | `form`, `field_name` |
@@ -106,6 +107,11 @@ On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `ut
 connection's platform: the default collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL's
 default collations are deterministic, equal only when the bytes are, and SQLite compares bytes: their columns keep the
 default.
+
+#### Upgrading from 0.5
+
+`doctrine:migrations:diff` writes the migration that adds `sent_key` to `phil_form_entry`. Run it with the deployment:
+every reading of an entry reads it. See the [upgrade notes](../UPGRADE.md).
 
 #### Upgrading from 0.4
 
@@ -158,6 +164,7 @@ the columns of a unique key need no check.
 | `webhook_secret` | `null` | The Standard Webhooks secret, `whsec_…`; null posts to no webhook |
 | `template` | `@PhilForms/form.html.twig` | The page of a form |
 | `digest_key` | `%kernel.secret%` | The key of the digests of addresses that name the person an entry is about |
+| `previous_digest_keys` | `[]` | The keys `digest_key` replaced, newest first, seven at most; see [Changing the key](entries.md#changing-the-key-of-the-addresses) |
 | `allow_unsealed_sensitive` | `false` | Keeps sensitive values as sent when no sealer is configured, instead of refusing a form with a sensitive field; see the warning in [Entries and retention](entries.md#keeping-sensitive-values-as-sent) |
 | `sealing.key` | `null` | The master key of the KMS that seals sensitive values; null configures no sealer |
 | `sealing.kms` | `null` | The service of a client of the KeyManagement component; null for its default client |

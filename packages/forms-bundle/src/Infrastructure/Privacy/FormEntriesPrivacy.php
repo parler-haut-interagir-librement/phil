@@ -14,6 +14,7 @@ use Phil\FormsBundle\Domain\Exception\UnreadableValue;
 use Phil\FormsBundle\Domain\Model\Entry;
 use Phil\FormsBundle\Domain\Repository\FormRepository;
 use Phil\FormsBundle\Domain\Subject\EmailDigester;
+use Phil\FormsBundle\Domain\Subject\PreviousEmailDigests;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\PrivacyBundle\Application\Contract\PersonalDataExporter;
 use Phil\PrivacyBundle\Domain\Retention\ErasureEffect;
@@ -25,7 +26,8 @@ use Phil\PrivacyBundle\Domain\Subject\ModuleName;
  * The forms' part of an access or erasure request: the entries about the person, found by the identifier they
  * were known by, or by the digest of the address in a form's designated email field — the request's subject
  * being then that address. An address reaches only the entries sent without an identifier: one that a signed-in
- * person sent stays theirs, whatever address they typed. The values kept sealed are exported opened; one that no
+ * person sent stays theirs, whatever address they typed. A subject that is `guest:` and an address is a visitor's: it
+ * never reaches the entries of an account whose identifier is that address. The values kept sealed are exported opened; one that no
  * longer opens is left out, its field named under `unreadable`; the references of the files attached to the entry are
  * exported under `attachments`. The personal links sent to the identifier are exported under `invitations`, answered or
  * not. Erasing deletes the entries, their files with them, and those invitations, whose links open nothing any more.
@@ -117,6 +119,9 @@ final readonly class FormEntriesPrivacy implements PersonalDataExporter, Persona
      */
     private function entries(DataSubject $subject): array
     {
-        return $this->forms->about(Entry::subjectKey($subject->value), $this->digester->digest($subject->value));
+        $address = str_starts_with($subject->value, Entry::GUEST) ? substr($subject->value, \strlen(Entry::GUEST)) : $subject->value;
+        $previous = $this->digester instanceof PreviousEmailDigests ? $this->digester->previous($address) : [];
+
+        return $this->forms->about(Entry::subjectKey($subject->value), $this->digester->digest($address), ...$previous);
     }
 }
