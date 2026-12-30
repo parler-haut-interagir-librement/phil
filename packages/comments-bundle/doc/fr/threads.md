@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=07f777cd112639b04d929eccbc85892cd016727f09dab6165c8af7a9aba080c9 -->
+<!-- phil-dev source-sha256=f22fe6dd0874b21c8ceadedf34ae6892e7d70a7193d57b5fe01481ece4c294e7 -->
 # Fils
 
 ## Les auteurs et les ressources
@@ -29,7 +29,8 @@ $comments->openOnPage($subject, $author, 'A clear article, thank you.');        
 | `open($subject, $anchor, $author, $body, $suggestion)` | `mayComment` | Un fil sur le passage, avec son premier commentaire ; une suggestion quand `$suggestion` est un texte |
 | `openOnPage($subject, $author, $body)` | `mayComment` | Un fil sur la page entière, avec son premier commentaire |
 | `reply($thread, $author, $body)` | `mayComment` | Un commentaire ajouté à la fin |
-| `edit($comment, $author, $body)` | son auteur, ou `mayModerate` | Le texte du commentaire remplacé ; `editedAt` défini |
+| `edit($comment, $author, $body)` | son auteur, ou `mayModerate` | Le texte du commentaire remplacé, l'ancien gardé ; `editedAt` défini, sauf pour une correction faite aussitôt |
+| `history($comment, $reader, $limit)` | son auteur, ou `mayModerate`, tant qu'il peut lire la ressource | Les anciens textes du commentaire, le plus récent d'abord |
 | `delete($comment, $author)` | son auteur, ou `mayModerate` | Le commentaire retiré ; un fil laissé sans commentaire est retiré avec lui, et `null` est retourné |
 | `resolve($thread, $actor)` | `mayResolve` | `resolved`, avec qui et quand ; résoudre de nouveau ne change rien |
 | `reopen($thread, $actor)` | `mayResolve` | `open` de nouveau ; une décision sur sa suggestion tient |
@@ -41,6 +42,29 @@ et supprime ses propres commentaires tant qu'il peut encore commenter la ressour
 
 Un commentaire est du texte simple, sans espaces aux extrémités, de 1 à 10000 caractères : jamais du HTML, et le
 contrôleur l'affiche comme du texte. Les heures sont en UTC, à la seconde.
+
+## Anciens textes
+
+Chaque modification garde le texte qu'elle remplace, avec son auteur et sa date : `FormerText` porte `number`,
+`author`, `body`, `writtenAt`, `null` pour le texte publié en premier, et `replacedAt`. Une modification qui ne change
+aucun texte ne garde rien, et deux modifications au même moment n'en perdent aucun.
+
+**Une correction ne laisse rien**, ni ancien texte ni `editedAt`, quand son auteur la fait dans les cinq minutes qui
+suivent le commentaire, que personne d'autre n'a commenté dans le fil depuis et que le commentaire n'a jamais été
+modifié. `correction_seconds` règle la durée, `0` pour garder chaque modification. La modification d'un modérateur est
+toujours gardée ; `editedBy()` nomme qui a fait la dernière.
+
+Les anciens textes durent autant que leur commentaire et sont supprimés avec lui. `MemberComments` s'occupe d'un
+compte :
+
+| Appel | Ce qui se passe |
+|---|---|
+| `export($member)` | Ce que le membre a écrit : ses fils, et ses commentaires avec les anciens textes, pour une demande d'accès |
+| `forget($member)` | Ses fils et ses commentaires passent à `stand_in`, et les anciens textes de ses commentaires sont supprimés |
+
+Avec `privacy: true`, `CommentsPrivacy` répond par eux aux demandes de `phil/privacy-bundle`, comme module `comments`,
+pour une personne nommée par la référence de l'auteur, `user:42`. L'ancien texte écrit par un modérateur est indiqué
+comme n'étant pas du membre ; le modérateur n'est pas nommé.
 
 ## Les événements
 

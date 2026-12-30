@@ -4,13 +4,20 @@ declare(strict_types=1);
 
 namespace Phil\ForumBundle\Infrastructure\Doctrine;
 
+use Closure;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityNotFoundException;
 use Doctrine\ORM\QueryBuilder;
 use Override;
+use Phil\DoctrineBehaviours\Versions;
+use Phil\DoctrineBehaviours\VersionStore;
 use Phil\ForumBundle\Domain\Contract\ForumRepositoryInterface;
 use Phil\ForumBundle\Domain\Enum\ThreadSort;
 use Phil\ForumBundle\Domain\Enum\Visibility;
+use Phil\ForumBundle\Domain\Exception\PostNotFound;
+use Phil\ForumBundle\Domain\Exception\ThreadNotFound;
+use Phil\ForumBundle\Domain\FormerText;
 use Phil\ForumBundle\Domain\Model\Forum;
 use Phil\ForumBundle\Domain\Model\Post;
 use Phil\ForumBundle\Domain\Model\ReadMark;
@@ -26,6 +33,8 @@ final readonly class DoctrineForumRepository implements ForumRepositoryInterface
 {
     public function __construct(
         private EntityManagerInterface $entityManager,
+        private Versions $versions,
+        private VersionStore $store,
     ) {
     }
 
@@ -100,6 +109,8 @@ final readonly class DoctrineForumRepository implements ForumRepositoryInterface
     public function remove(Thread $thread): void
     {
         $this->entityManager->wrapInTransaction(function () use ($thread): void {
+            $this->store->delete(Thread::class, [$thread->id()]);
+            $this->store->delete(Post::class, $this->ids(Post::class, 'threadId', $thread->id()));
             $this->deleteWhere(Vote::class, 'threadId', $thread->id());
             $this->deleteWhere(Post::class, 'threadId', $thread->id());
             $this->deleteWhere(ReadMark::class, 'threadId', $thread->id());
@@ -223,6 +234,7 @@ final readonly class DoctrineForumRepository implements ForumRepositoryInterface
                 $this->deleteWhere(Vote::class, 'subjectId', $post->id());
             }
 
+            $this->store->delete(Post::class, [$post->id()]);
             $this->entityManager->remove($post);
         });
     }
@@ -438,10 +450,79 @@ final readonly class DoctrineForumRepository implements ForumRepositoryInterface
     }
 
     #[Override]
+    public function revise(Post|Thread $post, Closure $change): void
+    {
+        try {
+            $this->versions->revise($post, $change);
+        } catch (EntityNotFoundException) {
+            throw $post instanceof Post ? PostNotFound::of($post->id()) : ThreadNotFound::of($post->id());
+        }
+    }
+
+    #[Override]
+    public function isAnswered(Post|Thread $post): bool
+    {
+        $where = 't.threadId = :thread AND NOT (t.author = :author AND LENGTH(t.author) = LENGTH(:author))';
+        $parameters = ['thread' => $post instanceof Post ? $post->threadId() : $post->id(), 'author' => $post->author()];
+
+        if ($post instanceof Post) {
+            $where .= ' AND t.parentId = :parent';
+            $parameters['parent'] = $post->id();
+        }
+
+        return $this->count(Post::class, 't.id', $where, $parameters) > 0;
+    }
+
+    #[Override]
+    public function formerTexts(Post|Thread $post, int $limit): array
+    {
+        return array_map(FormerText::of(...), $this->versions->list($post, max(1, $limit)));
+    }
+
+    #[Override]
+    public function moveFormerTexts(Post|Thread $from, Post|Thread $to): void
+    {
+        $this->versions->move($from, $to);
+    }
+
+    #[Override]
+    public function writtenBy(string $author): array
+    {
+        $written = [];
+
+        foreach ([Thread::class, Post::class] as $class) {
+            /** @var list<Post|Thread> $posts */
+            $posts = $this->entityManager->createQueryBuilder()
+                ->select('x')
+                ->from($class, 'x')
+                ->where('x.author = :author AND LENGTH(x.author) = LENGTH(:author)')
+                ->setParameter('author', $author)
+                ->orderBy('x.createdAt')
+                ->addOrderBy('x.id')
+                ->getQuery()
+                ->getResult();
+            $versions = $this->store->of($class, array_map(static fn (Post|Thread $post): string => $post->id(), $posts));
+
+            foreach ($posts as $post) {
+                $written[] = [$post, array_map(FormerText::of(...), $versions[$post->id()] ?? [])];
+            }
+        }
+
+        return $written;
+    }
+
+    #[Override]
     public function reassign(string $author, string $replacement): int
     {
         return $this->entityManager->wrapInTransaction(function () use ($author, $replacement): int {
             $this->entityManager->flush();
+
+            foreach ([Thread::class, Post::class] as $class) {
+                $this->store->delete($class, $this->ids($class, 'author', $author));
+                $this->store->reattribute($class, $author, $replacement);
+                $this->update($class, 'editedBy', $author, $replacement);
+            }
+
             $changed = $this->update(Thread::class, 'author', $author, $replacement)
                 + $this->update(Post::class, 'author', $author, $replacement);
             $this->entityManager->clear();
@@ -503,6 +584,23 @@ final readonly class DoctrineForumRepository implements ForumRepositoryInterface
         foreach ($this->entityManager->getUnitOfWork()->getIdentityMap()[$class] ?? [] as $entity) {
             $this->entityManager->refresh($entity);
         }
+    }
+
+    /**
+     * @param class-string $class
+     *
+     * @return list<string>
+     */
+    private function ids(string $class, string $field, string $value): array
+    {
+        /** @var list<string> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('x.id')
+            ->from($class, 'x')
+            ->where(\sprintf('x.%1$s = :value AND LENGTH(x.%1$s) = LENGTH(:value)', $field))
+            ->setParameter('value', $value)
+            ->getQuery()
+            ->getSingleColumnResult();
     }
 
     /**

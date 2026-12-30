@@ -1,5 +1,14 @@
 # Upgrading
 
+## From 0.4 to 0.5
+
+### The author of a version
+
+`created_by` and `updated_by` of `phil_record_version` hold 320 characters instead of 255, so that a version can name
+the author of the text it keeps, a `phil/resource` reference included. `doctrine:migrations:diff` writes the migration
+that widens them, on every platform but SQLite; every row is kept. Nothing else changes: `freeze()`, `restore()` and the
+listener work as before.
+
 ## From 0.3 to 0.4
 
 ### The algorithm of a sealed field

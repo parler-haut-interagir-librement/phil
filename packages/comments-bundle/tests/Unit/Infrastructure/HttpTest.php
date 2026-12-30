@@ -87,8 +87,23 @@ final class HttpTest extends TestCase
         [$status, $replied] = $this->call($controller->reply($this->request(['body' => 'No.']), 'id1'));
         self::assertSame([Response::HTTP_CREATED, ['ref' => 'user:cy', 'name' => 'user:cy'], false, true, false], [$status, Json::at($replied, 'thread.comments.1.author'), Json::at($replied, 'thread.comments.0.may'), Json::at($replied, 'thread.comments.1.may'), Json::at($replied, 'thread.comments.0.mine')]);
 
+        [, $corrected] = $this->call($controller->edit($this->request(['body' => 'Perhaps.']), 'id3'));
+        self::assertSame(['Perhaps.', null], [Json::at($corrected, 'thread.comments.1.body'), Json::at($corrected, 'thread.comments.1.editedAt')]);
+        self::assertSame([200, ['history' => []]], $this->call($controller->history($this->read([]), 'id3')));
+
+        $this->author->author = ResourceReference::of('user', 'ada');
         [, $edited] = $this->call($controller->edit($this->request(['body' => 'Maybe.']), 'id3'));
         self::assertSame(['Maybe.', '2026-11-06T10:01:00+00:00'], [Json::at($edited, 'thread.comments.1.body'), Json::at($edited, 'thread.comments.1.editedAt')]);
+        $this->call($controller->edit($this->request(['body' => 'Maybe so.']), 'id3'));
+
+        $this->author->author = ResourceReference::of('user', 'cy');
+        self::assertSame([200, ['history' => [
+            ['number' => 2, 'author' => ['ref' => 'user:ada', 'name' => 'Ada'], 'body' => 'Maybe.', 'writtenAt' => '2026-11-06T10:01:00+00:00', 'replacedAt' => '2026-11-06T10:01:00+00:00'],
+            ['number' => 1, 'author' => ['ref' => 'user:cy', 'name' => 'user:cy'], 'body' => 'Perhaps.', 'writtenAt' => null, 'replacedAt' => '2026-11-06T10:01:00+00:00'],
+        ]]], $this->call($controller->history($this->read([]), 'id3')));
+        $this->author->author = ResourceReference::of('user', 'bob');
+        self::assertSame([403, ['error' => 'refused']], $this->call($controller->history($this->read([]), 'id3')));
+        self::assertSame([404, ['error' => 'missing']], $this->call($controller->history($this->read([]), 'none')));
 
         $this->author->author = ResourceReference::of('user', 'ada');
         [, $list] = $this->call($controller->threads($this->read(['subject' => 'page:1'])));
@@ -216,6 +231,7 @@ final class HttpTest extends TestCase
             'reject' => '/_c/phil_comments_reject?thread=__id__',
             'edit' => '/_c/phil_comments_edit?comment=__id__',
             'delete' => '/_c/phil_comments_delete?comment=__id__',
+            'history' => '/_c/phil_comments_history?comment=__id__',
         ], new ClientConfig(new Router())->for(ResourceReference::of('page', '1'), ResourceReference::of('user', 'bob'))['urls']);
     }
 

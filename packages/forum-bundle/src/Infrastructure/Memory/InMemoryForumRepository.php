@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace Phil\ForumBundle\Infrastructure\Memory;
 
+use Closure;
 use DateTimeImmutable;
 use Override;
+use Phil\DoctrineBehaviours\Version\RecordVersion;
 use Phil\ForumBundle\Domain\Contract\ForumRepositoryInterface;
 use Phil\ForumBundle\Domain\Enum\ThreadSort;
+use Phil\ForumBundle\Domain\Exception\PostNotFound;
+use Phil\ForumBundle\Domain\Exception\ThreadNotFound;
+use Phil\ForumBundle\Domain\FormerText;
 use Phil\ForumBundle\Domain\Model\Forum;
 use Phil\ForumBundle\Domain\Model\Post;
 use Phil\ForumBundle\Domain\Model\ReadMark;
@@ -34,6 +39,9 @@ final class InMemoryForumRepository implements ForumRepositoryInterface
 
     /** @var array<string, ReadMark> by thread and member */
     private array $marks = [];
+
+    /** @var array<string, list<FormerText>> by post, the latest first */
+    private array $formerTexts = [];
 
     #[Override]
     public function findForum(string $key): ?Forum
@@ -93,7 +101,14 @@ final class InMemoryForumRepository implements ForumRepositoryInterface
     public function remove(Thread $thread): void
     {
         $id = $thread->id();
-        unset($this->threads[$id]);
+        unset($this->threads[$id], $this->formerTexts[$this->textsKey($thread)]);
+
+        foreach ($this->posts as $post) {
+            if ($post->threadId() === $id) {
+                unset($this->formerTexts[$this->textsKey($post)]);
+            }
+        }
+
         $this->posts = array_filter($this->posts, static fn (Post $post): bool => $post->threadId() !== $id);
         $this->votes = array_filter($this->votes, static fn (Vote $vote): bool => $vote->threadId() !== $id);
         $this->marks = array_filter($this->marks, static fn (ReadMark $mark): bool => $mark->threadId() !== $id);
@@ -178,7 +193,7 @@ final class InMemoryForumRepository implements ForumRepositoryInterface
     public function removePost(Post $post, bool $keepVotes = false): void
     {
         $id = $post->id();
-        unset($this->posts[$id]);
+        unset($this->posts[$id], $this->formerTexts[$this->textsKey($post)]);
 
         if (!$keepVotes) {
             $this->votes = array_filter($this->votes, static fn (Vote $vote): bool => $vote->subjectId() !== $id);
@@ -353,12 +368,83 @@ final class InMemoryForumRepository implements ForumRepositoryInterface
     }
 
     #[Override]
+    public function revise(Post|Thread $post, Closure $change): void
+    {
+        if (!isset($this->posts[$post->id()]) && $post instanceof Post) {
+            throw PostNotFound::of($post->id());
+        }
+
+        if (!isset($this->threads[$post->id()]) && $post instanceof Thread) {
+            throw ThreadNotFound::of($post->id());
+        }
+
+        $former = $post->versionedState();
+        $number = $post->versionNumber();
+        $author = $post->versionAuthor();
+
+        if ($change() && $post->versionedState() !== $former) {
+            $version = new RecordVersion($post::TABLE, $post->id(), $number, $former, $post->editedAt() ?? $post->createdAt());
+            $version->blameCreated($author);
+            $this->formerTexts[$this->textsKey($post)] = [FormerText::of($version), ...$this->formerTexts($post, \PHP_INT_MAX)];
+            $post->forkVersion();
+        }
+    }
+
+    #[Override]
+    public function isAnswered(Post|Thread $post): bool
+    {
+        return array_any($this->posts, static fn (Post $reply): bool => $reply->author() !== $post->author()
+            && ($post instanceof Post ? $reply->threadId() === $post->threadId() && $reply->parentId() === $post->id() : $reply->threadId() === $post->id()));
+    }
+
+    #[Override]
+    public function formerTexts(Post|Thread $post, int $limit): array
+    {
+        return \array_slice($this->formerTexts[$this->textsKey($post)] ?? [], 0, max(1, $limit));
+    }
+
+    #[Override]
+    public function moveFormerTexts(Post|Thread $from, Post|Thread $to): void
+    {
+        while ($to->versionNumber() < $from->versionNumber()) {
+            $to->forkVersion();
+        }
+
+        $this->formerTexts[$this->textsKey($to)] = $this->formerTexts($from, \PHP_INT_MAX);
+        unset($this->formerTexts[$this->textsKey($from)]);
+    }
+
+    #[Override]
+    public function writtenBy(string $author): array
+    {
+        $written = [];
+
+        foreach ([$this->threads, $this->posts] as $posts) {
+            $posts = array_filter($posts, static fn (Post|Thread $post): bool => $post->author() === $author);
+            usort($posts, static fn (Post|Thread $a, Post|Thread $b): int => [$a->createdAt(), $a->id()] <=> [$b->createdAt(), $b->id()]);
+
+            foreach ($posts as $post) {
+                $written[] = [$post, $this->formerTexts($post, \PHP_INT_MAX)];
+            }
+        }
+
+        return $written;
+    }
+
+    #[Override]
     public function reassign(string $author, string $replacement): int
     {
         $changed = 0;
 
         foreach ([...array_values($this->threads), ...array_values($this->posts)] as $post) {
-            $changed += $post->forget($author, $replacement) ? 1 : 0;
+            $key = $this->textsKey($post);
+
+            if ($post->forget($author, $replacement)) {
+                unset($this->formerTexts[$key]);
+                ++$changed;
+            }
+
+            $this->formerTexts[$key] = array_map(static fn (FormerText $text): FormerText => $text->author === $author ? $text->by($replacement) : $text, $this->formerTexts[$key] ?? []);
         }
 
         return $changed;
@@ -385,5 +471,11 @@ final class InMemoryForumRepository implements ForumRepositoryInterface
     private function key(string $id, string $member): string
     {
         return $id."\0".$member;
+    }
+
+    /** The opening of a merged thread and the thread itself share their identifier. */
+    private function textsKey(Post|Thread $post): string
+    {
+        return $post::TABLE.'|'.$post->id();
     }
 }

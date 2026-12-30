@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DoctrineBehaviours\Tests\Integration;
 
+use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
 use Doctrine\DBAL\DriverManager;
@@ -28,6 +29,7 @@ use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\Entity\Course;
 use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\Entity\Lamp;
 use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\Entity\Lesson;
 use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\Entity\Manual;
+use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\Entity\Message;
 use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\Entity\Profile;
 use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\Entity\Recipe;
 use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\Entity\RecipeTranslation;
@@ -36,8 +38,10 @@ use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\Entity\Ticket;
 use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\MutableBlame;
 use Phil\DoctrineBehaviours\Tests\Unit\Fixtures\TicketPeriod;
 use Phil\DoctrineBehaviours\Translations;
+use Phil\DoctrineBehaviours\Version\RecordVersion;
 use Phil\DoctrineBehaviours\VersionEraser;
 use Phil\DoctrineBehaviours\Versions;
+use Phil\DoctrineBehaviours\VersionStore;
 use Phil\LocaleDimensions\FallbackChain;
 use Phil\LocaleDimensions\Locale;
 use PHPUnit\Framework\TestCase;
@@ -84,6 +88,52 @@ abstract class RealDatabaseTestCase extends TestCase
         $this->clock = new MockClock(new DateTimeImmutable('2026-11-04 13:00 UTC'));
         $this->parameters = new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url);
         $this->database = Database::onConnection($this->clock, new MutableBlame('ada'), new FixedOwner(new OwnerId('owner-1')), $this->parameters);
+    }
+
+    public function testOfTwoRevisionsThatMeetTheSecondWaitsAndKeepsTheTextOfTheFirst(): void
+    {
+        $manager = $this->database ?? self::fail('setUp() connects.');
+        $manager->persist(new Message('m1', 'One', 'ada'));
+        $manager->flush();
+        /** @phpstan-ignore argument.type (the parameters of a test, as DriverManager documents them) */
+        $other = new EntityManager(DriverManager::getConnection($this->parameters), $manager->getConfiguration());
+        $other->getConnection()->executeStatement(static::lockTimeout());
+        $first = $manager->find(Message::class, 'm1');
+        $second = $other->find(Message::class, 'm1');
+        self::assertInstanceOf(Message::class, $first);
+        self::assertInstanceOf(Message::class, $second);
+        $versions = new Versions($manager, $this->clock, new AllowVersionRestore());
+        $late = new Versions($other, $this->clock, new AllowVersionRestore());
+        $revise = static fn (Message $message, string $text, string $author): Closure => static function () use ($message, $text, $author): bool {
+            $message->text = $text;
+            $message->author = $author;
+
+            return true;
+        };
+
+        $versions->revise($first, static function () use ($late, $second, $revise, $first): bool {
+            try {
+                $late->revise($second, $revise($second, 'Never written', 'mod'));
+                self::fail('A revision waits for the one that holds the row.');
+            } catch (DriverException $driverException) {
+                self::assertStringContainsStringIgnoringCase('lock', $driverException->getMessage());
+            }
+
+            return $revise($first, 'Two', 'ada')();
+        });
+
+        self::assertSame('One', $second->text, 'the second read the record before the first was saved');
+        $late->revise($second, $revise($second, 'Three', 'mod'));
+
+        self::assertSame(
+            [[2, 'ada', 'Two'], [1, 'ada', 'One']],
+            array_map(static fn (RecordVersion $version): array => [$version->number(), $version->createdBy(), $version->state()['text']], $late->list($second)),
+        );
+        self::assertSame([['text' => 'Three'], 3], [$second->versionedState(), $second->versionNumber()]);
+        self::assertSame(2, new VersionStore($other)->reattribute(Message::class, 'ada', 'ghost'));
+        self::assertSame(2, new VersionStore($other)->delete(Message::class, ['m1']));
+        $other->close();
+        $other->getConnection()->close();
     }
 
     #[Override]

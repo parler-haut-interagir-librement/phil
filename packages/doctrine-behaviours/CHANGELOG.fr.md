@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=20a3d431c061139c293845accdb145a79c6afe05eedc1472e01f070973e32325 -->
+<!-- phil-dev source-sha256=e8da2651d9ca5cb2cdc88f049e55d128b379c2412754b4721847ef89e1ebd591 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,29 @@
 Tous les changements notables de `phil/doctrine-behaviours` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.0-alpha.
+
+**À la mise à niveau** : si vous utilisez les versions, exécutez la migration que le prochain `doctrine:migrations:diff`
+écrit, qui élargit `created_by` et `updated_by` de `phil_record_version` à 320 caractères et garde chaque ligne. Voir
+[Mises à niveau](doc/fr/upgrading.md#de-04-à-05).
+
+### Ajouté
+
+- `Versions::revise()` modifie un enregistrement sur place et garde ce qu'il portait : la ligne est verrouillée et
+  relue, pour que deux modifications au même moment ne perdent aucun texte, et un changement qui laisse l'état tel quel
+  ne garde rien.
+- `Contract\AttributedVersion` nomme l'auteur de l'état d'un enregistrement, que porte alors la version qui le garde.
+- `Versions::move()` donne les versions d'un enregistrement à celui qui le remplace.
+- `VersionStore` lit, supprime et cède les versions de plusieurs enregistrements à la fois.
+- `CorrectionWindow` dit si une correction arrive assez tôt après une publication pour ne laisser aucune version.
+
+### Modifié
+
+- `created_by` et `updated_by` de `RecordVersion` contiennent 320 caractères, la longueur d'une référence de
+  `phil/resource`.
 
 ## 0.4.1-alpha - 2026-12-18
 

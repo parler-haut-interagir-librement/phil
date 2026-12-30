@@ -95,7 +95,8 @@ final readonly class Replies
     }
 
     /**
-     * Changes the text of a reply. The author while the thread takes replies, or a moderator.
+     * Changes the text of a reply, and keeps the one it had unless it is a correction. The author while the thread
+     * takes replies, or a moderator.
      */
     public function revise(string $postId, string $by, string $body): Post
     {
@@ -112,8 +113,13 @@ final readonly class Replies
             $this->rules->checkLinks($by, null, $body);
         }
 
-        $post->revise($body, $this->clock->now());
-        $this->board->repository->savePost($post);
+        $body = Identifier::body($body);
+        $now = $this->clock->now();
+        $this->board->repository->revise($post, function () use ($post, $by, $body, $now): bool {
+            $correction = $this->board->isCorrection($post, $by, $now);
+
+            return $post->revise($body, $by, $now, $correction) && !$correction;
+        });
 
         return $post;
     }

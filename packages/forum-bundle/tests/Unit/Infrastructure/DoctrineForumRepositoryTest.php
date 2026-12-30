@@ -11,12 +11,14 @@ use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\ForumBundle\Domain\Contract\ForumRepositoryInterface;
+use Phil\ForumBundle\Domain\Exception\PostNotFound;
 use Phil\ForumBundle\Domain\Model\Forum;
 use Phil\ForumBundle\Domain\Model\Post;
 use Phil\ForumBundle\Domain\Model\ReadMark;
 use Phil\ForumBundle\Domain\Model\Thread;
 use Phil\ForumBundle\Domain\Model\Vote;
 use Phil\ForumBundle\Infrastructure\Doctrine\DoctrineForumRepository;
+use Phil\ForumBundle\Tests\Unit\Fixture\DoctrineStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(DoctrineForumRepository::class)]
@@ -27,7 +29,7 @@ final class DoctrineForumRepositoryTest extends RepositoryContract
     #[Override]
     protected function setUp(): void
     {
-        $configuration = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 3).'/src/Domain/Model'], true);
+        $configuration = ORMSetup::createAttributeMetadataConfig(DoctrineStore::paths(), true);
         $configuration->enableNativeLazyObjects(true);
 
         $this->entityManager = new EntityManager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]), $configuration);
@@ -37,7 +39,7 @@ final class DoctrineForumRepositoryTest extends RepositoryContract
     #[Override]
     protected function store(): ForumRepositoryInterface
     {
-        return new DoctrineForumRepository($this->entityManager);
+        return DoctrineStore::of($this->entityManager);
     }
 
     #[Override]
@@ -99,10 +101,40 @@ final class DoctrineForumRepositoryTest extends RepositoryContract
         $entityManager = $this->createMock(EntityManagerInterface::class);
         $entityManager->expects(self::never())->method('createQueryBuilder');
         $entityManager->expects(self::never())->method('flush');
-        $repository = new DoctrineForumRepository($entityManager);
+        $repository = DoctrineStore::of($entityManager);
 
         self::assertSame([], $repository->votedAmong('cy', []));
         self::assertSame([], $repository->readMarksAmong('cy', []));
         $repository->moveVotes([], self::T1);
+    }
+
+    public function testARefusedRevisionLeavesTheManagerOpen(): void
+    {
+        $this->store()->savePost($post = new Post(self::P1, $this->thread(self::T1, '2026-12-01 10:00')->id(), 'bob', 'Text.', null, $this->at('2026-12-01 10:00')));
+        $this->store()->removePost($post);
+
+        try {
+            $this->store()->revise($post, static fn (): bool => self::fail('Nothing is left to change.'));
+            self::fail('A post deleted meanwhile is not found.');
+        } catch (PostNotFound) {
+            self::assertTrue($this->entityManager->isOpen());
+        }
+    }
+
+    public function testOfTwoRevisionsThatMeetNoTextIsLost(): void
+    {
+        $this->thread(self::T1, '2026-12-01 10:00');
+        $this->store()->savePost(new Post(self::P1, self::T1, 'bob', 'One.', null, $this->at('2026-12-01 10:00')));
+        $other = new EntityManager($this->entityManager->getConnection(), $this->entityManager->getConfiguration());
+        $stale = $other->find(Post::class, self::P1);
+        $post = $this->store()->findPost(self::P1);
+        self::assertInstanceOf(Post::class, $stale);
+        self::assertInstanceOf(Post::class, $post);
+
+        $this->store()->revise($post, fn (): bool => $post->revise('Two.', 'bob', $this->at('2026-12-01 11:00')));
+        self::assertSame('One.', $stale->body());
+        DoctrineStore::of($other)->revise($stale, fn (): bool => $stale->revise('Three.', 'mod', $this->at('2026-12-01 11:00')));
+
+        self::assertSame(['Two.', 'One.'], array_column($this->store()->formerTexts($stale, 9), 'body'));
     }
 }

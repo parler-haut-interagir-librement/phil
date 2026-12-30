@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=141fd24af8caa51922176dc94304d9fb755358a998f08f60e56283c33a95acc3 -->
+<!-- phil-dev source-sha256=22f0b13ec5434a6533add3a501747471fe5bdd97590c59e6e69cf1e0dd39e862 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les services marqués publics peuvent être obtenus du conteneur.
@@ -14,9 +14,9 @@ Chaque type public du paquet, avec son rôle. Les services marqués publics peuv
 | `Application\Votes` | Public. Vote et retire des votes. |
 | `Application\Splits` | Public. Fusionne des fils et scinde des réponses. |
 | `Application\ReadMarks` | Public. Les marques de lecture : fils non lus, nombre de non-lus, première réponse non lue. |
-| `Application\ForumPages` | Public. Les listes d'un forum, les pages d'un fil, l'endroit où vit maintenant une réponse. |
+| `Application\ForumPages` | Public. Les listes d'un forum, les pages d'un fil, les anciens textes d'un message, l'endroit où vit maintenant une réponse. |
 | `Application\ThreadPage` | Une page d'un fil : le fil, ses réponses, le tri, et si une fusion a redirigé. |
-| `Application\ForumMaintenance` | Public. Minuteries, archivage, clés Hot, oubli d'un membre effacé. |
+| `Application\ForumMaintenance` | Public. Minuteries, archivage, clés Hot, oubli d'un membre effacé, export de ce qu'un membre a écrit. |
 | `Application\PostingRules` | Les limites des nouveaux comptes, le mode lent et les blocages, vérifiés avant une publication. |
 | `Application\Board` | Interne. Ce que les services partagent : recherches, chemins, droits, comptes, clés Hot. |
 | `Infrastructure\Console\MaintainCommand` | La commande `phil:forum:maintain`, avec symfony/console. |
@@ -33,6 +33,7 @@ Chaque type public du paquet, avec son rôle. Les services marqués publics peuv
 | `Application\Contract\InteractionsInterface` | Si un membre peut répondre à un autre. |
 | `Infrastructure\Defaults\AllInteractions` | La valeur par défaut : chacun peut répondre à chacun. |
 | `Integration\UserBlocks\UserBlocksInteractions` | Les blocages de phil/user-blocks. |
+| `Integration\Privacy\ForumPrivacy` | Le module `forum` des demandes de phil/privacy-bundle. |
 | `Domain\Contract\ForumRepositoryInterface` | Où sont gardés les forums, les fils, les réponses, les votes et les marques de lecture. |
 | `Infrastructure\Doctrine\DoctrineForumRepository` | Le magasin Doctrine ORM, des requêtes bornées sur des colonnes indexées. |
 | `Infrastructure\Doctrine\BinaryKeysListener` | Les identifiants des membres et de leurs sujets en `utf8mb4_bin` sur MySQL et MariaDB, à l'événement `loadClassMetadata` de l'ORM. |
@@ -47,6 +48,7 @@ Chaque type public du paquet, avec son rôle. Les services marqués publics peuv
 | `Domain\Model\Forum` | Un forum : clé, parent, titre, description, étiquettes, mode lent, délai d'archivage. |
 | `Domain\Model\Thread` | Un fil : lien, texte ou les deux, étiquettes, comptes, clé Hot, épinglage, fermeture, archivage, visibilité, minuterie, cible de fusion. |
 | `Domain\Model\Post` | Une réponse : son fil, son auteur, son texte, le message auquel elle répond, sa visibilité et ses votes. |
+| `Domain\FormerText` | Un texte qu'une révision a remplacé : son numéro, son auteur, quand il a été écrit et remplacé. |
 | `Domain\Model\Vote` | Le vote d'un membre pour un fil ou une réponse. |
 | `Domain\Model\ReadMark` | Jusqu'où un membre a lu un fil. |
 | `Domain\Identifier` | Les vérifications et les limites de chaque valeur : clés, membres, titres, textes, liens, étiquettes, pages. |

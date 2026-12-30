@@ -5,10 +5,14 @@ declare(strict_types=1);
 namespace Phil\CommentsBundle;
 
 use Override;
+use Phil\CommentsBundle\Application\MemberComments;
 use Phil\CommentsBundle\Infrastructure\DependencyInjection\CommentsServices;
 use Phil\CommentsBundle\Infrastructure\DependencyInjection\CsrfProtectionPass;
 use Phil\CommentsBundle\Infrastructure\DependencyInjection\KitSubdirectoryPass;
 use Phil\CommentsBundle\Infrastructure\Http\CommentsRequest;
+use Phil\DoctrineBehaviours\CorrectionWindow;
+use Phil\DoctrineBehaviours\Version\RecordVersion;
+use ReflectionClass;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
@@ -61,6 +65,21 @@ final class PhilCommentsBundle extends AbstractBundle
                     ->info('The service, a Phil\\UserBlocks\\UserBlocks, whose blocks refuse replies in a thread between two members; none when null.')
                     ->defaultNull()
                 ->end()
+                ->integerNode('correction_seconds')
+                    ->info('How long after writing a comment its author corrects it without leaving a former text nor the mention of an edit, as long as nobody else commented after them; 0 keeps every former text.')
+                    ->defaultValue(CorrectionWindow::DEFAULT_SECONDS)
+                    ->min(0)
+                    ->max(CorrectionWindow::MAX_SECONDS)
+                ->end()
+                ->booleanNode('privacy')
+                    ->info('Answers the access and erasure requests of phil/privacy-bundle, the data subject being the reference of the author.')
+                    ->defaultFalse()
+                ->end()
+                ->scalarNode('stand_in')
+                    ->info('The reference the threads and comments of an erased account are given to.')
+                    ->cannotBeEmpty()
+                    ->defaultValue(MemberComments::STAND_IN)
+                ->end()
                 ->booleanNode('aria_roles')
                     ->info('Whether comments and suggestions take the roles "comment" and "suggestion" of the WAI-ARIA 1.3 draft, a passage pointing to its comments by aria-details.')
                     ->defaultFalse()
@@ -76,12 +95,22 @@ final class PhilCommentsBundle extends AbstractBundle
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         if ($builder->hasExtension('doctrine')) {
-            $container->extension('doctrine', ['orm' => ['mappings' => ['PhilCommentsBundle' => [
-                'type' => 'attribute',
-                'is_bundle' => false,
-                'dir' => __DIR__.'/Domain/Model',
-                'prefix' => 'Phil\CommentsBundle\Domain\Model',
-            ]]]]);
+            $version = new ReflectionClass(RecordVersion::class);
+            $container->extension('doctrine', ['orm' => ['mappings' => [
+                'PhilCommentsBundle' => [
+                    'type' => 'attribute',
+                    'is_bundle' => false,
+                    'dir' => __DIR__.'/Domain/Model',
+                    'prefix' => 'Phil\CommentsBundle\Domain\Model',
+                ],
+                // The name phil/doctrine-behaviours-bundle gives the same mapping, so that the two are one.
+                'PhilDoctrineBehaviours' => [
+                    'type' => 'attribute',
+                    'is_bundle' => false,
+                    'dir' => \dirname((string) $version->getFileName()),
+                    'prefix' => $version->getNamespaceName(),
+                ],
+            ]]]);
         }
 
         if ($builder->hasExtension('framework')) {
@@ -103,7 +132,7 @@ final class PhilCommentsBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{store: string, entity_manager: string, author_provider: ?string, policy: ?string, author_directory: ?string, user_blocks: ?string, aria_roles: bool, kit_subdirectory: ?string} $config */
+        /** @var array{store: string, entity_manager: string, author_provider: ?string, policy: ?string, author_directory: ?string, user_blocks: ?string, correction_seconds: int, privacy: bool, stand_in: string, aria_roles: bool, kit_subdirectory: ?string} $config */
         CommentsServices::register($builder, $config);
     }
 

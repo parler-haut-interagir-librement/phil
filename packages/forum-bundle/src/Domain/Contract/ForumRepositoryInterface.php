@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\ForumBundle\Domain\Contract;
 
+use Closure;
 use DateTimeImmutable;
 use Phil\ForumBundle\Domain\Enum\ThreadSort;
+use Phil\ForumBundle\Domain\Exception\PostNotFound;
+use Phil\ForumBundle\Domain\Exception\ThreadNotFound;
+use Phil\ForumBundle\Domain\FormerText;
 use Phil\ForumBundle\Domain\Model\Forum;
 use Phil\ForumBundle\Domain\Model\Post;
 use Phil\ForumBundle\Domain\Model\ReadMark;
@@ -44,7 +48,7 @@ interface ForumRepositoryInterface
 
     public function save(Thread $thread): void;
 
-    /** Removes the thread, its replies, the votes on them and the read marks. */
+    /** Removes the thread, its replies, the votes on them, their former texts and the read marks. */
     public function remove(Thread $thread): void;
 
     /**
@@ -87,7 +91,7 @@ interface ForumRepositoryInterface
 
     public function savePost(Post $post): void;
 
-    /** Removes the reply and the votes on it, or the reply alone when its votes went to a thread split off. */
+    /** Removes the reply, its former texts and the votes on it, unless its votes went to a thread split off. */
     public function removePost(Post $post, bool $keepVotes = false): void;
 
     /**
@@ -170,6 +174,39 @@ interface ForumRepositoryInterface
     /** Removes the read marks of a member, and returns how many. */
     public function removeReadMarksOf(string $member): int;
 
-    /** Gives every thread and reply of an author to another member, and returns how many changed. */
+    /**
+     * Changes the text of a post as it is stored now, locked until the change is saved: of two revisions that meet,
+     * the second keeps the text of the first. The change tells whether the text it replaces is kept.
+     *
+     * @param Closure(): bool $change changes the post given, once it is read again
+     *
+     * @throws PostNotFound|ThreadNotFound when the post was deleted meanwhile
+     */
+    public function revise(Post|Thread $post, Closure $change): void;
+
+    /** Whether someone else than its author replied to the post; any reply in the thread answers its opening. */
+    public function isAnswered(Post|Thread $post): bool;
+
+    /**
+     * The former texts of a post, the latest first; at most so many.
+     *
+     * @return list<FormerText>
+     */
+    public function formerTexts(Post|Thread $post, int $limit): array;
+
+    /** Gives the former texts of a post to the one that replaces it, in a split or a merge. */
+    public function moveFormerTexts(Post|Thread $from, Post|Thread $to): void;
+
+    /**
+     * The posts of an author with every former text, by identifier, the oldest first.
+     *
+     * @return list<array{Post|Thread, list<FormerText>}>
+     */
+    public function writtenBy(string $author): array;
+
+    /**
+     * Deletes the former texts of the threads and replies of an author, gives those posts to another member with what
+     * the author revised in the posts of others, and returns how many posts changed.
+     */
     public function reassign(string $author, string $replacement): int;
 }

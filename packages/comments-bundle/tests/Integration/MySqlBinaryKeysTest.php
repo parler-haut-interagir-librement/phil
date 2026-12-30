@@ -20,11 +20,12 @@ final class MySqlBinaryKeysTest extends ServerBinaryKeysTestCase
         $connection = $this->connection();
 
         foreach ([
-            'phil_comment' => ['author', 'id', 'thread'],
+            'phil_comment' => ['author', 'edited_by', 'id', 'thread'],
             'phil_comment_thread' => ['author', 'id', 'resolved_by', 'subject'],
+            'phil_record_version' => ['created_by', 'subject_id', 'subject_table', 'updated_by'],
         ] as $table => $columns) {
             self::assertSame($columns, $connection->fetchFirstColumn(
-                "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLLATION_NAME = 'utf8mb4_bin' ORDER BY COLUMN_NAME",
+                "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND DATA_TYPE = 'varchar' AND COLLATION_NAME = 'utf8mb4_bin' ORDER BY COLUMN_NAME",
                 [$table],
             ), $table);
         }

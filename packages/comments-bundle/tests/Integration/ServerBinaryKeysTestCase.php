@@ -13,6 +13,7 @@ use Doctrine\ORM\ORMSetup;
 use Doctrine\ORM\Tools\SchemaTool;
 use Override;
 use Phil\CommentsBundle\Infrastructure\Doctrine\BinaryKeysListener;
+use Phil\CommentsBundle\Tests\Unit\Fixture\DoctrineStore;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -70,7 +71,7 @@ abstract class ServerBinaryKeysTestCase extends TestCase
 
         $connection = DriverManager::getConnection(new DsnParser(['mysql' => 'pdo_mysql', 'postgresql' => 'pdo_pgsql', 'postgres' => 'pdo_pgsql'])->parse($url));
         $this->connection = $connection;
-        $config = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 3).'/src/Domain/Model'], true);
+        $config = ORMSetup::createAttributeMetadataConfig(DoctrineStore::paths(), true);
         $config->enableNativeLazyObjects(true);
 
         $entityManager = new EntityManager($connection, $config);

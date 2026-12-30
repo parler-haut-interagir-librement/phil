@@ -36,4 +36,17 @@ interface ThreadRepository
     public function decide(Thread $thread): void;
 
     public function remove(Thread $thread): void;
+
+    /**
+     * The threads a member opened, oldest first.
+     *
+     * @return list<Thread>
+     */
+    public function by(ResourceReference $member): array;
+
+    /**
+     * Gives the threads a member opened, and those they resolved, to another reference, and returns how many they had
+     * opened.
+     */
+    public function reassign(ResourceReference $member, ResourceReference $standIn): int;
 }

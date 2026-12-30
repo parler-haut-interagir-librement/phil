@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bb7e4f89bc3a7f3a17cbec22c8176d84a27530614f1464a47a0d4c61b9509923 -->
+<!-- phil-dev source-sha256=a1ce1859260234eee6309be3833670baa06e8b3aa8260180a36397f64521a431 -->
 # Installation
 
 ```sh
@@ -24,6 +24,7 @@ Chaque partie est câblée quand la configuration la nomme ou que son paquet est
 | `phil/trust-levels` | Les nouveaux comptes sont les membres dont le niveau n'ouvre pas un privilège | `newcomers.trust_levels` |
 | `phil/user-blocks` | Un membre qui en bloque un autre ne reçoit aucune réponse de lui | `user_blocks` |
 | `phil/moderation-bundle` | Les signalements sur les fils et les réponses vont à sa file d'attente ; ses décisions les masquent, les montrent ou les suppriment | `moderation: true` |
+| `phil/privacy-bundle` | Les demandes d'effacement et d'accès atteignent ce qu'un membre a écrit, anciens textes compris | `privacy: true` |
 | `symfony/console` | La commande `phil:forum:maintain` | aucune : l'installer suffit |
 
 Un paquet oublié fait échouer la construction du conteneur, avec la ligne `composer require` à exécuter.
@@ -31,7 +32,8 @@ Un paquet oublié fait échouer la construction du conteneur, avec la ligne `com
 ## Les tables
 
 Avec le magasin `doctrine` par défaut, le bundle mappe ses entités sur le gestionnaire d'entités que nomme
-`entity_manager` (`default`), par attributs, dans cinq tables :
+`entity_manager` (`default`), par attributs, dans cinq tables, ainsi que les versions
+de `phil/doctrine-behaviours`, où sont les anciens textes des messages :
 
 | Table | Ce qu'elle contient |
 |---|---|
@@ -40,6 +42,7 @@ Avec le magasin `doctrine` par défaut, le bundle mappe ses entités sur le gest
 | `phil_forum_post` | Les réponses : fil, auteur, texte, message auquel on répond, visibilité, votes |
 | `phil_forum_vote` | Une ligne par membre et par fil ou réponse voté |
 | `phil_forum_read_mark` | Une ligne par membre et par fil lu |
+| `phil_record_version` | Une ligne par ancien texte, partagée avec les autres paquets qui gardent des versions |
 
 Générez la migration comme pour les entités de l'application :
 
@@ -62,14 +65,23 @@ leurs métadonnées sur MySQL ou MariaDB ; le mappage lui-même reste le même s
 | Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
 |---|---|
 | `phil_forum_forum` | `forum_key`, `parent_key` |
-| `phil_forum_post` | `author` |
+| `phil_forum_post` | `author`, `edited_by` |
 | `phil_forum_read_mark` | `member` |
-| `phil_forum_thread` | `forum_key`, `author` |
+| `phil_forum_thread` | `forum_key`, `author`, `edited_by` |
 | `phil_forum_vote` | `voter` |
+| `phil_record_version` | `subject_table`, `subject_id`, `created_by`, `updated_by` |
 
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin` : la collation
 par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents. PostgreSQL et SQLite comparent déjà les
 octets : leurs colonnes gardent la valeur par défaut.
+
+### Mise à niveau depuis 0.3
+
+`doctrine:migrations:diff` écrit la migration qui ajoute `edited_by`, `version_number` et `version_frozen` à
+`phil_forum_thread` et à `phil_forum_post`, ainsi que la table `phil_record_version`, sauf si un autre paquet l'a déjà
+apportée. Exécutez-la avec `doctrine:migrations:migrate` avant que le nouveau code réponde. Chaque ligne est gardée, et
+le texte que porte un message devient son premier ancien texte à sa prochaine révision. Les textes que les versions
+précédentes ont remplacés n'ont jamais été gardés.
 
 ### Mise à niveau depuis 0.2
 

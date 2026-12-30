@@ -1,0 +1,41 @@
+{#
+    The former texts of a reply or of the opening of a thread, from ForumPages::history(), which gives them to its
+    author and to the moderators only. The application renders it from its own controller, never cached for others:
+      former_texts    the list of FormerText, the latest first
+      post            the Post or the Thread, for the date of its first text; that text has no date without it
+      thread_url      the address of the post in its thread, for a link back; none by default
+      names           the names shown for member identifiers; the identifier when absent
+      layout          a layout defining the "head", "title" and "content" blocks; the bundle's own by default
+    The application overrides "former_body" to render a text in its own format, from the "former" variable: by default
+    it shows as plain text.
+#}
+{% extends layout|default('@PhilForum/layout.html.twig') %}
+
+{% trans_default_domain 'phil_forum' %}
+
+{% set names = names|default({}) %}
+
+{% block title %}{{ 'history.title'|trans }}{% endblock %}
+
+{% block content %}
+    {% if thread_url is defined %}<p><a href="{{ thread_url }}">{{ 'history.back'|trans }}</a></p>{% endif %}
+
+    <h1>{{ 'history.title'|trans }}</h1>
+
+    {% for former in former_texts %}
+        {% set written_at = former.writtenAt ?? post.createdAt ?? null %}
+        <article aria-labelledby="version-{{ former.number }}">
+            <h2 id="version-{{ former.number }}">{{ 'history.version'|trans({number: former.number}) }}</h2>
+            {% if former.title is not null %}<p><strong>{{ former.title }}</strong></p>{% endif %}
+            {% if former.link is not null %}<p><a href="{{ former.link }}" rel="ugc nofollow noopener noreferrer">{{ former.link }}</a></p>{% endif %}
+            {% if former.body is not null %}<div>{% block former_body %}{{ former.body|nl2br }}{% endblock %}</div>{% endif %}
+            <p>
+                {% if former.author is not null %}{{ names[former.author]|default(former.author) }},{% endif %}
+                {% if written_at is not null %}<time datetime="{{ written_at|date('Y-m-d\\TH:i:sP') }}">{{ written_at|date('Y-m-d H:i') }}</time> ·{% endif %}
+                {{ 'history.replaced'|trans }} <time datetime="{{ former.replacedAt|date('Y-m-d\\TH:i:sP') }}">{{ former.replacedAt|date('Y-m-d H:i') }}</time>
+            </p>
+        </article>
+    {% else %}
+        <p>{{ 'history.empty'|trans }}</p>
+    {% endfor %}
+{% endblock %}

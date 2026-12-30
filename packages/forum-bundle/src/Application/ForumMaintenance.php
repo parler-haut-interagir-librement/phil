@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\ForumBundle\Application;
 
+use DateTimeImmutable;
+use DateTimeInterface;
 use Phil\ForumBundle\Domain\Enum\TimerAction;
 use Phil\ForumBundle\Domain\Event\ThreadArchived;
 use Phil\ForumBundle\Domain\Event\ThreadClosed;
 use Phil\ForumBundle\Domain\Event\ThreadOpened;
 use Phil\ForumBundle\Domain\Exception\InvalidForum;
+use Phil\ForumBundle\Domain\FormerText;
 use Phil\ForumBundle\Domain\Identifier;
 use Phil\ForumBundle\Domain\Model\Post;
 use Phil\ForumBundle\Domain\Model\Thread;
@@ -128,8 +131,9 @@ final readonly class ForumMaintenance
     }
 
     /**
-     * Forgets an erased member: their votes go, with the counts they gave, their read marks go, and their threads and
-     * replies are given to the stand-in. Returns how many posts changed hands.
+     * Forgets an erased member: their votes go, with the counts they gave, their read marks go, the former texts of
+     * their threads and replies go, and those posts are given to the stand-in, as what they revised as a moderator.
+     * Returns how many posts changed hands.
      */
     public function forgetMember(string $member): int
     {
@@ -159,6 +163,43 @@ final readonly class ForumMaintenance
         $this->board->repository->removeReadMarksOf($member);
 
         return $this->board->repository->reassign($member, $this->standIn);
+    }
+
+    /**
+     * What an access request gives a member: their threads and replies, hidden ones included, with their former texts.
+     * A former text says whether the member wrote it, never which moderator did.
+     *
+     * @return array{threads: list<array<string, mixed>>, replies: list<array<string, mixed>>}
+     */
+    public function exportMember(string $member): array
+    {
+        $member = Identifier::member($member);
+        $export = ['threads' => [], 'replies' => []];
+
+        foreach ($this->board->repository->writtenBy($member) as [$post, $formerTexts]) {
+            $text = $post instanceof Thread
+                ? ['title' => $post->title(), 'link' => $post->link(), 'body' => $post->body()]
+                : ['body' => $post->body()];
+            $export[$post instanceof Thread ? 'threads' : 'replies'][] = [
+                'id' => $post->id(),
+                ...$text,
+                'created_at' => $this->time($post->createdAt()),
+                'edited_at' => $this->time($post->editedAt()),
+                'former_texts' => array_map(fn (FormerText $former): array => [
+                    ...array_filter(['title' => $former->title, 'link' => $former->link, 'body' => $former->body], is_string(...)),
+                    'written_by_member' => $former->author === $member,
+                    'written_at' => $this->time($former->writtenAt ?? $post->createdAt()),
+                    'replaced_at' => $this->time($former->replacedAt),
+                ], $formerTexts),
+            ];
+        }
+
+        return $export;
+    }
+
+    private function time(?DateTimeImmutable $moment): ?string
+    {
+        return $moment?->format(DateTimeInterface::ATOM);
     }
 
     private function bound(int $limit): void

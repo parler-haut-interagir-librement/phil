@@ -382,6 +382,72 @@ final class CommentsTest extends TestCase
         ]);
     }
 
+    public function testACorrectionSoonAfterLeavesNothingUnlessSomeoneAnswered(): void
+    {
+        $comments = $this->comments();
+        $comments->openOnPage(self::page(), self::user('bob'), 'First');
+        $comments->reply('id1', self::user('bob'), 'Second');
+
+        $body = fn (string $id): array => [$this->comments->get($id)?->body(), $this->comments->get($id)?->editedAt()?->format('H:i:s')];
+
+        $this->clock->sleep(299);
+        $comments->edit('id2', self::user('bob'), 'First, corrected');
+        self::assertSame([['First, corrected', null], []], [$body('id2'), $comments->history('id2', self::user('bob'))]);
+
+        $this->clock->sleep(1);
+        $comments->edit('id2', self::user('bob'), 'First, edited');
+        self::assertSame([['First, edited', '10:05:00'], ['First, corrected']], [$body('id2'), array_column($comments->history('id2', self::user('bob')), 'body')]);
+
+        $comments->reply('id1', self::user('cy'), 'An answer');
+        $comments->reply('id1', self::user('bob'), 'Fourth');
+        $comments->edit('id5', self::user('bob'), 'Fourth, corrected');
+        self::assertSame([], $comments->history('id5', self::user('bob')), 'what came before is no answer');
+        $comments->edit('id4', self::user('cy'), 'An answer, edited');
+        self::assertCount(1, $comments->history('id4', self::user('cy')));
+        $comments->edit('id5', self::user('ada'), 'Moderated');
+        $comments->edit('id5', self::user('bob'), 'Back');
+        self::assertSame(['Moderated', 'Fourth, corrected'], array_column($comments->history('id5', self::user('bob')), 'body'));
+
+        $comments->edit('id5', self::user('bob'), ' Back ');
+        self::assertCount(2, $comments->history('id5', self::user('bob')));
+        self::assertCount(1, $comments->history('id5', self::user('bob'), 1));
+        self::assertSame('10:05:00', $comments->history('id5', self::user('bob'))[0]->replacedAt->format('H:i:s'));
+    }
+
+    public function testOnlyTheAuthorAndTheModeratorsReadTheFormerTexts(): void
+    {
+        $comments = $this->comments();
+        $comments->openOnPage(self::page(), self::user('bob'), 'First');
+        $comments->edit('id2', self::user('ada'), 'Moderated');
+
+        self::assertCount(1, $comments->history('id2', self::user('ada')));
+        self::assertCount(1, $comments->history('id2', self::user('bob')));
+
+        foreach ([[$comments, 'cy'], [$this->comments(new Policy(readers: [])), 'bob']] as [$service, $reader]) {
+            try {
+                $service->history('id2', self::user($reader));
+                self::fail('The former texts are for the author and the moderators.');
+            } catch (CommentRefused $refused) {
+                self::assertStringContainsString('read the former texts of this comment', $refused->getMessage());
+            }
+        }
+
+        $this->expectException(NotFound::class);
+        $comments->history('none', self::user('ada'));
+    }
+
+    public function testACommentDeletedMeanwhileIsMissing(): void
+    {
+        $comments = $this->comments();
+        $comments->openOnPage(self::page(), self::user('bob'), 'First');
+
+        $this->comments->gone = true;
+
+        $this->expectException(NotFound::class);
+        $this->expectExceptionMessageIsOrContains('There is no comment "id2".');
+        $comments->edit('id2', self::user('bob'), 'Second');
+    }
+
     private function comments(?Policy $policy = null): Comments
     {
         return new Comments($this->threads, $this->comments, $this->clock, $policy ?? new Policy(), fn (): string => 'id'.++$this->next);

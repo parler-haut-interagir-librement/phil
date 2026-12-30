@@ -27,6 +27,7 @@ configured its author provider and its policy. Bodies and answers are JSON.
 | `phil_comments_accept` | `POST /threads/{thread}/accept` | — | `200 {"thread"}` |
 | `phil_comments_reject` | `POST /threads/{thread}/reject` | — | `200 {"thread"}` |
 | `phil_comments_edit` | `POST /comments/{comment}/edit` | `{"body"}` | `200 {"thread"}` |
+| `phil_comments_history` | `GET /comments/{comment}/history` | — | `200 {"history": [former text, …]}`, the latest first, 50 at most |
 | `phil_comments_delete` | `POST /comments/{comment}/delete` | — | `200 {"thread"}`, `{"thread": null}` when the thread went with its last comment |
 
 The plain forms of the comments on a page post to one more route, imported from `config/page_routes.php`:
@@ -63,6 +64,15 @@ for an orphaned thread, whose passage was found nowhere the last time the applic
 
 `may` says what the viewer may do, by the policy: resolve and reopen, decide on the suggestion, reply; on a comment,
 edit and delete it.
+
+## A former text
+
+```json
+{"number": 1, "author": {"ref": "user:ada", "name": "Ada"}, "body": "A dgo?", "writtenAt": null, "replacedAt": "2026-11-06T11:00:00+00:00"}
+```
+
+`writtenAt` is `null` for the text posted first, which has the date of the comment. The answer is for the author of the
+comment and the moderators only, `403 refused` for anyone else; see [Former texts](threads.md#former-texts).
 
 ## Errors
 

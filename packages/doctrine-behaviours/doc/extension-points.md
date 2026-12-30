@@ -86,6 +86,7 @@ An entity takes on a behaviour by implementing its interface, by hand or with th
 | `Contract\Translatable` | — | `newTranslation()`; `translationClass()` and `translatedFields()` name the rest — see [Translation](translation.md) |
 | `Contract\Translation` | `TranslationEntity` | `translatable()`, `locale()` — see [Translation](translation.md) |
 | `Contract\Versionable` | `VersionableEntity` | `forkVersion()`; `Versions` freezes — see [Versions](versions.md) |
+| `Contract\AttributedVersion` | `VersionableEntity` | `versionAuthor()` names the author of the state, for the version that keeps it — see [Versions](versions.md#editing-in-place) |
 | `Contract\DatedIdentifiable` | `DatedIdentifierEntity` | `assignDatedId()` — see [Dated identifier](dated-identifier.md) |
 
 An entity that implements an interface by hand keeps the columns and names of its own; the listeners read and write

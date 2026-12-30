@@ -9,12 +9,30 @@ declare(strict_types=1);
 return [
     'paths' => ['src', 'tests'],
     'docs' => ['public' => true, 'translations' => 'blocking'],
+    'deptrac' => [
+        // The columns of VersionableEntity, which the entities use, are typed with the constants of DBAL.
+        'allow' => ['^Doctrine\\\\DBAL\\\\.*'],
+    ],
     'infection' => [
         'mutators' => [
+            'UnwrapArrayFilter' => [
+                'ignoreSourceCodeByRegex' => [
+                    // The state holds texts and nulls only, and a null reads as an absent key; the filter is for the type.
+                    '.*\\$state = array_filter\\(\\$version->state\\(\\), is_string\\(\\.\\.\\.\\)\\);.*',
+                ],
+            ],
+            'UnwrapArrayMap' => [
+                'ignoreSourceCodeByRegex' => [
+                    // Doctrine binds an entity in a list as its identifier: the query is the same.
+                    '.*\\$this->store->of\\(\\$class, array_map\\(.*',
+                ],
+            ],
             // The limit of the read of the replies of a thread only has to hold them all: more than the store has, or the
             // same number, reads the same.
             'IncrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
+                    // The offset is only refused below zero.
+                    '.*Identifier::page\\(\\$limit, 0\\);.*',
                     '.*\\$this->postsIn\\(\\$threadId, false, \\\\count\\(\\$this->posts\\) \\+ 1, 0\\).*',
                     // The database reads the first of the rows ordered newest first: asking for two reads the same row.
                     '.*->addOrderBy\\(\'p\\.id\', \'DESC\'\\)->setMaxResults\\(1\\)->getQuery\\(\\)->getResult\\(\\);.*',
@@ -55,8 +73,20 @@ return [
             ],
             // The keys of the marks and of the votes join a ULID of 26 characters and a member, which holds no null byte:
             // the order of the parts, or their separator, never makes two keys meet.
-            'Concat' => ['ignoreSourceCodeByRegex' => ['.*return \\$id\\."\\\\0"\\.\\$member;.*']],
-            'ConcatOperandRemoval' => ['ignoreSourceCodeByRegex' => ['.*return \\$id\\."\\\\0"\\.\\$member;.*']],
+            'Concat' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*return \\$id\\."\\\\0"\\.\\$member;.*',
+                    // The names of the tables hold no identifier: the separator never tells two keys apart.
+                    '.*return \\$post::TABLE\\.\'\\|\'\\.\\$post->id\\(\\);.*',
+                ],
+            ],
+            'ConcatOperandRemoval' => [
+                'ignoreSourceCodeByRegex' => [
+                    '.*return \\$id\\."\\\\0"\\.\\$member;.*',
+                    // The names of the tables hold no identifier: the separator never tells two keys apart.
+                    '.*return \\$post::TABLE\\.\'\\|\'\\.\\$post->id\\(\\);.*',
+                ],
+            ],
         ],
     ],
 ];

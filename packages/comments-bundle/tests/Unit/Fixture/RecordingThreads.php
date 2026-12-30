@@ -71,4 +71,16 @@ final class RecordingThreads implements ThreadRepository
     {
         $this->threads->remove($thread);
     }
+
+    #[Override]
+    public function by(ResourceReference $member): array
+    {
+        return $this->threads->by($member);
+    }
+
+    #[Override]
+    public function reassign(ResourceReference $member, ResourceReference $standIn): int
+    {
+        return $this->threads->reassign($member, $standIn);
+    }
 }

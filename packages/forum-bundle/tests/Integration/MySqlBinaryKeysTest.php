@@ -9,6 +9,7 @@ use Override;
 use Phil\ForumBundle\Domain\Model\Vote;
 use Phil\ForumBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\ForumBundle\Infrastructure\Doctrine\DoctrineForumRepository;
+use Phil\ForumBundle\Tests\Unit\Fixture\DoctrineStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
 
@@ -28,10 +29,11 @@ final class MySqlBinaryKeysTest extends ServerBinaryKeysTestCase
 
         foreach ([
             'phil_forum_forum' => ['forum_key', 'parent_key'],
-            'phil_forum_post' => ['author'],
+            'phil_forum_post' => ['author', 'edited_by'],
             'phil_forum_read_mark' => ['member'],
-            'phil_forum_thread' => ['author', 'forum_key'],
+            'phil_forum_thread' => ['author', 'edited_by', 'forum_key'],
             'phil_forum_vote' => ['voter'],
+            'phil_record_version' => ['created_by', 'subject_id', 'subject_table', 'updated_by'],
         ] as $table => $columns) {
             self::assertSame($columns, $entityManager->getConnection()->fetchFirstColumn(
                 "SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLLATION_NAME = 'utf8mb4_bin' AND DATA_TYPE = 'varchar' ORDER BY COLUMN_NAME",
@@ -44,7 +46,7 @@ final class MySqlBinaryKeysTest extends ServerBinaryKeysTestCase
     {
         $entityManager = $this->entityManager(new BinaryKeysListener());
         $this->createTables($entityManager);
-        $forum = new DoctrineForumRepository($entityManager);
+        $forum = DoctrineStore::of($entityManager);
         $forum->saveVote(new Vote('01JKP00000000000000000000A', '01JKT00000000000000000000A', 'ann', $this->at('2026-12-01')));
         // As the version before could write it.
         $entityManager->getConnection()->executeStatement("UPDATE phil_forum_vote SET voter = 'ann '");

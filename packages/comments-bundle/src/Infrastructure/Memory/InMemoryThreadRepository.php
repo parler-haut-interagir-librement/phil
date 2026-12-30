@@ -67,6 +67,27 @@ final class InMemoryThreadRepository implements ThreadRepository, ResetInterface
     }
 
     #[Override]
+    public function by(ResourceReference $member): array
+    {
+        $found = array_filter($this->threads, static fn (Thread $thread): bool => $thread->isBy($member));
+        usort($found, static fn (Thread $a, Thread $b): int => [$a->createdAt(), $a->id] <=> [$b->createdAt(), $b->id]);
+
+        return $found;
+    }
+
+    #[Override]
+    public function reassign(ResourceReference $member, ResourceReference $standIn): int
+    {
+        $changed = 0;
+
+        foreach ($this->threads as $thread) {
+            $changed += $thread->forget($member, $standIn) ? 1 : 0;
+        }
+
+        return $changed;
+    }
+
+    #[Override]
     public function reset(): void
     {
         $this->threads = [];

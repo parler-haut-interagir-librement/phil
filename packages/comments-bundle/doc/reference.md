@@ -6,6 +6,7 @@
 |---|---|
 | `Domain\ValueObject\Anchor` | Where a passage is — block, field, character offsets — and what it says, with its context |
 | `Domain\ValueObject\Suggestion` | The replacement a thread proposes, and where the decision on it stands |
+| `Domain\ValueObject\FormerText` | A text an edit replaced: its number, its author, when it was written and replaced |
 | `Domain\ValueObject\Member` | The reference of an author or an actor as kept: a stable identifier, never an email address |
 | `Domain\Anchoring\Passage` | One text where passages are searched: a field of a block, or a plain text |
 | `Domain\Anchoring\Reanchoring` | Finds a passage again in texts that have changed |
@@ -22,6 +23,7 @@
 | Class | Role |
 |---|---|
 | `Application\Comments` | Threads opened on passages and on the page, answered, edited, deleted, resolved, reopened, decided, applied and re-anchored |
+| `Application\MemberComments` | What a member wrote, exported or handed over |
 | `Application\Event\CommentWritten`, `CommentDeleted` | A comment written or edited, a comment deleted, told to the event dispatcher |
 | `Application\Discussion` | A thread with its comments |
 | `Application\UjoPassages` | The texts of a UJO document, and a passage replaced in it |
@@ -38,6 +40,7 @@
 | `Infrastructure\Doctrine\DoctrineThreadRepository`, `DoctrineCommentRepository` | The stores on the entity manager |
 | `Infrastructure\Doctrine\BinaryKeysListener` | The identifiers in `utf8mb4_bin` on MySQL and MariaDB, at the ORM's `loadClassMetadata` |
 | `Infrastructure\Memory\InMemoryThreadRepository`, `InMemoryCommentRepository` | The stores in memory, for tests, emptied between requests (`kernel.reset`) |
+| `Infrastructure\Privacy\CommentsPrivacy` | The module `comments` of the requests of `phil/privacy-bundle` |
 | `Infrastructure\Http\CommentsController` | The endpoints |
 | `Infrastructure\Http\CommentsRequest` | Whether a request comes from the controller of this site: its header, the browser's `Sec-Fetch-Site` and the stateless CSRF token `phil_comments` unless the method is safe; the name of the token's cookie |
 | `Infrastructure\Http\DiscussionJson` | A thread as the endpoints answer it, for one viewer |

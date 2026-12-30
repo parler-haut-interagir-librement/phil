@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=daa3e1f26a5ebd5e86ddc7be9eb25723f757ca944a511247094b210ac7c0b397 -->
+<!-- phil-dev source-sha256=045636594e32bb701e2e2f8fde41d3ef7141d0c96983c28a05a887aaae58b3d6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,34 @@
 Tous les changements notables de `phil/forum-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.0-alpha.
+
+**À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui ajoute `edited_by`
+et le numéro du texte aux fils et aux réponses, ainsi que la table `phil_record_version` ; chaque ligne est gardée. Voir
+[Mise à niveau depuis 0.3](doc/fr/installation.md#mise-à-niveau-depuis-03).
+
+### Ajouté
+
+- Chaque révision d'un fil ou d'une réponse garde le texte qu'elle remplace, avec son auteur et sa date ; il était
+  perdu, seule la date de la modification restait. `ForumPages::history()` donne les anciens textes à l'auteur et aux
+  modérateurs, aux modérateurs seulement une fois le message masqué, et `@PhilForum/history.html.twig` les montre.
+- Une correction de l'auteur dans les cinq minutes, avant que quelqu'un ait répondu, ne laisse ni ancien texte ni
+  mention de modification ; `correction_seconds` règle la durée.
+- `Post::editedBy()` et `Thread::editedBy()` nomment qui a changé le texte la dernière fois.
+- `ForumMaintenance::exportMember()` donne ce qu'un membre a écrit, anciens textes compris, et `privacy: true`
+  enregistre `ForumPrivacy`, qui répond aux demandes d'effacement et d'accès de `phil/privacy-bundle`.
+
+### Modifié
+
+- **Rupture** : `Post::revise()` et `Thread::revise()` prennent qui révise et quand, et disent si le texte a changé. Un
+  `ForumRepositoryInterface` de l'application ajoute `revise()`, `isAnswered()`, `formerTexts()`, `moveFormerTexts()` et
+  `writtenBy()`, et supprime les anciens textes dans `reassign()`, `remove()` et `removePost()`.
+- Un changement des seules étiquettes n'est plus une modification : il ne date rien.
+- Requiert `phil/doctrine-behaviours`, dont les versions portent les anciens textes.
+- Supprimer un message, ou effacer le compte de son auteur, supprime ses anciens textes.
 
 ## 0.3.0-alpha - 2026-12-29
 

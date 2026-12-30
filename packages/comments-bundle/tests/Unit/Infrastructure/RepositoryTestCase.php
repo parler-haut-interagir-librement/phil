@@ -14,6 +14,7 @@ use Phil\CommentsBundle\Domain\Repository\ThreadRepository;
 use Phil\CommentsBundle\Domain\Status\SuggestionState;
 use Phil\CommentsBundle\Domain\Status\ThreadStatus;
 use Phil\CommentsBundle\Domain\ValueObject\Anchor;
+use Phil\CommentsBundle\Domain\ValueObject\FormerText;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\TestCase;
 
@@ -122,7 +123,7 @@ abstract class RepositoryTestCase extends TestCase
 
         $edited = $comments->get('c1');
         self::assertInstanceOf(Comment::class, $edited);
-        $edited->edit('Changed', new DateTimeImmutable('2026-11-06 12:00:00 UTC'));
+        $edited->edit('Changed', $edited->author(), new DateTimeImmutable('2026-11-06 12:00:00 UTC'));
         $comments->save($edited);
         $found = $this->rereadComment($comments, 'c1');
 
@@ -149,5 +150,65 @@ abstract class RepositoryTestCase extends TestCase
     private function thread(string $id, string $subject, string $at): Thread
     {
         return Thread::open($id, ResourceReference::fromString($subject), Anchor::of('b1', 'text', 0, 'cat'), ResourceReference::of('user', 'ada'), new DateTimeImmutable($at.' UTC'), 'dog?');
+    }
+
+    public function testAnEditKeepsTheTextItReplacesWhenAsked(): void
+    {
+        [$threads, $comments] = $this->stores();
+        $comment = $this->written($threads, $comments, 'c1', 'bob');
+
+        foreach ([['Two', 'ada', '11:00', true], ['Three', 'bob', '12:00', true], ['Four', 'bob', '13:00', false], ['Four', 'bob', '14:00', true]] as [$body, $by, $at, $keep]) {
+            self::assertTrue($comments->edit($comment, static fn (): bool => $comment->edit($body, ResourceReference::of('user', $by), new DateTimeImmutable('2026-11-06 '.$at.' UTC'), !$keep) && $keep));
+        }
+
+        $comment = $this->rereadComment($comments, 'c1');
+        self::assertSame(['Four', 'user:bob', 3], [$comment->body(), $comment->editedBy()?->toString(), $comment->versionNumber()]);
+        self::assertSame(
+            [[2, 'user:ada', 'Two', '11:00'], [1, 'user:bob', 'One', null]],
+            array_map(static fn (FormerText $text): array => [$text->number, $text->author?->toString(), $text->body, $text->writtenAt?->format('H:i')], $comments->formerTexts($comment, 9)),
+        );
+        self::assertSame([[2], [2]], [array_column($comments->formerTexts($comment, 1), 'number'), array_column($comments->formerTexts($comment, 0), 'number')]);
+        self::assertGreaterThan($comment->createdAt(), $comments->formerTexts($comment, 1)[0]->replacedAt);
+
+        $comments->remove($comment);
+        self::assertSame([], $comments->formerTexts($comment, 9));
+        self::assertFalse($comments->edit($comment, static fn (): bool => self::fail('Nothing is left to change.')));
+    }
+
+    public function testWhatAMemberWroteAndItsHandingOver(): void
+    {
+        [$threads, $comments] = $this->stores();
+        [$bob, $ada, $ghost] = array_map(static fn (string $id): ResourceReference => ResourceReference::of('user', $id), ['bob', 'ada', 'ghost']);
+        $ofBob = $this->written($threads, $comments, 'c1', 'bob');
+        $ofAda = $this->written($threads, $comments, 'c2', 'ada');
+        $this->written($threads, $comments, 'c0', 'bob', '10:30');
+        $this->written($threads, $comments, 'c3', 'bob');
+        $threads->get('t-c2')?->resolve($bob, new DateTimeImmutable('2026-11-06 12:00 UTC'));
+
+        foreach ([[$ofBob, $bob], [$ofAda, $bob], [$ofAda, $ada]] as $index => [$comment, $by]) {
+            $comments->edit($comment, static fn (): bool => $comment->edit('Edit '.$index, $by, new DateTimeImmutable('2026-11-06 11:00 UTC')));
+        }
+
+        self::assertSame([['c1', ['One']], ['c3', []], ['c0', []]], array_map(static fn (array $written): array => [$written[0]->id, array_column($written[1], 'body')], $comments->by($bob)));
+        self::assertSame(['t-c1', 't-c3', 't-c0'], array_map(static fn (Thread $thread): string => $thread->id, $threads->by($bob)));
+
+        self::assertSame([3, 3], [$comments->reassign($bob, $ghost), $threads->reassign($bob, $ghost)]);
+        self::assertSame([[], []], [$comments->by($bob), $threads->by($bob)]);
+        self::assertSame([[], [], []], array_column($comments->by($ghost), 1));
+        self::assertSame(['user:ghost', 'user:ada'], array_map(static fn (FormerText $text): ?string => $text->author?->toString(), $comments->formerTexts($this->rereadComment($comments, 'c2'), 9)));
+        self::assertSame(['user:ghost', 'user:ghost', 'user:ghost'], [$this->rereadComment($comments, 'c1')->editedBy()?->toString(), $this->reread($threads, 't-c1')->author()->toString(), $this->reread($threads, 't-c2')->resolvedBy()?->toString()]);
+        self::assertSame([0, 0], [$comments->reassign($bob, $ghost), $threads->reassign($bob, $ghost)]);
+    }
+
+    private function written(ThreadRepository $threads, CommentRepository $comments, string $id, string $author, string $time = '10:00'): Comment
+    {
+        $member = ResourceReference::of('user', $author);
+        $at = new DateTimeImmutable('2026-11-06 '.$time.' UTC');
+        $thread = Thread::open('t-'.$id, ResourceReference::of('page', $id), null, $member, $at);
+        $threads->save($thread);
+        $comment = Comment::write($id, $thread, $member, 'One', $at);
+        $comments->save($comment);
+
+        return $comment;
     }
 }

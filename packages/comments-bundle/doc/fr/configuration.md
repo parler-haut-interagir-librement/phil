@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3482b721b189f84360d045cd15bb1474cd3e16f53484fe1479e118a0c2259d19 -->
+<!-- phil-dev source-sha256=12e4e36f0f0973b20609002da30bd3d4a918213aa6caa940c875504d7d428362 -->
 # Configuration
 
 ```yaml
@@ -10,6 +10,9 @@ phil_comments:
     policy: ~                  # a service implementing CommentPolicy
     author_directory: ~        # a service implementing AuthorDirectory
     user_blocks: ~             # the Phil\UserBlocks\UserBlocks service, for the blocks between members
+    correction_seconds: 300    # how long a correction leaves no former text
+    privacy: false             # answer the requests of phil/privacy-bundle
+    stand_in: member:deleted-member   # the author the comments of an erased account pass to
     aria_roles: false          # the roles "comment" and "suggestion" of WAI-ARIA 1.3
     kit_subdirectory: ~        # where the kit's recipes are, when the Toolkit is not enabled
 ```
@@ -22,6 +25,9 @@ phil_comments:
 | `policy` | aucune | Qui peut lire, commenter, résoudre, décider des suggestions et modérer ; sans elle, `Comments` utilise `DefaultCommentPolicy` et les points de terminaison répondent 404 |
 | `author_directory` | aucune | Les noms affichés pour les auteurs ; sans lui, les points de terminaison affichent des références |
 | `user_blocks` | aucun | Le service `Phil\UserBlocks\UserBlocks` de `phil/user-blocks` : un membre ne répond pas dans le fil d'un membre qui le bloque, ou qu'il bloque ; voir [Points d'extension](extension-points.md#blocages-entre-membres) |
+| `correction_seconds` | `300` | Les secondes qui suivent un commentaire pendant lesquelles son auteur le corrige sans laisser d'ancien texte ni de mention de modification, de 0 à 86400 ; `0` garde chaque modification ; voir [Fils](threads.md#anciens-textes) |
+| `privacy` | `false` | Indique si `CommentsPrivacy` répond aux demandes d'effacement et d'accès de `phil/privacy-bundle` |
+| `stand_in` | `member:deleted-member` | La référence à qui sont donnés les fils et les commentaires d'un compte effacé |
 | `aria_roles` | `false` | Indique si les commentaires prennent le rôle `comment` et les suggestions le rôle `suggestion` du brouillon de WAI-ARIA 1.3, et si un passage pointe vers ses commentaires par `aria-details` ; voir [JavaScript](javascript.md#les-rôles-de-wai-aria-13) |
 | `kit_subdirectory` | aucun | L'endroit où se trouvent les recettes du kit, sous le répertoire des composants, pour les commentaires sur la page ; le sous-répertoire de la configuration `ux_toolkit` à défaut, à définir dans un environnement où le Toolkit n'est pas activé |
 
@@ -37,6 +43,7 @@ stockage Doctrine sur SQLite.
 | Service | Public | Rôle |
 |---|---|---|
 | `Phil\CommentsBundle\Application\Comments` | oui | Ouvrir des fils sur des passages et sur la page entière, répondre, modifier, supprimer, résoudre et rouvrir, décider des suggestions, réancrer ; chaque commentaire écrit, modifié ou supprimé est signalé au service `event_dispatcher` quand il existe |
+| `Phil\CommentsBundle\Application\MemberComments` | oui | Ce qu'un membre a écrit, exporté ou cédé quand son compte est effacé |
 | `Phil\CommentsBundle\Domain\Repository\ThreadRepository`, `CommentRepository` | oui, alias | Les stockages que la configuration a choisis |
 | `Phil\CommentsBundle\Application\CommentPolicy` | alias | La politique configurée, ou `DefaultCommentPolicy` |
 | `Phil\CommentsBundle\Infrastructure\Http\CommentsController` | oui | Les points de terminaison |

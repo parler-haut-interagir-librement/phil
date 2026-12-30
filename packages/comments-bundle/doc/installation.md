@@ -50,6 +50,11 @@ bin/console doctrine:migrations:migrate
 | | `thread` | `VARCHAR(36)`, indexed | The thread's identifier |
 | | `author`, `body` | `VARCHAR(320)`, `TEXT` | Who wrote it, and its plain text |
 | | `created_at`, `edited_at` | `DATETIME` UTC | When it was written and last edited |
+| | `edited_by` | `VARCHAR(320)`, nullable | Who last edited it, `kind:identifier` |
+| | `version_number`, `version_frozen` | `INTEGER`, `BOOLEAN` | The number of its text among those kept |
+
+The former texts of the comments are in `phil_record_version`, the table of the versions of `phil/doctrine-behaviours`,
+which the bundle maps too and which other packages share.
 
 ### Collation of the keys
 
@@ -60,12 +65,20 @@ loads their metadata on MySQL or MariaDB; the mapping itself stays the same on e
 | Table | Columns in `utf8mb4_bin` on MySQL and MariaDB |
 |---|---|
 | `phil_comment_thread` | `id`, `subject`, `author`, `resolved_by` |
-| `phil_comment` | `id`, `thread`, `author` |
+| `phil_comment` | `id`, `thread`, `author`, `edited_by` |
+| `phil_record_version` | `subject_table`, `subject_id`, `created_by`, `updated_by` |
 
 On MySQL and MariaDB, these columns take the `utf8mb4` character set and the `utf8mb4_bin` collation, given the
 connection's platform: the default collation of MySQL 8, `utf8mb4_0900_ai_ci`, folds case and accents. PostgreSQL's
 default collations are deterministic, equal only when the bytes are, and SQLite compares bytes: their columns keep the
 default.
+
+#### Upgrading from 0.4
+
+`doctrine:migrations:diff` writes the migration that adds `edited_by`, `version_number` and `version_frozen` to
+`phil_comment`, and the table `phil_record_version` unless another package already brought it. Run it with
+`doctrine:migrations:migrate` before the new code answers. Every row is kept, and the text a comment holds becomes its
+first former text at its next edit. The texts that earlier versions replaced were never kept.
 
 #### Upgrading from 0.2
 

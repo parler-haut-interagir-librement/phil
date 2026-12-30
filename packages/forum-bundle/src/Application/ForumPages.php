@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\ForumBundle\Application;
 
+use Phil\DoctrineBehaviours\Versions;
 use Phil\ForumBundle\Domain\Enum\ForumAction;
 use Phil\ForumBundle\Domain\Enum\PostSort;
 use Phil\ForumBundle\Domain\Enum\ThreadSort;
 use Phil\ForumBundle\Domain\Exception\ActionNotAllowed;
+use Phil\ForumBundle\Domain\Exception\PostNotFound;
 use Phil\ForumBundle\Domain\Exception\ThreadNotFound;
+use Phil\ForumBundle\Domain\FormerText;
 use Phil\ForumBundle\Domain\Identifier;
 use Phil\ForumBundle\Domain\Model\Post;
 use Phil\ForumBundle\Domain\Model\Thread;
@@ -91,6 +94,37 @@ final readonly class ForumPages
     public function locate(string $postId): ?string
     {
         return $this->board->repository->findPost(Identifier::id($postId, 'post'))?->threadId();
+    }
+
+    /**
+     * The former texts of a reply or of the opening of a thread, the latest first: for its author and the moderators
+     * of the forum only, and for the moderators alone once the post, or its thread, is hidden.
+     *
+     * @return list<FormerText>
+     *
+     * @throws PostNotFound     when no post has the identifier, or it is hidden from the viewer
+     * @throws ActionNotAllowed when the viewer neither wrote the post nor moderates the forum, or the policy refuses
+     *                          them the forum
+     */
+    public function history(string $postId, string $viewer, int $limit = Versions::DEFAULT_LIST_LIMIT): array
+    {
+        Identifier::page($limit, 0);
+        $viewer = Identifier::member($viewer);
+        $repository = $this->board->repository;
+        $post = $repository->findPost(Identifier::id($postId, 'post')) ?? $repository->find($postId) ?? throw PostNotFound::of($postId);
+        $thread = $post instanceof Post ? $this->board->thread($post->threadId()) : $post;
+
+        if (!$this->sees($viewer, $thread->forum())) {
+            if (null !== $thread->mergedInto() || $thread->isHidden() || $post->isHidden()) {
+                throw PostNotFound::of($postId);
+            }
+
+            if ($post->author() !== $viewer) {
+                throw ActionNotAllowed::because('Only its author or a moderator reads the former texts of a post.');
+            }
+        }
+
+        return $repository->formerTexts($post, $limit);
     }
 
     /**

@@ -8,6 +8,10 @@ declare(strict_types=1);
 return [
     'paths' => ['src', 'tests'],
     'docs' => ['public' => true],
+    'deptrac' => [
+        // The columns of VersionableEntity, which the entities use, are typed with the constants of DBAL.
+        'allow' => ['^Doctrine\\\\DBAL\\\\.*'],
+    ],
     'phpstan' => [
         // The fuzz targets run inside nikic/php-fuzzer, which gives them `$config`; PHPStan knows neither.
         'excludePaths' => ['tests/Fuzz/*'],
@@ -34,6 +38,18 @@ return [
     ],
     'infection' => [
         'mutators' => [
+            'FalseValue' => [
+                'ignoreSourceCodeByRegex' => [
+                    // The comment itself is always in its thread and settles the value: the one the loop starts from is never read.
+                    '.*\\$answered = false;.*',
+                ],
+            ],
+            'UnwrapArrayMap' => [
+                'ignoreSourceCodeByRegex' => [
+                    // Doctrine binds an entity in a list as its identifier: the query is the same.
+                    '.*\\$this->store->(?:of|delete)\\(Comment::class, array_map\\(.*',
+                ],
+            ],
             // DBAL 4 types the affected rows as int|numeric-string: the driver of the tests, PDO SQLite, gives an int,
             // where another driver may give "1"; the cast keeps the comparison right for both.
             'CastInt' => [

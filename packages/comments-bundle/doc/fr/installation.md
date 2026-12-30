@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3fcb9cba47e978388ac3f8dfb78798d93d75cf573d0f174b86f6a6a403c8201b -->
+<!-- phil-dev source-sha256=aa663db5f92f84b3c36e947ebd591268e40a8b33bc660efb7508ad963f416745 -->
 # Installation
 
 ## Prérequis
@@ -52,6 +52,11 @@ bin/console doctrine:migrations:migrate
 | | `thread` | `VARCHAR(36)`, indexé | L'identifiant du fil |
 | | `author`, `body` | `VARCHAR(320)`, `TEXT` | Qui l'a écrit, et son texte simple |
 | | `created_at`, `edited_at` | `DATETIME` UTC | Quand il a été écrit et modifié la dernière fois |
+| | `edited_by` | `VARCHAR(320)`, nullable | Qui l'a modifié la dernière fois, `kind:identifier` |
+| | `version_number`, `version_frozen` | `INTEGER`, `BOOLEAN` | Le numéro de son texte parmi ceux qui sont gardés |
+
+Les anciens textes des commentaires sont dans `phil_record_version`, la table des versions de
+`phil/doctrine-behaviours`, que le bundle associe aussi et que d'autres paquets partagent.
 
 ### Collation des clés
 
@@ -62,12 +67,21 @@ l'ORM charge leurs métadonnées sur MySQL ou MariaDB ; le mappage lui-même res
 | Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
 |---|---|
 | `phil_comment_thread` | `id`, `subject`, `author`, `resolved_by` |
-| `phil_comment` | `id`, `thread`, `author` |
+| `phil_comment` | `id`, `thread`, `author`, `edited_by` |
+| `phil_record_version` | `subject_table`, `subject_id`, `created_by`, `updated_by` |
 
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin`, selon la
 plateforme de la connexion : la collation par défaut de MySQL 8, `utf8mb4_0900_ai_ci`, ignore la casse et les accents.
 Les collations par défaut de PostgreSQL sont déterministes, égales seulement quand les octets le sont, et SQLite compare
 les octets : leurs colonnes gardent la valeur par défaut.
+
+#### Mise à niveau depuis 0.4
+
+`doctrine:migrations:diff` écrit la migration qui ajoute `edited_by`, `version_number` et `version_frozen` à
+`phil_comment`, ainsi que la table `phil_record_version`, sauf si un autre paquet l'a déjà apportée. Exécutez-la avec
+`doctrine:migrations:migrate` avant que le nouveau code réponde. Chaque ligne est gardée, et le texte que porte un
+commentaire devient son premier ancien texte à sa prochaine modification. Les textes que les versions précédentes ont
+remplacés n'ont jamais été gardés.
 
 #### Mise à niveau depuis 0.2
 

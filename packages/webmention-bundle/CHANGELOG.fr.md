@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c07191fe56964568c037daedd19554ce866cecfb8590b5429f20dd138313a530 -->
+<!-- phil-dev source-sha256=6c12b40b0e6a1d745491bc41f5cd04426fe3d66449c184f83cd201de962338e7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/webmention-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.2-alpha.
+
+### Modifié
+
+- Accepte `phil/comments-bundle` 0.5, la version mineure qu'ouvre sa branche principale, en plus de 0.4.
 
 ## 0.2.1-alpha - 2026-12-29
 

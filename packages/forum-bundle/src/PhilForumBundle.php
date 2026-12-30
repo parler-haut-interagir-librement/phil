@@ -6,6 +6,11 @@ namespace Phil\ForumBundle;
 
 use LogicException;
 use Override;
+use Phil\DoctrineBehaviours\CorrectionWindow;
+use Phil\DoctrineBehaviours\RefuseVersionRestore;
+use Phil\DoctrineBehaviours\Version\RecordVersion;
+use Phil\DoctrineBehaviours\Versions;
+use Phil\DoctrineBehaviours\VersionStore;
 use Phil\ForumBundle\Application\Board;
 use Phil\ForumBundle\Application\Contract\ForumPolicyInterface;
 use Phil\ForumBundle\Application\Contract\InteractionsInterface;
@@ -29,12 +34,15 @@ use Phil\ForumBundle\Infrastructure\Memory\InMemoryForumRepository;
 use Phil\ForumBundle\Infrastructure\Policy\OpenForumPolicy;
 use Phil\ForumBundle\Integration\Moderation\ForumPostTarget;
 use Phil\ForumBundle\Integration\Moderation\ForumThreadTarget;
+use Phil\ForumBundle\Integration\Privacy\ForumPrivacy;
 use Phil\ForumBundle\Integration\TrustLevels\TrustLevelsNewcomers;
 use Phil\ForumBundle\Integration\UserBlocks\UserBlocksInteractions;
 use Phil\ModerationBundle\Application\Contract\ModerationTarget;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\Ranking\Ranker;
 use Phil\TrustLevels\TrustLevels;
 use Phil\UserBlocks\UserBlocks;
+use ReflectionClass;
 use Symfony\Component\Clock\Clock;
 use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\Console\Command\Command;
@@ -43,6 +51,8 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Kernel\AbstractBundle;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\DependencyInjection\Reference;
+
+use function Symfony\Component\DependencyInjection\Loader\Configurator\inline_service;
 
 /**
  * Forums in a Symfony application: a tree of forums, threads holding a link, a text or both, replies that keep the
@@ -152,6 +162,16 @@ final class PhilForumBundle extends AbstractBundle
                     ->info('Registers the threads and replies as targets of the queue of phil/moderation-bundle: "forum.thread" and "forum.post".')
                     ->defaultFalse()
                 ->end()
+                ->integerNode('correction_seconds')
+                    ->info('How long after its publication the author of a post corrects it without leaving a former text nor the mention "edited", as long as nobody replied; 0 keeps every former text.')
+                    ->defaultValue(CorrectionWindow::DEFAULT_SECONDS)
+                    ->min(0)
+                    ->max(CorrectionWindow::MAX_SECONDS)
+                ->end()
+                ->booleanNode('privacy')
+                    ->info('Answers the access and erasure requests of phil/privacy-bundle, the data subject being the member.')
+                    ->defaultFalse()
+                ->end()
                 ->scalarNode('stand_in')
                     ->info('The member the threads and replies of an erased account are given to.')
                     ->cannotBeEmpty()
@@ -164,12 +184,22 @@ final class PhilForumBundle extends AbstractBundle
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void
     {
         if ($builder->hasExtension('doctrine')) {
-            $container->extension('doctrine', ['orm' => ['mappings' => ['PhilForumBundle' => [
-                'type' => 'attribute',
-                'is_bundle' => false,
-                'dir' => __DIR__.'/Domain/Model',
-                'prefix' => 'Phil\ForumBundle\Domain\Model',
-            ]]]]);
+            $version = new ReflectionClass(RecordVersion::class);
+            $container->extension('doctrine', ['orm' => ['mappings' => [
+                'PhilForumBundle' => [
+                    'type' => 'attribute',
+                    'is_bundle' => false,
+                    'dir' => __DIR__.'/Domain/Model',
+                    'prefix' => 'Phil\ForumBundle\Domain\Model',
+                ],
+                // The name phil/doctrine-behaviours-bundle gives the same mapping, so that the two are one.
+                'PhilDoctrineBehaviours' => [
+                    'type' => 'attribute',
+                    'is_bundle' => false,
+                    'dir' => \dirname((string) $version->getFileName()),
+                    'prefix' => $version->getNamespaceName(),
+                ],
+            ]]]);
         }
     }
 
@@ -179,7 +209,7 @@ final class PhilForumBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{enabled: bool, store: string, entity_manager: string, policy: ?string, moderators: list<string>, forum_moderators: array<string, list<string>>, ranker: ?string, newcomers: array{service: ?string, trust_levels: ?string, privilege: string, threads_per_day: int, replies_per_day: int, links: bool}, user_blocks: ?string, moderation: bool, stand_in: string} $config */
+        /** @var array{enabled: bool, store: string, entity_manager: string, policy: ?string, moderators: list<string>, forum_moderators: array<string, list<string>>, ranker: ?string, newcomers: array{service: ?string, trust_levels: ?string, privilege: string, threads_per_day: int, replies_per_day: int, links: bool}, user_blocks: ?string, moderation: bool, correction_seconds: int, privacy: bool, stand_in: string} $config */
         $builder->setParameter('phil_forum.enabled', $config['enabled']);
 
         if (!$config['enabled']) {
@@ -192,7 +222,10 @@ final class PhilForumBundle extends AbstractBundle
             $services->set(InMemoryForumRepository::class);
             $services->alias(ForumRepositoryInterface::class, InMemoryForumRepository::class)->public();
         } else {
-            $services->set(DoctrineForumRepository::class)->args([new Reference(\sprintf('doctrine.orm.%s_entity_manager', $config['entity_manager']))]);
+            $entityManager = new Reference(\sprintf('doctrine.orm.%s_entity_manager', $config['entity_manager']));
+            $services->set('phil_forum.versions', Versions::class)->args([$entityManager, new Reference('phil_forum.clock'), inline_service(RefuseVersionRestore::class)]);
+            $services->set('phil_forum.version_store', VersionStore::class)->args([$entityManager]);
+            $services->set(DoctrineForumRepository::class)->args([$entityManager, new Reference('phil_forum.versions'), new Reference('phil_forum.version_store')]);
             $services->set(BinaryKeysListener::class)->tag('doctrine.event_listener', ['event' => 'loadClassMetadata']);
             $services->alias(ForumRepositoryInterface::class, DoctrineForumRepository::class)->public();
         }
@@ -221,7 +254,7 @@ final class PhilForumBundle extends AbstractBundle
         $events = new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE);
 
         $services->set('phil_forum.clock', Clock::class)->factory(Clock::get(...));
-        $services->set(Board::class)->args([$repository, new Reference(ForumPolicyInterface::class), $ranker]);
+        $services->set(Board::class)->args([$repository, new Reference(ForumPolicyInterface::class), $ranker, inline_service(CorrectionWindow::class)->args([$config['correction_seconds']])]);
         $services->set(PostingRules::class)->args([
             $repository,
             new Reference(NewcomersInterface::class),
@@ -252,6 +285,14 @@ final class PhilForumBundle extends AbstractBundle
 
             $services->set(ForumThreadTarget::class)->args([$repository, new Reference(Threads::class)])->autoconfigure();
             $services->set(ForumPostTarget::class)->args([$repository, new Reference(Replies::class)])->autoconfigure();
+        }
+
+        if ($config['privacy']) {
+            if (!interface_exists(PersonalDataEraser::class)) {
+                throw new LogicException('phil_forum.privacy needs phil/privacy-bundle: composer require phil/privacy-bundle.');
+            }
+
+            $services->set(ForumPrivacy::class)->args([new Reference(ForumMaintenance::class)])->tag('phil_privacy.eraser')->tag('phil_privacy.exporter');
         }
     }
 

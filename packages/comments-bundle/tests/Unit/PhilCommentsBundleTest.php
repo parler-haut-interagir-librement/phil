@@ -9,6 +9,7 @@ use Phil\CommentsBundle\Application\AllInteractions;
 use Phil\CommentsBundle\Application\CommentPolicy;
 use Phil\CommentsBundle\Application\Comments;
 use Phil\CommentsBundle\Application\DefaultCommentPolicy;
+use Phil\CommentsBundle\Application\MemberComments;
 use Phil\CommentsBundle\Domain\Repository\CommentRepository;
 use Phil\CommentsBundle\Domain\Repository\ThreadRepository;
 use Phil\CommentsBundle\Infrastructure\DependencyInjection\CommentsServices;
@@ -25,17 +26,25 @@ use Phil\CommentsBundle\Infrastructure\Http\PageController;
 use Phil\CommentsBundle\Infrastructure\Http\PageForm;
 use Phil\CommentsBundle\Infrastructure\Memory\InMemoryCommentRepository;
 use Phil\CommentsBundle\Infrastructure\Memory\InMemoryThreadRepository;
+use Phil\CommentsBundle\Infrastructure\Privacy\CommentsPrivacy;
 use Phil\CommentsBundle\Infrastructure\Twig\Components\PageCommentsComponent;
 use Phil\CommentsBundle\Infrastructure\Twig\KitComponents;
 use Phil\CommentsBundle\Infrastructure\UserBlocks\UserBlocksInteractions;
 use Phil\CommentsBundle\PhilCommentsBundle;
+use Phil\DoctrineBehaviours\CorrectionWindow;
+use Phil\DoctrineBehaviours\RefuseVersionRestore;
+use Phil\DoctrineBehaviours\Version\RecordVersion;
+use Phil\DoctrineBehaviours\Versions;
+use Phil\DoctrineBehaviours\VersionStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 use Symfony\Bundle\FrameworkBundle\DependencyInjection\FrameworkExtension;
 use Symfony\Component\AssetMapper\AssetMapperBundle;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBag;
@@ -50,21 +59,24 @@ final class PhilCommentsBundleTest extends TestCase
         $container = $this->load([]);
 
         self::assertSame('phil_comments', $this->extension()->getAlias());
-        self::assertSame(['service_container', DoctrineThreadRepository::class, DoctrineCommentRepository::class, BinaryKeysListener::class, DefaultCommentPolicy::class, Comments::class, AllInteractions::class, DiscussionJson::class, CommentsRequest::class, CommentsController::class, ClientConfig::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', DoctrineThreadRepository::class, 'phil_comments.versions', 'phil_comments.version_store', DoctrineCommentRepository::class, BinaryKeysListener::class, DefaultCommentPolicy::class, Comments::class, AllInteractions::class, MemberComments::class, DiscussionJson::class, CommentsRequest::class, CommentsController::class, ClientConfig::class], array_keys($container->getDefinitions()));
         self::assertEquals([new Reference('doctrine.orm.default_entity_manager')], $container->getDefinition(DoctrineThreadRepository::class)->getArguments());
-        self::assertEquals([new Reference('doctrine.orm.default_entity_manager')], $container->getDefinition(DoctrineCommentRepository::class)->getArguments());
+        self::assertEquals([new Reference('doctrine.orm.default_entity_manager'), new Reference('phil_comments.versions'), new Reference('phil_comments.version_store')], $container->getDefinition(DoctrineCommentRepository::class)->getArguments());
+        self::assertEquals(new Definition(Versions::class, [new Reference('doctrine.orm.default_entity_manager'), new Reference('clock'), new Definition(RefuseVersionRestore::class)]), $container->getDefinition('phil_comments.versions'));
+        self::assertEquals(new Definition(VersionStore::class, [new Reference('doctrine.orm.default_entity_manager')]), $container->getDefinition('phil_comments.version_store'));
+        self::assertEquals([new Reference(ThreadRepository::class), new Reference(CommentRepository::class), 'member:deleted-member'], $container->getDefinition(MemberComments::class)->getArguments());
         self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata']]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertSame([DoctrineThreadRepository::class, true], [(string) $container->getAlias(ThreadRepository::class), $container->getAlias(ThreadRepository::class)->isPublic()]);
         self::assertSame([DoctrineCommentRepository::class, true], [(string) $container->getAlias(CommentRepository::class), $container->getAlias(CommentRepository::class)->isPublic()]);
         self::assertSame(DefaultCommentPolicy::class, (string) $container->getAlias(CommentPolicy::class));
-        self::assertEquals([new Reference(ThreadRepository::class), new Reference(CommentRepository::class), new Reference('clock'), new Reference(CommentPolicy::class), null, new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(AllInteractions::class)], $container->getDefinition(Comments::class)->getArguments());
+        self::assertEquals([new Reference(ThreadRepository::class), new Reference(CommentRepository::class), new Reference('clock'), new Reference(CommentPolicy::class), null, new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(AllInteractions::class), new Definition(CorrectionWindow::class, [300])], $container->getDefinition(Comments::class)->getArguments());
         self::assertEquals([new Reference(CommentPolicy::class), null], $container->getDefinition(DiscussionJson::class)->getArguments());
         self::assertEquals([new Reference('security.csrf.token_manager')], $container->getDefinition(CommentsRequest::class)->getArguments());
         self::assertEquals([new Reference(Comments::class), new Reference(DiscussionJson::class), new Reference(CommentsRequest::class), null, false], $container->getDefinition(CommentsController::class)->getArguments());
         self::assertTrue($container->getDefinition(CommentsController::class)->hasTag('controller.service_arguments'));
         self::assertEquals([new Reference('router', ContainerInterface::NULL_ON_INVALID_REFERENCE), new Reference(CommentsRequest::class), null, false], $container->getDefinition(ClientConfig::class)->getArguments());
 
-        foreach ([Comments::class, CommentsController::class, ClientConfig::class] as $public) {
+        foreach ([Comments::class, MemberComments::class, CommentsController::class, ClientConfig::class] as $public) {
             self::assertTrue($container->getDefinition($public)->isPublic(), $public);
         }
 
@@ -75,7 +87,7 @@ final class PhilCommentsBundleTest extends TestCase
     {
         $container = $this->load(['store' => 'memory', 'author_provider' => 'app.authors', 'policy' => 'app.policy', 'author_directory' => 'app.names', 'user_blocks' => 'app.user_blocks']);
 
-        self::assertSame(['service_container', InMemoryThreadRepository::class, InMemoryCommentRepository::class, Comments::class, UserBlocksInteractions::class, DiscussionJson::class, CommentsRequest::class, CommentsController::class, ClientConfig::class], array_keys($container->getDefinitions()));
+        self::assertSame(['service_container', InMemoryThreadRepository::class, InMemoryCommentRepository::class, Comments::class, UserBlocksInteractions::class, MemberComments::class, DiscussionJson::class, CommentsRequest::class, CommentsController::class, ClientConfig::class], array_keys($container->getDefinitions()));
         self::assertSame([InMemoryThreadRepository::class, true], [(string) $container->getAlias(ThreadRepository::class), $container->getAlias(ThreadRepository::class)->isPublic()]);
         self::assertSame([InMemoryCommentRepository::class, true], [(string) $container->getAlias(CommentRepository::class), $container->getAlias(CommentRepository::class)->isPublic()]);
         self::assertSame([['method' => 'reset']], $container->getDefinition(InMemoryThreadRepository::class)->getTag('kernel.reset'));
@@ -88,6 +100,26 @@ final class PhilCommentsBundleTest extends TestCase
         self::assertFalse($this->load(['author_provider' => 'app.authors'])->getDefinition(CommentsController::class)->getArgument(4));
         self::assertFalse($this->load(['policy' => 'app.policy'])->getDefinition(CommentsController::class)->getArgument(4));
         self::assertEquals([new Reference('doctrine.orm.reviews_entity_manager')], $this->load(['store' => 'doctrine', 'entity_manager' => 'reviews'])->getDefinition(DoctrineThreadRepository::class)->getArguments());
+    }
+
+    public function testTheCorrectionsAndTheErasedAccounts(): void
+    {
+        $container = $this->load(['correction_seconds' => 0, 'stand_in' => 'user:gone', 'privacy' => true]);
+
+        self::assertEquals(new Definition(CorrectionWindow::class, [0]), $container->getDefinition(Comments::class)->getArgument(7));
+        self::assertSame('user:gone', $container->getDefinition(MemberComments::class)->getArgument(2));
+        self::assertEquals([new Reference(MemberComments::class)], $container->getDefinition(CommentsPrivacy::class)->getArguments());
+        self::assertSame(['phil_privacy.eraser' => [[]], 'phil_privacy.exporter' => [[]]], $container->getDefinition(CommentsPrivacy::class)->getTags());
+        self::assertEquals(new Definition(CorrectionWindow::class, [86400]), $this->load(['correction_seconds' => 86400])->getDefinition(Comments::class)->getArgument(7));
+
+        foreach ([-1, 86401] as $seconds) {
+            try {
+                $this->load(['correction_seconds' => $seconds]);
+                self::fail('A correction window lasts 0 to 86400 seconds.');
+            } catch (InvalidConfigurationException $exception) {
+                self::assertStringContainsString('correction_seconds', $exception->getMessage());
+            }
+        }
     }
 
     public function testTheCommentsOnThePageNeedTwigComponents(): void
@@ -165,12 +197,20 @@ final class PhilCommentsBundleTest extends TestCase
 
         $extension->prepend($container);
 
-        self::assertSame([['orm' => ['mappings' => ['PhilCommentsBundle' => [
-            'type' => 'attribute',
-            'is_bundle' => false,
-            'dir' => \dirname(__DIR__, 2).'/src/Domain/Model',
-            'prefix' => 'Phil\CommentsBundle\Domain\Model',
-        ]]]]], $container->getExtensionConfig('doctrine'));
+        self::assertSame([['orm' => ['mappings' => [
+            'PhilCommentsBundle' => [
+                'type' => 'attribute',
+                'is_bundle' => false,
+                'dir' => \dirname(__DIR__, 2).'/src/Domain/Model',
+                'prefix' => 'Phil\CommentsBundle\Domain\Model',
+            ],
+            'PhilDoctrineBehaviours' => [
+                'type' => 'attribute',
+                'is_bundle' => false,
+                'dir' => \dirname((string) new ReflectionClass(RecordVersion::class)->getFileName()),
+                'prefix' => 'Phil\DoctrineBehaviours\Version',
+            ],
+        ]]]], $container->getExtensionConfig('doctrine'));
         self::assertSame([['csrf_protection' => ['stateless_token_ids' => ['phil_comments']]]], $container->getExtensionConfig('framework'));
         self::assertSame([['paths' => [
             PhilCommentsBundle::CONTROLLERS_DIR => '@phil/comments-bundle',

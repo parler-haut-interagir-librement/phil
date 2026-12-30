@@ -4,6 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\ForumBundle\Tests\Unit;
 
+use Phil\DoctrineBehaviours\CorrectionWindow;
+use Phil\DoctrineBehaviours\RefuseVersionRestore;
+use Phil\DoctrineBehaviours\Version\RecordVersion;
+use Phil\DoctrineBehaviours\Versions;
+use Phil\DoctrineBehaviours\VersionStore;
 use Phil\ForumBundle\Application\Board;
 use Phil\ForumBundle\Application\Contract\ForumPolicyInterface;
 use Phil\ForumBundle\Application\Contract\InteractionsInterface;
@@ -27,6 +32,7 @@ use Phil\ForumBundle\Infrastructure\Memory\InMemoryForumRepository;
 use Phil\ForumBundle\Infrastructure\Policy\OpenForumPolicy;
 use Phil\ForumBundle\Integration\Moderation\ForumPostTarget;
 use Phil\ForumBundle\Integration\Moderation\ForumThreadTarget;
+use Phil\ForumBundle\Integration\Privacy\ForumPrivacy;
 use Phil\ForumBundle\Integration\TrustLevels\TrustLevelsNewcomers;
 use Phil\ForumBundle\Integration\UserBlocks\UserBlocksInteractions;
 use Phil\ForumBundle\PhilForumBundle;
@@ -39,6 +45,7 @@ use ReflectionClass;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Reference;
@@ -106,6 +113,44 @@ final class PhilForumBundleTest extends TestCase
         }
 
         self::assertSame([Board::class, 'phil_forum.clock', 'event_dispatcher'], array_map($this->reference(...), $container->getDefinition(Splits::class)->getArguments()));
+    }
+
+    public function testTheFormerTextsAndTheCorrections(): void
+    {
+        $container = $this->load([]);
+        $repository = $container->getDefinition(DoctrineForumRepository::class)->getArguments();
+
+        self::assertSame(['doctrine.orm.default_entity_manager', 'phil_forum.versions', 'phil_forum.version_store'], array_map($this->reference(...), $repository));
+        self::assertSame([Versions::class, VersionStore::class], [$container->getDefinition('phil_forum.versions')->getClass(), $container->getDefinition('phil_forum.version_store')->getClass()]);
+        self::assertSame(['doctrine.orm.default_entity_manager'], array_map($this->reference(...), $container->getDefinition('phil_forum.version_store')->getArguments()));
+        [$manager, $clock, $guard] = $container->getDefinition('phil_forum.versions')->getArguments();
+        self::assertSame(['doctrine.orm.default_entity_manager', 'phil_forum.clock'], [$this->reference($manager), $this->reference($clock)]);
+        self::assertInstanceOf(Definition::class, $guard);
+        self::assertSame(RefuseVersionRestore::class, $guard->getClass());
+        self::assertFalse($container->has(ForumPrivacy::class));
+
+        foreach ([[300, []], [0, [['correction_seconds' => 0]]], [86400, [['correction_seconds' => 86400]]]] as [$seconds, $configs]) {
+            $window = $this->load($configs)->getDefinition(Board::class)->getArgument(3);
+            self::assertInstanceOf(Definition::class, $window);
+            self::assertSame([CorrectionWindow::class, [$seconds]], [$window->getClass(), $window->getArguments()]);
+        }
+
+        foreach ([-1, 86401] as $seconds) {
+            try {
+                $this->load([['correction_seconds' => $seconds]]);
+                self::fail('A correction window lasts 0 to 86400 seconds.');
+            } catch (InvalidConfigurationException $exception) {
+                self::assertStringContainsString('correction_seconds', $exception->getMessage());
+            }
+        }
+    }
+
+    public function testTheRequestsOfPhilPrivacyBundleAreAnsweredWhenAsked(): void
+    {
+        $privacy = $this->load([['privacy' => true]])->getDefinition(ForumPrivacy::class);
+
+        self::assertSame([ForumMaintenance::class], array_map($this->reference(...), $privacy->getArguments()));
+        self::assertSame(['phil_privacy.eraser' => [[]], 'phil_privacy.exporter' => [[]]], $privacy->getTags());
     }
 
     public function testNoLimitAtAllIsAcceptedAndDoctrineIsNamedAStore(): void
@@ -284,12 +329,20 @@ final class PhilForumBundleTest extends TestCase
 
         $config = $container->getExtensionConfig('doctrine');
         self::assertCount(1, $config);
-        self::assertSame(['orm' => ['mappings' => ['PhilForumBundle' => [
-            'type' => 'attribute',
-            'is_bundle' => false,
-            'dir' => \dirname((string) new ReflectionClass(PhilForumBundle::class)->getFileName()).'/Domain/Model',
-            'prefix' => 'Phil\ForumBundle\Domain\Model',
-        ]]]], $config[0]);
+        self::assertSame(['orm' => ['mappings' => [
+            'PhilForumBundle' => [
+                'type' => 'attribute',
+                'is_bundle' => false,
+                'dir' => \dirname((string) new ReflectionClass(PhilForumBundle::class)->getFileName()).'/Domain/Model',
+                'prefix' => 'Phil\ForumBundle\Domain\Model',
+            ],
+            'PhilDoctrineBehaviours' => [
+                'type' => 'attribute',
+                'is_bundle' => false,
+                'dir' => \dirname((string) new ReflectionClass(RecordVersion::class)->getFileName()),
+                'prefix' => 'Phil\DoctrineBehaviours\Version',
+            ],
+        ]]], $config[0]);
     }
 
     public function testNoMappingWithoutDoctrine(): void

@@ -22,6 +22,7 @@ final class Routes
         'reject' => 'phil_comments_reject',
         'edit' => 'phil_comments_edit',
         'delete' => 'phil_comments_delete',
+        'history' => 'phil_comments_history',
     ];
 
     /**
@@ -37,5 +38,6 @@ final class Routes
         'reject' => ['thread' => self::ID],
         'edit' => ['comment' => self::ID],
         'delete' => ['comment' => self::ID],
+        'history' => ['comment' => self::ID],
     ];
 }

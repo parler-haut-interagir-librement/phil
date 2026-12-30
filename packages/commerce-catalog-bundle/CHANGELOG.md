@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.4.1-alpha.
 
+### Changed
+
+- Accepts `phil/doctrine-behaviours` 0.5, the minor version its main branch opens, as well as 0.4.
+
 ### Fixed
 
 - A price book's name longer than 255 characters is refused when the book is created, as is a customer group or a

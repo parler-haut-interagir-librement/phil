@@ -13,6 +13,7 @@ use Phil\CommentsBundle\Domain\Model\Thread;
 use Phil\CommentsBundle\Domain\Status\SuggestionState;
 use Phil\CommentsBundle\Domain\Status\ThreadStatus;
 use Phil\CommentsBundle\Domain\ValueObject\Anchor;
+use Phil\CommentsBundle\Tests\Unit\Fixture\DoctrineStore;
 use Phil\Resource\ResourceReference;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -26,7 +27,7 @@ final class MappingTest extends TestCase
 {
     public function testTheTables(): void
     {
-        $config = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 3).'/src/Domain/Model'], true);
+        $config = ORMSetup::createAttributeMetadataConfig(DoctrineStore::paths(), true);
         $config->enableNativeLazyObjects(true);
 
         $entityManager = new EntityManager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]), $config);
@@ -64,10 +65,13 @@ final class MappingTest extends TestCase
             'columns' => [
                 'body' => ['body', 'text', null, false, null],
                 'editedAt' => ['edited_at', 'datetime_immutable', null, true, null],
+                'editedBy' => ['edited_by', 'string', 320, true, null],
                 'id' => ['id', 'string', 36, false, null],
                 'thread' => ['thread', 'string', 36, false, null],
                 'author' => ['author', 'string', 320, false, null],
                 'createdAt' => ['created_at', 'datetime_immutable', null, false, null],
+                'versionNumber' => ['version_number', 'integer', null, false, null],
+                'versionFrozen' => ['version_frozen', 'boolean', null, false, null],
             ],
         ], $this->describe($entityManager, Comment::class));
     }

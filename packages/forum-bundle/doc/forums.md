@@ -12,7 +12,7 @@ Threads and replies are named by ULIDs the bundle draws.
 | `Votes` | Votes for a thread or a reply, and withdraws the vote |
 | `Splits` | Merges a thread into another, splits replies off into a new thread |
 | `ReadMarks` | Marks threads read, and tells what is new since |
-| `ForumPages` | Lists the threads of a forum, pages through a thread, finds where a reply lives now |
+| `ForumPages` | Lists the threads of a forum, pages through a thread, gives the former texts of a post, finds where a reply lives now |
 | `ForumMaintenance` | Runs the timers, archives inactive threads, refreshes the Hot keys, forgets an erased member |
 
 Every refusal is an exception implementing `Domain\Exception\ForumExceptionInterface`, with a message meant for the
@@ -73,6 +73,30 @@ $replies->delete($first->id(), 'tutor-7');
 
 A thread holds at most 10,000 replies. The author revises a reply while the thread takes replies; a moderator at any
 time. Deleting a reply removes its votes; the replies that answered it keep its identifier as their parent.
+
+## Former texts
+
+Each revision of a thread or of a reply keeps the text it replaces, with its author and its date. A revision that
+changes no text keeps nothing, and two revisions at the same moment lose none.
+
+```php
+$formerTexts = $pages->history($replyId, viewer: 'member-9', limit: 50);   // the latest first
+$formerTexts[0]->body;         // the text, with title and link for a thread
+$formerTexts[0]->author;       // who wrote it: the author, or a moderator
+$formerTexts[0]->writtenAt;    // null for the text posted first
+$formerTexts[0]->replacedAt;
+```
+
+- **Only the author and the moderators read them**; anyone else is refused with `ActionNotAllowed`. Those of a post a
+  moderator hid, or of a post in a hidden thread, are for the moderators alone: to its author, the post is not found.
+- **A correction leaves nothing**, neither a former text nor the date of an edit, when its author makes it within five
+  minutes of posting, no one else has answered and the post was never edited. `correction_seconds` sets the time, `0`
+  to keep every revision. A reply of someone else in the thread answers its opening; a reply to a reply answers it. The
+  revision of a moderator is always kept.
+- They last as long as their post: deleted with it, moved with it by a merge or a split, and erased with the account of
+  its author.
+
+`editedAt()` and `editedBy()` of the post say when its text last changed and who changed it.
 
 ## Votes
 
@@ -185,10 +209,15 @@ three parts, or one with `--timers`, `--archive` or `--keys`.
 | `runTimers()` | Applies the timers fallen due, the earliest first |
 | `archiveInactive()` | Archives the threads without activity for the days their forum sets, forum after forum |
 | `refreshKeys()` | Computes again the Hot keys stored while they still decay, the oldest first |
-| `forgetMember()` | Forgets an erased member: their votes go with the counts they gave, their read marks go, and their threads and replies pass to `stand_in` |
+| `forgetMember()` | Forgets an erased member: their votes go with the counts they gave, their read marks go, and their threads and replies pass to `stand_in`, without their former texts |
+| `exportMember()` | Gives what a member wrote, hidden posts included, with their former texts: the answer to an access request |
 
 The application calls `forgetMember()` from its own erasure of an account, then deletes or rewrites the texts if its
 rules ask for it.
+
+With `privacy: true`, `ForumPrivacy` answers the erasure and access requests of `phil/privacy-bundle` with these two
+methods, as the module `forum`. A former text that a moderator wrote is said not to be the member's; the moderator is not
+named.
 
 ## Events
 

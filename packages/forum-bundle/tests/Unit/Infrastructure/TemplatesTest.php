@@ -10,6 +10,7 @@ use Phil\ForumBundle\Domain\Enum\PostSort;
 use Phil\ForumBundle\Domain\Enum\ThreadSort;
 use Phil\ForumBundle\Domain\Enum\TimerAction;
 use Phil\ForumBundle\Domain\Enum\Visibility;
+use Phil\ForumBundle\Domain\FormerText;
 use Phil\ForumBundle\Domain\Model\Forum;
 use Phil\ForumBundle\Domain\Model\Post;
 use Phil\ForumBundle\Domain\Model\Thread;
@@ -94,6 +95,48 @@ final class TemplatesTest extends TestCase
         self::assertStringContainsString('/t?id='.self::THREAD, $this->render('threads', ['forum' => new Forum('algebra', 'Algebra'), 'threads' => [$this->thread(self::THREAD, 'Title', null, [])], 'sort' => ThreadSort::Latest, 'thread_route' => 't']));
     }
 
+    public function testTheFormerTextsAreLinkedForThoseWhoMayReadThem(): void
+    {
+        $thread = $this->thread(self::THREAD, 'Title', null, []);
+        $thread->revise('Title', null, 'Other.', [], 'bob', new DateTimeImmutable('2026-12-01 11:00 UTC'));
+
+        $post = new Post(self::FIRST, self::THREAD, 'cy', 'Text.', null, new DateTimeImmutable('2026-12-01 12:00 UTC'));
+        $post->revise('Other.', 'cy', new DateTimeImmutable('2026-12-01 13:00 UTC'));
+
+        $page = new ThreadPage($thread, [$post], PostSort::Oldest, false);
+
+        self::assertStringNotContainsString('>edited</a>', $this->render('thread', ['page' => $page]));
+        $html = $this->render('thread', ['page' => $page, 'history_urls' => [self::THREAD => '/h?a=1&b=2', self::FIRST => '/h/first']]);
+        self::assertStringContainsString('· <a href="/h?a=1&amp;b=2">edited</a>', $html);
+        self::assertStringContainsString('· <a href="/h/first">edited</a>', $html);
+    }
+
+    public function testTheFormerTextsOfAPost(): void
+    {
+        $at = new DateTimeImmutable('2026-12-01 12:00 UTC');
+        $post = new Post(self::FIRST, self::THREAD, 'cy', 'Text.', null, $at);
+        $html = $this->render('history', [
+            'post' => $post,
+            'thread_url' => '/t#post',
+            'names' => ['mod' => 'Mo'],
+            'former_texts' => [
+                new FormerText(2, 'mod', 'A <title>', 'https://example.org/?a=1&b=2', "A <break>\nhere", $at->modify('+1 hour'), $at->modify('+2 hours')),
+                new FormerText(1, null, null, null, 'First.', null, $at->modify('+1 hour')),
+            ],
+        ]);
+
+        self::assertStringContainsString('<title>Former texts</title>', $html);
+        self::assertStringContainsString('<a href="/t#post">Back to the post</a>', $html);
+        self::assertStringContainsString('<h2 id="version-2">Version 2</h2>', $html);
+        self::assertStringContainsString('<strong>A &lt;title&gt;</strong>', $html);
+        self::assertStringContainsString('<a href="https://example.org/?a=1&amp;b=2" rel="ugc nofollow noopener noreferrer">', $html);
+        self::assertStringContainsString("A &lt;break&gt;<br />\nhere", $html);
+        self::assertMatchesRegularExpression('/Mo,\s+<time datetime="2026-12-01T13:00:00\+00:00">2026-12-01 13:00<\/time> ·\s+replaced on <time datetime="2026-12-01T14:00:00\+00:00">/', $html);
+        self::assertMatchesRegularExpression('/First\.<\/div>\s+<p>\s+<time datetime="2026-12-01T12:00:00\+00:00">/', $html);
+        self::assertMatchesRegularExpression('/<p>\s+replaced on <time datetime="2026-12-01T13:00:00\+00:00">/', $this->render('history', ['former_texts' => [new FormerText(1, null, null, null, 'First.', null, $at->modify('+1 hour'))]]));
+        self::assertStringContainsString('Ce message n’a pas d’ancien texte.', $this->render('history', ['post' => $post, 'former_texts' => []], 'fr'));
+    }
+
     public function testTheApplicationPutsItsLinkToStartAThread(): void
     {
         $override = '{% extends "@PhilForum/threads.html.twig" %}{% block start_thread %}<a>start</a>{% endblock %}';
@@ -108,13 +151,13 @@ final class TemplatesTest extends TestCase
         $thread->countVotes(4);
         $thread->schedule(TimerAction::Close, new DateTimeImmutable('2026-12-10 18:00 UTC'));
         $thread->slowDown(60);
-        $thread->revise('How do <loops> end?', 'https://example.org/loops', "With a <break>\nor a condition?", ['help'], new DateTimeImmutable('2026-12-01 11:00 UTC'));
+        $thread->revise('How do <loops> end?', 'https://example.org/loops', "With a <break>\nor a condition?", ['help'], 'ana', new DateTimeImmutable('2026-12-01 11:00 UTC'));
 
         $first = new Post(self::FIRST, self::THREAD, 'bob', "A <break>.\nOr a return.", null, new DateTimeImmutable('2026-12-01 12:00 UTC'));
         $first->countVotes(2);
 
         $second = new Post(self::SECOND, self::THREAD, 'cy', 'Agreed.', self::FIRST, new DateTimeImmutable('2026-12-01 13:00 UTC'));
-        $second->revise('Agreed!', new DateTimeImmutable('2026-12-01 14:00 UTC'));
+        $second->revise('Agreed!', 'ana', new DateTimeImmutable('2026-12-01 14:00 UTC'));
         $second->show(Visibility::Hidden);
 
         $third = new Post(self::ELSEWHERE, self::THREAD, 'cy', 'Late.', self::OTHER, new DateTimeImmutable('2026-12-01 15:00 UTC'));

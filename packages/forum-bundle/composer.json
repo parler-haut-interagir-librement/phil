@@ -24,6 +24,7 @@
         "ext-mbstring": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
+        "phil/doctrine-behaviours": "^0.5@dev",
         "phil/ranking": "^0.1@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
         "psr/clock": "^1.0",
@@ -36,6 +37,7 @@
     "require-dev": {
         "phil/bench": "^0.1@dev",
         "phil/moderation-bundle": "^0.6@dev",
+        "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phil/trust-levels": "^0.1@dev",
         "phil/user-blocks": "^0.1@dev",
         "phpunit/phpunit": "^13.4",
@@ -51,6 +53,7 @@
     },
     "suggest": {
         "phil/moderation-bundle": "Sends the reports on threads and replies to one moderation queue, through phil_forum.moderation.",
+        "phil/privacy-bundle": "Answers the access and erasure requests with the threads, the replies and their former texts, through phil_forum.privacy.",
         "phil/trust-levels": "Names the new accounts by their trust level, through phil_forum.newcomers.trust_levels.",
         "phil/user-blocks": "Refuses replies between members who block each other, through phil_forum.user_blocks.",
         "symfony/console": "Runs the timers, the archiving and the refresh of the Hot keys with the command phil:forum:maintain.",
@@ -70,7 +73,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.3.x-dev"
+            "dev-main": "0.4.x-dev"
         }
     }
 }

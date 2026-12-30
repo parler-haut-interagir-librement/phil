@@ -6,6 +6,7 @@ namespace Phil\ForumBundle\Infrastructure\Doctrine;
 
 use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\Event\LoadClassMetadataEventArgs;
+use Phil\DoctrineBehaviours\Version\RecordVersion;
 use Phil\ForumBundle\Domain\Model\Forum;
 use Phil\ForumBundle\Domain\Model\Post;
 use Phil\ForumBundle\Domain\Model\ReadMark;
@@ -26,9 +27,10 @@ final readonly class BinaryKeysListener
      */
     public const array FIELDS = [
         Forum::class => ['key', 'parent'],
-        Post::class => ['author'],
+        Post::class => ['author', 'editedBy'],
         ReadMark::class => ['member'],
-        Thread::class => ['forum', 'author'],
+        RecordVersion::class => ['subjectTable', 'subjectId', 'createdBy', 'updatedBy'],
+        Thread::class => ['forum', 'author', 'editedBy'],
         Vote::class => ['voter'],
     ];
 

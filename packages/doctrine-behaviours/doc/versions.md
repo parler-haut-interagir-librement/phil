@@ -4,6 +4,7 @@
 |---|---|---|
 | `Contract\Versionable` | interface | The number, the frozen flag, what a version keeps |
 | `VersionableEntity` | trait | The columns `version_number` and `version_frozen` |
+| `Contract\AttributedVersion` | interface | A `Versionable` that names the author of the state it holds |
 | `VersionListener` | listener: `onFlush` | Forks a frozen record as a versioned field changes |
 | `Versions` | service | Lists, freezes, goes back |
 | `Version\RecordVersion` | entity | A frozen version, in the table `phil_record_version`, its `frozen_at` and `redacted_at` of the type `datetime_utc_immutable` |
@@ -14,6 +15,8 @@
 | `PersonalFieldPolicy` | enum | What a version keeps of the personal fields: `Exclude`, `Encrypt` or `Keep` |
 | `Contract\VersionCipher` | interface | Seals and opens the personal fields under `Encrypt` |
 | `VersionEraser` | service | Takes the personal fields out of the versions of a person, of a record, or of every version |
+| `VersionStore` | service | Reads, deletes and hands over the versions of many records of a class |
+| `CorrectionWindow` | value object | The seconds after a publication during which a correction leaves no version, 300 by default |
 | `Exception\UnknownVersion`, `Exception\VersionRestoreDenied`, `Exception\InvalidVersionedState`, `Exception\VersionErased` | exceptions | |
 
 Each entity activates versions by implementing `Versionable`, and says what a version keeps:
@@ -46,11 +49,42 @@ class Rule implements Versionable
 | `get($record, $number)` | One frozen version, or `null` |
 | `isFrozen($record, $number)` | Whether that number has a snapshot |
 | `restore($record, $number)` | Goes back to a past version, under the guard, and flushes |
+| `revise($record, $change)` | Locks the record, applies the change and keeps the former state; see [Editing in place](#editing-in-place) |
+| `move($from, $to)` | Gives the versions of a record to the one that replaces it, which goes on from its number |
 
 `versionedState()` is keyed by mapped fields and associations, the only changes that can fork: a key the entity does not
 map is refused by `InvalidVersionedState`. Its values are what JSON holds, and a database may give the keys back in
 another order, MySQL for one. A record names its versions by its root table and its identifier, which last through a
 rename of the class.
+
+## Editing in place
+
+A message, a comment or a reply is edited in place, and each edit is worth keeping. `revise()` does it in one
+transaction: it locks the row and reads it again, applies the change, and writes what the record held before under its
+number.
+
+```php
+$former = $versions->revise($message, static function () use ($message, $text, $editor): bool {
+    $message->write($text, $editor);
+
+    return true;   // false for a correction that leaves no version
+});
+```
+
+- It gives back the version written, or `null`: a change that leaves `versionedState()` as it was keeps nothing.
+- **Two edits at the same moment lose no text.** The second waits for the first, then reads what it wrote: the text of
+  the first becomes a version. The change is applied to the record read again, so whatever it had pending is dropped.
+- An exception of the change is thrown again, the transaction is rolled back and the entity manager stays open.
+- A record deleted meanwhile throws Doctrine's `EntityNotFoundException`, and the change is not called.
+- `created_by` of the version names the author of the former state when the record implements `AttributedVersion`, and
+  whoever is signed in otherwise.
+
+`CorrectionWindow` tells whether a correction comes soon enough after the publication to leave nothing;
+`new CorrectionWindow(0)` keeps every edit, and a day is the most it takes.
+
+`VersionStore` works on many records at once, in batches of 500: `of($class, $ids)` gives their versions by identifier,
+the latest first, `delete($class, $ids)` deletes them with their records, and `reattribute($class, $from, $to)` hands
+the versions of an erased member over. Deleting a record does not delete its versions: call `delete()` with it.
 
 ## Going back
 

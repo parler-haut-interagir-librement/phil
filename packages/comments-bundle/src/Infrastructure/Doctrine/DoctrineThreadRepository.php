@@ -76,4 +76,47 @@ final readonly class DoctrineThreadRepository implements ThreadRepository
         $this->entityManager->remove($thread);
         $this->entityManager->flush();
     }
+
+    #[Override]
+    public function by(ResourceReference $member): array
+    {
+        // `utf8mb4_bin` ignores final spaces, which PHP does not.
+        /** @var list<Thread> */
+        return $this->entityManager->createQueryBuilder()
+            ->select('x')
+            ->from(Thread::class, 'x')
+            ->where('x.author = :author AND LENGTH(x.author) = LENGTH(:author)')
+            ->setParameter('author', $member->toString())
+            ->orderBy('x.createdAt')
+            ->addOrderBy('x.id')
+            ->getQuery()
+            ->getResult();
+    }
+
+    #[Override]
+    public function reassign(ResourceReference $member, ResourceReference $standIn): int
+    {
+        return $this->entityManager->wrapInTransaction(function () use ($member, $standIn): int {
+            $this->entityManager->flush();
+            $this->rename('resolvedBy', $member, $standIn);
+            $changed = $this->rename('author', $member, $standIn);
+            $this->entityManager->clear();
+
+            return $changed;
+        });
+    }
+
+    private function rename(string $field, ResourceReference $member, ResourceReference $standIn): int
+    {
+        $changed = $this->entityManager->createQueryBuilder()
+            ->update(Thread::class, 'x')
+            ->set('x.'.$field, ':to')
+            ->where(\sprintf('x.%1$s = :from AND LENGTH(x.%1$s) = LENGTH(:from)', $field))
+            ->setParameter('to', $standIn->toString())
+            ->setParameter('from', $member->toString())
+            ->getQuery()
+            ->execute();
+
+        return \is_int($changed) ? $changed : 0;
+    }
 }

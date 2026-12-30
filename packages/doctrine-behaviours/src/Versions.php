@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 namespace Phil\DoctrineBehaviours;
 
+use Closure;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\EntityNotFoundException;
+use Doctrine\ORM\Query;
+use Phil\DoctrineBehaviours\Contract\AttributedVersion;
 use Phil\DoctrineBehaviours\Contract\PersonalFields;
 use Phil\DoctrineBehaviours\Contract\Versionable;
 use Phil\DoctrineBehaviours\Contract\VersionCipher;
@@ -16,10 +21,12 @@ use Phil\DoctrineBehaviours\Exception\VersionRestoreDenied;
 use Phil\DoctrineBehaviours\Version\RecordVersion;
 use Psr\Clock\ClockInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * The versions of a `Versionable` record: which were frozen, freezing the one being worked on, and going back to a
- * past one. Which event freezes a version is the application's decision; the numbering is not.
+ * past one. Which event freezes a version is the application's decision; the numbering is not. A record edited in
+ * place, a message for one, keeps its former states with `revise()` instead.
  *
  * Going back rewrites no history: the version being worked on is frozen first, so nothing is lost, and the state of
  * the past version becomes the next number. It takes the right `VersionRestoreGuard` checks.
@@ -133,15 +140,99 @@ final readonly class Versions
                 return $frozen;
             }
 
-            $state = $entity->versionedState();
-            $this->assertMapped($entity, $state);
-            $subject = $this->subject($entity);
-            $version = new RecordVersion($subject['subjectTable'], $subject['subjectId'], $entity->versionNumber(), $this->protect($entity, $subject, $state), $this->clock->now());
+            $version = $this->snapshot($entity, $entity->versionNumber(), $entity->versionedState());
             $this->manager->persist($version);
             $entity->markVersionFrozen();
 
             return $version;
         });
+    }
+
+    /**
+     * Changes a record edited in place, keeping what it held as a version when the change asks for it. The row is
+     * locked and read again first: of two changes that meet, the second keeps the text of the first, and neither is
+     * lost. Whatever was changed on the entity before the call and not flushed is therefore dropped.
+     *
+     * The former state takes the number the record was at, and the record moves to the next one; a version `freeze()`
+     * wrote stands for it. Nothing is kept when the versioned state comes out the same. An exception of the change rolls
+     * back and leaves the entity manager open, so that a refused text can be shown again: the change throws before it
+     * alters the entity.
+     *
+     * @param Closure(): bool $change changes the entity, and tells whether the former state is kept
+     *
+     * @return ?RecordVersion the version kept, or null
+     *
+     * @throws EntityNotFoundException when the record was deleted meanwhile, or never saved
+     * @throws InvalidVersionedState   when `versionedState()` names something the entity does not map
+     */
+    public function revise(Versionable $entity, Closure $change): ?RecordVersion
+    {
+        $connection = $this->manager->getConnection();
+        $connection->beginTransaction();
+
+        try {
+            $this->lockAndRead($entity);
+            $former = $entity->versionedState();
+            $number = $entity->versionNumber();
+            $frozen = $entity->isVersionFrozen();
+            $author = $entity instanceof AttributedVersion ? $entity->versionAuthor() : null;
+            $version = null;
+            $keep = $change();
+            $changed = $entity->versionedState() !== $former;
+
+            if ($changed && $frozen) {
+                $entity->forkVersion();
+            } elseif ($changed && $keep) {
+                $version = $this->snapshot($entity, $number, $former);
+
+                if (null !== $author) {
+                    $version->blameCreated($author);
+                }
+
+                $this->manager->persist($version);
+                $entity->forkVersion();
+            }
+
+            $this->manager->flush();
+            $connection->commit();
+        } catch (Throwable $throwable) {
+            if ($connection->isTransactionActive()) {
+                $connection->rollBack();
+            }
+
+            throw $throwable;
+        }
+
+        return $version;
+    }
+
+    /**
+     * Gives the versions of a record to the one that replaces it — a reply that opens a discussion of its own —, whose
+     * number goes on from theirs; flushes. The one that replaces it has no version yet.
+     */
+    public function move(Versionable $from, Versionable $to): void
+    {
+        $this->manager->wrapInTransaction(function () use ($from, $to): void {
+            while ($to->versionNumber() < $from->versionNumber()) {
+                $to->forkVersion();
+            }
+
+            $old = $this->subject($from);
+            $new = $this->subject($to);
+            $this->manager->createQueryBuilder()
+                ->update(RecordVersion::class, 'v')
+                ->set('v.subjectTable', ':newTable')
+                ->set('v.subjectId', ':newId')
+                ->where('v.subjectTable = :oldTable AND v.subjectId = :oldId')
+                ->setParameter('newTable', $new['subjectTable'])
+                ->setParameter('newId', $new['subjectId'])
+                ->setParameter('oldTable', $old['subjectTable'])
+                ->setParameter('oldId', $old['subjectId'])
+                ->getQuery()
+                ->execute();
+        });
+
+        Forget::after([$this->manager], [[$this->manager, RecordVersion::class]], static fn (object $entity): bool => $entity instanceof RecordVersion);
     }
 
     /**
@@ -171,6 +262,39 @@ final readonly class Versions
             $this->freeze($entity);
             $entity->applyVersionedState($state);
         });
+    }
+
+    /**
+     * Locks the row and reads it again in one query; `EntityManager::refresh()` says nothing of a row that is gone.
+     */
+    private function lockAndRead(Versionable $entity): void
+    {
+        $identifier = $this->manager->getClassMetadata($entity::class)->getIdentifierValues($entity);
+        $query = $this->manager->createQueryBuilder()->select('e')->from($entity::class, 'e');
+
+        foreach ($identifier as $field => $value) {
+            $query->andWhere(\sprintf('e.%1$s = :%1$s', $field))->setParameter($field, $value);
+        }
+
+        $found = $query->getQuery()
+            ->setHint(Query::HINT_REFRESH, true)
+            ->setLockMode(LockMode::PESSIMISTIC_WRITE)
+            ->getOneOrNullResult();
+
+        if ($entity !== $found) {
+            throw EntityNotFoundException::fromClassNameAndIdentifier($entity::class, [$entity->versionSubjectId()]);
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $state
+     */
+    private function snapshot(Versionable $entity, int $number, array $state): RecordVersion
+    {
+        $this->assertMapped($entity, $state);
+        $subject = $this->subject($entity);
+
+        return new RecordVersion($subject['subjectTable'], $subject['subjectId'], $number, $this->protect($entity, $subject, $number, $state), $this->clock->now());
     }
 
     /**
@@ -208,7 +332,7 @@ final readonly class Versions
      *
      * @return array<string, mixed>
      */
-    private function protect(Versionable $entity, array $subject, array $state): array
+    private function protect(Versionable $entity, array $subject, int $number, array $state): array
     {
         if (PersonalFieldPolicy::Keep === $this->policy) {
             return $state;
@@ -222,7 +346,7 @@ final readonly class Versions
             if ($this->cipher instanceof VersionCipher && PersonalFieldPolicy::Encrypt === $this->policy) {
                 $algorithm = $this->cipher->algorithm();
                 $state[$field] = [
-                    self::SEALED => $this->cipher->seal(json_encode($state[$field], \JSON_THROW_ON_ERROR | \JSON_PRESERVE_ZERO_FRACTION), $this->context($subject, $entity->versionNumber(), $field, $algorithm)),
+                    self::SEALED => $this->cipher->seal(json_encode($state[$field], \JSON_THROW_ON_ERROR | \JSON_PRESERVE_ZERO_FRACTION), $this->context($subject, $number, $field, $algorithm)),
                     self::ALGORITHM => $algorithm,
                 ];
             } else {

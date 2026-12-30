@@ -26,6 +26,7 @@
         "ext-mbstring": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
+        "phil/doctrine-behaviours": "^0.5@dev",
         "phil/resource": "^0.1@dev",
         "phil/ujo": "^0.3@dev || ^0.4@dev",
         "psr/clock": "^1.0",
@@ -41,6 +42,7 @@
         "doctrine/doctrine-bundle": "^3.4",
         "phil/bench": "^0.1@dev",
         "phil/dev-tools": "^0.9@alpha",
+        "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phil/user-blocks": "^0.1@dev",
         "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
         "phpunit/phpunit": "^13.4",
@@ -67,6 +69,7 @@
     "suggest": {
         "phil/block-editor-bundle": "For the block editor whose selection the controller comments on",
         "phil/mentions-bundle": "For the @ autocomplete on the text areas of the panel, and the mentions of comments",
+        "phil/privacy-bundle": "Answers the access and erasure requests with the comments and their former texts, through phil_comments.privacy.",
         "phil/user-blocks": "Refuses replies in a thread between members who block each other, through phil_comments.user_blocks.",
         "phil/ux-kit-bundle": "For the recipes the comments on a whole page draw — Alert, Badge, Button, Card, Field, Textarea —, through the Symfony UX Toolkit",
         "symfony/asset-mapper": "To serve the controller and its stylesheet without a build step",
@@ -88,7 +91,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.4.x-dev"
+            "dev-main": "0.5.x-dev"
         }
     }
 }

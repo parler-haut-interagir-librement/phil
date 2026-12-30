@@ -89,8 +89,13 @@ final readonly class Threads
             $this->rules->checkLinks($by, Identifier::link($link), $body);
         }
 
-        $thread->revise($title, $link, $body, $forum->checkTags($tags), $this->clock->now());
-        $this->board->repository->save($thread);
+        $tags = $forum->checkTags($tags);
+        $now = $this->clock->now();
+        $this->board->repository->revise($thread, function () use ($thread, $by, $title, $link, $body, $tags, $now): bool {
+            $correction = $this->board->isCorrection($thread, $by, $now);
+
+            return $thread->revise($title, $link, $body, $tags, $by, $now, $correction) && !$correction;
+        });
 
         return $thread;
     }

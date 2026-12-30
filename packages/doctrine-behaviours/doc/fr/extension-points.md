@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9d2919457920e47838916527eaeeb5f080d7e4025c80793543af1449f71cd75c -->
+<!-- phil-dev source-sha256=82cd760ddd76b38003e0467c9b5cf04e2af59c73a757a9538b35cfb5e3d336ec -->
 # Points d'extension
 
 La librairie ne déclare aucun service : une application enregistre les écouteurs qu'elle veut sur son gestionnaire
@@ -92,6 +92,7 @@ Une entité prend un comportement en implémentant son interface, à la main ou 
 | `Contract\Translatable` | — | `newTranslation()` ; `translationClass()` et `translatedFields()` nomment le reste — voir [Traduction](translation.md) |
 | `Contract\Translation` | `TranslationEntity` | `translatable()`, `locale()` — voir [Traduction](translation.md) |
 | `Contract\Versionable` | `VersionableEntity` | `forkVersion()` ; `Versions` fige — voir [Versions](versions.md) |
+| `Contract\AttributedVersion` | `VersionableEntity` | `versionAuthor()` nomme l'auteur de l'état, pour la version qui le garde — voir [Versions](versions.md#modifier-sur-place) |
 | `Contract\DatedIdentifiable` | `DatedIdentifierEntity` | `assignDatedId()` — voir [Identifiant daté](dated-identifier.md) |
 
 Une entité qui implémente une interface à la main garde ses propres colonnes et ses propres noms ; les écouteurs lisent

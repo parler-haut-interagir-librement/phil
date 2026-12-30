@@ -28,4 +28,6 @@ return static function (RoutingConfigurator $routes): void {
     foreach (['edit', 'delete'] as $action) {
         $routes->add(Routes::NAMES[$action], '/comments/{comment}/'.$action)->controller([CommentsController::class, $action])->methods(['POST'])->requirements(['comment' => $id]);
     }
+
+    $routes->add(Routes::NAMES['history'], '/comments/{comment}/history')->controller([CommentsController::class, 'history'])->methods(['GET'])->requirements(['comment' => $id]);
 };

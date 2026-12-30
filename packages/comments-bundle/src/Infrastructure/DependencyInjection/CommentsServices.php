@@ -9,6 +9,7 @@ use Phil\CommentsBundle\Application\AllInteractions;
 use Phil\CommentsBundle\Application\CommentPolicy;
 use Phil\CommentsBundle\Application\Comments;
 use Phil\CommentsBundle\Application\DefaultCommentPolicy;
+use Phil\CommentsBundle\Application\MemberComments;
 use Phil\CommentsBundle\Domain\Repository\CommentRepository;
 use Phil\CommentsBundle\Domain\Repository\ThreadRepository;
 use Phil\CommentsBundle\Infrastructure\Doctrine\BinaryKeysListener;
@@ -22,12 +23,19 @@ use Phil\CommentsBundle\Infrastructure\Http\PageController;
 use Phil\CommentsBundle\Infrastructure\Http\PageForm;
 use Phil\CommentsBundle\Infrastructure\Memory\InMemoryCommentRepository;
 use Phil\CommentsBundle\Infrastructure\Memory\InMemoryThreadRepository;
+use Phil\CommentsBundle\Infrastructure\Privacy\CommentsPrivacy;
 use Phil\CommentsBundle\Infrastructure\Twig\Components\PageCommentsComponent;
 use Phil\CommentsBundle\Infrastructure\Twig\KitComponents;
 use Phil\CommentsBundle\Infrastructure\UserBlocks\UserBlocksInteractions;
+use Phil\DoctrineBehaviours\CorrectionWindow;
+use Phil\DoctrineBehaviours\RefuseVersionRestore;
+use Phil\DoctrineBehaviours\Versions;
+use Phil\DoctrineBehaviours\VersionStore;
+use Phil\PrivacyBundle\Application\Contract\PersonalDataEraser;
 use Phil\UserBlocks\UserBlocks;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
+use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Reference;
 
 /**
@@ -45,7 +53,7 @@ final class CommentsServices
     public const string TWIG_COMPONENT_BUNDLE = 'TwigComponentBundle';
 
     /**
-     * @param array{store: string, entity_manager: string, author_provider: ?string, policy: ?string, author_directory: ?string, user_blocks: ?string, aria_roles: bool, kit_subdirectory: ?string} $config
+     * @param array{store: string, entity_manager: string, author_provider: ?string, policy: ?string, author_directory: ?string, user_blocks: ?string, correction_seconds: int, privacy: bool, stand_in: string, aria_roles: bool, kit_subdirectory: ?string} $config
      */
     public static function register(ContainerBuilder $container, array $config): void
     {
@@ -57,7 +65,11 @@ final class CommentsServices
         } else {
             $entityManager = new Reference('doctrine.orm.'.$config['entity_manager'].'_entity_manager');
             $container->register(DoctrineThreadRepository::class, DoctrineThreadRepository::class)->setArguments([$entityManager]);
-            $container->register(DoctrineCommentRepository::class, DoctrineCommentRepository::class)->setArguments([$entityManager]);
+            $container->register('phil_comments.versions', Versions::class)
+                ->setArguments([$entityManager, new Reference('clock'), new Definition(RefuseVersionRestore::class)]);
+            $container->register('phil_comments.version_store', VersionStore::class)->setArguments([$entityManager]);
+            $container->register(DoctrineCommentRepository::class, DoctrineCommentRepository::class)
+                ->setArguments([$entityManager, new Reference('phil_comments.versions'), new Reference('phil_comments.version_store')]);
             $container->setAlias(ThreadRepository::class, DoctrineThreadRepository::class)->setPublic(true);
             $container->setAlias(CommentRepository::class, DoctrineCommentRepository::class)->setPublic(true);
             $container->register(BinaryKeysListener::class, BinaryKeysListener::class)
@@ -80,8 +92,13 @@ final class CommentsServices
                 null,
                 new Reference('event_dispatcher', ContainerInterface::NULL_ON_INVALID_REFERENCE),
                 self::interactions($container, $config['user_blocks']),
+                new Definition(CorrectionWindow::class, [$config['correction_seconds']]),
             ])
             ->setPublic(true);
+        $container->register(MemberComments::class, MemberComments::class)
+            ->setArguments([new Reference(ThreadRepository::class), new Reference(CommentRepository::class), $config['stand_in']])
+            ->setPublic(true);
+        self::privacy($container, $config['privacy']);
         $container->register(DiscussionJson::class, DiscussionJson::class)
             ->setArguments([new Reference(CommentPolicy::class), self::service($config['author_directory'])]);
         $container->register(CommentsRequest::class, CommentsRequest::class)
@@ -109,7 +126,7 @@ final class CommentsServices
      * The comments on a whole page drawn by the server: the names of the kit's recipes, the guard of the plain forms,
      * the controller they post to and the component.
      *
-     * @param array{store: string, entity_manager: string, author_provider: ?string, policy: ?string, author_directory: ?string, user_blocks: ?string, aria_roles: bool, kit_subdirectory: ?string} $config
+     * @param array{store: string, entity_manager: string, author_provider: ?string, policy: ?string, author_directory: ?string, user_blocks: ?string, correction_seconds: int, privacy: bool, stand_in: string, aria_roles: bool, kit_subdirectory: ?string} $config
      */
     private static function registerPage(ContainerBuilder $container, array $config): void
     {
@@ -182,6 +199,25 @@ final class CommentsServices
         $container->register(UserBlocksInteractions::class, UserBlocksInteractions::class)->setArguments([new Reference($userBlocks)]);
 
         return new Reference(UserBlocksInteractions::class);
+    }
+
+    /**
+     * @throws LogicException when the requests are to be answered without phil/privacy-bundle
+     */
+    private static function privacy(ContainerBuilder $container, bool $enabled): void
+    {
+        if (!$enabled) {
+            return;
+        }
+
+        if (!interface_exists(PersonalDataEraser::class)) {
+            throw new LogicException('phil_comments.privacy needs phil/privacy-bundle: composer require phil/privacy-bundle.');
+        }
+
+        $container->register(CommentsPrivacy::class, CommentsPrivacy::class)
+            ->setArguments([new Reference(MemberComments::class)])
+            ->addTag('phil_privacy.eraser')
+            ->addTag('phil_privacy.exporter');
     }
 
     private static function service(?string $id): ?Reference

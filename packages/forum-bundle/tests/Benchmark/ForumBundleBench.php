@@ -22,8 +22,8 @@ use Phil\ForumBundle\Domain\Enum\PostSort;
 use Phil\ForumBundle\Domain\Enum\ThreadSort;
 use Phil\ForumBundle\Infrastructure\Defaults\AllInteractions;
 use Phil\ForumBundle\Infrastructure\Defaults\NoNewcomers;
-use Phil\ForumBundle\Infrastructure\Doctrine\DoctrineForumRepository;
 use Phil\ForumBundle\Infrastructure\Policy\OpenForumPolicy;
+use Phil\ForumBundle\Tests\Unit\Fixture\DoctrineStore;
 use Phil\Ranking\Ranker;
 use Symfony\Component\Clock\MockClock;
 
@@ -45,13 +45,13 @@ final readonly class ForumBundleBench
 
     public function __construct()
     {
-        $configuration = ORMSetup::createAttributeMetadataConfig([\dirname(__DIR__, 2).'/src/Domain/Model'], true);
+        $configuration = ORMSetup::createAttributeMetadataConfig(DoctrineStore::paths(), true);
         $configuration->enableNativeLazyObjects(true);
 
         $this->entityManager = new EntityManager(DriverManager::getConnection(['driver' => 'pdo_sqlite', 'memory' => true]), $configuration);
         new SchemaTool($this->entityManager)->createSchema($this->entityManager->getMetadataFactory()->getAllMetadata());
 
-        $repository = new DoctrineForumRepository($this->entityManager);
+        $repository = DoctrineStore::of($this->entityManager);
         $clock = new MockClock('2026-12-02 10:00:00 UTC');
         $ranker = new Ranker();
         $board = new Board($repository, new OpenForumPolicy(['mod']), $ranker);

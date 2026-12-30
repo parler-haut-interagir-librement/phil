@@ -88,13 +88,13 @@ final class CommentsIntegrationTest extends TestCase
         self::assertEquals([new MemberMentioned(ResourceReference::of('comment', 'c-1'), ResourceReference::of('user', '1'), ResourceReference::of('user', '9'), $page, 'user:1')], $events->dispatched);
         self::assertCount(1, $mentions->mentionedIn(CommentMentions::subject('c-1')));
 
-        $comment->edit('Too many: @ada @bob @chloé', $now);
+        $comment->edit('Too many: @ada @bob @chloé', $comment->author(), $now);
         $bridge->written(new CommentWritten($comment, $thread, true));
 
         self::assertSame([], $mentions->mentionedIn(CommentMentions::subject('c-1')), 'a comment over the limit keeps no mention');
         self::assertSame([], \array_slice($events->dispatched, 1), 'nobody notified for a comment over the limit');
 
-        $comment->edit('@bob', $now);
+        $comment->edit('@bob', $comment->author(), $now);
         $bridge->written(new CommentWritten($comment, $thread, true));
         self::assertSame(['user:2'], array_map(static fn (ResourceReference $member): string => $member->toString(), $mentions->mentionedIn(ResourceReference::of('comment', 'c-1'))));
 

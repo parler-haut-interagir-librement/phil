@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2558c0043ca4119dab9185d9498d4cda303de91728cad0f5ad83336ff831c742 -->
+<!-- phil-dev source-sha256=4fa63673ddf3519fdb04452c027e67e14ff5448e37b6acfd36ff9feefeb7f378 -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_forum`. Chaque option a une valeur par défaut ; l'exemple les fixe
@@ -25,6 +25,8 @@ phil_forum:
     user_blocks: Phil\UserBlocks\UserBlocks
     moderation: true
     stand_in: deleted-member
+    correction_seconds: 300
+    privacy: true
 ```
 
 | Option | Valeur par défaut | Effet |
@@ -45,6 +47,8 @@ phil_forum:
 | `user_blocks` | `null` | Le service, un `Phil\UserBlocks\UserBlocks`, dont les blocages refusent les réponses entre deux membres. |
 | `moderation` | `false` | Enregistre les fils et les réponses comme cibles de phil/moderation-bundle : `forum.thread` et `forum.post`. |
 | `stand_in` | `deleted-member` | Le membre à qui sont donnés les fils et les réponses d'un compte effacé. |
+| `correction_seconds` | `300` | Les secondes qui suivent la publication d'un message pendant lesquelles son auteur le corrige sans laisser d'ancien texte ni de mention de modification, de 0 à 86 400 ; `0` garde chaque révision. Voir [Anciens textes](forums.md#anciens-textes). |
+| `privacy` | `false` | Enregistre `ForumPrivacy`, la part des forums dans les demandes d'effacement et d'accès de `phil/privacy-bundle`. |
 
 Les modérateurs d'un forum échappent aux limites des nouveaux comptes, au mode lent et à la fermeture d'un fil.
 

@@ -57,8 +57,8 @@ tests, emptied between requests; an application points them at its own services 
 
 | Port | Methods |
 |---|---|
-| `ThreadRepository` | `get()`, `ofSubject()` — the subject's threads —, `save()`, `decide()` — a decision kept only while the stored suggestion is pending, `SuggestionDecided` otherwise —, `remove()` |
-| `CommentRepository` | `get()`, `ofThreads()` — the comments of a list of threads, read at once —, `save()`, `remove()` |
+| `ThreadRepository` | `get()`, `ofSubject()` — the subject's threads —, `save()`, `decide()` — a decision kept only while the stored suggestion is pending, `SuggestionDecided` otherwise —, `remove()`, `by()`, `reassign()` |
+| `CommentRepository` | `get()`, `ofThreads()` — the comments of a list of threads, read at once —, `save()`, `edit()` — a change of the text that keeps the former one, `false` when the comment is gone —, `formerTexts()`, `remove()`, `by()`, `reassign()` |
 
 ## Events
 

@@ -8,6 +8,7 @@ use Doctrine\DBAL\Platforms\AbstractMySQLPlatform;
 use Doctrine\ORM\Event\LoadClassMetadataEventArgs;
 use Phil\CommentsBundle\Domain\Model\Comment;
 use Phil\CommentsBundle\Domain\Model\Thread;
+use Phil\DoctrineBehaviours\Version\RecordVersion;
 
 /**
  * Gives the identifiers of the bundle's entities the binary collation of MySQL and MariaDB as the ORM loads their
@@ -22,7 +23,8 @@ final readonly class BinaryKeysListener
      */
     public const array FIELDS = [
         Thread::class => ['id', 'subject', 'author', 'resolvedBy'],
-        Comment::class => ['id', 'thread', 'author'],
+        Comment::class => ['id', 'thread', 'author', 'editedBy'],
+        RecordVersion::class => ['subjectTable', 'subjectId', 'createdBy', 'updatedBy'],
     ];
 
     public function loadClassMetadata(LoadClassMetadataEventArgs $event): void
