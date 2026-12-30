@@ -1,10 +1,12 @@
-<!-- phil-dev source-sha256=344e6db9f699b46eb1187748002793da6ba4f2fba9e351fa64054cead9642003 -->
+<!-- phil-dev source-sha256=a038bc1b1b94bbb0c450fde96b2328167a00360b47c18a1834e80a34b995bbec -->
 # Mise à niveau
 
 [English](UPGRADE.md)
 
 Ce qui change d'une version mineure de `phil/ddd-bundle` à la suivante, et ce qu'une application en fait. Le
 [journal des modifications](CHANGELOG.fr.md) énumère chaque changement.
+[phil/rector](https://github.com/parler-haut-interagir-librement/rector) récrit le code PHP de l'application ; ce qu'il
+laisse à faire à la main est dans sa documentation.
 
 ## De 0.6 à 0.7
 

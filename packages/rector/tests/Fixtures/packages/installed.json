@@ -1,0 +1,11 @@
+{
+    "require": {
+        "phil/commerce-consignment-bundle": "^0.3@alpha",
+        "phil/data-table-bundle": "^0.2@alpha",
+        "phil/doctrine-behaviours-bundle": "^0.3@alpha",
+        "phil/enums": "^0.4@alpha",
+        "phil/identity-provider-bundle": "^0.8@alpha",
+        "phil/paged-media": "^0.1.2@alpha",
+        "tilttek/exchange": "^0.3@alpha"
+    }
+}

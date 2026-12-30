@@ -3,7 +3,8 @@
 [Français](UPGRADE.fr.md)
 
 What changes from one minor version of `phil/ddd-bundle` to the next, and what an application does about it. The
-[changelog](CHANGELOG.md) lists every change.
+[changelog](CHANGELOG.md) lists every change. [phil/rector](https://github.com/parler-haut-interagir-librement/rector)
+rewrites the PHP code of the application; what it leaves to do by hand is in its documentation.
 
 ## From 0.6 to 0.7
 
