@@ -19,7 +19,11 @@ $declaration->attribute([
     Attribution::of(ResourceKind::Text, 'System Reference Document', LicenseCatalog::OGL, notice: $section15Line),
 ], $now);
 $declaration->relicense($catalog->get(LicenseCatalog::ORC), $now);
+$declaration->includeLicenseText($orcText, $now);   // the text of the OGL is gone with it
 ```
+
+`relicense()` avec une autre licence retire le texte de la licence, qui était celui de la précédente : ajoutez le nouveau
+ensuite. Les autres champs restent, à relire sous la nouvelle licence.
 
 Chaque changement date `changedAt()`. Un texte vide vaut `null` ; les textes sont en UTF-8, sans caractère de contrôle
 sauf les tabulations et les sauts de ligne.

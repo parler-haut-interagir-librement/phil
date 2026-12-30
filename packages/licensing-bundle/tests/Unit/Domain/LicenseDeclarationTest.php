@@ -44,6 +44,21 @@ final class LicenseDeclarationTest extends TestCase
         self::assertNotSame($declaration->id, Declarations::of(LicenseCatalog::OGL)->id);
     }
 
+    public function testTheTextOfALicenseDoesNotFollowTheWorkToAnotherOne(): void
+    {
+        $catalog = new LicenseCatalog();
+        $declaration = Declarations::of(LicenseCatalog::CUSTOM);
+        $declaration->describe('© 2026', null, null, null, Declarations::at());
+        $declaration->includeLicenseText('Our terms.', Declarations::at());
+
+        $declaration->relicense($catalog->get(LicenseCatalog::CUSTOM), Declarations::at());
+        self::assertSame('Our terms.', $declaration->licenseText());
+
+        $declaration->relicense($catalog->get(LicenseCatalog::CC_BY), Declarations::at());
+        self::assertNull($declaration->licenseText());
+        self::assertSame('© 2026', $declaration->notice());
+    }
+
     public function testEachChangeIsDated(): void
     {
         $declaration = Declarations::of(LicenseCatalog::ORC);

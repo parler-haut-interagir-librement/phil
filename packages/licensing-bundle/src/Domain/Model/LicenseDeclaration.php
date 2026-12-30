@@ -181,8 +181,15 @@ final class LicenseDeclaration
         return $this->version;
     }
 
+    /**
+     * Another license removes the license text, which was that of the previous one: give the new one after.
+     */
     public function relicense(License $license, DateTimeImmutable $at): void
     {
+        if ($license->code !== $this->license) {
+            $this->licenseText = null;
+        }
+
         $this->license = $license->code;
         $this->changedAt = $at;
     }
