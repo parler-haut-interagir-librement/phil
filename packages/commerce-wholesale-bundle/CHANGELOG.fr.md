@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4e34cc9e18d69ef716603a058c1a3384374d898162251b1d14c662613af77559 -->
+<!-- phil-dev source-sha256=e8329fa6f3321bfb13c5edab1d1d406f052f5a300d0f4911e81ee45314dccc9a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/commerce-wholesale-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Corrigé
+
+- Le nom d'un groupe de clients de plus de 255 caractères est refusé : il atteignait la colonne, que la base refusait
+  par une erreur, ou que MySQL coupait sans rien dire hors de son mode strict.
+- Le nom d'un acheteur dans un groupe est compté en caractères, comme la colonne le compte : 200 lettres accentuées
+  étaient refusées.
 
 ## 0.3.0-alpha - 2026-12-29
 

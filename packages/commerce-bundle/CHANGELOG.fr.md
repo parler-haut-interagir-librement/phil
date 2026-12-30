@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=37c4bd4834d51b65208f3896bc2b7173592be4a802a13b1437b9018fd67c020b -->
+<!-- phil-dev source-sha256=8962a488b6f1bcadf86d8f36937e74093b706ae191102fa141cc108068ea7109 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/commerce-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.8.1-alpha.
+
+### Corrigé
+
+- Le nom d'un canal de plus de 255 caractères est refusé dès qu'il est donné : il atteignait la colonne, que la base
+  refusait par une erreur, ou que MySQL coupait sans rien dire hors de son mode strict.
 
 ## 0.8.0-alpha - 2026-12-29
 

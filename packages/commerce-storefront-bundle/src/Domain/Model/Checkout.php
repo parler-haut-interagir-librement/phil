@@ -157,7 +157,7 @@ final class Checkout
             throw StorefrontRefused::because('The order is claimed already.');
         }
 
-        if ('' === $customer || \strlen($customer) > 255) {
+        if ('' === $customer || mb_strlen($customer) > 255) {
             throw StorefrontRefused::because('A customer is 1 to 255 characters.');
         }
 

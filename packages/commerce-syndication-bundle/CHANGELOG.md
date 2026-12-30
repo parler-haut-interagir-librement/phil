@@ -6,6 +6,15 @@ All notable changes to `phil/commerce-syndication-bundle` will be documented in 
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.1-alpha.
+
+### Fixed
+
+- A partner's name longer than 255 characters is refused: it reached the column, which the database refused with an
+  error, or MySQL cut without a sign outside its strict mode.
+
 ## 0.4.0-alpha - 2026-12-29
 
 ### Security

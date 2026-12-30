@@ -269,8 +269,8 @@ final class Channel
 
     private static function checkedName(string $name): string
     {
-        if ('' === trim($name)) {
-            throw InvalidValue::because('A channel has a name.');
+        if ('' === trim($name) || mb_strlen($name) > 255) {
+            throw InvalidValue::because('A channel has a name: 1 to 255 characters.');
         }
 
         return $name;

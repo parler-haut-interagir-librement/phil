@@ -35,8 +35,8 @@ final class Location
             throw InvalidValue::because(\sprintf('"%s" is not a location code: up to 64 lowercase letters, digits, "_", "." or "-".', $code));
         }
 
-        if ('' === trim($name)) {
-            throw InvalidValue::because(\sprintf('The location %s has a name.', $code));
+        if ('' === trim($name) || mb_strlen($name) > 255) {
+            throw InvalidValue::because(\sprintf('The location %s has a name of 1 to 255 characters.', $code));
         }
 
         return new self($code, $name, $priority);

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=598f4c93eba2cddbe9fbcc4003a237d5ece7f9d03dbf99466d169b9ad114555c -->
+<!-- phil-dev source-sha256=31a926a927c9c0b9347c15b275c42e45ba5cfc91197a6e788594fe32821e1118 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,17 @@
 Tous les changements notables de `phil/commerce-subscription-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.6.1-alpha.
+
+### Corrigé
+
+- Le nom d'une offre de plus de 255 caractères et une catégorie de taxe de plus de 64 sont refusés : ils atteignaient la
+  colonne, que la base refusait par une erreur, ou que MySQL coupait sans rien dire hors de son mode strict.
+- Le nom d'un abonné est compté en caractères, comme la colonne le compte : 200 lettres accentuées étaient refusées. Le
+  bundle exige maintenant `ext-mbstring`.
 
 ## 0.6.0-alpha - 2026-12-29
 

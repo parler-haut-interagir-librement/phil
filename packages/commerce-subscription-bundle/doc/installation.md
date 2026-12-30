@@ -5,6 +5,7 @@
 | Requirement | Version | Why |
 |---|---|---|
 | PHP | 8.5 or later | The floor the module declares and is tested on |
+| `ext-mbstring` | any | Counts the characters of names, as the database does |
 | `phil/commerce-bundle` | ^0.2@dev or ^0.3@dev | The core the module plugs into: its orders, `OrderModifier` and `SellableResolver` |
 | `phil/ddd-bundle` | ^0.1@dev | `InvalidValue` and `DomainError` |
 | `phil/money` | ^0.1@dev | The price of an offer |

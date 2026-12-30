@@ -163,6 +163,13 @@ final class PriceBookTest extends TestCase
         $this->book()->setPrice(PriceTier::of('DICE', 1, Money::of(1, Currency::of('EUR'))));
     }
 
+    public function testTheLongestNamesAreCountedInCharacters(): void
+    {
+        $book = PriceBook::create('vip', str_repeat('🎲', 255), Currency::of('CAD'), str_repeat('é', 64), str_repeat('é', 64));
+
+        self::assertSame([str_repeat('🎲', 255), str_repeat('é', 64), str_repeat('é', 64)], [$book->name, $book->customerGroup, $book->channel]);
+    }
+
     /**
      * @return iterable<string, array{array<string, mixed>, string}>
      */
@@ -172,9 +179,12 @@ final class PriceBookTest extends TestCase
         yield 'uppercase code' => [['code' => 'VIP'], 'is not a price book code'];
         yield 'code too long' => [['code' => str_repeat('a', 65)], 'is not a price book code'];
         yield 'code with a trailing newline' => [['code' => "vip\n"], 'is not a price book code'];
-        yield 'blank name' => [['name' => ' '], 'The price book vip has a name.'];
-        yield 'empty group' => [['group' => ''], 'A customer group or a channel of the price book vip, when given, has a name.'];
-        yield 'empty channel' => [['channel' => ''], 'A customer group or a channel of the price book vip, when given, has a name.'];
+        yield 'blank name' => [['name' => ' '], 'The price book vip has a name of 1 to 255 characters.'];
+        yield 'name too long' => [['name' => str_repeat('é', 256)], 'The price book vip has a name of 1 to 255 characters.'];
+        yield 'empty group' => [['group' => ''], 'A customer group or a channel of the price book vip, when given, has a name of 1 to 64 characters.'];
+        yield 'empty channel' => [['channel' => ''], 'A customer group or a channel of the price book vip, when given, has a name of 1 to 64 characters.'];
+        yield 'group too long' => [['group' => str_repeat('é', 65)], 'A customer group or a channel of the price book vip, when given, has a name of 1 to 64 characters.'];
+        yield 'channel too long' => [['channel' => str_repeat('é', 65)], 'A customer group or a channel of the price book vip, when given, has a name of 1 to 64 characters.'];
         yield 'ending at its start' => [['ends' => '2026-01-01'], 'The price book vip ends after it starts.'];
         yield 'ending before its start' => [['ends' => '2025-12-31'], 'The price book vip ends after it starts.'];
     }

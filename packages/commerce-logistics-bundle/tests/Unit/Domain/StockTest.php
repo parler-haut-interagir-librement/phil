@@ -35,6 +35,7 @@ final class StockTest extends TestCase
         self::assertSame(5, $location->priority);
         self::assertTrue($location->isActive());
         self::assertSame(0, Location::of('a', 'A')->priority);
+        self::assertSame(str_repeat('🎲', 255), Location::of('a', str_repeat('🎲', 255))->name);
 
         $location->close();
         self::assertFalse($location->isActive());
@@ -50,7 +51,8 @@ final class StockTest extends TestCase
         yield 'uppercase code' => ['Montreal', 'M', '"Montreal" is not a location code: up to 64 lowercase letters, digits, "_", "." or "-".'];
         yield 'code too long' => [str_repeat('a', 65), 'M', 'is not a location code'];
         yield 'code with a trailing newline' => ["mtl\n", 'M', 'is not a location code'];
-        yield 'blank name' => ['mtl', ' ', 'The location mtl has a name.'];
+        yield 'blank name' => ['mtl', ' ', 'The location mtl has a name of 1 to 255 characters.'];
+        yield 'name too long' => ['mtl', str_repeat('é', 256), 'The location mtl has a name of 1 to 255 characters.'];
     }
 
     #[DataProvider('invalidLocations')]

@@ -95,8 +95,8 @@ final class CustomerGroup
 
     private static function checkedName(string $code, string $name): string
     {
-        if ('' === trim($name)) {
-            throw InvalidValue::because(\sprintf('The customer group %s has a name.', $code));
+        if ('' === trim($name) || mb_strlen($name) > 255) {
+            throw InvalidValue::because(\sprintf('The customer group %s has a name of 1 to 255 characters.', $code));
         }
 
         return $name;

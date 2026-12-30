@@ -27,7 +27,7 @@ final class Membership
 
     public static function of(string $buyer, CustomerGroup $group): self
     {
-        if ('' === trim($buyer) || \strlen($buyer) > 255) {
+        if ('' === trim($buyer) || mb_strlen($buyer) > 255) {
             throw InvalidValue::because('A buyer is named by 1 to 255 characters.');
         }
 

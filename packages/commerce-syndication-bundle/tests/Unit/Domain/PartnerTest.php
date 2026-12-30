@@ -63,12 +63,20 @@ final class PartnerTest extends TestCase
         Partners::supplier($code);
     }
 
-    public function testAPartnerHasAName(): void
+    public function testAPartnerHasANameThatItsColumnHolds(): void
     {
-        $this->expectException(InvalidValue::class);
-        $this->expectExceptionMessageIsOrContains('The partner shop has a name.');
+        $named = static fn (string $name): Partner => Partner::of('shop', $name, PartnerRole::Supplier, 'https://shop.example', Partners::supplierKey()->publicKey()->toString());
 
-        Partner::of('shop', ' ', PartnerRole::Supplier, 'https://shop.example', Partners::supplierKey()->publicKey()->toString());
+        self::assertSame(str_repeat('🎲', 255), $named(str_repeat('🎲', 255))->name);
+
+        foreach ([' ', str_repeat('é', 256)] as $refused) {
+            try {
+                $named($refused);
+                self::fail('The name was accepted.');
+            } catch (InvalidValue $invalidValue) {
+                self::assertSame('The partner shop has a name of 1 to 255 characters.', $invalidValue->getMessage());
+            }
+        }
     }
 
     /**

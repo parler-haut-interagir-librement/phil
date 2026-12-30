@@ -50,6 +50,8 @@ final class CustomerGroupTest extends TestCase
     public function testItsTermsAndNameChange(): void
     {
         $group = CustomerGroup::of('w', 'W', Currency::of('CAD'));
+        $group->rename(str_repeat('🎲', 255));
+        self::assertSame(str_repeat('🎲', 255), $group->name());
         $group->rename('Wholesale');
         $group->changeTerms(100_000, $this->cad(10_000));
 
@@ -71,7 +73,8 @@ final class CustomerGroupTest extends TestCase
         yield 'code with a space' => ['a b', 'W', 0, null, 'CAD', 'is not a customer group'];
         yield 'code too long' => [str_repeat('g', 65), 'W', 0, null, 'CAD', 'is not a customer group'];
         yield 'code with a trailing newline' => ["w\n", 'W', 0, null, 'CAD', 'is not a customer group'];
-        yield 'blank name' => ['w', ' ', 0, null, 'CAD', 'The customer group w has a name.'];
+        yield 'blank name' => ['w', ' ', 0, null, 'CAD', 'The customer group w has a name of 1 to 255 characters.'];
+        yield 'name too long' => ['w', str_repeat('é', 256), 0, null, 'CAD', 'The customer group w has a name of 1 to 255 characters.'];
         yield 'negative share' => ['w', 'W', -1, null, 'CAD', 'A group takes 0 to 999999 parts per million off; -1 is refused.'];
         yield 'everything off' => ['w', 'W', 1_000_000, null, 'CAD', 'A group takes 0 to 999999 parts per million off; 1000000 is refused.'];
         yield 'negative minimum' => ['w', 'W', 0, -1, 'CAD', 'The minimum order of w is zero or more, in CAD.'];
@@ -97,7 +100,7 @@ final class CustomerGroupTest extends TestCase
 
         $membership->moveTo(CustomerGroup::of('vip', 'V', Currency::of('CAD')));
         self::assertSame('vip', $membership->group());
-        self::assertSame(255, \strlen(Membership::of(str_repeat('b', 255), $wholesale)->buyer));
+        self::assertSame(str_repeat('é', 255), Membership::of(str_repeat('é', 255), $wholesale)->buyer);
 
         foreach ([' ', str_repeat('b', 256)] as $buyer) {
             try {

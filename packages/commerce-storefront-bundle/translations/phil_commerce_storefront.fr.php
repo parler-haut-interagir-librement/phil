@@ -50,7 +50,7 @@ return [
     'storefront.checkout.country' => 'Pays (deux lettres, comme CA)',
     'storefront.checkout.create_account' => 'Créer un compte client avec ces coordonnées',
     'storefront.checkout.continue' => 'Continuer',
-    'storefront.checkout.invalid_details' => 'Des coordonnées manquent ou ne sont pas valides. Vérifiez le courriel, l’adresse et le code de pays à deux lettres.',
+    'storefront.checkout.invalid_details' => 'Des coordonnées manquent ou ne sont pas valides. Vérifiez le courriel, l’adresse — au plus 120 caractères par champ — et le code de pays à deux lettres.',
     'storefront.checkout.delivery' => 'Livraison',
     'storefront.checkout.invalid_delivery' => 'Choisissez un des modes de livraison.',
     'storefront.checkout.delivery_withdrawn' => 'Le mode de livraison choisi n’est plus offert pour cette commande.',

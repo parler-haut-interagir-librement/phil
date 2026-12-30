@@ -6,6 +6,15 @@ All notable changes to `phil/commerce-logistics-bundle` will be documented in th
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.7.1-alpha.
+
+### Fixed
+
+- The name of a location and the label of a delivery method are refused beyond 255 characters: they reached the column,
+  which the database refused with an error, or MySQL cut without a sign outside its strict mode.
+
 ## 0.7.0-alpha - 2026-12-29
 
 ### Security
