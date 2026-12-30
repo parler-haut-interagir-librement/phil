@@ -58,10 +58,10 @@ return new Configuration()
         [__DIR__.'/src/Infrastructure/Maker', __DIR__.'/src/PhilDddBundle.php'],
         [ErrorType::DEV_DEPENDENCY_IN_PROD],
     )
-    // `doctrine/orm` is optional too: only the typed field mapper of `TypedColumnsPass` names it, by class name, after
-    // checking that the ORM is installed.
-    ->ignoreErrorsOnPackageAndPath(
+    // `doctrine/orm` is optional too: the typed field mapper of `TypedColumnsPass` names it, by class name, after checking
+    // that the ORM is installed, and `ContextPlacement` names its attribute to look for it, without loading it.
+    ->ignoreErrorsOnPackageAndPaths(
         'doctrine/orm',
-        __DIR__.'/src/Infrastructure/Doctrine/TypedColumnsPass.php',
+        [__DIR__.'/src/Infrastructure/Doctrine/TypedColumnsPass.php', __DIR__.'/src/Infrastructure/DependencyInjection/ContextPlacement.php'],
         [ErrorType::DEV_DEPENDENCY_IN_PROD],
     );

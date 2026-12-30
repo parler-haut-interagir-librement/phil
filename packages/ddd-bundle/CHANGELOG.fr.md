@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b79ff404c0c862a30ea3617187585626aee8d11b1d28b7f40d6d719993fbf370 -->
+<!-- phil-dev source-sha256=2f2547c5338df9dd62c91a37610bb8e531815283daddee81f065e7e663b9dfcf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,24 @@
 Tous les changements notables de `phil/ddd-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+Les entités d'un contexte ne demandent plus de configuration, et un fichier hors de son contexte peut arrêter la
+construction.
+
+### Ajouté
+
+- `context_mappings` : avec DoctrineBundle, `src/<Context>/Domain/` est associé par attributs, au nom du contexte. Actif
+  par défaut ; `namespace` nomme l'espace de noms de `src/`, `App` par défaut. Les correspondances de l'application
+  l'emportent : voir les [notes de mise à niveau](UPGRADE.fr.md).
+- `context_placement`, éteint par défaut : la construction du conteneur s'arrête, avec le chemin de chaque fichier,
+  quand un gabarit, un script, un catalogue ou une entité est hors du dossier où son contexte le range.
+
+### Modifié
+
+- `make:ddd:context` ne demande plus de modifier `config/packages/doctrine.yaml`.
+- `doctrine/orm` avant 3.6 est un `conflict` déclaré ; l'ORM reste facultatif.
 
 ## 0.6.0-alpha - 2026-12-29
 

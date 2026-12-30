@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d97453e3278e0652b8d7d75f533b5da28d92b9886556b112ddb55f87ace44805 -->
+<!-- phil-dev source-sha256=b89a68cb9b28da551bf4c5a26c9339412284cfe11890b9f9a1401f496c2f4949 -->
 # Commandes Maker
 
 Avec `symfony/maker-bundle` installé, le bundle ajoute cinq commandes qui écrivent le squelette d'un contexte délimité et
@@ -151,19 +151,9 @@ final class Product
   types de DBAL : `type: 'string'`, pas `Types::STRING`.
 - **Aucun fichier de correspondance XML ou YAML.**
 
-`config/packages/doctrine.yaml` associe le dossier `Domain/Model` de chaque contexte qui a des entités :
-
-```yaml
-# config/packages/doctrine.yaml
-doctrine:
-    orm:
-        mappings:
-            Catalog:
-                type: attribute
-                is_bundle: false
-                dir: '%kernel.project_dir%/src/Catalog/Domain/Model'
-                prefix: 'App\Catalog\Domain\Model'
-```
+Le bundle associe le dossier `Domain/` de chaque contexte, au nom du contexte : il n'y a rien à ajouter à
+`config/packages/doctrine.yaml`. Voir [Correspondances des contextes](configuration.md#correspondances-des-contextes),
+aussi pour un autre espace de noms que `App`.
 
 ### Les règles qui la tiennent
 
@@ -313,7 +303,7 @@ $ bin/console make:ddd:context Catalog
 
  Next: describe the context in src/Catalog/README.md. Its entities go in src/Catalog/Domain/Model, mapped
  by Doctrine attributes, its values in Domain/ValueObject, and the interfaces of its repositories, named
- *RepositoryInterface, in Domain/Repository. Map Domain/Model in config/packages/doctrine.yaml, and add
+ *RepositoryInterface, in Domain/Repository. The bundle maps the Domain folder. Add
  "Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping and phil/ddd only.
  Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.
  Its templates go in Infrastructure/templates/, named @Catalog/..., and its assets in Infrastructure/assets/, named

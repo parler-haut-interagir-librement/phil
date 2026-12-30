@@ -6843,6 +6843,70 @@
                             "source_directory": "%kernel.project_dir%/src"
                         },
                         "description": "Adds the Infrastructure/templates/ folder of each context to the Twig paths, in the namespace of the context."
+                    },
+                    "context_mappings": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "enabled": {
+                                        "$ref": "#/$defs/types/boolean",
+                                        "default": true
+                                    },
+                                    "source_directory": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "%kernel.project_dir%/src",
+                                        "description": "The directory that holds one folder per context; a path or a parameter, not an env var."
+                                    },
+                                    "namespace": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "App",
+                                        "description": "The namespace of the source directory."
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": [
+                                    "boolean"
+                                ]
+                            }
+                        ],
+                        "default": {
+                            "enabled": true,
+                            "source_directory": "%kernel.project_dir%/src",
+                            "namespace": "App"
+                        },
+                        "description": "Maps the Domain/ folder of each context by Doctrine attributes, under the name of the context."
+                    },
+                    "context_placement": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/$defs/types/object_null",
+                                "properties": {
+                                    "enabled": {
+                                        "$ref": "#/$defs/types/boolean",
+                                        "default": false
+                                    },
+                                    "source_directory": {
+                                        "$ref": "#/$defs/types/scalar",
+                                        "default": "%kernel.project_dir%/src",
+                                        "description": "The directory that holds one folder per context; a path or a parameter, not an env var."
+                                    }
+                                },
+                                "additionalProperties": false
+                            },
+                            {
+                                "type": [
+                                    "boolean"
+                                ]
+                            }
+                        ],
+                        "default": {
+                            "enabled": false,
+                            "source_directory": "%kernel.project_dir%/src"
+                        },
+                        "description": "Stops the build of the container when a template, a script, a catalog or an entity is out of the folder its context holds it in."
                     }
                 },
                 "additionalProperties": false

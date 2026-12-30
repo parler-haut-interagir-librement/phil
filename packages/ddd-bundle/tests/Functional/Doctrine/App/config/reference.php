@@ -1249,6 +1249,15 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         enabled?: bool|Param, // Resolved at compile time // Default: true
  *         source_directory?: scalar|Param|null, // The directory that holds one folder per context; a path or a parameter, not an env var. // Default: "%kernel.project_dir%/src"
  *     },
+ *     context_mappings?: bool|array{ // Maps the Domain/ folder of each context by Doctrine attributes, under the name of the context.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: true
+ *         source_directory?: scalar|Param|null, // The directory that holds one folder per context; a path or a parameter, not an env var. // Default: "%kernel.project_dir%/src"
+ *         namespace?: scalar|Param|null, // The namespace of the source directory. // Default: "App"
+ *     },
+ *     context_placement?: bool|array{ // Stops the build of the container when a template, a script, a catalog or an entity is out of the folder its context holds it in.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         source_directory?: scalar|Param|null, // The directory that holds one folder per context; a path or a parameter, not an env var. // Default: "%kernel.project_dir%/src"
+ *     },
  * }
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,

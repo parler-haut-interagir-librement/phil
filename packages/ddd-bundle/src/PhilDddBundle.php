@@ -10,6 +10,8 @@ use Phil\Ddd\Bus\QueryBus;
 use Phil\Ddd\Identifier\Identifier;
 use Phil\DddBundle\Application\Attribute\AsCommandHandler;
 use Phil\DddBundle\Application\Attribute\AsQueryHandler;
+use Phil\DddBundle\Infrastructure\DependencyInjection\ContextMappings;
+use Phil\DddBundle\Infrastructure\DependencyInjection\ContextPlacement;
 use Phil\DddBundle\Infrastructure\Doctrine\IdentifierTypesPass;
 use Phil\DddBundle\Infrastructure\HttpKernel\IdentifierValueResolver;
 use Phil\DddBundle\Infrastructure\Maker\MakeDddCommand;
@@ -58,7 +60,11 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
  * **Each context holds what it displays.** In the `Infrastructure/` of every context under the source directory,
  * `translations/` is prepended to the translator paths, `templates/` to the Twig paths and `assets/` to the AssetMapper
  * paths, the last two under the name of the context, in snake_case for the assets, and `assets/controllers/` to the
- * Stimulus controller paths. Each needs its extension, and the application's own configuration is merged after it.
+ * Stimulus controller paths. Its `Domain/` is prepended to the Doctrine mappings, by attributes. Each needs its
+ * extension, and the application's own configuration is merged after it.
+ *
+ * **`context_placement`, off by default, makes these places the only ones**: the build of the container stops on a
+ * template, a script, a catalog or an entity that is anywhere else.
  */
 final class PhilDddBundle extends AbstractBundle
 {
@@ -82,6 +88,8 @@ final class PhilDddBundle extends AbstractBundle
                 ->append($this->contextFolderNode('context_translations', 'Adds the Infrastructure/translations/ folder of each context to the translator paths.'))
                 ->append($this->contextFolderNode('context_assets', 'Adds the Infrastructure/assets/ folder of each context to the AssetMapper paths, under the name of the context in snake_case, and its controllers/ to the Stimulus controller paths.'))
                 ->append($this->contextFolderNode('context_templates', 'Adds the Infrastructure/templates/ folder of each context to the Twig paths, in the namespace of the context.'))
+                ->append($this->contextMappingsNode())
+                ->append($this->contextPlacementNode())
             ->end();
     }
 
@@ -110,6 +118,20 @@ final class PhilDddBundle extends AbstractBundle
             $builder->prependExtensionConfig('asset_mapper', ['paths' => array_map(Container::underscore(...), $assets)]);
             $this->prependControllers($builder, array_keys($assets));
         }
+
+        $domains = $this->contextFolders($builder, 'doctrine', 'mappings', 'Domain');
+
+        if ([] !== $domains) {
+            /** @var array{namespace: string} $option */
+            $option = $this->processed($builder)['context_mappings'];
+            /** @var list<array<array-key, mixed>> $configs */
+            $configs = $builder->getExtensionConfig('doctrine');
+            $doctrine = new ContextMappings($configs)->configuration($domains, trim($option['namespace'], '\\'));
+
+            if ([] !== $doctrine) {
+                $builder->prependExtensionConfig('doctrine', $doctrine);
+            }
+        }
     }
 
     #[Override]
@@ -126,6 +148,8 @@ final class PhilDddBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
+        $this->checkPlacement($config, $builder);
+
         $commandBus = $this->busId($config, 'command_bus');
 
         $services = $container->services();
@@ -192,25 +216,90 @@ final class PhilDddBundle extends AbstractBundle
         return $node;
     }
 
+    private function contextMappingsNode(): ArrayNodeDefinition
+    {
+        $node = $this->contextFolderNode('context_mappings', 'Maps the Domain/ folder of each context by Doctrine attributes, under the name of the context.');
+        $node
+            ->children()
+                ->scalarNode('namespace')
+                    ->info('The namespace of the source directory.')
+                    ->defaultValue('App')
+                    ->cannotBeEmpty()
+                ->end()
+            ->end();
+
+        return $node;
+    }
+
+    private function contextPlacementNode(): ArrayNodeDefinition
+    {
+        $node = new ArrayNodeDefinition('context_placement');
+        $node
+            ->info('Stops the build of the container when a template, a script, a catalog or an entity is out of the folder its context holds it in.')
+            ->canBeEnabled()
+            ->children()
+                ->scalarNode('source_directory')
+                    ->info('The directory that holds one folder per context; a path or a parameter, not an env var.')
+                    ->defaultValue('%kernel.project_dir%/src')
+                    ->cannotBeEmpty()
+                ->end()
+            ->end();
+
+        return $node;
+    }
+
     /**
-     * The `Infrastructure/<folder>/` that exist, since the extensions refuse a path that is not a directory. The
+     * @param array<array-key, mixed> $config
+     */
+    private function checkPlacement(array $config, ContainerBuilder $builder): void
+    {
+        $option = $config['context_placement'] ?? null;
+
+        if (!\is_array($option) || true !== ($option['enabled'] ?? null)) {
+            return;
+        }
+
+        $source = $builder->getParameterBag()->resolveValue($option['source_directory'] ?? null);
+        $project = $builder->getParameterBag()->resolveValue('%kernel.project_dir%');
+
+        if (!\is_string($source) || !\is_string($project)) {
+            throw new InvalidConfigurationException('"phil_ddd.context_placement.source_directory" must be a path.');
+        }
+
+        new ContextPlacement($builder, $project)->check($source);
+    }
+
+    /**
+     * The configuration, processed before the extension loads: it is processed again then, after every prepend.
+     *
+     * @return array<string, mixed>
+     */
+    private function processed(ContainerBuilder $builder): array
+    {
+        /** @var array<string, mixed> */
+        return new Processor()->processConfiguration(
+            new Configuration($this, $builder, $this->extensionAlias),
+            $builder->getExtensionConfig($this->extensionAlias),
+        );
+    }
+
+    /**
+     * The folders of the contexts that exist, since the extensions refuse a path that is not a directory. The
      * resources rebuild the container in debug when the source directory, or the folder of a context, appears.
+     *
+     * @param string      $kind   what the option is named after, `context_<kind>`
+     * @param string|null $folder below the context, `Infrastructure/<kind>` by default
      *
      * @return array<string, string> the name of the context, by path
      */
-    private function contextFolders(ContainerBuilder $builder, string $extension, string $folder): array
+    private function contextFolders(ContainerBuilder $builder, string $extension, string $kind, ?string $folder = null): array
     {
         if (!$builder->hasExtension($extension)) {
             return [];
         }
 
-        // Processed again here: the extension processes it only when it loads, after every prepend.
-        /** @var array<string, array{enabled: bool, source_directory: string}> $config */
-        $config = new Processor()->processConfiguration(
-            new Configuration($this, $builder, $this->extensionAlias),
-            $builder->getExtensionConfig($this->extensionAlias),
-        );
-        $option = $config['context_'.$folder];
+        /** @var array{enabled: bool, source_directory: string} $option */
+        $option = $this->processed($builder)['context_'.$kind];
 
         if (!$option['enabled']) {
             return [];
@@ -228,13 +317,13 @@ final class PhilDddBundle extends AbstractBundle
             return [];
         }
 
-        $pattern = '/*/Infrastructure/'.$folder;
+        $pattern = '/*/'.($folder ?? 'Infrastructure/'.$kind);
         $builder->addResource(new GlobResource($directory, $pattern, false, true));
 
         $folders = glob($directory.$pattern);
         $folders = false === $folders ? [] : array_filter($folders, is_dir(...));
 
-        return array_combine($folders, array_map(static fn (string $path): string => basename(\dirname($path, 2)), $folders));
+        return array_combine($folders, array_map(static fn (string $path): string => explode('/', substr($path, \strlen($directory) + 1))[0], $folders));
     }
 
     /**

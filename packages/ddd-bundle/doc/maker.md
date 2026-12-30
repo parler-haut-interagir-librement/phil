@@ -147,19 +147,9 @@ final class Product
   types of DBAL: `type: 'string'`, not `Types::STRING`.
 - **No XML or YAML mapping files.**
 
-`config/packages/doctrine.yaml` maps the `Domain/Model` folder of each context that has entities:
-
-```yaml
-# config/packages/doctrine.yaml
-doctrine:
-    orm:
-        mappings:
-            Catalog:
-                type: attribute
-                is_bundle: false
-                dir: '%kernel.project_dir%/src/Catalog/Domain/Model'
-                prefix: 'App\Catalog\Domain\Model'
-```
+The bundle maps the `Domain/` folder of each context, under the name of the context: there is nothing to add to
+`config/packages/doctrine.yaml`. See [Context mappings](configuration.md#context-mappings), for another namespace than
+`App` too.
 
 ### The rules that hold it
 
@@ -306,7 +296,7 @@ $ bin/console make:ddd:context Catalog
 
  Next: describe the context in src/Catalog/README.md. Its entities go in src/Catalog/Domain/Model, mapped
  by Doctrine attributes, its values in Domain/ValueObject, and the interfaces of its repositories, named
- *RepositoryInterface, in Domain/Repository. Map Domain/Model in config/packages/doctrine.yaml, and add
+ *RepositoryInterface, in Domain/Repository. The bundle maps the Domain folder. Add
  "Catalog" to the contexts of the Deptrac rules, whose Domain admits Doctrine\ORM\Mapping and phil/ddd only.
  Its messages for people go in src/Catalog/Infrastructure/translations/, in the "catalog" translation domain.
  Its templates go in Infrastructure/templates/, named @Catalog/..., and its assets in Infrastructure/assets/, named

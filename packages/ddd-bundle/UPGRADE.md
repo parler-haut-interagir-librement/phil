@@ -5,6 +5,20 @@
 What changes from one minor version of `phil/ddd-bundle` to the next, and what an application does about it. The
 [changelog](CHANGELOG.md) lists every change.
 
+## From 0.6 to 0.7
+
+### The domains of the contexts are mapped
+
+With DoctrineBundle, every `src/<Context>/Domain/` becomes a mapping by attributes, named after the context:
+
+- Remove from `doctrine.yaml` the mappings of the contexts that follow this layout. One that stays, under the name of the
+  context, replaces the one of the bundle: nothing changes for it.
+- An application whose `src/` is not `App` sets `context_mappings.namespace`.
+- An entity of a domain that was mapped nowhere now is: run `bin/console doctrine:schema:validate`. To leave a context
+  out, map it to `false`; to leave them all out, set `context_mappings: false`.
+
+See [Context mappings](doc/configuration.md#context-mappings).
+
 ## From 0.5 to 0.6
 
 ### The assets and templates of the contexts are found

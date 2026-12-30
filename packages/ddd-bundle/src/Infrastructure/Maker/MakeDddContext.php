@@ -63,7 +63,7 @@ final class MakeDddContext extends AbstractDddMaker
         return [
             \sprintf('Next: describe the context in src/%s/README.md. Its entities go in src/%s/Domain/Model, mapped', $context, $context),
             'by Doctrine attributes, its values in Domain/ValueObject, and the interfaces of its repositories, named',
-            '*RepositoryInterface, in Domain/Repository. Map Domain/Model in config/packages/doctrine.yaml, and add',
+            '*RepositoryInterface, in Domain/Repository. The bundle maps the Domain folder. Add',
             \sprintf('"%s" to the contexts of the Deptrac rules, whose Domain admits Doctrine\\ORM\\Mapping and phil/ddd only.', $context),
             \sprintf('Its messages for people go in src/%s/Infrastructure/translations/, in the "%s" translation domain.', $context, $domain),
             \sprintf('Its templates go in Infrastructure/templates/, named @%s/..., and its assets in Infrastructure/assets/, named', $context),
