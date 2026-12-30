@@ -33,8 +33,12 @@ final class TestKernel extends Kernel
     /**
      * @param array<string, mixed> $configuration laid over the `phil_tenancy` configuration
      * @param ?string              $database      the URL of the database, instead of {@see self::databaseUrl()}
+     * @param bool                 $profiler      whether Symfony traces the services for its profiler, the cache pools
+     *                                            among them
+     * @param string|null          $directory     where the cache and the logs go: out of debug mode, a container is
+     *                                            never refreshed, and must not outlive the test
      */
-    public function __construct(string $environment = 'test', bool $debug = true, private readonly array $configuration = [], private readonly ?string $database = null)
+    public function __construct(string $environment = 'test', bool $debug = true, private readonly array $configuration = [], private readonly ?string $database = null, private readonly bool $profiler = false, private readonly ?string $directory = null)
     {
         parent::__construct($environment, $debug);
     }
@@ -55,19 +59,26 @@ final class TestKernel extends Kernel
     #[Override]
     public function getCacheDir(): string
     {
-        // One container per database and configuration: both are compiled into it.
-        return sys_get_temp_dir().'/phil-tenancy-bundle-test/'.$this->fingerprint().'/cache';
+        return $this->directory().'/cache';
     }
 
     #[Override]
     public function getLogDir(): string
     {
-        return sys_get_temp_dir().'/phil-tenancy-bundle-test/'.$this->fingerprint().'/log';
+        return $this->directory().'/log';
+    }
+
+    /**
+     * One container per database and configuration: both are compiled into it.
+     */
+    private function directory(): string
+    {
+        return $this->directory ?? sys_get_temp_dir().'/phil-tenancy-bundle-test/'.$this->fingerprint();
     }
 
     private function fingerprint(): string
     {
-        return hash('xxh128', __DIR__.$this->database().json_encode($this->configuration, \JSON_THROW_ON_ERROR));
+        return hash('xxh128', __DIR__.$this->database().json_encode([$this->configuration, $this->profiler], \JSON_THROW_ON_ERROR));
     }
 
     private function database(): string
@@ -83,6 +94,7 @@ final class TestKernel extends Kernel
             'http_method_override' => false,
             'handle_all_throwables' => true,
             'php_errors' => ['log' => true],
+            'profiler' => ['enabled' => $this->profiler],
             'router' => ['utf8' => true],
             'session' => ['storage_factory_id' => 'session.storage.factory.mock_file'],
             // Two pools built on cache.app, one of them tag-aware, and a pool every tenant shares when

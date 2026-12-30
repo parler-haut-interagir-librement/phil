@@ -69,7 +69,8 @@ Symfony's own pools built on `cache.app` are shared by every tenant (`TenantCach
 
 A pool built on `cache.app` by another bundle is scoped: a pool every tenant must share is listed in
 `global_pools`. `bin/console debug:container --tag=cache.pool` lists the pools; a scoped pool shows as
-`TenantScopedPool` or `TenantScopedTagAwarePool`.
+`TenantScopedPool` or `TenantScopedTagAwarePool`, or as Symfony's `TraceableAdapter` over it in debug mode with the
+profiler.
 
 Doctrine's second-level cache is refused to tenant-scoped entities, on a scoped pool too
 ([doctrine-filter.md](doctrine-filter.md#the-second-level-cache)).

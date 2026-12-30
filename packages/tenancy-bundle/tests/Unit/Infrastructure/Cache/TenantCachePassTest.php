@@ -358,14 +358,21 @@ final class TenantCachePassTest extends TestCase
     {
         $decorator = $container->getDefinition($pool.TenantCachePass::DECORATOR_SUFFIX);
 
+        $id = $pool.TenantCachePass::DECORATOR_SUFFIX;
+        $scoped = $container->getDefinition($id.TenantCachePass::SCOPED_SUFFIX);
+
         self::assertSame($class, $decorator->getClass(), $pool);
-        self::assertSame([$pool, null, 0], $decorator->getDecoratedService(), $pool);
-        [$inner, $context] = $decorator->getArguments();
+        self::assertSame([$pool, $id.'.inner', 0], $decorator->getDecoratedService(), $pool);
+        self::assertSame('array_first', $decorator->getFactory(), $pool);
+        self::assertEquals([[new Reference($id.TenantCachePass::SCOPED_SUFFIX)]], $decorator->getArguments(), $pool);
+        self::assertFalse($decorator->hasTag(PhilTenancyBundle::ACTIVATION_TAG), 'The profiler would give the tag to a pool that is no activation.');
+
+        self::assertSame($class, $scoped->getClass(), $pool);
+        [$inner, $context] = $scoped->getArguments();
         self::assertInstanceOf(Reference::class, $inner);
         self::assertInstanceOf(Reference::class, $context);
-        self::assertSame(['.inner', TenantContext::class], [(string) $inner, (string) $context], $pool);
-        self::assertSame(null === $namespaced ? [] : [$namespaced], \array_slice($decorator->getArguments(), 2), $pool);
-        self::assertTrue($decorator->hasTag(PhilTenancyBundle::ACTIVATION_TAG), $pool);
-        self::assertInstanceOf(Definition::class, $decorator);
+        self::assertSame([$id.'.inner', TenantContext::class], [(string) $inner, (string) $context], $pool);
+        self::assertSame(null === $namespaced ? [] : [$namespaced], \array_slice($scoped->getArguments(), 2), $pool);
+        self::assertTrue($scoped->hasTag(PhilTenancyBundle::ACTIVATION_TAG), $pool);
     }
 }

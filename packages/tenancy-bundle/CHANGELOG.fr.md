@@ -7,6 +7,18 @@ Tous les changements notables de `phil/tenancy-bundle` sont consignés dans ce f
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
+## Non publié
+
+La prochaine version est la 0.4.2-alpha.
+
+### Corrigé
+
+- Entrer dans un locataire et en sortir fonctionne de nouveau en mode débogage avec le profileur de Symfony, comme dans
+  l'environnement `dev` : l'appel échouait avec « Call to undefined method
+  Symfony\Component\Cache\Adapter\TraceableAdapter::activate() ». Le profileur suit chaque pool de cache par un service à
+  lui, qui prenait aussi l'étiquette des activations de locataire. Le pool limité est maintenant le service
+  `<pool>.phil_tenancy.scoped`, le seul à porter cette étiquette. La production n'était pas touchée.
+
 ## 0.4.1-alpha - 2026-12-29
 
 ### Corrigé

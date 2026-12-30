@@ -23,8 +23,10 @@ final class TenantKeysKernel extends Kernel
      * @param array<string, mixed> $configuration laid over the `phil_tenancy` configuration
      * @param string|null          $directory     where the cache and the logs go: out of debug mode, a container is
      *                                            never refreshed, and must not outlive the test
+     * @param bool                 $profiler      whether Symfony traces the services for its profiler, the encrypters
+     *                                            and the data key store among them
      */
-    public function __construct(string $environment = 'test', bool $debug = true, private readonly array $configuration = [], private readonly ?string $directory = null)
+    public function __construct(string $environment = 'test', bool $debug = true, private readonly array $configuration = [], private readonly ?string $directory = null, private readonly bool $profiler = false)
     {
         parent::__construct($environment, $debug);
     }
@@ -54,7 +56,7 @@ final class TenantKeysKernel extends Kernel
 
     private function fingerprint(): string
     {
-        return hash('xxh128', $this->environment.json_encode($this->configuration, \JSON_THROW_ON_ERROR));
+        return hash('xxh128', $this->environment.json_encode([$this->configuration, $this->profiler], \JSON_THROW_ON_ERROR));
     }
 
     /**
@@ -73,6 +75,7 @@ final class TenantKeysKernel extends Kernel
             'http_method_override' => false,
             'handle_all_throwables' => true,
             'php_errors' => ['log' => true],
+            'profiler' => ['enabled' => $this->profiler],
         ]);
 
         $container->extension('doctrine', [

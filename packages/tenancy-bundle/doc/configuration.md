@@ -128,7 +128,8 @@ phil_tenancy:
 | `phil_tenancy.user_provider.<name>` | `authentication.enabled`, one per entry of `tenant_user_providers` | `TenantUserProviders`; each tenant's provider built only when asked for |
 | `Infrastructure\Mailer\ConfiguredTenantMailSettings` | `mailer.tenants` set | The mail settings of each tenant |
 | `Infrastructure\Mailer\TenantTransports` | `mailer.tenants` or `mailer.settings` set, `symfony/mailer` installed | Decorates `mailer.transports` |
-| `<pool>.phil_tenancy` | `cache.enabled`, `symfony/cache` installed; one per scoped pool | `Infrastructure\Cache\TenantScopedPool` or `TenantScopedTagAwarePool`, decorating `cache.app`, `cache.app.taggable` and each pool built on them; tagged `phil_tenancy.activation` |
+| `<pool>.phil_tenancy` | `cache.enabled`, `symfony/cache` installed; one per scoped pool | `Infrastructure\Cache\TenantScopedPool` or `TenantScopedTagAwarePool`, decorating `cache.app`, `cache.app.taggable` and each pool built on them |
+| `<pool>.phil_tenancy.scoped` | The same | The scoped pool itself, which the decorator hands over; tagged `phil_tenancy.activation`, which the profiler would otherwise move to its `TraceableAdapter` |
 | `phil_tenancy.storage.<id>` | one per entry of `storage.filesystems` | `Infrastructure\Storage\TenantScopedFilesystem`, decorating the storage |
 | `Application\ActiveTenant` | `reachable_tenants` set; public | `resolve()`, `canReach()`, `switchTo()`, `leave()` |
 | `Infrastructure\Http\SwitchActiveTenant` | `reachable_tenants` set | The controller of the `phil_tenancy_switch` route |
@@ -177,4 +178,5 @@ autoconfiguration and called by the context.
 | `TenantPools::MAX_TENANTS` | `32` | Most tenants' pools a scoped pool keeps at once |
 | `TenantCachePass::SHARED_POOLS` | Symfony's pools built on `cache.app` | The pools every tenant shares without being listed ([cache.md](cache.md)) |
 | `TenantCachePass::DECORATOR_SUFFIX` | `.phil_tenancy` | The suffix of the decorator of each scoped pool |
+| `TenantCachePass::SCOPED_SUFFIX` | `.scoped` | Follows the identifier of the decorator: the scoped pool itself |
 | `RememberSignInTenant::SESSION_KEY_PREFIX` | `_phil_tenancy.signed_in_on.` | Followed by the context of a firewall, the session attribute holding the tenant an account signed in on |
