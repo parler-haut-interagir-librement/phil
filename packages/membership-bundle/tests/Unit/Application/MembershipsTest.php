@@ -286,7 +286,7 @@ final class MembershipsTest extends TestCase
     public function testAUseAndItsBeneficiaryFitTheirColumns(): void
     {
         $membership = $this->memberships->grant('ada', 'pass', Source::manual(), Levels::at('2026-01-01'));
-        $longest = str_repeat('é', 255);
+        $longest = "é\n".str_repeat('é', 253);
         $use = $this->memberships->recordUse($membership->id, $longest, $longest, Levels::at('2026-02-01'));
         self::assertSame([$longest, $longest], [$use->usage, $use->beneficiary]);
 

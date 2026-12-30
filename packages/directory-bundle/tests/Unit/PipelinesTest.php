@@ -86,7 +86,7 @@ final class PipelinesTest extends TestCase
     public function testWhoWroteAVersionFitsItsColumn(): void
     {
         [$shared, $french] = $this->rows();
-        $longest = str_repeat('é', 255);
+        $longest = "é\n".str_repeat('é', 253);
         new EditedByPipeline()->map($shared, $french, ['editedBy' => $longest]);
         self::assertSame($longest, $french->getEditedBy());
 

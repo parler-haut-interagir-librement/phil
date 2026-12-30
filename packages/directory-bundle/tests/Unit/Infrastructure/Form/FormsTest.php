@@ -1,0 +1,202 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Phil\DirectoryBundle\Tests\Unit\Infrastructure\Form;
+
+use Phil\DirectoryBundle\Infrastructure\Form\EditorsType;
+use Phil\DirectoryBundle\Infrastructure\Form\FormErrors;
+use Phil\DirectoryBundle\Infrastructure\Form\ListingType;
+use Phil\IndexingConsent\Indexing;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Form\ChoiceList\View\ChoiceView;
+use Symfony\Component\Form\FormFactoryInterface;
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\Form\Forms;
+use Symfony\Component\Form\FormView;
+use Symfony\Component\OptionsResolver\Exception\InvalidOptionsException;
+use Symfony\Component\Translation\Loader\ArrayLoader;
+use Symfony\Component\Translation\Translator;
+
+/**
+ * The fields of both forms, and their refusal of a text its column cannot hold: on its own field, in the reader's
+ * language.
+ */
+#[CoversClass(FormErrors::class)]
+#[CoversClass(ListingType::class)]
+#[CoversClass(EditorsType::class)]
+final class FormsTest extends TestCase
+{
+    public function testTheFieldsOfAListing(): void
+    {
+        $form = $this->forms()->create(ListingType::class);
+
+        self::assertSame([
+            'excerptTitle' => ['phil_directory.name', true, ['maxlength' => 255]],
+            'slug' => ['phil_directory.slug', false, ['maxlength' => 255]],
+            'excerptDescription' => ['phil_directory.summary', false, []],
+            'bodySource' => ['phil_directory.description', false, []],
+            'contact' => [false, false, []],
+            'address' => [false, false, []],
+            'location' => ['phil_directory.location', false, []],
+        ], $this->fields($form));
+        self::assertSame('phil_directory', $form->getConfig()->getOption('translation_domain'));
+    }
+
+    public function testTheRelationsOfAListing(): void
+    {
+        $relations = [
+            ['key' => 'played_at', 'title' => 'Joué à', 'multiple' => true, 'choices' => ['a' => 'Terrain A', 'b' => 'Terrain B']],
+            ['key' => 'heard_on', 'title' => 'Entendu sur', 'multiple' => false, 'choices' => ['c' => 'Balado C']],
+        ];
+        $form = $this->forms()->create(ListingType::class, ['related' => ['played_at' => ['a'], 'heard_on' => ['c']]], ['relations' => $relations]);
+        $related = $form->get('related');
+
+        self::assertSame([false, false], [$related->getConfig()->getOption('label'), $related->isRequired()]);
+        self::assertSame(['played_at' => ['Joué à', false, []], 'heard_on' => ['Entendu sur', false, []]], $this->fields($related));
+        self::assertSame([['a'], 'c'], [$related->get('played_at')->getNormData(), $related->get('heard_on')->getNormData()]);
+
+        foreach (['played_at' => [true, ['Terrain A', 'Terrain B']], 'heard_on' => [false, ['Balado C']]] as $key => [$multiple, $labels]) {
+            $view = $related->createView()->children[$key];
+            self::assertSame([$multiple, $labels, false, false], [$view->vars['multiple'], $this->labels($view), $view->vars['translation_domain'], $view->vars['choice_translation_domain']]);
+        }
+
+        $form->submit(['related' => ['played_at' => ['b'], 'heard_on' => 'c']]);
+        self::assertSame(['played_at' => ['b'], 'heard_on' => ['c']], $related->getData());
+
+        $emptied = $this->forms()->create(ListingType::class, null, ['relations' => $relations]);
+        $emptied->submit(['related' => ['heard_on' => '']]);
+        self::assertSame(['played_at' => [], 'heard_on' => []], $emptied->get('related')->getData());
+
+        $this->expectException(InvalidOptionsException::class);
+        $this->forms()->create(ListingType::class, null, ['relations' => 'none']);
+    }
+
+    public function testTheFieldsOfTheEditors(): void
+    {
+        $form = $this->forms()->create(EditorsType::class, null, ['editors' => ['grace'], 'indexing' => Indexing::NotIndexed]);
+
+        self::assertSame([
+            'add' => ['phil_directory.editor_to_add', false, []],
+            'remove' => ['phil_directory.editors_to_remove', false, []],
+            'indexing' => ['phil_directory.indexing', true, []],
+        ], $this->fields($form));
+        self::assertSame(Indexing::NotIndexed, $form->get('indexing')->getData());
+
+        $view = $form->createView();
+        self::assertSame([true, true, ['grace']], [$view->children['remove']->vars['multiple'], $view->children['remove']->vars['expanded'], $this->labels($view->children['remove'])]);
+        self::assertSame([true, ['phil_directory.indexing_listed', 'phil_directory.indexing_not_indexed', 'phil_directory.indexing_unlisted']], [$view->children['indexing']->vars['expanded'], $this->labels($view->children['indexing'])]);
+
+        $form->submit(['remove' => ['grace'], 'indexing' => 'listed']);
+        self::assertSame(['grace'], $form->get('remove')->getData());
+    }
+
+    /**
+     * @return iterable<string, array{array<string, string>, array<string, string>}>
+     */
+    public static function listings(): iterable
+    {
+        $name = "Le nom d'une fiche compte au plus 255 caractères.";
+        $slug = "L'adresse d'une fiche compte au plus 255 caractères.";
+
+        yield 'at the limit' => [['excerptTitle' => str_repeat('é', 255), 'slug' => str_repeat('a', 255)], []];
+        yield 'a name too long' => [['excerptTitle' => str_repeat('é', 256), 'slug' => 'a'], ['excerptTitle' => $name]];
+        yield 'a slug too long' => [['excerptTitle' => 'a', 'slug' => str_repeat('a', 256)], ['slug' => $slug]];
+        yield 'both, on several lines' => [['excerptTitle' => str_repeat("a\n", 200).'a', 'slug' => str_repeat('a', 400)], ['excerptTitle' => $name, 'slug' => $slug]];
+        yield 'nothing' => [[], []];
+    }
+
+    /**
+     * @param array<string, string> $submitted
+     * @param array<string, string> $errors
+     */
+    #[DataProvider('listings')]
+    public function testANameAndASlugFitTheirColumns(array $submitted, array $errors): void
+    {
+        $form = $this->forms()->create(ListingType::class);
+        $form->submit($submitted);
+
+        self::assertSame($errors, $this->errors($form));
+    }
+
+    public function testAnEditorIsCountedInBytesAsTheModelDoes(): void
+    {
+        foreach ([str_repeat('é', 127).'a' => [], str_repeat('é', 128) => ['add' => 'Cet identifiant est trop long.'], '' => []] as $user => $errors) {
+            $form = $this->forms()->create(EditorsType::class);
+            $form->submit(['add' => $user, 'indexing' => 'listed']);
+
+            self::assertSame($errors, $this->errors($form));
+        }
+    }
+
+    public function testWithoutATranslatorTheErrorIsItsKey(): void
+    {
+        $error = new FormErrors()->error('phil_directory.name_too_long', ['%max%' => 255]);
+
+        self::assertSame(['phil_directory.name_too_long', 'phil_directory.name_too_long', ['%max%' => 255]], [$error->getMessage(), $error->getMessageTemplate(), $error->getMessageParameters()]);
+    }
+
+    private function forms(): FormFactoryInterface
+    {
+        $translator = new Translator('fr');
+        $translator->addLoader('array', new ArrayLoader());
+        $translator->addResource('array', [
+            'phil_directory.name_too_long' => "Le nom d'une fiche compte au plus %max% caractères.",
+            'phil_directory.slug_too_long' => "L'adresse d'une fiche compte au plus %max% caractères.",
+            'phil_directory.editor_too_long' => 'Cet identifiant est trop long.',
+        ], 'fr', 'phil_directory');
+
+        return Forms::createFormFactoryBuilder()->addTypes([new ListingType($translator), new EditorsType($translator)])->getFormFactory();
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    private function labels(FormView $view): array
+    {
+        $choices = $view->vars['choices'];
+        self::assertIsArray($choices);
+
+        return array_values(array_map(static fn (mixed $choice): mixed => $choice instanceof ChoiceView ? $choice->label : null, $choices));
+    }
+
+    /**
+     * @template T
+     *
+     * @param FormInterface<T> $form
+     *
+     * @return array<string, array{mixed, bool, mixed}> the label, whether it is required and the attributes, by field
+     */
+    private function fields(FormInterface $form): array
+    {
+        $fields = [];
+
+        foreach ($form->all() as $name => $field) {
+            $fields[(string) $name] = [$field->getConfig()->getOption('label'), $field->isRequired(), $field->getConfig()->getOption('attr')];
+        }
+
+        return $fields;
+    }
+
+    /**
+     * @template T
+     *
+     * @param FormInterface<T> $form
+     *
+     * @return array<string, string>
+     */
+    private function errors(FormInterface $form): array
+    {
+        $errors = [];
+
+        foreach ($form->all() as $name => $field) {
+            foreach ($field->getErrors(true) as $error) {
+                $errors[(string) $name] = $error->getMessage();
+            }
+        }
+
+        return $errors;
+    }
+}
