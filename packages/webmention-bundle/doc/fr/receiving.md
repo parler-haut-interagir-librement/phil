@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7e67be295d7aef3c1037b940dfa5005e6fcb0827aa0e42e2a0f557003c09aa62 -->
+<!-- phil-dev source-sha256=2eee08f8f532df6f48add47c082a8efa09dd2c04b9661bfcf35a49fa11673f68 -->
 # Réception
 
 ## Le point de réception
@@ -58,7 +58,7 @@ Les faits viennent du premier `h-entry` de la page, et de lui seul :
 | Parent | Le premier `u-in-reply-to` qui n'est ni la cible ni la page elle-même : la réponse à laquelle celle-ci répond, comme un commentaire d'un fil que Bridgy relaie |
 | Auteur | Son `p-author` : le `p-name` et l'`u-url` d'un `h-card`, ou le texte et le lien de la propriété elle-même ; jamais un autre `h-card` de la page, qui peut être celui d'une autre personne |
 | Extrait | Son `e-content` ou `p-content`, sinon son `p-summary`, sinon son `p-name`, en texte, 500 caractères au plus |
-| Date | Son `dt-published`, son `datetime` ou son texte, quand c'est une date ISO 8601 |
+| Date | Son `dt-published`, son `datetime` ou son texte, quand c'est une date ISO 8601 des années 1 à 9999 ; gardée en UTC |
 
 Chaque texte est gardé comme texte : l'UTF-8 invalide remplacé, les caractères de contrôle et de format retirés, les
 blancs réduits. Le nom de l'auteur fait 100 caractères au plus, son adresse n'est gardée que si elle est publique. Sa

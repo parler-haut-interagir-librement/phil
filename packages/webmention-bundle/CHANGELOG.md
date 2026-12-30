@@ -21,6 +21,9 @@ The next version is 0.3.0-alpha. The [upgrade notes](UPGRADE.md) give the steps.
 - The comment of a withdrawn reply is deleted even when its page no longer takes comments; it stayed online, and its link
   was lost. A reply whose parent arrives is no longer copied twice when the policy refuses to move it.
 
+- A source page that gives a date outside the years 1 to 9999, as `0000-00-00`, no longer breaks the reading of its
+  mention, and with it the pages, the queue and the purge that list it. A mention kept so before is read without date.
+
 ### Fixed
 
 - On MySQL and MariaDB, saving a mention that did not change, as approving it twice does, no longer fails with a

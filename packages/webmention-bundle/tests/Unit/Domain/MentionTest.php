@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\WebmentionBundle\Tests\Unit\Domain;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Phil\Url\Exception\UrlException;
 use Phil\Url\Url;
 use Phil\WebmentionBundle\Domain\Exception\InvalidStoredMention;
@@ -224,6 +226,29 @@ final class MentionTest extends TestCase
 
         self::assertSame(MentionStatus::Refused, $refused->status);
         self::assertFalse($refused->due);
+    }
+
+    #[TestWith(['0000-00-00', null])]
+    #[TestWith(['0001-01-01T00:00+05:00', null])]
+    #[TestWith(['0001-01-01T00:00', '0001-01-01T00:00:00+00:00'])]
+    #[TestWith(['9999-12-31T23:59-05:00', null])]
+    #[TestWith(['9999-12-31T23:59', '9999-12-31T23:59:00+00:00'])]
+    #[TestWith(['2026-12-05T10:00-05:00', '2026-12-05T15:00:00+00:00'])]
+    public function testOnlyADateThatIsReadBackIsKept(string $published, ?string $kept): void
+    {
+        $mention = Web::mention()->verified(MentionKind::Mention, null, '', new DateTimeImmutable($published, new DateTimeZone('UTC')), true, Web::at());
+
+        self::assertSame($kept, $mention->toArray()['published']);
+        self::assertEquals($mention, Mention::fromArray($mention->toArray()));
+    }
+
+    #[TestWith(['-0001-11-30T00:00:00+00:00'])]
+    #[TestWith(['10000-01-01T04:59:00+00:00'])]
+    public function testAnUnreadableDateOfAFormerVersionIsLeftOut(string $published): void
+    {
+        $mention = Mention::fromArray(['published' => $published] + Web::mention()->toArray());
+
+        self::assertEquals(Web::mention(), $mention);
     }
 
     public function testAMentionIsWrittenAndReadBack(): void

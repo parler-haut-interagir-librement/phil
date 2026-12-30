@@ -56,7 +56,7 @@ The facts come from the first `h-entry` of the page, and only from it:
 | Parent | The first `u-in-reply-to` that is neither the target nor the page itself: the reply this one answers, such as a comment of a thread that Bridgy relays |
 | Author | Its `p-author`: an `h-card`'s `p-name` and `u-url`, or the property's own text and link; never another `h-card` of the page, which may be another person's |
 | Excerpt | Its `e-content` or `p-content`, else its `p-summary`, else its `p-name`, as text, 500 characters at most |
-| Date | Its `dt-published`, its `datetime` or its text, when it is an ISO 8601 date |
+| Date | Its `dt-published`, its `datetime` or its text, when it is an ISO 8601 date of the years 1 to 9999; kept in UTC |
 
 Every text is kept as text: invalid UTF-8 replaced, control and format characters dropped, white space collapsed. The
 author's name is 100 characters at most, their address kept only when it is public. Their photo is not kept.

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=acd1a0190ffad2d60f654f97b6b0f5261fc1bbde9999d1e4008b8eb8b54a8082 -->
+<!-- phil-dev source-sha256=9bb50104ec40ecbf9a9780d4105aa95c6ef628181adbf139d481c6e0e4b56140 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,9 @@ La prochaine version est la 0.3.0-alpha. Les [notes de mise à niveau](UPGRADE.f
 - Le commentaire d'une réponse retirée est supprimé même quand sa page ne prend plus de commentaires ; il restait en
   ligne, et son lien se perdait. Une réponse dont le parent arrive n'est plus copiée deux fois quand la politique refuse
   de la déplacer.
+
+- Une page source qui donne une date hors des années 1 à 9999, comme `0000-00-00`, ne casse plus la lecture de sa
+  mention, et avec elle les pages, la file et la purge qui la listent. Une mention gardée ainsi avant est lue sans date.
 
 ### Corrigé
 
