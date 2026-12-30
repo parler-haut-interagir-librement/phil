@@ -1,0 +1,5 @@
+{
+    "require": {
+        "phil/money": "^0.5@alpha"
+    }
+}

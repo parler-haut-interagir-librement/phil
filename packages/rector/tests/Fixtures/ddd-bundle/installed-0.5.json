@@ -1,0 +1,5 @@
+{
+    "require": {
+        "phil/ddd-bundle": "^0.5@alpha"
+    }
+}

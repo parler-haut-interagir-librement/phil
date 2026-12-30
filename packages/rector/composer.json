@@ -1,0 +1,56 @@
+{
+    "name": "phil/rector",
+    "description": "Rector rules that upgrade an application from one version of a PHIL package to the next, applied only when that version is installed.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "dev",
+        "phil",
+        "rector",
+        "refactoring",
+        "upgrade"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.4",
+        "rector/rector": "^2.9.2"
+    },
+    "conflict": {
+        "rector/rector": "<2.9.2"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\Rector\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\Rector\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": true
+            }
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
