@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=119365823ef4b3019c12ba1baa0272e6dc1ec94bb0859e65f54caa8bc0aa71c5 -->
+<!-- phil-dev source-sha256=8e75d0558b8cee156ee271e376519cf871135b0ae4c39c1cdcf137970a95309f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,28 @@
 Tous les changements notables de `phil/convention-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.0-alpha.
+
+**À la mise à niveau** : lancez la migration qu'écrit `doctrine:migrations:diff`, qui ajoute la table
+`phil_convention_refunds`. Voir [De la 0.2 à la 0.3](UPGRADE.fr.md#de-la-02-à-la-03).
+
+### Corrigé
+
+- Le même remboursement reçu deux fois retirait une autre place de la commande, encore payée : phil/commerce-bundle
+  annonce de nouveau un remboursement quand il en termine un qui avait été interrompu. L'identifiant de chaque
+  remboursement traité est maintenant gardé, avec ses places, dans une seule transaction.
+
+### Ajouté
+
+- `Programme::refund()` : retire, une fois par remboursement, les places d'une commande qu'il a remboursées.
+  `SessionRefunds` l'appelle.
+
+### Modifié
+
+- **Rupture.** `ProgrammeStore` gagne `recordRefund()`, qu'un magasin à vous implémente.
 
 ## 0.2.1-alpha - 2026-12-29
 

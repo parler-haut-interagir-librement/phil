@@ -26,12 +26,14 @@ final class InMemoryProgrammeStoreTest extends ProgrammeStoreContract
         $store->saveSlot(new Slot('s1', 'Matin', new Interval(new DateTimeImmutable('09:00'), new DateTimeImmutable('10:00'))));
         $store->saveSession(new Session('g1', 'Partie', 's1', 'r1'));
         $store->saveSignUp(new SignUp('u1', 'g1', 'ana', Role::Player, 1, null, new DateTimeImmutable()));
+        $store->recordRefund('f1', 'A-1');
         $store->reset();
 
         self::assertSame([], $store->rooms());
         self::assertSame([], $store->slots());
         self::assertSame([], $store->sessions());
         self::assertNull($store->signUp('u1'));
+        self::assertTrue($store->recordRefund('f1', 'A-1'));
     }
 
     #[Override]

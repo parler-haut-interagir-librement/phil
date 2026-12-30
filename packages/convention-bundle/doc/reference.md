@@ -37,7 +37,7 @@ Every public type of the package, with its role.
 | `Infrastructure\Commerce\SessionRefunds` | Withdraws the seats a refund covers at `OrderRefunded`. Registered with that bundle. |
 | `Infrastructure\Import\TabletopEventsReader` | Reads the events of the API of Tabletop.Events. |
 | `Infrastructure\Doctrine\DbalProgrammeStore` | The store in Doctrine DBAL. |
-| `Infrastructure\Doctrine\ProgrammeTables` | The four tables, added to a DBAL schema. |
+| `Infrastructure\Doctrine\ProgrammeTables` | The five tables, added to a DBAL schema. |
 | `Infrastructure\Doctrine\ProgrammeSchemaListener` | Adds the tables to the schema the ORM generates for their connection. |
 | `Infrastructure\Memory\InMemoryProgrammeStore` | The store in memory, reset between requests. |
 

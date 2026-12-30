@@ -32,7 +32,7 @@ final class ProgrammeSchemaListenerTest extends TestCase
         $listener->postGenerateSchema($ours);
 
         self::assertTrue($ours->getSchema()->hasTable(ProgrammeTables::SIGN_UPS));
-        self::assertCount(4, $ours->getSchema()->getTables());
+        self::assertCount(5, $ours->getSchema()->getTables());
     }
 
     private function event(Connection $connection): GenerateSchemaEventArgs

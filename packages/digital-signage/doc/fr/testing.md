@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8276622042ccf43f788ea04a2515238a8a722e9f71768f9fafe355d4725c0ef5 -->
+<!-- phil-dev source-sha256=d61aa42442c30d36c0e841b8b42d6df8068a7e9f95358e25298dab8c63ad6366 -->
 # Tests
 
 ## Les tests du paquet
@@ -12,11 +12,11 @@ La suite unitaire, sous `tests/Unit`, tourne sans réseau : les mises à jour pa
 symfony/mercure, et les listes sont celles de phil/shifts. Dans le monodépôt, Infection tient le paquet à 100 % des
 mutants couverts.
 
-Les décisions du contrôleur Stimulus, gardées dans `assets/src/screen.js`, sont testées par l'exécuteur de tests de
+Le contrôleur Stimulus et ses décisions, gardées dans `assets/src/screen.js`, sont testés par l'exécuteur de tests de
 Node :
 
 ```sh
-node --test tests/js
+node --test --import ./tests/js/register.mjs tests/js/*.test.mjs
 ```
 
 ## La cible de fuzz

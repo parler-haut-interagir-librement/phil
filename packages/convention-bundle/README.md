@@ -37,7 +37,7 @@ and signage read. A game master who withdraws leaves the table open, and the app
 | Sign-ups to play or to run a table, the table asked for, waiting lists, seats freed and given in order | Implemented and tested |
 | Conflicts of rooms and of people, found by `phil/reservation` | Implemented and tested |
 | Sign-ups and scheduling under locks of `symfony/lock`, so that two people never take the last seat | Implemented and tested |
-| The programme in Doctrine DBAL (four tables, added to the ORM's schema) or in memory | Implemented and tested |
+| The programme in Doctrine DBAL (five tables, added to the ORM's schema) or in memory | Implemented and tested |
 | Sessions published to `phil/calendar-bundle`, updated, unpublished | Implemented and tested |
 | Paid sessions: seats sold through `phil/commerce-bundle`, buyers signed up, seats given up at a refund, seats released told | Implemented and tested |
 | A game master who withdraws: the table kept, its players told | Implemented and tested |
@@ -55,6 +55,7 @@ and signage read. A game master who withdraws leaves the table open, and the app
 | [Extension points](doc/extension-points.md) | The services to replace, and when they are stable. |
 | [Testing](doc/testing.md) | The bundle's tests. |
 | [Reference](doc/reference.md) | Every class and service of the bundle. |
+| [Upgrade](UPGRADE.md) | What changes from one minor version to the next, and what to do. |
 
 ## Quick start
 

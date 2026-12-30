@@ -20,9 +20,10 @@ container does not build; see
 
 ## The tables
 
-The default store keeps the programme in four tables of the DBAL connection `default`: `phil_convention_rooms`,
-`phil_convention_slots`, `phil_convention_sessions` and `phil_convention_sign_ups`. When the ORM is installed, the
-bundle adds them to the schema it generates for that connection, so the migration comes from the usual command:
+The default store keeps the programme in five tables of the DBAL connection `default`: `phil_convention_rooms`,
+`phil_convention_slots`, `phil_convention_sessions`, `phil_convention_sign_ups` and `phil_convention_refunds`. When the
+ORM is installed, the bundle adds them to the schema it generates for that connection, so the migration comes from the
+usual command:
 
 ```sh
 bin/console doctrine:migrations:diff

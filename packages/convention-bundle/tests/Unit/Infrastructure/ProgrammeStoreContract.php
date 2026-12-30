@@ -192,6 +192,31 @@ abstract class ProgrammeStoreContract extends TestCase
         self::assertNull($store->room('r2'));
     }
 
+    public function testARefundIsRecordedOnce(): void
+    {
+        $store = $this->store();
+
+        self::assertTrue($store->recordRefund('f1', 'A-1'));
+        self::assertFalse($store->recordRefund('f1', 'A-1'));
+        self::assertTrue($store->recordRefund('f2', 'A-1'));
+    }
+
+    public function testARefundOfATransactionThatFailedIsNotRecorded(): void
+    {
+        $store = $this->store();
+
+        try {
+            $store->transactional(static function () use ($store): never {
+                $store->recordRefund('f1', 'A-1');
+
+                throw new LogicException('stop');
+            });
+        } catch (LogicException) {
+        }
+
+        self::assertTrue($store->recordRefund('f1', 'A-1'));
+    }
+
     /**
      * @param list<Session> $sessions
      *

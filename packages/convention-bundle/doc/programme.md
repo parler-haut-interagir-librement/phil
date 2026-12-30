@@ -87,7 +87,7 @@ With `phil/commerce-bundle` registered, the bundle sells the seats itself:
 |---|---|
 | The cart | `SessionSellables` resolves the references of type `convention_session`, whose identifier is the session's, to a seat at its fee, under the tax category `commerce.tax_category`. A free session, an unknown one or one whose tables are full is nothing sold. |
 | The payment | At `OrderPurchased`, `SessionPurchases` signs the order's customer up to play in each session of the order, through the order — one seat each, whatever the quantity. A guest order signs nobody up. Two buyers of the last seat at once both pay; the second waits on the list. |
-| A refund | At `OrderRefunded`, `SessionRefunds` withdraws the seats of the order, in the order they were taken, each only while what is left of the refund covers its whole fee in its currency. A smaller refund keeps every seat. |
+| A refund | At `OrderRefunded`, `SessionRefunds` withdraws the seats of the order, in the order they were taken, each only while what is left of the refund covers its whole fee in its currency. A smaller refund keeps every seat. A refund announced again withdraws nothing more. |
 
 A paid seat given up otherwise — withdrawn, or its session cancelled — is told with a `PaidSeatReleased`: the sign-up,
 its order, the fee and the `ReleaseReason`. The bundle refunds nothing by itself: phil/commerce-bundle grants a refund

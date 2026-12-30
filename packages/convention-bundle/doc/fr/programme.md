@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=593c706d820bd3d13586b35329093cb230e0ae078540a6612db50e792729c765 -->
+<!-- phil-dev source-sha256=a9d6709cf2347254634c9e3466fd23911dcd51ed3b7fdbcaeb6e904d0cf8ca7a -->
 # La programmation
 
 `Programme` est le service que l'application appelle : il ajoute les salles et les créneaux, programme les séances,
@@ -90,7 +90,7 @@ Avec `phil/commerce-bundle` enregistré, le bundle vend lui-même les places :
 |---|---|
 | Le panier | `SessionSellables` résout les références de type `convention_session`, dont l'identifiant est celui de la séance, en une place à son prix, sous la catégorie de taxe `commerce.tax_category`. Une séance gratuite, inconnue ou dont les tables sont pleines n'est rien de vendu. |
 | Le paiement | À `OrderPurchased`, `SessionPurchases` inscrit le client de la commande pour jouer à chaque séance de la commande, par la commande — une place chacune, quelle que soit la quantité. Une commande d'invité n'inscrit personne. Deux acheteurs de la dernière place au même moment paient tous deux ; le second attend sur la liste. |
-| Un remboursement | À `OrderRefunded`, `SessionRefunds` retire les places de la commande, dans l'ordre où elles ont été prises, chacune seulement tant que ce qui reste du remboursement couvre tout son prix dans sa devise. Un remboursement plus petit garde toutes les places. |
+| Un remboursement | À `OrderRefunded`, `SessionRefunds` retire les places de la commande, dans l'ordre où elles ont été prises, chacune seulement tant que ce qui reste du remboursement couvre tout son prix dans sa devise. Un remboursement plus petit garde toutes les places. Un remboursement annoncé de nouveau ne retire rien de plus. |
 
 Une place payée libérée autrement — retirée, ou sa séance annulée — est signalée par un `PaidSeatReleased` :
 l'inscription, sa commande, le prix et la `ReleaseReason`. Le bundle ne rembourse rien de lui-même :

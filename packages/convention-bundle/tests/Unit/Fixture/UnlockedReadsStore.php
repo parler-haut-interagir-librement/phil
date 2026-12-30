@@ -170,6 +170,12 @@ final class UnlockedReadsStore implements ProgrammeStore
         $this->write(fn () => $this->store->removeSignUp($id));
     }
 
+    #[Override]
+    public function recordRefund(string $id, string $order): bool
+    {
+        return $this->store->recordRefund($id, $order);
+    }
+
     /**
      * @param callable(): void $write
      */

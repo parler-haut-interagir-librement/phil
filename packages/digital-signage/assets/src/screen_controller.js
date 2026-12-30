@@ -21,9 +21,6 @@ export default class extends Controller {
     connect() {
         this.failures = 0;
         this.schedule(reloadDelay(this.refreshAtValue, Date.now()));
-        this.ticker = setInterval(() => this.tick(), 1000);
-        this.tick();
-
         if (this.updatesUrlValue !== '' && typeof EventSource !== 'undefined') {
             this.updates = new EventSource(this.updatesUrlValue);
             this.updates.onmessage = (event) => {
@@ -32,6 +29,10 @@ export default class extends Controller {
                 }
             };
         }
+
+        // Last: a clock that fails to be written must not keep the screen from its updates.
+        this.ticker = setInterval(() => this.tick(), 1000);
+        this.tick();
     }
 
     disconnect() {

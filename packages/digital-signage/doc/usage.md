@@ -112,8 +112,9 @@ echo $page->render($snapshot, $updates->subscribeUrl($hall));
 ```
 
 `ScreenTexts` holds the words, in English by default, and the PHP date format of the times, `H:i` by default; the
-application passes those of its translator. Each zone is a `<section>` with the class `phil-signage-zone--<zone>`;
-posts carry `phil-signage-post--filled`, `--missing` or `--critical`. The stylesheet is the application's.
+application passes those of its translator. `language` is a locale, written `fr-CA` or `fr_CA`. Each zone is a
+`<section>` with the class `phil-signage-zone--<zone>`; posts carry `phil-signage-post--filled`, `--missing` or
+`--critical`. The stylesheet is the application's.
 
 The controller reloads the page when the snapshot is due, never within a second and at least every five minutes, and
 when an update announces another version. It ticks the clock every second in the screen's time zone. Once the page

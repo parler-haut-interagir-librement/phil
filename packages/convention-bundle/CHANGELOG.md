@@ -6,6 +6,27 @@ All notable changes to `phil/convention-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.3.0-alpha.
+
+**When upgrading**: run the migration that `doctrine:migrations:diff` writes, which adds the table
+`phil_convention_refunds`. See [From 0.2 to 0.3](UPGRADE.md#from-02-to-03).
+
+### Fixed
+
+- The same refund received twice withdrew another seat of the order, still paid: phil/commerce-bundle announces a refund
+  again when it finishes one that was interrupted. The identifier of each refund handled is now kept, with its seats, in
+  one transaction.
+
+### Added
+
+- `Programme::refund()`: withdraws, once per refund, the seats of an order it paid back. `SessionRefunds` calls it.
+
+### Changed
+
+- **Break.** `ProgrammeStore` gains `recordRefund()`, which a store of your own implements.
+
 ## 0.2.1-alpha - 2026-12-29
 
 ### Security

@@ -15,8 +15,8 @@ use Doctrine\DBAL\Types\Types;
 
 /**
  * The bundle's tables: the rooms, the slots — their start and end as Unix timestamps beside the name of their time
- * zone —, the sessions, with their fee and the source they were imported from, and the sign-ups, made at a moment kept
- * in microseconds, with the order that paid them.
+ * zone —, the sessions, with their fee and the source they were imported from, the sign-ups, made at a moment kept in
+ * microseconds, with the order that paid them, and the refunds already handled.
  *
  * On MySQL and MariaDB the identifiers and the people's references are stored with the `utf8mb4_bin` collation, so
  * that they compare byte by byte, as PostgreSQL and SQLite compare them.
@@ -31,7 +31,9 @@ final class ProgrammeTables
 
     public const string SIGN_UPS = 'phil_convention_sign_ups';
 
-    public const array ALL = [self::ROOMS, self::SLOTS, self::SESSIONS, self::SIGN_UPS];
+    public const string REFUNDS = 'phil_convention_refunds';
+
+    public const array ALL = [self::ROOMS, self::SLOTS, self::SESSIONS, self::SIGN_UPS, self::REFUNDS];
 
     private function __construct()
     {
@@ -97,6 +99,10 @@ final class ProgrammeTables
                 self::bigint('signed_at'),
                 self::string('paid_order', 64, $binary, true),
             ], ['session_id', 'person', 'paid_order']),
+            self::REFUNDS => self::table(self::REFUNDS, [
+                self::string('id', 36, $binary),
+                self::string('paid_order', 64, $binary),
+            ]),
         ];
     }
 

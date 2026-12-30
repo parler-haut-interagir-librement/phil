@@ -10,6 +10,8 @@ use Phil\ConventionBundle\Application\Programme;
 use Phil\ConventionBundle\Domain\Exception\ProgrammeConflict;
 use Phil\ConventionBundle\Domain\Exception\UnknownItem;
 use Phil\ConventionBundle\Domain\Role;
+use Phil\ConventionBundle\Domain\ValueObject\Fee;
+use Phil\ConventionBundle\Domain\ValueObject\SignUp;
 use Phil\ConventionBundle\Infrastructure\Memory\InMemoryProgrammeStore;
 use Phil\ConventionBundle\Tests\Unit\Fixture\RecordingLockStore;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -171,5 +173,74 @@ final class ProgrammeLocksTest extends TestCase
             self::assertSame('release phil_convention.session.'.$this->session, $this->locks->log[\count($this->locks->log) - 1]);
             self::assertCount(12, $this->locks->log);
         }
+    }
+
+    public function testARefundRunsUnderItsOwnLockThenItsSessionsInOneOrder(): void
+    {
+        [$first, $second] = $this->twoPaidSessions();
+        $this->programme->signUp($second, 'ana', order: 'A-1');
+        $this->programme->signUp($first, 'ben', order: 'A-1');
+
+        $this->locks->log = [];
+
+        self::assertCount(2, $this->programme->refund('f1', 'A-1', 3000, 'CAD'));
+
+        self::assertSame([
+            'take phil_convention.refund.f1',
+            'take phil_convention.session.'.$first,
+            'take phil_convention.session.'.$second,
+        ], $this->taken());
+    }
+
+    public function testASeatWithdrawnWhileTheRefundWaitedIsLeftOut(): void
+    {
+        [$first, $second] = $this->twoPaidSessions();
+        $gone = $this->programme->signUp($first, 'ana', order: 'A-1')->id;
+        $kept = $this->programme->signUp($second, 'ben', order: 'A-1');
+        $this->locks->whenTaken['phil_convention.session.'.$first] = fn () => $this->store->removeSignUp($gone);
+
+        self::assertEquals([$kept], $this->programme->refund('f1', 'A-1', 1500, 'CAD'));
+    }
+
+    public function testAPersonWaitingForTwoRefundedSeatsIsLockedOnce(): void
+    {
+        [$first, $second] = $this->twoPaidSessions();
+
+        foreach ([$first, $second] as $session) {
+            $this->programme->signUp($session, 'ana'.$session, order: 'A-1');
+            $this->programme->signUp($session, 'ben', order: 'A-2');
+        }
+
+        $this->locks->log = [];
+        $this->programme->refund('f1', 'A-1', 3000, 'CAD');
+
+        self::assertCount(1, array_keys($this->taken(), 'take phil_convention.person.'.hash('sha256', 'ben'), true));
+        self::assertSame([true, false], array_map(static fn (SignUp $signUp): bool => $signUp->isSeated(), $this->programme->paidBy('A-2')));
+    }
+
+    public function testARefundOfAnOrderWithoutSeatsIsNotKept(): void
+    {
+        self::assertSame([], $this->programme->refund('f1', 'A-1', 1500, 'CAD'));
+        self::assertTrue($this->store->recordRefund('f1', 'A-1'));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function taken(): array
+    {
+        return array_values(array_filter($this->locks->log, static fn (string $line): bool => str_starts_with($line, 'take ')));
+    }
+
+    /**
+     * @return array{string, string} their identifiers, sorted
+     */
+    private function twoPaidSessions(): array
+    {
+        $slot = $this->programme->addSlot('Soir', new DateTimeImmutable('2027-05-01 19:00 UTC'), new DateTimeImmutable('2027-05-01 23:00 UTC'))->id;
+        $first = $this->programme->schedule('Partie A', $slot, $this->room, maxSeats: 1, fee: new Fee(1500, 'CAD'))->id;
+        $second = $this->programme->schedule('Partie B', $slot, $this->room, maxSeats: 1, fee: new Fee(1500, 'CAD'))->id;
+
+        return $first < $second ? [$first, $second] : [$second, $first];
     }
 }

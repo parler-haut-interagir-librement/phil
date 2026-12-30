@@ -1,4 +1,4 @@
-// The decisions of the screen controller under Node's test runner: `node --test tests/js` from the package.
+// The decisions of the screen controller, under Node's test runner.
 
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -56,6 +56,19 @@ test('the clock shows the time of day of the screen time zone, on 24 hours', () 
     assert.equal(clockTime(now, 'America/Toronto', 'en'), '10:00');
     assert.equal(clockTime(Date.parse('2026-07-04T21:05:00Z'), 'Europe/Paris', 'fr'), '23:05');
     assert.equal(clockTime(now, '', ''), '14:00');
+});
+
+test('the clock takes a language as PHP and the system write it', () => {
+    const canadian = clockTime(now, 'America/Toronto', 'fr-CA');
+
+    assert.notEqual(canadian, clockTime(now, 'America/Toronto', 'en'));
+
+    for (const language of ['fr_CA', 'fr_CA.UTF-8', 'fr_CA@euro', 'fr_CA_POSIX']) {
+        assert.equal(clockTime(now, 'America/Toronto', language), canadian, language);
+    }
+
+    assert.equal(clockTime(now, 'UTC', 'zh_Hant_TW'), clockTime(now, 'UTC', 'zh-Hant-TW'));
+    assert.equal(clockTime(now, 'America/Toronto', 'not a language'), '10:00');
 });
 
 test('the last update fills in its time', () => {
