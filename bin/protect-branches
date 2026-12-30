@@ -1,0 +1,122 @@
+#!/usr/bin/env php
+<?php
+
+/*
+ * Protège la branche par défaut du monodépôt et de ses dépôts scindés sur GitHub : ni poussée forcée, ni suppression.
+ * Les poussées en avance rapide de la sortie passent toujours.
+ *
+ * Les dépôts sont les distants GitHub du clone, plus ceux donnés en arguments (`propriétaire/dépôt`). Sans `--apply`,
+ * le script ne fait que les nommer, sans réseau. Avec `--apply`, il crée une règle (« ruleset ») là où elle manque,
+ * par `gh`, qui doit être connecté avec un compte administrateur des dépôts. Une règle déjà là n'est jamais modifiée :
+ * on peut relancer le script.
+ *
+ *     bin/protect-branches
+ *     bin/protect-branches --apply
+ */
+
+declare(strict_types=1);
+
+const RULESET = 'Default branch: no force push, no deletion';
+
+// GitHub limite les créations à 80 par minute.
+const PAUSE_AFTER_CREATION = 1;
+
+$root = dirname(__DIR__);
+
+/**
+ * @param non-empty-list<string> $command
+ *
+ * @return array{int, string, string}
+ */
+$run = static function (array $command, string $input = '') use ($root): array {
+    $files = [tmpfile(), tmpfile(), tmpfile()];
+
+    if (in_array(false, $files, true)) {
+        fwrite(\STDERR, "Cannot create a temporary file.\n");
+
+        exit(2);
+    }
+
+    fwrite($files[0], $input);
+    rewind($files[0]);
+    $process = @proc_open($command, $files, $pipes, $root);
+
+    if (false === $process) {
+        fwrite(\STDERR, "Cannot run {$command[0]}.\n");
+
+        exit(2);
+    }
+
+    $exitCode = proc_close($process);
+    rewind($files[1]);
+    rewind($files[2]);
+
+    return [$exitCode, trim((string) stream_get_contents($files[1])), trim((string) stream_get_contents($files[2]))];
+};
+
+$apply = false;
+$repositories = [];
+
+foreach (array_slice($argv, 1) as $argument) {
+    if ('--apply' === $argument) {
+        $apply = true;
+    } elseif (1 === preg_match('#^[\w-]+/(?!\.{1,2}$)[\w.-]+$#D', $argument)) {
+        $repositories[] = $argument;
+    } else {
+        fwrite(\STDERR, "Usage: bin/protect-branches [--apply] [owner/repository…]\n");
+
+        exit(2);
+    }
+}
+
+[$exitCode, $remotes, $error] = $run(['git', 'config', '--get-regexp', '^remote\..*\.url$']);
+
+if (0 !== $exitCode) {
+    fwrite(\STDERR, "Cannot read the git remotes. {$error}\n");
+
+    exit(2);
+}
+
+preg_match_all('#github\.com[:/]([\w-]+/[\w.-]+?)(?:\.git)?/?$#m', $remotes, $matches);
+$repositories = array_values(array_unique([...$matches[1], ...$repositories]));
+sort($repositories);
+
+if (!$apply) {
+    echo implode("\n", $repositories), "\n\n", count($repositories), " repositories. Nothing was sent to GitHub: run again with --apply to protect them.\n";
+
+    exit(0);
+}
+
+$ruleset = json_encode([
+    'name' => RULESET,
+    'target' => 'branch',
+    'enforcement' => 'active',
+    'conditions' => ['ref_name' => ['include' => ['~DEFAULT_BRANCH'], 'exclude' => []]],
+    'rules' => [['type' => 'deletion'], ['type' => 'non_fast_forward']],
+], \JSON_THROW_ON_ERROR);
+
+$counts = ['protected' => 0, 'already there' => 0, 'failed' => 0];
+
+foreach ($repositories as $repository) {
+    [$exitCode, $output, $error] = $run(['gh', 'api', '--method', 'GET', "repos/{$repository}/rulesets?includes_parents=false&per_page=100"]);
+    $existing = 0 === $exitCode ? json_decode($output, true) : null;
+
+    if (!is_array($existing)) {
+        $status = 'failed';
+    } elseif (null !== $found = array_find($existing, static fn (mixed $rule): bool => is_array($rule) && RULESET === ($rule['name'] ?? null))) {
+        $active = 'active' === ($found['enforcement'] ?? null);
+        $status = $active ? 'already there' : 'failed';
+        $error = $active ? '' : 'the ruleset exists but is not active';
+    } else {
+        [$exitCode, , $error] = $run(['gh', 'api', '--method', 'POST', "repos/{$repository}/rulesets", '--input', '-'], $ruleset);
+        $status = 0 === $exitCode ? 'protected' : 'failed';
+        sleep(PAUSE_AFTER_CREATION);
+    }
+
+    ++$counts[$status];
+    echo "{$repository}: {$status}", 'failed' === $status ? " ({$error})" : '', "\n";
+}
+
+echo "\n{$counts['protected']} protected, {$counts['already there']} already there, {$counts['failed']} failed.\n";
+
+exit($counts['failed'] > 0 ? 1 : 0);
