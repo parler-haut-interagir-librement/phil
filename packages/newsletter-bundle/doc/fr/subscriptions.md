@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=558f6b8525f99922a5ea1d2a1da5660469129fdf7fd82f3f15b5be7540bb5e8e -->
+<!-- phil-dev source-sha256=3a643844901f16caed1bfebc6fbf6ddfdb89a1efa45ef6f4d534bbd41a98a66f -->
 # Abonnements
 
 ## Les listes et les abonnés
@@ -209,8 +209,9 @@ temps, ou demande avant un consentement exprès.
 
 La preuve survit à l'effacement de l'abonné, qui y ajoute un retrait, le temps que dure le recours. La commande
 `phil:newsletter:purge-consents`, à planifier chaque jour, supprime les historiques dont le consentement est retiré
-depuis plus de `consent.proof_years` années ; celui d'un consentement en vigueur reste. Une nouvelle clé `secret` rend
-les historiques d'avant introuvables.
+depuis plus de `consent.proof_years` années ; celui d'un consentement en vigueur reste. Un nouveau `secret` ne
+retrouve les historiques d'avant que par `previous_secrets` : voir
+[Changer le secret](configuration.md#changer-le-secret).
 
 ## La désinscription en un clic
 

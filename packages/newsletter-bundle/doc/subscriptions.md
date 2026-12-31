@@ -201,8 +201,9 @@ in time, or asks for an express consent before.
 
 The proof outlives the erasure of the subscriber, which adds a withdrawal to it, for as long as a claim may be made. The
 command `phil:newsletter:purge-consents`, to schedule each day, deletes the histories whose consent was withdrawn more
-than `consent.proof_years` years ago; that of a consent in force stays. A new `secret` makes the histories written
-before it impossible to find.
+than `consent.proof_years` years ago; that of a consent in force stays. A new `secret` finds the histories
+written before it through `previous_secrets` only: see
+[Changing the secret](configuration.md#changing-the-secret).
 
 ## One-click unsubscription
 

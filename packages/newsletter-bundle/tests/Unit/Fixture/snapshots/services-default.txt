@@ -74,6 +74,7 @@ Phil\NewsletterBundle\Application\Bounces\BounceHandler
       argument 1: 'verp'
   argument 9: 3
   argument 10: @Phil\NewsletterBundle\Application\SendRuns
+  argument 11: []
 Phil\NewsletterBundle\Application\Campaigns
   class: (none)
   public: no
@@ -287,6 +288,7 @@ Phil\NewsletterBundle\Application\SignedLinks
   public: no
   argument 0: '%kernel.secret%'
   argument 1: @clock
+  argument 2: []
 Phil\NewsletterBundle\Application\Subscriptions
   class: (none)
   public: no
@@ -329,6 +331,7 @@ Phil\NewsletterBundle\Domain\Contract\ConsentRepository
         ]
       argument 0: '%kernel.secret%'
       argument 1: 'consent'
+  argument 2: []
 Phil\NewsletterBundle\Domain\Contract\DeliveryRepository
   class: Phil\NewsletterBundle\Infrastructure\Dbal\DbalDeliveryRepository
   public: no
@@ -364,6 +367,7 @@ Phil\NewsletterBundle\Domain\Contract\SuppressionRepository
         ]
       argument 0: '%kernel.secret%'
       argument 1: 'suppression'
+  argument 3: []
 Phil\NewsletterBundle\Domain\Contract\TemplateRepository
   class: Phil\NewsletterBundle\Infrastructure\Dbal\DbalTemplateRepository
   public: no

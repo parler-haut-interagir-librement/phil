@@ -47,6 +47,9 @@ use SensitiveParameter;
  */
 final readonly class BounceHandler
 {
+    /**
+     * @param list<string> $previousVerpKeys the keys `$verpKey` replaced, whose return paths are still in the messages sent
+     */
     public function __construct(
         private BounceParser $parser,
         private SubscriberRepository $subscribers,
@@ -60,6 +63,8 @@ final readonly class BounceHandler
         private string $verpKey = '',
         private int $softBounceThreshold = 3,
         private ?SendRuns $runs = null,
+        #[SensitiveParameter]
+        private array $previousVerpKeys = [],
     ) {
     }
 
@@ -124,9 +129,16 @@ final readonly class BounceHandler
 
         $returnPath = $report->original?->header('Return-Path');
         $tag = $report->verpTag ?? (null === $returnPath ? null : $this->verp->decode($returnPath));
-        $deliveryId = $this->verp->decodeSigned($tag, $this->verpKey);
 
-        return null === $deliveryId ? null : $this->deliveries->get($deliveryId);
+        foreach ([$this->verpKey, ...$this->previousVerpKeys] as $key) {
+            $deliveryId = $this->verp->decodeSigned($tag, $key);
+
+            if (null !== $deliveryId) {
+                return $this->deliveries->get($deliveryId);
+            }
+        }
+
+        return null;
     }
 
     private function recipientsDiffer(BounceReport $report): bool

@@ -19,6 +19,9 @@ final class NewsletterKey
 {
     public const int MIN_LENGTH = 16;
 
+    /** How many former keys, `previous_secrets`, are accepted at most. */
+    public const int MAX_PREVIOUS = 7;
+
     private const string PLACEHOLDER = '/^change-?me/i';
 
     /**

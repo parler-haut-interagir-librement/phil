@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fb488e2c43f5796a4539f6e30baf7f5d82829ad30bc4575dd0b1a6cd8d0b96de -->
+<!-- phil-dev source-sha256=a9d33cd9331834430f888826a778371a0f20fafcebd7f8a63b48bb5f3e476bf0 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,11 @@ La prochaine version est la 0.11.0-alpha.
   renommée entre-temps laissait la preuve d'un texte que personne n'avait lu. Les pages envoient maintenant l'empreinte
   de leur texte ; si elle diffère, elles répondent `422`, ne gardent rien et montrent le nouveau texte. La confirmation
   nomme sa liste, et sa preuve aussi.
+- `previous_secrets` permet de changer de secret sans rien perdre : les liens et les adresses de retour signés sous un
+  ancien secret marchent encore, les adresses supprimées le restent et les preuves de consentement se retrouvent. Un
+  nouveau secret cassait tous les liens de désinscription, et laissait écrire de nouveau à une adresse effacée qui avait
+  porté plainte. Avec `previous_links: false`, pour un secret qui a fui, les anciens liens et adresses de retour sont
+  refusés et le reste est gardé. Voir [Changer le secret](doc/fr/configuration.md#changer-le-secret).
 
 ### Modifié
 

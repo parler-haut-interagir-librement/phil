@@ -146,11 +146,15 @@ final class NewsletterServices
         $verp = self::array($bounces['verp']);
         $imap = self::array($bounces['imap']);
 
-        self::repositories($services, $connection, $clock, $secret);
+        /** @var list<string> $previous */
+        $previous = self::array($config['previous_secrets']);
+        $previousLinks = true === $config['previous_links'] ? $previous : [];
+
+        self::repositories($services, $connection, $clock, $secret, $previous);
         self::profiles($services, self::array($config['profiles']), self::string($config['default_profile']), true === $verp['enabled'] ? self::string($verp['domain']) : null);
 
         $services->set(CurrentSite::class, ConfiguredSite::class)->args([self::string($config['site'])]);
-        $services->set(SignedLinks::class)->args([$secret, $clock]);
+        $services->set(SignedLinks::class)->args([$secret, $clock, $previousLinks]);
         $services->set(NewsletterUrls::class)->args([service('router'), array_map(static fn (mixed $site): string => self::string(self::array($site)['base_url']), self::array($config['sites']))]);
         $services->set(SegmentResolver::class, ListRecipients::class)->args([service(SubscriberRepository::class)]);
         $services->set(SendThrottle::class, RateLimiterSendThrottle::class)
@@ -210,7 +214,7 @@ final class NewsletterServices
         $services->set(BounceHandler::class)->args([
             inline_service(BounceParser::class)->arg('$verp', $verpService), service(SubscriberRepository::class), service(DeliveryRepository::class),
             service(SuppressionRepository::class), service(Subscriptions::class), service(CurrentSite::class), $clock, $verpService, self::derivedKey($secret, 'verp'), self::integer($bounces['soft_threshold']),
-            service(SendRuns::class),
+            service(SendRuns::class), self::derivedKeys($previousLinks, 'verp'),
         ]);
 
         if (true === $config['check_mail_domain']) {
@@ -241,7 +245,20 @@ final class NewsletterServices
         return inline_service('string')->factory(NewsletterKey::derive(...))->args([$secret, $use]);
     }
 
-    private static function repositories(ServicesConfigurator $services, mixed $connection, mixed $clock, string $secret): void
+    /**
+     * @param list<string> $secrets
+     *
+     * @return list<InlineServiceConfigurator>
+     */
+    private static function derivedKeys(array $secrets, string $use): array
+    {
+        return array_map(static fn (string $secret): InlineServiceConfigurator => self::derivedKey($secret, $use), $secrets);
+    }
+
+    /**
+     * @param list<string> $previous
+     */
+    private static function repositories(ServicesConfigurator $services, mixed $connection, mixed $clock, string $secret, array $previous): void
     {
         $services->set(MailingListRepository::class, DbalMailingListRepository::class)->args([$connection, service(NewsletterUrls::class)]);
         $services->set(SubscriberRepository::class, DbalSubscriberRepository::class)->args([$connection]);
@@ -250,8 +267,8 @@ final class NewsletterServices
         $services->set(TemplateRepository::class, DbalTemplateRepository::class)->args([$connection]);
         $services->set(EngagementRepository::class, DbalEngagementRepository::class)->args([$connection]);
         $services->set(SendRunRepository::class, DbalSendRunRepository::class)->args([$connection]);
-        $services->set(SuppressionRepository::class, DbalSuppressionRepository::class)->args([$connection, $clock, self::derivedKey($secret, 'suppression')]);
-        $services->set(ConsentRepository::class, DbalConsentRepository::class)->args([$connection, self::derivedKey($secret, 'consent')]);
+        $services->set(SuppressionRepository::class, DbalSuppressionRepository::class)->args([$connection, $clock, self::derivedKey($secret, 'suppression'), self::derivedKeys($previous, 'suppression')]);
+        $services->set(ConsentRepository::class, DbalConsentRepository::class)->args([$connection, self::derivedKey($secret, 'consent'), self::derivedKeys($previous, 'consent')]);
     }
 
     /**

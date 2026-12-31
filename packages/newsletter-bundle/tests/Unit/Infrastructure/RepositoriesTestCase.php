@@ -29,6 +29,8 @@ use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 use Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord;
 use Phil\NewsletterBundle\Domain\ValueObject\Layout;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
+use Phil\NewsletterBundle\Infrastructure\Dbal\DbalConsentRepository;
+use Phil\NewsletterBundle\Infrastructure\Dbal\DbalSuppressionRepository;
 use Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchema;
 use Phil\NewsletterBundle\Infrastructure\Dbal\Sql;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
@@ -622,6 +624,51 @@ abstract class RepositoriesTestCase extends TestCase
         self::assertCount(1, $rows);
         self::assertSame(hash_hmac('sha256', "default\0ada@example.com", Newsletter::KEY), $rows[0]['email_hash']);
         self::assertSame('bounced', $rows[0]['reason']);
+    }
+
+    public function testAnAddressSuppressedUnderAFormerKeyStaysSo(): void
+    {
+        $connection = $this->newsletter->connection;
+        $clock = $this->newsletter->clock;
+        $this->newsletter->suppressions->suppress(Site::default(), 'ada@example.com', SuppressionReason::Complained);
+        $rotated = new DbalSuppressionRepository($connection, $clock, 'the-new-key-of-sixteen-bytes', ['an-older-key-of-sixteen-bytes', Newsletter::KEY]);
+
+        self::assertFalse(new DbalSuppressionRepository($connection, $clock, 'the-new-key-of-sixteen-bytes')->isSuppressed(Site::default(), 'ada@example.com'));
+        self::assertSame(SuppressionReason::Complained, $rotated->reason(Site::default(), 'ada@example.com'));
+        self::assertFalse($rotated->isSuppressed(Site::of('shop'), 'ada@example.com'));
+
+        $rotated->suppress(Site::default(), 'ada@example.com', SuppressionReason::Bounced);
+        $rotated->suppress(Site::default(), 'bob@example.com', SuppressionReason::Bounced);
+        self::assertSame(SuppressionReason::Complained, $rotated->reason(Site::default(), 'ada@example.com'));
+        self::assertEqualsCanonicalizing(
+            [hash_hmac('sha256', "default\0ada@example.com", Newsletter::KEY), hash_hmac('sha256', "default\0bob@example.com", 'the-new-key-of-sixteen-bytes')],
+            $connection->fetchFirstColumn('SELECT email_hash FROM phil_newsletter_suppression'),
+        );
+    }
+
+    public function testAHistoryKeptUnderAFormerKeyIsFoundThenMovesWithTheNextRecord(): void
+    {
+        $connection = $this->newsletter->connection;
+        $now = $this->newsletter->clock->now();
+        $given = new ConsentRecord('l1', ConsentAct::Given, new ConsentEvidence(ConsentSource::Application), $now->modify('-2 days'));
+        $withdrawn = new ConsentRecord('l1', ConsentAct::Withdrawn, new ConsentEvidence(ConsentSource::Unsubscribe), $now->modify('-1 day'));
+
+        foreach (['ada@example.com', 'bob@example.com'] as $email) {
+            $this->newsletter->consents->add(Site::default(), $email, $given);
+        }
+
+        $rotated = new DbalConsentRepository($connection, 'the-new-key-of-sixteen-bytes', ['an-older-key-of-sixteen-bytes', Newsletter::KEY]);
+        self::assertEquals([$given], $rotated->history(Site::default(), 'ada@example.com'));
+        self::assertSame([], new DbalConsentRepository($connection, 'the-new-key-of-sixteen-bytes')->history(Site::default(), 'ada@example.com'));
+
+        $rotated->add(Site::default(), 'ada@example.com', $withdrawn);
+        self::assertEquals([$given, $withdrawn], $rotated->history(Site::default(), 'ada@example.com'));
+        self::assertSame([], $this->newsletter->consents->history(Site::default(), 'ada@example.com'));
+        self::assertEquals([$given], $this->newsletter->consents->history(Site::default(), 'bob@example.com'), 'The history of another address stays where it was.');
+
+        // Left under two keys, the consent would never be purged with the withdrawal that ends it.
+        self::assertSame(1, $rotated->purgeWithdrawnBefore($now, 10));
+        self::assertSame([], $rotated->history(Site::default(), 'ada@example.com'));
     }
 
     public function testConsentsAreKeptInOrderUnderAKeyedHashOfTheAddress(): void

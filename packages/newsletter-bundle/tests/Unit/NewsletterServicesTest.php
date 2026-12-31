@@ -24,8 +24,10 @@ use Phil\NewsletterBundle\Application\Sending\AuthenticationWarning;
 use Phil\NewsletterBundle\Application\Sending\MessageComposer;
 use Phil\NewsletterBundle\Application\Sending\SendingCheck;
 use Phil\NewsletterBundle\Application\SendRuns;
+use Phil\NewsletterBundle\Application\SignedLinks;
 use Phil\NewsletterBundle\Application\Subscriptions;
 use Phil\NewsletterBundle\Application\Tracking\ClickTracker;
+use Phil\NewsletterBundle\Domain\Contract\ConsentRepository;
 use Phil\NewsletterBundle\Domain\Contract\SuppressionRepository;
 use Phil\NewsletterBundle\Domain\ValueObject\BreakerPolicy;
 use Phil\NewsletterBundle\Infrastructure\Console\FetchBouncesCommand;
@@ -217,6 +219,24 @@ final class NewsletterServicesTest extends TestCase
         } finally {
             unset($_SERVER['NEWSLETTER_TEST_SECRET']);
         }
+    }
+
+    public function testTheFormerSecretsReachWhatReadsThem(): void
+    {
+        $former = ['a-former-key-of-sixteen-bytes', 'an-older-key-of-sixteen-bytes'];
+        $container = $this->load(['previous_secrets' => $former]);
+        $arguments = static fn (ContainerBuilder $container, string $service, int|string $index): array => (array) $container->getDefinition($service)->getArgument($index);
+
+        self::assertSame($former, $arguments($container, SignedLinks::class, 2));
+        self::assertCount(2, $arguments($container, BounceHandler::class, 11));
+        self::assertCount(2, $arguments($container, SuppressionRepository::class, 3));
+        self::assertCount(2, $arguments($container, ConsentRepository::class, 2));
+
+        $leaked = $this->load(['previous_secrets' => $former, 'previous_links' => false]);
+        self::assertSame([], $arguments($leaked, SignedLinks::class, 2));
+        self::assertSame([], $arguments($leaked, BounceHandler::class, 11));
+        self::assertCount(2, $arguments($leaked, SuppressionRepository::class, 3));
+        self::assertCount(2, $arguments($leaked, ConsentRepository::class, 2));
     }
 
     public function testTheSchemaListenerNeedsTheDoctrineExtension(): void

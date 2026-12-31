@@ -67,7 +67,9 @@ phil_newsletter:
 | Option | Default | What it does |
 |---|---|---|
 | `enabled` | `true` | Registers the bundle's services; `false` registers none. |
-| `secret` | `%kernel.secret%` | The key of the signed links, the VERP tags and the suppression hashes: at least 16 bytes, never a placeholder that begins with `change-me` or `changeme`. The keys of the VERP tags and of the suppression hashes are derived from its value at run time, an environment variable included. A new key breaks the links of every message sent. |
+| `secret` | `%kernel.secret%` | The key of the signed links, the VERP tags and the suppression hashes: at least 16 bytes, never a placeholder that begins with `change-me` or `changeme`. The keys of the VERP tags and of the suppression hashes are derived from its value at run time, an environment variable included. Before you change it, see [Changing the secret](#changing-the-secret). |
+| `previous_secrets` | `[]` | The keys `secret` replaced, newest first, seven at most: what was signed or hashed under them is still read. |
+| `previous_links` | `true` | Whether the links and the return paths signed under `previous_secrets` still work; `false` when one of them leaked. |
 | `connection` | `doctrine.dbal.default_connection` | The DBAL connection of the tables. |
 | `check_mail_domain` | `true` | Whether the worker that sends the confirmation of a double opt-in asks the DNS first that the address's domain receives mail, and refuses the subscription when it does not; the request never waits on the DNS. |
 | `site` | `default` | The site of a standalone application. |
@@ -121,6 +123,26 @@ Each profile:
 | `authentication.dkim_selectors` | none | The selectors the transport signs with, without `._domainkey`; without one, `before_sending.authentication` blocks the profile. |
 | `authentication.spf_includes` | none | The domains the SPF record includes, such as the provider's. |
 | `authentication.return_path` | the domain of `bounces.verp` when it is on, else the domain of `from` | The domain bounces go to, when the provider rewrites it. |
+
+## Changing the secret
+
+```yaml
+phil_newsletter:
+    secret: '%env(NEWSLETTER_SECRET)%'
+    previous_secrets: ['%env(NEWSLETTER_FORMER_SECRET)%']
+```
+
+Put the new value in `secret` and the old one first in `previous_secrets`: the links and the return paths of the
+messages sent still work, the suppressed addresses stay suppressed, and the proofs of consent are found. Without it, a
+new secret breaks every unsubscription link, and lets the newsletter write again to an erased address that had
+complained. Keep the old value there as long as you keep suppressed addresses: the hash of an erased address cannot be
+written again without the address.
+
+**When the old secret leaked**, whoever holds it can sign links and return paths: set `previous_links: false`, which
+refuses them and keeps the rest. The unsubscription links already sent then stop working.
+
+The counts of [the limits of the form](subscriptions.md#the-limits-of-the-form) start again from zero. If the secret
+already changed, putting the former value back in `previous_secrets` finds the suppressions and the proofs again.
 
 ## The provider's ceiling
 

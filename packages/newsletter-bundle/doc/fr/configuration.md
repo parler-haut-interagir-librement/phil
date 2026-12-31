@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=524f8bc31c1f480e1be36b4a4bafa64a91260331932d73db516a6703984cdf29 -->
+<!-- phil-dev source-sha256=0a99b59f65a97f5f7bff2e7e76d34e99e739d9707e9d4aa07d4eafcb1908b1be -->
 # Configuration
 
 La configuration du bundle se trouve sous `phil_newsletter` :
@@ -68,7 +68,9 @@ phil_newsletter:
 | Option | Valeur par défaut | Ce qu'elle fait |
 |---|---|---|
 | `enabled` | `true` | Enregistre les services du bundle ; `false` n'en enregistre aucun. |
-| `secret` | `%kernel.secret%` | La clé des liens signés, des étiquettes VERP et des empreintes de suppression : au moins 16 octets, jamais un substitut qui commence par `change-me` ou `changeme`. Les clés des étiquettes VERP et des empreintes de suppression sont dérivées de sa valeur à l'exécution, une variable d'environnement comprise. Une nouvelle clé casse les liens de chaque message envoyé. |
+| `secret` | `%kernel.secret%` | La clé des liens signés, des étiquettes VERP et des empreintes de suppression : au moins 16 octets, jamais un substitut qui commence par `change-me` ou `changeme`. Les clés des étiquettes VERP et des empreintes de suppression sont dérivées de sa valeur à l'exécution, une variable d'environnement comprise. Avant de la changer, voir [Changer le secret](#changer-le-secret). |
+| `previous_secrets` | `[]` | Les clés que `secret` a remplacées, la plus récente d'abord, sept au plus : ce qui a été signé ou haché sous elles se lit encore. |
+| `previous_links` | `true` | Si les liens et les adresses de retour signés sous `previous_secrets` marchent encore ; `false` quand l'une d'elles a fui. |
 | `connection` | `doctrine.dbal.default_connection` | La connexion DBAL des tables. |
 | `check_mail_domain` | `true` | Si le worker qui envoie la confirmation d'une double confirmation demande d'abord au DNS que le domaine de l'adresse reçoit du courriel, et refuse l'abonnement sinon ; la requête n'attend jamais le DNS. |
 | `site` | `default` | Le site d'une application autonome. |
@@ -122,6 +124,27 @@ Chaque profil :
 | `authentication.dkim_selectors` | aucun | Les sélecteurs avec lesquels le transport signe, sans `._domainkey` ; sans aucun, `before_sending.authentication` bloque le profil. |
 | `authentication.spf_includes` | aucun | Les domaines que l'enregistrement SPF inclut, comme celui du fournisseur. |
 | `authentication.return_path` | le domaine de `bounces.verp` quand il est activé, sinon celui de `from` | Le domaine où vont les rebonds, quand le fournisseur le réécrit. |
+
+## Changer le secret
+
+```yaml
+phil_newsletter:
+    secret: '%env(NEWSLETTER_SECRET)%'
+    previous_secrets: ['%env(NEWSLETTER_FORMER_SECRET)%']
+```
+
+Mettez la nouvelle valeur dans `secret` et l'ancienne en tête de `previous_secrets` : les liens et les adresses de
+retour des messages envoyés marchent encore, les adresses supprimées le restent et les preuves de consentement se
+retrouvent. Sans elle, un nouveau secret casse tous les liens de désinscription, et laisse l'infolettre écrire de
+nouveau à une adresse effacée qui avait porté plainte. Gardez-y l'ancienne valeur aussi longtemps que des adresses
+supprimées : l'empreinte d'une adresse effacée ne se refait pas sans l'adresse.
+
+**Quand l'ancien secret a fui**, qui le détient peut signer des liens et des adresses de retour : réglez
+`previous_links: false`, qui les refuse et garde le reste. Les liens de désinscription déjà envoyés cessent alors de
+marcher.
+
+Les comptes des [limites du formulaire](subscriptions.md#les-limites-du-formulaire) repartent de zéro. Si le secret a
+déjà changé, remettre l'ancienne valeur dans `previous_secrets` retrouve les suppressions et les preuves.
 
 ## Le plafond du fournisseur
 

@@ -15,6 +15,11 @@ The next version is 0.11.0-alpha.
 - The proof of a consent quotes the text the page showed. It was written again when the form was sent: a list renamed in
   between left the proof of a text nobody had read. The pages now send the fingerprint of their text; when it differs,
   they answer `422`, keep nothing and show the new text. The confirmation names its list, and so does its proof.
+- `previous_secrets` lets the secret change without loss: the links and return paths signed under a former secret still
+  work, the suppressed addresses stay suppressed and the proofs of consent are still found. A new secret broke every
+  unsubscription link, and let the bundle write again to an erased address that had complained. With
+  `previous_links: false`, for a secret that leaked, the former links and return paths are refused and the rest is kept.
+  See [Changing the secret](doc/configuration.md#changing-the-secret).
 
 ### Changed
 

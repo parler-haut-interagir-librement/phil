@@ -89,6 +89,32 @@ final class SignedLinksTest extends TestCase
         yield 'a bad expiry' => [self::forged('unsubscribe|s||1|x'), 'The link is for something else.'];
     }
 
+    public function testALinkSignedUnderAFormerKeyStillOpensAndNoneIsSignedUnderIt(): void
+    {
+        $token = $this->links->sign(LinkPurpose::Unsubscribe, 's', 'l1');
+        $rotated = new SignedLinks('the-new-key-of-sixteen-bytes', $this->clock, ['an-older-key-of-sixteen-bytes', 'a-key-of-sixteen-bytes-at-least']);
+
+        self::assertSame('s', $rotated->verify($token, LinkPurpose::Unsubscribe)->subject);
+        self::assertSame('s', $rotated->verify($rotated->sign(LinkPurpose::Unsubscribe, 's'), LinkPurpose::Unsubscribe)->subject);
+
+        foreach ([[$this->links, $rotated->sign(LinkPurpose::Unsubscribe, 's')], [new SignedLinks('the-new-key-of-sixteen-bytes', $this->clock), $token]] as [$links, $refused]) {
+            try {
+                $links->verify($refused, LinkPurpose::Unsubscribe);
+                self::fail('A key opens its own links only.');
+            } catch (LinkRefused $linkRefused) {
+                self::assertSame('The link is not signed by the newsletter.', $linkRefused->getMessage());
+            }
+        }
+    }
+
+    public function testAFormerKeyIsLongEnough(): void
+    {
+        $this->expectException(LinkRefused::class);
+        $this->expectExceptionMessageIsOrContains('The key of the newsletter links holds at least 16 bytes.');
+
+        new SignedLinks(str_repeat('k', 16), $this->clock, [str_repeat('k', 15)]);
+    }
+
     public function testAFieldCannotHoldTheSeparator(): void
     {
         $this->expectException(LinkRefused::class);
