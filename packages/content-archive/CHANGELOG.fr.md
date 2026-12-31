@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=51afd5e4f46c8472ba77de4916065f5af1dd020313967cb30ab221d3227683d2 -->
+<!-- phil-dev source-sha256=53826789db3d9b7f95e2e719053e0790d88450f54aaa3f81348d7cee630a5f5a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,13 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
+
+### Ajouté
+
+- `ArchiveWriter::unlistedFields()` et `IssueCode::UnlistedField` : les champs que les modèles ne nomment pas, signalés
+  avant d'écrire l'archive, pour qu'une note interne ne sorte pas du site sans qu'on le voie. `write()` garde tous les
+  champs, comme avant.
 
 ### Modifié
 

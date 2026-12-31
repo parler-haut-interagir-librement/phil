@@ -30,6 +30,9 @@ enum IssueCode: string
     /** A link of an edited Markdown file points to a file the archive does not hold, or to an item without an address. */
     case UnresolvedLink = 'unresolved-link';
 
+    /** The model of the kind does not name a field, which the archive holds all the same. */
+    case UnlistedField = 'unlisted-field';
+
     /**
      * Whether the item stays out of the import.
      */
@@ -37,7 +40,7 @@ enum IssueCode: string
     {
         return match ($this) {
             self::InvalidField, self::InvalidBody, self::ParentCycle, self::InvalidFrontMatter => true,
-            self::Simplified, self::ReadFromMarkdown, self::UnresolvedLink => false,
+            self::Simplified, self::ReadFromMarkdown, self::UnresolvedLink, self::UnlistedField => false,
         };
     }
 }

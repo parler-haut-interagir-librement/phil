@@ -62,6 +62,25 @@ A kind without a model has its title in `title`, its document in `body` if it ha
 | `TextList` | A list of texts. |
 | `Any` | Any value. |
 
+## Before an archive leaves the site
+
+An archive holds every field the source site gave, in the JSON and in the front matter of the Markdown: an internal
+note, the address of a reviewer. `unlistedFields()` gives those that no model names, before anything is written:
+
+```php
+use Phil\ContentArchive\ArchiveWriter;
+
+$writer = new ArchiveWriter($models);
+
+foreach ($writer->unlistedFields($package) as $issue) {
+    // $issue->ref is the item, $issue->detail the name of the field; its value is never quoted.
+}
+```
+
+Leave a field out in your `SourceSiteInterface`, never by editing the Markdown: the JSON of the archive would still hold
+it. Name in the model, as a rule or as bookkeeping, a field that may travel. A kind without a model names its title and
+its body only.
+
 ## Reading without trust
 
 `ArchiveReader::read()` checks the archive in this order, and throws `InvalidArchive` at the first fault:
