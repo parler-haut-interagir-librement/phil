@@ -104,7 +104,7 @@ final class MeasurementTransformer implements DataTransformerInterface
             throw new TransformationFailedException(\sprintf('"%s" is not a measurement in an offered unit.', mb_strcut($text, 0, 64)));
         }
 
-        if ($decimal === $this->decimal && $code === $this->shown?->unit->code) {
+        if ($this->shown instanceof Measurement && $decimal === $this->decimal && $code === $this->shown->unit->code) {
             return $this->shown;
         }
 

@@ -209,12 +209,14 @@ final readonly class MediaController
         [, $first, $last] = $bounds;
 
         if ('' === $first) {
+            if ('' === $last) {
+                return null;
+            }
+
             // The last bytes, as many as asked.
-            return match (true) {
-                '' === $last => null,
-                0 === (int) $last => false,
-                default => [max(0, $size - (int) $last), $size - 1],
-            };
+            $length = (int) $last;
+
+            return 0 === $length ? false : [max(0, $size - $length), $size - 1];
         }
 
         if ('' !== $last && (int) $last < (int) $first) {

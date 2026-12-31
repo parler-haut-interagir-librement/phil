@@ -135,6 +135,19 @@ final class FormatChangeTest extends TestCase
         }
     }
 
+    /**
+     * Every address changes when the way to compute the mark does, and every browser asks for every image again.
+     */
+    public function testTheMarkIsKeptFromOneVersionToTheNext(): void
+    {
+        $library = $this->library(ImageFormat::of('thumb', 320, 100));
+        $fingerprint = $library->format('thumb')->fingerprint();
+        $library->focus($this->media, 0.1, 0.9);
+
+        self::assertSame(substr(hash('xxh3', $fingerprint.'-10-90'), 0, 8), $library->addressMark('thumb', null, $this->media));
+        self::assertSame(substr(hash('xxh3', $fingerprint), 0, 8), $library->addressMark('thumb'));
+    }
+
     public function testTheImageOfSymfonyUxFollowsTheFormat(): void
     {
         if (!class_exists(ImageTransformation::class)) {

@@ -10,6 +10,7 @@ use Phil\MediaBundle\Application\MediaLibrary;
 use Phil\MediaBundle\Application\MediaPurge;
 use Phil\MediaBundle\Application\Message\PurgeMedia;
 use Phil\MediaBundle\Application\PurgeReport;
+use Phil\MediaBundle\Domain\Repository\DerivedFilesDeletionRepository;
 use Phil\MediaBundle\Infrastructure\Console\PurgeCommand;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineDerivedFilesDeletionRepository;
 use Phil\MediaBundle\Infrastructure\Doctrine\DoctrineMediaRepository;
@@ -140,6 +141,17 @@ final class PurgeTest extends TestCase
             $storage,
             $deletions,
         ];
+    }
+
+    public function testTheCommandFailsWhenTheOldestIsNotKnown(): void
+    {
+        $deletions = self::createStub(DerivedFilesDeletionRepository::class);
+        $deletions->method('due')->willReturn([]);
+        $deletions->method('left')->willReturn([1, null]);
+        $tester = new CommandTester(new PurgeCommand(new MediaPurge(new DoctrineMediaRepository(Database::entityManager()), new FilesystemStorage(Images::directory()), $deletions, new MockClock(self::ASKED))));
+
+        self::assertSame(Command::FAILURE, $tester->execute([]), 'done by another purge in between');
+        self::assertStringContainsString('1 deletion(s) still to do, the oldest asked on ? UTC.', $this->shown($tester));
     }
 
     /**
