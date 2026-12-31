@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e8093bc9041e5be8af040a464fd9f2cfd9f6d0405de82eb1e934370b69fea46a -->
+<!-- phil-dev source-sha256=e071f59c61bf2170ccb37e36ec8247dcf5480c31a3fef20d6502702e4aed78bb -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,9 @@ La prochaine version est la 0.11.1-alpha.
 
 - Les exigences de développement acceptent `phil/almanac` 0.3, la version mineure qu'ouvre sa branche principale, en plus
   de 0.2.
+- `BrowserTestCase` saute les essais d'une suite, avec la raison, quand aucune session de Chrome ne démarre ; avant,
+  ils échouaient. Mettez `failOnSkipped="true"` dans la configuration d'une suite de navigateur, pour qu'une exécution
+  qui n'a rien vérifié ne soit pas un succès.
 
 ### Corrigé
 

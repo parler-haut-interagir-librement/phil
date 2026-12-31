@@ -130,7 +130,8 @@ composer test:browser
 It needs Chrome and the `chromedriver` of the system on the `PATH`, of the same major version as Chrome: `brew install
 --cask chromedriver` on macOS, `apt install chromium-driver` on Debian.
 `PANTHER_NO_HEADLESS=1` shows the window. `BrowserTestCase::open()` shows a page that moves, whatever the machine or
-Panther says of `prefers-reduced-motion`; a test asks for the contrary with `emulate()`. Without the driver the suite fails with Panther's message. The page is written
+Panther says of `prefers-reduced-motion`; a test asks for the contrary with `emulate()`. Without a Chrome session, the
+tests are skipped with the reason, and `composer test:browser`, which refuses a skipped test, fails. The page is written
 under the temporary directory by `RecipesPage`, with the media files of `tests/Browser/resources/media`, a two-second
 WebM clip and its WebVTT captions, the real `@hotwired/stimulus`, pinned with `axe-core` in
 `tests/Browser/package.json` and its lock file and installed by the script: development dependencies of these tests,
@@ -198,6 +199,8 @@ suggests. Each test then opens one of `modes()`, or of `strictModes()`, the same
 `press()`, `click()`, `clickBeside()`, a real click on the backdrop beside an element, `read()`, `perform()`,
 `waitUntil()` and `waitForFocus()`. `emulate()` sets the media features of its next pages, as `forced-colors` or
 `prefers-reduced-motion`, which is `no-preference` otherwise, and `command()` sends any command of the DevTools protocol.
+Without a Chrome session, the tests are skipped with the reason: set `failOnSkipped="true"` in the configuration of the
+suite, so that a run that checked nothing is not a success.
 A suite that returns the directory of its references from `screenshots()` compares
 parts of its page with `assertLooksLike()`; it then requires `ext-gd` for development.
 

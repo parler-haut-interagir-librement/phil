@@ -13,6 +13,8 @@ The next version is 0.11.1-alpha.
 ### Changed
 
 - The development requirements accept `phil/almanac` 0.3, the minor version its main branch opens, as well as 0.2.
+- `BrowserTestCase` skips the tests of a suite, with the reason, when no Chrome session starts, where they failed. Set
+  `failOnSkipped="true"` in the configuration of a browser suite, so that a run that checked nothing is not a success.
 
 ### Fixed
 

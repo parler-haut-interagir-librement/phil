@@ -3,6 +3,8 @@
 <!--
     The suites that drive a real browser, with symfony/panther and the chromedriver of the system. Apart from
     phpunit.dist.xml, whose suites `composer test` runs: `composer test:browser` runs these, before a release.
+    A suite skips its tests where Chrome or its scripts are missing: here a skipped test fails, since the run is meant to
+    check them.
 -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
@@ -10,6 +12,7 @@
          failOnDeprecation="true"
          failOnNotice="true"
          failOnRisky="true"
+         failOnSkipped="true"
          failOnWarning="true"
          requireCoverageMetadata="true"
          bootstrap="tests/bootstrap.php"

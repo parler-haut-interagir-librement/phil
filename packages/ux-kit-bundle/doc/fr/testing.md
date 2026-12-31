@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e2067682cfe3758bb155a20638228928a52c9ff5368d7983574b698255d1123c -->
+<!-- phil-dev source-sha256=3d9e0184103dd3289a52c3ae3a070ac5f332abc83be71008bfbd06e60934ed7c -->
 # Tests
 
 | Domaine | Ce qui est couvert |
@@ -135,7 +135,9 @@ composer test:browser
 Elle a besoin de Chrome et du `chromedriver` du système dans le `PATH`, de la même version majeure que Chrome :
 `brew install --cask chromedriver` sur macOS, `apt install chromium-driver` sur Debian. `PANTHER_NO_HEADLESS=1` montre
 la fenêtre. `BrowserTestCase::open()` montre une page qui bouge, quoi que la machine ou Panther dise de
-`prefers-reduced-motion` ; un test demande le contraire par `emulate()`. Sans le pilote, la suite échoue avec le message de Panther. La page est écrite sous le dossier temporaire par `RecipesPage`,
+`prefers-reduced-motion` ; un test demande le contraire par `emulate()`. Sans session
+de Chrome, les essais sont sautés avec la raison, et `composer test:browser`, qui refuse un essai sauté, échoue. La page
+est écrite sous le dossier temporaire par `RecipesPage`,
 avec les fichiers de `tests/Browser/resources/media`, un extrait WebM de deux secondes et ses sous-titres WebVTT, le
 vrai `@hotwired/stimulus`, épinglé avec `axe-core` dans `tests/Browser/package.json` et son fichier de
 verrouillage et installé par le script : des dépendances de développement de ces tests, que le kit ne publie pas.
@@ -204,7 +206,9 @@ la politique stricte, où `open()` et la fin du test échouent sur tout ce que l
 avec `open()`, `focus()`, `press()`, `click()`, `clickBeside()`, un vrai clic sur l'arrière-plan à côté d'un élément,
 `read()`, `perform()`, `waitUntil()` et `waitForFocus()`. `emulate()` fixe les caractéristiques de média de ses pages
 suivantes, comme `forced-colors` ou `prefers-reduced-motion`, qui vaut sinon `no-preference`, et `command()` envoie
-toute commande du protocole DevTools. Une suite qui renvoie le dossier de ses références par
+toute commande du protocole DevTools. Sans session de Chrome, les essais sont sautés avec la raison : mettez
+`failOnSkipped="true"` dans la configuration de la suite, pour qu'une exécution qui n'a rien vérifié ne soit pas un
+succès. Une suite qui renvoie le dossier de ses références par
 `screenshots()` compare des parties de sa page avec `assertLooksLike()` ; elle exige alors `ext-gd` pour le
 développement.
 
