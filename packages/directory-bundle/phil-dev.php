@@ -12,7 +12,7 @@ return [
             // The page is brought back to the first by `max(1, …)`: a default of 0 or of 1 reads the same page.
             'DecrementInteger' => [
                 'ignoreSourceCodeByRegex' => [
-                    '.*public function __construct\\(int \\$page = 1, .*',
+                    '.*public function __construct\\(int\\|string \\$page = 1, .*',
                 ],
             ],
         ],
