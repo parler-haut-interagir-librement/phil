@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6c4e65c096cad3790b25443615907a8c6670c272370c9e4475bb808ef18d5a28 -->
+<!-- phil-dev source-sha256=ca0819eaa1a93eb81da267eefce872ba5ba0d0831cb67777261455083e1f574b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/migration-bundle` sont consignés dans ce
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.1.4-alpha.
+## 0.1.4-alpha - 2026-12-31
 
 ### Modifié
 

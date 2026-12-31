@@ -6,9 +6,7 @@ All notable changes to `phil/podcast-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
-## Unreleased
-
-The next version is 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-31
 
 **When upgrading**: run the migration that `doctrine:migrations:diff` writes before the new code, which reads three new
 columns; every row is kept. See [Upgrading from 0.1](doc/installation.md#upgrading-from-01).

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7924fe3faf51461154d4ad52ebdbd25a313a5c7b45a757f34ba618530b87806b -->
+<!-- phil-dev source-sha256=4863fd55b7bac4123a77e917120754d73c8fa6f1bb101c187e407f49c1ea6c13 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,9 +7,7 @@ Tous les changements notables de `phil/podcast-bundle` seront consignés dans ce
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
-
-La prochaine version est la 0.2.0-alpha.
+## 0.2.0-alpha - 2026-12-31
 
 **À la mise à niveau** : exécutez la migration que `doctrine:migrations:diff` écrit avant le nouveau code, qui lit trois
 nouvelles colonnes ; chaque ligne est gardée. Voir
