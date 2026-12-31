@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=40fd39b9435762ed880256160ba8199832e2bc7ea86fd842a04048c6dc1e258d -->
+<!-- phil-dev source-sha256=4551fb9ba640e4bf060b33971c43b48825998aa338d2ed3a4f3fcb674a3396b7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/social-cards-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.10-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/media-bundle` 0.9, la version mineure qu'ouvre sa branche principale,
+  ainsi que 0.8.
 
 ## 0.1.9-alpha - 2026-12-26
 

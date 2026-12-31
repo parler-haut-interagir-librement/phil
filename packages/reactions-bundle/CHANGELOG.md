@@ -6,6 +6,14 @@ All notable changes to `phil/reactions-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.4.1-alpha.
+
+### Changed
+
+- The development requirements accept `phil/media-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
+
 ## 0.4.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

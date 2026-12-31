@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a65e9055840a816d4375f07f1866f04c0b71e21ec9a384ba42590968f0c68f4e -->
+<!-- phil-dev source-sha256=70bb0516252885fdcdf3e09402fa58d11c3aaae7034a0b94417f4a026b61b300 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/mcp-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Modifié
+
+- Exige `phil/api-keys-bundle` 0.6, sa dernière version de sécurité ; les versions antérieures ne sont plus acceptées.
 
 ## 0.1.3-alpha - 2026-12-29
 

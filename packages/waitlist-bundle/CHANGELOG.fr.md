@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=517642fe6eb0d1066647faf0dbeb4bbf7e92e4f395fd3ac772b65da7ba2495fc -->
+<!-- phil-dev source-sha256=d73b29b228b3a73c7c68b3d10cebfcf96b5dcd9287cd251c2eb06a781ea85336 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.1-alpha.
+La prochaine version est la 0.4.0-alpha.
 
 **À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
 `waitlist`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.
@@ -24,6 +24,11 @@ La prochaine version est la 0.3.1-alpha.
 ### Ajouté
 
 - Le port `ParticipantEntries`, qui lit et supprime toutes les entrées d'un participant.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/notifications-bundle` 0.10, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.9.
 
 ## 0.3.0-alpha - 2026-12-29
 

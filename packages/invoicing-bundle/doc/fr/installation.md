@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d907c8eb5d7fee156f2c8dac0f6eac99bfb4f9dfb0de72cfb8b0785134355f04 -->
+<!-- phil-dev source-sha256=427122c2de0fdbc599aca21f3b31b198f0c8625f195172492a322746cb5f4e05 -->
 # Installation
 
 ```sh
@@ -13,7 +13,7 @@ Phil\InvoicingBundle\PhilInvoicingBundle::class => ['all' => true],
 ```
 
 Le paquet demande PHP 8.5 ou une version plus récente avec `ext-filter`, `ext-json` et `ext-mbstring`, Symfony 8.2 ou
-plus récent, Doctrine DBAL 4.6 et phil/commerce-bundle 0.8.
+plus récent, Doctrine DBAL 4.6 et phil/commerce-bundle 0.8 ou 0.9.
 
 ## La table
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ed91f6beab0487ee8a6a2d64cab9d9f929ede9a58ab6155e8cc01aa9f94c3208 -->
+<!-- phil-dev source-sha256=938ebb23dfafb590b0ad7e86c145a80051107c3e514f01eca958db05dec22525 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,9 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.3.0-alpha. Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
+La prochaine version est la 0.3.0-alpha.
+
+Les [notes de mise à niveau](UPGRADE.fr.md) donnent les étapes.
 
 ### Ajouté
 

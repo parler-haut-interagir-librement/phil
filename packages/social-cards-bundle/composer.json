@@ -35,7 +35,7 @@
     },
     "require-dev": {
         "phil/http-cache-tags-bundle": "^0.2@dev",
-        "phil/media-bundle": "^0.8@dev",
+        "phil/media-bundle": "^0.8@dev || ^0.9@dev",
         "phpunit/phpunit": "^13.4",
         "psr/cache": "^3.0",
         "psr/clock": "^1.0",

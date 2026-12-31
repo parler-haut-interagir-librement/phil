@@ -8,11 +8,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.2-alpha.
+The next version is 0.2.0-alpha.
 
 ### Security
 
-- Requires `phil/share-links` 0.1.1, which checks the password of a link whole: before it, another password that
+- Requires `phil/share-links` 0.2, which checks the password of a link whole: before it, another password that
   differed only past the 72nd byte, or after a null byte, opened the link. The earlier version is no longer accepted.
   A link whose password is longer than 72 bytes no longer opens with it: create a new one, and revoke the old one.
 - `DbalShareLinkStore` writes the alert and the revocation of a link each in one conditional `UPDATE`: an opening that

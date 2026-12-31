@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=62f5af725a4cde41000d33217aee3991c50066bb9d2a4517adedbedd3bf6323d -->
+<!-- phil-dev source-sha256=4c232c169485c74803bd9273cd4cfceb9d9f660e4c68229ef75de4716a6fbdf2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/ideas-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/poll-bundle` 0.6, sa dernière version de sécurité, et aucune
+  antérieure.
+- Refuse `phil/poll-bundle` avant la 0.6, sa dernière version de sécurité, quand il est installé.
 
 ## 0.4.0-alpha - 2026-12-29
 

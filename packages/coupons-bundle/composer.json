@@ -36,8 +36,8 @@
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
-        "phil/commerce-bundle": "^0.8@dev",
-        "phil/notifications-bundle": "^0.9@dev",
+        "phil/commerce-bundle": "^0.8@dev || ^0.9@dev",
+        "phil/notifications-bundle": "^0.9@dev || ^0.10@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/browser-kit": "^8.2.2",

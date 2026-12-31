@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.6.1-alpha.
 
+### Changed
+
+- The development requirements accept `phil/notifications-bundle` 0.10, the minor version its main branch opens, as well
+  as 0.9.
+
 ### Fixed
 
 - A page number of the query string too large for an integer, `?page=99999999999999999999`, reads as the furthest page

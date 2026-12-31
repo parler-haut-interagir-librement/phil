@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7879413f8de062eb5b57ce144848143a911545e60c67e6143b923bb5230b31bf -->
+<!-- phil-dev source-sha256=eed248be965fa117b3dc8c47b69b7000130f5d960912392580f4edc2ece57688 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.4.2-alpha.
+
+### Modifié
+
+- Accepte `phil/content-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
 
 ### Corrigé
 

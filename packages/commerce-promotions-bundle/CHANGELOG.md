@@ -14,6 +14,7 @@ The next version is 0.4.1-alpha.
 
 - Accepts `phil/doctrine-behaviours` 0.5, the minor version its main branch opens, as well as 0.4.
 - Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
+- Accepts `phil/commerce-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
 
 ## 0.4.0-alpha - 2026-12-29
 

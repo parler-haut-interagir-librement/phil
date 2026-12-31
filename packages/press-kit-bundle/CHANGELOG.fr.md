@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7301a50ccfdddd115ce7a830fd78f667b6fb54480bdbdeb2702db36ea26e6742 -->
+<!-- phil-dev source-sha256=78bde35ec26d796c9cc8059f92accfa70322044dac0a848cc368c8bc5ab318be -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,7 +13,8 @@ La prochaine version est la 0.1.1-alpha.
 
 ### Modifié
 
-- Refuse `phil/share-links` avant la 0.1.1, sa version de sécurité, par un `conflict`.
+- Refuse `phil/share-links` avant la 0.2, sa version de sécurité, par un `conflict`.
+- Accepte `phil/media-bundle` 0.9, la version mineure qu'ouvre sa branche principale, ainsi que 0.8.
 
 ## 0.1.0-alpha - 2026-12-26
 

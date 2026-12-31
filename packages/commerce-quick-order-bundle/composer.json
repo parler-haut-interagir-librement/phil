@@ -27,7 +27,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/barcode": "^0.2@dev",
-        "phil/commerce-bundle": "^0.8.1@dev",
+        "phil/commerce-bundle": "^0.9@dev",
         "phil/commerce-catalog-bundle": "^0.4@dev",
         "phil/rate-limit-bundle": "^0.3.3@dev || ^0.4@dev",
         "symfony/clock": "^8.2",
@@ -62,7 +62,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.2.x-dev"
+            "dev-main": "0.3.x-dev"
         }
     }
 }

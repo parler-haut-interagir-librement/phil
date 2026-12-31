@@ -58,7 +58,7 @@
         "phil/idempotency": "^0.3@dev",
         "phil/phone": "^0.1.2@dev",
         "phil/privacy-bundle": "^0.6.4@dev || ^0.7@dev",
-        "phil/sms-bundle": "^0.3@dev",
+        "phil/sms-bundle": "^0.3@dev || ^0.4@dev",
         "phil/standard-webhooks-bundle": "^0.7@dev || ^0.8@dev",
         "phpunit/phpunit": "^13.4",
         "symfony/asset": "^8.2",
@@ -146,7 +146,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.9.x-dev"
+            "dev-main": "0.10.x-dev"
         }
     }
 }

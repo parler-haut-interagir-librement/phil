@@ -8,13 +8,17 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.9.1-alpha.
+The next version is 0.10.0-alpha.
 
 ### Added
 
 - `DeliveryGuard`: a service of the application or of a bundle says whether a queued notification still holds when it is
   delivered. A refused one ends as `DeliveryStatus::Withdrawn`, with nothing kept nor sent; a `match` over the statuses
   needs that case.
+
+### Changed
+
+- The development requirements accept `phil/sms-bundle` 0.4, the minor version its main branch opens, as well as 0.3.
 
 ## 0.9.0-alpha - 2026-12-29
 

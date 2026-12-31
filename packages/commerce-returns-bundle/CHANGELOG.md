@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.6.1-alpha.
+The next version is 0.7.0-alpha.
 
 **When upgrading:** if the application registered an exporter or an eraser of its own under the module name
 `commerce.returns`, remove it: phil/privacy-bundle refuses two modules of one name.
@@ -27,6 +27,7 @@ The next version is 0.6.1-alpha.
 ### Changed
 
 - Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
+- Accepts `phil/commerce-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
 
 ## 0.6.0-alpha - 2026-12-29
 

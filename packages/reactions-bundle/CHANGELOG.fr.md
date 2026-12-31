@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3056e0732226a15898db7fc8b920018957f6908eb262f5b8d82b4517e2887c7c -->
+<!-- phil-dev source-sha256=38c4667e105b9c70b9e2bd1edf7664c5e2870c9b3454a3a91eba2575d303f399 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/reactions-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/media-bundle` 0.9, la version mineure qu'ouvre sa branche principale,
+  ainsi que 0.8.
 
 ## 0.4.0-alpha - 2026-12-29
 

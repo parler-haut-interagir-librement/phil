@@ -8,7 +8,7 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.1.1-alpha.
+The next version is 0.2.0-alpha.
 
 ### Security
 
@@ -26,6 +26,7 @@ The next version is 0.1.1-alpha.
 - A `BlockingKeyInterface` of the application gets the record without its sensitive fields when the caller may not read
   them: `value()` returns null for each. Pass `sensitive: true` to a scan nobody but an allowed person reads, or add a
   blocking key on another field.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ## 0.1.0-alpha - 2026-12-08
 

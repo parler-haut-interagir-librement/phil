@@ -29,7 +29,7 @@
         "symfony/messenger": "^8.2"
     },
     "require-dev": {
-        "phil/media-bundle": "^0.8@dev",
+        "phil/media-bundle": "^0.8@dev || ^0.9@dev",
         "phil/url": "^0.2@dev || ^0.3@dev",
         "phil/ux-kit-bundle": ">=0.5.0-alpha <1.0",
         "phpunit/phpunit": "^13.4",

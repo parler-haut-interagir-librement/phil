@@ -10,6 +10,10 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.2.5-alpha.
 
+### Changed
+
+- The development requirements accept `phil/media-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
+
 ### Fixed
 
 - A page number of the query string too large for an integer, `?page=99999999999999999999`, reads as the furthest page

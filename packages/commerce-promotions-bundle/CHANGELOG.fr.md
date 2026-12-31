@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4fd54fe87346d9afbc46d4cef4df4d32bd4ba14177b4f8ae637b712841863715 -->
+<!-- phil-dev source-sha256=fd52afaded9cfc6f546ad982ef8dc28b050932d3867f41d7964c8b6f67c1d5c5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,7 @@ La prochaine version est la 0.4.1-alpha.
 
 - Accepte `phil/doctrine-behaviours` 0.5, la version mineure qu'ouvre sa branche principale, en plus de 0.4.
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
+- Accepte `phil/commerce-bundle` 0.9, la version mineure qu'ouvre sa branche principale, ainsi que 0.8.
 
 ## 0.4.0-alpha - 2026-12-29
 

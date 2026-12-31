@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d0943fdc71ac93d27fa11d0f8a737334222fdf83683f07727a4d7d6161956881 -->
+<!-- phil-dev source-sha256=93cea43312ae4cba97decc99f6682ea357ffd8e68f436409810a42e445e3bbed -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.5.1-alpha.
+La prochaine version est la 0.6.0-alpha.
 
 **À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
 `api_keys`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.

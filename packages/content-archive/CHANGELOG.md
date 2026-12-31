@@ -17,7 +17,8 @@ The next version is 0.2.0-alpha.
 
 ### Changed
 
-- The development requirements take `phil/share-links` 0.1.1, its security release, and no earlier version.
+- The development requirements take `phil/share-links` 0.2, its security release, and no earlier version.
+- Refuses `phil/share-links` before 0.2, its latest security release, when installed.
 
 ## 0.1.0-alpha - 2026-12-29
 

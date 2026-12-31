@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a5e8b2a02161861da987dfa68abd412678b713b163f799c3e199f5ed575fba23 -->
+<!-- phil-dev source-sha256=795223713e9f16ba253b4688824864161b779f6b8600cdbe19abb86218866894 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.1-alpha.
+La prochaine version est la 0.2.0-alpha.
 
 ### Sécurité
 
@@ -27,6 +27,7 @@ La prochaine version est la 0.1.1-alpha.
 - Une `BlockingKeyInterface` de l'application reçoit la fiche sans ses champs sensibles quand l'appelant n'y a pas
   droit : `value()` rend null pour chacun. Passez `sensitive: true` à un balayage que seule une personne autorisée lit,
   ou ajoutez une clé de blocage sur un autre champ.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ## 0.1.0-alpha - 2026-12-08
 

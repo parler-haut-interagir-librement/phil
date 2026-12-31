@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c16e93aafc09f96956d6167b2d492ef0058e25d3f26916da04bac5194f3b286e -->
+<!-- phil-dev source-sha256=7b0a1c2acb961436785946a8e7668f8353600bff2016e3aed69f8333898de217 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/follow-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Modifié
+
+- Accepte `phil/notifications-bundle` 0.10, la version mineure qu'ouvre sa branche principale, ainsi que 0.9.
 
 ## 0.3.1-alpha - 2026-12-29
 

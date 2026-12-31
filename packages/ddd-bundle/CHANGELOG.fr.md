@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2f2547c5338df9dd62c91a37610bb8e531815283daddee81f065e7e663b9dfcf -->
+<!-- phil-dev source-sha256=cd9214d9629d7a184ee180cc30cc1b008f6d6651069a321797eaad3329142f72 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,6 +8,8 @@ Tous les changements notables de `phil/ddd-bundle` sont consignés dans ce fichi
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
 ## Non publié
+
+La prochaine version est la 0.7.0-alpha.
 
 Les entités d'un contexte ne demandent plus de configuration, et un fichier hors de son contexte peut arrêter la
 construction.

@@ -12,7 +12,8 @@ The next version is 0.4.2-alpha.
 
 ### Changed
 
-- The development requirements accept `phil/reservation-bundle` 0.3, the minor version its main branch opens, as well as 0.2.
+- The development requirements take `phil/reservation-bundle` 0.3, its latest security release, and no earlier one.
+- Refuses `phil/reservation-bundle` before 0.3, its latest security release, when installed.
 
 ## 0.4.1-alpha - 2026-12-29
 

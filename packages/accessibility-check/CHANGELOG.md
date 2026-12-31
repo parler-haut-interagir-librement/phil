@@ -14,6 +14,7 @@ The next version is 0.1.4-alpha.
 
 - The development requirements take `phil/ujo` 0.3, the minor version published on 2026-12-18, and no earlier one.
 - The development requirements accept `phil/ujo` 0.4, the minor version its main branch opens, as well as 0.3.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

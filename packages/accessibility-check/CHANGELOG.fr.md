@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=38732ecb334f530be73a4dbb94c89fc9a00d95202c7308a5aa923f065dbb55ab -->
+<!-- phil-dev source-sha256=5331f5beb4e439f7bfdcd6ffff16ae5132a512d01ec7a565c53aefef2ae80261 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -17,6 +17,7 @@ La prochaine version est la 0.1.4-alpha.
   ancienne.
 - Les dépendances de développement acceptent `phil/ujo` 0.4, la version mineure qu'ouvre sa branche principale, ainsi
   que 0.3.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

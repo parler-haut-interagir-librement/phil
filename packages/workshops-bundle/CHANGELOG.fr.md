@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f4fca50c92b8f9e472cedf94ce753a866b5b9e2d643b395db33f6eeba540075d -->
+<!-- phil-dev source-sha256=83931da12ad7811b2e48c439dee27a892bdaffed7f8b3a32f84908a96af57cb5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.2.1-alpha.
+La prochaine version est la 0.3.0-alpha.
 
 **À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
 `workshops`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.
@@ -25,6 +25,12 @@ La prochaine version est la 0.2.1-alpha.
 ### Ajouté
 
 - Le port `ParticipantRegistrations`, qui lit toutes les inscriptions d'un participant.
+
+### Modifié
+
+- Les dépendances de développement prennent `phil/waitlist-bundle` 0.4, sa dernière version de sécurité, et aucune
+  antérieure.
+- Refuse `phil/waitlist-bundle` avant la 0.4, sa dernière version de sécurité, quand il est installé.
 
 ## 0.2.0-alpha - 2026-12-29
 

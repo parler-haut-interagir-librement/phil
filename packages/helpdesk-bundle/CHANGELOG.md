@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.5.1-alpha.
 
+### Changed
+
+- The development requirements accept `phil/notifications-bundle` 0.10, the minor version its main branch opens, as well
+  as 0.9.
+
 ### Fixed
 
 - The documentation installs the recipes of the kit one at a time, and says that `symfony/http-client` is needed: its

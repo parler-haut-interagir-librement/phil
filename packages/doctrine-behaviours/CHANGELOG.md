@@ -31,6 +31,7 @@ widens `created_by` and `updated_by` of `phil_record_version` to 320 characters,
 - `created_by` and `updated_by` of `RecordVersion` hold 320 characters, the length of a `phil/resource` reference.
 - `phil_record_version` has an index on the record's table with `created_by`, and one with `updated_by`: handing the
   versions of a member over no longer reads those of every record of the class.
+- The development requirements name `phil/bench`, which runs the benchmarks.
 
 ### Fixed
 

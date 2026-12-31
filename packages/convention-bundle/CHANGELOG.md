@@ -32,6 +32,8 @@ The next version is 0.3.0-alpha.
   the same `UID` with `STATUS:CANCELLED` and a higher `SEQUENCE`, where the event stayed as if the session still ran.
   Call `ProgrammeCalendar::unpublish()` first to remove the event instead. See
   [The calendar](doc/programme.md#the-calendar).
+- The development requirements accept `phil/commerce-bundle` 0.9, the minor version its main branch opens, as well as
+  0.8.
 
 ## 0.2.1-alpha - 2026-12-29
 

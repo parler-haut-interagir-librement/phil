@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=893c96bdd35e47a4c43448e15894f9c3964c88958ab4cc07af253906c7d839f5 -->
+<!-- phil-dev source-sha256=a0809992d43d72a35e50ead9ebc6ff521a8cef72f0c5447183775c9a84a81dbf -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,10 @@ La prochaine version est la 0.5.1-alpha.
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
+- Accepte `phil/commerce-bundle` 0.9, la version mineure qu'ouvre sa branche principale, ainsi que 0.8.
+- Les dépendances de développement prennent `phil/commerce-returns-bundle` 0.7, sa dernière version de sécurité, et
+  aucune antérieure.
+- Refuse `phil/commerce-returns-bundle` avant la 0.7, sa dernière version de sécurité, quand il est installé.
 
 ## 0.5.0-alpha - 2026-12-29
 

@@ -13,6 +13,7 @@ The next version is 0.6.1-alpha.
 ### Changed
 
 - Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
+- Accepts `phil/commerce-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
 
 ### Fixed
 

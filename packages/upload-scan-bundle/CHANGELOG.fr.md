@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9476ef20800b0e0a56add3f4712b9a4558d6ade3fa9e0915b1723b754fb521c8 -->
+<!-- phil-dev source-sha256=ef3f13f787e6f0e7e8da8c6e67f7022f98537b8524947e40b0df84d925471036 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,11 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.2.5-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/media-bundle` 0.9, la version mineure qu'ouvre sa branche principale,
+  ainsi que 0.8.
 
 ### Corrigé
 

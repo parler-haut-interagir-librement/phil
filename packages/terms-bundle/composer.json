@@ -47,7 +47,7 @@
         "phil/ip-anonymizer": "^0.1@dev",
         "phil/legal-notices": "^0.1@dev || ^0.2@dev",
         "phil/legal-notices-bundle": "^0.2@dev",
-        "phil/notifications-bundle": "^0.9@dev",
+        "phil/notifications-bundle": "^0.9@dev || ^0.10@dev",
         "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
         "phil/text-diff": "^0.3@dev",
         "phil/ujo": "^0.3@dev || ^0.4@dev",

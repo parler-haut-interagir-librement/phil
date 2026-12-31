@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a604d5c82e7b1678782251f7ea368b72134f3f7f318fb9e13dac24af2c491f6f -->
+<!-- phil-dev source-sha256=a9e3d8a33b295693cb1ecc52e9ebfcd5e34f90d49f72134c5cf4f7bbbabb9ba2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,10 @@ La prochaine version est la 0.3.0-alpha.
   seulement leurs instants.
 - `Astronomy\Moon::position()`, la longitude, la latitude et la distance de la Lune par le chapitre 47 de Meeus;
   `Sun::distance()`, `Sun::obliquity()` et `Sun::nutation()`.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8c2e33cacf1ae2d57f71e0853820390995cf7d591db17ed5b5fe241255e46b53 -->
+<!-- phil-dev source-sha256=098954e6968589647ad05c66b9b26552cc97f1a8ad1a693e6ae10bcf1062bab2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.5.2-alpha.
+La prochaine version est la 0.6.0-alpha.
 
 **À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
 `polls`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.

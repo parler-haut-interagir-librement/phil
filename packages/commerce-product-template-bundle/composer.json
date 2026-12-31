@@ -26,7 +26,7 @@
         "ext-sodium": "*",
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
-        "phil/commerce-bundle": "^0.8@dev",
+        "phil/commerce-bundle": "^0.8@dev || ^0.9@dev",
         "phil/commerce-catalog-bundle": "^0.4@dev",
         "phil/commerce-product-template": "^0.1@dev",
         "phil/ddd": "^0.1@dev",

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ae8345ead5c76e0414e0328ee8e36547eb7b72afea3d669f3d2cd6f1cc28f4d3 -->
+<!-- phil-dev source-sha256=977636cef3adc699c89ad16144398d6b8f905a7badb6cc1441df237ed9a92c25 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,7 @@ La prochaine version est la 0.4.1-alpha.
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
+- Accepte `phil/commerce-bundle` 0.9, la version mineure qu'ouvre sa branche principale, ainsi que 0.8.
 
 ### Corrigé
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=80f148ac246fd0e5d3dce90f64b15d5f2e48da08ee75ced1cc82ab88b24e90ba -->
+<!-- phil-dev source-sha256=e1906f38ed61f8730a946d3f8c3f7e335953fcb7c32bedc63df9d1beda2c080f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/series-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/notifications-bundle` 0.10, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.9.
 
 ## 0.3.0-alpha - 2026-12-29
 
