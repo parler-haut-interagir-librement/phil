@@ -25,19 +25,27 @@ use Symfony\Component\Form\Exception\TransformationFailedException;
  * dot followed by digits; spaces are ignored, and nothing else is read, so that `1,5` is never read as fifteen. An
  * empty value is no measurement (`null`).
  *
+ * A value submitted as it was shown gives back the exact measurement shown, not the six decimals it was rounded to. A
+ * transformer remembers what it showed: it serves one field.
+ *
  * @implements DataTransformerInterface<Measurement, array{value?: ?string, unit?: ?string}>
  */
-final readonly class MeasurementTransformer implements DataTransformerInterface
+final class MeasurementTransformer implements DataTransformerInterface
 {
     private const array SPACES = [' ', "\u{00A0}", "\u{202F}"];
+
+    private ?Measurement $shown = null;
+
+    /** The value of `$shown` as it was written, with a dot whatever the locale. */
+    private ?string $decimal = null;
 
     /**
      * @param list<string> $offered the codes of the units offered, the default one among them
      */
     public function __construct(
-        private UnitRegistry $registry,
-        private array $offered,
-        private Unit $default,
+        private readonly UnitRegistry $registry,
+        private readonly array $offered,
+        private readonly Unit $default,
     ) {
     }
 
@@ -49,6 +57,9 @@ final readonly class MeasurementTransformer implements DataTransformerInterface
     #[Override]
     public function transform(mixed $value): array
     {
+        $this->shown = null;
+        $this->decimal = null;
+
         if (null === $value) {
             return ['value' => '', 'unit' => $this->default->code];
         }
@@ -63,8 +74,11 @@ final readonly class MeasurementTransformer implements DataTransformerInterface
             throw new TransformationFailedException($measurementException->getMessage(), previous: $measurementException);
         }
 
+        $this->shown = $shown;
+        $this->decimal = $shown->exactDecimal() ?? $shown->toDecimal(6);
+
         return [
-            'value' => str_replace('.', $this->separator(), $shown->exactDecimal() ?? $shown->toDecimal(6)),
+            'value' => str_replace('.', $this->separator(), $this->decimal),
             'unit' => $shown->unit->code,
         ];
     }
@@ -88,6 +102,10 @@ final readonly class MeasurementTransformer implements DataTransformerInterface
 
         if (1 !== preg_match('/^-?\d{1,64}(?:\.\d{1,64})?$/D', $decimal) || !\is_string($code) || !\in_array($code, $this->offered, true)) {
             throw new TransformationFailedException(\sprintf('"%s" is not a measurement in an offered unit.', mb_strcut($text, 0, 64)));
+        }
+
+        if ($decimal === $this->decimal && $code === $this->shown?->unit->code) {
+            return $this->shown;
         }
 
         try {

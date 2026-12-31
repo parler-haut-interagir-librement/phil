@@ -1,8 +1,21 @@
 # Changelog
 
+[Français](CHANGELOG.fr.md)
+
 All notable changes to `phil/measurement-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
+
+## Unreleased
+
+The next version is 0.2.4-alpha.
+
+### Fixed
+
+- A measurement shown converted and submitted unchanged keeps its exact value: it was read back from the six decimals
+  shown, so saving a form changed a weight nobody had touched.
+- The two fields of `MeasurementType` have a label, in English and in French, in a group named after the measurement: a
+  screen reader gave them no name. The labels are visible; a form theme can hide them, not remove them.
 
 ## 0.2.3-alpha - 2026-12-22
 

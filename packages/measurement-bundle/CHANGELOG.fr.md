@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6d5edcb1cc97e967b44bd47a83301bdc318a2671406e7a2685adec662140408a -->
+<!-- phil-dev source-sha256=25c68b4b2b4c7937272ecc52ab7bd914cf8797c0531972c8f092c455cec6020d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/measurement-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.4-alpha.
+
+### Corrigé
+
+- Une mesure montrée après conversion et renvoyée sans changement garde sa valeur exacte : elle était relue depuis les
+  six décimales montrées, donc enregistrer un formulaire changeait un poids que personne n'avait touché.
+- Les deux champs de `MeasurementType` ont une étiquette, en anglais et en français, dans un groupe qui porte le nom de
+  la mesure : un lecteur d'écran ne leur donnait aucun nom. Les étiquettes sont visibles ; un thème de formulaire peut
+  les cacher, pas les retirer.
 
 ## 0.2.3-alpha - 2026-12-22
 

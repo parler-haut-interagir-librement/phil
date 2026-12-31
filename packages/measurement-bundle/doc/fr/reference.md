@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=655b967ff1a4352e8120931c796c5cf50ea14d316b04873cdde841f14cd49c63 -->
+<!-- phil-dev source-sha256=9f974ae77a55f28f3f5f339b9e53db16364b4e328fb9a6f064345034e3204c95 -->
 # Référence
 
 ## Classes
@@ -35,6 +35,9 @@
 | `phil_measurement.doctrine_type` | L'option `doctrine_type`. |
 
 ## Traductions
+
+`translations/phil_measurement.en.php` et `translations/phil_measurement.fr.php` contiennent les étiquettes des deux
+champs du type de formulaire.
 
 `translations/validators.en.php` et `translations/validators.fr.php` contiennent les messages du type de formulaire et
 des contraintes.
