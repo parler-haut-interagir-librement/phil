@@ -159,7 +159,11 @@ The templates draw their popovers, badges, cards, buttons and empty states with 
 installed in the application by the Symfony UX Toolkit; nothing is rendered from `vendor/`:
 
 ```sh
-php bin/console ux:install popover badge card button button-group empty --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in popover badge card button button-group empty; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 The templates call them through `phil_calendar_kit('Popover')`, under the components subdirectory of the

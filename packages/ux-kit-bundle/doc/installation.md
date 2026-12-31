@@ -17,11 +17,22 @@ recipe still shows its content and submits its field.
 
 ## With `ux:install`
 
-The Toolkit downloads a kit from a public GitHub repository, as a zip archive, without authentication:
+The Toolkit downloads a kit from a public GitHub repository, as a zip archive, without authentication. It needs
+`symfony/http-client` for that, which it does not install itself:
 
 ```sh
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
 php bin/console ux:install coming-soon --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
 php bin/console ux:install logo --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle:v0.1.0
+```
+
+The command takes one recipe at a time, and `--kit` the whole address of the kit. For several, repeat it:
+
+```sh
+for recipe in badge button card; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 A recipe brings the recipes it depends on: `coming-soon` installs `Logo`, `AnimatedHeadline` and `Illustration`

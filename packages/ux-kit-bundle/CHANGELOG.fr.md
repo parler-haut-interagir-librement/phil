@@ -17,6 +17,8 @@ La prochaine version est la 0.11.1-alpha.
   le `context` que Stimulus pose sur chaque contrôleur. Activer les sons, puis chaque célébration, levait « this.context
   is not a function », sans rien dessiner ni dire le message, y compris celles que demandent `Podium` et `ScratchCard`.
   La méthode s'appelle `audioContext()`. Une copie de la recette prend le nouveau contrôleur.
+- Le guide d'installation dit que `ux:install` a besoin de `symfony/http-client` pour télécharger le kit, et montre
+  comment installer plusieurs recettes, que la commande prend une à la fois.
 
 ## 0.11.0-alpha - 2026-12-26
 

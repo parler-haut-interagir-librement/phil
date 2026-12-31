@@ -6,6 +6,15 @@ All notable changes to `phil/helpdesk-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.5.1-alpha.
+
+### Fixed
+
+- The documentation installs the recipes of the kit one at a time, and says that `symfony/http-client` is needed: its
+  command named several at once, which `ux:install` refuses.
+
 ## 0.5.0-alpha - 2026-12-29
 
 ### Security

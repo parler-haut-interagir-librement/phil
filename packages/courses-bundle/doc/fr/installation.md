@@ -255,7 +255,11 @@ blocs `title` et `main`. Elles utilisent les recettes `Button`, `Badge`, `Input`
 Symfony UX Toolkit installe dans l'application :
 
 ```sh
-php bin/console ux:install button badge input select progress textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in button badge input select progress textarea; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 Les prix des catalogues sont écrits comme la locale de la requête les écrit avec `ext-intl`, avec les décimales que

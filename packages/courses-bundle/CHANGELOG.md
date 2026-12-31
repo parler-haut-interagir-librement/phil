@@ -60,6 +60,8 @@ erase again the people already erased: their enrollments are still there. An app
 - The transcript page shows the day of each completion in the site's time zone, the same in its `datetime`, and writes
   the credits as the locale does.
 - The documentation says what a dissolved group and a change of `ceu_hours` do to what came before.
+- The documentation installs the recipes of the kit one at a time, and says that `symfony/http-client` is needed: its
+  command named several at once, which `ux:install` refuses.
 
 ### Changed
 

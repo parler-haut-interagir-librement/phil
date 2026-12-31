@@ -62,7 +62,11 @@ data. The services keep no state between requests and are safe in a long-running
 
 ```sh
 composer require phil/conversation-bundle
-php bin/console ux:install button badge textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in button badge textarea; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 ```yaml

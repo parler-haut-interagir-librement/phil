@@ -14,6 +14,8 @@ The next version is 0.3.1-alpha.
 
 - `Reviews::edit()` called without a `Compensation` keeps the one the author declared, where it erased it from the
   review shown; `Compensation::none()` takes it back. The form of the bundle always gives it.
+- The documentation installs the recipes of the kit one at a time, and says that `symfony/http-client` is needed: its
+  command named several at once, which `ux:install` refuses.
 
 ## 0.3.0-alpha - 2026-12-29
 

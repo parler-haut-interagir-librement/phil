@@ -225,7 +225,11 @@ Les pages dessinent leurs boutons, leurs comptes et leurs zones de texte avec le
 `Textarea` du kit, installées par le Symfony UX Toolkit et employées telles quelles :
 
 ```sh
-php bin/console ux:install button badge textarea --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+composer require symfony/http-client
+composer require --dev symfony/ux-toolkit
+for recipe in button badge textarea; do
+    php bin/console ux:install $recipe --kit=github.com/parler-haut-interagir-librement/ux-kit-bundle
+done
 ```
 
 Le bundle lit le sous-répertoire des composants dans la configuration du Toolkit ; `phil_conversation.kit_subdirectory`
