@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a8281eab6d022c8d1ce88685e58f824c16287bcbc209c0184e5da63d8738883f -->
+<!-- phil-dev source-sha256=74ebef14fc4f6b68d38a4bde4e650e2bc55beef84a6bfce285efdc59b5598da8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/feature-flags-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.3-alpha.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ## 0.3.2-alpha - 2026-12-29
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9284594830ea8f3027e5c83ec29f76807af7e7fe9454897459c9f57f1ceda8de -->
+<!-- phil-dev source-sha256=40e75dbb424531acb650384fd13138a05472f9cdea01c63ab0e82aadec103fa1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,10 @@ La prochaine version est la 0.6.1-alpha.
 ### Ajouté
 
 - Le port `CustomerReturns`, qui lit et efface tous les retours d'un client.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ## 0.6.0-alpha - 2026-12-29
 

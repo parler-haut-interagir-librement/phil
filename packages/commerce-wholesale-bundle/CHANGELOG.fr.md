@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ede02ca6a9e45e1ef7498580dec3bb5d8d2cd7fe7e57f7475761f930cecf9ee4 -->
+<!-- phil-dev source-sha256=7312405a5c8d611ebd90cc109472f5f99438f80bbd4eac56d4733e4648e8616e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -16,6 +16,7 @@ La prochaine version est la 0.3.1-alpha.
 - Exige `phil/commerce-bundle` 0.8.1, dont il implémente les ports `SmallestQuantity` et `AllowedQuantities` : une
   commande rapide dit le minimum, le maximum et l'incrément d'une règle dans son aperçu.
 - `QuantityRefused` implémente `QuantityRefusal` du noyau, à quoi les autres modules la reconnaissent.
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ### Corrigé
 

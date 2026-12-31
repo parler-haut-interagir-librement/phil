@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b489d5762c027773ad0f31eafc27efdceb2d0cf6366b1c820cd93186914cce64 -->
+<!-- phil-dev source-sha256=b199183a855ee68ae5fee9c0ccf45ea46fa2719df4c079e7e7ea8a607faf5244 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,7 @@ La prochaine version est la 0.2.1-alpha.
 
 - Exige `phil/commerce-bundle` 0.8.1, qui pose cette limite.
 - Refuse `phil/commerce-wholesale-bundle` avant la 0.3.1, dont les refus arrêtaient une commande rapide.
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ### Corrigé
 

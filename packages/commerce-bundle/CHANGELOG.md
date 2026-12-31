@@ -23,6 +23,10 @@ The next version is 0.8.1-alpha.
 - `Domain\Exception\QuantityRefusal`, an interface with the `messages` to show the buyer: `QuantityRefused` implements it,
   and so does the exception of a `UnitPriceResolver` that refuses a quantity.
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
+
 ### Fixed
 
 - A channel's name longer than 255 characters is refused when it is given: it reached the column, which the database

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=345c4f0bd51968ffb04463db5573c01775bc160b2dc8187078aa74ab7d73fc95 -->
+<!-- phil-dev source-sha256=fa90073e7680a882414e24360c9a1ea68e538bda64e6c54fa0cb061aea0d054b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,7 @@ La prochaine version est la 0.4.3-alpha.
 ### Modifié
 
 - Exige `symfony/translation-contracts` : les formulaires traduisent les erreurs qu'ils ajoutent.
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ## 0.4.2-alpha - 2026-12-29
 

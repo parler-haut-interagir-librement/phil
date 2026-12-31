@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=31a926a927c9c0b9347c15b275c42e45ba5cfc91197a6e788594fe32821e1118 -->
+<!-- phil-dev source-sha256=a46e271f77d476b67b14ddbfda260592eef301e967933808688549fe6befc6fe -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -10,6 +10,10 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 ## Non publié
 
 La prochaine version est la 0.6.1-alpha.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ### Corrigé
 

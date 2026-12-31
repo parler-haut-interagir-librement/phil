@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3f6c0cc78901043a77c38ab54bf980d183c2a6780f34c01f3078f62226b74a7c -->
+<!-- phil-dev source-sha256=37485ceda6d2e620f31802cfa3bf245234a7d0d4ee3077d5b2646dd2da8d70f8 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/commerce-payment-plans-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ## 0.2.0-alpha - 2026-12-29
 

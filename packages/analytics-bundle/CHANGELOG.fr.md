@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5a61acbf32761b170bc3a339e739759da111bd7e7935360347261304eb7edadd -->
+<!-- phil-dev source-sha256=d0d07b68a764b0ba0584694e403a3eb442252888e0cd04c98d0a31a66880fd9b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/analytics-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.3-alpha.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ## 0.4.2-alpha - 2026-12-29
 

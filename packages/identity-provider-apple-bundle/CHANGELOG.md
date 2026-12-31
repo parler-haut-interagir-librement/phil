@@ -15,6 +15,10 @@ The next version is 0.2.2-alpha.
 - Requires `phil/identity-provider-bundle` 0.10.0-alpha, its latest security release; earlier versions are no longer
   accepted.
 
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
+
 ## 0.2.1-alpha - 2026-12-29
 
 ### Changed

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7facc2cac869eab633b2e8409c6c175fdcfec2f70e9575b05c7cbe838055d056 -->
+<!-- phil-dev source-sha256=a0d660ebcba494e036713ced3339305af8715bd6abe5af7a917d706a5c12a9a4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,10 @@ La prochaine version est la 0.2.2-alpha.
 
 - Exige `phil/identity-provider-bundle` 0.10.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
   plus acceptées.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ## 0.2.1-alpha - 2026-12-29
 

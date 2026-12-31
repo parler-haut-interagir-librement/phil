@@ -22,6 +22,7 @@ The next version is 0.4.1-alpha.
 
 - Requires `phil/commerce-bundle` 0.8.1, which finds that issue and gives the smallest quantity of a sellable.
 - Refuses `phil/commerce-wholesale-bundle` before 0.3.1, whose quantity rules made a product page fail.
+- Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
 
 ### Fixed
 

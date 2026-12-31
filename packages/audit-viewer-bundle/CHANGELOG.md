@@ -6,6 +6,14 @@ All notable changes to `phil/audit-viewer-bundle` will be documented in this fil
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.5-alpha.
+
+### Changed
+
+- Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
+
 ## 0.2.4-alpha - 2026-12-29
 
 ### Changed

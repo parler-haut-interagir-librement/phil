@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b5fba88eb2f2fb9552baad7a96fe614f4a08d87a01483191c255d9e4e4910ce4 -->
+<!-- phil-dev source-sha256=122fd95bb650035d3fc86d9fc3a9c582e1fbda43f84f368d61a1c1cba486be71 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,6 +23,10 @@ La prochaine version est la 0.8.1-alpha.
   le maximum et le pas d'une ligne, pour une page qui les dit avant que le panier refuse une quantité.
 - `Domain\Exception\QuantityRefusal`, une interface avec les `messages` à montrer à l'acheteur : `QuantityRefused`
   l'implémente, de même que l'exception d'un `UnitPriceResolver` qui refuse une quantité.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ### Corrigé
 

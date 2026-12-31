@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=8a73a0a82fbddb8741d2063a10c1d4bc35765aefcd22772841e8b92cbd86ab89 -->
+<!-- phil-dev source-sha256=69d2a7928fe78877585122639cf7eafb2e192dee766d120e55329203dce9fe9b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/accounting-export-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.5-alpha.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ## 0.1.4-alpha - 2026-12-29
 

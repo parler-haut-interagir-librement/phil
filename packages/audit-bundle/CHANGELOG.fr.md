@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5bb262956c600c397608acc2e5995631d52d9c2310d27a12d386c02bb32046f5 -->
+<!-- phil-dev source-sha256=a86c60b253eec60689dea256ac15f7eff894a575f70547d8ba2e6091ed97adb1 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/audit-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.4.4-alpha.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ## 0.4.3-alpha - 2026-12-29
 

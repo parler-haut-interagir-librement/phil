@@ -28,7 +28,7 @@
         "phil/contact-bundle": "^0.2.4@dev",
         "phil/content-bundle": "^0.6@dev",
         "phil/ddd": "^0.1@dev",
-        "phil/ddd-bundle": "^0.5@dev || ^0.6@dev",
+        "phil/ddd-bundle": "^0.5@dev || ^0.6@dev || ^0.7@dev",
         "phil/geo": "^0.1.2@dev || ^0.2@dev",
         "phil/geo-bundle": "^0.3.1@dev",
         "phil/indexing-consent": "^0.1@dev",

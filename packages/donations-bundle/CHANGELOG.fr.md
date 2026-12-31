@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4709727bd405784cb177455d284f13ecb78b7c28d92910251efc4db1fc11047f -->
+<!-- phil-dev source-sha256=9beea4934ba3acfe0f3eb165cd2eba79540864302f9603e0ea682129e32280d4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/donations-bundle` seront consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/fr/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ## 0.1.1-alpha - 2026-12-29
 

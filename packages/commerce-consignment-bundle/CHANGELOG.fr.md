@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1b9cc48f75a1f089d031dbd02ecf7451f8075f3e2765f7573e567d8bf1330fee -->
+<!-- phil-dev source-sha256=893c96bdd35e47a4c43448e15894f9c3964c88958ab4cc07af253906c7d839f5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/commerce-consignment-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.5.1-alpha.
+
+### Modifié
+
+- Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 
 ## 0.5.0-alpha - 2026-12-29
 

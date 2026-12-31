@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c8409f64337182211165f93aa579d0aa60b451ff62a200db22629ea6faa56fdf -->
+<!-- phil-dev source-sha256=f677d460e46ae394077dfb6dcb7e3d28d357fc10916eaf7e1ee3e14e802e93c2 -->
 # Installation
 
 ## Prérequis
@@ -10,7 +10,7 @@
 | `phil/barcode` | ^0.2@dev | Les EAN, UPC et ISBN d'un produit, vérifiés et lus comme un GTIN |
 | `phil/commerce-bundle` | ^0.8@dev | Le noyau auquel le module se branche : `SellableResolver`, `UnitPriceResolver`, `SellableAvailability`, `OrderPurchased` |
 | `phil/ddd` | ^0.1@dev | `InvalidValue` et `DomainError` |
-| `phil/ddd-bundle` | ^0.5@dev ou ^0.6@dev | Le vocabulaire commun des bundles qui ont une couche Domain |
+| `phil/ddd-bundle` | ^0.5@dev, ^0.6@dev ou ^0.7@dev | Le vocabulaire commun des bundles qui ont une couche Domain |
 | `phil/doctrine-behaviours` | ^0.4.1@dev | Les traductions des noms des produits |
 | `phil/locale-dimensions` | ^0.1@dev | Les locales servies et leurs chaînes de repli |
 | `phil/money` | ^0.1@dev ou ^0.2@dev | Les prix de base, les prix des grilles et les règles de prix |
