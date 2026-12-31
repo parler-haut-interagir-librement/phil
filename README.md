@@ -130,6 +130,7 @@ rules a change follows.
 | [`phil/contact-form-bundle`](https://github.com/parler-haut-interagir-librement/contact-form-bundle) | A "write to us" page for Symfony, protected from spam without a captcha. |
 | [`phil/passwords`](https://github.com/parler-haut-interagir-librement/passwords) | Tell people how guessable their password is, refuse the ones already leaked, and give them good ones. |
 | [`phil/upload-scan`](https://github.com/parler-haut-interagir-librement/upload-scan) | Every uploaded file through an antivirus before anyone else can open it. |
+| [`phil/zip-reader`](https://github.com/parler-haut-interagir-librement/zip-reader) | Read a ZIP archive somebody else made: size, number and compression ratio bounded, unsafe paths refused, checksums verified, nothing extracted to disk. |
 | [`phil/forms-autosave-bundle`](https://github.com/parler-haut-interagir-librement/forms-autosave-bundle) | A form's input kept while it is filled, restored after a reload, and forgotten once it is sent. |
 | [`phil/form-logic`](https://github.com/parler-haut-interagir-librement/form-logic) | Typed conditional logic for forms, evaluated alike in PHP and in a Stimulus controller with the server as judge, as a strict JsonLogic subset. |
 | [`phil/field-layout`](https://github.com/parler-haut-interagir-librement/field-layout) | Lay out edit forms in tabs and quarter-width rows, with per-placement texts and show or lock conditions the server enforces on every submit. |

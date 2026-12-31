@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1f6735c02c383e489d94dd1a3b1cbe0135473158d44d516d4447822023ea66a9 -->
+<!-- phil-dev source-sha256=c9eb9abf64e67960e16eb1921421ae8265afce6320b15afecc55767eb368e262 -->
 # PHIL
 
 **Parler Haut, Interagir Librement : des bibliothèques PHP et des bundles Symfony ouverts pour les sites qui publient,
@@ -132,6 +132,7 @@ règles que suit un changement.
 | [`phil/contact-form-bundle`](https://github.com/parler-haut-interagir-librement/contact-form-bundle) | Une page « écrivez-nous » pour Symfony, protégée du pourriel sans captcha. |
 | [`phil/passwords`](https://github.com/parler-haut-interagir-librement/passwords) | Dites aux gens à quel point leur mot de passe se devine, refusez ceux qui ont déjà fui et donnez-leur-en de bons. |
 | [`phil/upload-scan`](https://github.com/parler-haut-interagir-librement/upload-scan) | Chaque fichier téléversé passe par un antivirus avant que quiconque puisse l'ouvrir. |
+| [`phil/zip-reader`](https://github.com/parler-haut-interagir-librement/zip-reader) | Lire une archive ZIP faite par quelqu'un d'autre : taille, nombre et taux de compression bornés, chemins dangereux refusés, sommes de contrôle vérifiées, rien d'extrait sur le disque. |
 | [`phil/forms-autosave-bundle`](https://github.com/parler-haut-interagir-librement/forms-autosave-bundle) | La saisie d'un formulaire gardée pendant qu'on le remplit, rendue après un rechargement, oubliée une fois envoyée. |
 | [`phil/form-logic`](https://github.com/parler-haut-interagir-librement/form-logic) | Une logique conditionnelle typée pour les formulaires, évaluée pareil en PHP et dans un contrôleur Stimulus, le serveur ayant le dernier mot, en sous-ensemble strict de JsonLogic. |
 | [`phil/field-layout`](https://github.com/parler-haut-interagir-librement/field-layout) | Disposez les formulaires d'édition en onglets et en rangées de quarts de largeur, avec des textes par emplacement et des conditions d'affichage ou de verrouillage que le serveur impose à chaque soumission. |

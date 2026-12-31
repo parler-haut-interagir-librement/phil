@@ -1,0 +1,49 @@
+{
+    "name": "phil/zip-reader",
+    "description": "Read a ZIP archive somebody else made: size, number and compression ratio bounded, unsafe paths refused, checksums verified, nothing extracted to disk.",
+    "license": "MIT",
+    "type": "library",
+    "keywords": [
+        "zip",
+        "archive",
+        "reader",
+        "security",
+        "zip-bomb",
+        "zip-slip"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-mbstring": "*",
+        "ext-zip": "*"
+    },
+    "require-dev": {
+        "ext-zlib": "*",
+        "phpunit/phpunit": "^13.4"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\ZipReader\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\ZipReader\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
