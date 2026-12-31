@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\PrivacyBundle\Tests\Unit\Application\Handler;
 
 use DateTimeImmutable;
+use LogicException;
 use Override;
 use Phil\PrivacyBundle\Application\AccountDeletion\AccountDeletions;
 use Phil\PrivacyBundle\Application\AccountDeletion\DeletionWorkflow;
@@ -35,6 +36,7 @@ use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\MemoryExportArchive;
 use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\RecordingPurger;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 use Symfony\Component\Clock\MockClock;
 use Symfony\Component\Lock\LockFactory;
 use Symfony\Component\Lock\Store\InMemoryStore;
@@ -116,10 +118,31 @@ final class HandlersTest extends TestCase
         self::assertSame(ProcessDueAccountDeletionsHandler::BATCH, $reset->calls);
     }
 
+    public function testASweepWithoutServicesToResetNamesItsFailures(): void
+    {
+        $clock = new MockClock('2026-01-01T00:00:00Z');
+        $archive = new MemoryExportArchive();
+        $archive->purgeFails = true;
+        $deletions = $this->deletions(new MemoryAccountDeletions(), $archive, $clock);
+        $due = $deletions->request(DataSubject::fromString('m1'));
+        $clock->modify('+30 days');
+        $bus = self::createStub(MessageBusInterface::class);
+        $bus->method('dispatch')->willThrowException(new LogicException());
+
+        try {
+            new ProcessDueAccountDeletionsHandler($deletions, $bus)();
+            self::fail('A sweep with failures ends in failure.');
+        } catch (AccountDeletionSweepFailed $sweepFailed) {
+            self::assertSame([[$due->id => 'LogicException'], 'UnexpectedValueException'], [$sweepFailed->failures, $sweepFailed->purge]);
+        }
+    }
+
     public function testATransportThatIsDownStopsTheSweep(): void
     {
         $clock = new MockClock('2026-01-01T00:00:00Z');
-        $deletions = $this->deletions(new MemoryAccountDeletions(), new MemoryExportArchive(), $clock);
+        $archive = new MemoryExportArchive();
+        $archive->files['old'] = ['zip', $clock->now()];
+        $deletions = $this->deletions(new MemoryAccountDeletions(), $archive, $clock);
         $deletions->request(DataSubject::fromString('m1'));
         $deletions->request(DataSubject::fromString('m2'));
         $clock->modify('+30 days');
@@ -127,9 +150,37 @@ final class HandlersTest extends TestCase
         $bus = self::createMock(MessageBusInterface::class);
         $bus->expects($this->once())->method('dispatch')->willThrowException(new TransportException('The broker is down.'));
 
-        $this->expectExceptionObject(new TransportException('The broker is down.'));
+        try {
+            new ProcessDueAccountDeletionsHandler($deletions, $bus)();
+            self::fail('A broker that is down is reported.');
+        } catch (TransportException $transportException) {
+            self::assertSame('The broker is down.', $transportException->getMessage());
+        }
 
-        new ProcessDueAccountDeletionsHandler($deletions, $bus)();
+        self::assertSame([], $archive->files, 'The expired exports are deleted all the same.');
+    }
+
+    public function testAPurgeOfTheExportsThatFailsDoesNotHoldTheSweep(): void
+    {
+        $clock = new MockClock('2026-01-01T00:00:00Z');
+        $archive = new MemoryExportArchive();
+        $archive->purgeFails = true;
+        $deletions = $this->deletions(new MemoryAccountDeletions(), $archive, $clock);
+        $due = $deletions->request(DataSubject::fromString('m1'));
+        $clock->modify('+30 days');
+        $bus = self::createMock(MessageBusInterface::class);
+        $bus->expects($this->once())->method('dispatch')->with(new AdvanceAccountDeletion($due->id))->willReturn(new Envelope(new stdClass()));
+        $reset = new CountingReset();
+
+        try {
+            new ProcessDueAccountDeletionsHandler($deletions, $bus, $reset)();
+            self::fail('A sweep with failures ends in failure.');
+        } catch (AccountDeletionSweepFailed $sweepFailed) {
+            self::assertSame([[], 'UnexpectedValueException'], [$sweepFailed->failures, $sweepFailed->purge]);
+            self::assertSame('0 account deletion(s) failed: the purge of the expired exports with UnexpectedValueException; the next sweep comes back to them.', $sweepFailed->getMessage());
+        }
+
+        self::assertSame(1, $reset->calls);
     }
 
     public function testAMessageCarriesAnIdentifierAndNothingElse(): void

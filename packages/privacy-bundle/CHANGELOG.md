@@ -17,6 +17,9 @@ The next version is 0.7.1-alpha.
   read the 100 oldest requests only, so that 100 of them in failure held every later one for ever. Both now read all
   that is due, go on after a failure, reset the services after it, and report it at the end by the identifier of the
   request and the class of the error.
+- The exports that have expired are deleted first, by the sweep and by `phil:privacy:deletions`. They were deleted last:
+  a deletion that failed, or a transport that was down, kept the personal data of others past the time they were
+  promised. A purge that fails does not hold the deletions, and is reported with them.
 
 ## 0.7.0-alpha - 2026-12-26
 

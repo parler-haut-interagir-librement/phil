@@ -35,6 +35,15 @@ final readonly class ProcessDueAccountDeletionsHandler
     public function __invoke(): void
     {
         $failures = [];
+        $purge = null;
+
+        // First, so that a transport that is down keeps no export past its time.
+        try {
+            $this->deletions->purgeExpiredExports();
+        } catch (Throwable $throwable) {
+            $purge = get_debug_type($throwable);
+            $this->resetter?->reset();
+        }
 
         foreach ($this->deletions->due(self::BATCH) as $id) {
             try {
@@ -47,10 +56,8 @@ final readonly class ProcessDueAccountDeletionsHandler
             }
         }
 
-        $this->deletions->purgeExpiredExports();
-
-        if ([] !== $failures) {
-            throw new AccountDeletionSweepFailed($failures);
+        if ([] !== $failures || null !== $purge) {
+            throw new AccountDeletionSweepFailed($failures, $purge);
         }
     }
 }

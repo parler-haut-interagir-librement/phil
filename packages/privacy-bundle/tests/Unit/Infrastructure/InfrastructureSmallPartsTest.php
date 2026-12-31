@@ -238,6 +238,36 @@ final class InfrastructureSmallPartsTest extends TestCase
         self::assertSame(ProcessDeletionsCommand::BATCH, $reset->calls);
     }
 
+    public function testAPurgeOfTheExportsThatFailsDoesNotHoldTheDeletions(): void
+    {
+        $clock = new MockClock('2026-01-01T00:00:00Z');
+        $archive = new MemoryExportArchive();
+        $archive->purgeFails = true;
+        $deletions = $this->deletions(new RecordingEraser('members'), $clock, $archive);
+        $due = $deletions->request(DataSubject::fromString('member-1'));
+        $clock->modify('+30 days');
+        $reset = new CountingReset();
+        $tester = new CommandTester(new ProcessDeletionsCommand($deletions, $reset));
+
+        self::assertSame(Command::FAILURE, $tester->execute([]));
+        self::assertSame("expired exports: failed with UnexpectedValueException\n".$due->id.": erased\n", $tester->getDisplay());
+        self::assertSame(1, $reset->calls);
+    }
+
+    public function testTheFailuresAreNamedWithoutServicesToReset(): void
+    {
+        $clock = new MockClock('2026-01-01T00:00:00Z');
+        $archive = new MemoryExportArchive();
+        $archive->purgeFails = true;
+        $deletions = new AccountDeletions(new MemoryAccountDeletions(), DeletionWorkflow::create(), new LockFactory(new InMemoryStore()), new SubjectExport([new BrokenSubjectExporter()]), new SubjectErasure([]), $archive, $clock, 'P30D', 'P7D');
+        $due = $deletions->request(DataSubject::fromString('broken'));
+        $clock->modify('+30 days');
+        $tester = new CommandTester(new ProcessDeletionsCommand($deletions));
+
+        self::assertSame(Command::FAILURE, $tester->execute([]));
+        self::assertSame("expired exports: failed with UnexpectedValueException\n".$due->id.": failed with RuntimeException\n", $tester->getDisplay());
+    }
+
     public function testTheServicesAreResetAfterAnIncompleteErasure(): void
     {
         $clock = new MockClock('2026-01-01T00:00:00Z');

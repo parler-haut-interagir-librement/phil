@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=53d1bcac0622deab79a778f9e89c5599bf6bbbc60ad222d3fe2beaedc2024db5 -->
+<!-- phil-dev source-sha256=71972b064e7197b496f7329a7c2a4ffe30c6d0a342920799220f7c9d2afdae86 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,9 @@ La prochaine version est la 0.7.1-alpha.
   les deux ne lisaient que les 100 demandes les plus anciennes, si bien que 100 demandes en échec retenaient pour
   toujours les suivantes. Les deux lisent maintenant tout ce qui est échu, continuent après un échec, remettent alors
   les services à neuf, et le signalent à la fin par l'identifiant de la demande et la classe de l'erreur.
+- Les exports expirés sont supprimés d'abord, par le balayage et par `phil:privacy:deletions`. Ils l'étaient en
+  dernier : une suppression en échec, ou un transport en panne, gardait les données d'autres personnes au-delà du délai
+  promis. Une purge qui échoue ne retient pas les suppressions, et se signale avec elles.
 
 ## 0.7.0-alpha - 2026-12-26
 

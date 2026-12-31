@@ -244,7 +244,7 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 |---|---|---|
 | `ErasureIncomplete` | `RuntimeException`; `$completed` reports, `$failures` by module, none chained as the previous exception; `after($completed, $failures)` | Implemented |
 | `AccountErasureIncomplete` | `RuntimeException`, thrown to Messenger by `AdvanceAccountDeletionHandler`; `$deletionId`, `$modules`, no previous exception; `of($deletionId, $erasure)` | Implemented |
-| `AccountDeletionSweepFailed` | `RuntimeException`, thrown to Messenger by `ProcessDueAccountDeletionsHandler` once every request is sent; `$failures`, the class of the failure by request, no previous exception | Implemented |
+| `AccountDeletionSweepFailed` | `RuntimeException`, thrown to Messenger by `ProcessDueAccountDeletionsHandler` once every request is sent; `$failures`, the class of the failure by request, and `$purge`, that of the purge of the expired exports, no previous exception | Implemented |
 | `MisconfiguredPrivacy` | `LogicException`; `duplicateModule()`, `duplicatePurger()`, `missingPurger()`, `userWithoutSubject()`, `erasureLease()` | Implemented |
 | `ModuleErasureFailed` | `RuntimeException`, thrown to Messenger by `EraseModuleHandler`; names the request and the module, no previous exception; `of($requestId, $module)` | Implemented |
 | `AccountDeletionBusy` | `RuntimeException`; another process holds the lock of this person | Implemented |

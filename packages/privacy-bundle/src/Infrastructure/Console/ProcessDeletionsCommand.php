@@ -20,7 +20,7 @@ use Throwable;
  * Runs the account deletions whose delay is over, for an application without a scheduler. It names requests by their
  * identifier and never the person, nor the text of an exception, which may quote them.
  *
- * A request that fails does not hold the others. The services are reset after it, as Messenger does between two
+ * A request that fails does not hold the others, nor does a purge of the expired exports. The services are reset after it, as Messenger does between two
  * messages: a database error closes the entity manager, which would fail every request after it.
  */
 #[AsCommand(name: 'phil:privacy:deletions', description: 'Runs the account deletions whose delay is over')]
@@ -40,6 +40,15 @@ final class ProcessDeletionsCommand extends Command
     {
         $status = Command::SUCCESS;
 
+        // First, so that nothing the deletions meet keeps an export past its time.
+        try {
+            $this->deletions->purgeExpiredExports();
+        } catch (Throwable $throwable) {
+            $output->writeln(\sprintf('expired exports: failed with %s', get_debug_type($throwable)));
+            $status = Command::FAILURE;
+            $this->resetter?->reset();
+        }
+
         foreach ($this->deletions->due(self::BATCH) as $id) {
             try {
                 $place = $this->deletions->advance($id);
@@ -54,8 +63,6 @@ final class ProcessDeletionsCommand extends Command
                 $this->resetter?->reset();
             }
         }
-
-        $this->deletions->purgeExpiredExports();
 
         return $status;
     }
