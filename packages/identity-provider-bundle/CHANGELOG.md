@@ -14,6 +14,11 @@ The next version is 0.9.2-alpha.
 `doctrine:migrations:diff` writes, which widens two columns and keeps every row. See
 [Upgrading from 0.9.1](doc/installation.md#upgrading-from-091).
 
+### Security
+
+- The access of an application whose identifier has a dot can be withdrawn: the route refused it, and the page of the
+  sessions failed where the router checks the requirements strictly.
+
 ### Fixed
 
 - A client may send a `nonce` of up to 2048 bytes, as the authorization request allows, and register a resource of up to

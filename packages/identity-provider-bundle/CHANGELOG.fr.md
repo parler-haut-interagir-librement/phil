@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=993b9ba8dd556cad8b3e6faeaf9cf22d9dc5e593855d060cc30ab7ef45835380 -->
+<!-- phil-dev source-sha256=387173c9cf7fc7aabb41d9fdcec0f2bb2661df60ad56af5b58188aee5d1c1baa -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -14,6 +14,11 @@ La prochaine version est la 0.9.2-alpha.
 **À la mise à niveau** : avec le fournisseur OpenID Connect et son stockage Doctrine, exécutez la migration que le
 prochain `doctrine:migrations:diff` écrit, qui agrandit deux colonnes et garde chaque ligne. Voir
 [Mise à niveau depuis 0.9.1](doc/fr/installation.md#mise-à-niveau-depuis-091).
+
+### Sécurité
+
+- L'accès d'une application dont l'identifiant a un point peut être retiré : la route le refusait, et la page des
+  sessions tombait en erreur là où le routeur vérifie strictement les contraintes.
 
 ### Corrigé
 
