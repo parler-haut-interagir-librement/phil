@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=97c5ca8978a796c8a19e0092968db52617fd078cf2f7115a2cbf93d9eae4f094 -->
+<!-- phil-dev source-sha256=7558ee45679ecb8064ef566ac08b1080866783bd01f2122013d545b8a4b527d2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.4.1-alpha.
+La prochaine version est la 0.5.0-alpha.
 
 **À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
 `qa`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.

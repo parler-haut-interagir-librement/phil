@@ -21,6 +21,10 @@ The next version is 0.3.0-alpha.
 - `Astronomy\Moon::position()`, the Moon's longitude, latitude and distance by chapter 47 of Meeus; `Sun::distance()`,
   `Sun::obliquity()` and `Sun::nutation()`.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Fixed
 
 - The lunar eclipse of 2027 July 18, which only grazes the penumbra, was missing, and so were ten others of NASA's

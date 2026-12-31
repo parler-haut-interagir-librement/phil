@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ecda37e7e3ed73ab6cf2d43c631ea329653ae496a3418aa86a14231a3aee64c0 -->
+<!-- phil-dev source-sha256=73376d78d2653b26450166e501a7863b717b077791946ce0fefbb3e4b4d53c96 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.2-alpha.
+La prochaine version est la 0.5.0-alpha.
 
 **À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
 `certificates`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.

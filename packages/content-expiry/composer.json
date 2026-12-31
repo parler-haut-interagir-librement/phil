@@ -25,7 +25,7 @@
         "ext-filter": "*",
         "ext-mbstring": "*",
         "doctrine/dbal": "^4.6",
-        "phil/content-bundle": "^0.6@dev",
+        "phil/content-bundle": "^0.6@dev || ^0.7@dev",
         "phil/locale-dimensions": "^0.1@dev",
         "phil/ux-kit-bundle": "^0.11@dev",
         "psr/clock": "^1.0",

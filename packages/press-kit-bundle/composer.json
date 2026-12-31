@@ -25,7 +25,7 @@
         "ext-mbstring": "*",
         "ext-zip": "*",
         "doctrine/dbal": "^4.6",
-        "phil/media-bundle": "^0.8@dev",
+        "phil/media-bundle": "^0.8@dev || ^0.9@dev",
         "psr/clock": "^1.0",
         "symfony/clock": "^8.2",
         "symfony/config": "^8.2",
@@ -49,7 +49,7 @@
         "symfony/yaml": "^8.2"
     },
     "conflict": {
-        "phil/share-links": "<0.1.1"
+        "phil/share-links": "<0.2"
     },
     "suggest": {
         "doctrine/doctrine-bundle": "To give the doctrine store its connection",

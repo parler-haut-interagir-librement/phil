@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=232dd52ff58a80f4dcf541a2d752acc56ee223ebea145ed00c798433577976fc -->
+<!-- phil-dev source-sha256=cb1eb8c4e02ff461771456f602b5fabd4f5e455ebf0c72f16d449e9488ae2a62 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/roadmap-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/notifications-bundle` 0.10, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.9.
 
 ## 0.2.0-alpha - 2026-12-29
 

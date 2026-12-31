@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=40e75dbb424531acb650384fd13138a05472f9cdea01c63ab0e82aadec103fa1 -->
+<!-- phil-dev source-sha256=798df9f32aa8ad06e6bcd400211addb3da0cec76037dfaaf8146ee8389686829 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.6.1-alpha.
+La prochaine version est la 0.7.0-alpha.
 
 **À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
 `commerce.returns`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.
@@ -28,6 +28,7 @@ La prochaine version est la 0.6.1-alpha.
 ### Modifié
 
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
+- Accepte `phil/commerce-bundle` 0.9, la version mineure qu'ouvre sa branche principale, ainsi que 0.8.
 
 ## 0.6.0-alpha - 2026-12-29
 

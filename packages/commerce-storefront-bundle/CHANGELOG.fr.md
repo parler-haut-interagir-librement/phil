@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2ee484aace59f67d30f2e0f6935009266ecf7cc62c7a32aad14742cb4bf963d5 -->
+<!-- phil-dev source-sha256=c367ff265966c10d332f28f3ef23b1a192d3e35ff654b9a31b064e7e21c7e816 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.4.1-alpha.
+La prochaine version est la 0.5.0-alpha.
 
 ### Ajouté
 
@@ -21,7 +21,7 @@ La prochaine version est la 0.4.1-alpha.
 
 ### Modifié
 
-- Exige `phil/commerce-bundle` 0.8.1, qui trouve ce problème et donne la plus petite quantité d'un article.
+- Exige `phil/commerce-bundle` 0.9, qui trouve ce problème et donne la plus petite quantité d'un article.
 - Refuse `phil/commerce-wholesale-bundle` avant la 0.3.1, dont les règles de quantité faisaient échouer une page de
   produit.
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.

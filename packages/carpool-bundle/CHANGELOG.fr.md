@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d0f32a8508bee355d01fc18a429593fd0a1274215d90c44e033e166c1b84a854 -->
+<!-- phil-dev source-sha256=b9505823517317a2aaca362ca6040187fe148f0b03de7ecd5e192280e66f89ae -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/carpool-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/notifications-bundle` 0.10, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.9.
 
 ## 0.2.0-alpha - 2026-12-29
 

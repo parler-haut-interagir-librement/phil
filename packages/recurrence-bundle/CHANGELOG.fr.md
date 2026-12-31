@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90f85e14e3498378d3972ff4ebda1b3267dcbbc17a0b8aa7fd374ad3e0181763 -->
+<!-- phil-dev source-sha256=21ed9b152254622cf37fb40b119bf7228395bcd0c29dd6f0506bc4122227df29 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,6 +13,10 @@ La prochaine version est la 0.2.4-alpha.
 
 **À la mise à niveau** : exécutez la migration que le prochain `doctrine:migrations:diff` écrit, qui agrandit à
 1024 caractères les colonnes de type `phil_rrule` et garde chaque ligne.
+
+### Modifié
+
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

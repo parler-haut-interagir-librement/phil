@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9a67ae1d0afd07c31ca874738438dfbb6395c4d987a1a3f9c6f84c3c4ca7e622 -->
+<!-- phil-dev source-sha256=00621c229d2bd1258ee7f11402adf9aecbec58e622383ee8dac08e3edf35e6e7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,8 +13,9 @@ La prochaine version est la 0.4.2-alpha.
 
 ### Modifié
 
-- Les exigences de développement acceptent `phil/reservation-bundle` 0.3, la version mineure qu'ouvre sa branche
-  principale, ainsi que 0.2.
+- Les dépendances de développement prennent `phil/reservation-bundle` 0.3, sa dernière version de sécurité, et aucune
+  antérieure.
+- Refuse `phil/reservation-bundle` avant la 0.3, sa dernière version de sécurité, quand il est installé.
 
 ## 0.4.1-alpha - 2026-12-29
 

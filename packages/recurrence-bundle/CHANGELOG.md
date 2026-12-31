@@ -13,6 +13,10 @@ The next version is 0.2.4-alpha.
 **When upgrading**: run the migration that the next `doctrine:migrations:diff` writes, which widens the columns of type
 `phil_rrule` to 1024 characters and keeps every row.
 
+### Changed
+
+- The development requirements name `phil/bench`, which runs the benchmarks.
+
 ### Fixed
 
 - A rule of up to 1024 characters is stored, whose lists of days or positions an imported calendar may hold; a longer

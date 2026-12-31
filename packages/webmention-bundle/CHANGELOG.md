@@ -8,7 +8,9 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.3.0-alpha. The [upgrade notes](UPGRADE.md) give the steps.
+The next version is 0.3.0-alpha.
+
+The [upgrade notes](UPGRADE.md) give the steps.
 
 ### Added
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f2dbcc277c1a5a42b46efa84dc574bb06efb1edb649ac0e29422f89aefbae37e -->
+<!-- phil-dev source-sha256=03a0e9e7ba33ee537c4f47f495ffee382c5e85f7fa72476bf0be04228e5800b2 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,13 +9,18 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.9.1-alpha.
+La prochaine version est la 0.10.0-alpha.
 
 ### Ajouté
 
 - `DeliveryGuard` : un service de l'application ou d'un bundle dit si une notification en file tient encore à sa
   livraison. Une notification refusée finit en `DeliveryStatus::Withdrawn`, sans que rien soit gardé ni envoyé ; un
   `match` sur les statuts doit prévoir ce cas.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/sms-bundle` 0.4, la version mineure qu'ouvre sa branche principale,
+  ainsi que 0.3.
 
 ## 0.9.0-alpha - 2026-12-29
 

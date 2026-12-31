@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a6e85c5520b934a6db3a57bb544a0d172283086764c1f80be3505d1e5afa2a07 -->
+<!-- phil-dev source-sha256=124adf11eec52747bbcbe042849b3d19c862d892de554a2b40cd57a4a514e786 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -15,6 +15,8 @@ La prochaine version est la 0.1.8-alpha.
 
 - Les dépendances de développement prennent `phil/content-bundle` 0.6, la version mineure qui sort avec lui, et
   aucune plus ancienne.
+- Les dépendances de développement acceptent `phil/content-bundle` 0.7, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.6.
 
 ### Corrigé
 

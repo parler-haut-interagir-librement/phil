@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f0bee94e5e3818b4ce018b53660a4d9a19229838847508c2173102fbeac83882 -->
+<!-- phil-dev source-sha256=391adec0d2cc43860fbbac6208b1c7d68949ce22fa2339ceecc55c9a350fbb8b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,11 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.1.2-alpha.
+La prochaine version est la 0.2.0-alpha.
 
 ### Sécurité
 
-- Exige `phil/share-links` 0.1.1, qui vérifie le mot de passe d'un lien en entier : avant elle, un autre mot de passe qui
+- Exige `phil/share-links` 0.2, qui vérifie le mot de passe d'un lien en entier : avant elle, un autre mot de passe qui
   ne différait qu'après le 72e octet, ou après un octet nul, ouvrait le lien. La version antérieure n'est plus acceptée.
   Un lien dont le mot de passe dépasse 72 octets ne s'ouvre plus avec lui : créez-en un nouveau, et révoquez l'ancien.
 - `DbalShareLinkStore` écrit l'alerte et la révocation d'un lien chacune dans un seul `UPDATE` conditionnel : une ouverture

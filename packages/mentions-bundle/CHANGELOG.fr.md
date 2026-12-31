@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3b174667e21045daad86642b05948721d11aed66ebd2ad0cdb795df27262f7df -->
+<!-- phil-dev source-sha256=da4bddf862adc3c74dbbe45820a27dade32a22462b6f07477d817fc5305315b6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,7 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.3.3-alpha.
+La prochaine version est la 0.4.0-alpha.
 
 **À la mise à niveau :** si l'application avait enregistré son propre exportateur ou effaceur sous le nom de module
 `mentions`, retirez-le : phil/privacy-bundle refuse deux modules du même nom.
@@ -17,6 +17,7 @@ La prochaine version est la 0.3.3-alpha.
 ### Modifié
 
 - Accepte `phil/comments-bundle` 0.5, la version mineure qu'ouvre sa branche principale, en plus de 0.4.
+- Accepte `phil/notifications-bundle` 0.10, la version mineure qu'ouvre sa branche principale, ainsi que 0.9.
 
 ### Sécurité
 

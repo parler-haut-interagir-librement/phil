@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=7312405a5c8d611ebd90cc109472f5f99438f80bbd4eac56d4733e4648e8616e -->
+<!-- phil-dev source-sha256=6023647ee4be765712d2d673c3d0bef24825dce312590eb4dee6d8309495a1a6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -13,7 +13,7 @@ La prochaine version est la 0.3.1-alpha.
 
 ### Modifié
 
-- Exige `phil/commerce-bundle` 0.8.1, dont il implémente les ports `SmallestQuantity` et `AllowedQuantities` : une
+- Exige `phil/commerce-bundle` 0.9, dont il implémente les ports `SmallestQuantity` et `AllowedQuantities` : une
   commande rapide dit le minimum, le maximum et l'incrément d'une règle dans son aperçu.
 - `QuantityRefused` implémente `QuantityRefusal` du noyau, à quoi les autres modules la reconnaissent.
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
@@ -24,7 +24,7 @@ La prochaine version est la 0.3.1-alpha.
   demandait le prix d'une seule unité : `SmallestAllowedQuantity` dit aux pages la plus petite quantité permise. Mettez
   aussi la boutique à jour, en 0.4.1.
 - Une commande rapide de `phil/commerce-quick-order-bundle` s'arrêtait sur une quantité qu'une règle refuse : mettez-le
-  aussi à jour, en 0.2.1.
+  aussi à jour, en 0.3.0.
 - Le nom d'un groupe de clients de plus de 255 caractères est refusé : il atteignait la colonne, que la base refusait
   par une erreur, ou que MySQL coupait sans rien dire hors de son mode strict.
 - Le nom d'un acheteur dans un groupe est compté en caractères, comme la colonne le compte : 200 lettres accentuées

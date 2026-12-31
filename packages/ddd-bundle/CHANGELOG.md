@@ -8,6 +8,8 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
+The next version is 0.7.0-alpha.
+
 The entities of a context need no configuration, and a file out of its context can stop the build.
 
 ### Added

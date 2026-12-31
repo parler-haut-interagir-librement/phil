@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=d37db38ff49fceafbfda7231cd4657dec5cf0c73c18d5eeb8d172aa89c63dc33 -->
+<!-- phil-dev source-sha256=d5aac13017fff857ee0c69d00f28bd8d88d231d7494a9c7f94268b8db0359c6e -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -34,6 +34,8 @@ La prochaine version est la 0.3.0-alpha.
   même `UID` avec `STATUS:CANCELLED` et un `SEQUENCE` plus haut, alors que l'événement restait comme si la séance avait
   toujours lieu. Appelez d'abord `ProgrammeCalendar::unpublish()` pour retirer plutôt l'événement. Voir
   [Le calendrier](doc/fr/programme.md#le-calendrier).
+- Les dépendances de développement acceptent `phil/commerce-bundle` 0.9, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.8.
 
 ## 0.2.1-alpha - 2026-12-29
 

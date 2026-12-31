@@ -24,6 +24,7 @@ The next version is 0.4.3-alpha.
 - Declares `ext-ctype`, which reads the page number of the query string.
 - Requires `symfony/translation-contracts`: the forms translate the errors they add.
 - Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
+- Accepts `phil/content-bundle` 0.7, the minor version its main branch opens, as well as 0.6.
 
 ## 0.4.2-alpha - 2026-12-29
 

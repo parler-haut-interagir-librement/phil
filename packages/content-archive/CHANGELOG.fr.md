@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=53826789db3d9b7f95e2e719053e0790d88450f54aaa3f81348d7cee630a5f5a -->
+<!-- phil-dev source-sha256=ed6889c3f07146f08e100477d361e75492c0bec484957438fa474a201f6250f6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -19,7 +19,8 @@ La prochaine version est la 0.2.0-alpha.
 
 ### Modifié
 
-- Les dépendances de développement prennent `phil/share-links` 0.1.1, sa version de sécurité, et aucune plus ancienne.
+- Les dépendances de développement prennent `phil/share-links` 0.2, sa version de sécurité, et aucune plus ancienne.
+- Refuse `phil/share-links` avant la 0.2, sa dernière version de sécurité, quand il est installé.
 
 ## 0.1.0-alpha - 2026-12-29
 

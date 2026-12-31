@@ -13,6 +13,10 @@ The next version is 0.1.3-alpha.
 ### Changed
 
 - Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
+- The development requirements accept `phil/commerce-bundle` 0.9, the minor version its main branch opens, as well as
+  0.8.
+- The development requirements accept `phil/notifications-bundle` 0.10, the minor version its main branch opens, as well
+  as 0.9.
 
 ## 0.1.2-alpha - 2026-12-29
 

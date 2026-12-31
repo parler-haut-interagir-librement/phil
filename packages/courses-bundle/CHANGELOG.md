@@ -22,7 +22,7 @@ erase again the people already erased: their enrollments are still there. An app
   a second chance in an access request, and deletes them in an erasure, which left them. The name of who decided a
   request leaves it too. See [Privacy](doc/course-model.md#privacy).
 - A training notice still in the queue is dropped when it is delivered if the learner was erased, completed the course
-  or started another cycle: it wrote their identifier back after an erasure. Requires `phil/notifications-bundle` 0.9.1
+  or started another cycle: it wrote their identifier back after an erasure. Requires `phil/notifications-bundle` 0.10
   when installed.
 - A SCORM activity gives no try past its limit: closing the page of the last one before its end, then launching the
   activity again, counted the failure and began another attempt all the same.
@@ -56,7 +56,7 @@ erase again the people already erased: their enrollments are still there. An app
 - `phil:courses:import-results` refuses a file whose first line lacks `learner`, `item` or `status`, or names a column
   twice, before it enrolls anyone.
 - A course is sold one unit at a time: an order charged several, and enrolled its buyer once. Requires
-  `phil/commerce-bundle` 0.8.1 when installed.
+  `phil/commerce-bundle` 0.9 when installed.
 - The transcript page shows the day of each completion in the site's time zone, the same in its `datetime`, and writes
   the credits as the locale does.
 - The documentation says what a dissolved group and a change of `ceu_hours` do to what came before.
@@ -74,6 +74,8 @@ erase again the people already erased: their enrollments are still there. An app
 - **Break**: `Enrollments::renew()` says whether it started the enrollment again, and leaves alone one that is not
   completed.
 - `phil:courses:training` fails, and `RunTrainingHandler` throws, when a notice could not be sent.
+- The development requirements take `phil/certificates-bundle` 0.5, its latest security release, and no earlier one.
+- Refuses `phil/certificates-bundle` before 0.5, its latest security release, when installed.
 
 ## 0.10.0-alpha - 2026-12-29
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=be4c6f95a4ab18a88f67d6c5299840639ae1f6c345e511483d39d2f2783c2a0f -->
+<!-- phil-dev source-sha256=b7ab7c243b0f366110f1b989df00cd3e8b7fe6311848556b27313e3e85ea278b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -25,6 +25,7 @@ La prochaine version est la 0.4.3-alpha.
 - Déclare `ext-ctype`, qui lit le numéro de page de la chaîne de requête.
 - Exige `symfony/translation-contracts` : les formulaires traduisent les erreurs qu'ils ajoutent.
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
+- Accepte `phil/content-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
 
 ## 0.4.2-alpha - 2026-12-29
 

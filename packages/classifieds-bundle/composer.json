@@ -27,7 +27,7 @@
         "doctrine/dbal": "^4.6",
         "doctrine/orm": "^3.8",
         "phil/listings": "^0.2@dev",
-        "phil/media-bundle": "^0.8@dev",
+        "phil/media-bundle": "^0.8@dev || ^0.9@dev",
         "phil/money": "^0.2@dev",
         "phil/structured-data": "^0.2@dev",
         "phil/url": "^0.3.1@dev",

@@ -12,7 +12,8 @@ The next version is 0.1.1-alpha.
 
 ### Changed
 
-- Refuses `phil/share-links` before 0.1.1, its security release, by a `conflict`.
+- Refuses `phil/share-links` before 0.2, its security release, by a `conflict`.
+- Accepts `phil/media-bundle` 0.9, the minor version its main branch opens, as well as 0.8.
 
 ## 0.1.0-alpha - 2026-12-26
 

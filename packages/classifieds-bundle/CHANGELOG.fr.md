@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4bf0b2d2358959a26fbc2fd13c3a467a58c22b3fac35e665260016757ce30d92 -->
+<!-- phil-dev source-sha256=6098a3c7380aa67b351b98adf9035db43caa86a51e0c58e045eec8b7452ebe43 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,14 @@
 Tous les changements notables de `phil/classifieds-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.2-alpha.
+
+### Modifié
+
+- Accepte `phil/media-bundle` 0.9, la version mineure qu'ouvre sa branche principale, ainsi que 0.8.
 
 ## 0.1.1-alpha - 2026-12-29
 

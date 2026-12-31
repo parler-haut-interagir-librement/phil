@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3170811dc9ebbb61249df2891119e5b3c31022ed99c6e1df264c36e720b62cb1 -->
+<!-- phil-dev source-sha256=f319e9b467395cc597e2d915e864b9fdf835ef45c07b4c6b239517c95ad9d022 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -35,6 +35,7 @@ ligne. Voir
   `phil/resource`.
 - `phil_record_version` a un index sur la table de l'enregistrement avec `created_by`, et un autre avec `updated_by` :
   céder les versions d'un membre ne lit plus celles de tous les enregistrements de la classe.
+- Les dépendances de développement nomment `phil/bench`, qui exécute les bancs d'essai.
 
 ### Corrigé
 

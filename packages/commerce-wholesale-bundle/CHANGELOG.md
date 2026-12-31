@@ -12,7 +12,7 @@ The next version is 0.3.1-alpha.
 
 ### Changed
 
-- Requires `phil/commerce-bundle` 0.8.1, whose `SmallestQuantity` and `AllowedQuantities` ports it
+- Requires `phil/commerce-bundle` 0.9, whose `SmallestQuantity` and `AllowedQuantities` ports it
   implements: a quick order says the minimum, the maximum and the increment of a rule in its preview.
 - `QuantityRefused` implements the core's `QuantityRefusal`, by which the other modules recognize it.
 - Accepts `phil/ddd-bundle` 0.7, the minor version its main branch opens, as well as 0.5 and 0.6.
@@ -22,7 +22,7 @@ The next version is 0.3.1-alpha.
 - The page of a product with a minimum quantity answered with an error in `phil/commerce-storefront-bundle`, which asked
   for the price of one unit: `SmallestAllowedQuantity` tells the pages the smallest quantity allowed. Update the
   storefront to 0.4.1 too.
-- A quick order of `phil/commerce-quick-order-bundle` stopped on a quantity a rule refuses: update it to 0.2.1 too.
+- A quick order of `phil/commerce-quick-order-bundle` stopped on a quantity a rule refuses: update it to 0.3.0 too.
 - A customer group's name longer than 255 characters is refused: it reached the column, which the database refused with
   an error, or MySQL cut without a sign outside its strict mode.
 - A buyer's name in a group is counted in characters, as the column counts it: 200 accented letters were refused.

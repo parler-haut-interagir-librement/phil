@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6a932993349b52a28327e32179125302a6461f687eb5837abfd7160834b19ce1 -->
+<!-- phil-dev source-sha256=1af82ac7ee40e4fe13b2c57ef43068d7d8c268de7838427a0716dbb86594e087 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/trust-levels-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.4-alpha.
+
+### Modifié
+
+- Les dépendances de développement acceptent `phil/notifications-bundle` 0.10, la version mineure qu'ouvre sa branche
+  principale, ainsi que 0.9.
 
 ## 0.1.3-alpha - 2026-12-29
 

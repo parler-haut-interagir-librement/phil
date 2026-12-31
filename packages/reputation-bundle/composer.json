@@ -41,7 +41,7 @@
         "phil/dev-tools": "^0.9@alpha",
         "phil/moderation-bundle": "^0.6@dev",
         "phil/privacy-bundle": "^0.7@dev",
-        "phil/qa-bundle": "^0.4@dev",
+        "phil/qa-bundle": "^0.5@dev",
         "phil/trust-levels": "^0.1@dev",
         "phil/trust-levels-bundle": "^0.1@dev",
         "php-webdriver/webdriver": "^1.16",
@@ -76,7 +76,7 @@
     },
     "conflict": {
         "phil/moderation-bundle": "<0.6",
-        "phil/qa-bundle": "<0.4",
+        "phil/qa-bundle": "<0.5",
         "symfony/http-foundation": "<8.2.2",
         "symfony/http-kernel": "<8.2.2",
         "symfony/routing": "<8.2.2",

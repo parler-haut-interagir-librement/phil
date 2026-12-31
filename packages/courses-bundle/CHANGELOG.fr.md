@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=81b95f2893e78568ee694ff317a30d92c666735eeb16edee3333d0963fd81851 -->
+<!-- phil-dev source-sha256=1f7bd7a40f8af3718c843f67db50bc7f8b9713d7a4645d3e2f33f0ff902df453 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -23,7 +23,7 @@ Voir [Mise à niveau depuis 0.10](doc/fr/installation.md#mise-à-niveau-depuis-0
   seconde chance d'un apprenant dans une demande d'accès, et les supprime à l'effacement, qui les laissait. Le nom de qui
   a décidé une demande en part aussi. Voir [Vie privée](doc/fr/course-model.md#vie-privée).
 - Un avis de formation encore en file est abandonné à sa livraison si l'apprenant a été effacé, a terminé le cours ou a
-  commencé un autre cycle : il réécrivait son identifiant après un effacement. Exige `phil/notifications-bundle` 0.9.1
+  commencé un autre cycle : il réécrivait son identifiant après un effacement. Exige `phil/notifications-bundle` 0.10
   quand il est installé.
 - Une activité SCORM ne donne aucun essai au-delà de sa limite : fermer la page du dernier avant sa fin, puis relancer
   l'activité, comptait l'échec et commençait quand même une autre tentative.
@@ -58,7 +58,7 @@ Voir [Mise à niveau depuis 0.10](doc/fr/installation.md#mise-à-niveau-depuis-0
 - `phil:courses:import-results` refuse un fichier dont la première ligne n'a pas `learner`, `item` ou `status`, ou nomme
   une colonne deux fois, avant d'inscrire qui que ce soit.
 - Un cours se vend une unité à la fois : une commande en facturait plusieurs, et inscrivait son acheteur une seule fois.
-  Exige `phil/commerce-bundle` 0.8.1 quand il est installé.
+  Exige `phil/commerce-bundle` 0.9 quand il est installé.
 - La page du relevé montre le jour de chaque achèvement dans le fuseau du site, le même dans son `datetime`, et écrit les
   crédits selon la langue.
 - La documentation dit ce qu'un groupe dissous et un changement de `ceu_hours` font à ce qui précède.
@@ -76,6 +76,9 @@ Voir [Mise à niveau depuis 0.10](doc/fr/installation.md#mise-à-niveau-depuis-0
 - **Rupture** : `Enrollments::renew()` dit s'il a rouvert l'inscription, et laisse telle quelle celle qui n'est pas
   terminée.
 - `phil:courses:training` échoue, et `RunTrainingHandler` lève une exception, quand un avis n'a pas pu partir.
+- Les dépendances de développement prennent `phil/certificates-bundle` 0.5, sa dernière version de sécurité, et aucune
+  antérieure.
+- Refuse `phil/certificates-bundle` avant la 0.5, sa dernière version de sécurité, quand il est installé.
 
 ## 0.10.0-alpha - 2026-12-29
 

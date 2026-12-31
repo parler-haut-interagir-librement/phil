@@ -36,8 +36,11 @@
     },
     "require-dev": {
         "ext-libxml": "*",
-        "phil/share-links": "^0.1.1@dev",
+        "phil/share-links": "^0.2@dev",
         "phpunit/phpunit": "^13.4"
+    },
+    "conflict": {
+        "phil/share-links": "<0.2"
     },
     "suggest": {
         "phil/share-links": "To send a review link that stays on one revision: RevisionRef gives its resource",
