@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A page that extends the layout of the kit, in clear and under the strict policy: axe-core on the whole document, and
- * the link to the content at the keyboard.
+ * the link to the content at the keyboard. Then what the base of phil-ux does on such a page: a part with its own scheme.
  */
 #[CoversNothing]
 final class LayoutTest extends BrowserTestCase
@@ -62,5 +62,50 @@ final class LayoutTest extends BrowserTestCase
         $this->press(WebDriverKeys::ENTER);
 
         $this->waitUntil('location.hash === "#main"');
+    }
+
+    /**
+     * @return iterable<string, array{string, string}>
+     */
+    public static function schemes(): iterable
+    {
+        yield 'a dark band in a light page' => ['light', 'dark'];
+        yield 'a light band in a dark page' => ['dark', 'light'];
+    }
+
+    #[DataProvider('schemes')]
+    public function testAPartWithItsOwnSchemeTakesItsColoursAndStaysLegible(string $page, string $part): void
+    {
+        $expected = $this->coloursOfAPageIn($part);
+        $this->openWithABand($page, $part);
+
+        self::assertSame($expected, $this->read('look("#band")'));
+        self::assertNotSame($this->read('look("html")'), $this->read('look("#band")'));
+
+        $this->perform((string) file_get_contents(__DIR__.'/node_modules/axe-core/axe.min.js'));
+        $this->perform('window.audit = null; axe.run("#band", {runOnly: ["color-contrast"]}).then((results) => { window.audit = [results.violations.length, results.incomplete.length, results.passes.length]; });');
+        $this->waitUntil('window.audit !== null');
+        self::assertSame([0, 0, 1], $this->read('window.audit'), 'the violations, what axe cannot judge, and the rule that passes');
+    }
+
+    /**
+     * A page in a scheme, with a band in the other: a plain text, a muted one and a link.
+     */
+    private function openWithABand(string $page, string $part): void
+    {
+        $this->open('index.html');
+        $this->perform(\sprintf('window.look = (selector) => { const style = getComputedStyle(document.querySelector(selector)); return [style.color, style.backgroundColor, style.accentColor]; }; document.documentElement.dataset.theme = "%s"; document.querySelector("main").innerHTML = \'<section id="band" data-theme="%s"><p>Votes</p><figure><figcaption>Before the evening</figcaption></figure><p><a href="#main">Vote</a></p></section>\'', $page, $part));
+    }
+
+    /**
+     * @return list<string> The text, the surface and the accent of a whole page in a scheme, on the screen
+     */
+    private function coloursOfAPageIn(string $scheme): array
+    {
+        $this->open('index.html');
+        $colours = $this->read(\sprintf('(() => { document.documentElement.dataset.theme = "%s"; const style = getComputedStyle(document.documentElement); return [style.color, style.backgroundColor, style.accentColor]; })()', $scheme));
+        self::assertIsArray($colours);
+
+        return array_values(array_filter($colours, \is_string(...)));
     }
 }

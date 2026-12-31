@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=37877df4743aa4b45cc9073ca3a7bba9cfd93dfd5c0fd07a5dbc6639643dd217 -->
+<!-- phil-dev source-sha256=07252f704142fd89920fa8e036ee7adc2dc1d087ccfec72fc7ef33fdbcd33127 -->
 # Thèmes
 
 ## Un thème, clair et sombre
@@ -23,7 +23,8 @@ Par défaut, la page suit le système, par `prefers-color-scheme`. `data-theme` 
 | `dark` | Sombre |
 
 Il se met sur la racine ou sur n'importe quel élément, qui bascule alors son sous-arbre : une bande sombre dans une page
-claire est une `<section data-theme="dark">`.
+claire est une `<section data-theme="dark">`. Elle peint le fond et prend la couleur du texte et l'accent de son schéma ;
+une classe du site change l'un ou l'autre.
 
 Une page dont le lecteur a choisi un schéma l'écrit sur la racine, et omet `data-theme` autrement :
 

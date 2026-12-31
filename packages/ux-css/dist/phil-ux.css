@@ -358,6 +358,13 @@
         -webkit-text-size-adjust: 100%;
     }
 
+    /* A part of the page with a scheme of its own: what it would inherit was computed in the scheme of the page. */
+    :where([data-theme]:not(:root)) {
+        color: var(--phil-color-text);
+        background-color: var(--phil-color-surface);
+        accent-color: var(--phil-color-brand-fill-loud);
+    }
+
     body {
         margin: 0;
         font-size: var(--phil-text-md);
@@ -5774,10 +5781,7 @@
         border: 0;
     }
 
-    /*
-     * An example: its bar, its scene and its code. The scene takes the surface and the colour of the text of its own scheme,
-     * without which `data-theme` would leave it those it inherits from the page.
-     */
+    /* An example: its bar, its scene and its code. */
     :where([data-slot="preview"]) {
         border: var(--phil-border-sm) solid var(--phil-color-border);
         border-radius: var(--phil-radius-md);

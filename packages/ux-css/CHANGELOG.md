@@ -6,6 +6,16 @@ All notable changes to `phil/ux-css` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.9.1-alpha.
+
+### Fixed
+
+- A part of a page with its own `data-theme` takes the surface, the text colour and the accent of its scheme: it kept
+  those of the page, on which its muted text could not be read. It now paints a background: `background: none` on it
+  takes it away.
+
 ## 0.9.0-alpha - 2026-12-26
 
 ### Added

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=23ea7f9fd98919fe15cf0599560add1ce93f3c68b6b67584634207d6219230e2 -->
+<!-- phil-dev source-sha256=2c53754eb0ba5c88c1ae55bd247b787ebc04aefe2cf5a6e294d52169f48def30 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,16 @@
 Tous les changements notables de `phil/ux-css` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.9.1-alpha.
+
+### Corrigé
+
+- Une partie de page qui a son propre `data-theme` prend le fond, la couleur du texte et l'accent de son schéma : elle
+  gardait ceux de la page, où son texte atténué pouvait être illisible. Elle peint maintenant un fond :
+  `background: none` le retire.
 
 ## 0.9.0-alpha - 2026-12-26
 

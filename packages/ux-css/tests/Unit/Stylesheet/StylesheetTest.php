@@ -222,6 +222,18 @@ final class StylesheetTest extends TestCase
     }
 
     /**
+     * Inherited, the colours would be those computed in the scheme of the page. A class of the site still wins.
+     */
+    public function testAPartWithItsOwnSchemeReadsItsColoursAgain(): void
+    {
+        self::assertSame(1, preg_match('/^:where\(\[data-theme\]:not\(:root\)\) \{([^}]*)\}/m', $this->read('layers/base.css'), $rule));
+
+        foreach (['color: var(--phil-color-text);', 'background-color: var(--phil-color-surface);', 'accent-color: var(--phil-color-brand-fill-loud);'] as $declaration) {
+            self::assertStringContainsString("\n    ".$declaration, $rule[1]);
+        }
+    }
+
+    /**
      * What the element, the role or the data-slot of a part already says: a class for it would only be one more to write.
      */
     public function testNoRuleReadsAClassTheBaseCarries(): void
