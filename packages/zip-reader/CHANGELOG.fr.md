@@ -9,8 +9,6 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## 0.1.0-alpha - 2027-01-01
 
-La prochaine version est 0.1.0-alpha.
-
 ### Ajouté
 
 - `ZipReader` : ouvre une archive ZIP depuis un fichier ou ses octets, et vérifie tout son répertoire avant de
