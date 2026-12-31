@@ -20,6 +20,9 @@ The next version is 0.2.0-alpha.
 
 - `ScanResult::$withheld` names the sensitive fields a `FieldValue` or a `FieldPrefix` could not read; `isComplete()` is
   then false.
+- `Record` takes the fields emptied on purpose, `cleared`: a merge does not fill them again with the value another record
+  still holds, and asks a person. `FieldDecision::$clearedBy` and `isCleared()` tell them from the fields never filled.
+  A record without `cleared` merges as before.
 
 ### Changed
 

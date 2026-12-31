@@ -10,7 +10,9 @@ use Phil\DuplicateDetector\Record;
 
 /**
  * Plans the merge of records into one that stays, field by field: a value they share or only one holds is kept; where
- * they differ, the value of the record a person chose wins, or the survivor's until someone chooses.
+ * they differ, the value of the record a person chose wins, or the survivor's until someone chooses. A field a record
+ * emptied on purpose stays empty until someone chooses otherwise: the value another record still holds may be the one
+ * withdrawn.
  */
 final readonly class MergePlanner
 {
@@ -42,7 +44,7 @@ final readonly class MergePlanner
 
             $ids[$record->id] = $record;
 
-            foreach (array_keys($record->fields) as $field) {
+            foreach ([...array_keys($record->fields), ...$record->cleared] as $field) {
                 $fields[$field] = $field;
             }
         }
@@ -75,8 +77,13 @@ final readonly class MergePlanner
         $kept = null;
         $from = null;
         $conflict = false;
+        $clearedBy = [];
 
         foreach ($records as $record) {
+            if ($record->isCleared($field)) {
+                $clearedBy[] = $record->id;
+            }
+
             $value = $record->value($field);
             $values[$record->id] = $value;
 
@@ -91,10 +98,15 @@ final readonly class MergePlanner
             }
         }
 
-        if (null !== $choice) {
-            return new FieldDecision($field, $values[$choice], $choice, $values, $conflict, true);
+        if ([] !== $clearedBy) {
+            $conflict = null !== $kept;
+            [$kept, $from] = [null, $clearedBy[0]];
         }
 
-        return new FieldDecision($field, $kept, $from, $values, $conflict, false);
+        if (null !== $choice) {
+            return new FieldDecision($field, $values[$choice], $choice, $values, $conflict, true, $clearedBy);
+        }
+
+        return new FieldDecision($field, $kept, $from, $values, $conflict, false, $clearedBy);
     }
 }

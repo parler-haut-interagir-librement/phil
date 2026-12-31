@@ -5,7 +5,7 @@ Every public type of the package, with its role.
 | Type | Role |
 |---|---|
 | `DuplicateDetector` | Compares two records, finds the candidates of one, scans a set by blocking. |
-| `Record` | A record as the detector reads it: an identifier and its fields. |
+| `Record` | A record as the detector reads it: an identifier, its fields, and those emptied on purpose. |
 | `Rule` | How one field weighs: normalizers, similarity, levels, sensitive or not. |
 | `Level` | One level of agreement: from a similarity, its chances m and u, its weight in bits. |
 | `Thresholds` | Where a score turns into a verdict. |
@@ -32,7 +32,7 @@ Every public type of the package, with its role.
 | `Contract\DismissedPairsInterface` | The pairs a person said are not duplicates. |
 | `Merge\MergePlanner` | Plans a merge, field by field. |
 | `Merge\MergePlan` | The merge proposed: survivor, merged records, decisions, originals. |
-| `Merge\FieldDecision` | The value of one field in a merge, and every record's value. |
+| `Merge\FieldDecision` | The value of one field in a merge, every record's value, and the records that emptied it. |
 | `Exception\DuplicateDetectorExceptionInterface` | Every exception of the package. |
 | `Exception\InvalidConfiguration` | A rule, a level, a threshold, a blocking key or a bound out of its limits. |
 | `Exception\InvalidRecord` | A record that cannot be compared. |

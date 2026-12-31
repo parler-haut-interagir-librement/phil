@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=795223713e9f16ba253b4688824864161b779f6b8600cdbe19abb86218866894 -->
+<!-- phil-dev source-sha256=6089123e3b616233bb8c046139024fd388a1a974d440185b59ae32d5ea227650 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -21,6 +21,9 @@ La prochaine version est la 0.2.0-alpha.
 
 - `ScanResult::$withheld` nomme les champs sensibles qu'un `FieldValue` ou un `FieldPrefix` n'a pas pu lire ;
   `isComplete()` est alors faux.
+- `Record` prend les champs vidés exprès, `cleared` : une fusion ne les remplit plus avec la valeur qu'une autre fiche
+  tient encore, et demande à une personne. `FieldDecision::$clearedBy` et `isCleared()` les distinguent des champs
+  jamais remplis. Une fiche sans `cleared` se fusionne comme avant.
 
 ### Modifié
 

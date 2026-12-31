@@ -29,17 +29,22 @@ final readonly class MergePlan
     }
 
     /**
-     * The survivor as it becomes.
+     * The survivor as it becomes, the fields left empty on purpose named as such.
      */
     public function record(): Record
     {
         $fields = [];
+        $cleared = [];
 
         foreach ($this->fields as $decision) {
             $fields[$decision->field] = $decision->value;
+
+            if ($decision->isCleared()) {
+                $cleared[] = $decision->field;
+            }
         }
 
-        return new Record($this->survivor, $fields);
+        return new Record($this->survivor, $fields, $cleared);
     }
 
     /**
@@ -51,7 +56,8 @@ final readonly class MergePlan
     }
 
     /**
-     * The conflicts no person resolved yet: their value is the survivor's, or the first one given.
+     * The conflicts no person resolved yet: their value is the survivor's, or the first one given, or
+     * none when a record emptied the field.
      *
      * @return list<FieldDecision>
      */

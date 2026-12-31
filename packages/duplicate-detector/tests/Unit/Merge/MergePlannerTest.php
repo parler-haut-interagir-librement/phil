@@ -69,6 +69,51 @@ final class MergePlannerTest extends TestCase
         self::assertSame(['b', 'c'], $plan->merged);
     }
 
+    public function testAFieldEmptiedOnPurposeIsNotFilledAgain(): void
+    {
+        $emptied = new Record('a', ['email' => null, 'city' => null], ['email']);
+        $old = new Record('b', ['email' => 'old@example.org', 'city' => 'Lyon']);
+
+        foreach ([[$emptied, $old], [$old, $emptied]] as [$survivor, $merged]) {
+            $plan = new MergePlanner()->plan($survivor, [$merged]);
+            [$email, $city] = $plan->fields;
+
+            self::assertSame([null, 'a', true, false, ['a']], [$email->value, $email->from, $email->conflict, $email->chosen, $email->clearedBy]);
+            self::assertTrue($email->isCleared());
+            self::assertSame([$email], $plan->unresolved());
+            self::assertSame(['Lyon', 'b', false, []], [$city->value, $city->from, $city->conflict, $city->clearedBy]);
+            self::assertFalse($city->isCleared());
+            self::assertSame(['email' => null, 'city' => 'Lyon'], $plan->record()->fields);
+            self::assertSame(['email'], $plan->record()->cleared);
+        }
+    }
+
+    public function testAPersonMayStillTakeTheValueOfAnotherRecord(): void
+    {
+        $plan = new MergePlanner()->plan(new Record('a', [], ['email']), [new Record('b', ['email' => 'new@example.org'])], ['email' => 'b']);
+
+        self::assertSame(['new@example.org', 'b', true, ['a']], [$plan->fields[0]->value, $plan->fields[0]->from, $plan->fields[0]->chosen, $plan->fields[0]->clearedBy]);
+        self::assertSame([], $plan->record()->cleared);
+        self::assertTrue($plan->isResolved());
+    }
+
+    public function testAFieldEmptiedByEveryRecordIsNoConflict(): void
+    {
+        $plan = new MergePlanner()->plan(new Record('a', [], ['email']), [new Record('b', ['email' => ' '], ['email'])]);
+
+        self::assertSame([['a', 'b'], false], [$plan->fields[0]->clearedBy, $plan->fields[0]->conflict]);
+        self::assertSame(['email'], $plan->record()->cleared);
+    }
+
+    public function testChoosingAnEmptyValueEmptiesTheFieldForTheNextMerge(): void
+    {
+        $empty = new Record('a', ['email' => ' ', 'phone' => null]);
+        $filled = new Record('b', ['email' => 'old@example.org', 'phone' => '']);
+
+        self::assertSame(['email'], new MergePlanner()->plan($empty, [$filled], ['email' => 'a', 'phone' => 'a'])->record()->cleared);
+        self::assertSame([], new MergePlanner()->plan($empty, [new Record('c', [])])->record()->cleared);
+    }
+
     public function testWithoutASurvivorValueTheFirstMergedValueIsProposed(): void
     {
         $plan = new MergePlanner()->plan(new Record('a', ['city' => ' ']), [new Record('b', ['city' => 'Lyon']), new Record('c', ['city' => 'Paris'])]);
