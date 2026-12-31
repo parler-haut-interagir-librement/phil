@@ -1,0 +1,23 @@
+{#
+ # A Table of the kit. Context: `caption`; `heads`, keys of the translations; `rows`, each a list of cells: a text, or markup
+ # made with `set`.
+ #}
+{% component (phil_ux_kit('Table')) %}{% block content %}
+    {% component (phil_ux_kit('Table:Caption')) %}{% block content %}{{ caption }}{% endblock %}{% endcomponent %}
+    {% component (phil_ux_kit('Table:Header')) %}{% block content %}
+        {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+            {% for head in heads %}
+                {% component (phil_ux_kit('Table:Head')) with {scope: 'col'} %}{% block content %}{{ head|trans({}, 'phil_equipment_rental') }}{% endblock %}{% endcomponent %}
+            {% endfor %}
+        {% endblock %}{% endcomponent %}
+    {% endblock %}{% endcomponent %}
+    {% component (phil_ux_kit('Table:Body')) %}{% block content %}
+        {% for row in rows %}
+            {% component (phil_ux_kit('Table:Row')) %}{% block content %}
+                {% for cell in row %}
+                    {% component (phil_ux_kit('Table:Cell')) %}{% block content %}{{ cell }}{% endblock %}{% endcomponent %}
+                {% endfor %}
+            {% endblock %}{% endcomponent %}
+        {% endfor %}
+    {% endblock %}{% endcomponent %}
+{% endblock %}{% endcomponent %}

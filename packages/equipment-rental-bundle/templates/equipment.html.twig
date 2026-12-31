@@ -1,0 +1,32 @@
+{#
+ # An equipment, new or known, and its pieces set aside. Context: `form`; `aside`, null for a new one; `equipment`, null for a
+ # new one.
+ #}
+{% extends layout %}
+
+{% set domain = 'phil_equipment_rental' %}
+{% set heading %}{{ equipment is null ? 'equipment.new'|trans({}, domain) : equipment.name }}{% endset %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ include('@PhilEquipmentRental/_nav.html.twig') }}
+    <h1>{{ heading }}</h1>
+    {{ include('@PhilEquipmentRental/_notices.html.twig', {forms: aside is null ? [form] : [form, aside]}, with_context: false) }}
+    {% if equipment is not null %}
+        <p><a href="{{ path('phil_equipment_rental_calendar', {id: equipment.id}) }}">{{ 'calendar.title'|trans({equipment: equipment.name}, domain) }}</a></p>
+    {% endif %}
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+        {{ include('@PhilEquipmentRental/_button.html.twig', {label: 'form.save'}, with_context: false) }}
+    {{ form_end(form) }}
+    {% if aside is not null %}
+        <section aria-labelledby="rental-aside">
+            <h2 id="rental-aside">{{ 'field.set_aside'|trans({}, domain) }}</h2>
+            {{ form_start(aside) }}
+                {{ form_widget(aside) }}
+                {{ include('@PhilEquipmentRental/_button.html.twig', {label: 'form.save', props: {variant: 'secondary'}}, with_context: false) }}
+            {{ form_end(aside) }}
+        </section>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,4 @@
+{#
+ # Where a rental stands, as a Badge of the kit: late, in words too. Context: `rental`, `now`.
+ #}
+{% component (phil_ux_kit('Badge')) with {variant: rental.isOverdue(now) ? 'destructive' : (rental.status.isClosed ? 'secondary' : 'default')} %}{% block content %}{{ (rental.isOverdue(now) ? 'status.overdue' : 'status.' ~ rental.status.value)|trans({}, 'phil_equipment_rental') }}{% endblock %}{% endcomponent %}

@@ -1,0 +1,109 @@
+{
+    "name": "phil/equipment-rental-bundle",
+    "description": "Equipment rental in Symfony: rentals and stock locked together in your database, counter pages for handovers and returns, deposits and late fees.",
+    "license": "MIT",
+    "type": "symfony-bundle",
+    "keywords": [
+        "equipment",
+        "rental",
+        "inventory",
+        "deposit",
+        "doctrine-dbal",
+        "symfony-bundle"
+    ],
+    "authors": [
+        {
+            "name": "Philippe Gamache",
+            "email": "philippe@ph-il.ca",
+            "homepage": "https://github.com/ph-il",
+            "role": "Developer"
+        }
+    ],
+    "homepage": "https://ph-il.ca",
+    "require": {
+        "php": ">=8.5",
+        "ext-intl": "*",
+        "ext-mbstring": "*",
+        "doctrine/dbal": "^4.6",
+        "phil/equipment-rental": "^0.1@dev",
+        "phil/money": "^0.2@dev",
+        "phil/money-bundle": "^0.2.3@dev",
+        "phil/reservation": "^0.1.1@dev",
+        "phil/stockroom": "^0.1.2@dev",
+        "phil/stockroom-bundle": "^0.1.2@dev",
+        "phil/ux-kit-bundle": "^0.11@dev",
+        "psr/clock": "^1.0",
+        "psr/event-dispatcher": "^1.0",
+        "psr/log": "^3.0",
+        "symfony/config": "^8.2",
+        "symfony/dependency-injection": "^8.2",
+        "symfony/form": "^8.2.2",
+        "symfony/http-foundation": "^8.2.2",
+        "symfony/http-kernel": "^8.2.2",
+        "symfony/options-resolver": "^8.2",
+        "symfony/routing": "^8.2.2",
+        "symfony/security-core": "^8.2.2",
+        "symfony/translation-contracts": "^3.8",
+        "symfony/ux-twig-component": "^3.9.1",
+        "symfony/validator": "^8.2.2",
+        "twig/intl-extra": "^3.31",
+        "twig/twig": "^3.32.1"
+    },
+    "require-dev": {
+        "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/orm": "^3.8",
+        "phil/privacy-bundle": "^0.7@dev",
+        "phil/reservation-bundle": "^0.3@dev",
+        "phpunit/phpunit": "^13.4",
+        "symfony/browser-kit": "^8.2.2",
+        "symfony/clock": "^8.2",
+        "symfony/console": "^8.2",
+        "symfony/css-selector": "^8.2",
+        "symfony/dom-crawler": "^8.2.2",
+        "symfony/framework-bundle": "^8.2",
+        "symfony/process": "^8.2",
+        "symfony/translation": "^8.2",
+        "symfony/twig-bridge": "^8.2",
+        "symfony/twig-bundle": "^8.2"
+    },
+    "conflict": {
+        "phil/privacy-bundle": "<0.7",
+        "phil/reservation-bundle": "<0.3"
+    },
+    "suggest": {
+        "doctrine/doctrine-bundle": "For the DBAL connection the rentals share with the stockroom",
+        "doctrine/orm": "To add the tables of the rentals to the schema the ORM generates, and so to its migrations",
+        "phil/privacy-bundle": "For a renter's rentals in the export and the erasure of their data",
+        "phil/reservation-bundle": "To rent the accessories of a room with the room",
+        "symfony/console": "For phil:equipment-rental:schema, phil:equipment-rental:expire-holds and phil:equipment-rental:forget",
+        "symfony/security-bundle": "For the pages of the staff and their roles: without it, they are refused to all",
+        "symfony/translation": "For the words of the pages, in English and in French",
+        "symfony/twig-bundle": "For the pages of the counter"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "autoload": {
+        "psr-4": {
+            "Phil\\EquipmentRentalBundle\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Phil\\EquipmentRentalBundle\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        },
+        "phil-ux-kit": {
+            "recipes": [
+                "alert",
+                "badge",
+                "button",
+                "error-summary",
+                "table"
+            ]
+        }
+    }
+}

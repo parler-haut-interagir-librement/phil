@@ -1,0 +1,15 @@
+{#
+ # The links between the pages of the staff, those of the equipment and the kits for their role only.
+ #}
+{% set domain = 'phil_equipment_rental' %}
+<nav aria-label="{{ 'nav.label'|trans({}, domain) }}">
+    <ul>
+        <li><a href="{{ path('phil_equipment_rental_counter') }}">{{ 'counter.title'|trans({}, domain) }}</a></li>
+        <li><a href="{{ path('phil_equipment_rental_rentals') }}">{{ 'rentals.title'|trans({}, domain) }}</a></li>
+        <li><a href="{{ path('phil_equipment_rental_new') }}">{{ 'new.title'|trans({}, domain) }}</a></li>
+        {% if is_admin %}
+            <li><a href="{{ path('phil_equipment_rental_equipments') }}">{{ 'equipments.title'|trans({}, domain) }}</a></li>
+            <li><a href="{{ path('phil_equipment_rental_kits') }}">{{ 'kits.title'|trans({}, domain) }}</a></li>
+        {% endif %}
+    </ul>
+</nav>

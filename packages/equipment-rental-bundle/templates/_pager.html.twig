@@ -1,0 +1,11 @@
+{#
+ # The links to the pages before and after. Context: `route`, `parameters`, `page`, `more`.
+ #}
+{% set domain = 'phil_equipment_rental' %}
+{% if page > 1 or more %}
+    <nav aria-label="{{ 'pager.label'|trans({}, domain) }}">
+        {% if page > 1 %}<a href="{{ path(route, parameters|default({})|merge({page: page - 1})) }}" rel="prev">{{ 'pager.previous'|trans({}, domain) }}</a>{% endif %}
+        <span aria-current="page">{{ 'pager.page'|trans({page: page}, domain) }}</span>
+        {% if more %}<a href="{{ path(route, parameters|default({})|merge({page: page + 1})) }}" rel="next">{{ 'pager.next'|trans({}, domain) }}</a>{% endif %}
+    </nav>
+{% endif %}

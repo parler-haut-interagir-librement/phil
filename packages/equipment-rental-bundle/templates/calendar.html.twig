@@ -1,0 +1,25 @@
+{#
+ # A month of an equipment, a row a day, the numbers in words. Context: `equipment`, `month`, `previous`, `next`, `days`.
+ #}
+{% extends layout %}
+
+{% set domain = 'phil_equipment_rental' %}
+{% set heading %}{{ 'calendar.title'|trans({equipment: equipment.name}, domain) }}{% endset %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ include('@PhilEquipmentRental/_nav.html.twig') }}
+    <h1>{{ heading }}</h1>
+    {{ include('@PhilEquipmentRental/_notices.html.twig', {forms: []}, with_context: false) }}
+    <nav aria-label="{{ 'calendar.months'|trans({}, domain) }}">
+        <a href="{{ path('phil_equipment_rental_calendar', {id: equipment.id, month: previous|date('Y-m', false)}) }}" rel="prev">{{ previous|format_datetime(pattern: 'LLLL y', timezone: phil_equipment_rental_timezone()) }}</a>
+        <a href="{{ path('phil_equipment_rental_calendar', {id: equipment.id, month: next|date('Y-m', false)}) }}" rel="next">{{ next|format_datetime(pattern: 'LLLL y', timezone: phil_equipment_rental_timezone()) }}</a>
+    </nav>
+    {% set rows = [] %}
+    {% for day in days %}
+        {% set date %}<time datetime="{{ day.date }}">{{ day.date|format_date('full', timezone: 'UTC') }}</time>{% endset %}
+        {% set rows = rows|merge([[date, day.rented, day.turnaround, day.missing > 0 ? 'calendar.missing'|trans({missing: day.missing}, domain) : 'calendar.free'|trans({free: day.free}, domain)]]) %}
+    {% endfor %}
+    {{ include('@PhilEquipmentRental/_table.html.twig', {caption: month|format_datetime(pattern: 'LLLL y', timezone: phil_equipment_rental_timezone()), heads: ['field.date', 'field.rented', 'field.turnaround', 'field.free'], rows: rows}, with_context: false) }}
+{% endblock %}

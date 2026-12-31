@@ -1,0 +1,28 @@
+{#
+ # The rentals of a state, page by page. Context: `rentals`, `status`, `statuses`, `page`, `more`, `now`.
+ #}
+{% extends layout %}
+
+{% set domain = 'phil_equipment_rental' %}
+{% set heading %}{{ 'rentals.title'|trans({}, domain) }}{% endset %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ include('@PhilEquipmentRental/_nav.html.twig') }}
+    <h1>{{ heading }}</h1>
+    {{ include('@PhilEquipmentRental/_notices.html.twig', {forms: []}, with_context: false) }}
+    <form method="get" action="{{ path('phil_equipment_rental_rentals') }}">
+        <label for="rental-status">{{ 'field.status'|trans({}, domain) }}</label>
+        <select id="rental-status" name="status">
+            {% for choice in statuses %}<option value="{{ choice.value }}"{{ choice == status ? ' selected' }}>{{ ('status.' ~ choice.value)|trans({}, domain) }}</option>{% endfor %}
+        </select>
+        {{ include('@PhilEquipmentRental/_button.html.twig', {label: 'rentals.show', props: {variant: 'secondary'}}, with_context: false) }}
+    </form>
+    {% if rentals is empty %}
+        <p>{{ 'rentals.none'|trans({}, domain) }}</p>
+    {% else %}
+        {{ include('@PhilEquipmentRental/_rentals.html.twig', {rentals: rentals, now: now, caption: ('status.' ~ status.value)|trans({}, domain)}, with_context: false) }}
+    {% endif %}
+    {{ include('@PhilEquipmentRental/_pager.html.twig', {route: 'phil_equipment_rental_rentals', parameters: {status: status.value}, page: page, more: more}, with_context: false) }}
+{% endblock %}

@@ -1,0 +1,30 @@
+{#
+ # The return: a group of fields per item still out, all in good condition at first. Context: `form`; `rental`; `pieces`, the
+ # names of the groups.
+ #}
+{% extends layout %}
+
+{% set domain = 'phil_equipment_rental' %}
+{% set heading %}{{ 'take_back.title'|trans({}, domain) }}{% endset %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ include('@PhilEquipmentRental/_nav.html.twig') }}
+    <h1>{{ heading }}</h1>
+    {{ include('@PhilEquipmentRental/_notices.html.twig', {forms: [form]}, with_context: false) }}
+    <p><a href="{{ path('phil_equipment_rental_rental', {id: rental.id}) }}">{{ 'rental.title'|trans({renter: phil_equipment_rental_renter(rental.holder)}, domain) }}</a></p>
+    <p>{{ 'take_back.help'|trans({}, domain) }}</p>
+    {{ form_start(form) }}
+        {{ form_errors(form) }}
+        {% for piece in pieces %}
+            <fieldset>
+                <legend>{{ form[piece].vars.label|trans(form[piece].vars.label_translation_parameters, domain) }}</legend>
+                {{ form_errors(form[piece]) }}
+                {{ form_widget(form[piece]) }}
+            </fieldset>
+        {% endfor %}
+        {{ form_row(form.container) }}
+        {{ include('@PhilEquipmentRental/_button.html.twig', {label: 'take_back.submit'}, with_context: false) }}
+    {{ form_end(form) }}
+{% endblock %}

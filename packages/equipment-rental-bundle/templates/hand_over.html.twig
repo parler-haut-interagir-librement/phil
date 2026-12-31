@@ -1,0 +1,36 @@
+{#
+ # The handover: what to prepare, the turnarounds not finished, and the pieces chosen. Context: `form`, `rental`, `names`,
+ # `preparation`; `turnarounds`, when each ends, by equipment.
+ #}
+{% extends layout %}
+
+{% set domain = 'phil_equipment_rental' %}
+{% set heading %}{{ 'hand_over.title'|trans({}, domain) }}{% endset %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ include('@PhilEquipmentRental/_nav.html.twig') }}
+    <h1>{{ heading }}</h1>
+    {{ include('@PhilEquipmentRental/_notices.html.twig', {forms: [form]}, with_context: false) }}
+    <p><a href="{{ path('phil_equipment_rental_rental', {id: rental.id}) }}">{{ 'rental.title'|trans({renter: phil_equipment_rental_renter(rental.holder)}, domain) }}</a></p>
+    {% if turnarounds is not empty %}
+        {% component (phil_ux_kit('Alert')) with {variant: 'warning', role: 'note'} %}{% block content %}
+            {% component (phil_ux_kit('Alert:Title')) %}{% block content %}{{ 'hand_over.turnaround'|trans({}, 'phil_equipment_rental') }}{% endblock %}{% endcomponent %}
+            {% component (phil_ux_kit('Alert:Description')) %}{% block content %}
+                <ul>
+                    {% for equipment, end in turnarounds %}
+                        <li>{{ 'hand_over.turnaround_until'|trans({equipment: names[equipment]|default(equipment), end: end|format_datetime('medium', 'short', timezone: phil_equipment_rental_timezone())}, 'phil_equipment_rental') }}</li>
+                    {% endfor %}
+                </ul>
+            {% endblock %}{% endcomponent %}
+        {% endblock %}{% endcomponent %}
+    {% endif %}
+    {% set rows = preparation|map(line => [line.name, (line.isShort ? 'rental.short' : 'rental.enough')|trans({available: line.available, quantity: line.quantity}, domain)]) %}
+    {{ include('@PhilEquipmentRental/_table.html.twig', {caption: 'rental.preparation'|trans({}, domain), heads: ['field.equipment', 'field.quantity'], rows: rows}, with_context: false) }}
+    {{ form_start(form) }}
+        {% if turnarounds is empty %}{% do form.accepted.setRendered %}{% endif %}
+        {{ form_widget(form) }}
+        {{ include('@PhilEquipmentRental/_button.html.twig', {label: 'hand_over.submit'}, with_context: false) }}
+    {{ form_end(form) }}
+{% endblock %}

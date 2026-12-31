@@ -1,0 +1,97 @@
+{#
+ # A rental: what it takes, where its pieces are, its deposit, what left and came back, and the gestures its state allows.
+ # Context: `rental`, `names`, `preparation`, `items`, `containers`, `forms`, `refused`, `late_fee`, `can_hand_over`,
+ # `can_take_back`, `now`.
+ #}
+{% extends layout %}
+
+{% set domain = 'phil_equipment_rental' %}
+{% set heading %}{{ 'rental.title'|trans({renter: phil_equipment_rental_renter(rental.holder)}, domain) }}{% endset %}
+
+{% block title %}{{ heading }}{% endblock %}
+
+{% block content %}
+    {{ include('@PhilEquipmentRental/_nav.html.twig') }}
+    <h1>{{ heading }}</h1>
+    {{ include('@PhilEquipmentRental/_notices.html.twig', {forms: refused|map(gesture => forms[gesture])}, with_context: false) }}
+    <dl>
+        <dt>{{ 'field.status'|trans({}, domain) }}</dt>
+        <dd>{{ include('@PhilEquipmentRental/_status.html.twig', {rental: rental, now: now}, with_context: false) }}</dd>
+        <dt>{{ 'field.start'|trans({}, domain) }}</dt>
+        <dd>{{ include('@PhilEquipmentRental/_moment.html.twig', {moment: rental.interval.start}, with_context: false) }}</dd>
+        <dt>{{ 'field.end'|trans({}, domain) }}</dt>
+        <dd>{{ include('@PhilEquipmentRental/_moment.html.twig', {moment: rental.interval.end}, with_context: false) }}</dd>
+        {% if rental.status.value == 'held' and rental.holdExpiresAt is not null %}
+            <dt>{{ 'field.hold_expires'|trans({}, domain) }}</dt>
+            <dd>{{ include('@PhilEquipmentRental/_moment.html.twig', {moment: rental.holdExpiresAt}, with_context: false) }}</dd>
+        {% endif %}
+        {% if rental.reference is not null %}
+            <dt>{{ 'field.reference'|trans({}, domain) }}</dt>
+            <dd>{{ rental.reference }}</dd>
+        {% endif %}
+        {% if rental.deposit is not null %}
+            <dt>{{ 'field.deposit'|trans({}, domain) }}</dt>
+            <dd>{{ rental.deposit|format_money }} — {{ (rental.depositReference is null ? 'deposit.missing' : 'deposit.held')|trans({}, domain) }}</dd>
+        {% endif %}
+        {% if late_fee is not null and not late_fee.isZero %}
+            <dt>{{ 'field.late_fee'|trans({}, domain) }}</dt>
+            <dd>{{ late_fee|format_money }}</dd>
+        {% endif %}
+        {% if rental.settlement is not null %}
+            <dt>{{ 'field.damages'|trans({}, domain) }}</dt>
+            <dd>{{ rental.settlement.damages|format_money }}</dd>
+            <dt>{{ 'field.charged'|trans({}, domain) }}</dt>
+            <dd>{{ rental.settlement.charged|format_money }}</dd>
+            <dt>{{ 'field.released'|trans({}, domain) }}</dt>
+            <dd>{{ rental.settlement.released|format_money }}</dd>
+            <dt>{{ 'field.due'|trans({}, domain) }}</dt>
+            <dd>{{ rental.settlement.due|format_money }}</dd>
+        {% endif %}
+    </dl>
+
+    <p>
+        {% if can_hand_over %}{{ include('@PhilEquipmentRental/_button.html.twig', {label: 'hand_over.title', props: {as: 'a', href: path('phil_equipment_rental_hand_over', {id: rental.id})}}, with_context: false) }}{% endif %}
+        {% if can_take_back %}{{ include('@PhilEquipmentRental/_button.html.twig', {label: 'take_back.title', props: {as: 'a', href: path('phil_equipment_rental_take_back', {id: rental.id})}}, with_context: false) }}{% endif %}
+    </p>
+
+    {% if preparation is empty %}
+        {% set rows = rental.lines|map(line => [names[line.equipment]|default(line.equipment), line.quantity]) %}
+        {{ include('@PhilEquipmentRental/_table.html.twig', {caption: 'rental.lines'|trans({}, domain), heads: ['field.equipment', 'field.quantity'], rows: rows}, with_context: false) }}
+    {% else %}
+        {% set rows = [] %}
+        {% for line in preparation %}
+            {% set places %}
+                <ul>
+                    {% for source in line.sources %}<li>{{ 'rental.source'|trans({quantity: source.quantity, code: items[source.item]|default(source.item), container: containers[source.place.reference]|default(source.place.reference)}, domain) }}</li>{% endfor %}
+                </ul>
+            {% endset %}
+            {% set rows = rows|merge([[line.name, (line.isShort ? 'rental.short' : 'rental.enough')|trans({available: line.available, quantity: line.quantity}, domain), places]]) %}
+        {% endfor %}
+        {{ include('@PhilEquipmentRental/_table.html.twig', {caption: 'rental.preparation'|trans({}, domain), heads: ['field.equipment', 'field.quantity', 'field.where'], rows: rows}, with_context: false) }}
+    {% endif %}
+
+    {% if rental.handed is not empty %}
+        {% set rows = rental.handed|map(piece => [names[piece.equipment]|default(piece.equipment), items[piece.item]|default(piece.item), piece.quantity, piece.evidence.note]) %}
+        {{ include('@PhilEquipmentRental/_table.html.twig', {caption: 'rental.handed'|trans({}, domain), heads: ['field.equipment', 'field.code', 'field.quantity', 'field.note'], rows: rows}, with_context: false) }}
+    {% endif %}
+    {% if rental.returned is not empty %}
+        {% set rows = [] %}
+        {% for piece in rental.returned %}
+            {% set at %}{{ include('@PhilEquipmentRental/_moment.html.twig', {moment: piece.at}, with_context: false) }}{% endset %}
+            {% set rows = rows|merge([[names[piece.equipment]|default(piece.equipment), items[piece.item]|default(piece.item), piece.quantity, ('condition.' ~ piece.condition.value)|trans({}, domain), at, piece.evidence.note]]) %}
+        {% endfor %}
+        {{ include('@PhilEquipmentRental/_table.html.twig', {caption: 'rental.returned'|trans({}, domain), heads: ['field.equipment', 'field.code', 'field.quantity', 'field.condition', 'field.returned_at', 'field.note'], rows: rows}, with_context: false) }}
+    {% endif %}
+
+    {% set variants = {release: 'secondary', cancel: 'danger'} %}
+    {% for gesture in ['confirm', 'hold', 'record', 'settle', 'move', 'release', 'cancel']|filter(gesture => forms[gesture] is defined) %}
+        <section aria-labelledby="rental-{{ gesture }}">
+            <h2 id="rental-{{ gesture }}">{{ ('gesture.' ~ gesture)|trans({}, domain) }}</h2>
+            <p>{{ ('gesture.' ~ gesture ~ '_help')|trans({}, domain) }}</p>
+            {{ form_start(forms[gesture]) }}
+                {{ form_widget(forms[gesture]) }}
+                {{ include('@PhilEquipmentRental/_button.html.twig', {label: 'gesture.' ~ gesture, props: {variant: variants[gesture]|default('primary')}}, with_context: false) }}
+            {{ form_end(forms[gesture]) }}
+        </section>
+    {% endfor %}
+{% endblock %}

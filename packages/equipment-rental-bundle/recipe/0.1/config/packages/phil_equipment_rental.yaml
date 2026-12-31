@@ -1,0 +1,11 @@
+# The rentals, kept on the connection of phil_stockroom: run doctrine:migrations:diff to create their tables, or
+# phil:equipment-rental:schema without the ORM. See the configuration guide of phil/equipment-rental-bundle.
+phil_equipment_rental:
+    # The time zone of the counter, UTC when nothing says it.
+    # timezone: America/Toronto
+    # The service that says who the person of a request is, for the page of their rentals.
+    # renters: App\Rental\Renters
+    # Who works at the counter, and who changes the equipment and the kits.
+    # roles:
+    #     counter: ROLE_RENTAL_COUNTER
+    #     admin: ROLE_RENTAL_ADMIN
