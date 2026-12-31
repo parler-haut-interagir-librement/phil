@@ -522,6 +522,7 @@ final class NewsletterServices
     {
         $unconfirmed = self::array($config['confirmation'])['expire_after'];
         $unconfirmed = null === $unconfirmed ? null : self::string($unconfirmed);
+
         $recipients = self::array($config['retention'])['recipients'];
         $recipients = null === $recipients ? null : self::string($recipients);
 

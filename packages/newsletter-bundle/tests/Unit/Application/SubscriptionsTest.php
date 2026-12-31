@@ -373,6 +373,7 @@ final class SubscriptionsTest extends TestCase
         $ada = $this->subscriber('ada@example.com');
         // What a confirmation has written so far, a moment before it saves the membership.
         $ada->activate($n->clock->now());
+
         $n->subscribers->save($ada);
         $n->clock->sleep(1);
         $n->subscriptions->subscribe($list, 'bob@example.com', Newsletter::consent());
@@ -417,6 +418,7 @@ final class SubscriptionsTest extends TestCase
         $n->subscribers->saveRefused($membership);
         $bob = $this->subscriber('bob@example.com');
         $bob->bounced();
+
         $n->subscribers->saveSuppressed($bob);
         $n->clock->sleep(1);
 

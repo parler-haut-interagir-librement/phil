@@ -61,7 +61,7 @@ final readonly class RecoveryCodes
 
     public function hash(#[SensitiveParameter] string $code): string
     {
-        return self::hashUnder($this->key, $code);
+        return $this->hashUnder($this->key, $code);
     }
 
     /**
@@ -75,7 +75,7 @@ final readonly class RecoveryCodes
         $found = null;
 
         foreach ([$this->key, ...$this->formerKeys] as $key) {
-            $hash = self::hashUnder($key, $code);
+            $hash = $this->hashUnder($key, $code);
 
             foreach ($hashes as $position => $kept) {
                 if (null !== $kept && hash_equals($kept, $hash)) {
@@ -92,7 +92,7 @@ final readonly class RecoveryCodes
         return strtoupper(str_replace([' ', '-'], '', $code));
     }
 
-    private static function hashUnder(#[SensitiveParameter] string $key, #[SensitiveParameter] string $code): string
+    private function hashUnder(#[SensitiveParameter] string $key, #[SensitiveParameter] string $code): string
     {
         return hash_hmac('sha256', self::normalize($code), $key);
     }

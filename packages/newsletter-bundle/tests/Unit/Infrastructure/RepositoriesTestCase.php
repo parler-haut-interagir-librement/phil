@@ -233,8 +233,10 @@ abstract class RepositoriesTestCase extends TestCase
         $queuing = new SendRun('queuing', 'c1', 1, $before);
         $paused = new SendRun('paused', 'c1', 2, $before);
         $paused->pause(PauseReason::Operator, $before);
+
         $queued = new SendRun('queued', 'c1', 3, $before);
         $queued->queuedAll(9, $before);
+
         $cancelled = new SendRun('cancelled', 'c1', 4, $before);
         $cancelled->cancel($before);
 

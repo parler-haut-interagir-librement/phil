@@ -55,6 +55,7 @@ final class RetentionTest extends TestCase
         $n = $this->newsletter;
         $n->deliveries->create(new Delivery('d1', 's1', 'c1', null, $n->clock->now()));
         $n->engagement->recordRecipientClick('c1', 0, 's1', $n->clock->now());
+
         $retention = $this->retention(null);
 
         $n->clock->modify('+13 months');
@@ -95,6 +96,7 @@ final class RetentionTest extends TestCase
         $this->newsletter->clock->modify('+31 days');
         $application = new Application();
         $application->addCommand(new PurgeCommand($this->retention()));
+
         $command = $application->find('phil:newsletter:purge');
         self::assertSame(10_000, $command->getDefinition()->getArgument('limit')->getDefault());
         $tester = new CommandTester($command);

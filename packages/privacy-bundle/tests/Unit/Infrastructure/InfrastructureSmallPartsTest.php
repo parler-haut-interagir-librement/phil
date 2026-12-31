@@ -243,6 +243,7 @@ final class InfrastructureSmallPartsTest extends TestCase
         $clock = new MockClock('2026-01-01T00:00:00Z');
         $archive = new MemoryExportArchive();
         $archive->purgeFails = true;
+
         $deletions = $this->deletions(new RecordingEraser('members'), $clock, $archive);
         $due = $deletions->request(DataSubject::fromString('member-1'));
         $clock->modify('+30 days');
@@ -259,6 +260,7 @@ final class InfrastructureSmallPartsTest extends TestCase
         $clock = new MockClock('2026-01-01T00:00:00Z');
         $archive = new MemoryExportArchive();
         $archive->purgeFails = true;
+
         $deletions = new AccountDeletions(new MemoryAccountDeletions(), DeletionWorkflow::create(), new LockFactory(new InMemoryStore()), new SubjectExport([new BrokenSubjectExporter()]), new SubjectErasure([]), $archive, $clock, 'P30D', 'P7D');
         $due = $deletions->request(DataSubject::fromString('broken'));
         $clock->modify('+30 days');
@@ -273,6 +275,7 @@ final class InfrastructureSmallPartsTest extends TestCase
         $clock = new MockClock('2026-01-01T00:00:00Z');
         $deletions = $this->deletions(new RecordingEraser('members', fails: true), $clock, new MemoryExportArchive());
         $deletions->request(DataSubject::fromString('member-1'));
+
         $clock->modify('+30 days');
         $reset = new CountingReset();
 
