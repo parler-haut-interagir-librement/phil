@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=5e69869211614b69b09b2e059fe72ff9b1ea49fbbb443ce2e903315555330bdf -->
+<!-- phil-dev source-sha256=90e7888fd2455e440672a8370fc7a4e89b6b01cf67ec55ff3e50076e32990d10 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,7 @@ La prochaine version est la 0.9.1-alpha.
   `background: none` le retire.
 - Une page sombre, ou une partie sombre d'une page, s'imprime dans le schéma clair : elle sortait sombre, ou en gris pâle
   sur blanc quand le navigateur n'imprime pas les fonds.
+- `package.json` donne la version du paquet : il disait encore 0.5.0.
 
 ## 0.9.0-alpha - 2026-12-26
 

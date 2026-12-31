@@ -17,6 +17,7 @@ The next version is 0.9.1-alpha.
   takes it away.
 - A dark page, or a dark part of one, prints in the light scheme: it came out dark, or in pale grey on white where the
   browser leaves the backgrounds out.
+- `package.json` gives the version of the package: it still said 0.5.0.
 
 ## 0.9.0-alpha - 2026-12-26
 
