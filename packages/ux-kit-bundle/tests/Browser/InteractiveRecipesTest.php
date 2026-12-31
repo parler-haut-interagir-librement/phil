@@ -1861,7 +1861,9 @@ final class InteractiveRecipesTest extends BrowserTestCase
     public function testTheImagesPrintLegibly(string $page): void
     {
         $this->open($page);
-        $this->click('#celebrate');
+        $this->perform(self::HOLD);
+        $this->focus('#celebrate');
+        $this->press(WebDriverKeys::ENTER);
         $this->waitUntil('document.querySelector("#victory canvas")');
         $this->emulate([], 'print');
 
