@@ -34,7 +34,7 @@ final class TextPartTest extends RuleTestCase
 
         self::assertSame([
             '[error] text-part: The plain-text part does not give the address of a link. (https://a.test/)',
-            '[error] text-part: The plain-text part does not give the address of a link. (mailto:hi@a.test)',
+            '[error] text-part: The plain-text part does not give the address of a link. (mailto:…)',
         ], self::findings(new TextPart(), $html, 'See https://b.test/'));
     }
 
@@ -53,7 +53,7 @@ final class TextPartTest extends RuleTestCase
     public function testAMailtoAddressIsLookedForWithoutItsScheme(): void
     {
         self::assertSame([], self::findings(new TextPart(), '<a href="mailto:hi@a.test">hi@a.test</a>', 'hi@a.test'));
-        self::assertSame(['[error] text-part: The plain-text part does not give the address of a link. (mailto:hi@a.test)'], self::findings(new TextPart(), '<a href="mailto:hi@a.test">x</a>', 'mailto'));
+        self::assertSame(['[error] text-part: The plain-text part does not give the address of a link. (mailto:…)'], self::findings(new TextPart(), '<a href="mailto:hi@a.test">x</a>', 'mailto'));
     }
 
     public function testASchemeIsReadInAnyCase(): void
@@ -63,12 +63,12 @@ final class TextPartTest extends RuleTestCase
         self::assertSame([
             '[error] text-part: The plain-text part does not give the address of a link. (HTTPS://A.test/)',
             '[error] text-part: The plain-text part does not give the address of a link. (Http://b.test/)',
-            '[error] text-part: The plain-text part does not give the address of a link. (MailTo:hi@a.test)',
+            '[error] text-part: The plain-text part does not give the address of a link. (MailTo:…)',
         ], self::findings(new TextPart(), $html, 'Text'));
     }
 
     public function testTheWholeAddressOfAMailtoLinkIsLookedFor(): void
     {
-        self::assertSame(['[error] text-part: The plain-text part does not give the address of a link. (mailto:hi@a.test)'], self::findings(new TextPart(), '<a href="mailto:hi@a.test">x</a>', 'Write to i@a.test'));
+        self::assertSame(['[error] text-part: The plain-text part does not give the address of a link. (mailto:…)'], self::findings(new TextPart(), '<a href="mailto:hi@a.test">x</a>', 'Write to i@a.test'));
     }
 }

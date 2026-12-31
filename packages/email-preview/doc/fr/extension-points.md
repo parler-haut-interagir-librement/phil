@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f97dc076d1a56d8368df016b08ec7c3b80df91634ebacf294b1be8310ea88328 -->
+<!-- phil-dev source-sha256=0883f2eb9abeee9361e47098fbc64f2aa2b65592cbd3562159c6e3aa9442f1f5 -->
 # Points d'extension
 
 Le paquet est en `0.x` : ses points d'extension sont stables seulement à partir de sa version 1.0. D'ici là, une
@@ -65,3 +65,7 @@ services:
 
 Une règle qui a besoin de ce que le rendu ne dit pas — un en-tête, si le courriel part en masse, les valeurs du
 destinataire — le lit dans `CheckedEmail::$sending`.
+
+Une règle peut citer une adresse comme elle la trouve : le vérificateur retire du sujet de chaque constat ce qui peut
+être propre à une personne dans une adresse absolue ou une boîte aux lettres, et écrit `[recipient]` à la place de chaque
+valeur du destinataire. Le message reste tel que la règle l'écrit : mettez dans le sujet ce qu'elle cite.

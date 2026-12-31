@@ -8,6 +8,7 @@ use Override;
 use Phil\EmailPreview\CheckedEmail;
 use Phil\EmailPreview\Contract\Rule;
 use Phil\EmailPreview\Finding;
+use Phil\EmailPreview\Internal\LinkAddress;
 
 /**
  * The email has a plain-text part, and the part gives every address the HTML links to — `http:`, `https:` and
@@ -45,7 +46,7 @@ final readonly class TextPart implements Rule
             $seen[$href] = true;
 
             if (!str_contains($email->text, $target)) {
-                yield Finding::error(self::NAME, 'The plain-text part does not give the address of a link.', $href);
+                yield Finding::error(self::NAME, 'The plain-text part does not give the address of a link.', LinkAddress::shown($href));
             }
         }
     }

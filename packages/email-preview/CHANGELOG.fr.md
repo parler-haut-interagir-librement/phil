@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bed567769145732e7915c865adb57cea556133584f088e188c9272a50dfceba1 -->
+<!-- phil-dev source-sha256=331c43ee956e7dc0fda13df2d07660d578c930c0f8e028b60e6aaf951c81b732 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,23 @@
 Tous les changements notables de `phil/email-preview` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.1.7-alpha.
+
+### Sécurité
+
+- Un rapport ne nomme plus le destinataire du courriel. L'adresse d'un pixel de suivi, d'un lien absent de la partie en
+  texte ou de `List-Unsubscribe` est citée sans sa requête, sans sa boîte aux lettres et sans les segments de son chemin
+  qui ne se lisent pas comme des mots, et `[recipient]` remplace chaque valeur du destinataire dans ce que cite une
+  règle, celles de l'application comprises. Un rapport gardé dans un journal contenait l'adresse de la personne, ou le
+  lien qui la désabonne.
+
+### Corrigé
+
+- `tracking-pixel` trouve une valeur du destinataire dont certains caractères seulement sont encodés, comme
+  `ana%2Bclub@a.test`.
 
 ## 0.1.6-alpha - 2026-12-29
 

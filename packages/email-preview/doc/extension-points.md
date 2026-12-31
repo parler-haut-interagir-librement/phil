@@ -63,3 +63,7 @@ services:
 
 A rule that needs what the rendering does not say — a header, whether the email goes out in bulk, the values of the
 recipient — reads it from `CheckedEmail::$sending`.
+
+A rule may quote an address as it finds it: the checker leaves out of the subject of each finding what may be proper to
+one person in an absolute address or a mailbox, and writes `[recipient]` for each value of the recipient. The message
+is kept as the rule writes it: put what it quotes in the subject.

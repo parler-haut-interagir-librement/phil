@@ -6,6 +6,21 @@ All notable changes to `phil/email-preview` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.1.7-alpha.
+
+### Security
+
+- A report no longer names the recipient of the email. The address of a tracking pixel, of a link missing from the
+  plain-text part or of `List-Unsubscribe` is quoted without its query, its mailbox and the segments of its path that do
+  not read as words, and `[recipient]` stands for each recipient token in what any rule quotes, the rules of an
+  application included. A report kept in a log held the address of the person, or the link that unsubscribes them.
+
+### Fixed
+
+- `tracking-pixel` finds a recipient token of which only some characters are encoded, such as `ana%2Bclub@a.test`.
+
 ## 0.1.6-alpha - 2026-12-29
 
 ### Changed

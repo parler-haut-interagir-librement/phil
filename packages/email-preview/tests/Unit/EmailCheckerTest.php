@@ -76,6 +76,45 @@ final class EmailCheckerTest extends TestCase
         self::assertFalse($report->passes());
     }
 
+    public function testNoFindingNamesTheRecipient(): void
+    {
+        $rule = new class implements Rule {
+            #[Override]
+            public function name(): string
+            {
+                return 'house';
+            }
+
+            #[Override]
+            public function check(CheckedEmail $email): iterable
+            {
+                yield Finding::warning('house', 'A house rule.', 'To Ana@A.test https://a.test/UID1234');
+                yield Finding::error('house', 'Nothing to quote.');
+            }
+        };
+        $sending = Sending::bulk(['List-Unsubscribe' => '<mailto:leave+ana@a.test>'], ['ana@a.test', 'ana']);
+        $html = '<a href="https://a.test/ana/UID1234">Read</a><img src="https://t.test/ana.png?to=ana%40a.test" width="600" height="120">';
+
+        $report = new EmailChecker([...DefaultRules::all(), $rule])->check(new CheckedEmail('News of ana', $html, 'Read', $sending));
+
+        self::assertSame([
+            'https://a.test/[recipient]/…',
+            '<mailto:…>',
+            null,
+            'https://t.test/[recipient].png?…',
+            'To … https://a.test/…',
+            null,
+        ], array_column($report->findings, 'subject'));
+        self::assertSame(['house', 'house'], array_column(\array_slice($report->findings, -2), 'rule'));
+        self::assertSame(['A house rule.', 'Nothing to quote.'], array_column(\array_slice($report->findings, -2), 'message'));
+        self::assertCount(1, $report->warnings());
+
+        foreach ([$report->toText(), $report->toHtml(), json_encode($report, \JSON_THROW_ON_ERROR)] as $written) {
+            self::assertStringNotContainsStringIgnoringCase('ana', $written);
+            self::assertStringNotContainsString('UID1234', $written);
+        }
+    }
+
     public function testTheRulesGivenReplaceTheDefaultOnes(): void
     {
         $rule = new class implements Rule {

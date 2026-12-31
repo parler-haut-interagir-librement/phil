@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\EmailPreview;
 
 use Phil\EmailPreview\Contract\Rule;
+use Phil\EmailPreview\Internal\LinkAddress;
 use Phil\EmailPreview\Rule\DefaultRules;
 
 /**
@@ -33,10 +34,22 @@ final readonly class EmailChecker
             $names[] = $rule->name();
 
             foreach ($rule->check($email) as $finding) {
-                $findings[] = $finding;
+                $findings[] = $this->withoutRecipient($finding, $email->sending);
             }
         }
 
         return new Report($names, $findings);
+    }
+
+    /**
+     * A report is kept and shown beyond the recipient, whatever a rule quotes, those of the application included.
+     */
+    private function withoutRecipient(Finding $finding, Sending $sending): Finding
+    {
+        if (null === $finding->subject) {
+            return $finding;
+        }
+
+        return new Finding($finding->rule, $finding->severity, $finding->message, $sending->redact(LinkAddress::in($finding->subject)));
     }
 }

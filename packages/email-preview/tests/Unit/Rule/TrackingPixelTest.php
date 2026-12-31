@@ -70,8 +70,8 @@ final class TrackingPixelTest extends RuleTestCase
         $html = '<img src="https://t.test/i.png?u=ana@a.test"><img src="https://t.test/user%2042/i.png"><img src="https://a.test/logo.png"><img src="cid:ana@a.test">';
 
         self::assertSame([
-            self::PROPER.' (https://t.test/i.png?u=ana@a.test)',
-            self::PROPER.' (https://t.test/user%2042/i.png)',
+            self::PROPER.' (https://t.test/i.png?…)',
+            self::PROPER.' (https://t.test/…/i.png)',
         ], self::findings(new TrackingPixel(), $html, sending: $sending));
     }
 
@@ -79,7 +79,14 @@ final class TrackingPixelTest extends RuleTestCase
     {
         $sending = new Sending(recipientTokens: ['ana@a.test', 'ana']);
 
-        self::assertSame([self::PROPER.' (https://t.test/i.png?u=ana%40a.test)'], self::findings(new TrackingPixel(), '<img src="https://t.test/i.png?u=ana%40a.test">', sending: $sending));
+        self::assertSame([self::PROPER.' (https://t.test/i.png?…)'], self::findings(new TrackingPixel(), '<img src="https://t.test/i.png?u=ana%40a.test">', sending: $sending));
+    }
+
+    public function testAnAddressEncodedInPartIsFound(): void
+    {
+        $sending = new Sending(recipientTokens: ['ana+club@a.test']);
+
+        self::assertSame([self::PROPER.' (https://t.test/i.png?…)'], self::findings(new TrackingPixel(), '<img src="https://t.test/i.png?u=ana%2Bclub@a.test">', sending: $sending));
     }
 
     public function testATinyImageIsReportedAsAPixelOnly(): void
