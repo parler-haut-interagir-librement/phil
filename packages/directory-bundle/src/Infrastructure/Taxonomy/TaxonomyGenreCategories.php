@@ -33,7 +33,7 @@ final readonly class TaxonomyGenreCategories implements GenreCategories
         $root = $this->repository->categoryByKey($branch);
         $identifiers = [];
 
-        foreach (array_unique($categories) as $given) {
+        foreach ($categories as $given) {
             $category = $this->repository->category($given) ?? $this->repository->categoryByKey($given);
 
             if (!$root instanceof Category || !$category instanceof Category || !$root->isAncestorOf($category)) {
@@ -55,7 +55,7 @@ final readonly class TaxonomyGenreCategories implements GenreCategories
             static fn (Category $category): bool => !$root instanceof Category || !$root->isAncestorOf($category),
         );
 
-        $this->taxonomy->categorize($this->resource($listing), [...array_values($elsewhere), ...$this->current($root, $listing, $categories)]);
+        $this->taxonomy->categorize($this->resource($listing), [...$elsewhere, ...$this->current($root, $listing, $categories)]);
     }
 
     #[Override]
@@ -91,7 +91,7 @@ final readonly class TaxonomyGenreCategories implements GenreCategories
      *
      * @param list<string> $ids
      *
-     * @return list<Category>
+     * @return array<int, Category>
      */
     private function current(?Category $root, ContentReference $listing, array $ids): array
     {
@@ -101,7 +101,7 @@ final readonly class TaxonomyGenreCategories implements GenreCategories
             $categories = [...$categories, ...$this->taxonomy->categoriesOf($this->resource($listing))];
         }
 
-        return array_values(array_filter($categories, static fn (Category $category): bool => $root instanceof Category && $root->isAncestorOf($category)));
+        return array_filter($categories, static fn (Category $category): bool => $root instanceof Category && $root->isAncestorOf($category));
     }
 
     /**

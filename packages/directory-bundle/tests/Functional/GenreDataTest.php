@@ -10,6 +10,7 @@ use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\DirectoryBundle\Application\Actor;
 use Phil\DirectoryBundle\Application\Contract\GenreCategories;
 use Phil\DirectoryBundle\Application\Directory;
+use Phil\DirectoryBundle\Application\ListingCategory;
 use Phil\DirectoryBundle\Domain\Exception\ListingRefused;
 use Phil\DirectoryBundle\Infrastructure\CustomFields\CustomGenreFields;
 use Phil\DirectoryBundle\Infrastructure\Http\DirectoryController;
@@ -83,6 +84,7 @@ final class GenreDataTest extends GenreDataTestCase
     {
         $this->signIn('admin', 'ROLE_ADMIN');
         $this->client->request('GET', '/clubs/ajouter');
+        self::assertSelectorExists('[name^="listing[related][meets_at]"]');
 
         foreach (['fields', 'categories', 'openingHours'] as $field) {
             self::assertSelectorNotExists('[name^="listing['.$field.']"]');
@@ -128,6 +130,39 @@ final class GenreDataTest extends GenreDataTestCase
         $this->directory->edit($reference, 'fr', ['categories' => null, 'openingHours' => null], self::admin());
         self::assertSame([[], null], [$this->directory->draft($reference, 'fr')['categories'], $this->directory->draft($reference, 'fr')['openingHours']]);
         $this->refused('The fields of the listing are refused: founded (required).', fn () => $this->directory->edit($reference, 'fr', ['fields' => null], self::admin()));
+    }
+
+    public function testAFieldItsConditionHidesKeepsItsValue(): void
+    {
+        $fields = ['founded' => 1902, 'themes' => ['Art'], 'movement' => 'Cubisme'];
+        $reference = $this->directory->create('museum', 'fr', ['fields' => $fields], self::admin());
+        $this->directory->edit($reference, 'fr', ['fields' => ['founded' => 1902, 'themes' => ['Science']]], self::admin());
+        self::assertSame(['founded' => 1902, 'themes' => ['Science'], 'movement' => 'Cubisme'], $this->directory->draft($reference, 'fr')['fields']);
+    }
+
+    public function testTheCategoriesOfAGenreAreNamedByIdentifierOrKeyAndGivenInTheOrderOfTheTree(): void
+    {
+        $categories = $this->service('test.categories', GenreCategories::class);
+        ['art' => $art, 'science' => $science] = $this->categories;
+        // The key of one is the identifier of another: the identifier wins.
+        $this->taxonomy->createCategory($art->id, $this->categories['musees'], ['fr' => 'Homonyme'], 2);
+        self::assertSame([$science->id, $art->id], $categories->identifiers('musees', ['science', $art->id, 'art']));
+
+        $reference = $this->museum('a', ['science', 'peinture']);
+        self::assertSame(['science'], array_map(static fn (ListingCategory $category): string => $category->key, $categories->of('musees', $reference, [$science->id], 'fr')));
+
+        // One of those a version names is merged: the other stays, though the listing is not in it yet.
+        $this->taxonomy->mergeCategories($this->categories['peinture'], $science);
+        $this->manager->clear();
+        self::assertSame(['art', 'science'], array_column($categories->of('musees', $reference, [$art->id, $this->categories['peinture']->id], 'fr'), 'key'));
+    }
+
+    public function testAListingOfNoGenreIsPublishedInNoCategory(): void
+    {
+        $contents = $this->service('test.contents', ContentManager::class);
+        $reference = $contents->create('listing', 'fr', ['excerptTitle' => 'A', 'slug' => 'a']);
+        $contents->publish($reference, 'fr');
+        self::assertSame([], $this->taxonomy->categoriesOf(ResourceReference::of('listing', $reference->resourceId)));
     }
 
     public function testTheListOfAGenreIsCutByCategory(): void
@@ -221,8 +256,10 @@ final class GenreDataTest extends GenreDataTestCase
         $this->client->request('GET', '/clubs/club');
         self::assertSelectorTextSame('p.phil-directory-closed', '(fermé)');
 
+        $this->directory->addEditor($museum, 'grace', self::admin());
         $this->client->request('GET', $editors);
         self::assertInputValueSame('editors[closedOn]', '2026-11-02');
+        self::assertStringContainsString('grace', $this->client->getCrawler()->filter('form')->html());
         $form = $this->client->getCrawler()->selectButton('Enregistrer')->form();
         unset($form['editors[closed]']);
         $this->client->submit($form);

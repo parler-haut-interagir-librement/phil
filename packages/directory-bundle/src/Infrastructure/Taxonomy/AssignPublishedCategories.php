@@ -32,12 +32,13 @@ final readonly class AssignPublishedCategories
     public function __invoke(CompletedEvent $event): void
     {
         $row = $event->getSubject();
-        $listing = $row instanceof ListingDimension ? $row->root() : null;
 
-        if (!$row instanceof ListingDimension || !$listing instanceof Listing) {
+        if (!$row instanceof ListingDimension) {
             return;
         }
 
+        $listing = $row->root();
+        \assert($listing instanceof Listing);
         $branch = $this->genres->find((string) $listing->genre())?->categories;
 
         if (null === $branch) {

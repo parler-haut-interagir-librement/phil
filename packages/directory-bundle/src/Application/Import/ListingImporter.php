@@ -58,8 +58,9 @@ final readonly class ListingImporter
                 $refused[$listing->key] = $error->getMessage();
             }
 
-            if (0 === ++$read % self::BATCH) {
+            if (self::BATCH === ++$read) {
                 $this->imported->release();
+                $read = 0;
             }
         }
 

@@ -64,6 +64,27 @@
             "visibility": "internal",
             "permission": null,
             "section": null
+        },
+        {
+            "key": "movement",
+            "type": "text",
+            "label": "Mouvement",
+            "required": false,
+            "default": null,
+            "choices": [],
+            "min": null,
+            "max": null,
+            "scale": 2,
+            "formula": null,
+            "visibility": "public",
+            "permission": null,
+            "section": null,
+            "shownWhen": {
+                "field": "themes",
+                "values": [
+                    "Art"
+                ]
+            }
         }
     ],
     "relations": []

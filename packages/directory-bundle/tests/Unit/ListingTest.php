@@ -149,6 +149,7 @@ final class ListingTest extends TestCase
         $genres = new Genres([new Genre('podcast', '/balados/', 'Balados'), new Genre('artist', 'artistes', 'Artistes')]);
 
         self::assertSame(['balados', 'Balados'], [$genres->get('podcast')->path, $genres->get('podcast')->title]);
+        self::assertSame([false, true], [$genres->get('podcast')->openingHours, $genres->get('podcast')->listClosed]);
         self::assertSame(['podcast', 'artist'], array_map(static fn (Genre $genre): string => $genre->key, $genres->all()));
         $this->expectException(ListingRefused::class);
         $this->expectExceptionMessageIsOrContains('The directory has no genre "museum".');

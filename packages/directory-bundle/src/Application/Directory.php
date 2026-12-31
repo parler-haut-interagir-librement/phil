@@ -524,9 +524,8 @@ final readonly class Directory
             throw ListingRefused::because('Only the author of a listing and the administrators say whether it is closed.');
         }
 
-        $this->transaction->run(function () use ($listing, $change): void {
+        $this->transaction->run(static function () use ($listing, $change): void {
             $change($listing);
-            $this->transaction->flush();
         });
     }
 
@@ -591,7 +590,6 @@ final readonly class Directory
     {
         foreach ($locales as $locale) {
             $this->publisher->publish($listing, DimensionLocales::parse($locale));
-            $this->transaction->flush();
         }
 
         foreach ([Stage::Draft, Stage::Live] as $stage) {

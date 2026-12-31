@@ -6,6 +6,7 @@ namespace Phil\DirectoryBundle\Tests\Functional;
 
 use ArrayObject;
 use DateTimeImmutable;
+use Phil\ContentBundle\Application\Exception\WriteConflict;
 use Phil\ContentBundle\Application\Publication\PublishedContent;
 use Phil\DirectoryBundle\Application\Directory;
 use Phil\DirectoryBundle\Application\Import\ImportedListing;
@@ -83,12 +84,14 @@ final class ImportTest extends GenreDataTestCase
             $club('un espace'),
             new ImportedListing('12', 'club', ['fr' => []], closed: true),
             $club('13', ['fields' => ['founded' => 1]]),
+            new ImportedListing('14', 'museum', ['fr' => []]),
+            new ImportedListing('15', 'club', ['fr' => []], createdAt: new DateTimeImmutable('2026-12-30 12:00:00 UTC')),
         ];
         $report = $this->import(...$first);
 
-        self::assertSame([1, 5, 12], array_keys($report->created));
+        self::assertSame([1, 5, 12, 15], array_keys($report->created));
         self::assertSame([], $report->known);
-        self::assertSame([1, 2, 3, 4, 6, 7, 8, 9, 10, 'un espace', 13], array_keys($report->refused));
+        self::assertSame([1, 2, 3, 4, 6, 7, 8, 9, 10, 'un espace', 13, 14], array_keys($report->refused));
         self::assertSame('The key is given twice: only the first listing was imported.', $report->refused[1]);
         self::assertStringContainsString('The slug "un" is already the address', $report->refused[2]);
         self::assertSame('An imported listing that is published keeps its address; "fr" has no slug.', $report->refused[4]);
@@ -97,7 +100,8 @@ final class ImportTest extends GenreDataTestCase
         self::assertSame('An imported listing was written and published in the past.', $report->refused[8]);
         self::assertSame('An imported listing was written and published in the past.', $report->refused[9]);
         self::assertSame('A listing closes on a day that has come.', $report->refused[10]);
-        self::assertSame(3, $this->manager->getRepository(Listing::class)->count());
+        self::assertSame('The fields of the listing are refused: founded (required).', $report->refused[14]);
+        self::assertSame(4, $this->manager->getRepository(Listing::class)->count());
 
         $draft = $this->directory->listing($report->created[5]);
         self::assertSame([null, '2026-12-30T12:00:00+00:00', false], [$draft->author(), $draft->createdAt()?->format('c'), $draft->isClosed()]);
@@ -125,7 +129,7 @@ final class ImportTest extends GenreDataTestCase
     {
         $held = new ArrayObject();
         $listings = function () use ($held): iterable {
-            for ($number = 1; $number <= ListingImporter::BATCH + 1; ++$number) {
+            for ($number = 1; $number <= 2 * ListingImporter::BATCH + 1; ++$number) {
                 $held[$number] = \count($this->manager->getUnitOfWork()->getIdentityMap()[Listing::class] ?? []);
 
                 yield new ImportedListing('club:'.$number, 'club', ['fr' => ['excerptTitle' => 'Club '.$number]]);
@@ -133,9 +137,17 @@ final class ImportTest extends GenreDataTestCase
         };
         $report = $this->service(ListingImporter::class, ListingImporter::class)->import($listings());
 
-        self::assertCount(ListingImporter::BATCH + 1, $report->created);
-        self::assertSame([ListingImporter::BATCH - 1, 0], \array_slice($held->getArrayCopy(), -2));
+        self::assertCount(2 * ListingImporter::BATCH + 1, $report->created);
+        self::assertSame([...range(0, ListingImporter::BATCH - 1), ...range(0, ListingImporter::BATCH - 1), 0], array_values($held->getArrayCopy()));
         self::assertSame([], $this->manager->getUnitOfWork()->getIdentityMap()[Listing::class] ?? []);
+    }
+
+    public function testTheDatabaseRefusesAKeyImportedTwice(): void
+    {
+        $this->directory->import(new ImportedListing('1', 'club', ['fr' => ['excerptTitle' => 'A']]));
+
+        $this->expectException(WriteConflict::class);
+        $this->directory->import(new ImportedListing('1', 'club', ['fr' => ['excerptTitle' => 'B']]));
     }
 
     private function import(ImportedListing ...$listings): ImportReport
