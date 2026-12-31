@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=9ffb3c430ca83aaef2cd33474a23f11e25322523187478b19755623c96bfd53b -->
+<!-- phil-dev source-sha256=a4a625e56e9f72860046464e9a15a95e59e5acd4c3a1907b29cfc2a9dbe4cac5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -24,6 +24,9 @@ La prochaine version est la 0.11.1-alpha.
   La méthode s'appelle `audioContext()`. Une copie de la recette prend le nouveau contrôleur.
 - Le guide d'installation dit que `ux:install` a besoin de `symfony/http-client` pour télécharger le kit, et montre
   comment installer plusieurs recettes, que la commande prend une à la fois.
+- `phil:ux-kit:migrate-images` échappait deux fois ce qu'un gabarit avait déjà échappé : `&amp;` devenait `&amp;amp;`
+  dans un texte de remplacement, et une adresse perdait ses paramètres. Une valeur qui contient un bloc Twig, ou les
+  deux sortes de guillemets, est maintenant laissée à réécrire à la main.
 
 ## 0.11.0-alpha - 2026-12-26
 

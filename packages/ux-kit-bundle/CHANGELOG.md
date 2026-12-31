@@ -22,6 +22,9 @@ The next version is 0.11.1-alpha.
   `audioContext()`. A copy of the recipe takes the new controller.
 - The installation guide says that `ux:install` needs `symfony/http-client` to download the kit, and shows how to
   install several recipes, which the command takes one at a time.
+- `phil:ux-kit:migrate-images` escaped twice what a template had escaped: `&amp;` became `&amp;amp;` in a text
+  alternative, and an address lost its parameters. A value holding a Twig block, or both kinds of quotes, is now left
+  for a person to rewrite.
 
 ## 0.11.0-alpha - 2026-12-26
 

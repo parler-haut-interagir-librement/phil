@@ -9,8 +9,8 @@ namespace Phil\UxKitBundle\Application;
  * hand, and never more than it understands: an element is proposed only when each of its attributes has its place in
  * the recipe and its text alternative and size are given; any other is left as it is, with what stands in the way.
  *
- * What it reads: the attributes of an `img`, quoted or not, their values written or printed by `{{ … }}`; a `picture`
- * of `source` elements and one `img`. A tag that holds a `{% … %}` block or prints its attributes whole, a `picture`
+ * What it reads: the attributes of an `img`, quoted or not, their values written or printed by `{{ … }}`, the character
+ * references of their text decoded, since the recipe escapes it again; a `picture` of `source` elements and one `img`. A tag that holds a `{% … %}` block or prints its attributes whole, a `picture`
  * holding anything else, a size in another unit than pixels, are left for a person to rewrite. The defaults of the
  * recipe, `loading="lazy"` and `decoding="async"`, are dropped; `fetchpriority="high"` becomes `priority`, which also
  * preloads the image, and `fetchpriority="low"` becomes `deferred`.
@@ -34,6 +34,9 @@ final readonly class ImageMigration
 
     /** The attributes the recipe passes to its `img` as they are, as well as `class`. */
     private const string KEPT = '/^(class|id|title|crossorigin|referrerpolicy|itemprop|draggable|(data|aria)-[a-z0-9-]+)$/';
+
+    /** What a value the recipe cannot be given holds. */
+    private const string UNWRITABLE = 'The %s holds a Twig block or both kinds of quotes: rewrite it by hand.';
 
     /** The keys of a source of `Picture`. */
     private const array SOURCE_KEYS = ['type', 'srcset', 'sizes', 'media', 'width', 'height'];
@@ -189,14 +192,14 @@ final readonly class ImageMigration
 
         foreach ($attributes as $name => $value) {
             if (1 === preg_match(self::KEPT, $name)) {
-                $kept[] = $this->attribute($name, $value);
-
-                continue;
+                [$prop, $note, $blocks] = $this->written($name, $value);
+            } else {
+                [$prop, $note, $blocks] = $this->prop($name, $value, \array_key_exists('fetchpriority', $attributes));
             }
 
-            [$prop, $note, $blocks] = $this->prop($name, $value, \array_key_exists('fetchpriority', $attributes));
-
-            if (null !== $prop) {
+            if (null !== $prop && 1 === preg_match(self::KEPT, $name)) {
+                $kept[] = $prop;
+            } elseif (null !== $prop) {
                 $props[] = $prop;
             }
 
@@ -226,14 +229,26 @@ final readonly class ImageMigration
     private function prop(string $name, string $value, bool $prioritised): array
     {
         return match (true) {
-            \in_array($name, ['src', 'alt', 'srcset', 'sizes'], true) => [$this->attribute($name, $value), null, false],
+            \in_array($name, ['src', 'alt', 'srcset', 'sizes'], true) => $this->written($name, $value),
             \in_array($name, ['width', 'height'], true) => $this->size($name, $value),
-            'loading' === $name => ['lazy' === $value || $prioritised ? null : $this->attribute($name, $value), null, false],
-            'decoding' === $name => ['async' === $value ? null : $this->attribute($name, $value), null, false],
+            'loading' === $name => 'lazy' === $value || $prioritised ? [null, null, false] : $this->written($name, $value),
+            'decoding' === $name => 'async' === $value ? [null, null, false] : $this->written($name, $value),
             'fetchpriority' === $name && 'high' === $value => [':priority="true"', 'The image becomes the main image of the page: preloaded, fetched first and loaded eagerly.', false],
             'fetchpriority' === $name && 'low' === $value => [':deferred="true"', null, false],
             default => [null, \sprintf('The attribute %s has no place in the recipe.', $name), true],
         };
+    }
+
+    /**
+     * The prop that writes a value as it is, the note of a value that cannot be written, and whether it is one.
+     *
+     * @return array{string|null, string|null, bool}
+     */
+    private function written(string $name, string $value): array
+    {
+        $attribute = $this->attribute($name, $value);
+
+        return [$attribute, null === $attribute ? \sprintf(self::UNWRITABLE, $name) : null, null === $attribute];
     }
 
     /**
@@ -253,8 +268,9 @@ final readonly class ImageMigration
     }
 
     /**
-     * The attributes of a tag, by lowercase name, a value-less one as an empty string; none when the tag holds
-     * anything else, such as a Twig block or attributes printed whole.
+     * The attributes of a tag, by lowercase name, their text decoded, a value-less one as an empty string; none when the
+     * tag holds anything else, such as a Twig block or attributes printed whole, or a brace written as a reference, which
+     * decoded could open an expression.
      *
      * @return array<string, string>|null
      */
@@ -270,7 +286,13 @@ final readonly class ImageMigration
             }
 
             $value = $match[2] ?? '';
-            $attributes[strtolower($match[1])] = '' !== $value && \in_array($value[0], ['"', "'"], true) ? substr($value, 1, -1) : $value;
+            $decoded = $this->decoded('' !== $value && \in_array($value[0], ['"', "'"], true) ? substr($value, 1, -1) : $value);
+
+            if (null === $decoded) {
+                return null;
+            }
+
+            $attributes[strtolower($match[1])] = $decoded;
             $position += \strlen($match[0]);
         }
 
@@ -278,11 +300,40 @@ final readonly class ImageMigration
     }
 
     /**
-     * An attribute of the recipe, its value as it was, between double quotes unless it holds one and no single quote.
+     * A value with the character references of its text decoded, its expressions as they are; null when one is a brace.
      */
-    private function attribute(string $name, string $value): string
+    private function decoded(string $value): ?string
     {
-        return str_contains($value, '"') && !str_contains($value, "'") ? $name."='".$value."'" : $name.'="'.$value.'"';
+        $decoded = '';
+
+        foreach ($this->pieces($value) as $piece) {
+            $text = str_starts_with($piece, '{{') ? $piece : html_entity_decode($piece, \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
+
+            if (substr_count($text, '{') !== substr_count($piece, '{')) {
+                return null;
+            }
+
+            $decoded .= $text;
+        }
+
+        return $decoded;
+    }
+
+    /**
+     * An attribute of the recipe, its value as it was, between the quotes its text does not hold; null when its text
+     * holds both kinds, or a Twig block, which a component reads as text.
+     */
+    private function attribute(string $name, string $value): ?string
+    {
+        $text = implode('', array_filter($this->pieces($value), static fn (string $piece): bool => !str_starts_with($piece, '{{')));
+        $isDouble = str_contains($text, '"');
+        $isSingle = str_contains($text, "'");
+
+        if (($isDouble && $isSingle) || 1 === preg_match('/\{[%#]/', $text)) {
+            return null;
+        }
+
+        return $isDouble || (str_contains($value, '"') && !str_contains($value, "'")) ? $name."='".$value."'" : $name.'="'.$value.'"';
     }
 
     /**
@@ -307,11 +358,9 @@ final readonly class ImageMigration
             return null;
         }
 
-        $pieces = preg_split('/(\{\{.*?\}\})/s', $value, -1, \PREG_SPLIT_DELIM_CAPTURE | \PREG_SPLIT_NO_EMPTY);
-        \assert(false !== $pieces);
         $parts = [];
 
-        foreach ($pieces as $part) {
+        foreach ($this->pieces($value) as $part) {
             $parts[] = str_starts_with($part, '{{') ? '('.trim(substr($part, 2, -2)).')' : "'".str_replace(['\\', "'"], ['\\\\', "\\'"], $part)."'";
         }
 
@@ -320,6 +369,19 @@ final readonly class ImageMigration
         }
 
         return 1 === \count($parts) && str_starts_with($parts[0], '(') ? substr($parts[0], 1, -1) : implode(' ~ ', $parts);
+    }
+
+    /**
+     * The text and the `{{ … }}` of a value, in turn.
+     *
+     * @return list<string>
+     */
+    private function pieces(string $value): array
+    {
+        $pieces = preg_split('/(\{\{.*?\}\})/s', $value, -1, \PREG_SPLIT_DELIM_CAPTURE | \PREG_SPLIT_NO_EMPTY);
+        \assert(false !== $pieces);
+
+        return $pieces;
     }
 
     /**

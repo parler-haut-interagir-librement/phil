@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=558da17ef78693d9a75ac5a099cff27a1cb0a5dd3a83521307b666623ea8e3a0 -->
+<!-- phil-dev source-sha256=128b34d3c78850e2433a4283da6329d7e6f88349df40be2e56edfea8107c286b -->
 # Installation
 
 ## La feuille de style
