@@ -285,9 +285,16 @@ final readonly class OpenData
      */
     private function earlier(Dataset $dataset): array
     {
-        return array_values(array_filter(array_map(
-            static fn (Version $version): ?EarlierCounts => EarlierCounts::of($version, $dataset),
-            $this->versions->versions($dataset->id),
-        )));
+        $earlier = [];
+
+        foreach ($this->versions->versions($dataset->id) as $version) {
+            $counts = EarlierCounts::of($version, $dataset);
+
+            if ($counts instanceof EarlierCounts) {
+                $earlier[] = $counts;
+            }
+        }
+
+        return $earlier;
     }
 }
