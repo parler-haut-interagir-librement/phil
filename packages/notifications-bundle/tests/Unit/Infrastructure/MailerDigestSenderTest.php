@@ -92,6 +92,35 @@ final class MailerDigestSenderTest extends TestCase
         self::assertSame('List-Unsubscribe=One-Click', $email->getHeaders()->get('List-Unsubscribe-Post')?->getBodyAsString());
     }
 
+    public function testALinkInHttpIsNotAnnouncedAsOneClick(): void
+    {
+        $mailer = $this->mailer();
+        $logs = new Logs();
+        $routes = new RouteCollection();
+        $routes->add(Routes::DIGEST_UNSUBSCRIBE, new Route('/notifications/digest/unsubscribe/{recipient}'));
+
+        foreach (['http://example.test', 'https://example.test'] as $site) {
+            $links = new DigestLinks(new UrlGenerator($routes, RequestContext::fromUri($site)), new UriSigner('a secret of the tests'), logger: $logs);
+            new MailerDigestSender($mailer, Translator::make(), links: $links)->send(new Recipient('ada@example.test'), DigestFrequency::Daily, [$this->item('n1')], null, 0);
+        }
+
+        [$http, $https] = $mailer->sent;
+        self::assertInstanceOf(TemplatedEmail::class, $http);
+        self::assertInstanceOf(TemplatedEmail::class, $https);
+        self::assertStringStartsWith('<http://example.test/notifications/', $http->getHeaders()->get('List-Unsubscribe')?->getBodyAsString() ?? '');
+        self::assertFalse($http->getHeaders()->has('List-Unsubscribe-Post'));
+        self::assertTrue($https->getHeaders()->has('List-Unsubscribe-Post'));
+        self::assertSame(['warning: A digest left without one-click unsubscription: its link is not in HTTPS. Set "framework.router.default_uri" to the HTTPS address of the site.'], $logs->records);
+    }
+
+    public function testALinkInHttpIsWrittenWithoutALogger(): void
+    {
+        $routes = new RouteCollection();
+        $routes->add(Routes::DIGEST_UNSUBSCRIBE, new Route('/unsubscribe/{recipient}'));
+
+        self::assertStringStartsWith('http://example.test/unsubscribe/42?', (string) new DigestLinks(new UrlGenerator($routes, RequestContext::fromUri('http://example.test')), new UriSigner('a secret of the tests'))->unsubscribe('42'));
+    }
+
     public function testOpensAndClicksAreNotFollowedByDefault(): void
     {
         $mailer = $this->mailer();

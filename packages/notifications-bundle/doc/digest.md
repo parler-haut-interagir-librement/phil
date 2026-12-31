@@ -79,7 +79,9 @@ expires after a year; each digest carries a new one.
 The route comes from `digest_routes.php`, imported outside the login firewall
 ([Installation](installation.md#the-routes)). The links are written in a worker, where the router knows no request:
 `framework.router.default_uri` gives their scheme and host. Without the route, a digest leaves without its signed link
-and an error is logged. `digest.unsubscribe: false` turns the link off. With the `config` preferences and a digest
+and an error is logged. With an address in HTTP, the digest keeps its link and `List-Unsubscribe`, but not
+`List-Unsubscribe-Post`, and a warning is logged: RFC 8058 asks for HTTPS, and a site that redirects to HTTPS refuses a
+link signed for HTTP. `digest.unsubscribe: false` turns the link off. With the `config` preferences and a digest
 other than `never` by default, the container refuses to build unless `digest.unsubscriber` names a service or the link
 is turned off: nobody could stop a digest sent to everyone.
 

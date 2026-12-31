@@ -38,7 +38,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * With `DigestLinks`, the templates are given `preferences_url`, the application's page of notification preferences,
  * and `unsubscribe_url`, the signed link that stops the recipient's digest, each null when there is none; the signed
  * link is also the one-click unsubscription of RFC 8058, in `List-Unsubscribe` and
- * `List-Unsubscribe-Post: List-Unsubscribe=One-Click`.
+ * `List-Unsubscribe-Post: List-Unsubscribe=One-Click`, the second only when the link is in HTTPS.
  */
 final readonly class MailerDigestSender implements DigestSender
 {
@@ -85,9 +85,12 @@ final readonly class MailerDigestSender implements DigestSender
             ]);
 
         if (null !== $unsubscribe) {
-            $email->getHeaders()
-                ->addTextHeader('List-Unsubscribe', '<'.$unsubscribe.'>')
-                ->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
+            $email->getHeaders()->addTextHeader('List-Unsubscribe', '<'.$unsubscribe.'>');
+
+            // RFC 8058, 3.1: an HTTPS address. A POST redirected from HTTP would not match the signature.
+            if (str_starts_with($unsubscribe, 'https://')) {
+                $email->getHeaders()->addTextHeader('List-Unsubscribe-Post', 'List-Unsubscribe=One-Click');
+            }
         }
 
         $email->getHeaders()->add(new TrackingHeader(

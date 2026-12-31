@@ -16,7 +16,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  *
  * The links are written in a worker: the router reads the scheme and the host of `framework.router.default_uri`. When
  * the application did not import `digest_routes.php`, the digest leaves without its link to unsubscribe, and an error
- * is logged.
+ * is logged. When that address is in HTTP, the link is written all the same and a warning is logged: the digest does not
+ * announce the one-click unsubscription, and a site that redirects to HTTPS refuses the link, signed for HTTP.
  */
 final readonly class DigestLinks
 {
@@ -47,6 +48,10 @@ final readonly class DigestLinks
             $this->logger?->error('A digest left without its link to unsubscribe: the application does not import the route {route}, from digest_routes.php.', ['route' => Routes::DIGEST_UNSUBSCRIBE]);
 
             return null;
+        }
+
+        if (!str_starts_with($url, 'https://')) {
+            $this->logger?->warning('A digest left without one-click unsubscription: its link is not in HTTPS. Set "framework.router.default_uri" to the HTTPS address of the site.');
         }
 
         return $this->signer->sign($url, new DateInterval(self::LIFETIME));
