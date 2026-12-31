@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=1cec6b2cfe9df055240ee0b4b41c9e8d35a90468c562b5caaf182b4133d0ef22 -->
+<!-- phil-dev source-sha256=aeebba585054665fb7f5a10ea29e92df3df39d8909d7ff0020845767f3a7e29f -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -20,8 +20,19 @@ La prochaine version est la 0.9.0-alpha.
   remplacement, crédit, licence, mention d'IA —, à relire : il le gardait sans rien dire. `Media::declared()` donne la
   même `list<DeclaredField>` à tout moment.
 
+### Modifié
+
+- `DerivedFilesDeletionRepository` gagne `left()`, à ajouter à une implémentation à vous.
+- La clé d'une image rendue porte l'empreinte de son format : un code qui lit lui-même `formats/` doit suivre.
+
 ### Corrigé
 
+- Changer la taille, les transformations ou la qualité d'un format refait ses images : celles déjà rendues restaient pour
+  toujours. Leur adresse change aussi, avec une marque à la fin, comme quand le point focal bouge ; les adresses déjà
+  données marchent encore. Chaque image est rendue une fois de plus après la mise à jour, à sa première demande.
+- `phil:media:purge` compte chaque suppression encore à faire, avec la date de la plus ancienne, et répond `1` tant qu'il
+  y en a une : avec `--limit`, ou dans l'heure qui suit un échec, elle n'en annonçait aucune et finissait en succès. Elle
+  ne dit plus `[OK]` après un échec.
 - Les fichiers audio et vidéo se lisent dans la page : sans phil/browser-security-bundle, ils partaient tous en pièce
   jointe, et avec lui, les WAV, M4A et FLAC aussi, sous les noms que PHP donne à leurs types. Un navigateur qui a déjà
   gardé une telle réponse peut la garder un an ; `MediaLibrary::replace()` avec le même fichier donne de nouvelles

@@ -171,7 +171,7 @@ final class PhilMediaBundleTest extends TestCase
         self::assertFalse($container->hasDefinition(MediaDataCollector::class));
 
         $extension = $container->getDefinition(MediaExtension::class);
-        self::assertEquals([new Reference('router'), new Reference(UrlSigner::class), $clock, 600], $extension->getArguments());
+        self::assertEquals([new Reference('router'), new Reference(UrlSigner::class), $clock, 600, new Reference(MediaLibrary::class)], $extension->getArguments());
         self::assertSame([['twig.attribute_extension', [[]]], ['twig.runtime', [[]]]], [['twig.attribute_extension', [$extension->getTag('twig.attribute_extension')[0]]], ['twig.runtime', [$extension->getTag('twig.runtime')[0]]]]);
     }
 
@@ -279,7 +279,7 @@ final class PhilMediaBundleTest extends TestCase
     public function testAReadOnlyStorageIsAnotherOne(array $config, string $message): void
     {
         $this->expectException(InvalidConfigurationException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageIsOrContains($message);
         $this->load([$config]);
     }
 

@@ -145,10 +145,10 @@ final readonly class MediaController
 
         try {
             // A format no longer declared is not kept alive by a cache's `304`.
-            $this->library->renderingFormat($media, $format, $type, $width);
-            $notModified = $this->notModified($request, $media);
+            $rendering = $this->library->renderingFormat($media, $format, $type, $width)->fingerprint();
+            $notModified = $this->notModified($request, $media, $rendering);
 
-            return $notModified ?? $this->response($request, $media, $this->library->rendered($media, $format, $type, $width), MediaLibrary::TYPES[$type] ?? self::DOWNLOADED);
+            return $notModified ?? $this->response($request, $media, $this->library->rendered($media, $format, $type, $width), MediaLibrary::TYPES[$type] ?? self::DOWNLOADED, $rendering);
         } catch (InvalidMedia $invalidMedia) {
             throw $this->refused($invalidMedia);
         }
@@ -298,10 +298,10 @@ final readonly class MediaController
         return $this->userContent?->isInline($type) ?? \in_array($type, self::INLINE_TYPES, true) ? $type : self::DOWNLOADED;
     }
 
-    private function response(Request $request, Media $media, string $contents, string $mimeType, ?string $servedType = null, ?string $disposition = null): Response
+    private function response(Request $request, Media $media, string $contents, string $mimeType, string $variant, ?string $disposition = null): Response
     {
         $response = new Response($contents);
-        $this->complete($request, $media, $response, $mimeType, $servedType, $disposition);
+        $this->complete($request, $media, $response, $mimeType, $variant, $disposition);
 
         return $response;
     }
@@ -309,11 +309,12 @@ final readonly class MediaController
     /**
      * Gives the response its type, its policy and its cache.
      *
-     * @param string|null $servedType  what `servedType()` gave for the file itself, `null` for a format
+     * @param string      $variant     what tells it from another response at the same path: the type the file itself is
+     *                                 served as, or the fingerprint of the format
      * @param string|null $disposition of the file itself, with the name it was sent under in `filename*` and its ASCII
      *                                 slug for the browsers that ignore it
      */
-    private function complete(Request $request, Media $media, Response $response, string $mimeType, ?string $servedType, ?string $disposition): void
+    private function complete(Request $request, Media $media, Response $response, string $mimeType, string $variant, ?string $disposition): void
     {
         $file = $media->file();
         $response->headers->set('Content-Type', $mimeType);
@@ -332,20 +333,20 @@ final readonly class MediaController
             $this->userContent->apply($response, null === $disposition ? null : $file->filename);
         }
 
-        $this->cached($request, $media, $response, $servedType);
+        $this->cached($request, $media, $response, $variant);
     }
 
     /**
      * The `304` that answers a cache which already holds the file of this path, before the file is read.
      */
-    private function notModified(Request $request, Media $media, ?string $servedType = null): ?Response
+    private function notModified(Request $request, Media $media, string $variant): ?Response
     {
-        $response = $this->cached($request, $media, new Response(), $servedType);
+        $response = $this->cached($request, $media, new Response(), $variant);
 
         return $response->isNotModified($request) ? $response : null;
     }
 
-    private function cached(Request $request, Media $media, Response $response, ?string $servedType): Response
+    private function cached(Request $request, Media $media, Response $response, string $variant): Response
     {
         $expires = $this->expires($request);
         // A URL that expires is not kept past that moment, by a browser or by a shared cache.
@@ -354,10 +355,10 @@ final readonly class MediaController
         // too; s-maxage implies proxy-revalidate (RFC 9111, 5.2.2.10).
         $response->setSharedMaxAge(0);
         $response->headers->addCacheControlDirective('immutable');
-        // The version is in the path; the focal point, the declared source type, the type the file itself is served as and
-        // the rendering itself change without it.
-        $state = [self::RENDERING, $request->getPathInfo(), $media->focalPoint(), $media->digitalSourceType(), $media->aiDisclosure()->value];
-        $response->setEtag(hash('xxh128', json_encode(null === $servedType ? $state : [...$state, $servedType], \JSON_THROW_ON_ERROR)));
+        // The version is in the path; the focal point, the declared source type, the type the file itself is served as, the
+        // configuration of the format and the rendering itself change without it.
+        $state = [self::RENDERING, $request->getPathInfo(), $media->focalPoint(), $media->digitalSourceType(), $media->aiDisclosure()->value, $variant];
+        $response->setEtag(hash('xxh128', json_encode($state, \JSON_THROW_ON_ERROR)));
 
         if (null !== $expires) {
             // Without it, a cache may serve a stale copy past the expiry, on an error of the origin (RFC 9111, 4.2.4).

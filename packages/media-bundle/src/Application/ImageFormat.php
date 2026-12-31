@@ -81,6 +81,15 @@ final readonly class ImageFormat
     }
 
     /**
+     * What tells its renderings from those of the same name configured otherwise: the transformations and the quality,
+     * not the list of widths, for one more width renders none of the others anew.
+     */
+    public function fingerprint(): string
+    {
+        return hash('xxh3', json_encode([$this->quality, array_map(static fn (Transformer $transformer): array => $transformer->definition(), $this->transformers)], \JSON_THROW_ON_ERROR));
+    }
+
+    /**
      * What an image of this size and focal point becomes.
      */
     public function apply(Geometry $image): Geometry

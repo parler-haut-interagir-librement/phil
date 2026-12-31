@@ -10,8 +10,8 @@
 | `Domain\Media\DeclaredField` | enum | What people declared of a medium and a new file may make false: `Title`, `Alt`, `Credit`, `License`, `AiDisclosure` |
 | `Domain\Repository\MediaRepository` | interface | Saving, finding, listing |
 | `Domain\Exception\MediaException`, `InvalidMedia`, `MediaStorageFailed`, `MediaInUse` | exceptions | Everything the bundle throws |
-| `Application\MediaLibrary` | `final readonly class` | Upload, replace, delete, read — whole, as a stream or copied to a path —, render |
-| `Application\ImageFormat`, `RenderBox` | values | A format: its transformations, quality and narrower widths; the part of an image a thumbnail keeps and the size rendered |
+| `Application\MediaLibrary` | `final readonly class` | Upload, replace, delete, read — whole, as a stream or copied to a path —, render; `addressMark()`, what the address of a format changes with |
+| `Application\ImageFormat`, `RenderBox` | values | A format: its transformations, quality and narrower widths, and the `fingerprint()` its renderings are kept under; the part of an image a thumbnail keeps and the size rendered |
 | `Application\Transform\Transformer` | interface | One transformation: the `Step` it draws on an image's `Geometry`, and its definition |
 | `Application\Transform\Thumbnail`, `Crop`, `Resize`, `Widen`, `Heighten`, `Expand` | values | The transformations |
 | `Application\Transform\Transformers` | `final class` | Transformations read from their configuration; `TYPES` |

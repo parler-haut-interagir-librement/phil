@@ -340,21 +340,7 @@ final class PhilMediaBundle extends AbstractBundle
             $port = [] === $interface->getInterfaceNames() ? $interface->getName() : $port;
         }
 
-        $storage = null === $config['filesystem'] ? FilesystemStorage::class : FlysystemStorage::class;
-        $services->set($storage)->args([null === $config['filesystem'] ? $config['storage_dir'] : new Reference($config['filesystem'])]);
-
-        ['storage_dir' => $directory, 'filesystem' => $filesystem] = $config['read_only'];
-
-        if (null !== $directory || null !== $filesystem) {
-            if (null === $config['filesystem'] ? null !== $directory && Path::canonicalize($directory) === Path::canonicalize($config['storage_dir']) : $filesystem === $config['filesystem']) {
-                throw new InvalidConfigurationException('phil_media.read_only names the storage of the site itself: name the one of the other site.');
-            }
-
-            $services->set(self::READ_ONLY_STORAGE, null === $filesystem ? FilesystemStorage::class : FlysystemStorage::class)->args([null === $filesystem ? $directory : new Reference($filesystem)]);
-            $services->set(OverlayMediaStorage::class)->args([new Reference($storage), new Reference(self::READ_ONLY_STORAGE)]);
-            $storage = OverlayMediaStorage::class;
-        }
-
+        $storage = $this->storage($config['storage_dir'], $config['filesystem'], $config['read_only'], $services);
         $services->alias(MediaStorage::class, $storage);
 
         $processor = $this->imageProcessor($config['encoders'], $config['processor'], $config['vips_binary'], $config['max_pixels'], $services, $builder);
@@ -438,7 +424,7 @@ final class PhilMediaBundle extends AbstractBundle
 
         if (class_exists(AsTwigFunction::class)) {
             $services->set(MediaExtension::class)
-                ->args([new Reference('router'), new Reference(UrlSigner::class), $clock, $config['url_ttl']])
+                ->args([new Reference('router'), new Reference(UrlSigner::class), $clock, $config['url_ttl'], new Reference(MediaLibrary::class)])
                 ->tag('twig.attribute_extension')
                 ->tag('twig.runtime');
             $services->set(ExplorerAccess::class)
@@ -515,6 +501,34 @@ final class PhilMediaBundle extends AbstractBundle
     private function isRegistered(ContainerBuilder $builder, string $bundle): bool
     {
         return $builder->hasParameter('kernel.bundles') && \array_key_exists($bundle, (array) $builder->getParameter('kernel.bundles'));
+    }
+
+    /**
+     * The storage of the site, over the one of another site when it is configured.
+     *
+     * @param array{storage_dir: ?string, filesystem: ?string} $readOnly
+     *
+     * @return class-string<MediaStorage>
+     */
+    private function storage(string $storageDir, ?string $filesystem, array $readOnly, ServicesConfigurator $services): string
+    {
+        $own = null === $filesystem ? FilesystemStorage::class : FlysystemStorage::class;
+        $services->set($own)->args([null === $filesystem ? $storageDir : new Reference($filesystem)]);
+
+        ['storage_dir' => $sharedDir, 'filesystem' => $shared] = $readOnly;
+
+        if (null === $sharedDir && null === $shared) {
+            return $own;
+        }
+
+        if (null === $filesystem ? null !== $sharedDir && Path::canonicalize($sharedDir) === Path::canonicalize($storageDir) : $shared === $filesystem) {
+            throw new InvalidConfigurationException('phil_media.read_only names the storage of the site itself: name the one of the other site.');
+        }
+
+        $services->set(self::READ_ONLY_STORAGE, null === $shared ? FilesystemStorage::class : FlysystemStorage::class)->args([null === $shared ? $sharedDir : new Reference($shared)]);
+        $services->set(OverlayMediaStorage::class)->args([new Reference($own), new Reference(self::READ_ONLY_STORAGE)]);
+
+        return OverlayMediaStorage::class;
     }
 
     /**

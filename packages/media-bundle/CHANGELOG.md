@@ -19,8 +19,19 @@ The next version is 0.9.0-alpha.
   credit, license, AI disclosure —, to be read again: it kept them without a word. `Media::declared()` gives the same
   `list<DeclaredField>` at any time.
 
+### Changed
+
+- `DerivedFilesDeletionRepository` gains `left()`, which an implementation of your own adds.
+- The key of a rendering carries the fingerprint of its format: code that reads `formats/` itself has to follow.
+
 ### Fixed
 
+- Changing the size, the transformations or the quality of a format renders its images again: the ones already rendered
+  stayed for good. Their address changes too, with a mark at its end, as it does when the focal point moves; the
+  addresses already handed out still work. Every image is rendered once more after the update, on its first request.
+- `phil:media:purge` counts every deletion still to do, with the date of the oldest, and answers `1` while there is one:
+  with `--limit`, or within the hour after a failure, it announced none and succeeded. It no longer says `[OK]` after a
+  failure.
 - Audio and video files play in the page: without phil/browser-security-bundle they were all sent as attachments, and
   with it WAV, M4A and FLAC files still were, under the names PHP gives their types. A browser that already kept such a
   response may keep it for a year; `MediaLibrary::replace()` with the same file gives new URLs.

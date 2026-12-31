@@ -61,8 +61,11 @@ allows; `RenderBox::fill()` computes the part a thumbnail keeps and the size it 
 ## Rendering
 
 `MediaLibrary::rendered($media, 'thumbnail', 'avif')` renders a format on first request and keeps it under
-`formats/{id}/{version}/{format}-{x}-{y}.{type}`, where `x` and `y` are the focal point in hundredths: moving the
-focal point renders anew. A narrower width is kept as `{format}-{x}-{y}@{width}.{type}`. `MediaController` renders a
+`formats/{id}/{version}/{format}-{x}-{y}-{fingerprint}.{type}`, where `x` and `y` are the focal point in hundredths:
+moving the focal point renders anew. A rendering is kept under the fingerprint of its format, its transformations and its
+quality, so a format changed in the configuration renders anew on the next request; one more width renders none of the
+others again. A narrower width is kept as `{format}-{x}-{y}-{fingerprint}@{width}.{type}`. Renderings of a former format
+stay in the storage until the medium is replaced, deleted, or its focal point moves. `MediaController` renders a
 missing one when its URL is first requested, so nothing is rendered ahead of time. `MediaLibrary::replace()` deletes
 the renderings of the previous version, whose URLs answer `404`, and `MediaLibrary::focus()` those around the
 previous focal point. A document that is not an image, a format that is not declared, a width the format does not
@@ -204,9 +207,14 @@ same URL, which a browser or a CDN can then keep, and a URL stays valid from `ur
 answers `404` to a URL that is not signed, was signed with another secret, has expired, names an old version or an
 unknown medium, or asks for a format that is not declared: nobody reaches a file the application did not hand out.
 
-Since the version is in the path, a response never changes: it is sent with
+The parameter `r` ends the address of a format, never the one of the file itself. It changes with the format and with the
+focal point, so that a browser asks for the new image; it is not signed, and the server ignores it: the addresses already
+handed out still work. The address given by Symfony UX Image follows the format, not the focal point. Empty the cache of
+the HTML pages after changing a format, so that the new addresses are handed out.
+
+Since the version is in the path, a response is kept: it is sent with
 `Cache-Control: public, max-age=31536000, immutable, s-maxage=0` and an `ETag` of its path, focal point and declared
-source type, and for the file itself of the type it is served as, so a browser keeps it a
+source type, of the fingerprint of the format or, for the file itself, of the type it is served as, so a browser keeps it a
 year. A URL that expires is kept only until it expires: its `max-age` is the seconds it has left, and `must-revalidate`
 forbids a cache to serve it stale past then, on an error of the origin among other times (RFC 9111, 5.2.2.2). A cache
 in front of the application must honour the directives: Symfony's `HttpCache` does.

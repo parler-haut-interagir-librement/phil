@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=f03449ef35bdbd4d1e09525566b4e5063902a702ac83717f1dadd24c4c54dc69 -->
+<!-- phil-dev source-sha256=8b136a8de505ad4ffb678e31c60859936832c73fd7fad8fcedf6078749b55ee5 -->
 # Référence
 
 | Type | Nature | Rôle |
@@ -11,8 +11,8 @@
 | `Domain\Media\DeclaredField` | enum | Ce que des personnes ont déclaré d'un média et qu'un nouveau fichier peut rendre faux : `Title`, `Alt`, `Credit`, `License`, `AiDisclosure` |
 | `Domain\Repository\MediaRepository` | interface | Enregistrer, trouver, lister |
 | `Domain\Exception\MediaException`, `InvalidMedia`, `MediaStorageFailed`, `MediaInUse` | exceptions | Tout ce que lance le bundle |
-| `Application\MediaLibrary` | `final readonly class` | Téléverser, remplacer, supprimer, lire (en entier, comme un flux ou copié vers un chemin), rendre |
-| `Application\ImageFormat`, `RenderBox` | valeurs | Un format : ses transformations, sa qualité et ses largeurs plus étroites ; la partie d'une image que garde une vignette et la taille rendue |
+| `Application\MediaLibrary` | `final readonly class` | Téléverser, remplacer, supprimer, lire (en entier, comme un flux ou copié vers un chemin), rendre ; `addressMark()`, ce avec quoi change l'adresse d'un format |
+| `Application\ImageFormat`, `RenderBox` | valeurs | Un format : ses transformations, sa qualité et ses largeurs plus étroites, et l'empreinte `fingerprint()` sous laquelle ses rendus sont gardés ; la partie d'une image que garde une vignette et la taille rendue |
 | `Application\Transform\Transformer` | interface | Une transformation : le `Step` qu'elle dessine sur la `Geometry` d'une image, et sa définition |
 | `Application\Transform\Thumbnail`, `Crop`, `Resize`, `Widen`, `Heighten`, `Expand` | valeurs | Les transformations |
 | `Application\Transform\Transformers` | `final class` | Les transformations lues depuis leur configuration ; `TYPES` |

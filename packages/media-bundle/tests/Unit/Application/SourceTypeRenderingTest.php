@@ -166,8 +166,8 @@ final class SourceTypeRenderingTest extends TestCase
         $files = glob(\sprintf('%s/formats/%s/1/*', $this->directory, $media->id));
         self::assertIsArray($files);
         self::assertCount(3, $files);
-        self::assertContains(\sprintf('%s/formats/%s/1/thumb-50-50.webp', $this->directory, $media->id), $files);
-        self::assertContains(\sprintf('%s/formats/%s/1/thumb-50-50-%s.webp', $this->directory, $media->id, hash('xxh3', Metadata::URI.'trainedAlgorithmicMedia')), $files);
+        self::assertContains(\sprintf('%s/formats/%s/1/thumb-50-50-%s.webp', $this->directory, $media->id, $this->library->format('thumb')->fingerprint()), $files);
+        self::assertContains(\sprintf('%s/formats/%s/1/thumb-50-50-%s-%s.webp', $this->directory, $media->id, $this->library->format('thumb')->fingerprint(), hash('xxh3', Metadata::URI.'trainedAlgorithmicMedia')), $files);
     }
 
     public function testWithoutDeclaredSourceTypesNothingIsWritten(): void
