@@ -13,7 +13,7 @@
 | The colours of the brands | A token per kind of address of `phil/url` but the website, in OKLCH within sRGB, each the hexadecimal colour written beside it, the colours of Open Props kept, that of Instagram after Simple Icons, a halo where a brand falls below 3:1 on a surface, the icon dressed and never the text, forced colours, `dist/social.css` up to date |
 | `package.json` | The version at the top of the changelog, the next one or the last one released |
 | AssetMapper | Each sheet of `dist/` compiled by its CSS compiler in strict mode, as `asset-map:compile` does in production, and left unchanged |
-| The stylesheets | The entry's layers and imports, every `var()` declared or with a fallback, every class named `isX` or `hasX` and documented, an animation only where reduced motion is handled, the elements and Symfony's form markup dressed, a part with its own `data-theme` reading its colours again, the light scheme on paper, the components the kit relies on, no colour of their own nor palette read in the layers, logical directions, the print fallback, the tones and sizes last |
+| The stylesheets | The entry's layers and imports, every `var()` declared or with a fallback, every class named `isX` or `hasX` and documented, an animation only where reduced motion is handled, the elements and Symfony's form markup dressed, a part with its own `data-theme` reading its colours again, the light scheme on paper, an `svg` in the line of a text only, the components the kit relies on, no colour of their own nor palette read in the layers, logical directions, the print fallback, the tones and sizes last |
 
 ```sh
 vendor/bin/phpunit packages/ux-css/tests

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=394063ed4a1ab7cac6d2de5fd80c87dbee9abc09ababc21a1a0a278adbec91a0 -->
+<!-- phil-dev source-sha256=f8955e70598a18a7960bf159f655f5e5887ea2d4a54f81add1d7609cf403b44c -->
 # Éléments
 
 La couche de base, `phil.base`, habille les éléments HTML sans classe.
@@ -13,7 +13,7 @@ La couche de base, `phil.base`, habille les éléments HTML sans classe.
 | `hgroup` | Ses enfants sans marges : un surtitre et son titre lus comme un tout |
 | `a` | La couleur des liens, un soulignement tiré de la police, plus épais au survol |
 | `:focus-visible` | Un anneau de `--phil-color-focus`, 3:1 sur la surface |
-| `img`, `svg`, `video`, `canvas`, `picture` | Des blocs, jamais plus larges que leur conteneur |
+| `img`, `svg`, `video`, `canvas`, `picture` | Des blocs, jamais plus larges que leur conteneur ; un `svg` directement dans une ligne de texte, un lien, un titre ou une cellule reste dans la ligne : donnez à une icône sa largeur (`width`) et sa hauteur (`height`) |
 | `figcaption`, `small` | La petite taille ; les légendes atténuées, chaque `small` y prend sa ligne |
 | `figure > details` | La description longue d'une figure, tout contre elle |
 | `hr` | Un filet de la couleur des bordures |

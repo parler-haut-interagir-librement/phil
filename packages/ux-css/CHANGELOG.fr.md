@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=90e7888fd2455e440672a8370fc7a4e89b6b01cf67ec55ff3e50076e32990d10 -->
+<!-- phil-dev source-sha256=481fe816c91cf45fdf0ab2252f0b5d09909295deaeb6428cf4321bfdc3804d6d -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -18,6 +18,8 @@ La prochaine version est la 0.9.1-alpha.
   `background: none` le retire.
 - Une page sombre, ou une partie sombre d'une page, s'imprime dans le schéma clair : elle sortait sombre, ou en gris pâle
   sur blanc quand le navigateur n'imprime pas les fonds.
+- Un `svg` dans une ligne de texte, un lien, un titre ou une cellule reste dans la ligne : il coupait la ligne avant et
+  après lui. Ailleurs, c'est encore un bloc.
 - `package.json` donne la version du paquet : il disait encore 0.5.0.
 
 ## 0.9.0-alpha - 2026-12-26

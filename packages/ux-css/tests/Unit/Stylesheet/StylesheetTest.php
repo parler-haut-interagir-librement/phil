@@ -239,6 +239,18 @@ final class StylesheetTest extends TestCase
     }
 
     /**
+     * An icon in a sentence keeps the line; a drawing in a figure or a division stays a block.
+     */
+    public function testAnSvgStaysInTheLineOnlyInTextALinkAHeadingOrACell(): void
+    {
+        self::assertSame(1, preg_match('/^:where\(([^)]*)\) > svg \{\s+display: inline-block;/m', $this->read('layers/base.css'), $rule));
+        $parents = explode(', ', $rule[1]);
+
+        self::assertSame([], array_diff(['p', 'li', 'a', 'h1', 'h6', 'td', 'th'], $parents));
+        self::assertSame([], array_intersect(['figure', 'div', 'section', 'button'], $parents));
+    }
+
+    /**
      * What the element, the role or the data-slot of a part already says: a class for it would only be one more to write.
      */
     public function testNoRuleReadsAClassTheBaseCarries(): void

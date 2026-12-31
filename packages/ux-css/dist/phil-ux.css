@@ -449,6 +449,12 @@
         block-size: auto;
     }
 
+    /* An icon in a line of text stays in the line. */
+    :where(p, li, dt, dd, td, th, h1, h2, h3, h4, h5, h6, a, span, strong, em, small, label, legend, summary, caption, figcaption) > svg {
+        display: inline-block;
+        vertical-align: middle;
+    }
+
     picture {
         display: block;
     }

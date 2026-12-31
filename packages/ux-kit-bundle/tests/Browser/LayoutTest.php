@@ -15,7 +15,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 /**
  * A page that extends the layout of the kit, in clear and under the strict policy: axe-core on the whole document, and
  * the link to the content at the keyboard. Then what the base of phil-ux does on such a page: a part with its own scheme,
- * on the screen and on paper.
+ * on the screen and on paper, and an icon in a line of text.
  */
 #[CoversNothing]
 final class LayoutTest extends BrowserTestCase
@@ -103,6 +103,26 @@ final class LayoutTest extends BrowserTestCase
         } finally {
             $this->emulate();
         }
+    }
+
+    public function testAnIconStaysInItsLineOfTextButADrawingIsABlock(): void
+    {
+        $this->open('index.html');
+        $icon = '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8"/></svg>';
+        $this->perform('document.querySelector("main").innerHTML = '.json_encode(
+            '<p id="text">Press '.$icon.' to set</p><p><a id="link" href="#main">Set '.$icon.' up</a></p><h2 id="title">Set '.$icon.' up</h2>'
+            .'<table><tr><td id="cell">Set '.$icon.' up</td></tr></table><figure id="figure">'.$icon.'</figure><div id="block">'.$icon.'</div>'
+            .'<p id="wide"><svg width="2000" height="100" viewBox="0 0 2000 100"></svg></p>',
+            \JSON_THROW_ON_ERROR,
+        ));
+
+        foreach (['text', 'link', 'title', 'cell'] as $line) {
+            // The words before and after the icon share a line: the range over them has the height of one.
+            self::assertTrue($this->read(\sprintf('(() => { const line = document.getElementById("%s"); const top = (node) => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect().top; }; return Math.abs(top(line.firstChild) - top(line.lastChild)) < 1; })()', $line)), $line);
+        }
+
+        self::assertSame(['block', 'block'], $this->read('["#figure > svg", "#block > svg"].map((drawing) => getComputedStyle(document.querySelector(drawing)).display)'));
+        self::assertTrue($this->read('document.querySelector("#wide > svg").getBoundingClientRect().width <= document.querySelector("#wide").getBoundingClientRect().width'), 'a wide drawing stays within its container');
     }
 
     /**
