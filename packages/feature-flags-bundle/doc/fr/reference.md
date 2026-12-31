@@ -1,11 +1,11 @@
-<!-- phil-dev source-sha256=c4a4304aab56ee7196c7d166a67c40f34158c39d7be11cf78b214d0a28bc5533 -->
+<!-- phil-dev source-sha256=74d4070a805ca0228e70cb52a75865a43fd5ccf793b6282acd9db6832961400c -->
 # Référence
 
 L'API publique par couche. Toutes les classes se trouvent sous `Phil\FeatureFlagsBundle\`. **État** : *implémenté*
 (testé dans `tests/Unit` ou `tests/Functional`), *port* (une interface que l'application implémente ou peut
 implémenter), *branché* (enregistré par le bundle à partir de la configuration).
 
-`Domain` ne dépend que de `phil/ddd-bundle` (pour `InvalidValue` et `DomainError`) ; `Application` ajoute `psr/clock` ;
+`Domain` ne dépend que de `phil/ddd` (pour `InvalidValue` et `DomainError`) ; `Application` ajoute `psr/clock` ;
 `Infrastructure` ajoute Doctrine DBAL et ORM, le noyau HTTP et le routage, la console et Twig.
 
 ## Domain\Flag

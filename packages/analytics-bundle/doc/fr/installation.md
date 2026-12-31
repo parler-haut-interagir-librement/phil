@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=6da989df0109181735db485599493829ab3f6df21ca252360819f0bae1b350f6 -->
+<!-- phil-dev source-sha256=d4a5ce86be75a7298af97d79e139ca12723272abe4ad50172df9e4260e12cc3f -->
 # Installation
 
 ## Prérequis
@@ -6,7 +6,7 @@
 | Prérequis | Contrainte | Pourquoi |
 |---|---|---|
 | PHP | `>=8.5` | Le code utilise la syntaxe et les fonctions de PHP 8.5 (`array_any()`, `array_all()`, `new Foo()->bar()` sans parenthèses, constantes de classe typées). |
-| `phil/ddd-bundle` | `^0.1@dev` | Chaque objet-valeur refuse une valeur invalide en lançant `Phil\Ddd\Exception\InvalidValue` (une `InvalidArgumentException`). |
+| `phil/ddd` | `^0.1@dev` | Chaque objet-valeur refuse une valeur invalide en lançant `Phil\Ddd\Exception\InvalidValue` (une `InvalidArgumentException`). |
 | `phil/bot-detection-bundle` | `^0.1@dev` | `AdmissionRule` décide d'après le `Verdict` du navigateur. |
 | `phil/ip-anonymizer` | `^0.1@dev` | `ClientDigester` compose son `Pipeline`, `KeyedHash` et `Truncation`, sous l'un de ses fournisseurs de sel. |
 | `phil/rate-limit` | `^0.1@dev` | `RateLimitGuard` refuse, en `prod`, un pool du sel ou du limiteur propre à chaque serveur. |
@@ -37,7 +37,7 @@ Une application Symfony avec FrameworkBundle, DoctrineBundle et l'ORM les a tous
 ## Installer
 
 Le bundle est en `0.1.x-dev` (`dev-main` est un alias de `0.1.x-dev`) et n'est pas encore publié sur Packagist, pas
-plus que `phil/ddd-bundle` et `phil/bot-detection-bundle`. D'ici là, déclarez un dépôt qui contient les trois paquets,
+plus que `phil/ddd` et `phil/bot-detection-bundle`. D'ici là, déclarez un dépôt qui contient les trois paquets,
 un dépôt `path` vers une copie locale ou un dépôt `vcs` par paquet :
 
 ```json
@@ -48,7 +48,7 @@ un dépôt `path` vers une copie locale ou un dépôt `vcs` par paquet :
 }
 ```
 
-Puis requérez le bundle ; les deux bundles voisins viennent avec lui :
+Puis requérez le bundle ; les deux paquets voisins viennent avec lui :
 
 ```bash
 composer require phil/analytics-bundle:^0.1@dev

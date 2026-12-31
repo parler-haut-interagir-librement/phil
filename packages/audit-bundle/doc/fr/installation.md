@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b4ad4ab3a919526e68ae4ab5a4d5d9a0d428694e9eb500271e170a4d55ba2497 -->
+<!-- phil-dev source-sha256=a4e90dd357b87fe1f5e3d890dbc25b7b4d9943e98e2a017e36607f2d9b1889ed -->
 # Installation
 
 ## Prérequis
@@ -6,7 +6,7 @@
 | Prérequis | Contrainte | Pourquoi |
 |---|---|---|
 | PHP | `>=8.5` | Le plancher déclaré. `hash_hmac()`, `hash_equals()` et `random_bytes()` font partie de chaque construction de PHP. |
-| `phil/ddd-bundle` | `^0.1@dev` | `Salt` et `Commitment` lèvent son `Phil\Ddd\Exception\InvalidValue` : une application attrape donc les erreurs de valeur du bundle d'audit avec le même `DomainError` que les siennes. |
+| `phil/ddd` | `^0.1@dev` | `Salt` et `Commitment` lèvent son `Phil\Ddd\Exception\InvalidValue` : une application attrape donc les erreurs de valeur du bundle d'audit avec le même `DomainError` que les siennes. |
 | `psr/clock` | `^1.0` | Le moment où une ligne est consignée et où une ancre est prise; le service `clock` du conteneur, que FrameworkBundle enregistre dès que `symfony/clock` est installé. |
 | `symfony/dependency-injection` | `^8.2` | La classe du bundle étend `AbstractBundle`. |
 | `symfony/config` | `^8.2` | Importé nulle part dans le bundle, mais `AbstractBundle` implémente une interface de `symfony/config`, que `symfony/dependency-injection` n'exige qu'en développement : sans lui, la classe du bundle ne peut pas se charger quand le bundle est installé seul. |
@@ -30,7 +30,7 @@ composer require phil/audit-bundle:^0.1@dev
 ```
 
 Le paquet déclare `"minimum-stability": "dev"` et un alias de branche `dev-main` → `0.1.x-dev`. Tant que
-`phil/ddd-bundle` n'est pas publié, une application résout les deux à partir d'un dépôt qu'elle déclare (un dépôt
+`phil/ddd` n'est pas publié, une application résout les deux à partir d'un dépôt qu'elle déclare (un dépôt
 `path` ou `vcs`).
 
 ## Enregistrer le bundle
@@ -40,7 +40,6 @@ Avec Symfony Flex, le bundle est enregistré automatiquement. Sinon, ajoutez-le 
 ```php
 return [
     // ...
-    Phil\DddBundle\PhilDddBundle::class => ['all' => true],
     Phil\AuditBundle\PhilAuditBundle::class => ['all' => true],
 ];
 ```

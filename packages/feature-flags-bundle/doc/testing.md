@@ -59,7 +59,7 @@ declared), then the bundle's tests with `vendor/bin/phpunit --no-configuration t
 
 ```bash
 cd packages/feature-flags-bundle      # or a checkout of the bundle
-composer install                      # phil/ddd-bundle must be reachable through a path or vcs repository
+composer install                      # phil/ddd must be reachable through a path or vcs repository
 vendor/bin/phpunit --no-configuration tests
 ```
 

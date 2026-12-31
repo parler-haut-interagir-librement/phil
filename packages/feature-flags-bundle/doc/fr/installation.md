@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=296f0597fb6c264e9eed9201a3dae23d457af6f4487f5851abcfc3752c687b4c -->
+<!-- phil-dev source-sha256=641c5af0918a6d0395e737d696f5a5032c5ec267f93c7bee73f43800ae7a6275 -->
 # Installation
 
 Cette page mène une application nue jusqu'à un bundle fonctionnel : les prérequis, Composer, la classe du bundle, les
@@ -15,7 +15,7 @@ trouve dans [configuration.md](configuration.md).
 | `doctrine/dbal` | `^4.5` | Le magasin en base de données et son schéma. |
 | `doctrine/orm` | `^3.7` | L'écouteur de schéma se branche sur l'événement `postGenerateSchema` de l'ORM. |
 | `phil/circuit-breaker`, `phil/circuit-breaker-bundle` | `^0.1@dev` | Le port `CircuitOverride` qu'implémentent les indicateurs d'ouverture forcée, et les circuits dont les clés déclarent ces indicateurs. |
-| `phil/ddd-bundle` | `^0.1@dev` | Les exceptions `InvalidValue` et `DomainError` du domaine. |
+| `phil/ddd` | `^0.1@dev` | Les exceptions `InvalidValue` et `DomainError` du domaine. |
 | `phil/enums` | `^0.3@dev` | `AsValuableEnumTrait` sur `FlagKind` et `TargetingAttribute`, dont `values()` écrit les messages d'erreur et les genres du formulaire d'administration. |
 | `psr/clock` | `^1.0` | Chaque horodatage (lignes d'audit, expiration) vient d'une horloge PSR-20. |
 | `symfony/config`, `console`, `dependency-injection`, `http-foundation`, `http-kernel`, `routing` | `^8.2` | L'arbre de configuration, la commande de liste, le câblage, le contrôleur d'administration, l'attribut de contrôleur, la condition de route. |
@@ -43,7 +43,7 @@ Bases de données : le magasin en base de données est testé sur SQLite, MySQL 
 composer require phil/feature-flags-bundle
 ```
 
-Le bundle exige `phil/ddd-bundle`, `phil/circuit-breaker` et `phil/circuit-breaker-bundle` à une stabilité de
+Le bundle exige `phil/ddd`, `phil/circuit-breaker` et `phil/circuit-breaker-bundle` à une stabilité de
 développement (`^0.1@dev`). Tant qu'ils ne sont pas publiés, l'application déclare pour eux un dépôt `path` ou `vcs` et
 accepte `@dev` pour ces paquets.
 

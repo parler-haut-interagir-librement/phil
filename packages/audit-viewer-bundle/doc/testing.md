@@ -46,5 +46,5 @@ composer install
 vendor/bin/phpunit --no-configuration tests
 ```
 
-The package ships no `phpunit.xml`. `phil/audit-bundle` and `phil/ddd-bundle` must be resolvable, from a `path` or
+The package ships no `phpunit.xml`. `phil/audit-bundle` and `phil/ddd` must be resolvable, from a `path` or
 `vcs` repository until they are published.

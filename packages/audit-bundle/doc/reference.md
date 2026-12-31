@@ -101,7 +101,7 @@ Every type under `Phil\AuditBundle\`, by layer.
 (a `DomainError`) for anchors that cannot be read back; `ExportFailed` (a `RuntimeException`) for a
 batch of facts that did not land. `Salt::fromBytes()`, `Commitment::fromBytes()`, `AuditRow::append()`, `Facts`,
 `Subject`, `SiteSegment::of()`, `AuditQuery` and `Cursor::fromToken()` throw
-`Phil\Ddd\Exception\InvalidValue` from `phil/ddd-bundle`.
+`Phil\Ddd\Exception\InvalidValue` from `phil/ddd`.
 
 ## Not started
 

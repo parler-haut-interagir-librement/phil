@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0561a4c39aba735687ca8ca0116545e3a7c665e2ce73f2c10f25ec8f3a42bc13 -->
+<!-- phil-dev source-sha256=bac2690f20127a414f753dead47c066eabebf3bfad13703cb60b4a92c0987cc1 -->
 # Tests
 
 ## Comment le bundle est testé
@@ -49,5 +49,5 @@ composer install
 vendor/bin/phpunit --no-configuration tests
 ```
 
-Le paquet ne fournit aucun `phpunit.xml`. `phil/audit-bundle` et `phil/ddd-bundle` doivent pouvoir être résolus, depuis
+Le paquet ne fournit aucun `phpunit.xml`. `phil/audit-bundle` et `phil/ddd` doivent pouvoir être résolus, depuis
 un dépôt `path` ou `vcs` tant qu'ils ne sont pas publiés.

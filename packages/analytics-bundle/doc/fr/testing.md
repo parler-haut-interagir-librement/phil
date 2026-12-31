@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=78c359475cfbcfa6d2b0eec7c5cea0b902259f2628c08af307b5f04133ab8800 -->
+<!-- phil-dev source-sha256=27784760b0055a3531ddcbfd5364bb700678778fc1770430863379cc382fcc56 -->
 # Tests
 
 ## Comment le bundle est testé
@@ -65,7 +65,7 @@ déclarer. Le bundle n'a pas de `phpunit.xml` propre : lancez PHPUnit sans confi
 ```bash
 cp -R packages/analytics-bundle /tmp/analytics-bundle && cd /tmp/analytics-bundle
 rm -rf vendor composer.lock
-# phil/ddd-bundle and phil/bot-detection-bundle are not on Packagist yet: point Composer at the monorepo
+# phil/ddd and phil/bot-detection-bundle are not on Packagist yet: point Composer at the monorepo
 composer config repositories.siblings '{"type": "path", "url": "/path/to/monorepo/packages/*", "options": {"symlink": false}}'
 composer install
 vendor/bin/phpunit --no-configuration tests

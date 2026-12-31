@@ -138,7 +138,7 @@ The full collection flow is in [doc/collection-and-admission.md](doc/collection-
 - For the default adapters: Doctrine DBAL and DoctrineBundle; optionally Symfony Lock, Scheduler, Messenger, Notifier
   and `phil/broken-flow-alerts`
 - `ext-sodium` and `ext-mbstring`
-- `phil/ddd-bundle`, `phil/bot-detection-bundle` and `phil/ip-anonymizer` 0.1
+- `phil/ddd`, `phil/bot-detection-bundle` and `phil/ip-anonymizer` 0.1
 
 ## Contributing
 

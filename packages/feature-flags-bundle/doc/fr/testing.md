@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=fe637c72182aa9912d51f223fe882d58cef32746a2090ae276c22dc313e21dac -->
+<!-- phil-dev source-sha256=109dbb98e9329749611a563c571d4fd6c2847223f49d3ba8ace8509c3cf34d45 -->
 # Tests
 
 ## Les suites du bundle
@@ -62,7 +62,7 @@ déclaré), puis les tests du bundle avec `vendor/bin/phpunit --no-configuration
 
 ```bash
 cd packages/feature-flags-bundle      # or a checkout of the bundle
-composer install                      # phil/ddd-bundle must be reachable through a path or vcs repository
+composer install                      # phil/ddd must be reachable through a path or vcs repository
 vendor/bin/phpunit --no-configuration tests
 ```
 

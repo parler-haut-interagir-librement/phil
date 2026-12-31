@@ -5,7 +5,7 @@
 | Requirement | Constraint | Why |
 |---|---|---|
 | PHP | `>=8.5` | The code uses PHP 8.5 syntax and functions (`array_any()`, `array_all()`, `new Foo()->bar()` without parentheses, typed class constants). |
-| `phil/ddd-bundle` | `^0.1@dev` | Every value object refuses an invalid value by throwing `Phil\Ddd\Exception\InvalidValue` (an `InvalidArgumentException`). |
+| `phil/ddd` | `^0.1@dev` | Every value object refuses an invalid value by throwing `Phil\Ddd\Exception\InvalidValue` (an `InvalidArgumentException`). |
 | `phil/bot-detection-bundle` | `^0.1@dev` | `AdmissionRule` decides on the browser's `Verdict`. |
 | `phil/ip-anonymizer` | `^0.1@dev` | `ClientDigester` composes its `Pipeline`, `KeyedHash` and `Truncation`, under one of its salt providers. |
 | `phil/rate-limit` | `^0.1@dev` | `RateLimitGuard` refuses, in `prod`, a salt or limiter pool local to each server. |
@@ -36,7 +36,7 @@ A Symfony application with FrameworkBundle, DoctrineBundle and the ORM has all o
 ## Installing
 
 The bundle is in `0.1.x-dev` (`dev-main` is aliased to `0.1.x-dev`) and is not yet published on Packagist, and
-neither are `phil/ddd-bundle` and `phil/bot-detection-bundle`. Until they are, declare a repository that holds
+neither are `phil/ddd` and `phil/bot-detection-bundle`. Until they are, declare a repository that holds
 the three packages, a `path` repository to a local checkout or a `vcs` repository per package:
 
 ```json
@@ -47,7 +47,7 @@ the three packages, a `path` repository to a local checkout or a `vcs` repositor
 }
 ```
 
-Then require the bundle; the two sibling bundles come with it:
+Then require the bundle; the two sibling packages come with it:
 
 ```bash
 composer require phil/analytics-bundle:^0.1@dev

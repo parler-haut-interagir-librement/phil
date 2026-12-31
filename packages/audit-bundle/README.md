@@ -31,7 +31,7 @@ keeps real versions of it. By design it does not ship a canonical serialization 
 store anchors, partition tables, define database roles, or decide which events are audited and which fields are
 personal.
 
-The bundle builds on `phil/ddd-bundle` and PSR-20 clocks, with Doctrine DBAL, the Console, HttpClient, Messenger,
+The bundle builds on `phil/ddd` and PSR-20 clocks, with Doctrine DBAL, the Console, HttpClient, Messenger,
 Security and Workflow components and `phil/tenancy-bundle` as options. It is built of ports and adapters: it carries
 what the design decides, and leaves ports such as `CanonicalSerializer`, `AnchorWriter`, `AnchorReader` and
 `AuditRowRepository` for what the application decides.
@@ -58,7 +58,7 @@ what the design decides, and leaves ports such as `CanonicalSerializer`, `Anchor
 
 ## Documentation
 
-- [Installation](doc/installation.md) — requirements, including why `phil/ddd-bundle` and `symfony/config` are
+- [Installation](doc/installation.md) — requirements, including why `phil/ddd` and `symfony/config` are
   declared, and registering the bundle.
 - [Configuration](doc/configuration.md) — the keys under `phil_audit` (`connection`, `serializer`, `anchor_writer`,
   `anchor_reader`, `anchor_file`, `dispatch_bus`, `workflow_segment`, `site_segments`, `purge`, `feed`), the services
@@ -135,7 +135,7 @@ append-only storage.
 
 ## Requirements
 
-PHP 8.5 or later, `phil/ddd-bundle` 0.1, `psr/clock` 1.0, `symfony/config` and `symfony/dependency-injection` 8.2.
+PHP 8.5 or later, `phil/ddd` 0.1, `psr/clock` 1.0, `symfony/config` and `symfony/dependency-injection` 8.2.
 
 ## Contributing
 

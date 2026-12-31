@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dc1d3b29b735303ad2a008514344a1fe3a9b041f306892c1a9e70d5564a984ff -->
+<!-- phil-dev source-sha256=7e014fec4d28038bd73b1ee7693ab373171a9a22e11d3b88c83d0a53f7a66474 -->
 # Tests
 
 ## Comment le bundle est testé
@@ -53,7 +53,7 @@ composer install
 vendor/bin/phpunit --no-configuration tests
 ```
 
-Le paquet ne fournit pas de `phpunit.xml`. `phil/ddd-bundle` doit pouvoir être résolu (à partir d'un dépôt `path` ou
+Le paquet ne fournit pas de `phpunit.xml`. `phil/ddd` doit pouvoir être résolu (à partir d'un dépôt `path` ou
 `vcs` tant qu'il n'est pas publié).
 
 Le paquet fournit `composer-dependency-analyser.php` pour
