@@ -12,8 +12,13 @@ use Phil\Contact\ContactCard;
 use Phil\Contact\ContactCardArray;
 use Phil\ContactBundle\Infrastructure\Form\ContactCardType;
 use Phil\ContentBundle\Domain\Capability\CapabilityText;
+use Phil\CustomFieldsBundle\Infrastructure\Form\CustomFieldsType;
+use Phil\DirectoryBundle\Application\Genre;
 use Phil\Geo\Coordinates;
 use Phil\GeoBundle\Infrastructure\Form\CoordinatesType;
+use Phil\OpeningHours\OpeningHours;
+use Phil\OpeningHours\OpeningHoursArray;
+use Phil\OpeningHoursBundle\Infrastructure\Form\OpeningHoursType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\CallbackTransformer;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
@@ -29,7 +34,7 @@ use Symfony\Contracts\Translation\TranslatorInterface;
 /**
  * A listing as its author writes it: its name, its slug, its summary, its description in Markdown, how to reach it, its
  * address, its place on a map, and the listings it is related to — a choice per relation of its genre, given by the
- * option `relations`. `toContent()` gives the data of content-bundle; `fromContent()` the form's from a draft.
+ * option `relations`. The options `fields`, `categories` and `opening_hours` add what the genre does. `toContent()` gives the data of content-bundle; `fromContent()` the form's from a draft.
  *
  * @extends AbstractType<array<string, mixed>>
  */
@@ -64,6 +69,27 @@ final class ListingType extends AbstractType
                 }
             }
         });
+
+        if (null !== $options['fields']) {
+            $builder->add('fields', CustomFieldsType::class, ['label' => false, 'schema' => $options['fields']]);
+        }
+
+        if ([] !== $options['categories']) {
+            /** @var array<string, string> $categories */
+            $categories = $options['categories'];
+            $builder->add('categories', ChoiceType::class, [
+                'label' => 'phil_directory.categories',
+                'choices' => array_keys($categories),
+                'choice_label' => static fn (string $id): string => $categories[$id] ?? $id,
+                'choice_translation_domain' => false,
+                'multiple' => true,
+                'required' => false,
+            ]);
+        }
+
+        if (true === $options['opening_hours']) {
+            $builder->add('openingHours', OpeningHoursType::class, ['label' => 'phil_directory.opening_hours', 'required' => false]);
+        }
 
         /** @var list<array{key: string, title: string, multiple: bool, choices: array<string, string>}> $relations */
         $relations = $options['relations'];
@@ -105,6 +131,13 @@ final class ListingType extends AbstractType
         $resolver->setDefault('translation_domain', 'phil_directory');
         $resolver->setDefault('relations', []);
         $resolver->setAllowedTypes('relations', 'array');
+        $resolver->setDefaults(['fields' => null, 'categories' => [], 'opening_hours' => false]);
+        $resolver->setAllowedTypes('fields', ['null', 'string']);
+        $resolver->setAllowedTypes('categories', 'string[]');
+        $resolver->setAllowedTypes('opening_hours', 'bool');
+        $resolver->setInfo('fields', "The schema of the genre's own fields.");
+        $resolver->setInfo('categories', "The names of the genre's categories, by identifier.");
+        $resolver->setInfo('opening_hours', 'Whether the listing has opening hours.');
     }
 
     /**
@@ -121,7 +154,16 @@ final class ListingType extends AbstractType
         $location = $form['location'] ?? null;
         $body = $form['bodySource'] ?? null;
 
-        return self::withRelated($form, [
+        $hours = $form['openingHours'] ?? null;
+
+        // What the genre adds is written only when the form asks for it.
+        $added = array_intersect_key($form, ['fields' => true, 'categories' => true]);
+
+        if (\array_key_exists('openingHours', $form)) {
+            $added['openingHours'] = $hours instanceof OpeningHours ? OpeningHoursArray::from($hours) : null;
+        }
+
+        return $added + self::withRelated($form, [
             'excerptTitle' => $form['excerptTitle'] ?? null,
             'slug' => $form['slug'] ?? null,
             'excerptDescription' => $form['excerptDescription'] ?? null,
@@ -134,17 +176,31 @@ final class ListingType extends AbstractType
     }
 
     /**
-     * The form's data from a draft normalized by content-bundle.
+     * The form's data from a draft normalized by content-bundle, with what the genre given adds.
      *
      * @param array<string, mixed> $draft
      *
      * @return array<string, mixed>
      */
-    public static function fromContent(array $draft): array
+    public static function fromContent(array $draft, ?Genre $genre = null): array
     {
+        $added = [];
+
+        if (null !== $genre?->fields) {
+            $added['fields'] = $draft['fields'] ?? [];
+        }
+
+        if (null !== $genre?->categories) {
+            $added['categories'] = $draft['categories'] ?? [];
+        }
+
+        if (true === $genre?->openingHours) {
+            $added['openingHours'] = null === ($draft['openingHours'] ?? null) ? null : OpeningHoursArray::to($draft['openingHours']);
+        }
+
         $location = $draft['location'] ?? null;
 
-        return self::withRelated($draft, [
+        return $added + self::withRelated($draft, [
             'excerptTitle' => $draft['excerptTitle'] ?? null,
             'slug' => $draft['slug'] ?? null,
             'excerptDescription' => $draft['excerptDescription'] ?? null,

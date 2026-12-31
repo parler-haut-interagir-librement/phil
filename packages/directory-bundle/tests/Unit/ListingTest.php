@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Tests\Unit;
 
+use DateTimeImmutable;
 use Phil\Ddd\Exception\DomainError;
 use Phil\DirectoryBundle\Application\Genre;
 use Phil\DirectoryBundle\Application\Genres;
@@ -102,6 +103,45 @@ final class ListingTest extends TestCase
         self::assertFalse($listing->mayEdit('ada'));
         self::assertTrue($listing->mayEdit('linus'));
         self::assertFalse($listing->forget('ada'));
+    }
+
+    public function testAListingClosesAndReopens(): void
+    {
+        $listing = new Listing();
+        self::assertSame([false, null], [$listing->isClosed(), $listing->closedOn()]);
+
+        $listing->close(new DateTimeImmutable('2020-03-13 23:30:00 -05:00'));
+        self::assertTrue($listing->isClosed());
+        self::assertEquals(new DateTimeImmutable('2020-03-13 00:00:00'), $listing->closedOn());
+        $listing->close();
+        self::assertSame([true, null], [$listing->isClosed(), $listing->closedOn()]);
+        $listing->close(new DateTimeImmutable('2020-03-13'));
+        $listing->reopen();
+        self::assertSame([false, null], [$listing->isClosed(), $listing->closedOn()]);
+    }
+
+    public function testAnImportedListingKeepsItsKeyAndItsDate(): void
+    {
+        $listing = new Listing();
+        self::assertSame([null, null], [$listing->importKey(), $listing->createdAt()]);
+        $listing->assign('podcast', null, new DateTimeImmutable('2009-03-01 08:00:00 -05:00'));
+        self::assertSame([null, '2009-03-01T13:00:00+00:00'], [$listing->author(), $listing->createdAt()?->format('c')]);
+
+        foreach (['!', str_repeat('~', 255), 'shop:12'] as $key) {
+            $listing->importedAs($key);
+            self::assertSame($key, $listing->importKey());
+        }
+
+        foreach (['', str_repeat('a', 256), 'a b', "a\n", 'é'] as $key) {
+            try {
+                $listing->importedAs($key);
+                self::fail($key);
+            } catch (ListingRefused $refused) {
+                self::assertSame('The key of an imported listing is 1 to 255 visible ASCII characters, without spaces.', $refused->getMessage());
+            }
+        }
+
+        self::assertSame('shop:12', $listing->importKey());
     }
 
     public function testGenres(): void

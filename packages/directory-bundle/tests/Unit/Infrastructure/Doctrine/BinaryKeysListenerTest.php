@@ -26,7 +26,7 @@ final class BinaryKeysListenerTest extends TestCase
         foreach (['8.4.0', '11.4.0-MariaDB'] as $version) {
             $connection = DriverManager::getConnection(['driver' => 'pdo_mysql', 'serverVersion' => $version]);
 
-            self::assertSame([ListingSchema::LISTING_TABLE => ['author', 'genre'], ListingSchema::ROW_TABLE => ['edited_by']], $this->binaryColumns(ListingSchema::of($connection, true)), $version);
+            self::assertSame([ListingSchema::LISTING_TABLE => ['author', 'genre', 'import_key'], ListingSchema::ROW_TABLE => ['edited_by']], $this->binaryColumns(ListingSchema::of($connection, true)), $version);
             self::assertSame([ListingSchema::LISTING_TABLE => [], ListingSchema::ROW_TABLE => []], $this->binaryColumns(ListingSchema::of($connection, false)), $version);
         }
     }

@@ -33,6 +33,10 @@ final class PhilDirectoryBundle extends AbstractBundle
                         ->children()
                             ->scalarNode('path')->info('The path the pages of the genre are served under: podcasts.')->isRequired()->cannotBeEmpty()->end()
                             ->scalarNode('title')->info('The title of the genre.')->isRequired()->cannotBeEmpty()->end()
+                            ->scalarNode('fields')->info('The schema of phil/custom-fields-bundle that defines the fields of the genre: museum.')->defaultNull()->end()
+                            ->scalarNode('categories')->info('The key of the category of phil/taxonomy-bundle under which are those of the genre: museums.')->defaultNull()->end()
+                            ->booleanNode('opening_hours')->info('Whether a listing has opening hours, with phil/opening-hours-bundle.')->defaultFalse()->end()
+                            ->booleanNode('list_closed')->info('Whether the list of the genre shows the listings that are closed; their pages stay either way.')->defaultTrue()->end()
                         ->end()
                     ->end()
                 ->end()
@@ -117,7 +121,7 @@ final class PhilDirectoryBundle extends AbstractBundle
     #[Override]
     public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        /** @var array{genres: array<string, array{path: string, title: string}>, relations: array<string, array{from: string, to: string, multiple: bool, title: string, inverse_title: string}>, admin_role: string, publish_every_change: bool, page_size: int, sitemap_locale: string, allow_localhost: bool, words: array{new: string, edit: string, editors: string, history: string, publish: string}} $config */
+        /** @var array{genres: array<string, array{path: string, title: string, fields: string|null, categories: string|null, opening_hours: bool, list_closed: bool}>, relations: array<string, array{from: string, to: string, multiple: bool, title: string, inverse_title: string}>, admin_role: string, publish_every_change: bool, page_size: int, sitemap_locale: string, allow_localhost: bool, words: array{new: string, edit: string, editors: string, history: string, publish: string}} $config */
         DirectoryServices::register($builder, $config);
     }
 }

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Domain\Model;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Doctrine\ORM\Mapping as ORM;
 use Override;
 use Phil\ContentBundle\Domain\Content\AbstractContentRoot;
@@ -21,10 +23,13 @@ use Phil\IndexingConsent\Reader;
  * Who finds it is the choice of its author, as phil/indexing-consent names it: listed everywhere, kept out of search
  * engines, or reachable only by its address. The choice takes effect at once, without waiting for a publication; it is
  * kept as its value and as whether the site lists the listing, the two fields a query of published rows filters on.
+ *
+ * What it lists may close: the listing says so, and since when if that is known, at once as well.
  */
 #[ORM\Entity]
 #[ORM\Table(name: 'phil_directory_listing')]
 #[ORM\Index(name: 'phil_directory_listing_genre', columns: ['genre'])]
+#[ORM\UniqueConstraint(name: 'phil_directory_listing_import', columns: ['import_key'])]
 final class Listing extends AbstractContentRoot implements HasIndexingConsent
 {
     public const int MAX_EDITORS = 50;
@@ -51,6 +56,18 @@ final class Listing extends AbstractContentRoot implements HasIndexingConsent
     #[ORM\Column(name: 'site_listed', options: ['default' => true])]
     private bool $siteListed = true;
 
+    #[ORM\Column(name: 'closed', options: ['default' => false])]
+    private bool $closed = false;
+
+    #[ORM\Column(name: 'closed_on', type: 'date_immutable', nullable: true)]
+    private ?DateTimeImmutable $closedOn = null;
+
+    #[ORM\Column(name: 'created_at', type: 'datetime_utc_immutable', nullable: true)]
+    private ?DateTimeImmutable $createdAt = null;
+
+    #[ORM\Column(name: 'import_key', length: 255, nullable: true)]
+    private ?string $importKey = null;
+
     public function __construct()
     {
         $this->id = ListingId::generate();
@@ -68,16 +85,70 @@ final class Listing extends AbstractContentRoot implements HasIndexingConsent
     }
 
     /**
-     * Puts a new listing in its genre and names its author, once.
+     * Puts a new listing in its genre and names its author, once; an imported listing may have none.
      */
-    public function assign(string $genre, string $author): void
+    public function assign(string $genre, ?string $author, ?DateTimeImmutable $createdAt = null): void
     {
         if (null !== $this->genre) {
             throw ListingRefused::because('A listing is put in its genre once.');
         }
 
         $this->genre = self::genreKey($genre);
-        $this->author = $this->user($author);
+        $this->author = null === $author ? null : $this->user($author);
+        $this->createdAt = $createdAt?->setTimezone(new DateTimeZone('UTC'));
+    }
+
+    /**
+     * Keeps what named the listing where it was imported from.
+     */
+    public function importedAs(string $key): void
+    {
+        if (1 !== preg_match('/^[\x21-\x7e]{1,255}$/D', $key)) {
+            throw ListingRefused::because('The key of an imported listing is 1 to 255 visible ASCII characters, without spaces.');
+        }
+
+        $this->importKey = $key;
+    }
+
+    public function importKey(): ?string
+    {
+        return $this->importKey;
+    }
+
+    /**
+     * When the listing was first written; `null` for one written before this was kept.
+     */
+    public function createdAt(): ?DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    /**
+     * Says that what it lists is closed, since a day of the calendar when that is known.
+     */
+    public function close(?DateTimeImmutable $on = null): void
+    {
+        $this->closed = true;
+        $this->closedOn = $on instanceof DateTimeImmutable ? new DateTimeImmutable($on->format('Y-m-d')) : null;
+    }
+
+    public function reopen(): void
+    {
+        $this->closed = false;
+        $this->closedOn = null;
+    }
+
+    public function isClosed(): bool
+    {
+        return $this->closed;
+    }
+
+    /**
+     * The day it closed, at midnight; `null` when it is open, or closed on a day nobody knows.
+     */
+    public function closedOn(): ?DateTimeImmutable
+    {
+        return $this->closedOn;
     }
 
     #[Override]

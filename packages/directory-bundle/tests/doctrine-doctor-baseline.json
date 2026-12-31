@@ -37,6 +37,20 @@
             "file": "packages/content-bundle/src/Domain/Content/AbstractDimensionContent.php"
         },
         {
+            "id": "2f38cfa7b0",
+            "severity": "critical",
+            "type": "composite_key_complexity",
+            "title": "Composite Primary Key in ApprovedDraft (3 columns)",
+            "file": "packages/content-bundle/src/Domain/Draft/ApprovedDraft.php"
+        },
+        {
+            "id": "527297f945",
+            "severity": "warning",
+            "type": "timestampable_nullable_created_at",
+            "title": "Nullable Creation Timestamp: Listing::$createdAt",
+            "file": "packages/directory-bundle/src/Domain/Model/Listing.php"
+        },
+        {
             "id": "0bf6986700",
             "severity": "info",
             "type": "nullable_boolean",
@@ -84,6 +98,20 @@
             "type": "integrity_generic",
             "title": "Table Name Not in snake_case",
             "file": "packages/geo/src/Coordinates.php"
+        },
+        {
+            "id": "6da5a932c7",
+            "severity": "info",
+            "type": "integrity_generic",
+            "title": "Foreign Key Missing _id Suffix",
+            "file": "packages/taxonomy-bundle/src/Domain/Model/Category.php"
+        },
+        {
+            "id": "2651c172c8",
+            "severity": "info",
+            "type": "integrity_generic",
+            "title": "Foreign Key Missing _id Suffix",
+            "file": "packages/taxonomy-bundle/src/Domain/Model/CategoryTranslation.php"
         }
     ]
 }

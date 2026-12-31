@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Infrastructure\Http;
 
+use DateTimeImmutable;
 use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\Ddd\Exception\DomainError;
 use Phil\DirectoryBundle\Application\Actor;
 use Phil\DirectoryBundle\Application\Directory;
+use Phil\DirectoryBundle\Application\GenreData;
 use Phil\DirectoryBundle\Application\Genres;
+use Phil\DirectoryBundle\Application\ListingCategory;
 use Phil\DirectoryBundle\Domain\Model\Listing;
 use Phil\DirectoryBundle\Infrastructure\Form\EditorsType;
 use Phil\DirectoryBundle\Infrastructure\Form\ListingType;
@@ -48,24 +51,32 @@ final readonly class DirectoryController
         private FormFactoryInterface $forms,
         private Environment $twig,
         private UrlGeneratorInterface $urls,
+        private GenreData $genreData = new GenreData(),
         private int $pageSize = 50,
     ) {
     }
 
     /**
-     * A page of the listings of a genre, `?page=2` and after, read by `PageQuery`; a page past the last is not found.
+     * A page of the listings of a genre, `?page=2` and after, read by `PageQuery`; a page past the last is not found. A
+     * genre with categories is listed by one of them with `?category=`, by its key; one it does not have is not found.
      */
     public function index(string $genre, Request $request, #[MapQueryString(serializationContext: [AbstractNormalizer::SKIP_INVALID_ATTRIBUTES => true])] PageQuery $query): Response
     {
         $page = $query->page;
-        $listings = $this->directory->published($genre, $request->getLocale(), ($page - 1) * $this->pageSize, $this->pageSize + 1);
+        $declared = $this->genres->get($genre);
+        $categories = $this->genreData->allCategories($declared, $request->getLocale());
+        $category = null === $declared->categories || null === $query->category ? null : array_find($categories, static fn (ListingCategory $category): bool => $category->key === $query->category)
+            ?? throw new NotFoundHttpException(\sprintf('The genre "%s" has no category "%s".', $genre, $query->category));
+        $listings = $this->directory->published($genre, $request->getLocale(), ($page - 1) * $this->pageSize, $this->pageSize + 1, category: $category?->key, withClosed: $declared->listClosed);
 
         if ($page > 1 && [] === $listings) {
             throw new NotFoundHttpException(\sprintf('The genre "%s" has no page %d.', $genre, $page));
         }
 
         return $this->render('index', [
-            'genre' => $this->genres->get($genre),
+            'genre' => $declared,
+            'categories' => $categories,
+            'category' => $category,
             'listings' => \array_slice($listings, 0, $this->pageSize),
             'page' => $page,
             'next' => \count($listings) > $this->pageSize,
@@ -83,12 +94,16 @@ final readonly class DirectoryController
         // The choice of the author is carried by the request, for whatever else reads the page: its structured data.
         $indexing = $page->listing->indexing();
         $request->attributes->set(IndexingPolicy::REQUEST_ATTRIBUTE, $indexing);
+        $declared = $this->genres->get($genre);
         $response = $this->render('show', [
-            'genre' => $this->genres->get($genre),
+            'genre' => $declared,
             'page' => $page,
             'listing' => $page->listing,
             'data' => $page->data,
             'related' => $this->directory->related($page->reference, $request->getLocale()),
+            'fields' => $this->genreData->fields($declared, $page->data),
+            'categories' => $this->genreData->categories($declared, $page->reference, $page->data, $request->getLocale()),
+            'hours' => $this->genreData->hours($declared, $page->data),
             'robots' => $indexing->robots(),
         ]);
 
@@ -102,7 +117,7 @@ final readonly class DirectoryController
     public function new(string $genre, Request $request): Response
     {
         $actor = $this->signedIn();
-        $form = $this->forms->create(ListingType::class, null, ['relations' => $this->relations($genre, $request->getLocale())])->handleRequest($request);
+        $form = $this->forms->create(ListingType::class, null, $this->genreOptions($genre, $request->getLocale()) + ['relations' => $this->relations($genre, $request->getLocale())])->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
@@ -127,7 +142,10 @@ final readonly class DirectoryController
         }
 
         $draft = $this->draft($reference, $request->getLocale());
-        $form = $this->forms->create(ListingType::class, ListingType::fromContent($draft), ['relations' => $this->relations($genre, $request->getLocale(), $id, \is_array($draft['related'] ?? null) ? $draft['related'] : [])])->handleRequest($request);
+        $declared = $this->genres->get($genre);
+        // A category merged into another since the draft was written is replaced by the one that took its place.
+        $draft['categories'] = array_column($this->genreData->categories($declared, $reference, $draft, $request->getLocale()), 'id');
+        $form = $this->forms->create(ListingType::class, ListingType::fromContent($draft, $declared), $this->genreOptions($genre, $request->getLocale()) + ['relations' => $this->relations($genre, $request->getLocale(), $id, \is_array($draft['related'] ?? null) ? $draft['related'] : [])])->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
@@ -151,7 +169,13 @@ final readonly class DirectoryController
             throw new AccessDeniedHttpException('Only the author of a listing and the administrators name its editors.');
         }
 
-        $form = $this->forms->create(EditorsType::class, null, ['editors' => $listing->editors(), 'indexing' => $listing->indexing()])->handleRequest($request);
+        $form = $this->forms->create(EditorsType::class, null, [
+            'editors' => $listing->editors(),
+            'indexing' => $listing->indexing(),
+            'closed' => $listing->isClosed(),
+            'closed_on' => $listing->closedOn(),
+            'latest_closing' => $this->directory->latestClosing(),
+        ])->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
             try {
@@ -201,6 +225,23 @@ final readonly class DirectoryController
         }
 
         return new RedirectResponse($this->route($genre, 'history', ['id' => $id]));
+    }
+
+    /**
+     * The options of the listing's form for what its genre adds.
+     *
+     * @return array{fields: string|null, categories: array<string, string>, opening_hours: bool}
+     */
+    private function genreOptions(string $genre, string $locale): array
+    {
+        $declared = $this->genres->get($genre);
+        $categories = [];
+
+        foreach ($this->genreData->allCategories($declared, $locale) as $category) {
+            $categories[$category->id] = str_repeat('— ', $category->depth).$category->name;
+        }
+
+        return ['fields' => $declared->fields, 'categories' => $categories, 'opening_hours' => $declared->openingHours];
     }
 
     /**
@@ -260,6 +301,15 @@ final readonly class DirectoryController
 
         if ($indexing instanceof Indexing && $indexing !== $this->directory->listing($reference)->indexing()) {
             $this->directory->changeIndexing($reference, $indexing, $actor);
+        }
+
+        $closed = $data['closed'] ?? null;
+        $closedOn = $data['closedOn'] ?? null;
+
+        if (true === $closed) {
+            $this->directory->close($reference, $closedOn instanceof DateTimeImmutable ? $closedOn : null, $actor);
+        } elseif (false === $closed) {
+            $this->directory->reopen($reference, $actor);
         }
 
         if (\is_string($add) && '' !== trim($add)) {

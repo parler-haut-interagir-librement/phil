@@ -35,6 +35,7 @@
         "phil/indexing-consent": "^0.1@dev",
         "phil/locale-dimensions": "^0.1@dev",
         "phil/sitemap": "^0.1.1@dev || ^0.2@dev",
+        "psr/clock": "^1.0",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "symfony/form": "^8.2.2",
@@ -47,15 +48,23 @@
         "symfony/security-core": "^8.2.2",
         "symfony/serializer": "^8.2.2",
         "symfony/translation-contracts": "^3.8",
+        "symfony/workflow": "^8.2.2",
         "twig/twig": "^3.32.1"
     },
     "require-dev": {
         "doctrine/doctrine-bundle": "^3.4",
         "phil/bench": "^0.1@dev",
+        "phil/custom-fields": "^0.2@dev",
+        "phil/custom-fields-bundle": "^0.2@dev",
+        "phil/opening-hours": "^0.1@dev",
+        "phil/opening-hours-bundle": "^0.2.2@dev",
         "phil/privacy-bundle": "^0.6@dev || ^0.7@dev",
+        "phil/resource": "^0.1@dev",
+        "phil/taxonomy-bundle": "^0.2.2@dev",
         "phpunit/phpunit": "^13.4",
         "psr/log": "^3.0",
         "symfony/browser-kit": "^8.2.2",
+        "symfony/clock": "^8.2",
         "symfony/css-selector": "^8.2",
         "symfony/dom-crawler": "^8.2.2",
         "symfony/event-dispatcher": "^8.2",
@@ -64,8 +73,16 @@
         "symfony/twig-bridge": "^8.2",
         "symfony/twig-bundle": "^8.2"
     },
+    "conflict": {
+        "phil/custom-fields-bundle": "<0.2",
+        "phil/opening-hours-bundle": "<0.2.2",
+        "phil/taxonomy-bundle": "<0.2.2"
+    },
     "suggest": {
-        "phil/privacy-bundle": "For the listings and the versions a user wrote in the export and the erasure of their data"
+        "phil/custom-fields-bundle": "For the fields a genre adds to its listings, defined by a schema",
+        "phil/opening-hours-bundle": "For the opening hours of the listings of a genre",
+        "phil/privacy-bundle": "For the listings and the versions a user wrote in the export and the erasure of their data",
+        "phil/taxonomy-bundle": "For the categories of a genre, a branch of the site's tree"
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
@@ -81,7 +98,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.4.x-dev"
+            "dev-main": "0.5.x-dev"
         }
     }
 }

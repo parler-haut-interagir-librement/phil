@@ -5,17 +5,28 @@ declare(strict_types=1);
 namespace Phil\DirectoryBundle\Tests\Unit;
 
 use Phil\ContentBundle\Application\Pipeline\ContentNormalizer;
+use Phil\ContentBundle\Domain\Repository\ContentRootRepository;
+use Phil\ContentBundle\Domain\Repository\DimensionContentRepository;
 use Phil\ContentBundle\Infrastructure\Doctrine\Mapping\CapabilityMapping;
 use Phil\ContentBundle\PhilContentBundle;
+use Phil\CustomFieldsBundle\Application\FieldValues;
+use Phil\CustomFieldsBundle\Application\Schemas;
 use Phil\DddBundle\Infrastructure\Doctrine\IdentifierTypesPass;
 use Phil\DirectoryBundle\Application\Capability\AddressPipeline;
 use Phil\DirectoryBundle\Application\Capability\ContactPipeline;
 use Phil\DirectoryBundle\Application\Capability\EditedByPipeline;
+use Phil\DirectoryBundle\Application\Capability\GenreDataPipeline;
 use Phil\DirectoryBundle\Application\Capability\LocationPipeline;
 use Phil\DirectoryBundle\Application\Capability\RelatedPipeline;
+use Phil\DirectoryBundle\Application\Contract\GenreCategories;
+use Phil\DirectoryBundle\Application\Contract\GenreFields;
+use Phil\DirectoryBundle\Application\Contract\GenreHours;
+use Phil\DirectoryBundle\Application\Contract\ImportedListings;
 use Phil\DirectoryBundle\Application\Directory;
 use Phil\DirectoryBundle\Application\Genre;
+use Phil\DirectoryBundle\Application\GenreData;
 use Phil\DirectoryBundle\Application\Genres;
+use Phil\DirectoryBundle\Application\Import\ListingImporter;
 use Phil\DirectoryBundle\Application\RelatedLookup;
 use Phil\DirectoryBundle\Application\Relation;
 use Phil\DirectoryBundle\Application\Relations;
@@ -27,25 +38,34 @@ use Phil\DirectoryBundle\Domain\Capability\LocationCapable;
 use Phil\DirectoryBundle\Domain\Capability\RelatedCapable;
 use Phil\DirectoryBundle\Domain\Model\Listing;
 use Phil\DirectoryBundle\Domain\ValueObject\ListingId;
+use Phil\DirectoryBundle\Infrastructure\CustomFields\CustomGenreFields;
 use Phil\DirectoryBundle\Infrastructure\DependencyInjection\DirectoryServices;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\AddressCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\BinaryKeysListener;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\ContactCapabilityMapping;
+use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineImportedListings;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineRelatedLookup;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\DoctrineUserErasure;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\EditedByCapabilityMapping;
+use Phil\DirectoryBundle\Infrastructure\Doctrine\GenreDataCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\LocationCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Doctrine\RelatedCapabilityMapping;
 use Phil\DirectoryBundle\Infrastructure\Form\EditorsType;
 use Phil\DirectoryBundle\Infrastructure\Form\ListingType;
 use Phil\DirectoryBundle\Infrastructure\Http\DirectoryController;
+use Phil\DirectoryBundle\Infrastructure\OpeningHours\LibraryGenreHours;
 use Phil\DirectoryBundle\Infrastructure\Privacy\DirectoryPrivacy;
 use Phil\DirectoryBundle\Infrastructure\Routing\DirectoryRoutes;
 use Phil\DirectoryBundle\Infrastructure\Security\Actors;
 use Phil\DirectoryBundle\Infrastructure\Security\ListingVoter;
 use Phil\DirectoryBundle\Infrastructure\Sitemap\DirectoryUrlProvider;
+use Phil\DirectoryBundle\Infrastructure\Taxonomy\AssignPublishedCategories;
+use Phil\DirectoryBundle\Infrastructure\Taxonomy\TaxonomyGenreCategories;
 use Phil\DirectoryBundle\PhilDirectoryBundle;
+use Phil\TaxonomyBundle\Application\Taxonomy;
+use Phil\TaxonomyBundle\Domain\Repository\TaxonomyRepository;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -79,6 +99,7 @@ use Symfony\Component\Security\Core\User\InMemoryUser;
 #[CoversClass(ContactCapabilityMapping::class)]
 #[CoversClass(AddressCapabilityMapping::class)]
 #[CoversClass(LocationCapabilityMapping::class)]
+#[CoversClass(GenreDataCapabilityMapping::class)]
 #[CoversClass(EditedByCapabilityMapping::class)]
 final class InfrastructureTest extends TestCase
 {
@@ -90,7 +111,7 @@ final class InfrastructureTest extends TestCase
         $genres = $container->getDefinition(Genres::class)->getArgument(0);
         self::assertIsArray($genres);
         self::assertInstanceOf(Definition::class, $genres[0]);
-        self::assertSame([Genre::class, ['podcast', 'balados', 'Balados']], [$genres[0]->getClass(), $genres[0]->getArguments()]);
+        self::assertSame([Genre::class, ['podcast', 'balados', 'Balados', null, null, false, true]], [$genres[0]->getClass(), $genres[0]->getArguments()]);
         self::assertTrue($container->getDefinition(Directory::class)->isAutowired());
         self::assertTrue($container->getDefinition(Directory::class)->isPublic());
         self::assertFalse($container->getDefinition(Directory::class)->getArgument('$publishEveryChange'));
@@ -113,11 +134,11 @@ final class InfrastructureTest extends TestCase
         self::assertSame([Relation::class, ['played_at', 'larp', 'larp_site', 'Joué à', 'GN joués ici', true]], [$relations[0]->getClass(), $relations[0]->getArguments()]);
         self::assertFalse($relations[1]->getArgument(5));
 
-        foreach ([ContactPipeline::class, AddressPipeline::class, LocationPipeline::class, EditedByPipeline::class] as $pipeline) {
+        foreach ([ContactPipeline::class, AddressPipeline::class, LocationPipeline::class, GenreDataPipeline::class, EditedByPipeline::class] as $pipeline) {
             self::assertSame(['phil_content.data_mapper', 'phil_content.merger', 'phil_content.normalizer'], array_keys($container->getDefinition($pipeline)->getTags()));
         }
 
-        foreach ([ContactCapabilityMapping::class, AddressCapabilityMapping::class, LocationCapabilityMapping::class, EditedByCapabilityMapping::class] as $mapping) {
+        foreach ([ContactCapabilityMapping::class, AddressCapabilityMapping::class, LocationCapabilityMapping::class, GenreDataCapabilityMapping::class, EditedByCapabilityMapping::class] as $mapping) {
             self::assertTrue($container->getDefinition($mapping)->hasTag('phil_content.capability_mapping'));
         }
 
@@ -129,7 +150,7 @@ final class InfrastructureTest extends TestCase
         self::assertTrue($container->getDefinition(ListingType::class)->hasTag('form.type'));
         self::assertTrue($container->getDefinition(EditorsType::class)->hasTag('form.type'));
         self::assertEquals([new Reference('translator', ContainerInterface::NULL_ON_INVALID_REFERENCE)], $container->getDefinition(EditorsType::class)->getArguments());
-        self::assertEquals([new Reference(Directory::class), new Reference(Genres::class), new Reference(Actors::class), new Reference('form.factory'), new Reference('twig'), new Reference('router'), 50], $container->getDefinition(DirectoryController::class)->getArguments());
+        self::assertEquals([new Reference(Directory::class), new Reference(Genres::class), new Reference(Actors::class), new Reference('form.factory'), new Reference('twig'), new Reference('router'), new Reference(GenreData::class), 50], $container->getDefinition(DirectoryController::class)->getArguments());
         self::assertSame(['doctrine.event_listener' => [['event' => 'loadClassMetadata', 'priority' => -10]]], $container->getDefinition(BinaryKeysListener::class)->getTags());
         self::assertEquals([new Reference('doctrine.orm.entity_manager')], $container->getDefinition(DoctrineUserErasure::class)->getArguments());
         self::assertSame(DoctrineUserErasure::class, (string) $container->getAlias(UserErasure::class));
@@ -145,7 +166,7 @@ final class InfrastructureTest extends TestCase
         self::assertSame(['phil_privacy.exporter' => [[]], 'phil_privacy.eraser' => [[]]], $container->getDefinition(DirectoryPrivacy::class)->getTags());
 
         $other = $this->load(['admin_role' => 'ROLE_EDITOR', 'publish_every_change' => true, 'page_size' => 20, 'sitemap_locale' => 'en', 'allow_localhost' => true, 'words' => ['new' => 'ajouter']]);
-        self::assertSame(20, $other->getDefinition(DirectoryController::class)->getArgument(6));
+        self::assertSame(20, $other->getDefinition(DirectoryController::class)->getArgument(7));
         self::assertTrue($other->getDefinition(Directory::class)->getArgument('$publishEveryChange'));
         self::assertSame('ROLE_EDITOR', $other->getDefinition(Actors::class)->getArgument(2));
         self::assertSame('ROLE_EDITOR', $other->getDefinition(ListingVoter::class)->getArgument(1));
@@ -156,8 +177,67 @@ final class InfrastructureTest extends TestCase
         self::assertSame([], $other->getDefinition(Genres::class)->getArgument(0));
 
         foreach ([1, 500] as $pageSize) {
-            self::assertSame($pageSize, $this->load(['page_size' => $pageSize])->getDefinition(DirectoryController::class)->getArgument(6), 'the bounds are allowed');
+            self::assertSame($pageSize, $this->load(['page_size' => $pageSize])->getDefinition(DirectoryController::class)->getArgument(7), 'the bounds are allowed');
         }
+    }
+
+    public function testWhatAGenreAddsIsRegisteredOnlyWhenOneAsksForIt(): void
+    {
+        $podcast = ['path' => 'balados', 'title' => 'Balados'];
+        $ports = [
+            'fields' => [GenreFields::class, CustomGenreFields::class, [new Reference(Schemas::class), new Reference(FieldValues::class)]],
+            'categories' => [GenreCategories::class, TaxonomyGenreCategories::class, [new Reference(Taxonomy::class), new Reference(TaxonomyRepository::class)]],
+            'opening_hours' => [GenreHours::class, LibraryGenreHours::class, []],
+        ];
+        $optional = array_map(static fn (string $port): Reference => new Reference($port, ContainerInterface::NULL_ON_INVALID_REFERENCE), array_column($ports, 0));
+
+        $none = $this->load(['genres' => ['podcast' => $podcast]]);
+        self::assertContainsOnlyInstancesOf(Reference::class, $none->getDefinition(GenreData::class)->getArguments());
+        self::assertEquals($optional, $none->getDefinition(GenreData::class)->getArguments());
+        self::assertFalse($none->hasDefinition(AssignPublishedCategories::class));
+
+        foreach (['fields' => 'shop', 'categories' => 'shops', 'opening_hours' => true] as $option => $value) {
+            $container = $this->load(['genres' => ['podcast' => $podcast, 'shop' => ['path' => 'shops', 'title' => 'Shops', $option => $value]]]);
+
+            foreach ($ports as $other => [$port, $adapter]) {
+                self::assertFalse($none->hasAlias($port), $port);
+                self::assertSame($other === $option, $container->hasAlias($port), $port);
+                self::assertSame($other === $option, $container->hasDefinition($adapter), $adapter);
+            }
+
+            [$port, $adapter, $arguments] = $ports[$option];
+            self::assertSame($adapter, (string) $container->getAlias($port));
+            self::assertEquals($arguments, $container->getDefinition($adapter)->getArguments());
+            self::assertSame('fields' === $option, $container->getDefinition($adapter)->isLazy());
+            self::assertSame('fields' === $option ? [['interface' => GenreFields::class]] : [], $container->getDefinition($adapter)->getTag('proxy'));
+            self::assertSame('categories' === $option, $container->hasDefinition(AssignPublishedCategories::class));
+
+            if ('categories' === $option) {
+                self::assertSame([['event' => 'workflow.phil_content.completed.publish']], $container->getDefinition(AssignPublishedCategories::class)->getTag('kernel.event_listener'));
+                self::assertEquals([new Reference(Genres::class), new Reference(GenreCategories::class), new Reference(ContentRootRepository::class), new Reference(DimensionContentRepository::class)], $container->getDefinition(AssignPublishedCategories::class)->getArguments());
+            }
+        }
+
+        self::assertEquals([new Reference('doctrine.orm.entity_manager')], $none->getDefinition(DoctrineImportedListings::class)->getArguments());
+        self::assertTrue($none->getDefinition(ListingImporter::class)->isPublic());
+
+        self::assertEquals([new Reference(Directory::class), new Reference(ImportedListings::class)], $none->getDefinition(ListingImporter::class)->getArguments());
+        self::assertSame(DoctrineImportedListings::class, (string) $none->getAlias(ImportedListings::class));
+    }
+
+    /**
+     * @param array{fields?: string, categories?: string, opening_hours?: bool} $option
+     */
+    #[TestWith([['fields' => 'shop'], 'The option "fields" of a genre needs phil/custom-fields-bundle: run "composer require phil/custom-fields-bundle".'])]
+    #[TestWith([['categories' => 'shops'], 'The option "categories" of a genre needs phil/taxonomy-bundle: run "composer require phil/taxonomy-bundle".'])]
+    #[TestWith([['opening_hours' => true], 'The option "opening_hours" of a genre needs phil/opening-hours-bundle: run "composer require phil/opening-hours-bundle".'])]
+    public function testAGenreThatNeedsABundleThatIsNotInstalledSaysWhich(array $option, string $message): void
+    {
+        $genre = $option + ['path' => 'shops', 'title' => 'Shops', 'fields' => null, 'categories' => null, 'opening_hours' => false, 'list_closed' => true];
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains($message);
+        DirectoryServices::registerGenreData(new ContainerBuilder(), ['shop' => $genre], static fn (string $class): bool => false);
     }
 
     public function testABadConfigurationIsRefused(): void

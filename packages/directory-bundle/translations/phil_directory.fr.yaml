@@ -26,3 +26,10 @@ phil_directory:
     name_too_long: "Le nom d'une fiche compte au plus %max% caractères."
     slug_too_long: "L'adresse d'une fiche compte au plus %max% caractères."
     editor_too_long: "Cet identifiant est trop long."
+    categories: Catégories
+    opening_hours: Heures d'ouverture
+    closed: Fermé
+    closed_on: Fermé depuis le (facultatif)
+    closed_mark: (fermé)
+    closed_since: "Fermé depuis le %date%."
+    closed_later: "La date de fermeture est encore à venir."

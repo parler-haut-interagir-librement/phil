@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Infrastructure\Privacy;
 
+use DateTimeImmutable;
 use Doctrine\ORM\AbstractQuery;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query\Expr\Join;
@@ -69,18 +70,18 @@ final readonly class DirectoryPrivacy implements PersonalDataExporter, PersonalD
     /**
      * Every listing is read, as columns: the editors are a JSON list, which no portable query searches.
      *
-     * @return list<array{id: string, genre: string|null, role: string, indexing: string}>
+     * @return list<array{id: string, genre: string|null, role: string, indexing: string, closed: bool, closedOn: string|null}>
      */
     private function listings(string $user): array
     {
         $listings = [];
         $query = $this->entityManager->createQueryBuilder()
-            ->select('l.id', 'l.genre', 'l.author', 'l.editors', 'l.indexing')
+            ->select('l.id', 'l.genre', 'l.author', 'l.editors', 'l.indexing', 'l.closed', 'l.closedOn')
             ->from(Listing::class, 'l')
             ->orderBy('l.id')
             ->getQuery();
 
-        /** @var array{id: ListingId, genre: string|null, author: string|null, editors: list<string>, indexing: Indexing} $listing */
+        /** @var array{id: ListingId, genre: string|null, author: string|null, editors: list<string>, indexing: Indexing, closed: bool, closedOn: DateTimeImmutable|null} $listing */
         foreach ($query->toIterable([], AbstractQuery::HYDRATE_ARRAY) as $listing) {
             $author = $user === $listing['author'];
 
@@ -90,6 +91,8 @@ final readonly class DirectoryPrivacy implements PersonalDataExporter, PersonalD
                     'genre' => $listing['genre'],
                     'role' => $author ? 'author' : 'editor',
                     'indexing' => $listing['indexing']->value,
+                    'closed' => $listing['closed'],
+                    'closedOn' => $listing['closedOn']?->format('Y-m-d'),
                 ];
             }
         }

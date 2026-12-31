@@ -389,8 +389,8 @@ final class DirectoryBundleTest extends WebTestCase
         self::assertSame('directory', $privacy->module()->value);
         self::assertSame(['listings', 'versions'], array_keys($export));
         self::assertEqualsCanonicalizing([
-            ['id' => $written->resourceId, 'genre' => 'podcast', 'role' => 'author', 'indexing' => 'listed'],
-            ['id' => $edited->resourceId, 'genre' => 'podcast', 'role' => 'editor', 'indexing' => 'listed'],
+            ['id' => $written->resourceId, 'genre' => 'podcast', 'role' => 'author', 'indexing' => 'listed', 'closed' => false, 'closedOn' => null],
+            ['id' => $edited->resourceId, 'genre' => 'podcast', 'role' => 'editor', 'indexing' => 'listed', 'closed' => false, 'closedOn' => null],
         ], $export['listings']);
         self::assertIsArray($export['versions']);
         $titles = [];

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=b7ab7c243b0f366110f1b989df00cd3e8b7fe6311848556b27313e3e85ea278b -->
+<!-- phil-dev source-sha256=78a17f980705f9ec8e0b3cd2a11b400f80eac6035c53e810aaf0945ea7d489ed -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,7 +9,19 @@ Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachang
 
 ## Non publié
 
-La prochaine version est la 0.4.3-alpha.
+La prochaine version est la 0.5.0-alpha. Les deux tables gagnent des colonnes : voir
+[Mise à niveau depuis 0.4](doc/fr/installation.md#mise-à-niveau-depuis-04).
+
+### Ajouté
+
+- `ListingImporter` crée des fiches par lot avec les adresses, l'auteur et les dates qu'elles avaient ailleurs. Une clé
+  nomme chacune, pour qu'une importation se relance sans rien créer deux fois ; une fiche refusée laisse les autres.
+- Une fiche dit que ce qu'elle présente est fermé, depuis un jour quand il est connu : `Directory::close()`, `reopen()`,
+  et deux champs sur la page de ses rédacteurs. L'option `list_closed` d'un genre laisse les fermées hors de sa liste.
+- Un genre a ses propres champs (`fields`, avec `phil/custom-fields-bundle`), des catégories qui filtrent sa liste
+  (`categories`, avec `phil/taxonomy-bundle`) et des heures d'ouverture (`opening_hours`, avec
+  `phil/opening-hours-bundle`). Sans ces options, rien ne change et aucun de ces bundles n'est nécessaire.
+- `Listing::createdAt()` : quand une fiche a été rédigée, gardé à partir de cette version.
 
 ### Corrigé
 
@@ -26,6 +38,10 @@ La prochaine version est la 0.4.3-alpha.
 - Exige `symfony/translation-contracts` : les formulaires traduisent les erreurs qu'ils ajoutent.
 - Accepte `phil/ddd-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.5 et 0.6.
 - Accepte `phil/content-bundle` 0.7, la version mineure qu'ouvre sa branche principale, ainsi que 0.6.
+- Exige `psr/clock` et `symfony/workflow`.
+- L'exportation de `phil/privacy-bundle` dit si une fiche est fermée, et depuis quand.
+- Le constructeur de `Directory` prend un `ContentPublisher` et une horloge : une application qui le construit à la main,
+  plutôt que par le conteneur, les donne.
 
 ## 0.4.2-alpha - 2026-12-29
 

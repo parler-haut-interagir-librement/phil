@@ -1,7 +1,7 @@
 # Listings
 
 A listing is a content root of `phil/content-bundle` with one row per version, stage and locale. Its fields are the
-capabilities of content-bundle — title and description of the excerpt, slug, Markdown body, workflow, SEO — and five
+capabilities of content-bundle — title and description of the excerpt, slug, Markdown body, workflow, SEO — and six
 of the directory:
 
 | Capability | Key of the data | Column |
@@ -10,6 +10,7 @@ of the directory:
 | Address | `address`: the array of `AddressArray` | `address` (`phil_address`) |
 | Location | `location`: `"45.5,-73.6"` | `location_latitude`, `location_longitude` |
 | Related | `related`: listing identifiers by relation, `{"played_at": ["0190…"]}` | `related` (JSON) |
+| What its genre adds | `fields`: values by field; `categories`: a list of keys or identifiers; `openingHours`: the array of `OpeningHoursArray` | `fields`, `categories`, `opening_hours` (JSON) |
 | Edited by | `editedBy`: the user identifier | `edited_by` |
 
 ## Who may do what
@@ -20,6 +21,7 @@ of the directory:
 | Change it | its author, its editors, the administrators | `phil_directory.edit` |
 | Name or remove editors | its author, the administrators | `phil_directory.editors` |
 | Decide who finds it | its author, the administrators | `phil_directory.editors` |
+| Say it is closed | its author, the administrators | `phil_directory.editors` |
 | Publish it | the administrators | `phil_directory.publish` |
 | Read it | everyone, once published | — |
 
@@ -75,6 +77,43 @@ listings of a genre published in a locale, by slug, in one read of content-bundl
 (`PublishedRowQuery`, filtered on the genre column and on who finds the listing for the `Reader` given), maybe a page
 of them. A listing published without a slug has no page to link to, and is left out of the list, of the
 related listings and of the sitemap.
+
+`published()` also takes `category`, the key of a category of the genre, to keep the listings in it or under it, and
+`withClosed: false` to leave out those that are closed.
+
+## What its genre adds
+
+`fields`, `categories` and `openingHours` are taken when the genre has the option
+([configuration](configuration.md#what-a-genre-adds)), and refused with a `ListingRefused` otherwise. Each replaces what
+was there; `null` clears it, and its absence keeps it. The required fields of the schema are checked when a listing is
+created, given or not.
+
+```php
+$directory->create('museum', 'en', [
+    'excerptTitle' => 'Museum of clocks',
+    'slug' => 'clocks',
+    'fields' => ['founded' => 1902, 'themes' => ['History', 'Science']],
+    'categories' => ['science'],
+    'openingHours' => ['timezone' => 'America/Toronto', 'week' => [1 => '09:00-17:00'], 'specials' => []],
+], $admin);
+```
+
+A category merged into another stays right: a version that names one that is gone shows the listing's current ones.
+
+## Closed listings
+
+What a listing lists may close for good. Its author or an administrator says so on the page of its editors, with the day
+when it is known. It takes effect at once, as who finds it does:
+
+```php
+$directory->close($reference, new DateTimeImmutable('2026-11-02'), new Actor('ada'));
+$directory->close($reference, null, new Actor('ada'));   // closed, nobody knows since when
+$directory->reopen($reference, new Actor('ada'));
+```
+
+Its page stays at its address and in the sitemap, and says that it is closed; so do the lists and the listings related
+to it. `list_closed: false` on its genre leaves it out of the genre's list. A day to come is refused, by the time zone
+where the day comes first.
 
 ## Who finds a listing
 

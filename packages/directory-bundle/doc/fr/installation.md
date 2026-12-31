@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0b944890d9d6bf836fa67e9ac519ad4363218b4afc24e429c51d816e2d637a3a -->
+<!-- phil-dev source-sha256=923505748c92dccad8d344a65900d20c6e4fdd0d2d4cfcbce488499b24b707d2 -->
 # Installation
 
 | Prérequis | Version | Pourquoi |
@@ -13,6 +13,8 @@
 | `symfony/form`, `symfony/routing`, `symfony/http-kernel` | ^8.2 | Les formulaires, les routes et le contrôleur |
 | `symfony/translation-contracts` | ^3.8 | Les erreurs que les formulaires ajoutent, dans la langue de la personne |
 | `symfony/security-core` | ^8.2 | La personne connectée, et le *voter* |
+| `symfony/workflow`, `psr/clock` | ^8.2.2, ^1.0 | La publication que suivent les catégories ; la date d'une nouvelle fiche |
+| `phil/custom-fields-bundle`, `phil/taxonomy-bundle`, `phil/opening-hours-bundle` | facultatifs : ^0.2, ^0.2.2, ^0.2.2 | Ce qu'un genre ajoute : champs, catégories, heures d'ouverture ([Configuration](configuration.md#ce-quun-genre-ajoute)) |
 | `twig/twig` | ^3.21 | Les pages |
 
 ```sh
@@ -60,7 +62,7 @@ Les clés des lignes d'une fiche — langue et étape — sont celles de content
 
 | Table | Colonnes en `utf8mb4_bin` sur MySQL et MariaDB |
 |---|---|
-| `phil_directory_listing` | `genre`, `author` |
+| `phil_directory_listing` | `genre`, `author`, `import_key` |
 | `phil_directory_listing_dimension` | `edited_by` |
 
 Sur MySQL et MariaDB, ces colonnes prennent le jeu de caractères `utf8mb4` et la collation `utf8mb4_bin`, selon la
@@ -99,6 +101,51 @@ GROUP BY edited_by HAVING COUNT(DISTINCT CAST(edited_by AS BINARY)) > 1;
 
 Chaque ligne est un utilisateur sous plusieurs orthographes. Gardez-les séparées quand ce sont deux utilisateurs, ou
 ramenez les lignes à l'orthographe de l'identifiant d'utilisateur par un `UPDATE` avant la migration.
+
+#### Mise à niveau depuis 0.4
+
+La version 0.5 ajoute quatre colonnes à la table des fiches et trois à la table de leurs lignes.
+`doctrine:migrations:diff` écrit la migration ; exécutez-la avec `doctrine:migrations:migrate`. À la main, selon la
+plateforme :
+
+```sql
+-- MySQL and MariaDB
+ALTER TABLE phil_directory_listing
+    ADD closed TINYINT DEFAULT 0 NOT NULL,
+    ADD closed_on DATE DEFAULT NULL,
+    ADD created_at DATETIME DEFAULT NULL,
+    ADD import_key VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL;
+CREATE UNIQUE INDEX phil_directory_listing_import ON phil_directory_listing (import_key);
+ALTER TABLE phil_directory_listing_dimension
+    ADD fields JSON DEFAULT NULL,
+    ADD categories JSON DEFAULT NULL,
+    ADD opening_hours JSON DEFAULT NULL;
+
+-- PostgreSQL
+ALTER TABLE phil_directory_listing
+    ADD closed BOOLEAN DEFAULT false NOT NULL,
+    ADD closed_on DATE DEFAULT NULL,
+    ADD created_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT NULL,
+    ADD import_key VARCHAR(255) DEFAULT NULL;
+CREATE UNIQUE INDEX phil_directory_listing_import ON phil_directory_listing (import_key);
+ALTER TABLE phil_directory_listing_dimension
+    ADD fields JSON DEFAULT NULL,
+    ADD categories JSON DEFAULT NULL,
+    ADD opening_hours JSON DEFAULT NULL;
+
+-- SQLite
+ALTER TABLE phil_directory_listing ADD COLUMN closed BOOLEAN DEFAULT 0 NOT NULL;
+ALTER TABLE phil_directory_listing ADD COLUMN closed_on DATE DEFAULT NULL;
+ALTER TABLE phil_directory_listing ADD COLUMN created_at DATETIME DEFAULT NULL;
+ALTER TABLE phil_directory_listing ADD COLUMN import_key VARCHAR(255) DEFAULT NULL;
+CREATE UNIQUE INDEX phil_directory_listing_import ON phil_directory_listing (import_key);
+ALTER TABLE phil_directory_listing_dimension ADD COLUMN fields CLOB DEFAULT NULL;
+ALTER TABLE phil_directory_listing_dimension ADD COLUMN categories CLOB DEFAULT NULL;
+ALTER TABLE phil_directory_listing_dimension ADD COLUMN opening_hours CLOB DEFAULT NULL;
+```
+
+Les fiches existantes sont ouvertes, et ce que le site montre ne change pas. Leur `created_at` reste vide : rien ne dit
+quand elles ont été rédigées.
 
 ## Sécurité
 

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Phil\DirectoryBundle\Application;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use Phil\ContentBundle\Application\ContentManager;
 use Phil\ContentBundle\Application\Persistence\ContentTransaction;
+use Phil\ContentBundle\Application\Publication\ContentPublisher;
 use Phil\ContentBundle\Application\Publication\PublishedContent;
 use Phil\ContentBundle\Application\Publication\PublishedContents;
 use Phil\ContentBundle\Application\Routing\RouteMatch;
@@ -13,6 +16,7 @@ use Phil\ContentBundle\Application\Routing\RouteResolver;
 use Phil\ContentBundle\Domain\Capability\ExcerptCapable;
 use Phil\ContentBundle\Domain\Capability\WorkflowCapable;
 use Phil\ContentBundle\Domain\Content\PublishedOrder;
+use Phil\ContentBundle\Domain\Dimension\DimensionKey;
 use Phil\ContentBundle\Domain\Dimension\DimensionLocales;
 use Phil\ContentBundle\Domain\Dimension\Stage;
 use Phil\ContentBundle\Domain\Repository\ContentRootRepository;
@@ -21,13 +25,17 @@ use Phil\ContentBundle\Domain\ValueObject\ContentReference;
 use Phil\ContentBundle\Domain\ValueObject\PublishedRowQuery;
 use Phil\Ddd\Exception\DomainError;
 use Phil\DirectoryBundle\Application\Capability\RelatedPipeline;
+use Phil\DirectoryBundle\Application\Import\ImportedListing;
 use Phil\DirectoryBundle\Domain\Capability\EditedByCapable;
+use Phil\DirectoryBundle\Domain\Capability\GenreDataCapable;
 use Phil\DirectoryBundle\Domain\Capability\RelatedCapable;
 use Phil\DirectoryBundle\Domain\Exception\ListingRefused;
 use Phil\DirectoryBundle\Domain\Model\Listing;
 use Phil\IndexingConsent\Indexing;
 use Phil\IndexingConsent\Reader;
 use Phil\LocaleDimensions\DeclaredLocales;
+use Phil\LocaleDimensions\Version;
+use Psr\Clock\ClockInterface;
 
 /**
  * The directory: listings written by their author and editors, each change a version of the content that holds it.
@@ -56,8 +64,11 @@ final readonly class Directory
         private Genres $genres,
         private UserErasure $erasure,
         private RelatedLookup $relatedLookup,
+        private ContentPublisher $publisher,
+        private ClockInterface $clock,
         private bool $publishEveryChange = false,
         private Relations $relations = new Relations(),
+        private GenreData $genreData = new GenreData(),
     ) {
     }
 
@@ -66,16 +77,55 @@ final readonly class Directory
      */
     public function create(string $genre, string $locale, array $data, Actor $actor): ContentReference
     {
-        $genre = $this->genres->get($genre)->key;
+        $genre = $this->genres->get($genre);
         $user = $actor->user ?? throw ListingRefused::because('Only someone signed in writes a listing.');
 
-        $data = $this->checkedRelated($genre, null, $data);
+        $data = $this->genreData->checked($genre, $this->checkedRelated($genre->key, null, $data), true);
 
         return $this->transaction->run(function () use ($genre, $locale, $data, $actor, $user): ContentReference {
             $reference = $this->contents->create(self::RESOURCE_KEY, $locale, ['editedBy' => $user] + $data);
-            $this->listing($reference)->assign($genre, $user);
+            $this->listing($reference)->assign($genre->key, $user, $this->clock->now());
             $this->transaction->flush();
             $this->publishFor($reference, $locale, $actor);
+
+            return $reference;
+        });
+    }
+
+    /**
+     * Creates a listing as it was somewhere else, in one transaction: its addresses, its author, when it was written and
+     * when it was last published. What the application calls to move its own tables here, whoever runs it;
+     * `ListingImporter` does so for many, and leaves alone a key imported before, which the database refuses here.
+     *
+     * No page is announced as published — no feed, no follower is told of a listing that is years old.
+     *
+     * @throws DomainError when what it says is refused, an address is taken, or a date is still to come
+     */
+    public function import(ImportedListing $imported): ContentReference
+    {
+        $genre = $this->genres->get($imported->genre);
+        $this->checkImport($imported);
+
+        return $this->transaction->run(function () use ($imported, $genre): ContentReference {
+            $reference = null;
+
+            foreach ($imported->contents as $locale => $data) {
+                $data = ['editedBy' => $imported->author] + $this->checkedRelated($genre->key, $reference, $data);
+
+                if (!$reference instanceof ContentReference) {
+                    $reference = $this->contents->create(self::RESOURCE_KEY, $locale, $this->genreData->checked($genre, $data, true));
+                    $this->arrive($this->listing($reference), $genre, $imported);
+                } else {
+                    $this->contents->edit($reference, $locale, $this->genreData->checked($genre, $data, false));
+                }
+            }
+
+            \assert($reference instanceof ContentReference);
+            $this->transaction->flush();
+
+            if ($imported->publishedAt instanceof DateTimeImmutable) {
+                $this->publishAsOf($this->listing($reference), array_keys($imported->contents), $imported->publishedAt);
+            }
 
             return $reference;
         });
@@ -93,6 +143,11 @@ final readonly class Directory
         }
 
         $data = $this->checkedRelated((string) $listing->genre(), $reference, $data);
+        $genre = $this->genres->find((string) $listing->genre());
+
+        if ($genre instanceof Genre) {
+            $data = $this->genreData->checked($genre, $data, false, $this->sharedFields($listing));
+        }
 
         $this->transaction->run(function () use ($reference, $locale, $data, $actor): void {
             $this->contents->edit($reference, $locale, ['editedBy' => $actor->user] + $data);
@@ -127,6 +182,30 @@ final readonly class Directory
             $listing->changeIndexing($indexing);
             $this->transaction->flush();
         });
+    }
+
+    /**
+     * Says that what a listing lists is closed, since a day when that is known, at once: the choice of its author, or
+     * of an administrator.
+     */
+    public function close(ContentReference $reference, ?DateTimeImmutable $on, Actor $actor): void
+    {
+        $this->checkClosing($on);
+        $this->changeClosing($reference, $actor, static fn (Listing $listing) => $listing->close($on));
+    }
+
+    /**
+     * The last day a listing may be said closed since: one that has begun somewhere on Earth, as whoever writes may be
+     * ahead of the server's time zone.
+     */
+    public function latestClosing(): DateTimeImmutable
+    {
+        return $this->clock->now()->setTimezone(new DateTimeZone('+14:00'));
+    }
+
+    public function reopen(ContentReference $reference, Actor $actor): void
+    {
+        $this->changeClosing($reference, $actor, static fn (Listing $listing) => $listing->reopen());
     }
 
     public function addEditor(ContentReference $reference, string $editor, Actor $actor): void
@@ -190,15 +269,22 @@ final readonly class Directory
      * read of the published rows, whatever their number. A listing without a slug has no page, and is left out; so is
      * a listing whose author does not let the reader use it — the site's own listings by default.
      *
+     * @param string|null $category   the key of a category of the genre, to keep the listings in it or under it; one the
+     *                                genre does not have keeps none
+     * @param bool        $withClosed whether the listings that are closed are given
+     *
      * @return list<PublishedContent>
      */
-    public function published(string $genre, string $locale, int $offset = 0, ?int $limit = null, Reader $reader = Reader::SiteListings): array
+    public function published(string $genre, string $locale, int $offset = 0, ?int $limit = null, Reader $reader = Reader::SiteListings, ?string $category = null, bool $withClosed = true): array
     {
+        $genre = $this->genres->get($genre);
+
         return $this->published->find(new PublishedRowQuery(
             self::RESOURCE_KEY,
             DimensionLocales::parse($locale),
             PublishedOrder::Slug,
-            ['genre' => $this->genres->get($genre)->key] + $this->reach($reader),
+            ['genre' => $genre->key] + $this->reach($reader) + ($withClosed ? [] : ['closed' => false]),
+            null === $category ? null : $this->genreData->listingsIn($genre, $category) ?? [],
             withSlug: true,
             offset: $offset,
             limit: $limit,
@@ -382,6 +468,19 @@ final readonly class Directory
     }
 
     /**
+     * The values of the genre's fields in the latest version of a listing.
+     *
+     * @return array<string, mixed>
+     */
+    private function sharedFields(Listing $listing): array
+    {
+        $version = $this->rows->latestVersion($listing, Stage::Draft);
+        $shared = $version instanceof Version ? $this->rows->find($listing, DimensionKey::unlocalized(Stage::Draft, $version)) : null;
+
+        return $shared instanceof GenreDataCapable ? $shared->getFields() : [];
+    }
+
+    /**
      * The related listings of a listing as its page is served in a locale; none when it is not served there.
      *
      * @return array<string, list<string>>
@@ -412,6 +511,96 @@ final readonly class Directory
             $change($listing);
             $this->transaction->flush();
         });
+    }
+
+    /**
+     * @param callable(Listing): void $change
+     */
+    private function changeClosing(ContentReference $reference, Actor $actor, callable $change): void
+    {
+        $listing = $this->listing($reference);
+
+        if (!$this->mayManageEditors($listing, $actor)) {
+            throw ListingRefused::because('Only the author of a listing and the administrators say whether it is closed.');
+        }
+
+        $this->transaction->run(function () use ($listing, $change): void {
+            $change($listing);
+            $this->transaction->flush();
+        });
+    }
+
+    /**
+     * @throws ListingRefused
+     */
+    private function checkClosing(?DateTimeImmutable $on): void
+    {
+        if ($on instanceof DateTimeImmutable && $on->format('Y-m-d') > $this->latestClosing()->format('Y-m-d')) {
+            throw ListingRefused::because('A listing closes on a day that has come.');
+        }
+    }
+
+    /**
+     * @throws ListingRefused
+     */
+    private function checkImport(ImportedListing $imported): void
+    {
+        if ([] === $imported->contents) {
+            throw ListingRefused::because('An imported listing says something in one locale at least.');
+        }
+
+        foreach ([$imported->createdAt, $imported->publishedAt] as $date) {
+            if ($date instanceof DateTimeImmutable && $date > $this->clock->now()) {
+                throw ListingRefused::because('An imported listing was written and published in the past.');
+            }
+        }
+
+        $this->checkClosing($imported->closedOn);
+
+        foreach ($imported->contents as $locale => $data) {
+            if ($imported->publishedAt instanceof DateTimeImmutable && '' === trim(\is_string($data['slug'] ?? null) ? $data['slug'] : '')) {
+                throw ListingRefused::because(\sprintf('An imported listing that is published keeps its address; "%s" has no slug.', $locale));
+            }
+        }
+    }
+
+    /**
+     * What an imported listing keeps outside its versions.
+     */
+    private function arrive(Listing $listing, Genre $genre, ImportedListing $imported): void
+    {
+        $listing->assign($genre->key, $imported->author, $imported->createdAt ?? $this->clock->now());
+        $listing->importedAs($imported->key);
+        $listing->changeIndexing($imported->indexing);
+
+        foreach ($imported->editors as $editor) {
+            $listing->addEditor($editor);
+        }
+
+        if ($imported->closed || $imported->closedOn instanceof DateTimeImmutable) {
+            $listing->close($imported->closedOn);
+        }
+    }
+
+    /**
+     * Publishes the first version of a listing in its locales, as of a date.
+     *
+     * @param list<string> $locales
+     */
+    private function publishAsOf(Listing $listing, array $locales, DateTimeImmutable $date): void
+    {
+        foreach ($locales as $locale) {
+            $this->publisher->publish($listing, DimensionLocales::parse($locale));
+            $this->transaction->flush();
+        }
+
+        foreach ([Stage::Draft, Stage::Live] as $stage) {
+            foreach ($this->rows->findAll($listing, $stage, Version::first()) as $row) {
+                if ($row instanceof WorkflowCapable) {
+                    $row->setWorkflowPublished($date->setTimezone(new DateTimeZone('UTC')));
+                }
+            }
+        }
     }
 
     private function publishFor(ContentReference $reference, string $locale, Actor $actor): void

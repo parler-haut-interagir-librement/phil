@@ -11,7 +11,7 @@ The loader adds seven routes for each genre, named `phil_directory_{genre}_{acti
 
 | Action | Path | Methods |
 |---|---|---|
-| `index` | `podcasts`, `podcasts?page=2` | GET |
+| `index` | `podcasts`, `podcasts?page=2`, `podcasts?category=history` | GET |
 | `new` | `podcasts/new` | GET, POST |
 | `show` | `podcasts/{slug}` | GET |
 | `edit` | `podcasts/{id}/edit` | GET, POST |
@@ -27,6 +27,8 @@ answers 403, an unknown listing 404, a refused form 422.
 The list of a genre shows `page_size` listings a page, by slug, with links to the previous and the next page
 (`rel="prev"`, `rel="next"`); `?page=` takes a number from 1 to 999999999: anything that is not a whole number reads as
 the first page, a number out of these bounds as the nearest bound, and a page past the last answers 404.
+`?category=` keeps the listings of a category of the genre, by its key, and of those under it: one the genre does not
+have answers 404, and a genre without `categories` ignores it.
 
 ## Templates
 
@@ -36,8 +38,8 @@ not listed. An application overrides them in `templates/bundles/PhilDirectoryBun
 
 | Template | Variables |
 |---|---|
-| `index` | `genre`, `listings` (the page), `page` (its number), `next` (whether a page follows) |
-| `show` | `genre`, `page`, `listing`, `data`, `related` (a list of `RelatedListings`), `robots` (the directives for robots, or `null`) |
+| `index` | `genre`, `listings` (the page), `page` (its number), `next` (whether a page follows), `categories` (those of the genre, `ListingCategory`), `category` (the one asked for, or `null`) |
+| `show` | `genre`, `page`, `listing`, `data`, `related` (a list of `RelatedListings`), `robots` (the directives for robots, or `null`), `fields` (the values shown), `categories`, `hours` (`OpeningHours`, or `null`) |
 | `form` | `genre`, `form`, `listing`, `id` |
 | `editors` | `genre`, `form`, `listing`, `id` |
 | `history` | `genre`, `listing`, `id`, `versions` |

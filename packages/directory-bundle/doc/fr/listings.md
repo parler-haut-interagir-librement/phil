@@ -1,9 +1,9 @@
-<!-- phil-dev source-sha256=9bdecd9233d018e885e5e98d63a1e6056ea57e8f6093a3e2f955d630e7559832 -->
+<!-- phil-dev source-sha256=303fb37be9cf0efb94cb26b901f54dd67655735a62e28cb1f166308b51c58009 -->
 # Fiches
 
 Une fiche est une racine de contenu de `phil/content-bundle`, avec une ligne par version, par étape et par locale. Ses
 champs sont les capacités de content-bundle — titre et description de l'extrait, *slug*, corps en Markdown, flux de
-travail, référencement — et cinq capacités du répertoire :
+travail, référencement — et six capacités du répertoire :
 
 | Capacité | Clé des données | Colonne |
 |---|---|---|
@@ -11,6 +11,7 @@ travail, référencement — et cinq capacités du répertoire :
 | Adresse | `address` : le tableau de `AddressArray` | `address` (`phil_address`) |
 | Position | `location` : `"45.5,-73.6"` | `location_latitude`, `location_longitude` |
 | Liens | `related` : des identifiants de fiches par relation, `{"played_at": ["0190…"]}` | `related` (JSON) |
+| Ce que son genre ajoute | `fields` : des valeurs par champ ; `categories` : une liste de clés ou d'identifiants ; `openingHours` : le tableau de `OpeningHoursArray` | `fields`, `categories`, `opening_hours` (JSON) |
 | Auteur de la version | `editedBy` : l'identifiant de l'utilisateur | `edited_by` |
 
 ## Qui peut faire quoi
@@ -21,6 +22,7 @@ travail, référencement — et cinq capacités du répertoire :
 | La modifier | son auteur, ses rédacteurs, les administrateurs | `phil_directory.edit` |
 | Nommer ou retirer des rédacteurs | son auteur, les administrateurs | `phil_directory.editors` |
 | Décider qui la trouve | son auteur, les administrateurs | `phil_directory.editors` |
+| Dire qu'elle est fermée | son auteur, les administrateurs | `phil_directory.editors` |
 | La publier | les administrateurs | `phil_directory.publish` |
 | La lire | tout le monde, une fois publiée | — |
 
@@ -78,6 +80,44 @@ d'un genre publiées dans une locale, par *slug*, en une seule lecture des ligne
 (`PublishedRowQuery`, filtré sur la colonne du genre et sur qui trouve la fiche pour le `Reader` donné), au besoin une
 page de celles-ci. Une fiche publiée sans *slug* n'a pas de page vers laquelle faire un
 lien : elle est laissée de côté dans la liste, dans les fiches liées et dans le plan du site.
+
+`published()` prend aussi `category`, la clé d'une catégorie du genre, pour garder les fiches qui y sont ou qui sont en
+dessous, et `withClosed: false` pour laisser de côté celles qui sont fermées.
+
+## Ce que son genre ajoute
+
+`fields`, `categories` et `openingHours` sont acceptés quand le genre a l'option
+([configuration](configuration.md#ce-quun-genre-ajoute)), et refusés par un `ListingRefused` sinon. Chacun remplace ce
+qui était là ; `null` l'efface, et son absence le garde. Les champs obligatoires du schéma sont vérifiés à la création
+d'une fiche, donnés ou non.
+
+```php
+$directory->create('museum', 'en', [
+    'excerptTitle' => 'Museum of clocks',
+    'slug' => 'clocks',
+    'fields' => ['founded' => 1902, 'themes' => ['History', 'Science']],
+    'categories' => ['science'],
+    'openingHours' => ['timezone' => 'America/Toronto', 'week' => [1 => '09:00-17:00'], 'specials' => []],
+], $admin);
+```
+
+Une catégorie fusionnée dans une autre reste juste : une version qui en nomme une disparue montre les catégories
+actuelles de la fiche.
+
+## Les fiches fermées
+
+Ce qu'une fiche présente peut fermer pour de bon. Son auteur ou un administrateur le dit sur la page de ses rédacteurs,
+avec le jour quand il est connu. L'effet est immédiat, comme pour qui la trouve :
+
+```php
+$directory->close($reference, new DateTimeImmutable('2026-11-02'), new Actor('ada'));
+$directory->close($reference, null, new Actor('ada'));   // closed, nobody knows since when
+$directory->reopen($reference, new Actor('ada'));
+```
+
+Sa page reste à son adresse et dans le plan du site, et dit qu'elle est fermée ; les listes et les fiches qui lui sont
+liées aussi. `list_closed: false` sur son genre la laisse hors de la liste du genre. Un jour à venir est refusé, selon le
+fuseau horaire où le jour arrive en premier.
 
 ## Qui trouve une fiche
 
