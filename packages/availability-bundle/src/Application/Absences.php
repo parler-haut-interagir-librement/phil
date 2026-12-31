@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\AvailabilityBundle\Application;
 
+use Closure;
 use Phil\Availability\Absence;
 use Phil\Availability\Exception\AvailabilityException;
 use Phil\Availability\Forwarder;
@@ -50,7 +51,7 @@ final readonly class Absences
     public function record(AbsenceDraft $draft): RecordedAbsence
     {
         $stored = $this->stored(AbsenceId::generate(), $draft);
-        $alert = $this->reservations->exclusively($stored->resource(), function () use ($stored): ?OverlapAlert {
+        $alert = $this->exclusively($stored, function () use ($stored): ?OverlapAlert {
             $this->absences->save($stored);
 
             return $this->alert($stored);
@@ -73,8 +74,8 @@ final readonly class Absences
     {
         $new = $this->stored($id, $draft);
 
-        [$stored, $alert] = $this->reservations->exclusively($new->resource(), function () use ($id, $new, $version): array {
-            $stored = $this->absences->get($id) ?? throw AbsenceNotFound::of($id);
+        [$stored, $alert] = $this->exclusively($new, function () use ($id, $new, $version): array {
+            $stored = $this->absences->hold($id) ?? throw AbsenceNotFound::of($id);
 
             if ($version !== $stored->version()) {
                 throw AbsenceConflict::of($id);
@@ -111,6 +112,30 @@ final readonly class Absences
     public function overlapping(AbsenceId $id): ?OverlapAlert
     {
         return $this->alert($this->absences->get($id) ?? throw AbsenceNotFound::of($id));
+    }
+
+    /**
+     * Holds the resource and the one to ask instead, whose row MySQL and MariaDB lock too for the foreign key. Always in the
+     * same order: two people who name each other at the same instant wait instead of blocking each other.
+     *
+     * @template T
+     *
+     * @param Closure(): T $work
+     *
+     * @return T
+     */
+    private function exclusively(StoredAbsence $absence, Closure $work): mixed
+    {
+        $resource = $absence->resource();
+        $other = $absence->forwardTo();
+
+        if (!$other instanceof BookableResource) {
+            return $this->reservations->exclusively($resource, $work);
+        }
+
+        [$first, $second] = $resource->id < $other->id ? [$resource, $other] : [$other, $resource];
+
+        return $this->reservations->exclusively($first, fn (): mixed => $this->reservations->exclusively($second, $work));
     }
 
     private function stored(AbsenceId $id, AbsenceDraft $draft): StoredAbsence

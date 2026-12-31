@@ -31,7 +31,8 @@ bin/console doctrine:migrations:diff
 bin/console doctrine:migrations:migrate
 ```
 
-A resource removed takes its absences and its special dates with it. The tables are tested on MySQL, PostgreSQL and SQLite.
+A resource removed takes its absences and its special dates with it. The tables are tested on MySQL, MariaDB,
+PostgreSQL and SQLite.
 
 ## The pages
 

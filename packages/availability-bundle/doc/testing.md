@@ -3,11 +3,11 @@
 The tests of the bundle cover the services, the pages through a kernel, the integrations, the configuration, the recipe and
 the two catalogues.
 
-The services run on SQLite, and on MySQL and PostgreSQL when `PHIL_TEST_MYSQL_URL` and `PHIL_TEST_POSTGRESQL_URL` name a
-server. There, separate processes record an absence and book the same time at once: the reservation is refused, or the page of
-the absence lists it.
+The services run on SQLite, and on MySQL, MariaDB and PostgreSQL when `PHIL_TEST_MYSQL_URL`, `PHIL_TEST_MARIADB_URL` and
+`PHIL_TEST_POSTGRESQL_URL` name a server. There, separate processes record an absence and book the same time at once:
+the reservation is refused, or the page of the absence lists it.
 
-Not tested: MariaDB, and the pages in a browser, with a keyboard and with a screen reader.
+Not tested: the pages in a browser, with a keyboard and with a screen reader.
 
 ## In your application
 
