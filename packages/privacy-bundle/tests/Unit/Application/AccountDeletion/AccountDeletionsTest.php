@@ -118,6 +118,28 @@ final class AccountDeletionsTest extends TestCase
         self::assertSame(0, $this->eraser->calls);
     }
 
+    public function testEveryDueRequestIsReadOnceWhateverTheBatch(): void
+    {
+        $service = $this->service();
+        self::assertSame([], iterator_to_array($service->due(2)));
+
+        $ids = array_map(static fn (int $i): string => $service->request(DataSubject::fromString('member-'.$i))->id, range(1, 5));
+        $this->clock->modify('+30 days');
+
+        self::assertSame($ids, iterator_to_array($service->due(2), false));
+        self::assertSame($ids, iterator_to_array($service->due(5), false));
+
+        $erased = [];
+
+        foreach ($service->due(2) as $id) {
+            $service->advance($id);
+            $erased[] = $id;
+        }
+
+        self::assertSame($ids, $erased);
+        self::assertSame([], $service->dueIdentifiers(5));
+    }
+
     public function testAfterTheDelayThePersonIsExportedThenErased(): void
     {
         $service = $this->service();

@@ -6,6 +6,18 @@ All notable changes to `phil/privacy-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.7.1-alpha.
+
+### Security
+
+- An account deletion that fails no longer keeps the others from being run. Any error but an incomplete erasure, such
+  as an exporter that throws, stopped `phil:privacy:deletions`, and the sweep of Messenger without a transport; both
+  read the 100 oldest requests only, so that 100 of them in failure held every later one for ever. Both now read all
+  that is due, go on after a failure, reset the services after it, and report it at the end by the identifier of the
+  request and the class of the error.
+
 ## 0.7.0-alpha - 2026-12-26
 
 ### Added

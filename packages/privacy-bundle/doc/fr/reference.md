@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=af7b2e8fa4947d3f3f60883cc616caf38a1baee6dc8c54d908579cad93033a99 -->
+<!-- phil-dev source-sha256=8544ed082694fb9efa9a401b02d87341a00bbef43334c910ab23612bfe27d3a4 -->
 # Référence de l'API
 
 Chaque type sous `Phil\PrivacyBundle\`, par couche. « Implémenté » veut dire implémenté et couvert par des tests
@@ -186,7 +186,7 @@ unitaires.
 | `RetentionJob` | L'exécution à l'instant présent, une à la fois, son verrou renouvelé avant chaque ordre de purge ; `plan()`, `run()`, `LOCK`, `LOCK_TTL` | Implémenté ; branché avec un calendrier |
 | `Lock\HeldLock` | Un verrou renouvelé entre les étapes d'un travail ; `renew()`, `release()` | Implémenté |
 | `ConfiguredRetentionSchedule` | La `RetentionScheduleSource` de `retention.rules` | Implémenté ; branché |
-| `AccountDeletion\AccountDeletions` | Les étapes d'une suppression ; `request()`, `cancel()`, `openFor()`, `dueIdentifiers()`, `advance()`, `purgeExpiredExports()` | Implémenté ; branché |
+| `AccountDeletion\AccountDeletions` | Les étapes d'une suppression ; `request()`, `cancel()`, `openFor()`, `dueIdentifiers()`, `due()`, `advance()`, `purgeExpiredExports()` | Implémenté ; branché |
 | `AccountDeletion\DeletionWorkflow` | La machine à états sur `symfony/workflow` ; `create()`, `definition()` | Implémenté ; branché |
 | `Consent\ConsentRecorder` | Un choix daté sur la version en vigueur, et sa preuve ; `decide()` | Implémenté ; branché |
 | `EmailTracking\EmailTrackingConsents` | Le consentement de chaque membre aux courriels suivis ; `opens()`, `clicks()`, `current()`, `decide()`, `version()` ; exportateur et effaceur du module `email_tracking` | Implémenté ; branché une fois activé |
@@ -246,6 +246,7 @@ unitaires.
 |---|---|---|
 | `ErasureIncomplete` | `RuntimeException` ; les rapports `$completed`, les `$failures` par module, aucune enchaînée comme exception précédente ; `after($completed, $failures)` | Implémenté |
 | `AccountErasureIncomplete` | `RuntimeException`, lancée à Messenger par `AdvanceAccountDeletionHandler` ; `$deletionId`, `$modules`, aucune exception précédente ; `of($deletionId, $erasure)` | Implémenté |
+| `AccountDeletionSweepFailed` | `RuntimeException`, lancée à Messenger par `ProcessDueAccountDeletionsHandler` une fois toutes les demandes envoyées ; `$failures`, la classe de l'échec par demande, aucune exception précédente | Implémenté |
 | `MisconfiguredPrivacy` | `LogicException` ; `duplicateModule()`, `duplicatePurger()`, `missingPurger()`, `userWithoutSubject()`, `erasureLease()` | Implémenté |
 | `ModuleErasureFailed` | `RuntimeException`, lancée vers Messenger par `EraseModuleHandler` ; nomme la demande et le module, sans exception précédente ; `of($requestId, $module)` | Implémenté |
 | `AccountDeletionBusy` | `RuntimeException` ; un autre processus détient le verrou de cette personne | Implémenté |

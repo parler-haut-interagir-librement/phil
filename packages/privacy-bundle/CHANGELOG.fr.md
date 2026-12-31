@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=35d06b942dec5f305e194c8bdda251eed4e8dfd4f1cc7f7f784bb4df0be6df05 -->
+<!-- phil-dev source-sha256=53d1bcac0622deab79a778f9e89c5599bf6bbbc60ad222d3fe2beaedc2024db5 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,18 @@
 Tous les changements notables de `phil/privacy-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.7.1-alpha.
+
+### Sécurité
+
+- Une suppression de compte qui échoue n'empêche plus les autres d'être exécutées. Toute erreur autre qu'un effacement
+  incomplet, comme un exporteur qui lève, arrêtait `phil:privacy:deletions`, et le balayage de Messenger sans transport ;
+  les deux ne lisaient que les 100 demandes les plus anciennes, si bien que 100 demandes en échec retenaient pour
+  toujours les suivantes. Les deux lisent maintenant tout ce qui est échu, continuent après un échec, remettent alors
+  les services à neuf, et le signalent à la fin par l'identifiant de la demande et la classe de l'erreur.
 
 ## 0.7.0-alpha - 2026-12-26
 

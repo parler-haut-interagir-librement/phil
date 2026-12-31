@@ -184,7 +184,7 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 | `RetentionJob` | The run at the present instant, one at a time, its lock renewed before each purge order; `plan()`, `run()`, `LOCK`, `LOCK_TTL` | Implemented; wired with a schedule |
 | `Lock\HeldLock` | A lock renewed between the steps of a work; `renew()`, `release()` | Implemented |
 | `ConfiguredRetentionSchedule` | The `RetentionScheduleSource` of `retention.rules` | Implemented; wired |
-| `AccountDeletion\AccountDeletions` | The stages of a deletion; `request()`, `cancel()`, `openFor()`, `dueIdentifiers()`, `advance()`, `purgeExpiredExports()` | Implemented; wired |
+| `AccountDeletion\AccountDeletions` | The stages of a deletion; `request()`, `cancel()`, `openFor()`, `dueIdentifiers()`, `due()`, `advance()`, `purgeExpiredExports()` | Implemented; wired |
 | `AccountDeletion\DeletionWorkflow` | The state machine on `symfony/workflow`; `create()`, `definition()` | Implemented; wired |
 | `Consent\ConsentRecorder` | A dated choice on the current version, and its proof; `decide()` | Implemented; wired |
 | `EmailTracking\EmailTrackingConsents` | Each member's consent to tracked emails; `opens()`, `clicks()`, `current()`, `decide()`, `version()`; exporter and eraser of the module `email_tracking` | Implemented; wired when enabled |
@@ -244,6 +244,7 @@ Every type under `Phil\PrivacyBundle\`, by layer. "Implemented" means implemente
 |---|---|---|
 | `ErasureIncomplete` | `RuntimeException`; `$completed` reports, `$failures` by module, none chained as the previous exception; `after($completed, $failures)` | Implemented |
 | `AccountErasureIncomplete` | `RuntimeException`, thrown to Messenger by `AdvanceAccountDeletionHandler`; `$deletionId`, `$modules`, no previous exception; `of($deletionId, $erasure)` | Implemented |
+| `AccountDeletionSweepFailed` | `RuntimeException`, thrown to Messenger by `ProcessDueAccountDeletionsHandler` once every request is sent; `$failures`, the class of the failure by request, no previous exception | Implemented |
 | `MisconfiguredPrivacy` | `LogicException`; `duplicateModule()`, `duplicatePurger()`, `missingPurger()`, `userWithoutSubject()`, `erasureLease()` | Implemented |
 | `ModuleErasureFailed` | `RuntimeException`, thrown to Messenger by `EraseModuleHandler`; names the request and the module, no previous exception; `of($requestId, $module)` | Implemented |
 | `AccountDeletionBusy` | `RuntimeException`; another process holds the lock of this person | Implemented |

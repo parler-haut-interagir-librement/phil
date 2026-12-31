@@ -61,12 +61,15 @@ The delay is checked by a sweep. With `symfony/scheduler` installed, the schedul
 bin/console messenger:consume scheduler_phil_privacy
 ```
 
-`ProcessDueAccountDeletions` sends one `AdvanceAccountDeletion` per request that is due, a batch of 100 at a time, and
-removes the exports that have expired. Route those messages to a transport like any other: an erasure that fails throws,
-so Messenger retries it, and the next sweep comes back to it anyway.
+`ProcessDueAccountDeletions` sends one `AdvanceAccountDeletion` per request that is due, all of them, read 100 at a
+time, and removes the exports that have expired. Route those messages to a transport like any other: an erasure that
+fails throws, so Messenger retries it, and the next sweep comes back to it anyway. Without a transport, the sweep runs
+them itself; it goes on after one that fails, then ends with an `AccountDeletionSweepFailed`, which names the requests
+and the classes of the failures.
 
-Without a scheduler, run `phil:privacy:deletions` from cron. It exits with a failure when an erasure failed, and names
-requests by their identifier.
+Without a scheduler, run `phil:privacy:deletions` from cron. It goes on after a deletion that fails, whatever the
+error, and exits with a failure once the others are done. It names requests by their identifier and an unexpected
+error by its class, never by its message, which could quote the person.
 
 ### A failure transport of its own
 

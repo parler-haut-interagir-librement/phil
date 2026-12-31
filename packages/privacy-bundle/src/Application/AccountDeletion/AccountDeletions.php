@@ -158,6 +158,27 @@ final readonly class AccountDeletions
     }
 
     /**
+     * Every request that is due, each once, read a batch at a time while the caller runs them: those that fail stay due,
+     * and never keep the ones after them from being reached.
+     *
+     * @return Generator<int, string>
+     */
+    public function due(int $batch): Generator
+    {
+        $seen = [];
+
+        do {
+            $found = array_diff($this->dueIdentifiers($batch + \count($seen)), $seen);
+
+            foreach ($found as $id) {
+                $seen[] = $id;
+
+                yield $id;
+            }
+        } while ([] !== $found);
+    }
+
+    /**
      * Runs what is left of a request whose delay is over. Nothing happens to an unknown request, one that is not due,
      * or one another worker holds: the next sweep comes back to it.
      *
