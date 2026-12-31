@@ -169,7 +169,16 @@ final class ContextPlacementTest extends TestCase
         new Filesystem()->dumpFile($this->project.'/src/Billing/Missing.php', "<?php\n\n// Moved from the namespace App\\Old;\nnamespace App\\Billing;\n\nuse Doctrine\\ORM\\Mapping\\Entity;\n");
 
         $builder = new ContainerBuilder();
-        new ContextPlacement($builder, $this->project)->check($this->project.'/src');
+        // The container watches a missing class only when an autoloader outside vendor/ could find it one day, as the
+        // one of an application finds App\: installed on its own, the bundle has none.
+        $loader = static function (string $class): void {};
+        spl_autoload_register($loader);
+
+        try {
+            new ContextPlacement($builder, $this->project)->check($this->project.'/src');
+        } finally {
+            spl_autoload_unregister($loader);
+        }
 
         self::assertContains('App\\Billing\\Missing', array_map(strval(...), $builder->getResources()));
     }
