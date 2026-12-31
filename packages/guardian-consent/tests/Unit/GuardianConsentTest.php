@@ -203,6 +203,7 @@ final class GuardianConsentTest extends TestCase
     {
         $consent = $this->consent(new Jurisdictions(Jurisdiction::quebec(), new Jurisdiction('FR', 15, 18, new DateTimeZone('Europe/Paris'))));
         $consent->register($this->kid, CalendarDate::fromString('2012-11-20'));
+
         $this->clock->modify('2026-11-20 12:00:00');
         $consent->sweep();
         $consent->handOver($this->kid, [$this->messages], $this->notice);
@@ -751,6 +752,7 @@ final class GuardianConsentTest extends TestCase
         $this->requests->consume($request->id);
         $this->consent->request($this->kid, $this->parent, [$this->messages], $this->notice);
         $this->consent->decide($this->notifier->lastToken(), []);
+
         $this->requests->save($request);
 
         try {
@@ -785,6 +787,7 @@ final class GuardianConsentTest extends TestCase
         $this->register();
         $consent->request($this->kid, $this->parent, [$this->messages, $this->profile], $this->notice);
         $consent->request($this->kid, $this->parent, [$this->messages], $this->notice);
+
         $proofs->failFrom = 1;
 
         try {

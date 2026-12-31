@@ -61,13 +61,13 @@ final class ResponseTags
      */
     public function lifetimes(?int $browser, ?int $shared): void
     {
-        $this->browserMaxAge = self::shortest($this->browserMaxAge, $browser);
-        $this->sharedMaxAge = self::shortest($this->sharedMaxAge, $shared);
+        $this->browserMaxAge = $this->shortest($this->browserMaxAge, $browser);
+        $this->sharedMaxAge = $this->shortest($this->sharedMaxAge, $shared);
     }
 
     public function shortestMaxAge(): ?int
     {
-        return self::shortest($this->browserMaxAge, $this->sharedMaxAge);
+        return $this->shortest($this->browserMaxAge, $this->sharedMaxAge);
     }
 
     public function shortestBrowserMaxAge(): ?int
@@ -159,7 +159,7 @@ final class ResponseTags
         $this->vary = [];
     }
 
-    private static function shortest(?int $one, ?int $other): ?int
+    private function shortest(?int $one, ?int $other): ?int
     {
         return null === $one && null === $other ? null : max(0, min($one ?? $other, $other ?? $one));
     }

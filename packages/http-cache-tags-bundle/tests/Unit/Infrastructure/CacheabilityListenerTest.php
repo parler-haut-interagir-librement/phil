@@ -216,6 +216,7 @@ final class CacheabilityListenerTest extends TestCase
     {
         $dispatcher = new EventDispatcher();
         $dispatcher->addListener(KernelEvents::RESPONSE, new ResponseTagsListener(new ResponseTags())->onResponse(...));
+
         $visits = 0;
         $resolver = new class($this->controllers($visits)) implements ControllerResolverInterface {
             /**
@@ -233,6 +234,7 @@ final class CacheabilityListenerTest extends TestCase
             }
         };
         $resolver->kernel = new HttpKernel($dispatcher, $resolver);
+
         $store = sys_get_temp_dir().'/phil-http-cache-tags-'.bin2hex(random_bytes(8));
 
         try {

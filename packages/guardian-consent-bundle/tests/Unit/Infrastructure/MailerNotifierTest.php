@@ -77,7 +77,7 @@ final class MailerNotifierTest extends TestCase
 
     public function testTheSubjectAndTheTextShowNamesLabelsAndLinksAsTheyAre(): void
     {
-        $name = 'Ada O\'Neil & <b>';
+        $name = "Ada O'Neil & <b>";
         $urls = Web::urls();
         $urls->getContext()->setBaseUrl('/a&b');
         $token = ConfirmationToken::generate();
