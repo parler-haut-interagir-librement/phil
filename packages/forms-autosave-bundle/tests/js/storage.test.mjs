@@ -54,7 +54,8 @@ test('the storage of the page, or null when the browser refuses it', () => {
 });
 
 test('a stored draft is read back only when it is one', () => {
-    assert.deepEqual(parseDraft(stored({ revision: 3 })), { version: 'v1', savedAt: NOW - 1000, revision: 3, fields: { a: ['1'] } });
+    assert.deepEqual(parseDraft(stored({ revision: 3 })), { version: 'v1', savedAt: NOW - 1000, expiresAt: null, revision: 3, fields: { a: ['1'] } });
+    assert.equal(parseDraft(stored({ expiresAt: NOW }))?.expiresAt, NOW);
 
     for (const json of [
         'not json',
@@ -64,6 +65,7 @@ test('a stored draft is read back only when it is one', () => {
         stored({ version: 7 }),
         stored({ savedAt: 'yesterday' }),
         stored({ savedAt: null }),
+        stored({ expiresAt: 'tomorrow' }),
         stored({ revision: 0 }),
         stored({ revision: 1.5 }),
         stored({ revision: '1' }),
@@ -87,6 +89,8 @@ test('a draft of another structure, expired, from the future or broken is remove
         [stored({ savedAt: NOW + 60000 }), true],
         [stored({ savedAt: NOW + 60001 }), false],
         [stored({ version: 'v0' }), false],
+        [stored({ expiresAt: NOW }), true],
+        [stored({ expiresAt: NOW - 1 }), false],
         ['broken', false],
     ]) {
         const storage = new FakeStorage({ [storageKey(KEY)]: json });
@@ -104,19 +108,19 @@ test('a draft of another structure, expired, from the future or broken is remove
 test('a draft is written under its key, refused above the size, or when the browser refuses', () => {
     const storage = new FakeStorage();
     const draft = { version: 'v1', savedAt: NOW, revision: 2, fields: { a: ['é'] } };
-    const json = JSON.stringify({ v: 1, ...draft });
+    const json = JSON.stringify({ v: 1, ...draft, expiresAt: NOW + 60000 });
     const bytes = new TextEncoder().encode(json).length;
 
-    assert.equal(writeDraft(storage, KEY, draft, bytes), 'saved');
+    assert.equal(writeDraft(storage, KEY, draft, bytes, 60), 'saved');
     assert.equal(storage.getItem(storageKey(KEY)), json);
     assert.equal(bytes, json.length + 1, 'counted in bytes, not characters');
     assert.equal(writeDraft(storage, KEY, { ...draft, fields: { a: ['éé'] } }, bytes, 60), 'tooLargeKept');
     assert.equal(storage.getItem(storageKey(KEY)), json, 'the older draft is kept');
-    assert.equal(writeDraft(new FakeStorage(), KEY, draft, bytes - 1), 'tooLarge');
-    assert.equal(writeDraft(null, KEY, draft, bytes - 1), 'tooLarge');
-    assert.equal(writeDraft(refusing, KEY, draft, bytes - 1), 'tooLarge');
-    assert.equal(writeDraft(null, KEY, draft, bytes), 'unavailable');
-    assert.equal(writeDraft(refusing, KEY, draft, bytes), 'unavailable');
+    assert.equal(writeDraft(new FakeStorage(), KEY, draft, bytes - 1, 60), 'tooLarge');
+    assert.equal(writeDraft(null, KEY, draft, bytes - 1, 60), 'tooLarge');
+    assert.equal(writeDraft(refusing, KEY, draft, bytes - 1, 60), 'tooLarge');
+    assert.equal(writeDraft(null, KEY, draft, bytes, 60), 'unavailable');
+    assert.equal(writeDraft(refusing, KEY, draft, bytes, 60), 'unavailable');
 });
 
 test('removing never throws, and tells whether the draft can still be read', () => {
@@ -186,7 +190,7 @@ test('a draft kept under a replaced key moves under the current one', () => {
     const [first, second] = ['first-previous-key', 'second-previous-key'];
     const old = JSON.stringify({ v: 1, version: 'v1', savedAt: NOW, revision: 7, fields: { a: ['x'] } });
     const storage = new FakeStorage({ [storageKey(first)]: 'not a draft', [storageKey(second)]: old });
-    const draft = { version: 'v1', savedAt: NOW, revision: null, fields: { a: ['x'] } };
+    const draft = { version: 'v1', savedAt: NOW, expiresAt: NOW + 60000, revision: null, fields: { a: ['x'] } };
 
     assert.deepEqual(adoptDraft(storage, KEY, [first, second], 'v1', 60, NOW), { draft, key: second, revision: 7 });
     assert.deepEqual([...storage.entries.keys()], [storageKey(KEY)]);
@@ -198,6 +202,33 @@ test('a draft kept under a replaced key moves under the current one', () => {
     };
     assert.deepEqual(adoptDraft(full, KEY, [second], 'v1', 60, NOW)?.draft, draft);
     assert.equal(full.getItem(storageKey(second)), old, 'kept where it was');
+});
+
+test('a longer time to keep drafts does not bring an expired one back, a shorter one applies at once', () => {
+    const storage = new FakeStorage();
+    const draft = { version: 'v1', savedAt: NOW, revision: null, fields: { a: ['x'] } };
+
+    writeDraft(storage, KEY, draft, 1000, 60);
+    assert.equal(readDraft(storage, KEY, 'v1', 600, NOW + 60000)?.expiresAt, NOW + 60000);
+    assert.equal(readDraft(storage, KEY, 'v1', 600, NOW + 60001), null);
+    assert.equal(storage.entries.size, 0);
+
+    writeDraft(storage, KEY, draft, 1000, 600);
+    assert.equal(readDraft(storage, KEY, 'v1', 60, NOW + 60001), null);
+});
+
+test('a draft kept before drafts held their expiry receives it when read', () => {
+    const storage = new FakeStorage({ [storageKey(KEY)]: stored({ savedAt: NOW }) });
+
+    assert.equal(readDraft(storage, KEY, 'v1', 60, NOW + 1000)?.expiresAt, NOW + 60000);
+    assert.equal(readDraft(storage, KEY, 'v1', 600, NOW + 60001), null);
+});
+
+test('a draft moved under the current key keeps its expiry', () => {
+    const storage = new FakeStorage({ [storageKey('a-previous-key-1')]: stored({ savedAt: NOW, expiresAt: NOW + 5000 }) });
+
+    adoptDraft(storage, KEY, ['a-previous-key-1'], 'v1', 600, NOW + 1000);
+    assert.equal(JSON.parse(storage.getItem(storageKey(KEY))).expiresAt, NOW + 5000);
 });
 
 test('the name of a save without an answer is told after the revision held, 0 for none', () => {

@@ -80,6 +80,8 @@ it is on this device only.
 
 ## Local storage
 
-A draft is stored as `{"v": 1, "version", "savedAt", "revision", "fields"}`. A private window, blocked storage or a
-full quota leaves the form working without drafts, and the status says so. A draft of another version, older than
-`ttl`, dated more than a minute ahead, or that is no draft at all is removed when read.
+A draft is stored as `{"v": 1, "version", "savedAt", "expiresAt", "revision", "fields"}`. `expiresAt` is written with
+each save, from the `ttl` of that moment: raising `ttl` later does not bring an expired draft back, and lowering it
+applies at once. A draft kept by an earlier version receives its expiry the next time its form is opened. A private
+window, blocked storage or a full quota leaves the form working without drafts, and the status says so. A draft of
+another version, expired, dated more than a minute ahead, or that is no draft at all is removed when read.

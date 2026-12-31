@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=21d9661552e49629f6abb312952040a6e50005fbb2a1ae4c60caba494e4f8783 -->
+<!-- phil-dev source-sha256=442b816f0cf08d81e3616bf1f4fab704b576ff0e3e89115015bbb472b5a7fa53 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -31,6 +31,8 @@ implémente deux méthodes de plus, et avec `phil/privacy-bundle` le propriétai
 ### Modifié
 
 - **Rupture.** `DraftStore` a deux méthodes de plus, `ofOwner()` et `deleteOwner()`.
+- Un brouillon dans le navigateur tient son échéance, `expiresAt`, écrite à l'enregistrement : augmenter `ttl` ne ramène
+  plus un brouillon expiré dont le formulaire n'avait pas été rouvert. Un `ttl` réduit s'applique toujours aussitôt.
 - **Rupture.** Avec le stockage serveur, `phil/privacy-bundle` installé et sans `server.owner`, un brouillon appartient à
   la personne courante de ce bundle plutôt qu'à l'identifiant d'utilisateur de Symfony Security : les deux doivent
   s'accorder pour qu'une demande le trouve.

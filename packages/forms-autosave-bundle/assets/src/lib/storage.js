@@ -1,5 +1,6 @@
 // The drafts in the browser's local storage, each under `phil-autosave:<key>`, as JSON: `{v, version, savedAt,
-// revision, fields}`. Every access is guarded: a private window, blocked storage or a full quota leaves the form
+// expiresAt, revision, fields}`. The expiry is the one of the day of the save: a longer `ttl` since does not bring a
+// draft back. Every access is guarded: a private window, blocked storage or a full quota leaves the form
 // working, only without a draft. A draft of another structure, expired, or not one at all is removed when read.
 
 export const PREFIX = 'phil-autosave:';
@@ -45,13 +46,20 @@ export function parseDraft(json) {
         1 !== draft.v ||
         'string' !== typeof draft.version ||
         !Number.isFinite(draft.savedAt) ||
+        !Number.isFinite(draft.expiresAt ?? 0) ||
         !(null === draft.revision || (Number.isInteger(draft.revision) && draft.revision > 0)) ||
         !isFields(draft.fields)
     ) {
         return null;
     }
 
-    return { version: draft.version, savedAt: draft.savedAt, revision: draft.revision, fields: draft.fields };
+    return {
+        version: draft.version,
+        savedAt: draft.savedAt,
+        expiresAt: draft.expiresAt ?? null,
+        revision: draft.revision,
+        fields: draft.fields,
+    };
 }
 
 /** Whether a value is a set of fields: an object of lists of texts. */
@@ -66,16 +74,19 @@ export function isFields(fields) {
     );
 }
 
+/** When a draft expires: at the time written with it, or sooner when `ttl` is shorter since. */
+function expiry({ savedAt, expiresAt }, ttl) {
+    return Math.min(expiresAt ?? Infinity, savedAt + ttl * 1000);
+}
+
 /** Whether a draft can still be put back: one of this structure, neither expired nor dated in the future. */
 function usable(draft, version, ttl, now) {
-    return (
-        null !== draft && draft.version === version && now - draft.savedAt <= ttl * 1000 && draft.savedAt <= now + SKEW
-    );
+    return null !== draft && draft.version === version && now <= expiry(draft, ttl) && draft.savedAt <= now + SKEW;
 }
 
 /**
  * The draft kept under a key for this structure, saved less than `ttl` seconds before `now`; null otherwise, the
- * draft found then removed.
+ * draft found then removed. A draft kept before drafts held their expiry receives it.
  */
 export function readDraft(storage, key, version, ttl, now) {
     let json = null;
@@ -98,6 +109,11 @@ export function readDraft(storage, key, version, ttl, now) {
         return null;
     }
 
+    if (null === draft.expiresAt) {
+        draft.expiresAt = expiry(draft, ttl);
+        writeDraft(storage, key, draft, Infinity, ttl);
+    }
+
     return draft;
 }
 
@@ -106,7 +122,7 @@ export function readDraft(storage, key, version, ttl, now) {
  * still be put back, `tooLarge` otherwise; `unavailable` when the browser refuses.
  */
 export function writeDraft(storage, key, draft, maxBytes, ttl) {
-    const json = JSON.stringify({ v: 1, ...draft });
+    const json = JSON.stringify({ v: 1, ...draft, expiresAt: expiry(draft, ttl) });
 
     if (new TextEncoder().encode(json).length > maxBytes) {
         return hasUsableDraft(storage, key, draft, ttl) ? 'tooLargeKept' : 'tooLarge';
