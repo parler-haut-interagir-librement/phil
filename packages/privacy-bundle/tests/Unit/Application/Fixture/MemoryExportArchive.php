@@ -8,6 +8,7 @@ use Closure;
 use DateTimeImmutable;
 use Override;
 use Phil\PrivacyBundle\Application\Contract\ExportArchive;
+use UnexpectedValueException;
 
 final class MemoryExportArchive implements ExportArchive
 {
@@ -22,6 +23,8 @@ final class MemoryExportArchive implements ExportArchive
      * @var (Closure(): void)|null
      */
     public ?Closure $onPut = null;
+
+    public bool $purgeFails = false;
 
     #[Override]
     public function put(string $reference, string $content, DateTimeImmutable $expiresAt): void
@@ -42,6 +45,10 @@ final class MemoryExportArchive implements ExportArchive
     #[Override]
     public function purgeExpired(DateTimeImmutable $now): int
     {
+        if ($this->purgeFails) {
+            throw new UnexpectedValueException('The disk is gone.');
+        }
+
         $before = \count($this->files);
         $this->files = array_filter($this->files, static fn (array $file): bool => $file[1] > $now);
 

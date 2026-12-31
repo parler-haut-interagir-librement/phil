@@ -18,17 +18,24 @@ use SodiumException;
  * A link holds identifiers only: a subscriber's id, a list's or a campaign's, a link index. It is checked in constant
  * time, refused when it is longer than 512 characters, malformed, for another purpose, or expired. The key is checked by
  * `NewsletterKey`.
+ *
+ * A link signed under a former key still opens; none is signed under one any more.
  */
 final readonly class SignedLinks
 {
     public const int MAX_LENGTH = 512;
 
+    /**
+     * @param list<string> $previousKeys the keys the current one replaced
+     */
     public function __construct(
         #[SensitiveParameter]
         private string $key,
         private ClockInterface $clock,
+        #[SensitiveParameter]
+        private array $previousKeys = [],
     ) {
-        NewsletterKey::check($key);
+        array_map(NewsletterKey::check(...), [$key, ...$previousKeys]);
     }
 
     /**
@@ -43,7 +50,7 @@ final readonly class SignedLinks
         $now = $this->clock->now()->getTimestamp();
         $payload = implode('|', [$purpose->value, $subject, $extra, (string) $now, null === $lifetime ? '' : (string) ($now + $lifetime)]);
 
-        return $this->encode($payload).'.'.$this->encode($this->mac($payload));
+        return $this->encode($payload).'.'.$this->encode($this->mac($payload, $this->key));
     }
 
     /**
@@ -57,7 +64,7 @@ final readonly class SignedLinks
 
         $payload = $this->decode($parts[1]);
 
-        if (null === $payload || !hash_equals($this->encode($this->mac($payload)), $parts[2])) {
+        if (null === $payload || !array_any([$this->key, ...$this->previousKeys], fn (string $key): bool => hash_equals($this->encode($this->mac($payload, $key)), $parts[2]))) {
             throw LinkRefused::because('The link is not signed by the newsletter.');
         }
 
@@ -76,9 +83,9 @@ final readonly class SignedLinks
         return new SignedLink($purpose, $fields[1], $fields[2], (int) $fields[3], $expiresAt);
     }
 
-    private function mac(string $payload): string
+    private function mac(string $payload, #[SensitiveParameter] string $key): string
     {
-        return substr(hash_hmac('sha256', $payload, $this->key, true), 0, 16);
+        return substr(hash_hmac('sha256', $payload, $key, true), 0, 16);
     }
 
     private function encode(string $bytes): string

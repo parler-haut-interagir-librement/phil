@@ -74,6 +74,7 @@ Phil\NewsletterBundle\Application\Bounces\BounceHandler
       argument 1: 'verp'
   argument 9: 5
   argument 10: @Phil\NewsletterBundle\Application\SendRuns
+  argument 11: []
 Phil\NewsletterBundle\Application\Campaigns
   class: (none)
   public: no
@@ -191,6 +192,16 @@ Phil\NewsletterBundle\Application\Handler\NewsletterSchedule
       ]
     ]
   argument 0: true
+  argument 1: '1 minute'
+  argument 2: '5 minutes'
+  argument 3: true
+Phil\NewsletterBundle\Application\Handler\PurgeExpiredHandler
+  class: (none)
+  public: no
+  tag messenger.message_handler: [
+      0 => []
+    ]
+  argument 0: @Phil\NewsletterBundle\Application\Retention
 Phil\NewsletterBundle\Application\Handler\SendCampaignHandler
   class: (none)
   public: no
@@ -258,6 +269,15 @@ Phil\NewsletterBundle\Application\NewsletterUrls
       'main' => 'https://example.com'
       'shop' => 'https://shop.example.com'
     ]
+Phil\NewsletterBundle\Application\Retention
+  class: (none)
+  public: no
+  argument 0: @Phil\NewsletterBundle\Application\Subscriptions
+  argument 1: @Phil\NewsletterBundle\Domain\Contract\DeliveryRepository
+  argument 2: @Phil\NewsletterBundle\Domain\Contract\EngagementRepository
+  argument 3: @clock
+  argument 4: '30 days'
+  argument 5: '13 months'
 Phil\NewsletterBundle\Application\SendRuns
   class: (none)
   public: no
@@ -315,6 +335,7 @@ Phil\NewsletterBundle\Application\SignedLinks
   public: no
   argument 0: 'a-secret-of-sixteen-bytes'
   argument 1: @clock
+  argument 2: []
 Phil\NewsletterBundle\Application\Subscriptions
   class: (none)
   public: no
@@ -357,6 +378,7 @@ Phil\NewsletterBundle\Domain\Contract\ConsentRepository
         ]
       argument 0: 'a-secret-of-sixteen-bytes'
       argument 1: 'consent'
+  argument 2: []
 Phil\NewsletterBundle\Domain\Contract\DeliveryRepository
   class: Phil\NewsletterBundle\Infrastructure\Dbal\DbalDeliveryRepository
   public: no
@@ -392,6 +414,7 @@ Phil\NewsletterBundle\Domain\Contract\SuppressionRepository
         ]
       argument 0: 'a-secret-of-sixteen-bytes'
       argument 1: 'suppression'
+  argument 3: []
 Phil\NewsletterBundle\Domain\Contract\TemplateRepository
   class: Phil\NewsletterBundle\Infrastructure\Dbal\DbalTemplateRepository
   public: no
@@ -440,6 +463,15 @@ Phil\NewsletterBundle\Infrastructure\Console\FetchBouncesCommand
     ]
   argument 0: @Phil\NewsletterBundle\Application\Handler\FetchBouncesHandler
   argument 1: true
+Phil\NewsletterBundle\Infrastructure\Console\PurgeCommand
+  class: (none)
+  public: no
+  tag console.command: [
+      0 => [
+        'command' => 'phil:newsletter:purge'
+      ]
+    ]
+  argument 0: @Phil\NewsletterBundle\Application\Retention
 Phil\NewsletterBundle\Infrastructure\Console\PurgeConsentsCommand
   class: (none)
   public: no

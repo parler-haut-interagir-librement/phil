@@ -58,7 +58,7 @@ person are never logged. While neither key is set, the form offers no rectificat
 - **No enumeration.** The form answers the same page whether the address is known or not. What the link finds is
   decided only once it is opened, by the owner of the mailbox.
 - **A limit per client**, counted before anything is read, an invalid address included: `per_client`, 5 an hour by
-  default, keyed on the client's IP. Over it, the form answers `429` with `Retry-After`.
+  default, keyed on the client's IPv4 address, or IPv6 /64 network. Over it, the form answers `429` with `Retry-After`.
 - **A limit per address**: `per_address`, 3 a day by default. Over it, the link is not sent and the page does not say
   so: the limit protects a mailbox from being filled by someone else.
 - **No address or IP in the limiter's storage.** Each limit is keyed on an HMAC-SHA-256 under a key of its own,

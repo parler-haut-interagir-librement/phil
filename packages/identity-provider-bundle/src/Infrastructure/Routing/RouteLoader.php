@@ -38,7 +38,8 @@ final class RouteLoader extends Loader
 {
     public const string TYPE = 'phil_identity_provider';
 
-    private const string ID = '[A-Za-z0-9_-]{1,64}';
+    /** The identifiers `Client::ID_PATTERN` accepts, as a requirement of a route. */
+    private const string CLIENT_ID = '[A-Za-z0-9_.-]{3,64}';
 
     public function __construct(
         private readonly Modules $modules,
@@ -147,7 +148,7 @@ final class RouteLoader extends Loader
             $add(EndSessionController::END_SESSION, '/oidc/logout', [EndSessionController::class, 'endSession'], ['GET', 'POST']);
 
             if ($this->modules->has(Modules::SESSIONS)) {
-                $add('phil_identity_provider_consent_withdraw', '/account/applications/{client}/withdraw', [SessionController::class, 'withdrawConsent'], ['POST'], ['client' => self::ID]);
+                $add('phil_identity_provider_consent_withdraw', '/account/applications/{client}/withdraw', [SessionController::class, 'withdrawConsent'], ['POST'], ['client' => self::CLIENT_ID]);
             }
         }
 

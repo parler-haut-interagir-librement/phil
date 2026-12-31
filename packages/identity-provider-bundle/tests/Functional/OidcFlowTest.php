@@ -9,7 +9,9 @@ use Phil\IdentityProviderBundle\Application\Jose\Jws;
 use Phil\IdentityProviderBundle\Application\Jose\PrivateKey;
 use Phil\IdentityProviderBundle\Application\Oidc\ClientAssertions;
 use Phil\IdentityProviderBundle\Application\Oidc\ClientRegistry;
+use Phil\IdentityProviderBundle\Domain\Contract\ClientRepository;
 use Phil\IdentityProviderBundle\Domain\Jose\SigningAlgorithm;
+use Phil\IdentityProviderBundle\Domain\Model\Oidc\Consent;
 use Phil\IdentityProviderBundle\Domain\Oidc\Pkce;
 use Phil\IdentityProviderBundle\Infrastructure\Http\Oidc\AuthorizeController;
 use Phil\IdentityProviderBundle\Infrastructure\Http\Oidc\ClientCredentials;
@@ -146,6 +148,25 @@ final class OidcFlowTest extends FunctionalTestCase
         self::assertResponseRedirects('https://app.example/bye?state=s');
         $this->client->request('GET', '/account');
         self::assertResponseRedirects('http://localhost/login');
+    }
+
+    public function testTheConsentGivenToAClientWhoseIdentifierHasADotIsWithdrawn(): void
+    {
+        $account = $this->account();
+        $this->service(ClientRegistry::class)->register('app.example_1-a', 'The App', ['https://app.example/cb'], [], ['offline_access']);
+        $authorize = '/oidc/authorize?'.http_build_query(['response_type' => 'code', 'client_id' => 'app.example_1-a', 'redirect_uri' => 'https://app.example/cb', 'scope' => 'openid', 'code_challenge' => Pkce::challengeOf(self::VERIFIER), 'code_challenge_method' => 'S256']);
+        $this->client->request('GET', $authorize);
+        $this->signIn();
+        $this->client->submit($this->client->request('GET', $authorize)->selectButton('Allow')->form());
+        $clients = $this->service(ClientRepository::class);
+        self::assertInstanceOf(Consent::class, $clients->consent($account->id(), 'app.example_1-a'));
+
+        $crawler = $this->client->request('GET', '/account/sessions');
+        self::assertResponseIsSuccessful();
+        $this->client->submit($crawler->filter('form[action="/account/applications/app.example_1-a/withdraw"]')->form());
+
+        self::assertResponseRedirects();
+        self::assertNull($this->service(ClientRepository::class)->consent($account->id(), 'app.example_1-a'));
     }
 
     public function testARefreshKeepsItsSessionActiveUntilTheSessionEnds(): void

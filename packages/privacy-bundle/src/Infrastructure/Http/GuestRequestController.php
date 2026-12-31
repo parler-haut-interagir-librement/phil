@@ -11,6 +11,7 @@ use Phil\PrivacyBundle\Application\GuestRequest\GuestRequests;
 use Phil\PrivacyBundle\Domain\Exception\InvalidPrivacyValue;
 use Phil\PrivacyBundle\Domain\GuestRequest\GuestRequest;
 use Phil\PrivacyBundle\Domain\GuestRequest\GuestRequestKind;
+use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -50,7 +51,7 @@ final readonly class GuestRequestController
         }
 
         try {
-            $guests->submit($kind, $request->request->getString('email'), $request->getClientIp() ?? 'unknown');
+            $guests->submit($kind, $request->request->getString('email'), $this->client($request));
         } catch (TooManyGuestRequests $tooMany) {
             $response = $this->pages->render('guest/request', ['error' => 'guest.error.too_many', 'rectification' => $rectification], Response::HTTP_TOO_MANY_REQUESTS);
             $response->headers->set('Retry-After', (string) $tooMany->retryAfter());
@@ -61,6 +62,17 @@ final readonly class GuestRequestController
         }
 
         return $this->pages->render('guest/sent');
+    }
+
+    /**
+     * What one client's requests are counted under: an IPv4 address, or the /64 network of an IPv6 one, whose addresses
+     * one household holds by the billion.
+     */
+    private function client(Request $request): string
+    {
+        $address = $request->getClientIp() ?? 'unknown';
+
+        return IpUtils::checkIp($address, '::/0') ? IpUtils::anonymize($address, 0, 8) : $address;
     }
 
     public function confirm(Request $request, string $id): Response

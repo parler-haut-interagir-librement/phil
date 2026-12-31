@@ -43,6 +43,11 @@ has, as the preference center does. The subscription keeps when the confirmation
 again sends nothing more, and subscribing again starts a new confirmation. Each change is saved, then announced by an
 `AudienceChanged` event.
 
+**A subscription nobody confirms expires.** Still waiting 30 days after it was asked for, or refused because its domain
+receives no mail, it is deleted, with the address when the person confirmed no other list. The proof keeps the request
+and its end, under a keyed hash. `confirmation.expire_after` sets the delay, and `null` keeps them all. The schedule
+`newsletter` does it every hour; without the Scheduler, run `phil:newsletter:purge` each day.
+
 ## The identifier of the application
 
 `externalId` ties a subscriber to a person of the application: their access and erasure requests, the triggers of the
@@ -139,11 +144,17 @@ in the table `phil_newsletter_consent`:
 | Element | What is kept |
 |---|---|
 | What | `requested` while a double opt-in waits, `given` or `withdrawn` |
-| Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application` or `erasure` |
+| Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application`, `erasure`, or `expiry` for a request nobody confirmed |
 | Text | What the page showed, in the visitor's language, with the identity of the sender |
 | Reason | Why the consent is implied, where no text was shown |
 | Version | The `consent.form_version` of the time |
 | Date | The instant of the change |
+
+Each page sends back the fingerprint of the text it showed, in the hidden field `consent`. When a list was renamed, or
+the sender, the language or the form version changed, while the page was open, it answers `422`, keeps nothing and shows
+the new text. **A template of your own must keep that field**, `fingerprint` in its context: without it, the subscription
+form is refused, and so are the lists added from the preferences. Leaving a list never depends on it. A confirmation
+page without it still confirms, with its title as the only text of the proof.
 
 The address is kept there as a keyed hash, never in clear: the history of an address one knows is found, the addresses
 are not.
@@ -195,8 +206,9 @@ in time, or asks for an express consent before.
 
 The proof outlives the erasure of the subscriber, which adds a withdrawal to it, for as long as a claim may be made. The
 command `phil:newsletter:purge-consents`, to schedule each day, deletes the histories whose consent was withdrawn more
-than `consent.proof_years` years ago; that of a consent in force stays. A new `secret` makes the histories written
-before it impossible to find.
+than `consent.proof_years` years ago; that of a consent in force stays. A new `secret` finds the histories
+written before it through `previous_secrets` only: see
+[Changing the secret](configuration.md#changing-the-secret).
 
 ## One-click unsubscription
 

@@ -16,16 +16,20 @@ use Phil\NewsletterBundle\Application\Contract\BounceMailbox;
 use Phil\NewsletterBundle\Application\Contract\ConfirmationThrottle;
 use Phil\NewsletterBundle\Application\Contract\SendThrottle;
 use Phil\NewsletterBundle\Application\Handler\DeliverAudienceWebhookHandler;
+use Phil\NewsletterBundle\Application\Handler\NewsletterSchedule;
 use Phil\NewsletterBundle\Application\Handler\SendCampaignHandler;
 use Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler;
 use Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler;
 use Phil\NewsletterBundle\Application\NewsletterKey;
+use Phil\NewsletterBundle\Application\Retention;
 use Phil\NewsletterBundle\Application\Sending\AuthenticationWarning;
 use Phil\NewsletterBundle\Application\Sending\MessageComposer;
 use Phil\NewsletterBundle\Application\Sending\SendingCheck;
 use Phil\NewsletterBundle\Application\SendRuns;
+use Phil\NewsletterBundle\Application\SignedLinks;
 use Phil\NewsletterBundle\Application\Subscriptions;
 use Phil\NewsletterBundle\Application\Tracking\ClickTracker;
+use Phil\NewsletterBundle\Domain\Contract\ConsentRepository;
 use Phil\NewsletterBundle\Domain\Contract\SuppressionRepository;
 use Phil\NewsletterBundle\Domain\ValueObject\BreakerPolicy;
 use Phil\NewsletterBundle\Infrastructure\Console\FetchBouncesCommand;
@@ -38,6 +42,7 @@ use Phil\NewsletterBundle\PhilNewsletterBundle;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\DefinitionExporter;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Snapshot;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
 use Symfony\Component\Config\Definition\Processor;
@@ -219,6 +224,49 @@ final class NewsletterServicesTest extends TestCase
         }
     }
 
+    public function testTheFormerSecretsReachWhatReadsThem(): void
+    {
+        $former = ['a-former-key-of-sixteen-bytes', 'an-older-key-of-sixteen-bytes'];
+        $container = $this->load(['previous_secrets' => $former]);
+        $arguments = static fn (ContainerBuilder $container, string $service, int|string $index): array => (array) $container->getDefinition($service)->getArgument($index);
+
+        self::assertSame($former, $arguments($container, SignedLinks::class, 2));
+
+        foreach ([[BounceHandler::class, 11], [SuppressionRepository::class, 3], [ConsentRepository::class, 2]] as [$service, $index]) {
+            self::assertCount(2, $arguments($container, $service, $index));
+            self::assertContainsOnlyInstancesOf(Definition::class, $arguments($container, $service, $index), 'Each key is derived for its use.');
+        }
+
+        $leaked = $this->load(['previous_secrets' => $former, 'previous_links' => false]);
+        self::assertSame([], $arguments($leaked, SignedLinks::class, 2));
+        self::assertSame([], $arguments($leaked, BounceHandler::class, 11));
+        self::assertCount(2, $arguments($leaked, SuppressionRepository::class, 3));
+        self::assertCount(2, $arguments($leaked, ConsentRepository::class, 2));
+    }
+
+    public function testWhatIsKeptForEverIsNotPurged(): void
+    {
+        $arguments = function (?string $unconfirmed, ?string $recipients): array {
+            $container = $this->load(['confirmation' => ['expire_after' => $unconfirmed], 'retention' => ['recipients' => $recipients]]);
+
+            return [...\array_slice($container->getDefinition(Retention::class)->getArguments(), 4), $container->getDefinition(NewsletterSchedule::class)->getArgument(3)];
+        };
+
+        self::assertSame(['7 days', null, true], $arguments('7 days', null));
+        self::assertSame([null, '1 day', true], $arguments(null, '1 day'));
+        self::assertSame([null, null, false], $arguments(null, null));
+    }
+
+    #[TestWith(['6 days', '"phil_newsletter.confirmation.expire_after" is 7 days at least, not "6 days".'])]
+    #[TestWith(['later', '"phil_newsletter.confirmation.expire_after" is a duration, such as "15 minutes", not "later".'])]
+    public function testAnUnconfirmedSubscriptionIsKeptWhileItsLinkWorks(string $after, string $message): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains($message);
+
+        $this->load(['confirmation' => ['expire_after' => $after]]);
+    }
+
     public function testTheSchemaListenerNeedsTheDoctrineExtension(): void
     {
         self::assertFalse($this->load([])->hasDefinition(NewsletterSchemaListener::class));
@@ -262,6 +310,14 @@ final class NewsletterServicesTest extends TestCase
         self::assertSame(['crm' => ['subscribed', ''], 'odd' => []], $listener);
         self::assertSame(['crm' => 'https://crm.example.com/hooks', 'odd' => ''], $container->getDefinition(DeliverAudienceWebhookHandler::class)->getArgument(2));
         self::assertTrue($container->hasDefinition(SendThrottle::class));
+    }
+
+    public function testTheMessagesOfARecipientAreKeptForADuration(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('"phil_newsletter.retention.recipients" is a duration, such as "15 minutes", not "a while".');
+
+        $this->load(['retention' => ['recipients' => 'a while']]);
     }
 
     /**

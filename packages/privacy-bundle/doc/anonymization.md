@@ -72,6 +72,9 @@ Every anonymizer also reads `locale`, which replaces the run's locale pack for t
 **A null value is left null**, whatever the anonymizer: there is nothing personal in it, and a column that was
 optional stays optional. A row whose anonymized columns are all null is not written.
 
+**A binary column is read as its bytes**, a `bytea` of PostgreSQL included. A value that is neither text nor a number
+stops the run, and nothing is rewritten: no column named in the plan is left as it was without a word.
+
 **Derived values join.** `email` and `hash` derive their result from the original value under a salt drawn for
 the run and never kept: within one run the same address gives the same result in every table, so a value repeated
 across tables still matches, and a unique column stays unique; without the salt, no value can be found again by

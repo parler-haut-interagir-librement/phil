@@ -43,6 +43,7 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Application\Handler\DispatchDueCampaignsHandler` | `final readonly class` | Starts the scheduled campaigns whose time has come |
 | `Phil\NewsletterBundle\Application\Handler\FetchBouncesHandler` | `final readonly class` | Reads the bounce mailbox |
 | `Phil\NewsletterBundle\Application\Handler\NewsletterSchedule` | `final readonly class` | The schedule `newsletter` of Symfony Scheduler |
+| `Phil\NewsletterBundle\Application\Handler\PurgeExpiredHandler` | `final readonly class` | Deletes what expired, a bounded share at a time |
 | `Phil\NewsletterBundle\Application\Handler\SendCampaignHandler` | `final readonly class` | Queues the messages of a campaign under its send run |
 | `Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler` | `final readonly class` | Sends the confirmation of a double opt-in, with its signed link, valid seven days, after the domain check when a resolver is given |
 | `Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler` | `final readonly class` | Sends one queued message, at its time |
@@ -50,11 +51,13 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Application\Message\DeliverAudienceWebhook` | `final readonly class` | Asks a worker to send one audience event to one configured receiver |
 | `Phil\NewsletterBundle\Application\Message\DispatchDueCampaigns` | `final readonly class` | Asks a worker to start the scheduled campaigns whose time has come |
 | `Phil\NewsletterBundle\Application\Message\FetchBounces` | `final readonly class` | Asks a worker to read the bounce mailbox |
+| `Phil\NewsletterBundle\Application\Message\PurgeExpired` | `final readonly class` | Asks a worker to delete what the newsletter has kept long enough |
 | `Phil\NewsletterBundle\Application\Message\SendCampaign` | `final readonly class` | Asks a worker to queue the messages of a campaign |
 | `Phil\NewsletterBundle\Application\Message\SendConfirmation` | `final readonly class` | Asks a worker to send the confirmation of a double opt-in |
 | `Phil\NewsletterBundle\Application\Message\SendDelivery` | `final readonly class` | Asks a worker to send one queued message |
 | `Phil\NewsletterBundle\Application\NewsletterKey` | `final class` | The key of the newsletter, checked, and the keys derived from it at run time for the VERP tags and the suppression hashes |
 | `Phil\NewsletterBundle\Application\NewsletterUrls` | `final readonly class` | The absolute addresses of the newsletter's pages, written into messages a worker sends without a request |
+| `Phil\NewsletterBundle\Application\Retention` | `final readonly class` | The deletion of what the newsletter has kept long enough |
 | `Phil\NewsletterBundle\Application\SendRuns` | `final readonly class` | The send runs of campaigns: one per attempt at sending, its counts as its messages go out, and its circuit breaker |
 | `Phil\NewsletterBundle\Application\Sending\AuthenticationWarning` | `final readonly class` | Logs a warning, once a day per profile, when a message outside a campaign leaves with a failing SPF, DKIM or DMARC |
 | `Phil\NewsletterBundle\Application\Sending\MessageComposer` | `final readonly class` | Builds the email of one delivery |
@@ -116,6 +119,7 @@ Every class of the bundle, with its role.
 | `Phil\NewsletterBundle\Infrastructure\Automations\SubscribeAction` | `final readonly class` | The action `newsletter.subscribe` |
 | `Phil\NewsletterBundle\Infrastructure\Automations\UnsubscribeAction` | `final readonly class` | The action `newsletter.unsubscribe` |
 | `Phil\NewsletterBundle\Infrastructure\Console\FetchBouncesCommand` | `final readonly class` | Reads the bounce mailbox now, as the schedule does every five minutes |
+| `Phil\NewsletterBundle\Infrastructure\Console\PurgeCommand` | `final readonly class` | Deletes what expired, for an application without the Scheduler |
 | `Phil\NewsletterBundle\Infrastructure\Console\PurgeConsentsCommand` | `final readonly class` | Deletes the consent histories withdrawn longer ago than `consent.proof_years` |
 | `Phil\NewsletterBundle\Infrastructure\Dbal\DbalCampaignRepository` | `final readonly class` | The campaigns in the table `phil_newsletter_campaign`, the links they track in `phil_newsletter_link` |
 | `Phil\NewsletterBundle\Infrastructure\Dbal\DbalConsentRepository` | `final readonly class` | The proof of the consents in the table `phil_newsletter_consent`, the address as an HMAC-SHA256 |

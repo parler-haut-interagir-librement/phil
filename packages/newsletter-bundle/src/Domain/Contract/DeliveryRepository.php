@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Phil\NewsletterBundle\Domain\Contract;
 
+use DateTimeImmutable;
 use Phil\NewsletterBundle\Domain\Enum\DeliveryStatus;
 use Phil\NewsletterBundle\Domain\Model\Delivery;
 
@@ -72,4 +73,12 @@ interface DeliveryRepository
      * @return int how many were forgotten
      */
     public function removeOfSubscriber(string $subscriberId): int;
+
+    /**
+     * Deletes the deliveries created before a moment, the oldest first; those of a send run still queuing stay, or its
+     * resumption would create them again and send twice.
+     *
+     * @return int how many were deleted
+     */
+    public function purge(DateTimeImmutable $before, int $limit): int;
 }

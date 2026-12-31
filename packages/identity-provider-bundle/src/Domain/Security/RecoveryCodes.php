@@ -21,12 +21,20 @@ final readonly class RecoveryCodes
     /** 31 characters, without 0, O, 1, I and L: a code of ten carries more than 49 bits. */
     public const string ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
+    /**
+     * @param list<string> $formerKeys the keys the current one replaced: the codes kept under them still match, and no
+     *                                 code is kept under them any more
+     */
     public function __construct(
         #[SensitiveParameter]
         private string $key,
+        #[SensitiveParameter]
+        private array $formerKeys = [],
     ) {
-        if (\strlen($key) < 32) {
-            throw InvalidValue::because('The key of the recovery codes holds at least 32 bytes.');
+        foreach ([$key, ...$formerKeys] as $each) {
+            if (\strlen($each) < 32) {
+                throw InvalidValue::because('The key of the recovery codes holds at least 32 bytes.');
+            }
         }
     }
 
@@ -53,7 +61,7 @@ final readonly class RecoveryCodes
 
     public function hash(#[SensitiveParameter] string $code): string
     {
-        return hash_hmac('sha256', self::normalize($code), $this->key);
+        return $this->hashUnder($this->key, $code);
     }
 
     /**
@@ -64,12 +72,15 @@ final readonly class RecoveryCodes
      */
     public function match(#[SensitiveParameter] string $code, array $hashes): ?int
     {
-        $hash = $this->hash($code);
         $found = null;
 
-        foreach ($hashes as $position => $kept) {
-            if (null !== $kept && hash_equals($kept, $hash)) {
-                $found ??= $position;
+        foreach ([$this->key, ...$this->formerKeys] as $key) {
+            $hash = $this->hashUnder($key, $code);
+
+            foreach ($hashes as $position => $kept) {
+                if (null !== $kept && hash_equals($kept, $hash)) {
+                    $found ??= $position;
+                }
             }
         }
 
@@ -79,5 +90,10 @@ final readonly class RecoveryCodes
     public static function normalize(#[SensitiveParameter] string $code): string
     {
         return strtoupper(str_replace([' ', '-'], '', $code));
+    }
+
+    private function hashUnder(#[SensitiveParameter] string $key, #[SensitiveParameter] string $code): string
+    {
+        return hash_hmac('sha256', self::normalize($code), $key);
     }
 }

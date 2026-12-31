@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=0c502d32b8349f5d2f78a6570dd46b5ebf261a68f29bef20b921c313d974e1cf -->
+<!-- phil-dev source-sha256=cd46ec35d8f0c4d9e982da107bed6ce6f56bfead92ebba0a6bd2114e159b76b5 -->
 # Anonymisation
 
 Une copie de la base de production est la meilleure donnée avec laquelle puisse travailler un développeur, un testeur
@@ -75,6 +75,10 @@ Chaque anonymiseur lit aussi `locale`, qui remplace le paquet de locale de l'ex�
 
 **Une valeur nulle reste nulle**, quel que soit l'anonymiseur : il n'y a rien de personnel en elle, et une colonne qui
 était facultative le reste. Une ligne dont toutes les colonnes anonymisées sont nulles n'est pas écrite.
+
+**Une colonne binaire est lue comme ses octets**, y compris un `bytea` de PostgreSQL. Une valeur qui n'est ni un texte ni
+un nombre arrête l'exécution, et rien n'est récrit : aucune colonne nommée dans le plan n'est laissée telle quelle sans
+un mot.
 
 **Les valeurs dérivées se rejoignent.** `email` et `hash` dérivent leur résultat de la valeur d'origine sous un sel tiré
 pour l'exécution et jamais gardé : au cours d'une exécution, la même adresse donne le même résultat dans chaque table,

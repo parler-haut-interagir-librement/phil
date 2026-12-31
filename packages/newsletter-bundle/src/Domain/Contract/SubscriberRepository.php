@@ -95,4 +95,16 @@ interface SubscriberRepository
      * @return list<string>
      */
     public function recipients(string $listId, DateTimeImmutable $now, ?string $after, int $limit): array;
+
+    /**
+     * @return list<Membership> pending or refused, asked for and sent their confirmation before a moment, the oldest first
+     */
+    public function unconfirmed(DateTimeImmutable $before, int $limit): array;
+
+    /**
+     * Removes a membership that `unconfirmed()` gave.
+     *
+     * @return bool `false` when the person confirmed, left or asked again meanwhile, and it stays
+     */
+    public function removeUnconfirmed(Membership $membership, DateTimeImmutable $before): bool;
 }

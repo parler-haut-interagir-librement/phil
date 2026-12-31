@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=32d228170539eb8aa468faf1e841a0242b9a13fe857f7088fee18cf778d04340 -->
+<!-- phil-dev source-sha256=ba163ff521bb3f45f7a518f9156c1c3d557ef0cb83e66681ca8b76474bd4e00b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/identity-provider-google-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.3.2-alpha.
+
+### Sécurité
+
+- Exige `phil/identity-provider-bundle` 0.10.0-alpha, sa dernière version de sécurité ; les versions antérieures ne sont
+  plus acceptées.
 
 ## 0.3.1-alpha - 2026-12-29
 

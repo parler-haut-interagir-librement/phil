@@ -29,4 +29,7 @@ enum ConsentSource: string
 
     /** The erasure of the person's data. */
     case Erasure = 'erasure';
+
+    /** The end of a request that nobody confirmed in time. */
+    case Expiry = 'expiry';
 }

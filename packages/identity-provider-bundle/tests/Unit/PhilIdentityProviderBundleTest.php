@@ -34,6 +34,7 @@ use Phil\IdentityProviderBundle\Domain\Contract\LinkTokenRepository;
 use Phil\IdentityProviderBundle\Domain\Contract\PasskeyRepository;
 use Phil\IdentityProviderBundle\Domain\Oidc\ClientAuthMethod;
 use Phil\IdentityProviderBundle\Domain\Security\LockoutPolicy;
+use Phil\IdentityProviderBundle\Domain\Security\RecoveryCodes;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\AttestationPolicy;
 use Phil\IdentityProviderBundle\Domain\WebAuthn\RelyingParty;
 use Phil\IdentityProviderBundle\Infrastructure\Audit\NullAuditRecorder;
@@ -65,10 +66,12 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\FilesystemAdapter;
 use Symfony\Component\Cache\Adapter\RedisAdapter;
 use Symfony\Component\Config\Definition\Exception\InvalidConfigurationException;
+use Symfony\Component\DependencyInjection\Compiler\MergeExtensionConfigurationPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
+use Symfony\Component\DependencyInjection\ParameterBag\EnvPlaceholderParameterBag;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\RateLimiter\Storage\CacheStorage;
@@ -213,6 +216,58 @@ final class PhilIdentityProviderBundleTest extends TestCase
                 self::assertStringContainsString($message, $invalidConfigurationException->getMessage());
             }
         }
+    }
+
+    public function testTheRecoveryCodesAreKeyedWithTheSecretOfTheSite(): void
+    {
+        $hash = function (array $config, string $kernelSecret): string {
+            $container = new ContainerBuilder(new EnvPlaceholderParameterBag(['kernel.environment' => 'test', 'kernel.secret' => $kernelSecret]));
+            $container->registerExtension($this->extension());
+            $container->loadFromExtension('phil_identity_provider', ['modules' => ['totp' => true], 'secrets' => ['kms_key' => 'identity'], ...$config]);
+            new MergeExtensionConfigurationPass()->process($container);
+            $definition = $container->getDefinition(RecoveryCodes::class);
+            $codes = new ContainerBuilder(new EnvPlaceholderParameterBag(['kernel.secret' => $kernelSecret]));
+            // The placeholders of a container are its own: the other one reads the name of the variable.
+            $definition->setArguments((array) $container->resolveEnvPlaceholders($definition->getArguments()));
+            $codes->setDefinition(RecoveryCodes::class, $definition->setPublic(true));
+            $codes->compile(true);
+
+            $service = $codes->get(RecoveryCodes::class);
+            self::assertInstanceOf(RecoveryCodes::class, $service);
+
+            return $service->hash('ABCDE-FGHJK');
+        };
+        $one = 'the secret of one site, long enough to sign';
+        $other = 'the secret of another site, as long as that';
+        $expected = static fn (string $secret): string => new RecoveryCodes(hash_hmac('sha256', 'phil_identity_provider.recovery_codes', $secret))->hash('ABCDE-FGHJK'); // @phpstan-ignore phil.hmacSecretKey (the derivation RecoveryCodesFactory makes)
+
+        self::assertSame($expected($one), $hash([], $one));
+        self::assertSame($expected($other), $hash([], $other));
+        self::assertSame($expected($other), $hash(['secret' => $other], $one));
+
+        $_ENV['IDENTITY_TEST_SECRET'] = $other;
+
+        try {
+            self::assertSame($expected($other), $hash(['secret' => '%env(IDENTITY_TEST_SECRET)%'], $one));
+        } finally {
+            unset($_ENV['IDENTITY_TEST_SECRET']);
+        }
+    }
+
+    public function testTheFormerSecretsReachTheLinksAndTheRecoveryCodes(): void
+    {
+        $former = str_repeat('f', 32);
+        $container = $this->load([['modules' => ['totp' => true], 'secrets' => ['kms_key' => 'identity'], 'previous_secrets' => [$former]]]);
+
+        self::assertSame([$former], $container->getDefinition(SignedLinks::class)->getArgument(5));
+        self::assertSame(['%kernel.secret%', [$former]], $container->getDefinition(RecoveryCodes::class)->getArguments());
+        self::assertSame([], $this->load([[]])->getDefinition(SignedLinks::class)->getArgument(5));
+        self::assertSame(array_fill(0, 7, $former), $this->load([['previous_secrets' => array_fill(0, 7, $former)]])->getDefinition(SignedLinks::class)->getArgument(5));
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('At most 7 previous secrets are accepted: drop the oldest.');
+
+        $this->load([['previous_secrets' => array_fill(0, 8, $former)]]);
     }
 
     public function testNoSecretIsEverKeptInClear(): void

@@ -6,6 +6,38 @@ All notable changes to `phil/newsletter-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.11.0-alpha.
+
+### Security
+
+- The proof of a consent quotes the text the page showed. It was written again when the form was sent: a list renamed in
+  between left the proof of a text nobody had read. The pages now send the fingerprint of their text; when it differs,
+  they answer `422`, keep nothing and show the new text. The confirmation names its list, and so does its proof.
+- A subscription that nobody confirms is deleted after 30 days, `confirmation.expire_after`, and so is one refused
+  because its domain receives no mail: the address was kept for ever, and may have been typed by someone else. The
+  schedule `newsletter` does it every hour; without the Scheduler, run `phil:newsletter:purge` each day. The table of the
+  memberships gains an index: see [Upgrading from 0.10](doc/storage.md#upgrading-from-010).
+- The messages sent to each person and their clicks are deleted after 13 months, `retention.recipients`; they were kept
+  until the person was erased. The totals of links and the counts of send runs stay: read those counts rather than
+  `Campaigns::results()` for a campaign older than that. The same schedule and command delete them; their two tables gain
+  an index. See [How long it is kept](doc/tracking.md#how-long-it-is-kept).
+- `previous_secrets` lets the secret change without loss: the links and return paths signed under a former secret still
+  work, the suppressed addresses stay suppressed and the proofs of consent are still found. A new secret broke every
+  unsubscription link, and let the bundle write again to an erased address that had complained. With
+  `previous_links: false`, for a secret that leaked, the former links and return paths are refused and the rest is kept.
+  See [Changing the secret](doc/configuration.md#changing-the-secret).
+
+### Changed
+
+- **Breaking** for a repository of your own: `SubscriberRepository` declares `unconfirmed()` and `removeUnconfirmed()`,
+  and the enum `ConsentSource` gains the case `Expiry`.
+- **Breaking** for a repository of your own: `DeliveryRepository` declares `purge()`, and `EngagementRepository`
+  `purgeRecipientClicks()`.
+- **Breaking:** a copy of `subscribe.html.twig` or `preferences.html.twig` of the application must hold the hidden field
+  `consent`, with `fingerprint` as its value: see [The proof of consent](doc/subscriptions.md#the-proof-of-consent).
+
 ## 0.10.0-alpha - 2026-12-29
 
 **When upgrading**: on MySQL and MariaDB, run the migration that the next `doctrine:migrations:diff` writes, which

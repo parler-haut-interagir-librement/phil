@@ -225,7 +225,7 @@ another with `account_deletion.store`.
 | `find(string $id)` | The request, or `null`. A fresh copy: the request is read again once its lock is held. |
 | `openFor(DataSubject $subject)` | The request of this person that is `requested` or `exported`, or `null`. |
 | `save(AccountDeletion $deletion)` | Creates or replaces the row. |
-| `dueIdentifiers(DateTimeImmutable $now, int $limit)` | The open requests whose `effectiveAt` has passed, oldest first. |
+| `dueIdentifiers(DateTimeImmutable $now, int $limit)` | The open requests whose `effectiveAt` has passed, oldest first, in an order that does not change between two calls. |
 
 ## `ExportArchive`
 

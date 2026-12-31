@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Phil\NewsletterBundle\Infrastructure\Dbal;
 
 use DateTimeImmutable;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\ParameterType;
 use Override;
@@ -22,39 +23,60 @@ use Symfony\Component\Uid\Uuid;
  * The consent histories in the table `phil_newsletter_consent`, each address as an HMAC-SHA256 of the site and the
  * address under the application's key: whoever holds the address and the key finds its proof, and the table alone names
  * nobody. The ids are UUIDs of version 7, which order the records of one second.
+ *
+ * The history kept under a former key is still found. It moves under the current key with the next record of the address,
+ * so that a withdrawal and the consent it ends stay one history, which the purge deletes whole.
  */
 final readonly class DbalConsentRepository implements ConsentRepository
 {
+    /**
+     * @param list<string> $previousKeys the keys the current one replaced
+     */
     public function __construct(
         private Connection $connection,
         #[SensitiveParameter]
         private string $key,
+        #[SensitiveParameter]
+        private array $previousKeys = [],
     ) {
     }
 
     #[Override]
     public function add(Site $site, string $emailKey, ConsentRecord $record): void
     {
-        $this->connection->insert(NewsletterSchema::CONSENTS, [
-            'id' => Uuid::v7()->toRfc4122(),
-            'site' => $site->key,
-            'email_hash' => $this->hash($site, $emailKey),
-            'list_id' => $record->listId,
-            'act' => $record->act->value,
-            'source' => $record->evidence->source->value,
-            'wording' => $record->evidence->wording,
-            'form_version' => $record->evidence->formVersion,
-            'implied' => $record->evidence->implied?->value,
-            'recorded_at' => $record->at->getTimestamp(),
-        ]);
+        $hash = self::hash($site, $emailKey, $this->key);
+
+        $this->connection->transactional(function () use ($site, $emailKey, $record, $hash): void {
+            if ([] !== $this->previousKeys) {
+                $this->connection->executeStatement(
+                    \sprintf('UPDATE %s SET email_hash = ? WHERE site = ? AND email_hash IN (?)', NewsletterSchema::CONSENTS),
+                    [$hash, $site->key, $this->hashes($site, $emailKey, $this->previousKeys)],
+                    [ParameterType::STRING, ParameterType::STRING, ArrayParameterType::STRING],
+                );
+            }
+
+            $this->connection->insert(NewsletterSchema::CONSENTS, [
+                'id' => Uuid::v7()->toRfc4122(),
+                'site' => $site->key,
+                'email_hash' => $hash,
+                'list_id' => $record->listId,
+                'act' => $record->act->value,
+                'source' => $record->evidence->source->value,
+                'wording' => $record->evidence->wording,
+                'form_version' => $record->evidence->formVersion,
+                'implied' => $record->evidence->implied?->value,
+                'recorded_at' => $record->at->getTimestamp(),
+            ]);
+        });
     }
 
     #[Override]
     public function history(Site $site, string $emailKey): array
     {
         $rows = $this->connection->fetchAllAssociative(
-            \sprintf('SELECT list_id, act, source, wording, form_version, implied, recorded_at FROM %s WHERE site = ? AND email_hash = ? ORDER BY recorded_at, id', NewsletterSchema::CONSENTS),
-            [$site->key, $this->hash($site, $emailKey)],
+            \sprintf('SELECT list_id, act, source, wording, form_version, implied, recorded_at FROM %s WHERE site = ? AND email_hash IN (?) ORDER BY recorded_at, id', NewsletterSchema::CONSENTS),
+            [$site->key, $this->hashes($site, $emailKey, [$this->key, ...$this->previousKeys])],
+            [ParameterType::STRING, ArrayParameterType::STRING],
         );
 
         return array_map(static fn (array $row): ConsentRecord => new ConsentRecord(
@@ -109,8 +131,18 @@ final readonly class DbalConsentRepository implements ConsentRepository
         );
     }
 
-    private function hash(Site $site, string $emailKey): string
+    /**
+     * @param list<string> $keys
+     *
+     * @return list<string>
+     */
+    private function hashes(Site $site, string $emailKey, #[SensitiveParameter] array $keys): array
     {
-        return hash_hmac('sha256', $site->key."\0".$emailKey, $this->key);
+        return array_map(static fn (string $key): string => self::hash($site, $emailKey, $key), $keys);
+    }
+
+    private static function hash(Site $site, string $emailKey, #[SensitiveParameter] string $key): string
+    {
+        return hash_hmac('sha256', $site->key."\0".$emailKey, $key);
     }
 }

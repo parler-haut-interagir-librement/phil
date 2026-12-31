@@ -33,6 +33,8 @@ use Phil\PrivacyBundle\Infrastructure\Console\RunRetentionCommand;
 use Phil\PrivacyBundle\Infrastructure\Log\LoggedConsentProofs;
 use Phil\PrivacyBundle\Infrastructure\Scheduler\PrivacySchedule;
 use Phil\PrivacyBundle\Infrastructure\Security\SecurityCurrentDataSubject;
+use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\BrokenSubjectExporter;
+use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\CountingReset;
 use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\FixedScheduleSource;
 use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\MemoryAccountDeletions;
 use Phil\PrivacyBundle\Tests\Unit\Application\Fixture\MemoryExportArchive;
@@ -214,6 +216,71 @@ final class InfrastructureSmallPartsTest extends TestCase
         self::assertStringContainsString($one->id.': failed in members', $tester->getDisplay());
         self::assertStringContainsString($two->id.': failed in members', $tester->getDisplay());
         self::assertStringNotContainsString('member-1', $tester->getDisplay());
+    }
+
+    public function testDeletionsThatFailDoNotHoldTheOnesAfterThem(): void
+    {
+        $clock = new MockClock('2026-01-01T00:00:00Z');
+        $deletions = new AccountDeletions(new MemoryAccountDeletions(), DeletionWorkflow::create(), new LockFactory(new InMemoryStore()), new SubjectExport([new BrokenSubjectExporter()]), new SubjectErasure([]), new MemoryExportArchive(), $clock, 'P30D', 'P7D');
+        $broken = [];
+
+        for ($i = 0; $i < ProcessDeletionsCommand::BATCH; ++$i) {
+            $broken[] = $deletions->request(DataSubject::fromString('broken-'.$i))->id;
+        }
+
+        $sound = $deletions->request(DataSubject::fromString('member-1'));
+        $clock->modify('+30 days');
+        $reset = new CountingReset();
+        $tester = new CommandTester(new ProcessDeletionsCommand($deletions, $reset));
+
+        self::assertSame(Command::FAILURE, $tester->execute([]));
+        self::assertSame(implode('', array_map(static fn (string $id): string => $id.": failed with RuntimeException\n", $broken)).$sound->id.": erased\n", $tester->getDisplay());
+        self::assertSame(ProcessDeletionsCommand::BATCH, $reset->calls);
+    }
+
+    public function testAPurgeOfTheExportsThatFailsDoesNotHoldTheDeletions(): void
+    {
+        $clock = new MockClock('2026-01-01T00:00:00Z');
+        $archive = new MemoryExportArchive();
+        $archive->purgeFails = true;
+
+        $deletions = $this->deletions(new RecordingEraser('members'), $clock, $archive);
+        $due = $deletions->request(DataSubject::fromString('member-1'));
+        $clock->modify('+30 days');
+        $reset = new CountingReset();
+        $tester = new CommandTester(new ProcessDeletionsCommand($deletions, $reset));
+
+        self::assertSame(Command::FAILURE, $tester->execute([]));
+        self::assertSame("expired exports: failed with UnexpectedValueException\n".$due->id.": erased\n", $tester->getDisplay());
+        self::assertSame(1, $reset->calls);
+    }
+
+    public function testTheFailuresAreNamedWithoutServicesToReset(): void
+    {
+        $clock = new MockClock('2026-01-01T00:00:00Z');
+        $archive = new MemoryExportArchive();
+        $archive->purgeFails = true;
+
+        $deletions = new AccountDeletions(new MemoryAccountDeletions(), DeletionWorkflow::create(), new LockFactory(new InMemoryStore()), new SubjectExport([new BrokenSubjectExporter()]), new SubjectErasure([]), $archive, $clock, 'P30D', 'P7D');
+        $due = $deletions->request(DataSubject::fromString('broken'));
+        $clock->modify('+30 days');
+        $tester = new CommandTester(new ProcessDeletionsCommand($deletions));
+
+        self::assertSame(Command::FAILURE, $tester->execute([]));
+        self::assertSame("expired exports: failed with UnexpectedValueException\n".$due->id.": failed with RuntimeException\n", $tester->getDisplay());
+    }
+
+    public function testTheServicesAreResetAfterAnIncompleteErasure(): void
+    {
+        $clock = new MockClock('2026-01-01T00:00:00Z');
+        $deletions = $this->deletions(new RecordingEraser('members', fails: true), $clock, new MemoryExportArchive());
+        $deletions->request(DataSubject::fromString('member-1'));
+
+        $clock->modify('+30 days');
+        $reset = new CountingReset();
+
+        self::assertSame(Command::FAILURE, new CommandTester(new ProcessDeletionsCommand($deletions, $reset))->execute([]));
+        self::assertSame(1, $reset->calls);
     }
 
     public function testTheScheduleHoldsBothMessages(): void

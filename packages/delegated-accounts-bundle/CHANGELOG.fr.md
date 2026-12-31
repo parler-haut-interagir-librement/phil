@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=73d2b8520f2f27c85d89bddfab25af3d3e4e41563dca25f9f7fbebfcf177fcd6 -->
+<!-- phil-dev source-sha256=a989b257f822bc56ba75c8f3abcc90365523fcd41b7fe367d847563671b06ece -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,15 @@
 Tous les changements notables de `phil/delegated-accounts-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.1-alpha.
+
+### Sécurité
+
+- Refuse `phil/identity-provider-bundle` avant la 0.10.0-alpha, sa dernière version de sécurité, quand il est installé ;
+  les versions antérieures ne sont plus acceptées.
 
 ## 0.2.0-alpha - 2026-12-26
 

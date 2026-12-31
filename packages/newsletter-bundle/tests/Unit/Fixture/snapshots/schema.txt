@@ -55,6 +55,7 @@ phil_newsletter_delivery
   index phil_newsletter_delivery_i0 (campaign_id,status)
   index phil_newsletter_delivery_i1 (subscriber_id)
   index phil_newsletter_delivery_i2 (run_id,status,id)
+  index phil_newsletter_delivery_i3 (created_at)
 phil_newsletter_link
   campaign_id string(36) not null
   link_index integer(-) not null
@@ -81,12 +82,14 @@ phil_newsletter_membership
   pending_external_id string(191) null
   primary subscriber_id,list_id
   index phil_newsletter_membership_i0 (list_id,status,subscriber_id)
+  index phil_newsletter_membership_i1 (status,changed_at)
 phil_newsletter_recipient_click
   subscriber_id string(36) not null
   campaign_id string(36) not null
   link_index integer(-) not null
   clicked_at bigint(-) not null
   primary subscriber_id,campaign_id,link_index,clicked_at
+  index phil_newsletter_recipient_click_i0 (clicked_at)
 phil_newsletter_send_run
   id string(32) not null
   campaign_id string(36) not null

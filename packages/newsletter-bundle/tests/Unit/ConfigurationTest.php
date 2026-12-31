@@ -21,6 +21,8 @@ final class ConfigurationTest extends TestCase
         self::assertSame([
             'enabled' => true,
             'secret' => '%kernel.secret%',
+            'previous_secrets' => [],
+            'previous_links' => true,
             'connection' => 'doctrine.dbal.default_connection',
             'check_mail_domain' => true,
             'site' => 'default',
@@ -36,6 +38,8 @@ final class ConfigurationTest extends TestCase
             ],
             'rate_limiter_storage' => 'cache.rate_limiter',
             'subscription' => ['rate_limit' => ['enabled' => true, 'per_ip' => ['limit' => 10, 'interval' => '1 hour'], 'per_address' => ['limit' => 5, 'interval' => '1 hour'], 'resend_delay' => '5 minutes']],
+            'confirmation' => ['expire_after' => '30 days'],
+            'retention' => ['recipients' => '13 months'],
             'consent' => ['form_version' => '1', 'proof_years' => 3],
             'webhooks' => [],
             'render_budget' => ['max_value_bytes' => 1_048_576, 'max_total_bytes' => 16_777_216, 'max_loop_items' => 10_000],
@@ -123,6 +127,17 @@ final class ConfigurationTest extends TestCase
                 self::assertStringContainsString('phil_newsletter.consent.'.array_key_first($refused), $invalidConfigurationException->getMessage());
             }
         }
+    }
+
+    public function testSevenFormerSecretsAreAcceptedAtMost(): void
+    {
+        $former = array_fill(0, 7, 'a-former-key-of-sixteen-bytes');
+        self::assertSame($former, $this->process(['previous_secrets' => $former])['previous_secrets']);
+
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageIsOrContains('At most 7 previous secrets are accepted: drop the oldest.');
+
+        $this->process(['previous_secrets' => [...$former, 'one-more-key-of-sixteen-bytes']]);
     }
 
     public function testTheIdentityOfAProfileIsWhole(): void

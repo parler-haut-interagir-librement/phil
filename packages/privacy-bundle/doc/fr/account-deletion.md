@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=2b3b0549a10a720fe90c32661cf5d36956484da2ea8a9bb1744c88219694edbe -->
+<!-- phil-dev source-sha256=4b2578f3bdb32aaf3dcf596486162f686a8efa2d993aeed8e84a8736913b96ad -->
 # Supprimer un compte
 
 `AccountDeletions` supprime un compte par étapes, sur `symfony/workflow` : une demande, un délai pendant lequel la
@@ -65,12 +65,15 @@ Le délai est vérifié par un balayage. Avec `symfony/scheduler` installé, le 
 bin/console messenger:consume scheduler_phil_privacy
 ```
 
-`ProcessDueAccountDeletions` envoie un `AdvanceAccountDeletion` par demande échue, par lots de 100, et retire les
-exports expirés. Acheminez ces messages vers un transport comme tout autre : un effacement qui échoue lève, si bien que
-Messenger le relance, et le balayage suivant y revient de toute façon.
+`ProcessDueAccountDeletions` envoie un `AdvanceAccountDeletion` par demande échue, toutes, lues 100 à la fois, après avoir
+retiré les exports expirés. Acheminez ces messages vers un transport comme tout autre : un effacement qui échoue lève, si bien
+que Messenger le relance, et le balayage suivant y revient de toute façon. Sans transport, le balayage les exécute
+lui-même ; il continue après une demande qui échoue, puis se termine par une `AccountDeletionSweepFailed`, qui nomme les
+demandes et les classes des échecs. Ni une suppression qui échoue ni un transport en panne ne garde un export expiré.
 
-Sans planificateur, lancez `phil:privacy:deletions` depuis cron. La commande se termine en échec quand un effacement a
-échoué, et nomme les demandes par leur identifiant.
+Sans planificateur, lancez `phil:privacy:deletions` depuis cron. La commande continue après une suppression qui échoue,
+quelle que soit l'erreur, et se termine en échec une fois les autres faites. Elle nomme les demandes par leur
+identifiant et une erreur inattendue par sa classe, jamais par son message, qui pourrait citer la personne.
 
 ### Un transport d'échec à part
 

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=278ce8aeb1d9a17c65d09528de06de5bddb79cd1b287f25007684569282a1960 -->
+<!-- phil-dev source-sha256=7376719a97de6364cde437ebff66eb07b8e24663cca353375bfa0311915d21b6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,42 @@
 Tous les changements notables de `phil/newsletter-bundle` sont consignés dans ce fichier.
 
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.11.0-alpha.
+
+### Sécurité
+
+- La preuve d'un consentement cite le texte que la page a montré. Il était refait à l'envoi du formulaire : une liste
+  renommée entre-temps laissait la preuve d'un texte que personne n'avait lu. Les pages envoient maintenant l'empreinte
+  de leur texte ; si elle diffère, elles répondent `422`, ne gardent rien et montrent le nouveau texte. La confirmation
+  nomme sa liste, et sa preuve aussi.
+- Une inscription que personne ne confirme est supprimée après 30 jours, `confirmation.expire_after`, comme une
+  inscription refusée parce que son domaine ne reçoit pas de courrier : l'adresse était gardée sans fin, et quelqu'un
+  d'autre a pu la saisir. La planification `newsletter` le fait chaque heure ; sans le Scheduler, lancez
+  `phil:newsletter:purge` chaque jour. La table des adhésions gagne un index : voir
+  [Mise à niveau depuis 0.10](doc/fr/storage.md#mise-à-niveau-depuis-010).
+- Les messages envoyés à chaque personne et ses clics sont supprimés après 13 mois, `retention.recipients` ; ils étaient
+  gardés jusqu'à l'effacement de la personne. Les totaux des liens et les comptes des exécutions restent : pour une
+  campagne plus ancienne, lisez ces comptes plutôt que `Campaigns::results()`. La même planification et la même commande
+  les suppriment ; leurs deux tables gagnent un index. Voir
+  [Combien de temps c'est gardé](doc/fr/tracking.md#combien-de-temps-cest-gardé).
+- `previous_secrets` permet de changer de secret sans rien perdre : les liens et les adresses de retour signés sous un
+  ancien secret marchent encore, les adresses supprimées le restent et les preuves de consentement se retrouvent. Un
+  nouveau secret cassait tous les liens de désinscription, et laissait écrire de nouveau à une adresse effacée qui avait
+  porté plainte. Avec `previous_links: false`, pour un secret qui a fui, les anciens liens et adresses de retour sont
+  refusés et le reste est gardé. Voir [Changer le secret](doc/fr/configuration.md#changer-le-secret).
+
+### Modifié
+
+- **Rupture** pour un dépôt à vous : `SubscriberRepository` déclare `unconfirmed()` et `removeUnconfirmed()`, et l'énum
+  `ConsentSource` gagne le cas `Expiry`.
+- **Rupture** pour un dépôt à vous : `DeliveryRepository` déclare `purge()`, et `EngagementRepository`
+  `purgeRecipientClicks()`.
+- **Rupture :** une copie de `subscribe.html.twig` ou de `preferences.html.twig` dans l'application doit contenir le
+  champ caché `consent`, avec `fingerprint` pour valeur : voir
+  [La preuve du consentement](doc/fr/subscriptions.md#la-preuve-du-consentement).
 
 ## 0.10.0-alpha - 2026-12-29
 

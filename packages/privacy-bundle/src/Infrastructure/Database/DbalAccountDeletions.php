@@ -77,7 +77,7 @@ final readonly class DbalAccountDeletions implements AccountDeletionStore, Reten
     public function dueIdentifiers(DateTimeImmutable $now, int $limit): array
     {
         return array_values(array_filter($this->connection->fetchFirstColumn(
-            $this->connection->getDatabasePlatform()->modifyLimitQuery('SELECT id FROM '.PrivacyTables::DELETIONS.' WHERE place IN (?) AND effective_at <= ? ORDER BY effective_at', $limit),
+            $this->connection->getDatabasePlatform()->modifyLimitQuery('SELECT id FROM '.PrivacyTables::DELETIONS.' WHERE place IN (?) AND effective_at <= ? ORDER BY effective_at, id', $limit),
             [self::OPEN, $this->text($now)],
             [ArrayParameterType::STRING, ParameterType::STRING],
         ), is_string(...)));

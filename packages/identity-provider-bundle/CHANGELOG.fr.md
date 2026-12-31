@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=993b9ba8dd556cad8b3e6faeaf9cf22d9dc5e593855d060cc30ab7ef45835380 -->
+<!-- phil-dev source-sha256=f9cfebfe517c9170e870a1f1f6bcee2174c7cd0e95e43cebe4cd86923f8c460a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -9,11 +9,28 @@ Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://k
 
 ## Non publié
 
-La prochaine version est la 0.9.2-alpha.
+La prochaine version est la 0.10.0-alpha.
 
 **À la mise à niveau** : avec le fournisseur OpenID Connect et son stockage Doctrine, exécutez la migration que le
 prochain `doctrine:migrations:diff` écrit, qui agrandit deux colonnes et garde chaque ligne. Voir
 [Mise à niveau depuis 0.9.1](doc/fr/installation.md#mise-à-niveau-depuis-091).
+
+### Sécurité
+
+- Les codes de récupération ont pour clé le secret du site. Leur clé était dérivée pendant la construction du conteneur,
+  du texte `%kernel.secret%` ou du repère d'une variable d'environnement : par défaut la même clé, connue, sur tous les
+  sites, sous laquelle les codes pouvaient être cherchés dans une copie de la table, et une clé qui pouvait changer à un
+  déploiement. **Les codes faits sous une telle clé ne marchent plus** : demandez-en de nouveaux, voir
+  [Mise à niveau depuis 0.9.1](doc/fr/installation.md#mise-à-niveau-depuis-091). Ceux d'un site dont `secret` est écrit
+  en clair dans la configuration marchent encore.
+- L'accès d'une application dont l'identifiant a un point peut être retiré : la route le refusait, et la page des
+  sessions tombait en erreur là où le routeur vérifie strictement les contraintes.
+
+### Ajouté
+
+- `previous_secrets` : les secrets que `secret` a remplacés ouvrent encore les liens envoyés et les codes de
+  récupération faits sous eux, et ne signent rien, si bien que le secret peut changer sans rien perdre. Voir
+  [Changer le secret](doc/fr/configuration.md#changer-le-secret).
 
 ### Corrigé
 

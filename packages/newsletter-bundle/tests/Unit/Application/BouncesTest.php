@@ -358,10 +358,21 @@ final class BouncesTest extends TestCase
         self::assertTrue($locks->createLock(FetchBouncesHandler::LOCK)->acquire());
     }
 
+    public function testAReturnPathSignedUnderAFormerKeyStillCounts(): void
+    {
+        $ada = $this->subscriber('ada@example.org');
+        $this->newsletter->deliveries->create(new Delivery('d1', $ada->id, 'c1', null, $this->newsletter->clock->now()));
+        $report = $this->dsn('someone-else@example.org', '5.1.1', $this->verp->encodeSigned('d1', 'a-former-key-of-sixteen-bytes'));
+
+        self::assertSame([BounceOutcome::Review], $this->handler()->handleMessage($report));
+        self::assertSame([BounceOutcome::Bounced], $this->handler(previousVerpKeys: ['an-older-key-of-sixteen-bytes', 'a-former-key-of-sixteen-bytes'])->handleMessage($report));
+    }
+
     /**
-     * @param list<Rule> $rules
+     * @param list<Rule>   $rules
+     * @param list<string> $previousVerpKeys
      */
-    private function handler(bool $withVerp = true, array $rules = []): BounceHandler
+    private function handler(bool $withVerp = true, array $rules = [], array $previousVerpKeys = []): BounceHandler
     {
         $authentic = new class implements ReportAuthenticator {
             #[Override]
@@ -371,7 +382,7 @@ final class BouncesTest extends TestCase
             }
         };
 
-        return new BounceHandler(new BounceParser(new Rules(...$rules), verp: $this->verp, authenticator: $authentic), $this->newsletter->subscribers, $this->newsletter->deliveries, $this->newsletter->suppressions, $this->newsletter->subscriptions, new ConfiguredSite(), $this->newsletter->clock, $withVerp ? $this->verp : null, self::KEY);
+        return new BounceHandler(new BounceParser(new Rules(...$rules), verp: $this->verp, authenticator: $authentic), $this->newsletter->subscribers, $this->newsletter->deliveries, $this->newsletter->suppressions, $this->newsletter->subscriptions, new ConfiguredSite(), $this->newsletter->clock, $withVerp ? $this->verp : null, self::KEY, previousVerpKeys: $previousVerpKeys);
     }
 
     /**

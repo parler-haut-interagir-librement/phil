@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e62aa29e4f6ac4e0131f516d66df541d2052a4d769c7ce736c2ddbc5e930d280 -->
+<!-- phil-dev source-sha256=6ca589e33d485e2d296aec7658131ffb17fd2d96c9f27a43f17d7cbe1932d0d5 -->
 # Demandes sans compte
 
 Une personne qui n'a pas de compte — abonnée à une infolettre, quelqu'un qui a écrit par un formulaire, l'acheteuse d'un
@@ -61,7 +61,7 @@ formulaire n'offre pas de rectification et en refuse une par `400`.
 - **Aucune énumération.** Le formulaire répond la même page que l'adresse soit connue ou non. Ce que trouve le lien
   n'est décidé qu'à son ouverture, par la personne qui détient la boîte aux lettres.
 - **Une limite par client**, comptée avant toute lecture, adresse invalide comprise : `per_client`, 5 par heure par
-  défaut, sur l'adresse IP du client. Au-delà, le formulaire répond `429` avec `Retry-After`.
+  défaut, sur l'adresse IPv4 du client, ou son réseau IPv6 /64. Au-delà, le formulaire répond `429` avec `Retry-After`.
 - **Une limite par adresse** : `per_address`, 3 par jour par défaut. Au-delà, le lien n'est pas envoyé et la page ne le
   dit pas : la limite protège une boîte aux lettres d'être remplie par quelqu'un d'autre.
 - **Ni adresse ni IP dans le stockage du limiteur.** Chaque limite a pour clé un HMAC-SHA-256 sous une clé à elle,

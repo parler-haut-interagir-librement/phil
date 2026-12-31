@@ -29,6 +29,8 @@ use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 use Phil\NewsletterBundle\Domain\ValueObject\ConsentRecord;
 use Phil\NewsletterBundle\Domain\ValueObject\Layout;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
+use Phil\NewsletterBundle\Infrastructure\Dbal\DbalConsentRepository;
+use Phil\NewsletterBundle\Infrastructure\Dbal\DbalSuppressionRepository;
 use Phil\NewsletterBundle\Infrastructure\Dbal\NewsletterSchema;
 use Phil\NewsletterBundle\Infrastructure\Dbal\Sql;
 use Phil\NewsletterBundle\Tests\Unit\Fixture\Newsletter;
@@ -222,6 +224,57 @@ abstract class RepositoriesTestCase extends TestCase
         $this->newsletter->deliveries->save(new Delivery('d1', 's1', 'c1', null, $at));
 
         self::assertTrue($this->newsletter->deliveries->claim('d1'));
+    }
+
+    public function testTheOldDeliveriesArePurgedButThoseOfARunStillQueuing(): void
+    {
+        $n = $this->newsletter;
+        $before = $n->clock->now();
+        $queuing = new SendRun('queuing', 'c1', 1, $before);
+        $paused = new SendRun('paused', 'c1', 2, $before);
+        $paused->pause(PauseReason::Operator, $before);
+
+        $queued = new SendRun('queued', 'c1', 3, $before);
+        $queued->queuedAll(9, $before);
+
+        $cancelled = new SendRun('cancelled', 'c1', 4, $before);
+        $cancelled->cancel($before);
+
+        foreach ([$queuing, $paused, $queued, $cancelled] as $run) {
+            $n->runs->create($run);
+        }
+
+        foreach (['queuing', 'paused', 'queued', 'cancelled', 'gone', null] as $i => $run) {
+            $n->deliveries->create(new Delivery('of-'.($run ?? 'none'), 's1', 'c1', null, $before->modify('-'.(9 - $i).' days'), $run));
+        }
+
+        $n->deliveries->create(new Delivery('limit', 's1', 'c1', null, $before));
+
+        self::assertSame(1, $n->deliveries->purge($before, 1));
+        self::assertNull($n->deliveries->get('of-queued'), 'The oldest first.');
+        self::assertSame(3, $n->deliveries->purge($before, 10));
+        self::assertSame(['limit', 'of-paused', 'of-queuing'], $n->connection->fetchFirstColumn('SELECT id FROM phil_newsletter_delivery ORDER BY id'));
+        self::assertSame(0, $n->deliveries->purge($before, 10));
+    }
+
+    public function testTheOldClicksOfARecipientArePurgedAndTheTotalsStay(): void
+    {
+        $engagement = $this->newsletter->engagement;
+        $before = $this->newsletter->clock->now();
+        $engagement->countClick('c1', 0);
+
+        foreach (['-9 days', '-8 days', '-8 days', '-1 second', '+0 seconds'] as $i => $when) {
+            $engagement->recordRecipientClick('c1', $i, 's1', $before->modify($when));
+        }
+
+        $links = static fn (): array => array_column($engagement->recipientClicks('s1'), 'link');
+        self::assertSame(1, $engagement->purgeRecipientClicks($before, 1));
+        self::assertSame([1, 2, 3, 4], $links());
+        self::assertSame(2, $engagement->purgeRecipientClicks($before, 1), 'Those of one second go together.');
+        self::assertSame(1, $engagement->purgeRecipientClicks($before, 10));
+        self::assertSame([4], $links());
+        self::assertSame(0, $engagement->purgeRecipientClicks($before, 10));
+        self::assertSame([0 => 1], $engagement->clicks('c1'));
     }
 
     public function testTheAuthorAndTheApprovalOfACampaign(): void
@@ -622,6 +675,81 @@ abstract class RepositoriesTestCase extends TestCase
         self::assertCount(1, $rows);
         self::assertSame(hash_hmac('sha256', "default\0ada@example.com", Newsletter::KEY), $rows[0]['email_hash']);
         self::assertSame('bounced', $rows[0]['reason']);
+    }
+
+    public function testAnAddressSuppressedUnderAFormerKeyStaysSo(): void
+    {
+        $connection = $this->newsletter->connection;
+        $clock = $this->newsletter->clock;
+        $this->newsletter->suppressions->suppress(Site::default(), 'ada@example.com', SuppressionReason::Complained);
+        $rotated = new DbalSuppressionRepository($connection, $clock, 'the-new-key-of-sixteen-bytes', ['an-older-key-of-sixteen-bytes', Newsletter::KEY]);
+
+        self::assertFalse(new DbalSuppressionRepository($connection, $clock, 'the-new-key-of-sixteen-bytes')->isSuppressed(Site::default(), 'ada@example.com'));
+        self::assertSame(SuppressionReason::Complained, $rotated->reason(Site::default(), 'ada@example.com'));
+        self::assertFalse($rotated->isSuppressed(Site::of('shop'), 'ada@example.com'));
+
+        $rotated->suppress(Site::default(), 'ada@example.com', SuppressionReason::Bounced);
+        $rotated->suppress(Site::default(), 'bob@example.com', SuppressionReason::Bounced);
+        self::assertSame(SuppressionReason::Complained, $rotated->reason(Site::default(), 'ada@example.com'));
+        self::assertEqualsCanonicalizing(
+            [hash_hmac('sha256', "default\0ada@example.com", Newsletter::KEY), hash_hmac('sha256', "default\0bob@example.com", 'the-new-key-of-sixteen-bytes')],
+            $connection->fetchFirstColumn('SELECT email_hash FROM phil_newsletter_suppression'),
+        );
+    }
+
+    public function testAHistoryKeptUnderAFormerKeyIsFoundThenMovesWithTheNextRecord(): void
+    {
+        $connection = $this->newsletter->connection;
+        $now = $this->newsletter->clock->now();
+        $given = new ConsentRecord('l1', ConsentAct::Given, new ConsentEvidence(ConsentSource::Application), $now->modify('-2 days'));
+        $withdrawn = new ConsentRecord('l1', ConsentAct::Withdrawn, new ConsentEvidence(ConsentSource::Unsubscribe), $now->modify('-1 day'));
+
+        foreach (['ada@example.com', 'bob@example.com'] as $email) {
+            $this->newsletter->consents->add(Site::default(), $email, $given);
+        }
+
+        $rotated = new DbalConsentRepository($connection, 'the-new-key-of-sixteen-bytes', ['an-older-key-of-sixteen-bytes', Newsletter::KEY]);
+        self::assertEquals([$given], $rotated->history(Site::default(), 'ada@example.com'));
+        self::assertSame([], new DbalConsentRepository($connection, 'the-new-key-of-sixteen-bytes')->history(Site::default(), 'ada@example.com'));
+
+        $rotated->add(Site::default(), 'ada@example.com', $withdrawn);
+        self::assertEquals([$given, $withdrawn], $rotated->history(Site::default(), 'ada@example.com'));
+        self::assertSame([], $this->newsletter->consents->history(Site::default(), 'ada@example.com'));
+        self::assertEquals([$given], $this->newsletter->consents->history(Site::default(), 'bob@example.com'), 'The history of another address stays where it was.');
+
+        // Left under two keys, the consent would never be purged with the withdrawal that ends it.
+        self::assertSame(1, $rotated->purgeWithdrawnBefore($now, 10));
+        self::assertSame([], $rotated->history(Site::default(), 'ada@example.com'));
+    }
+
+    public function testTheSubscriptionsNobodyConfirmedAreReadAndRemovedOnlyWhileTheyWait(): void
+    {
+        $subscribers = $this->newsletter->subscribers;
+        $before = $this->newsletter->clock->now();
+        $save = static function (string $id, MembershipStatus $status, string $changed, ?string $sent = null) use ($subscribers, $before): Membership {
+            $membership = new Membership($id, 'l1', $status, $before->modify($changed), null === $sent ? null : $before->modify($sent));
+            $subscribers->saveMembership($membership);
+
+            return $membership;
+        };
+
+        $save('newer', MembershipStatus::Refused, '-1 second');
+        $older = $save('older', MembershipStatus::Pending, '-9 days', '-1 second');
+        $save('limit', MembershipStatus::Pending, '+0 seconds');
+        $save('sent-late', MembershipStatus::Pending, '-9 days', '+0 seconds');
+        $save('active', MembershipStatus::Active, '-9 days');
+        $save('left', MembershipStatus::Unsubscribed, '-9 days');
+
+        $ids = static fn (int $limit): array => array_map(static fn (Membership $membership): string => $membership->subscriberId, $subscribers->unconfirmed($before, $limit));
+        self::assertSame(['older', 'newer'], $ids(10));
+        self::assertSame(['older'], $ids(1));
+
+        $save('older', MembershipStatus::Active, '-1 second');
+        self::assertFalse($subscribers->removeUnconfirmed($older, $before), 'Confirmed since it was read.');
+        $save('older', MembershipStatus::Pending, '-9 days');
+        self::assertTrue($subscribers->removeUnconfirmed($older, $before));
+        self::assertNull($subscribers->membership('older', 'l1'));
+        self::assertSame(['newer'], $ids(10));
     }
 
     public function testConsentsAreKeptInOrderUnderAKeyedHashOfTheAddress(): void

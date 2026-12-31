@@ -344,11 +344,11 @@ final class RightsServices
             ->args([new Reference(AccountDeletions::class)])
             ->tag('messenger.message_handler', ['handles' => AdvanceAccountDeletion::class]);
         $services->set(ProcessDueAccountDeletionsHandler::class)
-            ->args([new Reference(AccountDeletions::class), new Reference('messenger.default_bus')])
+            ->args([new Reference(AccountDeletions::class), new Reference('messenger.default_bus'), new Reference('services_resetter', ContainerInterface::NULL_ON_INVALID_REFERENCE)])
             ->tag('messenger.message_handler', ['handles' => ProcessDueAccountDeletions::class]);
 
         if (class_exists(Command::class)) {
-            $services->set(ProcessDeletionsCommand::class)->args([new Reference(AccountDeletions::class)])->tag('console.command');
+            $services->set(ProcessDeletionsCommand::class)->args([new Reference(AccountDeletions::class), new Reference('services_resetter', ContainerInterface::NULL_ON_INVALID_REFERENCE)])->tag('console.command');
         }
     }
 

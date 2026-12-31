@@ -1729,6 +1729,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * @psalm-type PhilIdentityProviderConfig = array{
  *     enabled?: bool|Param, // Registers the bundle's services. // Default: true
  *     secret?: scalar|Param|null, // The secret the links sent by email are signed with and the recovery codes are keyed with, at least 32 characters, from the secrets vault. // Default: "%kernel.secret%"
+ *     previous_secrets?: list<scalar|Param|null>,
  *     site_name?: scalar|Param|null, // The name of the site, in emails, in the authenticator application and on the passkeys. // Default: "PHIL"
  *     modules?: array{ // The modules turned on; one off has no route, no table and no page.
  *         accounts?: bool|Param, // Accounts, registration, verified addresses, the account page; always on. // Default: true

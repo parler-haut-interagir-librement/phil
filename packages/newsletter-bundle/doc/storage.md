@@ -70,6 +70,17 @@ connection's platform: the default collation of MySQL 8, `utf8mb4_0900_ai_ci`, f
 default collations are deterministic, equal only when the bytes are, and SQLite compares bytes: their columns keep the
 default.
 
+### Upgrading from 0.10
+
+The tables `phil_newsletter_membership`, `phil_newsletter_delivery` and `phil_newsletter_recipient_click` gain an index
+each, by which what expires is found.
+`doctrine:migrations:diff` writes the migration; no row changes. On a large table of PostgreSQL, `CREATE INDEX` holds the
+writes: choose a quiet moment, or write it with `CONCURRENTLY`, outside a transaction.
+
+**The first purge deletes every subscription asked for more than 30 days ago and never confirmed, and
+the messages and clicks of each person older than 13 months.** To keep them, set `confirmation.expire_after: null` and
+`retention.recipients: null` before you update.
+
 ### Upgrading from 0.9
 
 Until 0.10, the tables that `doctrine:migrations:diff` created on MySQL and MariaDB kept the default collation of the

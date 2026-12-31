@@ -8,11 +8,28 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 ## Unreleased
 
-The next version is 0.9.2-alpha.
+The next version is 0.10.0-alpha.
 
 **When upgrading**: with the OpenID Connect provider and its Doctrine store, run the migration that the next
 `doctrine:migrations:diff` writes, which widens two columns and keeps every row. See
 [Upgrading from 0.9.1](doc/installation.md#upgrading-from-091).
+
+### Security
+
+- The recovery codes are keyed with the secret of the site. Their key was derived while the container was built, from
+  the text `%kernel.secret%` or from the placeholder of an environment variable: the same known key on every site by
+  default, under which a copy of the table could be searched for the codes, and one that could change at a deployment.
+  **The codes made under such a key no longer work**: ask for new ones, see
+  [Upgrading from 0.9.1](doc/installation.md#upgrading-from-091). Those of a site whose `secret` is written in clear in
+  the configuration still do.
+- The access of an application whose identifier has a dot can be withdrawn: the route refused it, and the page of the
+  sessions failed where the router checks the requirements strictly.
+
+### Added
+
+- `previous_secrets`: the secrets `secret` replaced still open the links sent and the recovery codes made under them,
+  and sign nothing, so that the secret may change without loss. See
+  [Rotating the secret](doc/configuration.md#rotating-the-secret).
 
 ### Fixed
 

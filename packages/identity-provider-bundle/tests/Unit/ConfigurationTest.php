@@ -22,6 +22,7 @@ final class ConfigurationTest extends TestCase
     private const array DEFAULTS = [
         'enabled' => true,
         'secret' => '%kernel.secret%',
+        'previous_secrets' => [],
         'site_name' => 'PHIL',
         'modules' => [
             'accounts' => true,

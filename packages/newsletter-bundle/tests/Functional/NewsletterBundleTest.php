@@ -13,9 +13,11 @@ use Phil\NewsletterBundle\Application\Exception\ApprovalRefused;
 use Phil\NewsletterBundle\Application\Exception\SenderNotIdentified;
 use Phil\NewsletterBundle\Application\Exception\SiteWithoutBaseUrl;
 use Phil\NewsletterBundle\Application\SendRuns;
+use Phil\NewsletterBundle\Application\SignedLinks;
 use Phil\NewsletterBundle\Domain\Contract\CampaignRepository;
 use Phil\NewsletterBundle\Domain\Contract\MailingListRepository;
 use Phil\NewsletterBundle\Domain\Contract\SubscriberRepository;
+use Phil\NewsletterBundle\Domain\Enum\LinkPurpose;
 use Phil\NewsletterBundle\Domain\Enum\MembershipStatus;
 use Phil\NewsletterBundle\Domain\Enum\SendRunCounter;
 use Phil\NewsletterBundle\Domain\Enum\SendRunStatus;
@@ -115,12 +117,98 @@ final class NewsletterBundleTest extends WebTestCase
         $this->client->submit($crawler->selectButton('Confirm')->form());
         self::assertSelectorTextContains('h1', 'Your subscription is confirmed.');
         self::assertSame(SubscriberStatus::Active, $this->subscriber('ada@example.com')->status);
-        self::assertSame([['l1', 'requested', 'form', $text, '1'], ['l1', 'given', 'confirmation', 'Confirm your subscription', '1']], $this->consents('ada@example.com'));
+        self::assertSame([['l1', 'requested', 'form', $text, '1'], ['l1', 'given', 'confirmation', 'Please confirm that you want to receive News.', '1']], $this->consents('ada@example.com'));
 
         $this->client->request('GET', '/newsletter/confirm/forged.AAAAAAAAAAAAAAAAAAAAAA');
         self::assertResponseStatusCodeSame(404);
         $this->client->request('GET', '/newsletter/subscribe/none');
         self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testAConsentWhoseTextChangedSinceThePageIsAskedAgain(): void
+    {
+        $crawler = $this->client->request('GET', '/newsletter/subscribe/news');
+        $this->rename('l1', 'Weekly offers');
+        $crawler = $this->client->submit($crawler->selectButton('Subscribe')->form(['email' => 'ada@example.com']));
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('[role=alert]', 'The text of this consent has changed.');
+        self::assertSelectorTextContains('#phil-newsletter-consent', 'you agree to receive Weekly offers by email');
+        self::assertSame([], $this->consents('ada@example.com'));
+        self::assertEmailCount(0);
+
+        // The page that comes back holds the address typed and the text it shows.
+        $this->client->submit($crawler->selectButton('Subscribe')->form());
+        self::assertResponseIsSuccessful();
+        self::assertStringContainsString('Weekly offers', (string) $this->consents('ada@example.com')[0][3]);
+        self::assertEmailCount(1);
+    }
+
+    public function testAFormWithoutTheTextItShowedIsRefused(): void
+    {
+        $token = $this->client->request('GET', '/newsletter/subscribe/news')->filter('input[name=_token]')->attr('value');
+        $this->client->request('POST', '/newsletter/subscribe/news', ['email' => 'ada@example.com', '_token' => $token]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSame([], $this->consents('ada@example.com'));
+    }
+
+    public function testAConfirmationQuotesTheListItNamed(): void
+    {
+        $this->client->submit($this->client->request('GET', '/newsletter/subscribe/news')->selectButton('Subscribe')->form(['email' => 'ada@example.com']));
+        $id = $this->subscriber('ada@example.com')->id;
+        $url = '/newsletter/confirm/'.$this->service(SignedLinks::class)->sign(LinkPurpose::Confirm, $id, 'l1');
+        $crawler = $this->client->request('GET', $url);
+        self::assertSelectorTextSame('#phil-newsletter-consent', 'Please confirm that you want to receive News.');
+
+        $this->rename('l1', 'Weekly offers');
+        $crawler = $this->client->submit($crawler->selectButton('Confirm')->form());
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('[role=alert]', 'The name of the list has changed.');
+        self::assertSelectorTextSame('#phil-newsletter-consent', 'Please confirm that you want to receive Weekly offers.');
+        self::assertSame(SubscriberStatus::Pending, $this->subscriber('ada@example.com')->status);
+
+        $this->client->submit($crawler->selectButton('Confirm')->form());
+        self::assertSame(['l1', 'given', 'confirmation', 'Please confirm that you want to receive Weekly offers.', '1'], array_last($this->consents('ada@example.com')));
+    }
+
+    public function testAConfirmationTemplateOfAnEarlierVersionProvesTheTitleItShows(): void
+    {
+        $this->client->submit($this->client->request('GET', '/newsletter/subscribe/news')->selectButton('Subscribe')->form(['email' => 'ada@example.com']));
+        $links = $this->service(SignedLinks::class);
+        $id = $this->subscriber('ada@example.com')->id;
+
+        $this->client->request('POST', '/newsletter/confirm/'.$links->sign(LinkPurpose::Confirm, $id, 'l1'));
+        self::assertResponseIsSuccessful();
+        self::assertSame(['l1', 'given', 'confirmation', 'Confirm your subscription', '1'], array_last($this->consents('ada@example.com')));
+
+        $this->client->request('GET', '/newsletter/confirm/'.$links->sign(LinkPurpose::Confirm, $id, 'gone'));
+        self::assertResponseStatusCodeSame(404);
+    }
+
+    public function testAListIsNotAddedUnderANameThePreferenceCenterDidNotShow(): void
+    {
+        $this->client->submit($this->client->request('GET', '/newsletter/subscribe/events')->selectButton('Subscribe')->form(['email' => 'ada@example.com']));
+        $id = $this->subscriber('ada@example.com')->id;
+        $url = '/newsletter/preferences/'.$this->service(SignedLinks::class)->sign(LinkPurpose::Preferences, $id);
+        $before = $this->consents('ada@example.com');
+        $crawler = $this->client->request('GET', $url);
+        $token = $crawler->filter('input[name=_token]')->attr('value');
+        $shown = $crawler->filter('input[name=consent]')->attr('value');
+        $this->rename('l1', 'Weekly offers');
+
+        $this->client->request('POST', $url, ['action' => 'lists', 'lists' => ['news'], '_token' => $token, 'consent' => $shown]);
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('[role=alert]', 'Nothing was saved: choose again.');
+        self::assertSelectorNotExists('[role=status]');
+        self::assertSame($before, $this->consents('ada@example.com'), 'The other list is not left either.');
+
+        $this->client->request('POST', $url, ['action' => 'lists', 'lists' => ['news', 'events'], '_token' => $token]);
+        self::assertResponseStatusCodeSame(422);
+
+        $this->client->request('POST', $url, ['action' => 'lists', '_token' => $token, 'consent' => $shown]);
+        self::assertResponseIsSuccessful();
+        self::assertSame(MembershipStatus::Unsubscribed, $this->service(SubscriberRepository::class)->membership($id, 'l2')?->status, 'A departure is never held back.');
     }
 
     public function testAListWhoseSenderIsNotIdentifiedHasNoForm(): void
@@ -345,6 +433,15 @@ final class NewsletterBundleTest extends WebTestCase
     {
         self::assertQueuedEmailCount(0);
         self::assertQueuedMessageCount(0, 'async');
+    }
+
+    private function rename(string $id, string $name): void
+    {
+        $lists = $this->service(MailingListRepository::class);
+        $list = $lists->get($id);
+        self::assertInstanceOf(MailingList::class, $list);
+        $list->change($name, $list->doubleOptIn, $list->senderProfile);
+        $lists->save($list);
     }
 
     /**

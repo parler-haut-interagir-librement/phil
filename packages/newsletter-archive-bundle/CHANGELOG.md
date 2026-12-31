@@ -10,6 +10,11 @@ Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) princi
 
 The next version is 0.1.7-alpha.
 
+### Security
+
+- Requires `phil/newsletter-bundle` 0.11.0-alpha, its latest security release; earlier versions are no longer accepted.
+  Run its migration, which adds three indexes.
+
 ### Fixed
 
 - A page number of the query string too large for an integer, `?page=99999999999999999999`, reads as the furthest page

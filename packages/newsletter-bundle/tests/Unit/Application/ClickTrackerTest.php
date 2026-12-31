@@ -97,6 +97,21 @@ final class ClickTrackerTest extends TestCase
         self::assertSame([0 => 3], $this->newsletter->engagement->clicks('c1'));
     }
 
+    public function testALinkWhoseDeliveryWasPurgedStillRedirects(): void
+    {
+        $campaign = $this->campaign(ClickTracking::PerRecipient);
+        $delivery = new Delivery('d1', 's1', 'c1', null, $this->newsletter->clock->now());
+        $this->newsletter->deliveries->create($delivery);
+
+        $token = $this->tracker->token($campaign, 'https://example.com/a', $delivery);
+        $this->newsletter->clock->modify('+14 months');
+        self::assertSame(1, $this->newsletter->deliveries->purge($this->newsletter->clock->now(), 10));
+
+        self::assertSame('https://example.com/a', $this->tracker->follow($token, 'GET', []));
+        self::assertSame([0 => 1], $this->newsletter->engagement->clicks('c1'));
+        self::assertSame([], $this->newsletter->engagement->recipientClicks('s1'));
+    }
+
     public function testARecipientIsIgnoredWhenTheCampaignCountsInATotal(): void
     {
         $this->campaign(ClickTracking::Aggregate);

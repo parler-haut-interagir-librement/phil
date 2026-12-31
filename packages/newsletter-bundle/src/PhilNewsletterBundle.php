@@ -8,6 +8,7 @@ use Override;
 use Phil\NewsletterBundle\Application\Consents;
 use Phil\NewsletterBundle\Application\Content\RenderBudget;
 use Phil\NewsletterBundle\Application\Handler\NewsletterSchedule;
+use Phil\NewsletterBundle\Application\NewsletterKey;
 use Phil\NewsletterBundle\Domain\ValueObject\ConsentEvidence;
 use Phil\NewsletterBundle\Domain\ValueObject\Site;
 use Phil\NewsletterBundle\Infrastructure\DependencyInjection\NewsletterServices;
@@ -53,9 +54,18 @@ final class PhilNewsletterBundle extends AbstractBundle
             ->children()
                 ->booleanNode('enabled')->info("Registers the bundle's services.")->defaultTrue()->end()
                 ->scalarNode('secret')
-                    ->info('The key of the signed links, the VERP tags and the suppression hashes: at least 16 bytes, kept secret; a new key breaks the links of every message sent.')
+                    ->info('The key of the signed links, the VERP tags and the suppression hashes: at least 16 bytes, kept secret; the one it replaces goes to previous_secrets.')
                     ->defaultValue('%kernel.secret%')
                 ->end()
+                ->arrayNode('previous_secrets')
+                    ->info(\sprintf('The keys "secret" replaced, newest first: the links sent under them still work, the suppressed addresses stay so and the proofs of consent are found. %d at most.', NewsletterKey::MAX_PREVIOUS))
+                    ->scalarPrototype()->cannotBeEmpty()->end()
+                    ->validate()
+                        ->ifTrue(static fn (array $secrets): bool => \count($secrets) > NewsletterKey::MAX_PREVIOUS)
+                        ->thenInvalid(\sprintf('At most %d previous secrets are accepted: drop the oldest.', NewsletterKey::MAX_PREVIOUS))
+                    ->end()
+                ->end()
+                ->booleanNode('previous_links')->info('Whether the links and the return paths signed under previous_secrets still work; false when one of them leaked, whose holder could sign some.')->defaultTrue()->end()
                 ->scalarNode('connection')->info('The Doctrine DBAL connection of the tables.')->defaultValue('doctrine.dbal.default_connection')->end()
                 ->booleanNode('check_mail_domain')->info("Whether the worker that sends the confirmation of a double opt-in asks the DNS that the address's domain receives mail first, and refuses the subscription when it does not; the request that subscribes never waits on the DNS.")->defaultTrue()->end()
                 ->scalarNode('site')->info('The site of a standalone application; an application that serves several replaces the CurrentSite service.')->defaultValue(Site::DEFAULT)->end()
@@ -163,6 +173,20 @@ final class PhilNewsletterBundle extends AbstractBundle
                                 ->scalarNode('resend_delay')->info('The delay before another confirmation goes to the same subscriber, in the format of the Rate Limiter component.')->defaultValue('5 minutes')->cannotBeEmpty()->end()
                             ->end()
                         ->end()
+                    ->end()
+                ->end()
+                ->arrayNode('confirmation')
+                    ->info('The confirmation of a double opt-in.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('expire_after')->info('How long a subscription nobody confirms is kept, seven days at least, for which its link works; null for ever.')->defaultValue('30 days')->end()
+                    ->end()
+                ->end()
+                ->arrayNode('retention')
+                    ->info('How long what names a person is kept.')
+                    ->addDefaultsIfNotSet()
+                    ->children()
+                        ->scalarNode('recipients')->info('How long the messages sent to each person and their clicks are kept; null for ever. The totals stay.')->defaultValue('13 months')->end()
                     ->end()
                 ->end()
                 ->arrayNode('consent')

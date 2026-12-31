@@ -123,7 +123,7 @@ final class NewsletterSchema
             self::table(self::MEMBERSHIPS, [
                 self::key('subscriber_id', 36, $binary), self::key('list_id', 36, $binary), self::string('status', 16, false, $binary), self::column('changed_at', Types::BIGINT),
                 self::column('confirmation_sent_at', Types::BIGINT, true), self::string('pending_external_id', 191, true, $binary),
-            ], ['subscriber_id', 'list_id'], [['list_id', 'status', 'subscriber_id']]),
+            ], ['subscriber_id', 'list_id'], [['list_id', 'status', 'subscriber_id'], ['status', 'changed_at']]),
             self::table(self::CAMPAIGNS, [
                 self::key('id', 36, $binary), self::string('site', 64, false, $binary), self::string('list_id', 36, false, $binary), self::string('subject', 200, false, $binary), self::column('body', Types::TEXT),
                 self::string('preheader', 255, false, $binary), self::string('segment', 64, true, $binary), self::string('template', 64, true, $binary), self::string('sender_profile', 64, true, $binary),
@@ -139,7 +139,7 @@ final class NewsletterSchema
                 self::key('id', 32, $binary), self::string('subscriber_id', 36, false, $binary), self::string('campaign_id', 36, true, $binary), self::string('template', 64, true, $binary),
                 self::string('status', 16, false, $binary), self::column('attempts', Types::INTEGER), self::column('created_at', Types::BIGINT), self::column('sent_at', Types::BIGINT, true),
                 self::string('run_id', 32, true, $binary),
-            ], ['id'], [['campaign_id', 'status'], ['subscriber_id'], ['run_id', 'status', 'id']]),
+            ], ['id'], [['campaign_id', 'status'], ['subscriber_id'], ['run_id', 'status', 'id'], ['created_at']]),
             self::table(self::TEMPLATES, [
                 self::key('site', 64, $binary), self::key('template_key', 64, $binary), self::string('subject', 200, false, $binary), self::column('source', Types::TEXT), self::column('updated_at', Types::BIGINT),
             ], ['site', 'template_key']),
@@ -148,7 +148,7 @@ final class NewsletterSchema
             ], ['campaign_id', 'link_index']),
             self::table(self::RECIPIENT_CLICKS, [
                 self::key('subscriber_id', 36, $binary), self::key('campaign_id', 36, $binary), self::column('link_index', Types::INTEGER), self::column('clicked_at', Types::BIGINT),
-            ], ['subscriber_id', 'campaign_id', 'link_index', 'clicked_at']),
+            ], ['subscriber_id', 'campaign_id', 'link_index', 'clicked_at'], [['clicked_at']]),
             self::table(self::REASONS, [
                 self::key('site', 64, $binary), self::key('list_id', 36, $binary), self::key('reason', 32, $binary), self::column('day', Types::BIGINT), self::column('total', Types::BIGINT),
             ], ['site', 'list_id', 'reason', 'day']),

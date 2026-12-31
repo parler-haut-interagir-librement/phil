@@ -5,6 +5,9 @@
     {% if saved %}
         <p role="status">{{ 'preferences.saved'|trans({}, 'phil_newsletter') }}</p>
     {% endif %}
+    {% if changed %}
+        <p role="alert">{{ 'preferences.changed'|trans({}, 'phil_newsletter') }}</p>
+    {% endif %}
     {% set token_value = csrf_token('phil_newsletter_preferences') %}
 
     <form method="post">
@@ -15,6 +18,7 @@
             {% endfor %}
         </fieldset>
         <input type="hidden" name="_token" value="{{ token_value }}">
+        <input type="hidden" name="consent" value="{{ fingerprint }}">
         <button type="submit" name="action" value="lists">{{ 'preferences.save'|trans({}, 'phil_newsletter') }}</button>
     </form>
 

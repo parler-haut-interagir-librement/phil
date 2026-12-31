@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=4fce55e15675a85ecdcf034cbe46460f6e7e5a9c34ac90f5ff3fe0844cc314dc -->
+<!-- phil-dev source-sha256=a0e2011a9cad550ce12b4aa25fa61f45e8a669bdc762292ee57aa81fa6d873fa -->
 # Points d'extension
 
 Toute interface du bundle est un contrat, sous `Phil\PrivacyBundle\Application\Contract`, ou sous
@@ -234,7 +234,7 @@ autre avec `account_deletion.store`.
 | `find(string $id)` | La demande, ou `null`. Une copie fraîche : la demande est relue une fois son verrou obtenu. |
 | `openFor(DataSubject $subject)` | La demande de cette personne qui est `requested` ou `exported`, ou `null`. |
 | `save(AccountDeletion $deletion)` | Crée ou remplace la ligne. |
-| `dueIdentifiers(DateTimeImmutable $now, int $limit)` | Les demandes ouvertes dont `effectiveAt` est passée, la plus ancienne en premier. |
+| `dueIdentifiers(DateTimeImmutable $now, int $limit)` | Les demandes ouvertes dont `effectiveAt` est passée, la plus ancienne en premier, dans un ordre qui ne change pas entre deux appels. |
 
 ## `ExportArchive`
 

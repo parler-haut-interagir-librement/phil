@@ -46,6 +46,20 @@ final class AnonymizationRunTest extends TestCase
     }
 
     /**
+     * Skipped, the personal data would stay in the copy with nothing said.
+     */
+    public function testAValueNoAnonymizerReadsStopsTheRun(): void
+    {
+        $target = $this->target();
+        $target->tables['note'][0]['body'] = fopen('php://memory', 'r');
+
+        $this->expectException(AnonymizationRefused::class);
+        $this->expectExceptionMessageIsOrContains('The column "body" of "note" gave a value of type resource (stream), which no anonymizer reads: nothing was rewritten.');
+
+        $this->anonymization()->run(new AnonymizationPlan([$this->rule('note', 'body', 'null')]), $target);
+    }
+
+    /**
      * A seed makes the draws repeatable; without one, two runs differ.
      */
     public function testASeedMakesTheRunRepeatable(): void

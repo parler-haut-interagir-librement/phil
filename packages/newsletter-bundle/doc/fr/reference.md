@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ac4052886321d6a217d633279c2f88aba44d0ee6f363d38b41e26549fc170ffb -->
+<!-- phil-dev source-sha256=22f4f83885cf55f391239e286ef6140b8519cdc8f9be2e2a2590499f90c988fd -->
 # Référence
 
 Chaque classe du bundle, avec son rôle.
@@ -44,6 +44,7 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Application\Handler\DispatchDueCampaignsHandler` | `final readonly class` | Démarre les campagnes planifiées dont l'heure est venue |
 | `Phil\NewsletterBundle\Application\Handler\FetchBouncesHandler` | `final readonly class` | Lit la boîte des rebonds |
 | `Phil\NewsletterBundle\Application\Handler\NewsletterSchedule` | `final readonly class` | La planification `newsletter` de Symfony Scheduler |
+| `Phil\NewsletterBundle\Application\Handler\PurgeExpiredHandler` | `final readonly class` | Supprime ce qui a expiré, une part bornée à la fois |
 | `Phil\NewsletterBundle\Application\Handler\SendCampaignHandler` | `final readonly class` | Met en file les messages d'une campagne sous son exécution d'envoi |
 | `Phil\NewsletterBundle\Application\Handler\SendConfirmationHandler` | `final readonly class` | Envoie la confirmation d'une double confirmation, avec son lien signé, valide sept jours, après la vérification du domaine quand un résolveur est fourni |
 | `Phil\NewsletterBundle\Application\Handler\SendDeliveryHandler` | `final readonly class` | Envoie un message mis en file, à son heure |
@@ -51,11 +52,13 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Application\Message\DeliverAudienceWebhook` | `final readonly class` | Demande à un *worker* d'envoyer un événement d'audience à un récepteur configuré |
 | `Phil\NewsletterBundle\Application\Message\DispatchDueCampaigns` | `final readonly class` | Demande à un *worker* de démarrer les campagnes planifiées dont l'heure est venue |
 | `Phil\NewsletterBundle\Application\Message\FetchBounces` | `final readonly class` | Demande à un *worker* de lire la boîte des rebonds |
+| `Phil\NewsletterBundle\Application\Message\PurgeExpired` | `final readonly class` | Demande à un *worker* de supprimer ce que l'infolettre a gardé assez longtemps |
 | `Phil\NewsletterBundle\Application\Message\SendCampaign` | `final readonly class` | Demande à un *worker* de mettre en file les messages d'une campagne |
 | `Phil\NewsletterBundle\Application\Message\SendConfirmation` | `final readonly class` | Demande à un *worker* d'envoyer la confirmation d'une double confirmation |
 | `Phil\NewsletterBundle\Application\Message\SendDelivery` | `final readonly class` | Demande à un *worker* d'envoyer un message mis en file |
 | `Phil\NewsletterBundle\Application\NewsletterKey` | `final class` | La clé de l'infolettre, vérifiée, et les clés qui en sont dérivées à l'exécution pour les étiquettes VERP et les empreintes de suppression |
 | `Phil\NewsletterBundle\Application\NewsletterUrls` | `final readonly class` | Les adresses absolues des pages de l'infolettre, écrites dans les messages qu'un *worker* envoie sans requête |
+| `Phil\NewsletterBundle\Application\Retention` | `final readonly class` | La suppression de ce que l'infolettre a gardé assez longtemps |
 | `Phil\NewsletterBundle\Application\SendRuns` | `final readonly class` | Les exécutions d'envoi des campagnes : une par tentative d'envoi, ses comptes à mesure que ses messages partent, et son disjoncteur |
 | `Phil\NewsletterBundle\Application\Sending\AuthenticationWarning` | `final readonly class` | Journalise un avertissement, une fois par jour et par profil, quand un message hors campagne part avec un SPF, un DKIM ou un DMARC en échec |
 | `Phil\NewsletterBundle\Application\Sending\MessageComposer` | `final readonly class` | Construit le courriel d'un envoi |
@@ -117,6 +120,7 @@ Chaque classe du bundle, avec son rôle.
 | `Phil\NewsletterBundle\Infrastructure\Automations\SubscribeAction` | `final readonly class` | L'action `newsletter.subscribe` |
 | `Phil\NewsletterBundle\Infrastructure\Automations\UnsubscribeAction` | `final readonly class` | L'action `newsletter.unsubscribe` |
 | `Phil\NewsletterBundle\Infrastructure\Console\FetchBouncesCommand` | `final readonly class` | Lit la boîte des rebonds tout de suite, comme le fait la planification toutes les cinq minutes |
+| `Phil\NewsletterBundle\Infrastructure\Console\PurgeCommand` | `final readonly class` | Supprime ce qui a expiré, pour une application sans le Scheduler |
 | `Phil\NewsletterBundle\Infrastructure\Console\PurgeConsentsCommand` | `final readonly class` | Supprime les historiques de consentement retirés depuis plus de `consent.proof_years` |
 | `Phil\NewsletterBundle\Infrastructure\Dbal\DbalCampaignRepository` | `final readonly class` | Les campagnes dans la table `phil_newsletter_campaign`, les liens qu'elles suivent dans `phil_newsletter_link` |
 | `Phil\NewsletterBundle\Infrastructure\Dbal\DbalConsentRepository` | `final readonly class` | La preuve des consentements dans la table `phil_newsletter_consent`, l'adresse sous forme de HMAC-SHA256 |

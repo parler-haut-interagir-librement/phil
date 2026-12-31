@@ -33,6 +33,15 @@ interface EngagementRepository
      */
     public function forgetRecipientClicks(string $subscriberId): int;
 
+    /**
+     * Deletes the clicks counted per recipient before a moment, the oldest first; the totals stay.
+     *
+     * @param int $limit how many are deleted at most, but for those of the same second as the last one
+     *
+     * @return int how many were deleted
+     */
+    public function purgeRecipientClicks(DateTimeImmutable $before, int $limit): int;
+
     public function countUnsubscribeReason(Site $site, ?string $listId, UnsubscribeReason $reason, DateTimeImmutable $day): void;
 
     /**

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=50cb41121e4bd2e4988f0045d09b5bed245919cfb56bee8e64f4a716197eb6b1 -->
+<!-- phil-dev source-sha256=085b5329aae427698655b3f76d5b270402f350aae36f2b52c6f98d379c25bab5 -->
 # Abonnements
 
 ## Les listes et les abonnés
@@ -44,6 +44,12 @@ pour un abonné que l'application connaît et dont elle a le consentement, comme
 L'abonnement garde le moment du départ de la confirmation : un message que Messenger livre de nouveau n'envoie rien de
 plus, et s'abonner de nouveau lance une nouvelle confirmation. Chaque changement est sauvegardé, puis annoncé par un
 événement `AudienceChanged`.
+
+**Une inscription que personne ne confirme expire.** Encore en attente 30 jours après la demande, ou refusée parce que
+son domaine ne reçoit pas de courrier, elle est supprimée, avec l'adresse si la personne n'a confirmé aucune autre
+liste. La preuve garde la demande et sa fin, sous une empreinte à clé. `confirmation.expire_after` règle le délai, et
+`null` les garde toutes. La planification `newsletter` le fait chaque heure ; sans le Scheduler, lancez
+`phil:newsletter:purge` chaque jour.
 
 ## L'identifiant de l'application
 
@@ -146,11 +152,17 @@ rien ne modifie ensuite, dans la table `phil_newsletter_consent` :
 | Élément | Ce qui est gardé |
 |---|---|
 | Quoi | `requested` quand une double confirmation attend, `given` ou `withdrawn` |
-| Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application` ou `erasure` |
+| Provenance | `form`, `confirmation`, `preferences`, `unsubscribe`, `automation`, `application`, `erasure`, ou `expiry` pour une demande que personne n'a confirmée |
 | Texte | Ce que la page montrait, dans la langue du visiteur, avec l'identité de l'expéditeur |
 | Motif | Pourquoi le consentement est tacite, quand aucun texte n'a été montré |
 | Version | Le `consent.form_version` du moment |
 | Date | L'instant du changement |
+
+Chaque page renvoie l'empreinte du texte qu'elle a montré, dans le champ caché `consent`. Quand une liste a été
+renommée, ou que l'expéditeur, la langue ou la version du formulaire a changé, pendant que la page était ouverte, elle
+répond `422`, ne garde rien et montre le nouveau texte. **Un gabarit du site doit garder ce champ**, `fingerprint` dans
+son contexte : sans lui, l'inscription est refusée, comme l'ajout d'une liste depuis les préférences. Quitter une liste
+n'en dépend jamais. Une page de confirmation sans lui confirme encore, avec son titre pour seul texte de la preuve.
 
 L'adresse y est gardée comme une empreinte à clé, jamais en clair : on retrouve l'historique d'une adresse que l'on
 connaît, pas les adresses.
@@ -203,8 +215,9 @@ temps, ou demande avant un consentement exprès.
 
 La preuve survit à l'effacement de l'abonné, qui y ajoute un retrait, le temps que dure le recours. La commande
 `phil:newsletter:purge-consents`, à planifier chaque jour, supprime les historiques dont le consentement est retiré
-depuis plus de `consent.proof_years` années ; celui d'un consentement en vigueur reste. Une nouvelle clé `secret` rend
-les historiques d'avant introuvables.
+depuis plus de `consent.proof_years` années ; celui d'un consentement en vigueur reste. Un nouveau `secret` ne
+retrouve les historiques d'avant que par `previous_secrets` : voir
+[Changer le secret](configuration.md#changer-le-secret).
 
 ## La désinscription en un clic
 
