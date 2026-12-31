@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=ba371d65b492042a688ef402beb87eb6a5d09ab02a01dafeae01521a700040ad -->
+<!-- phil-dev source-sha256=aa21c8a7d9def3086fccca6888c805ea91cc5aca18f1ebf7986b345ade64aea7 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/wallet-passes` seront consignés dans ce 
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.0-alpha - 2027-01-01
 
 La prochaine version est 0.1.0-alpha.
 

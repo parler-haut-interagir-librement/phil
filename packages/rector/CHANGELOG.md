@@ -7,7 +7,7 @@ All notable changes to `phil/rector` will be documented in this file.
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles. Until the package is launched
 publicly, split to its public repository, this file keeps one "Added" section that describes the current state.
 
-## NEXT - YYYY-MM-DD
+## 0.1.0-alpha - 2027-01-01
 
 ### Added
 

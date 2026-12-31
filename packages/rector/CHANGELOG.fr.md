@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=68d332cca4ee8d6037b41265c79d78f061fc61667a98378aeb1a0a0a1fee0aeb -->
+<!-- phil-dev source-sha256=6c4e401d58db32939225da9de2ffcd111406a787ce23213278d04e9f4dab03a4 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -8,7 +8,7 @@ Tous les changements notables de `phil/rector` sont consignés dans ce fichier.
 Les mises à jour suivent les principes de [Keep a CHANGELOG](https://keepachangelog.com/). Jusqu'au lancement public
 du paquet, scindé vers son dépôt public, ce fichier garde une seule section « Ajouté » qui décrit l'état actuel.
 
-## NEXT - YYYY-MM-DD
+## 0.1.0-alpha - 2027-01-01
 
 ### Ajouté
 

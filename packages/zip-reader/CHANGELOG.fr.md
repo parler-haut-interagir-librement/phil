@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=dfe365b3d7024265affcfe3964f0fc780bd763c63ba9ff16e311e6718c7d37c5 -->
+<!-- phil-dev source-sha256=e6967084181c2ec6072425dfd9a100028a84a3d6436d7d601b2b24a26a1c4b58 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/zip-reader` seront consignés dans ce fic
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.0-alpha - 2027-01-01
 
 La prochaine version est 0.1.0-alpha.
 

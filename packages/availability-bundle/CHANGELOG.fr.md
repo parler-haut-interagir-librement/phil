@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=3401ad32dc5d975211f36911653d74f03d0c06e7aeda05bd3ef7475b80078002 -->
+<!-- phil-dev source-sha256=26bda83327af8991bd538b8c91d530af0d9ee220036ddfca07f66083706eb5a6 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -7,7 +7,7 @@ Tous les changements notables de `phil/availability-bundle` seront consignés da
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
 
-## Non publié
+## 0.1.0-alpha - 2027-01-01
 
 La prochaine version est 0.1.0-alpha.
 
