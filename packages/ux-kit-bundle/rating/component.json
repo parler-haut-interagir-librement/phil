@@ -43,13 +43,13 @@
             "name": "clearLabel",
             "type": "string|null",
             "default": null,
-            "description": "The choice of no star, which makes the note optional; none when null."
+            "description": "The choice of no star, which makes the note optional; none when null, or when a note is required."
         },
         {
             "name": "required",
             "type": "bool",
             "default": false,
-            "description": "Whether a note has to be given."
+            "description": "Whether a note has to be given; wins over clearLabel."
         },
         {
             "name": "disabled",
@@ -103,7 +103,11 @@
         },
         {
             "case": "half a star",
-            "behaviour": "Drawn when read only; in a form, no star is checked for it."
+            "behaviour": "Drawn to the nearest half when read only; in a form, a choice of its own, in words, checked until a star is chosen."
+        },
+        {
+            "case": "required and clearLabel together",
+            "behaviour": "required wins: the choice of no star is not offered."
         },
         {
             "case": "clearLabel null",
@@ -119,7 +123,7 @@
             {
                 "suite": "PHPUnit",
                 "file": "tests/Functional/OwnRecipesTest.php",
-                "covers": "The field, the number of stars and its bounds, disabled, read only in half stars.",
+                "covers": "The field, a note between two stars, required, the number of stars and its bounds, disabled, read only to the nearest half.",
                 "result": "passed"
             },
             {

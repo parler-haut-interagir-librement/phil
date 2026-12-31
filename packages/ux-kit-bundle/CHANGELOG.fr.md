@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=a4a625e56e9f72860046464e9a15a95e59e5acd4c3a1907b29cfc2a9dbe4cac5 -->
+<!-- phil-dev source-sha256=49cfce840543d4906dcb6c4b90b4ae568f5744e0f1de0b2c950f3c1c22842a40 -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -27,6 +27,9 @@ La prochaine version est la 0.11.1-alpha.
 - `phil:ux-kit:migrate-images` échappait deux fois ce qu'un gabarit avait déjà échappé : `&amp;` devenait `&amp;amp;`
   dans un texte de remplacement, et une adresse perdait ses paramètres. Une valeur qui contient un bloc Twig, ou les
   deux sortes de guillemets, est maintenant laissée à réécrire à la main.
+- `Rating` : une note entre deux étoiles, comme 2,5, est proposée et cochée dans un formulaire, où elle se perdait à
+  l'envoi ; avec `required`, le choix « aucune étoile » n'est plus offert, car il laissait passer 0 ; en lecture
+  seule, les étoiles montrent la demie la plus proche, trois pour 2,99.
 
 ## 0.11.0-alpha - 2026-12-26
 

@@ -1,6 +1,7 @@
 {#-
  # A note out of a number of stars. With a name, a group of radio buttons: the browser gives the keyboard and the
- # form. Without one, the note as a single image, in half stars.
+ # form; a note between two stars is a choice of its own, in words, so that sending the form keeps it. Without a name,
+ # the note as a single image, drawn to the nearest half star.
  #}
 {%- props
     ## string What is being rated.
@@ -13,23 +14,25 @@
     max = 5,
     ## string|null What screen readers read for a note, `{value}` and `{max}` replaced; that of the phil_ux_kit catalog when null.
     starLabel = null,
-    ## string|null The choice of no star, which makes the note optional; none when null.
+    ## string|null The choice of no star, which makes the note optional; none when null, or when a note is required.
     clearLabel = null,
-    ## bool Whether a note has to be given.
+    ## bool Whether a note has to be given; wins over clearLabel.
     required = false,
     ## bool Whether the note cannot be changed for now.
     disabled = false
 -%}
 {%- set _max = max(1, min(max, 10)) -%}
 {%- if name is null -%}
+    {%- set _drawn = (value * 2)|round / 2 -%}
     <span role="img" aria-label="{{ label }} {{ starLabel is null ? 'rating.star'|trans({value: value, max: _max}, 'phil_ux_kit') : starLabel|replace({'{value}': value, '{max}': _max}) }}" data-slot="rating"{{ attributes.defaults({class: 'isReadonly'}) }}>
-        {%- for star in 1.._max -%}<span data-slot="rating-star"{% if value >= star - 0.5 %} class="{{ value >= star ? 'isFilled' : 'isHalf' }}"{% endif %} aria-hidden="true">&#9733;</span>{%- endfor -%}
+        {%- for star in 1.._max -%}<span data-slot="rating-star"{% if _drawn >= star - 0.5 %} class="{{ _drawn >= star ? 'isFilled' : 'isHalf' }}"{% endif %} aria-hidden="true">&#9733;</span>{%- endfor -%}
     </span>
 {%- else -%}
     <fieldset data-slot="rating"{{ attributes.defaults(disabled ? {disabled: true} : {}) }}>
         <legend data-slot="rating-legend">{{ label }}</legend>
         <div data-slot="rating-stars">
-            {%- if clearLabel is not null -%}<label data-slot="rating-clear"><input class="isVisuallyHidden" type="radio" name="{{ name }}" value="0"{% if value <= 0 %} checked{% endif %}><span>{{ clearLabel }}</span></label>{%- endif -%}
+            {%- if clearLabel is not null and not required -%}<label data-slot="rating-clear"><input class="isVisuallyHidden" type="radio" name="{{ name }}" value="0"{% if value <= 0 %} checked{% endif %}><span>{{ clearLabel }}</span></label>{%- endif -%}
+            {%- if value > 0 and value < _max and value not in 1.._max -%}<label data-slot="rating-clear"><input class="isVisuallyHidden" type="radio" name="{{ name }}" value="{{ value }}" checked{% if required %} required{% endif %}><span>{{ starLabel is null ? 'rating.star'|trans({value: value, max: _max}, 'phil_ux_kit') : starLabel|replace({'{value}': value, '{max}': _max}) }}</span></label>{%- endif -%}
             {%- for star in 1.._max -%}<label data-slot="rating-star"><input class="isVisuallyHidden" type="radio" name="{{ name }}" value="{{ star }}"{% if value == star %} checked{% endif %}{% if required %} required{% endif %}><span data-slot="rating-icon" aria-hidden="true">&#9733;</span><span class="isVisuallyHidden">{{ starLabel is null ? 'rating.star'|trans({value: star, max: _max}, 'phil_ux_kit') : starLabel|replace({'{value}': star, '{max}': _max}) }}</span></label>{%- endfor -%}
         </div>
     </fieldset>

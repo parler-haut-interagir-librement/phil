@@ -25,6 +25,9 @@ The next version is 0.11.1-alpha.
 - `phil:ux-kit:migrate-images` escaped twice what a template had escaped: `&amp;` became `&amp;amp;` in a text
   alternative, and an address lost its parameters. A value holding a Twig block, or both kinds of quotes, is now left
   for a person to rewrite.
+- `Rating`: a note between two stars, such as 2.5, is offered and checked in a form, where it was lost when the form
+  was sent; with `required`, the choice of no star is no longer offered, which let 0 through; read-only, the stars
+  show the nearest half, 2.99 as three.
 
 ## 0.11.0-alpha - 2026-12-26
 

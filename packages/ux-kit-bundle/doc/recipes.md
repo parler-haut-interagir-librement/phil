@@ -1555,9 +1555,12 @@ and the focus goes to the prize when it was on the button. The cover is painted 
 | `value` | `0` | The value |
 | `max` | `5` | How many stars, up to ten |
 | `starLabel` | `null` | What screen readers read for a note, `{value}` and `{max}` replaced; `rating.star` when null |
-| `clearLabel` | `null` | The choice of no star, which makes the note optional; none when null |
-| `required` | `false` | Whether a note has to be given |
+| `clearLabel` | `null` | The choice of no star, which makes the note optional; none when null, or when a note is required |
+| `required` | `false` | Whether a note has to be given; wins over `clearLabel` |
 | `disabled` | `false` | Whether the note cannot be changed for now |
+
+In a form, a note between two stars is kept as a choice of its own, in words, until a star is chosen. `required` wins
+over `clearLabel`. Read-only, the stars are drawn to the nearest half, and the exact note is read.
 
 ## NumberInput
 

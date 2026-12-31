@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=db4785b1cb6a91f06c32ac063a9e6b1f6cbca0bd81a7f96f750d21619c611d1b -->
+<!-- phil-dev source-sha256=a865ca010953252620fc8d58b77890a0d6402757499d1bba9e9d6dd8f9701d2a -->
 # Recettes
 
 Chaque recette a son propre README, avec des exemples, dans son dossier ; cette page rassemble leurs props. Chaque
@@ -1579,9 +1579,13 @@ Contrôleur `tree` : les actions `navigate` et `activate`, les cibles `item`, `t
 | `value` | `0` | La valeur |
 | `max` | `5` | Combien d'étoiles, jusqu'à dix |
 | `starLabel` | `null` | Ce que lisent les lecteurs d'écran pour une note, `{value}` et `{max}` remplacés ; `rating.star` quand il est nul |
-| `clearLabel` | `null` | Le choix d'aucune étoile, qui rend la note facultative ; aucun quand il est nul |
-| `required` | `false` | Si une note doit être donnée |
+| `clearLabel` | `null` | Le choix d'aucune étoile, qui rend la note facultative ; aucun quand il est nul, ou quand une note est requise |
+| `required` | `false` | Si une note doit être donnée ; l'emporte sur `clearLabel` |
 | `disabled` | `false` | Si la note ne peut pas être changée pour l'instant |
+
+Dans un formulaire, une note entre deux étoiles reste un choix à part, en mots, jusqu'à ce qu'une étoile soit choisie.
+`required` l'emporte sur `clearLabel`. En lecture seule, les étoiles sont dessinées à la demie la plus proche, et la note
+exacte est lue.
 
 ## NumberInput
 
