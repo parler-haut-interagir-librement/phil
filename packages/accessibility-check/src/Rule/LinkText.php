@@ -6,6 +6,7 @@ namespace Phil\AccessibilityCheck\Rule;
 
 use Override;
 use Phil\AccessibilityCheck\Html\HtmlTarget;
+use Phil\AccessibilityCheck\Internal\LinkAddress;
 use Phil\AccessibilityCheck\Language\LanguageTag;
 use Phil\AccessibilityCheck\Location;
 use Phil\AccessibilityCheck\Message;
@@ -82,7 +83,7 @@ final class LinkText extends FragmentRule
             : $policy->genericLinkTexts[LanguageTag::primary($language)] ?? [];
 
         if ('' !== $text && \in_array($text, $generic, true)) {
-            yield new Violation($location, new Message('link-text.generic', ['href' => $href, 'text' => HtmlTarget::collapse($name)]));
+            yield new Violation($location, new Message('link-text.generic', ['href' => LinkAddress::shown($href), 'text' => HtmlTarget::collapse($name)]));
         }
     }
 }

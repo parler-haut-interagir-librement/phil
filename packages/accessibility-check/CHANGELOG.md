@@ -15,6 +15,13 @@ The next version is 0.1.4-alpha.
 - The development requirements take `phil/ujo` 0.3, the minor version published on 2026-12-18, and no earlier one.
 - The development requirements accept `phil/ujo` 0.4, the minor version its main branch opens, as well as 0.3.
 
+### Fixed
+
+- The messages and the snippet of a finding no longer quote what may be proper to one person in an address: the query,
+  the user information, what follows `mailto:` or another scheme without a host, and the segments of the path that do
+  not read as words are written `…`. A link to unsubscribe without a text went whole into the report, its JSON and its
+  translated messages.
+
 ## 0.1.3-alpha - 2026-12-18
 
 ### Changed

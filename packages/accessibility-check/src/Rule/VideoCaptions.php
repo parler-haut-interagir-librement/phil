@@ -6,6 +6,7 @@ namespace Phil\AccessibilityCheck\Rule;
 
 use Override;
 use Phil\AccessibilityCheck\Html\HtmlTarget;
+use Phil\AccessibilityCheck\Internal\LinkAddress;
 use Phil\AccessibilityCheck\Message;
 use Phil\AccessibilityCheck\Severity;
 use Phil\AccessibilityCheck\SuccessCriterion;
@@ -57,7 +58,7 @@ final class VideoCaptions extends FragmentRule
             }
 
             if (!$captioned && !$target->isHidden($video)) {
-                yield new Violation($target->locate($video), new Message('video-captions.missing', ['source' => $source ?? '']));
+                yield new Violation($target->locate($video), new Message('video-captions.missing', ['source' => LinkAddress::shown($source ?? '')]));
             }
         }
     }
@@ -86,7 +87,7 @@ final class VideoCaptions extends FragmentRule
 
         $source = UjoTarget::field($block, 'sources', 0, 'url');
 
-        yield new Violation($visit->locate('tracks'), new Message('video-captions.missing', ['source' => \is_string($source) ? $source : '']));
+        yield new Violation($visit->locate('tracks'), new Message('video-captions.missing', ['source' => \is_string($source) ? LinkAddress::shown($source) : '']));
     }
 
     private function isCaptions(?string $kind): bool

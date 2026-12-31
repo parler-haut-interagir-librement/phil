@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=bada131b1ad9a3a6f5dfba79c0e89f994e950f17c1e4e57aa55de35bdae17924 -->
+<!-- phil-dev source-sha256=536aa7f7a9d5e9898805402af558a1f70032bfe12f7f7358dabb1165b9646085 -->
 # Vérification
 
 ## HTML
@@ -71,6 +71,13 @@ Un `Location` contient ce que l'on sait de l'emplacement du constat. En HTML : l
 caractères. En UJO : l'identifiant `block`, le `blockType` et le `pointer` du champ, par exemple
 `blocks[2].data.items[0].content`, avec le chemin de l'élément dans le champ lorsque le constat se trouve dans son HTML.
 `describe()` le rédige pour une personne, et `toArray()` conserve les champs connus.
+
+Un rapport est souvent journalisé, ou montré à des personnes à qui un lien n'était pas destiné. Les messages et le
+`snippet` citent donc une adresse sans ce qui peut être propre à une personne : la requête, les informations
+d'utilisateur, tout ce qui suit un schéma comme `mailto:`, et chaque segment du chemin qui ne se lit pas comme des mots
+deviennent `…`. `/news/autumn-2026` est cité en entier, `https://a.test/leave/UID1234?to=ana` devient
+`https://a.test/leave/…?…`. Un nom seul dans un chemin, comme dans `/members/ana`, se lit comme un mot et reste.
+L'emplacement du constat dit de quel lien il s'agit.
 
 ## JSON
 

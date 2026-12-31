@@ -9,6 +9,7 @@ use Dom\HTMLDocument;
 use Dom\Text;
 use Phil\AccessibilityCheck\Exception\InvalidContent;
 use Phil\AccessibilityCheck\Exception\LimitExceeded;
+use Phil\AccessibilityCheck\Internal\LinkAddress;
 use Phil\AccessibilityCheck\Location;
 use Phil\AccessibilityCheck\Policy;
 use WeakMap;
@@ -406,14 +407,20 @@ final readonly class HtmlTarget
     }
 
     /**
-     * The opening tag of the element, each value cut to 60 characters and the whole to 160.
+     * The opening tag of the element, each value cut to 60 characters and the whole to 160, its addresses without
+     * what may be proper to a person.
      */
     private function snippet(Element $element): string
     {
         $tag = '<'.$element->localName;
 
         foreach ($element->attributes as $attribute) {
-            $tag .= ' '.$attribute->name.'="'.htmlspecialchars(mb_strimwidth($attribute->value, 0, 60, '…'), \ENT_QUOTES | \ENT_HTML5).'"';
+            $value = match ($attribute->localName) {
+                'href', 'src', 'action', 'formaction', 'poster', 'cite', 'data' => LinkAddress::shown($attribute->value),
+                'class' => $attribute->value,
+                default => LinkAddress::in($attribute->value),
+            };
+            $tag .= ' '.$attribute->name.'="'.htmlspecialchars(mb_strimwidth($value, 0, 60, '…'), \ENT_QUOTES | \ENT_HTML5).'"';
         }
 
         return mb_strimwidth($tag.'>', 0, 160, '…');

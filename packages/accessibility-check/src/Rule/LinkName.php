@@ -6,6 +6,7 @@ namespace Phil\AccessibilityCheck\Rule;
 
 use Override;
 use Phil\AccessibilityCheck\Html\HtmlTarget;
+use Phil\AccessibilityCheck\Internal\LinkAddress;
 use Phil\AccessibilityCheck\Message;
 use Phil\AccessibilityCheck\Severity;
 use Phil\AccessibilityCheck\SuccessCriterion;
@@ -47,7 +48,7 @@ final class LinkName extends FragmentRule
             $href = $link->getAttribute('href');
 
             if (null !== $href && !$target->isHidden($link) && '' === $target->accessibleName($link)) {
-                yield new Violation($target->locate($link), new Message('link-name.empty', ['href' => $href]));
+                yield new Violation($target->locate($link), new Message('link-name.empty', ['href' => LinkAddress::shown($href)]));
             }
         }
     }
@@ -61,7 +62,7 @@ final class LinkName extends FragmentRule
         if ('button' === $visit->block->type && '' === UjoTarget::text(UjoTarget::field($visit->block, 'text'))) {
             $link = UjoTarget::field($visit->block, 'link');
 
-            yield new Violation($visit->locate('text'), new Message('link-name.empty', ['href' => \is_string($link) ? $link : '']));
+            yield new Violation($visit->locate('text'), new Message('link-name.empty', ['href' => \is_string($link) ? LinkAddress::shown($link) : '']));
         }
     }
 }
