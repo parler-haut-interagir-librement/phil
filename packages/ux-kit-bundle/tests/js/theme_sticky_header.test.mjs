@@ -81,7 +81,7 @@ test('theme switcher: a storage the browser refuses as soon as it is named', () 
 
     try {
         assert.equal(stored(read, 'theme'), 'system');
-        const { controller, element, options } = switcher();
+        const { controller, element, options } = switcher('unnamed');
         controller.connect();
         assert.equal(element.hidden, false);
         assert.deepEqual(checked(options), ['system']);
@@ -135,12 +135,75 @@ test('theme switcher: a choice is stored, written on the root and announced', ()
 
 test('theme switcher: a refused storage keeps the choice for the page', () => {
     storage({}, true);
-    const { controller, options } = switcher();
+    const { controller, options } = switcher('refused');
     controller.connect();
     controller.choose({ target: options[0] });
     assert.equal(root.dataset.theme, 'light');
     controller.choose({ target: options[2] });
     assert.equal('theme' in root.dataset, false);
+});
+
+test('theme switcher: a choice the storage refused is found by the switcher that comes back in the page', () => {
+    const full = () => {
+        storage();
+        globalThis.localStorage.setItem = () => {
+            throw new Error('QuotaExceededError');
+        };
+    };
+
+    for (const [key, refuse] of [
+        ['blocked', () => storage({}, true)],
+        ['full', full],
+    ]) {
+        refuse();
+        const first = switcher(key);
+        first.controller.connect();
+        first.controller.choose({ target: first.options[1] });
+        first.controller.disconnect();
+        delete root.dataset.theme;
+        const second = switcher(key);
+        second.controller.connect();
+        assert.deepEqual(checked(second.options), ['dark'], key);
+        assert.equal(root.dataset.theme, 'dark', key);
+        const other = switcher(`${key}-other`);
+        other.controller.connect();
+        assert.deepEqual(checked(other.options), ['system'], 'each key its own');
+    }
+});
+
+test('theme switcher: the choice of the system, refused by the storage, is kept too', () => {
+    storage({ stuck: 'dark' });
+    globalThis.localStorage.removeItem = () => {
+        throw new Error('SecurityError');
+    };
+    const first = switcher('stuck');
+    first.controller.connect();
+    first.controller.choose({ target: first.options[2] });
+    const second = switcher('stuck');
+    second.controller.connect();
+    assert.deepEqual(checked(second.options), ['system']);
+});
+
+test('theme switcher: a choice kept gives way to one the storage takes, here or in another tab', () => {
+    for (const [key, then] of [
+        ['taken', (controller, options) => controller.choose({ target: options[0] })],
+        ['tab', (controller, options, entries) => {
+            entries.set('tab', 'light');
+            listeners.window.get('storage')({ key: 'tab' });
+        }],
+    ]) {
+        storage({}, true);
+        const { controller, options } = switcher(key);
+        controller.connect();
+        controller.choose({ target: options[1] });
+        const entries = storage();
+        then(controller, options, entries);
+        assert.deepEqual(entries.get(key), 'light');
+        entries.delete(key);
+        const second = switcher(key);
+        second.controller.connect();
+        assert.deepEqual(checked(second.options), ['system'], key);
+    }
 });
 
 test('theme switcher: follows a choice made in another tab, for its own key alone', () => {

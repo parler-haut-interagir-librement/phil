@@ -31,6 +31,8 @@ The next version is 0.11.1-alpha.
 - `Celebration`: a second celebration no longer drops the message of the first, nor the reveal of a drum roll: they
   are said together; a message given twice is said each time; the celebrations get discreet when the session storage
   is full too; with `autoplay` and an empty first message, the next one shows without JavaScript.
+- `ThemeSwitcher`: where the browser refuses the storage, the scheme chosen is kept when the switcher comes back in
+  the same page, after a Turbo visit for instance.
 
 ## 0.11.0-alpha - 2026-12-26
 

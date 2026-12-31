@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=c44376545d461956ae21f36d1c57f40e10b5ab250f2cc2091053da4c93c2e0ce -->
+<!-- phil-dev source-sha256=8dbdd9029e19f9070ed7b43e2121496814a0a92b3c2856de5fb0de20347d387a -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -34,6 +34,8 @@ La prochaine version est la 0.11.1-alpha.
   roulement de tambour : ils sont dits ensemble ; un message donné deux fois est dit chaque fois ; les célébrations se
   font aussi discrètes quand le stockage de session est plein ; avec `autoplay` et un premier message vide, le suivant
   s'affiche sans JavaScript.
+- `ThemeSwitcher` : quand le navigateur refuse le stockage, le thème choisi est gardé quand le sélecteur revient dans
+  la même page, par exemple après une visite Turbo.
 
 ## 0.11.0-alpha - 2026-12-26
 

@@ -126,7 +126,7 @@
         },
         {
             "case": "the storage refused",
-            "behaviour": "The choice holds for the page alone."
+            "behaviour": "The choice holds until the page is loaded again."
         },
         {
             "case": "isScoped without a scope",
@@ -187,7 +187,6 @@
             }
         ],
         "knownIssues": [
-            "With the storage refused, the choice is lost when the element is taken out of the page and put back.",
             "The controller is not loaded in the page of the browser tests: its behaviour is covered by node --test alone."
         ]
     }

@@ -12,6 +12,9 @@ import { choice, scopedTheme, stored, THEMES } from './theme_switcher_core.js';
 
 const storage = () => globalThis.localStorage;
 
+/** The choices the storage refused, by key: a switcher that comes back in the same page, after a Turbo visit, finds them. */
+const kept = new Map();
+
 /** Writes the scheme on the root, or on another element, or takes it away for the system's. */
 export function apply(theme, element = document.documentElement) {
     const { dataset } = element;
@@ -30,6 +33,7 @@ export default class extends Controller {
 
     #follow = (event) => {
         if (event.key === this.keyValue) {
+            kept.delete(this.keyValue);
             this.#show(stored(storage, this.keyValue));
         }
     };
@@ -41,7 +45,7 @@ export default class extends Controller {
             return;
         }
 
-        this.#show(stored(storage, this.keyValue));
+        this.#show(kept.get(this.keyValue) ?? stored(storage, this.keyValue));
         this.element.hidden = false;
         window.addEventListener('storage', this.#follow);
     }
@@ -70,8 +74,10 @@ export default class extends Controller {
             } else {
                 globalThis.localStorage.setItem(this.keyValue, theme);
             }
+
+            kept.delete(this.keyValue);
         } catch {
-            // The storage is refused: the choice holds for this page alone.
+            kept.set(this.keyValue, theme);
         }
 
         apply(theme);
