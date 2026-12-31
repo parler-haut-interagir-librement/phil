@@ -100,7 +100,7 @@ final class FeedReaderTest extends TestCase
         $item = $feed->items[0];
         self::assertEquals(new EpisodeDetails('One', 'Notes', EpisodeType::Bonus, 2, 3, false, 'https://old.example/i.png', [new Person('Eve', 'guest')]), $item->details);
         self::assertSame(['A b', '2027-03-01T13:00:00+00:00', 'https://cdn.example/a.mp3?x=1', AudioFormat::Mp3, 1000, 3_723_000], [$item->guid, $item->publishedAt->setTimezone(new DateTimeZone('UTC'))->format(\DATE_ATOM), $item->audio, $item->format, $item->bytes, $item->duration]);
-        self::assertEquals([new RemoteText('https://old.example/a.vtt', 'text/vtt', 'fr'), new RemoteText('https://old.example/a.srt', 'application/srt')], $item->transcripts);
+        self::assertEquals([new RemoteText('https://old.example/a.vtt', 'text/vtt', 'fr'), new RemoteText('https://old.example/a.srt', 'application/srt', '?')], $item->transcripts);
         self::assertEquals(new RemoteText('https://old.example/a.json', 'application/json+chapters'), $item->chapters);
     }
 
@@ -318,6 +318,24 @@ final class FeedReaderTest extends TestCase
         self::assertSame($expected, self::item('<description><![CDATA['.$html.']]></description>')->details->notes);
     }
 
+    public function testTheRichNotesAreKeptBesideThePlainOnes(): void
+    {
+        $encoded = '<content:encoded><![CDATA[<p>All of <a href="https://ada.example/">it</a></p><script>x</script>]]></content:encoded>';
+        $details = self::item('<description>Short</description>'.$encoded)->details;
+        self::assertSame(['Short', '<p>All of <a href="https://ada.example/">it</a></p>'], [$details->notes, $details->richNotes]);
+        self::assertSame("All of it (https://ada.example/)\n\nx", self::item($encoded)->details->notes, 'the only notes there are');
+        self::assertNull(self::item('<description>&lt;p&gt;Short&lt;/p&gt;</description>')->details->richNotes);
+        $long = self::item('<description>Short</description><content:encoded>'.str_repeat('a', 100_001).'</content:encoded>')->details;
+        self::assertSame(['Short', null], [$long->notes, $long->richNotes], 'too long, they do not stop the episode');
+        self::assertSame(100_000, \strlen((string) self::item('<content:encoded>'.str_repeat('a', 100_000).'</content:encoded>')->details->richNotes));
+    }
+
+    public function testATranscriptSaysItIsCaptions(): void
+    {
+        $said = array_map(static fn (string $rel): bool => self::item('<podcast:transcript url="https://old.example/a" type="text/vtt" '.$rel.'/>')->transcripts[0]->captions, ['rel=" Captions "', 'rel="other"', '']);
+        self::assertSame([true, false, false], $said);
+    }
+
     /**
      * Written to be slow to read: open tags that never close, by the thousands.
      */
@@ -334,7 +352,7 @@ final class FeedReaderTest extends TestCase
 
     private static function feed(string $items, string $channel = self::CHANNEL): RemoteFeed
     {
-        return new FeedReader()->read('<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0"><channel>'.$channel.$items.'</channel></rss>', 'https://old.example/feed');
+        return new FeedReader()->read('<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel>'.$channel.$items.'</channel></rss>', 'https://old.example/feed');
     }
 
     private static function item(string $tags, bool $withAudio = true): RemoteItem

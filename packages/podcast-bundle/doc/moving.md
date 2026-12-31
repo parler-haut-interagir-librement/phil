@@ -26,7 +26,8 @@ when it closes.
 | `podcast:guid` | As it is; without one, derived from the address of the old feed |
 | `pubDate`, `itunes:season`, `itunes:episode`, `itunes:episodeType` | As they are |
 | `description` | As plain text, the address of a link after its words, cut at the bounds of the bundle |
-| `podcast:transcript` | One per language, in the format that keeps the most |
+| `content:encoded` | As the [rich notes](episodes.md#the-rich-notes), made safe; past 100,000 characters, only the plain text is kept |
+| `podcast:transcript` | One per language, in the format that keeps the most, with its `rel="captions"` |
 
 Then:
 
@@ -44,6 +45,10 @@ What is not imported:
   with its reason, and ends with an error.
 - An audio file larger than `audio.max_bytes`, or than 8 MiB on a host that does not send a file by parts. The episode
   is imported, its audio still there: give it the file with `EpisodeAudio::keep()`.
+- A transcript whose language is not a language code, such as `fr_CA`. Without a language, it is in that of the podcast.
+
+The feed does not say how many times an episode was downloaded: `Downloads::carryOver()` takes over
+[what the old host counted](downloads.md#what-another-host-counted).
 
 Every episode comes for everyone, and no `EpisodePublished` is dispatched. The addresses are read by `phil/safe-http`,
 which refuses those of a private network.

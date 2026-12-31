@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=e7b9257b1923d6f55b80301858680eae44352757c469aeebee7e3cd762fda5fe -->
+<!-- phil-dev source-sha256=7924fe3faf51461154d4ad52ebdbd25a313a5c7b45a757f34ba618530b87806b -->
 # Journal des modifications
 
 [English](CHANGELOG.md)
@@ -6,6 +6,42 @@
 Tous les changements notables de `phil/podcast-bundle` seront consignés dans ce fichier.
 
 Les mises à jour devraient suivre les principes de [Keep a CHANGELOG](https://keepachangelog.com/).
+
+## Non publié
+
+La prochaine version est la 0.2.0-alpha.
+
+**À la mise à niveau** : exécutez la migration que `doctrine:migrations:diff` écrit avant le nouveau code, qui lit trois
+nouvelles colonnes ; chaque ligne est gardée. Voir
+[Mettre à niveau depuis la 0.1](doc/fr/installation.md#mettre-à-niveau-depuis-la-01).
+
+### Ajouté
+
+- Les notes riches : `EpisodeDetails` accepte `richNotes`, les notes d'un épisode en HTML, assainies par
+  `symfony/html-sanitizer`, désormais requis. Le fil public et les fils privés les portent dans `content:encoded`, et la
+  page de l'épisode les montre. Sans elles, le fil est comme avant.
+- L'import garde le `content:encoded` d'un épisode, qu'il perdait : ses liens, ses listes et ses images.
+- `Downloads::carryOver()` reprend les téléchargements que l'ancien hébergeur a comptés. Donné de nouveau pour le même
+  jour, un nombre remplace le précédent.
+- `EpisodeTexts::saveTranscript()` accepte `captions`, pour une transcription qui écrit aussi les sons : le fil dit alors
+  `rel="captions"`, et l'import le garde.
+
+### Modifié
+
+- **Rupture**, pour un stockage à vous : `EpisodeRepository` a une nouvelle méthode, `captionsByLanguage()`, et
+  `DownloadLog` a `carryOver()`.
+- **Rupture** : la propriété `language` d'un `RemoteText` est ce que le fil écrit, valide ou non ; elle était nulle quand
+  ce n'était pas valide.
+- Un code de langue peut avoir des extensions et une partie privée : `fr-CA-x-local`.
+
+### Corrigé
+
+- Sur la page d'un épisode, une réplique de la transcription qui ne nomme aucune voix n'est plus attribuée à la personne
+  qui parlait avant.
+- L'import ne garde plus une transcription dont il ne peut pas lire la langue comme si elle était dans la langue du
+  balado, où elle prenait la place d'une autre ; la commande la nomme, avec la raison `language`.
+- L'import essaie tous les fichiers d'une transcription dans le même format, et non le premier seulement, avant de
+  prendre un format qui en garde moins.
 
 ## 0.1.1-alpha - 2026-12-29
 

@@ -45,6 +45,7 @@
         "symfony/clock": "^8.2",
         "symfony/config": "^8.2",
         "symfony/dependency-injection": "^8.2",
+        "symfony/html-sanitizer": "^8.2.2",
         "symfony/http-foundation": "^8.2.2",
         "symfony/http-kernel": "^8.2.2",
         "symfony/routing": "^8.2.2",
@@ -121,7 +122,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.1.x-dev"
+            "dev-main": "0.2.x-dev"
         },
         "phil-ux-kit": {
             "recipes": [

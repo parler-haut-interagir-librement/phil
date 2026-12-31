@@ -6,6 +6,40 @@ All notable changes to `phil/podcast-bundle` will be documented in this file.
 
 Updates should follow the [Keep a CHANGELOG](https://keepachangelog.com/) principles.
 
+## Unreleased
+
+The next version is 0.2.0-alpha.
+
+**When upgrading**: run the migration that `doctrine:migrations:diff` writes before the new code, which reads three new
+columns; every row is kept. See [Upgrading from 0.1](doc/installation.md#upgrading-from-01).
+
+### Added
+
+- Rich notes: `EpisodeDetails` takes `richNotes`, the notes of an episode in HTML, made safe by
+  `symfony/html-sanitizer`, now required. The public feed and the private ones carry them in `content:encoded`, and the
+  page of the episode shows them. Without them, the feed is as before.
+- The import keeps the `content:encoded` of an episode, which it lost: its links, its lists and its images.
+- `Downloads::carryOver()` takes over the downloads the former host counted. Given again for the same day, a number
+  replaces the one before.
+- `EpisodeTexts::saveTranscript()` takes `captions`, for a transcript that also writes the sounds: the feed then says
+  `rel="captions"`, and the import keeps it.
+
+### Changed
+
+- **Breaking**, for a store of your own: `EpisodeRepository` has a new method, `captionsByLanguage()`, and `DownloadLog`
+  has `carryOver()`.
+- **Breaking**: the `language` of a `RemoteText` is what the feed writes, valid or not; it was null when it was not
+  valid.
+- A language tag may have extensions and a private part: `fr-CA-x-local`.
+
+### Fixed
+
+- On the page of an episode, a line of the transcript that names no voice is no longer given to who spoke before.
+- The import no longer keeps a transcript whose language it cannot read as one in the language of the podcast, where it
+  took the place of another; the command names it, with the reason `language`.
+- The import tries every file of a transcript in the same format, not the first one only, before it takes a format that
+  keeps less.
+
 ## 0.1.1-alpha - 2026-12-29
 
 ### Fixed

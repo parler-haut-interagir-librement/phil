@@ -99,7 +99,11 @@ final class TextTest extends TestCase
         self::assertSame(34, \strlen($longest));
         self::assertSame(['fr', 'fr-CA', 'zh-Hant', $longest.'', 'fra-'.substr($longest, 3)], array_map(Text::language(...), ['fr', 'fr-CA', 'zh-Hant', $longest, 'fra-'.substr($longest, 3)]));
 
-        foreach (['', 'f', 'fran', 'fr_CA', 'fr-', 'fr-é', "fr\n", 'fr-CA-'.implode('-', array_fill(0, 3, 'abcdefgh')).'-abc'] as $refused) {
+        foreach (['fr-CA-x-local', 'en-X-a-b', 'en-u-hc-h12-t-fr'] as $extended) {
+            self::assertSame($extended, Text::language($extended));
+        }
+
+        foreach (['', 'f', 'fran', 'fr_CA', 'fr-', 'fr-é', 'fr-x', 'fr-u', 'fr-u-a', 'fr-x-local-u_a', "fr\n", 'fr-CA-'.implode('-', array_fill(0, 3, 'abcdefgh')).'-abc'] as $refused) {
             self::assertRefused(Refusal::Language, static fn (): string => Text::language($refused));
         }
     }

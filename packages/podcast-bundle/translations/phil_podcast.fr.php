@@ -53,6 +53,7 @@ return [
     'refusal.too_many' => 'Donnez-en au plus %max%.',
     'refusal.role' => 'Écrivez le rôle et le groupe en mots anglais, comme guest et cast.',
     'refusal.number' => 'Écrivez un nombre de 1 à %max%.',
+    'refusal.download_count' => 'Écrivez un nombre de téléchargements de 0 à %max%.',
     'refusal.subscriber' => 'Cet identifiant d’abonné n’est pas valide.',
     'refusal.audio_type' => 'Choisissez un fichier MP3 ou M4A.',
     'refusal.audio_size' => 'Le fichier audio est vide ou trop lourd.',

@@ -39,11 +39,13 @@ final readonly class EpisodeTexts
      * may hold remarks not meant for listeners, are left out.
      *
      * @param string $language a BCP 47 language tag, `fr-CA`
+     * @param bool   $captions whether it also writes the sounds, `[a bell rings]`, for who does not hear them; the feed
+     *                         then says `rel="captions"`
      *
      * @throws InputRefused when the text does not follow its format, is empty or is too large
      * @throws NotFound
      */
-    public function saveTranscript(string $episode, string $language, string $content, TranscriptFormat $format): void
+    public function saveTranscript(string $episode, string $language, string $content, TranscriptFormat $format, bool $captions = false): void
     {
         try {
             $track = $format->reader(new Limits(maxBytes: self::MAX_TRANSCRIPT_BYTES))->read($content);
@@ -63,7 +65,7 @@ final readonly class EpisodeTexts
             throw InputRefused::because(Refusal::TimedText);
         }
 
-        $this->episodes->saveTranscript(new Transcript($episode, $language, $webVtt));
+        $this->episodes->saveTranscript(new Transcript($episode, $language, $webVtt, $captions));
     }
 
     public function removeTranscript(string $episode, string $language): bool

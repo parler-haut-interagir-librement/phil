@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=26d3773f5bada075d3592c3c16e80cd1885c8368db2ed3aae1fc3cff044c6b5a -->
+<!-- phil-dev source-sha256=e54257f3f6f5b5355d054781d6a8a25f53b2ea3299e64a2ad118d19c5a5d44c5 -->
 # Le fil
 
 `/podcasts/{podcast}/feed.xml` est du RSS 2.0 avec les espaces de noms d'iTunes et de Podcasting 2.0. Donnez son adresse
@@ -16,12 +16,13 @@ aux répertoires.
 
 | D'un épisode | Source |
 |---|---|
-| `title`, `description` | Son titre et ses notes |
+| `title`, `description` | Son titre et ses notes, sinon ses notes riches, sinon son titre |
+| `content:encoded` | Ses [notes riches](episodes.md#les-notes-riches), quand il en a |
 | `guid` | Son identifiant, ou le `guid` avec lequel il a été importé ; il ne change jamais |
 | `pubDate` | Sa date de publication |
 | `enclosure`, `itunes:duration` | Son audio |
 | `itunes:episodeType`, `itunes:season`, `itunes:episode`, `itunes:image`, `itunes:explicit` | `EpisodeDetails` |
-| `podcast:transcript` | Une par langue et par format : WebVTT, SRT, JSON |
+| `podcast:transcript` | Une par langue et par format : WebVTT, SRT, JSON ; avec `rel="captions"` quand elle écrit aussi les sons |
 | `podcast:chapters` | Ses chapitres, en `application/json+chapters` |
 | `podcast:person` | Ses personnes ; s'il n'en a pas, les applications prennent celles du balado |
 
@@ -29,6 +30,9 @@ aux répertoires.
   dit qu'il en existe d'autres.
 - Aucune adresse de courriel n'est publiée : `itunes:owner` est laissé de côté, comme l'attribut `owner` de
   `podcast:locked`. Un répertoire qui prouve la propriété d'un fil par une adresse demande un autre moyen.
+- `itunes:summary` n'est pas écrit :
+  [les balises qu'Apple lit](https://help.apple.com/itc/podcasts_connect/en.lproj/itcb54353390.html) ne l'ont plus, au
+  30 décembre 2026 ; `description` le remplace.
 - Le fil a un `ETag` : une application qui l'a déjà reçoit un `304`.
 - Le fil, les chapitres et les transcriptions d'un épisode destiné à tous peuvent être lus par un lecteur d'un autre
   site.

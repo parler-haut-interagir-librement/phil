@@ -53,6 +53,7 @@ return [
     'refusal.too_many' => 'Give %max% at most.',
     'refusal.role' => 'Write the role and the group in English words, such as guest and cast.',
     'refusal.number' => 'Write a number from 1 to %max%.',
+    'refusal.download_count' => 'Write a number of downloads from 0 to %max%.',
     'refusal.subscriber' => 'This subscriber identifier is not valid.',
     'refusal.audio_type' => 'Choose an MP3 or M4A file.',
     'refusal.audio_size' => 'The audio file is empty or too large.',

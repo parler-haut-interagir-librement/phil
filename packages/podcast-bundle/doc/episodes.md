@@ -53,7 +53,7 @@ $episodes->publish($episode->id);
 An episode is a draft until it is published. `publish()` takes a date: with one to come, the episode is out by itself
 when the date comes; nothing runs then, and no event is dispatched. `unpublish()` makes it a draft again.
 
-The notes are plain text.
+The notes are plain text; they may also come [in HTML](#the-rich-notes).
 
 The season and the number are yours to write. When an episode is about to be published for the first time,
 `proposedNumber()` gives the next number of its season, for the author to confirm or to change:
@@ -66,6 +66,30 @@ $episodes->publish($episode->id, number: $number);   // what the author sent
 It counts the full episodes published, even those withdrawn since: a draft given up leaves no hole. It is null for a
 trailer or a bonus. `publish()` without a number writes none, and `update()` changes it later. Apple Podcasts asks for a
 number on each episode of a serial podcast.
+
+### The rich notes
+
+`richNotes` takes the notes in HTML, 100,000 characters at most, beside the plain ones:
+
+```php
+new EpisodeDetails(
+    title: 'The first campaign',
+    notes: 'How a table is born. The rules: https://example.org/rules',
+    richNotes: '<p>How a table is born.</p><ul><li><a href="https://example.org/rules">The rules</a></li></ul>',
+);
+```
+
+The feed carries them in `content:encoded`, and the page of the episode shows them in place of the plain ones. Fill both:
+the plain ones are the `description` of the feed, which every application reads; without them, it is the HTML.
+
+`symfony/html-sanitizer` makes the HTML safe when `EpisodeDetails` is built. It keeps the text, the headings from `h2`
+to `h6`, the lists, the tables, the links and the images; it removes the scripts, the styles, the classes, the forms and
+the frames. A link keeps its address when it is absolute, in `http`, `https` or `mailto`, and an image when it is in
+`http` or `https`: a feed is read away from your site, where `/rules` leads nowhere.
+
+- An image is asked to its own host by whoever reads the notes, and your content security policy must allow that host.
+- What is in the table is shown as it is. A migration that writes the column itself takes the safe HTML from
+  `new EpisodeDetails($title, richNotes: $html)->richNotes`.
 
 ## The audio
 
@@ -97,7 +121,9 @@ $texts->saveChapters($episode->id, $json, ChapterFormat::Json);
 
 A transcript comes in as WebVTT, SRT, Podcasting 2.0 JSON or HTML, one per language, 4 MiB at most; it is offered as
 WebVTT, SRT and JSON; the names of the voices, when it has them, are in the WebVTT and the JSON. The styles and the
-comments of a WebVTT file are left out. Chapters come in as Podcasting 2.0 JSON or WebVTT, 1000 at most.
+comments of a WebVTT file are left out. Give `captions: true` for a transcript that also writes the sounds,
+`[applause]`, for who does not hear them: the feed then says `rel="captions"`. Chapters come in as Podcasting 2.0 JSON or
+WebVTT, 1000 at most.
 
 Both follow their episode: what a draft, an episode to come or one for the subscribers holds is never served to who may
 not hear it.
@@ -106,7 +132,8 @@ not hear it.
 
 The page of a podcast lists its episodes, the newest first, or the oldest first when it is
 `ShowType::Serial`. The page of an episode has the player of the browser, the
-notes, the people, the chapters as links into the audio, and the text of the transcript in the language of the podcast.
+notes, the people, the chapters as links into the audio, and the text of the transcript in the language of the podcast,
+with the name of the voice where the transcript says it.
 They work without JavaScript.
 
 ## A refusal

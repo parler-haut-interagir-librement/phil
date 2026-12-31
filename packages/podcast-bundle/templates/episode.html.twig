@@ -1,7 +1,7 @@
 {#
  # The page of an episode: the player of the browser, its download in the kit's Button, its notes, its chapters, and its
  # transcripts in Collapsible, without JavaScript. Everything its author wrote, and every transcript, is text, escaped
- # by Twig.
+ # by Twig; except the rich notes, HTML that EpisodeDetails made safe.
  #
  #   page    the EpisodePage
  #   layout  the template to extend
@@ -27,10 +27,14 @@
             <source src="{{ episode.audioUrl }}" type="{{ episode.audioType }}">
         </audio>
         <p>{% component (phil_ux_kit('Button')) with {as: 'a', variant: 'outline', href: episode.audioUrl, download: true} %}{% block content %}{{ 'episode.download'|trans({}, domain) }}{% endblock %}{% endcomponent %}</p>
-        {% if episode.details.notes is not null %}
+        {% if episode.details.richNotes is not null or episode.details.notes is not null %}
             <section aria-labelledby="phil-podcast-notes">
                 <h2 id="phil-podcast-notes">{{ 'episode.notes'|trans({}, domain) }}</h2>
-                <p lang="{{ lang }}">{{ episode.details.notes|nl2br }}</p>
+                {% if episode.details.richNotes is not null %}
+                    <div class="phil-podcast__notes" lang="{{ lang }}">{{ episode.details.richNotes|raw }}</div>
+                {% else %}
+                    <p lang="{{ lang }}">{{ episode.details.notes|nl2br }}</p>
+                {% endif %}
             </section>
         {% endif %}
         {{ include('@PhilPodcast/_persons.html.twig', {persons: page.persons}, with_context: false) }}

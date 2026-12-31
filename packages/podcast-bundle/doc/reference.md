@@ -17,7 +17,7 @@ Every public type of the package, with its role. The names are under `Phil\Podca
 | `Application\PodcastPages` | What the pages show. |
 | `Application\PrivateFeeds` | Issues, revokes and opens the private feeds. |
 | `Application\IssuedFeed` | The address of a private feed, shown once. |
-| `Application\Downloads` | Counts the downloads and gives the totals. |
+| `Application\Downloads` | Counts the downloads, takes over those of a former host and gives the totals. |
 | `Application\Contract\AudioStorage` | Port: where the audio files are kept. |
 | `Application\Contract\CrawlerDetector` | Port: which user agents are robots. |
 | `Application\Contract\PodcastUrls` | Port: the addresses of a podcast. |

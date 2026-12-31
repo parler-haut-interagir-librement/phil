@@ -28,6 +28,9 @@ final class DailyDownloads
         public readonly string $day,
         #[ORM\Column(name: 'total', type: 'integer')]
         public readonly int $total,
+        /** Those another host counted, apart: the count of the site stays right when they are given again. */
+        #[ORM\Column(name: 'carried_over', type: 'integer', options: ['default' => 0])]
+        public readonly int $carriedOver = 0,
     ) {
     }
 }

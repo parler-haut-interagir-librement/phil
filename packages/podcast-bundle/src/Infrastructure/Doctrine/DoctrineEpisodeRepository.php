@@ -157,7 +157,7 @@ final readonly class DoctrineEpisodeRepository implements EpisodeRepository
             $kept = $this->transcript($transcript->episode, $transcript->language);
 
             if ($kept instanceof Transcript) {
-                $kept->rewrite($transcript->webVtt());
+                $kept->rewrite($transcript->webVtt(), $transcript->isCaptions());
             } else {
                 $this->entityManager->persist($transcript);
             }
@@ -179,26 +179,32 @@ final readonly class DoctrineEpisodeRepository implements EpisodeRepository
     #[Override]
     public function transcriptLanguages(array $episodes): array
     {
+        return array_map(array_keys(...), $this->captionsByLanguage($episodes));
+    }
+
+    #[Override]
+    public function captionsByLanguage(array $episodes): array
+    {
         if ([] === $episodes) {
             return [];
         }
 
-        /** @var list<array{episode: string, language: string}> $rows */
+        /** @var list<array{episode: string, language: string, captions: bool}> $rows */
         $rows = $this->entityManager->createQueryBuilder()
-            ->select('t.episode', 't.language')
+            ->select('t.episode', 't.language', 't.captions')
             ->from(Transcript::class, 't')
             ->where('t.episode IN (:episodes)')
             ->setParameter('episodes', $episodes)
             ->orderBy('t.language', 'ASC')
             ->getQuery()
             ->getArrayResult();
-        $languages = [];
+        $captions = [];
 
         foreach ($rows as $row) {
-            $languages[$row['episode']][] = $row['language'];
+            $captions[$row['episode']][$row['language']] = $row['captions'];
         }
 
-        return $languages;
+        return $captions;
     }
 
     #[Override]

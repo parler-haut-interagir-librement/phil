@@ -9,6 +9,9 @@ namespace Phil\PodcastBundle\Application\View;
  */
 final readonly class TranscriptPart
 {
+    /**
+     * @param string|null $speaker null when the transcript does not say who speaks, whoever spoke before
+     */
     public function __construct(
         public ?string $speaker,
         public string $start,

@@ -1,4 +1,4 @@
-<!-- phil-dev source-sha256=58d891d83656c9703ffba4c1b72b8113cad2d577a7e272cb033a2685a7e66b60 -->
+<!-- phil-dev source-sha256=84acb06c7df8a5553ab9c241e19572eeeabad39e018622c16b4cf87a730e3872 -->
 # Référence
 
 Chaque type public du paquet, avec son rôle. Les noms sont sous `Phil\PodcastBundle`.
@@ -18,7 +18,7 @@ Chaque type public du paquet, avec son rôle. Les noms sont sous `Phil\PodcastBu
 | `Application\PodcastPages` | Ce que montrent les pages. |
 | `Application\PrivateFeeds` | Émet, révoque et ouvre les fils privés. |
 | `Application\IssuedFeed` | L'adresse d'un fil privé, montrée une fois. |
-| `Application\Downloads` | Compte les téléchargements et donne les totaux. |
+| `Application\Downloads` | Compte les téléchargements, reprend ceux d'un ancien hébergeur et donne les totaux. |
 | `Application\Contract\AudioStorage` | Port : où sont gardés les fichiers audio. |
 | `Application\Contract\CrawlerDetector` | Port : quels agents utilisateurs sont des robots. |
 | `Application\Contract\PodcastUrls` | Port : les adresses d'un balado. |

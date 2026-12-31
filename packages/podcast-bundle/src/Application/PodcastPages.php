@@ -163,7 +163,7 @@ final readonly class PodcastPages
         $first = null;
 
         foreach ($track->cues as $cue) {
-            if ($first instanceof Cue && (($cue->speaker() ?? $first->speaker()) !== $first->speaker() || $cue->start - $first->start >= self::PART)) {
+            if ($first instanceof Cue && ($cue->speaker() !== $first->speaker() || $cue->start - $first->start >= self::PART)) {
                 $parts[] = $this->part($first, $texts);
                 $texts = [];
                 $first = null;

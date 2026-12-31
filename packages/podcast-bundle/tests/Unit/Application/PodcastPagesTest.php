@@ -129,7 +129,8 @@ final class PodcastPagesTest extends WorldTestCase
             'srt' => self::BASE.'/episodes/one/transcript.fr.srt',
             'json' => self::BASE.'/episodes/one/transcript.fr.json',
         ], [
-            new TranscriptPart('Ada', '0:01', 'PT1S', 'One two three'),
+            new TranscriptPart('Ada', '0:01', 'PT1S', 'One two'),
+            new TranscriptPart(null, '0:02', 'PT2S', 'three'),
             new TranscriptPart('Bob', '0:03', 'PT3S', 'four five six'),
             new TranscriptPart('Bob', '1:03', 'PT63S', 'seven'),
         ])], $this->world->pages->episode('show', 'one')?->transcripts);

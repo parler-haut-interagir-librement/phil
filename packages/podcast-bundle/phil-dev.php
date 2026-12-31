@@ -25,7 +25,7 @@ return [
         'mutators' => [
             // Each spares a query whose result is the same: a listener already counted, a day already open, which the
             // database refuses again, or nothing to look for.
-            'ReturnRemoval' => ['ignore' => [DbalDownloadLog::class.'::count', DbalDownloadLog::class.'::openDay', DbalDownloadLog::class.'::totals', DoctrineEpisodeRepository::class.'::transcriptLanguages', DoctrineEpisodeRepository::class.'::withChapters']],
+            'ReturnRemoval' => ['ignore' => [DbalDownloadLog::class.'::count', DbalDownloadLog::class.'::openDay', DbalDownloadLog::class.'::totals', DoctrineEpisodeRepository::class.'::captionsByLanguage', DoctrineEpisodeRepository::class.'::withChapters']],
             // The body left unread when a size is asked for is not seen here: the client of the tests holds it already.
             'ArrayItemRemoval' => ['ignore' => [DbalDownloadLog::class.'::openDay', SafeRemoteFiles::class.'::peek']],
             // MySQL and PostgreSQL give a sum or a maximum as a string, SQLite as an integer; the integration suite reads

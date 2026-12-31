@@ -28,22 +28,35 @@ final class Transcript
     public readonly string $language;
 
     /**
+     * @param bool $captions whether it also writes the sounds, for who does not hear them: `rel="captions"` in the feed
+     *
      * @throws InputRefused
      */
-    public function __construct(string $episode, string $language, #[ORM\Column(name: 'webvtt', type: 'text', length: 16_777_215)]
-        private string $webVtt)
-    {
+    public function __construct(
+        string $episode,
+        string $language,
+        #[ORM\Column(name: 'webvtt', type: 'text', length: 16_777_215)]
+        private string $webVtt,
+        #[ORM\Column(name: 'captions', type: 'boolean', options: ['default' => false])]
+        private bool $captions = false,
+    ) {
         $this->episode = Text::uuid($episode);
         $this->language = strtolower(Text::language($language));
     }
 
-    public function rewrite(string $webVtt): void
+    public function rewrite(string $webVtt, bool $captions = false): void
     {
         $this->webVtt = $webVtt;
+        $this->captions = $captions;
     }
 
     public function webVtt(): string
     {
         return $this->webVtt;
+    }
+
+    public function isCaptions(): bool
+    {
+        return $this->captions;
     }
 }

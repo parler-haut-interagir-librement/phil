@@ -70,10 +70,10 @@ abstract class ServerTestCase extends TestCase
     public function testAnEpisodeComesBackWhole(): void
     {
         $world = $this->world();
-        $details = new EpisodeDetails('Épisode 🎲', "Première ligne\n« Deuxième » 🎲", season: 1, number: 2, persons: [new Person('Zoé 🎲', 'guest')]);
+        $details = new EpisodeDetails('Épisode 🎲', "Première ligne\n« Deuxième » 🎲", season: 1, number: 2, persons: [new Person('Zoé 🎲', 'guest')], richNotes: '<p>« Deuxième » 🎲</p>'.str_repeat('<p>é</p>', 12_000));
         $written = $world->published(details: $details, at: '2027-03-01 08:00:00 America/Toronto');
         $long = "WEBVTT\n\n".implode("\n\n", array_map(static fn (int $second): string => \sprintf("%02d:%02d.000 --> %02d:%02d.500\n%s", intdiv($second, 60), $second % 60, intdiv($second, 60), $second % 60, str_repeat('é🎲', 60)), range(0, 500)))."\n";
-        $world->texts->saveTranscript($written->id, 'fr-CA', $long, TranscriptFormat::WebVtt);
+        $world->texts->saveTranscript($written->id, 'fr-CA', $long, TranscriptFormat::WebVtt, true);
         $world->texts->saveChapters($written->id, '{"version":"1.2.0","chapters":[{"startTime":0,"title":"Début 🎲"}]}', ChapterFormat::Json);
 
         $read = $world->afresh(static fn (): ?Episode => $world->episodeRows->bySlug($written->podcast, 'one'));
@@ -81,6 +81,7 @@ abstract class ServerTestCase extends TestCase
         self::assertNotNull($read);
         self::assertEquals([$details, $written->guid(), $written->publishedAt(), $written->audio()], [$read->details(), $read->guid(), $read->publishedAt(), $read->audio()]);
         self::assertGreaterThan(100_000, \strlen((string) $world->episodeRows->transcript($written->id, 'fr-ca')?->webVtt()));
+        self::assertSame([$written->id => ['fr-ca' => true]], $world->episodeRows->captionsByLanguage([$written->id]));
         self::assertStringContainsString('🎲', (string) $world->episodeRows->chapters($written->id)?->json());
         self::assertTrue($world->episodes->remove($written->id));
         self::assertSame([0, 0, 0], [$world->rows(Episode::TABLE), $world->rows(Transcript::TABLE), $world->rows(Chapters::TABLE)]);
@@ -109,8 +110,12 @@ abstract class ServerTestCase extends TestCase
         }
 
         self::assertSame([[$id => 4], ['2027-03-18' => 3, '2027-03-20' => 1]], [$world->log->totals([$id, 'none']), $world->log->daily($id, '2027-03-18', '2027-03-20')]);
+        $world->log->carryOver($id, '2027-03-18', 1_000_000_000);
+        $world->log->carryOver($id, '2027-03-18', 1200);
+        $world->log->carryOver($id, '2027-03-01', 5);
+        self::assertSame(['2027-03-01' => 5, '2027-03-18' => 1203, '2027-03-20' => 1], $world->log->daily($id, '2027-03-01', '2027-03-20'));
         self::assertSame(3, $world->log->purge('2027-03-20'));
-        self::assertSame([$id => 4], $world->log->totals([$id]));
+        self::assertSame([$id => 1209], $world->log->totals([$id]));
     }
 
     /**
