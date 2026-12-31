@@ -95,13 +95,16 @@ final class MailerDigestSenderTest extends TestCase
     public function testALinkInHttpIsNotAnnouncedAsOneClick(): void
     {
         $mailer = $this->mailer();
-        $logs = new Logs();
         $routes = new RouteCollection();
         $routes->add(Routes::DIGEST_UNSUBSCRIBE, new Route('/notifications/digest/unsubscribe/{recipient}'));
 
-        foreach (['http://example.test', 'https://example.test'] as $site) {
+        $warning = 'warning: A digest left without one-click unsubscription: its link is not in HTTPS. Set "framework.router.default_uri" to the HTTPS address of the site.';
+
+        foreach (['http://example.test' => [$warning], 'https://example.test' => []] as $site => $expected) {
+            $logs = new Logs();
             $links = new DigestLinks(new UrlGenerator($routes, RequestContext::fromUri($site)), new UriSigner('a secret of the tests'), logger: $logs);
             new MailerDigestSender($mailer, Translator::make(), links: $links)->send(new Recipient('ada@example.test'), DigestFrequency::Daily, [$this->item('n1')], null, 0);
+            self::assertSame($expected, $logs->records);
         }
 
         [$http, $https] = $mailer->sent;
@@ -110,7 +113,6 @@ final class MailerDigestSenderTest extends TestCase
         self::assertStringStartsWith('<http://example.test/notifications/', $http->getHeaders()->get('List-Unsubscribe')?->getBodyAsString() ?? '');
         self::assertFalse($http->getHeaders()->has('List-Unsubscribe-Post'));
         self::assertTrue($https->getHeaders()->has('List-Unsubscribe-Post'));
-        self::assertSame(['warning: A digest left without one-click unsubscription: its link is not in HTTPS. Set "framework.router.default_uri" to the HTTPS address of the site.'], $logs->records);
     }
 
     public function testALinkInHttpIsWrittenWithoutALogger(): void
